@@ -18,3 +18,7 @@ as coin are the trade customs' entry (`customs/trade`).
   mending of the Ring and the endings (level 3); the queen's name and fate.
 - **Test questions:** who holds the Great Runes; how a Great Rune is woken; how the Ring is mended.
 - **Lexicon:** Great, Rune, Runes (public: the first thing any Tarnished is told).
+
+- **Later (2026-12-06, sheet A1, the late-state audit):** `ring#great_runes` no longer says each Great Rune is held by
+  one of the queen's children: it was false from the first rune taken, and not every holder is her own child. It says
+  each was taken up by one of the demigods when the Ring was broken.

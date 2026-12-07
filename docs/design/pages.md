@@ -536,6 +536,82 @@ named boss (EldenNet O43, as updated; D67).
   model text (PV4); lines and notes are never searched (GraceUI §4.3). At the title screen: "Load a character to see
   this".
 - **Keys and pad.** ↑↓ the table, → or A into the detail.
+- **Journey graph** (O210, 2026-12-06; the browser first, then in game from the same page data). The page's main view
+  becomes a 3D graph of the journey. The table and its detail above stay as the graph's details and as the accessible
+  view, one switch away.
+  - **Page** (2026-12-06, WHY§1118): a page of its own, Characters › Journey (`characters.journey`), scoped and live,
+    before Playthrough in the category. Its first section is the graph; its second is the chosen person's Status card,
+    unshown until a person is chosen. Playthrough's table and detail are the switch away, since a master page's
+    sections are its row's detail (GraceUI D215). Its topic is `journey.graph/<journey>`.
+  - **First body** (2026-12-06, WHY§1117): the people met; their talks, the fights beside them and their deaths seen;
+    and the great foes felled and seen, without a name. Places, stories and the foes' names come with the game's text
+    and the authored story lines (S14.3.a).
+  - **Nodes:** the people met; the places reached, each by its runtime name; the stories seen, one node for each
+    story with a stage seen, carrying our own label and that stage's line; and the notable events seen. Notable means
+    a death the Tarnished saw, a fight beside someone, a talk, a gift or a story moment. A filter adds the other seen
+    kinds.
+  - **Links:** a person to the place where they were met and last met; an event to the people in it and its place;
+    a story to its person and to the met people its stage's line links; and a thread through the events in the order
+    they happened, with play time along one axis.
+  - **Interaction:** the mouse rotates, pans and zooms; a click on a node opens its detail (a person's is the detail
+    above); the filter bar's kinds and a play-time range narrow what is drawn. In game the graph moves only while the
+    player drags it.
+  - **Look** (the owner, 2026-12-06): glow and graphic elements, with the nodes, the links and the space given
+    substance and body: nodes lit and shaded as solids, links with thickness and light, a space with depth and
+    atmosphere. The glow is still light, and nothing moves on its own (GraceUI's invariant 14); every label keeps
+    4.5:1 (13); everything is ours and bundled, nothing of the game's art.
+  - **Rules:** the rules above hold for every node and link. Nothing not reached is drawn, greyed or counted. A
+    story never shows what is left or comes next. Positions carry no meaning beyond time and links, so where a node
+    sits tells nothing the page does not show. The graph is GraceUI's component, under its invariants 2, 10 and 14.
+  - **Parts** (2026-12-06, WHY§1120): a long journey comes in parts (GraceUI 0.2.133, D363), one for each run of 500
+    moments in each ten-hour stretch of play time. A closed stretch's parts never change, save the oldest's once its
+    first moments are left out; the newest run rides in the topic with the people. Past the store's read or
+    GraceUI's limits the oldest moments are left out, never the newest.
+  - **Chains** (2026-12-06, O212, WHY§1121; amends Links above and the view): the graph draws detached chains, like a
+    polymer's: one per person met (their quest's stages as seen and the moments with them) and one of the great foes
+    felled. A chain's steps are linked in order; between chains only a fight beside someone to the foe felled in it
+    and a quest step to a person its line names, faint until a chain is chosen. No thread through every moment.
+    Below the view, one row per chain shows its numbered steps with their descriptions, fitting the width, one step
+    lit at a time; a click on a row frames its chain. A run of talks is one step with its count, each talk listed
+    when opened. A quest step quotes the NPC's own subtitles for it, read at run time from the player's install, once
+    each, only after the player met the NPC while that step was active; the text is never stored, logged, searched
+    or reported.
+  - **Steps** (2026-12-06, O213, WHY§1122; amends Chains above): a step shows its picture and its title, in the view
+    and in its row; a click opens its details (a talk's conversation and the memories the NPC kept from it, a folded
+    run's talks, a quest step's line for the player and its quoted subtitles). A picture is captured in game when
+    its step or event happens, on by default with a setting and a size limit per journey; in game the page's
+    thumbnails upload in one batch when it opens. Captures, conversations and memories stay on this PC, private as
+    the conversations' topics, never in a log, report or bug report, and are deleted with the journey. A quest
+    step's text is its line for the player, written as seen; the stage's `self` line is never shown.
+  - **Details** (2026-12-06, WHY§1126; GraceUI proposal 0021 and G47; amends Chains and Steps above): the rows sit in
+    the graph block, a step being its picture (or its kind's icon) and its title, with no description. The foes'
+    chain is of the `boss` kind. A step's details are a private topic of the page's own, the graph's detail family,
+    fetched on the click and drawn only below the graph: a person's card (opened by their chain's title or head), a
+    talk with the memories the NPC kept from it, a folded run with its talks, later a quest step with its line and
+    quotations. Pictures are kept in GraceUI's store for EldenNet, keyed by journey, and deleted with the journey
+    by that key's prefix; they are shown on this PC alone, never to a device paired at home.
+    Built the same day (S14.3.c, WHY§1128): the family is `journey.step`, and four sections below the graph replace
+    the Status card: The step chosen (a step's card, or a person's Status card), Talks, What was said and What they
+    kept, each with neutral words where the member has nothing for it (SP5). A person whose card's key would not fit a
+    topic's name opens nothing.
+    Pictures built on 2026-12-07 (S14.3.e, WHY§1130): the setting is `journey.pictures` (Pictures per journey, 10 to
+    2000, 300 by default, set at this PC alone), in a Pictures section of the page below the step's sections, whose
+    words name GraceUI's switch on its Installed mods page, the one way to turn pictures off. A step shows its picture
+    from GraceUI 0.2.137 (protocol 1.31).
+    Quest steps built on 2026-12-07 (S14.3.d, WHY§1136): a stage's line for the player and its title are the stage's
+    `journey` and `journey_title` (NPC §3.1), both or neither. A quest step is drawn in its person's chain just before
+    the first meeting (a talk with a line of theirs, or a talk in the game's own dialogue) at which that stage was
+    their current one, as the meeting recorded it: never from a stage change alone, never for a stage not met. It is a
+    step of the `quest` kind (Quest steps), titled by the stage, with the meeting's picture; its details are its card
+    with its line, and the talks at its stage start a new run after it. A base stage's line is no step: it is the first
+    meeting's, shown on the person's card (First meeting) once they were met at that stage (WHY§1123). Where the
+    store's read leaves that meeting out, the step stands at the oldest meeting at that stage still read. The
+    quotations wait for their ids.
+    Sightings, stage changes and the fell line built the same day (K72, WHY§1138): a stage with `journey_on = "seen"`
+    stands at the first sighting while it is current (or a meeting, if one comes first), one with `journey_on =
+    "event"` at the first change into it recorded in play, a stage whose `when` reads only the Tarnished's own act or
+    a scene they are in; each takes the picture captured there, asked once a session. A stage's `journey_fell` is the
+    line in the details of the chain's fell step when the person died at that stage and the Tarnished perceived it.
 - **Related.** Named NPCs, History › Memories, History › World.
 
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole

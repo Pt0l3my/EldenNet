@@ -17,3 +17,7 @@ under way.
   blood_sworn, a later entry).
 - **Test questions:** who rules the Volcano Manor; why recusants hunt Tarnished; who sends the letters.
 - **Lexicon:** Volcano, Manor (a map name: O191).
+
+- **Later (2026-12-06, sheet I2):** the two texts have their `inside`, in the past where the Manor's fall would
+  make the present false. They are given by a character's own tie, never by a faction audience: not everyone of
+  the house hunts. Bernahl's tie stays kept back until his stage at the Manor (tracks §14).

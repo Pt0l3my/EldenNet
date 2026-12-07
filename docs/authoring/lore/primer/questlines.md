@@ -27,6 +27,10 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   the token for the second lift, once the tree's thorns have refused the Tarnished, and at the forge.
 - Wiki: [W s1] She brings the Tarnished to the Hold at a rest after the castle's gate-keeper falls, or at a first
   grace outside the grassland. [W? s0] What brings her first: one overland grace or three (pages differ).
+- Wiki (2026-12-06, wiki/F): [W s3] With the token she asks to be taken to the giants' fire so that the Erdtree may
+  burn; what she gives of herself is told only at the forge.
+- Wiki: [W s1] At the churches the words she passes on are Queen Marika's.
+- Wiki: [W?] How many graces bring her first coming, and what the needle changes for her: the pages do not say.
 
 ### torrent
 - The mount is excepted from the roster (O19). Folk who see it take it for a strange horned horse.
@@ -53,6 +57,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   Tarnished has entered her service, her tower stands empty until the general falls.
 - Wiki: [W s3] Every step of the preceptor's road must be done before the blade is handed to her: he dies when she
   leaves. Ties to add: Sellen, Rogier, Fia.
+- Wiki (2026-12-06, wiki/F): [W s3] To a Tarnished sent by Rogier she owns her part in the Night, says the mark lies
+  on the body she cast off, and sends them away; on the next visit she takes them into service.
 
 ### blaidd
 1. [F ER07§5 s1] A howl in the Mistwood; Kalé tells of it. Blaidd comes down to a traveller who answers it. He is
@@ -75,6 +81,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   [W s3] After it he waits by the grace on the dunes, and leaves word at the new pit's edge to go on without him.
   Once the Tarnished leaves the dunes the smith shuts him in the hound's gaol in the south of the grassland,
   whatever went before; freeing him is optional. His end is before his lady's tower, where he must be fought.
+- Wiki (2026-12-06, wiki/F): [W? s3] His own page ties his last scene to the fall of what waits beyond the lake of
+  rot, not to the pledge; it offers no test.
 
 ### iji
 1. [F ER04§2.2 s1] A troll smith on the road to the Carian manor, courteous, who warns travellers off it.
@@ -89,6 +97,10 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   gaols the half-wolf; told of his death he owns a grave misjudgement. He is then found dead at his anvil, burnt by
   black flame, three assassins dead around him. What he hides: that the shadow is the Fingers' and turns to a curse
   if his lady defies them, and that his helm is a traitor's ward against them.
+- Wiki (2026-12-06, wiki/F): [W s1] To a stranger he is a smith who once served the royal house, and warns them off
+  the manor; he owns to being his lady's war counsellor only once the Tarnished serves her.
+- Wiki: [W? s3] The talk about Blaidd's death is the only way to his own that the page gives; it never says he lives
+  if untold.
 
 ### seluvis
 1. [F ER04§2.2 s2] Ranni's preceptor, in a tower of his own; he greets a new servant with contempt.
@@ -139,6 +151,9 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 - Wiki (2026-12-06, wiki/A): [W s1] At the academy's gate it is the Tarnished who goes into his world to help him. [W
   s2] Reaching the second great lift ends his living road. [W?] Whether the voice in his body appears if his road was
   never begun.
+- Wiki (2026-12-06, wiki/F): [W s2] In the church on the plateau he lies beaten by the one he hunted, gives his sword,
+  and she invades.
+- Wiki: [W s3] The figure in his body stands at the ruins on the Mountaintops whatever became of his road.
 
 ### patches
 1. [F ER04§2.2 s1] Ambushes travellers in a cave on the river, yields when beaten, and sets up shop there.
@@ -173,6 +188,9 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 - Wiki (2026-12-06, wiki/A): [W? s2] What brings the poachers: Alexander's talk after the general's fall, or the
   hidden snowfield reached (pages differ). The raid that kills the keeper needs the general's fall first (file C,
   diallos).
+- Wiki (2026-12-06, wiki/F): [W s2] The raid needs the general's fall, the great jar's talk in the arena exhausted,
+  and Diallos settled in the village; the hidden snowfield plays no part. Without Diallos there is no raid, and the
+  child still leaves once given the keepsake.
 
 ### boc
 1. [F ER04§2.2 s1] A demi-human seamster, robbed and driven from his cave. (GK: first met hiding as a bush by
@@ -213,6 +231,9 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   remains, cursing his ill use, and trades there. The shop opens once the castle's rusty key is held or the lord is
   dead. [W s2] No end is scripted; if the warrior's road is completed he stands in the throne room with her and the
   noble.
+- Wiki (2026-12-06, wiki/F): [W s1] His shop opens three ways: the key taken, his lord fallen, or he is caught
+  following the Tarnished in the castle.
+- Wiki: [W?] Whether a first word at the gate is needed is not said.
 
 ### rogier
 1. [F ER04§2.2 s1] A sorcerer in the castle's chapel who trades in battle arts and says something lies below.
@@ -248,6 +269,9 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 3. [GK s3] Stands at Nepheli Loux's side.
 - Wiki (2026-12-06, wiki/B): [W? s3] Two triggers are given for the court: a rest at the castle lord's grace, and the
   capital's king fallen. Not settled.
+- Wiki (2026-12-06, wiki/F): [W s1] His return to the fort is not tied to the castle's lord: the fort cleared, he told
+  at his ruin, and a rest.
+- Wiki: [W s3] Nepheli needs nothing from him to take the seat (one page says otherwise).
 
 ### bernahl
 1. [F ER04§2.2 s1] Teaches battle arts from a shack on the storm-hill. A knight who has seen too much.
@@ -280,6 +304,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   another kind, from another's hand.
 - Wiki: [W s1] She appears only once Irina is dead, and never if the Tarnished killed Irina. [W s3] Her last talk
   comes only after the flame is taken, and she is gone after it.
+- Wiki (2026-12-06, wiki/F): [W s1] She first appears once Irina has been spoken to as far as the letter; if the
+  Tarnished kills Irina she never appears.
 
 ## Hunters and the dead
 
@@ -338,11 +364,15 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   out by the academy": not found.
 - Wiki: [W s2] She sends the Tarnished to one old master, then with a key to the other. [W? s2] What makes her call
   the Tarnished to her true body: the general's fall, by her page.
+- Wiki (2026-12-06, wiki/F): [W s2] The step at her body opens with the general's fall.
+- Wiki: [W?] Whether the second old master must be found first is not said.
 
 ### thops
 1. [F ER04§2.2 s1] A poor scholar at a church by the lake who asks for a spare key to the academy.
 2. [GK s2] Given one, he goes back to his desk, and is found there dead with his one discovery.
 - Wiki (2026-12-06, wiki/C): [W s1] Only the second key will do: the first is the Tarnished's own way in.
+- Wiki (2026-12-06, wiki/F): [W s1] Before the key he teaches three plain sorceries for a small gift, counts himself
+  without talent, and will not take the Tarnished's first key.
 
 ### jerren
 1. [F ER04§2.2 s2] Castellan of the red-maned soldiers' castle and herald of the festival. An old witch-hunter.
@@ -370,6 +400,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 3. [GK s3] She learns how she was born and cannot bear it. She may be left to remember, or helped to forget.
 - Wiki (2026-12-06, wiki/C): [W s3] Corrects 3: three ends, not two: killed as she asks, given the draught of
   forgetting, or spared to remember. She is lost if the Manor's lord falls before she is spoken to in her room.
+- Wiki (2026-12-06, wiki/F): [W s2] Her hint about the hidden way follows the second request; the last choice is made
+  in her room in the Manor's depths. Killing the lord before speaking to her there makes her vanish.
 
 ### tanith
 1. [F ER04§2.2 s2] Lady of the Volcano Manor: gracious, and sure of her cause. She offers letters.
@@ -385,6 +417,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 - Wiki (2026-12-06, wiki/C): [W s2] He is about the Manor only if met twice before, and leaves it once the second hunt
   is taken up. [W s3] The raid on the jars' village needs the general's fall first. [W?] His kinship to the third
   hunt's quarry, who bears his house's name.
+- Wiki (2026-12-06, wiki/F): [W s2] He leaves the Manor at the second letter or at its lord's fall, whichever comes
+  first, and reaches the jars' village only once the jars' child has spoken of poachers.
 
 ### boggart
 1. [F ER04§2.2 s1] A rough man boiling shellfish in a shack by the lake. He has Rya's necklace and will sell it.
@@ -398,6 +432,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 1. [F ER04§2.2 s1] A kindly old sage in a shack in Caelid who asks for a needle to be found for a sick girl.
 2. [GK s3] He is no man, and no kin of hers: he tends her as a gardener tends a bud (powers: rot).
 - Wiki (2026-12-06, wiki/C): [W s3] He asks for her betrayal himself, at the end of her road.
+- Wiki (2026-12-06, wiki/F): [W s3] He hints early (he calls the girl one of his daughters once the needle is given)
+  and asks outright for her death only once she has been spoken to at the tree. What he is himself he never owns to.
 
 ### millicent
 1. [F ER04§2.2 s1] Lies sick with rot in a church above the sealed town until the needle is brought.
@@ -407,6 +443,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 - Ties: Gowry, Malenia.
 - Wiki (2026-12-06, wiki/C): [W s3] Corrects 3: she takes the needle out by her own choice only if the Tarnished
   fought for her against her sisters. Fought against, she dies by the Tarnished's hand.
+- Wiki (2026-12-06, wiki/F): [W? s2] The stop at the windmill village is treated as needed before the snows; the page
+  never says it cannot be skipped.
 
 ### latenna
 1. [F ER04§2.2 s2] An Albinauric archer mourning her wolf in a shack by the lake. She trusts no one.
@@ -437,6 +475,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   smithing, a weapon fit to kill a god, is a curse the queen set on him (the girl's word for it). [W s3] After the
   falling city he no longer knows the Tarnished, asks why the Hold burns and why the girl weeps, calls the Tarnished
   his lord and asks that she be looked after.
+- Wiki (2026-12-06, wiki/F): [W s3] His forgetting follows the crumbling city's end: he no longer knows the Tarnished
+  nor why the hall burns, and goes on smithing. Before it, after the forge, he still knows them and refuses to leave.
 
 ### enia
 1. [F ER04§2.2 s0] The Finger Reader of the hall, who speaks for the Two Fingers and trades in remembrances.

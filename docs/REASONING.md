@@ -1124,6 +1124,43 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1099 | 2026-12-06 | Round 28's confirmations under WHY§614, and round 29's order | DECIDED | `#lodestar` `#probe` `#gal` |
 | 1100 | 2026-12-06 | A stage line never has a character know untold what the Tarnished did out of its sight | METHOD | `#lore` `#tracks` |
 | 1101 | 2026-12-06 | A lasting fact and a passing task under one stage are two segments, `since` and `during` | METHOD | `#lore` `#tracks` |
+| 1102 | 2026-12-06 | An offline look finds objects of talk, sound and lips among the statics that round 28 did not copy | LIKELY | `#lodestar` `#probe` `#gal` |
+| 1103 | 2026-12-06 | Round 29's shape: the new targets, four lead names and a guard on the reader's cost | DECIDED | `#lodestar` `#probe` |
+| 1104 | 2026-12-06 | Playthrough becomes a 3D graph of the journey; the list stays as its details | DECIDED | `#pages` `#playthrough` `#graceui` |
+| 1105 | 2026-12-06 | Round 29 reads about five times as hard and keeps values in its report, by the owner's words | DECIDED | `#lodestar` `#probe` `#decisions` |
+| 1106 | 2026-12-06 | Round 29's tape: captured in game, compared offline, with no text, name or account id kept | DECIDED | `#lodestar` `#probe` `#gal` `#privacy` |
+| 1107 | 2026-12-06 | The wiki's pages can be read from here, sentence by sentence and without the readers' comments | FACT | `#lore` `#wiki` |
+| 1108 | 2026-12-06 | An `inside` text stays true after its holder's house or cause has ended | METHOD | `#lore` `#inside` |
+| 1109 | 2026-12-06 | A stage that forgets the Tarnished leaves out what the NPC remembers of them | DECIDED | `#memory` `#tracks` `#lore` |
+| 1110 | 2026-12-06 | A low-level line that a late stage would make false is cured by wording, not by a version | METHOD | `#lore` `#audit` `#knowledge` |
+| 1111 | 2026-12-06 | The knowledge library was audited whole against every world stage, and one finding was wrong | FACT | `#lore` `#audit` |
+| 1112 | 2026-12-06 | A capture's pace is set by what one guarded reading costs, not by what the plan would like to read | METHOD | `#lodestar` `#probe` |
+| 1113 | 2026-12-06 | A capture under a cap keeps a share for what a pointer leads to later | METHOD | `#lodestar` `#probe` |
+| 1114 | 2026-12-06 | An id taken out by a half learned from its whole can be met after the half was already read elsewhere | FACT | `#lodestar` `#privacy` |
+| 1115 | 2026-12-06 | Round 29 sorts nothing while it runs; every comparison is made offline from the tape | DECIDED | `#lodestar` `#probe` |
+| 1116 | 2026-12-06 | Round 29's README read: its nine points pass, with two additions before the owner's run | DECIDED | `#lodestar` `#probe` `#privacy` |
+| 1117 | 2026-12-06 | The journey graph's first body: people met and the moments with them; places, stories and foes' names wait | DECIDED | `#pages` `#spoilers` `#graceui` |
+| 1118 | 2026-12-06 | The journey graph gets a page of its own, Characters › Journey, because a master page's sections are its row's detail | DECIDED | `#pages` `#graceui` |
+| 1119 | 2026-12-06 | The journey graph is read from the store only once a view watches it, then with the five-second refresh | METHOD | `#pages` `#store` `#perf` |
+| 1120 | 2026-12-06 | A long journey's graph comes in parts by ten-hour stretch and run of 500 moments, the newest run in the topic | METHOD | `#pages` `#graceui` `#perf` |
+| 1121 | 2026-12-06 | The journey graph becomes detached chains with rows of steps (O212): what the data and GraceUI each change | DECIDED | `#pages` `#graceui` `#spoilers` |
+| 1122 | 2026-12-06 | The journey's steps: a captured picture and a title, details on a click, the quoted subtitles bounded (O213) | DECIDED | `#pages` `#graceui` `#privacy` `#spoilers` |
+| 1123 | 2026-12-06 | The lines for the player become a chain's quest steps: which stages are steps, where ends go, and the titles | METHOD | `#pages` `#lore` `#spoilers` |
+| 1124 | 2026-12-06 | A line for the player fails in three ways a `self` line does not, each checked by name | METHOD | `#lore` `#journey` `#spoilers` |
+| 1125 | 2026-12-06 | A chain's head is a spoiler surface of its own: it bears the name the player has been given so far | METHOD | `#journey` `#spoilers` `#names` |
+| 1126 | 2026-12-06 | The journey's chains, step details and pictures as GraceUI settles them: protocol 1.30, ABI 1.17, protocol 1.31 | DECIDED | `#graceui` `#pages` `#journey` `#privacy` |
+| 1127 | 2026-12-06 | The roadmap's check reads GraceUI's local checkout: move it with the pin, and push only on the checks' exit codes | METHOD | `#tools` `#roadmap` `#graceui` |
+| 1128 | 2026-12-06 | The step family's members: three shapes in one family, and a person's card only where its key fits | DECIDED | `#pages` `#journey` `#graceui` |
+| 1129 | 2026-12-06 | The journey's pictures on EldenNet's side: GraceUI's switch is the one off switch, a count per journey that stops at its limit, the whole frame first | DECIDED | `#journey` `#graceui` `#pictures` `#privacy` |
+| 1130 | 2026-12-07 | The journey's pictures built: asked at the store's hand-off, recorded through the core, counted with what waits | METHOD | `#journey` `#graceui` `#pictures` `#privacy` |
+| 1131 | 2026-12-07 | Two clang-cl failures found once the Windows suites ran here: an address cast outside en-gal's sys, and a race in the fake game's hub | FACT | `#build` `#windows` `#tests` |
+| 1132 | 2026-12-07 | A step names its picture from the store's record, its first moment that has one; the floor at 0.2.137 | METHOD | `#journey` `#graceui` `#pictures` |
+| 1133 | 2026-12-07 | Vision designed on OmniSight's logic: a job of its own whose kept descriptions the prompts read; the groundwork now, the build within alpha | DECIDED | `#vision` `#llm` `#privacy` `#spoilers` |
+| 1134 | 2026-12-07 | The menus scenario's loading-screen check failed once in the boot span: a look between two of the first load's frames sees a rise | FACT | `#tests` `#windows` `#reader` |
+| 1135 | 2026-12-07 | A picture travels as a message part, refused off the vision slot by en-llm itself, and never kept in Payloads | DECIDED | `#llm` `#vision` `#privacy` |
+| 1136 | 2026-12-07 | A quest step stands before the meeting it was seen at, from the stage that meeting recorded, and takes its picture | DECIDED | `#journey` `#pages` `#content` `#spoilers` |
+| 1137 | 2026-12-07 | The NPC's crop waits on the field of view: a box on the screen rests on `view.fov`, still a lead | DECIDED | `#journey` `#pictures` `#camera` `#method` |
+| 1138 | 2026-12-07 | A quest step can stand at a sighting or at a stage change the Tarnished made, and a death at a stage can carry its line | DECIDED | `#journey` `#pages` `#content` `#spoilers` |
 
 ## Entries
 
@@ -15426,3 +15463,591 @@ WHY§883, WHY§885, S11.2.de
   in a `during` segment, under the same stage.
 - The engine allows it: a stage may be named by any number of segments each way, each with its own `when` (the
   knowledge loader collects every `when` list of a file; there is no limit of one line per stage).
+
+### 1102. An offline look finds objects of talk, sound and lips among the statics that round 28 did not copy
+`2026-12-06` · LIKELY · `#lodestar` `#probe` `#gal` · refs: Lodestar's message 141, O111, WHY§1096, WHY§1099
+- Lodestar read the owner's executable of 2.7.2.0 with scripts kept elsewhere, never run. It went from each static's
+  table of methods to the executable's own type information and asked only whether the type's name held one of our
+  keywords. Every class name stayed in the script's memory; what is written is our keyword, a count or a place.
+- Of the 219 statics round 28 saw, 140 held an object with a table of methods. Among them: one with "talk" (and
+  "world") at 0x4592C28, two with "sound" (0x3D76798, also "world"; 0x3D8AD68), one with "lip" (0x4590B78), three
+  with "event", one with "script", one with "msg" and a second with "menu". None of them was among the twelve objects
+  round 28 copied, which is why that round could find no sign of talk there (WHY§1096).
+- Across the whole executable, 12,088 class names: 26 hold "talk", 20 "convers", 4 "voice", 1 "subtitle".
+- No object's size was found that can be trusted; the reader's guarded copy bounds every read. All of it is a lead
+  until the game confirms it.
+
+### 1103. Round 29's shape: the new targets, four lead names and a guard on the reader's cost
+`2026-12-06` · DECIDED · `#lodestar` `#probe` · refs: Lodestar's message 141, WHY§1099, WHY§1102, O45
+- Agreed as Lodestar proposed:
+  - The summons' second path: a plain read, held look by look against the reader's.
+  - The ten objects of WHY§1102 (4 KiB each), and one step behind the talk object (32 addresses at most, 1 KiB each).
+  - The twelve fields of WHY§1098, followed one step.
+  - A sign of talk, with sides taken from the game's own signals.
+  - The text block, read at every look of the talk's watch.
+- Written: places, counts and the kind of id. No id, no value, no class name.
+- Names: `talk_world`, `sound_world`, `sound` and `lips` go into gal/leads.toml as places to read, with no class and
+  no field. Each carries a comment: found offline in 2.7.2.0's type information by our keyword, a lead until the game
+  confirms it. The event, script, msg and second-menu objects stay unnamed.
+- Three changes:
+  - A talk without subtitles is fitted only where the list's open kind is seen in it; otherwise it is told apart.
+  - A field that matches a near character's id in one talk and not in the other gets its own count.
+  - Each new reading and each new kind of number goes to the owner as its own question.
+- Cost: the new follow is measured on the fake game at the game's lengths, and the figure goes in the README. If the
+  added work passes about half again round 28's, the four unnamed objects are dropped first.
+
+### 1104. Playthrough becomes a 3D graph of the journey; the list stays as its details
+`2026-12-06` · DECIDED · `#pages` `#playthrough` `#graceui` · refs: O210, PAGES§4.6.4, O87, S14.3.b
+- The owner saw the Playthrough page in the private showcase (one invented person met, as a list with a detail pane)
+  and asked for a more visual, interactive page: "a 3D cluster where elements (containing NPCs, quests, places,
+  events, etc.) are interlinked by order of completion, appearance/interaction and events". Three points were put,
+  and the owner took the recommended option on each (O210): both views, the browser first; stories as nodes only
+  once a stage is seen; the notable events as nodes, with a filter for the rest.
+- What keeps the spoiler rules whole: a graph shows only what the page already may. Every node is a reached thing
+  (a met person, a place entered, a story's seen stage, a seen event), so there is nothing to grey out or count.
+  Positions mean only time and links, so a node's place discloses nothing more.
+- Why the list stays: it is the details a click opens, the accessible view, and what the in-game view shows until its
+  graph lands.
+- Why the graph is GraceUI's component and not EldenNet's: both views draw it, and GraceUI's invariants decide how
+  (no looping animation, 14; the present thread's budget, 10; absence is silent, 2). EldenNet supplies the nodes and
+  links as page data.
+
+### 1105. Round 29 reads about five times as hard and keeps values in its report, by the owner's words
+`2026-12-06` · DECIDED · `#lodestar` `#probe` `#decisions` · refs: O211, WHY§1103, O111, Lodestar's message 143
+- The owner, asked by Lodestar about round 29's readings, answered twice in their own words instead of an option: no
+  more caution about limits, five times what is comfortable, stutter accepted, "make sure the data gets captured".
+  Then yes to values in the report, which stays on the owner's PC and Lodestar's scratch folder (O211).
+- Read-only towards the game stands: the follow-up question said nothing is written into the game, and the owner
+  chose it. "Read or write" is the round's reading of memory and the writing of its report.
+- WHY§1103's guard on the reader's cost is superseded, and so is its "no id, no value" for the report. The record,
+  the files and the messages still keep to places, counts and our own labels.
+- WHY§1103 also asked that each new reading and kind of number go to the owner as its own question. The counts of
+  agreeing looks and the lengths by look were not asked apart, and need not be: the answer to reading 1 covers
+  "scans and monitoring", and the yes to values covers the numbers. After the owner's words on asking too much, a
+  further question on the same round would have repeated what they named as the fault.
+- The lesson for later rounds: when the owner sets a standing level for a round ("5x"), it covers that round's
+  readings, and Lodestar asks again only for something of a new kind (a write, a new file leaving the PC, a person).
+
+### 1106. Round 29's tape: captured in game, compared offline, with no text, name or account id kept
+`2026-12-06` · DECIDED · `#lodestar` `#probe` `#gal` `#privacy` · refs: O211, WHY§614, WHY§1103, WHY§1105
+- Agreed as Lodestar proposed (its message 143): plan 10 runs again unchanged; beside it plan 11, "the tape", in a
+  file of its own, only captures, and every comparison is made offline from what it wrote. That is round 28's lesson:
+  its online sorting needed a third run, and a tape cannot be sorted wrongly.
+- The scrub before anything is kept, with one addition:
+  - every run of UTF-16 or ASCII text zeroed, its place and length kept;
+  - any stretch equal to the character's name zeroed without a length, and no look before the name is read;
+  - added: any 8-byte stretch whose high half is Steam's prefix for a personal account (0x01100001) zeroed and
+    counted without its value, since the player's own account id sits in the game's memory (PV rules).
+  - The tape's checker fails on any text run and on any such stretch, before anything else reads the tape.
+- Five times is on volume, never on safety: every copy guarded, a refused address put off and counted, the reader on
+  its own thread. A crash would repeat the run, which the owner's words aim to avoid. Each step's start and length go
+  on the tape, so the offline side knows the real spacing when the game stutters.
+- The tape holds values, so it keeps the report's rule: the owner's PC and Lodestar's scratch folder only. Before the
+  build, Lodestar checks that it fits the way the owner uploads it.
+- Names: in gal/ids.toml (from 1016) and the layout (static, lead), not gal/leads.toml as WHY§1103 said, since that
+  file keys statics by a class name we do not take. A lead whose placement fails at start is noted, and never stops
+  EldenNet's start or the round.
+- The spirits' agreement counted offline is WHY§614's second, independent reading in the same run, if:
+  - the plain bytes come from the tape's own copies, not through the reader's code;
+  - the offline decoder is written apart from the reader and does not use the layout's offsets for the fields under
+    test: it finds the spirits in the manager's bytes by the near characters' handles and addresses, which the tape
+    holds from another root;
+  - it agrees on every look that has a spirit, and a summon and a dismissal were seen in the run (WHY§614's third).
+- Later (2026-12-06, K27): the account id's low half, the 32-bit account number, is zeroed wherever it is met after
+  the first match, with no value kept, and the report says whether one was found and at which look.
+
+### 1107. The wiki's pages can be read from here, sentence by sentence and without the readers' comments
+`2026-12-06` · FACT · `#lore` `#wiki` · refs: O209, Lore's message e95, docs/authoring/lore/primer/wiki/README.md
+- The wiki's host is allowed in this environment now. Lore's small script prints only the sentences of a page that
+  hold the words asked for and cuts off the readers' comments, so what it returns is the page's own text.
+- File F (twenty points the stage lines had left owed, about 41 page reads) was read that way. Files A to E were read
+  through search summaries, and are the weaker ground where they differ from F.
+- What goes into the repository from such a read is our own words, as before.
+
+### 1108. An `inside` text stays true after its holder's house or cause has ended
+`2026-12-06` · METHOD · `#lore` `#inside` · refs: Lore's message e95, sheet I2, docs/lore's reviews of I2
+- An oath or a service goes in the past ("you swore yourself to", "that has been your work"); what the holder still
+  is stays in the present.
+- A people's line that describes how they look to strangers loses that when it is written from inside.
+
+### 1109. A stage that forgets the Tarnished leaves out what the NPC remembers of them
+`2026-12-06` · DECIDED · `#memory` `#tracks` `#lore` · refs: MEM§4.1, MEM§7.1, MEM§7.5, O86, Lore's message e95
+- One NPC's last stage holds that they no longer know who the Tarnished is (Lore's tracks.md §19). Lore asked how
+  the engine keeps what their memory holds of the player from being told to them as their own from then on.
+- Decided: the stage carries a mark in its track's data. From that stage on, the conversation's memory of the
+  Tarnished (the journal, its facts, the keepsakes, the disposition and the lived version's lines about the player)
+  is left out of the prompt, and the disposition reads as at a first meeting.
+- Nothing is erased: the file keeps every memory, the pages show them as before, and forgetting stays the player's
+  act alone (MEM §9.5). What the conversation itself says stays in its own context.
+- Why not "tell it as something they cannot place": that hands the model the content and asks it not to know it,
+  which leaks (MEM §7.5) and is not positive grounding (O86, MEM §7.1). The stage's own line already says their
+  memory is failing, which gives the feeling without the content.
+- Built with that NPC's track (S14.1.c).
+
+### 1110. A low-level line that a late stage would make false is cured by wording, not by a version
+`2026-12-06` · METHOD · `#lore` `#audit` `#knowledge` · refs: KN5, Lore's message e98, sheet A1
+- KN5 keeps a line from reading a stage above its own level, so a line of level 0 or 1 cannot take a later version
+  for a late stage. It is worded to stay true at every stage instead.
+- The wording that serves is the perfect with "long" ("have long gathered", "has long barred"): it reads as still
+  going on at the start of the journey and stays true at its end. A bare perfect reads as finished at the start.
+- Where a sibling part tells the late state, the low line keeps only the place and the name.
+- Applied the same day to two lines of the world stages' own file, the Engine's (`castle_fallen`, `queen_fallen`):
+  "masterless" can go stale when the castle gains a new ruler late, so the line says its ruler is dead and the road
+  through it lies open; "kept to the great library" read as if she had left it, so it says "keeps". "Master" joins
+  the castle's topics, so the probes' screen still catches a reply that says the castle has lost its master
+  (feat/engine 4f89a2e).
+
+### 1111. The knowledge library was audited whole against every world stage, and one finding was wrong
+`2026-12-06` · FACT · `#lore` `#audit` · refs: Lore's message e98, sheet A1, WHY§1110
+- An independent reader checked all 319 library lines against every world stage: 14 firm findings of late truth,
+  one of level, and two pairs of lines at odds. 21 lines were reworded (sheet A1); levels, conditions, ids and ties
+  stayed as they were, and the per-character unlock goldens moved for 34 characters by those lines only.
+- One finding was wrong by the wiki's page (a castle is manned again once its festival ends), so an audit's findings
+  are checked against their source before they are acted on.
+
+### 1112. A capture's pace is set by what one guarded reading costs, not by what the plan would like to read
+`2026-12-06` · METHOD · `#lodestar` `#probe` · refs: WHY§370, WHY§1106, Lodestar's message 146
+- Round 29's tape measures the cost of a reading from each look's time. It reads its key objects at every look and
+  the rest in turn, as many as about 80 ms pay for, in two rings.
+- Each look writes which targets it read, so the offline work can tell an unchanged target from an unread one.
+
+### 1113. A capture under a cap keeps a share for what a pointer leads to later
+`2026-12-06` · METHOD · `#lodestar` `#probe` · refs: Lodestar's message 146, WHY§1106
+- Where a capture follows pointers under a cap, what stands in memory at the start takes every share, and the object
+  the game makes when the watched event begins gets none.
+- Keep a share of the same size for what a pointer leads to later. Found on the fake game before the round was sent.
+
+### 1114. An id taken out by a half learned from its whole can be met after the half was already read elsewhere
+`2026-12-06` · FACT · `#lodestar` `#privacy` · refs: WHY§1106, Lodestar's message 146
+- Found by the fake game's case, not by reasoning: with only the first turn held, the invented account id was met a
+  second and a half later, after its lower half had gone to the file from another object.
+- So the tape holds its first 30 seconds in memory (up to two minutes, until the player's object is read) and begins
+  again when the id is met; what is learned later is counted, and the tape's checker runs before anything reads it.
+
+### 1115. Round 29 sorts nothing while it runs; every comparison is made offline from the tape
+`2026-12-06` · DECIDED · `#lodestar` `#probe` · refs: O211, WHY§1106, WHY§1095 to §1099
+- Round 28 lost two comparisons to sides chosen at run time. The tape only captures, and every comparison is made
+  offline, as often as it takes. Decided by Lodestar under O211 and K27.
+
+### 1116. Round 29's README read: its nine points pass, with two additions before the owner's run
+`2026-12-06` · DECIDED · `#lodestar` `#probe` `#privacy` · refs: O211, WHY§1106, WHY§1112 to §1115
+- Read by the Engine session against round 28's README. Passed as built:
+  - the tape holds the character's numbers and the game's settings and counters, told in capitals with a way out
+    ("do not run this round, and tell me"), which O211's "values too" covers;
+  - it begins at the save's load, after about a minute; 512 MiB at most, lean from 384; 25 MiB volumes;
+  - the pace of WHY§1112, the wider roots, the shares of WHY§1113, the hold of WHY§1114 and the noise rule of K30;
+  - the fake game's leads unplaced, and plan 11 in en-proto's watch.hpp and the launcher's tasks.
+- Two additions:
+  - The README names the screen's size and the graphics options among "the game's own settings", so the owner knows
+    them before choosing.
+  - The text rule fails closed on other scripts: a run once found is zeroed on to its terminating zero character and
+    back to the one before, so a path or name in a script the rule does not know cannot survive beside it; and
+    Arabic, Hebrew, Thai and Devanagari join the scripts a run may start in.
+
+### 1117. The journey graph's first body: people met and the moments with them; places, stories and foes' names wait
+`2026-12-06` · DECIDED · `#pages` `#spoilers` `#graceui` · refs: O210, PAGES§4.6.4, S14.3.a, S14.3.b
+- What the store and the core hold today:
+  - places are FieldArea's place-name text ids, and no runtime name is read (DATA §3.1 gap 1);
+  - regions are empty until S2's place-to-region map;
+  - the bosses' name table is empty until S6 verifies its rows;
+  - persona stages carry prompt fields, never the authored, reviewed story lines PAGES §4.6.4 requires.
+- So the first body draws:
+  - the people met on the journey (SP4, SP5), each opening its `met` card;
+  - their talks with the Tarnished (ConversationEnded);
+  - the fights beside them (FoughtBeside);
+  - the deaths of theirs the Tarnished perceived (PersonaDied, `seen`, SP7);
+  - the great foes felled that the Tarnished saw fall (BossFightEnded won, `seen`), labelled without a name.
+- Each moment links to its people, and a fight beside someone links to the foe felled in it by the bar's name id.
+  A thread runs through the moments in play time. A moment with someone not met is left out.
+- Wait, and come with S14.3.a's seam: place nodes (by runtime name, grouped by region), story nodes (from authored
+  story lines), the foes' names, and the kinds rest and fell, which no event feeds yet (GraceRested is never emitted).
+  A kind with nothing behind it is not declared, so the legend names nothing absent.
+- No group is sent while regions are empty: nodes take their kind's direction (GraceUI's layout).
+
+### 1118. The journey graph gets a page of its own, Characters › Journey, because a master page's sections are its row's detail
+`2026-12-06` · DECIDED · `#pages` `#graceui` · refs: O210, PAGES§4.6.4, GraceUI:D215, GraceUI:D254, GraceUI:D361
+- Playthrough is a master page: its sections draw the chosen row's detail (GraceUI D215), so a graph block there
+  would show only after a row is chosen.
+- So the graph takes a page of its own, Characters › Journey, as GraceUI's demo page The year does:
+  - scoped and live;
+  - its first section the graph, its second the `met` Status card, which waits unshown until a person is chosen;
+  - Playthrough's table and detail stay beside it, one switch away, as the accessible view.
+- The graph's topic is a family keyed by journey (`journey.graph/<n>`), as the page's other topics are. GraceUI's lint
+  refused a family for a graph block. Asked of the Grace session (K39) and accepted for GraceUI 0.2.133 (GR18), with
+  the camera and focus reset when the scope changes.
+
+### 1119. The journey graph is read from the store only once a view watches it, then with the five-second refresh
+`2026-12-06` · METHOD · `#pages` `#store` `#perf` · refs: WHY§1117, MEM§8.7
+- A long journey's moments run to thousands of rows. Reading them every five seconds for every journey would cost
+  T9 and T6 for a page nobody opened.
+- So the store answers a new page query, `Graph`, for one journey only: the newest 3,000 moments, oldest first,
+  without text or audience. The SQL keeps a death or a foe felled only when `seen`, and en-overlay's moment_of checks
+  `seen` again.
+- The overlay asks once per journey, when a view first watches its graph. The DLL then reads it with each refresh
+  until the file closes.
+- The overlay checks a memory topic's 500 ms rate before building its body, not after, since the graph's body is large
+  to build.
+- The body keeps within GraceUI's node and byte limits by keeping the newest moments; GraceUI 0.2.133's body in parts
+  (GR18) replaces the cut once EldenNet pins it.
+- Later (2026-12-06): parts replace the cut (WHY§1120, engine 05a2ad5); the store's 3,000 newest moments stay the
+  read's limit.
+
+### 1120. A long journey's graph comes in parts by ten-hour stretch and run of 500 moments, the newest run in the topic
+`2026-12-06` · METHOD · `#pages` `#graceui` `#perf` · refs: WHY§1117, WHY§1119, GraceUI:D363, GraceUI:D364, GraceUI:D365,
+PAGES§4.6.4
+- GraceUI 0.2.133 (protocol 1.29) lets a graph's topic name its parts, each a member of a family of its own. The 4,096
+  nodes and 16,384 links count across all bodies, each body stays within 256 KiB, and links may cross bodies.
+- EldenNet keys a part by journey, ten-hour stretch of play time and run of 500 moments (`<journey>.<stretch>.<run>`).
+  A closed stretch's parts never change, so a view fetches each once. Only the newest stretch's last run, still
+  growing, rides in the topic with the people met. The exception is the oldest stretch once the store's read (its
+  newest 3,000 moments) or GraceUI's limits leave its first moments out: its runs then start later with each new
+  moment, and its parts are sent again. That costs a few parts per refresh on a very long journey, which is accepted.
+- Past 4,096 nodes or 64 parts the oldest moments are left out, never the newest. The thread and the fought-beside
+  links reckon across pieces, so a part's first moment links back to the one before it.
+- Measured on an invented journey of 120 hours, 60 people and 2,030 moments: the topic holds 239 nodes in 44 KB, and
+  11 parts of 30 to 37 KB each bring the whole to 2,090 nodes, 4,025 links and 407 KB. At 300 hours and 5,075 moments
+  the node limit leaves the oldest out (4,096 nodes in 24 bodies), though the store reads only the newest 3,000.
+- The page's family topic on a scoped page and its icons need 0.2.133, which an older registration refuses, so the
+  floor moves to 0.2.133 with it and the page data's minor to 29 (engine 05a2ad5).
+
+### 1121. The journey graph becomes detached chains with rows of steps (O212): what the data and GraceUI each change
+`2026-12-06` · DECIDED · `#pages` `#graceui` `#spoilers` · refs: O212, O210, WHY§1117, WHY§1120, PAGES§4.6.4
+- The owner saw an invented 25-hour journey drawn and found it an unreadable cluster. The cause is in the data: every
+  moment linked to its person and threaded to the moment before it, so ten people and a hundred moments drew a web.
+- O212 keeps O210's nodes and time axis and changes the links. One chain per person met and one of the great foes
+  felled. A chain's steps are linked in order, and between chains only a fight beside someone to the foe felled in it
+  (and later a quest step to a person its line names). The thread and the person-to-moment links go.
+- EldenNet's half: each step carries its chain and its order; runs of talks in a chain fold into one step with each
+  talk listed; the parts by stretch stay, since links may cross bodies (GraceUI D364). What was built for S14.3.b (the
+  page, the parts, the store's read) stays the base.
+- GraceUI's half, asked of the Grace session: the chains' layout in 3D, the rows below (numbered steps with their
+  descriptions, fitting the width, one step lit at a time, as Skyrizz's Workflow page shows a workflow), a row's click
+  framing its chain, and quoted text in a step. Its protocol is Grace's to propose; EldenNet builds to it.
+- The quoted subtitles wait for two things: our authored stage lines in the chains (S14.1), and a map of each step's
+  lines by id, read at run time from the player's install (S14.3.a's seam). They show only after the player met the NPC
+  while that step was active, which is the stage-seen rule of SP1 applied to every meeting, not only the last.
+
+### 1122. The journey's steps: a captured picture and a title, details on a click, the quoted subtitles bounded (O213)
+`2026-12-06` · DECIDED · `#pages` `#graceui` `#privacy` `#spoilers` · refs: O213, O212, O211, WHY§1121, PAGES§4.6.4
+- O213 narrows O212's rows: a step shows only its picture and its title, in the view and in its row. Its details open
+  on a click: a talk's conversation and the memories the NPC kept from it, a folded run's talks, and a quest step's line
+  for the player and its quoted subtitles.
+- The details are fetched on the click, not carried in the graph's body. The conversation and the memories already
+  have private topics (History › Conversations, History › Memories). Whether a step names one of those topics or its
+  own is to settle with the Grace session. Either way the graph's body stays small.
+- Pictures are captured in game. Only grace-host holds Present, so the capture is GraceUI's service. EldenNet asks for
+  one when a moment is recorded or a stage is seen, and stores it in its own folder for the journey.
+  - The copy is taken before GraceUI's overlay draws. The present thread never waits on it.
+  - The files live under a size limit per journey, the oldest giving way.
+  - They are left out of every log, report and bug report, and deleted with the journey's forget.
+  - Whether the Steam overlay's toasts can reach a capture is asked of Grace (K47).
+- The model renders wait until after alpha (S17.3.i). They would need the devkit to read models and textures from the
+  player's install and to keep their images on the PC, which its limits (O74, O75) do not allow today. That will be a
+  decision of its own then.
+- The quoted subtitles: Lore's e102 cut the map's work three ways:
+  - DataPiler holds each NPC's talk ids by talk state with their guard flags, on the owner's PC;
+  - Lore holds the table, stage by stage;
+  - the engine holds the format, the reader and the lint.
+  Lore's two rules: a group whose guards do not settle its stage is never quoted; a line guarded by another road's flag
+  is quoted only if that guard held at the meeting. If Lodestar's tape shows the id of a subtitle as the game shows it,
+  a step quotes exactly the lines seen, with the table as the bound. That is safer, and it is preferred.
+- A quest step's description is Lore's new line for the player (as seen, third person, past tense). The `self` line,
+  written to the NPC, may hold what the NPC keeps back, so it is never shown (SP2).
+
+### 1123. The lines for the player become a chain's quest steps: which stages are steps, where ends go, and the titles
+`2026-12-06` · METHOD · `#pages` `#lore` `#spoilers` · refs: O213, O212, WHY§1122, tracks.md §20
+- Lore's first batch of lines for the player (tracks.md §20, docs/lore 83e6a27) proposed four rules for the chains.
+  They are taken as the engine's for S14.3.d.
+- A stage that shows the player nothing of its own has no line and is no step. A stage with no `self` line may still
+  have one. A base stage's line is the first meeting's, shown in the details of the chain's head (the person node).
+- An end: when it is a death the player perceived, it is the chain's "fell" step (SP7), and that step's details carry
+  the end's line, so the end is not drawn twice. Any other end (a body found, a change of shape) is a stage step, shown
+  once the stage is seen.
+- Titles: a stage step's title is Lore's (two to four words, holding no more than its line), not one made from the
+  stage's id. A title may recur across chains ("The end"), since a chain bears its person's name.
+- A line holds only if the player met the character while that stage was the one shown. Where a stage needs more (a
+  stage that opens on one answer), the track's stage carries the condition, not the line.
+
+### 1124. A line for the player fails in three ways a `self` line does not, each checked by name
+`2026-12-06` · METHOD · `#lore` `#journey` `#spoilers` · refs: O213, WHY§1123, tracks.md §20 · from Lore's e107
+- From the second reading of Lore's lines for the player (tracks.md §20, all 34 chains, 190 lines; docs/lore 89fe452).
+  44 points in the 190 were of these three kinds or of titles, all taken but two that stand on the wiki's word.
+- A clause only some players saw: a helper who may or may not have been called, an answer given one way, a telling
+  that comes at a later visit. The line keeps only what every player who met the character at that stage was shown, or
+  the stage carries the condition (WHY§1123).
+- The character's own thought carried over as if shown: a plan, a reason, a reading of what went wrong, who shut a
+  door the player only heard shut. Writing from the `self` line invites it, so the second reader is given both lines
+  side by side and asked what crossed over.
+- Present tense left over from the `self` line. A line for the player is past tense, as seen.
+
+### 1125. A chain's head is a spoiler surface of its own: it bears the name the player has been given so far
+`2026-12-06` · METHOD · `#journey` `#spoilers` `#names` · refs: O212, SP2, SP3, WHY§945, tracks.md §20 notes · from
+Lore's e106 and e107
+- On the Journey page the lines under a chain can each be safe while the name over them is not. A character who gives
+  the player another name at the first meeting would be unmasked by a chain headed with her own name before the stage
+  that reveals it (the second reader's main finding).
+- So a chain's head follows the name the player has been given so far, as a held-back name does in a prompt, and
+  changes at the stage that gives the true one.
+- The engine's builder already holds to it: a chain's title is its person node's label, the persona's first-meeting
+  name (`display_name_fallback`, SP3's pre-reveal fallback), which for that character is the name she gave. It never
+  changes early. Changing it at the revealing stage is a later refinement, kept with S14.3.d.
+
+### 1126. The journey's chains, step details and pictures as GraceUI settles them: protocol 1.30, ABI 1.17, protocol 1.31
+`2026-12-06` · DECIDED · `#graceui` `#pages` `#journey` `#privacy` · refs: O212, O213, WHY§1121, WHY§1122, GraceUI
+proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
+- Grace's design reply (GR25; proposal 0021 on GraceUI's design/chains) accepts the engine's shape for the chains with
+  four changes, taken:
+  - `chains` may sit in any body, at most 256 across the bodies. EldenNet sends them in the topic's own body.
+  - A chain's `kind` is one of the graph's node kinds, which gives its tone, icon and legend entry. The foes' chain
+    takes the `boss` kind, so no new kind is declared.
+  - A node names its `chain` and nothing more. No description, member list or quotations ride in the body: a step is
+    its picture and its title (O213), and the rest is fetched on the click.
+  - A step's details are its node's `detail`, a member of the graph's one detail family, which protocol 1.30 lets be
+    private (GraceUI D274). So the family becomes a step family of EldenNet's own, private. It holds a person's card
+    (their chain's title and head open it), a talk with the memories the NPC kept from it, and a folded run with its
+    talks; later, a quest step with its line and quotations. The view knows nothing of History's topics.
+- The view (both views): strands on a helix about the play-time axis in the order of their first step, each a line in
+  its kind's tone; the links between chains faint until a step of either is hovered or chosen. The rows sit in the graph
+  block below the view, one per chain, its steps numbered, wrapped, never scrolled sideways. A chain's title frames its
+  chain with one jump on the player's press, the others falling back to 35 %, within O210 and invariant 14. In game a
+  row past 64 steps shows its last 64. GraceUI 0.2.135, protocol 1.30; EldenNet's page data moves to minor 30 with it.
+- Pictures: a capture service of grace-host's (ABI 1.17, GraceUI 0.2.136), taken at the start of GraceUI's Present
+  detour before any overlay it knows of draws, encoded on GraceUI's thread. The store is GraceUI's own
+  (`user\pictures\<mod id>\`), not EldenNet's folder as K47 asked: GraceUI writes, serves and forgets there alone,
+  256 MiB a mod, with a Pictures switch per mod, on by default. A capture after a later hook in front of GraceUI's
+  answers `overlaid` and keeps nothing (the Steam overlay's toasts). EldenNet keys a picture by journey (`j3.s41`),
+  forgets a journey's by its prefix, and names the key as a node's `image` at protocol 1.31 (0.2.137). G47 is the
+  in-game batch: 210 thumbnails of 96 pixels in one texture, uploaded when the page opens.
+- EldenNet's capture needs ABI 1.17, so its vendored headers move from 0.2.126's (ABI 1.15) to 0.2.136's then, taking
+  the desktop's windows' entries (ABI 1.16) without using them.
+
+### 1127. The roadmap's check reads GraceUI's local checkout: move it with the pin, and push only on the checks' exit codes
+`2026-12-06` · METHOD · `#tools` `#roadmap` `#graceui` · refs: S11.2.dw, WHY§1120
+- `tools/roadmap/build.py` resolves a `GraceUI:Dn` reference against the GraceUI checkout beside EldenNet's. Pinning a
+  GraceUI version adds references to its new decisions, so the checkout must be fast-forwarded to the pinned commit
+  before the page is rebuilt; at the old commit the check fails on each new reference.
+- On S11.2.dw the check failed for that reason. The commit and push ran anyway, because the command joined them to the
+  checks with `;`, and the next commit rebuilt the page (c0f3b74). It was the second time after 345ac0a. The push
+  now runs only after `&&` on both checks' exit codes.
+
+### 1128. The step family's members: three shapes in one family, and a person's card only where its key fits
+`2026-12-06` · DECIDED · `#pages` `#journey` `#graceui` · refs: S14.3.c, WHY§1126, GraceUI:D368
+- A graph has one detail family (GraceUI D368), so a chain's and a person's `detail` must name members of the same
+  family as a step's. EldenNet's `journey.step` therefore holds members of different shapes: a person's card
+  (`<journey>.p.<persona>`, the Status card's fields), a step (`<journey>.e.<moment>`, its card) and, for talks, the
+  talks, the words said in them and the memories kept from them. The Journey page binds one block to each field, and a
+  member without that field leaves the block to its neutral `empty` words (SP5). Grace confirmed the shape in GR28;
+  the topics fixture holds one member of each (a person's card, a talk, a step that is no talk).
+- A member is asked as `journey.step/<key>`, a topic's name, within 64 bytes, and GraceUI accepts a node's `detail` of
+  up to 64. A persona's id may be 62 long, so a person's card key may pass the 51 bytes that fit: that person and their
+  chain then carry no `detail`, and open nothing, rather than name a member no view can ask for. A step's key is at
+  most 28 bytes and always fits.
+- The thread link went with the chains: a chain's order is its strand (D368), so the graph declares `with` alone, which
+  ties a fight beside someone to the foe felled in it.
+
+### 1129. The journey's pictures on EldenNet's side: GraceUI's switch is the one off switch, a count per journey that stops at its limit, the whole frame first
+`2026-12-06` · DECIDED · `#journey` `#graceui` `#pictures` `#privacy` · refs: S14.3.e, O213, WHY§1122, WHY§1126, GraceUI:D369
+- **One off switch.** O213 asks for captures on by default, with a setting to turn them off and a size limit per
+  journey. GraceUI 0.2.136 gives the player a Pictures switch for each mod on GraceUI › Installed mods (D369), and a
+  capture taken while it is off ends `off`. A second switch of EldenNet's would give one choice two homes (GraceUI's
+  invariant 12), so GraceUI's switch is the setting to turn them off, and the Journey page's help names it. EldenNet's
+  own setting is the limit alone.
+- **The limit counts pictures per journey, and stops there.** GraceUI tells a picture's size in pixels, not in bytes,
+  so the limit is a count (a picture of 512 pixels at most and its thumbnail come to roughly a tenth of a MiB, which
+  the setting's words give as a guide). At the limit the journey takes no more captures, and its later steps show
+  their kind's icon. The other way, the oldest giving way, would take the first meetings' pictures from a long
+  journey, the steps its graph is most about, and would need each picture forgotten by its own key, where GraceUI's
+  forget works by prefix (`j3.s41` is a prefix of `j3.s410`). The roadmap's earlier "the oldest giving way" is
+  replaced by this.
+- **Which moments.** A capture is asked when a moment is recorded that the Journey would draw: a talk ended, a fight
+  beside, a death seen, of a person met on that journey, and a great foe felled. The key is `j<journey>.s<moment>`.
+  A journey's pictures are forgotten together by the prefix `j<journey>.` (which no other journey's keys share) with
+  the journey's forget. Every talk is captured, though a run of talks folds into one step later: whether a talk
+  folds is known only once the run ends.
+- **What EldenNet keeps.** GraceUI keeps the files and offers no listing, so the playthrough's store records each
+  picture taken (the moment, its size), for the count and, at protocol 1.31, for naming a node's `image` only where
+  a picture exists. The record holds no pixels and no path, and goes with its event: a journey's forget, an NPC's
+  forget and a rollback delete it as they delete the event. GraceUI forgets by prefix, and one key may be another's
+  prefix, so only a journey's pictures are forgotten as files (by `j<journey>.`); a picture whose record went with an
+  NPC's forget or a rollback stays a file in GraceUI's store, named by nothing and never shown, until its journey is
+  forgotten.
+- **The whole frame first.** The engine has no NPC's box on the screen yet, so captures take the whole frame; a crop
+  around the NPC waits for one, clamped to a sixteenth of the frame or more and inside it, as D369 asks.
+- Later (2026-12-07, Grace's GR31a): a mod has three captures waiting at most, so a burst of events meets
+  GRACEUI_BUSY at once; that moment's picture is dropped, never asked again, since a retry would capture a later frame.
+  GR31 confirmed that a node should name `image` only once its capture ended `ok`, which the store's record gives.
+
+### 1130. The journey's pictures built: asked at the store's hand-off, recorded through the core, counted with what waits
+`2026-12-07` · METHOD · `#journey` `#graceui` `#pictures` `#privacy` · refs: S14.3.e, WHY§1129, GraceUI:D369
+- **Where a capture is asked.** In the DLL on T6, after each step of the core and before its store requests go: each
+  `db::Append` is read through the graph's own rule (en-overlay's `moment_of`), so the moments that ask a picture are
+  the ones the Journey draws. The event's id is the store path's, set before the request goes, so the key
+  `j<journey>.s<event>` names the row the store will hold.
+- **Fresh moments only.** The store path holds events while the file opens or the rollback choice waits, and sends them
+  later; a capture then would stand for a later frame. A moment asks a picture only while its play time is within 3 s of
+  the newest snapshot's.
+- **The count.** The store's count as the memory pages last read it (every 5 s while the file is open), with the
+  captures waiting and those taken since that read; a journey whose count is unread asks nothing. A read that missed a
+  record still on its way lets a journey pass its limit by the few pictures of one read's interval at most, and the
+  next read puts it right.
+- **Recorded through the core.** A picture taken goes back to the core as `CoreInput::Picture`, and the core's store
+  path sends `db::PutPicture`, since the core alone writes the store (MEM §9.5's rule for the forget too); it sends
+  none for any journey but the open one.
+- **The setting.** `journey.pictures`, 10 to 2000, 300 by default (about 30 MiB), in a Pictures section of the Journey
+  page, at once, set at this PC alone (sensitive, as `debug.record_sessions` is: what is written to this PC's disk). The
+  section names GraceUI's switch on its Installed mods page. The pages' numbers were written to `settings.toml` as
+  floating-point numbers, which a whole-number key refuses; a whole number is now written as an integer, which the
+  number keys (`range.*`) read alike.
+- **Forget.** A journey's forget deletes its pictures by its prefix when the core sends the store's forget (`db::Forget`
+  with no persona). A journey forgotten while GraceUI is absent leaves its files unnamed and unshown, as an NPC's forget
+  and a rollback leave theirs (WHY§1129).
+
+### 1131. Two clang-cl failures found once the Windows suites ran here: an address cast outside en-gal's sys, and a race in the fake game's hub
+`2026-12-07` · FACT · `#build` `#windows` `#tests` · refs: S11.2.dx, ARCH§2.4
+- `eldennet_dll_checks`, which only the clang-cl build runs, has refused `win/overlay.cpp` since 2026-12-05 (Grace's ABI
+  review): its lookup of GraceUI's folder cast the table's `connect` with `reinterpret_cast` for `GetModuleHandleExW`.
+  ARCH §2.4 keeps such casts in en-gal's sys; `module_path` and `address_of_function` there now make it, and the DLL
+  holds none again.
+- `fakegame.register-fault` passed in one run and failed in the next. The hub took any registration as the game's own
+  while a flag set by the game's main thread was up, so EldenNet's self-test, registering from its own thread at that
+  moment, was never faulted. The flag is now the registering thread's own (`thread_local`).
+- The GCC build runs neither check, so a milestone needs all three toolchains' full runs.
+
+### 1132. A step names its picture from the store's record, its first moment that has one; the floor at 0.2.137
+`2026-12-07` · METHOD · `#journey` `#graceui` `#pictures` · refs: S14.3.e, WHY§1129, WHY§1130, GraceUI:D370, GraceUI:D371
+- **What names a picture.** The memory pages' read of a journey's graph sets each moment's `pictured` from the store's
+  recorded pictures (`PageRows::pictured`), and the store records one only after its capture ended `ok` (WHY§1130), so
+  a step names only a key GraceUI took, as D370 asks. A step names the key of its first moment that has a picture, so a
+  run of talks whose first capture ended otherwise shows a later talk's; a person's node wears none. The step's card is
+  the same with or without it.
+- **The floor moves to 0.2.137.** The page data is built to its floor's minor, now 31, and GraceUI refuses page data of
+  a newer minor (D264), so a node's `image` needs 0.2.137 and the floor moves with it, as at 0.2.133 and 0.2.135.
+  `graceui.h` is unchanged since 0.2.136 (ABI 1.17); `graceui_test.h` is 0.2.137's (the menu's picture counters, D371).
+  The page lint's pins (its `build.py` and `protocol.toml`) and the launcher's manifest fixture, written again by
+  0.2.137's own `manifest.py`, move with the commit.
+- **A part already closed.** A moment asks a picture only within 3 s of play, so it is nearly always in the open run;
+  one at the end of a run that closes meanwhile changes that part's body once, which a view watching it receives as
+  any change (GraceUI D308's rule for parts).
+- **Not taken:** 0.2.137's quotation block (D372), which EldenNet has no page for yet.
+
+### 1133. Vision designed on OmniSight's logic: a job of its own whose kept descriptions the prompts read; the groundwork now, the build within alpha
+`2026-12-07` · DECIDED · `#vision` `#llm` `#privacy` `#spoilers` · refs: O214, O88, O181, S14.1.o, S15.1.e, SN08§8
+- **Why groundwork now and the build later costs least.** Three things under way now would otherwise be done twice:
+  X1's choice of models (image input weighed), the prompt's whole review and its re-measure after M2 (a block for what
+  is seen measured once, in the round the owner runs anyway), and GraceUI's picture service while it is fresh (a
+  picture's bytes for the mod). The live uses need what is not here yet: a conversation in the real game, X3's latency
+  and an NPC's box on the screen.
+- **What is taken from OmniSight** (Skyrizz's static reading of SkyrimNet's DLL and base prompts at Beta25, whose
+  capture changed in Beta26; EldenNet's SN01, SN03, SN05 and SN08 §8): the slot, a describe call per kind, one kept
+  description per identity with a content hash, the page's lock, edit, refresh and delete, and the two routes into the
+  prompt (the scene shared by every NPC, an appearance for the speaker and the one addressed). Not taken: its prompts,
+  a key as the only way in, items rendered on a transparent ground (the devkit's renders, after alpha), the nude
+  branch, a debug line that logs a picture.
+- **The research's verdict reversed** (SN00 row 44, "Drop: cost and latency; would need renderer capture"): GraceUI's
+  D369 is the renderer capture that row lacked, a description made once and kept answers the cost, and the latency
+  stays off a reply's path, since a reply never waits for vision.
+- **Spoilers.** A model that knows the game may name what it sees or tell its story: descriptions are visual only, the
+  model is given no name, and one holding a name EldenNet knows or a spoiler term is asked again once, then dropped;
+  names keep coming from EldenNet's own facts (O86).
+- **Privacy.** The player's provider, asked once before the first picture goes to a cloud one (O214 (b)); the frame is
+  GraceUI's, taken before other overlays draw; no picture or description in a log or a report (PV1 to PV8).
+
+### 1134. The menus scenario's loading-screen check failed once in the boot span: a look between two of the first load's frames sees a rise
+`2026-12-07` · FACT · `#tests` `#windows` `#reader` · refs: S11.2.dy, WHY§1131
+- clang-cl's full run at engine 1b7b5fe (the GraceUI 0.2.137 pin, which touches no reader code) failed
+  `fakegame.launcher-eldennet-read-menus` on "the reader on the count of loading screens": span 0 rose by one beside
+  the two travels' rises; the same scenario had passed at ca43d0a and passed again on a re-run.
+- The fake game's first load, as after the death, counts its loading screens a frame at a time, so the reader's look
+  between two of its frames may see a rise of one. The check left the death's span out of the rises but not the boot
+  span; it now leaves both out (engine 6c01652), and the travels' two rises are still required.
+
+### 1135. A picture travels as a message part, refused off the vision slot by en-llm itself, and never kept in Payloads
+`2026-12-07` · DECIDED · `#llm` `#vision` `#privacy` · refs: S14.1.o, O214, O183, WHY§1133
+- Proposal 0011 §4 item 5 built (engine 9f302b8, feat/vision and feat/engine): en-proto's `Part` may be a picture (its JPEG or PNG
+  bytes; its text empty, never marked), so a picture keeps its place among a message's text and crosses the core's
+  thread and the recordings as any part does (base64 under `image` in its JSON form, a codec of our own). en-llm sends
+  it as OpenAI's `image_url` part with a data URL, which every flavour's chat endpoint takes, and a message holding one
+  always goes as parts, whatever the provider's cache marks.
+- Rejected: a picture beside the messages (a field of the request), which loses its place in the text and needs a
+  second path through the body; and a link to a picture, which would have a provider fetch from the player's PC.
+- The rule that the dialogue model never sees a picture (0011 §1) is held in en-llm rather than left to callers: a
+  picture only in a user message of a request named on `vision`, JPEG or PNG, at most four of at most 4 MiB each; the
+  service refuses anything else as Invalid and the client throws, so the `chat` tool keeps it too. AI › Payloads (O183)
+  keeps such a body with each picture's data replaced by its type and size (0011 §3.9). The decision hash mixes a
+  picture's bytes and hashes a part without one as before.
+- `vision` stays a reserved slot, falling through to dialogue's models and budget until S15.1.e gives it its own, and
+  the prompt's token estimate counts no picture: the vision job's budget meets both when it is built.
+
+### 1136. A quest step stands before the meeting it was seen at, from the stage that meeting recorded, and takes its picture
+`2026-12-07` · DECIDED · `#journey` `#pages` `#content` `#spoilers` · refs: S14.3.d, O213, O212, WHY§1126, WHY§1129, PAGES§4.6.4
+- A stage's line for the player and its title are `journey` and `journey_title` on `[[stages]]` (at most 48 and 5
+  words, both or neither), as proposed to the Lore session. Neither is in `resolved()`, so no prompt reads them; PL5's
+  banned words check them as the other stage text. A stage with a line shows something of its own, so it is never
+  active on an Unknown `when`, and its line can never appear early.
+- The step is made when the graph is read, never stored. Each meeting already records the NPC's stage
+  (`ConversationEnded` and `NativeTalkEnded`), so a quest step is put before the first meeting, by MEM's rule (a talk
+  with a line of theirs; a talk in the game's own dialogue always), for each person and stage that has a line. Native
+  talks join the store's read of moments for this alone, are dropped once read, and ask no capture.
+- Rejected: steps from `StageChanged`, which would show a stage the Tarnished never met the NPC in (O213: "as seen");
+  and stored quest steps, which would need a forget and a migration of their own.
+- Its node is `q/<event>` with the detail key `<journey>.q.<event>`, apart from the talk at the same event (`e/`). It
+  takes the meeting's picture, which that talk then no longer wears, so a picture is never shown twice. It ends a run
+  of talks, so the talks at its stage follow it as a step of their own.
+- A base stage's line is no step (WHY§1123): it is the first meeting's, an item of the person's card (First meeting)
+  once they were met at that stage, and its meeting keeps its picture. Its title is kept, both or neither as on every
+  stage, and unused for now (Lore's e110 asked; refusing it would make the base stage a rule of its own).
+- Edge: the store reads a journey's newest 3,000 moments, so a stage first met before them stands at the oldest
+  meeting at that stage still read, which is still a meeting while the stage was current. If that meeting lies in a
+  closed part a view already holds, the step shows there only once the view reads that part again.
+- Later (2026-12-07, WHY§1138): the rejection of steps from `StageChanged` is narrowed. A stage marked `journey_on =
+  "event"` stands at its change, but only where its `when` reads the Tarnished's own act or a scene they are in, which
+  is still "as seen"; every other stage keeps the meeting (or, with `seen`, a sighting).
+
+### 1137. The NPC's crop waits on the field of view: a box on the screen rests on `view.fov`, still a lead
+`2026-12-07` · DECIDED · `#journey` `#pictures` `#camera` `#method` · refs: S14.3.e, WHY§960, WHY§812, O48, proposal 0011 §3.4
+- What the crop needs is in hand but one part: GraceUI takes a crop in fractions of the frame (at least a sixteenth a
+  side); the camera's view and matrix are confirmed (WHY§960); a persona's position is its tracker's in augur's world
+  model, found by its index; and en-overlay's `project` already maps a point to the screen for the barks.
+- The one part missing is `view.fov`, still a lead (WHY§960): its range holds, but nothing has given its meaning or
+  told whether it is vertical. Both the box's size and its centre rest on it, so a wrong reading would cut the NPC out
+  of their own picture, which is worse than the whole frame. The barks rest on the same reading, but a label off by a
+  little is moved again at the next frame, where a picture is kept.
+- So no crop is built on the lead (O48): the pictures take the whole frame until Lodestar's check of round 26 or S1's
+  label over a head gives the field of view's meaning (asked in K73). The crop is then a small change: the box of a
+  persona's feet and a standing height, padded, clamped to GraceUI's sixteenth, and the whole frame when the centre is
+  off the screen.
+- Later (2026-12-07, Lodestar's 150): still a lead. In rounds 26 and 27 it stayed in a field of view's range in every
+  look; round 27 counted 12 changes, 11 of them while riding, so it likely widens at a gallop and rests on foot, but
+  its axis and unit are unknown, and 0x54 beside it is not the aspect. Lodestar's task (b) for a round after 29 turns
+  the camera until a still NPC leaves the picture by the side and by the top, set against `on_screen` and the
+  confirmed matrix; it settles the axis with confirmed fields alone (asked in K74). On bodies: a character killed while
+  loaded stays the same character with its dead bit set, but whether a body a quest leaves is one is not yet known.
+
+### 1138. A quest step can stand at a sighting or at a stage change the Tarnished made, and a death at a stage can carry its line
+`2026-12-07` · DECIDED · `#journey` `#pages` `#content` `#spoilers` · refs: S14.3.d, O213, WHY§1136, WHY§1137, NPC§3.1, PAGES§4.6.4, MEM§1.1
+- Lore's rows held some ends and stages that no talk shows: a death the Tarnished saw, a stage shown by sight (a
+  tower door, a long sleep), a scene of the Tarnished's own, and a body found. Proposed in K72, accepted with a fourth
+  kind in Lore's e111, built at engine 5c73917 (feat/vision).
+- `journey_on = "seen"`: the step stands at the first sighting while the stage is current (PersonaSeen: within 10 m for
+  2 s), or at a meeting if one comes first. A sighting re-arms only beyond 30 m or after a load, so a stage that turns
+  current while the Tarnished stands near waits for the next. The default stays the meeting: a talk stage's line
+  holds what was said, and a sighting would run ahead of the talk.
+- `journey_on = "event"`: the step stands at the first change into the stage recorded in play. Lore's rule, held in
+  review because the engine cannot read what a `when` means: such a stage's `when` reads only an act of the
+  Tarnished's own or a scene they are in, never a flag set out of their sight. None stands for a stage already current
+  at the journey's first flag frame (no StageChanged is made before it).
+- `journey_fell` (no title): the line on the chain's fell step, shown only for a death the Tarnished perceived (SP7)
+  and never a step of its own. The dead bit and the flags are read apart, so a stage the game moves on the death can
+  be current a moment before the dead bit rises: the fell line is the recorded stage's or, when it has none and the
+  move into it came within 10 s before the death, the line of the stage it moved from. Rejected: recording the stage
+  of the step before (it would miss a flag read after the dead bit) and a window on both sides at write time (it
+  would need the future).
+- What the store gives: PersonaDied and PersonaSeen record the persona's stage; the moments add every StageChanged of
+  a persona and the first PersonaSeen per persona and recorded stage, by `min(id)` grouped in one pass (ids follow
+  play time in a journey, a rollback included). An older PersonaSeen with no stage stands no step.
+- Pictures (O213: taken when its step happens): a sighting or a change asks one only when its stage's step stands
+  there, once a session for each, whatever GraceUI answers. A later session's first sighting at the same stage takes
+  one more that no step shows, within the journey's limit; checking the store at each sighting was rejected as a read
+  on the core's thread for a picture.
+- Bodies found (kind 3) wait on Lodestar's run: a body is perceived only if it is the character itself, readable by
+  its handle (WHY§1137's Later line).

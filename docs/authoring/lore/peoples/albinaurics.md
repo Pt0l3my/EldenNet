@@ -38,3 +38,7 @@ For `knowledge/lore/peoples/albinaurics.toml` (B9). Rests on the primer's `peopl
   village and by whose order (the characters' own matter); the tree's state now (level 3).
 - **Test questions:** where the haven is; who raised it; how to get there.
 - **Lexicon:** none.
+
+- **Later (2026-12-06, sheet I2):** the four texts have their `inside`, for the albinaurics with a profile; their
+  ties come with their drafts. The younger kind's line from inside leaves out how their heads look. The archer
+  may speak of the haven on her own road before the library line opens: that is for her stage lines.

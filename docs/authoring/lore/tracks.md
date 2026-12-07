@@ -635,7 +635,7 @@ before. Roderika's lines beside the smith are in §11.
 | Hewg | `task_named` | the first great foe fallen | 1 | `self`, `since` | "You have a charge from Queen Marika: to forge a weapon that can kill a god. It is your life's aim." |
 | Hewg | `task_named` | the same, until the capital is in ash | 1 | `self`, `during` | "This Tarnished has brought down a great foe, and you will smith for them for as long as they pursue the end you work for." |
 | Hewg | `unbound` | the great tree set alight | 3 | `self`, `during` | "The Erdtree burns, and the hall with it. You know you are no longer bound here, and what staying means. You have no wish for freedom: you mean to end your days at your forge." |
-| Hewg | `forgetting` | the capital in ash | 3 | `self`, `since` | "The hall has changed, and you do not understand how, nor why the girl in the hall grieves. You suspect your memory is failing you. You go on smithing." |
+| Hewg | `forgetting` | the capital in ash | 3 | `self`, `since` | "The hall has changed, and you do not understand how, nor why a girl in the hall grieves. You no longer know who this Tarnished is. You suspect your memory is failing you. You go on smithing." |
 | Enia | `second_rune` | two Great Runes held | 2 | `self`, `during` | "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek the queen." |
 | Enia | `refused` | the tree's thorns have turned the Tarnished away | 2 | `self`, `during` | "The Erdtree has refused this Tarnished. The Fingers are still: they consult the Greater Will, and as you read them no guidance will come again for a very long time." |
 | Enia | `waiting` | the great tree set alight | 3 | `self`, `during` | "The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends." |
@@ -672,3 +672,632 @@ Tarnished is a segment of its own that closes when his memory goes. His `unbound
 warned (that comes through the Tarnished), and the girl is "in the hall", not beside him. Enia's `second_rune`
 is plainer and further from her speech, and `refused` is level 2, as the library's own line on the still Fingers
 is. Jar Bairn has a `raided` stage for the time the knight lies hurt, so that `keeper_come` closes at the attack.
+
+## 17. The royal house's smith and the hunter: Iji and Yura (drafted 2026-12-06)
+
+From the wiki check (`primer/wiki/A-royal-house-and-first-road.md`: iji, yura). Stages are proposals, aliases
+leads with no number, rules as before. The lady is "your lady" in Iji's lines (rule 8), as in Blaidd's.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Iji | `sent_by_wolf` | told that Blaidd sent the Tarnished | 1 | `self`, `since` | "The half-wolf Blaidd sent this Tarnished to you, and for his sake you have more to sell them." |
+| Iji | `in_service` | the Tarnished serves his lady | 2 | `self`, `since` | "This Tarnished has entered your lady's service, and you no longer hide from them that you are her war counsellor, one of her three." |
+| Iji | `wolf_gaoled` | he has shut Blaidd in the gaol | 3 | `self`, `during` | "You have shut the half-wolf Blaidd in a gaol: you fear what he is." |
+| Iji | `wolf_freed` | told that the Tarnished let Blaidd out | 3 | `self`, `during` | "This Tarnished has told you that they let Blaidd out of the gaol. You are shaken: you count the gaoling a bad mistake of your own, and you mean to go after him and hope to be forgiven." |
+| Iji | `told_of_death` | told that Blaidd is dead | 3 | `self`, `during` | "This Tarnished has brought you word that Blaidd is dead." |
+| Yura | `dragon_dead` | the lake's dragon killed, while he is still under the overpass | 1 | `self`, `during` | "The dragon of the lake is dead by this Tarnished's hand, and you respect them for it. You are ready to tell them of a church of dragon communion." |
+| Yura | `after_gully` | the invader has come by the river | 1 | `self`, `during` | "A Bloody Finger set on this Tarnished in the river gully. Hunting their kind is your business." |
+| Yura | `at_gate` | the fight at the academy's gate won | 1 | `self`, `during` | "This Tarnished came into your fight at the academy's gate and helped you bring down one of the Bloody Fingers you hunt. You owe them thanks." |
+| Yura | `dying` | he lies in the church on the plateau | 2 | `self`, `during` | "You lie dying in a church on the Altus Plateau. The one you hunted was more than your match, and you mean this Tarnished to have your sword." |
+| Yura's body | `taken` | the body stands on the Mountaintops | 3 | `self`, `during` | "You are not the hunter whose body this is: he died, and gave it up to you. Your name is Shabriri. You urge this Tarnished to seek the Three Fingers beneath the capital, take the flame of frenzy from them, and be its lord." |
+
+Notes on these.
+
+- **Rule 6 for Iji.** His place as his lady's war counsellor opens once, at `in_service`; before it he is the
+  smith by the road, and `sent_by_wolf` says nothing of whom the two serve. What exactly he fears in Blaidd is
+  Blaidd's own secret (§4, §9): Iji's line says only that he fears it, not for whom. The two gaol stages are
+  level 3, as Blaidd's own `imprisoned` is, and `wolf_freed` opens when Iji is told, not when it happens.
+- **Rule 5 for Iji's end and Yura's.** Iji does not know what comes for him after the news; `told_of_death` holds
+  the news and nothing else. Yura's `dying` does not say who cut him down or that she is near: the research did
+  not return what he says of her, and her coming is a trap sprung on the Tarnished. That he is dying there
+  rests on one page and on comments. `dragon_dead` closes when he leaves the overpass: the talk is lost then.
+- **The voice in Yura's body is another speaker.** `taken` is written in case the Engine's track keeps one file
+  for the body; a file of its own for the voice would be the cleaner way, and is the Engine's call. Either way
+  this is the one line in the library and the tracks that gives the flame's voice a name, and it opens only at
+  its stage (B26 holds the name back everywhere else). That the flame would spare someone is not in the line:
+  the searches did not return it.
+- **Left without a line:** Iji dead at his anvil; Yura dead; the body gone once the flame is taken.
+- **Second reading (2026-12-06).** Six lines passed as drafted. Changed: `in_service` reworded (it read as a
+  deeper nature hidden); `wolf_gaoled` lost "by the road" (not held) and "for your lady's sake" (it gave the
+  direction of the fear, half of Blaidd's secret); `wolf_freed` waits for the telling and lost a phrase too
+  near the research's; `dragon_dead` closes with the overpass. The reader agrees the voice wants a file of its
+  own: in one file Yura's base profile would sit in the same prompt as the voice's denial of him.
+- **Owed from research:** Iji's first words to a stranger; whether he dies if the news is never brought; whether
+  the voice appears when Yura's road was never begun.
+- **Links by stage.** Iji, `since('in_service')`: the royal house's lines as fact (his file holds them already as
+  his own house's); `lore.peoples.giants.trolls#lord` is his from inside already. Yura, base stage on:
+  `lore.peoples.invaders.bloody_fingers` as fact (his trade). The voice, `during('taken')`:
+  `lore.powers.frenzy.three_fingers` and `yellow_madness#teaching` as fact.
+
+Aliases as leads, all without a number: `iji.sent_by_wolf`, `iji.in_service`, `iji.wolf_gaoled`, `iji.wolf_freed`,
+`iji.told_of_death`, `yura.dragon_dead`, `yura.after_gully`, `yura.at_gate`, `yura.dying`, `yura.body_taken`.
+
+## 18. The witch and the guide: Ranni and Melina (drafted 2026-12-06)
+
+From the wiki check (`primer/wiki/A-royal-house-and-first-road.md`: ranni, melina). Stages are proposals, aliases
+leads with no number, rules as before. These two hold more back than anyone on the roster, so rule 6 leads: each
+hidden thing opens once, at the stage where the game opens it, and nothing here says what the research did not
+return (what the treasure is for, the guide's parentage, the words she passes on at the churches).
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Ranni | `in_tower` | met at the top of her tower | 2 | `self`, `since` | "You have received this Tarnished in your tower under your own name, Ranni." |
+| Ranni | `in_tower` | the same, and the bell was taken from her at the church | 2 | `self`, `since` | "The witch who gave this Tarnished a bell at the ruined church was you." |
+| Ranni | `sent_away` | the Tarnished came on another's errand | 2 | `self`, `during` | "This Tarnished came to your tower on another's errand, and you have sent them away." |
+| Ranni | `sent_away` | the same, and ever after | 3 | `self`, `since` | "This Tarnished came to you seeking death's brand. You owned your part in the Night of the Black Knives, and you told them the brand lies on the body you cast off, not on you." |
+| Ranni | `in_service` | she has taken the Tarnished into her service | 2 | `self`, `since` | "You have taken this Tarnished into your service, beside your three: Blaidd the half-wolf, Iji the smith and Seluvis the preceptor." |
+| Ranni | `in_service` | the same, until the blade is brought | 2 | `self`, `during` | "This Tarnished's task is to find the treasure of a hidden city under the earth. You have not said what it is for." |
+| Ranni | `star_fallen` | in her service, the general dead, the blade not yet brought | 2 | `self`, `during` | "The general in the east has fallen and a star with him, and the way into the hidden city lies open. You wait in your tower for the treasure." |
+| Ranni | `body_seen` | the Tarnished has climbed the tower over the lake | 3 | `self`, `since` | "You gave this Tarnished the means to climb the tower over the lake. Your first body lies dead at its top, and bore death's brand." |
+| Ranni | `doll` | the doll found by the second river, until the pledge | 3 | `self`, `during` | "You travel with this Tarnished in the shape of a small doll." |
+| Ranni | `doll` | the same, until the shadow falls | 3 | `self`, `during` | "A shadow waits further along the river under the earth, and you want this Tarnished to destroy it." |
+| Ranni | `shadow_dead` | the shadow has fallen | 3 | `self`, `since` | "This Tarnished destroyed the shadow that waited under the earth." |
+| Ranni | `pledged` | the ring put on her finger | 3 | `self`, `since` | "This Tarnished came to you on the moonlit height and put the ring on your finger. You have taken them as your consort, and promised that the two of you will meet again." |
+| Ranni | `drugged` | the draught given to her | 3 | `self`, `during` | "This Tarnished gave you a draught that was meant for you. You woke grieved and angry, and you have ordered them out of your tower." |
+| Melina | `accord` | the bargain taken | 0 | `self`, `since` | "This Tarnished has agreed to your bargain: you make strength of their runes, as a maiden would, and they are to bring you to the Erdtree. You gave them the whistle that calls the horned steed." |
+| Melina | `hold_shown` | she has brought them to the Hold | 1 | `self`, `since` | "You have brought this Tarnished to the Roundtable Hold." |
+| Melina | `parted` | the capital reached, her leave taken | 2 | `self`, `during` | "In the capital you have taken your leave of this Tarnished's company. They keep the steed and what you do with their runes, but you no longer travel at their side." |
+| Melina | `door_refused` | the king fallen and the door tried | 2 | `self`, `during` | "The Erdtree has refused this Tarnished at its door. You have come back to them, and given them the token that works the second great lift." |
+| Melina | `door_refused` | the same | 3 | `self`, `during` | "You have asked this Tarnished to bring you to the fire the giants kept, in the high mountains beyond the capital: you mean the Erdtree to burn." |
+| Melina | `at_forge` | at the forge, the flame of frenzy not taken | 3 | `self`, `during` | "At the giants' forge you mean to ask this Tarnished to take on themselves the wrong of burning the Erdtree, and to give yourself to the fire so that it catches." |
+| Melina | `forsaken` | the flame of frenzy taken before the forge | 3 | `self`, `during` | "This Tarnished has taken the flame of frenzy into themselves. You are leaving them, and you have sworn to bring them their death, as that flame's lord." |
+
+Notes on these.
+
+- **Rule 6 for Ranni.** Her name opens at `in_tower`, never at the church (her base stage calls her only a
+  witch with a gift), and the church is owned to only if the bell was taken there: missing her harms nothing, and
+  the hour is disputed, so the line names neither. Her first body opens at `body_seen` (on Rogier's road
+  earlier, at `sent_away`, with her part in the night: §19); how she killed it, and what was plotted that night,
+  are not in any line: the searches confirmed the body and the mark and no more. The line does not say she knows
+  of the climb: it was out of her sight. What the treasure is for is in no line either; the task's line says in
+  so many words that she has not said.
+- **Rule 5 for Ranni.** The draught is a trap for her: nothing of it is in her file before `drugged`, and the
+  line does not name its maker (she could know him only by inference). Blaidd's turning and Iji's gaol are their
+  own files' matter (§9, §17); her lines do not look ahead to them. The first `sent_away` line does not name the
+  errand; the second holds what she herself says of it there (§19), in the name Rogier's lines use (§10).
+- **Rule 6 for Melina.** That she gives herself opens at `at_forge` and nowhere before. The burning opens with
+  the token, in a level-3 segment of `door_refused` (§19: the pages hold that she asks it there). It is level 2, as the
+  library's line on the barred tree and Enia's `refused` are. The four units B26 keeps from her stay kept back at
+  every stage; `forsaken` holds what she needs of the flame by itself.
+- **`since` and `during`.** Her name, the service, the body, the shadow's fall and the pledge are facts that stay
+  true. The task ends when the blade is handed over, and `star_fallen` with it; the doll's line ends at the
+  pledge and the shadow's at its fall; `drugged` ends at absolution; `parted` ends at `door_refused`, which ends
+  at the forge.
+- **Left without a line:** Ranni gone from the church once the bell is given (or never taken); away from her
+  tower while the festival runs; gone alone once the blade is hers; shielding her mother in the academy's fight;
+  the ending she is called to. Melina at the churches (see below); called as a helper against the capital's king;
+  burnt at the forge; gone after `forsaken`; the last scene of that ending.
+- **Owed from research:** what Melina says at the three churches, and whose words they are; whether she names
+  the forge with the token; the exact rule of her first coming; whether the needle changes anything for her (so
+  `forsaken` does not say she leaves for good); what Ranni says to a Tarnished sent by Rogier; whether the
+  shadow's fall or the pledge sets off Blaidd's turning (§9 has the same doubt).
+- **Second reading (2026-12-06).** Three lines passed as drafted; no line broke rule 5 or 6. Changed: the church
+  split from `in_tower` and made conditional; the task split from the service as `during`; `star_fallen` asks for
+  the service; `body_seen` lost her knowing of the climb and a phrase two words from an item's name; the doll's
+  line split from the shadow's, and the shadow is no longer said to wait for her (not held); `drugged` lost its
+  maker. Melina's lines lost three phrases that are her own in the game (her word for the bargain, her phrase for
+  what she does with runes, twice, and the word the game uses for her at the forge); `at_forge` says what she
+  means to ask, not that she asks; `door_refused` went from level 3 to 2; `forsaken` names whose death she swears.
+- **Links by stage.** Ranni, `since('in_service')`: `lore.places.underground.rivers#city` as fact (she sends
+  them there; it stays rumour to her three until their own stages). `since('star_fallen')`:
+  `lore.figures.redmane.radahn#fate` as fact (it opens with the news in any case).
+  Melina: none; the library's lines on the Erdtree and the capital are hers by her calling already.
+
+Aliases as leads, all without a number: `ranni.bell_given`, `ranni.met_in_tower`, `ranni.sent_away`,
+`ranni.in_service`, `ranni.blade_given`, `ranni.body_seen`, `ranni.doll_found`, `ranni.shadow_dead`,
+`ranni.pledged`, `ranni.drugged`, `ranni.absolved`, `melina.accord`, `melina.hold_shown`, `melina.parted`,
+`melina.token_given`, `melina.at_forge`, `melina.forsaken`.
+
+## 19. The owed points, settled by page (2026-12-06)
+
+The "Owed from research" lines of §12 to §18 were put to the wiki's pages themselves (`primer/wiki/F-owed-points.md`,
+twenty points). What that changes here, by character; a point not listed changed nothing.
+
+**Lines changed or added** (each read again by the second reader, who held all four to the research and moved
+Melina's further from her own words, made Ranni own her part, not merely not deny it, and made Hewg's girl "a girl"):
+
+- **Melina, `door_refused`** gains a second segment at level 3: with the token she asks to be taken to the
+  giants' flame so that she can set the Erdtree alight (F3). So the burning opens here, and what `at_forge` alone
+  opens is that she gives herself. §18's note on rule 6 is corrected by this. A second talk there touches whose
+  purpose it first was; no line is written from it (her parentage stays in no line).
+- **Ranni, `sent_away`** gains a `since` segment at level 3: sent by Rogier, the Tarnished hears from her own
+  mouth that she had a part in the night, and where the mark lies (F5). So on that road her first body opens
+  here, before `body_seen`; §18's note that the errand's matter is Rogier's alone is corrected by this.
+- **Yura, `dying`** gains what he knows of his defeat (F9): the one he hunted proved the stronger. It still does
+  not say she is near.
+- **Hewg, `forgetting`** gains that he no longer knows the Tarnished (F18). For the Engine session: this stage
+  forgets, so what his memory holds of the player must not be told to him as his own from then on.
+
+**What sets a stage, now firmer** (no line changes):
+
+- Hyetta first appears once Irina has been spoken to as far as the letter; the castle and the letter's delivery
+  play no part (F10).
+- Gostoc's shop opens three ways: the key taken, his lord fallen, or he is caught following the Tarnished. The
+  `trading` line belongs to the first only; the other two need no line (F11).
+- Sellen's `true_body` opens with the general's fall (F12).
+- Rya's `hidden_way` follows the second request; her last choice is made in her room in the Manor's depths (F13).
+- Diallos leaves the Manor at the second letter or at its lord's fall, whichever comes first, and reaches the
+  jars' village only once the jars' child has spoken of poachers (F14).
+- Gowry hints early and asks outright only once Millicent has been spoken to at the tree; what he is himself he
+  never owns to (F15). His `weeping` stage stands.
+- Millicent's stop at the windmill village is treated as needed before the snows (F16).
+- The raid on the jars' village needs the general's fall, the great jar's talk in the arena, and Diallos settled
+  there; the hidden snowfield plays no part (F17).
+- Hewg's forgetting follows the crumbling city's end, which is the capital in ash (F18).
+- Kenneth's return to his fort is not tied to the castle's lord; Nepheli needs nothing from him to take the
+  seat, though one page says otherwise (F19).
+- The voice in Yura's body stands at the ruins on the Mountaintops whatever became of Yura's road (F8): one more
+  reason for a file of its own.
+- Iji, to a stranger, is a smith who once served the royal house, and warns them off the manor; he owns to his
+  office only once the Tarnished serves his lady (F7). `in_service` stands as written.
+- Blaidd's turning is tied by his own page to the fall of the thing in the rot's lake, not to the ring (F6).
+
+**Still owed** (the pages do not settle them; alpha play will): how many graces bring Melina's first coming;
+whether the needle changes anything for her; whether Iji lives if never told; whether Gostoc needs a first word
+at the gate; whether the second old master must be found before Sellen's body.
+
+## 20. The lines for the player (O213, 2026-12-06)
+
+O213: each quest stage gets a second short line, written for the player, for the journey's chains (O212). The stage's
+`self` line is written to the character, for its prompt, and may hold what it has not told the Tarnished; it is never
+shown. The line here is what the page shows when a step is opened. Each chain below is one person's, in the order of
+its stages, so that it reads as a sequence.
+
+The rules these lines keep:
+
+1. **As seen.** Third person, past tense, one sentence: only what the game showed or told the player at that step.
+   The character is "he", "she" or "it" (the chain bears its name); the player is "the Tarnished".
+2. **Nothing the character kept back.** What a `self` line holds unsaid (a reason, a purpose, a name, a counsel)
+   stays in the prompt. Nothing learnt only at a later step, and nothing of another's road (SP2).
+3. **True on every path.** A line assumes only that the player met the character while the stage was the one shown.
+   What only some players would have seen at that stage (a helper called or not, an answer given one way) is left
+   out, or the stage is said to open on it.
+4. **Our own words**, as everywhere: no game text, no item names. A map name appears only where the player stands
+   in that place at the step (O191); held-back names stay descriptions unless the step itself gives the name.
+5. **A stage with nothing of its own to show has no line and is no step** (Varré's three flag stages before the
+   church of roses). That is a proposal for the Engine session, whose chains they are.
+6. **A stage with no `self` line may still have a line here**: the character no longer talks, but is seen (Blaidd
+   at the tower door). Base stages have one too: the first meeting.
+7. **Stages in brackets** are ones the track does not have yet (§9 and later name them "no stage yet"), or an end
+   the road itself shows (found dead, an invader). Whether an end is a stage or the chain's own "death, if seen"
+   step is the Engine's; the line serves either.
+8. **Titles.** Each line has a title of two to four words, should the page want one for the step; a title holds no
+   more than its line. They are titles within a chain: "The end" and "The festival" recur across chains.
+9. Each line was read by a second reader against its `self` line, under a brief of its own (as seen; no spoiler
+   beyond the step; true on every path; our own words; fact).
+
+### Boc
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `hiding` | By the road | He was found by the road in the shape of a small tree, and said he had been robbed of his sewing things and driven out by his own kind. |
+| `collapsed` | At the sea cave | He lay beaten at the mouth of the sea cave, where he had gone back for his things. |
+| `attendant` | The seamster | Given back his sewing things, he took service with the Tarnished as a seamster, and was found afterwards beside the places where they rest. |
+| (the golden needle) | The golden needle | Given a golden needle, he could alter the dress of demigods, and afterwards called himself ugly and spoke of a queen said to make people anew. |
+| (told he is beautiful) | As he is | Told that he was beautiful as he was, he put away the thought of being made anew, and served on. |
+| (reborn) | Made anew | Given the means, he had himself made anew, and sat afterwards at the academy queen's side in a new shape, giving no answer. |
+
+### Alexander
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `stuck` | Stuck fast | He was wedged fast in a hole in the ground, and called for someone strong to knock him free. |
+| `tunnel` | The road east | He waited behind a tunnel on the edge of the rotted east, and spoke of the festival to come. |
+| `festival` | The festival | He stood among the fighters in the castle in the east, come to fight the greatest of the generals. |
+| `after_festival` | The dunes | After the general fell, he stayed on the dunes to gather up what the dead had left, and said it made him stronger. |
+| (stuck again) | Stuck again | He was stuck fast in a hole again, in the lake country, and asked to be oiled and then struck free. |
+| (the mountain's heat) | In the fire | He sat in molten rock on the mountain, to harden himself against cracking in battle. |
+| (the last duel) | The duel | In the falling city he asked the Tarnished, as one warrior of another, for a duel. |
+| (his end) | The end | Beaten in the duel he had asked for, he broke, and left behind what he had carried within him. |
+
+### Blaidd
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `mistwood` | The howl in the wood | He leapt down from the ruin where he had been howling, and said he was hunting a man. |
+| `after_darriwil` | The debt | The man he hunted was dead in one of the old stone gaols, and he thanked the Tarnished and paid what he owed. |
+| `sworn` | His lady's blade | In his lady's tower he stood as her sworn blade, and greeted the Tarnished as one more in her service. |
+| `searching` | Under the earth | He waited by the river under the earth, having found no way into the hidden city his lady had sent him to seek. |
+| `awaiting_festival` | The festival | He stood among the fighters at the general's castle in the east, waiting to see the general brought down. |
+| `after_star` | The way open | After the general fell and a star with him, he said the way to the hidden city lay open and that he was going there. |
+| `imprisoned` | In the gaol | He was shut in an old stone gaol, put there, he said, by the smith who served beside him, and asked to be let out. |
+| `mad` | At the tower door | He stood at the door of his lady's tower speaking to himself, and then turned on the Tarnished. |
+
+### Patches
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `cave` | The cave's master | He came at the Tarnished as the master of a thieves' cave, and begged off when the fight went against him. |
+| `lake` | The isle | He was found keeping shop on an isle in the shallows of the lake country. |
+| `cliff_kick` | The cliff | He drew the Tarnished to a cliff's edge on the mountain with a trail of shining stones, kicked them off it, and called down a warning to keep away from the manor. |
+| `manor_reunion` | The manor's guest | He was found in the hall of the Volcano Manor as its guest, after the Tarnished had joined the house. |
+| `manor_gift` | A contract passed on | He passed on to the Tarnished a contract that had been sent to him. |
+| `wounded` | The errand | He lay hurt in a castle on the plateau, and asked the Tarnished to carry something of his to the lady of the manor. |
+| `last_shop` | Home again | Back in his first cave, he came at the Tarnished as its master once more, knew them, and went back to keeping shop. |
+
+### Varré
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `first_step` | The first step | He met the Tarnished at their first steps in the land, told them they had no maiden to guide them, and pointed them to the castle on the cliffs. |
+| `rose_church` | The church of roses | Outside a church on an island in the lake, he asked what the Tarnished had made of the Two Fingers and, hearing doubt, owned that he sought knights for a lord of blood. |
+| `trials` | The first proof | He gave the Tarnished the means to enter others' worlds as an invader, and asked them to do it three times. |
+| `last_trial` | The white cloth | He gave the Tarnished a white cloth to be stained with a maiden's blood. |
+| (knighted) | The knighting | He took the stained cloth, anointed the Tarnished a knight of his lord, and gave them the token that carries its bearer to that lord's court. |
+| `maze_fight` | On his lord's ground | The Tarnished entered his world on his lord's own ground, and he fought them there. |
+| `maze_beaten` | The end | Beaten, he lay dying close by, on his lord's own ground. |
+
+### Rogier
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `in_the_chapel` | The chapel | He kept to the chapel of the storm castle, a sorcerer who said he was looking for something there, and traded with the Tarnished. |
+| `hold` | The balcony | After the castle's lord fell he sat crippled on a balcony of the Roundtable Hold, his fighting done. |
+| `mark_sought` | The buried face | He told the Tarnished that the great face under the castle was a relic of the plot that killed Godwyn, and asked them to find the mark the knives had left. |
+| `named` | The name | Shown the mark, he named the witch of the lake country's royal house as the one behind the Night of the Black Knives. |
+| `sleeping` | The sleep | He said a sleep was coming over him that he did not expect to wake from, and thanked the Tarnished for what they had done. |
+
+### D
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `by_the_village` | The hunter's warning | He stood on the road by a ruined village in Limgrave, a hunter of the dead, and warned the Tarnished off what haunted it. |
+| `hold` | The far sanctum | Shown Deathroot, he pointed the Tarnished the way to the one who takes it, at a far sanctum. |
+| (dead) | Killed in the Hold | After the Tarnished brought him a worn dagger, he was found killed in a room of the Hold. |
+
+### Fia
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_the_hold` | Her chamber | She kept a chamber of the Roundtable Hold, and offered the Tarnished a moment in her arms. |
+| `clue` | The map | She gave the Tarnished a map to where a mark of the black knives lay, having heard that it was sought. |
+| `dagger_given` | The dagger | She gave the Tarnished a worn dagger, and asked that it be returned to its owner. |
+| `farewell` | The farewell | She stood over the hunter of the dead, killed in the Hold with that dagger, owned the deed, and left the Hold for good. |
+| `at_the_roots` | At the roots | She had come down to the roots where the dead prince lay, meaning to lie beside him, and asked the Tarnished for death's brand. |
+| (asleep) | The long sleep | Given the brand, she lay down beside the dead prince and slept. |
+
+### Roderika
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `in_the_shack` | The shack | She sat alone in a shack on the storm hill, her companions gone ahead to the castle, and had not the heart to follow them. |
+| `hold_idle` | By the fire | She had come to the Roundtable Hold and sat by its fire, unsure what she was for. |
+| `tuner` | A trade found | She learnt from the Hold's smith to strengthen the ashes that call spirits, and took it up as her trade. |
+| `tree_burning` | The burning | With the Erdtree alight and the Hold burning, she asked the Tarnished to persuade the smith to leave. |
+| `failing_hold` | The failing Hold | In the failing Hold she said the smith was forgetting things, and that she would stay with him. |
+
+### Nepheli
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `in_the_castle` | In the castle | She was met in the storm castle, a warrior come to bring down its lord, and offered to fight beside the Tarnished. |
+| `hold_after_castle` | Back at the Hold | With the castle's lord dead she was back in the Roundtable Hold. |
+| `village` | Below the village | She stood under the bridge to a village in the south-west of Liurnia that had been put to the sword, and was shaken by it. |
+| `heartsick` | In the lower hall | She sat in the lower hall of the Hold with the heart gone out of her, and said the killing at the village had been done at her father's direction. |
+| `restored` | The king's ashes | Given the ashes of a king of the storm's hawks, she found her courage again and left the Hold to make her own way. |
+| `lord_of_castle` | Lord of the castle | She sat in the storm castle's throne room as its new lord. |
+
+### Gideon
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_the_hold` | The study | He kept a study in the Roundtable Hold, and had little time for a Tarnished without a Great Rune. |
+| `first_rune` | A rune-bearer | Once the Tarnished held a Great Rune he counted them worth his notice, and offered what he knew of where the shardbearers were to be found. |
+| `ambush_excused` | The ambush | After his man set on the Tarnished in the Hold for the half of a secret token, he put it down to zeal, and offered to say where an albinauric woman hid. |
+| `daughter_cast_out` | The daughter | He spoke coldly of the warrior he had raised as a daughter, whose faith in him was gone. |
+| `capital_reached` | The hidden shardbearers | Once the Tarnished had reached the capital, he offered to name the shardbearers who kept hidden, and to pay for word of them. |
+| `hall_lost` | The hall lost | With the Erdtree and the Hold alight, he said the hall was finished. |
+| `bars_the_way` | In the ashen capital | He stood in the ashen capital to bar the Tarnished's way, and told them the throne was not to be taken. |
+
+### Corhyn
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_the_hold` | The Hold's cleric | He sat at the Hold's table, a cleric of the Golden Order, and taught its prayers for a price. |
+| `seeking` | Seeking a scholar | He was met on the Altus Plateau, having left the Hold to look for the scholar Goldmask. |
+| `found` | The master found | Told where Goldmask stood, on a broken bridge in the north of the plateau, he joined him there, proud to serve a master who did not speak. |
+| `capital` | The riddle | He stood with Goldmask on a height in Leyndell, and said his master was caught on a riddle of the Golden Order. |
+| `riddle_answered` | The answer | After the Tarnished gave his master the answer to the riddle, the two set out from the capital. |
+| `snow` | The doubt | On a bridge on the Mountaintops of the Giants, he feared his master had come to doubt the Golden Order itself. |
+
+### Gostoc
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_the_gate` | The gatekeeper | He stood by the storm castle's gate, and advised the Tarnished to take the side way in rather than the main gate. |
+| `trading` | The dark room | A door shut behind the Tarnished on a dark room and one of the castle's knights, to the sound of a laugh; afterwards he was ready to trade as if nothing had passed. |
+| `lord_dead` | The lord's body | He stood where his lord had fallen and ground what was left of him under his heel. |
+| `new_court` | The new court | He served in the hall of the storm castle's new lord, and still had things to sell. |
+
+### Kenneth
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `atop_the_ruin` | The claimant | He hailed the Tarnished from the top of a ruin, called himself Limgrave's rightful ruler, and asked them to take back his fort from the knight who held it. |
+| `fort_retaken` | The fort retaken | Told that the knight was beaten, he owned himself in the Tarnished's debt, and asked for their service. |
+| `at_fort` | Back at the fort | Back in his fort, he said he could knight no one until Limgrave had a true lord, and that he meant to find one. |
+| `new_court` | The new court | He stood behind the seat of the storm castle's new lord, the lord he had been looking for. |
+
+### Irina
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `by_the_road` | By the road | She sat by the road, blind and alone, fled from a castle whose servants had risen, and asked the Tarnished to carry a letter to her father there. |
+| `letter_taken` | The letter | She waited by the road for word of her father, her letter in the Tarnished's keeping. |
+| (dead) | By the road still | She lay dead by the road where she had waited. |
+
+### Edgar
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_his_post` | The castellan | He held the walls of a castle overrun by the misbegotten, and would not leave it while its sword could fall into their hands. |
+| `letter_read` | The letter | Given his daughter's letter, he said he could not go to her until the castle's sword was safe from the misbegotten. |
+| `released` | The castle won | With the great misbegotten dead, he counted himself in the Tarnished's debt, and free at last to go to his daughter. |
+| `bereaved` | The father | He was found by his daughter's body at the roadside, and swore to be revenged for her. |
+| (the avenger) | The avenger | He was met again at a shack in the lake country, where he came at the Tarnished as an invader. |
+
+### Hyetta
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `by_the_cliffs` | The blind traveller | She stood by a ruin on the lake's cliffs, blind, and asked the Tarnished for a certain fruit. |
+| `following` | The far light | Given the fruit, she said it let her see a far light, and that she was following it across the lake country. |
+| `told` | The fruit | Told that the fruit was human eyes, she was sickened, and then took it as the price of becoming a maiden of the Fingers. |
+| `another_fruit` | Another fruit | At Bellum Church she asked for a fruit of another kind. |
+| `at_the_door` | The door | She waited before the door of the Three Fingers, far beneath the capital, and said that whoever went in must first lay aside all they wore. |
+| `maiden` | The flame's maiden | After the Tarnished took the flame from the Three Fingers, she spoke to the Tarnished as their maiden, one last time. |
+
+### Sellen
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `in_the_cellar` | The teacher | She sat in a cellar under a ruin in Limgrave, a sorceress, and took the Tarnished as a pupil. |
+| `first_master` | The first master | Told that one of her old masters had been found on the volcano, she said a second had been sealed away in Caelid. |
+| `true_body` | The true body | She said the teacher in the cellar was a sending of hers, that her body was chained in a cellar on the Weeping Peninsula, and asked the Tarnished to come to it. |
+| (at the body) | The glintstone | At her chained body she asked the Tarnished to carry her glintstone, which held what she was, to a new body. |
+| `new_body` | A new body | She lived again in a puppet's body, in a hidden cellar behind the royal manor of the lake country. |
+| `took_academy` | The academy | She came back to take the academy, and after the Tarnished fought for her against the hunter who came to stop her, she stood in its great library. |
+| `ruined` | What she became | She was found at the side of the library as a mass of sorcerers' heads grown together, and could still teach. |
+
+### Thops
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `in_the_church` | The scholar outside | He sat in a church in the lake country, a scholar shut out of the academy, and asked for a spare key if the Tarnished found one. |
+| `key_given` | The key | Given a key to the academy of his own, he set off back to his studies. |
+| (dead) | At his desk | He was found dead at a desk in the academy. |
+
+### Miriel
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_the_church` | The church's keeper | A great tortoise in a mitre kept a church in the lake country, taught sorceries and prayers alike, and told of the absolution to be had there. |
+
+### Rya
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `on_the_lake` | The necklace | She stood by the shore of the lake, and asked the Tarnished to get back a necklace that had been stolen from her. |
+| `invited` | The invitation | With her necklace returned, she gave the Tarnished an invitation to her mistress's house, and went on ahead. |
+| `on_plateau` | On the plateau | She waited on the Altus Plateau, and offered to carry the Tarnished to the Volcano Manor. |
+| `at_home` | At the Manor | She was at home in her room at the Volcano Manor, after the Tarnished had joined the house. |
+| `hidden_way` | The hint | She hinted that the house had a hidden way. |
+| `true_shape` | Her true shape | She showed what she was, a serpent in a girl's shape, and gave her true name, Zorayas. |
+| `asks_death` | The altar | Given what lay on the temple's altar, she learnt from it how she was born, could not bear it, and asked the Tarnished to end her life. |
+| `forgotten` | The draught | She woke in the drawing room of the emptied house after the draught the Tarnished gave her, with her mind at rest. |
+
+### Diallos
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_the_hold` | The young noble | He stood in the Roundtable Hold, a young man of a noble house, asking after a servant of his who had gone missing. |
+| `found_her` | The servant | He stood over his servant's body in the lake country, and swore to make her killer answer for it. |
+| `learned` | The killers | Back at the Hold, he said the recusants had killed her, and was set on revenge. |
+| `joined` | The Manor | He sat in the drawing room of the Volcano Manor, talked round by the house he had come after. |
+| `jar_keeper` | The jars' keeper | He had left the Manor for Jarburg, where he looked after the living jars. |
+| `dying` | The raid | After poachers raided Jarburg he lay dying of his wounds, having stood against them for the jars. |
+
+### Bernahl
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `in_the_shack` | The shack | He sat in a shack on the storm hill, an old soldier who traded in battle arts. |
+| `at_manor` | The recusant | At the Volcano Manor he proved to be one of its recusants, and no newcomer among them, and traded there still. |
+| `hunt_offered` | The hunt offered | He offered the Tarnished a hunt of his own: two Tarnished in the capital, to be taken together. |
+| `hunt_done` | The hunt | He and the Tarnished hunted two Tarnished in the capital, side by side. |
+| `lord_fallen` | The lord's fall | After the lord of the Manor fell, he held no grudge for it, and said he would carry on the house's war against the Erdtree alone. |
+| (the invader) | In the falling city | He came into the Tarnished's world in the falling city as an invader. |
+
+### Boggart
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `in_the_shack` | The necklace | He was found in a shack in the lake country with the stolen necklace, and gave it up for a price. |
+| `prawn_seller` | The prawn seller | With that business settled, he sold boiled prawn from his shack to anyone who paid. |
+| `at_moat` | The moat | He had set up in the capital's outer moat, and warned the Tarnished of a man he had known in gaol and dreaded. |
+| (dying) | In the moat | He lay dying in the moat, at the hands of the man he had dreaded. |
+
+### Gowry
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `in_the_shack` | The old sage | He sat in a shack in the rotted east, an old man who asked the Tarnished to find a golden needle for a girl sick with the rot. |
+| `needle_mended` | The needle | Brought the broken needle, he told the secret of the sealed town in return, and mended the needle for the sick girl in the church above it. |
+| `back_trading` | The sage's trade | With the girl gone north, he was back in his shack, teaching sorcery for a price. |
+| `weeping` | The sage's design | He wept in his shack, owned that he had raised the girl and her four sisters to bloom as Malenia once did, and asked the Tarnished to turn on her. |
+| `bereft` | The girl dead | He wept in his shack: the girl he had tended was dead. |
+
+### Millicent
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `in_the_church` | The sick girl | She lay in a church above the sealed town, far gone with the rot, and warned the Tarnished away. |
+| `healed` | The needle | Given a needle that held the rot in her in check, she could stand again, and meant to leave the church. |
+| `at_the_shack` | Setting out | She stood in the old sage's shack while he was away, and said she was going north. |
+| `on_plateau` | On the plateau | She was met on the Altus Plateau, come that far north. |
+| `armed` | The made arm | Given a made limb in place of the one she lacked, she could fight again. |
+| `windmill` | The windmill village | She stood in the windmill village on the plateau's heights, after the apostle in flayed skin who held it was dead. |
+| `snows` | In the snows | She was met on the Mountaintops of the Giants, bound further north to give something back to someone there. |
+| `at_the_tree` | At the tree | She waited in a prayer room in the city about the Haligtree's trunk. |
+| `after_sisters` | The sisters | After the Tarnished stood with her against her four sisters, she said she would take the needle out herself, and end as herself. |
+
+### Hewg
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_the_forge` | The smith | He worked at a forge in the Roundtable Hold, a prisoner there, and smithed for the Tarnished. |
+| `task_named` | The charge | After the Tarnished brought down a great foe, he spoke of his charge from Queen Marika: to forge a weapon that could kill a god. |
+| `unbound` | The burning | With the Erdtree alight and the hall burning, he said he had no wish to leave, and meant to end his days at his forge. |
+| `forgetting` | His memory gone | In the changed hall he no longer knew the Tarnished, and went on smithing. |
+
+### Enia
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_the_hold` | The reader | She sat before the Two Fingers in the Roundtable Hold, and read their will to the Tarnished. |
+| `second_rune` | Two runes | When the Tarnished held two Great Runes, she read that they had earned the right to be Elden Lord, and sent them to the Erdtree. |
+| `refused` | The Fingers still | After the Erdtree refused the Tarnished, she said the Fingers were still, consulting the Greater Will, and that no guidance would come for a very long time. |
+| `waiting` | The reader waits | With the Erdtree alight, she stayed where she was, to wait out the Fingers' silence. |
+
+### Jar Bairn
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `in_the_village` | The jars' child | A small living jar sat on the steps of the jars' village, and asked whether the Tarnished had come to tend its jars. |
+| `asked` | Rough hands | He looked at the Tarnished's hands, found them too rough for the work, and went on hoping for someone. |
+| `keeper_come` | The keeper | The village had someone to tend it, a young knight, though he said he would have liked a big, strong one. |
+| `raided` | The raid | Poachers had attacked the village, and the knight who tended it lay badly hurt from fighting them. |
+| `after_raid` | After the raid | He sat by what was left of the knight, who had died of fighting the poachers. |
+| `setting_out` | Setting out | Given what was left inside the great warrior jar, he set out to become a warrior jar himself. |
+
+### Kalé
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_the_church` | The merchant | He kept shop by a fire in a ruined church beside the road in Limgrave. |
+| `howl_told` | The howl | Asked about the howling in the wood, he spoke of a half-wolf, and taught the Tarnished a way to call him down. |
+
+### Iji
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_the_anvil` | The smith by the road | A troll smith worked by the road below the royal manor of the lake country, said he had once served its house, and warned the Tarnished off the manor. |
+| `sent_by_wolf` | The wolf's word | Told that the half-wolf Blaidd had sent the Tarnished, he had more to sell them for his sake. |
+| `in_service` | The counsellor | Once the Tarnished had entered his lady's service, he named himself her war counsellor, and asked pardon for the warning that had misled them. |
+| `wolf_freed` | The gaoling owned | Told that the Tarnished had let Blaidd out of the gaol, he was shaken, called the gaoling a bad mistake of his own, and hoped to be forgiven. |
+| `told_of_death` | The wolf's death | Brought word that Blaidd was dead, he said he would soon follow. |
+| (dead) | At the anvil | He was found dead at his anvil. |
+
+### Yura
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `by_the_lake` | The hunter's warning | He sat under a ruined overpass by the lake in Limgrave, and warned the Tarnished off the dragon there. |
+| `dragon_dead` | The dragon dead | With the lake's dragon dead, he gave the Tarnished his respect, and told them of a church of dragon communion. |
+| `after_gully` | The invader | A Bloody Finger set on the Tarnished in the river gully; he was found close by afterwards, and said hunting that kind was his business. |
+| `at_gate` | The academy's gate | The Tarnished came into his fight at the academy's gate, helped him bring down one of the Bloody Fingers he hunted, and had his thanks. |
+| `dying` | The hunter's end | He lay dying in a church on the Altus Plateau, beaten by the one he had hunted, and left the Tarnished his sword. |
+| `taken` (Yura's body) | Another in his body | On the Mountaintops his body stood and spoke as another, who named himself Shabriri and urged the Tarnished to seek the Three Fingers beneath the capital and take their flame. |
+
+### Ranni
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `church_by_night` | The witch at the church | By night a witch sat on the wall of a ruined church in Limgrave, asked whether the Tarnished could call the horned steed, and gave them a bell that calls spirits. |
+| `in_tower` | Her tower | She received the Tarnished at the top of her tower under her own name, Ranni. |
+| `sent_away` | Sent away | The Tarnished came to her tower on another's errand, and she sent them away. |
+| `in_service` | In her service | She took the Tarnished into her service beside her three, and set the Tarnished to find the treasure of a hidden city under the earth. |
+| `body_seen` | The body in the tower | The Tarnished climbed the tower over the lake by the means she gave, and found a body lying dead at its top, bearing death's brand. |
+| `doll` | The doll | By the second river under the earth she travelled with the Tarnished in the shape of a small doll, and asked them to destroy a shadow that waited further on. |
+| `shadow_dead` | The shadow destroyed | The Tarnished destroyed the shadow that waited under the earth. |
+| `pledged` | The ring | On the moonlit height the Tarnished put the ring on her finger, and she took them as her consort and promised that the two would meet again. |
+| `drugged` | The draught | Given a draught that was meant for her, she woke grieved and angry, and ordered the Tarnished out of her tower. |
+
+### Melina
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `at_grace` | The offer | She came to the Tarnished at a place of grace and offered a bargain: she would make strength of their runes, as a maiden would, if they brought her to the Erdtree. |
+| `accord` | The bargain | The Tarnished took her bargain, and she gave them the whistle that calls the horned steed. |
+| `hold_shown` | The Hold | She brought the Tarnished to the Roundtable Hold. |
+| `parted` | The parting | In the capital she took her leave of the Tarnished's company, leaving them the steed and the use of their runes. |
+| `door_refused` | The thorns | After the Erdtree refused the Tarnished at its door she came back to them, gave them the token that works the second great lift, and asked to be brought to the fire the giants kept, by which she meant the Erdtree to burn. |
+| `at_forge` | The forge | At the giants' forge she asked whether the Tarnished was ready to take on the wrong of burning the Erdtree. |
+| (burnt) | The fire | She gave herself to the giants' fire, and the Erdtree caught. |
+| `forsaken` | Left behind | After the Tarnished took the flame of frenzy into themselves she left them, swearing to bring death to that flame's lord. |
+
+### Notes on these
+
+- **Counts.** 190 lines in 34 chains: every stage drafted in §2 to §18 that shows the player something, each
+  base stage, and the bracketed rows.
+- **No line, on purpose.** Varré's `after_stormveil`, `after_rune` and `roundtable` (he stands where he stood);
+  Iji's `wolf_gaoled` and Ranni's `star_fallen` (whether either shows the player anything of its own at that
+  stage is owed: alpha play); the lantern keeper (no road).
+- **Varré's `rose_church`** holds only if the stage opens on the doubting answer, as its `self` line assumes.
+- **Ranni's chain must not bear her name before `in_tower` is seen** (the second reader's main finding): at the
+  ruined church the player is given another name, and a chain headed with her own would tell who the witch is
+  before the tower does. Until then the chain is "the witch" (or the name she gave). For the Engine session,
+  with the page's other names: Yura's chain after `taken`, and Rya's before `true_shape`, raise no such
+  trouble, because their lines keep to the name the player has.
+- **Melina's chain has two ends** (`(burnt)` and `forsaken`), and Boc's three: they are alternatives, and read
+  rightly because the page shows only the steps the player saw.
+- **One name for one thing across the page:** "death's brand" (Fia's and Ranni's chains), "the horned steed",
+  "the hidden city", "the falling city", "the storm castle".
+- **What the lines leave to the prompt** (rule 2), as the second reader checked it: where Blaidd's quarry is
+  and his lady's name; the smith's reason for the gaoling; what the Manor is for; Varré's counsel to wait;
+  Fia's rune and its purpose; Gideon's hand in the village and his reasoning in the ash; the name of the man
+  Boggart dreads; whom Millicent goes north for; whose body lies in the tower over the lake; the price at the
+  forge before it is paid.
+- **Second reading (2026-12-06).** Batch 1 (the first five chains): 11 findings, all taken. Batches 2 to 4: 33
+  points, all taken but two, which stand on the wiki's word (`primer/wiki/F-owed-points.md`, point 7): Iji asks
+  pardon for his first warning once the Tarnished serves his lady, and says he will soon follow when told of
+  Blaidd's death. The kinds of fault found: a clause only some players would have seen (a helper called, an
+  answer given one way, a telling that comes at a later visit); the `self` line's thought carried over as if
+  shown (a plan, a reading of what went wrong, who shut the door); present tense; titles of one word or bearing
+  an item's name.
+- **Owed, for the `self` lines.** The second reader places Rogier's counsel to enter the witch's service after
+  the Tarnished has been to her and been sent away, not at `named`: if so, the second half of his `self` line
+  at `named` wants a stage of its own. Sellen's request to carry her glintstone is made at the chained body,
+  after `true_body` opens in the Limgrave cellar: the bracketed row `(at the body)` holds it here. Both go to
+  alpha play with the other owed points (§19).
+
+### How each step stands (settled with the Engine session, 2026-12-07)
+
+The lines live in the persona files, on `[[stages]]`: `journey` (at most 48 words) and `journey_title` (at most
+five), both or neither, never rendered in a prompt (NPC §3.1, PAGES §4.6.4, WHY§1136, WHY§1138). A stage with a
+line shows something of its own, so it is never active on an Unknown `when`. The 35 lines whose stages exist were
+moved by script on 2026-12-07 (the 34 first meetings and Kalé's `howl_told`); the rest land with their stages
+(S14.1.c). A base stage's line is the "First meeting" item on the person's card, never a step.
+
+A step stands in one of four ways, and each row above is one of them:
+
+| Kind | Key | The step stands | Rows |
+|---|---|---|---|
+| Met | none (the default) | before the first meeting at which the stage was the current one | every row not named below |
+| Fell | `journey_fell` on the stage current at the death, no title | in the details of the chain's "fell" step, when the Tarnished perceived the death (SP7) | Alexander `(his end)`, on the duel's stage |
+| Seen | `journey_on = "seen"` | at the first sighting while the stage was current, or a meeting if one comes first | Blaidd `mad`, Boc `(reborn)`, Fia `(asleep)` |
+| Event | `journey_on = "event"` | when the stage itself becomes current in play | Melina `(burnt)`, Ranni `body_seen`, Ranni `shadow_dead` |
+
+- **The rule for a fell line (Lore's, in review):** one is written only where every death at that stage is the
+  road's own end, so that it cannot be false of a character struck down for another reason.
+- **The rule for an event stage (Lore's, in review; the engine cannot check what a `when` means):** its `when`
+  reads only an act of the Tarnished's own or a scene they are in, never a flag that can be set out of their
+  sight. Melina's burning plays to the player; the body in the tower is found by climbing to it; the shadow is
+  destroyed by the Tarnished's hand. Blaidd's `imprisoned` is the counter-case: it is set when the dunes are
+  left, so it stays a stage that is met.
+- **Held until Lodestar's research says whether the engine can perceive them:** the bodies found (D, Irina,
+  Thops and Iji `(dead)`), and the three who come as invaders (Varré `maze_fight`, Bernahl `(the invader)`,
+  Edgar `(the avenger)`). If it can, they become `seen` stages with no change of format.
+- **Ordinary met stages that the tracks do not have yet:** Boc's golden needle and his being told; Alexander
+  stuck again, in the mountain's heat and asking for the duel; Varré's knighting; Boggart `(dying)`; Sellen
+  `(at the body)`.

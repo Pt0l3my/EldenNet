@@ -56,12 +56,12 @@ Augur emits three classes (DESIGN §6.4, after SN04 §4.1): **P** events are sto
 | `GraceRested` | witness 20 m (player) | witnessed | grace row | log |
 | `GraceLit`, `FlagChanged{alias}` | none | — | flag, grace / alias, value, verified | claim promotion (§2.5), KB refresh |
 | `BossFightStarted` / `BossFightEnded{outcome}` | death 30 m (player) | witnessed | bars (`name_id`), outcome | pending note on a witnessed victory (§2.6) |
-| `PersonaSeen` | the persona only | direct | — | `seen_count` |
+| `PersonaSeen` | the persona only | direct | `at`, `at_block`, `stage` (the persona's then, for the quest steps, WHY§1138) | `seen_count` |
 | `PersonaAttacked{via}` | witness 20 m (persona) | direct for the victim, witnessed for others | `via` | `times_attacked`; pending note |
-| `PersonaDied{by_player}` | death 30 m (persona) | witnessed | `by_player` | pending note for witnesses |
+| `PersonaDied{by_player}` | death 30 m (persona) | witnessed | `by_player`, `stage` (the persona's then, for the fell line, WHY§1138) | pending note for witnesses |
 | `FoughtBeside{boss}` | the persona only | direct | boss `name_id` | `fought_beside`; pending note |
 | `PlayerDied{killer, in_boss}` | death 30 m (player) | witnessed | killer, `in_boss` | `seen_player_die`; pending note |
-| `NativeTalkStarted/Ended` with a persona | the persona only | direct | signals, `held_ms` | `met_count`; pending note |
+| `NativeTalkStarted/Ended` with a persona | the persona only | direct | signals, `held_ms`; Ended: `stage`, `at`, `at_block` | `met_count`; pending note |
 | `StageChanged{from, to}` | the persona only | direct | from, to | `stage_talk`'s fold (§12.14) |
 | `PlayerSaid` | speech 16 m (player) | direct for the addressee, overheard for others | text ≤ 240 chars, `conv`, input source | history, recap, job evidence, `told_name` |
 | `NpcSaid` | speech 16 m (speaker); stored only with a profiled speaker, a persona or a character (O45; a card's line is K, 6 s, never written) | direct for the speaker, overheard for others | shown text, page ends and page `pt`s, `to`, `motive`, `cue` | history, block 6(c), job evidence, `world_cued`, `spoke_pt`, the "said unasked" note |

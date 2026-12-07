@@ -1550,3 +1550,83 @@ drafts to read field by field; the stage tracks (S14.1.c).
 **Next, with nothing to wait for:** the stage lines for the remaining roads (the academy's people, the Manor's, the
 rot's, the royal house's, the Hold's smith and the Fingers' reader, the hunters). **Waiting on the Engine
 session:** its merge of B22 to B25 (then B26 lands); the six mid-game drafts; the stage tracks (S14.1.c).
+
+## 66. B26 landed; the stage lines are drafted for every shipped character (2026-12-06)
+
+- **B26 landed** (feat/lore ecb86ea): the flame of frenzy's teaching and first sufferer, the Three Fingers under
+  the capital, and the great caravan's burial and curse; 117 entries now. Green on Linux and on both Windows
+  builds; released to the Engine session, which merges it with its own slice.
+- **Pull requests.** The owner's word, relayed by the Engine session: pull requests and merges into main no longer
+  wait for the owner, at verified milestones. For EldenNet only the Engine's two branches go into main, opened and
+  merged by the Engine session; Lore opens none.
+- **Stage lines** (`tracks.md` §13 to §18), each second-read: the academy's two, the Manor's three, the thief and
+  the two of the rot's road, the smith, the Fingers' reader and the jars' child; then the royal house's smith and
+  the hunter (§17), and the witch and the guide (§18). Every shipped character that needs stage lines now has
+  them drafted: 32 of 35, and Miriel, Kalé and the lantern keeper need none beyond what their files hold.
+- **What the last two sections settled.** A character never knows untold what the Tarnished did out of its sight
+  (Iji waits to be told of the gaol opened; Ranni's line on her first body says nothing of the climb). A line that
+  holds a fact and a task is two segments, the fact `since` and the task `during`. The voice in the hunter's body
+  wants a file of its own, which is the Engine's call. The guide's lines keep clear of her own words in the game,
+  which are the most quoted there are.
+
+**Next, with nothing to wait for:** `inside` texts for the made folk and the recusants (sheet I2); library lines
+on demand. **Waiting on the Engine session:** the six mid-game drafts; the stage tracks (S14.1.c), with which all
+the stage lines land.
+
+## 67. `inside` texts for the made folk and the hunters; the owed points read by page (2026-12-06)
+
+- **Sheet I2 landed** on feat/lore: an `inside` beside each of the six texts of the albinaurics' entry and the
+  recusants', second-read (three changed). No new unit or tie and no golden moved: Bernahl's tie waits for his
+  stage, the two albinaurics' ties for their profiles. Green on Linux (56 tests) and on both Windows builds under
+  Wine (472 cases, 51735 assertions; clang-cl with no warning).
+- **The owed points** (`primer/wiki/F-owed-points.md`): the wiki's host is now reachable, so twenty single
+  points the stage lines had left owed were read from the pages themselves. Fifteen settled, three in part, two
+  not (the rule of the guide's first coming; what the needle changes for her). `tracks.md` §19 holds what it
+  changes: four lines changed or added and read again (the guide asks for the burning with the token; the witch
+  owns her part in the night to one sent by Rogier; the hunter knows who beat him; the smith no longer knows the
+  Tarnished), and a dozen stage triggers made firmer.
+- **For the Engine session:** a stage that forgets (Hewg's last) must not be told the player's history as its own.
+
+**Next, with nothing to wait for:** library lines as the drafts ask for them; the primer's `questlines.md` to
+carry F's corrections. **Waiting on the Engine session:** the six mid-game drafts; the stage tracks (S14.1.c).
+
+## 68. The late-state audit (2026-12-06)
+
+- **Why.** Each batch was read for "true at every later state" when written, but never the library as a whole,
+  and the first ten batches had no second reader. All 319 lines went to an independent reader with that one
+  question, for every world stage, and for lines at odds with each other.
+- **Found:** 14 firm findings of late truth and 14 unsure, one of level, two pairs at odds and three unsure.
+  Weighed one by one, with three facts checked on the wiki's pages (one finding was wrong by them: the red
+  castle is manned again once the festival is over).
+- **Changed (sheet A1):** 21 lines reworded, levels and conditions as they were: the Roundtable's lines and the
+  Fingers' (true once the Hold has burned and the Fingers are still), who holds the Great Runes and who is
+  called a demigod, the recusants after the Manor's fall, the giants broken and not destroyed, "troll" on the
+  Stormhill road, the storm castle's road, lord and warden, and where the sleeping demigod was carried (cut:
+  it told a level-3 thing at level 2). Each rewording was read again by the second reader, who changed eleven.
+- **The method kept from it:** a low line that a late stage would make false is cured by wording (the perfect
+  with "long"), not by a version, because a line cannot read a stage above its own level.
+- **For the Engine session:** two of the world's own stage lines have the same faults (sheet A1's last note).
+- **A2, the same day.** The Engine session changed its two stage lines, and Kalé's own line for the castle's
+  fall follows the new one (no "masterless"), with the scenarios, prompt goldens and test literal that quote it.
+
+**Next, with nothing to wait for:** library lines as the drafts ask for them. **Waiting on the Engine session:**
+the six mid-game drafts; the stage tracks (S14.1.c).
+
+## 69. The lines for the player (2026-12-06)
+
+- **Why.** O212 makes the journey page detached chains, one per person met, with a row of numbered steps; O213
+  gives each quest step a line written for the player, because a stage's own line is written to the character
+  for its prompt and may hold what it has not told the Tarnished.
+- **Done:** `tracks.md` §20: 190 lines in 34 chains, one per stage that shows the player something, each with a
+  title: as seen, third person, past tense, one sentence, true on every path to the stage, in our own words.
+  Base stages have one (the first meeting), and so have stages where the character no longer talks.
+- **Second-read** against the stages' own lines under a brief of its own: 44 points, all taken but two that
+  stand on the wiki's word. The faults were of three kinds: a clause only some players would have seen; the
+  character's own thought carried over as if shown; tense and titles.
+- **For the Engine session:** the witch's chain must not bear her name before her tower is seen; a stage with
+  nothing of its own to show is no step; two stages' own lines may want splitting (Rogier's counsel, Sellen's
+  request at the body), owed to alpha play.
+
+**Next, with nothing to wait for:** library lines as the drafts ask for them. **Waiting on the Engine session:**
+the six mid-game drafts; the stage tracks (S14.1.c), with which both kinds of stage line land; whether the
+steps' titles are wanted; the table of subtitle ids by step, once DataPiler's ids exist.

@@ -52,3 +52,6 @@ later truth wait for their own batch.
   two of the chosen only.
 - **Test questions:** who has been chosen; what a shadow is.
 - **Lexicon:** none new.
+
+- **Later (2026-12-06, sheet A1, the late-state audit):** `two_fingers` says the faithful look to them for guidance
+  (none comes once they are still); `#still` says their reader has said it.

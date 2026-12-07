@@ -30,3 +30,6 @@ search word only: no line uses it.
   the pale scholars it made (level 2, with the academy's entries to come); their children by name.
 - **Test questions:** who her husband was; what she does in the library.
 - **Lexicon:** none new.
+
+- **Later (2026-12-06, sheet A1, the late-state audit):** `rennala#queen`, the version at her fall: she keeps to the
+  library still ("kept" read as if she had left).

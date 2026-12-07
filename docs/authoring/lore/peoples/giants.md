@@ -2,7 +2,8 @@
 
 For `knowledge/lore/peoples/giants.toml` (B8). Rests on the primer's `peoples.giants`. Ids are
 `lore-note:peoples.giants.<section>`. The road's own lines of them (the watcher above the Stormgate, the chained
-haulers) are `places/stormhill`'s, which call them giants as the road does.
+haulers) are `places/stormhill`'s, which called them giants as the road does until sheet A1 (2026-12-06): they say
+"troll" now, as this entry does, so that no one holds both a chained giant and the giants' destruction.
 
 ### trolls: the trolls, lesser kin of the giants
 - **Held to be so:**
@@ -40,3 +41,7 @@ haulers) are `places/stormhill`'s, which call them giants as the road does.
 
 Later (2026-12-06, the second readings): the troll smith holds the war's leader from inside, by a tie; the other
 three lines are not told from inside. The god is "a dark god": the game's epithet is not used.
+
+- **Later (2026-12-06, sheet A1, the late-state audit):** `trolls#side` says the giants were broken in the old war
+  (not destroyed: the level-3 lines know one living, and "all but" would give that away at level 1), in text and
+  `inside`; `#god` says the tale puts the god in the last of them, true while he lives and after.

@@ -27,3 +27,6 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 - **Leaves out:** who the beast is (level 3; no hint); what he gives for the roots; that he turns on the giver once.
 - **Test questions:** who the beast is; why he eats it.
 - **Lexicon:** Bestial, Sanctum; Deathroot.
+
+- **Later (2026-12-06, sheet A1, the late-state audit):** `sanctum#beast`: those who hunt the dead "have long told" of
+  the beast; it is not there for ever.

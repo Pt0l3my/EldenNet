@@ -1476,6 +1476,20 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     shows only as the NPC's list after its lines; a sign of talk, who is spoken to and the line's text not settled.
     Next: round 29, an offline look for the game's objects of talk and voice first (O111), then the spirits' second
     path, who is spoken to, a sign of talk from the game's own signals and the text block, each put to the owner.
+    The offline look done the same day (WHY§1102): objects of talk, sound and lips found among the statics, leads
+    only; round 29's shape agreed with three changes and a guard on the reader's cost (WHY§1103). Next: the owner's
+    words on each new reading, then the build.
+    The owner's words the same day (O211): every reading about five times as hard, stutter accepted, and the values
+    in the report, kept on the owner's PC and Lodestar's scratch folder only; the guard on the reader's cost is
+    superseded (WHY§1105). A tape captures in game and every comparison is made offline, with no text, name or
+    account id kept (WHY§1106). Next: the build.
+    L5, round 29 (plan 11, the tape): built and verified at feat/lodestar 3530a986, package 0.1.0-lodestar.39,
+    merged into feat/engine. Its README read by the Engine session: nine points pass, two additions first (WHY§1112
+    to §1116). Then the owner's run; after it, the tape's check and offline work: the talk's fields, who is spoken
+    to, the line's place, the spirits' second reading (K27).
+    Later (2026-12-06, Lodestar's 147 and 148): both additions made at feat/lodestar 2b0a12a8 (merged into feat/engine
+    a80a83b, its record into design/v1-proposal cc97849), and package 0.1.0-lodestar.39 built there went to the owner
+    the same day. Left: the owner's run and upload.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -1634,6 +1648,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The owner ran X1 on 2026-11-29 and it was scored twice: C10 met by both models, the test questions' leaks counted
     (7 of 36 for the 26B model, 2 for the 31B), narration counted beside C10 (WHY§763, §803, §809, §844). Its packs
     are kept for the re-measure after M2 (WHY§845). Left (audit of 2026-12-05): the choice of models, and models.toml.
+    Later (2026-12-07, O214): the choice weighs image input, so that one family may serve dialogue and the `vision`
+    slot where it passes both X1 and the vision bench V1 (S14.1.o).
 - d X3, latency in game [planned]
   - needs: S10.1.m, S11.1.c
   - refs: O128
@@ -2680,6 +2696,67 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     version under Wine; the launcher's 72 tests; the seven package cases (A4 on its second try, WHY§1082); report.py
     on each case's spikes folder, with no verdict failed; GraceUI's spike, desktop, typing, input and menu scenarios
     on the same build (menu-mouse on a 1920 by 1080 screen); and the sweep. Waiting on the owner's run B.
+- du A table column's tag, and the journey graph's two halves, pinned (GraceUI 0.2.130 to 0.2.132) [done]
+  - refs: GraceUI:D360, GraceUI:D361, GraceUI:D362, O210
+  - gives: GraceUI's D360 (eldennet-changes §160, protocol 1.27): a column's `tag` shows a row's member as a chip
+    after its words; EldenNet's roster now shows the Boss tag after the name and keeps it as a drawer column for the
+    filters. D361 and D362 (§161 and §162, protocol 1.28 and unchanged): the `graph` component, drawn in 3D in the
+    browser and in game from the same page data, the journey graph's two halves for S14.3.b. Pinned on 2026-12-06 at
+    GraceUI's main 861679a (0.2.132) in feat/engine ccb183c: the floor stays where it was until the graph's page data
+    lands, and the vendored headers stay 0.2.126's at ABI 1.15, since the desktop's windows (ABI 1.16, dt) are not
+    taken. The GCC build passed, 59 of 59 tests with the page lint, the preview and the browser check against that
+    GraceUI; the Windows toolchains wait for the next full check.
+- dv A graph's body in parts, a scoped graph and six icons, pinned; the floor moves to 0.2.133 [done]
+  - refs: GraceUI:D363, GraceUI:D364, GraceUI:D365, WHY§1120
+  - gives: GraceUI's D363 to D365 (eldennet-changes §163, protocol 1.29): a graph's topic names its parts, each a
+    member of a family of its own, with the node and link limits counted across bodies and each body within 256 KiB
+    (D361's 384 KiB corrected); a family topic drawn on a scoped page; the person, pin, swords, candle, flame and
+    broken icons. Pinned on 2026-12-06 at GraceUI's main dfda08d (0.2.133) in feat/engine 05a2ad5, with the
+    journey graph's page (S14.3.b): its family topic on a scoped page and its icons are refused by an older
+    registration, so the floor moves from 0.2.70 to 0.2.133 and the page data's minor to 29, and the launcher's
+    graceui.toml fixture is the one 0.2.133's writer writes. The vendored headers stay 0.2.126's at ABI 1.15. The GCC
+    build passed, 59 of 59 tests with the page lint, the preview and the browser check against that GraceUI; the
+    Windows toolchains wait for the next full check.
+- dw A long journey's parts paced to a tab and drawn to their end in game, links faint at rest, pinned [done]
+  - refs: GraceUI:D366, GraceUI:D367, WHY§1120
+  - gives: GraceUI's D366 and D367 (eldennet-changes §164, no protocol change), from K43's figures: a tab is sent a
+    part's state only while its send queue has room, so the 300-hour case's 809 KB no longer closes it; in game every
+    node is at least a dot and the long journey is drawn from its start to its last moment within the page's share of
+    vertices; links are faint at rest, whole for the node hovered or chosen; the focus, the open card and the camera's
+    anchor are kept by a node's id when a body changes. Pinned on 2026-12-06 at GraceUI's main 6516e16 (0.2.134) in
+    feat/engine 431aa1b; the floor stays 0.2.133, parts stay at 500 moments at most, and the Journey page's preview
+    golden moved by its one link, now faint. The GCC build passed, 59 of 59 tests with the page lint, the preview and
+    the browser check against that GraceUI; the Windows toolchains wait for the next full check.
+- dx A graph's chains, their rows and a private detail family, and the pictures' capture, pinned; the floor moves to
+    0.2.135 [done]
+  - refs: GraceUI:D368, GraceUI:D369, WHY§1126, WHY§1128
+  - gives: GraceUI's D368 (eldennet-changes §165, protocol 1.30): a graph's chains in its bodies, laid out as detached
+    strands about the time axis, each with a row of numbered steps in the graph block whose title frames its chain,
+    and a private detail family; and D369 (§166, ABI 1.17): a mod's pictures, captured from the frame before the
+    overlays GraceUI knows of draw, kept in GraceUI's store and forgotten by a key's prefix, with the player's switch
+    in GraceUI › Installed mods. Pinned on 2026-12-06 at GraceUI's main 1d1c1be (0.2.136) in feat/engine 058c523,
+    with the Journey as chains (S14.3.c): a body's chains and a private family are refused below protocol 1.30, so
+    the floor moves from 0.2.133 to 0.2.135 and the page data's minor to 30, and the launcher's graceui.toml fixture
+    is the one 0.2.136's writer writes. The vendored headers stay 0.2.126's at ABI 1.15 until the pictures are taken
+    (S14.3.e). The GCC build passed, 59 of 59 tests with the page lint, the preview and the browser check against
+    that GraceUI; the Windows toolchains wait for the next full check.
+    Later (2026-12-07, S14.3.e): the vendored headers moved to 1d1c1be's (ABI 1.17) for the pictures. At engine
+    ca43d0a GCC passed, and MinGW and clang-cl built with no warning, their programs passing under Wine and MinGW's
+    suite with them; clang-cl's full suite was under way, its two older failures mended (WHY§1131). It passed the
+    same day (151 of 161; the other ten are the unit programs ctest cannot start directly, each passed under Wine), and
+    feat/engine moved to ca43d0a.
+- dy A step's picture in the graph and a quotation block, pinned; the floor moves to 0.2.137 [done]
+  - refs: GraceUI:D370, GraceUI:D371, GraceUI:D372, WHY§1132, WHY§1134
+  - gives: GraceUI's D370 to D372 (eldennet-changes §167, protocol 1.31): a graph's node may name `image`, a picture
+    key of the mod's, worn as its face in the browser on this PC and in its step's row, fetched from GraceUI's store
+    by a route of its own; in game the newest 210 composed into one texture at the page's opening (G47); and a
+    document's quotation block. Pinned on 2026-12-07 at GraceUI's main 36d9117 (0.2.137) in feat/engine 1b7b5fe
+    (6c01652 with WHY§1134's check), with a step's picture (S14.3.e): a node's `image` is refused below protocol 1.31,
+    so the floor moves from 0.2.135 to
+    0.2.137 and the page data's minor to 31; graceui_test.h is 0.2.137's, the lint's pins and the launcher's
+    graceui.toml fixture move with the commit, graceui.h is unchanged (ABI 1.17). The quotation is not taken yet. The
+    three toolchains passed (GCC 59 of 59 with the page lint, the preview and the browser check against that GraceUI;
+    MinGW and clang-cl with their unit programs under Wine; one scenario's check mended, WHY§1134).
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3432,6 +3509,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     leads with no number yet. Lore's tracks.md §12 to §14 (docs/lore 1f8e9e6) add ten more, each second-read; the
     second readings' three recurring faults are WHY§1092. To settle when the tracks land: a tie opened by a stage's
     flag fails KN5, so a tie takes a spoiler key or its target's level (WHY§1091).
+    Lore's tracks.md §19 (docs/lore 0c059db) settles twenty owed points by page. One stage forgets the Tarnished: from
+    it on, the NPC's memory of them is left out of the prompt and nothing is erased (WHY§1109).
+    Lore's sheet A1 the same day (engine 4ecefd7): an audit of the whole library against every world stage rewords
+    21 lines so each stays true late, and two of the world stages' own lines follow (4f89a2e; WHY§1110, §1111).
+    Its addendum A2 (engine bebc971): one NPC's own line for the castle's fall follows the stage's new line, with the
+    two talk scenarios, the two pilot prompt goldens and that NPC's unlock golden moved with it.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -3797,6 +3880,28 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     record a check in game and gate nothing; a lead with no id (`id = 0`) is never read, and KN6 reports only those
     units inert; a test alias stays in the eval's realm. Built by the Engine session the same day (engine d5c271a1). A wrong
     id found in alpha play is corrected in the catalogue, a data-only update.
+- o Vision's groundwork: the job designed on OmniSight's logic, a picture's bytes from GraceUI, the bench V1 beside
+    X1's model choice, the prompt's place for what is seen [active]
+  - refs: O214, O215, O88, O181, WHY§1133, WHY§1135
+  - gives: the owner's direction of 2026-12-07 (O214): vision is a model job of its own on the `vision` slot, its
+    descriptions kept once per thing seen and put into the prompts, as SkyrimNet's OmniSight does; the groundwork now,
+    the build within alpha (S15.1.e). Proposal 0011 holds the design. Left: GraceUI's picture bytes for the mod that
+    captured them (asked of the Grace session); V1, image-capable models describing the owner's own captures, run on
+    the owner's servers with M2's re-measure where it can; the blocks' place and budgets for what is seen, in O181's
+    review and that re-measure; the LLM client's image parts against the mock server.
+    GraceUI's half done the same day (Grace's GR32; GraceUI 0.2.138, main 056b0f3, D373, eldennet-changes §168, ABI
+    1.18, no protocol change): `capture` with GRACEUI_CAPTURE_BYTES and a `longest_side` (64 to 2,048, 1,280 when
+    unset, clamped to the crop's own size, never scaled up) hands the mod a JPEG it takes with `take_capture` within
+    10 s, never kept, counted or shown; behind has_cap("picture-bytes") and a connect at minor 18; the Pictures switch
+    stops it too, and GraceUI › Installed mods counts each mod's reads. EldenNet pins it with the vision build
+    (S15.1.e), or earlier with another change.
+    The LLM client's image parts done the same day (engine 9f302b8, feat/engine; WHY§1135): a message part may be a
+    picture, sent as OpenAI's image part with a data URL, only in a user message on the `vision` slot (at most four of
+    4 MiB each; refused elsewhere by the service and by the client), and kept by AI › Payloads as its type and size
+    only; tested against the fake server and through libcurl and WinHTTP to a server on 127.0.0.1, on the three
+    toolchains (GCC 59 of 59; MinGW and clang-cl with every unit program under Wine). V1 runs through LLM Jobrunner once
+    it gains image parts (O215, decided the same day; proposal 0011 §7 is the brief for whoever changes it). Left: V1
+    and the prompt's place, with M2's re-measure.
 
 ### S14.2 The roster's first batch
 
@@ -3827,6 +3932,144 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (merged at 38e09959, WHY§1093): the events' `seen` bit (migration 0002) and Fell from a seen death, the last-seen
     point, PersonaAway and Away, and the index's `boss` key with Named NPCs' Boss tag. Left: names at the title,
     which needs the text table read before a world loads (DATA §3.1 gap 1, S2's title case) and an NpcName cache.
+- S14.3.b Playthrough as a 3D graph of the journey, the browser first, then in game [done]
+  - refs: O210, WHY§1104, PAGES§4.6.4
+  - gives: the owner's ask of 2026-12-06 (O210, the recommended option on all three points). The people met, the
+    places reached, the stories seen and the notable events seen, as linked nodes. Play time runs along one axis.
+    The mouse rotates and zooms, and a click opens a node's detail. The list stays as the details. Nothing not
+    reached is drawn. Two halves: GraceUI's graph component for both views (asked of the Grace session on
+    2026-12-06), and EldenNet's page data (the nodes and links from `playthrough`, its events and their `seen` bit,
+    under SP1 to SP7).
+    The owner added the look the same day (O210's note): glow, and nodes, links and space with substance and body,
+    within GraceUI's invariants 6, 10, 11, 13 and 14 (PAGES§4.6.4).
+    GraceUI's halves landed the same day (S11.2.du): the browser's in 0.2.131 (D361, protocol 1.28) and the game's in
+    0.2.132 (D362), with GraceUI's own Graphs setting (Full or Plain). Proposal 0020 §8's questions were answered
+    (K37): people open their `met` detail, the rest a card; seven kinds of node and five of link; regions as groups;
+    a play-time range. A long journey may pass the 384 KiB limit, and GraceUI chooses between a drawn thread and a
+    body in parts. EldenNet pinned 0.2.132 in feat/engine ccb183c; its page data comes next (the `[[graph]]`
+    declaration at minor 28, the block on the Playthrough page, the nodes and links from the store).
+    The data's engine half was built the same day (WHY§1117, §1119): the store's `Graph` page query (a journey's
+    talks, fights beside, seen deaths and foes felled and seen), en-overlay's moments and builder (people met, each
+    opening its `met` card; moments linked to their people and threaded in play time), and the DLL's read once a view
+    watches the graph. Places, stories and the foes' names wait for S14.3.a's seam. The page is Characters › Journey,
+    scoped (WHY§1118). GraceUI's 0.2.133 sends a long journey's body in parts and draws a scoped graph (GR18, protocol
+    1.29); EldenNet declares the page and pins it once that version merges.
+    Declared and pinned the same day (S11.2.dv, WHY§1120; engine 05a2ad5): Characters › Journey at minor 29, its
+    graph of people and moments in the topic and in parts by ten-hour stretch, the floor at 0.2.133. An invented
+    journey of 120 hours sends 2,090 nodes in 407 KB across the topic and 11 parts. The in-game check waits for the
+    Windows toolchains and the owner's run.
+    On seeing an invented journey drawn the same day, the owner asked for order instead of one cluster (O212): the
+    links and the layout move to S14.3.c, and what was built here (the page, the parts, the store's read) is its base.
+    Closed at the roadmap's audit of 2026-12-07: what it built is S14.3.c's base, and the rest went elsewhere: the
+    places and the foes' names to S14.3.a's seam, the stories to S14.3.d's quest steps. The view in game is checked
+    when the owner first runs the menu in game, with the rest of GraceUI 0.5's pages.
+- S14.3.c The journey as detached chains, with a row of numbered steps for each below the view [done]
+  - needs: b
+  - refs: O212, WHY§1121, PAGES§4.6.4
+  - gives: the owner's ask of 2026-12-06 (O212, the recommended option on all four points). Two halves. GraceUI's,
+    asked of the Grace session the same day: the graph's chains laid out in 3D as detached strands along play time,
+    the telling links between them faint until one is chosen; a row for each chain below the view, its steps numbered
+    with their descriptions, fitting the width, one step lit at a time, as Skyrizz's Workflow page; a row's click
+    framing its chain; quoted text in a step. EldenNet's: one chain per person met and one of the great foes felled,
+    each step with its chain and order, runs of talks folded into one step with each talk listed, the thread and the
+    person-to-moment links dropped, a fight beside someone linked to the foe felled in it.
+    Narrowed the same day (O213, WHY§1122): a step is its picture and its title, in the view and in its row; a click
+    opens its details (a talk's conversation and the memories the NPC kept from it, a folded run's talks), fetched on
+    the click from private topics, not carried in the graph's body. Memories are not steps.
+    Settled with GraceUI the same day (GR25; GraceUI proposal 0021, WHY§1126): GraceUI 0.2.135 at protocol 1.30 draws
+    the chains as strands on a helix about the time axis, with the rows in the graph block and a chain framed by one
+    jump on the player's press. EldenNet's half takes the shape K44 proposed, with four changes: `chains` in the
+    topic's own body; the foes' chain of the `boss` kind; a node naming only its `chain`; and a step's details as a
+    member of a private step family of EldenNet's own, the graph's detail family (a person's card, a talk with its
+    memories, a folded run with its talks). The builder is drafted on the engine's side (chains, folded runs, the
+    thread and the person's links dropped) and goes out at minor 30 with the step family once 0.2.135 merges.
+    Built on 2026-12-06 (feat/engine 058c523, with the pin S11.2.dx; WHY§1128): one chain a person met, headed by
+    them, and one of the great foes felled, ordered by their first steps; a person's run of talks within a piece
+    folded into one step; a fight beside someone linked to the foe felled in it. `journey.step` holds a person's
+    card and a step's card, and for talks the talks, their words (the newest ten transcripts, each read once when
+    the step is opened) and the keepsakes whose cited conversations meet the step's, which the store now resolves
+    from a keepsake's event references. The page's four blocks below the graph draw the chosen member's fields and
+    say neutral words where it has none. The DLL's part (a talk's conversation, a keepsake's cited conversations)
+    waits for the Windows toolchains at the next full check. Quest steps stay with d, the pictures with e.
+- S14.3.d Quest steps in their person's chain, each quoting the NPC's own subtitles for it
+  - needs: c, a, S14.1
+  - refs: O212, O209, O213, WHY§1121, WHY§1136
+  - gives: a quest's stages as seen join its person's chain, each with our authored line as its description (SP2),
+    once its stage lines are written. Each step quotes the NPC's own subtitles for it, read at run time from the
+    player's install (S14.3.a's seam for the game's text), once each and never stacked, only after the player met the
+    NPC while that step was active. Which lines belong to which step is research, kept as ids only; the text is never
+    stored, logged, searched or reported (PV3, WHY§924).
+    Settled the same day (O213, WHY§1122): a step's text is Lore's line for the player, as seen (third person, past
+    tense, one sentence), written with the stage lines; the `self` line stays the prompt's. The quotes sit in the
+    step's details. The map's work is cut three ways (Lore's e102): DataPiler's talk ids by talk state with their
+    guard flags, on the owner's PC; Lore's table by stage; the engine's format, reader and lint. A group its guards do
+    not settle is never quoted, and a line guarded by another road's flag only if that guard held at the meeting. If
+    Lodestar's tape shows a subtitle's id as it is shown, a step quotes exactly the lines seen, the table as the bound.
+    Lore's lines for the player were written the same day: all 34 chains, 190 lines, each with its title, second-read
+    against the `self` lines (tracks.md §20, docs/lore 89fe452; WHY§1123 to §1125). A chain's head bears the name the
+    player has been given so far (WHY§1125); changing it at the stage that gives the true name is part of this item.
+    Later (2026-12-07): the engine's half built (engine f08a240, feat/engine; WHY§1136): `[[stages]]` takes `journey`
+    and `journey_title` (at most 48 and 5 words, both or neither, never in a prompt, PL5's words checked), and a quest
+    step stands before the first meeting at which its stage was current, with that meeting's picture, its line in its
+    details; a base stage's line is the person's card's (PAGES §4.6.4, NPC §3.1). Left: Lore moves the lines into the
+    persona files by script, its exception grown by those two keys (e110, K71); the quotations, after DataPiler's ids;
+    the head's true name; and the found-dead step.
+    Proposed to Lore the same day (K72): a death the Tarnished saw shows a line on the stage current at the death
+    (`journey_fell`) in the fell step's details, so an early death never shows the quest's end; a stage shown by sight
+    takes `journey_on = "seen"` and stands at its first sighting (PersonaSeen) rather than a meeting; and a body found
+    waits on research into how it reads (asked of Lodestar, K73).
+    Later (2026-12-07): Lore moved the first 35 lines into the persona files (e111; feat/lore 1f163dc, merged into
+    feat/engine) and accepted K72 with a fourth kind; all three built (engine 5c73917, feat/engine; WHY§1138): `journey_on = "seen"`
+    (the first sighting, or a meeting if first), `journey_on = "event"` (the first change into the stage in play, for a
+    `when` that reads only the Tarnished's own act or a scene they are in, Lore's rule held in review), and
+    `journey_fell` on the fell step's details; PersonaDied and PersonaSeen record the stage, and seen and event steps
+    take the picture captured there, once a session (PAGES §4.6.4, NPC §3.1, MEM §1.1). Left: Lore's other 137 lines
+    with their tracks; the bodies found, after Lodestar's run (Lore's list of reachable bodies asked in K75); the
+    quotations, after DataPiler's ids; and the head's true name.
+- S14.3.e Pictures for the journey's steps, captured in game when a step or event happens
+  - needs: c
+  - refs: O213, WHY§1122
+  - gives: GraceUI's half (asked of the Grace session, K47): a capture service in grace-host, taken before GraceUI's
+    overlay draws, the present thread never waiting, encoded off it (an HDR frame mapped to SDR), written into the
+    asking mod's folder and named by an id; a picture node in both views; in game, the Journey page's thumbnails
+    uploaded in one batch when it opens, within a budget (an exception to GraceUI's invariant 11 beside G26, GraceUI's
+    to record). EldenNet's half: a capture asked when a moment is recorded or a stage is seen, kept per journey under a
+    size limit (the oldest giving way), on by default with a setting to turn it off, out of every log, report and bug
+    report, and deleted with the journey's forget.
+    Settled with GraceUI the same day (GR25; GraceUI proposal 0021 and G47, WHY§1126): GraceUI's capture is an ABI
+    1.17 service (0.2.136), taken before any overlay it knows of draws, with a capture after a later hook answering
+    `overlaid`; the pictures are kept in GraceUI's own store (256 MiB a mod), not EldenNet's folder, with a Pictures
+    switch per mod in GraceUI › Installed mods, on by default; a node names its picture as `image` at protocol 1.31
+    (0.2.137), with G47's in-game batch of 210 thumbnails. EldenNet asks a capture when a step's event happens, the
+    NPC's box as the crop where it has one, keys it by journey (`j3.s41`), forgets a journey's by that prefix, and
+    moves its vendored headers to 0.2.136's (ABI 1.17) for it.
+    Narrowed on 2026-12-06 (WHY§1129): GraceUI's Pictures switch is the one setting to turn them off, and EldenNet's
+    own setting is a count of pictures per journey, at whose limit the journey takes no more (the oldest no longer
+    give way); the playthrough's store records each picture taken, for the count and for a node's `image`; captures
+    take the whole frame until the engine has an NPC's box on the screen.
+    Begun on 2026-12-07 (feat/pictures): graceui-sys's headers at 1d1c1be (ABI 1.17), and the store's `pictures`
+    (migration 0003, db::PutPicture, a journey's count and the graph's pictured moments). The path still to build:
+    the shell reads the step's stored events (the core's db::Append requests) through the graph's own rule
+    (memory.hpp's moment_of) and queues each moment it would draw, by journey and event, for T6; T6 asks a capture
+    behind has_cap("pictures") while the journey is under its limit, keyed `j<journey>.s<event>`, drops the picture
+    on GRACEUI_BUSY (no retry: a later frame would stand for it, GR31a), keeps ticket to moment, and on an `ok` end
+    sends a memory request that the DLL writes as db::PutPicture; a journey's forget calls forget_pictures with
+    `j<journey>.`; the limit is a setting of the Journey page's; and at GraceUI 0.2.137 (protocol 1.31, D370, D371)
+    a node names `image` for its first moment when that moment has a picture.
+    Built on 2026-12-07 (feat/pictures, engine ca43d0a; WHY§1130): en-overlay's `Pictures` holds the rules (a moment
+    the Journey draws, fresh within 3 s of play, under its journey's limit, counted from the store's count with the
+    captures waiting and taken since), the overlay asks GraceUI and reads each capture's end, the DLL asks from the
+    core's db::Append requests and deletes a journey's pictures with the core's db::Forget, and a picture taken goes to
+    the core (CoreInput::Picture), which alone writes db::PutPicture. The setting is `journey.pictures` (10 to 2000,
+    300 by default), in the Journey page's Pictures section, whose words name GraceUI's switch. Left: a node's `image`
+    at GraceUI 0.2.137 (protocol 1.31, D370, D371), and a crop around the NPC once the engine has its box on the
+    screen.
+    A step's picture added the same day (engine 1b7b5fe; WHY§1132; S11.2.dy): the memory pages' read marks the
+    moments whose pictures the store recorded, and a step's node names the key of its first such moment as its
+    `image`, at protocol 1.31 with the floor at 0.2.137. Left: a crop around the NPC once the engine has its box on the
+    screen (the camera's matrix, as vision's crops, proposal 0011 §3.4).
+    Later (2026-12-07, WHY§1137): the box rests on `view.fov`, still a lead, so the crop waits on its meaning (asked of
+    Lodestar, K73, or S1's label over a head); until then the pictures take the whole frame.
 
 ### S14.4 v0.5's exit checks
 
@@ -3862,6 +4105,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     bark pool key of a player's own character, beside NPC §9.5's `character:` keys.
 - d The rest of the base game's roster bios
   - needs: S9.2.c, S14.2.a
+- e Vision, the job: what NPCs, the Tarnished and places look like, and a look at the scene, put into the prompts
+  - needs: S14.1.o, S11.1.d
+  - refs: O214, WHY§1133
+  - gives: proposal 0011 §5, after the alpha build's first conversations in game and X3's latency: the store's
+    `sights` and the job's queue; an NPC's and the Tarnished's look from a crop of their box on the screen (the
+    camera's matrix); a place's look; the scene at a talk's start; blocks 2, 8 and 9 of the dialogue prompt; the page
+    with Lock, Edit, Refresh and Delete; the question asked once before a picture goes to a cloud provider; V1's model
+    as the presets' `vision`. Items and readable texts wait for the devkit's renders (S17.3.i).
 
 ### S15.2 GraceUI 0.6
 
@@ -3986,3 +4237,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O85, O46
 - h The recall gate: candidate memories gathered in code, one picked by a decision call, behind the Recall seam [idea]
   - refs: MEM§4.5, DESIGN§13, WHY§99
+- i 3D renders of an NPC's, a place's or an object's model for the journey's steps, after alpha [idea]
+  - refs: O213, O73, O74, O75, WHY§1122
+  - gives: the owner's priority for a step's picture, put after alpha (O213): a render of the model where one applies,
+    the in-game capture otherwise (S14.3.e). It needs the devkit to read models and textures from the player's install,
+    a renderer of our own, and a decision on keeping the images on the PC, which the devkit's limits do not allow today.
