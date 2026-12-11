@@ -87,6 +87,11 @@ castle are matter for talk, not claims of the present, and pass, as P18 held. Bl
 hunt pass in the same way: he is a hunter at every stage, and only the voice's "turns back to the hunt" said he
 was on one.
 
+The twelve personas P19 changed were searched in the same way, each for the reason its line was changed (a
+gate, a ruin's top, a cave, a road, a chapel, a newcomer, a servant, a letter). No other twin: what the search
+finds is a title held as a name (Gostoc's), summaries shown only on the Characters page, matter for talk, or a
+habit told in general ("a newcomer", for Varré), none of it a claim about this Tarnished or the present place.
+
 The rule this gives: when a value is changed for a reason, the same reason is searched for in every other field
 of that persona before the sheet closes.
 

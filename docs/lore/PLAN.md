@@ -1726,6 +1726,7 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   session and taken; a doubt on a name in one road, a question on the roads of closed stages, and a miss of Lore's
   own in Corhyn's greetings.
 
-**Next:** each further batch of stage tracks as the Engine session sends it (tracks §15 to §18); the main
-road's entries mapped to the Engine session's boss ids once its file's shape is settled. **Waiting on:** the
-Engine session, for the boss ids and the next batch (tracks §15).
+**Next:** the last three batches of stage tracks as the Engine session sends them (tracks §16 to §18: Hewg, Enia
+and Jar Bairn; Iji and Yura; Ranni and Melina); the main road's entries mapped to the Engine session's boss ids
+as play or research gives them. **Waiting on:** the Engine session, for the boss ids and the next batch
+(tracks §16).
