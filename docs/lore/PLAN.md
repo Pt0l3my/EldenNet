@@ -1703,6 +1703,10 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
 - **Sheet P20** (`reviews/`): the great foes' file as built (forty-three entries, every line word for word):
   passes, with one change, a region on five entries whose name also stands on a fight that is not theirs.
 
+- **Sheet P21** (`reviews/`): the voice block read at every stage for the twenty-three with a track (three
+  personas change), and the next ten characters' fields read ahead against the stages of tracks §15 to §18, so
+  that their batches carry the values; twelve stages now wait on a greeting per stage.
+
 **Next:** each further batch of stage tracks as the Engine session sends it (tracks §15 to §18); the main
 road's entries mapped to the Engine session's boss ids once its file's shape is settled. **Waiting on:** the
 Engine session, for the boss ids and the next batch (tracks §15).
