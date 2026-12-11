@@ -1341,6 +1341,12 @@ Notes on these.
   witch's service whether or not his road was followed, so "You are glad of what this Tarnished did for you" is
   untrue for one who entered her service before he asked. `sleeping`'s line is now: "A sleep is coming over you
   that you do not expect to wake from." Its line for the player loses its thanks likewise (table below).
+- **Later (2026-12-11, sheet P12): first meetings at later stages.** A character first met at a later stage
+  gets that stage's line as the step of the meeting, so every stage at which a first meeting can fall needs a
+  line that is true of a first meeting. Two of Varré's three stages before the church therefore take a line
+  after all (his own page holds what he says once the Hold is reached and once a Great Rune is held; §20 had
+  them as showing nothing new), and D's first-meeting line no longer names the road by the village, since he
+  may be met first in the Hold with nothing to tell the two apart. Rows in the table below; second-read.
 - **Still owed** (alpha play): how many graces bring Melina's first coming (the page says only "a certain
   number"); what the needle changes for her; whether the asking at Iji's anvil can be read by a flag.
 
@@ -1352,6 +1358,9 @@ Lines for the player that change with these (they replace §20's rows of the sam
 | Rogier | `counsel` | The counsel | Told that the witch had sent the Tarnished away, he counselled them to enter her service and learn what they could from within it. |
 | Sellen | `stone_given` | The glintstone | At her chained body she gave the Tarnished her glintstone, which held what she was, to be carried to a new body. |
 | Rogier | `sleeping` | The sleep | He said a sleep was coming over him that he did not expect to wake from. |
+| Varré | `roundtable` | To belong there | He praised the Tarnished for reaching the castle, spoke slightingly of those who sat at the Roundtable Hold, and said that to belong there they must win a Great Rune from the castle's lord and ask an audience of the Two Fingers. |
+| Varré | `after_rune` | Sent to the Fingers | He praised the Tarnished for winning a Great Rune, and sent them to the Roundtable Hold for an audience with the Two Fingers. |
+| D | `by_the_village` | The hunter of the dead | He named himself a hunter of the dead, sworn to the Golden Order, whose quarry was those who live in death. |
 | Iji | `wolf_gaoled` | Why the gaol | Asked why Blaidd was in the gaol, he said the Two Fingers had given Blaidd to his lady as a follower, and that what Blaidd himself wanted did not settle whom he served. |
 
 ## 22. Eight more characters, drafted ahead (2026-12-11)

@@ -46,6 +46,27 @@ changed, as sheet P11 read the first. Nothing is changed in a persona file or a 
   or `counsel`. All their lines are `during`, so nothing claims a step that never happened.
 - **Moods** pass as written in all three; so do Fia's roads and places and Rogier's.
 
+## First meetings at later stages
+
+The Engine session answered a question of sheet P11's: a character first met at a later stage gets no "First
+meeting" item; that stage's own line stands as the step of the meeting. So each stage at which a first meeting
+can fall needs a line that is true of a first meeting. Checked for the eight characters of both batches:
+
+| Who | Stage a first meeting can fall at | Line there | Proposed |
+|---|---|---|---|
+| Alexander | `after_fall` | none | sheet P11 gives it `after_festival`'s; every other stage has one |
+| Rogier | `hold` | "The balcony" | passes: true of a first meeting |
+| D | the base stage, when he is first met seated in the Hold | names the road by the village | title "The hunter of the dead"; "He named himself a hunter of the dead, sworn to the Golden Order, whose quarry was those who live in death." |
+| Varré | `roundtable` | none | title "To belong there"; "He praised the Tarnished for reaching the castle, spoke slightingly of those who sat at the Roundtable Hold, and said that to belong there they must win a Great Rune from the castle's lord and ask an audience of the Two Fingers." |
+| Varré | `after_rune` | none | title "Sent to the Fingers"; "He praised the Tarnished for winning a Great Rune, and sent them to the Roundtable Hold for an audience with the Two Fingers." |
+| Varré | `after_stormveil` | none | none: no note holds what this lead marks or what he then says; owed to play |
+| Blaidd | `general_fallen` (bridging) | none | none from Lore: the talk on the dunes is the one that sets `after_star`, whose line is true of it; whether the step takes that line is the reader's to settle |
+
+The three new lines were second-read. Varré's two rest on his own page, read today: what he says once the Hold is
+reached, and once a Great Rune is held. With them, `after_rune` should come after `roundtable` in file order: once
+a rune is held he speaks of the audience, whether or not the Hold was reached first. `tracks.md` §21 holds the
+rows.
+
 ## The Engine session's four questions
 
 - **a.** Keep `named` as `during`; the counsel line is P11's.
