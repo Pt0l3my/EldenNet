@@ -1215,7 +1215,12 @@ The rules these lines keep:
 | `after_gully` | The invader | A Bloody Finger set on the Tarnished in the river gully; he was found close by afterwards, and said hunting that kind was his business. |
 | `at_gate` | The academy's gate | The Tarnished came into his fight at the academy's gate, helped him bring down one of the Bloody Fingers he hunted, and had his thanks. |
 | `dying` | The hunter's end | He lay dying in a church on the Altus Plateau, beaten by the one he had hunted, and left the Tarnished his sword. |
-| `taken` (Yura's body) | Another in his body | On the Mountaintops his body stood and spoke as another, who named himself Shabriri and urged the Tarnished to seek the Three Fingers beneath the capital and take their flame. |
+| `taken` (Yura's body) | In another's body | On the Mountaintops a man stood who named himself Shabriri, said that the one whose body he wore was dead and had given it up to him, and urged the Tarnished to seek the Three Fingers beneath the capital and take their flame. |
+
+Later (2026-12-11, research K): the line and title of `taken` are redrafted. The body stands on the Mountaintops
+whether or not Yura was ever met, so "his body" told a player who never met him nothing; the new line says only
+what the speaker says of himself at that step, and reads true on both paths. Read by the second reader (batch
+13), whose wording it is: "the hunter" was cut, since a player who never met Yura is not shown what he was.
 
 ### Ranni
 

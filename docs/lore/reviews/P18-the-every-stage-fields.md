@@ -106,6 +106,40 @@ and Bernahl, that is every persona with a track.
 - **`ties` that name a past state** are left: "her companions, who went up to the castle" and "her
   foster-father, whose ward she is" stay true as her past, and the stage lines say what has changed since.
 
+## Addendum: `subjects` and `stirs` (2026-12-11, after K110)
+
+The Engine session's answer: `subjects` do reach a prompt (an NPC speaking on its own is offered one subject at
+a time, in rotation, at whatever stage it is at), and `stirs` reach none today but would be read the same way.
+So both lists are read on the same rule, for all twenty-three personas with a track. A subject fails where a
+later stage would have the character raise, unprompted, a thing that is over or a place it has left: Rya at the
+Manor speaking of the man who robbed her, Nepheli on the castle's seat speaking of bringing its lord down. A
+subject that is only a memory of an earlier place (Fia on the Hold, Rogier on the castle) is left.
+
+Thirteen personas pass as they are: Alexander, Boc, Corhyn, D, Edgar, Fia, Gideon, Kalé, Kenneth Haight,
+Patches, Rogier, Sellen and Varré. For the other ten, the lists become (both are the Engine session's drafts,
+so the wording is a proposal; an entry not named stays):
+
+| Persona | List | Change |
+|---|---|---|
+| Bernahl | `subjects` | drop "the storm-hill and its weather" |
+| Blaidd | `subjects` | "the forest's mists and what moves in them" becomes "the wilds, and what moves in them" |
+| Diallos | `subjects` | "his servant, who has gone missing" becomes "his servant"; drop "the Tarnished of the Roundtable Hold" |
+| Diallos | `stirs` | "word of a missing servant" becomes "word of his servant" |
+| Gostoc | `subjects` | "the gate, and who comes through it" becomes "the castle, and who comes and goes in it"; drop "the safer way into the castle"; "the dangers waiting inside" becomes "the castle's dangers" |
+| Gostoc | `stirs` | "a stranger at the gate" becomes "a stranger in the castle" |
+| Hyetta | `subjects` | drop "the fruit she asks for, and the guidance it gives"; "the dangers of the road by night" becomes "the dangers of the road" |
+| Irina | `subjects` | "a letter to be carried" becomes "her letter to her father" |
+| Nepheli Loux | `subjects` | drop "the castle's lord, and bringing him down" |
+| Nepheli Loux | `stirs` | drop "talk of the castle's lord" |
+| Roderika | `subjects` | drop "the shelter of a small shack" and "whether there is any road left for her" |
+| Roderika | `stirs` | "talk of the castle up the road" becomes "talk of the castle" |
+| Rya | `subjects` | all three are the first stage's; the list becomes "kindness, and how to repay it" and "the dangers a lone traveller meets" |
+| Rya | `stirs` | "word of her stolen necklace" becomes "a kind word" |
+| Thops | `subjects` | drop "a spare key to the academy" |
+
+Gostoc's "the safer way into the castle" matters most: offered at a later stage it would have him volunteer
+the trap again after it has been sprung.
+
 ## For the batches still to come
 
 When a track lands, the fields read at every stage are read again against every new stage, in the same sheet as
