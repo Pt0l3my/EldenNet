@@ -4175,7 +4175,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     without the camera or the display, or with the box behind the camera, off the screen or as large as the frame. The
     GCC suite passed 59 of 59, and the MinGW and clang-cl trees their ten unit programs each under Wine. Its check in
     game is Lodestar's round 31 (K87): a talk at 3 m the whole frame, at 10 m a third of it on the NPC.
-- S14.3.f The great foes on the journey page: a step at the first facing, the tries, the fall, and a second chain
+- S14.3.f The great foes on the journey page: a step at the first facing, the tries, the fall, and a second chain [active]
   - needs: c, d
   - refs: O216, O212, O213, O42, WHY§1176
   - gives: a great foe's step stands when it is first faced (the fight's start, seen, by the foe's bar), with Lore's
@@ -4193,6 +4193,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-11, WHY§1182): the rows came to forty-three foes. One foe faced in two places is one entry with two
     fights; two foes whose bars share a name are two entries, keyed by their own keys, with an optional place should
     their bar ids prove to be one; several bars in one fight are one entry.
+    Later (2026-12-11, engine 9b53ac93, WHY§1197, §1198): built. The foes are read from every fight's start and end, apart
+    from the moments: a great foe's step on "Great foes" from its first facing, still standing until its fall; any other
+    foe's on "Other foes felled" at its fall, in plain words until S14.3.a reads the names; the tries in the tip, Lore's
+    lines in the card, the picture of the fall, and the link from a fight beside someone to the foe fought. The content
+    file holds the forty-three, inert until their bar ids are verified, and waits for Lore's sheet (KN10). Still to do:
+    Lore's sheet, the verified ids, and the stage condition on the bar now shown (K102).
 
 ### S14.4 v0.5's exit checks
 

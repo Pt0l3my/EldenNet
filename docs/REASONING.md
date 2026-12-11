@@ -1219,6 +1219,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1194 | 2026-12-11 | The Manor's three pass, with the girl's rooms and her hint's comment changed | DECIDED | `#lore` `#stages` |
 | 1195 | 2026-12-11 | The fields read at every stage are cut to what holds at every stage: seventy-one values in eighteen personas | DECIDED | `#lore` `#stages` `#prompts` |
 | 1196 | 2026-12-11 | A track's sheet reads the fields read at every stage against each new stage; the summary is not one of them | METHOD | `#lore` `#stages` `#review` |
+| 1197 | 2026-12-11 | The great foes on the journey page are read from the fights, not from the moments | DECIDED | `#journey` `#graph` `#foes` |
+| 1198 | 2026-12-11 | The forty-three foes' file waits for Lore's sheet, with no verified id yet | METHOD | `#lore` `#foes` `#review` |
+| 1199 | 2026-12-11 | The thirty-first tape was refused for two words its writer spared in the wrong order | FACT | `#lodestar` `#tape` `#checker` |
+| 1200 | 2026-12-11 | The game still ends with an error after every thread of ours sleeps; what of ours runs then is the CRT's | FACT | `#lodestar` `#leaving` `#exit` |
+| 1201 | 2026-12-11 | In the game, one question a region a step leaves 2 in 100 copies asking Windows | FACT | `#lodestar` `#asking` |
 
 ## Entries
 
@@ -16948,3 +16953,69 @@ WHY§1173, Lore's e118.1
   seed's greetings and beckonings. Several still hold a first stage's place (the gatekeeper's gate, the heir's
   ruin, the mists of the wolf-headed warrior's wood); they go to Lore to read on the same rule (K112).
 
+### 1197. The great foes on the journey page are read from the fights, not from the moments
+
+`2026-12-11` · DECIDED · `#journey` `#graph` `#foes` · refs: O216, O212, O213, SP7, S14.3.f, WHY§1179, WHY§1182; engine 9b53ac93
+
+- The store reads a journey's every fight start and end apart from its moments (events' `fights_of`, the newest
+  4,096, perceived or not). The fall left `moments_of`, and the graph's Felled moment is gone.
+- en-overlay's `foes_of` pairs them. A start the Tarnished perceived, with a bar, opens a fight with the foe its bars
+  name; the next end closes it: a won end they perceived is the fall (SP7), any other end a try. An end with no start
+  read stands alone only as a fall seen. A fight with a foe already felled counts nothing more.
+- A foe with an entry in `knowledge/foes.toml` is a great foe, found by the entry's own bars or its boss alias's ids,
+  and by region where two entries share an id (`Knowledge::foe_of`); a persona's foe takes its stage's Journey title
+  and line as faced. Any other foe is keyed by its first bar's name id, and the same bar fought again after its fall is
+  a foe of its own.
+- On the graph a great foe's step stands at its first facing, on the chain "Great foes", of the kind "Great foes still
+  standing" until its fall and "Foes felled" after it, with the picture taken at the fall. Any other foe stands at its
+  fall on "Other foes felled", in plain words until the game's names are read (S14.3.a). The tip counts the tries
+  ("Faced twice before it fell", "Felled at the first try"); the step's card holds Lore's lines.
+- The link between chains runs from a fight beside someone to the foe fought in it, by the foe's bar: the one faced
+  latest by then. Only the topic's own body carries links, since it holds every foe.
+- The foes count in GraceUI's 4,096 nodes with the people; the oldest moments give way first. A capture is still asked
+  at a fall seen, the whole frame, now through `fight_of`.
+
+### 1198. The forty-three foes' file waits for Lore's sheet, with no verified id yet
+
+`2026-12-11` · METHOD · `#lore` `#foes` `#review` · refs: O216, PL12, KN10, W6, W7, O213; tracks.md §24; K113; engine 9b53ac93
+
+- `knowledge/foes.toml` was written from tracks.md §24 as Lore drafted it: forty-three entries, twelve through a boss
+  alias of the catalogue, two told apart by region, one through a persona's stage. Its provenance is file-wide (drafted
+  assisted, review pending), so KN10 holds the release lint at one error until Lore's sheet reads it.
+- A fall line given as "(none)" is left out, not written empty: the file's lint refuses an empty line.
+- Three entries carry a lexicon of their own for capitalised place words beyond the public one (W6). The stale-word
+  check (W7) does not read a foe's lines: they are a dated record of what happened (O213).
+- No entry has a verified bar id yet, so every entry is inert until research gives them. The pilot fixture's catalogue
+  gained three boss aliases so that the fixture world builds; one moved off an id another flag held.
+
+### 1199. The thirty-first tape was refused for two words its writer spared in the wrong order
+
+`2026-12-11` · FACT · `#lodestar` `#tape` `#checker` · refs: Lodestar's 162; K115; K82
+
+- From Lodestar: tape.py refused the thirty-first tape for two spared words in one target, in the look in which the
+  target moved. Both point into the page the target held before the move. The writer runs the rule before it moves the
+  target's hold; the checker reads the records in order and is right to refuse. The writer's fault, not the rule's, and
+  no text: Lodestar read the two by place and class only, never a value.
+- Ruled (K115): a copy of the tape with the two words set to zero is checked by tape.py, unchanged, and only the copy
+  is read if it passes; the original is not kept past that. The writer drops a moved target's old hold before the rule
+  runs, with a unit test of a target that moves and holds a pointer into its former page.
+
+### 1200. The game still ends with an error after every thread of ours sleeps; what of ours runs then is the CRT's
+
+`2026-12-11` · FACT · `#lodestar` `#leaving` `#exit` · refs: Lodestar's 162; K88; K115; R14
+
+- From Lodestar: in the thirty-first round the round left (all four threads asleep, the log closed), and the game
+  ended 18 s later with 0xC0000005 on a game thread, in ntdll, after its window. The round before ended with
+  0xC0000374. The error at the game's end needs no thread of ours awake and no file of ours open.
+- From the engine: DllMain's detach branch is already empty (R14), so what of ours still runs then is the CRT's: the
+  destructors of eldennet.dll's statics, and the exiting thread's thread-locals. Next, in code: an audit for exit-time
+  destructors, each made a process-lifetime object; then a round with the tape off; then, if it stays, a baseline with
+  GraceUI alone.
+
+### 1201. In the game, one question a region a step leaves 2 in 100 copies asking Windows
+
+`2026-12-11` · FACT · `#lodestar` `#asking` · refs: Lodestar's 162
+
+- From Lodestar's thirty-first report: of 4,549,217 copies asked for, 85,580 put a question to Windows (2 in 100);
+  4,334,720 used an answer of the same step and 130,078 one of an earlier step; none failed after. One question a
+  region a step alone would have left about 5 in 100 asking; keeping an answer a second brought it to 2.
