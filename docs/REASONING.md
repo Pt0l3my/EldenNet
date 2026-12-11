@@ -1275,6 +1275,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1250 | 2026-12-11 | A watched field may lie behind one pointer of a static's object, read once a look | METHOD | `#lodestar` `#watch` |
 | 1251 | 2026-12-11 | The game gives the character at hand a distance of -1; "within three metres" counts it, apart | METHOD | `#lodestar` `#world` |
 | 1252 | 2026-12-11 | Plan 15, the body, runs plan 14's whole reading; the talk record's offsets stay leads of the probe | DECIDED | `#lodestar` `#plans` |
+| 1253 | 2026-12-11 | Five of the six mid-game profiles drafted from Lore's notes, unbound, each waiting for its sheet | FACT | `#personas` `#roster` `#lore` |
+| 1254 | 2026-12-11 | The lady of the manor's id is her world track's too: her persona waits until one of them changes | FACT | `#personas` `#stages` `#world` `#lore` |
 
 ## Entries
 
@@ -17667,3 +17669,30 @@ WHY§1173, Lore's e118.1
 - Plan 15 reads what plan 14 reads, tape included, over two stands of fifteen seconds; its files have the round's
   names, so each run's files are sent before the other run starts. The talk record's offsets stay constants of the
   probe, leads of one round each, until a second reading holds them: no layout rows before that.
+
+### 1253. Five of the six mid-game profiles drafted from Lore's notes, unbound, each waiting for its sheet
+
+`2026-12-11` · FACT · `#personas` `#roster` `#lore` · refs: Lore's notes (docs/lore, docs/authoring/lore/npcs/); tracks.md §22; WHY§1244; engine df0094ae
+
+- The preceptor, the two albinaurics, the general's warrior and the beast priest: one persona file each, by the
+  schema's caps, with their identity rows (talk codes as leads, no flag block, so unbound until S6 reads their ids)
+  and two new tag values, a race and a faction. What they are and their allegiance are the notes' own words; each
+  has its base stage only, with road, place, mood, gist and journey, and ties to the library's entries that the note
+  names. Their stage tracks follow tracks.md §22 once Lore's sheet on these files is read.
+- The review is "pending", so the release lint refuses the five (KN10) and its test expects exactly them until the
+  sheet; the ordinary lint passes, and each has its unlock golden.
+- Method: `lint --knowledge` does not run a persona file's own checks. Block 2's token cap and PL5's effect words are
+  checked by the content load, so a new persona needs the core's tests too: they caught one draft at 124 tokens of
+  120 (the summary is left out where what they are is set, so the appearance was cut) and two effect words in another.
+
+### 1254. The lady of the manor's id is her world track's too: her persona waits until one of them changes
+
+`2026-12-11` · FACT · `#personas` `#stages` `#world` `#lore` · refs: MEM§12.4; tracks.md §22; WHY§1253; engine df0094ae
+
+- Ids are unique among world stages, world tracks and personas, and the world track of the manor's lady (its two
+  steps, hosting and the vigil) has her id: her persona fails the load beside it. The world track is owned by no
+  persona (MEM§12.4), and another NPC's knowledge segment reads its news.
+- So her persona is held back. Put to Lore: the world track takes another id, its two steps and the news others
+  hear of them unchanged and the one tie re-pointed (recommended: a persona's stages carry no news for others to
+  hear, and it is the smaller change); or her stage track (tracks.md §22) takes the world track in, which would need
+  that news on a persona's stage. MEM§12.4 follows whichever is chosen.

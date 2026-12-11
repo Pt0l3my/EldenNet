@@ -943,7 +943,8 @@ a batch's captures share a stretch of play.
   - gives: bound, evaluated and shipped batch by batch: the first in v0.5 (S14.2), the rest of
     the base game in v0.6 (S15.1.d), all of it verified by v1.0 (S16.1.c).
     Under way since 2026-12-04: thirty-one drafts from Lore's notes, reviewed field by field on Lore's sheets P1 to
-    P9, unbound until S6 reads their ids (S14.1.b).
+    P9, unbound until S6 reads their ids (S14.1.b). Five more on 2026-12-11, the first of the six mid-game profiles,
+    waiting for their sheet (WHY§1253).
 
 ## S10 v0.1 Eyes
 
@@ -3652,6 +3653,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     as the active one at each fixture state, and counts words by spaces, as play does; the shipped content passes.
     Lore's sheet on the ninth and tenth batches, P26, applied whole the same day (engine f89400c1; WHY§1244 to WHY§1248):
     every stage track of the roster is now read on a sheet. Next: the six mid-game profiles.
+    Five of the six drafted the same day from Lore's notes (engine df0094ae; WHY§1253, WHY§1254): unbound, at review
+    "pending", so the release lint refuses them until Lore's sheet. The sixth, the lady of the manor, waits: her id
+    is her world track's too. Next: Lore's sheet on the five and word on that id, then the six's tracks (§22).
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
