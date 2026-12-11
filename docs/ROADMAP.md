@@ -3570,6 +3570,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     knowledge files wait at review "pending" for Lore's sheet on the batch. Lore's §21 (docs/lore 0afc1a4) amends three
     stage lists of the next batch and confirms a fourth; §22 drafts the stages of the six mid-game profiles and two
     more. Next: §9 to §18 in road order, a few at a time, each with its sheet; then the six.
+    The second batch, the road of the dead (tracks.md §10 with §21's two changes), landed the same day (engine
+    4aec86b7; WHY§1170): three tracks, ten aliases at `id = 0`, three new knowledge files. The selection drops the
+    newest self line past 80 words, and a stage at `id = 0` meets no fixture, so the cap is counted by hand as each
+    track lands. Next: §11, the Hold's four.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

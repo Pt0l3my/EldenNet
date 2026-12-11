@@ -1192,6 +1192,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1167 | 2026-12-11 | The first batch of tracks: five on leads, and the choices made without the owner | DECIDED | `#tracks` `#flags` `#knowledge` `#review` |
 | 1168 | 2026-12-11 | Two more faults a second reading finds in stage lines | METHOD | `#lore` `#journey` `#review` |
 | 1169 | 2026-12-11 | A point a character's first check missed is settled on that character's own page | FACT | `#lore` `#wiki` |
+| 1170 | 2026-12-11 | The road of the dead's tracks, and the self-line cap that drops the newest line | DECIDED | `#tracks` `#knowledge` `#review` |
 
 ## Entries
 
@@ -16535,3 +16536,21 @@ WHY§1092
 - From Lore: a point the first check of a character did not find is settled by reading that character's own page, not
   the pages that mention them. Of nine such points, six were borne out, one order of steps was corrected, and two were
   not held and were cut.
+
+### 1170. The road of the dead's tracks, and the self-line cap that drops the newest line
+
+`2026-12-11` · DECIDED · `#tracks` `#knowledge` `#review` · refs: S14.1.c, tracks.md §10, §20 and §21 (docs/lore
+0afc1a4), WHY§1167, proposal 0006 §5
+
+- The second batch gives the three of tracks.md §10 their stages, ten aliases at `id = 0` (no research gives their
+  steps a number) and Lore's lines, with §21's change: the sorcerer's naming ends at his asking that the witch be
+  found, and his counsel is a stage of its own. His move to the hold opens on the castle lord's fall, as §10 says;
+  the companion's sleep at the roots is a `seen` stage with no self line; the hunter's death waits for Lodestar's
+  research into bodies found. Their persona and knowledge files are at review `pending` until Lore's sheet.
+- FACT, from the code: the selection keeps the open self lines in file order and stops at the one that crosses 80
+  words, so an over-long set loses its newest line, the one the current stage gives. KN7 catches it only at the
+  fixture states, and a stage at `id = 0` is at none of them, so the cap is counted by hand when a track lands. At
+  the counsel the sorcerer's three would be 89 words; his naming line is `during` instead of §10's `since` (the
+  counsel's own line names the witch), and Lore may shorten a line instead.
+- The hold's region has no sky, so its residents never hold the burning tree as fact (WHY§1167 found the same of the
+  underground); §11's lines say the hold burns with it. Put to Lore with the batch.
