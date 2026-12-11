@@ -98,6 +98,23 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The thirty-second round's run, reviewed** (2026-12-11; the record's "The thirty-second round in game";
+   the owner's upload of plan 14). Thirteen marks of thirteen; the checker passed the tape at the first run
+   (the writer's order of K115 held); 5,082 looks at 20.8 a second; plan 14's tape is 32,786,737 bytes (K130).
+   **The talk record held a second round and by two readers in one run** (the tape's kept fields and the watch
+   through the pointer agree in every value and count), in all four talks, subtitles on or off: the speaker's
+   handle at +0x4C0, who spoke last at +0x4C8, the line's number at +0x4D0 (it names the line: the same NPC
+   saying the same had the same numbers), a fade at +0x4E0. Part 10 +0x28 names the player through each talk;
+   the offer to talk held a third round; the spirits stood in `handle_a`'s table a second round; `close_by`
+   works. The owner's four answers are still to come. **The body's run changed shape** (the owner's idea,
+   2026-12-11; Engine told in message 171): `body.cmd` twice with the package as it stands, once on a new
+   character by the quest's NPC alive, once on the usual character by her body; compared by entity id and NPC
+   param id. So two more uploads come, both plan 15; each tape's size is told apart. The owner is asked to keep
+   the new character out of the quest's castle and to leave the NPC's father unspoken to until the files are
+   read. **Next**: Engine's ruling on layout rows for the talk record and on its own reader's round; the
+   devkit's check of the line's numbers on the owner's PC; the two body runs' review and the answer for K73
+   and K76. The round's upload is kept until Engine has the review, then deleted (O111).
+
    **The thirty-second round, built and with the owner** (2026-12-11; Engine read its README and said go, K145;
    package 0.1.0-lodestar.42, built at engine d51dd8bb: 7cacc306 with two wordings of the README that K145
    asked for; plan 14 "the lines" by `read.cmd`,
