@@ -1562,3 +1562,90 @@ because a player may come on the body without having met him. Both lines second-
 **The Hold's silent sellers.** Two shrouded figures who never speak, never move and cannot be fought; they sell
 what is brought to them. With no talk there is no meeting, so they have no chain and no line for the player, and
 no stage line; their profile is seen fields only, the Engine session's.
+
+## 24. The great foes: the journey's main road (drafted 2026-12-11)
+
+The owner, 2026-12-11, asked how bosses fit the journey page: "As for journey page, yes they definitely need a place
+and processing." O212 already gives the great foes felled one chain of their own, the journey's main road; this
+section drafts what a step of it shows. The Engine session recorded the question as O216 (open on one point: which
+foes) and builds the chain as roadmap S14.3.f. That bosses speak in their fights is O42 and DESIGN §9.10, settled
+before; it needs no line from here beyond the `road` lines noted at the end.
+
+**What a step is.** One step for each foe. It stands from the first facing (the fight first begun, the foe's bar
+first shown), with a title and a line **as faced**; when the foe falls the step is marked felled and takes a second
+line, **as felled**. The tries between the two are the Engine's to count. The step's name is the foe's own, shown by
+the page from the player's game as the fight showed it; no line holds it.
+
+**The rules**, beside §20's (third person, past tense, one sentence, at most 48 words, "the Tarnished", our own
+words, no game titles or item names, only what was shown):
+
+1. **As faced** holds only what is seen and heard as the first fight begins: nothing a later part of the fight
+   shows, and nothing the fall shows. A player who lost at once must find it true.
+2. **As felled** may hold what the whole fight showed and what the game showed at once on the fall. It is left
+   empty where the fall showed nothing more; the page's own mark is enough.
+3. **A hidden identity opens where the game opens it.** The serpent's face, the beast's blade, the old warrior's
+   other name and the beast of stars are in the lines as felled, never as faced. No line says that two foes are
+   one, or that a foe is someone met elsewhere: the lines for the omen at the bridge and the king at the thrones
+   describe what was seen at each, and the page draws no link the game does not.
+4. **The substance of what a foe said, never its sentence.** Where a first wording ran close to a spoken line the
+   second reader faulted it, and it was loosened.
+
+**Which foes** (my recommendation for O216's open point; membership is data, so the owner's answer changes only
+which rows are used): a foe is on the main road if its fall is a region's gate in `knowledge/floors.toml`, or the
+road to the ending requires it, or it leaves a remembrance. That is nineteen in the base game, and the column "On
+the road by" says which holds. Bounding the first clause by the floors file keeps it to gates the project has
+already decided (O207); other foes that stand in a doorway (the wolf in the academy, the knights at the royal
+manor and the Haligtree's town, the sentinel at the capital's gate, the commander in the snow, the pair of
+gargoyles, the mimic) are on the second chain, "Other foes felled", with the Engine's plain step and no line of
+mine. The expansion's foes wait for the expansion's own research.
+
+| Foe (our name for it) | On the road by | Title | As faced | As felled |
+|---|---|---|---|---|
+| The omen who bars the storm castle | gate (the castle) | The one on the bridge | On the bridge before the storm castle a tall, horned figure with a staff barred the way, and scorned the Tarnished as one more upstart with designs on lordship. | Beaten, he vanished from the bridge, and made it plain the matter was not ended. |
+| The storm castle's lord | remembrance; world stage | The castle's lord | In a court at the far end of the storm castle its lord, a huge man with many more arms than his own, knelt before a dead dragon, then rose to face the Tarnished. | Midway he cut off his own arm and set the dead dragon's head in its place, and it did not save him. |
+| The academy's queen | remembrance; world stage | The academy's queen | In the great library of the academy a queen hung in the air cradling an amber egg, above young scholars who crawled about the floor and sang. | Brought down, she was met again on moonlit water, a sorceress in her full power; beaten there, she spoke only to a daughter who was not there. |
+| The general in the east | remembrance; world stage | The general | On the dunes beyond the castle in the east the general waited alone, a giant in armour on a small horse, and shot great arrows at all who came. | He fell on the dunes, and with his fall a star came down out of the sky. |
+| The manor's lord on the mountain | remembrance; world stage | The great serpent | In a hall of fire on the mountain a great serpent rose to meet the Tarnished, and a long spear lay by a dead man at the door. | When the serpent fell a man's face showed in its body, and offered the Tarnished a place at his side in a war on the gods; then he fell in his turn. |
+| The capital's warrior of gold light | required | The warrior of light | In a hall high in the capital a huge warrior made all of golden light, bearing a great axe, stood in the Tarnished's way. | Beaten, it faded, and the way on and upward lay open. |
+| The capital's king | remembrance; gate; world stage | The capital's king | By the thrones at the foot of the Erdtree a horned omen in a ragged cloak stood waiting, scorned the Tarnished as a plunderer come for the thrones, and named himself king. | He fell beside the thrones and lay there, beaten but not yet dead. |
+| The giant at the forge | remembrance; gate | The giant at the forge | On the snow before the great forge a red-haired giant with a face in his chest, one leg bound up in his own hair, rose against the Tarnished. | He tore away part of his own bound leg as an offering, and an eye opened in the face on his chest and fire with it; he fell before the forge all the same. |
+| The two in the falling city | required | The hooded pair | In a temple hall of the falling city two hooded figures fought as one, a tall thin one and a huge fat one, throwing black fire. | Whichever fell was called up again, until both were down for good. |
+| The beast at the falling city's end | remembrance; world stage | The beast on guard | At the far end of the falling city a great beast in a ragged robe and hood kept guard, and met the Tarnished as one come to take what he held. | Hard pressed, he drew a black blade out of his own hand and fought on in black armour; when he fell, what he had guarded was loosed, and the Tarnished found themselves in a capital buried in ash. |
+| Gideon, in the ashen capital | required | (his own chain's) | (his own chain's `bars_the_way` line) | He fell there, still certain of it. |
+| The first lord, returned | remembrance; required | The old warrior | Before the Erdtree in the ashen capital a huge old warrior with a broken axe and a spectral lion at his back laid down the body of the king who fell there, watched it turn to gold dust, and turned to the Tarnished as to a fellow warrior. | Midway he killed the lion at his back, threw off his armour and fought on with bare hands under another name; beaten, he gave the Tarnished a warrior's praise. |
+| The two within the Erdtree | remembrance; the end | Within the Erdtree | Within the Erdtree a broken figure hanging from a great arc of light came down and rose as a red-haired man with a hammer, his body cracked through like stone. | When he fell, a beast made of stars took up his body as a sword and fought on in a place of mist and still water; when it fell too, nothing stood between the Tarnished and the Elden Ring. |
+| The antlered spirit under the east | remembrance | The antlered carcass | Under the earth, once fires were lit on the pillars of the woods there, a way opened at the carcass of a great antlered beast into a dark place apart, where it rose and fought, treading the air. | (none) |
+| The creature past the lake of rot | remembrance | The thing in the cavern | In a cavern far under the earth, past the lake of rot, a vast creature with a skull for a head, an insect's wings and a long tail strung with shining stones came down out of the dark. | (none) |
+| The dragon of the dead prince's dream | remembrance | The dragon in the dream | In a dream entered at the side of the woman who lay beside the dead prince, among the great roots under the earth, a vast black dragon came down in lightning. | When it fell, the dream ended. |
+| The omen of the blood palace | remembrance; world stage | The lord under the earth | At the top of a palace under the earth, before a great cocoon with a withered arm hanging from it, a horned omen in dark robes spoke fondly to what lay within, then bade the Tarnished welcome to the house he was founding. | Dying, he still spoke of the reign he meant to found. |
+| The swordswoman of the Haligtree | remembrance | At the Haligtree's roots | At the roots of the Haligtree a red-haired woman in a winged helm, with a blade for a right arm, rose from her seat and spoke of a long dream. | Beaten once, she rose again out of a scarlet bloom with wings of rot; beaten twice, she owned the Tarnished's strength. |
+| The old dragon in the storm | remembrance | The dragon in the storm | At the still heart of the storm about the falling city a huge old dragon with two heads, and the stumps of others, sat motionless, and rose in lightning when the Tarnished came near. | (none) |
+
+**Notes on the rows.**
+
+- **Gideon** has his own chain (§20), and his facing is its `bars_the_way` step, already a seen step (P13). On the
+  main road the same step is shown, by the telling link of O212; only the line as felled is new, and it leans on
+  the line above it ("told them the throne was not to be taken").
+- **Others who are also people met.** The academy's queen is met calm after her fall; that is her own chain's
+  matter (her profile, the Engine's), and the main road's step ends at her fall. The beast at the falling city's
+  end may be known to the player from a far sanctum (§22); neither chain's lines say so. Personas who turn hostile
+  (Patches, Blaidd, Alexander, Varré) are on their own chains only: none is a great foe by the rule.
+- **The page's names.** Six of these foes are named by the game in two stages (the serpent and then the man; the
+  beast and then the blade; the old warrior and then his other name; the red-haired man and then the beast of
+  stars), or stand beside another step under a different name (the bridge and the thrones; the warrior of light
+  and the old warrior). For the Engine session: a step shows the name of the bar first seen until a later bar is
+  seen in play, and never a name from the roster ahead of the fight.
+- **A known edge.** A fight ended in very few blows can skip what a line as felled tells (the castle lord's arm,
+  the pair's rising again). Left as it is: the lines tell the fight as the game stages it.
+- **The last step** is one step for two fights, since a death in the second sends the player back to the first.
+- **Sources.** `primer/wiki/H-bosses-merchants.md` for the eleven who speak, `primer/wiki/I-great-foes.md` for the
+  rest and for looks. Some details rest on general knowledge of the fights and are owed to play: the bridge and
+  the horns of the omen there; the cocoon and the arm before the omen of the blood palace; the head and wings of
+  the creature past the lake of rot; the robe, hood, blade and armour of the beast at the falling city's end; the
+  seat and helm of the swordswoman.
+- **Second reading.** Two passes (batch 10): 24 points on the first, all taken or answered from the research; on
+  the second every changed line passed but Gideon's, which was rewritten.
+
+**Still to write, as a sheet for the Engine session (K99):** the `road` line for each state of a boss with more
+than one (the omen at the bridge and the king at the thrones; the queen before and after her fall; the beast in
+its sanctum and at the city's end; Gideon), and the substance of the seen fields, from H. Seeds are the Engine's.

@@ -80,3 +80,10 @@ servant, the Hold's silent sellers, the finger readers, and four others (the voi
 hunter of the dead's twin, the silent guard, the steed). 28 pages in 39 reads, by a research run under the
 same rules as the files above; each entry says what is held, what is probable and what was not found. The
 reader script drops very long sentences, so two bosses' long speeches came back only in part.
+
+## 2026-12-11: the great foes as they are met
+
+`I-great-foes.md`: for the journey page's chain of the great foes (`../../tracks.md` §24), the eight great foes
+that `H-bosses-merchants.md` does not hold (where each is met, what it is seen to be, what the fight shows), and
+the looks and opening acts of the eleven it does. 15 pages in 26 reads. The pages are guides to the fights, so
+several looks were not found; `../../tracks.md` §24 lists what is owed to play.

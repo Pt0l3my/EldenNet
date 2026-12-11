@@ -1669,6 +1669,14 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   §20 was read again for it: eight lines reworded or added across P12 and P13, and a list of steps that no
   meeting can reach, to stand as events.
 
-**Next:** stage lines and lines for the player for the royal house's servant, and seen fields for the Hold's
-silent sellers; then the talking bosses, once it is settled with the Engine session what a boss's track and
-chain are. **Waiting on the Engine session:** batch 2 (the road of the dead), then the rest in order.
+- **The great foes' chain** (`../authoring/lore/tracks.md` §24, `../authoring/lore/primer/wiki/I-great-foes.md`).
+  The owner, asked how bosses fit the journey page: they "definitely need a place and processing"; that they speak
+  in their fights was settled before (O42). The Engine session recorded it as O216, open on which foes. Drafted:
+  one step for each of nineteen foes (a region's gate, required by the road, or leaving a remembrance), with a
+  title, a line as faced and a line as felled; two passes by the second reader. Every other named boss goes on a
+  second chain with the Engine's plain step.
+
+**Next:** the `road` lines and seen fields for the bosses with more than one state, as a sheet; the reading of
+batch 3's files (the castle and the headland) and of Varré's two redrafted roads when the Engine session pushes
+them. **Waiting on:** the owner's word on O216's open point (which foes are on the main road); the Engine
+session's list of boss ids for the sheet's keys.
