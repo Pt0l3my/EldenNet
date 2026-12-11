@@ -98,6 +98,27 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The thirty-first round, reviewed** (2026-12-11; the record's "The thirty-first round in game"). Fifteen
+   marks of fifteen; the tape whole, 5,740 looks at twenty a second (eight in the thirtieth), no stutter seen.
+   **The checker refused the tape** for two spared words in one target in the look it moved (the writer runs
+   the rule before it moves the target's hold: ours); by Engine's K115 a copy with the two words taken out
+   passed the unchanged checker and was read, the original deleted. **Found, as leads** (one round): the
+   game's talk record behind `talk_world` +0x40: the speaker's handle and area at +0x4C0, **the number of the
+   line being spoken at +0x4D0** (up by one a line), the last speaker at +0x4C8, subtitles on or off; in the
+   speaker's part 10, +0x28 **the handle of whom it speaks to** (the player's) and +0x18 three bytes of talk,
+   the first dipping at each new line; `handle_a` is a table of characters by handle (0x90 a record, the
+   player's first), in which a spirit stands while it exists. **Confirmed a second time**: `speech_b` +0x148
+   (the character the talk is offered with, through both waits with no talk) and `speech_a` +0x2C. The asking:
+   2 in 100 copies put a question to Windows, none failed after; rule (a) does nearly all of it. **The game's
+   end**: the round left as built, and the game still ended in error 18 s later (0xC0000005 this time, a game
+   thread, in ntdll; no error box): Engine's, K115 (our exit-time destructors first, then a round with the tape
+   off, then baselines with `--vanilla-offline` and GraceUI alone). **Next, in this order**: wait for Engine's
+   commit; merge feat/engine; the writer's fix (K115 1b: drop the old hold before the rule, with its unit
+   test); drop the older root behind `speech_b` so that the hand's own 8 KiB is read all the time; name the
+   talk record's fields, part 10's two and the table of characters in the catalogue and the layout as leads,
+   and have the reader watch them by itself; then the round with the tape off, which confirms them a second
+   time. The upload (`up31`: the report and the logs; `up31c`: the tape's copy) goes when that round is built
+   (O111). Still open with the owner: the body a quest leaves.
    **The thirty-first round, built and with the owner** (2026-12-11; Engine read its README and said go, K107;
    sent that day; package 0.1.0-lodestar.41, plan 13 "the
    speaker's tape", report schema 32, tape schema 2, engine a53003ee; the record's "What was changed for the
