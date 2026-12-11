@@ -662,7 +662,7 @@ before. Roderika's lines beside the smith are in §11.
 | Persona | Proposed stage | What sets it | Level | Segment | Text |
 |---|---|---|---|---|---|
 | Hewg | `task_named` | the first great foe fallen | 1 | `self`, `since` | "You have a charge from Queen Marika: to forge a weapon that can kill a god. It is your life's aim." |
-| Hewg | `task_named` | the same, until the capital is in ash | 1 | `self`, `during` | "This Tarnished has brought down a great foe, and you will smith for them for as long as they pursue the end you work for." |
+| Hewg | `task_named` | the same, until the capital is in ash | 1 | `self`, `during` | "This Tarnished has brought down a great foe, and you will smith for them as long as they pursue the end you work for." |
 | Hewg | `unbound` | the great tree set alight | 3 | `self`, `during` | "The Erdtree burns, and the hall with it. You know you are no longer bound here, and what staying means. You have no wish for freedom: you mean to end your days at your forge." |
 | Hewg | `forgetting` | the capital in ash | 3 | `self`, `since` | "The hall has changed, and you do not understand how, nor why a girl in the hall grieves. You no longer know who this Tarnished is. You suspect your memory is failing you. You go on smithing." |
 | Enia | `second_rune` | two Great Runes held | 2 | `self`, `during` | "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek the queen." |
@@ -716,6 +716,8 @@ by a second read. Jar Bairn asks at the first meeting, as drafted (his page, rea
 line had it wrong): only after that first talk does the child sleep, until the great jar is met, a stage with
 no line and `chat` closed; lead `jar_bairn.asleep`. One more lead: `enia.death_loosed` (the world's own flag for
 the ash serves).
+
+Later (2026-12-11, sheet P25, the track as built). Hewg's promise reads "as long as": §27.
 
 ## 17. The royal house's smith and the hunter: Iji and Yura (drafted 2026-12-06)
 
@@ -1425,7 +1427,7 @@ as §19's twenty were. Three change stage lines; one confirms a stage with no st
 | Rogier | `named` (changed) | he has named her: the mark given, the place left and come back to, and his talk heard again | 2 | `self`, `since` | "The mark has told you who was behind the Night of the Black Knives: the witch of the lake country's royal house. You have asked this Tarnished to find her." |
 | Rogier | `counsel` (new) | told that the witch sent the Tarnished away | 2 | `self`, `during` | "This Tarnished found the witch and was sent away. You have counselled them to enter her service all the same, and to learn what they can from within it." |
 | Sellen | `true_body` (changed) | she asks the Tarnished to come to her body | 2 | `self`, `during` | "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall on the Weeping Peninsula, and cannot be freed. You have asked this Tarnished to come to it." |
-| Iji | `wolf_gaoled` (changed) | the Tarnished has spoken with Blaidd in the gaol | 3 | `self`, `during` | "You have shut the half-wolf Blaidd in a gaol. If this Tarnished has found him there and asks why, you are ready to say: the Two Fingers gave Blaidd to your lady as her follower, and what Blaidd himself wants does not settle whom he serves." |
+| Iji | `wolf_gaoled` (changed) | the Tarnished has spoken with Blaidd in the gaol | 3 | `self`, `during` | "You have shut the half-wolf Blaidd in a gaol. Asked why, you say the Two Fingers gave him to your lady, and his wish does not settle whom he serves." |
 
 Notes on these.
 
@@ -1484,6 +1486,9 @@ Lines for the player that change with these (they replace §20's rows of the sam
 | Hewg | `forgetting` | His memory failing | With the capital in ash and the Roundtable Hold changed, its smith kept at his forge, his memory failing. |
 | Gostoc | `new_court` | The new court | He served in the hall of the storm castle's new lord, and sold things there. |
 | Iji | `wolf_gaoled` | Why the gaol | Asked why Blaidd was in the gaol, he said the Two Fingers had given Blaidd to his lady as a follower, and that what Blaidd himself wanted did not settle whom he served. |
+
+Later (2026-12-11, sheet P25, the track as built). Iji's line at `wolf_gaoled` is the shorter one the Engine
+session built, now in the table above: §27.
 
 ## 22. Eight more characters, drafted ahead (2026-12-11)
 
@@ -2060,3 +2065,29 @@ perfect, since her own Fingers may be gone by the pledge. Checked on the page an
 `in_service` (the counsellor's own page holds the reason; `primer/wiki/A`, iji, Later). One line for the player
 is new, for `gone_ahead` (§20, Ranni), in the second reader's wording: it calls what she gives a gift, since its
 use is learnt only at the tower.
+
+## 27. Batches 16 and 17 as built: what sheet P25 changes (2026-12-11)
+
+Hewg, Enia and Jar Bairn (§16) and Iji and Yura (§17) are built, and sheet P25 read them. What it changes here:
+
+- **Two lines reworded by the Engine session for the cap, and taken.** Hewg's promise reads "as long as" where
+  the draft had "for as long as", to come to 80 words exactly at `unbound`. Iji's line at `wolf_gaoled` is the
+  shorter one now in §21's table, which is also the stage's road: the draft's 47 words came to 90 beside his two
+  open lines. Nothing it said is lost: that the reason is given when asked, whose gift Blaidd was, and that his
+  own wish does not settle it. Both tables above hold the new wording.
+- **The cap, stage by stage.** The lint counts the open `self` lines at its test states only, and a stage on a
+  step that has no number yet is in none of them. Walked by hand over every stage of every file, two stages pass
+  80 words, and each silently loses its last line in play:
+  - Enia `refused`: 106 words; the answer to how the thorns could be burnt is dropped. Her line "The Erdtree has
+    refused this Tarnished. The Fingers are still..." is word for word the stage's road, so as a `self` line it
+    ends: the road holds it (§26's rule), and the two answers come to 76.
+  - Gowry `back_trading`: 84 words; his pride in the girl is dropped. "The girl is well enough to walk, and has
+    gone north..." is word for word the stage's road, and ends as a `self` line the same way: 57.
+- **Hewg's greeting by stage.** "Hm. Another Tarnished." is right on the first day and at `forgetting`, and wrong
+  between them, where he has promised this Tarnished his work. `task_named` sets `greet` to "What d'you want?" /
+  "Hm. You again." / "Got arms for the anvil?", kept at `unbound`; `forgetting` sets the profile's own again.
+- **Where they are.** A stage's `where` is not kept by the stages after it. Iji never leaves his anvil, so his
+  five later stages each say "at the anvil by the road to Caria Manor"; Yura at `dragon_dead` is still "under a
+  ruined road by the lake".
+- **Iji's first line for the player stands.** By his page he gives his name at the first meeting and says he
+  once served the royal house; that he serves it still, and whom, he keeps until `in_service`.

@@ -1737,7 +1737,12 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   the grief and dying stages of eight characters, with the resets that keep a grief's lines from carrying on,
   and five more stages a second reader found (batch 20).
 
-**Next:** the last three batches of stage tracks as the Engine session sends them (tracks §16 to §18: Hewg, Enia
-and Jar Bairn; Iji and Yura; Ranni and Melina); the main road's entries mapped to the Engine session's boss ids
-as play or research gives them. **Waiting on:** the Engine session, for the boss ids and the next batch
-(tracks §16).
+- **Sheet P25** (`reviews/`): batches 16 and 17 as built (Hewg, Enia, Jar Bairn; Iji, Yura), with P23 and P24 as
+  applied. Two lines reworded by the Engine session for the cap, taken (tracks §27). The cap walked stage by
+  stage over every file: two stages lose a line in play that the lint cannot see (Enia `refused`; Gowry
+  `back_trading`, a miss of P23), each mended by ending the `self` line that repeats its road. A greeting by
+  stage for Hewg, and `where` for six stages of Iji and Yura. The count by stage is part of every sheet from now.
+
+**Next:** the last batch of stage tracks as the Engine session sends it (tracks §26: Ranni and Melina, and the
+voice's file); the main road's entries mapped to the Engine session's boss ids as play or research gives them.
+**Waiting on:** the Engine session, for the boss ids and batch 18.
