@@ -1178,6 +1178,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1153 | 2026-12-07 | A tape that reads a target at every look needs its own noise rule: thin a restless field, never drop it | METHOD | `#lodestar` `#tape` |
 | 1154 | 2026-12-07 | Slots for the nearest characters need a rule that seats the nearest; hysteresis alone lets the first-met hold them | METHOD | `#lodestar` `#tape` |
 | 1155 | 2026-12-07 | EldenNet's reader steps every thirtieth of a second: a period that is not a multiple of the step rounds up | FACT | `#lodestar` `#pace` `#gal` |
+| 1156 | 2026-12-11 | In the game a question to Windows about a page costs about a millisecond and the copy microseconds; under Wine the reverse | FACT | `#lodestar` `#reader` `#tape` |
+| 1157 | 2026-12-11 | Who can be spoken to: speech_a marks a talk on offer, speech_b points to the character it is offered with | FACT | `#lodestar` `#talk` |
+| 1158 | 2026-12-11 | A talk's bounds by three fields, with subtitles or without; a voice plays as the streamed sound's store steps | FACT | `#lodestar` `#talk` `#speech` |
+| 1159 | 2026-12-11 | The view's field of view is the picture's whole vertical angle, in radians | FACT | `#lodestar` `#camera` |
+| 1160 | 2026-12-11 | The near list's distance reads -1 for the character at hand: a rule over it must take a negative value for nearest | METHOD | `#lodestar` `#tape` |
+| 1161 | 2026-12-11 | The spirits' second reading agrees with the reader's; their handles lie elsewhere, one in an unnamed static's object | FACT | `#lodestar` `#summons` |
+| 1162 | 2026-12-11 | The game ended with 0xC0000374 after its window had gone in both rounds with a tape | FACT | `#lodestar` `#crash` |
+| 1163 | 2026-12-11 | The tape may reuse Windows' answer about a region; the engine's reader is untouched; the exit code is looked for in code first | DECIDED | `#lodestar` `#tape` `#reader` `#crash` |
 
 ## Entries
 
@@ -16041,6 +16049,8 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   the camera until a still NPC leaves the picture by the side and by the top, set against `on_screen` and the
   confirmed matrix; it settles the axis with confirmed fields alone (asked in K74). On bodies: a character killed while
   loaded stays the same character with its dead bit set, but whether a body a quest leaves is one is not yet known.
+- Later (2026-12-11, Lodestar's 157; WHY§1159): answered. `view.fov` is the picture's whole vertical angle in
+  radians, confirmed in game against the matrix and position, so the crop is built on it.
 
 ### 1138. A quest step can stand at a sighting or at a stage change the Tarnished made, and a death at a stage can carry its line
 `2026-12-07` · DECIDED · `#journey` `#pages` `#content` `#spoilers` · refs: S14.3.d, O213, WHY§1136, WHY§1137, NPC§3.1, PAGES§4.6.4, MEM§1.1
@@ -16202,6 +16212,10 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   copies: few, large ones at each look. Lodestar changes nothing in how a copy is made, a matter of safety.
 - EldenNet's own reader asks and copies the same way (en-gal's `readable_range` and its copiers), so the answer also
   sets the snapshot's read budget: reads batched by object, and page answers kept where that is safe.
+- Later (2026-12-11, Lodestar's 157; WHY§1156): wrong for the engine. Its reader copies through the plain guarded
+  copy and the stack table (ARCH§6.5) and asks Windows nothing per copy: the managers' trial, reading so, stayed at 5
+  microseconds a reading in round 30. The millisecond is the question's, and it falls on the tape, the searches and the
+  image source alone, so the snapshot's read budget is unchanged.
 
 ### 1148. X1's third run, after M2 and the Recall line: C10 met by both models, and no test question leaks
 
@@ -16326,3 +16340,97 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   and eight at least. Constants of `probe_read.cpp` alone; the loop and its tick are untouched.
 - Round 30 times a copy's two halves apart by EldenNet's own clock (the asking of Windows and the copy, each with its
   longest), not by the thread's processor time, which the round does not ask Windows for.
+
+### 1156. In the game a question to Windows about a page costs about a millisecond and the copy microseconds; under Wine the reverse
+
+`2026-12-11` · FACT · `#lodestar` `#reader` `#tape` · refs: Lodestar's message 157, K83; WHY§370, WHY§1147, ARCH§6.5
+
+- Round 30 timed the two halves of each ask-first read apart, by EldenNet's own clock: 252,905 questions about a page
+  (VirtualQuery) took 295.9 s, 1.17 ms each on average and 15.5 ms at the most; the copies after them took 0.5 s in
+  all, 169 microseconds at the most. Under Wine it is the reverse. The reader's thread was busy 313 s of 357, and the
+  tape made 8 to 9 looks a second in the hold and 3 to 5 in the open world, not thirty.
+- The managers' trial, which reads as v1 will through the plain guarded copy and the stack table (ARCH§6.5, no
+  question per copy), stayed at 5 microseconds a reading (p99). So the cost is the question, and it falls on the
+  ask-first paths alone: the tape, the round's searches and the image source's `readable_range`.
+
+### 1157. Who can be spoken to: speech_a marks a talk on offer, speech_b points to the character it is offered with
+
+`2026-12-11` · FACT · `#lodestar` `#talk` · refs: Lodestar's message 157; WHY§1143; gal/ids.toml 1020 to 1024
+
+- speech_a (1020), object +0x2C: a number while the game offers a talk, all ones when it does not (+0x5C reads 1.0 and
+  0 with it). speech_b (1021), object +0x148: a pointer to the character the talk is offered with, zero when none and
+  during the talk; its two values were the two NPCs' own objects, each with that NPC's handle in a near slot, in
+  eight changes of eight.
+- A lead until a second round and a second build confirm it (O48).
+
+### 1158. A talk's bounds by three fields, with subtitles or without; a voice plays as the streamed sound's store steps
+
+`2026-12-11` · FACT · `#lodestar` `#talk` `#speech` · refs: Lodestar's message 157; WHY§1140 to §1143
+
+- In four talks of four, subtitles on or off: a talk begins when the offer's prompt goes and the player does not walk
+  on (0.3 to 0.5 s before the owner's press), and ends with the menus' closing sign (+0x10, +0x18 and +0x20 of the
+  menus' object zero for a second, then +0x394), after which the prompt returns. The subtitles' own fields (+0x20F0
+  and +0x3030 of the menus' object) follow the subtitles alone.
+- speech_d (1023), object +0xEC4, +0xF08 and +0xF18 (the same memory through speech_e, 0x110 earlier), steps with each
+  line of voice in all four talks, and three times outside a talk for a second: the store of streamed sound, a lead for
+  "a voice plays now". Round 29's lead (the player's part 16 at +0x168) is up while moving or talking: it tells a talk
+  from a stand, not from a walk. No single field in the 33 targets read at every look marks a talk and nothing else.
+- Leads until a second round and a second build (O48).
+
+### 1159. The view's field of view is the picture's whole vertical angle, in radians
+
+`2026-12-11` · FACT · `#lodestar` `#camera` · refs: Lodestar's message 157, K74; WHY§960, WHY§1137
+
+- Round 30's tasks put a still NPC at the picture's edges. At the press with him at the left edge he lay 36 degrees off
+  the camera's axis, where a wide picture's side edge lies at 35 to 38 degrees for that vertical angle; at the bottom
+  edge his feet lay ten degrees past it, which fits a figure cut at its middle. The near list's on-screen bit stayed
+  set at both presses. Measured against the confirmed matrix and position, so `view.fov` is confirmed in game (O48),
+  and K74 is closed.
+
+### 1160. The near list's distance reads -1 for the character at hand: a rule over it must take a negative value for nearest
+
+`2026-12-11` · METHOD · `#lodestar` `#tape` · refs: Lodestar's message 157; WHY§1154
+
+- The character the talk's prompt is for has -1 as the near list's distance. Round 30's seating rule took a negative
+  distance for none, so the NPC spoken to had no slot in any of the four talks, and the tape holds no reading of the
+  speaker's own object during a talk. Any rule over that distance takes a negative value as the nearest, never as none.
+
+### 1161. The spirits' second reading agrees with the reader's; their handles lie elsewhere, one in an unnamed static's object
+
+`2026-12-11` · FACT · `#lodestar` `#summons` · refs: Lodestar's message 157, K27; WHY§1141
+
+- The summon stretch's groups and count changed in the same look as EldenNet's reader read them, the vanishing 2.9 s
+  after the owner's press. The spirits' handles are not in what the tape followed, and the spirits are never in the
+  near list. One handle lay in the object of an unnamed static (0x3D71208, +0x528): a lead for a second way to them.
+
+### 1162. The game ended with 0xC0000374 after its window had gone in both rounds with a tape
+
+`2026-12-11` · FACT · `#lodestar` `#crash` · refs: Lodestar's message 157; WHY§1145, ARCH§1.7, WHY§140
+
+- Rounds 29 and 30 ended with 0xC0000374 (heap corruption) after the game's window had gone, both with a tape; earlier
+  rounds ended with other codes, and some with none. Open.
+- Likely, by the Engine session's reading: ExitProcess ends the other threads wherever they stand before any DLL is
+  told, and round 30's reader thread was busy 88% of the time. The engine's own reader allocates nothing after warm-up
+  (WHY§140, §162) and the DLL holds no object with an exit-time destructor (ARCH§1.7), but the tape grows its tables
+  and writes its file from that thread; a thread ended inside a heap call can leave the heap half-changed, for the
+  game's own exit to find. To be checked first in code and in the fake game (WHY§1163).
+
+### 1163. The tape may reuse Windows' answer about a region; the engine's reader is untouched; the exit code is looked for in code first
+
+`2026-12-11` · DECIDED · `#lodestar` `#tape` `#reader` `#crash` · refs: K86, Lodestar's message 157; WHY§1156, WHY§1162, ARCH§6.5
+
+- The question's cost is the tape's and the searches' alone: en-gal's reader keeps its plain guarded copy and stack
+  table, and the snapshot's read budget is unchanged (WHY§1147's note on it was wrong).
+- For the tape: (a) one question a region a look: VirtualQuery's answer covers its whole region, and every read in it
+  in the same look uses it, so the gap between asking and copying stays within a look as now; (b) across looks, for one
+  second at most, as a measured trial in round 31 and in the tape alone: only a region answered committed, readable
+  and without a guard, outside the stack table, dropped at the first failed copy in it. A guard page read through a
+  stale answer would lose its guard, so the README says in one line that the tape trusts Windows' answer for up to a
+  second and that the worst a rare stale answer can do is end the game. The report counts questions, reuses in a look
+  and across looks, failed copies after a reused answer, and looks a second.
+- Round 31: the character at hand seated first and held through the talk, the summon list one step further, the
+  unnamed static at every look, the speech leads read again, then the body a quest leaves (K73, K76), put to the owner
+  first.
+- The exit code: no round of its own yet. First the tape's thread is made to allocate nothing after warm-up (its tables
+  sized at its making, its file's buffer fixed) and checked in the fake game by a count of heap calls per step; a
+  round with the tape off comes only if round 31 still ends with 0xC0000374.

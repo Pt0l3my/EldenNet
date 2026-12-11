@@ -1512,6 +1512,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     so the spirits' second reading and the field of view on foot are still owed. Every talk's end and the subtitles'
     start were timed in the menus' object; no sign yet of speech without subtitles, leads named. The rule is narrowed
     (WHY§1146). Next: round 30, a narrow tape under it; then round 31, the body left by a quest.
+    Round 30 (the narrow tape, package 40, feat/lodestar 920c981b) run and reviewed on 2026-12-11 (Lodestar's 157;
+    WHY§1156 to §1163): fifteen marks of fifteen, the tape checked (3.9 MiB, 2,338 looks). The field of view by the
+    picture's edge is done (K74 closed); who can be spoken to is found as a lead (two NPCs, one build); a talk runs is
+    told by a rule of three fields, subtitles on or off, as a lead; a line spoken now has one lead (the streamed sound's
+    store); the spirits' handles by a second way stay open. A question to Windows costs about a millisecond in the game,
+    so the tape made 3 to 9 looks a second, not thirty; the engine's reader asks none. Next: round 31 under K86 (the
+    tape reusing a region's answer, the character at hand seated, the body a quest leaves), the tape's thread made
+    allocation-free for the exit code first.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -4105,6 +4113,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     screen (the camera's matrix, as vision's crops, proposal 0011 §3.4).
     Later (2026-12-07, WHY§1137): the box rests on `view.fov`, still a lead, so the crop waits on its meaning (asked of
     Lodestar, K73, or S1's label over a head); until then the pictures take the whole frame.
+    Later (2026-12-11, WHY§1159): answered. `view.fov` is the picture's whole vertical angle in radians, confirmed in
+    game, so the crop is built next: the box of the persona's feet and a standing height, padded and clamped to
+    GraceUI's sixteenth, and the whole frame when its centre is off the screen.
 
 ### S14.4 v0.5's exit checks
 
