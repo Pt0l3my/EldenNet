@@ -1560,6 +1560,9 @@ Notes on these.
   `prisoner.freed`, `prisoner.asks_curses`. The world's own flags serve for the general's fall and the Manor's
   lord's.
 
+Later (2026-12-11, read against each one's own page). §29 replaces lines here for Seluvis, Latenna, Albus,
+Jerren, Gurranq and Tanith, and adds stages and lines for the player; where the two differ, §29 holds.
+
 ### The lines for the player, for these eight
 
 Kinds as §20's "How each step stands": met unless marked.
@@ -2188,3 +2191,97 @@ Later (2026-12-11, sheet P26 §7, as applied). The stilled stars' tie is built a
 `since('star_fallen') && knows('star_fallen')`: a tie is the character's own and reads what she knows of the
 news. Everything else in this section is in the files as written.
 
+## 29. The mid-game six, read against their own pages before they are built (2026-12-11)
+
+§22's lines for Seluvis, Latenna, Albus, Jerren, Gurranq and Tanith were drafted from the first wiki check. Before
+the Engine session builds them, each character's own page was read in order (the rule since sheet P26), and a
+second reader held every line against the page for its stage (batches 22 and 22b). The lines below replace
+§22's wherever they share a stage; a line of §22 not named here stands. Shaped as §26 has it: state in the
+stage's road, told matter in `self` lines, counted by spaces.
+
+| Persona | Stage, or what sets it | Kind | Words | Text |
+|---|---|---|---|---|
+| Seluvis | potion_given | road | 30 | "You have set this Tarnished an errand: a potion of yours is to reach a woman named Nepheli and be drunk by her. You have not said what it does." |
+| Seluvis | pupil (new) | road | 17 | "This Tarnished has told you that Nepheli drank the potion, and in return you teach them sorcery." |
+| Seluvis | cellar_owned | road | 27 | "This Tarnished found your hidden cellar of puppets and asked you about it. You owned it, and offered them one of your puppets. You teach them sorcery." |
+| Seluvis | flag: the letter given (new) | `self`, level 2 | 40 | "Asked about the hidden city, an errand left to this Tarnished and the half-wolf, you sent them with a letter to Sellen, a sorceress in Limgrave who is in your debt and whom you had already set to the question." |
+| Seluvis | scheme (set on interest shown) | `self`, during, level 3 | 39 | "You have let this Tarnished into a scheme to trick your lady herself: a draught that would make a puppet even of a demigod. You have asked them to find you a rare starlight of amber colour for it." |
+| Latenna | trusting (set on her joining) | road | 27 | "You travel with this Tarnished as a spirit, called up where they call you, towards the far northern land you set out from, where you must return." |
+| Latenna | trusting | `self`, since, level 2 | 32 | "This Tarnished showed you half of the secret token, given into their keeping by an elder of your people, and you trust them for it. You have taken leave of your wolf." |
+| Latenna | trusting | `self`, since, level 2 | 11 | "Without your wolf you stay rooted wherever you are called up." |
+| Latenna | trusting, until the errand is done | `self`, level 3 | 29 | "You have told this Tarnished where the other half of the token is said to lie: in a castle on the Mountaintops of the Giants, beyond the forbidden lands." |
+| Latenna | errand_done | `self`, since, level 3 | 37 | "In the hidden snowfield you gave a great sister of your people the droplet you carried, to renew your people. Your errand is done. You fight on beside this Tarnished, and would lie by your wolf afterwards." |
+| Albus | token_given | `self`, during, level 2 | 62 | "You have given this Tarnished your half of the secret token, the key to the haven your people seek. You asked that it be kept from those who destroyed your village, and given to Latenna, a young woman of your people, if they meet her. Your legs are giving out, as with all your kind, and you will die of it soon." |
+| Jerren | (base: before the festival) (new) | `self`, during, level 1 | 38 | "The castle's gate is shut and no festival is on. The castle keeps a festival of war for your general's last battle, when the heavens are right for it; until then you send a Tarnished on their way." |
+| Jerren | herald | `self`, during, level 2 | 50 | "The festival is on, and you are its herald. You tell the fighters who have gathered what has become of your general: Malenia's rot ate his mind, and he wanders the shore, feeding on the dead. The festival is a festival of war, held to give him his last battle." |
+| Jerren | after_festival | `self`, during, level 2 | 35 | "Your general has had his last battle and is dead, and the festival is over. You sit in his castle, free of your duty to it, with a matter of long standing to take up." |
+| Jerren | at_the_body | `self`, during, level 2 | 44 | "You are a hunter of witches, and you stand over the dead body of the sorceress Sellen, in a cellar on the Weeping Peninsula. You do not believe she is finished: you found the body empty, and expect her to appear again in another." |
+| Jerren | hunt_done | `self`, during, level 2 | 37 | "This Tarnished fought beside you against the sorceress Sellen at the academy's great library, and she is dead: an old promise of yours is kept. You stand at the library's door, and you are in their debt." |
+| Gurranq | fed | `self`, since, level 1 | 20 | "This Tarnished has fed you Deathroot, which you call only Death, and you have repaid it. You hunger for more." |
+| Gurranq | calmed | `self`, during, level 2 | 42 | "After the fourth feeding a fit of hunger took you and you set on this Tarnished, until enough hurt brought you to yourself. You asked them to stop, and said you would not forget again. You speak of a sin of yours." |
+| Tanith | joined | road | 9 | "This Tarnished has taken a place in your house." |
+| Tanith | the first letter read and spoken of, until her lord falls | `self`, level 2 | 23 | "You set the house's champions to hunt their own kind, other Tarnished, each named in a letter, and you reward the work yourself." |
+| Tanith | lord_told (new; after the second hunt) | `self`, since, level 2 | 50 | "You have told this Tarnished who truly rules the house, your lord Rykard: he scorned to contend with others for the little grace the Erdtree deals out, and raised the house against it, heresy or no. One who keeps to the house's path will one day be brought before him." |
+| Tanith | audience_offered | road | 19 | "This Tarnished has done the three hunts you set them. You have offered to bring them before your lord." |
+| Tanith | lord_fallen | road | 29 | "This Tarnished has beaten your lord. You hold that he cannot die and will return the stronger; you have thanked them, and said you will soon leave the house." |
+
+The lines for the player (third person, past tense, as §20):
+
+| Persona | Stage | The line for the player |
+|---|---|---|
+| Seluvis | potion_given | He set the Tarnished an errand: a potion of his was to reach a woman named Nepheli and be drunk by her. |
+| Seluvis | pupil (new) | Told that Nepheli had drunk the potion, he took the Tarnished as a pupil in sorcery. |
+| Seluvis | the letter (new) | Asked about the hidden city, he gave the Tarnished a letter to carry to a sorceress in Limgrave who was in his debt. |
+| Seluvis | scheme | He let the Tarnished into a scheme to deceive his own lady, a draught that would make a puppet even of a demigod, and asked for a rare starlight of amber colour to be found for it. |
+| Latenna | (base) | An archer of the albinaurics, she sat before a shack by the lake beside her dead wolf, and would have nothing to do with a stranger. |
+| Latenna | trusting | Shown half of the secret token, she begged pardon for her hostility; promised her passage north, she said where the other half was kept, took leave of her wolf, and came with the Tarnished as a spirit. |
+| Latenna | on_the_mountaintops | On the Mountaintops of the Giants her voice told the Tarnished that the castle holding the other half lay close by, to the north. |
+| Latenna | in the snowfield (new) | On reaching the hidden snowfield her voice said that this was the land she and her wolf had set out from. |
+| Latenna | (dead before she was met; untried) | She had died, and only the ashes that call her spirit remained. |
+| Jerren | (base) | He was met in the red castle in the east, an old warrior who called himself a witness. |
+| Gurranq | (base) | A great beast in a cleric's robes kept a far sanctum, and answered the Tarnished with growls alone. |
+| Gurranq | fed | Fed Deathroot, he spoke at last: he repaid it, and asked for more. |
+| Gurranq | leaving | Fed for the ninth time, he said his hunger was no less and that nothing was left for him to do there, bade farewell, and was gone from the sanctum. |
+| Tanith | lord_told (new) | After the second hunt she told the Tarnished who truly ruled the house, the lord Rykard, and of his rising against the Erdtree. |
+| Tanith | lord_fallen | After her lord fell she thanked the Tarnished, said that he would rise again, and that she would soon leave the Manor. |
+
+What changed, and what each page holds.
+
+- **Seluvis.** The first errand is set to an inferior, not asked as a favour, and he names the woman and says no
+  more of her. Told the potion was drunk he teaches, whoever drank it and even if it was thrown away: he takes it
+  that she drank it (new stage `pupil`). Asked about the hidden city, which he calls an errand left to the
+  Tarnished and the half-wolf, he sends them to the sorceress with a letter: a `self` line on a flag of its own,
+  and a line for the player if the step gets a stage. `scheme` is set only when interest is shown: refused, he
+  passes the offer off as a test of loyalty, and no line holds it. He says at that talk that the scheme is to
+  deceive his lady, so §22's "You have not said whom it is for" was false and is gone; where the starlight is
+  found is not his to say. Rule 6 still holds what it must: that the draught is to be given to her, and what it
+  would make of her, opens at `draught_made`. Sums: `scheme` 39 and the letter 40 make 79; `draught_made` 74.
+- **Latenna.** She says where the other half lies at the shack, when her request is taken up, and so
+  `on_the_mountaintops` keeps a line for the player only; `trusting` is set on her joining, not on the showing.
+  She is not seeking her people's haven: she set out from that land and must go back, so the road says so. The
+  line about her wolf is reworded away from the wiki's quoted description. Her wish to lie by her wolf joins
+  `errand_done`. Two new lines for the player: her voice on reaching the snowfield (the page says neither voice
+  always sounds), and her death if the other half was taken before she was met: the page says only her ashes
+  are left then (one statement, to be tried in play). She sits before the shack, not in it. Sums: `trusting`
+  72, `errand_done` 80.
+- **Albus.** He says himself what he is dying of: his legs are failing, as his kind's do. So the cause is his
+  own word, not old age and not wounds. He asks that the token be kept from the village's destroyers.
+- **Jerren.** Before the festival the gate is shut, he is surprised at a comer and sends them off, and he tells
+  of the festival to come: a line for that time, and "received" leaves his first line for the player, which
+  takes his own word for himself. At the festival he names whose rot it was (the library names her at level 1).
+  After it he says only that his duty is done and old business waits (rule 6). Over the body he thinks her soul
+  fled and due to show in another body; that he means to go to the academy was not on the page. The library's
+  fight keeps an old promise of his.
+- **Gurranq.** Before he is first fed he has no words at all, so his first stage should refuse talk (`chat =
+  "refuse"`: a notice, no speech) until `fed`. He calls what he eats by the short word only. The fit does not
+  pass of itself: enough hurt ends it, from whatever hand. From then on he speaks of a sin of his; what he
+  says of it at the fifth feeding leans on his office and is in no line, so his persona needs a deflection for
+  it (sheet P27). At the ninth he says nothing is left for him to do
+  there; "hunting" was the page's gloss.
+- **Tanith.** Her line on the letters opens with the first letter's talk, not with the joining. After the second
+  hunt she names her lord and his cause, and says that one who keeps to the path will be brought before him: a
+  new line and a new step. After his fall she does not hold him dead:
+  she says he cannot die and will return, thanks the Tarnished and means to leave. Her persona must therefore
+  not take the library's line that her lord is dead as a fact of her own (for sheet P27 and her ties).
+- **Owed to ids:** `seluvis.pupil`, `seluvis.letter_given`, the first letter's talk and `tanith.lord_told`,
+  Latenna's joining (not the showing), her two voices and her body: leads without a number, as §22's.

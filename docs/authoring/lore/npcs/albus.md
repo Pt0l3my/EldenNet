@@ -79,3 +79,7 @@ inside = true
 
 Tried in a scratch layer on 2026-12-06, at liurnia (home: liurnia): 35 units. His village by ties and what everyone
 knows: a short life, and a short table.
+
+Later (2026-12-11, his own page read in order; `tracks.md` §29). He says himself that he is dying, and of what: his
+legs are failing, as his kind's do. So the cause is neither wounds nor plain old age, and a line may say it. He says
+in general words what the token opens.

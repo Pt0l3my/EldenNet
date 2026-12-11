@@ -75,3 +75,7 @@ to = "lore.peoples.sorcerers.academy_folk"
 
 Tried in a scratch layer on 2026-12-06, at caelid (home: caelid): 138 units. Two countries at first hand (`been` for
 the lake) and a veteran's kinds make this the widest of the eight.
+
+Later (2026-12-11, his own page read in order; `tracks.md` §29). The page does give him first as the castle's
+castellan (its opening line), so the word is the wiki's after all. Before the festival the gate is shut and he sends
+a comer off. At the festival he names whose rot it was, so that name is his stage's to say, not kept back.

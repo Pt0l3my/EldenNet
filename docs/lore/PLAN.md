@@ -1753,6 +1753,17 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   falls, and is met after the ring only through the doll in her tower; greetings for five of her stages. The
   voice's line no longer says whose body it was. Texts in tracks §28.
 
-**Next:** P26 as applied, when the Engine session sends it; the six mid-game profile drafts; the main road's
-entries mapped to the Engine session's boss ids as play or research gives them. **Waiting on:** the Engine
-session, for all three.
+- **Sheet P26 §7:** all fourteen points applied by the Engine session; Lore's build of that state has no
+  warning, 56 of 56 tests and the release lint at 0 errors. The stage tracks (S14.1.c) are closed.
+
+- **Tracks §29: the mid-game six against their own pages.** Before the Engine session builds Seluvis, Latenna,
+  Albus, Jerren, Gurranq and Tanith, each one's page was read in order and §22's lines held against it, with the
+  second reader (batches 22, 22b). Thirty-eight lines changed or new: Seluvis's errand is a task and his scheme
+  names its mark at once; Latenna tells where the other half lies at the shack and is going home, not seeking;
+  Albus says what he dies of; Jerren has a line for the time before the festival; Gurranq has no words until he
+  is fed, so his first stage should refuse talk; Tanith names her lord after the second hunt and never holds him
+  dead. Six research notes carry a Later line.
+
+**Next:** the five mid-game profile drafts on sheet P27, when the Engine session's head with them lands; Tanith
+with her stage track; the prisoner's profile (who drafts it is asked of the Engine session); the main road's
+entries mapped to boss ids as play or research gives them. **Waiting on:** the Engine session.
