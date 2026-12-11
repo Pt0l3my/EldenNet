@@ -3598,6 +3598,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     waiting for Lore's sheet with the fourth. Next: §15 to §18.
     Lore's sheet P16 (docs/lore 17992ec) passed the fourth batch the same day with four changes to the exiled
     sorceress, applied (engine 0cbd85dd; WHY§1192): her changed form is mute, its step standing when she is seen.
+    Lore's sheets P17 (docs/lore 107052b) and P18 (a42dd4b) passed the fifth batch the same day, with the girl's rooms
+    changed, and cut the fields read at every stage of eighteen personas to what holds at every stage: seventy-one
+    values, and P18's addendum ten personas' subjects and stirs (engine a8baeaa3; WHY§1194 to WHY§1196). No shipped
+    file waits for a sheet now. Next: §15 to §18, each sheet reading those fields against the new stages (WHY§1196).
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

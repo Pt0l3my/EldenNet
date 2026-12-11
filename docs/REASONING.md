@@ -1216,6 +1216,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1191 | 2026-12-11 | The Debug build's menus and camera cases fail now and then on timing checks | FACT | `#lodestar` `#tests` |
 | 1192 | 2026-12-11 | The academy's people pass with four changes to the sorceress; her changed form is mute | DECIDED | `#lore` `#stages` `#journey` |
 | 1193 | 2026-12-11 | The exiled sorceress's chained body is not her persona before her request, and finding it is no meeting | FACT | `#lore` `#stages` `#binding` |
+| 1194 | 2026-12-11 | The Manor's three pass, with the girl's rooms and her hint's comment changed | DECIDED | `#lore` `#stages` |
+| 1195 | 2026-12-11 | The fields read at every stage are cut to what holds at every stage: seventy-one values in eighteen personas | DECIDED | `#lore` `#stages` `#prompts` |
+| 1196 | 2026-12-11 | A track's sheet reads the fields read at every stage against each new stage; the summary is not one of them | METHOD | `#lore` `#stages` `#review` |
 
 ## Entries
 
@@ -16889,3 +16892,59 @@ WHY§1173, Lore's e118.1
 - From the engine: the persona index binds an NpcParam row (or an entity id) to a persona outright, with no stage.
   So her chained body's row needs a stage from which it binds (from `true_body`), resolving to no persona before it;
   then no meeting is recorded either, and her chain starts at the teacher. A Later line on S14.2.c holds it.
+
+### 1194. The Manor's three pass, with the girl's rooms and her hint's comment changed
+
+`2026-12-11` · DECIDED · `#lore` `#stages` · refs: Lore's sheet P17 (docs/lore 107052b); K109; WHY§1184
+
+- Lore's P17 reads S14.1.c's fifth batch: the girl from the lake, the young knight of a proud house and the veteran
+  teacher of battle. Lore's own lines are verbatim, the lexicons, modes, rules 5 and 6 and the ties pass, and a first
+  meeting at a later stage (the girl's at home in the house, the teacher's there) stands.
+- Three changes to the girl, applied on feat/engine at a8baeaa3. She shows her true shape in another room of the house and
+  stays in it; the stage of the altar spans a room of the house, where she asks, and one in its depths, where the
+  choice is made. The comment on her hint says "after one of the house's requests", since her page disagrees with
+  itself on whether the hint or the shape comes first. Twelve values of the fields read at every stage are WHY§1195's.
+- Answers: her invitation is given at the lake, and she leaves its country after; the knight's one alias for being
+  settled in the jars' village serves both ways out of the house; the teacher moves into the house only when the
+  Tarnished pledges to it.
+- Owed to play: the order of the hint and the shape (if the shape comes first, the hint's stage is never current and
+  the two swap places in the file); whether the knight can be first met by his servant's body; whether the teacher
+  still stands at his shack for one who fells the house's lord without joining.
+
+### 1195. The fields read at every stage are cut to what holds at every stage: seventy-one values in eighteen personas
+
+`2026-12-11` · DECIDED · `#lore` `#stages` `#prompts` · refs: Lore's sheets P17 (docs/lore 107052b) and P18 (a42dd4b), e132; WHY§982, O193
+
+- Blocks 2 and 3 of every prompt read `what_they_are`, `role`, `appearance`, `personality`, `claims`, `seeks`, `ties`,
+  `allegiance` and `honesty` at every stage. Each was written for the first meeting, when the persona had one stage;
+  once the tracks landed, most said a first stage's place, errand or state as if it held throughout: the grieving
+  noblewoman still in her shack while she tunes spirits at the Hold, the heir still on his ruin in the new court, the
+  wolf-headed warrior still wanting help with a hunt that is over. Sheets P11 to P16 read what each batch added, not
+  these older fields against the new stages; Lore names the miss as its own.
+- P18 gives fifty-nine values in fifteen personas, twenty-five of them Lore's own, and P17 twelve for the Manor's
+  three; all applied verbatim at a8baeaa3. Each value keeps only what the old one held that is true at every stage, and
+  adds no fact; the first stage's `road` and `where`, read only while it lasts, already hold what was cut. Four
+  personas pass as they are, and the exiled sorceress with P16's value.
+- Ties that name a past state stay, since they stay true as the past. The persona's `review` names the sheet that set
+  the values (P18 for the fifteen, P17 for the three, whose knowledge files pass too): the release lint has no wait
+  left.
+- Left to Lore: the girl's `honesty` still names the theft of the first stage, and P17 lists no value for it.
+
+### 1196. A track's sheet reads the fields read at every stage against each new stage; the summary is not one of them
+
+`2026-12-11` · METHOD · `#lore` `#stages` `#review` · refs: Lore's e132.1 and sheet P18; K110; WHY§1195
+
+- From Lore's e132.1: when a track lands, the sheet on its batch reads the fields read at every stage again against
+  every new stage, and any of the first stage's matter moves to that stage's `road`. The drafts for tracks.md §15 to
+  §18 are read so from the start.
+- From the engine: `public.summary` is not one of these fields. Block 2 reads it only where `what_they_are` is empty,
+  and every persona has one; the summary shows on the Characters page as the line of the first meeting. `subjects`
+  reach the autonomy task, which offers one at whatever stage the NPC is at; `stirs` are only linted for now (K110).
+- So P18's addendum (docs/lore e42e846) read both lists of the twenty-three on the same rule, and ten changed, in the
+  same commit (engine a8baeaa3): a subject that is over or a place left behind goes, one that is only a memory of an
+  earlier place stays. The one that mattered most was the gatekeeper's safer way into the castle, which he would
+  otherwise volunteer again after the trap is sprung.
+- Two more sets are shown at every stage, directly and never prompted: the deflections (the fallback reply) and the
+  seed's greetings and beckonings. Several still hold a first stage's place (the gatekeeper's gate, the heir's
+  ruin, the mists of the wolf-headed warrior's wood); they go to Lore to read on the same rule (K112).
+
