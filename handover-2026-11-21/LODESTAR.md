@@ -98,6 +98,30 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The thirty-first round, built; not yet with the owner** (2026-12-11; Engine reads its README first,
+   message 161; package 0.1.0-lodestar.41, plan 13 "the
+   speaker's tape", report schema 32, tape schema 2, engine a53003ee; the record's "What was changed for the
+   thirty-first round"; Engine's K86 (WHY§1163), K88, K89). The thirtieth round's tape with three changes.
+   **The speaker**: a fifth slot (`Tape::kHandSlot`) follows `speech_b` +0x148 and holds its character through
+   the talk, with 8 KiB of it and every part; a negative distance seats first in the near slots. **The asking**:
+   one question a region a step always; for the tape's copies an answer serves a second (a trial, Engine's
+   ruling 1b, the README says its risk); all counted. **The leaving**: once the game's window has stood and is
+   gone (two looks a tenth of a second apart) the round writes its last files, sets `Shell::round_left`, all
+   four threads (T1, T2, T10, T11) only sleep, and bit 30 of the gathered word (`kGatherLeft`) tells the
+   launcher, which logs `round left`; in place of a tape thread that allocates nothing (a probe build's
+   operator new takes a heap of the DLL's own; the tape's calls are counted instead). Also: the summon stretch
+   three steps deep, the speech fields kept by name, the lead `handle_a` (id 1025) at every look. Tasks: the
+   four talks, two prompts with no talk (marks 10, 11), the spirits. The body a quest leaves (K73, K76) is NOT
+   in it: the owner had not answered. Verified: clang-cl Release 0 warnings, the fake-game suite 137 of 137, clang, MinGW, GCC and ASan clean; the
+   Debug build's menus and camera cases failed once on timing checks and passed alone after (not explained;
+   Engine told, 161). The thirtieth round's upload and what was derived from it are
+   deleted (O111). **When the upload comes**: `tape.py check` first; the launcher's log for `round left` and
+   the exit code (0xC0000374 again with all asleep: tell Engine, who rules); the report's cost (questions,
+   answers again, looks a second: would one question a step alone have reached thirty?); then offline: the
+   speaker's object and parts through the four talks, the prompt's second reading over marks 10 and 11, the
+   summon list a step further, `handle_a`; then the owner's page, the record's "in game" section, log drafts
+   to Engine. Engine's harness line (`load_rose_by`) is already in, taken by hand; the merge of feat/engine (the crop and
+   the rest) follows the package.
    **The thirtieth round, reviewed** (2026-12-11; the record's "The thirtieth round in game"). Fifteen marks of
    fifteen, 357 s, no fault of the reader; the game ended with 0xC0000374 after its window had gone, the second
    round running, both with a tape, not explained. The tape: 3.9 MiB, 2,338 looks, `tape.py check` passes. **The
