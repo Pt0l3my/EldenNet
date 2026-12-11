@@ -1249,6 +1249,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1224 | 2026-12-11 | A stage that only restricts stands on an unread lead, so a closed stage on a lead must show something of its own | FACT | `#personas` `#stages` `#flags` |
 | 1225 | 2026-12-11 | A value changed for a reason is searched for in the persona's other fields before the sheet closes | METHOD | `#lore` `#review` |
 | 1226 | 2026-12-11 | Self lines past 80 words are dropped in file order, so long tracks are reshaped before their build | FACT | `#knowledge` `#stages` `#lore` |
+| 1227 | 2026-12-11 | A stage may set its own fallback greeting and call, kept by the stages after it | DECIDED | `#personas` `#stages` `#speech` |
 
 ## Entries
 
@@ -17344,3 +17345,19 @@ WHY§1173, Lore's e118.1
   before it is built.
 - Counted so for batch 18 as drafted: the witch's lines come to 106 to 278 words from her service on, and the
   guide's to 97 to 185 from the plateau on. Sent back to Lore to reshape (K134); batch 18 waits for it.
+
+### 1227. A stage may set its own fallback greeting and call, kept by the stages after it
+
+`2026-12-11` · DECIDED · `#personas` `#stages` `#speech` · refs: Lore's P19 and P21 §3; NPC §3.2, §5.9; DESIGN §8.9
+
+- Lore named twelve stages where no greeting or call written once can serve (a dying NPC, a bereaved one, a raided
+  village), and left the weighing to the Engine session. The seed plays only when the live line fails, but then it
+  plays as written: a bright greeting beside a dead keeper.
+- Decided: a stage may carry `seed = { greet = [...], beckon = [...] }`, held as the persona's `[seed]` is (three
+  lines a key, 20 words each), and the fallback reads the persona's stage when the line was asked. Each key is kept
+  by the later stages until one sets it again, as `road` is, since grief does not lift at the next stage; the base
+  stage's seed is the persona's own, so it may set none. A stage's `seed` counts as showing something, so it is never
+  active on an Unknown `when`. Never rendered in a prompt.
+- Rejected: flattening the persona's lines until they suit every stage (Lore declined it in P21: they would suit none
+  well), and silence for a failed line at such a stage (the Tarnished would get nothing where a word belongs).
+- Lore writes the lines for the twelve stages; they land with the next sheet.
