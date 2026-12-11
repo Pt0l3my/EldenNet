@@ -125,11 +125,15 @@ The hoping ends when the young knight comes, and comes back when he dies: each s
 | `what_they_are` | "A troll smith seated at an anvil by the road to Caria Manor: a courteous elder, who works a traveller's arms." |
 | `personality` | "Courteous, as an elder is. Speaks with care and good manners, and puts his craft at a traveller's service." |
 | `honesty` | "guarded: courteous and truthful, and slow to speak of his own affairs" |
-| `claims` | "Says he is the royal house's smith and will work a traveller's arms." |
+| `role` | "a troll smith at an anvil by the manor road" (P22) |
+| `claims` | "Says he is a smith, and will work a traveller's arms." (P22) |
 | `seeks` | "Serve the royal house as its smith" alone |
 | `allegiance` | "the royal house of the lake country, as its smith" |
 
-From `in_service` he no longer hides whom he serves, and no longer warns this Tarnished off the manor.
+From `in_service` he no longer hides whom he serves, and no longer warns this Tarnished off the manor. Two rows
+are as sheet P22 corrected them: to a stranger he says only that he once served the house, and P22 gives the
+first stage's `road` for it. P22 also changes the first stage's `road` for Jar Bairn, and a subject each for
+Boggart and Gowry.
 
 ### Yura (`dragon_dead` to `dying`)
 

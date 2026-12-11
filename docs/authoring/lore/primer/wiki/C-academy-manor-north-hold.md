@@ -444,6 +444,21 @@ falls, or their rewards are gone until the next journey.
   confirmed. "He is no man": confirmed. "No kin of hers: he tends her as a gardener tends a bud": confirmed
   (foster-father by his own design, not kin).
 - Unsure: when exactly he first admits his part (the searches give the weeping stage; earlier hints not checked).
+- Later (2026-12-11, his page read again ahead of his batch): he admits his part **by degrees**, not all at the
+  weeping. By the page's own order of his talk: (i) asked for the needle, he promises the town's secret and gives
+  it only when the broken needle is brought (the page's summary says "after agreeing", but its own record of his
+  talk has him say the needle comes first; the note's page agrees); (ii) once the girl has the mended needle he
+  thanks the player, calls her one of his daughters and says he found her as an infant in the swamp; (iii) once
+  she has stood in his shack and gone, he speaks of her as something he is growing, the finest he has had, yet
+  to flower; (iv) once she has her made limb he is pleased and says she may outdo her sisters, and after his
+  last spell is bought he speaks of Malenia and of having given himself to her since the bloom in the swamp; (v)
+  the weeping and the asking, as above; (vi) if the player stood with her, he laments that she took the needle
+  out; if she was killed early at the church, he laments her as his most promising. Found dead only where the
+  player fought against her. At the weeping itself, by the page's record of his talk: he names her sisters, asks
+  the player to side with them and kill her, says that betrayal will make her flower the more, and that when
+  Malenia rises to godhood the girl will be reborn. He does not say there that he raised the sisters: an item's
+  text says they came north under his care. So "comes out in stage 4" above holds for his wish and his belief,
+  not for the whole of his part.
 
 ### millicent
 - Wiki page: https://eldenring.wiki.fextralife.com/Millicent
@@ -496,6 +511,10 @@ falls, or their rewards are gone until the next journey.
 - Unsure: the tree spirit's name (Putrid or Ulcerated: pages differ); whether the needle drops on the hostile
   branch; whether the fight in the Forbidden Lands needs the windmill stage. A direct search for a lock-out by the
   tree's burning returned nothing either way.
+- Later (2026-12-11, her page read again ahead of her batch): the windmill stop is **needed** before the snows:
+  the page says that if she is not at the snow valley's grace, the player should go back to the windmill heights
+  and hear her out there. Her help against the tree sentinel at the capital's outskirts and in the Forbidden
+  Lands both need the windmill stage, by the page's list of her summons.
 
 ### latenna
 - Wiki page: https://eldenring.wiki.fextralife.com/Latenna
@@ -598,6 +617,11 @@ falls, or their rewards are gone until the next journey.
   confirmed, and dated: the forgetting shows after Farum Azula, the refusal to leave after the tree burns.
 - Unsure: both stages 5 and 6 rest on one search; the second one was refused (budget). Nothing was found for a
   change when the capital is reached. Whether his talk changes at particular upgrade levels was not found.
+- Later (2026-12-11, his page read again ahead of his batch): stages 5 and 6 are **confirmed** by a second read.
+  He calls himself a prisoner, and the chains his, from the first meeting. With the tree alight he says the girl
+  tells him his chains are broken and he is free, and that he has no use for freedom. After the falling city he
+  asks who the player is and why the hall burns. His charge to make a weapon that can kill a god, and his plea to
+  the queen for forgiveness, are as held (the plea is a prayer he can be caught at).
 
 ### enia
 - Wiki page: https://eldenring.wiki.fextralife.com/Enia
@@ -625,6 +649,16 @@ falls, or their rewards are gone until the next journey.
   she no longer speaks at all.
 - Unsure: what she says about burning the tree (her counsel on that "sin") was asked and not returned. Whether
   she is dead at the end or only silent: the wiki's wording is "no further dialogue".
+- Later (2026-12-11, her page read again ahead of her batch; page name Finger_Reader_Enia): her counsel on the
+  burning is **returned**. In the time after the tree has refused the player, told that the player means to burn
+  the thorns, she is appalled: to her the burning of the tree is the first of the great sins; yet she allows that
+  a great sin need not stay one for ever. She speaks there of the Rune of Death too, as a thing it would be
+  unthinkable to let loose. Asked how the thorns might be burnt, she says only the flame of the giants' forge on
+  the highest peak can do it, and that it needs kindling: a sacrifice, of one who has the vision of that flame.
+  After the burning she owns that it is done. And step 5 is **corrected**: after the Rune of Death is loosed she
+  has one last word (the rune is unbound and death's dark fate lies over the land; the player will be Elden Lord
+  yet), and only after that, by the page, no more talk there or anywhere. The "Ends" line above is to be read
+  with this: silent only after that last word.
 
 ### gideon_ofnir
 - Wiki page: https://eldenring.wiki.fextralife.com/Gideon_Ofnir
@@ -666,6 +700,9 @@ falls, or their rewards are gone until the next journey.
   he bars the way himself, convinced the errand cannot and should not be finished": confirmed.
 - Unsure: his talk straight after the capital's king falls (the search was refused: budget); the exact point in
   Nepheli's road at which he casts her out.
+- Later (2026-12-11, his page read again for sheet P22): at the first meeting he makes it plain that the player
+  is a visitor to the Roundtable, not yet a true member, and says of himself that he gathers knowledge. He tells
+  where the great foes are only after the first great rune, and rewards news only after the capital is reached.
 
 ### corhyn and goldmask
 - Wiki page: https://eldenring.wiki.fextralife.com/Brother_Corhyn

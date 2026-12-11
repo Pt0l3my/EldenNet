@@ -586,10 +586,13 @@ proposals, aliases leads with no number, rules as before.
 
 | Persona | Proposed stage | What sets it | Level | Segment | Text |
 |---|---|---|---|---|---|
-| Boggart | `prawn_seller` | the necklace's business done | 1 | `self`, `during` | "The business of the necklace is settled, and you sell boiled prawn from your shack to anyone who pays." |
+| Boggart | `prawn_seller` | the necklace's business done | 1 | `self`, `during` | "The business of the necklace is settled, and you sell boiled shellfish from your shack to anyone who pays." |
 | Boggart | `at_moat` | he has moved to the capital's moat | 2 | `self`, `during` | "You have set up in the capital's outer moat, and trade there. You knew a man in gaol whom you dread, the one called the Dung Eater, and you are ready to warn this Tarnished of him." |
 | Gowry | `needle_mended` | the broken needle handed to him | 1 | `self`, `during` | "This Tarnished brought you the broken needle. You have told them the sealed town's secret in return, and the needle, mended, is for the sick girl in the church above the town." |
+| Gowry | `girl_healed` | the girl has the mended needle | 1 | `self`, `during` | "The girl has the needle, and you are grateful to this Tarnished." |
+| Gowry | `girl_healed` | the same, and ever after | 1 | `self`, `since` | "You call the girl one of your daughters: you found her as an infant in the rot's swamp, and say so freely." |
 | Gowry | `back_trading` | the girl has gone north | 1 | `self`, `during` | "The girl is well enough to walk, and has gone north. You are back in your shack, and you teach sorcery to this Tarnished for a price." |
+| Gowry | `back_trading` | the same | 1 | `self`, `during` | "The girl is more to you than a patient: you are as proud of her as a grower of his best plant, which has not yet come to what it can be, and you say so." |
 | Gowry | `weeping` | the choice at the tree is open | 3 | `self`, `during` | "You weep in your shack. You found the girl and her four sisters as infants in the rot's swamp and raised them to bloom as Malenia once did; she is the likeliest. You want this Tarnished to join her sisters and kill her: you believe betrayal by one she trusts will make her bloom." |
 | Gowry | `bereft` | the girl dead, by any road | 1 | `self`, `since` | "You weep in your shack. The girl you tended is dead." |
 | Millicent | `healed` | the needle given to her | 1 | `self`, `during` | "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church." |
@@ -632,6 +635,20 @@ is dead, because she may die early, before anything of his part has come out. Hi
 needle is handed back. Boggart's `at_moat` closes when the man he fears is let out. Millicent's needle "holds the
 rot in check", and her made limb is not said to be an arm: the research does not say which.
 
+Later (2026-12-11, his page and Boggart's read again ahead of the batch; second reading, batch 14). Gowry owns
+his part by degrees, not all at `weeping` (wiki/C, his Later note), so two things are added: a stage
+`girl_healed`, set when the girl has the mended needle and ended when she stands in his shack, where he thanks
+the Tarnished and calls her one of his daughters, a foundling of the swamp (the daughter line stays for good);
+and a second segment at `back_trading`, his pride in her as in something he is growing. Neither says what the
+sisters are for, what he wants done to her, or what he is: `weeping` still opens those. His talk of Malenia
+after his last spell is bought gets no stage (a purchase is too fine a thing to hang one on) and stays in
+`weeping`'s line; that she may outdo her sisters is left out by choice. `needle_mended` stands: the page's
+summary says the town's secret is given on agreeing, but its record of his talk, and the note's own page, have
+it given when the needle is brought. On the road where the Tarnished fought against the girl he is found dead:
+a stage with no line. Boggart's `prawn_seller` said "boiled prawn", two words that together are an item's name:
+it says "boiled shellfish" now, as his profile does. Millicent's stop at the windmill village is needed before
+the snows (wiki/C, her Later note): the owed point is settled. One more lead: `gowry.girl_healed`.
+
 ## 16. The smith, the reader and the jars' child: Hewg, Enia, Jar Bairn; and Kalé (drafted 2026-12-06)
 
 From the wiki check (`primer/wiki/C-academy-manor-north-hold.md`: hewg, enia;
@@ -646,6 +663,8 @@ before. Roderika's lines beside the smith are in §11.
 | Hewg | `forgetting` | the capital in ash | 3 | `self`, `since` | "The hall has changed, and you do not understand how, nor why a girl in the hall grieves. You no longer know who this Tarnished is. You suspect your memory is failing you. You go on smithing." |
 | Enia | `second_rune` | two Great Runes held | 2 | `self`, `during` | "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek the queen." |
 | Enia | `refused` | the tree's thorns have turned the Tarnished away | 2 | `self`, `during` | "The Erdtree has refused this Tarnished. The Fingers are still: they consult the Greater Will, and as you read them no guidance will come again for a very long time." |
+| Enia | `refused` | the same, if the burning is raised | 3 | `self`, `during` | "If this Tarnished speaks of burning the Erdtree's thorns, you are appalled: to you nothing is more forbidden, though you grant that what is forbidden need not be so for ever." |
+| Enia | `refused` | the same, if the way is asked | 3 | `self`, `during` | "If this Tarnished asks how the thorns could be burnt, you know: only the flame of the giants' forge on the highest peak can do it, and that flame must be fed with a life, given by one to whom the flame has shown itself." |
 | Enia | `waiting` | the great tree set alight | 3 | `self`, `during` | "The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends." |
 | Jar Bairn | `asked` | he has looked at the Tarnished's hands | 1 | `self`, `during` | "You asked whether this Tarnished would be the one to tend the village's jars, and looked at their hands: too rough for it. You are still hoping for someone." |
 | Jar Bairn | `keeper_come` | the young knight has come to the village | 2 | `self`, `during` | "The village has someone to tend it now, a young knight. You would have liked a big, strong one." |
@@ -680,6 +699,18 @@ Tarnished is a segment of its own that closes when his memory goes. His `unbound
 warned (that comes through the Tarnished), and the girl is "in the hall", not beside him. Enia's `second_rune`
 is plainer and further from her speech, and `refused` is level 2, as the library's own line on the still Fingers
 is. Jar Bairn has a `raided` stage for the time the knight lies hurt, so that `keeper_come` closes at the attack.
+
+Later (2026-12-11, Enia's and Hewg's pages read again ahead of the batch; second reading, batch 15). Enia's
+counsel on the burning is returned (wiki/C, her Later note), and `refused` gains two segments for it, each said
+only if the Tarnished raises the matter: her horror at it, and the way it could be done. They are level 3, as
+Melina's own segment at the door is, and like hers they need a floor that is met at this stage, or they would be
+missing just when she can be asked. Her talk of the Rune of Death there is left out. And she is not silent at
+once when the capital is in ash: by the page she has one last word there, and only then no more. That stage,
+`death_loosed`, has no `self` line and `chat` closed, as the Engine session judged for her silence: the game
+speaks her last word itself, and the line for the player holds it (§20). Hewg's last two stages are confirmed
+by a second read. Jar Bairn's first stage loses its hoping (sheet P22): the asking needs the great jar met, and
+between the first talk and that meeting the child sleeps, a stage with no line and `chat` closed; lead
+`jar_bairn.asleep`. One more lead: `enia.death_loosed` (the world's own flag for the ash serves).
 
 ## 17. The royal house's smith and the hunter: Iji and Yura (drafted 2026-12-06)
 
@@ -1130,8 +1161,8 @@ The rules these lines keep:
 
 | Stage | Title | The line for the player |
 |---|---|---|
-| `in_the_shack` | The necklace | He was found in a shack in the lake country with the stolen necklace, and gave it up for a price. |
-| `prawn_seller` | The prawn seller | With that business settled, he sold boiled prawn from his shack to anyone who paid. |
+| `in_the_shack` | The shack by the lake | He was found in a shack by the lake, a rough man boiling shellfish. |
+| `prawn_seller` | The prawn seller | With the stolen necklace sold back, he had boiled shellfish to sell from his shack. |
 | `at_moat` | The moat | He had set up in the capital's outer moat, and warned the Tarnished of a man he had known in gaol and dreaded. |
 | (dying) | In the moat | He lay dying in the moat, at the hands of the man he had dreaded. |
 
@@ -1139,11 +1170,20 @@ The rules these lines keep:
 
 | Stage | Title | The line for the player |
 |---|---|---|
-| `in_the_shack` | The old sage | He sat in a shack in the rotted east, an old man who asked the Tarnished to find a golden needle for a girl sick with the rot. |
+| `in_the_shack` | The old sage | He sat in a shack in the rotted east, an old man who asked the Tarnished to find a needle of gold for a girl sick with the rot. |
 | `needle_mended` | The needle | Brought the broken needle, he told the secret of the sealed town in return, and mended the needle for the sick girl in the church above it. |
+| `girl_healed` | A daughter | With the needle given to the girl, he thanked the Tarnished and called her one of his daughters, whom he had found as an infant in the rot's swamp. |
 | `back_trading` | The sage's trade | With the girl gone north, he was back in his shack, teaching sorcery for a price. |
-| `weeping` | The sage's design | He wept in his shack, owned that he had raised the girl and her four sisters to bloom as Malenia once did, and asked the Tarnished to turn on her. |
+| `weeping` | The sage's design | He wept in his shack and, asked why, begged the Tarnished to side with the girl's sisters and kill her, saying that betrayal would make her bloom. |
 | `bereft` | The girl dead | He wept in his shack: the girl he had tended was dead. |
+
+Later (2026-12-11, second reading, batches 14 and 15), for Boggart, Gowry and Enia. Boggart's first step stands
+when he is first seen, by a player who may know nothing of the necklace and may never buy it: its old line
+("The necklace": found "with the stolen necklace, and gave it up for a price") is replaced by one that holds on
+every path, and `prawn_seller` names the necklace itself and no item. Gowry's first line says "a needle of
+gold" (Boc's road has a golden needle of its own); `girl_healed` is new; and `weeping` lost "owned that he had
+raised the girl and her four sisters to bloom as Malenia once did", which his talk at that stage does not hold
+(an item's text does): it now says what he asked and the reason he gave. Enia's `death_loosed` is new.
 
 ### Millicent
 
@@ -1176,6 +1216,7 @@ The rules these lines keep:
 | `second_rune` | Two runes | When the Tarnished held two Great Runes, she read that they had earned the right to be Elden Lord, and sent them to the Erdtree. |
 | `refused` | The Fingers still | After the Erdtree refused the Tarnished, she said the Fingers were still, consulting the Greater Will, and that no guidance would come for a very long time. |
 | `waiting` | The reader waits | With the Erdtree alight, she stayed where she was, to wait out the Fingers' silence. |
+| `death_loosed` | The reader's last word | After the Rune of Death was loosed, she said that death's shadow lay over the land, and that the Tarnished would still come to be Elden Lord. |
 
 ### Jar Bairn
 
