@@ -3596,6 +3596,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     greeter's first road landed at the cap (engine 98d939fa; WHY§1183). The fifth batch, §14, the same day (engine
     92d60a05; WHY§1184): the Manor's three take their tracks, with three knowledge files and fifteen aliases at id 0,
     waiting for Lore's sheet with the fourth. Next: §15 to §18.
+    Lore's sheet P16 (docs/lore 17992ec) passed the fourth batch the same day with four changes to the exiled
+    sorceress, applied (engine 0cbd85dd; WHY§1192): her changed form is mute, its step standing when she is seen.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -4007,6 +4009,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - needs: b
   - refs: O163
   - gives: moved from S13.2.g on 2026-11-29 by O163 (a) (audit of 2026-12-05).
+    Later (2026-12-11, WHY§1193): a row may bind its persona only from one of the persona's stages, resolving to no
+    persona before it, so that a body met before its stage is no meeting. The first case is the exiled sorceress's
+    chained body, hers only from her true-body stage; the persona index binds rows outright today.
 
 ### S14.3 GraceUI 0.5
 

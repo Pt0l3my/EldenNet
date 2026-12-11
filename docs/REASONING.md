@@ -1209,6 +1209,13 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1184 | 2026-12-11 | The fifth batch of stage tracks: a house that opens at its stage, and a guard that keeps a loyalty hidden | DECIDED | `#tracks` `#journey` |
 | 1185 | 2026-12-11 | A boss with no voice sample speaks no line: the general is silent | DECIDED | `#bosses` `#voice` |
 | 1186 | 2026-12-11 | A conscious boss may have lines as memory and story, written and never voiced | DECIDED | `#bosses` `#voice` `#journey` |
+| 1187 | 2026-12-11 | A read round has four threads of EldenNet's, and a leaving must still all four | FACT | `#lodestar` `#threads` |
+| 1188 | 2026-12-11 | The tape's thread calls operator new about 116 times a look | FACT | `#lodestar` `#tape` |
+| 1189 | 2026-12-11 | Reusing an answer cut the tape's questions to Windows to 7 in 100 copies, with no failure after | FACT | `#lodestar` `#tape` `#reader` |
+| 1190 | 2026-12-11 | The round leaves once the game's window has stood and is gone on two looks | METHOD | `#lodestar` `#leaving` |
+| 1191 | 2026-12-11 | The Debug build's menus and camera cases fail now and then on timing checks | FACT | `#lodestar` `#tests` |
+| 1192 | 2026-12-11 | The academy's people pass with four changes to the sorceress; her changed form is mute | DECIDED | `#lore` `#stages` `#journey` |
+| 1193 | 2026-12-11 | The exiled sorceress's chained body is not her persona before her request, and finding it is no meeting | FACT | `#lore` `#stages` `#binding` |
 
 ## Entries
 
@@ -16805,3 +16812,80 @@ WHY§1173, Lore's e118.1
   for the silent foes until a need shows.
 - Lore keeps the general's row in tracks.md §25 marked "story only, never voiced"; beasts, dragons, giants and
   constructs stay without lines.
+
+### 1187. A read round has four threads of EldenNet's, and a leaving must still all four
+
+`2026-12-11` · FACT · `#lodestar` `#threads` · refs: Lodestar's message 161 (draft g), K89; WHY§1162, WHY§1163
+
+- A read round runs four threads of EldenNet's: T1, T2, T10 (a module snapshot every 60 s) and T11 (the log's
+  handle). A leaving that stops T1 and T2 alone leaves a snapshot to come and an open handle.
+- Round 31 stills the other two under `EN_PROBE` (K89 a to c): once `Shell::round_left` is set, T10 only sleeps (a
+  snapshot begun finishes), and T11 flushes, closes its handle and only sleeps; a later line is dropped and counted.
+
+### 1188. The tape's thread calls operator new about 116 times a look
+
+`2026-12-11` · FACT · `#lodestar` `#tape` · refs: Lodestar's message 161 (draft h); WHY§1163
+
+- In the fake game, once warm (300 looks), the tape's thread called operator new about 116 times a look, in all but
+  one of 5,490 warm looks (636,403 calls), all of it on the DLL's own heap. The tape is far from allocating nothing.
+- Counted per look with no threshold, as ruling 3 asked; a fix waits for the game's own numbers from round 31.
+
+### 1189. Reusing an answer cut the tape's questions to Windows to 7 in 100 copies, with no failure after
+
+`2026-12-11` · FACT · `#lodestar` `#tape` `#reader` · refs: Lodestar's message 161, K107; WHY§1163
+
+- In the fake game, of 809,693 copies asked for, 56,205 put a question to Windows (7 in 100); 137,737 used an answer
+  of the same step and 636,768 one of an earlier step (within a second, for the tape's own copies alone), and none
+  failed after.
+- The engine's reader is untouched (WHY§1163). Round 31's README tells the tester plainly that a read on a reused
+  answer could end the game in the rare case memory changes hands within that second.
+
+### 1190. The round leaves once the game's window has stood and is gone on two looks
+
+`2026-12-11` · METHOD · `#lodestar` `#leaving` · refs: Lodestar's message 161 (draft i), K89; WHY§1162, WHY§1187
+
+- The round leaves when the game's window has stood and is gone on two looks a tenth of a second apart. It writes
+  its last files, sets `Shell::round_left`, and says so by `kGatherLeft` in the block, which needs no heap, file or
+  lock; the launcher's log has the time ("round left", or "round stirred" if a heap call is counted after).
+- In the fake game: under 300 ms from the window seen gone to the last line, "round left" and no "round stirred".
+  Plan 13 only.
+
+### 1191. The Debug build's menus and camera cases fail now and then on timing checks
+
+`2026-12-11` · FACT · `#lodestar` `#tests` · refs: Lodestar's message 161 (draft j), K107
+
+- The Debug build's read cases for plans 6 and 7 (menus, camera) failed in one run of the suite (two of fifteen), on
+  timing checks: the menus' count of loading screens in span 0, the camera's falls in one span. Run alone after,
+  camera passed, and menus failed once more on another timing check and then passed four times running. Their
+  plans' paths are unchanged by round 31 but its rule (a).
+- Held as a known flake, not a hold on the round, until one fails twice running or fails in Release (K107).
+
+### 1192. The academy's people pass with four changes to the sorceress; her changed form is mute
+
+`2026-12-11` · DECIDED · `#lore` `#stages` `#journey` · refs: Lore's sheet P16 and e129, K108; WHY§1181, WHY§1185, O217
+
+- Lore's P16 reads S14.1.c's fourth batch (the exiled sorceress and the shut-out scholar). Lore's own lines are
+  verbatim; modes, levels, rule 6 and the tie pass, and the scholar passes as built. "Cast out by the academy" is
+  confirmed by her page, so her base road keeps it.
+- Four changes to her, applied on feat/engine at 0cbd85dd. The academy road's hunter "came" to stop her (no one sends
+  him). The stage of her true body is spoken in two places, her sending's cellar and her chained body's, so its road
+  names the grassland cellar and its place both; its `at` stays the grassland's, inherited, since a stage has one
+  `at` and the stage opens there. What she is, read at every stage, loses the first stage's cellar.
+- Her changed form is mute: the research gives it no word (it trades, which the game does itself), and the fields
+  read at every stage would describe the woman she no longer is. Not by O217, which reaches bosses alone. Since no
+  meeting reaches a mute stage, its step stands when she is seen (`journey_on = "seen"`); its road and level 3 line
+  stay for the page.
+- Owed to play: whether the first master can be told of after the body or the stone (else that step never stands);
+  whether the grassland teacher stays between her asking and the stone; whether the changed form has any word. On
+  the hunter's path her track stops at the new body while his chain records her death.
+
+### 1193. The exiled sorceress's chained body is not her persona before her request, and finding it is no meeting
+
+`2026-12-11` · FACT · `#lore` `#stages` `#binding` · refs: Lore's e129.1 and sheet P16, K108; roadmap S14.2.c
+
+- From Lore's e129.1: her chained body can be found and spoken to before her request (her page lists a prisoner's
+  line for that time). Before `true_body` that body is not her persona and not a meeting; the binding of her rows
+  must hold this, since a stage's `chat` cannot tell one body from the other.
+- From the engine: the persona index binds an NpcParam row (or an entity id) to a persona outright, with no stage.
+  So her chained body's row needs a stage from which it binds (from `true_body`), resolving to no persona before it;
+  then no meeting is recorded either, and her chain starts at the teacher. A Later line on S14.2.c holds it.
