@@ -1435,7 +1435,13 @@ json report_state(const SpaceFacts& f) {
   }
   if (!tripped.empty()) fields.push_back(report_field("Stopped after faults", listed(tripped)));
   std::vector<std::string> problems;
-  for (const json& c : errors_body(f)["checks"]) problems.push_back(c["label"].get<std::string>());
+  // The body is held by name: a range over a member that operator[] returns from a temporary outlives it (C++20's
+  // range-for extends only the reference it binds), which the Wine heap check and valgrind caught as a read of freed
+  // memory (WHY§1212).
+  const json errors = errors_body(f);
+  if (const auto checks = errors.find("checks"); checks != errors.end()) {
+    for (const json& c : *checks) problems.push_back(c.at("label").get<std::string>());
+  }
   if (!problems.empty()) {
     std::string words;
     for (const std::string& p : problems) words += (words.empty() ? "" : "\n") + p;

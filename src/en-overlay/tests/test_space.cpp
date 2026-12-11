@@ -2181,7 +2181,8 @@ TEST_CASE("space: Bug report: what happened is kept for the preview alone; the s
   CHECK(always["detail"] == "That part is always in the report.");
   CHECK(frame(s.command(cmd({{"id", "log"}, {"on", "no"}}, "report.part"), f))["error"] == "invalid_value");
   CHECK(frame(s.command(cmd({{"id", "log"}, {"on", true}}, "report.part"), f))["ok"] == true);
-  for (const json& p : s.body("report", f)["parts"]) CHECK(p["included"] == true);
+  const json after = s.body("report", f);  // held by name: a range over a temporary's member outlives it (WHY§1212)
+  for (const json& p : after["parts"]) CHECK(p["included"] == true);
   for (const SpaceNote& n : s.take_notes()) {
     CHECK(n.topic.rfind("report.", 0) == 0);
     CHECK((n.key.empty() || n.key == "log" || n.key == "versions"));
