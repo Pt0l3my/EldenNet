@@ -4672,6 +4672,11 @@ related to that step/task in the quest chain." Asked which lines, "The game's su
 **Follows from.** O210, O209, PAGES §4.6.4 and §4.8 (SP1 to SP7); Skyrizz's d205 and d217 (its Workflow page); WHY§1117
 to §1121.
 
+**Note (2026-12-11), the great foes.** Asked through the Lore session how bosses fit the fights and the journey, the
+owner: "How could this work? Do we make bosses and great foes speak during fight? I don't see a problem with that. As
+for journey page, yes they definitely need a place and processing." Speaking in fights was already O42 (c) and DESIGN
+§9.10. What a great foe's step holds, and which foes are on the main road, is O216.
+
 ## O213
 
 **The journey's steps as pictures with a title, their details on a click, and the quest steps' line for the player** ·
@@ -4794,6 +4799,39 @@ sent only to servers whose model takes pictures and named in its results by type
 their bytes. The text-only limit was our mirror's, not Jobrunner's. So the decision stands with no new version:
 V1 runs on 1.5.1 as it is, EldenNet's export inlines the captures in jobpack/1 under its 2 MB cap, and proposal
 0011 §7's jobpack/2 is not built (WHY§1139).
+
+## O216
+
+**The great foes on the journey page: what a step holds, and which foes are on the main road** · *Open since
+2026-12-11 (asked by the Lore session, its e120 and e121)*
+
+**Question.** O212 gives the journey one chain of the great foes felled, its main road, with "a great foe felled" as
+the step, and leaves open what that step says and which foes it holds. On 2026-12-11 the owner said bosses and great
+foes "definitely need a place and processing" on the page (O212's note). Settled under that word, as the Lore and
+Engine sessions read it:
+- **A step.** A great foe's step stands when it is first faced, its bar first shown (the fight's start, seen), with a
+  title and one line for the player written by Lore as O213 asks of a quest step (third person, past tense, as seen, one
+  sentence): where it stood and what it showed itself to be. When it falls the step is marked felled and takes a second
+  short line, as a person's stage takes `journey_fell`. The tries between are counted from the fights' outcomes and
+  shown as a count ("faced four times before it fell"), with no model text.
+- **A foe who is also a person met** keeps their own chain too: the fight is a step on both, joined by O212's telling
+  link, and each line names only what that step showed, so a hidden identity opens on the page where the game opens it
+  (SP2).
+
+Which foes are on the main road is the open part. **Options:** (a) the foes whose fall opens a part of the game or
+changes the world's stage, and the holders of the Great Runes, about twenty-two in the base game, each with Lore's
+title and lines; every other named boss felled goes on a second chain, "Other foes felled", with a plain step of the
+engine's (its name read at run time from the player's own install, as the game showed it, and its place by region) and
+no authored line, its facing, tries and fall counted alike (recommended: every boss has its place and processing, and
+some twenty-two lines stay a load that can be read twice and reviewed by hand); (b) every named boss on the one chain,
+each with Lore's title and lines (well over a hundred with the expansion, a far larger load to review, and a main road
+that no longer reads as one).
+
+**Engine.** Which foes stand on the main road is data, not code: a content file keyed by the boss's id holds Lore's
+title and lines, and a foe with an entry stands on the main road. So (a) or (b) changes only which entries Lore writes,
+and the step, the tries and the second chain can be built before the answer.
+
+**Follows from.** O42 (c), O45, O212, O213, DESIGN §9.10, PAGES §4.8 (SP2); WHY§1176.
 
 ## GraceUI's decisions that change EldenNet
 

@@ -4153,6 +4153,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     without the camera or the display, or with the box behind the camera, off the screen or as large as the frame. The
     GCC suite passed 59 of 59, and the MinGW and clang-cl trees their ten unit programs each under Wine. Its check in
     game is Lodestar's round 31 (K87): a talk at 3 m the whole frame, at 10 m a third of it on the NPC.
+- S14.3.f The great foes on the journey page: a step at the first facing, the tries, the fall, and a second chain
+  - needs: c, d
+  - refs: O216, O212, O213, O42, WHY§1176
+  - gives: a great foe's step stands when it is first faced (the fight's start, seen, by the foe's bar), with Lore's
+    title and line from a content file keyed by the boss's id; it is marked felled at the fall with a second line, and
+    the tries between are counted from the fights' outcomes. A foe with an entry stands on the main road ("Great foes
+    felled"); every other named boss goes on a second chain, "Other foes felled", with a plain step (its name read at
+    run time from the player's install, its place by region). A foe who is also a person met keeps their own chain,
+    joined by O212's link. Which foes have entries waits on O216; the engine part can be built before. Lore drafts the
+    main road's lines in tracks.md, and stage roads for the bosses with more than one state.
 
 ### S14.4 v0.5's exit checks
 

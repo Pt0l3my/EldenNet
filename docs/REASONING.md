@@ -1198,6 +1198,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1173 | 2026-12-11 | The first batch read: P11 applied, and a first meeting at a later stage | DECIDED | `#tracks` `#review` `#journey` |
 | 1174 | 2026-12-11 | A line for the player must be true of a first meeting wherever one can fall | METHOD | `#lore` `#journey` |
 | 1175 | 2026-12-11 | The second batch read: P12 and P13 applied, a talk stands at the stage it ends in | DECIDED | `#tracks` `#review` `#journey` |
+| 1176 | 2026-12-11 | The great foes on the journey page: a step at the first facing, the main road as data | DECIDED | `#journey` `#bosses` |
 
 ## Entries
 
@@ -16637,3 +16638,18 @@ WHY§1173, Lore's e118.1
   work for one stage (K98).
 - Owed to play: whether the dunes talk itself sets the wolf's flag (else his step goes back to a meeting); where the
   hunter of the dead sits before his root is shown, which no stage logic can read today; and the seamster's stops.
+
+### 1176. The great foes on the journey page: a step at the first facing, the main road as data
+
+`2026-12-11` · DECIDED · `#journey` `#bosses` · refs: O42, O212, O213, O216, DESIGN§9.10, Lore's e120 and e121
+
+- The owner confirmed that bosses and great foes speak in fights, which O42 (c) and DESIGN §9.10 already gave, and
+  said they "definitely need a place and processing" on the journey page (Lore's e121.1, recorded here).
+- Settled under that word (O216): a great foe's step stands at its first facing, from the fight-start event the engine
+  already records when seen, which carries the foe's bar; it is marked felled at the fall, and the tries between are
+  counted from the fights' outcomes. No new event source is needed: until now the chain made a step only at a victory.
+- FACT, from the code: the one chain of foes is built from the fight's end with a victory, seen, and links fights
+  beside someone to it by the foe's bar; nothing records a first facing or a defeat on the page yet.
+- METHOD: the main road's membership is data, a content file keyed by the boss's id with Lore's title and lines; a foe
+  with no entry goes on a second chain with a plain step. So the owner's choice of which foes changes only which
+  entries Lore writes, and the engine part can be built first.
