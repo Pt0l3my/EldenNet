@@ -1186,6 +1186,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1161 | 2026-12-11 | The spirits' second reading agrees with the reader's; their handles lie elsewhere, one in an unnamed static's object | FACT | `#lodestar` `#summons` |
 | 1162 | 2026-12-11 | The game ended with 0xC0000374 after its window had gone in both rounds with a tape | FACT | `#lodestar` `#crash` |
 | 1163 | 2026-12-11 | The tape may reuse Windows' answer about a region; the engine's reader is untouched; the exit code is looked for in code first | DECIDED | `#lodestar` `#tape` `#reader` `#crash` |
+| 1164 | 2026-12-11 | The journey's pictures frame the moment's character: the snapshot carries the camera, and the crop keeps the frame's shape, a quarter at least | DECIDED | `#journey` `#pictures` `#camera` |
+| 1165 | 2026-12-11 | Two loaders read for context give three leads: a replaced file, another save's name, online turned on | LIKELY | `#lodestar` `#devkit` `#gate` |
 
 ## Entries
 
@@ -16414,6 +16416,11 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   (WHY§140, §162) and the DLL holds no object with an exit-time destructor (ARCH§1.7), but the tape grows its tables
   and writes its file from that thread; a thread ended inside a heap call can leave the heap half-changed, for the
   game's own exit to find. To be checked first in code and in the fake game (WHY§1163).
+- Later (2026-12-11, Lodestar's 158): the owner saw no error box, in this round or the last, so 0xC0000374 after the
+  window has gone shows the player nothing. It stays open, to be found in code first (WHY§1163).
+- Later (2026-12-11, Lodestar's 159, checked in code): too strong. In a probe build the DLL's operator new and delete
+  take a heap of its own (alloc_count.cpp, HeapCreate since WHY§227), so the tape's tables never touch the heap the
+  game uses; what of ours reaches the process's heap is the C runtime's malloc and Windows' own calls.
 
 ### 1163. The tape may reuse Windows' answer about a region; the engine's reader is untouched; the exit code is looked for in code first
 
@@ -16434,3 +16441,41 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
 - The exit code: no round of its own yet. First the tape's thread is made to allocate nothing after warm-up (its tables
   sized at its making, its file's buffer fixed) and checked in the fake game by a count of heap calls per step; a
   round with the tape off comes only if round 31 still ends with 0xC0000374.
+- Later (2026-12-11, K88, on Lodestar's 159): ruling 3 amended. In place of a tape that allocates nothing (a rewrite of
+  a tape just come good), the round counts the tape thread's operator-new calls a step after warm-up, and both of its
+  threads leave once the game's window has been seen and is gone: the tape's file and the last report written, every
+  handle closed and no lock held, then sleep alone, nothing freed. If round 31 still ends with 0xC0000374 with both
+  asleep, the cause is not our threads' heap calls, and the detach is looked at in code next, then a round with the
+  tape off.
+
+### 1164. The journey's pictures frame the moment's character: the snapshot carries the camera, and the crop keeps the frame's shape, a quarter at least
+
+`2026-12-11` · DECIDED · `#journey` `#pictures` `#camera` · refs: S14.3.e, WHY§1137, WHY§1159, WHY§960, GraceUI D369, ARCH§7.4
+
+- The camera came only in the render feed, which the game task stamps only while the core tracks a label's speaker
+  (ARCH§7.4), so a moment worth a picture usually had none. The feed's camera is itself the last snapshot's reading, so
+  the snapshot now carries it (`camera`, only a reading that passed ARCH§6.7's checks; none otherwise), and the crop
+  takes the character's position and the camera from the core's newest snapshot together (`Core::framing`), the same
+  instant for both.
+- The box: the moment's character (a talk's, a fight beside's, a death's, a quest step's) from its feet to 2 m, the
+  labels' height, projected with `view.fov` as the whole vertical angle (WHY§1159) at the display's aspect (the view's
+  own field beside it is not the aspect, WHY§1137). The crop is centred on the box, the figure 0.6 of its height, in the
+  frame's own shape (the same fraction each way, so GraceUI's square thumbnail is the character), and moved, never
+  shrunk, to lie inside the frame. A great foe felled, no camera or display, a character not in the snapshot, the box
+  behind the camera or its middle off the screen, or a crop as large as the frame: the whole frame, as before.
+- At least a quarter of the frame each way, not GraceUI's sixteenth as WHY§1137 planned: a picture is the crop's own
+  pixels, 512 on its longer side at most, and a sixteenth of a common screen is a picture about a hundred pixels
+  wide. Each capture asked
+  is logged with whether it was cropped; the next round can compare a talk at 3 m (the whole frame) with one at 10 m.
+
+### 1165. Two loaders read for context give three leads: a replaced file, another save's name, online turned on
+
+`2026-12-11` · LIKELY · `#lodestar` `#devkit` `#gate` · refs: Lodestar's message 158; O111 (its note of 2026-12-11), O47, O73 to O75
+
+- Lodestar read ModEngine2's documents and a user's view of me3 for context at the owner's request (O111's note); both
+  are loaders that start the game with a DLL in it, send its file reads to mod folders and load other DLLs, and
+  neither reads NPCs, talks or the world. EldenNet stays a plain native DLL with its own launcher (O47).
+- Three leads for our own design, each untried: (a) a player's mod folders can replace files the game loads, so the
+  devkit's off-game reading of the install (O73 to O75) may read other data than the game runs; (b) a loader's profile
+  can name another save file, so nothing of ours may assume the save's default name; (c) both keep the game offline by
+  default, but a profile can turn online on, so our own multiplayer gate stays needed (it is, unchanged).

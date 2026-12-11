@@ -1674,6 +1674,8 @@ struct Chr { ChrHandle handle; std::uint32_t param, model, entity; std::uint8_t 
   float bearing_deg; /* vs camera forward; NaN without camera */ bool on_screen;
   StatusSet statuses; /* bitset of DESIGN §9.9 */ std::optional<bool> asleep; /* empty until S8 */
   BlockId block; std::array<float, 3> pos; };
+struct CameraView { std::array<float, 16> view; /* the camera's transform: rows 0-2 right, up, forward; row 3 its
+  place */ float fov_rad; /* the picture's whole vertical angle (WHY§1159) */ float aspect; /* the view's own */ };
 struct FlagFrame { std::uint32_t watch_version; std::bitset<2048> bits, valid; };
 struct TextEntry { std::uint16_t fmg; std::uint32_t id; std::optional<FixedString<256>> text; };  // sanitised UTF-8
 struct ParamRowInfo { ParamKind param; std::uint32_t id;
@@ -1691,6 +1693,7 @@ struct WorldSnapshot {                          // DESIGN §5.2 carries the same
   std::optional<Player> player;                 // empty when main_player is null
   std::optional<Place> place;
   std::optional<Clock> clock;
+  std::optional<CameraView> camera;             // the Camera group's reading that passed §6.7's checks (S14.3.e)
   Boss boss;
   FixedVector<Chr, 32> chars;                   // nearest first
   std::optional<FlagFrame> flags;               // every 4th snapshot

@@ -596,6 +596,8 @@ struct WorldSnapshot {
   std::optional<Place> place;
   struct Clock { std::uint8_t h, m; };
   std::optional<Clock> clock;
+  struct CameraView { std::array<float, 16> view; float fov_rad, aspect; };
+  std::optional<CameraView> camera;           // the camera that passed its checks, for the pictures' crop (S14.3.e)
   struct Boss { bool active /* bars non-empty or boss_flag */; FixedVector<BossBar, 3> bars; } boss;
   FixedVector<Chr, 32> chars;
   std::optional<FlagFrame> flags;             // watch-list version + bitset + valid bits

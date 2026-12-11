@@ -759,6 +759,9 @@ replay harness.
 - d The devkit's first version: archives, map models, placement files and map textures (the map's run-time read, S7.9.c), then text [planned]
   - needs: c
   - refs: O74, G27
+  - gives: a lead to try, from two loaders read for context (2026-12-11, WHY§1165): a player's mod folders can replace
+    files the game loads, so a reading of the install's archives may differ from what the game runs; the devkit is to
+    say which it read.
 - e DataPiler reads through the devkit (its DP35, amending its DP28) and keeps a local index of the game's data [planned]
   - needs: d
   - refs: O74
@@ -1520,6 +1523,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     so the tape made 3 to 9 looks a second, not thirty; the engine's reader asks none. Next: round 31 under K86 (the
     tape reusing a region's answer, the character at hand seated, the body a quest leaves), the tape's thread made
     allocation-free for the exit code first.
+    Later (2026-12-11, K88; WHY§1162, §1163): the probe's own allocations go to a heap of the DLL's, never the game's,
+    so in place of an allocation-free tape the round counts the tape thread's allocations and its two threads stop
+    once the game's window has gone, then sleep; the owner saw no error box at either exit.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -1527,6 +1533,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: noted on 2026-11-28 (WHY§711): S0-C proves the game offline after EldenNet's start, since the wiki says
     anti-cheat off does not by itself keep it offline; the launcher's warning names the ban risk to the whole Steam
     account; the save backup copies every `*.sl2`, `*.bak` and `*.co2` in the save folder and warns when it finds none.
+    Later (2026-12-11, WHY§1165), two leads from loaders read for context: a loader's profile can name another save
+    file, so nothing of ours may assume the save's default name (the backup takes every save in the folder already);
+    and a profile can turn online on, so the offline and session gates stay as they are.
 - b The game-access layer: discovery, layouts, guarded reads, the eleven read groups, the degradation ladder [active]
   - refs: DESIGN§4, ARCH§6, O3, O27
 - c The reader (EldenNet's own thread since O101; the game-thread task before), the world snapshot, and Augur, the event engine, with golden files [active]

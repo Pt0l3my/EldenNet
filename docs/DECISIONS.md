@@ -2227,6 +2227,15 @@ your work.")
 **Follows from.** DP21 (DataPiler's "using game data for research and development is fine, we are just careful what we
 ship online"); O47, O48, O74, O75; WHY§507.
 
+**Note (2026-12-11), two loaders read for context.** The owner sent Lodestar's session four archives (ModEngine2's source
+and its release package, me3's source and its release package) with: "let's take a look at modengine, not saying we
+have to copy anything or reverse engineer, just take a look and put it in context." (relayed by Lodestar, its 158).
+Read under this decision, each in a folder of its own, nothing run or built, no binary opened, the folders deleted
+after: of ModEngine2 (MIT, no AI clause) its README, architecture note, folder layout and shipped settings; of me3 only
+what a user reads (its README, a profile's reference, its example profile) and its policy file, never its source. O47
+stands unchanged: EldenNet takes nothing from me3 and stays merely compatible with it. Nothing of either is copied;
+the leads Lodestar drew for EldenNet's own design are in WHY§1165.
+
 ## O112
 
 **The profile editor: the words players read, its save from a paired device, and its release** · *2026-11-23 · Decided by the owner: (a) and (c) as recommended, (b) PC only*
