@@ -46,7 +46,9 @@ leaves it to be checked in play.
 ## Looks and opening acts of the eleven in H, read again
 
 - Margit: he fights with a staff, and calls up weapons of light beside it. Not found: the bridge and his horns.
-- Radahn: he begins shooting arrows as soon as the field is entered, and takes to swords up close.
+- Radahn: he begins shooting arrows as soon as the field is entered, and takes to swords up close. Read again
+  for his voice: no voice actor is listed and he has no line of his own; several attacks are named for his roars,
+  and the dialogue on the page is other characters speaking of him.
 - Rennala: at first she is shut in a bubble that blocks every blow, among young scholars; breaking the bubble
   brings her down to the floor.
 - Mohg: he fights with a trident; partway he heals, his weapon takes fire and wings come out of his back. Not

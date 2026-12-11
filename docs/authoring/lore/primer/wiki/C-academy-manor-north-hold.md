@@ -113,6 +113,12 @@ Only what the searches support. "No change found" means the searches gave nothin
   "see Lusat, return, then go to Witchbane Ruins" without naming the general. The two guides also disagree on
   whether the puppet room comes before or after the trip to Lusat. Jerren's seat in the castle is given two ways
   (north of the Chamber Outside the Plaza grace; the throne room).
+- Later (2026-12-11, her page read again for sheet P16): "The academy cast her out" is **confirmed**, in her own
+  telling at the first cellar (exiled, under an ill name). Her chained body at Witchbane Ruins can be found and
+  spoken to before her request: the page says nothing can be done with her there until her road has gone far
+  enough, and lists a line of the prisoner's own for that time, spoken as if to her tormentors, and another for
+  after the request, thanking the Tarnished for coming. The page lists no word of hers after her change: she
+  trades from the side of the room. A voice credit is listed for her.
 
 ### thops
 - Wiki page: https://eldenring.wiki.fextralife.com/Thops

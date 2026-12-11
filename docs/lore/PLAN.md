@@ -1684,6 +1684,12 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
 - **Sheets P14 and P15** (`reviews/`): sheets P11 to P13 as applied, with two changes to Varré's redrafted roads;
   and the castle and the headland (Gostoc, Kenneth Haight, Irina, Edgar, Hyetta), which passes as built.
 
-**Next:** each further batch of stage tracks as the Engine session sends it (tracks §13 to §18); the main
+- **The owner's rule on voices** (2026-12-11): a boss with no voice sample in the game never speaks in ours; one
+  that is conscious and could speak may still have lines as memory and story. The general's row in `tracks.md`
+  §25 is marked story only; lines for the other silent foes wait for the shape of an unvoiced line.
+- **Sheet P16** (`reviews/`): the academy's people (Sellen, Thops), with four changes, and a finding for the
+  binding: her chained body can be found before her request, and is not her persona or a meeting until then.
+
+**Next:** each further batch of stage tracks as the Engine session sends it (tracks §14 to §18); the main
 road's entries mapped to the Engine session's boss ids once its file's shape is settled. **Waiting on:** the
-owner's word on whether the general speaks in words in his fight (Lore recommends cries only).
+Engine session, for the shape of an unvoiced story line, the boss ids and the next batch.

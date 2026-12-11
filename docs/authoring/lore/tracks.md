@@ -517,6 +517,12 @@ master is sent for and found. `true_body` opens at her asking, in the Limgrave c
 she has just said. `new_body` no longer says she teaches there (that ends with the academy's queen's fall, which
 may come first). Thops goes back to his studies: his discovery is known only from what he is found with.
 
+Later (2026-12-11, sheet P16, the track as built). Three things the reading added. Her chained body can be found
+and spoken to before she asks the Tarnished to come to it (her page, read again): before `true_body` it is not
+her persona and not a meeting, which is for the binding of her rows. `true_body` is spoken in two places, so its
+`road` and `where` name both. And Lore now advises that `ruined` is `mute`: the page gives the changed form no
+word, and the owner's rule for the voiceless (§25) points the same way; the lines stay for the page.
+
 ## 14. The Manor's people: Rya, Diallos and Bernahl (drafted 2026-12-06)
 
 From the wiki check (`primer/wiki/C-academy-manor-north-hold.md`, the Manor's road, rya, diallos;
@@ -1742,7 +1748,7 @@ What the lines keep, beyond §1's rules:
 | The storm castle's lord | (second part) | he has taken the dragon's head for an arm | `stormveil` | refuse | "You have cut off your own arm and set a dragon's head in its place, and you exult in it, and praise the dragon whose head it was." |
 | The academy's queen | `among_her_scholars` | (base) she drifts in the great library | `raya_lucaria` | refuse | "You drift in the academy's great library with the amber egg, among young scholars you bring to birth anew. You hush the intruder among them as you would a child." |
 | The academy's queen | `after_the_fight` | she has been beaten; she sits in the library and fights no more | `raya_lucaria` | open | "You sit in the academy's great library, cradling the amber egg. You take this Tarnished for a child who might be born again of it, and you offer that gently." |
-| The general in the east | `at_the_festival` | (base) the festival is on | `caelid` | refuse | "The rot has taken your mind and your speech. You roam the dunes beyond your castle on your small horse, and you fall on whatever comes against you." |
+| The general in the east | `at_the_festival` (story only, never voiced) | (base) the festival is on | `caelid` | refuse | "The rot has taken your mind and your speech. You roam the dunes beyond your castle on your small horse, and you fall on whatever comes against you." |
 | The manor's lord on the mountain | `in_the_serpent` | (base); he speaks only once his face has shown | `gelmir` | refuse | "You are the manor's lord on the mountain, one body with a great serpent. You mean to swallow the gods, and would take this Tarnished into your household for it." |
 | The omen of the blood palace | `at_the_palace` | (base) | `underground` | refuse | "You stand atop your palace under the earth, before the cocoon of the one you mean to raise to godhood and reign beside. You welcome this Tarnished as a host." |
 | The swordswoman of the Haligtree | `at_the_roots` | (base) | `haligtree` | refuse | "You have sat long at the roots of the Haligtree, as in a dream, waiting. You are your twin's blade, and you rise against this Tarnished." |
@@ -1764,14 +1770,25 @@ What the lines keep, beyond §1's rules:
   session's; if it cannot, the opening line still fits and the second is dropped.
 - **The queen's second fight is not hers** by the research (a guard set over her, in which another speaks): her
   block should not feed it. **The manor's lord** speaks only once his face has shown, on the second bar.
-- **The general.** The research finds no words of his, and the story's own people say the rot took his mind
-  (Jerren's line, §22). The line therefore gives him no speech, only cries. The owner's note of 2026-11-09 names
-  him as a silent boss who may be given a voice; if he is to speak in words, that is a different stance from the
-  one the story shows, and a choice for the owner.
+- **The general, and the owner's rule on voices (2026-12-11).** Asked whether the general should speak in words,
+  the owner answered: "Does Radahn even have a voice? If it doesn't have a voice sample then it can't speak. We
+  are not going to make bosses speak that do not have any voice sample to work with." And then: "but if it's
+  otherwise a conscious entity, that would be capable to speak, it can still be allowed to have lines as
+  memory/story." The wiki's page for him lists no voice actor and no line of his own, only roars
+  (`primer/wiki/I-great-foes.md`). So his row stays, marked story only: it is never voiced. Lore's reading of
+  "lines as memory/story", told to the owner and open to correction: written lines only, for the journey page's
+  record and for what is remembered of him. The line still gives him no speech, because the story's own people
+  say the rot took his mind (Jerren's line, §22). Every other boss with a row above is voiced in the game by the
+  research (H, section A).
+- **Other silent foes who could speak** (the first of the two within the Erdtree, the knights and commanders of
+  §24, the shaded castle's keeper, the hooded ones) may be given story lines by the same rule. None is drafted
+  until the Engine session settles what shape an unvoiced line takes; the research gives them no words.
 - **Gideon** is not here: his own chain's `bars_the_way` stage (§11, P13) is his state as a foe, and its `self`
   line stands.
-- **Silent, so no line:** the capital's warrior of gold light, the giant at the forge, the two in the falling
-  city, the two within the Erdtree, the lesser omen under the capital, and the four great beasts of §24.
+- **No line at all:** beasts, dragons, giants and constructs (the giant at the forge, the second of the two
+  within the Erdtree, the four great beasts of §24), as the note of 2026-11-09 has them; and, until story lines
+  are drafted, the capital's warrior of gold light, the two in the falling city and the lesser omen under the
+  capital.
 - **The cap.** A `road` is capped at 30 words by the content rule (the Engine session, K102). Eleven lines first
   ran longer and were cut to it the same day, by trimming only: nothing was added after the second reading.
 - **Second reading** (batch 11): fourteen lines read against H; nine reworded, and the second parts added on its
