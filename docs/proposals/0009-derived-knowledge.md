@@ -64,6 +64,9 @@ inside = true                          # it is in the thing itself: the account 
   roads' folk, its soldiery) and what folk say reach a character by that kind; one who lives apart from it (in the
   hold, or a stranger to the land) lacks the word and so lacks them, with no list of exceptions.
 - **A tie gives the thing it is a tie to**, as fact, behind the tie's criteria.
+- **`spoiler`** (2026-12-11, WHY§1166): a tie or an `also` may carry a level, 0 to 3, beside its `when` and never
+  without it. The segment it derives takes it, so KN5 holds a tie to what its criteria read as it holds a segment of
+  the knowledge file. A tie opened by since() or during() of the persona's own stage needs none (O207).
 - **`inside`** is how a hidden loyalty stays hidden (tracks rule 6), and how a character is kept from repeating
   what others say of its own kind. Without it a character tied to a thing would still hold the road's rumour of
   that thing before the tie opens, which is false of one who is in it. With it, the thing reaches the character by
@@ -121,6 +124,7 @@ give" shouldn't be a thing. So there is no hand link, no exception list and no r
   those who are in it, in the second person: one who holds the line by a tie from inside is given the `inside`
   where there is one, and the text as it stands where there is none. In the shipped content a tie to a hidden
   loyalty waits behind `false` until its stage track exists, so no shipped `inside` shows yet.
+  *Since 2026-12-11* the first batch of tracks opens two hidden loyalties by their stages (WHY§1167).
 - **A people's account as strangers tell it is not its own people's.** One of a people holds that people's entry
   by a tie from inside alone, kept back until the entry has `inside` texts. The first four peoples have theirs
   (review sheet I1), and the own lines that said the same are retired. The same holds for a line that tells of

@@ -1188,6 +1188,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1163 | 2026-12-11 | The tape may reuse Windows' answer about a region; the engine's reader is untouched; the exit code is looked for in code first | DECIDED | `#lodestar` `#tape` `#reader` `#crash` |
 | 1164 | 2026-12-11 | The journey's pictures frame the moment's character: the snapshot carries the camera, and the crop keeps the frame's shape, a quarter at least | DECIDED | `#journey` `#pictures` `#camera` |
 | 1165 | 2026-12-11 | Two loaders read for context give three leads: a replaced file, another save's name, online turned on | LIKELY | `#lodestar` `#devkit` `#gate` |
+| 1166 | 2026-12-11 | A tie takes the level of what opens it, and a stage named only by a persona's own tie shows something | DECIDED | `#knowledge` `#lint` `#tracks` |
+| 1167 | 2026-12-11 | The first batch of tracks: five on leads, and the choices made without the owner | DECIDED | `#tracks` `#flags` `#knowledge` `#review` |
+| 1168 | 2026-12-11 | Two more faults a second reading finds in stage lines | METHOD | `#lore` `#journey` `#review` |
+| 1169 | 2026-12-11 | A point a character's first check missed is settled on that character's own page | FACT | `#lore` `#wiki` |
 
 ## Entries
 
@@ -15379,6 +15383,7 @@ WHY§883, WHY§885, S11.2.de
   level fails KN5 ("lower than the flags and world stages its criteria read"), and a tie takes no spoiler key.
 - Nothing needs one today (WHY§1090). A tie opened by a stage's flag will, when the tracks land: then either a spoiler
   key on a tie, or the tie taking its target's level. To settle with S14.1.c; not an owner question until then.
+- Later (2026-12-11): settled the first way, a `spoiler` key on a tie or membership beside its `when` (WHY§1166).
 
 ### 1092. Stage lines' second readings: three faults that keep coming back
 `2026-12-06` · METHOD · `#lore` `#tracks` · refs: S14.1.c, docs/authoring/lore/tracks.md, docs/lore 1f8e9e6
@@ -16479,3 +16484,54 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   devkit's off-game reading of the install (O73 to O75) may read other data than the game runs; (b) a loader's profile
   can name another save file, so nothing of ours may assume the save's default name; (c) both keep the game offline by
   default, but a profile can turn online on, so our own multiplayer gate stays needed (it is, unchanged).
+
+### 1166. A tie takes the level of what opens it, and a stage named only by a persona's own tie shows something
+
+`2026-12-11` · DECIDED · `#knowledge` `#lint` `#tracks` · refs: WHY§1091, S14.1.c, proposal 0009 §2.1, KN5, O207
+
+- WHY§1091 settled the first way: `[belongs]` ties and `also` memberships take an optional `spoiler` key (0 to 3), only
+  beside `when`, and the segment a tie derives carries it, so KN5 reads a tie as it reads a segment of the knowledge
+  file. A tie opened by since() or during() of the persona's own stage needs none (the stage is its own event seen,
+  O207); one that reads a flag of a higher level needs it, or KN5 names the tie's line.
+- A hole found while landing the tracks: a stage named only by a persona's own tie did not count as showing
+  something, so the strict rule (a stage that shows is inactive while its `when` is Unknown) skipped it, and a tie on
+  it could open before the stage's flags were read. The engine now scans the persona's own ties and memberships with
+  its knowledge file for the stages they name.
+
+### 1167. The first batch of tracks: five on leads, and the choices made without the owner
+
+`2026-12-11` · DECIDED · `#tracks` `#flags` `#knowledge` `#review` · refs: S14.1.c, NPC§3.6, tracks.md §2 to §6
+(docs/lore), O206, O209, WHY§1166
+
+- The five whose base stages carried NPC §3.6's ids gained their stage tracks, flag blocks (leads, ER07 §4) and 33
+  aliases: 25 on a labelled offset, read in game as researched (O209), and 8 at `id = 0`, never read, where no label
+  holds the step. Their news and self lines are Lore's; four knowledge files are new and one grew.
+- A segment or a stage carries no review of its own, so a file whose lines grow goes back to `pending`, with a comment
+  naming what the earlier sheet read: the five knowledge files and the five persona files wait for Lore's sheet, and
+  the release lint names the knowledge files until it is answered.
+- Settled within the design, each open to Lore's sheet: where a label names an object rather than a step, the stage
+  reads it as the step it implies (the robber's gift for the lady as his lying hurt), and his two later labels as one
+  last shop; his contract with the manor stays at `id = 0`; his kick opens on its own label alone (tracks.md rule 5);
+  a bridging stage for one who missed the festival sits before the festival stage in file order, so since() of the
+  festival never holds for them; the seamster's first later stage keeps the grassland's place; three self lines use
+  during() rather than since() to keep the open self lines under 80 words. Two ties stay closed and go to Lore as
+  questions (the seamster's scorn of the order, the jar's poachers).
+- The fixtures that already set these blocks now move the unlock goldens of four of the five; the frame test copies
+  every watched block's bits from the fixture, so the world view and each persona's grounding agree.
+
+### 1168. Two more faults a second reading finds in stage lines
+
+`2026-12-11` · METHOD · `#lore` `#journey` `#review` · refs: Lore's e114.1; tracks.md §21 and §22 (docs/lore 0afc1a4);
+WHY§1092
+
+- From Lore: a stage set a step too early for what its line says (the line holds something the character does only
+  after a later act of the player's), and a present-tense habit in a `since` line that a later stage ends (it should be
+  `during`, or the habit put in the past). With WHY§1092's three, five faults to read for.
+
+### 1169. A point a character's first check missed is settled on that character's own page
+
+`2026-12-11` · FACT · `#lore` `#wiki` · refs: Lore's e114.2; primer/wiki/G-four-points.md (docs/lore 0afc1a4)
+
+- From Lore: a point the first check of a character did not find is settled by reading that character's own page, not
+  the pages that mention them. Of nine such points, six were borne out, one order of steps was corrected, and two were
+  not held and were cut.

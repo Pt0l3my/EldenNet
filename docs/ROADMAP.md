@@ -3555,14 +3555,21 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Lore drafted the stage lines at levels 1 to 3 for twelve more on 2026-12-06 (tracks.md §9 to §11, docs/lore
     e7917043), each second-read, as proposals for this item; §9 also corrects three stage lists. Their aliases are
     leads with no number yet. Lore's tracks.md §12 to §14 (docs/lore 1f8e9e6) add ten more, each second-read; the
-    second readings' three recurring faults are WHY§1092. To settle when the tracks land: a tie opened by a stage's
-    flag fails KN5, so a tie takes a spoiler key or its target's level (WHY§1091).
+    second readings' three recurring faults are WHY§1092 (two more, WHY§1168). To settle when the tracks land: a tie
+    opened by a stage's flag fails KN5, so a tie takes a spoiler key or its target's level (WHY§1091; settled
+    2026-12-11 as a key, WHY§1166).
     Lore's tracks.md §19 (docs/lore 0c059db) settles twenty owed points by page. One stage forgets the Tarnished: from
     it on, the NPC's memory of them is left out of the prompt and nothing is erased (WHY§1109).
     Lore's sheet A1 the same day (engine 4ecefd7): an audit of the whole library against every world stage rewords
     21 lines so each stays true late, and two of the world stages' own lines follow (4f89a2e; WHY§1110, §1111).
     Its addendum A2 (engine bebc971): one NPC's own line for the castle's fall follows the stage's new line, with the
     two talk scenarios, the two pilot prompt goldens and that NPC's unlock golden moved with it.
+    The first batch landed on 2026-12-11 (engine 834409e6; WHY§1166, §1167): the five of tracks.md §2 to §6, with
+    their flag blocks as leads, 33 aliases (8 at `id = 0`), their stages and Lore's news and self lines. The tie rule is
+    settled as a `spoiler` key on a tie, and a stage named only by a persona's own tie now counts as showing. The five
+    knowledge files wait at review "pending" for Lore's sheet on the batch. Lore's §21 (docs/lore 0afc1a4) amends three
+    stage lists of the next batch and confirms a fourth; §22 drafts the stages of the six mid-game profiles and two
+    more. Next: §9 to §18 in road order, a few at a time, each with its sheet; then the six.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
