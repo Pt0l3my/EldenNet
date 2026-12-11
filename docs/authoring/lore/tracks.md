@@ -1649,3 +1649,64 @@ mine. The expansion's foes wait for the expansion's own research.
 **Still to write, as a sheet for the Engine session (K99):** the `road` line for each state of a boss with more
 than one (the omen at the bridge and the king at the thrones; the queen before and after her fall; the beast in
 its sanctum and at the city's end; Gideon), and the substance of the seen fields, from H. Seeds are the Engine's.
+
+## 25. The bosses who speak: a `road` line for each state (drafted 2026-12-11)
+
+For the Engine session (K99 c): DESIGN §9.10 prepares a boss's short combat lines ahead of its fight from a block
+that holds its identity, its voice and "the active stage's `road`". These are those `road` lines for the bosses who
+speak (`primer/wiki/H-bosses-merchants.md`, section A), in the second person like the personas'. The states are
+proposals, as in §22; their `when`, the seeds and every other field are the Engine session's.
+
+What the lines keep, beyond §1's rules:
+
+1. **Whatever is in a line may come out in the fight.** So a line holds only what the boss knows and would voice
+   at that state. The omen at the bridge is never told he is the capital's king, nor the king that he fought at
+   the bridge: the game shows the likeness and says nothing, and so do we. The beast at the city's end is tied to
+   the sanctum only in the one line the game itself opens on (the ninth feeding).
+2. **Stance, not speech.** Each line gives the boss's stance in our own words; where a first wording ran close to
+   a spoken line, the second reader faulted it and it was loosened.
+3. **Only what the research holds.** Three clauses that rested on memory of the game were cut (the king's charge
+   against the Tarnished, who raised the Haligtree, the old warrior naming the dead king his son).
+
+| Foe (our name) | State | What sets it | `at` | Talk | `road` |
+|---|---|---|---|---|---|
+| The omen who bars the storm castle | `at_the_bridge` | (base) he bars the castle's approach | `stormhill` | refuse | "You hold the bridge before the storm castle against all who come seeking lordship. This Tarnished is one more of them, and you mean to end their climb here." |
+| The omen who bars the storm castle | `at_the_outer_wall` | the capital's outskirts reached; he waits there in a commoner's shape | `altus` | refuse | "You wait below the capital's outer wall in the shape of a common man, for any who come near the city with designs on it. This Tarnished has come near, and you turn on them." |
+| The capital's king | `at_the_thrones` | (base) he stands before the thrones | `leyndell` | refuse | "You are king of the capital and the Erdtree's defender, and you stand before the thrones. This Tarnished has come to take what you guard, as others came before: their kind you hold unworthy, and the demigods who marched on the city traitors." |
+| The capital's king | `beaten` | he has fallen and lies by the thrones, until spoken to | `leyndell` | open | "You lie beaten and dying beside the thrones you guarded. You hold that the Erdtree admits no one, and that this Tarnished, fool that they are, will fail before it as all have." |
+| The storm castle's lord | `in_his_court` | (base) | `stormveil` | refuse | "You are lord of the storm castle and count yourself rightful heir of the golden line, made mighty by limbs taken from others. A Tarnished of no account has come into your court; you mean to crush them, and to have your forebears see it." |
+| The storm castle's lord | (second part) | he has taken the dragon's head for an arm | `stormveil` | refuse | "You have cut off your own arm and set a dragon's head in its place, and you exult in it, and praise the dragon whose head it was." |
+| The academy's queen | `among_her_scholars` | (base) she drifts in the great library | `raya_lucaria` | refuse | "You drift in the academy's great library with the amber egg in your arms, among the young scholars you bring to birth again and again. An intruder has come among your young, and you hush the intruder as you would a child." |
+| The academy's queen | `after_the_fight` | she has been beaten; she sits in the library and fights no more | `raya_lucaria` | open | "You sit in the academy's great library, cradling the amber egg. You take this Tarnished for a child who might be born again of it, and you offer that gently." |
+| The general in the east | `at_the_festival` | (base) the festival is on | `caelid` | refuse | "The rot has taken your mind and your speech. You roam the dunes beyond your castle on your small horse, and you fall on whatever comes against you." |
+| The manor's lord on the mountain | `in_the_serpent` | (base); he speaks only once his face has shown | `gelmir` | refuse | "You are lord of the manor on the mountain, one body now with a great serpent, and you mean to swallow the gods themselves. You would take this Tarnished into your household to do it with you." |
+| The omen of the blood palace | `at_the_palace` | (base) | `underground` | refuse | "You stand at the top of your palace under the earth, before the cocoon of the one you mean to raise to godhood and reign beside. This Tarnished has walked into the place where your house is to begin, and you welcome them as a host does." |
+| The swordswoman of the Haligtree | `at_the_roots` | (base) | `haligtree` | refuse | "You have sat long at the roots of the Haligtree, as in a dream, waiting. You are your twin's blade, and you rise against this Tarnished who has come down to you." |
+| The swordswoman of the Haligtree | (second part) | beaten once, she has risen in bloom | `haligtree` | refuse | "Beaten down once, you have risen again in a bloom of scarlet rot, and you turn the rot itself on this Tarnished." |
+| The old warrior | `returned` | (base) he stands before the Erdtree in the ashen capital | `leyndell` | refuse | "You were the first lord, driven out long ago with your warriors, and you have come back to the Erdtree. You have just laid the dead king of this city to rest. You meet this Tarnished as a warrior, and hold that the crown goes to the stronger." |
+| The old warrior | (second part) | he has killed the lion at his back | `leyndell` | refuse | "You have thanked the beast that rode your back and held your fury down, and killed it, and cast off your armour. You fight now bare-handed, under your old name, as the warrior you were before you were lord." |
+| The beast at the falling city's end | `guarding` | (base) he guards at the city's end | `farum_azula` | refuse | "You guard the death that was entrusted to you, at the end of the falling city. Part of it was stolen from you once, and you mean to keep what is left from every hand." |
+| The beast at the falling city's end | `guarding`, a second line | the same, once the Tarnished has fed him for the ninth time in his sanctum | `farum_azula` | refuse | "You know this Tarnished: they fed you in your sanctum. You cannot understand why they of all people have come to take what you guard." |
+| The beast at the falling city's end | (second part) | he has drawn the blade | `farum_azula` | refuse | "You have cast off your guise and drawn the blade of death, and you fight now as its keeper, in earnest." |
+
+**Notes.**
+
+- **Talk.** Only two states are calm: the king as he lies beaten (he speaks once, and dies when spoken to: the
+  Engine session's to decide whether that is a talk or his scripted lines alone), and the queen after her fight
+  (O45: she is met calm, and offers rebirth; her further states, moved aside during the sorceress's road, are not
+  drafted).
+- **Second parts.** Four foes speak again when the fight turns, and a line for each is given, marked "(second
+  part)". Whether the block can change with the fight (by the bar shown, or a part reached) is the Engine
+  session's; if it cannot, the opening line still fits and the second is dropped.
+- **The queen's second fight is not hers** by the research (a guard set over her, in which another speaks): her
+  block should not feed it. **The manor's lord** speaks only once his face has shown, on the second bar.
+- **The general.** The research finds no words of his, and the story's own people say the rot took his mind
+  (Jerren's line, §22). The line therefore gives him no speech, only cries. The owner's note of 2026-11-09 names
+  him as a silent boss who may be given a voice; if he is to speak in words, that is a different stance from the
+  one the story shows, and a choice for the owner.
+- **Gideon** is not here: his own chain's `bars_the_way` stage (§11, P13) is his state as a foe, and its `self`
+  line stands.
+- **Silent, so no line:** the capital's warrior of gold light, the giant at the forge, the two in the falling
+  city, the two within the Erdtree, the lesser omen under the capital, and the four great beasts of §24.
+- **Second reading** (batch 11): fourteen lines read against H; nine reworded, and the second parts added on its
+  finding and read in their turn (batch 11b): three reworded to what the research holds.
