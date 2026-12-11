@@ -56,7 +56,7 @@ def main():
     # The fixtures: no error, no warning; the golden agrees.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("123 entries, 35 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    need("123 entries, 36 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
     only = ["--npc", "test_stake", "--npc", "test_tollwarden"]
@@ -74,12 +74,12 @@ def main():
     # A release refuses a review that is still to come (KN10). Every shipped entry and NPC file carries a review by
     # its sheet's name (docs/lore/reviews): the owner's of 2026-12-04 to B6, and Lore's from B7 on, as the owner
     # delegated that day, S14.1.c's stage tracks on P11 to P13 and P15 to P17 among them, and the great foes' file
-    # on P20; but the six NPC files of S14.1.c's sixth and seventh batches (tracks.md §15 and §16) wait for Lore's
+    # on P20; but the eight NPC files of S14.1.c's sixth to eighth batches (tracks.md §15 to §17) wait for Lore's
     # sheets. When they are answered this expects none; test_units_lint.cpp holds the refusal itself.
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
     batch = ("npcs/boggart.toml", "npcs/gowry.toml", "npcs/millicent.toml", "npcs/hewg.toml", "npcs/enia.toml",
-             "npcs/jar_bairn.toml")
-    need(code == 1 and len(waits) == 6 and "6 errors" in out and all(any(k in line for k in batch) for line in waits),
+             "npcs/jar_bairn.toml", "npcs/iji.toml", "npcs/yura.toml")
+    need(code == 1 and len(waits) == 8 and "8 errors" in out and all(any(k in line for k in batch) for line in waits),
          "lint --knowledge --release, the shipped content: exit %d" % code)
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]

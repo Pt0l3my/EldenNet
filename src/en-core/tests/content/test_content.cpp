@@ -171,15 +171,16 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
     CHECK(p->stages[0].when == "true");
     // P2's four have their tracks and flag blocks since S14.1.c's first batch; the road of the dead and the Hold's
     // four their tracks since the second, the castle and the headland's four since the third, the sorceress since the
-    // fourth, the storm-hill knight since the fifth, the rot country's three since the sixth, and the smith, the reader
-    // and the jars' child since the seventh, with no block (every step a lead at id 0, or a world stage, a rune count
-    // or a region reached); the others wait for theirs.
+    // fourth, the storm-hill knight since the fifth, the rot country's three since the sixth, the smith, the reader and
+    // the jars' child since the seventh, and the royal house's smith and the hunter since the eighth, with no block
+    // (every step a lead at id 0, or a world stage, a rune count or a region reached); the others wait for theirs.
     const std::string_view v(id);
     const bool blocked = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
     const bool tracked = blocked || v == "rogier" || v == "d" || v == "fia" || v == "roderika" || v == "nepheli_loux" ||
                          v == "gideon_ofnir" || v == "corhyn" || v == "gostoc" || v == "kenneth_haight" ||
                          v == "irina" || v == "edgar" || v == "sellen" || v == "bernahl" || v == "boggart" ||
-                         v == "gowry" || v == "millicent" || v == "hewg" || v == "enia" || v == "jar_bairn";
+                         v == "gowry" || v == "millicent" || v == "hewg" || v == "enia" || v == "jar_bairn" ||
+                         v == "iji" || v == "yura";
     CHECK(row->flag_block.has_value() == blocked);
     CHECK((p->stages.size() > 1) == tracked);
   }
@@ -237,6 +238,10 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
   CHECK(ids("enia") == std::vector<std::string>{"at_the_hold", "second_rune", "refused", "waiting", "death_loosed"});
   CHECK(ids("jar_bairn") == std::vector<std::string>{"in_the_village", "asked", "asleep", "keeper_come", "raided",
                                                       "after_raid", "setting_out"});
+  // The royal house's smith and the hunter (tracks.md §17); the voice in the hunter's body waits for its own file.
+  CHECK(ids("iji") == std::vector<std::string>{"at_the_anvil", "sent_by_wolf", "in_service", "wolf_gaoled",
+                                                "wolf_freed", "told_of_death"});
+  CHECK(ids("yura") == std::vector<std::string>{"by_the_lake", "dragon_dead", "after_gully", "at_gate", "dying"});
   CHECK(pack->persona("alexander")->title == "Iron Fist");
   CHECK(pack->persona("varre")->title == "White Mask");
   CHECK(pack->persona("blaidd")->title.empty());

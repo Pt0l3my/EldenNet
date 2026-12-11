@@ -56,16 +56,16 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 6);
-  // The two fixtures', between the thirty-three shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
-  // pilot's, the Lantern-Keeper's, and Hyetta's, Thops', Rya's, Diallos', Boggart's, Gowry's, Millicent's and the
-  // jars' child's since S14.1.c's third to seventh batches).
+  // The two fixtures', between the thirty-four shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // pilot's, the Lantern-Keeper's, and Hyetta's, Thops', Rya's, Diallos', Boggart's, Gowry's, Millicent's, the jars'
+  // child's and the royal house's smith's since S14.1.c's third to eighth batches).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
   CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d", "diallos",
                                           "edgar", "enia", "fia", "gideon_ofnir", "gostoc", "gowry", "hewg", "hyetta",
-                                          "irina", "jar_bairn", "kale", "kenneth_haight", "lantern_keeper", "melina",
-                                          "millicent", "nepheli_loux", "patches", "ranni", "roderika", "rogier", "rya",
-                                          "sellen", "test_stake", "test_tollwarden", "thops", "varre", "yura"});
+                                          "iji", "irina", "jar_bairn", "kale", "kenneth_haight", "lantern_keeper",
+                                          "melina", "millicent", "nepheli_loux", "patches", "ranni", "roderika", "rogier",
+                                          "rya", "sellen", "test_stake", "test_tollwarden", "thops", "varre", "yura"});
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -413,12 +413,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // track.
   // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13, the third
   // batch (the castle and the headland's four, and the blind traveller) on P15, and the fourth (the academy's two) on
-  // P16, and the fifth (the Manor's three) on P17. The sixth (the lake's cook and the rot country's two) and the
-  // seventh (the smith, the reader and the jars' child) wait for theirs.
+  // P16, and the fifth (the Manor's three) on P17. The sixth (the lake's cook and the rot country's two), the seventh
+  // (the smith, the reader and the jars' child) and the eighth (the royal house's smith and the hunter) wait for
+  // theirs.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
                           "thops", "rya", "diallos", "bernahl", "boggart", "gowry", "millicent", "hewg", "enia",
-                          "jar_bairn"}) {
+                          "jar_bairn", "iji", "yura"}) {
     const NpcKnowledge& n = file(npc);
     const std::string_view v(npc);
     const bool first = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
@@ -456,9 +457,6 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     }
     CHECK_MESSAGE(derived > 0, n.npc);
     CHECK_MESSAGE(own > 0, n.npc);
-  }
-  for (const char* npc : {"yura"}) {
-    links_alone(npc, "P3-castle-and-headland");
   }
   for (const char* npc : {"melina", "ranni"}) {
     links_alone(npc, "P5-the-second-nine");

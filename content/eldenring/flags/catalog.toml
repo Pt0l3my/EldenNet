@@ -1681,3 +1681,93 @@ src = ["tracks.md §16"]
 verified = false
 spoiler = 3
 note = "The jars' child setting out, given the great jar's innards."
+
+[[flag]]
+alias = "iji.sent_by_wolf"
+id = 0                                 # no lead (tracks.md §17)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §17"]
+verified = false
+spoiler = 1
+note = "The royal house's smith, told that the half-wolf sent the Tarnished."
+
+[[flag]]
+alias = "iji.in_service"
+id = 0                                 # no lead (tracks.md §17)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §17"]
+verified = false
+spoiler = 2
+note = "The royal house's smith, the Tarnished in his lady's service."
+
+[[flag]]
+alias = "iji.wolf_gaoled"
+id = 0                                 # no lead (tracks.md §17)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §17"]
+verified = false
+spoiler = 3
+note = "The royal house's smith, the half-wolf in his gaol spoken with."
+
+[[flag]]
+alias = "iji.wolf_freed"
+id = 0                                 # no lead (tracks.md §17)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §17"]
+verified = false
+spoiler = 3
+note = "The royal house's smith, told that the half-wolf was let out."
+
+[[flag]]
+alias = "iji.told_of_death"
+id = 0                                 # no lead (tracks.md §17)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §17"]
+verified = false
+spoiler = 3
+note = "The royal house's smith, told that the half-wolf is dead."
+
+[[flag]]
+alias = "yura.dragon_dead"
+id = 0                                 # no lead (tracks.md §17)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §17"]
+verified = false
+spoiler = 1
+note = "The hunter, the lake's dragon dead while he is under the overpass."
+
+[[flag]]
+alias = "yura.after_gully"
+id = 0                                 # no lead (tracks.md §17)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §17"]
+verified = false
+spoiler = 1
+note = "The hunter, after the invader in the river gully."
+
+[[flag]]
+alias = "yura.at_gate"
+id = 0                                 # no lead (tracks.md §17)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §17"]
+verified = false
+spoiler = 1
+note = "The hunter, the fight at the academy's gate won."
+
+[[flag]]
+alias = "yura.dying"
+id = 0                                 # no lead (tracks.md §17)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §17"]
+verified = false
+spoiler = 2
+note = "The hunter, dying in the church on the plateau."

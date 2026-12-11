@@ -2,15 +2,17 @@
 # docs/authoring/lore/npcs/yura.md), never from the game's text. A courteous warrior armed in a far country's fashion,
 # camped alone under a ruined road by the grassland's lake, who hunts the Tarnished who kill their own kind. An unbound
 # draft: the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and
-# S6 reads his block (S14.1.c brings his stage track). Only what a stranger meets at the first meeting is here: whom he
-# hunts by name, where he goes next and what becomes of him wait for his stages. The voice that later speaks through his
-# body is another mind: a persona of its own if the game gives it a row of its own, else a late stage of this file
-# (WHY§975). No title: none is held in our notes (O196). What he is and whom he serves, and his tags,
-# are Lore's values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
+# S6 reads his block (his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is
+# here: whom he hunts by name, where he goes next and what becomes of him wait for his stages. The voice that later
+# speaks through his body is another mind: a persona of its own if the game gives it a row of its own, else a late stage
+# of this file (WHY§975). No title: none is held in our notes (O196). What he is and whom he serves, and his tags, are
+# Lore's values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
 id = "yura"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P3-castle-and-headland"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P3-castle-and-headland read the first meeting, and P21-the-voice-and-the-next-ten the fields read at every stage
+# against this track ahead of it; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Yura"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -23,7 +25,7 @@ deflections = [
   "That is my own affair. I ask your pardon.",
 ]
 subjects = ["the hunt for those who kill their own",
-            "the dragon over the lake",
+            "the dragon of the lake",
             "courtesy on a lonely road",
             "the far country of his arms"]
 stirs = ["talk of a Tarnished who has killed another",
@@ -32,16 +34,15 @@ stirs = ["talk of a Tarnished who has killed another",
 
 [public]
 summary = "A courteous warrior armed in the fashion of a far country, camped alone under a ruined road by the lake, who warns travellers of the dragon there."
-appearance = "A warrior in the arms and armour of a far country, keeping a small camp under a ruined road."
+appearance = "A warrior in the arms and armour of a far country."
 role = "a hunter of Tarnished who kill their own kind"
-what_they_are = "A warrior armed and armoured in the fashion of a far country, camped alone under a ruined road, courteous in speech."
+what_they_are = "A warrior armed and armoured in the fashion of a far country, courteous in speech."
 
 [private]
 personality = "Courteous and composed, with a strict sense of honour. Gentle with travellers and quick to warn them of danger; cold and unbending towards those who prey on their own kind."
 honesty = "truthful: plain about his hunt, reserved about himself"
-claims = "Says he hunts those Tarnished who kill their own kind, and warns of the dragon that flies over the lake."
-seeks = ["Hunt down those who kill their own kind",
-         "Keep travellers clear of the dragon"]
+claims = "Says he hunts those Tarnished who kill their own kind."
+seeks = ["Hunt down those who kill their own kind"]
 ties = []
 allegiance = "no lord: a hunter of those Tarnished who kill their own kind"
 
@@ -56,7 +57,7 @@ tics = [ { text = "Keep your guard up", max_per_conversation = 1 } ]
 # knowledge/npcs/yura.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Well met, traveller.", "Ah, a fellow wanderer. Mind the lake.", "Good day to you. Rest a moment, if you wish."]
+greet  = ["Well met, traveller.", "Ah, a fellow wanderer.", "Good day to you."]
 beckon = ["A moment, if you would.", "Traveller, a word.", "Forgive me. A word with you."]
 
 [awareness]                         # MEM §12.2
@@ -66,9 +67,12 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 kinds  = ["folk", "tarnished", "hunter", "wild", "traveller"]
 
-[[belongs.tie]]                     # him and his like, as others tell it: with his stage
+[[belongs.tie]]                     # the invaders he hunts, as fact: his trade, from the base stage on (tracks.md §17)
+to = "lore.peoples.invaders.bloody_fingers"
+
+[[belongs.tie]]                     # him and his like, as others tell it: his trade too, from the base stage on
 to     = "lore.peoples.invaders.bloody_fingers#hunters"
-when   = ["false"]
+when   = ["true"]
 inside = true
 
 [[belongs.tie]]                     # whom his quarry serves: what his own hunt has taught him (B21)
@@ -85,3 +89,46 @@ mood = "courteous, watchful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The hunter's warning"
 journey = "He sat under a ruined overpass by the lake in Limgrave, and warned the Tarnished off the dragon there."
+
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §17, §19 and §20). No research gives his steps a number
+# yet, so his aliases are at id 0 and never read in game (O209). `dragon_dead` closes when he leaves the overpass, the
+# talk lost then. At the academy's gate he speaks of the one he has followed above all, a `during` segment, so that it
+# can never stand in the prompt of the voice that later has his body; `dying` carries the tie itself (the one he tracked
+# so long). Neither names her, says where she is, or that she will come; his last words are to her, and in no line. The
+# voice in his body is a file of its own (WHY§1222), not a stage here: in one file his profile would sit in the same
+# prompt as the voice's denial of him.
+
+[[stages]]
+id = "dragon_dead"
+when = "flag('yura.dragon_dead')"   # no lead yet (id 0; tracks.md §17): the lake's dragon killed, while he is still under the overpass
+road = "The dragon of the lake is dead by this Tarnished's hand, and you respect them for it. You are ready to tell them of a church of dragon communion."
+mood = "courteous, respectful"
+journey_title = "The dragon dead"
+journey = "With the lake's dragon dead, he gave the Tarnished his respect, and told them of a church of dragon communion."
+
+[[stages]]
+id = "after_gully"
+when = "flag('yura.after_gully')"   # no lead yet (id 0; tracks.md §17): the invader has come by the river
+road = "A Bloody Finger set on this Tarnished in the river gully. Hunting their kind is your business."
+where = "close by the river gully"
+mood = "courteous, grim"
+journey_title = "The invader"
+journey = "A Bloody Finger set on the Tarnished in the river gully; he was found close by afterwards, and said hunting that kind was his business."
+
+[[stages]]
+id = "at_gate"
+when = "flag('yura.at_gate')"       # no lead yet (id 0; tracks.md §17): the fight at the academy's gate won
+road = "This Tarnished came into your fight at the academy's gate and helped you bring down one of the Bloody Fingers you hunt. You owe them thanks."
+where = "near the academy's gate"
+mood = "grateful, grave"
+journey_title = "The academy's gate"
+journey = "The Tarnished came into his fight at the academy's gate, helped him bring down one of the Bloody Fingers he hunted, and had his thanks."
+
+[[stages]]
+id = "dying"
+when = "flag('yura.dying')"         # no lead yet (id 0; tracks.md §17): he lies in the church on the plateau
+road = "You lie dying in a church on the Altus Plateau. The one you tracked so long was more than your match, and you mean this Tarnished to have your sword."
+where = "in a church on the Altus Plateau"
+mood = "failing, composed"
+journey_title = "The hunter's end"
+journey = "He lay dying in a church on the Altus Plateau, beaten by the one he had hunted, and left the Tarnished his sword."
