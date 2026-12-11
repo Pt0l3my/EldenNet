@@ -74,13 +74,12 @@ def main():
     # A release refuses a review that is still to come (KN10). Every shipped entry and NPC file carries a review by
     # its sheet's name (docs/lore/reviews): the owner's of 2026-12-04 to B6, and Lore's from B7 on, as the owner
     # delegated that day, S14.1.c's stage tracks on P11 to P13 and P15 to P17 among them, and the great foes' file
-    # on P20, and the sixth batch (tracks.md §15) on P23; but the seven NPC files of S14.1.c's seventh to ninth
-    # batches (tracks.md §16, §17 and §26) wait for Lore's sheets. When they are answered this expects none;
+    # on P20, the sixth batch (tracks.md §15) on P23, and the seventh and eighth (§16, §17) on P25; but the two NPC
+    # files of S14.1.c's ninth batch (tracks.md §26) wait for Lore's sheet. When it is answered this expects none;
     # test_units_lint.cpp holds the refusal itself.
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    batch = ("npcs/hewg.toml", "npcs/enia.toml", "npcs/jar_bairn.toml", "npcs/iji.toml", "npcs/yura.toml",
-             "npcs/melina.toml", "npcs/ranni.toml")
-    need(code == 1 and len(waits) == 7 and "7 errors" in out and all(any(k in line for k in batch) for line in waits),
+    batch = ("npcs/melina.toml", "npcs/ranni.toml")
+    need(code == 1 and len(waits) == 2 and "2 errors" in out and all(any(k in line for k in batch) for line in waits),
          "lint --knowledge --release, the shipped content: exit %d" % code)
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]

@@ -11,9 +11,9 @@
 id = "jar_bairn"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P10-the-jar-child-and-the-knight read the first meeting, and P21-the-voice-and-the-next-ten the fields read at every
-# stage against this track ahead of it; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P10-the-jar-child-and-the-knight read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage
+# against this track ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
+review = "P25-batches-sixteen-and-seventeen"
 display_name_fallback = "Jar Bairn"
 tags = { race = "living_jar" }      # O193: no faction
 register = "colloquial"

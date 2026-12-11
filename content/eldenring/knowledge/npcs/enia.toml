@@ -1,10 +1,11 @@
 # Enia's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
 # (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §16), in our own words. The lore she holds is
-# derived from her persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the batch.
+# derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet
+# P25-batches-sixteen-and-seventeen.
 schema = 1
 npc    = "enia"
 drafted = "assisted"
-review  = "pending"
+review  = "P25-batches-sixteen-and-seventeen"
 
 # ---- Block 3, her own road (tracks.md §16): each opened by a stage of her persona's track ----
 
@@ -16,15 +17,6 @@ when    = ["during('second_rune')"]
 spoiler = 2
 lexicon = ["Fingers", "Lord"]
 text    = "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek the queen."
-
-# The Fingers still (level 2, as the library's own line on them is).
-[[segment]]
-id      = "refused"
-block   = "self"
-when    = ["during('refused')"]
-spoiler = 2
-lexicon = ["Fingers", "Greater", "Will"]
-text    = "The Erdtree has refused this Tarnished. The Fingers are still: they consult the Greater Will, and as you read them no guidance will come again for a very long time."
 
 # The burning raised (level 3): said only if the Tarnished raises it; the stage is its floor (WHY§1219).
 [[segment]]

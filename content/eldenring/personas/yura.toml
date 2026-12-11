@@ -10,9 +10,9 @@
 id = "yura"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P3-castle-and-headland read the first meeting, and P21-the-voice-and-the-next-ten the fields read at every stage
-# against this track ahead of it; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P3-castle-and-headland read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage against
+# this track ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
+review = "P25-batches-sixteen-and-seventeen"
 display_name_fallback = "Yura"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -102,6 +102,7 @@ journey = "He sat under a ruined overpass by the lake in Limgrave, and warned th
 id = "dragon_dead"
 when = "flag('yura.dragon_dead')"   # no lead yet (id 0; tracks.md §17): the lake's dragon killed, while he is still under the overpass
 road = "The dragon of the lake is dead by this Tarnished's hand, and you respect them for it. You are ready to tell them of a church of dragon communion."
+where = "under a ruined road by the lake"
 mood = "courteous, respectful"
 journey_title = "The dragon dead"
 journey = "With the lake's dragon dead, he gave the Tarnished his respect, and told them of a church of dragon communion."

@@ -11,10 +11,10 @@
 id = "iji"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P9-the-next-eight-field-by-field read the first meeting, and P21-the-voice-and-the-next-ten the fields read at every
-# stage against this track ahead of it, and P22-the-first-stage-and-the-first-meeting the first stage against the
-# first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P9-the-next-eight-field-by-field read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage
+# against this track ahead of it, P22-the-first-stage-and-the-first-meeting the first stage against the first meeting,
+# and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
+review = "P25-batches-sixteen-and-seventeen"
 display_name_fallback = "the smith"  # first known only as a smith (ER04 §7), as Corhyn (WHY§945): his name waits for S6's check (O196)
 tags = { race = "troll", faction = "carian" }  # O193
 register = "formal"
@@ -118,6 +118,7 @@ journey = "A troll smith worked by the road below the royal manor of the lake co
 id = "sent_by_wolf"
 when = "flag('iji.sent_by_wolf')"   # no lead yet (id 0; tracks.md §17): told that the half-wolf sent the Tarnished
 road = "You sit at your anvil by the manor road. The half-wolf Blaidd sent this Tarnished to you, and for his sake you have more to sell them."
+where = "at the anvil by the road to Caria Manor"
 mood = "courteous, warmer"
 journey_title = "The wolf's word"
 journey = "Told that the half-wolf Blaidd had sent the Tarnished, he had more to sell them for his sake."
@@ -129,6 +130,7 @@ beckon = ["Tarnished, a moment, if you will.", "A word, Tarnished, before you go
 id = "in_service"
 when = "flag('iji.in_service')"     # no lead yet (id 0; tracks.md §17): the Tarnished serves his lady
 road = "This Tarnished has entered your lady's service, and you no longer hide from them that you are her war counsellor, one of her three."
+where = "at the anvil by the road to Caria Manor"
 mood = "courteous, open"
 journey_title = "The counsellor"
 journey = "Once the Tarnished had entered his lady's service, the troll smith at his anvil named himself her war counsellor."
@@ -137,6 +139,7 @@ journey = "Once the Tarnished had entered his lady's service, the troll smith at
 id = "wolf_gaoled"
 when = "flag('iji.wolf_gaoled')"    # no lead yet (id 0; tracks.md §21): the Tarnished has spoken with the half-wolf in the gaol
 road = "You have shut the half-wolf Blaidd in a gaol. Asked why, you say the Two Fingers gave him to your lady, and his wish does not settle whom he serves."
+where = "at the anvil by the road to Caria Manor"
 mood = "courteous, troubled"
 journey_title = "Why the gaol"
 journey = "Asked why Blaidd was in the gaol, he said the Two Fingers had given Blaidd to his lady as a follower, and that what Blaidd himself wanted did not settle whom he served."
@@ -145,6 +148,7 @@ journey = "Asked why Blaidd was in the gaol, he said the Two Fingers had given B
 id = "wolf_freed"
 when = "flag('iji.wolf_freed')"     # no lead yet (id 0; tracks.md §17): told that the Tarnished let the half-wolf out
 road = "This Tarnished has told you they let Blaidd out of the gaol. Shaken, you count the gaoling a bad mistake of your own, and hope to be forgiven."
+where = "at the anvil by the road to Caria Manor"
 mood = "shaken, contrite"
 journey_title = "The gaoling owned"
 journey = "Told that the Tarnished had let Blaidd out of the gaol, he was shaken, called the gaoling a bad mistake of his own, and hoped to be forgiven."
@@ -153,6 +157,7 @@ journey = "Told that the Tarnished had let Blaidd out of the gaol, he was shaken
 id = "told_of_death"
 when = "flag('iji.told_of_death')"  # no lead yet (id 0; tracks.md §17): told that the half-wolf is dead
 road = "This Tarnished has brought you word that Blaidd is dead."
+where = "at the anvil by the road to Caria Manor"
 mood = "grieving, quiet"
 journey_title = "The wolf's death"
 journey = "Brought word that Blaidd was dead, he said he would soon follow."

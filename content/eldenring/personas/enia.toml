@@ -11,9 +11,9 @@
 id = "enia"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P5-the-second-nine read the first meeting, and P21-the-voice-and-the-next-ten passed her fields whole against this
-# track ahead of it; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P5-the-second-nine read the first meeting, P21-the-voice-and-the-next-ten passed her fields whole against this track
+# ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
+review = "P25-batches-sixteen-and-seventeen"
 display_name_fallback = "Enia"
 tags = { race = "human", faction = "two_fingers" }  # O193
 register = "formal"

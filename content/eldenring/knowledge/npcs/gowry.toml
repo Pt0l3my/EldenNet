@@ -32,14 +32,6 @@ when    = ["since('girl_healed')"]
 spoiler = 1
 text    = "You call the girl one of your daughters: you found her as an infant in the rot's swamp, and say so freely."
 
-# The sage's trade (level 1).
-[[segment]]
-id      = "back_trading"
-block   = "self"
-when    = ["during('back_trading')"]
-spoiler = 1
-text    = "The girl is well enough to walk, and has gone north. You are back in your shack, and you teach sorcery to this Tarnished for a price."
-
 # His pride in her (level 1): not yet what the sisters are for (§15, Later).
 [[segment]]
 id      = "pride"

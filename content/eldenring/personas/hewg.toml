@@ -10,9 +10,9 @@
 id = "hewg"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P5-the-second-nine read the first meeting, and P21-the-voice-and-the-next-ten the fields read at every stage against
-# this track ahead of it; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P5-the-second-nine read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage against this
+# track ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
+review = "P25-batches-sixteen-and-seventeen"
 display_name_fallback = "Hewg"
 tags = {}                           # O193: no race tag until S1's rows bear it out (Lore's note); no faction
 register = "colloquial"
@@ -101,6 +101,8 @@ where = "at your forge in the hold"
 mood = "rough, resolute"
 journey_title = "The charge"
 journey = "After the Tarnished brought down a great foe, he spoke of his charge from Queen Marika: to forge a weapon that could kill a god."
+[stages.seed]                       # P25: this stage's own greeting, kept by the later stages (WHY§1227)
+greet  = ["What d'you want?", "Hm. You again.", "Got arms for the anvil?"]
 
 [[stages]]
 id = "unbound"
@@ -119,3 +121,5 @@ where = "at your forge in the changed hold"
 mood = "rough, uncertain"
 journey_title = "His memory failing"
 journey = "With the capital in ash and the Roundtable Hold changed, its smith kept at his forge, his memory failing."
+[stages.seed]                       # P25: the profile's own greeting again (WHY§1227)
+greet  = ["What d'you want?", "Hm. Another Tarnished.", "Got arms for the anvil?"]
