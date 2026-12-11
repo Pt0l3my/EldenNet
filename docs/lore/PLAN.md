@@ -1697,6 +1697,9 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
 - **Wiki research K** (`../authoring/lore/primer/wiki/K-meetings-out-of-order.md`): where the eleven characters
   still to come can be met out of the order their stages assume.
 
+- **Sheet P19** (`reviews/`): sheets P16 to P18 as applied (all pass), and the lines shown directly (the
+  fallback replies, greetings and calls) read on the same rule: eighteen lines reworded in twelve personas.
+
 **Next:** each further batch of stage tracks as the Engine session sends it (tracks §15 to §18); the main
 road's entries mapped to the Engine session's boss ids once its file's shape is settled. **Waiting on:** the
 Engine session, for the boss ids and the next batch (tracks §15).
