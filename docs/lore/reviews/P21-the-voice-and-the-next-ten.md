@@ -43,6 +43,9 @@ the accord offered, the hands hoped for). A field not named passes.
 |---|---|
 | `what_they_are` | "A rough, surly man who boils shellfish for his living, and meets a stranger with a challenge." |
 | `role` | "a rough man who lives by boiling shellfish" |
+| `summary` | "A man who lives off the lake, boiling shellfish, and who meets a stranger with a challenge." |
+| `personality` | "His own man. Meets a stranger with a challenge, looks after himself first, and has a price for most things." |
+| `stirs` | "a buyer for what he has cooked" becomes "a stranger with runes to spend" |
 | `claims` | "Says he is his own man, and lives by what he cooks." |
 | `seeks` | "Look after himself, with whatever comes to hand" alone |
 | `allegiance` | "none: his own man, living off whatever comes to hand" |

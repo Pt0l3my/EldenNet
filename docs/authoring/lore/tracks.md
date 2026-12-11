@@ -728,7 +728,8 @@ leads with no number, rules as before. The lady is "your lady" in Iji's lines (r
 | Yura | `dragon_dead` | the lake's dragon killed, while he is still under the overpass | 1 | `self`, `during` | "The dragon of the lake is dead by this Tarnished's hand, and you respect them for it. You are ready to tell them of a church of dragon communion." |
 | Yura | `after_gully` | the invader has come by the river | 1 | `self`, `during` | "A Bloody Finger set on this Tarnished in the river gully. Hunting their kind is your business." |
 | Yura | `at_gate` | the fight at the academy's gate won | 1 | `self`, `during` | "This Tarnished came into your fight at the academy's gate and helped you bring down one of the Bloody Fingers you hunt. You owe them thanks." |
-| Yura | `dying` | he lies in the church on the plateau | 2 | `self`, `during` | "You lie dying in a church on the Altus Plateau. The one you hunted was more than your match, and you mean this Tarnished to have your sword." |
+| Yura | `at_gate` | the same | 1 | `self`, `during` | "Among those you hunt there is one you have followed above all, and for a long time: a knight who keeps her pride even now that the blood has her." |
+| Yura | `dying` | he lies in the church on the plateau | 2 | `self`, `during` | "You lie dying in a church on the Altus Plateau. The one you tracked so long was more than your match, and you mean this Tarnished to have your sword." |
 | Yura's body | `taken` | the body stands on the Mountaintops | 3 | `self`, `during` | "You are not the hunter whose body this is: he died, and gave it up to you. Your name is Shabriri. You urge this Tarnished to seek the Three Fingers beneath the capital, take the flame of frenzy from them, and be its lord." |
 
 Notes on these.
@@ -759,6 +760,14 @@ Notes on these.
   `lore.peoples.invaders.bloody_fingers` as fact (his trade). The voice, `during('taken')`:
   `lore.powers.frenzy.three_fingers` and `yellow_madness#teaching` as fact.
 
+Later (2026-12-11, Yura's page read again ahead of the batch; second reading, batch 16). What he says of the one
+he hunts is returned (wiki/A, his Later note): at the gate he speaks of one he has followed above all, a knight,
+and `at_gate` gains a segment for it, `during`, so that it cannot stand in the prompt of the voice that later
+has his body; `dying` carries the tie itself ("the one you tracked so long", where it said "the one you
+hunted"). Neither names her, says where she is, or that she will come. His last words in the church are to her,
+not to the Tarnished, and are in no line. Blaidd's last scene, by his page, follows the fall of the star-beast
+at the end of the rot's lake: a third reading beside the shadow's fall and the pledge, owed to play.
+
 Aliases as leads, all without a number: `iji.sent_by_wolf`, `iji.in_service`, `iji.wolf_gaoled`, `iji.wolf_freed`,
 `iji.told_of_death`, `yura.dragon_dead`, `yura.after_gully`, `yura.at_gate`, `yura.dying`, `yura.body_taken`.
 
@@ -781,6 +790,9 @@ return (what the treasure is for, the guide's parentage, the words she passes on
 | Ranni | `body_seen` | the Tarnished has climbed the tower over the lake | 3 | `self`, `since` | "You gave this Tarnished the means to climb the tower over the lake. Your first body lies dead at its top, and bore death's brand." |
 | Ranni | `doll` | the doll found by the second river, until the pledge | 3 | `self`, `during` | "You travel with this Tarnished in the shape of a small doll." |
 | Ranni | `doll` | the same, until the shadow falls | 3 | `self`, `during` | "A shadow waits further along the river under the earth, and you want this Tarnished to destroy it." |
+| Ranni | `past_told` | the doll spoken to at the eternal city's grace | 3 | `self`, `since` | "You have told this Tarnished your past. Two Fingers of your own marked you out as one who might take the queen's place and be god of the next age, and you would not be theirs. To be free of them you killed the body you were born in, with a piece of the Rune of Death, which you had stolen, and left it behind. You and the Fingers have been enemies ever since." |
+| Ranni | `past_told` | the same | 3 | `self`, `since` | "The shadows are the Fingers' creatures." |
+| Ranni | `wolf_told` | the doll spoken to again at the next grace, by the waterfall | 3 | `self`, `since` | "Blaidd was made for you by the Fingers, to serve as they meant; they failed in him, for he has been yours." |
 | Ranni | `shadow_dead` | the shadow has fallen | 3 | `self`, `since` | "This Tarnished destroyed the shadow that waited under the earth." |
 | Ranni | `pledged` | the ring put on her finger | 3 | `self`, `since` | "This Tarnished came to you on the moonlit height and put the ring on your finger. You have taken them as your consort, and promised that the two of you will meet again." |
 | Ranni | `drugged` | the draught given to her | 3 | `self`, `during` | "This Tarnished gave you a draught that was meant for you. You woke grieved and angry, and you have ordered them out of your tower." |
@@ -832,6 +844,19 @@ Notes on these.
   them there; it stays rumour to her three until their own stages). `since('star_fallen')`:
   `lore.figures.redmane.radahn#fate` as fact (it opens with the news in any case).
   Melina: none; the library's lines on the Erdtree and the capital are hers by her calling already.
+
+Later (2026-12-11, Ranni's page read again ahead of the batch; second reading, batch 17). Three things the
+searches had not returned (wiki/A, her Later note). **Her sleep:** between her warning, once the Tarnished has
+spoken with those who serve her, and the bringing of the blade, she sleeps and cannot be spoken to: a stage
+`asleep` with no `self` line and `chat` closed; `star_fallen`'s line stays as her state and is not spoken from.
+Whether she gives the warning to one who entered her service after the general's fall is owed. **Her past:**
+as the doll, at the eternal city's grace, she tells why she killed her own body, and that is a stage
+`past_told` with two segments; the line is level 3 as `doll` and `body_seen` are, and is not tied to the body on
+the tower, which may still be unclimbed. It keeps away from her three verbs in her order, and from the game's
+word for those chosen. **Blaidd:** one grace later she says what he was made for, and that is a segment of its
+own, set on that second talk (`wolf_told`), so that she never tells it a talk early; it does not call him a
+shadow, which no line of anyone's does (§4, §9, §21). More leads: `ranni.asleep`, `ranni.past_told`,
+`ranni.wolf_told`.
 
 Aliases as leads, all without a number: `ranni.bell_given`, `ranni.met_in_tower`, `ranni.sent_away`,
 `ranni.in_service`, `ranni.blade_given`, `ranni.body_seen`, `ranni.doll_found`, `ranni.shadow_dead`,
@@ -1272,8 +1297,10 @@ what the speaker says of himself at that step, and reads true on both paths. Rea
 | `in_tower` | Her tower | She received the Tarnished at the top of her tower under her own name, Ranni. |
 | `sent_away` | Sent away | The Tarnished came to her tower on another's errand, and she sent them away. |
 | `in_service` | In her service | She took the Tarnished into her service beside her three, and set the Tarnished to find the treasure of a hidden city under the earth. |
+| `asleep` | The witch sleeps | Once the Tarnished had spoken with those who serve her and come back, she warned that she would soon enter a long sleep, and would not speak with the Tarnished for some time. |
 | `body_seen` | The body in the tower | The Tarnished climbed the tower over the lake by the means she gave, and found a body lying dead at its top, bearing death's brand. |
 | `doll` | The doll | By the second river under the earth she travelled with the Tarnished in the shape of a small doll, and asked them to destroy a shadow that waited further on. |
+| `past_told` | The witch's past | Travelling as the doll, she told her past: marked out by Two Fingers of her own as one who might take the queen's place, she had refused them, stolen the Rune of Death, and with it killed her own body and cast it off. |
 | `shadow_dead` | The shadow destroyed | The Tarnished destroyed the shadow that waited under the earth. |
 | `pledged` | The ring | On the moonlit height the Tarnished put the ring on her finger, and she took them as her consort and promised that the two would meet again. |
 | `drugged` | The draught | Given a draught that was meant for her, she woke grieved and angry, and ordered the Tarnished out of her tower. |
