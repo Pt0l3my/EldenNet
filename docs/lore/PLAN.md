@@ -1733,6 +1733,10 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   a file of its own. Read twice by the second reader (batches 19 and 19b). The jars' child's lines for the player
   say "they".
 
+- **Sheet P24** (`reviews/`): greetings and beckonings by stage, on the Engine session's new stage seed: sets for
+  the grief and dying stages of eight characters, with the resets that keep a grief's lines from carrying on,
+  and five more stages a second reader found (batch 20).
+
 **Next:** the last three batches of stage tracks as the Engine session sends them (tracks §16 to §18: Hewg, Enia
 and Jar Bairn; Iji and Yura; Ranni and Melina); the main road's entries mapped to the Engine session's boss ids
 as play or research gives them. **Waiting on:** the Engine session, for the boss ids and the next batch
