@@ -1,8 +1,8 @@
 # D, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/d.md), never from the game's text. An earnest, rigid hunter of the dead in gold and silver
 # armour, sworn to the Golden Order, met first beside a ruined village on the grassland. An unbound draft: the persona
-# index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block
-# (S14.1.c brings his stage track: the village, then the hold). One persona, one mind (WHY§975). Only what a stranger
+# index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows (his stage track
+# came with S14.1.c, 2026-12-11: the village, then the hold). One persona, one mind (WHY§975). Only what a stranger
 # meets at the first meeting is here: what he is shown later, where he sends it and how his road ends wait for his
 # stages (levels 2 and 3). By tracks.md §1 rule 4 his own fields say what he hunts, which the library opens only at
 # level 1. A later character shares his talk code (ER04 §1): the persona index binds each by NpcParam rows, never by
@@ -11,7 +11,8 @@
 id = "d"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P5-the-second-nine read the first meeting; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "D"
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"
@@ -71,6 +72,11 @@ kinds  = ["folk", "hunter", "death_wise", "faithful", "learned", "tarnished", "g
 [[belongs.tie]]                     # the strict school's two principles: the Order he hunts for, a plain tie (B21)
 to = "lore.powers.golden_order.order#school"
 
+[[belongs.tie]]                     # the one who takes Deathroot, whose way he shows (tracks.md §10): by its own criterion
+to      = "lore.places.dragonbarrow.sanctum#beast"
+when    = ["since('hold')"]
+spoiler = 1
+
 [[stages]]
 id = "by_the_village"
 when = "true"
@@ -82,3 +88,17 @@ mood = "earnest, watchful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The hunter's warning"
 journey = "He stood on the road by a ruined village in Limgrave, a hunter of the dead, and warned the Tarnished off what haunted it."
+
+# His track (S14.1.c's second batch; NPC §3.6, docs/authoring/lore/tracks.md §10 and §20). His one later step has no
+# number yet (id 0, never read in game: O209). His death in the Hold waits for Lodestar's research into whether the
+# engine can perceive a body found (tracks.md §20); he has no later line.
+
+[[stages]]
+id = "hold"
+when = "flag('d.deathroot_shown')"  # no lead yet (id 0; tracks.md §10)
+at = "roundtable"
+road = "You keep to a room of the Roundtable Hold between hunts, a hunter of the dead of the Golden Order."
+where = "in a room of the Roundtable Hold"
+mood = "earnest, rigid"
+journey_title = "The far sanctum"
+journey = "Shown Deathroot, he pointed the Tarnished the way to the one who takes it, at a far sanctum."

@@ -169,10 +169,12 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
     REQUIRE(p != nullptr);
     REQUIRE(!p->stages.empty());
     CHECK(p->stages[0].when == "true");
-    // P2's four have their tracks and flag blocks since S14.1.c; the others wait for theirs.
-    const bool tracked = std::string_view(id) == "alexander" || std::string_view(id) == "blaidd" ||
-                         std::string_view(id) == "patches" || std::string_view(id) == "varre";
-    CHECK(row->flag_block.has_value() == tracked);
+    // P2's four have their tracks and flag blocks since S14.1.c's first batch; the road of the dead its tracks since
+    // the second, with no block (every step a lead at id 0); the others wait for theirs.
+    const std::string_view v(id);
+    const bool blocked = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
+    const bool tracked = blocked || v == "rogier" || v == "d" || v == "fia";
+    CHECK(row->flag_block.has_value() == blocked);
     CHECK((p->stages.size() > 1) == tracked);
   }
   // Their tracks, in file order (NPC §3.6, as tracks.md §9 corrects it).
@@ -189,6 +191,10 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
                                                     "last_shop"});
   CHECK(ids("varre") == std::vector<std::string>{"first_step", "after_stormveil", "after_rune", "roundtable", "rose_church",
                                                   "trials", "last_trial", "knighted", "maze_fight", "maze_beaten"});
+  // The road of the dead (tracks.md §10, with §21's `named` and `counsel`).
+  CHECK(ids("rogier") == std::vector<std::string>{"in_the_chapel", "hold", "mark_sought", "named", "counsel", "sleeping"});
+  CHECK(ids("d") == std::vector<std::string>{"by_the_village", "hold"});
+  CHECK(ids("fia") == std::vector<std::string>{"at_the_hold", "clue", "dagger_given", "farewell", "at_the_roots", "asleep"});
   CHECK(pack->persona("alexander")->title == "Iron Fist");
   CHECK(pack->persona("varre")->title == "White Mask");
   CHECK(pack->persona("blaidd")->title.empty());

@@ -1,0 +1,54 @@
+# Rogier's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c's second batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §10, as §21 amends `named` and adds
+# `counsel`), in our own words. The lore he holds is derived from his persona's `[belongs]` (proposal 0009). Every line
+# waits for Lore's sheet on the batch.
+schema = 1
+npc    = "rogier"
+drafted = "assisted"
+review  = "pending"                # Lore's sheet for S14.1.c's second batch
+
+# ---- Block 3, his own road (tracks.md §10 and §21): each opened by a stage of his persona's track ----
+
+# Crippled, on the balcony, at his study (level 1), from the castle lord's fall on.
+[[segment]]
+id      = "balcony"
+block   = "self"
+when    = ["since('hold')"]
+spoiler = 1
+lexicon = ["Roundtable", "Hold", "Night", "Black", "Knives"]
+text    = "Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what was done on the Night of the Black Knives."
+
+# The face under the castle, and the mark he asks for (level 2), while it is his road.
+[[segment]]
+id      = "mark"
+block   = "self"
+when    = ["during('mark_sought')"]
+spoiler = 2
+lexicon = ["Godwyn"]
+text    = "You have told this Tarnished that the great face under the castle is a relic of the plot that killed Godwyn, and that the mark the knives left would name its maker. You have asked them to find it."
+
+# The name (level 2). `during` where §21 has `since`, so that his open self lines stay within 80 words at `counsel`;
+# the counsel's own line names the witch.
+[[segment]]
+id      = "named"
+block   = "self"
+when    = ["during('named')"]
+spoiler = 2
+lexicon = ["Night", "Black", "Knives"]
+text    = "The mark has told you who was behind the Night of the Black Knives: the witch of the lake country's royal house. You have asked this Tarnished to find her."
+
+# His counsel once she has sent the Tarnished away (level 2; tracks.md §21).
+[[segment]]
+id      = "counsel"
+block   = "self"
+when    = ["during('counsel')"]
+spoiler = 2
+text    = "This Tarnished found the witch and was sent away. You have counselled them to enter her service all the same, and to learn what they can from within it."
+
+# The sleep coming over him (level 3).
+[[segment]]
+id      = "sleep"
+block   = "self"
+when    = ["during('sleeping')"]
+spoiler = 3
+text    = "A sleep is coming over you that you do not expect to wake from. You are glad of what this Tarnished did for you."

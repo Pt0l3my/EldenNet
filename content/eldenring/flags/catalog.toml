@@ -843,3 +843,107 @@ src = ["ER07 §4.3"]
 verified = false
 spoiler = 3
 note = "The surgeon beaten on his lord's own ground."
+
+# ---- The road of the dead (S14.1.c's second batch; docs/authoring/lore/tracks.md §10, §20 and §21) ----
+# No research gives these steps a number, so each is at id 0 and never read in game (O209) until research or alpha
+# play gives one. The sorcerer's move to the hold needs none: the castle lord's fall opens it (tracks.md §10).
+
+[[flag]]
+alias = "rogier.mark_sought"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The sorcerer asking for the assassins' mark."
+
+[[flag]]
+alias = "rogier.named"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The sorcerer naming who stood behind the assassins."
+
+[[flag]]
+alias = "rogier.counsel"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The sorcerer advising service after the witch's refusal."
+
+[[flag]]
+alias = "rogier.sleeping"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 3
+note = "The sorcerer sinking into his last sleep."
+
+[[flag]]
+alias = "d.deathroot_shown"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 1
+note = "The hunter of the dead shown the root of death."
+
+[[flag]]
+alias = "fia.clue"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The companion handing over a map to the mark."
+
+[[flag]]
+alias = "fia.dagger_given"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The companion handing over a worn blade to return."
+
+[[flag]]
+alias = "fia.left_hold"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The companion gone from the hold after the killing."
+
+[[flag]]
+alias = "fia.at_roots"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 3
+note = "The companion down among the roots by the prince."
+
+[[flag]]
+alias = "fia.asleep"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 3
+note = "The companion asleep by the prince."

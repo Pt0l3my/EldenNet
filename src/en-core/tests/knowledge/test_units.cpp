@@ -392,9 +392,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     REQUIRE_MESSAGE(it != all.end(), npc);
     return *it;
   };
-  // P2's four, P3's nine and P5's nine: lore derived from the persona's `[belongs]` alone (proposal 0009; none has a
-  // file of its own left, Alexander's one line of his people from inside being the library's `inside` since sheet
-  // I1); no always-line, no news of their own, and each reviewed on its sheet.
+  // P3's nine and P5's nine but the three with tracks: lore derived from the persona's `[belongs]` alone (proposal
+  // 0009); no always-line, no news of their own, and each reviewed on its sheet.
   const auto links_alone = [&](std::string_view npc, std::string_view sheet) {
     const NpcKnowledge& n = file(npc);
     CHECK_MESSAGE(n.review == sheet, n.npc);
@@ -408,7 +407,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // P2's four since their tracks landed (S14.1.c): the derived lore as above, and beside it their own road (block 3)
   // and their stakes and ties (block 5b), each opened by the persona's own track but Varré's castle, which stands out
   // to him at every stage; the file is still to be read on Lore's sheet.
-  for (const char* npc : {"alexander", "blaidd", "patches", "varre"}) {
+  // The road of the dead (S14.1.c's second batch) the same way, each self line opened by its own track.
+  for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia"}) {
     const NpcKnowledge& n = file(npc);
     CHECK_MESSAGE(n.review == "pending", n.npc);
     std::size_t derived = 0, own = 0;
@@ -430,11 +430,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     CHECK_MESSAGE(derived > 0, n.npc);
     CHECK_MESSAGE(own > 0, n.npc);
   }
-  for (const char* npc : {"yura", "roderika", "gostoc", "rogier", "nepheli_loux", "kenneth_haight", "bernahl", "irina",
-                          "edgar"}) {
+  for (const char* npc : {"yura", "roderika", "gostoc", "nepheli_loux", "kenneth_haight", "bernahl", "irina", "edgar"}) {
     links_alone(npc, "P3-castle-and-headland");
   }
-  for (const char* npc : {"melina", "ranni", "d", "sellen", "fia", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
+  for (const char* npc : {"melina", "ranni", "sellen", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
     links_alone(npc, "P5-the-second-nine");
   }
   // Boc's first file (P1): his craft always; his own road from his track (S14.1.c), each self line opened by one of

@@ -1,14 +1,15 @@
 # Rogier, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's
 # note docs/authoring/lore/npcs/rogier.md), never from the game's text. A genial, curious sorcerer resting in the
 # castle's chapel, who trades in the arts of battle. An unbound draft: the persona index gives him no NpcParam row yet,
-# so nothing resolves him in game until S1 captures his rows and S6 reads his block (S14.1.c brings his stage track).
-# Only what a stranger meets at the first meeting is here: what he searches for under the castle, what it costs him and
-# whom it leads him to wait for his stages (levels 2 and up). No title: none is held in our notes (O196). What he is and
+# so nothing resolves him in game until S1 captures his rows (his stage track came with S14.1.c, 2026-12-11). Only what
+# a stranger meets at the first meeting is here: what he searches for under the castle, what it costs him and whom it
+# leads him to wait for his stages (levels 2 and up). No title: none is held in our notes (O196). What he is and
 # whom he serves, and his tags, are Lore's values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
 id = "rogier"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P3-castle-and-headland"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P3-castle-and-headland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Rogier"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -65,6 +66,11 @@ news = "eager"                      # O30: code only, never rendered
 been   = ["liurnia", "raya_lucaria", "roundtable"]
 kinds  = ["folk", "sorcery", "tarnished", "guided", "death_wise", "teacher", "learned"]
 
+[[belongs.tie]]                     # his own study of the night the prince was killed, from his time on the balcony
+to      = "lore.figures.golden_lineage.godwyn#knives"
+when    = ["since('hold')"]
+spoiler = 1
+
 [[stages]]
 id = "in_the_chapel"
 when = "true"
@@ -76,3 +82,53 @@ mood = "genial, curious"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The chapel"
 journey = "He kept to the chapel of the storm castle, a sorcerer who said he was looking for something there, and traded with the Tarnished."
+
+# His track (S14.1.c's second batch; NPC §3.6, docs/authoring/lore/tracks.md §10, §20 and §21). No research gives his
+# steps a number yet, so every alias is at id 0 and never read in game (O209), save `hold`, which the castle lord's own
+# fall opens (tracks.md §10). His death has no line (§10).
+
+[[stages]]
+id = "hold"
+when = "world('castle_fallen')"     # the castle lord's fall serves (tracks.md §10)
+at = "roundtable"
+road = "You keep to a balcony of the Roundtable Hold, unable to go far since the castle, and trade in the arts of battle as before."
+where = "on a balcony of the Roundtable Hold"
+mood = "genial, weary"
+journey_title = "The balcony"
+journey = "After the castle's lord fell he sat crippled on a balcony of the Roundtable Hold, his fighting done."
+
+[[stages]]
+id = "mark_sought"
+when = "flag('rogier.mark_sought')" # no lead yet (id 0; tracks.md §10)
+road = "You keep to your balcony in the Hold, waiting on this Tarnished to find the mark the knives left."
+where = "on a balcony of the Roundtable Hold"
+mood = "eager, hopeful"
+journey_title = "The buried face"
+journey = "He told the Tarnished that the great face under the castle was a relic of the plot that killed Godwyn, and asked them to find the mark the knives had left."
+
+[[stages]]
+id = "named"
+when = "flag('rogier.named')"       # no lead yet (id 0): the mark given, the place left and come back to (tracks.md §21)
+road = "You keep to your balcony in the Hold, the one behind the knives known to you at last."
+where = "on a balcony of the Roundtable Hold"
+mood = "grave, intent"
+journey_title = "The name"
+journey = "Shown the mark, he named the witch of the lake country's royal house as the one behind the Night of the Black Knives, and asked the Tarnished to find her."
+
+[[stages]]
+id = "counsel"
+when = "flag('rogier.counsel')"     # no lead yet (id 0): told that the witch sent the Tarnished away (tracks.md §21)
+road = "You keep to your balcony in the Hold, and have given this Tarnished your counsel on the witch."
+where = "on a balcony of the Roundtable Hold"
+mood = "thoughtful, concerned"
+journey_title = "The counsel"
+journey = "Told that the witch had sent the Tarnished away, he counselled them to enter her service and learn what they could from within it."
+
+[[stages]]
+id = "sleeping"
+when = "flag('rogier.sleeping')"    # no lead yet (id 0): the Tarnished serves the witch (tracks.md §10)
+road = "You keep to your balcony in the Hold, too weary now for more than talk."
+where = "on a balcony of the Roundtable Hold"
+mood = "drowsy, grateful"
+journey_title = "The sleep"
+journey = "He said a sleep was coming over him that he did not expect to wake from, and thanked the Tarnished for what they had done."
