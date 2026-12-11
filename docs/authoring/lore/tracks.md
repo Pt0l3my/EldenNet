@@ -331,6 +331,8 @@ Notes on these.
 - **Links by stage.** Rogier, `since('hold')`: `lore.figures.golden_lineage.godwyn#knives` as fact (his own
   study). D, `since('hold')`: `lore.places.dragonbarrow.sanctum#beast` by its own criterion, as fact. Fia,
   `since('farewell')`: nothing new; her tie to those who live in death is in her file already.
+  *Later (2026-12-11, sheet P11):* that was wrong, her file holds no tie. Meant: `since('farewell')`, as fact,
+  `lore.beasts.the_dead.risen#live_in_death` and `lore.powers.golden_order.order#hunters`.
 
 Aliases as leads, all without a number: `rogier.hold` (the castle's lord's own flag serves), `rogier.mark_sought`,
 `rogier.named`, `rogier.sleeping`, `d.deathroot_shown`, `fia.clue`, `fia.dagger_given`, `fia.left_hold`,
@@ -1330,6 +1332,11 @@ Notes on these.
 - **Ranni.** Once the Tarnished has spoken to her three and come back, she says she will soon sleep and cannot
   speak for a time; she is then past talk until the blade is brought. So `star_fallen` shows the player nothing
   of its own, and has no step: confirmed. Her warning of the sleep falls inside `in_service` and needs no line.
+- **Later (2026-12-11, sheet P11): Rogier's lines must fit beside his always-open one.** At `counsel` three of
+  his lines came to 89 words, over the 80 the selection keeps. So `named` is `during`, and the counsel's line
+  stands without it (second-read): "By the mark you know that the witch of the lake country's royal house was
+  behind the Night of the Black Knives. This Tarnished found her and was sent away, and you have counselled them
+  to enter her service all the same, to learn more from within." It replaces the table's text for `counsel`.
 - **Still owed** (alpha play): how many graces bring Melina's first coming (the page says only "a certain
   number"); what the needle changes for her; whether the asking at Iji's anvil can be read by a flag.
 

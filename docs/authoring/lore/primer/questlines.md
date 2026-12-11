@@ -526,3 +526,6 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 
 Not in ER04 §2.2 and still to be given a road when the census lists them: the merchants and services of ER04 §2.4,
 the talking bosses of §2.5 and the invaders of §2.6. A census id with no note is KN9's to report.
+
+Wiki (2026-12-11, wiki/H): notes now exist for the talking bosses, the merchants as kinds, the royal house's
+servant, the Hold's silent sellers, the finger readers and four others; none has a road here yet.

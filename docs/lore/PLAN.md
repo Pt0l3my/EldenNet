@@ -1648,3 +1648,17 @@ steps' titles are wanted; the table of subtitle ids by step, once DataPiler's id
 **Next, with nothing to wait for:** the same for the next named characters once the Engine session says which
 come after these. **Waiting on the Engine session:** the six mid-game drafts; the stage tracks (S14.1.c), with
 which both kinds of stage line land; Lodestar's answer on bodies and invaders.
+
+## 71. The first stage tracks read, and notes for the next characters (2026-12-11)
+
+- **Sheet P11** (`reviews/P11-the-first-stage-tracks.md`): the Engine session's first batch of stage tracks, five
+  characters, read field by field. Lore's lines are in verbatim. 23 changes are proposed, most to places and
+  roads that were true on one path only or put a character where the notes do not; the Engine session's eight
+  questions are answered there, and two points on the next batch (Rogier's counsel line rewritten to fit beside
+  his always-open line; a wrong note on Fia's ties corrected in `tracks.md` §10).
+- **Notes for the next characters** (`primer/wiki/H-bosses-merchants.md`): the talking bosses, the merchants and
+  a few others, which the Engine session names as next in road order after the eight of part 70.
+
+**Next:** stage lines and lines for the player for the royal house's servant, and seen fields for the Hold's
+silent sellers; then the talking bosses, once it is settled with the Engine session what a boss's track and
+chain are. **Waiting on the Engine session:** batch 2 (the road of the dead), then the rest in order.

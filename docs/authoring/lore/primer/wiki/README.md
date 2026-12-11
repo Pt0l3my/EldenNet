@@ -71,3 +71,12 @@ and the blade. What it changes is in `../../tracks.md` §21.
 The same file holds six more page reads of that day, for the eight characters of `../../tracks.md` §22: points
 the second reader of that batch could not confirm from the earlier files (Jerren, Tanith, the Hold's prisoner,
 Seluvis, Albus, Gurranq). Six were borne out, Seluvis's order of steps was corrected, and two were not held.
+
+## 2026-12-11: talking bosses, merchants and a few others
+
+`H-bosses-merchants.md`: the characters the primer's roads did not yet hold (`../questlines.md`, "Coverage"):
+ten talking bosses, the nomad merchants as a kind and the four kinds of lone merchant, the royal house's
+servant, the Hold's silent sellers, the finger readers, and four others (the voice in the hunter's body, the
+hunter of the dead's twin, the silent guard, the steed). 28 pages in 39 reads, by a research run under the
+same rules as the files above; each entry says what is held, what is probable and what was not found. The
+reader script drops very long sentences, so two bosses' long speeches came back only in part.
