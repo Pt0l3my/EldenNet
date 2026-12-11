@@ -68,7 +68,7 @@ track.
 - **Millicent.** Every field holds from the church to the tree: none names a place, the needle, the limb or the
   one she goes north for. `appearance` says nothing of the arm, so it is true before and after `armed`. Pass.
 
-## 5. A miss of Lore's own: Corhyn's greetings
+## 5. A miss of Lore's own: the twin of a changed value
 
 P21 changed Corhyn's opener "Welcome" because he is no host on the road, at five of his six stages. P19 had
 passed his greetings, and two of the three fail in the same way:
@@ -79,6 +79,16 @@ passed his greetings, and two of the three fail in the same way:
 | "Ah, a Tarnished. Be welcome." | "Ah, a Tarnished. Well met." |
 
 He teaches at every stage, so the question stands. The third greeting passes.
+
+The same search, made for the two other personas P21 changed, finds one more twin. Edgar's tic "I have my duty"
+went because his post is behind him at `released` and `bereaved`; his deflection **"My duty is my own affair."**
+claims the same duty at the same stages, and becomes **"My affairs are my own."** His subjects of duty and the
+castle are matter for talk, not claims of the present, and pass, as P18 held. Blaidd's subjects and diction of the
+hunt pass in the same way: he is a hunter at every stage, and only the voice's "turns back to the hunt" said he
+was on one.
+
+The rule this gives: when a value is changed for a reason, the same reason is searched for in every other field
+of that persona before the sheet closes.
 
 ## 6. Review names
 
