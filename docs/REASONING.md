@@ -1240,6 +1240,15 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1215 | 2026-12-11 | A field read at every stage is read against the first stage too, by the road's own order | METHOD | `#lore` `#personas` `#stages` |
 | 1216 | 2026-12-11 | A first road cut to the first meeting needs a road on the stage after it, since later stages inherit it | METHOD | `#personas` `#stages` `#engine` |
 | 1217 | 2026-12-11 | A holder that names its pointer's start follows the mouse's motion from its grant, since the game recentres its cursor | FACT | `#graceui` `#input` `#chat` |
+| 1218 | 2026-12-11 | The seventh batch: the Hold's smith, the finger reader and the jars' child take their tracks | FACT | `#personas` `#stages` `#lore` |
+| 1219 | 2026-12-11 | A segment above its stage's level opens at that stage when its chain asks the stage, which the floor counts as its event | DECIDED | `#knowledge` `#spoilers` `#stages` |
+| 1220 | 2026-12-11 | Each character's page, read again in the order of its own talk before its batch, returned what the searches had not | FACT | `#lore` `#stages` `#research` |
+| 1221 | 2026-12-11 | The eighth batch: the royal house's smith and the hunter take their tracks | FACT | `#personas` `#stages` `#lore` |
+| 1222 | 2026-12-11 | The voice in the hunter's body is a persona of its own, not a late stage of his file | DECIDED | `#personas` `#stages` `#prompt` |
+| 1223 | 2026-12-11 | A closed stage needs a road of its own: the memory keeper and the lived journey read it | FACT | `#personas` `#stages` `#memory` |
+| 1224 | 2026-12-11 | A stage that only restricts stands on an unread lead, so a closed stage on a lead must show something of its own | FACT | `#personas` `#stages` `#flags` |
+| 1225 | 2026-12-11 | A value changed for a reason is searched for in the persona's other fields before the sheet closes | METHOD | `#lore` `#review` |
+| 1226 | 2026-12-11 | Self lines past 80 words are dropped in file order, so long tracks are reshaped before their build | FACT | `#knowledge` `#stages` `#lore` |
 
 ## Entries
 
@@ -17235,3 +17244,103 @@ WHY§1173, Lore's e118.1
   D236's behaviour, where the window's positions move the pointer.
 - EldenNet pinned that GraceUI (0.2.139, ABI 1.19) in engine 7fe51f8a; the chat box takes it when it is built (S13.2.h),
   its start at the input row's right end.
+
+### 1218. The seventh batch: the Hold's smith, the finger reader and the jars' child take their tracks
+
+`2026-12-11` · FACT · `#personas` `#stages` `#lore` · refs: tracks.md §16, §20 and §21 (docs/lore 8592fc6); P21; WHY§1216
+
+- S14.1.c's seventh batch (engine 7462ec34): the Hold's smith (his charge, open for good once a great foe has fallen; his
+  promise to the Tarnished, which holds until his memory goes; the tree alight; the capital in ash, where he says only
+  what he himself notices), the finger reader (two Great Runes held, read by `runes >= 2`; the tree's thorns refusing
+  the Tarnished; the tree alight; and the capital in ash, with talk closed and no line of hers, since the game speaks
+  her last word itself) and the jars' child (six stages, asleep among them, with talk closed and no line or step).
+  Three knowledge files and eight aliases at id 0, with P21's values for the three, waiting for Lore's sheet.
+- Two of Lore's lines changed for the engine, to be read on the sheet: the smith's promise says "as long as" for
+  "for as long as", since with the tree alight his open self lines came to 81 words and KN7's cap is 80; and the jars'
+  child's lines for the player say "they", as its persona does, where §20 has "he".
+- The sixth batch's three knowledge files had a doubled comment mark on their first line (the script that wrote them
+  added it twice); mended in the same commit.
+
+### 1219. A segment above its stage's level opens at that stage when its chain asks the stage, which the floor counts as its event
+
+`2026-12-11` · DECIDED · `#knowledge` `#spoilers` `#stages` · refs: Lore's e141 and e144; KN12, `knowledge/floors.toml`; MEM §7.4; O207, O209
+
+- Lore asked how a segment of level 3 at a stage of level 2 can have a floor that is met at its own stage, or it is
+  missing just when it can be asked for: the finger reader's two at `refused` (her horror at the burning, and the way
+  it could be done, each said only if the Tarnished raises it) and the guide's at the door, in batch 18.
+- The reading, nothing to build: KN12's floor for level 3 opens on its flags or on its event seen, and a chain that
+  asks a stage (`during`, `since`) counts as an event, so `during('refused')` meets it. The lint passes on both
+  segments. In game the segment opens with its stage and no sooner: MEM §7.4 opens a `during` or `since` only for a
+  tracked NPC whose stage is verified, so while the stage's lead is at id 0 neither opens (O209).
+
+### 1220. Each character's page, read again in the order of its own talk before its batch, returned what the searches had not
+
+`2026-12-11` · FACT · `#lore` `#stages` `#research` · refs: Lore's e144 (its e144.1); tracks.md §15 to §18, their Later notes; Lore's wiki notes A and C, their Later notes
+
+- From Lore's log draft: the wiki's pages, read again character by character before each batch, returned what the
+  earlier searches had not. The old sage of the rot owns his part by degrees; the finger reader counsels on the
+  burning and has a last word after the ash; the witch sleeps between her warning and the blade, and tells her own
+  past as the doll; the guide tells who set her task, pleads against the flame of frenzy and claims her choice as her
+  own; the hunter speaks of the one he hunts. Each got a stage or a segment where the game opens it.
+- The method: before a batch is built, read each character's page for the order of its own talk, and hold the
+  drafted stages to that order.
+
+### 1221. The eighth batch: the royal house's smith and the hunter take their tracks
+
+`2026-12-11` · FACT · `#personas` `#stages` `#lore` · refs: tracks.md §17, §19, §20 and §21 (docs/lore 8592fc6); P21, P22; WHY§1218
+
+- S14.1.c's eighth batch (engine 6b132d2f): the royal house's smith (five stages: sent by the half-wolf, his lady's service,
+  the half-wolf gaoled, freed, and dead; to a stranger he names no master, by P22) and the hunter (four: the lake's
+  dragon dead, the invader in the gully, the academy's gate with a segment on the one he follows, and his death in the
+  church on the plateau). Two knowledge files and nine aliases at id 0, with P21's values as P22 corrects them.
+- One of Lore's lines changed for the engine: at the gaol the smith's segment is the stage's 30-word road, since the
+  47-word line beside his two open ones came to 90 words.
+- The smith's death at his anvil waits, as the other bodies found do, for Lodestar's research (tracks.md §20).
+
+### 1222. The voice in the hunter's body is a persona of its own, not a late stage of his file
+
+`2026-12-11` · DECIDED · `#personas` `#stages` `#prompt` · refs: tracks.md §17 and §19 (F8); WHY§975; Lore's K134 point A
+
+- WHY§975 left it open: a persona of its own if the game gives the voice a row of its own, else a late stage of the
+  hunter's file. Decided now for a file of its own, either way: the voice stands on the mountains whether or not the
+  hunter's road was walked (§19, F8), and in one file the hunter's profile would sit in the same prompt as the voice's
+  denial of him. Its fields are Lore's (asked in K134); its first stage carries the line §17 drafted for `taken`.
+
+### 1223. A closed stage needs a road of its own: the memory keeper and the lived journey read it
+
+`2026-12-11` · FACT · `#personas` `#stages` `#memory` · refs: Lore's e146 (P23, point 3b); NPC §3.2; prompts memory/02_keeper.j2, lived/02_input.j2
+
+- A stage with `chat = "refuse"` builds no talk, but the memory keeper and the lived journey render the current
+  stage's road, and a stage without one inherits the last earlier road (NPC §3.2), which can be untrue there (the
+  lake's cook dying took his trading road). So every closed stage gets a road of its own: five so far (engine
+  e61d733f), the lake's cook's in Lore's words and four of ours for Lore's next sheet.
+
+### 1224. A stage that only restricts stands on an unread lead, so a closed stage on a lead must show something of its own
+
+`2026-12-11` · FACT · `#personas` `#stages` `#flags` · refs: NPC §3.2; O209; `Catalogue::read`, `FlagState::flag`
+
+- A lead at id 0 is never read in game (O209), so its flag is Unknown, and NPC §3.2 makes a stage on an Unknown `when`
+  active if it only restricts (`chat`, `state`). A stage like the jars' child's sleep, if it set only `state` and
+  `chat`, would stand from the start and keep the child asleep for good. Each closed stage on a lead so far has a
+  place, a road or a line for the player of its own, which keeps it inactive until its flag is read. Checked by hand
+  for the seventh batch; a lint for it would need to tell a lead at id 0 from a verified restrictive alias.
+
+### 1225. A value changed for a reason is searched for in the persona's other fields before the sheet closes
+
+`2026-12-11` · METHOD · `#lore` `#review` · refs: Lore's e146 (its e146.1); P19, P21, P23
+
+- From Lore's log draft: a line shown directly and a voice value can fail for the same reason, and Lore's sheets read
+  them in separate passes, so one was changed and its twin passed (the old priest's opener changed by P21, two of his
+  greetings passed by P19). When a value is changed for a reason, the same reason is now searched for in every other
+  field of that persona before the sheet closes. Applied with P23 (engine e61d733f): two greetings and a deflection.
+
+### 1226. Self lines past 80 words are dropped in file order, so long tracks are reshaped before their build
+
+`2026-12-11` · FACT · `#knowledge` `#stages` `#lore` · refs: `Knowledge::self_lines`; KN7; Lore's K134 point B; WHY§1218
+
+- The selection keeps a persona's open self lines to 80 words in file order and drops the rest, so a track whose
+  `since` lines pile up loses its newest lines first, the ones its stage is about. KN7 catches it only at the states
+  its fixtures hold, and a lead at id 0 is in none of them, so a batch is counted by script along its longest path
+  before it is built.
+- Counted so for batch 18 as drafted: the witch's lines come to 106 to 278 words from her service on, and the
+  guide's to 97 to 185 from the plateau on. Sent back to Lore to reshape (K134); batch 18 waits for it.

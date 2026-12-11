@@ -3620,7 +3620,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     a place, task or time it may not fit, applied with the review names of all twenty-three (engine 387a6e5a; WHY§1208).
     The sixth batch, §15, the same day (engine 40dafdfc; WHY§1214 to WHY§1216): the lake's cook and the rot country's two
     take their tracks, with three knowledge files and sixteen aliases at id 0, P21's values and P22's for the three it
-    names, waiting for Lore's sheet. Next: §16 to §18.
+    names, waiting for Lore's sheet. The seventh batch, §16, the same day (engine 7462ec34; WHY§1218 to WHY§1220): the
+    Hold's smith, the finger reader and the jars' child take their tracks, with three knowledge files, eight aliases at
+    id 0 and P21's values, waiting for Lore's sheet. The eighth batch, §17, the same day (engine 6b132d2f; WHY§1221,
+    WHY§1222): the royal house's smith and the hunter, with two knowledge files and nine aliases at id 0; the voice in
+    the hunter's body waits for its own file's fields from Lore. The sixth batch was read on Lore's P23 (engine e61d733f;
+    WHY§1223 to WHY§1225), and every closed stage has a road of its own. Next: §18, once Lore has reshaped the witch's
+    and the guide's lines to the 80 words the selection keeps (WHY§1226).
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
