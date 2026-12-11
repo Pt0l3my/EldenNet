@@ -1196,6 +1196,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1171 | 2026-12-11 | The hold's four tracks, and a `since` on an optional step that a world stage follows | DECIDED | `#tracks` `#knowledge` `#method` |
 | 1172 | 2026-12-11 | Reading a stage track field by field, most faults are of place | METHOD | `#lore` `#review` `#tracks` |
 | 1173 | 2026-12-11 | The first batch read: P11 applied, and a first meeting at a later stage | DECIDED | `#tracks` `#review` `#journey` |
+| 1174 | 2026-12-11 | A line for the player must be true of a first meeting wherever one can fall | METHOD | `#lore` `#journey` |
+| 1175 | 2026-12-11 | The second batch read: P12 and P13 applied, a talk stands at the stage it ends in | DECIDED | `#tracks` `#review` `#journey` |
 
 ## Entries
 
@@ -16605,3 +16607,33 @@ WHY§1167, WHY§1171, K95
 - The journey page already shows a first meeting at a later stage by that stage's own line (WHY§1123): the card's
   First meeting item is the base stage's alone. A later stage with no Journey line, or one that stands only at an
   event, gives such a meeting no line; put to Lore for P12 (K95).
+
+### 1174. A line for the player must be true of a first meeting wherever one can fall
+
+`2026-12-11` · METHOD · `#lore` `#journey` · refs: docs/lore reviews/P12 (2f194e7) and P13 (4aa13e0), tracks.md §21,
+WHY§1173, Lore's e118.1
+
+- Lore's finding: since a first meeting at a later stage shows that stage's line (WHY§1173), a line for the player
+  must be true of a first meeting wherever one can fall. It names no place the character may not be at, and a stage
+  that shows nothing new to one who met the character before may still be the first thing another player is shown.
+  Lore read every line of §20 by this rule; the changed lines are in §21, which replaces §20's row of the same stage,
+  and those of characters not yet built land with their own batches.
+
+### 1175. The second batch read: P12 and P13 applied, a talk stands at the stage it ends in
+
+`2026-12-11` · DECIDED · `#tracks` `#review` `#journey` · refs: P12, P13, S14.1.c, WHY§1171, WHY§1173, K95, K97, K98
+
+- P12's and P13's changes are applied (engine 082dd555), with the lines K95's check called for, and every file of
+  the first two batches now names its sheet; the release lint waits for none.
+- One character's two early stages are swapped in file order, since once the rune is held he speaks of the audience
+  whether or not the hold came first; no `since` or `during` names either. Their two roads, mine, are redrafted to
+  agree with the new lines, so his persona file waits for a sheet again.
+- FACT, from the code: a talk's end event records the stage current when the talk ends, for our talks and the game's
+  own. So a stage that becomes current during a talk stands at that talk as a meeting, if its flag has risen by the
+  end; a step no meeting can reach (one set out of sight, or followed only by a later stage's meeting) takes
+  `journey_on = "event"` and stands at the change. Two such steps take it now.
+- A stage must name a region, and one left out is inherited. The warrior gone from the hold, found nowhere until the
+  castle, takes the castle's region as the one her road leads to; a place word for "nowhere" was not worth new engine
+  work for one stage (K98).
+- Owed to play: whether the dunes talk itself sets the wolf's flag (else his step goes back to a meeting); where the
+  hunter of the dead sits before his root is shown, which no stage logic can read today; and the seamster's stops.

@@ -3580,6 +3580,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Lore's sheet P11 (docs/lore 0a8f567) read the first batch field by field the same day: its 23 changes and its two
     points on §10 are applied (engine 83b9c0fb; WHY§1172, §1173), and the first batch's five files take its name.
     The second batch's seven wait for P12 and the sheet after it.
+    P12 and P13 (docs/lore 2f194e7, 4aa13e0) read the second batch the same day, with a check of every stage at which a
+    first meeting can fall (engine 082dd555; WHY§1174, §1175): no file of the first two batches waits for a sheet,
+    but one persona's two redrafted roads. Next: §12 to §18 in road order.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
