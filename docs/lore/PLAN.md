@@ -1700,6 +1700,9 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
 - **Sheet P19** (`reviews/`): sheets P16 to P18 as applied (all pass), and the lines shown directly (the
   fallback replies, greetings and calls) read on the same rule: eighteen lines reworded in twelve personas.
 
+- **Sheet P20** (`reviews/`): the great foes' file as built (forty-three entries, every line word for word):
+  passes, with one change, a region on five entries whose name also stands on a fight that is not theirs.
+
 **Next:** each further batch of stage tracks as the Engine session sends it (tracks §15 to §18); the main
 road's entries mapped to the Engine session's boss ids once its file's shape is settled. **Waiting on:** the
 Engine session, for the boss ids and the next batch (tracks §15).

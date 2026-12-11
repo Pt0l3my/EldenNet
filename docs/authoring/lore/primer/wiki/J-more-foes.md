@@ -409,3 +409,22 @@ Three more reads, same tool and rules.
 - Quest: Held, as trivia only: reaching them on Patches' hint from the academy and going back to him before he
   moves changes what he says. No one is found there and no road waits on their fall.
 - Left off the main road on that ground (`../../tracks.md` §24).
+
+## Later (2026-12-11): names that stand on more than one fight
+
+Read for sheet P20 (the great foes' file), eleven pages in eleven reads, by Lore: the wiki's list of bosses and
+the pages of ten names. Held by each page's own list of places:
+
+- More than one fight under the name: the mariner (five places: the drowned village, the lake country, a ruin
+  named for Wyndham, the mountaintops, and a grave of the later lands); the assassin of the black knives (four:
+  two catacombs, a cave, a hero's grave; the one whose fall gives Rogier's road its mark is in the catacombs
+  named for the knives); the dragon-armoured sentinel (the capital's outskirts and the falling city); the hooded
+  one with the twinblade (the windmill village and the tower of Caelid); the one in the pumpkin helm (the
+  teacher's ruin and a second ruin).
+- The hooded one with the thin sword stands in the Manor's temple and on a bridge by a tower of the lake
+  country; the page says the second shows no bar.
+- One fight only: the one with the cleavers (the albinaurics' village), the hound knight of the crystal cave,
+  the chiefs of the sea cave. The silver double has a second fight under a different name.
+- The two knights named Loretta are listed under two different names.
+- The capital's golden shade is listed under the first lord's name with a label in brackets; whether the bar in
+  play shows that label was not returned.
