@@ -1252,6 +1252,18 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1227 | 2026-12-11 | A stage may set its own fallback greeting and call, kept by the stages after it | DECIDED | `#personas` `#stages` `#speech` |
 | 1228 | 2026-12-11 | Lore's P24 sets greetings and calls for the stages of grief, and a call seed is silent until its stage has a cue | FACT | `#personas` `#stages` `#speech` `#lore` |
 | 1229 | 2026-12-11 | Splitting the topic aliases once at load took a fifth to a quarter off the longest test runs | FACT | `#knowledge` `#performance` `#tests` |
+| 1230 | 2026-12-11 | A persona file holds sixteen stages at most, for the witch's track of thirteen | DECIDED | `#personas` `#stages` |
+| 1231 | 2026-12-11 | The witch's and the guide's tracks landed: her sleep wins over the star, and four steps stand at their change | FACT | `#personas` `#stages` `#knowledge` `#lore` |
+| 1232 | 2026-12-11 | Under the 80-word cap a stage's road holds the state, and its self lines what was told | METHOD | `#lore` `#tracks` `#knowledge` |
+| 1233 | 2026-12-11 | The witch's house opens with her service, and the stilled stars with the general's fate | FACT | `#lore` `#personas` |
+| 1234 | 2026-12-11 | The voice in the hunter's body has a file of its own, of one stage | FACT | `#personas` `#lore` |
+| 1235 | 2026-12-11 | Lore's P25 passed the seventh and eighth batches with four changes, two of them lines the cap dropped in play | FACT | `#lore` `#knowledge` `#stages` |
+| 1236 | 2026-12-11 | The 80-word count reads the test states only, so a stage on an unnumbered step is never counted | FACT | `#lore` `#knowledge` `#lint` |
+| 1237 | 2026-12-11 | Every sheet on a batch counts the open self lines stage by stage, over all files | METHOD | `#lore` `#review` |
+| 1238 | 2026-12-11 | A stage's `where` is not kept by the stages after it | FACT | `#lore` `#stages` |
+| 1239 | 2026-12-11 | `since()` reads file order, so a line that tells of something done with this Tarnished also takes its stage's flag | FACT | `#lore` `#stages` `#knowledge` |
+| 1240 | 2026-12-11 | Every sheet asks of each `since` line whether each later stage can be reached past its stage | METHOD | `#lore` `#review` |
+| 1241 | 2026-12-11 | The voice in the hunter's body carries no race tag, and the guide's tie to the monks' watch opens at three stages | DECIDED | `#lore` `#stages` |
 
 ## Entries
 
@@ -17392,3 +17404,134 @@ WHY§1173, Lore's e118.1
   batches (whose content grew a little; the second with P24 too): the tools' tests from 202 s to 145 s and 159 s, the
   tools' probes from 121 s to 87 s and 101 s, the core's tests from 31 s to 27 s and 30 s. The tools' tests had been
   the longest step of every check; they remain so, a quarter shorter or a little less.
+
+### 1230. A persona file holds sixteen stages at most, for the witch's track of thirteen
+
+`2026-12-11` · DECIDED · `#personas` `#stages` · refs: NPC §3.2; tracks.md §26; engine 7c30a620
+
+- NPC §3.2 held `[[stages]]` to 12, a cap from the first drafts with nothing in the engine behind it: a stage is
+  chosen by index, inherits by file order, and no store keeps a count of them. The witch's track as §26 has it
+  needs fourteen: her first meeting and thirteen of Lore's.
+- One of Lore's, the second talk as the doll, shows nothing of its own (no road, no line for the player, no cue),
+  so its segment is keyed on its flag alone and the stage goes. Thirteen are left. The two others that own no road
+  (the body found, her past told) each carry a quest step for the player, which a flag alone cannot stand.
+- So the cap is 16, with a test that sixteen load and a seventeenth is refused. Nothing else changes: however long
+  the track, one stage at a time reaches the prompt.
+
+### 1231. The witch's and the guide's tracks landed: her sleep wins over the star, and four steps stand at their change
+
+`2026-12-11` · FACT · `#personas` `#stages` `#knowledge` `#lore` · refs: tracks.md §18, §20, §26; Lore's P21, P24; WHY§1230; engine 7c30a620
+
+- As §26 has them, with P21's values for the fields read at every stage and P24's greeting for the guide's last
+  stage. Under the 80-word cap the longest open path is 79 words for the witch and 76 for the guide, as Lore
+  counted, and the lint agrees.
+- **Her sleep and the star.** Lore's order puts the sleep before the star's fall, so that `since('star_fallen')`,
+  which opens her stilled-stars tie, cannot hold at the sleep. But the active stage is the last whose `when` holds,
+  and the star's would win over the sleep while both hold, with the talk open. So the star's stage also asks that
+  she be awake, and sets her awake again for the stages after it, since a stage's state is kept by the later ones.
+- **Steps at their change.** The treasure handed over, the body found, the shadow destroyed and her sleep stand as
+  `event` steps: she is not met again until the doll, the body and the shadow are not her, and no talk reaches
+  her sleep.
+- **Ours.** The road of her service (as the state, not the service's line again), the guide's roads for the
+  bargain, the forge and the forsaking, every `where` and `mood`, and the guide's last stage, `burnt`, for §20's
+  line on the fire, set last in the file after the forsaking it can never meet. The forsaking's region is the
+  capital's, where the flame is; no record says where she goes.
+- **A late talk keeps its line, not its step.** A talk stage that owns no road sits before the stages it may come
+  after (her past before the shadow's fall), as file order then gives it the right road. If the talk comes after,
+  the later stage stays active: the segment still opens on its flag, but the talk's quest step never stands. Owed:
+  a step that can stand on its own flag.
+
+### 1232. Under the 80-word cap a stage's road holds the state, and its self lines what was told
+
+`2026-12-11` · METHOD · `#lore` `#tracks` `#knowledge` · refs: Lore's e149.1; K134; tracks.md §26; WHY§1226
+
+- Lore's method for the long tracks: under the cap on open self lines, a long road is written as state in the
+  stage's road and as told matter in self lines, each self line ended where a later one restates it. A stage set by
+  an optional talk owns no road, because the talk may come after the state has moved on.
+
+### 1233. The witch's house opens with her service, and the stilled stars with the general's fate
+
+`2026-12-11` · FACT · `#lore` `#personas` · refs: Lore's e149.2; tracks.md §26; the primer's wiki notes (A, the royal house's smith, Later); engine 7c30a620
+
+- The royal house is named as hers by her counsellor while the Tarnished serves her, and the cause of the stilled
+  stars is not told until the general's fate. So her mother's tie opens at `in_service`, and the stilled stars' at
+  `star_fallen`.
+
+### 1234. The voice in the hunter's body has a file of its own, of one stage
+
+`2026-12-11` · FACT · `#personas` `#lore` · refs: tracks.md §17, §20, §26; WHY§975, §1222; engine 3b7b79ef
+
+- Its fields are §26's table, verbatim; its road, `where` and `mood` are ours. Its one stage, `taken`, is the
+  base stage, `when` true: the body stands only while the flame is untaken, which is the body's presence in the
+  game, not a flag, so the lead Lore named for it is not catalogued.
+- It shares the hunter's talk code, as metadata only (ER04 §1); each mind is bound by its own rows (WHY§975).
+- Its ties to the flame and to the Fingers who give it are from inside, opened at its stage (level 3) under each
+  entry's own criteria; the first sufferer is not tied. No race tag: §26 gives none.
+
+### 1235. Lore's P25 passed the seventh and eighth batches with four changes, two of them lines the cap dropped in play
+
+`2026-12-11` · FACT · `#lore` `#knowledge` `#stages` · refs: Lore's P25 (docs/lore 8f9e90e) and e154; tracks.md §27; WHY§1236 to §1238; engine e3203d01
+
+- Applied: two self lines that were word for word their stage's road end (the finger reader's at the refusal, the
+  old sage of the rot's back at his trade), so the line each pushed past 80 words comes back (106 words to 76, 84 to
+  57); the Hold's smith takes a greeting for the stages between his first day and his forgetting, and the profile's
+  own again at the last; the royal house's smith's five later stages and the hunter's at the dragon's death take the
+  `where` they had leaned on; and the five personas and their five files take the sheet's review name.
+- Both misses were out of the lint's sight (WHY§1236). A count by stage is taken, as a change of its own after
+  this landing.
+- The engine's two rewordings for the cap (the Hold's smith's promise, the royal house's smith at the gaol) are
+  taken, and tracks.md holds them.
+
+### 1236. The 80-word count reads the test states only, so a stage on an unnumbered step is never counted
+
+`2026-12-11` · FACT · `#lore` `#knowledge` `#lint` · refs: Lore's e154.1; KN7 (units_lint.cpp); `self_lines` (unit_select.cpp); P25 §2; tracks.md §27
+
+- KN7 counts the open self lines at the eleven test states, and a stage on a step at id 0 is in none of them.
+  Walked by stage, the finger reader's refusal (106 words) and the old sage's return to his trade (84) each lost
+  their last self line in play.
+
+### 1237. Every sheet on a batch counts the open self lines stage by stage, over all files
+
+`2026-12-11` · METHOD · `#lore` `#review` · refs: Lore's e154.2; P25 §2; WHY§1214
+
+- Every sheet on a batch counts the open self lines stage by stage, by script, over all files, not only the
+  batch's. A self line that is word for word its stage's road ends where the cap needs the room (tracks.md §26's
+  rule).
+
+### 1238. A stage's `where` is not kept by the stages after it
+
+`2026-12-11` · FACT · `#lore` `#stages` · refs: Lore's e154.3; NPC §3.2; P25 §4
+
+- NPC §3.2 keeps `road`, `at`, `hears`, `state` and `approach` for the later stages, and the seed's keys since
+  WHY§1227; `where` is not kept, so a character who stays put needs it on every stage at which they talk.
+
+### 1239. `since()` reads file order, so a line that tells of something done with this Tarnished also takes its stage's flag
+
+`2026-12-11` · FACT · `#lore` `#stages` `#knowledge` · refs: Lore's e155.1; P25 §7; tracks.md §27; knowledge.cpp (`since`); engine b377f7d1
+
+- `since('x')` holds while the active stage is x or any stage after it in the file, whether or not x was ever
+  reached. Where a later stage can be reached past x, a line that tells of something done with this Tarnished at x
+  must take x's flag as well. Five lines had that guard already; Lore read all 95 uses in the built files and found
+  four more, each by the published account of its quest: the witch's counsellor's two (the half-wolf's word is an
+  optional talk, and the half-wolf is gaoled on every path), the half-wolf's service (the festival can be reached
+  without it) and one of the seamster's ends (his ends exclude one another, so that one is a `during`).
+- Ties on `since` stay as they are: they are knowledge, and claim no meeting. Roads that name the lady at the
+  later stages stay too, as the game's own talk says as much there on every path.
+
+### 1240. Every sheet asks of each `since` line whether each later stage can be reached past its stage
+
+`2026-12-11` · METHOD · `#lore` `#review` · refs: Lore's e155.2; P25 §7; WHY§1239
+
+- On every sheet each `since` line is asked of each later stage: can this stage be reached without that one? In
+  tracks.md, "from this stage on" means "once it has happened", and a line written so takes the stage's flag where
+  the answer is yes.
+
+### 1241. The voice in the hunter's body carries no race tag, and the guide's tie to the monks' watch opens at three stages
+
+`2026-12-11` · DECIDED · `#lore` `#stages` · refs: Lore's e155.3; K140 (a), (b); tracks.md §26; WHY§1234; engine b377f7d1
+
+- Tags say what a character is, and feed the lore it holds. The voice's profile has no ground and no kinds so that
+  nothing derives from the body, whose own row is the hunter's; so it has no race tag either.
+- The guide's tie to why the giants' flame is watched opens while the door is refused, at her own choice and at the
+  forge, as three `during`s in one list of which any one holds, not as a `since`: the forsaking comes after them in
+  the file and can be reached by one who never tried the door, and there that fire is not hers to raise.

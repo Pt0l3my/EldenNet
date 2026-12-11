@@ -3631,6 +3631,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     and Lore's P24 gives them to twelve stages of seven tracks where the persona's own would be wrong (engine
     76374891). Lore's reshaping for §18 and the voice's fields came the same day (tracks.md §26); batch 18 and the
     voice's file are next, with the guide's line for her last stage.
+    The ninth batch, §26, the same day (engine 7c30a620; WHY§1230 to WHY§1233): the witch and the guide take their tracks,
+    of thirteen and ten stages, with two knowledge files, twenty-three aliases at id 0, P21's values and P24's line for
+    the guide's last stage, waiting for Lore's sheet; a persona file now holds sixteen stages, where it held twelve.
+    Lore's sheet P25 (docs/lore 8f9e90e) passed the seventh and eighth batches the same day, with four changes, two
+    of them lines the cap dropped in play at stages the lint does not count (engine e3203d01; WHY§1235 to WHY§1238). The
+    tenth batch, the voice in the hunter's body, as a file of its own with one stage (engine 3b7b79ef; WHY§1234). Lore's
+    P25 §7 and e155 the same day: four lines that tell of something done with this Tarnished take their stage's flag,
+    as `since()` reads file order, and the guide's tie to the monks' watch opens at three stages (engine b377f7d1;
+    WHY§1239 to WHY§1241). Next: the lint's count by stage, Lore's sheet on the ninth and tenth batches, then the six
+    mid-game profiles.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
