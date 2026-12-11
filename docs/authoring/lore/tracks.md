@@ -2066,6 +2066,9 @@ perfect, since her own Fingers may be gone by the pledge. Checked on the page an
 is new, for `gone_ahead` (§20, Ranni), in the second reader's wording: it calls what she gives a gift, since its
 use is learnt only at the tower.
 
+Later (2026-12-11, sheet P26, the batch as built). §28 changes Melina's lines on herself and four roads, and
+Ranni's road after the shadow, her greetings by stage and one tie.
+
 ## 27. Batches 16 and 17 as built: what sheet P25 changes (2026-12-11)
 
 Hewg, Enia and Jar Bairn (§16) and Iji and Yura (§17) are built, and sheet P25 read them. What it changes here:
@@ -2097,3 +2100,87 @@ Hewg, Enia and Jar Bairn (§16) and Iji and Yura (§17) are built, and sheet P25
   Iji's `sent_by_wolf` and `in_service`, Blaidd's `sworn`, and Boc's `as_he_is`, which becomes
   `during('told_beautiful')`. A rule for every later draft: each "from this stage on" in the tables above means
   "once it has happened", and is built so.
+
+## 28. Batch 18 and the voice's file as built: what sheet P26 changes (2026-12-11)
+
+Ranni and Melina (§26) and the voice in the hunter's body are built, and sheet P26 read them with a second
+reader (batches 21 and 21b), who held every stage against the wiki's pages again. The pages showed more than
+the earlier readings had taken from them.
+
+### What the Engine session built differently from §26, and why (all taken)
+
+- The half-wolf's talk is a flag on a line, not a stage: it shows nothing of its own. Ranni has 13 stages, Melina
+  10; a file may hold 16.
+- `star_fallen` holds only while she is not asleep, and sets her awake again for the stages after it.
+- Steps that stand at their change and not at a meeting: the sleep, the treasure given, the body found, the
+  shadow destroyed.
+- Its own roads: Ranni `in_service`; Melina `accord`, `at_forge`, `forsaken`; and a last stage `burnt` for §20's
+  line "The fire", with talk refused.
+- The voice has one stage and no race tag. Melina's tie to the fire monks' watch opens during `door_refused`,
+  `own_choice` and `at_forge` only.
+
+### Melina: three talks, where §26 had two
+
+Her page has an early talk about herself, chosen by the player at a grace before the first castle; the
+plateau's; and the one after the voice in the mountains. §26's line "what she told" put the early talk's matter
+on the plateau, and its `own_choice` road held a promise she makes elsewhere.
+
+| What | Level | Open | Text | Words |
+|---|---|---|---|---|
+| her story, if asked | 1 | from `accord` until the plateau talk | "If this Tarnished asks about you, you say that you are looking for a task your mother gave you inside the Erdtree, ages past, and for why you remain in the world, burnt and with no body. You do not say who she was." | 44 |
+| what she told (replaces §26's) | 2 | once the plateau talk is had | "You have told this Tarnished that the Erdtree's foot is where you were born and your mother set you your task, and that you have yet to learn why you live on, burnt and without a body. You do not say who she was." | 44 |
+
+| Stage | Road |
+|---|---|
+| `at_grace` | "You have come unasked to a Tarnished resting at grace, offering an accord: strength from their runes, for passage to the Erdtree's foot." |
+| `hold_shown` | "You travel with this Tarnished towards the Erdtree, and come to them when they rest at grace. You have brought them to the Roundtable Hold." |
+| `own_choice` | "What the giants' fire needs, you will provide. You have told this Tarnished that your mother set you on this road, but you walk it now by your own choice." |
+
+| Stage | The line for the player (replaces §20's) |
+|---|---|
+| `plateau_told` | On the plateau she said that she had been born at the foot of the Erdtree, where her mother set her task, and that she had yet to learn why she lived on, burnt and without a body of her own. |
+| `own_choice` | After the Tarnished had heard the voice in the mountains, she said that she went on by her own choice, whatever her mother had meant for her. |
+
+- The Hold's `self` line ends: the stage's road says it, and the room goes to her story.
+- Open together: `accord` 80, `hold_shown` 80, `plateau_told` 80, `parted` to `own_choice` 79, `at_forge` 75,
+  `forsaken` 71.
+- The first road loses "near the gate" (she comes at any of several graces) and the steed (given after the
+  bargain is taken, not offered with it).
+- `where` for `hold_shown`, `plateau_told`, `own_choice` and `forsaken`: "beside this Tarnished, at grace".
+- **Owed to the cap:** after the finger reader's talk of the burning she tells the Tarnished to give no thought
+  to what the fire must be fed. No line holds it at `door_refused`: there is no room there. Her road holds it
+  from `own_choice`, and the forge's line after that.
+
+### Ranni: after the shadow, after the ring, and her greetings
+
+- **The shadow destroyed.** By her page she thanks the Tarnished, gives a key, says farewell and leaves the doll.
+  §26's road had her still travelling. `shadow_dead`'s road: "This Tarnished destroyed the shadow that waited
+  under the earth. You thanked them, gave them a key, and left the doll to go on alone." No `where`: she is not
+  met again until the ring.
+- **Her talks as the doll cannot come late.** Both are at graces before the shadow, and after it she is gone.
+  §26's "or `shadow_dead`'s if the talk comes late" falls away.
+- **After the ring** she is spoken to only through the small doll, at the top of her tower. `pledged`'s `where`:
+  "at the top of your tower, speaking through the small doll".
+- `past_told`'s `where`: "under the earth, with this Tarnished".
+- **The stilled stars** open with the star's fall itself, `since('star_fallen') && world('star_fallen')`: the
+  draught can be given before the general falls, and `drugged` comes after `star_fallen` in the file.
+- **Greetings by stage** (`greet`; her beckonings stay):
+
+| Stage | Lines |
+|---|---|
+| `sent_away` | "Thy errand is done here, Tarnished." / "Thou hast my answer." / "Still here, Tarnished?" |
+| `in_service` (kept at `star_fallen`) | "Thou hast come, then." / "Ah. Tarnished." / "Well met, Tarnished." |
+| `drugged` | "I have no word for thee." / "Thou art not welcome here." / "Leave my tower, Tarnished." |
+| `doll` (kept at `past_told`) | "Well? Speak." / "What now, Tarnished?" / "Be brief." |
+| `pledged` | "Thou art welcome, always." / "Ah. It is good to see thee." / "Thou hast come, then." |
+
+  As the doll she answers only once spoken to several times, and is annoyed to be found out; the set is right
+  from her first answer.
+
+### The voice
+
+His `self` line says "the man whose body this is" where §17's said "the hunter": the same change his profile
+had in §26, for the same reason. "You are not the man whose body this is: he died, and gave it up to you. Your
+name is Shabriri. You urge this Tarnished to seek the Three Fingers beneath the capital, take the flame of frenzy
+from them, and be its lord."
+

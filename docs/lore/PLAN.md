@@ -1743,6 +1743,16 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   `back_trading`, a miss of P23), each mended by ending the `self` line that repeats its road. A greeting by
   stage for Hewg, and `where` for six stages of Iji and Yura. The count by stage is part of every sheet from now.
 
-**Next:** the last batch of stage tracks as the Engine session sends it (tracks §26: Ranni and Melina, and the
-voice's file); the main road's entries mapped to the Engine session's boss ids as play or research gives them.
-**Waiting on:** the Engine session, for the boss ids and batch 18.
+- **Sheet P25 §7:** `since` reads the file's order, not what happened. All 95 uses read; four lines gain their
+  stage's own flag (Iji twice, Blaidd, Boc). Every later sheet asks it of each `since`.
+
+- **Sheet P26** (`reviews/`): Ranni, Melina and the voice in the hunter's body as built, the last of the stage
+  tracks: 34 characters now have one. Read with a second reader against the wiki's pages (batches 21, 21b).
+  Melina's page has three talks about herself where the lines had two: an early line of her story is new, the
+  plateau's is rewritten, and one road held a promise she makes elsewhere. Ranni leaves the doll when the shadow
+  falls, and is met after the ring only through the doll in her tower; greetings for five of her stages. The
+  voice's line no longer says whose body it was. Texts in tracks §28.
+
+**Next:** P26 as applied, when the Engine session sends it; the six mid-game profile drafts; the main road's
+entries mapped to the Engine session's boss ids as play or research gives them. **Waiting on:** the Engine
+session, for all three.
