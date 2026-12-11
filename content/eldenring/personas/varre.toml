@@ -143,7 +143,7 @@ journey = "He praised the Tarnished for reaching the castle, spoke slightingly o
 [[stages]]                          # after the Hold in file order: once a rune is held he speaks of the audience,
 id = "after_rune"                   # whether or not the Hold came first (P12)
 when = "flag('varre.great_rune')"   # +11 (SPECULATION: which flag drives it)
-road = "This one now bears a Great Rune, and you have sent them to the Roundtable Hold to seek an audience with the Two Fingers."
+road = "This one now bears a Great Rune. You are ready to praise them for it, and to send them to the Roundtable Hold for an audience with the Two Fingers."
 where = "where the Tarnished first come into the land"
 mood = "keen, taking their measure"
 journey_title = "Sent to the Fingers"

@@ -56,14 +56,15 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 6);
-  // The two fixtures', between the twenty-six shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
-  // pilot's, the Lantern-Keeper's, and Hyetta's since S14.1.c's third batch).
+  // The two fixtures', between the twenty-seven shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // pilot's, the Lantern-Keeper's, and Hyetta's and Thops' since S14.1.c's third and fourth batches).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
   CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "edgar", "enia", "fia",
                                           "gideon_ofnir", "gostoc", "hewg", "hyetta", "irina", "kale", "kenneth_haight",
                                           "lantern_keeper", "melina", "nepheli_loux", "patches", "ranni", "roderika",
-                                          "rogier", "sellen", "test_stake", "test_tollwarden", "varre", "yura"});
+                                          "rogier", "sellen", "test_stake", "test_tollwarden", "thops", "varre",
+                                          "yura"});
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -410,9 +411,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // The road of the dead and the Hold's four (S14.1.c's second batch) the same way, each self line opened by its own
   // track.
   // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13. The third
-  // batch (the castle and the headland's four, and the blind traveller) waits for its own.
+  // batch (the castle and the headland's four, and the blind traveller) and the fourth (the academy's two) wait for
+  // their own.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
-                          "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta"}) {
+                          "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
+                          "thops"}) {
     const NpcKnowledge& n = file(npc);
     const std::string_view v(npc);
     const bool first = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
@@ -447,7 +450,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   for (const char* npc : {"yura", "bernahl"}) {
     links_alone(npc, "P3-castle-and-headland");
   }
-  for (const char* npc : {"melina", "ranni", "sellen", "hewg", "enia"}) {
+  for (const char* npc : {"melina", "ranni", "hewg", "enia"}) {
     links_alone(npc, "P5-the-second-nine");
   }
   // Boc's first file (P1): his craft always; his own road from his track (S14.1.c), each self line opened by one of

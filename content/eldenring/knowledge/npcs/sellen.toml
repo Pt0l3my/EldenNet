@@ -1,0 +1,51 @@
+# # Sellen's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her
+# track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §13 and §21), in our own words. The lore she
+# holds is derived from her persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the batch.
+schema = 1
+npc    = "sellen"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, her own road (tracks.md §13): each opened by a stage of her persona's track ----
+
+# The first master found (level 2): only what stays true once the second is sent for.
+[[segment]]
+id      = "first_master"
+block   = "self"
+when    = ["during('first_master')"]
+spoiler = 2
+lexicon = ["Caelid"]
+text    = "This Tarnished has found the first of your old masters, on the volcano. The second was sealed away in Caelid."
+
+# Her true body (level 2; rule 6): the sending opens here, at her asking (§21).
+[[segment]]
+id      = "true_body"
+block   = "self"
+when    = ["during('true_body')"]
+spoiler = 2
+lexicon = ["Limgrave", "Weeping", "Peninsula"]
+text    = "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall on the Weeping Peninsula, and cannot be freed. You have asked this Tarnished to come to it."
+
+# A new body (level 2): what the Tarnished sees there, not whose cellar it is.
+[[segment]]
+id      = "new_body"
+block   = "self"
+when    = ["during('new_body')"]
+spoiler = 2
+text    = "You live again in a new body, a puppet's, in a hidden cellar behind the royal manor of the lake country."
+
+# The academy taken (level 2; rule 6): her aim opens here and nowhere earlier.
+[[segment]]
+id      = "took_academy"
+block   = "self"
+when    = ["during('took_academy')"]
+spoiler = 2
+text    = "You have come back to the academy to take it. The hunter who came to stop you is dead, and you stand in its great library, where its queen sat."
+
+# What she became (level 3): the end of her road.
+[[segment]]
+id      = "ruined"
+block   = "self"
+when    = ["since('ruined')"]
+spoiler = 3
+text    = "Your reaching went wrong. You are no longer a woman but a mass of sorcerers' heads grown together, at the side of the library. You can still teach."

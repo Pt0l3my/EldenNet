@@ -1221,3 +1221,73 @@ src = ["tracks.md §12"]
 verified = false
 spoiler = 3
 note = "The blind traveller once the flame is taken."
+
+[[flag]]
+alias = "sellen.first_master_told"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 2
+note = "The exiled sorceress told that the first of her old masters is found."
+
+[[flag]]
+alias = "sellen.at_body"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 2
+note = "The exiled sorceress asking the Tarnished to come to her true body."
+
+[[flag]]
+alias = "sellen.stone_given"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 2
+note = "The exiled sorceress's glintstone in the Tarnished's keeping."
+
+[[flag]]
+alias = "sellen.in_puppet"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 2
+note = "The exiled sorceress living again in a puppet's body."
+
+[[flag]]
+alias = "sellen.took_academy"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 2
+note = "The exiled sorceress in the academy's library, its hunter dead."
+
+[[flag]]
+alias = "sellen.changed"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 3
+note = "The exiled sorceress changed once her reaching went wrong."
+
+[[flag]]
+alias = "thops.key_given"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 1
+note = "The shut-out scholar given a key to the academy."
