@@ -56,7 +56,7 @@ def main():
     # The fixtures: no error, no warning; the golden agrees.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("123 entries, 36 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    need("123 entries, 37 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
     only = ["--npc", "test_stake", "--npc", "test_tollwarden"]
@@ -65,7 +65,7 @@ def main():
 
     # The shipped content: no error; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
-    need(code == 0 and "117 entries, 35 NPC files, 11 states: 0 errors, 0 warnings" in out,
+    need(code == 0 and "117 entries, 36 NPC files, 11 states: 0 errors, 0 warnings" in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
     shipped_golden = os.path.join(a.root, "tests", "knowledge", "golden", "unlock.txt")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
@@ -74,12 +74,12 @@ def main():
     # A release refuses a review that is still to come (KN10). Every shipped entry and NPC file carries a review by
     # its sheet's name (docs/lore/reviews): the owner's of 2026-12-04 to B6, and Lore's from B7 on, as the owner
     # delegated that day, S14.1.c's stage tracks on P11 to P13 and P15 to P17 among them, and the great foes' file
-    # on P20, the sixth batch (tracks.md §15) on P23, and the seventh and eighth (§16, §17) on P25; but the two NPC
-    # files of S14.1.c's ninth batch (tracks.md §26) wait for Lore's sheet. When it is answered this expects none;
-    # test_units_lint.cpp holds the refusal itself.
+    # on P20, the sixth batch (tracks.md §15) on P23, and the seventh and eighth (§16, §17) on P25; but the three NPC
+    # files of S14.1.c's ninth and tenth batches (tracks.md §26) wait for Lore's sheet. When it is answered this
+    # expects none; test_units_lint.cpp holds the refusal itself.
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    batch = ("npcs/melina.toml", "npcs/ranni.toml")
-    need(code == 1 and len(waits) == 2 and "2 errors" in out and all(any(k in line for k in batch) for line in waits),
+    batch = ("npcs/melina.toml", "npcs/ranni.toml", "npcs/shabriri.toml")
+    need(code == 1 and len(waits) == 3 and "3 errors" in out and all(any(k in line for k in batch) for line in waits),
          "lint --knowledge --release, the shipped content: exit %d" % code)
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
@@ -106,7 +106,7 @@ def main():
     # update keeps the form; a changed file, a file no character has and a character with no file all show as a diff.
     with open(shipped_golden, encoding="utf-8") as f:
         index = [line.rstrip("\n") for line in f if line.startswith("@ ")]
-    need("@ unlock/kale.txt" in index and len(index) == 35, "the shipped golden: an index of thirty-five files")
+    need("@ unlock/kale.txt" in index and len(index) == 36, "the shipped golden: an index of thirty-six files")
     need(all(os.path.isfile(os.path.join(os.path.dirname(shipped_golden), line[2:])) for line in index),
          "the shipped golden: a file the index names is missing")
     per = os.path.join(a.work, "per", "unlock.txt")

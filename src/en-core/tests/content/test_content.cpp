@@ -82,7 +82,7 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
-  REQUIRE(pack->rows.size() == 35);  // Kalé, thirty-three unbound drafts (S14.1.b) and the test persona
+  REQUIRE(pack->rows.size() == 36);  // Kalé, thirty-four unbound drafts (S14.1.b) and the test persona
   const PersonaRow* keeper = pack->row("lantern_keeper");
   REQUIRE(keeper != nullptr);
   CHECK(keeper->test_only);
@@ -249,6 +249,12 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
                                                   "past_told", "shadow_dead", "pledged"});
   CHECK(ids("melina") == std::vector<std::string>{"at_grace", "accord", "hold_shown", "plateau_told", "parted",
                                                    "door_refused", "own_choice", "at_forge", "forsaken", "burnt"});
+  // The voice in the hunter's body (tracks.md §26): a file of its own, of one stage, the hunter's talk code as
+  // metadata only (WHY§1234).
+  CHECK(ids("shabriri") == std::vector<std::string>{"taken"});
+  REQUIRE(pack->row("shabriri") != nullptr);
+  CHECK(pack->row("shabriri")->talk_code == pack->row("yura")->talk_code);
+  CHECK(pack->row("shabriri")->npc_params.empty());
   CHECK(pack->persona("alexander")->title == "Iron Fist");
   CHECK(pack->persona("varre")->title == "White Mask");
   CHECK(pack->persona("blaidd")->title.empty());
@@ -299,6 +305,7 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
       {"enia", {{"race", "human"}, {"faction", "two_fingers"}}},
       {"gideon_ofnir", {{"race", "human"}, {"faction", "roundtable"}}},
       {"corhyn", {{"race", "human"}, {"faction", "golden_order"}}},
+      {"shabriri", Tags{}},  // §26 gives none
   };
   for (const auto& [id, want] : tags) {
     CAPTURE(id);

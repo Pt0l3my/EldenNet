@@ -56,16 +56,18 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 6);
-  // The two fixtures', between the thirty-four shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // The two fixtures', between the thirty-five shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
   // pilot's, the Lantern-Keeper's, and Hyetta's, Thops', Rya's, Diallos', Boggart's, Gowry's, Millicent's, the jars'
-  // child's and the royal house's smith's since S14.1.c's third to eighth batches).
+  // child's and the royal house's smith's since S14.1.c's third to eighth batches, and the voice's in the hunter's body
+  // since the tenth).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
   CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d", "diallos",
                                           "edgar", "enia", "fia", "gideon_ofnir", "gostoc", "gowry", "hewg", "hyetta",
                                           "iji", "irina", "jar_bairn", "kale", "kenneth_haight", "lantern_keeper",
                                           "melina", "millicent", "nepheli_loux", "patches", "ranni", "roderika", "rogier",
-                                          "rya", "sellen", "test_stake", "test_tollwarden", "thops", "varre", "yura"});
+                                          "rya", "sellen", "shabriri", "test_stake", "test_tollwarden", "thops", "varre",
+                                          "yura"});
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -378,16 +380,17 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
-  // Thirty-five files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
+  // Thirty-six files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
-  // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2).
+  // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch
+  // the voice's in the hunter's body, a file of its own (WHY§1234).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : k->knowledge_files().npcs) names.push_back(n.npc);
   CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d", "diallos",
                                           "edgar", "enia", "fia", "gideon_ofnir", "gostoc", "gowry", "hewg", "hyetta",
                                           "iji", "irina", "jar_bairn", "kale", "kenneth_haight", "lantern_keeper",
                                           "melina", "millicent", "miriel", "nepheli_loux", "patches", "ranni", "roderika",
-                                          "rogier", "rya", "sellen", "thops", "varre", "yura"});
+                                          "rogier", "rya", "sellen", "shabriri", "thops", "varre", "yura"});
   const auto file = [&](std::string_view npc) -> const NpcKnowledge& {
     const auto& all = k->knowledge_files().npcs;
     const auto it = std::find_if(all.begin(), all.end(), [&](const NpcKnowledge& n) { return n.npc == npc; });
@@ -405,11 +408,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // batch (the castle and the headland's four, and the blind traveller) on P15, and the fourth (the academy's two) on
   // P16, the fifth (the Manor's three) on P17, the sixth (the lake's cook and the rot country's two) on P23, and the
   // seventh (the smith, the reader and the jars' child) and the eighth (the royal house's smith and the hunter) on
-  // P25. The ninth (the witch and the guide) waits for its own.
+  // P25. The ninth (the witch and the guide) and the tenth (the voice in the hunter's body) wait for theirs.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
                           "thops", "rya", "diallos", "bernahl", "boggart", "gowry", "millicent", "hewg", "enia",
-                          "jar_bairn", "iji", "yura", "melina", "ranni"}) {
+                          "jar_bairn", "iji", "yura", "melina", "ranni", "shabriri"}) {
     const NpcKnowledge& n = file(npc);
     const std::string_view v(npc);
     const bool first = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";

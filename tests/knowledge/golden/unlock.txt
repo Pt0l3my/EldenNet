@@ -33,6 +33,7 @@
 @ unlock/rogier.txt
 @ unlock/rya.txt
 @ unlock/sellen.txt
+@ unlock/shabriri.txt
 @ unlock/thops.txt
 @ unlock/varre.txt
 @ unlock/yura.txt

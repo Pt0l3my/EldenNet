@@ -71,6 +71,13 @@ npc_params = []
 enabled = true
 
 [[persona]]
+id = "shabriri"
+file = "personas/shabriri.toml"
+talk_code = 318                           # metadata only, the hunter's, whose body this is (ER04 §1; WHY§1222)
+npc_params = []
+enabled = true
+
+[[persona]]
 id = "roderika"
 file = "personas/roderika.toml"
 talk_code = 320                           # metadata only; never used to resolve (ER04 §1)
