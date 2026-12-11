@@ -318,8 +318,9 @@ falls, or their rewards are gone until the next journey.
 - Later (2026-12-11, her page read again ahead of the Manor's batch): the house can be joined without ever
   speaking to her by the lake, so her first meeting can fall at the Manor (the thief then never speaks). On the
   hint, the page disagrees with itself: its list of her talk puts the talk of strange sounds in the house after
-  the first request, and her serpent's greeting after the second, while its walkthrough has her change rooms and
-  shape after the first. Either way the hint comes before the shape, which is all the stage lines rest on.
+  the first request, and her serpent's greeting after the second, while its walkthrough (the reading F13 took)
+  has her change rooms and shape after the first and speak of the sounds after the second. So which of the two
+  comes first, the hint or the shape, is not settled by the page: owed to play (sheet P17).
 
 ### tanith
 - Wiki page: https://eldenring.wiki.fextralife.com/Tanith
