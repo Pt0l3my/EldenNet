@@ -13,7 +13,7 @@ review  = "P25-batches-sixteen-and-seventeen"
 [[segment]]
 id      = "sent_by_wolf"
 block   = "self"
-when    = ["since('sent_by_wolf')"]
+when    = ["since('sent_by_wolf') && flag('iji.sent_by_wolf')"]  # P25 §7: the wolf's word is an optional talk
 spoiler = 1
 text    = "The half-wolf Blaidd sent this Tarnished to you, and for his sake you have more to sell them."
 
@@ -21,7 +21,7 @@ text    = "The half-wolf Blaidd sent this Tarnished to you, and for his sake you
 [[segment]]
 id      = "in_service"
 block   = "self"
-when    = ["since('in_service')"]
+when    = ["since('in_service') && flag('iji.in_service')"]      # P25 §7: the half-wolf is gaoled on any path
 spoiler = 2
 text    = "This Tarnished has entered your lady's service, and you no longer hide from them that you are her war counsellor, one of her three."
 

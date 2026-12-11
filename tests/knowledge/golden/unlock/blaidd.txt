@@ -781,9 +781,6 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The red general who held the eastern wastes has fallen at last.
 + news - fact s2 text star
     A star came down when the general fell, and with that your lady's errand could move at last.
-+ self - - s2 text sworn
-    You are the sworn blade of the lady of the lake country's house, and this Tarnished has entered her service too. You
-    call her your lady, and give her name to no one she has not received.
 + self - - s2 text way_open
     The general has fallen and a star with him, and the way into the hidden city lies open. You are going there on your
     lady's business.
