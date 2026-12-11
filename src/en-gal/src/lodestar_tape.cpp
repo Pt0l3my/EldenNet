@@ -752,6 +752,13 @@ struct TapeSeek::Impl {
     t.spared.clear();
   }
 
+  // Whether one target's reading may stand for another's at the same address: only where it reads as much, follows
+  // as far, and is read as often. (The thirty-first round: an older root of 0x800 read the character at hand first,
+  // and the slot's own root of 8 KiB was its alias for as long as the prompt showed.)
+  [[nodiscard]] bool stands_for(const Target& other, const Target& t) const {
+    return other.span >= t.span && other.depth >= t.depth && (always(other) || !always(t));
+  }
+
   void visit(const proto::GameThread& gt, GuardedReader& reader, std::uint16_t k, std::uint64_t address) {
     targets[k].seen_look = tick;
     if (address == 0) {
@@ -760,7 +767,7 @@ struct TapeSeek::Impl {
     }
     if (const auto other = read_at.find(address);
         other != read_at.end() && other->second != k && targets[other->second].at == address &&
-        targets[other->second].got != 0) {
+        targets[other->second].got != 0 && stands_for(targets[other->second], targets[k])) {
       if (targets[k].at != address) {
         std::fill(targets[k].prev.begin(), targets[k].prev.end(), std::byte{0});
         targets[k].runs.clear();
@@ -837,6 +844,32 @@ struct TapeSeek::Impl {
       }
       return;
     }
+    // Where the target is, told before the rule runs (the thirty-first round; Engine's K115, 1b). The rule spares a
+    // word that points into a page the tape's records hold a target on, and the checker reads the records in
+    // order: the address record first, the spared words after. So the hold moves first here too: a word that
+    // points into the page the target held BEFORE it moved is not spared on a hold the records have dropped.
+    {
+      Target& t = targets[k];
+      t.fails = 0;
+      if (t.at != address) {
+        ++t.moves;
+        t.move_heat += kMoveUp;
+        std::fill(t.prev.begin(), t.prev.end(), std::byte{0});
+        t.runs.clear();
+        t.spared.clear();
+        // A near slot's character is another whenever the nearest change: that is no restlessness.
+        const bool wanders = o.roots[t.root].kind == kNearOne || o.roots[t.root].kind == kNearPart;
+        if (!t.restless && !wanders && (t.moves > kRestless || t.move_heat >= kMoveHot)) {
+          t.restless = true;
+          ++f.restless;
+          out.u8(kRestlessNow);
+          out.u16(k);
+        }
+      } else if (t.move_heat != 0) {
+        --t.move_heat;
+      }
+      at_record(k, address, got, kNone);
+    }
     const bool sparing = o.spare_pointers || (targets[k].parent == kNone && !keeps_of[targets[k].root].empty());
     if (sparing) {
       spare.fields = targets[k].parent == kNone ? std::span<const Keep>(keeps_of[targets[k].root])
@@ -861,25 +894,6 @@ struct TapeSeek::Impl {
     f.accounts = static_cast<std::uint32_t>(accounts.n);
     {
       Target& t = targets[k];
-      t.fails = 0;
-      if (t.at != address) {
-        ++t.moves;
-        t.move_heat += kMoveUp;
-        std::fill(t.prev.begin(), t.prev.end(), std::byte{0});
-        t.runs.clear();
-        t.spared.clear();
-        // A near slot's character is another whenever the nearest change: that is no restlessness.
-        const bool wanders = o.roots[t.root].kind == kNearOne || o.roots[t.root].kind == kNearPart;
-        if (!t.restless && !wanders && (t.moves > kRestless || t.move_heat >= kMoveHot)) {
-          t.restless = true;
-          ++f.restless;
-          out.u8(kRestlessNow);
-          out.u16(k);
-        }
-      } else if (t.move_heat != 0) {
-        --t.move_heat;
-      }
-      at_record(k, address, got, kNone);
       t.raw_hash = hash;
       // A word that could not be asked about in this look: the copy is taken up again at its next reading.
       t.raw_epoch = sparing && spare.waits ? kNoEpoch : epoch;

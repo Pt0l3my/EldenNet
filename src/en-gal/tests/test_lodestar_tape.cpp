@@ -67,6 +67,16 @@ struct Replay {
   bool ended = false, bad = false;
   std::uint32_t why = 0;
   std::size_t lean_at = 0;  // the looks so far when the tape went lean (0: never)
+  // The checker's page rule, kept as the checker keeps it: the pages the records hold a target on, moved at each
+  // address record, and the spared words that pointed outside the image into a page held by none when they were told.
+  std::map<std::uint64_t, int> held;
+  std::size_t spared_unheld = 0;
+  void hold(std::uint64_t at, std::uint32_t got, int by) {
+    if (at == 0 || got == 0) return;
+    for (std::uint64_t page = at >> 12; page <= (at + got - 1) >> 12; ++page) {
+      if ((held[page] += by) <= 0) held.erase(page);
+    }
+  }
 
   explicit Replay(std::span<const std::byte> tape) {
     std::size_t i = 0;
@@ -144,9 +154,11 @@ struct Replay {
             ++t.moves;
           }
           ++t.ats;
+          hold(t.at, t.got, -1);
           t.at = at;
           t.got = got;
           t.alias = alias;
+          hold(t.at, t.got, 1);
           break;
         }
         case Tape::kChanges: {
@@ -252,6 +264,13 @@ struct Replay {
           if (k >= targets.size()) {
             bad = true;
           } else {
+            for (const std::uint16_t w : words) {
+              const Target& told = targets[k];
+              if (static_cast<std::size_t>(w) * 2 + 1 >= told.fields.size()) continue;
+              const std::uint64_t value = told.fields[w * 2] | (std::uint64_t{told.fields[w * 2 + 1]} << 32);
+              const bool in_image = value >= image_base && value < image_base + image_size;
+              if (!in_image && !held.contains(value >> 12)) ++spared_unheld;
+            }
             targets[k].spared = words;
             targets[k].spared_told.push_back(std::move(words));
           }
@@ -1617,4 +1636,83 @@ TEST_CASE("in game: in a region whose number reads as text a word is spared only
   CHECK(r.child(0, 0x108 / 8) == r.targets.size());  // never followed
   REQUIRE(r.child(0, 0x200 / 8) < r.targets.size());
   CHECK(r.targets[r.child(0, 0x200 / 8)].fields[0x20 / 4] == 5);
+}
+
+TEST_CASE("in game: a target that moves is not spared a word that points into the page it held before the move "
+          "(the thirty-first round's refusal)") {
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t save = w.mem.alloc(0x100), sheet = w.mem.alloc(0x200);
+  const std::u16string name = u"Wanderer";
+  w.mem.put<std::uint64_t>(w.at("st_save_data"), save);
+  w.mem.put<std::uint64_t>(save + 0x10, sheet);
+  w.mem.put_utf16(sheet + 0x9C, name);
+  // Two places for one object, on two pages of the region 0x41, and nothing else of the tape's on either page.
+  const std::uint64_t first = 0x0000'0041'0000'1000ull, second = 0x0000'0041'0000'9000ull;
+  w.mem.map(first, std::vector<std::byte>(0x1000));
+  w.mem.map(second, std::vector<std::byte>(0x1000));
+  const char16_t east[] = {0x4E00, 0x4E01, 0x4E02, 0x4E03};
+  for (const std::uint64_t at : {first, second}) {
+    for (std::size_t i = 0; i < 4; ++i) w.mem.put<std::uint16_t>(at + 0x300 + i * 2, east[i]);
+    w.mem.put<std::uint32_t>(at + 0x20, 7);
+  }
+  // In its first place the word after the run points into the object's own page: held, by the object itself.
+  w.mem.put<std::uint64_t>(first + 0x308, first + 0x80);
+  // In its second place the same word still points into the first page, which the tape holds nothing on by then.
+  w.mem.put<std::uint64_t>(second + 0x308, first + 0x80);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), first);
+  Tape::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.save_slot = rva(w.at("st_save_data"));
+  o.sheet_word = 0x10;
+  o.name_at = 0x9C;
+  o.name_units = 16;
+  o.roots = {{Tape::kStatic, 1010, rva(w.at("st_menus")), 0, 0, 0x400, 0, 0, Tape::kHotAlways}};
+  o.spare_pointers = true;
+  o.first_span = 1;
+  o.last_span = 2;
+  Tape seek(o);
+  GuardedReader reader(*w.sys, ReadBudget{4096, 8u << 20});
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 70'000'000;
+  std::vector<std::byte> tape;
+  const auto run = [&](int tenths) {
+    for (int i = 0; i < tenths; ++i) {
+      now += 100'000;
+      reader.begin_tick();
+      if (seek.due(now)) {
+        seek.step(gt, reader, now);
+        seek.took(900);
+      }
+      const std::vector<std::byte> more = seek.drain();
+      tape.insert(tape.end(), more.begin(), more.end());
+    }
+  };
+  seek.mark(now);
+  run(20);
+  {
+    // Where it stands first, the word is spared: the tape's records hold the object on that page.
+    const Replay r(tape);
+    REQUIRE_FALSE(r.bad);
+    REQUIRE(r.targets[0].spared.size() == 1);
+    CHECK(r.targets[0].spared[0] == 0x308 / 8);
+  }
+  w.mem.put<std::uint64_t>(w.at("st_menus"), second);  // the object moves
+  run(20);
+  seek.mark(now);
+  run(40);
+  const lodestar::TapeFound f = seek.found();
+  CHECK(f.done);
+  const Replay r(tape);
+  REQUIRE_FALSE(r.bad);
+  CHECK(r.targets[0].at == second);
+  // Told in the records' own order (the address first, the spared words after), no look of the tape has the word
+  // spared at the second place: a reader of the records finds no target held on the first page any more.
+  CHECK(r.targets[0].spared.empty());
+  CHECK(r.targets[0].fields[0x308 / 4] == 0);  // taken out with the run, as any word that is no pointer by the rule
+  CHECK(r.spared_unheld == 0);
+  CHECK(r.targets[0].fields[0x20 / 4] == 7);
 }
