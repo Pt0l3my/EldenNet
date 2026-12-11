@@ -220,6 +220,14 @@ means = "A slot whose object held a field that read one value in stands and anot
 needs = "world"
 required = false
 
+[[id]]
+n = 1025
+label = "handle_a"
+kind = "static"
+means = "A slot whose object held the handle of a summoned character while it stood, on the thirtieth round's tape, and of another character before: a lead for a character the game keeps at hand."
+needs = "world"
+required = false
+
 # ---- Functions ----
 
 [[id]]

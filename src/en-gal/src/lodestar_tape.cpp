@@ -448,8 +448,8 @@ struct TapeSeek::Impl {
     std::uint64_t parts_of = 0;    // the character whose parts these are (0: none read)
     std::uint32_t parts_tick = 0;  //   and the look that read them
   };
-  std::array<Slot, kNearSlots> slots{};
-  std::array<bool, kNearSlots> slot_parts{};                  // a root asks for a part of this slot's character
+  std::array<Slot, kSlots> slots{};                           // the near slots, then the character at hand's
+  std::array<bool, kSlots> slot_parts{};                  // a root asks for a part of this slot's character
   std::array<char16_t, kMaxName> name{};
   std::size_t name_n = 0;
   Accounts accounts;
@@ -490,7 +490,7 @@ struct TapeSeek::Impl {
       has_player = has_player || root.kind == kPlayer;
       root.span = std::clamp<std::uint32_t>(root.span & ~7u, kLeastSpan, kMaxSpan);
       if (root.kind == kNearOne || root.kind == kNearPart) {
-        root.part = std::min<std::uint32_t>(root.part, kNearSlots - 1);
+        root.part = std::min<std::uint32_t>(root.part, kSlots - 1);
         root.offset = std::min<std::uint32_t>(root.offset, kMaxParts - 1);
         slot_parts[root.part] = slot_parts[root.part] || root.kind == kNearPart;
       } else {
@@ -1163,14 +1163,16 @@ struct TapeSeek::Impl {
       out.u8(nears[i].flags);
     }
   }
-  // The near slots: the nearest characters by the list's distance. One that has a slot keeps it while it is still
-  // told and among the kNearSlots + kNearFirst nearest; the kNearFirst nearest always have one; a free slot takes
-  // the nearest that has none.
+  // The near slots: the nearest characters by the list's distance. A distance the list does not give (negative) is
+  // the nearest of all: the game leaves it out for the character at hand (the thirtieth round, where the NPC spoken
+  // to had none and so no slot; WHY§1160), and the list's own order has those first. One that has a slot keeps it
+  // while it is still told and among the kNearSlots + kNearFirst nearest; the kNearFirst nearest always have one; a
+  // free slot takes the nearest that has none.
   void seat() {
     std::array<std::uint16_t, kMaxNear> order{};
     std::size_t n = 0;
     for (std::size_t i = 0; i < near_n; ++i) {
-      if (nears[i].at != 0 && nears[i].handle != 0 && nears[i].distance >= 0.0f) order[n++] = static_cast<std::uint16_t>(i);
+      if (nears[i].at != 0 && nears[i].handle != 0) order[n++] = static_cast<std::uint16_t>(i);
     }
     std::stable_sort(order.begin(), order.begin() + static_cast<std::ptrdiff_t>(n),
                      [&](std::uint16_t a, std::uint16_t b) { return nears[a].distance < nears[b].distance; });
@@ -1413,10 +1415,26 @@ struct TapeSeek::Impl {
         }
       }
     }
+    // The character at hand: where the static's pointer leads now; while it reads zero, the one it led to last.
+    if (o.hand_rva != 0) {
+      Slot& hand = slots[kHandSlot];
+      std::array<std::byte, 8> raw{};
+      const std::uint64_t holder = slot_value(o.image, o.hand_rva);
+      if (holder != 0 && read(gt, reader, holder + (o.hand_offset & ~7u), raw)) {
+        const std::uint64_t at = word64(raw, 0);
+        if (plausible(at) && at != hand.at) {
+          hand = {};
+          hand.at = at;
+          ++f.hand_changes;
+        } else if (at == 0 && hand.at != 0) {
+          ++f.hand_held;
+        }
+      }
+    }
     // The near slots' characters' parts, where a root asks for one: the holder's words, as for the main player.
     // A character's parts stay where they are: the holder is read when the slot's character is another, and
     // again every kPartsEvery looks.
-    for (std::size_t slot = 0; slot < kNearSlots; ++slot) {
+    for (std::size_t slot = 0; slot < kSlots; ++slot) {
       Slot& one = slots[slot];
       if (!slot_parts[slot] || one.at == 0 || o.parts_at == 0) {
         one.part.fill(0);
@@ -1427,7 +1445,15 @@ struct TapeSeek::Impl {
       one.part.fill(0);
       one.parts_of = 0;
       std::array<std::byte, 8> raw{};
-      if (!read(gt, reader, one.at + o.parts_at, raw) || !plausible(word64(raw, 0))) continue;
+      if (!read(gt, reader, one.at + o.parts_at, raw) || !plausible(word64(raw, 0))) {
+        // The character at hand is kept on the word of a pointer read earlier: when its own memory is refused, it
+        // is let go (the game has unmade it), and the slot waits for the pointer's next character.
+        if (slot == kHandSlot) {
+          one = {};
+          ++f.hand_drops;
+        }
+        continue;
+      }
       std::array<std::byte, kMaxParts * 8> holder{};
       if (!read(gt, reader, word64(raw, 0), holder)) continue;
       for (std::size_t i = 0; i < kMaxParts; ++i) {

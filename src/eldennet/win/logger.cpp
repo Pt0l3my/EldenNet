@@ -42,6 +42,12 @@ constinit wchar_t g_ai_folder[MAX_PATH] = {};
 constinit bool g_probe_build = false;
 constinit std::atomic<int> g_level{static_cast<int>(en::shell::LogLevel::Info)};
 constinit std::atomic<bool> g_started{false};
+#if EN_PROBE
+// A read round has left (Shell::round_left): the log is closed for good, and a line logged after it is dropped and
+// counted, never written.
+constinit std::atomic<bool> g_closed{false};
+constinit std::atomic<std::uint64_t> g_dropped_closed{0};
+#endif
 constinit wchar_t g_file[MAX_PATH] = {};
 constinit wchar_t g_older[MAX_PATH] = {};
 
@@ -210,6 +216,23 @@ DWORD WINAPI writer_main(void*) noexcept {
         }
       }
       if (any && f != INVALID_HANDLE_VALUE) FlushFileBuffers(f);
+#if EN_PROBE
+      // The round has left and nothing waits in the ring: the handle is closed, the log is never opened again,
+      // and this thread only sleeps.
+      if (Shell* sh = shell(); !any && sh != nullptr && sh->round_left.load(std::memory_order_acquire)) {
+        g_closed.store(true, std::memory_order_release);
+        // (A line that came between the last look at the ring and the closing is counted with the dropped.)
+        while (en::shell::LogRing* r = ring()) {
+          if (!r->try_pop(e)) break;
+          g_dropped_closed.fetch_add(1, std::memory_order_relaxed);
+        }
+        if (f != INVALID_HANDLE_VALUE) {
+          FlushFileBuffers(f);
+          CloseHandle(f);
+        }
+        for (;;) Sleep(1000);
+      }
+#endif
       if (std::vector<en::shell::SettingsEdit>* edits = g_edits.exchange(nullptr, std::memory_order_acq_rel)) {
         write_settings(*edits);
         delete edits;
@@ -249,6 +272,12 @@ DWORD WINAPI writer_main(void*) noexcept {
 
 void log(const en::shell::Line& line, en::shell::LogLevel level) noexcept {
   if (static_cast<int>(level) > g_level.load(std::memory_order_relaxed)) return;
+#if EN_PROBE
+  if (g_closed.load(std::memory_order_acquire)) {
+    g_dropped_closed.fetch_add(1, std::memory_order_relaxed);
+    return;
+  }
+#endif
   if (en::shell::LogRing* r = ring()) (void)r->try_push(line.text(), since_ms(), level);
 }
 
@@ -301,7 +330,11 @@ bool take_profile_written(ProfileWritten& out) noexcept {
 
 std::uint64_t log_dropped() noexcept {
   en::shell::LogRing* r = g_ring.load(std::memory_order_acquire);
+#if EN_PROBE
+  return (r == nullptr ? 0 : r->dropped()) + g_dropped_closed.load(std::memory_order_relaxed);
+#else
   return r == nullptr ? 0 : r->dropped();
+#endif
 }
 
 bool start_logger(const std::wstring& folder) noexcept {

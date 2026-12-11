@@ -50,7 +50,8 @@ TEST_CASE("watch block: the read round's plan is appended, zero until the launch
   CHECK(kPlanVoice == 10);
   CHECK(kPlanTape == 11);
   CHECK(kPlanNarrow == 12);
-  CHECK(kPlanCount == 13);
+  CHECK(kPlanSpeaker == 13);
+  CHECK(kPlanCount == 14);
 }
 
 TEST_CASE("watch block: what the round gathered, two bits a mark, in the room the plan's word left") {
@@ -79,6 +80,9 @@ TEST_CASE("watch block: what the round gathered, two bits a mark, in the room th
   CHECK(kGatherMarks == 15);
   CHECK((with_gathered(0, kGatherMarks, 3) & kGatherReportFailed) == 0);
   CHECK(gathered_of(word | kGatherReportFailed, 1) == gathered_of(word, 1));
+  CHECK(kGatherLeft == 1u << 30);
+  CHECK((with_gathered(0, kGatherMarks, 3) & kGatherLeft) == 0);
+  CHECK(gathered_of(word | kGatherLeft, kGatherMarks) == gathered_of(word, kGatherMarks));
 }
 
 TEST_CASE("watch block: a module's file name is kept as ASCII, anything else '?', cut to fit") {

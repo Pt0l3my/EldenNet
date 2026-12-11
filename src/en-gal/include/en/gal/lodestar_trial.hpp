@@ -1169,7 +1169,7 @@ class TapeSeek {
   // kLateReserve of the targets are kept for what was not there at first.
   static constexpr std::size_t kMaxRoots = 512, kMaxTargets = 16384, kLateReserve = 4096, kMaxParts = 32,
                                kMaxNear = 128, kMaxListed = 8, kMaxName = 32, kMaxRuns = 256, kNearSlots = 4,
-                               kNearFirst = 2;
+                               kNearFirst = 2, kHandSlot = kNearSlots, kSlots = kNearSlots + 1;
   static constexpr std::uint32_t kSpans = 16, kMaxSpan = 0x4000, kLeastSpan = 0x40, kChildSpan = 0x800, kNoise = 200,
                                  kRestless = 40, kPutOffAfter = 3, kPutOffLooks = 50, kSchema = 2;
   // The thirtieth round's (Engine's ruling K81, WHY§1146). A word that the text rule would take out is spared where
@@ -1212,6 +1212,8 @@ class TapeSeek {
   // slot `part` (the nearest characters the round told of, each kept in its slot while it stays among the nearer);
   // kNearPart: that character's part at the place `offset` (in words) of its holder of parts. kPartBehind: what
   // the pointer at `offset` in the main player's part `part` leads to.
+  // The thirty-first round's: the slot kHandSlot, after the near slots, is the character at hand (Options::hand_rva):
+  // the one a talk is offered with, held through the talk. kNearOne and kNearPart name it by `part` as any slot.
   enum : std::uint32_t {
     kStatic = 0, kPlayer = 1, kPart = 2, kStretch = 3, kBehind = 4, kNearOne = 5, kNearPart = 6, kPartBehind = 7,
   };
@@ -1272,6 +1274,11 @@ class TapeSeek {
     bool pay_always = false;              // the readings made at every look are paid from look_us too
     std::vector<Keep> keep;               // the fields that the layout names as numbers or pointers (ruling b, ii)
     bool spare_pointers = false;          // ruling b, i
+    // The character at hand (the thirty-first round; WHY§1157): the pointer at `hand_offset` in the object of the
+    // static `hand_rva` leads to the character the game offers a talk with, and reads zero during the talk. The
+    // slot kHandSlot is that character, kept while the pointer reads zero, until it leads to another or the
+    // character's own memory is refused. 0: no such slot.
+    std::uint32_t hand_rva = 0, hand_offset = 0;
     // The caller's clock, for what the copies and the text rule cost (null: not measured).
     std::uint64_t (*clock)(void*) = nullptr;
     void* clock_self = nullptr;

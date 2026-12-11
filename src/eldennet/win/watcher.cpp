@@ -16,6 +16,9 @@ DWORD WINAPI watcher_main(void* param) noexcept {
     Shell& s = *static_cast<Shell*>(param);
     for (;;) {
       Sleep(kPeriodMs);
+#if EN_PROBE
+      if (s.round_left.load(std::memory_order_acquire)) continue;  // the round has left: nothing more is looked at
+#endif
       bool anticheat = false;
       bool ersc = false;
       for (const std::wstring& m : module_names()) {

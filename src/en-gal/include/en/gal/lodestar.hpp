@@ -1392,6 +1392,9 @@ struct TapeFound {
   std::uint64_t scrub_us = 0;
   std::uint64_t always_readings = 0;  // readings made because their root is read at every look
   std::uint32_t slot_changes = 0;   // times a near slot took another character
+  std::uint32_t hand_changes = 0;   // times the slot of the character at hand took another character
+  std::uint32_t hand_drops = 0;     // times it let its character go because that character's memory was refused
+  std::uint64_t hand_held = 0;      // looks in which it kept its character while the pointer read zero
 };
 
 // The player's summoned spirits through the layout (the twenty-eighth round), frame by frame of the reader: by the
@@ -1439,6 +1442,16 @@ struct CostFound {
   // The searches' copies (the thirtieth round; WHY§1147): how many were asked for, and what the two halves of a
   // copy took, all together and at the most: the asking (what Windows says of the pages), and the copy itself.
   std::uint64_t asked = 0, ask_us = 0, copy_us = 0, ask_most_us = 0, copy_most_us = 0;
+  // The thirty-first round (WHY§1163, rulings 1 and 3). The asking, counted apart: the questions put to Windows,
+  // the copies that an answer of the same step served, those that an answer of an earlier step served (the trial:
+  // for a second at most), and the copies that failed after such an older answer. The tape's thread and operator
+  // new: the looks counted once the tape was warm, the calls in them, and the looks with a call. And the leaving:
+  // whether the round left when the game's window went, and the milliseconds from the window's going to this
+  // report.
+  std::uint64_t questions = 0, again_step = 0, again_across = 0, failed_again = 0;
+  std::uint64_t tape_warm_looks = 0, tape_news = 0, tape_news_looks = 0;
+  bool left = false;
+  std::uint64_t left_ms = 0;
 };
 
 struct Found {

@@ -700,6 +700,8 @@ class GaugeBoardImp {  // CSFeMan's role
   std::int32_t hud_state = 3;  // 0x08: 0 to 3
   std::int32_t banner_id = 0;  // 0x0C
   GaugeBar bars[3]{};          // 0x10, stride 0x10
+  std::uint8_t more[0x108]{};  // 0x40
+  Actor* prompt_for = nullptr; // 0x148, --prompt: the character a talk is offered with; nothing during the talk
 };
 
 class VeilKeeperImp {  // CSNowLoadingHelper's role

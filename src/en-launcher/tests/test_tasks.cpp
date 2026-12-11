@@ -717,3 +717,66 @@ TEST_CASE("tasks: the narrow tape (plan 12): four talks, the smith at two edges 
   CHECK(off == 9);
   CHECK(on == 15);
 }
+
+TEST_CASE("tasks: the speaker's tape (plan 13): four talks, two prompts with no talk, the spirits") {
+  const std::vector<Task> tasks = read_tasks(13);
+  REQUIRE(tasks.size() == 26);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  std::size_t marks = 0, seconds = 0, timed_marks = 0, begins = 0, ends = 0, prompts = 0;
+  std::vector<std::string> buttons;  // by the mark each gives
+  for (std::size_t i = 0; i < tasks.size(); ++i) {
+    const Task& t = tasks[i];
+    CHECK_FALSE(t.title.empty());
+    CHECK_FALSE(t.detail.empty());
+    CHECK(t.title.size() <= 40);
+    CHECK(t.detail.size() <= 180);
+    marks += t.mark ? 1 : 0;
+    seconds += t.seconds;
+    if (t.mark) buttons.push_back(t.button);
+    if (t.kind == TaskKind::Do) {
+      CHECK_FALSE(t.button.empty());
+      CHECK(t.button.size() <= 30);
+      CHECK(t.mark);
+      REQUIRE(i + 1 < tasks.size());
+      const bool end = t.button == "List closed, I can move";
+      const bool begin = t.button.find("speak") != std::string::npos;
+      begins += begin ? 1 : 0;
+      ends += end ? 1 : 0;
+      prompts += t.button.find("prompt shows, no talk") != std::string::npos ? 1 : 0;
+      if (begin) {
+        CHECK(tasks[i + 1].kind == TaskKind::Do);
+        CHECK(tasks[i + 1].button == "List closed, I can move");
+      } else {
+        CHECK(tasks[i + 1].kind == TaskKind::Wait);
+        CHECK(tasks[i + 1].seconds >= 8);
+      }
+    } else if (t.kind == TaskKind::Wait && t.mark) {
+      ++timed_marks;
+    }
+  }
+  CHECK(marks == 15);
+  CHECK(marks <= en::proto::watch::kGatherMarks);
+  CHECK(timed_marks == 1);  // the last stand's end
+  CHECK(begins == 4);
+  CHECK(ends == 4);
+  CHECK(prompts == 2);
+  CHECK(seconds == 95);
+  // The spans the round's reader counts on: the talks' begins at the marks 2, 4, 6 and 8, the two prompts at 10
+  // and 11, and the spirits' three spans where the voice's plan has them (12, 13 and 14).
+  REQUIRE(buttons.size() == 15);
+  for (const std::size_t mark : {2u, 4u, 6u, 8u}) CHECK(buttons[mark - 1].find("speak") != std::string::npos);
+  CHECK(buttons[9] == "His prompt shows, no talk");
+  CHECK(buttons[10] == "Their prompt shows, no talk");
+  CHECK(buttons[11] == "I stand there, no spirit");
+  CHECK(buttons[12] == "My spirits are here");
+  CHECK(buttons[13] == "They have vanished");
+  // The subtitles go off before the third talk and back on after the fourth.
+  std::size_t off = 0, on = 0;
+  for (std::size_t i = 0; i < tasks.size(); ++i) {
+    if (tasks[i].detail.find("subtitles off") != std::string::npos) off = i;
+    if (tasks[i].detail.find("subtitles back on") != std::string::npos) on = i;
+  }
+  CHECK(off == 9);
+  CHECK(on == 15);
+}

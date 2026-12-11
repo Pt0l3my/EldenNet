@@ -1069,13 +1069,17 @@ constexpr auto kKeys = std::to_array<Key>({
     // rule cost; and, under cost, the two halves of the searches' copies (the asking, the copy), timed apart.
     U("spared_words"), U("spare_probes"), U("spared_by_page"), U("spare_waits"), U("arenas"), U("kept_fields"), 
     U("guard_words"), U("guards_broken"), U("guard_tests"), U("tape_copy_ms"), U("scrub_ms"), U("always_readings"), U("slot_changes"),
+    U("hand_changes"), U("hand_drops"), U("hand_held"),
     // What the round itself cost: EldenNet's own figures.
     O("cost"), U("own_mb_start"), U("own_mb_most"), U("own_mb_end"), U("reader_busy_ms"), U("session_s"),
     U("ask_ms"), U("copy_ms"), U("ask_most_us"), U("copy_most_us"),
+    // The thirty-first round: the asking counted apart, the tape's thread and operator new, and the leaving.
+    U("questions"), U("again_step"), U("again_across"), U("failed_again"), U("tape_warm_looks"), U("tape_news"),
+    U("tape_news_looks"), B("left"), U("left_ms"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 31, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 32, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2615,6 +2619,9 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("scrub_ms", f.scrub_us / 1000);
     w.number("always_readings", f.always_readings);
     w.number("slot_changes", f.slot_changes);
+    w.number("hand_changes", f.hand_changes);
+    w.number("hand_drops", f.hand_drops);
+    w.number("hand_held", f.hand_held);
     w.end_object();
   }
 
@@ -2630,6 +2637,15 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("copy_ms", found.cost->copy_us / 1000);
     w.number("ask_most_us", found.cost->ask_most_us);
     w.number("copy_most_us", found.cost->copy_most_us);
+    w.number("questions", found.cost->questions);
+    w.number("again_step", found.cost->again_step);
+    w.number("again_across", found.cost->again_across);
+    w.number("failed_again", found.cost->failed_again);
+    w.number("tape_warm_looks", found.cost->tape_warm_looks);
+    w.number("tape_news", found.cost->tape_news);
+    w.number("tape_news_looks", found.cost->tape_news_looks);
+    w.boolean("left", found.cost->left);
+    w.number("left_ms", found.cost->left_ms);
     w.end_object();
   }
   w.begin_object("table");

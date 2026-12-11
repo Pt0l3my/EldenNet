@@ -130,6 +130,15 @@ struct Options {
   // four bytes that read as two far-eastern units, so that the text rule would take that pointer out with them.
   // The tape is to spare it, since it holds an object on the page it points into (the one behind 0xC0).
   bool tape_page = false;
+  // The speaker's tape (the thirty-first round), with talk_spans and talk_who. prompt: the gauge board's word at
+  // 0x148 points to the character a talk is offered with, from six seconds before each talk to three after it and
+  // over each of prompt_spans (pairs of seconds, the third near character in the first, the fourth in the second,
+  // and so on), and reads nothing during the talk itself; and that character's distance in the near list reads -1
+  // all that time, the talk included. close_window_at: at that frame the window is destroyed, and the program
+  // runs on to its last frame without one, as a game does that closes its window before it ends.
+  bool prompt = false;
+  std::vector<std::uint32_t> prompt_spans;
+  std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game

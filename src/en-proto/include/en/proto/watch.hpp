@@ -57,7 +57,8 @@ inline constexpr std::uint32_t kPlanTalk = 9;
 inline constexpr std::uint32_t kPlanVoice = 10;
 inline constexpr std::uint32_t kPlanTape = 11;
 inline constexpr std::uint32_t kPlanNarrow = 12;
-inline constexpr std::uint32_t kPlanCount = 13;
+inline constexpr std::uint32_t kPlanSpeaker = 13;
+inline constexpr std::uint32_t kPlanCount = 14;
 // What the round says of a task that ended with a mark (Block::probe_gathered, the owner's wish of 2026-11-24: "a
 // per task feedback that what was needed did gather"): two bits a mark, the first mark's the lowest.
 inline constexpr std::uint32_t kGatherUntold = 0;  // the round has not said (or cannot tell)
@@ -68,6 +69,11 @@ inline constexpr std::uint32_t kGatherMarks = 15;  // marks the word has room fo
 // Whatever the tasks' verdicts say, the files then do not hold the run (the twentieth round's two runs: the panel
 // said "usable" while the report stood still).
 inline constexpr std::uint32_t kGatherReportFailed = 1u << 31;
+// Bit 30, set by plan 13 alone (the thirty-first round): the round has left. The game's window went, the round's
+// files are written, and EldenNet's threads only sleep. The round takes the bit off again if a call of its own
+// operator new is counted after that. The marks' bits end below it.
+inline constexpr std::uint32_t kGatherLeft = 1u << 30;
+static_assert(kGatherMarks * 2 <= 30);
 // The verdict for the mark `n` (1 the first) in the word; kGatherUntold past the word's room.
 [[nodiscard]] constexpr std::uint32_t gathered_of(std::uint32_t word, std::uint32_t n) noexcept {
   return n == 0 || n > kGatherMarks ? kGatherUntold : (word >> ((n - 1) * 2)) & 3u;

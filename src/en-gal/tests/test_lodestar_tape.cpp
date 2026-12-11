@@ -1410,6 +1410,137 @@ TEST_CASE("in game: the thirtieth round's tape spares pointers, reads its hot ro
   CHECK_FALSE(holds16(tape, u"Wander"));
 }
 
+TEST_CASE("in game: the thirty-first round's tape holds the character at hand through the talk, and seats a "
+          "character whose distance reads negative first") {
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x100), hero = w.mem.alloc(0x800), hero_holder = w.mem.alloc(0x100);
+  const std::uint64_t prompt = w.mem.alloc(0x400);
+  const std::uint64_t save = w.mem.alloc(0x100), sheet = w.mem.alloc(0x200);
+  w.mem.put<std::uint64_t>(w.at("st_save_data"), save);
+  w.mem.put<std::uint64_t>(save + 0x10, sheet);
+  w.mem.put_utf16(sheet + 0x9C, u"Wanderer");
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(w.at("st_hud"), prompt);
+  w.mem.put<std::uint64_t>(manager + 0x40, hero);
+  w.mem.put<std::uint64_t>(hero + 0x30, hero_holder);
+  struct Chr {
+    std::uint64_t at = 0, holder = 0, part = 0;
+  };
+  std::array<Chr, 4> chrs{};
+  for (std::size_t i = 0; i < chrs.size(); ++i) {
+    chrs[i] = {w.mem.alloc(0x400), w.mem.alloc(0x100), w.mem.alloc(0x100)};
+    w.mem.put<std::uint64_t>(chrs[i].at + 0x30, chrs[i].holder);
+    w.mem.put<std::uint64_t>(chrs[i].holder + 3 * 8, chrs[i].part);
+    w.mem.put<std::uint32_t>(chrs[i].at + 0x1C4, static_cast<std::uint32_t>(0x200 + i));
+    w.mem.put<float>(chrs[i].part + 0x70, static_cast<float>(5 * (i + 1)));
+  }
+  Tape::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.manager_slot = rva(w.at("st_characters"));
+  o.main_player_word = 0x40;
+  o.parts_at = 0x30;
+  o.save_slot = rva(w.at("st_save_data"));
+  o.sheet_word = 0x10;
+  o.name_at = 0x9C;
+  o.name_units = 16;
+  o.hand_rva = rva(w.at("st_hud"));
+  o.hand_offset = 0x148;
+  const std::uint32_t hot = Tape::kHotAlways;
+  const std::uint32_t hand = static_cast<std::uint32_t>(Tape::kHandSlot);
+  o.roots = {{Tape::kNearOne, 0, 0, hand, 0, 0x400, 0, 0, hot},   // 0: the character at hand
+             {Tape::kNearPart, 0, 0, hand, 3, 0x100, 0, 0, hot},  // 1: its part
+             {Tape::kNearOne, 0, 0, 0, 0, 0x400, 0, 0, hot},      // 2: the first near slot
+             {Tape::kNearOne, 0, 0, 1, 0, 0x400, 0, 0, hot},      // 3: the second
+             {Tape::kPlayer, 0, 0, 0, 0, 0x800, 0, 0, 0}};        // 4
+  o.spare_pointers = true;
+  o.pay_always = true;
+  o.every_us = 50'000;
+  o.look_us = 40'000;
+  o.first_span = 1;
+  o.last_span = 2;
+  struct Clock {
+    std::uint64_t now = 0;
+  } clock;
+  o.clock_self = &clock;
+  o.clock = [](void* self) { return static_cast<Clock*>(self)->now += 3; };
+  Tape seek(o);
+  GuardedReader reader(*w.sys, ReadBudget{4096, 8u << 20});
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 70'000'000;
+  std::vector<std::byte> tape;
+  const auto run = [&](int twentieths) {
+    for (int i = 0; i < twentieths; ++i) {
+      now += 50'000;
+      reader.begin_tick();
+      if (seek.due(now)) {
+        seek.step(gt, reader, now);
+        seek.took(900);
+      }
+      const std::vector<std::byte> more = seek.drain();
+      tape.insert(tape.end(), more.begin(), more.end());
+    }
+  };
+  const auto near_of = [&](std::size_t i, float distance) {
+    Tape::Near n;
+    n.handle = 0x0000'0011'0000'0000ull + i + 1;
+    n.at = chrs[i].at;
+    n.entity = static_cast<std::uint32_t>(7000 + i);
+    n.param = static_cast<std::uint32_t>(30000000 + i);
+    n.distance = distance;
+    return n;
+  };
+  seek.mark(now);
+  // Three near: the second's distance reads -1 (the game's own way with the character at hand), and it is seated
+  // first, ahead of the one at 2 m; the third, at 6 m, has the slot after them (no root here asks for it).
+  std::vector<Tape::Near> nears = {near_of(0, 2.0f), near_of(1, -1.0f), near_of(2, 6.0f)};
+  seek.nearby(nears);
+  // No prompt yet: nothing at hand.
+  run(10);
+  CHECK(seek.found().hand_changes == 0);
+  // The prompt is for the fourth character, which the near list does not tell at all.
+  w.mem.put<std::uint64_t>(prompt + 0x148, chrs[3].at);
+  run(10);
+  CHECK(seek.found().hand_changes == 1);
+  // The talk: the pointer reads zero, and the character stays at hand.
+  w.mem.put<std::uint64_t>(prompt + 0x148, 0);
+  w.mem.put<std::uint32_t>(chrs[3].at + 0x1C8, 77);
+  run(20);
+  CHECK(seek.found().hand_changes == 1);
+  CHECK(seek.found().hand_held >= 15);
+  // After it the prompt is for another: the slot is theirs.
+  w.mem.put<std::uint64_t>(prompt + 0x148, chrs[2].at);
+  run(10);
+  seek.mark(now);
+  run(60);
+
+  const lodestar::TapeFound f = seek.found();
+  CHECK(f.done);
+  CHECK(f.hand_changes == 2);
+  CHECK(f.hand_drops == 0);
+  CHECK(f.guards_broken == 0);
+  const Replay r(tape);
+  REQUIRE_FALSE(r.bad);
+  REQUIRE(r.ended);
+  REQUIRE(r.roots.size() == 5);
+  // The hand's root was at the fourth character through the talk (the number written then is on the tape), and
+  // is at the third at the end; its part moved with it.
+  CHECK(r.targets[0].at == chrs[2].at);
+  CHECK(r.targets[0].moves == 2);
+  REQUIRE(r.targets[0].values.count(0x1C8 / 4) == 1);
+  CHECK(r.targets[1].at == chrs[2].part);
+  float pos = 0;
+  std::memcpy(&pos, &r.targets[1].fields[0x70 / 4], 4);
+  CHECK(pos == doctest::Approx(15.0f));
+  // The near slots: the one whose distance reads negative first, then the nearest of the others.
+  CHECK(r.targets[2].at == chrs[1].at);
+  CHECK(r.targets[3].at == chrs[0].at);
+  CHECK(f.slot_changes == 3);  // the near slots alone: the hand's changes are counted apart
+}
+
 TEST_CASE("in game: in a region whose number reads as text a word is spared only where the tape holds a target on "
           "the page it points into") {
   FakeWorld w;

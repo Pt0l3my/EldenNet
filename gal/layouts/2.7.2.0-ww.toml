@@ -510,6 +510,17 @@ rva = 0x3D8B4A0
 found_by = ["instance_class"]
 status = "lead"
 
+# A LEAD of the thirtieth round's tape, for the thirty-first (2026-12-11): a static the round saw and never named,
+# read in turn then. At 0x528 its object held one of the two summoned characters' handles while they stood, and a
+# hold character's handle before. No class and no field is claimed: the thirty-first round's tape reads its first
+# 4 KiB at every look, with what its pointers lead to. The label is ours.
+[item.handle_a]
+id = 1025
+kind = "static"
+rva = 0x3D71208
+found_by = ["instance_class"]
+status = "lead"
+
 [item.character]
 id = 3001
 kind = "class"

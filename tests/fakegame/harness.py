@@ -4906,7 +4906,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 31, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 32, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -5470,7 +5470,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 31,
+    need(d["report"] == "lodestar" and d["schema"] == 32,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -5597,7 +5597,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 31,
+    need(d["report"] == "lodestar" and d["schema"] == 32,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -5735,7 +5735,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 31,
+    need(d["report"] == "lodestar" and d["schema"] == 32,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -5869,7 +5869,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 31,
+    need(d["report"] == "lodestar" and d["schema"] == 32,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -6020,7 +6020,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 31,
+    need(d["report"] == "lodestar" and d["schema"] == 32,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -6159,7 +6159,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 31,
+    need(d["report"] == "lodestar" and d["schema"] == 32,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -6207,7 +6207,8 @@ def check_read_menus(result):
     need("6100100" not in text and "6100200" not in text, "a place's id is written in the report", failures)
     # The reader through the layout. Two levels at once: one change of the level, and the focus's and the
     # stamina's most with it. The count of loading screens one more at each travel (the fake game's own loading
-    # counts a frame at a time, at the first load and after the death: other changes, in those spans alone); the
+    # counts a frame at a time, at the first load and after the death: other changes, in those spans alone, where a
+    # look between two of its frames may also see a rise of one, so neither span is held to the travels' count); the
     # ride state set in the mounted spans alone. The focus and the stamina below their most in the fight alone.
     spans = {k: world.get(k) or [0] * 16 for k in (
         "level_changes_by", "hp_most_changes_by", "fp_most_changes_by", "stamina_most_changes_by", "load_rose_by",
@@ -6220,7 +6221,7 @@ def check_read_menus(result):
          "the reader on the levels gained: %s" % {k: spans[k] for k in (
              "level_changes_by", "fp_most_changes_by", "stamina_most_changes_by", "hp_most_changes_by")}, failures)
     need(world.get("load_frames", 0) >= 200 and spans["load_rose_by"][11] == 1 and spans["load_rose_by"][12] == 1 and
-         sum(spans["load_rose_by"][:14]) == 2 and sum(spans["load_other_by"][1:14]) == 0,
+         sum(spans["load_rose_by"][1:14]) == 2 and sum(spans["load_other_by"][1:14]) == 0,
          "the reader on the count of loading screens: frames %s rose %s other %s" %
          (world.get("load_frames"), spans["load_rose_by"], spans["load_other_by"]), failures)
     need(world.get("ride_frames", 0) >= 200 and world.get("ride_values") == 2 and
@@ -6343,7 +6344,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 31,
+    need(d["report"] == "lodestar" and d["schema"] == 32,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -6510,7 +6511,7 @@ def check_read_sets(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 31,
+    need(d["report"] == "lodestar" and d["schema"] == 32,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
     # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
@@ -6676,7 +6677,7 @@ def check_read_talk(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 31,
+    need(d["report"] == "lodestar" and d["schema"] == 32,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     zero = [0] * 16
     # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
@@ -6894,7 +6895,7 @@ def check_read_voice(result, plan=10):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 31,
+    need(d["report"] == "lodestar" and d["schema"] == 32,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
               if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -7200,11 +7201,11 @@ case("launcher-eldennet-read-tape", LBASE + ["--no-steam-check", "--game", "{gam
           "object of each talk and who is spoken to in it")
 
 
-def narrow_leads(paths):
+def narrow_leads(paths, more=()):
     """The narrow tape's leads in the fake game: the layout made a build's table (schema 2, as the game's own is)
     that names two of the catalogue's five lead statics, at two of the fake game's own statics (from --describe),
     so that the round places them, reads them at every look and follows a word of each. Everything else is found
-    as before."""
+    as before. `more`: further leads, as (label, id, the fake game's static)."""
     at = {e["name"]: e["static_rva"] for e in paths["truth"]["fd4"]["singletons"]}
     layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
     with open(layout) as f:
@@ -7213,7 +7214,7 @@ def narrow_leads(paths):
     body = body.replace("schema = 1\n", "schema = 2\n", 1)
     body += ('\n[provenance]\nmethod = "own-derivation"\ntool = "0.1.0-test"\ntool_sha256 = "%s"\nround = "fakegame"'
              '\ndate = "2026-12-07"\n' % ("0" * 64))
-    for label, ident, name in (("speech_a", 1020, "LobbyWarden"), ("speech_b", 1021, "GaugeBoard")):
+    for label, ident, name in (("speech_a", 1020, "LobbyWarden"), ("speech_b", 1021, "GaugeBoard")) + tuple(more):
         body += ('\n[item.%s]\nid = %d\nkind = "static"\nrva = 0x%X\nfound_by = ["instance_class"]\n'
                  'status = "lead"\n' % (label, ident, at[name]))
     with open(layout, "w") as f:
@@ -7221,18 +7222,24 @@ def narrow_leads(paths):
     with_saves(paths)
 
 
-def check_read_narrow(result):
+def speaker_leads(paths):
+    """The speaker's tape's leads: the narrow tape's two, and the static whose object held a summoned character's
+    handle (handle_a), at a third of the fake game's statics."""
+    narrow_leads(paths, more=(("handle_a", 1025, "VeilKeeper"),))
+
+
+def check_read_narrow(result, plan=12):
     """The narrow tape (--read-plan 12; the thirtieth read-only round): twenty-six tasks and fifteen marks. No follow
     and no talk's watch: the tape alone, twenty looks a second where the copies allow it, each look reading its hot
     roots whole: the menus' object, the stretch with the list of the summoned, the view, the main player's parts,
     the lead statics the layout names, and the four nearest characters with their motion parts. A word that is a
     pointer by Engine's rule (K81, K82) and a field the layout names stay on the tape as values; every text, the
     name and the account id are taken out as before. Guard words stand round the tape's own buffers."""
-    failures = any_line(result, "LAUNCHER", "tasks", count=26, plan=12)
-    failures += any_line(result, "ELDENNET", "read", stage="plan", plan=12, known=1)
+    failures = any_line(result, "LAUNCHER", "tasks", count=26, plan=plan)
+    failures += any_line(result, "ELDENNET", "read", stage="plan", plan=plan, known=1)
     failures += any_line(result, "ELDENNET", "read", stage="voice", talk=0, follow=0, narrow=1)
     failures += any_line(result, "ELDENNET", "read", stage="tape", made=1, narrow=1)
-    failures += any_line(result, "ELDENNET", "read", stage="tape_narrow", leads=2)
+    failures += any_line(result, "ELDENNET", "read", stage="tape_narrow", leads=2 if plan == 12 else 3)
     failures += any_line(result, "ELDENNET", "read", stage="gathered", word=0x15555555, mark=15)
     failures += any_line(result, "LAUNCHER", "gathered", word=0x15555555)
     failures += any_line(result, "LAUNCHER", "gathered", line=1, usable=1, report_failed=0)
@@ -7254,7 +7261,7 @@ def check_read_narrow(result):
         d = json.load(f)
     with open(path, "rb") as f:
         data = f.read()
-    need(d["report"] == "lodestar" and d["schema"] == 31,
+    need(d["report"] == "lodestar" and d["schema"] == 32,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states",
                           "talk", "follow") if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -7421,6 +7428,113 @@ case("launcher-eldennet-read-narrow", LBASE + ["--no-steam-check", "--game", "{g
           "the menus' object, the stretch with the summoned, the view, the player's parts, the lead statics and the "
           "four nearest characters; pointers and the layout's named fields kept as values, every text, the name and "
           "an invented account id taken out; guard words round the tape's buffers; the tape's own checker passes it")
+
+
+def check_read_speaker(result):
+    """The speaker's tape (--read-plan 13; the thirty-first read-only round): the narrow tape's round with three
+    things more. The character at hand: the tape follows the pointer of the prompt to talk, seats the character it
+    leads to in a slot of its own and holds it there through the talk, where the pointer reads nothing; and a
+    character whose distance reads -1 in the near list has a near slot. The asking: Windows' answer about a
+    region serves the copies of the same step, and for a second those of later steps; all of it is counted.
+    The leaving: the fake game closes its window two seconds before it ends; the round writes its last files,
+    says so in the block, and nothing of EldenNet's writes after."""
+    failures = check_read_narrow(result, plan=13)
+    events = result.events("ELDENNET", "read")
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+    report, path = os.path.join(folder, "lodestar-found.json"), os.path.join(folder, "lodestar-tape.bin")
+    if not os.path.exists(report) or not os.path.exists(path):
+        return failures
+    with open(report) as f:
+        d = json.load(f)
+    with open(path, "rb") as f:
+        data = f.read()
+    found, cost = d.get("tape") or {}, d.get("cost") or {}
+    # The character at hand: four talks and two prompts without a talk, with two characters in turn (the first
+    # talk's prompt may have come before the tape's first look).
+    need(found.get("hand_changes", 0) in (5, 6) and found.get("hand_held", 0) >= 200 and found.get("hand_drops") == 0,
+         "the character at hand: %s" % {k: found.get(k) for k in ("hand_changes", "hand_held", "hand_drops")},
+         failures)
+    # The asking, counted apart: fewer questions than copies, answers used again within a step and across steps.
+    need(0 < cost.get("questions", 0) < cost.get("asked", 0) and cost.get("again_step", 0) > 0 and
+         cost.get("again_across", 0) > 0 and "failed_again" in cost and
+         cost.get("questions", 0) + cost.get("again_step", 0) + cost.get("again_across", 0) >= cost.get("asked", 0),
+         "the asking: %s" % {k: cost.get(k) for k in ("asked", "questions", "again_step", "again_across",
+                                                       "failed_again")}, failures)
+    # The tape's thread and operator new: counted once the tape is warm; a count, no limit.
+    need(cost.get("tape_warm_looks", 0) >= 1000 and "tape_news" in cost and
+         cost.get("tape_news_looks", 0) <= cost.get("tape_warm_looks", 0),
+         "the tape's calls of operator new: %s" % {k: cost.get(k) for k in ("tape_warm_looks", "tape_news",
+                                                                             "tape_news_looks")}, failures)
+    print("    the speaker's tape: at hand %s changes, %s looks held, %s drops; asked %s: %s questions, %s answered "
+          "again in the step, %s across steps, %s failed after; operator new %s calls in %s of %s warm looks" % (
+              found.get("hand_changes"), found.get("hand_held"), found.get("hand_drops"), cost.get("asked"),
+              cost.get("questions"), cost.get("again_step"), cost.get("again_across"), cost.get("failed_again"),
+              cost.get("tape_news"), cost.get("tape_news_looks"), cost.get("tape_warm_looks")))
+    # The tape read back: the hand's root (a near slot's kind, the slot after the near slots) stood at the two
+    # characters whose distance read -1, and each of those had a near slot too.
+    tool, _ = load_tape_tool()
+    try:
+        tape = tool.Tape(data)
+        hand = [i for i, r in enumerate(tape.roots) if r["kind"] == 5 and r["part"] == 4]
+        slots = [i for i, r in enumerate(tape.roots) if r["kind"] == 5 and r["part"] < 4]
+        hand_parts = [i for i, r in enumerate(tape.roots) if r["kind"] == 6 and r["part"] == 4]
+        at_hand, seated, minus = set(), set(), set()
+        for record in tape.records():
+            if record[0] == tool.AT and record[2] != 0:
+                if hand and record[1] == hand[0]:
+                    at_hand.add(record[2])
+                elif record[1] in slots:
+                    seated.add(record[2])
+            elif record[0] == tool.NEAR:
+                minus |= {n[1] for n in record[1] if n[4] < 0}
+        need(len(hand) == 1 and len(slots) == 4 and len(hand_parts) == 32,
+             "the hand's roots: %s, the near slots %s, the hand's parts %d" % (hand, slots, len(hand_parts)), failures)
+        need(len(at_hand) == 2 and at_hand == minus and minus <= seated,
+             "the character at hand stood at %d places; %d characters read a distance of -1, %d of them seated" % (
+                 len(at_hand), len(minus), len(minus & seated)), failures)
+    except tool.TapeError as e:
+        failures.append("the tape does not read: %s" % e)
+    # The leaving: the window closed, the round saw it, parked its reader, wrote its files and said so; the
+    # launcher read the block's bit and never saw it go; and the log's last line is the round's last.
+    failures += any_line(result, "FAKEGAME", "window")
+    failures += any_line(result, "ELDENNET", "read", stage="leave")
+    failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1, tape_waiting=0)
+    left = [e for e in events if e.get("stage") == "left"]
+    ms = int(left[-1].get("ms", "999999")) if left else 999999
+    need(len(left) == 1 and ms < 300, "the leaving took %s ms (window seen gone to the last line), %d times" % (
+        ms, len(left)), failures)
+    need(cost.get("left") is True and 0 <= cost.get("left_ms", -1) <= ms,
+         "the report's leaving: left %s, %s ms" % (cost.get("left"), cost.get("left_ms")), failures)
+    rounds = [e.get("_rest", "").split(" ")[0] for e in result.events("LAUNCHER", "round")]
+    need(rounds == ["left"], "the launcher's lines of the leaving: %s" % rounds, failures)
+    log = os.path.join(result.paths["appdata"], "EldenNet", "logs", "eldennet.log")
+    last = ""
+    if os.path.exists(log):
+        with open(log, errors="replace") as f:
+            lines = [line for line in f.read().splitlines() if line.strip()]
+        last = lines[-1] if lines else ""
+    need(" stage=left " in last + " ", "the log's last line is not the round's last: %s" % last[:160], failures)
+    return failures
+
+
+case("launcher-eldennet-read-speaker", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                                "--read", "--read-plan", "13", "--read-pace-s", "8"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
+          "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104", "--talk-lines",
+          "--talk-who", "0,1,0,1", "--talk-mutes", "3,4", "--voice", "--tape", "--tape-page", "--summon-span",
+          "163,180", "--prompt", "--prompt-spans", "112,128,130,146",
+          "--retitle-at-s", "204", "--retitle-for-s", "100", "--close-window-at", "13380", frames=13500),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=560,
+     # The marks as in the narrow tape's case. A prompt to talk shows from six seconds before each talk to three
+     # after it, and over two spans without a talk (the tenth and the eleventh marks' tasks); the window closes
+     # two seconds before the fake game's last frame.
+     prepare=install_eldennet(None, probe=True, gal_change=read_voice_gal, then=speaker_leads),
+     check=check_read_speaker,
+     what="the thirty-first round: the speaker's tape: the narrow tape, with the character a talk is offered "
+          "with held in a slot of its own through the talk, a character at distance -1 seated first, Windows' "
+          "answers about memory used again and counted, operator new counted on the tape's thread, and the "
+          "leaving: once the game's window has closed the round writes its last files, tells the launcher, and "
+          "writes nothing after")
 
 
 def report_in_the_way(paths):

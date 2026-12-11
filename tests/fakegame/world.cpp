@@ -91,6 +91,7 @@ struct WorldState {
   float clock_s = 0.0f;
   float world_s = 0.0f;  // seconds in the world
   bool retitled = false; // the game went back to its title once (--retitle-at-s)
+  FG::Actor* at_hand = nullptr;  // --prompt: the character a talk is offered or held with now
   bool died = false;     // the player died (--die-at-s) and the world has not loaded again yet
   bool reborn = false;   // and it has
   bool levelled = false; // the hero gained its level (--level-at-s): the most of its focus stays ten more
@@ -346,7 +347,7 @@ void rebuild_near() {
       const float* p = npc->a.parts->motion->pos;
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
-      begin[n++] = FG::NearEntry{npc, d, 0};
+      begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
       const bool on = looking ? (static_cast<std::uint32_t>(w.world_s / 2.0f) + index) % 2 == 0 : d < 30.0f;
       npc->a.flags = static_cast<std::uint8_t>(on ? (npc->a.flags | (1u << FG::kActorOnScreenBit))
                                                   : (npc->a.flags & ~(1u << FG::kActorOnScreenBit)));
@@ -400,6 +401,8 @@ void despawn() {
     roster->f.player_count = 0;
     roster->f.near_end = roster->f.near_begin;
   }
+  w.at_hand = nullptr;
+  if (auto* gauges = static_cast<FG::GaugeBoardImp*>(fg_static_gauges)) gauges->prompt_for = nullptr;
   for (FG::Actor* npc : w.npcs) retire(npc, nullptr);
   if (w.player != nullptr) retire(w.player, nullptr);
   for (FG::ActorParts* parts : w.parts) free_parts(parts);
@@ -854,6 +857,32 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           }
         }
         if (talking) kind |= 0x40;
+        if (t.prompt) {
+          // --prompt: who a talk is offered with (before a talk, after it, and over --prompt-spans), in the gauge
+          // board's word; nothing there during the talk, and the character stays the one at hand.
+          FG::Actor* at_hand = nullptr;
+          const auto whom_of = [&](std::size_t n, bool by_list) {
+            std::size_t whom = n % 2 == 0 ? 2 : 3;
+            if (by_list && n < t.talk_who.size()) whom = t.talk_who[n] == 0 ? 2 : 3;
+            return w.npcs.size() > 3 ? w.npcs[whom] : nullptr;
+          };
+          for (std::size_t i = 0; i + 1 < t.talk_spans.size(); i += 2) {
+            if (w.world_s >= static_cast<float>(t.talk_spans[i]) - 6.0f &&
+                w.world_s < static_cast<float>(t.talk_spans[i + 1]) + 3.0f) {
+              at_hand = whom_of(i / 2, true);
+            }
+          }
+          for (std::size_t i = 0; i + 1 < t.prompt_spans.size(); i += 2) {
+            if (w.world_s >= static_cast<float>(t.prompt_spans[i]) &&
+                w.world_s < static_cast<float>(t.prompt_spans[i + 1])) {
+              at_hand = whom_of(i / 2, false);
+            }
+          }
+          w.at_hand = at_hand;
+          if (auto* gauges = static_cast<FG::GaugeBoardImp*>(fg_get_gauges())) {
+            gauges->prompt_for = talking ? nullptr : at_hand;
+          }
+        }
         // --talk-lines: a line is spoken up to two seconds before the talk's end (--voice: half a second). --voice:
         // the talk's own bit, and no line's bit in a talk held with the subtitles off.
         // And --voice: nothing is spoken for two seconds between a talk's two lines.

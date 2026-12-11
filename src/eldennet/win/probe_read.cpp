@@ -221,6 +221,7 @@ constexpr std::uint64_t kTapeHoldUs = 30'000'000;
 // made at every look paid from it first.
 constexpr std::uint64_t kNarrowEveryUs = 30'000;
 constexpr std::uint32_t kNarrowLookUs = 30'000;
+constexpr std::uint64_t kKeepAcrossUs = 1'000'000;
 // Our own number (2.7.2.0, the twenty-seventh round's lead): what a subtitle's state byte reads while it is shown.
 constexpr std::uint32_t kSubtitleShown = 3;
 constexpr std::uint32_t kListsValueA = 0xD0, kListsValueB = 0xE8;
@@ -229,6 +230,9 @@ constexpr std::size_t kTourSheetNumbers = 512;  // the sheet's numbers told an o
 // The DLL's own bytes on its heap (alloc_count.cpp, the probe build's).
 }  // namespace
 std::uint64_t own_bytes() noexcept;
+// The DLL's allocation watch (alloc_count.cpp): operator new's calls on a thread while that thread has armed it.
+void arm_allocation_watch(bool armed) noexcept;
+std::uint64_t allocations_watched() noexcept;
 namespace {
 constexpr std::uint32_t kSheetRideEndMark = 3;      // plan 2: the mark that ends the ride
 constexpr std::uint32_t kBlockNone = 0xFFFF'FFFFu;  // what a character with no block may hold there (to be seen)
@@ -247,11 +251,21 @@ struct ReaderStart {
   en::gal::TaskBody* body = nullptr;
 };
 
+// T2 has seen that the round left (Shell::round_left), and only sleeps from then on.
+constinit std::atomic<bool> g_reader_asleep{false};
+
 DWORD WINAPI trial_reader_main(void* arg) noexcept {
   return en::proto::ffi_guard(en::proto::Component::Task, DWORD{1}, [&]() -> DWORD {
     const ReaderStart start = *static_cast<const ReaderStart*>(arg);  // lives for the process
     en::gal::ReaderLoop loop(*start.sys, *start.body);
     for (;;) {
+      // The thirty-first round's leaving: once the round has left, this thread makes no step more. It only
+      // sleeps, with the watch on operator new armed, so that a call after this would be counted.
+      if (Shell* sh = shell(); sh != nullptr && sh->round_left.load(std::memory_order_acquire)) {
+        arm_allocation_watch(true);
+        g_reader_asleep.store(true, std::memory_order_release);
+        for (;;) Sleep(1000);
+      }
       const std::uint64_t wait_us = loop.step();
       Sleep(static_cast<DWORD>((wait_us + 999) / 1000));
     }
@@ -276,9 +290,26 @@ en::gal::probe::Liveness liveness(const std::optional<en::gal::probe::MemoryRegi
 // with no access: VirtualQuery says so, and reads nothing. Only then is the range copied, by ReadProcessMemory on our
 // own process, which fails quietly if the pages have changed in between. What it is asked, what it will not read
 // (and why) and what failed all the same are counted.
+//
+// The thirty-first round's (Engine's ruling K86, WHY§1163). In the game the question costs a millisecond and the
+// copy microseconds (the thirtieth round), and Windows answers for a whole region at once. So:
+//  (a) always: one question a region a step. An answer is kept until the caller's next step (`begin_step`), and
+//      every copy in that region in the same step uses it;
+//  (b) a trial, on only where the round turns it on (`keep_across`) and only for the tape's own copies (between
+//      `across_now(true)` and `across_now(false)`): an answer is used in later steps too, for `across_us` at the
+//      most, only where it said committed, readable and no guard, only outside the stack table, and it is dropped
+//      at the first copy that fails in its region. (A guard page read through a stale answer loses its guard:
+//      the README says so.) A copy that is not the tape's asks anew where the answer is an earlier step's.
+// Counted: the questions, the answers used again within a step and across steps, and the copies that failed after
+// an answer of an earlier step. For one thread: the body's copier is T2's alone. A copier whose owner never
+// begins a step (T1's) keeps no answer at all.
 class AskFirstCopier final : public en::gal::Copier {
  public:
+  static constexpr std::size_t kKept = 256;
   explicit AskFirstCopier(en::gal::NativeSys& sys) : sys_(sys) {}
+  void begin_step() noexcept { ++step_; }
+  void keep_across(std::uint64_t across_us) noexcept { across_us_.store(across_us, std::memory_order_release); }
+  void across_now(bool on) noexcept { across_now_ = on; }
   [[nodiscard]] en::gal::CopyOutcome copy(std::uint64_t address, std::span<std::byte> dst) noexcept override {
     namespace probe = en::gal::probe;
     asked_.fetch_add(1, std::memory_order_relaxed);
@@ -286,22 +317,47 @@ class AskFirstCopier final : public en::gal::Copier {
     const std::uint64_t began = sys_.now_us();
     const std::uint64_t end = address + dst.size();
     std::uint64_t at = address;
+    bool again = false;  // an answer of an earlier step was used
     for (int regions = 0; at < end; ++regions) {
-      const std::optional<probe::MemoryRegion> r = regions < 4 ? sys_.region_at(at) : std::nullopt;
-      const probe::Liveness l = liveness(r);
-      if (l != probe::Liveness::Live) {
+      probe::Liveness l = probe::Liveness::NotCommitted;
+      std::uint64_t next = 0;
+      if (regions >= 4) {
+        // More than four regions under one copy: not read (as before).
+      } else if (Kept* k = kept(at, began)) {
+        l = k->live;
+        next = k->end;
+        again = again || k->asked != step_;
+      } else {
+        questions_.fetch_add(1, std::memory_order_relaxed);
+        const std::optional<probe::MemoryRegion> r = sys_.region_at(at);
+        l = liveness(r);
+        if (r && r->size != 0) {
+          next = r->base + r->size;
+          if (step_ != 0) {
+            Kept& into = kept_[kept_next_++ % kKept];
+            into = {r->base, next, sys_.now_us(), step_, step_, l, sys_.stacks().overlaps(r->base, r->size)};
+          }
+        }
+      }
+      if (l != probe::Liveness::Live || next <= at) {
         (l == probe::Liveness::NotCommitted ? gone_ : access_).fetch_add(1, std::memory_order_relaxed);
         std::fill(dst.begin(), dst.end(), std::byte{0});
         note(ask_us_, ask_most_, sys_.now_us() - began);
         return {false, 0xC0000005u};
       }
-      at = r->base + r->size;
+      at = next;
     }
     const std::uint64_t asked = sys_.now_us();
     note(ask_us_, ask_most_, asked - began);
     const en::gal::CopyOutcome done = sys_.copier_of(en::gal::CopyKind::Rpm).copy(address, dst);
     note(copy_us_, copy_most_, sys_.now_us() - asked);
-    if (!done.copied) failed_.fetch_add(1, std::memory_order_relaxed);
+    if (!done.copied) {
+      failed_.fetch_add(1, std::memory_order_relaxed);
+      if (again) failed_again_.fetch_add(1, std::memory_order_relaxed);
+      for (Kept& k : kept_) {
+        if (k.base < end && address < k.end) k = {};  // nothing of that answer is used again
+      }
+    }
     return done;
   }
   [[nodiscard]] std::uint64_t ask_us() const noexcept { return ask_us_.load(std::memory_order_relaxed); }
@@ -309,19 +365,59 @@ class AskFirstCopier final : public en::gal::Copier {
   [[nodiscard]] std::uint64_t ask_most_us() const noexcept { return ask_most_.load(std::memory_order_relaxed); }
   [[nodiscard]] std::uint64_t copy_most_us() const noexcept { return copy_most_.load(std::memory_order_relaxed); }
   [[nodiscard]] std::uint64_t asked() const noexcept { return asked_.load(std::memory_order_relaxed); }
+  [[nodiscard]] std::uint64_t questions() const noexcept { return questions_.load(std::memory_order_relaxed); }
+  [[nodiscard]] std::uint64_t again_step() const noexcept { return again_step_.load(std::memory_order_relaxed); }
+  [[nodiscard]] std::uint64_t again_across() const noexcept { return again_across_.load(std::memory_order_relaxed); }
+  [[nodiscard]] std::uint64_t failed_again() const noexcept { return failed_again_.load(std::memory_order_relaxed); }
   [[nodiscard]] std::uint64_t refused_gone() const noexcept { return gone_.load(std::memory_order_relaxed); }
   [[nodiscard]] std::uint64_t refused_access() const noexcept { return access_.load(std::memory_order_relaxed); }
   [[nodiscard]] std::uint64_t copy_failed() const noexcept { return failed_.load(std::memory_order_relaxed); }
   [[nodiscard]] std::uint64_t refused() const noexcept { return refused_gone() + refused_access(); }
 
  private:
+  struct Kept {
+    std::uint64_t base = 0, end = 0;  // the region as Windows answered: from the page asked about to its end
+    std::uint64_t at_us = 0;          // when it was asked
+    std::uint32_t asked = 0;          // the step that asked
+    std::uint32_t used = 0;           // the step that used it last
+    en::gal::probe::Liveness live = en::gal::probe::Liveness::NotCommitted;
+    bool stack = false;               // the stack table holds a part of it: never used in a later step
+  };
+  // The answer kept for an address, if one may be used now: of this step always; of an earlier step only under (b),
+  // for the tape's copies. An answer of an earlier step counts as "across" at its first use in a step, and as the
+  // step's at its further uses there.
+  [[nodiscard]] Kept* kept(std::uint64_t at, std::uint64_t now) noexcept {
+    if (step_ == 0) return nullptr;
+    for (Kept& k : kept_) {
+      if (at < k.base || at >= k.end) continue;
+      if (k.asked == step_) {
+        again_step_.fetch_add(1, std::memory_order_relaxed);
+        return &k;
+      }
+      const std::uint64_t across = across_us_.load(std::memory_order_acquire);
+      if (across_now_ && across != 0 && k.live == en::gal::probe::Liveness::Live && !k.stack &&
+          now - k.at_us <= across) {
+        (k.used == step_ ? again_step_ : again_across_).fetch_add(1, std::memory_order_relaxed);
+        k.used = step_;
+        return &k;
+      }
+      k = {};  // an earlier step's, and not to be used now: asked about anew, and its place is free
+    }
+    return nullptr;
+  }
   static void note(std::atomic<std::uint64_t>& total, std::atomic<std::uint64_t>& most, std::uint64_t us) noexcept {
     total.fetch_add(us, std::memory_order_relaxed);
     if (us > most.load(std::memory_order_relaxed)) most.store(us, std::memory_order_relaxed);
   }
   en::gal::NativeSys& sys_;
+  std::array<Kept, kKept> kept_{};
+  std::size_t kept_next_ = 0;
+  std::uint32_t step_ = 0;  // the owner's step; 0 until it begins one: nothing is kept
+  bool across_now_ = false;  // the copies made now are the tape's
+  std::atomic<std::uint64_t> across_us_{0};
   std::atomic<std::uint64_t> ask_us_{0}, copy_us_{0}, ask_most_{0}, copy_most_{0};
   std::atomic<std::uint64_t> asked_{0};
+  std::atomic<std::uint64_t> questions_{0}, again_step_{0}, again_across_{0}, failed_again_{0};
   std::atomic<std::uint64_t> gone_{0};
   std::atomic<std::uint64_t> access_{0};
   std::atomic<std::uint64_t> failed_{0};
@@ -333,6 +429,7 @@ class QuietSys final : public en::gal::SysLayer {
  public:
   explicit QuietSys(en::gal::NativeSys& sys) : sys_(sys), copier_(sys) {}
   [[nodiscard]] const AskFirstCopier& asks() const noexcept { return copier_; }
+  [[nodiscard]] AskFirstCopier& asks() noexcept { return copier_; }
   [[nodiscard]] std::uint64_t module_base() const noexcept override { return sys_.module_base(); }
   [[nodiscard]] const en::gal::ByteSource& image() const noexcept override { return sys_.image(); }
   [[nodiscard]] en::proto::Expected<std::uint64_t, en::gal::SysError> call_getter(std::uint64_t,
@@ -373,14 +470,35 @@ class Body final : public en::gal::TaskBody {
       block::reader_thread(GetCurrentThreadId());
       reader_.bind_thread();
     }
+    // The thirty-first round's leaving (WHY§1163's ruling 3 as amended; Engine's K88): once the game's window
+    // has gone, T1 parks this body, and from then on a step reads nothing, so that T1 writes the last files of a
+    // tape that stands still.
+    if (parked_.load(std::memory_order_acquire)) {
+      parked_seen_.store(true, std::memory_order_release);
+      return;
+    }
     const std::uint64_t step_began = quiet_.now_us();
+    quiet_.asks().begin_step();  // an answer of Windows about a region serves this step's copies (ruling 1a)
     trial_.run(gt, frame);
     reader_.begin_tick();
     // The twenty-ninth round's tape, first of all: one look about ten times a second, every copy guarded, and how
-    // long the look took told to the tape.
+    // long the look took told to the tape. The thirty-first counts what the look asks of operator new (the DLL's
+    // own heap), once the tape has made kTapeWarm looks.
     if (auto* tape = tape_.load(std::memory_order_acquire); tape != nullptr && tape->due(quiet_.now_us())) {
       const std::uint64_t began = quiet_.now_us();
+      const bool warm = tape_looks_.fetch_add(1, std::memory_order_relaxed) >= kTapeWarm;
+      const std::uint64_t news = allocations_watched();
+      arm_allocation_watch(warm);
+      quiet_.asks().across_now(true);  // ruling 1b is for the tape's copies alone
       tape->step(gt, reader_, began);
+      quiet_.asks().across_now(false);
+      arm_allocation_watch(false);
+      if (warm) {
+        const std::uint64_t made = allocations_watched() - news;
+        tape_news_.fetch_add(made, std::memory_order_relaxed);
+        if (made != 0) tape_news_looks_.fetch_add(1, std::memory_order_relaxed);
+        tape_warm_looks_.fetch_add(1, std::memory_order_relaxed);
+      }
       tape->took(quiet_.now_us() - began);
     }
     // The watch of listed fields (plan 6) looks first, a few small reads ten times a second: no pass of the
@@ -709,6 +827,18 @@ class Body final : public en::gal::TaskBody {
   void set_world_summons(bool on) noexcept { world_summons_.store(on, std::memory_order_release); }
   // How many of the near list's elements the backend walks (the narrow tape's plan asks for all it may).
   void set_world_walk(std::uint32_t entries) noexcept { world_walk_.store(entries, std::memory_order_release); }
+  // The thirty-first round's. `keep_across` before the thread runs, or from T2 itself: the copier is T2's alone.
+  static constexpr std::uint64_t kTapeWarm = 300;  // looks: ten seconds at the narrow tape's pace
+  void keep_across(std::uint64_t across_us) noexcept { quiet_.asks().keep_across(across_us); }
+  void park() noexcept { parked_.store(true, std::memory_order_release); }
+  [[nodiscard]] bool parked_seen() const noexcept { return parked_seen_.load(std::memory_order_acquire); }
+  [[nodiscard]] std::uint64_t tape_news() const noexcept { return tape_news_.load(std::memory_order_relaxed); }
+  [[nodiscard]] std::uint64_t tape_news_looks() const noexcept {
+    return tape_news_looks_.load(std::memory_order_relaxed);
+  }
+  [[nodiscard]] std::uint64_t tape_warm_looks() const noexcept {
+    return tape_warm_looks_.load(std::memory_order_relaxed);
+  }
   // Whether the scans with a step to themselves leave every other step to the searches that share one.
   void set_fair(bool on) noexcept { fair_.store(on, std::memory_order_release); }
   // What the world reader's frames gave so far, for T1 (a copy, under the lock T2 only ever tries).
@@ -1238,6 +1368,8 @@ class Body final : public en::gal::TaskBody {
   std::atomic<bool> world_fields_{false};
   std::atomic<bool> world_summons_{false};
   std::atomic<std::uint32_t> world_walk_{en::gal::kWalkEntries};
+  std::atomic<bool> parked_{false}, parked_seen_{false};
+  std::atomic<std::uint64_t> tape_looks_{0}, tape_warm_looks_{0}, tape_news_{0}, tape_news_looks_{0};
   std::atomic<bool> fair_{false};
   bool yield_turn_ = false;
   std::optional<std::uint32_t> world_level_prev_, world_name_prev_;  // this thread's alone, never told
@@ -1397,7 +1529,10 @@ class Round {
                                   : new Body(*s_.sys, *trial_);
     body_->set_world_fields(plan_ != w::kPlanRounds);
     body_->set_world_summons(voice_plan());
-    if (plan_ == w::kPlanNarrow) body_->set_world_walk(en::gal::kWalkMost);
+    if (narrow_plan()) body_->set_world_walk(en::gal::kWalkMost);
+    // The thirty-first round's trial (Engine's ruling K86, 1b): Windows' answer about a region is used for up to a
+    // second, on this thread's copies alone.
+    if (speaker_plan()) body_->keep_across(kKeepAcrossUs);
     body_->set_fair(watch_like());
     began_us_ = s_.sys->now_us();
     own_start_ = own_bytes();
@@ -1855,7 +1990,7 @@ class Round {
     if (seeks_tried_ || body_ == nullptr || discovery_ == nullptr) return;
     seeks_tried_ = true;
     // The narrow tape's plan has neither the talk's search nor the follow: their copies are the tape's now.
-    if (plan_ == w::kPlanNarrow) {
+    if (narrow_plan()) {
       log(Line("read").word("stage", "voice").flag("talk", false).flag("follow", false).flag("narrow", true));
       return;
     }
@@ -1986,7 +2121,7 @@ class Round {
       o.roots.push_back({Tape::kStatic, id, r, 0, 0, span, depth, share});
       return true;
     };
-    if (plan_ == w::kPlanNarrow) {
+    if (narrow_plan()) {
       narrow_roots(o, player, root);
       o.first_span = 0;
       o.last_span = kTapeLastSpan;
@@ -2126,8 +2261,10 @@ class Round {
       }
       if (low != 0xFFFF'FFFFu) {
         const std::uint32_t from = (low & ~0xFFu) >= 0x100 ? (low & ~0xFFu) - 0x100 : 0;
-        o.roots.push_back({Tape::kStretch, roles::info(roles::Item::Characters).id, o.manager_slot, 0, from, 0x300, 2,
-                           64, hot});
+        // The thirty-first round follows the list a step further: the thirtieth's tape did not reach the nodes
+        // that hold the summoned characters' handles.
+        o.roots.push_back({Tape::kStretch, roles::info(roles::Item::Characters).id, o.manager_slot, 0, from, 0x300,
+                           speaker_plan() ? 3u : 2u, speaker_plan() ? 256u : 64u, hot});
         keep(o.roots.size() - 1, field(roles::Fld::SummonList), from, 8);
         keep(o.roots.size() - 1, field(roles::Fld::SummonGroups), from, 4);
         keep(o.roots.size() - 1, field(roles::Fld::SummonCount), from, 4);
@@ -2156,11 +2293,48 @@ class Round {
       }
     }
     // The five lead statics, and what stands behind a pointer of the first two.
+    // The thirty-first round names the fields the thirtieth found in them (WHY§1157, WHY§1158), so that neither the
+    // noise rule nor the text rule takes a reading of them away, and takes the character at hand from the second.
+    constexpr std::uint32_t kPromptAt = 0x2C, kPromptShown = 0x5C, kHandAt = 0x148;
+    constexpr std::uint32_t kStoreBytes = 0xEC4, kStoreBlocks = 0xF08, kStoreNext = 0xF18;
     for (const std::string_view label : {"speech_a", "speech_b", "speech_c", "speech_d", "speech_e"}) {
       const en::gal::ItemEntry* item = lead(label, 0x1000, 0, 0, true);
-      const std::uint32_t behind = label == "speech_a" ? 0x30u : label == "speech_b" ? 0x148u : 0u;
+      const std::uint32_t at = static_cast<std::uint32_t>(o.roots.size() - 1);
+      if (item != nullptr && speaker_plan()) {
+        if (label == "speech_a") {
+          o.keep.push_back({at, kPromptAt, 4});
+          o.keep.push_back({at, kPromptShown, 4});
+        } else if (label == "speech_b") {
+          o.keep.push_back({at, kHandAt, 8});
+          o.hand_rva = static_cast<std::uint32_t>(item->rva);
+          o.hand_offset = kHandAt;
+        } else if (label == "speech_d") {
+          o.keep.push_back({at, kStoreBytes, 4});
+          o.keep.push_back({at, kStoreBlocks, 4});
+          o.keep.push_back({at, kStoreNext, 8});
+        }
+      }
+      const std::uint32_t behind = label == "speech_a" ? 0x30u : label == "speech_b" ? kHandAt : 0u;
       if (item != nullptr && behind != 0 && o.roots.size() < Tape::kMaxRoots) {
         o.roots.push_back({Tape::kBehind, item->id, static_cast<std::uint32_t>(item->rva), 0, behind, 0x800, 0, 0, hot});
+      }
+    }
+    // The thirty-first round's: the static whose object held a summoned character's handle while it stood (the
+    // thirtieth round's tape, read in turn then), now at every look with what its pointers lead to.
+    if (speaker_plan()) (void)lead("handle_a", 0x1000, 1, 64, true);
+    // And the character at hand, held through the talk (the thirtieth round read the other NPC instead: WHY§1160):
+    // 8 KiB of it with what its pointers lead to, and every part of it, the first KiB each, 4 KiB of parts 16 and 18.
+    if (speaker_plan() && player && o.parts_at != 0 && o.hand_rva != 0) {
+      const std::uint32_t slot = static_cast<std::uint32_t>(Tape::kHandSlot);
+      o.roots.push_back({Tape::kNearOne, 0, 0, slot, 0, 0x2000, 1, 32, hot});
+      keep(o.roots.size() - 1, field(roles::Fld::ChrHandle), 0, 8);
+      if (const en::gal::FieldLayout* screen = field(roles::Fld::ChrOnScreen)) {
+        o.keep.push_back({static_cast<std::uint32_t>(o.roots.size() - 1), screen->off & ~3u, 4});
+      }
+      for (std::uint32_t i = 0; i < Tape::kMaxParts && o.roots.size() < Tape::kMaxRoots; ++i) {
+        const std::uint32_t span = i == motion_part ? 0x100u : (i == 16 || i == 18) ? 0x1000u : 0x400u;
+        o.roots.push_back({Tape::kNearPart, 0, 0, slot, i, span, 0, 0, hot});
+        if (i == motion_part) keep(o.roots.size() - 1, field(roles::Fld::Pos), 0, 12);
       }
     }
     // The nearest characters: each one's first bytes, its motion part and its parts 16 and 18 (the main player's
@@ -2744,7 +2918,7 @@ class Round {
       const lodestar::TapeFound taped = tape_ != nullptr ? tape_->found() : lodestar::TapeFound{};
       for (std::uint32_t mark = 2; mark <= 11; ++mark) {
         if (m < mark + 1) break;
-        if (plan_ == w::kPlanNarrow) {
+        if (narrow_plan()) {
           // The narrow tape (the thirtieth round) has no follow and no talk's watch: a span is good when the tape
           // took looks in it.
           say(mark, by(taped.looks_by, mark) != 0);
@@ -3803,6 +3977,15 @@ class Round {
       cost.copy_us = body_->asks().copy_us();
       cost.ask_most_us = body_->asks().ask_most_us();
       cost.copy_most_us = body_->asks().copy_most_us();
+      cost.questions = body_->asks().questions();
+      cost.again_step = body_->asks().again_step();
+      cost.again_across = body_->asks().again_across();
+      cost.failed_again = body_->asks().failed_again();
+      cost.tape_warm_looks = body_->tape_warm_looks();
+      cost.tape_news = body_->tape_news();
+      cost.tape_news_looks = body_->tape_news_looks();
+      cost.left = left_us_ != 0;
+      cost.left_ms = left_us_ != 0 ? (s_.sys->now_us() - left_us_) / 1000 : 0;
       found_.cost = cost;
     }
     auto text = lodestar::write_report(found_);
@@ -3939,13 +4122,68 @@ class Round {
             .num("witnesses_dropped", draft.witnesses_dropped));
   }
 
+  // The thirty-first round's leaving (WHY§1163's ruling 3 as Engine amended it, K88 and K89). The game's
+  // window counts as gone when it has stood and two looks a tenth of a second apart find none (a minimised or a
+  // covered window still stands, and so does a loading screen).
+  [[nodiscard]] bool window_gone() {
+    if (main_window()) {
+      window_stood_ = true;
+      gone_looks_ = 0;
+      return false;
+    }
+    return window_stood_ && ++gone_looks_ >= 2;
+  }
+
+  // The round leaves before the game ends: the reader reads nothing more, the tape's last bytes and the last report
+  // are written, the log has its last line, and from then on nothing of EldenNet's touches a heap, a file or a
+  // lock: T2 only sleeps, T10 only sleeps, T11 closes the log and only sleeps, and this thread sleeps here.
+  // Nothing is freed on the way (ARCH §1.7). The block's word says that the round left (kGatherLeft), and the
+  // bit comes off again if a call of operator new is counted on T1 or T2 after it.
+  [[noreturn]] void leave() {
+    left_us_ = s_.sys->now_us();
+    log(Line("read").word("stage", "leave").num("marks", marks_seen_));
+    bool parked = body_ == nullptr;
+    if (body_ != nullptr) {
+      body_->park();
+      for (int i = 0; i < 400 && !parked; ++i) {
+        parked = body_->parked_seen();
+        if (!parked) Sleep(5);
+      }
+    }
+    write_tape();
+    write(false);
+    log(Line("read").word("stage", "left").flag("reader_parked", parked).num("tape_waiting", tape_unwritten_.size())
+            .num("ms", (s_.sys->now_us() - left_us_) / 1000));
+    s_.round_left.store(true, std::memory_order_release);
+    arm_allocation_watch(true);
+    for (int i = 0; i < 200 && !g_reader_asleep.load(std::memory_order_acquire); ++i) Sleep(5);
+    Sleep(120);  // T11 looks at its ring every 50 ms: the last lines are written and the log is closed by now
+    const std::uint64_t news = allocations_watched();
+    block::probe_gathered(gathered_said_ | w::kGatherLeft);
+    for (bool stirred = false;;) {
+      Sleep(333);
+      if (!stirred && allocations_watched() != news) {
+        stirred = true;
+        block::probe_gathered(gathered_said_);
+      }
+    }
+  }
+
   // T1 as the round's reporter, for the session: the naming again while a lead is unnamed, the files every 2 s, and a
   // line of the trial's counts every 10 s.
   [[noreturn]] void report_loop() {
     std::uint64_t said = 0;
     std::uint64_t wrote = since_ms();
     for (;;) {
-      Sleep(500);
+      if (speaker_plan()) {
+        // Plan 13 looks for the game's window ten times a second, and leaves once it has stood and is gone.
+        for (int i = 0; i < 5; ++i) {
+          Sleep(100);
+          if (window_gone()) leave();
+        }
+      } else {
+        Sleep(500);
+      }
       write_tape();  // the tape's new bytes, twice a second
       // The searches' hand-overs twice a second; the naming, the files and the lines at their own paces.
       if (trial_ != nullptr && body_ != nullptr) {
@@ -4139,7 +4377,11 @@ class Round {
   [[nodiscard]] bool watch_like() const noexcept { return plan_ == w::kPlanStay || scan_like(); }
   // The plans with the scan by phases (the tour, the states twice).
   // The voice's round, or the tape's, which is the voice's again with the tape beside it.
-  [[nodiscard]] bool tape_plan() const noexcept { return plan_ == w::kPlanTape || plan_ == w::kPlanNarrow; }
+  // The narrow tape's two plans: the thirtieth round's, and the thirty-first's (the speaker's), which is the same
+  // tape with the character at hand held through the talk, the summon list a step further and the answers kept.
+  [[nodiscard]] bool narrow_plan() const noexcept { return plan_ == w::kPlanNarrow || plan_ == w::kPlanSpeaker; }
+  [[nodiscard]] bool speaker_plan() const noexcept { return plan_ == w::kPlanSpeaker; }
+  [[nodiscard]] bool tape_plan() const noexcept { return plan_ == w::kPlanTape || narrow_plan(); }
   [[nodiscard]] bool voice_plan() const noexcept { return plan_ == w::kPlanVoice || tape_plan(); }
   [[nodiscard]] bool scan_like() const noexcept {
     return plan_ == w::kPlanTour || plan_ == w::kPlanTwice || plan_ == w::kPlanMenus || plan_ == w::kPlanCamera ||
@@ -4153,6 +4395,9 @@ class Round {
   lodestar::TapeSeek* tape_ = nullptr;              // the tape's plan: the tape, its bytes not yet in the file,
   std::vector<std::byte> tape_unwritten_;           //   whether the file was made, and the writes it refused
   bool tape_file_ = false;
+  std::uint64_t left_us_ = 0;  // when the game's window was seen gone (plan 13); nothing while it stands
+  bool window_stood_ = false;  // the game's window was seen standing
+  std::uint32_t gone_looks_ = 0;  // looks on end that found no window, after it stood
   bool tape_tried_ = false;                         //   and whether its making was tried (once)
   std::uint32_t tape_marks_ = 0;                    //   and how many of the marks it has had
   std::uint64_t tape_failures_ = 0;
