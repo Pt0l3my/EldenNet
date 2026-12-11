@@ -1250,6 +1250,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1225 | 2026-12-11 | A value changed for a reason is searched for in the persona's other fields before the sheet closes | METHOD | `#lore` `#review` |
 | 1226 | 2026-12-11 | Self lines past 80 words are dropped in file order, so long tracks are reshaped before their build | FACT | `#knowledge` `#stages` `#lore` |
 | 1227 | 2026-12-11 | A stage may set its own fallback greeting and call, kept by the stages after it | DECIDED | `#personas` `#stages` `#speech` |
+| 1228 | 2026-12-11 | Lore's P24 sets greetings and calls for the stages of grief, and a call seed is silent until its stage has a cue | FACT | `#personas` `#stages` `#speech` `#lore` |
+| 1229 | 2026-12-11 | Splitting the topic aliases once at load took a fifth to a quarter off the longest test runs | FACT | `#knowledge` `#performance` `#tests` |
 
 ## Entries
 
@@ -17361,3 +17363,32 @@ WHY§1173, Lore's e118.1
 - Rejected: flattening the persona's lines until they suit every stage (Lore declined it in P21: they would suit none
   well), and silence for a failed line at such a stage (the Tarnished would get nothing where a word belongs).
 - Lore writes the lines for the twelve stages; they land with the next sheet.
+
+### 1228. Lore's P24 sets greetings and calls for the stages of grief, and a call seed is silent until its stage has a cue
+
+`2026-12-11` · FACT · `#personas` `#stages` `#speech` `#lore` · refs: Lore's P24 (docs/lore c8b525b) and e151; WHY§1227; NPC §5.9
+
+- Applied in engine 76374891: the young noble of the Hold, the castellan, the warrior, the old sage of the rot, the
+  jars' child, the royal house's smith and the hunter take their own sets at their grief stages, with resets where the
+  mood moves on ("the profile's own again"); the guide's at her last stage waits for her track (batch 18), and the
+  capital's dying cook needs none, his talk being refused. One line of the child's own seed was reworded, being too
+  near a line the game records.
+- Lore asked whether a stage could clear a key, for two stages that want no call at all. It cannot: a key holds
+  three lines or is unset and kept. It need not either: a call seed is only the fallback for a live quest-business
+  line, which a stage asks only when it has its own cue (`beckon` with `beckon_src`), and no track but the pilot's has
+  one yet. The sheet's neutral lines are applied so the set is whole should a cue come; every call line on the sheet
+  is silent until then.
+- The resets rest on file order, which matches the order of play on all four tracks that use one.
+
+### 1229. Splitting the topic aliases once at load took a fifth to a quarter off the longest test runs
+
+`2026-12-11` · FACT · `#knowledge` `#performance` `#tests` · refs: engine b0c68c68; `topic_in`, `Knowledge::pick_turn`
+
+- `topic_in` split every alias's topic and each of its words by `topic_words` on every call, and `pick_turn` calls it
+  for every topic term against the newest line and again against each older one, every turn. A loaded alias now
+  holds its topic and words split once (`TopicAlias::topic_words`, `says_words`); an alias built by hand is still
+  split at each match, and a test checks that both answer every row alike.
+- Measured on the gcc build's test run, before (engine 7fe51f8a) and after, on two runs of the landing with the
+  batches (whose content grew a little; the second with P24 too): the tools' tests from 202 s to 145 s and 159 s, the
+  tools' probes from 121 s to 87 s and 101 s, the core's tests from 31 s to 27 s and 30 s. The tools' tests had been
+  the longest step of every check; they remain so, a quarter shorter or a little less.

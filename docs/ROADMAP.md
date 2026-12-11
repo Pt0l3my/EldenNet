@@ -3627,6 +3627,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the hunter's body waits for its own file's fields from Lore. The sixth batch was read on Lore's P23 (engine e61d733f;
     WHY§1223 to WHY§1225), and every closed stage has a road of its own. Next: §18, once Lore has reshaped the witch's
     and the guide's lines to the 80 words the selection keeps (WHY§1226).
+    Later (2026-12-11, WHY§1227, WHY§1228): a stage may now set its own fallback greeting and call (engine 649c4422),
+    and Lore's P24 gives them to twelve stages of seven tracks where the persona's own would be wrong (engine
+    76374891). Lore's reshaping for §18 and the voice's fields came the same day (tracks.md §26); batch 18 and the
+    voice's file are next, with the guide's line for her last stage.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
