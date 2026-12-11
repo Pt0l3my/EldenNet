@@ -1404,6 +1404,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         seg.at = g.opens != nullptr ? g.opens->at : std::string("belongs");
         if (g.opens != nullptr) {
           seg.when = g.opens->when;
+          seg.spoiler = g.opens->spoiler;  // the level of what opens it (WHY§1091)
         } else {
           seg.when.source = {"true"};
           seg.when.line = be.line;

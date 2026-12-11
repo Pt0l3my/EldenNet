@@ -14,30 +14,35 @@ npc_params = [ { param = 81200, form = "default", expect_name_id = 0, verified =
 [[persona]]
 id = "boc"
 file = "personas/boc.toml"
+flag_block = { alias = "boc", base = 991000, verified = true }
 npc_params = []                           # an unbound draft, as shipped (S14.1.b)
 enabled = true
 
 [[persona]]
 id = "alexander"
 file = "personas/alexander.toml"
+flag_block = { alias = "alexander", base = 991100, verified = true }
 npc_params = []                           # an unbound draft, as shipped (S14.1.b)
 enabled = true
 
 [[persona]]
 id = "blaidd"
 file = "personas/blaidd.toml"
+flag_block = { alias = "blaidd", base = 991200, verified = true }
 npc_params = []                           # an unbound draft, as shipped (S14.1.b)
 enabled = true
 
 [[persona]]
 id = "patches"
 file = "personas/patches.toml"
+flag_block = { alias = "patches", base = 991300, verified = true }
 npc_params = []                           # an unbound draft, as shipped (S14.1.b)
 enabled = true
 
 [[persona]]
 id = "varre"
 file = "personas/varre.toml"
+flag_block = { alias = "varre", base = 991400, verified = true }
 npc_params = []                           # an unbound draft, as shipped (S14.1.b)
 enabled = true
 

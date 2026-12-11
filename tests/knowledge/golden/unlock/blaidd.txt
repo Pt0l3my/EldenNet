@@ -7,6 +7,8 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == blaidd @ fresh
+self - - s0 text quarry
+    The man you hunt is shut in one of the old stone gaols near here, where you cannot reach him alone.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -768,9 +770,23 @@ known topic rumour s0 text lore.powers.spirits.ashes
 
 == blaidd @ after_radahn
 = as @ fresh
+- self - - s0 text quarry
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s0 text lore.places.caelid.rot_country
+- known topic rumour s0 text lore.places.caelid.rot_country#beasts
+- known topic rumour s0 text lore.places.caelid.rot_country#fire
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ news - fact s2 text general
+    The red general who held the eastern wastes has fallen at last.
++ news - fact s2 text star
+    The star has come down at last, and with it your lady's errand can move.
++ self - - s2 text sworn
+    You are the sworn blade of the lady of the lake country's house, and this Tarnished has entered her service too. You
+    call her your lady, and give her name to no one she has not received.
++ self - - s2 text way_open
+    The general has fallen and a star with him, and the way into the hidden city lies open. You are going there on your
+    lady's business.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -821,7 +837,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic fact s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
-+ known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
++ known topic fact s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
@@ -832,8 +848,6 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -922,6 +936,30 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic fact s2 v0 lore.figures.carian.rennala#queen
+    Rennala is the queen who keeps to the great library of the lake's academy.
++ known topic fact s2 v1 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
++ known topic fact s2 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic fact s2 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
++ known topic fact s2 text lore.places.caelid.rot_country#beasts
+    What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
++ known topic fact s2 text lore.places.caelid.rot_country#fire
+    Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s2 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s2 text lore.places.underground.rivers
+    Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
++ known topic fact s2 text lore.places.underground.rivers#sky
+    By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic fact s2 text lore.places.underground.rivers#ancestors
+    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic fact s2 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 
 == blaidd @ after_rykard
 = as @ fresh

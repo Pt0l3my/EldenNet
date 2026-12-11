@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "en/core/units_lint.hpp"
 #include "units_rig.hpp"
 
 using namespace en;
@@ -208,4 +209,65 @@ TEST_CASE("0009: a persona's [belongs] is in its persona file alone, and its kno
   // Beside its persona's [belongs], the fixture's hand links are refused.
   CHECK(has(build_errors(with_belongs(kBelongs, "as is")), ".link: a file with [belongs] links nothing by hand"));
   // A character with no persona file keeps its [belongs] in its knowledge file (test_derive.cpp's toll-warden).
+}
+
+TEST_CASE("WHY§1091: a membership carries the level of what its criteria read") {
+  // A membership that reads the castle lord's fall itself, a flag of level 1. (One opened by since() of a stage
+  // reads no level: the stage is its own event seen, O207.)
+  const auto tie = [](const std::string& extra) {
+    return std::string("\n[belongs]\nkinds = [\"warrior\"]\n\n[[belongs.tie]]\nto   = \"lore.history.test_age.burning\"\n"
+                       "when = [\"flag('boss.godrick')\"]\n") + extra;
+  };
+  const auto kn5 = [](const UnitsWorld& w) {
+    std::vector<LintState> states;
+    for (const char* name : {"fresh", "after_godrick"}) states.push_back(LintState{name, units_state(w, name)});
+    std::vector<std::string> out;
+    for (const UnitFinding& f : lint_units(w.knowledge, states)) {
+      if (f.rule == "KN5") out.push_back(describe(f));
+    }
+    return out;
+  };
+  const auto derived_spoiler = [](const UnitsWorld& w) {
+    const NpcKnowledge* n = w.knowledge.knowledge_files().npc("test_stake");
+    REQUIRE(n != nullptr);
+    int most = -1;
+    for (const Segment& seg : n->segments) {
+      if (seg.derived && seg.when.source == std::vector<std::string>{"flag('boss.godrick')"}) most = std::max<int>(most, seg.spoiler);
+    }
+    return most;
+  };
+  // Without a level the segment it makes stands at 0, below what opens it: KN5 refuses it.
+  const UnitsWorld bare = built(with_belongs(tie("")));
+  CHECK(derived_spoiler(bare) == 0);
+  const std::vector<std::string> refused = kn5(bare);
+  CHECK_MESSAGE(any_has(refused, "personas/test_stake.toml"), joined(refused));
+  CHECK_MESSAGE(any_has(refused, "belongs.tie[0].spoiler: lower than the flags and world stages its criteria read"), joined(refused));
+  // With the level of what it reads, the segment takes it and KN5 is content.
+  const UnitsWorld levelled = built(with_belongs(tie("spoiler = 1\n")));
+  CHECK(derived_spoiler(levelled) == 1);
+  CHECK_MESSAGE(kn5(levelled).empty(), joined(kn5(levelled)));
+  // A level is for a membership its criteria open, and it is 0 to 3.
+  const auto has = [](const std::vector<std::string>& errors, const std::string& words) {
+    return std::any_of(errors.begin(), errors.end(), [&](const std::string& e) { return e.find(words) != std::string::npos; });
+  };
+  CHECK(has(load_errors(with_belongs("\n[belongs]\n[[belongs.tie]]\nto = \"lore.history.test_age.burning\"\nspoiler = 1\n")),
+            "belongs.tie[0].spoiler: a level is for a membership opened by criteria"));
+  CHECK(has(load_errors(with_belongs("\n[belongs]\n[[belongs.also]]\nkind = \"warrior\"\nspoiler = 2\n")),
+            "belongs.also[0].spoiler: a level is for a membership opened by criteria"));
+  CHECK_FALSE(load_errors(with_belongs(tie("spoiler = 4\n"))).empty());
+}
+
+TEST_CASE("S14.1.c: a stage the persona's own [belongs] names shows something of its own, as one its knowledge file names") {
+  // The plain knowledge file names no stage; the tie alone names castle_news, which then holds back while Unknown.
+  const std::string tie = "\n[belongs]\nkinds = [\"warrior\"]\n\n[[belongs.tie]]\nto   = \"lore.history.test_age.burning\"\n"
+                          "when = [\"since('castle_news')\"]\n";
+  auto pack = load_content(with_belongs(tie));
+  REQUIRE_MESSAGE(pack.has_value(), (pack ? std::string() : describe(pack.error().front())));
+  const Persona* p = pack->persona("test_stake");
+  REQUIRE(p != nullptr);
+  REQUIRE(p->stages.size() >= 2);
+  CHECK(p->stages[1].id == "castle_news");
+  CHECK(p->stages[1].shows);
+  const UnitsWorld w = built(with_belongs(tie));  // and the knowledge builds: since() names a stage that shows
+  CHECK(w.knowledge.knowledge_files().npc("test_stake") != nullptr);
 }

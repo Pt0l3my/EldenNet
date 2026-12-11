@@ -452,3 +452,394 @@ src = ["ER07 §2.1"]
 verified = false
 spoiler = 0
 note = "The hub able to be reached (label FACT); 105 is the hub reached. The gate of the Hold (O207; Lore's e76)."
+
+# ---- The five's blocks (S14.1.c batch 1; NPC §3.6; docs/authoring/lore/tracks.md §2 to §6 and §9) ----
+# Each offset is a research lead (ER04 §4.4, ER07 §4.3 to §4.7), read in game as it is (O209). A step the research
+# gives no number stays at id 0 and is never read, so its stage is never shown in game. `kind = "state"`: a step of the
+# character's own road. A flag's `spoiler` is the level of the stage it opens (tracks.md's tables), so a segment or a
+# tie the stage opens stands at least as high (KN5; WHY§1091).
+
+[[block]]                              # Boc's block (ER07 §4.6)
+alias = "boc"
+base = 3940
+src = ["ER07 §4.6"]
+verified = false
+
+[[block]]                              # Alexander's block: the block itself is a lead (ER07 §4.7)
+alias = "alexander"
+base = 3660
+src = ["ER07 §4.7"]
+verified = false
+
+[[block]]                              # Blaidd's block; +6 to +12 are labels (ER04 §4.4, ER07 §4.5)
+alias = "blaidd"
+base = 3600
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+
+[[block]]                              # Patches' block; +5 to +13 are labels (ER04 §4.4, ER07 §4.4)
+alias = "patches"
+base = 3680
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+
+[[block]]                              # Varré's block (ER07 §4.3)
+alias = "varre"
+base = 3180
+src = ["ER07 §4.3"]
+verified = false
+
+[[flag]]
+alias = "boc.collapsed"
+block = "boc"
+offset = 6
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.6"]
+verified = false
+spoiler = 0
+note = "The seamster lying beaten in the sea cave."
+
+[[flag]]
+alias = "boc.attendant"
+block = "boc"
+offset = 7
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.6"]
+verified = false
+spoiler = 1
+note = "The seamster in the Tarnished's service, beside the places where they rest."
+
+[[flag]]
+alias = "boc.gold_needle"
+id = 0                                 # no lead (tracks.md §9): the golden needle given
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.6"]
+verified = false
+spoiler = 2
+note = "The seamster given the golden needle, and wishing to be made anew."
+
+[[flag]]
+alias = "boc.told_beautiful"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.6"]
+verified = false
+spoiler = 3
+note = "The seamster told he is beautiful as he is."
+
+[[flag]]
+alias = "boc.reborn"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.6"]
+verified = false
+spoiler = 3
+note = "The seamster made anew, sitting silent beside the academy's queen."
+
+[[flag]]
+alias = "alexander.tunnel"
+block = "alexander"
+offset = 6
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.7"]
+verified = false
+spoiler = 1
+note = "The jar freed, waiting by a tunnel on the edge of the rotted east."
+
+[[flag]]
+alias = "alexander.festival"
+block = "alexander"
+offset = 8
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.7"]
+verified = false
+spoiler = 2
+note = "The jar at the red castle for the festival of combat."
+
+[[flag]]
+alias = "alexander.stuck_again"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.7"]
+verified = false
+spoiler = 2
+note = "The jar stuck fast a second time, in the lake country."
+
+[[flag]]
+alias = "alexander.lava"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.7"]
+verified = false
+spoiler = 2
+note = "The jar hardening itself in the burning mountain's molten rock."
+
+[[flag]]
+alias = "alexander.duel"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.7"]
+verified = false
+spoiler = 3
+note = "The jar in the falling city, asking the Tarnished for a last duel."
+
+[[flag]]
+alias = "blaidd.darriwil"
+block = "blaidd"
+offset = 6
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 1
+note = "The half-wolf's quarry in the gaol dealt with."
+
+[[flag]]
+alias = "blaidd.sworn"
+block = "blaidd"
+offset = 7
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 2
+note = "The half-wolf in his lady's service, the Tarnished with him."
+
+[[flag]]
+alias = "blaidd.searching"
+block = "blaidd"
+offset = 8
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 2
+note = "The half-wolf searching under the earth on his lady's errand."
+
+[[flag]]
+alias = "blaidd.festival_wait"
+block = "blaidd"
+offset = 9
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 2
+note = "The half-wolf waiting to join the festival of combat."
+
+[[flag]]
+alias = "blaidd.after_star"
+block = "blaidd"
+offset = 10
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 2
+note = "The half-wolf after the star's fall, his lady's way open."
+
+[[flag]]
+alias = "blaidd.imprisoned"
+block = "blaidd"
+offset = 11
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 3
+note = "The half-wolf shut in a stone gaol by his old comrade."
+
+[[flag]]
+alias = "blaidd.mad"
+block = "blaidd"
+offset = 12
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 3
+note = "The half-wolf turned, at his lady's door."
+
+[[flag]]
+alias = "patches.lake"
+block = "patches"
+offset = 7
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+spoiler = 1
+note = "The thief met again, keeping shop on an isle in the lake."
+
+[[flag]]
+alias = "patches.after_kick"
+block = "patches"
+offset = 13
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "After the thief's kick from the cliff. +8, the kick laid, opens nothing: a trap is never told before it is sprung."
+
+[[flag]]
+alias = "patches.manor"
+block = "patches"
+offset = 9
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "The thief met again in the manor, the Tarnished its guest too."
+
+[[flag]]
+alias = "patches.contract"
+id = 0                                 # no label names it (tracks.md §9): the contract he passes on
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "The thief passing the Tarnished a contract of his own."
+
+[[flag]]
+alias = "patches.wounded"
+block = "patches"
+offset = 10                            # its label: a gift to carry to the manor's lady; the wiki's castle errand
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "The thief lying hurt in a castle on the plateau, a keepsake for the manor's lady."
+
+[[flag]]
+alias = "patches.ambush_again"
+block = "patches"
+offset = 11                            # its label: met again as a highwayman; the wiki's ambush in his first cave
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "The thief back in his first cave, coming at the Tarnished as its master again."
+
+[[flag]]
+alias = "patches.last_shop"
+block = "patches"
+offset = 12
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "The thief's last shop, in his first cave."
+
+[[flag]]
+alias = "varre.stormveil"
+block = "varre"
+offset = 6
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 1
+note = "The surgeon's newcomer back from the cliff-top castle."
+
+[[flag]]
+alias = "varre.roundtable"
+block = "varre"
+offset = 7
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 1
+note = "The surgeon's newcomer taken in at the hold."
+
+[[flag]]
+alias = "varre.audience"
+block = "varre"
+offset = 8
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 2
+note = "The surgeon met at the church of roses."
+
+[[flag]]
+alias = "varre.invasions"
+block = "varre"
+offset = 9
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 2
+note = "The surgeon's trials: invading others' worlds."
+
+[[flag]]
+alias = "varre.last_trial"
+block = "varre"
+offset = 10
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 2
+note = "The surgeon's last trial: the white cloth."
+
+[[flag]]
+alias = "varre.great_rune"
+block = "varre"
+offset = 11                            # which flag drives it is SPECULATION (NPC §3.6)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 1
+note = "The surgeon's newcomer now bearing a great rune."
+
+[[flag]]
+alias = "varre.knighted"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 2
+note = "The Tarnished made a knight of the surgeon's lord."
+
+[[flag]]
+alias = "varre.maze_fight"
+block = "varre"
+offset = 12                            # its place is SPECULATION (NPC §3.6)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 3
+note = "The surgeon's last fight, on his lord's own ground."
+
+[[flag]]
+alias = "varre.maze_beaten"
+block = "varre"
+offset = 13
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 3
+note = "The surgeon beaten on his lord's own ground."

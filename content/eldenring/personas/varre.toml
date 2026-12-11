@@ -1,14 +1,15 @@
 # Varré, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2), never from
 # the game's text. A masked man who greets the Tarnished where they first arrive. An unbound draft: the persona index
 # gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block
-# (S14.1.c brings his stage track). Only what a stranger meets at the first meeting is here: whom he truly serves is a
+# (his stage track came with S14.1.c's first batch, 2026-12-11). Only what a stranger meets at the first meeting is here: whom he truly serves is a
 # hidden loyalty, never these fields; it goes in his knowledge file behind its stage (O46, O86), and his tags stay
 # without a faction for good (O193). His name and title are kept apart (O196); what he is and whom he serves, and his
 # tags, are Lore's F1 values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
 id = "varre"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P2-four-on-the-grassland" # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P2-four-on-the-grassland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Varré"
 title = "White Mask"                # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human" }           # O193, F1: no faction, for good (a hidden loyalty)
@@ -67,9 +68,42 @@ been   = ["roundtable"]
 kinds  = ["folk", "guided", "learned", "faithful", "guide"]
 
 [[belongs.tie]]                     # the god of his own cause: his road tells it at its stage, so kept back (B21)
-to     = "lore.powers.blood.mother"
-when   = ["false"]
-inside = true
+to      = "lore.powers.blood.mother"
+when    = ["since('knighted')"]     # from inside, once the Tarnished is his lord's knight (tracks.md §9)
+inside  = true
+spoiler = 2
+
+# The hidden loyalty opens once, at its stage (tracks.md rule 6): the invaders of his lord's order, as fact.
+[[belongs.tie]]
+to      = "lore.peoples.invaders.bloody_fingers"
+when    = ["since('rose_church')"]
+spoiler = 2
+
+[[belongs.tie]]
+to      = "lore.peoples.invaders.bloody_fingers#lord"
+when    = ["since('rose_church')"]
+spoiler = 2
+
+# The lake country, as one who keeps a chapel in it (tracks.md §8: level 1 lines behind a level 2 stage).
+[[belongs.tie]]
+to      = "lore.places.liurnia.lake_country#base"
+when    = ["since('rose_church')"]
+spoiler = 2
+
+[[belongs.tie]]
+to      = "lore.places.liurnia.lake_country#academy"
+when    = ["since('rose_church')"]
+spoiler = 2
+
+[[belongs.tie]]
+to      = "lore.places.liurnia.shallows#base"
+when    = ["since('rose_church')"]
+spoiler = 2
+
+[[belongs.tie]]
+to      = "lore.places.liurnia.highways#soldiers"
+when    = ["since('rose_church')"]
+spoiler = 2
 
 [[stages]]
 id = "first_step"
@@ -82,3 +116,83 @@ mood = "amused, condescending"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The first step"
 journey = "He met the Tarnished at their first steps in the land, told them they had no maiden to guide them, and pointed them to the castle on the cliffs."
+
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §6, §8, §9 and §20). Offsets are leads (ER07 §4.3), read
+# in game as they are (O209); which flag drives +11 is SPECULATION, and so is where +12 and +13 stand. File order is not
+# play order: +11 can rise before or after +7, and the last stage whose `when` holds wins (NPC §3.2). His lord enters no
+# field before `rose_church`, the stage that reveals him (O193, WHY§976); the three stages before it show the player
+# nothing new and carry no journey line (tracks.md §20, rule 5). The knighting has no lead yet (id 0).
+
+[[stages]]
+id = "after_stormveil"
+when = "flag('varre.stormveil')"    # +6
+road = "You keep watch by the road. This one went up to the castle on the cliffs and came back, which is more than most manage."
+where = "where the Tarnished first come into the land"
+mood = "intrigued, still condescending"
+
+[[stages]]
+id = "after_rune"
+when = "flag('varre.great_rune')"   # +11 (SPECULATION: which flag drives it)
+road = "This one now bears a great rune. Strength of that kind is wasted on the usual road, and you mean to offer them another."
+where = "where the Tarnished first come into the land"
+mood = "keen, taking their measure"
+
+[[stages]]
+id = "roundtable"
+when = "flag('varre.roundtable')"   # +7
+road = "This one has been taken in where the Tarnished gather. You mean to show them a truer road than the one offered there."
+where = "where the Tarnished first come into the land"
+mood = "smooth, persuasive"
+
+[[stages]]
+id = "rose_church"
+when = "flag('varre.audience')"     # +8
+at = "liurnia"
+road = "You keep the rose-grown chapel by the lake now, and you have set this Tarnished on the path of your lord's service."
+where = "outside a rose-grown church on an island in the lake"
+mood = "warm, conspiratorial"
+journey_title = "The church of roses"
+journey = "Outside a church on an island in the lake, he asked what the Tarnished had made of the Two Fingers and, hearing doubt, owned that he sought knights for a lord of blood."
+
+[[stages]]
+id = "trials"
+when = "flag('varre.invasions')"    # +9
+road = "You set this Tarnished one bloody task after another, to see what they are made of."
+where = "outside a rose-grown church on an island in the lake"
+mood = "expectant, approving"
+journey_title = "The first proof"
+journey = "He gave the Tarnished the means to enter others' worlds as an invader, and asked them to do it three times."
+
+[[stages]]
+id = "last_trial"
+when = "flag('varre.last_trial')"   # +10
+road = "You have set this Tarnished their last trial, and wait for them to bring it back done."
+where = "outside a rose-grown church on an island in the lake"
+mood = "eager, close to his goal"
+journey_title = "The white cloth"
+journey = "He gave the Tarnished a white cloth to be stained with a maiden's blood."
+
+[[stages]]
+id = "knighted"
+when = "flag('varre.knighted')"     # no lead yet (id 0; tracks.md §9)
+road = "You have made this Tarnished a knight of your lord, and given them the means to reach his hidden home."
+where = "outside a rose-grown church on an island in the lake"
+mood = "proud, solemn"
+journey_title = "The knighting"
+journey = "He took the stained cloth, anointed the Tarnished a knight of his lord, and gave them the token that carries its bearer to that lord's court."
+
+[[stages]]
+id = "maze_fight"
+when = "flag('varre.maze_fight')"   # +12; its place is SPECULATION (NPC §3.6). He comes as an invader: a fight
+at = "underground"
+road = "You wait for this Tarnished in the deep place, ready to test them yourself."
+journey_title = "On his lord's ground"
+journey = "The Tarnished entered his world on his lord's own ground, and he fought them there."
+
+[[stages]]
+id = "maze_beaten"
+when = "flag('varre.maze_beaten')"  # +13
+road = "This Tarnished bested you in the deep place. Your road with them has run its course."
+mood = "spent, bitter"
+journey_title = "The end"
+journey = "Beaten, he lay dying close by, on his lord's own ground."

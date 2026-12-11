@@ -1,0 +1,58 @@
+# Varré's knowledge (proposal 0006 §4; MEM §12.2): what his stage track opens beyond his bio. Our own words
+# throughout, from docs/authoring/lore/tracks.md §6 and §9 (Lore's drafts) and NPC §3.6's tie. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009); this file holds only his own road (block 3) and his tie to the
+# castle's fall (block 5b), each opened by his persona's track (S14.1.c). His lord stays unnamed (WHY§945), and enters
+# nothing before `rose_church` (O193). His tie to the blood lord's fall waits for a played record (W8), so it is not
+# here yet.
+schema = 1
+npc    = "varre"
+drafted = "assisted"
+review  = "pending"                # Lore's sheet for S14.1.c's first batch
+
+# ---- Block 5b ----
+
+# The castle is where his road with the Tarnished turned: its fall stands out to him (prominence only, NPC §3.6).
+[[segment]]
+id      = "castle"
+block   = "news"
+when    = ["true"]
+news    = "w:castle_fallen"
+spoiler = 1
+
+# ---- Block 3, his own road ----
+
+[[segment]]
+id      = "loyalty"
+block   = "self"
+when    = ["since('rose_church')"]
+spoiler = 2
+lexicon = ["Fingers"]
+text    = "You serve a lord of blood who is raising a dynasty of his own, and you seek out Tarnished fit to be his knights. This one has doubted the Fingers to your face, and you have begun to prove them."
+
+[[segment]]
+id      = "trials"
+block   = "self"
+when    = ["during('trials')"]
+spoiler = 2
+text    = "You have given this Tarnished the means to enter others' worlds as an invader, and asked them to do it three times before you say more."
+
+[[segment]]
+id      = "cloth"
+block   = "self"
+when    = ["during('last_trial')"]
+spoiler = 2
+text    = "You have given this Tarnished a white cloth to be stained with a maiden's blood. When they bring it back you will make them a knight of your lord."
+
+[[segment]]
+id      = "knighted"
+block   = "self"
+when    = ["during('knighted')"]
+spoiler = 2
+text    = "You have anointed this Tarnished a knight of your lord and given them the token that carries its bearer to his court. You counsel them to wait until they are ready for it."
+
+[[segment]]
+id      = "beaten"
+block   = "self"
+when    = ["during('maze_beaten')"]
+spoiler = 3
+text    = "This Tarnished came into your world in your lord's own halls and beat you. You lie dying there, far from the honours you were promised."

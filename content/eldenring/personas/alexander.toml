@@ -1,14 +1,15 @@
 # Alexander, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2), never
 # from the game's text. A great living jar who calls himself a warrior, met first on the grassland. An unbound draft:
-# the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows (S14.1.c
-# brings his stage track; his base stage is NPC §3.6's `stuck`, WHY§976). Only what a stranger meets at the first
+# the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows (his stage
+# track came with S14.1.c's first batch, 2026-12-11; his base stage is NPC §3.6's `stuck`, WHY§976). Only what a stranger meets at the first
 # meeting is here: no field holds a later truth, which goes in his knowledge file behind its stage (O46, O86). His name
 # and title are kept apart (O196); what he is and whom he serves, and his tags, are Lore's F1 values, verbatim (O193).
 # Every field waits for review (O43, O45, O46, O194).
 id = "alexander"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P2-four-on-the-grassland" # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P2-four-on-the-grassland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Alexander"
 title = "Iron Fist"                 # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "living_jar" }      # O193, F1: no faction
@@ -86,6 +87,28 @@ to     = "lore.peoples.jars.living_jars#poachers"
 when   = ["false"]
 inside = true
 
+# The rotted east, as fact once he stands at its edge; until then the road's rumour (tracks.md §3, rule 3; S14.1.c).
+[[belongs.tie]]
+to      = "lore.places.caelid.rot_country"
+when    = ["since('tunnel')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.powers.rot.scarlet_rot#base"
+when    = ["since('tunnel')"]
+spoiler = 1
+
+# The general and the battle, as fact once he has come to fight in it (tracks.md §3 and §9).
+[[belongs.tie]]
+to      = "lore.figures.redmane.radahn#general"
+when    = ["since('festival')"]
+spoiler = 2
+
+[[belongs.tie]]
+to      = "lore.history.shattering.caelid_battle"
+when    = ["since('festival')"]
+spoiler = 2
+
 [[stages]]
 id = "stuck"
 when = "true"
@@ -97,3 +120,75 @@ mood = "cheerful, though stuck fast"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "Stuck fast"
 journey = "He was wedged fast in a hole in the ground, and called for someone strong to knock him free."
+
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §3, §9 and §20). The whole block is a lead (ER07 §4.7),
+# read in game as it is (O209); his three later steps have no lead yet (id 0) and are never shown in game until research
+# gives one. File order: `after_fall` (freed, and the general fell without him) comes before `festival`, so that what
+# opens `since('festival')` never reaches one who missed the battle (MEM §6.5: `since` reads file order).
+
+[[stages]]
+id = "tunnel"
+when = "flag('alexander.tunnel')"   # +6, a lead (ER07 §4.7)
+at = "caelid"                       # LIKELY (NPC §3.6)
+road = "Freed at last, you have set off east in search of battles worthy of a warrior of your kind."
+where = "by a tunnel on the edge of the rotted east"
+mood = "hearty, spoiling for a fight"
+journey_title = "The road east"
+journey = "He waited behind a tunnel on the edge of the rotted east, and spoke of the festival to come."
+
+[[stages]]                          # bridging (W10): freed, and the general fell; +6 says nothing of the festival
+id = "after_fall"
+when = "flag('alexander.tunnel') && world('general_fallen')"
+road = "The talk in the east is that the battle at the red castle is over, and you are already seeking a trial worthy of a warrior of your kind."
+where = "by a tunnel on the edge of the rotted east"
+mood = "restless, looking for the next trial"
+
+[[stages]]
+id = "festival"
+when = "flag('alexander.festival')" # +8, a lead (ER07 §4.7)
+awaits = "w:general_fallen"
+road = "You have come to the festival at the red castle to test yourself against the general, as warriors from every road have done."
+where = "among the fighters gathered at the red castle"
+mood = "keyed up, proud to be here"
+journey_title = "The festival"
+journey = "He stood among the fighters in the castle in the east, come to fight the greatest of the generals."
+
+[[stages]]                          # bridging (W10): the general is dead, and he fought in it
+id = "after_festival"
+when = "flag('alexander.festival') && world('general_fallen')"
+road = "The battle against the general is over and you came through it whole. A warrior could not ask for a finer trial."
+where = "on the dunes below the red castle"
+mood = "satisfied, hungry for more"
+journey_title = "The dunes"
+journey = "After the general fell, he stayed on the dunes to gather up what the dead had left, and said it made him stronger."
+
+[[stages]]
+id = "stuck_again"
+when = "flag('alexander.stuck_again')"  # no lead yet (id 0; tracks.md §9)
+at = "liurnia"
+road = "You are stuck fast again, and wait for someone strong enough to knock you free."
+where = "stuck fast in a hole in the lake country"
+mood = "sheepish, still cheerful"
+journey_title = "Stuck again"
+journey = "He was stuck fast in a hole again, in the lake country, and asked to be oiled and then struck free."
+
+[[stages]]
+id = "lava"
+when = "flag('alexander.lava')"     # no lead yet (id 0; tracks.md §9)
+at = "gelmir"
+road = "You sit in the burning mountain's molten rock, hardening yourself for the battles ahead."
+where = "sitting in molten rock on the burning mountain"
+mood = "steady, determined"
+journey_title = "In the fire"
+journey = "He sat in molten rock on the mountain, to harden himself against cracking in battle."
+
+[[stages]]
+id = "duel"
+when = "flag('alexander.duel')"     # no lead yet (id 0; tracks.md §9)
+at = "farum_azula"
+road = "You have come to the falling city for one last fight, and mean to have it."
+where = "in the falling city, waiting for a worthy foe"
+mood = "calm, resolved"
+journey_title = "The duel"
+journey = "In the falling city he asked the Tarnished, as one warrior of another, for a duel."
+journey_fell = "Beaten in the duel he had asked for, he broke, and left behind what he had carried within him."

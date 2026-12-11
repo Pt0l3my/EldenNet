@@ -7,6 +7,7 @@
 #include <array>
 #include <map>
 #include <set>
+#include <string_view>
 
 #include <toml.hpp>
 
@@ -315,6 +316,20 @@ std::vector<PersonaRow> read_index(const ContentFile& file, Errors& errors) {
 // `when` list of the file. Such a stage shows something of its own, as one that sets a field of the persona file
 // does: the strict rule (NPC §3.2) then holds it inactive while its `when` is Unknown, so nothing a knowledge file
 // opens rests on an unverified stage. A file that does not parse names none; units.cpp reports it.
+// The stages one criterion names through during('s') and since('s').
+void stages_named(std::string_view text, std::set<std::string>& out) {
+  for (const std::string_view atom : {std::string_view("during"), std::string_view("since")}) {
+    for (std::size_t at = text.find(atom); at != std::string_view::npos; at = text.find(atom, at + 1)) {
+      std::size_t i = text.find_first_not_of(" \t", at + atom.size());
+      if (i == std::string_view::npos || text[i] != '(') continue;
+      i = text.find_first_not_of(" \t", i + 1);
+      if (i == std::string_view::npos || text[i] != '\'') continue;
+      const std::size_t end = text.find('\'', i + 1);
+      if (end != std::string_view::npos) out.insert(std::string(text.substr(i + 1, end - i - 1)));
+    }
+  }
+}
+
 void stages_named(const toml::node& n, std::set<std::string>& out) {
   if (const toml::table* t = n.as_table()) {
     for (auto&& [k, v] : *t) {
@@ -323,19 +338,7 @@ void stages_named(const toml::node& n, std::set<std::string>& out) {
         stages_named(v, out);
         continue;
       }
-      for (const toml::node& item : *list) {
-        const std::string text = item.value_or(std::string());
-        for (const std::string_view atom : {std::string_view("during"), std::string_view("since")}) {
-          for (std::size_t at = text.find(atom); at != std::string::npos; at = text.find(atom, at + 1)) {
-            std::size_t i = text.find_first_not_of(" \t", at + atom.size());
-            if (i == std::string::npos || text[i] != '(') continue;
-            i = text.find_first_not_of(" \t", i + 1);
-            if (i == std::string::npos || text[i] != '\'') continue;
-            const std::size_t end = text.find('\'', i + 1);
-            if (end != std::string::npos) out.insert(text.substr(i + 1, end - i - 1));
-          }
-        }
-      }
+      for (const toml::node& item : *list) stages_named(item.value_or(std::string()), out);
     }
   } else if (const toml::array* a = n.as_array()) {
     for (const toml::node& item : *a) stages_named(item, out);
@@ -618,15 +621,22 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
     hash_file(*f->second);
     if (auto p = read_persona(*f->second, row, errors)) pack.personas.push_back(std::move(*p));
   }
-  // A stage the persona's knowledge file names shows something of its own (stages_named).
+  // A stage the persona's knowledge file names shows something of its own (stages_named), and so does one a
+  // membership of its own [belongs] names (WHY§1091): what either opens waits for the stage's flags.
   for (Persona& p : pack.personas) {
-    const auto f = by_path.find("knowledge/npcs/" + p.id + ".toml");
-    if (f == by_path.end() || f->second->text.size() > kContentFileMaxBytes) continue;
-    if (proto::unsafe_for_toml(f->second->text, proto::TomlText::Player)) continue;
-    const toml::parse_result parsed = toml::parse(f->second->text);
-    if (!parsed) continue;
     std::set<std::string> named;
-    stages_named(parsed.table(), named);
+    for (const std::vector<Belonging>* list : {&p.belongs.also, &p.belongs.ties}) {
+      for (const Belonging& m : *list) {
+        for (const std::string& c : m.when.source) stages_named(std::string_view(c), named);
+      }
+    }
+    const auto f = by_path.find("knowledge/npcs/" + p.id + ".toml");
+    const bool readable = f != by_path.end() && f->second->text.size() <= kContentFileMaxBytes &&
+                          !proto::unsafe_for_toml(f->second->text, proto::TomlText::Player);
+    if (readable) {
+      const toml::parse_result parsed = toml::parse(f->second->text);
+      if (parsed) stages_named(parsed.table(), named);
+    }
     for (std::size_t i = 1; i < p.stages.size(); ++i) {
       if (named.contains(p.stages[i].id)) p.stages[i].shows = true;
     }

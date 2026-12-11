@@ -515,6 +515,10 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 text lore.places.caelid.rot_country
+- known topic rumour s0 text lore.places.caelid.rot_country#beasts
+- known topic rumour s0 text lore.places.caelid.rot_country#fire
+- known topic rumour s0 text lore.powers.rot.scarlet_rot
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.peoples.giants.trolls#side
@@ -591,6 +595,15 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
     You carry the remains of fallen warriors within you, and are the stronger for each.
++ known topic fact s1 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
++ known topic fact s1 text lore.places.caelid.rot_country#beasts
+    What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
++ known topic fact s1 text lore.places.caelid.rot_country#fire
+    Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
++ known topic fact s1 text lore.powers.rot.scarlet_rot
+    The scarlet rot is a sickness that takes land, beast and people alike. What it takes swells and reddens, and does
+    not heal.
 
 == alexander @ after_rykard
 = as @ fresh

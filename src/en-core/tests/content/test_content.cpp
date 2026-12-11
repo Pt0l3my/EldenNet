@@ -127,15 +127,25 @@ TEST_CASE("Boc, an unbound draft (S14.1.b): his persona loads with the shipped c
   CHECK_FALSE(row->test_only);
   CHECK(row->npc_params.empty());  // his rows bind after S1's capture
   CHECK(row->entity_ids.empty());
-  CHECK_FALSE(row->flag_block.has_value());  // his block comes with his stage track (S14.1.c)
+  REQUIRE(row->flag_block.has_value());  // his block came with his stage track (S14.1.c), a lead
+  CHECK(row->flag_block->alias == "boc");
+  CHECK(row->flag_block->base == 3940);
+  CHECK_FALSE(row->flag_block->verified);
   const Persona* boc = pack->persona("boc");
   REQUIRE(boc != nullptr);
   CHECK(boc->display_name_fallback == "Boc");
   CHECK(boc->title == "the Seamster");  // O196: his title, kept apart from his name
   CHECK(boc->reg == Register::Colloquial);
-  REQUIRE(boc->stages.size() == 1);
+  // His track (S14.1.c): the base stage, then the beating, his service and the three later steps.
+  REQUIRE(boc->stages.size() == 6);
   CHECK(boc->stages[0].when == "true");
   CHECK(boc->state_at(0) == Conscious::Awake);
+  std::vector<std::string> ids;
+  for (const PersonaStage& st : boc->stages) ids.push_back(st.id);
+  CHECK(ids == std::vector<std::string>{"hiding", "collapsed", "attendant", "gold_needle", "told_beautiful", "reborn"});
+  CHECK(boc->state_at(1) == Conscious::Unknown);  // whether he can talk in the cave is owed (NPC §3.6)
+  CHECK(boc->state_at(2) == Conscious::Awake);    // and his service sets it again
+  for (std::size_t i = 1; i < boc->stages.size(); ++i) CHECK_MESSAGE(boc->stages[i].shows, boc->stages[i].id);
   // The title reaches the record the renderer reads; the name never does (the game's, or the fallback, is passed).
   const nlohmann::json r = boc->resolved(0);
   CHECK(r["title"] == "the Seamster");
@@ -155,12 +165,30 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
     CHECK(row->enabled);
     CHECK_FALSE(row->test_only);
     CHECK(row->npc_params.empty());  // their rows bind after S1's capture
-    CHECK_FALSE(row->flag_block.has_value());
     const Persona* p = pack->persona(id);
     REQUIRE(p != nullptr);
-    REQUIRE(p->stages.size() == 1);
+    REQUIRE(!p->stages.empty());
     CHECK(p->stages[0].when == "true");
+    // P2's four have their tracks and flag blocks since S14.1.c; the others wait for theirs.
+    const bool tracked = std::string_view(id) == "alexander" || std::string_view(id) == "blaidd" ||
+                         std::string_view(id) == "patches" || std::string_view(id) == "varre";
+    CHECK(row->flag_block.has_value() == tracked);
+    CHECK((p->stages.size() > 1) == tracked);
   }
+  // Their tracks, in file order (NPC §3.6, as tracks.md §9 corrects it).
+  const auto ids = [&](const char* id) {
+    std::vector<std::string> out;
+    for (const PersonaStage& st : pack->persona(id)->stages) out.push_back(st.id);
+    return out;
+  };
+  CHECK(ids("alexander") == std::vector<std::string>{"stuck", "tunnel", "after_fall", "festival", "after_festival",
+                                                      "stuck_again", "lava", "duel"});
+  CHECK(ids("blaidd") == std::vector<std::string>{"mistwood", "after_darriwil", "sworn", "searching",
+                                                   "awaiting_festival", "general_fallen", "after_star", "imprisoned", "mad"});
+  CHECK(ids("patches") == std::vector<std::string>{"cave", "lake", "cliff_kick", "manor_reunion", "manor_gift", "wounded",
+                                                    "last_shop"});
+  CHECK(ids("varre") == std::vector<std::string>{"first_step", "after_stormveil", "after_rune", "roundtable", "rose_church",
+                                                  "trials", "last_trial", "knighted", "maze_fight", "maze_beaten"});
   CHECK(pack->persona("alexander")->title == "Iron Fist");
   CHECK(pack->persona("varre")->title == "White Mask");
   CHECK(pack->persona("blaidd")->title.empty());

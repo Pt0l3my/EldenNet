@@ -1,0 +1,70 @@
+# Patches' knowledge (proposal 0006 §4; MEM §12.2): what his stage track opens beyond his bio. Our own words
+# throughout, from docs/authoring/lore/tracks.md §5 and §9 (Lore's drafts) and MEM §12.2's two ties. The lore he holds
+# is derived from his persona's `[belongs]` (proposal 0009); this file holds only his own road (block 3) and his ties to
+# the manor's affairs (block 5b), each opened by his persona's track (S14.1.c). The chest in his cave is never here: no
+# flag says it was opened (tracks.md rule 5). He is a liar: what he holds is not what he tells.
+schema = 1
+npc    = "patches"
+drafted = "assisted"
+review  = "pending"                # Lore's sheet for S14.1.c's first batch
+
+# ---- Block 5b: the manor's affairs, while he is its guest (MEM §12.2) ----
+
+[[segment]]
+id        = "manor_lady"
+block     = "news"
+when      = ["during('manor_reunion')", "during('manor_gift')"]
+news      = "q:tanith"
+from      = "hosting"
+certainty = "fact"
+basis     = "flag"
+spoiler   = 2
+
+[[segment]]
+id        = "manor_lord"
+block     = "news"
+when      = ["during('manor_reunion')", "during('manor_gift')"]
+news      = "w:manor_lord_fallen"
+certainty = "fact"
+spoiler   = 2
+lexicon   = []
+text      = "The talk in the manor is that the master of the house has met his end inside his own mountain."
+
+# ---- Block 3, his own road ----
+
+# Only once the kick has happened: its stage reached (an event seen, O207), and its own flag still set, so that no
+# file order can tell it of one who was never kicked (rule 5).
+[[segment]]
+id      = "kick"
+block   = "self"
+when    = ["since('cliff_kick') && flag('patches.after_kick')"]
+spoiler = 2
+text    = "You led this Tarnished to a cliff's edge on the mountain with a trail of shining stones and kicked them off it. You call it a friendly warning to keep away from the manor up there."
+
+[[segment]]
+id      = "manor"
+block   = "self"
+when    = ["during('manor_reunion')"]
+spoiler = 2
+text    = "You are a guest of the manor on the burning mountain, and this Tarnished has joined it too. You take the house's contracts when it suits you, and say little of what the house is for."
+
+[[segment]]
+id      = "contract"
+block   = "self"
+when    = ["during('manor_gift')"]
+spoiler = 2
+text    = "You have passed this Tarnished a contract of your own: a mark you would sooner someone else dealt with."
+
+[[segment]]
+id      = "wounded"
+block   = "self"
+when    = ["during('wounded')"]
+spoiler = 2
+text    = "You lie hurt in a castle on the plateau, and have asked this Tarnished to carry a keepsake to the lady of the manor for you."
+
+[[segment]]
+id      = "home"
+block   = "self"
+when    = ["since('last_shop')"]
+spoiler = 2
+text    = "You are back in your old cave by the river, keeping shop as if nothing had happened."

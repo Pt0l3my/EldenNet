@@ -1,13 +1,14 @@
 # Patches, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2), never
 # from the game's text. A sly robber and trader, met first in a cave by a river on the grassland. An unbound draft: the
 # persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads
-# his block (S14.1.c brings his stage track). Only what a stranger meets at the first meeting is here: no field holds a
+# his block (his stage track came with S14.1.c's first batch, 2026-12-11). Only what a stranger meets at the first meeting is here: no field holds a
 # later truth, which goes in his knowledge file behind its stage (O46, O86). No title (O196). What he is and whom he
 # serves, and his tags, are Lore's F1 values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
 id = "patches"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P2-four-on-the-grassland" # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P2-four-on-the-grassland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Patches"
 tags = { race = "human" }           # O193, F1: no faction
 register = "colloquial"
@@ -69,6 +70,64 @@ to     = "lore.places.limgrave.river#waylaid"
 when   = ["false"]
 inside = true
 
+# The lake country, as fact once he keeps shop there (tracks.md §5, rule 3, and §8; S14.1.c); until then the road's
+# rumour. Its two rumours of §8 (the academy's key, the jars' village) need no tie: what he hears stays the road's.
+[[belongs.tie]]
+to      = "lore.places.liurnia.lake_country#base"
+when    = ["since('lake')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.liurnia.lake_country#cliff_path"
+when    = ["since('lake')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.liurnia.lake_country#academy"
+when    = ["since('lake')"]
+spoiler = 1
+
+[[belongs.tie]]                     # he keeps shop on an isle in the shallows
+to      = "lore.beasts.shore_and_marsh.shallows"
+when    = ["since('lake')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.liurnia.shallows#base"
+when    = ["since('lake')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.liurnia.shallows#gate_town"
+when    = ["since('lake')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.liurnia.shallows#lobsters"
+when    = ["since('lake')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.liurnia.highways#base"
+when    = ["since('lake')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.liurnia.highways#soldiers"
+when    = ["since('lake')"]
+spoiler = 1
+
+# The manor and its hunters, as its guest knows them (tracks.md §9); the house's lord by its own criterion.
+[[belongs.tie]]
+to      = "lore.peoples.recusants.hunters_of_kin"
+when    = ["since('manor_reunion')"]
+spoiler = 2
+
+[[belongs.tie]]
+to      = "lore.places.volcano_manor.house"
+when    = ["since('manor_reunion')"]
+spoiler = 2
+
 [[stages]]
 id = "cave"
 when = "true"
@@ -80,3 +139,68 @@ mood = "sly, watching for an easy mark"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The cave's master"
 journey = "He came at the Tarnished as the master of a thieves' cave, and begged off when the fight went against him."
+
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §5, §8, §9 and §20). +7 to +13 are labels (ER04 §4.4,
+# ER07 §4.4), read in game as they are (O209), in the order the wiki research gives (tracks.md §9): no separate
+# highwayman meeting; hurt in a castle on the plateau with a keepsake for the manor's lady (+10, whose label is that
+# gift); then back in his first cave, coming at the Tarnished as its master (+11, met again as a highwayman) and keeping
+# shop (+12). The contract he passes on at the manor has no label (id 0). +6, the chest, and +8, the kick laid, open
+# nothing: a trap is never in his prompt before it is sprung (tracks.md rule 5).
+
+[[stages]]
+id = "lake"
+when = "flag('patches.lake')"       # +7
+at = "liurnia"
+road = "You've set up shop on a quiet isle in the lake country, selling odds and ends and keeping your head down."
+where = "on a quiet isle in the shallows of the lake country"
+mood = "cheerful, shifty"
+journey_title = "The isle"
+journey = "He was found keeping shop on an isle in the shallows of the lake country."
+
+[[stages]]
+id = "cliff_kick"
+when = "flag('patches.after_kick')" # +13, after the kick: never +8, the kick laid (rule 5)
+at = "gelmir"
+road = "You keep to the burning mountain's paths, never far from the manor up there."
+mood = "pleased with himself"
+journey_title = "The cliff"
+journey = "He drew the Tarnished to a cliff's edge on the mountain with a trail of shining stones, kicked them off it, and called down a warning to keep away from the manor."
+
+[[stages]]
+id = "manor_reunion"
+when = "flag('patches.manor')"      # +9
+at = "volcano_manor"
+road = "You're lying low among the manor's strange company, with an eye on who might be worth fleecing."
+where = "in the great hall of the manor on the burning mountain"
+mood = "at ease, sly"
+journey_title = "The manor's guest"
+journey = "He was found in the hall of the Volcano Manor as its guest, after the Tarnished had joined the house."
+
+[[stages]]
+id = "manor_gift"
+when = "flag('patches.contract')"   # no label names it (id 0; tracks.md §9)
+road = "You're settled in at the manor, and you've passed the Tarnished a piece of the house's business you'd sooner leave to someone else."
+where = "in the great hall of the manor on the burning mountain"
+mood = "sly, a little relieved"
+journey_title = "A contract passed on"
+journey = "He passed on to the Tarnished a contract that had been sent to him."
+
+[[stages]]
+id = "wounded"
+when = "flag('patches.wounded')"    # +10 (was `highwayman`, tracks.md §9)
+at = "altus"
+road = "You lie hurt in a castle on the plateau, sorry for yourself and in no state to rob anyone."
+where = "lying hurt in a castle on the plateau"
+mood = "sore, sorry for himself"
+journey_title = "The errand"
+journey = "He lay hurt in a castle on the plateau, and asked the Tarnished to carry something of his to the lady of the manor."
+
+[[stages]]
+id = "last_shop"
+when = "flag('patches.ambush_again') || flag('patches.last_shop')"   # +11, then +12: his first cave again
+at = "limgrave"
+road = "You've settled down to plain trading at last in your old cave, or so you'd have anyone believe."
+where = "back in your old cave by the river on the grassland"
+mood = "easygoing, unrepentant"
+journey_title = "Home again"
+journey = "Back in his first cave, he came at the Tarnished as its master once more, knew them, and went back to keeping shop."

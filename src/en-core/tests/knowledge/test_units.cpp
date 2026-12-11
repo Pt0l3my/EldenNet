@@ -405,7 +405,31 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
       CHECK_MESSAGE(s.derived, n.npc);
     }
   };
-  for (const char* npc : {"alexander", "blaidd", "patches", "varre"}) links_alone(npc, "P2-four-on-the-grassland");
+  // P2's four since their tracks landed (S14.1.c): the derived lore as above, and beside it their own road (block 3)
+  // and their stakes and ties (block 5b), each opened by the persona's own track but Varré's castle, which stands out
+  // to him at every stage; the file is still to be read on Lore's sheet.
+  for (const char* npc : {"alexander", "blaidd", "patches", "varre"}) {
+    const NpcKnowledge& n = file(npc);
+    CHECK_MESSAGE(n.review == "pending", n.npc);
+    std::size_t derived = 0, own = 0;
+    for (const Segment& s : n.segments) {
+      if (s.derived) {
+        ++derived;
+        CHECK_MESSAGE(s.block == UnitBlock::Known, n.npc);
+        CHECK_MESSAGE(s.mode == UnitMode::Topic, n.npc);
+        continue;
+      }
+      ++own;
+      const std::string at = n.npc + "." + s.id;
+      CHECK_MESSAGE(s.block != UnitBlock::Known, at);
+      const bool tracked = std::all_of(s.when.source.begin(), s.when.source.end(), [](const std::string& c) {
+        return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind("flag('patches.", 0) == 0;
+      });
+      CHECK_MESSAGE((tracked || (n.npc == "varre" && s.id == "castle")), at);
+    }
+    CHECK_MESSAGE(derived > 0, n.npc);
+    CHECK_MESSAGE(own > 0, n.npc);
+  }
   for (const char* npc : {"yura", "roderika", "gostoc", "rogier", "nepheli_loux", "kenneth_haight", "bernahl", "irina",
                           "edgar"}) {
     links_alone(npc, "P3-castle-and-headland");
@@ -413,16 +437,22 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   for (const char* npc : {"melina", "ranni", "d", "sellen", "fia", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
     links_alone(npc, "P5-the-second-nine");
   }
-  // Boc's first file (P1): his craft always; the rest is derived from his persona's `[belongs]` (proposal 0009), his
-  // kin among it from inside (sheet I1), and he has no news of his own yet.
+  // Boc's first file (P1): his craft always; his own road from his track (S14.1.c), each self line opened by one of
+  // his stages; the rest is derived from his persona's `[belongs]` (proposal 0009), his kin among it from inside
+  // (sheet I1), and he has no news of his own yet.
   const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
-  CHECK(boc.review == "P1-boc");
-  REQUIRE(boc.segments.size() > 1);
+  CHECK(boc.review == "pending");  // P1-boc read block 7; block 3 (S14.1.c) waits for its sheet
+  REQUIRE(boc.segments.size() > 5);
   CHECK(boc.segments[0].id == "craft");
+  const std::vector<std::string> road = {"beaten", "service", "gold_needle", "as_he_is"};
   for (std::size_t i = 0; i < boc.segments.size(); ++i) {
     CHECK(boc.segments[i].block != UnitBlock::News);
-    CHECK(boc.segments[i].derived == (i >= 1));
+    CHECK(boc.segments[i].derived == (i >= 5));
+    if (i >= 1 && i <= 4) {
+      CHECK(boc.segments[i].id == road[i - 1]);
+      CHECK(boc.segments[i].block == UnitBlock::Self);
+    }
   }
   CHECK(std::any_of(boc.segments.begin(), boc.segments.end(), [](const Segment& s) { return s.inside; }));
   const NpcKnowledge& kale = file("kale");

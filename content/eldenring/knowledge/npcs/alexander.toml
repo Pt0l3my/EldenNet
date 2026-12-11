@@ -1,0 +1,57 @@
+# Alexander's knowledge (proposal 0006 §4; MEM §12.2): what his stage track opens beyond his bio. Our own words
+# throughout, from docs/authoring/lore/tracks.md §3 and §9 (Lore's drafts). The lore he holds is derived from his
+# persona's `[belongs]` (proposal 0009); this file holds only his own road (block 3) and his own stake in the general's
+# fall (block 5b), each opened by a stage of his persona's track (S14.1.c). His base stage's road says all he holds of
+# himself at the start, so nothing here is open at it (tracks.md §3: `wedged` folded into the road).
+schema = 1
+npc    = "alexander"
+drafted = "assisted"
+review  = "pending"                # Lore's sheet for S14.1.c's first batch
+
+# ---- Block 5b: his own stake (NPC §3.6) ----
+
+# He fought in the battle: the general's fall is his own to know, from then on.
+[[segment]]
+id      = "general"
+block   = "news"
+by      = "own"
+when    = ["since('after_festival')"]
+news    = "w:general_fallen"
+spoiler = 2
+
+# ---- Block 3, his own road ----
+
+[[segment]]
+id      = "festival"
+block   = "self"
+when    = ["during('festival')"]
+spoiler = 2
+text    = "You have come to the castle in the east for the festival, to fight the greatest of the generals. It is the battle you left home for."
+
+[[segment]]
+id      = "dunes"
+block   = "self"
+when    = ["during('after_festival')"]
+spoiler = 2
+text    = "The general is dead, and you fought in it. You have stayed on the field to gather up what the fallen left, and you are the stronger for it."
+
+[[segment]]
+id      = "stuck_again"
+block   = "self"
+when    = ["during('stuck_again')"]
+spoiler = 2
+text    = "You are stuck fast in a hole again, in the lake country near your home village, and need a hard blow to get free."
+
+[[segment]]
+id      = "fire"
+block   = "self"
+when    = ["during('lava')"]
+spoiler = 2
+text    = "You sit in the mountain's molten rock to harden yourself: a jar that cracks in battle is no champion."
+
+[[segment]]
+id      = "duel"
+block   = "self"
+when    = ["during('duel')"]
+spoiler = 3
+text    = "You have come to the falling city for one last fight, and you have asked this Tarnished, whom you count a true warrior, to give it to you. You do not mean to leave the field."
