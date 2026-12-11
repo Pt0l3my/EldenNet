@@ -1236,6 +1236,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1211 | 2026-12-11 | The game alone, started by our launcher offline, ends with the same fault after its window | FACT | `#exit` `#lodestar` `#launcher` |
 | 1212 | 2026-12-11 | Wine's heap channel found the bug report reading a body freed before its loop | FACT | `#engine` `#overlay` `#memory` |
 | 1213 | 2026-12-11 | The game's error code after its window has closed is its own on the owner's PC, and no line of work | DECIDED | `#exit` `#lodestar` |
+| 1214 | 2026-12-11 | The voice is read at every stage, and a track drafted ahead of its build is read before it | METHOD | `#lore` `#personas` `#stages` |
+| 1215 | 2026-12-11 | A field read at every stage is read against the first stage too, by the road's own order | METHOD | `#lore` `#personas` `#stages` |
+| 1216 | 2026-12-11 | A first road cut to the first meeting needs a road on the stage after it, since later stages inherit it | METHOD | `#personas` `#stages` `#engine` |
+| 1217 | 2026-12-11 | A holder that names its pointer's start follows the mouse's motion from its grant, since the game recentres its cursor | FACT | `#graceui` `#input` `#chat` |
 
 ## Entries
 
@@ -17179,3 +17183,55 @@ WHY§1173, Lore's e118.1
 - So the error code after the game's window has closed is the game's own on the owner's PC (the same code with
   nothing of ours loaded, WHY§1211). It is no line of work, no further starts are asked for it, and a round's report
   names it "the game's own end".
+
+### 1214. The voice is read at every stage, and a track drafted ahead of its build is read before it
+
+`2026-12-11` · METHOD · `#lore` `#personas` `#stages` · refs: Lore's e139 (its e139.1), P21 (docs/lore a6eb683); WHY§982, §1196
+
+- From Lore's log draft: the fields read at every stage include the voice (cadence, diction, deflection, openers,
+  tics, the forms of address). They are read against every new stage in the same sheet as the batch, with the rest.
+- Where a track is drafted ahead of its build, the persona's fields are read against the drafted stages first, so
+  the batch carries the values: P21 read the next ten ahead of their batches, and its part 1 changed four voice
+  values of three personas that already had a track (engine 40dafdfc).
+
+### 1215. A field read at every stage is read against the first stage too, by the road's own order
+
+`2026-12-11` · METHOD · `#lore` `#personas` `#stages` · refs: Lore's e141 and e142 (its e141.1), P22 (docs/lore 0fc4be8); WHY§982, §1111, §1213
+
+- From Lore's log draft: a field read at every stage is read against the first stage too, by the order of the road.
+  A trade, a teaching, a request or a thing owned to that opens at a later step belongs to that step's stage, never
+  to the profile. A subject is raised unasked at any stage, so a seller's or a teacher's subject is an offer.
+- Found by reading thirty-four first stages against the research: four failed (the Hold's leader, the royal house's
+  smith, and a subject each for the lake's cook and the old sage). Applied for three with the sixth batch (engine
+  40dafdfc); the smith's goes with his own batch.
+- And a finding drawn from our research notes is checked on the wiki's own page, not on the notes again: two more
+  findings (the seamster's looks, the jars' child's first asking) rested on lines of the notes that the pages did not
+  bear out, and were withdrawn before the build (e142).
+
+### 1216. A first road cut to the first meeting needs a road on the stage after it, since later stages inherit it
+
+`2026-12-11` · METHOD · `#personas` `#stages` `#engine` · refs: tracks.md §15, §20 (docs/lore 0001c1d); P21, P22; K124; NPC §3.2
+
+- A stage with no `road` inherits the last one before it (NPC §3.2). So when a sheet narrows the first stage's road to
+  what the first meeting shows, every later stage without a road of its own says the same. P22 made the Hold's leader
+  call the Tarnished "a visitor" at the first meeting; his two later stages that had no road would have kept saying
+  it. They now carry roads of ours, made from their own lines for the player, for Lore's sheet on the batch.
+- The sixth batch (S14.1.c, tracks.md §15, engine 40dafdfc): the lake's cook (four stages, his dying with talk refused
+  and its step standing when he is seen), the old sage of the rot (six, owning his part by degrees: the girl as a
+  daughter, his pride in her, then what he wants done) and the girl of the rot (nine, the places she reaches tied by
+  stage). Three knowledge files and sixteen aliases at id 0, with P21's values and P22's, all waiting for Lore's
+  sheet. The sage dead on the road where the Tarnished fought the girl has no stage: no line, and no line for the
+  player.
+
+### 1217. A holder that names its pointer's start follows the mouse's motion from its grant, since the game recentres its cursor
+
+`2026-12-11` · FACT and METHOD · `#graceui` `#input` `#chat` · refs: GraceUI:D374, GraceUI:D236, O218, S14.3.g; Grace's GR40
+
+- From Grace's log draft (FACT): this game recentres its cursor, and Windows reports each recentring to the window as
+  a mouse move to the screen's centre. Until the player's first motion, those moves would carry a fresh pointer to
+  the centre and undo the start a holder named.
+- So (METHOD): a holder that names its pointer's start ignores the window's positions once the game has given any
+  relative motion in the session, and follows the mouse's motion from its grant. A game that gives none keeps
+  D236's behaviour, where the window's positions move the pointer.
+- EldenNet pinned that GraceUI (0.2.139, ABI 1.19) in engine 7fe51f8a; the chat box takes it when it is built (S13.2.h),
+  its start at the input row's right end.

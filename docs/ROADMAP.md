@@ -3618,6 +3618,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     file waits for a sheet now. Next: §15 to §18, each sheet reading those fields against the new stages (WHY§1196).
     Lore's sheet P19 (docs/lore 812f9df) reworded eighteen lines shown directly in twelve personas, so that none names
     a place, task or time it may not fit, applied with the review names of all twenty-three (engine 387a6e5a; WHY§1208).
+    The sixth batch, §15, the same day (engine 40dafdfc; WHY§1214 to WHY§1216): the lake's cook and the rot country's two
+    take their tracks, with three knowledge files and sixteen aliases at id 0, P21's values and P22's for the three it
+    names, waiting for Lore's sheet. Next: §16 to §18.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -4234,12 +4237,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (engine 387a6e5a): a region wherever a foe's name also stands on another fight, five entries. Owed to research: every
     bar id, then the bar-shown stage condition (K102).
 
-- S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [planned]
-  - refs: O218, docs/proposals/0012-chat-box.md
+- S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
+  - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217
   - gives: the pin of the GraceUI that a request for input may name where its pointer starts, a holder may drop and
     take back the mouse without ending its hold (Ctrl's look around), and ask for the pointer's shape (arrow, text
-    beam, move, diagonal resize); built by the Grace session on 2026-12-11 (its GR36). Waits for its merge and the exact
-    ABI.
+    beam, move, diagonal resize); built by the Grace session on 2026-12-11 (its GR36). Pinned on 2026-12-11 at
+    GraceUI's main 6f77718 (0.2.139) in engine 7fe51f8a: graceui.h and graceui_test.h are its own, with ABI 1.18's capture
+    bytes (D373) and 1.19's pointer (D374, cap "pointer"), taken by neither until the chat box is built (S13.2.h), each
+    behind its has_cap; so the floor stays 0.2.137, the page data's minor stays 31 and the launcher's graceui.toml
+    fixture stays at the floor. The three toolchains passed with the sixth batch of tracks.
 
 ### S14.4 v0.5's exit checks
 
