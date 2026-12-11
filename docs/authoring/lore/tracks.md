@@ -2184,3 +2184,7 @@ had in §26, for the same reason. "You are not the man whose body this is: he di
 name is Shabriri. You urge this Tarnished to seek the Three Fingers beneath the capital, take the flame of frenzy
 from them, and be its lord."
 
+Later (2026-12-11, sheet P26 §7, as applied). The stilled stars' tie is built as
+`since('star_fallen') && knows('star_fallen')`: a tie is the character's own and reads what she knows of the
+news. Everything else in this section is in the files as written.
+

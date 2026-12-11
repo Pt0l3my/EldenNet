@@ -88,3 +88,19 @@ the profile. Everything the line says he urges is on his page.
 - Second reading, batches 21 and 21b: each finding checked on the wiki's pages, and all taken but one (the early
   line's span, above).
 - The privacy sweep on this sheet and on tracks.md: clean.
+
+## 7. As applied (added the same day)
+
+Read again at the Engine session's head f89400c1, by script and by eye.
+
+- All fourteen points are in the files as written: Melina's two lines on herself and the Hold's line ended; her
+  three roads, two lines for the player and four `where`s; Ranni's road after the shadow, her two `where`s and
+  five greeting sets; the voice's "the man"; the review name on six files.
+- One form differs, and is the better one: Ranni's tie to the stilled stars opens on
+  `since('star_fallen') && knows('star_fallen')`. A tie is her own, and what is her own reads what she knows of
+  the news, not the world's state. It is shut at the draught before the fall, as intended.
+- The count by stage over all 36 files: nothing over 80. The lint now makes the same walk itself, stage by
+  stage, counting by spaces as play does.
+- The build: no warnings; 56 of 56 tests; the release lint has no error left. Every character with a road of
+  its own, 34 in all, has it built and under a review name.
+
