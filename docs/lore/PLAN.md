@@ -1659,6 +1659,10 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
 - **Notes for the next characters** (`primer/wiki/H-bosses-merchants.md`): the talking bosses, the merchants and
   a few others, which the Engine session names as next in road order after the eight of part 70.
 
+- **Sheet P12** (`reviews/P12-the-road-of-the-dead.md`): the second batch (Rogier, D, Fia). Five changes, one
+  of them a fault of Lore's own found by reading the paths again: Rogier's sleep comes even when his road was not
+  followed, so his line and its line for the player lose their thanks.
+
 **Next:** stage lines and lines for the player for the royal house's servant, and seen fields for the Hold's
 silent sellers; then the talking bosses, once it is settled with the Engine session what a boss's track and
 chain are. **Waiting on the Engine session:** batch 2 (the road of the dead), then the rest in order.

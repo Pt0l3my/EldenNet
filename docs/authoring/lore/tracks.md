@@ -1337,6 +1337,10 @@ Notes on these.
   stands without it (second-read): "By the mark you know that the witch of the lake country's royal house was
   behind the Night of the Black Knives. This Tarnished found her and was sent away, and you have counselled them
   to enter her service all the same, to learn more from within." It replaces the table's text for `counsel`.
+- **Later (2026-12-11, sheet P12): Rogier's sleep loses its second sentence.** The sleep comes with the
+  witch's service whether or not his road was followed, so "You are glad of what this Tarnished did for you" is
+  untrue for one who entered her service before he asked. `sleeping`'s line is now: "A sleep is coming over you
+  that you do not expect to wake from." Its line for the player loses its thanks likewise (table below).
 - **Still owed** (alpha play): how many graces bring Melina's first coming (the page says only "a certain
   number"); what the needle changes for her; whether the asking at Iji's anvil can be read by a flag.
 
@@ -1347,6 +1351,7 @@ Lines for the player that change with these (they replace §20's rows of the sam
 | Rogier | `named` | The name | Shown the mark, he named the witch of the lake country's royal house as the one behind the Night of the Black Knives, and asked the Tarnished to find her. |
 | Rogier | `counsel` | The counsel | Told that the witch had sent the Tarnished away, he counselled them to enter her service and learn what they could from within it. |
 | Sellen | `stone_given` | The glintstone | At her chained body she gave the Tarnished her glintstone, which held what she was, to be carried to a new body. |
+| Rogier | `sleeping` | The sleep | He said a sleep was coming over him that he did not expect to wake from. |
 | Iji | `wolf_gaoled` | Why the gaol | Asked why Blaidd was in the gaol, he said the Two Fingers had given Blaidd to his lady as a follower, and that what Blaidd himself wanted did not settle whom he served. |
 
 ## 22. Eight more characters, drafted ahead (2026-12-11)
