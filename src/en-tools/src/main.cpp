@@ -24,6 +24,7 @@ int run_rec_stats(int argc, char** argv);
 int run_replay(int argc, char** argv);
 int run_spike_report(int argc, char** argv);
 int run_golden(int argc, char** argv);
+int run_explain(int argc, char** argv);  // knowledge.cpp
 int run_lexicon(int argc, char** argv);
 int run_eval(int argc, char** argv);
 int run_mockllm(int argc, char** argv);
@@ -46,6 +47,7 @@ void usage() {
       "  replay         step a recording's inputs through the core (and Augur) again, and compare its changes\n"
       "  golden         run a scenario or a recording through Augur, or render a prompt fixture, and compare with\n"
       "                 its golden file; --unlock: the knowledge files' unlock golden\n"
+      "  explain        why a character holds a line of the library, or why not (--knowledge, --npc, --unit)\n"
       "  lexicon        the lint's lexicon: fingerprints for the safety list, and a check of the pack's lists\n"
       "  spike-report   DESIGN 16.1's pass rules for S0-A to S0-D over spike logs and recordings\n"
       "  eval           run a scripted conversation against a scripted or recorded model, and report\n"
@@ -74,6 +76,7 @@ int main(int argc, char** argv) {
   if (cmd == "replay") return run_replay(argc - 1, argv + 1);
   if (cmd == "spike-report") return run_spike_report(argc - 1, argv + 1);
   if (cmd == "golden") return run_golden(argc - 1, argv + 1);
+  if (cmd == "explain") return run_explain(argc - 1, argv + 1);
   if (cmd == "lexicon") return run_lexicon(argc - 1, argv + 1);
   if (cmd == "eval") return run_eval(argc - 1, argv + 1);
   if (cmd == "mockllm") return run_mockllm(argc - 1, argv + 1);

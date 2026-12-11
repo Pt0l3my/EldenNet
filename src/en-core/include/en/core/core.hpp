@@ -30,6 +30,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <variant>
 #include <vector>
 
@@ -47,6 +48,7 @@
 #include "en/core/memory_job.hpp"
 #include "en/core/own_lines.hpp"
 #include "en/core/predicates.hpp"
+#include "en/core/situation.hpp"
 #include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
 #include "en/core/triggers.hpp"
@@ -152,12 +154,22 @@ struct CoreInput {
   struct MemoryChoice {
     proto::db::Choice choice = proto::db::Choice::Forget;
   };
+  // A picture GraceUI took for one of the journey's moments (S14.3.e; WHY§1129; GraceUI D369), its capture ended ok:
+  // the store records it (db::PutPicture), for the journey's count and for naming a step's picture. Its pixels are
+  // GraceUI's; nothing of them comes here.
+  struct Picture {
+    std::uint16_t journey = 1;
+    proto::EventId event = 0;
+    std::uint32_t width = 0;
+    std::uint32_t height = 0;
+  };
   // C1's snapshot, C2's lifecycle message, T1's banner, the tick; then the surfaces' event (C7), the model client's
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
-  // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state.
+  // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
+  // forget the pages asked, and a picture GraceUI took.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget>
+               Forget, Picture>
       payload;
 };
 
@@ -233,6 +245,8 @@ class AugurView final : public augur::AugurCtx {
   // splitmix64's finaliser over the seed root, the event and the salt: deterministic, and the same in every build.
   // BLAKE3 (DESIGN's blake3(seed_root ‖ ev ‖ salt)) replaces it with the seed root; no v0.1 rule draws from it.
   [[nodiscard]] std::uint64_t rng(augur::EventId ev, std::uint32_t salt) const override;
+  // PersonaAway's points (DESIGN §6.5): the core's, from the open file's facts (facts.hpp's away_watch).
+  [[nodiscard]] std::span<const augur::AwayPoint> away_points() const override { return away; }
 
   std::optional<proto::ChrHandle> player;  // the Tarnished's handle at the last snapshot
   proto::Boss boss;                         // the boss bars at the last snapshot (built-in rule (a))
@@ -243,6 +257,7 @@ class AugurView final : public augur::AugurCtx {
   const Identity* identity = nullptr;    // who may speak (who.hpp); not loaded before a load
   IdCache* cache = nullptr;              // its cache, the core's
   std::string build;                     // the game build's key, for the checks record ("" before it is known)
+  std::span<const augur::AwayPoint> away;  // the core's away_, set before each step
 
  private:
   [[nodiscard]] std::size_t active_stage(std::size_t persona) const noexcept;
@@ -312,8 +327,16 @@ class Core {
   // Whether a forget may go now: the file open on the journey, and no conversation open (its rows would go under it).
   [[nodiscard]] bool can_forget(std::uint16_t journey) const noexcept;
   // The personas perceived in the newest snapshot (SP7), alive, by profile id: Home's Nearby and Playthrough's "Here
-  // now"; and whether a perceived one lies dead (Playthrough's "Fallen").
+  // now"; and whether a perceived one lies dead (never "Here now"; Fell itself is the store's, a seen death, SP7).
   [[nodiscard]] std::vector<std::pair<std::string, bool>> present() const;
+  // What a crop of the journey's pictures frames a persona by (S14.3.e; WHY§1164): its position in the newest snapshot
+  // (the nearest character bound to it, at its feet) and that snapshot's camera; none outside a world, before the
+  // content, without the camera, or with no character of it there.
+  struct Framing {
+    std::array<float, 3> feet{};
+    proto::CameraView camera;
+  };
+  [[nodiscard]] std::optional<Framing> framing(std::string_view persona) const;
   // How many forgets the core has sent the store (the shell reads the pages' data again after each).
   [[nodiscard]] std::uint64_t forgets() const noexcept { return forgets_; }
   // Whether a memory job is in flight (its input asked for, or its request out).
@@ -437,6 +460,11 @@ class Core {
   std::vector<ContentError> content_warnings_;
   MemoryLog log_;
   StorePath store_;
+  // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
+  // content change (refresh_away), never per step.
+  std::vector<augur::AwayPoint> away_;
+  std::optional<std::tuple<std::uint64_t, bool, std::uint64_t, std::size_t>> away_key_;
+  void refresh_away();
   // Personas whose active stage moved with the flag frame (persona, from, to): StageChanged at the next Augur run.
   std::vector<std::array<std::uint32_t, 3>> stage_moves_;
   bool flags_read_ = false;  // a frame of this playthrough has been read: a stage that moves after it moved in play
@@ -463,6 +491,7 @@ class Core {
   bool optional_tripped_ = false;   // an optional group tripped: L3 at most (ARCH §6.8)
   std::unique_ptr<proto::WorldSnapshot> last_;  // the newest snapshot, for the conversation
   std::vector<std::uint64_t> engaged_;          // the opponents the Tarnished is engaged with (Augur's events)
+  RecentEvents recent_;                         // what each persona perceived lately (situation.hpp)
   std::vector<std::uint8_t> hostile_teams_;
 
   // Quest and world awareness, and the behaviour settings.

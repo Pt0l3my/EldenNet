@@ -176,3 +176,54 @@ TEST_CASE("block 2's content lint: an error for shipped content and a test perso
   CHECK(core.load_content(builtin_content(), Realm::Game).empty());
   CHECK(core.content_warnings().empty());
 }
+
+TEST_CASE("O193: block 2 says what it is, in the summary's place; block 3 whom it serves; each only when set") {
+  // An invented persona with both fields, short enough for block 2's cap.
+  std::string reed = kWordy;
+  const auto cut = [&](const std::string& from, const std::string& to) {
+    const auto at = reed.find(from);
+    REQUIRE(at != std::string::npos);
+    const auto end = reed.find('\n', at);
+    reed.replace(at, end - at, to);
+  };
+  cut("summary = ", "summary = \"A patient fisher of the river bend.\"");
+  cut("appearance = ", "appearance = \"A grey coat, wet boots.\"");
+  cut("role = ", "role = \"the old fisher\"\nwhat_they_are = \"A fisher of the slow river, older than the weir.\"\n"
+                 "[private]\nallegiance = \"the river and the reed-cutters who share it.\"");
+  cut("identity = ", "identity = \"You are Heron.\"");
+  std::vector<ContentFile> files = builtin_content();
+  files.push_back(
+      ContentFile{"identity/personas.toml", std::string("schema = 1\n") + kHeronRow, ContentOrigin::Override});
+  files.push_back(ContentFile{"personas/heron.toml", reed, ContentOrigin::Shipped});
+  auto pack = load_content(files);
+  REQUIRE_MESSAGE(pack.has_value(), (pack.has_value() ? std::string() : describe(pack.error().front())));
+  auto speech = load_speech(*pack);
+  REQUIRE_MESSAGE(speech.has_value(), (speech.has_value() ? std::string() : describe(speech.error().front())));
+  const auto text_of = [&](const nlohmann::json& record) {
+    DialogueContext c;
+    c.persona = "heron";
+    c.record = &record;
+    c.name = "Heron";
+    const auto r = speech->prompt->report(c);
+    REQUIRE(r);
+    CHECK_FALSE(r->blocks[static_cast<std::size_t>(Block::Identity)].over_cap);
+    std::string out;
+    for (const auto& m : r->prompt.messages) out += m.joined() + "\n";
+    return out;
+  };
+  nlohmann::json record = pack->persona("heron")->resolved(0);
+  std::string text = text_of(record);
+  // The fields are phrases: a final full stop goes, and the clause ends with its own.
+  CHECK(text.find("What you are: A fisher of the slow river, older than the weir.") != std::string::npos);
+  CHECK(text.find("Whom you serve: the river and the reed-cutters who share it.") != std::string::npos);
+  CHECK(text.find("it..") == std::string::npos);
+  // What it is stands in for the summary in block 2 (WHY§963): the stage's road and place say the rest.
+  CHECK(text.find("A patient fisher of the river bend.") == std::string::npos);
+  // Unset: neither clause, nor any word of them, and the summary is back.
+  record["public"].erase("what_they_are");
+  record["private"].erase("allegiance");
+  text = text_of(record);
+  CHECK(text.find("What you are:") == std::string::npos);
+  CHECK(text.find("Whom you serve:") == std::string::npos);
+  CHECK(text.find("A patient fisher of the river bend.") != std::string::npos);
+}

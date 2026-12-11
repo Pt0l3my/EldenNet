@@ -24,6 +24,7 @@
 using namespace en;
 using namespace en::core;
 using namespace en::core::test;
+using nlohmann::json;
 namespace db = proto::db;
 namespace fs = std::filesystem;
 
@@ -119,8 +120,15 @@ struct Session {
     }
   }
   Outputs feed_result(proto::DbResult r) { return feed(CoreInput{std::move(r)}); }
+  std::string region;  // where the two stand, as the core's own key; empty: no place read
   proto::WorldSnapshot snap() const {
-    return with_keeper(test::world(t, static_cast<std::uint64_t>(play0 + static_cast<proto::Pt>(t))));
+    proto::WorldSnapshot w = with_keeper(test::world(t, static_cast<std::uint64_t>(play0 + static_cast<proto::Pt>(t))));
+    if (!region.empty()) {
+      proto::Place place;
+      place.region = proto::RegionKey::from(region).value();
+      w.place = place;
+    }
+    return w;
   }
   void world(int snapshots) {
     for (int i = 0; i < snapshots; ++i) {
@@ -236,6 +244,8 @@ TEST_CASE("store path: the world waits for Opened; speech goes out in its step; 
   CHECK(one(*d, "SELECT text FROM events WHERE kind = 'PlayerSaid'") == "Is the lamp yours?");
   CHECK(one(*d, "SELECT text FROM events WHERE kind = 'NpcSaid'") == "Hm. It keeps me as I keep it.");
   CHECK(one(*d, "SELECT json_array_length(payload, '$.pages') FROM events WHERE kind = 'NpcSaid'") == "2");
+  // Nothing of the talk or of the place was a subject key, so the reply stores none.
+  CHECK(one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'") == "");
   // The end carries the core's own word, its counts and the stage. The persona perceived it directly, so its meeting
   // is folded (the audience rows are en-store's own to read: MEM §1.3's grep).
   CHECK(one(*d, "SELECT json_extract(payload, '$.reason') FROM events WHERE kind = 'ConversationEnded'") == "travel");
@@ -248,6 +258,24 @@ TEST_CASE("store path: the world waits for Opened; speech goes out in its step; 
                 "WHERE json_extract(c.value, '$.unit') = 'crossroads' AND json_extract(c.value, '$.certainty') = 'fact'") ==
         "1");
   CHECK(one(*d, "SELECT instr(shown_context, 'Four roads') FROM conversations") == "0");
+}
+
+TEST_CASE("store path: a turn's keys reach its reply's NpcSaid through the core (O202; proposal 0010 §2.3)") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.region = "limgrave";
+  s.boot();
+  s.world(30);
+  REQUIRE(s.core.state().gate_open);
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));
+  s.world(4);
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  // The knowledge model's keys for the turn's situation: here the region the two stand in. The speaker is no key.
+  CHECK(one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'") == "[\"region:limgrave\"]");
 }
 
 TEST_CASE("store path: a knowledge line the talk touches is chosen from the Tarnished's line, and recorded as shown") {
@@ -385,6 +413,61 @@ TEST_CASE("store path: other writes are coalesced and go out within 250 ms; spee
   CHECK(std::holds_alternative<db::ConvOpen>(out[1].op));
   CHECK(std::get<db::ConvOpen>(out[1].op).row.id == 1);
   CHECK(std::holds_alternative<db::Bundle>(out[2].op));  // MEM §4.1: the persona's bundle, for the first turn
+}
+
+TEST_CASE("store path: a reply's NpcSaid carries its turn's keys (O202; MEM §2.3), and none when the turn had none") {
+  StorePath p;
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  std::vector<proto::DbRequest> out;
+  p.pump(0, out);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::Opened{}});
+  out.clear();
+  p.pump(0, out);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+  REQUIRE(p.mode() == StorePath::Mode::Open);
+  auto pack = load_content(content_with_overrides());
+  REQUIRE(pack.has_value());
+  Predicates predicates;
+  const Directory cast = Directory::build(std::move(*pack), Realm::Eval, predicates);
+  const auto keeper = cast.find("lantern_keeper");
+  REQUIRE(keeper.has_value());
+  const augur::ActorRef partner{augur::ActorRef::Kind::Persona, proto::ChrHandle{}, static_cast<std::uint32_t>(*keeper),
+                                0};
+  const auto said = [&](std::vector<std::string> keys, proto::ReplyId reply) {
+    Commit c;
+    c.kind = Commit::Kind::NpcSaid;
+    c.conv = 1;
+    c.reply = reply;
+    c.persona = "lantern_keeper";
+    c.text = "Hm.";
+    c.keys = std::move(keys);
+    augur::NpcSaid e;
+    e.speaker = partner;
+    e.to = augur::ActorRef::player();
+    e.text = std::make_shared<const std::string>(c.text);
+    e.conv = 1;
+    e.pages = 1;
+    augur::Event ev;
+    ev.kind = std::move(e);
+    ev.event_class = augur::Class::P;
+    ev.subject = partner;
+    ev.object = augur::ActorRef::player();
+    ev.t_play_ms = 611000;
+    out.clear();
+    p.commit(c, &ev, cast, nullptr, 611000);
+    p.pump(300, out);
+    for (const proto::DbRequest& r : out) {
+      if (const auto* a = std::get_if<db::Append>(&r.op)) return json::parse(a->event.payload);
+    }
+    return json();
+  };
+  const json with = said({"q:lamp", "npc:wren"}, 1);
+  REQUIRE(with.is_object());
+  CHECK(with["keys"] == json::array({"q:lamp", "npc:wren"}));
+  const json without = said({}, 2);
+  REQUIRE(without.is_object());
+  CHECK_FALSE(without.contains("keys"));
 }
 
 TEST_CASE("store path: a lock at open is retried three times, then the world goes on with memory off and a toast") {
@@ -535,6 +618,59 @@ TEST_CASE("store path: StageChanged carries the stages' ids; JourneyChanged star
   CHECK(p.facts().empty());
 }
 
+TEST_CASE("store path: a death, a sighting and a native talk of a persona record its stage then (S14.3.d; K72)") {
+  TempDir dir;
+  StorePath p;
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  std::vector<proto::DbRequest> out;
+  p.pump(0, out);
+  REQUIRE(out.size() == 1);
+  db::Opened opened;
+  opened.next_event_id = 41;
+  (void)p.on_result(proto::DbResult{out[0].seq, opened});
+  out.clear();
+  p.pump(1, out);
+  REQUIRE(out.size() == 1);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+  REQUIRE(p.mode() == StorePath::Mode::Open);
+  auto pack = load_content(content_with_overrides());
+  REQUIRE(pack.has_value());
+  Predicates predicates;
+  const Directory cast = Directory::build(std::move(*pack), Realm::Eval, predicates);
+  const auto keeper = cast.find("lantern_keeper");  // the built-in pack's personas have one stage each
+  REQUIRE(keeper.has_value());
+  const auto k = static_cast<std::uint32_t>(*keeper);
+  const std::vector<PersonaStage>& stages = cast.persona(*keeper).stages;
+  REQUIRE_FALSE(stages.empty());
+  KnowledgeView known;
+  known.personas.resize(cast.size());
+  known.personas[*keeper].stage = stages.size() - 1;  // its current stage, as the knowledge view gives it
+  const auto of = [&](augur::EventKind kind, std::int64_t t) {
+    augur::Event ev;
+    ev.kind = std::move(kind);
+    ev.event_class = augur::Class::P;
+    ev.t_play_ms = t;
+    ev.subject = augur::ActorRef{augur::ActorRef::Kind::Persona, {}, k, 0};
+    return ev;
+  };
+  augur::NativeTalkEnded talk;
+  talk.persona = augur::PersonaId{k};
+  p.write({of(augur::PersonaDied{augur::PersonaId{k}, true}, 700000), of(augur::PersonaSeen{augur::PersonaId{k}}, 700001),
+           of(talk, 700002)},
+          cast, &known, 1);
+  out.clear();
+  p.pump(300, out);
+  REQUIRE(out.size() == 3);
+  for (const proto::DbRequest& r : out) {
+    const auto& e = std::get<db::Append>(r.op).event;
+    CAPTURE(e.kind);
+    const nlohmann::json j = nlohmann::json::parse(e.payload);
+    CHECK(j["stage"] == stages.back().id);
+  }
+  CHECK(nlohmann::json::parse(std::get<db::Append>(out[0].op).event.payload)["by_player"] == true);
+}
+
 TEST_CASE("store path (P1): the first frame noted before the open goes out once open; the file's own stands") {
   // Opens the file on journey 1 with `opened`, then answers the refold: the path is open. `before` runs between the
   // open and its answer, as the core's first flag frame does: an open (the core's start of a playthrough) forgets a
@@ -658,6 +794,55 @@ TEST_CASE("store path: no account found: memory off for the session, one toast a
   CHECK(std::count_if(s.toasts.begin(), s.toasts.end(), none) == 1);
 }
 
+TEST_CASE("store path (O207): a region stood in is kept for the journey, held while the file opens, written once") {
+  StorePath p;
+  p.note_reached(1, "stormhill", 1000);  // before the open: the open forgets it
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  CHECK(p.reached().empty());
+  std::vector<proto::DbRequest> out;
+  p.pump(0, out);
+  REQUIRE(out.size() == 1);
+  p.note_reached(1, "limgrave", 610000);  // while the file opens: kept, and held
+  p.note_reached(1, "limgrave", 620000);
+  p.note_reached(1, "caelid", 630000);
+  CHECK(p.reached() == std::vector<std::string>{"caelid", "limgrave"});
+  db::Opened opened;
+  opened.reached = {"caelid", "liurnia"};
+  (void)p.on_result(proto::DbResult{out[0].seq, opened});
+  CHECK(p.reached() == std::vector<std::string>{"caelid", "limgrave", "liurnia"});
+  out.clear();
+  p.pump(1, out);
+  REQUIRE(out.size() == 1);  // the refold; nothing is written before the file is open
+  p.note_reached(1, "weeping_peninsula", 640000);  // during the refold: held too
+  (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+  REQUIRE(p.mode() == StorePath::Mode::Open);
+  out.clear();
+  p.pump(300, out);  // after the coalescing wait
+  std::vector<std::pair<std::string, proto::Pt>> put;
+  for (const proto::DbRequest& r : out) {
+    if (const auto* w = std::get_if<db::PutReached>(&r.op)) {
+      CHECK(w->journey == 1);
+      put.emplace_back(w->region, w->pt);
+    }
+  }
+  // The file's own caelid stands; limgrave's first time is kept.
+  CHECK(put == std::vector<std::pair<std::string, proto::Pt>>{{"limgrave", 610000}, {"weeping_peninsula", 640000}});
+  p.note_reached(1, "liurnia", 700000);  // the file has it
+  p.note_reached(1, "altus", 710000);
+  out.clear();
+  p.pump(600, out);
+  REQUIRE(out.size() == 1);
+  CHECK(std::get<db::PutReached>(out[0].op).region == "altus");
+  p.note_reached(2, "limgrave", 900000);  // a later journey starts empty, and waits for the file to reach it
+  CHECK(p.reached() == std::vector<std::string>{"limgrave"});
+  out.clear();
+  p.pump(900, out);
+  CHECK(out.empty());
+  p.close();
+  CHECK(p.reached().empty());
+}
+
 TEST_CASE("store path: the choice's panel: up when calm, asked again after a close, answered by the player alone") {
   TempDir dir;
   const fs::path saves = dir.path() / "saves";
@@ -768,4 +953,44 @@ TEST_CASE("store path: Forget through the core: refused while a conversation is 
   REQUIRE(d.has_value());
   CHECK(one(*d, "SELECT count(*) FROM conversations") == "0");
   CHECK(one(*d, "SELECT count(*) FROM forgotten") == "1");
+}
+
+TEST_CASE("store path: a picture GraceUI took for a moment is recorded with it; none for another journey") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  REQUIRE(s.core.store().mode() == StorePath::Mode::Open);
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));  // travel ends the talk: its ConversationEnded is written
+  s.world(4);
+  proto::EventId ended = 0;
+  for (const proto::DbRequest& r : s.sent) {
+    if (const auto* a = std::get_if<db::Append>(&r.op); a != nullptr && a->event.kind == "ConversationEnded") {
+      ended = a->event.id;
+    }
+  }
+  REQUIRE(ended > 0);
+  const auto pictures = [&] {
+    return std::count_if(s.sent.begin(), s.sent.end(),
+                         [](const proto::DbRequest& r) { return std::holds_alternative<db::PutPicture>(r.op); });
+  };
+  (void)s.feed(CoreInput{CoreInput::Picture{2, ended, 512, 288}});  // never another journey than the open one
+  CHECK(pictures() == 0);
+  (void)s.feed(CoreInput{CoreInput::Picture{1, ended, 512, 288}});
+  REQUIRE(pictures() == 1);
+  for (const proto::DbRequest& r : s.sent) {
+    if (const auto* p = std::get_if<db::PutPicture>(&r.op)) {
+      CHECK(p->journey == 1);
+      CHECK(p->event == ended);
+      CHECK(p->width == 512);
+      CHECK(p->height == 288);
+    }
+  }
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  CHECK(one(*d, "SELECT count(*) FROM pictures") == "1");
+  CHECK(one(*d, "SELECT event_id FROM pictures") == std::to_string(ended));
 }

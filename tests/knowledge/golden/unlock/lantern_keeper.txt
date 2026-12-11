@@ -1,0 +1,41 @@
+# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
+# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
+# columns. A character's first section is the state at which the fewest units are open, in full; each other
+# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# Made by `eldennet-engine golden update --unlock`; read it, never edit it.
+# A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
+# shut for a stranger, and shown here as it stands when every memory term reads in its favour.
+
+== lantern_keeper @ after_godrick
+known always fact s0 text crossroads
+    Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
+
+== lantern_keeper @ after_mohg
+= as @ after_godrick
+
+== lantern_keeper @ after_morgott
+= as @ after_godrick
+
+== lantern_keeper @ after_radahn
+= as @ after_godrick
+
+== lantern_keeper @ after_rykard
+= as @ after_godrick
+
+== lantern_keeper @ ashen
+= as @ after_godrick
+
+== lantern_keeper @ capital_reached
+= as @ after_godrick
+
+== lantern_keeper @ erdtree_burned
+= as @ after_godrick
+
+== lantern_keeper @ fresh
+= as @ after_godrick
+
+== lantern_keeper @ lake_no_rune
+= as @ after_godrick
+
+== lantern_keeper @ two_runes
+= as @ after_godrick

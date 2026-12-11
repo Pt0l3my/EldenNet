@@ -1,0 +1,45 @@
+# Roderika's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her
+# track (S14.1.c's third batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §11), in our own words. The
+# lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P13.
+schema = 1
+npc    = "roderika"
+drafted = "assisted"
+review  = "P13-the-holds-four"
+
+# ---- Block 3, her own road (tracks.md §11): each opened by a stage of her persona's track ----
+
+# By the hold's fire, before she has a trade (level 1).
+[[segment]]
+id      = "by_the_fire"
+block   = "self"
+when    = ["during('hold_idle')"]
+spoiler = 1
+lexicon = ["Roundtable", "Hold"]
+text    = "You have come to the Roundtable Hold and sit by its fire, with no trade and no notion yet of what you are for."
+
+# Her trade (level 1). Its own flag beside since(): the burning may follow without it.
+[[segment]]
+id      = "tuner"
+block   = "self"
+when    = ["since('tuner') && flag('roderika.tuner')"]
+spoiler = 1
+lexicon = ["Hold"]
+text    = "The Hold's smith agreed to teach you, and you are the Hold's spirit tuner now: you strengthen the ashes that Tarnished bring you."
+
+# The burning (level 3).
+[[segment]]
+id      = "burning"
+block   = "self"
+when    = ["during('tree_burning')"]
+spoiler = 3
+lexicon = ["Erdtree", "Hold"]
+text    = "The Erdtree is burning, and the Hold with it. You want this Tarnished to persuade the smith to leave."
+
+# The failing hold (level 3).
+[[segment]]
+id      = "failing"
+block   = "self"
+when    = ["since('failing_hold')"]
+spoiler = 3
+lexicon = ["Hold"]
+text    = "The Hold is failing. The smith is forgetting things, this Tarnished among them, and will work himself to nothing. You hoped he might be talked into leaving, and you are coming to think his wish to stay is his to keep. You stay with him."

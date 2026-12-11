@@ -469,6 +469,7 @@ SubmitResult Service::Impl::prepare(LlmRequest& request, Job& job, std::string& 
       why = "a reply carries no epoch: the input epoch never cancels it";
       return SubmitResult::Invalid;
     }
+    if (why = picture_problem(*chat); !why.empty()) return SubmitResult::Invalid;
     job.kind = RequestKind::Chat;
     job.slot = slot.name;
     job.priority = priority_of(slot.name, chat->purpose);

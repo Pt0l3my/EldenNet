@@ -1,0 +1,27 @@
+# The library: customs / war (proposal 0006 §3; B9, peoples apart and the land at war). Our own words, written from the
+# research note docs/authoring/lore/customs/war.md and never from the game's text. Everything here is spoiler 0. Whose
+# host holds what is peoples/soldiery's and each region's. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.customs.war.hosts_at_war"
+audience = ["kind:warrior", "kind:soldier", "kind:noble", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["siege", "barricade", "ballista", "defences"]
+see     = ["lore.peoples.soldiery.hosts", "lore.history.shattering.war"]
+src     = ["lore-note:customs.war.hosts_at_war"]
+content = "base"
+drafted = "assisted"
+review  = "B9-peoples-apart"
+text    = "The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls."
+
+  [[entry.part]]
+  id      = "horns"
+  topics  = ["war horn", "sentry", "alarm"]
+  text    = "A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers."
+
+  [[entry.part]]
+  id      = "fields"
+  topics  = ["battlefield", "sword graves", "old battle"]
+  text    = "Old battlefields lie as they were left, thick with swords standing in the ground."

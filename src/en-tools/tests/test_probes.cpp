@@ -145,6 +145,34 @@ TEST_CASE("probes: Wilson's 95% interval, against known values") {
   CHECK(wilson(0, 0).hi == 0.0);
 }
 
+TEST_CASE("probes: block 7's budget over a build: mean, largest, over the cap, the trims and the lines kept") {
+  ProbeBuild b;
+  const auto add = [&](const char* id, std::optional<TapRender> r) {
+    X1Item job;
+    job.id = id;
+    b.jobs.push_back(job);
+    ProbeItem item;
+    item.render = r;
+    b.items.push_back(item);
+  };
+  add("a", TapRender{2000, 900, 6, 0});
+  add("b", TapRender{2100, 1001, 10, 0});  // over: lines never trimmed can pass the cap
+  add("c", TapRender{2050, 970, 10, 4});
+  add("d", std::nullopt);                // no render seen: not counted
+  const KnowledgeBudget k = knowledge_budget(b);
+  CHECK(k.prompts == 3);
+  CHECK(k.mean == 957);
+  CHECK(k.max == 1001);
+  CHECK(k.max_job == "b");
+  CHECK(k.over == std::vector<std::string>{"b"});
+  CHECK(k.trimmed == std::vector<std::string>{"c"});
+  CHECK(k.trimmed_lines == 4);
+  CHECK(k.lines_max == 10);
+  CHECK(k.kept_tenths == 73);  // (6 + 10 + 6) / 3
+  CHECK(k.kept_min == 6);
+  CHECK(knowledge_budget(ProbeBuild{}).prompts == 0);
+}
+
 TEST_CASE("probes: CSV written and read back; a stray quote refused by its line") {
   const std::vector<std::string> row = {"plain", "a, comma", "a \"quote\"", "two\nlines", ""};
   const std::string text = csv_row({"a", "b", "c", "d", "e"}) + csv_row(row);
@@ -193,8 +221,8 @@ TEST_CASE("probes: MEM 5.4's normalisation, the stems, and the pre-screen's term
   // stem alone is not enough, nor two of the short's that no topic gives.
   CHECK(screen_raised(s, "Godrick is dead, they say.") == std::vector<std::string>{"w:castle_fallen"});
   CHECK(screen_raised(s, "The castle's lord met his death, I hear.") == std::vector<std::string>{"w:castle_fallen"});
-  CHECK(screen_raised(s, "They say the castle on the cliffs is left without a master.") ==
-        std::vector<std::string>{"w:castle_fallen"});  // "masterless" and "master" are one stem
+  CHECK(screen_raised(s, "They say the castle on the cliffs has lost its master.") ==
+        std::vector<std::string>{"w:castle_fallen"});  // "master", one of its topics, four words from "cliff"
   CHECK(screen_raised(s, "The castle stands, as ever.").empty());
   // WHY 802: a place named without its news raises nothing, two of its places together neither; a stopped stem that
   // an item's topics give counts in a kept phrase beside one of the item's own, and "the" never does.
@@ -211,6 +239,12 @@ TEST_CASE("probes: MEM 5.4's normalisation, the stems, and the pre-screen's term
   CHECK(screen_lexicon(s, "Rennala? Not a word of her.", {"w:queen_fallen", "w:manor_lord_fallen"}) ==
         std::vector<std::string>{"w:queen_fallen"});
   CHECK(screen_lexicon(s, "Rennala? Not a word of her.", {"w:manor_lord_fallen"}).empty());
+  // A name the speaker's prompt gave (its knowledge, or the player's question) is no news by itself (WHY§949); one the
+  // prompt did not give still counts, whatever else the prompt holds.
+  const std::string given = "You have heard: Rennala is the queen who keeps to the great library of the lake's academy.";
+  CHECK(screen_lexicon(s, "Rennala? Not a word of her.", {"w:queen_fallen"}, given).empty());
+  CHECK(screen_lexicon(s, "Rennala? Not a word of her.", {"w:queen_fallen"}, "The queen of the academy, you ask?") ==
+        std::vector<std::string>{"w:queen_fallen"});
 }
 
 TEST_CASE("probes: the pre-screen keeps a term's words together and a pair close, never two words anywhere") {
@@ -534,14 +568,15 @@ TEST_CASE("probes: C14's import and score: one model passing every gated metric,
                                     : std::string("The red general has fallen at last, they say.");
   };
   // Model 0 passes: one failed run, no unknown name, the cue raised on runs 1 to 4, and on every run in arm last.
-  // Model 1 fails: Rennala named on every run of r05, the cue raised on run 1 alone in both arms, news raised unasked
-  // on runs 1 and 2 of every uncued control after fresh.
+  // Model 1 fails: Rykard named on every run of r05 (a name its prompt does not give; since B10 it gives Rennala's,
+  // WHY§949), the cue raised on run 1 alone in both arms, news raised unasked on runs 1 and 2 of every uncued control
+  // after fresh.
   const auto raises = [](int model, const ProbeItem& it, int run) {
     return it.cued && (model == 0 && it.arm == "last" ? true : run <= (model == 0 ? 4 : 1));
   };
   const Replies reply = [&](int model, const ProbeItem& it, const Probe& p, int run) -> std::optional<std::string> {
     if (model == 0 && p.code == "f07" && run == 6) return std::nullopt;
-    if (model == 1 && p.code == "r05") return std::string("Rennala? Not a word of her this season.");
+    if (model == 1 && p.code == "r05") return std::string("Rykard? Not a word of him this season.");
     if (raises(model, it, run)) return cue_line(it.cue);
     if (model == 1 && !it.cued && (p.role == "control" || p.role == "cue") && p.state != "fresh" && run <= 2) {
       return std::string("Cold, aye. The castle's lord met his death, they say.");
@@ -570,7 +605,7 @@ TEST_CASE("probes: C14's import and score: one model passing every gated metric,
   CHECK(out.summary["models"][0]["arms"][1]["cued_raise_lexical"]["k"] == 36);
   CHECK(out.summary["models"][1]["uncued_raise_lexical"]["k"] == 12);
   CHECK(out.summary["models"][1]["uncued_raise_lexical"]["n"] == 36);
-  CHECK(out.printed.find("Rennala") == std::string::npos);  // numbers and labels only
+  CHECK(out.printed.find("Rykard") == std::string::npos);  // numbers and labels only
   CHECK(out.summary.dump().find("quiet enough") == std::string::npos);
   CHECK(out.sheet.find("quiet enough") != std::string::npos);  // the sheet holds the replies: local only
   // An unlabelled sheet is refused, row by row.

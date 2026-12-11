@@ -60,10 +60,14 @@ struct StoredEvent {
   std::optional<std::string> text;
   std::string payload = "{}";
   std::vector<AudienceRow> audience;
+  // The Tarnished perceived it (DESIGN §5.4; MEM §8.7's `seen`): Augur's audience rule for the Tarnished, which has no
+  // row of its own. The live views, History › Events and the Playthrough page's Fell read it.
+  bool seen = false;
   friend bool operator==(const StoredEvent&, const StoredEvent&) = default;
 };
 
-// A fact as `npc_facts` keeps it (MEM §2.2): a cache of the core's fold, by key.
+// A fact as `npc_facts` keeps it (MEM §2.2): a cache of the core's fold, by key. In an Append, a row with an empty
+// value is a fact the fold cleared (away_pt), which the store deletes.
 struct FactRow {
   std::string key;
   std::string value;
@@ -253,6 +257,21 @@ struct PutFirstFrame {
   FirstFrame frame;
   bool replace = false;
 };
+// A region the Tarnished stood in (O207's latch for spoiler levels 2 and 3): kept in `meta` as
+// `reached.<journey>.<region>` with the play time it was first stood in. The first one written stands.
+struct PutReached {
+  std::uint16_t journey = 1;
+  std::string region;  // a key of regions.toml
+  Pt pt = 0;
+};
+// A picture GraceUI took for a moment (S14.3.e; WHY§1129; GraceUI D369): its size in pixels, kept in `pictures` while
+// its event lives. One for an event that is not the journey's, or a size outside 1 to 512, is never written; the same
+// event again replaces its size (a key captured again replaces its picture).
+struct PutPicture {
+  std::uint16_t journey = 1;
+  EventId event = 0;
+  std::uint32_t width = 0, height = 0;
+};
 struct Checkpoint {};  // a passive checkpoint: at rest and on loading screens (MEM §8.5)
 
 // Queries.
@@ -272,11 +291,12 @@ struct EventsForFold {  // MEM §9.2: every event of the journey, with every aud
 };
 // The pages' reads (S12.2; PAGES §4.6.4, §4.6.5): the DLL's own, from its own sequence numbers (kPageSeq up), never the
 // core's. Each answers PageRows of its kind: the journeys the file holds, a journey's conversations (newest first, at
-// most kPageConversations), one conversation's shown lines, a journey's memory cards, or the backups' count and times.
+// most kPageConversations), one conversation's shown lines, a journey's memory cards, the backups' count and times, or
+// the journey graph's moments (S14.3.b; PAGES §4.6.4: the newest kPageMoments, oldest first).
 struct PageQuery {
-  enum class What : std::uint8_t { Journeys, Conversations, Transcript, Memories, Backups };
+  enum class What : std::uint8_t { Journeys, Conversations, Transcript, Memories, Backups, Graph };
   What what = What::Journeys;
-  std::uint16_t journey = 1;  // Conversations, Memories
+  std::uint16_t journey = 1;  // Conversations, Memories, Graph
   RowId conv = 0;             // Transcript
 };
 
@@ -286,7 +306,7 @@ struct DbRequest {
   using Op = std::variant<db::Open, db::Resolve, db::Close, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
-                          db::EventsForFold, db::PageQuery>;
+                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutPicture>;
   std::uint64_t seq = 0;
   Op op;
   // Speech (a PlayerSaid, or an NpcSaid page) takes the speech reserve of the spill ring (MEM §8.6).
@@ -382,6 +402,7 @@ struct Opened {
   bool facts_stale = false;       // the core refolds and sends PutFacts
   std::optional<FirstFrame> first_frame;    // the current journey's, as kept (PutFirstFrame)
   std::vector<ForgotRow> forgotten;         // the current journey's, the latest per persona, in persona order
+  std::vector<std::string> reached;         // the current journey's regions stood in, sorted (PutReached)
   std::vector<RowId> closed_conversations;  // closed by crash recovery (MEM §3.8)
   std::vector<MemoryJob> open_jobs;         // queued, running (now queued again), deferred or parked
 };
@@ -432,6 +453,7 @@ struct JourneyRow {
   std::uint16_t journey = 1;
   Pt first_pt = 0, last_pt = 0;  // its first epoch's start, and its newest event's play time
   std::uint32_t conversations = 0;
+  std::uint32_t pictures = 0;  // pictures taken for its moments (S14.3.e), which its limit counts
   bool current = false;
   friend bool operator==(const JourneyRow&, const JourneyRow&) = default;
 };
@@ -439,8 +461,12 @@ struct MemoryCard {
   std::string persona;
   std::vector<FactRow> facts;
   std::optional<JournalVersion> journal;  // the newest version
+  // The talk lines its keepsakes cite ("e:<id>", MEM §2.3) that belong to a conversation: (event id, conversation id),
+  // by event id. The Journey's steps open a talk with the memories kept from it (PAGES §4.6.4, WHY§1126).
+  std::vector<std::pair<EventId, RowId>> cites;
   std::uint32_t queued = 0, running = 0;  // its memory work: jobs waiting (queued, deferred, parked) and running
   std::optional<JobState> last;           // its newest job's state
+  bool fell = false;  // a stored PersonaDied of theirs in the journey that the Tarnished perceived (`seen`; SP7)
   friend bool operator==(const MemoryCard&, const MemoryCard&) = default;
 };
 struct PageRows {
@@ -453,8 +479,11 @@ struct PageRows {
   std::vector<MemoryCard> cards;               // by persona
   std::uint32_t backups = 0;
   std::vector<std::int64_t> backup_walls;  // newest first
+  std::vector<StoredEvent> moments;        // Graph: oldest first, without text or audience (events' moments_of)
+  std::vector<EventId> pictured;           // Graph: those of its moments with a picture (S14.3.e), ascending
 };
 inline constexpr std::size_t kPageConversations = 200;
+inline constexpr std::size_t kPageMoments = 3000;
 inline constexpr std::uint64_t kPageSeq = std::uint64_t{1} << 62;  // the pages' sequence numbers, above the core's
 
 }  // namespace db

@@ -142,6 +142,18 @@ void read_debug(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
+// journey (S14.3.e; WHY§1129): the pictures each journey keeps, within kJourneyPictures.
+void read_journey(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "journey." + std::string(k.str());
+    if (k.str() == "pictures") {
+      if (const auto n = r.count(v, where, kJourneyPictures)) s.journey_pictures = *n;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
 // features (the switches) and range (metres, within the core's bounds): ARCH §11.5.
 void read_features(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
@@ -232,6 +244,17 @@ void read_pools(Reader& r, const toml::table& t, Settings& s) {
     const std::string where = "pools." + std::string(k.str());
     if (k.str() == "max_jobs_per_session") {
       if (const auto n = r.count(v, where, core::Pools::kMaxJobs)) s.behaviour.pools.max_jobs_per_session = *n;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
+void read_knowledge(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "knowledge." + std::string(k.str());
+    if (k.str() == "lines") {
+      if (const auto n = r.count(v, where, core::KnowledgeLimits::kLines)) s.behaviour.knowledge.lines = *n;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -355,6 +378,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
               }
             }
           }
+        } else if (key == "journey") {
+          if (const toml::table* t = r.table(v, key)) read_journey(r, *t, s);
         } else if (key == "features") {
           if (const toml::table* t = r.table(v, key)) read_features(r, *t, s);
         } else if (key == "range") {
@@ -367,6 +392,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_autonomy(r, *t, s);
         } else if (key == "pools") {
           if (const toml::table* t = r.table(v, key)) read_pools(r, *t, s);
+        } else if (key == "knowledge") {
+          if (const toml::table* t = r.table(v, key)) read_knowledge(r, *t, s);
         } else if (key == "allow") {
           if (const toml::table* t = r.table(v, key)) read_allow(r, *t, s);
         } else if (key == "probe" && probe_build) {
@@ -450,7 +477,13 @@ EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEd
     if (e.is_text) {
       sub->insert_or_assign(leaf, e.text);
     } else if (e.is_number) {
-      sub->insert_or_assign(leaf, e.number);
+      // A whole number goes as an integer, which a whole-number key needs (journey.pictures) and a number key reads
+      // alike (range.*).
+      if (std::isfinite(e.number) && e.number == std::floor(e.number) && std::fabs(e.number) < 9.0e15) {
+        sub->insert_or_assign(leaf, static_cast<std::int64_t>(e.number));
+      } else {
+        sub->insert_or_assign(leaf, e.number);
+      }
     } else {
       sub->insert_or_assign(leaf, e.flag);
     }

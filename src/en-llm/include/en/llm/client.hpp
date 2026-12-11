@@ -46,7 +46,8 @@ class StreamSink {
   // An attempt (the request, a retry, the fallback or a backup) has just been sent; its outcome is not known yet.
   virtual void on_attempt(const AttemptInfo&) {}
   // The same attempt's request body exactly as it went out, told just before on_attempt, with the attempt's place in
-  // the result's attempts: AI › Payloads' (O183). A body holds no key (a key goes in a header); never log it.
+  // the result's attempts: AI › Payloads' (O183). A body holds no key (a key goes in a header); never log it. A body
+  // with a picture is told with each picture's data replaced by its type and size (body_shown, proposal 0011 §3.9).
   virtual void on_body(std::size_t /*attempt*/, const AttemptInfo& /*info*/, std::string_view /*body*/) {}
 };
 

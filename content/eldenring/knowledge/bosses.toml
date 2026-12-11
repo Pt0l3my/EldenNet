@@ -1,0 +1,9 @@
+# Proposal 0010 §2.3: the name a boss bar shows, by the game's own id, and the boss of the flag catalogue it names
+# (the alias without `boss.`). With a row, a fight with that boss is a subject key (`boss:<alias>`) for the pick and
+# for a memory's keys. A row goes in only once its id has been verified in game (S6; O48): until then the table is
+# empty, and a fight's bosses are no key.
+#
+#   [[bar]]
+#   name_id = <the id the bar shows>
+#   boss    = "<alias>"
+schema = 1

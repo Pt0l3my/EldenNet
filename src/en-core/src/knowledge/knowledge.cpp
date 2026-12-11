@@ -5,14 +5,17 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
 #include <map>
 #include <functional>
+#include <iterator>
 #include <set>
 #include <tuple>
 
 #include <toml.hpp>
 
 #include "en/prompt/messages.hpp"  // estimate_tokens
+#include "en/core/npc_types.hpp"  // TagWords
 #include "../content/schema.hpp"
 #include "units_read.hpp"
 
@@ -178,12 +181,19 @@ std::vector<Token> lex(std::string_view s) {
 
 // Where a predicate is used: what it may name (W1: a world stage's `when` uses outcome flags and world() alone).
 // The knowledge files' criteria (proposal 0006 §4.4): the library's (flag, boss, stage, world, runes, journey; its
-// world() reads as knows() for the NPC that links it), a personal file's (flag, boss, stage, knows, region, runes,
-// journey, during, since), a `self` segment's (no region(): it is in the cached prefix) and a `news` segment's (no
-// knows(): it feeds known(P) itself).
-enum class Use : std::uint8_t { WorldStage, Step, PersonaStage, Tie, Library, Segment, SelfSegment, NewsSegment };
+// world() reads as knows() for the NPC that links it; region() only in a `places.<key>` entry and only for that key,
+// O198), a personal file's (flag, boss, stage, knows, region, runes, journey, during, since), a `self` segment's (no
+// region(): it is in the cached prefix) and a `news` segment's (no knows(): it feeds known(P) itself).
+enum class Use : std::uint8_t { WorldStage, Step, PersonaStage, Tie, Library, Segment, SelfSegment, NewsSegment, Gate };
 
 constexpr bool personal(Use u) { return u == Use::Segment || u == Use::SelfSegment || u == Use::NewsSegment; }
+// W1's kind of criterion, saved in the game itself: a world stage's, and O207's gate of a region, which floors.toml
+// gives (outcome flags, runes and world() only).
+constexpr bool latched(Use u) { return u == Use::WorldStage || u == Use::Gate; }
+constexpr const char* w1_refusal(Use u) {
+  return u == Use::Gate ? "a gate's when uses outcome flags, runes and world() only (W1)"
+                        : "a world stage's when uses outcome flags and world() only (W1)";
+}
 
 // An alias (MEM §6.1): ^[a-z][a-z0-9_]*(\.[a-z0-9_]+){1,3}$, checked by hand (no static object: ARCH §3.1).
 bool is_alias(std::string_view s) {
@@ -216,6 +226,8 @@ struct KnowledgeBuilder {
   std::vector<std::vector<std::size_t>> deps;                             // slot -> the slots it reads
   // The persona whose knowledge file is being compiled, for during() and since(); none for a character or the library.
   const KnowledgePersona* subject = nullptr;
+  // The region a library entry of `places` is filed under, while that entry is compiled (O198); empty otherwise.
+  std::string_view place = {};
 
   std::size_t new_slot() {
     k.programs_.emplace_back();
@@ -291,7 +303,7 @@ struct KnowledgeBuilder {
       }
       if (t.text == "runes" || t.text == "journey") {
         const bool runes = t.text == "runes";
-        if (use == Use::WorldStage && !runes) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
+        if (latched(use) && !runes) fail(t.col, w1_refusal(use));
         if (!expect(Token::Kind::Ge, "runes and journey take >= and a number")) return;
         if (peek().kind != Token::Kind::Int) {
           fail(peek().col, "runes and journey take >= and a number");
@@ -395,8 +407,10 @@ struct KnowledgeBuilder {
         const auto a = string_arg();
         if (!a) return;
         expect(Token::Kind::RParen, "a call is not closed");
-        if (use == Use::WorldStage) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
-        if (use == Use::Library) fail(t.col, "the library reads no region()");
+        if (latched(use)) fail(t.col, w1_refusal(use));
+        if (use == Use::Library && (place.empty() || *a != place)) {
+          fail(t.col, "the library reads region() only in a places entry, and only for that entry's own region");
+        }
         if (use == Use::SelfSegment) fail(t.col, "a self segment is in the cached prefix, and reads no region()");
         const auto i = region_index(*a);
         if (!i) {
@@ -404,6 +418,21 @@ struct KnowledgeBuilder {
           return;
         }
         prog.push_back(Op{Op::Code::Region, static_cast<std::uint32_t>(*i)});
+        return;
+      }
+      if (name == "reached") {
+        // O207's latch: a region the Tarnished has stood in this journey. It only grows, so a self segment in the
+        // cached prefix may read it (its prefix changes once per region at most), and any library entry may.
+        const auto a = string_arg();
+        if (!a) return;
+        expect(Token::Kind::RParen, "a call is not closed");
+        if (latched(use)) fail(t.col, w1_refusal(use));
+        const auto i = region_index(*a);
+        if (!i) {
+          fail(t.col, "reached() names no region of regions.toml");
+          return;
+        }
+        prog.push_back(Op{Op::Code::Reached, static_cast<std::uint32_t>(*i)});
         return;
       }
       if (name == "stage") {
@@ -416,7 +445,7 @@ struct KnowledgeBuilder {
         }
         const std::string b = take().text;
         expect(Token::Kind::RParen, "a call is not closed");
-        if (use == Use::WorldStage) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
+        if (latched(use)) fail(t.col, w1_refusal(use));
         const auto it = stage_slot.find({*a, b});
         if (it == stage_slot.end()) {
           fail(t.col, "stage() names no persona's or track's stage");
@@ -441,7 +470,7 @@ struct KnowledgeBuilder {
       }
       if (peek().kind == Token::Kind::Not) {
         const Token& t = take();
-        if (use == Use::WorldStage) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
+        if (latched(use)) fail(t.col, w1_refusal(use));
         ++negated;
         unary(depth + 1);
         --negated;
@@ -555,6 +584,23 @@ struct KnowledgeEval {
 
   Tri flag(std::size_t i) const { return fs.flag(i); }
 
+  // O207's latch: True once the region is reached; False for another while some region is, since then where the
+  // Tarnished has gone is being read; Unknown while none is. And the region's gate, the event that opens its part of
+  // the game, beside it: a gate whose flags are not all verified holds nothing yet (MEM §7.4).
+  Tri reached(std::uint32_t r) {
+    Tri stood = Tri::U;
+    if (r < fs.reached.size() && fs.reached[r] != 0) {
+      stood = Tri::T;
+    } else if (std::any_of(fs.reached.begin(), fs.reached.end(), [](std::uint8_t b) { return b != 0; })) {
+      stood = Tri::F;
+    }
+    if (stood == Tri::F || r >= regions.size() || !regions[r].gate) return stood;
+    const std::size_t gate = *regions[r].gate;
+    Tri open = run(gate);
+    if (open == Tri::T && !atoms_ok(gate)) open = Tri::U;
+    return kleene_and(stood, open);
+  }
+
   Tri runes(std::uint32_t n) const {
     if (n == 0) return Tri::T;
     const auto i = catalogue.find("runes.ge" + std::to_string(n));
@@ -588,6 +634,9 @@ struct KnowledgeEval {
           break;
         case KnowledgeOp::Code::Region:
           st.push_back(fs.region ? (*fs.region == regions[op.a].key ? Tri::T : Tri::F) : Tri::U);
+          break;
+        case KnowledgeOp::Code::Reached:
+          st.push_back(reached(op.a));
           break;
         case KnowledgeOp::Code::Stage:
           st.push_back(run(op.a));
@@ -721,6 +770,13 @@ bool Catalogue::verified(std::size_t flag, Realm realm) const noexcept {
   return flags[flag].verified && (!flags[flag].ci || realm == Realm::Eval);
 }
 
+// O209: no step of verification stands between the research and the game. An id from research is read as it is;
+// `verified` records a check in game and gates nothing.
+bool Catalogue::read(std::size_t flag, Realm realm) const noexcept {
+  if (flag >= flags.size() || flags[flag].id == 0) return false;
+  return !flags[flag].ci || realm == Realm::Eval;
+}
+
 Tri FlagState::flag(std::size_t i) const noexcept {
   if (!have_frame || i >= bits.size() || verified[i] == 0 || valid[i] == 0) return Tri::U;
   return bits[i] != 0 ? Tri::T : Tri::F;
@@ -832,7 +888,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (const auto* rs = (*t)["region"].as_array()) {
           for (std::size_t i = 0; i < rs->size(); ++i) {
             const toml::table& rt = *rs->get(i)->as_table();
-            Region r{rt["key"].value_or(std::string()), rt["sky"].value_or(false)};
+            Region r;
+            r.key = rt["key"].value_or(std::string());
+            r.sky = rt["sky"].value_or(false);
             if (!is_region(r.key)) errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".key: must be a region key");
             if (b.region_index(r.key)) errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".key: is not unique");
             k.regions_.push_back(std::move(r));
@@ -878,6 +936,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   // Ids are unique across world stages, tracks and personas (MEM §12.2), so world() and stage() never collide.
   std::set<std::string> ids;
   for (const Persona& p : pack.personas) ids.insert(p.id);
+  // Each persona's name (its display_name_fallback; O196): a word KN8 knows, as lexicon/public.toml's are.
+  for (const Persona& p : pack.personas) {
+    if (!p.display_name_fallback.empty()) k.persona_names_.push_back(p.display_name_fallback);
+  }
 
   // world/stages.toml: read first, compiled once every slot exists.
   struct Pending {
@@ -1089,6 +1151,268 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         k.notes_.push_back(Note{ContentError{e.file, e.line, e.at + ".about: names no persona or character of the content"}, true});
       }
     }
+    // Proposal 0010 §2.1: a subject key names a profile, a region, a boss of the catalogue, a world stage or a track.
+    {
+      const auto subjects = [&](const std::vector<std::string>& list, const std::string& file, std::size_t line, const std::string& at) {
+        for (std::size_t i = 0; i < list.size(); ++i) {
+          const std::string_view head = subject_head(list[i]);
+          if (head.empty()) continue;  // the reader has said so
+          const std::string_view id = std::string_view(list[i]).substr(head.size() + 1);
+          const std::string key = at + ".subjects[" + std::to_string(i) + "]";
+          const bool row = std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == id; });
+          if (head == "npc" && !row && !profile(id)) {
+            k.notes_.push_back(Note{ContentError{file, line, key + ": names no persona or character of the content"}, true});
+          } else if (head == "region" && !k.regions_.empty() && !b.region_index(id)) {
+            errors.add(file, line, key + ": names no region of regions.toml");
+          } else if (head == "boss" && !k.catalogue_.find("boss." + std::string(id))) {
+            errors.add(file, line, key + ": names no boss alias of the catalogue");
+          } else if (head == "w" && !b.world_index(id)) {
+            errors.add(file, line, key + ": names no world stage");
+          } else if (head == "q" && std::none_of(k.tracks_.begin(), k.tracks_.end(), [&](const Track& t) { return t.id == id; })) {
+            errors.add(file, line, key + ": names no track");
+          }
+        }
+      };
+      for (const LoreEntry& e : k.files_.entries) {
+        subjects(e.subjects, e.file, e.line, e.at);
+        for (const KnPart& part : e.parts) subjects(part.subjects, e.file, part.line, part.at);
+      }
+      // knowledge/bosses.toml: each bar names a boss of the catalogue.
+      for (std::size_t i = 0; i < k.files_.bars.size(); ++i) {
+        if (!k.catalogue_.find("boss." + k.files_.bars[i].second)) {
+          errors.add(std::string(kBossBarsFile), 0,
+                     "bar[" + std::to_string(i) + "].boss: names no boss alias of the catalogue");
+        }
+      }
+      // knowledge/floors.toml: each floor's flags are aliases of the catalogue, and none a grace flag.
+      for (std::size_t i = 0; i < k.files_.floors.size(); ++i) {
+        const auto& floor = k.files_.floors[i];
+        for (const std::string& alias : floor.flags) {
+          if (!k.catalogue_.find(alias) || alias.rfind("grace.", 0) == 0) {
+            errors.add(std::string(kFloorsFile), floor.line, "floor[" + std::to_string(i) + "].flags: names no alias of the catalogue");
+          }
+        }
+        if (floor.runes > 0 && !k.catalogue_.find("runes.ge" + std::to_string(floor.runes))) {
+          errors.add(std::string(kFloorsFile), floor.line, "floor[" + std::to_string(i) + "].runes: needs its runes.ge alias in the catalogue");
+        }
+      }
+      // Its gates (O207): each names a region of regions.toml, and its when is compiled as a world stage's is.
+      for (std::size_t i = 0; i < k.files_.gates.size(); ++i) {
+        const KnowledgeFiles::Gate& gate = k.files_.gates[i];
+        const std::string at = "gate[" + std::to_string(i) + "]";
+        const auto r = std::find_if(k.regions_.begin(), k.regions_.end(), [&](const Region& x) { return x.key == gate.region; });
+        if (r == k.regions_.end()) {
+          errors.add(std::string(kFloorsFile), gate.line, at + ".region: names no region of regions.toml");
+          continue;
+        }
+        r->gated = true;
+        if (gate.when.empty()) continue;
+        r->gate = b.new_slot();
+        pending.push_back(Pending{*r->gate, gate.when, Use::Gate, std::string(kFloorsFile), gate.line, at + ".when"});
+      }
+    }
+    // The races and factions an audience or a [belongs] names are words of identity/types.toml's [tags], as a
+    // persona's tags are (O193): one reading of them for both (TagWords).
+    {
+      const auto types = std::find_if(pack.others.begin(), pack.others.end(), [](const ContentFile& f) { return f.path == kTypesPath; });
+      std::optional<TagWords> words;
+      if (types != pack.others.end()) {
+        if (auto read = TagWords::parse(*types)) words = std::move(*read);  // its own errors are Identity's to report
+      }
+      const auto word = [&](std::string_view key, const std::string& w, const std::string& file, std::size_t line, const std::string& at) {
+        if (types == pack.others.end()) {
+          errors.add(file, line, at + ": " + std::string(kTypesPath) + " is missing, so no " + std::string(key) + " can be named");
+        } else if (words && !words->has(key, w)) {
+          errors.add(file, line, at + ": is no " + std::string(key) + " of " + std::string(kTypesPath) + "'s [tags]");
+        }
+      };
+      const auto selectors = [&](const std::vector<Audience>& list, const std::string& file, std::size_t line, const std::string& at) {
+        for (std::size_t i = 0; i < list.size(); ++i) {
+          const std::string key = at + '.' + std::string("audience[") + std::to_string(i) + "]";
+          if (list[i].who == Audience::Who::Race) word("race", list[i].word, file, line, key);
+          if (list[i].who == Audience::Who::Faction) word("faction", list[i].word, file, line, key);
+        }
+      };
+      for (const LoreEntry& e : k.files_.entries) {
+        selectors(e.known_to, e.file, e.line, e.at);
+        for (const KnPart& part : e.parts) selectors(part.known_to, e.file, part.line, part.at);
+      }
+      for (const NpcKnowledge& n : k.files_.npcs) {
+        for (const Belonging& m : n.belongs.also) {
+          if (!m.race.empty()) word("race", m.race, n.belongs.file, m.when.line, m.at + ".race");
+          if (!m.faction.empty()) word("faction", m.faction, n.belongs.file, m.when.line, m.at + ".faction");
+        }
+      }
+    }
+    // Proposal 0009 §2.3, the deriver: a character whose file has [belongs] is given every unit of the library whose
+    // audience it meets, by the best path, as segments made here. They are compiled, resolved, linted and shown in
+    // the golden as a file's own are; nothing is opened by it, since each unit keeps its own criteria.
+    for (NpcKnowledge& n : k.files_.npcs) {
+      if (!n.belongs.given) continue;
+      const Belongs& be = n.belongs;
+      std::vector<std::string> home;
+      for (const KnowledgePersona& p : k.personas_) {
+        if (p.id == n.npc) home = p.home;
+      }
+      for (const KnowledgePersona& p : k.characters_) {
+        if (p.id == n.npc) home = p.home;
+      }
+      struct Member {
+        Audience::Who who;
+        std::string word, as;
+        const Belonging* opens;  // its criteria, or none: always
+        const Belonging* tie = nullptr;  // the involvement itself
+      };
+      std::vector<Member> members;
+      for (const Persona& p : pack.personas) {
+        if (p.id != n.npc) continue;
+        if (const auto it = p.tags.find("race"); it != p.tags.end()) members.push_back({Audience::Who::Race, it->second, {}, nullptr});
+        if (const auto it = p.tags.find("faction"); it != p.tags.end()) members.push_back({Audience::Who::Faction, it->second, {}, nullptr});
+      }
+      for (const std::string& w : be.kinds) members.push_back({Audience::Who::Kind, w, {}, nullptr});
+      const auto gate = [](const Belonging& m) { return m.when.given ? &m : nullptr; };
+      for (const Belonging& m : be.also) {
+        if (!m.race.empty()) members.push_back({Audience::Who::Race, m.race, {}, gate(m)});
+        if (!m.faction.empty()) members.push_back({Audience::Who::Faction, m.faction, {}, gate(m)});
+        if (!m.kind.empty()) members.push_back({Audience::Who::Kind, m.kind, {}, gate(m)});
+      }
+      for (const Belonging& m : be.ties) members.push_back({Audience::Who::Tie, m.to, m.as, gate(m), &m});
+      const auto has = [](const std::vector<std::string>& list, std::string_view w) { return std::find(list.begin(), list.end(), w) != list.end(); };
+      const std::vector<std::string>& ground = be.ground_given ? be.ground : home;  // the regions it knows as its own
+      for (const std::string& w : be.heard) {
+        if (!be.ground_given && has(home, w)) {
+          errors.add(be.file, be.line, "belongs.heard: `" + w + "` is its persona's home, which is its ground: give `ground` too");
+        }
+      }
+      const bool wanders_far = has(be.kinds, "far");
+      const auto beside = [&](std::string_view region) {
+        for (const auto& [key, to] : k.files_.neighbours) {
+          if (key == region && std::any_of(to.begin(), to.end(), [&](const std::string& r) { return has(ground, r); })) return true;
+          if (has(ground, key) && has(to, region)) return true;
+        }
+        return false;
+      };
+      // The paths, the nearest first (§2.3): a tie, a faction, a people, its ground, been, a kind, heard (O203), a
+      // neighbour, all, far.
+      enum Rank : int { kTie, kFaction, kRace, kGround, kBeen, kKind, kHeard, kNear, kAll, kFar };
+      // What a country known only as told gives is what `been` would give, as rumour at best.
+      const auto told = [](Certainty c) { return std::max(c, Certainty::Rumour); };
+      struct Got {
+        Certainty certainty;
+        int rank;
+        const Belonging* opens;  // the membership whose criteria open it, or none: always
+        std::string by;
+      };
+      struct Group {
+        Certainty certainty;
+        const Belonging* opens;
+        std::vector<std::string> refs;
+      };
+      std::vector<Group> groups;
+      for (std::size_t ei = 0; ei < k.files_.entries.size(); ++ei) {
+        const LoreEntry& e = k.files_.entries[ei];
+        if (e.about == n.npc) continue;  // its bio is its own account
+        for (std::size_t pi = 0; pi < e.parts.size(); ++pi) {
+          const KnPart& part = e.parts[pi];
+          // The best path for each way in: the always-open one, and one for each membership with criteria of its own
+          // (the surer first, then the nearer).
+          std::vector<Got> got;
+          const auto offer = [&](Certainty c, int rank, const Belonging* opens, std::string by) {
+            const auto key = [](const Got& g) { return std::tuple(static_cast<int>(g.certainty), g.rank); };
+            Got g{c, rank, opens, std::move(by)};
+            const auto same = std::find_if(got.begin(), got.end(), [&](const Got& x) { return x.opens == opens; });
+            if (same == got.end()) got.push_back(std::move(g));
+            else if (key(g) < key(*same)) *same = std::move(g);
+          };
+          const bool place = e.category == "places";
+          const std::vector<Audience>& audience = part.known_to.empty() ? e.known_to : part.known_to;
+          // The place rule is a place's audience where it names none: its own ground and those who have been there as
+          // fact; those who know the country only as told, and its neighbours, as rumour. An audience of its own, the
+          // entry's or the part's, stands in its place.
+          if (place && audience.empty()) {
+            if (has(ground, e.subcategory)) offer(Certainty::Fact, kGround, nullptr, "ground");
+            else if (has(be.been, e.subcategory)) offer(Certainty::Fact, kBeen, nullptr, "been");
+            else if (has(be.heard, e.subcategory)) offer(Certainty::Rumour, kHeard, nullptr, "heard");
+            else if (beside(e.subcategory)) offer(Certainty::Rumour, kNear, nullptr, "near");
+          }
+          // An involvement in a thing gives the thing itself, as fact, behind the involvement's own criteria; a part
+          // with an audience of its own says which involvement in the whole it takes, and one in that part itself
+          // takes it whatever its audience.
+          const auto in_it = [&](const Member& m) {
+            return m.who == Audience::Who::Tie && m.word == e.id && (m.tie->part.empty() || m.tie->part == part.id);
+          };
+          for (const Member& m : members) {
+            if (in_it(m) && (part.known_to.empty() || !m.tie->part.empty())) offer(Certainty::Fact, kTie, m.opens, "tie");
+          }
+          for (const Audience& a : audience) {
+            switch (a.who) {
+              case Audience::Who::All:
+                offer(a.certainty, kAll, nullptr, to_string(a));
+                break;
+              case Audience::Who::Home:
+                if (has(ground, a.word)) offer(a.certainty, kGround, nullptr, to_string(a));
+                else if (has(be.been, a.word)) offer(a.certainty, kBeen, nullptr, to_string(a));
+                else if (has(be.heard, a.word)) offer(told(a.certainty), kHeard, nullptr, "heard, " + to_string(a));
+                break;
+              default:
+                for (const Member& m : members) {
+                  if (m.who != a.who || m.word != a.word || (!a.as.empty() && m.as != a.as)) continue;
+                  if (m.tie != nullptr && !m.tie->part.empty()) continue;  // an involvement in one part is none in the whole
+                  const int rank = a.who == Audience::Who::Tie ? kTie : a.who == Audience::Who::Faction ? kFaction :
+                                   a.who == Audience::Who::Race ? kRace : kKind;
+                  offer(a.certainty, rank, m.opens, to_string(a));
+                }
+            }
+          }
+          // An involvement from inside (a hidden loyalty, tracks rule 6; or a thing that tells of the character's own
+          // kind): the thing reaches the character by that involvement alone, so the account others give of it, even
+          // the road's rumour, is never theirs. What it gives when it opens is the text's `inside` where it has one
+          // (proposal 0009 §2.3; open_units), else the text as it stands.
+          const bool held_back = std::any_of(members.begin(), members.end(), [&](const Member& m) { return in_it(m) && m.tie->inside; });
+          if (held_back) {
+            std::erase_if(got, [&](const Got& g) {
+              return std::none_of(members.begin(), members.end(), [&](const Member& m) { return in_it(m) && m.tie->inside && m.opens == g.opens; });
+            });
+          }
+          const auto always = [&] { return std::find_if(got.begin(), got.end(), [](const Got& x) { return x.opens == nullptr; }); };
+          const bool level0 = std::max(e.spoiler, part.spoiler) == 0;
+          if (!held_back && always() == got.end() && wanders_far && level0 && (place || !audience.empty())) {
+            offer(Certainty::Rumour, kFar, nullptr, "far");
+          }
+          // The always-open path gives the unit; a membership's path gives it once more only where it is surer, so a
+          // rumour of the road becomes a fact when the bond that tells it opens (the surer open copy is the one shown).
+          const auto open = always();
+          const bool floored = open != got.end();
+          const Certainty floor = floored ? open->certainty : Certainty::Fact;
+          for (const Got& g : got) {
+            if (g.opens != nullptr && floored && g.certainty >= floor) continue;
+            auto group = std::find_if(groups.begin(), groups.end(), [&](const Group& x) { return x.certainty == g.certainty && x.opens == g.opens; });
+            if (group == groups.end()) group = groups.insert(groups.end(), Group{g.certainty, g.opens, {}});
+            group->refs.push_back(e.id + "#" + part.id);
+            n.paths.push_back(DerivedPath{ei, pi, g.certainty, g.by, g.opens != nullptr ? g.opens->at : std::string()});
+          }
+        }
+      }
+      for (std::size_t gi = 0; gi < groups.size(); ++gi) {
+        Group& g = groups[gi];
+        Segment seg;
+        seg.id = "derived." + std::to_string(gi);
+        seg.derived = true;
+        seg.inside = g.opens != nullptr && g.opens->inside;
+        seg.certainty = g.certainty;
+        seg.line = be.line;
+        seg.at = g.opens != nullptr ? g.opens->at : std::string("belongs");
+        if (g.opens != nullptr) {
+          seg.when = g.opens->when;
+          seg.spoiler = g.opens->spoiler;  // the level of what opens it (WHY§1091)
+        } else {
+          seg.when.source = {"true"};
+          seg.when.line = be.line;
+        }
+        seg.link = std::move(g.refs);
+        n.segments.push_back(std::move(seg));
+      }
+    }
   }
   for (const Pending& pd : pending) b.compile(pd.slot, pd.when, pd.use, pd.file, pd.line, pd.key);
   std::vector<std::tuple<std::size_t, std::string, std::size_t, std::string>> where;
@@ -1112,16 +1436,20 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     }
   };
   for (LoreEntry& e : k.files_.entries) {
+    b.place = e.category == "places" ? std::string_view(e.subcategory) : std::string_view();
     criteria(e.when, Use::Library, e.file, e.at);
     parts(e.parts, Use::Library, e.file);
   }
+  b.place = {};
   for (NpcKnowledge& n : k.files_.npcs) {
     const auto own = std::find_if(k.personas_.begin(), k.personas_.end(), [&](const KnowledgePersona& p) { return p.id == n.npc; });
     b.subject = own != k.personas_.end() ? &*own : nullptr;
     for (Segment& seg : n.segments) {
       const Use use = seg.block == UnitBlock::Self ? Use::SelfSegment : seg.block == UnitBlock::News ? Use::NewsSegment : Use::Segment;
-      criteria(seg.when, use, n.file, seg.at);
-      parts(seg.parts, use, n.file);
+      // A derived segment's criteria are its membership's, in the file that gives the [belongs].
+      const std::string& file = seg.derived ? n.belongs.file : n.file;
+      criteria(seg.when, use, file, seg.at);
+      parts(seg.parts, use, file);
     }
   }
   b.subject = nullptr;
@@ -1148,7 +1476,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           const bool twice = std::any_of(n.linked.begin(), n.linked.end(), [&, e = ei, p = pi](const LinkedUnit& u) {
             return u.entry == e && u.lore_part == p;
           });
-          if (twice) {
+          if (twice && !n.segments[segment].derived) {  // the deriver may give a unit twice: a surer copy behind a bond
             errors.add(n.file, line, key + ": links a unit of the library this file already links");
             break;
           }
@@ -1166,7 +1494,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       for (std::size_t pi = 0; pi < seg.parts.size(); ++pi) link(seg.parts[pi].link, si, pi, seg.parts[pi].at, seg.parts[pi].line);
       seg.hides = resolve(seg.over);
     }
-    if (n.linked.size() > kLinkedUnitsMax) {
+    if (n.belongs.given && n.linked.size() > kDerivedUnitsMax) {
+      errors.add(n.file, 0, "is given more than " + std::to_string(kDerivedUnitsMax) + " units of the library by its [belongs]");
+    }
+    if (!n.belongs.given && n.linked.size() > kLinkedUnitsMax) {
       errors.add(n.file, 0, "links more than " + std::to_string(kLinkedUnitsMax) + " units of the library");
     }
   }
@@ -1293,6 +1624,7 @@ FlagState Knowledge::unread() const {
   fs.bits.assign(n, 0);
   fs.valid.assign(n, 0);
   fs.verified.assign(n, 0);
+  fs.reached.assign(regions_.size(), 0);
   return fs;
 }
 
@@ -1305,7 +1637,8 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   const toml::table& t = parsed.table();
   for (auto&& [key, v] : t) {
     const std::string_view kk = key.str();
-    if (kk != "schema" && kk != "state" && kk != "journey" && kk != "flags" && kk != "blocks" && kk != "tracks") {
+    if (kk != "schema" && kk != "state" && kk != "journey" && kk != "region" && kk != "reached" && kk != "flags" &&
+        kk != "blocks" && kk != "tracks") {
       return proto::Unexpected{"an unknown key " + std::string(kk)};
     }
   }
@@ -1315,6 +1648,33 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   std::fill(fs.valid.begin(), fs.valid.end(), std::uint8_t{1});
   std::fill(fs.verified.begin(), fs.verified.end(), std::uint8_t{1});
   fs.journey = static_cast<std::uint8_t>(std::clamp<std::int64_t>(t["journey"].value_or(std::int64_t{1}), 1, 8));
+  // Where the Tarnished stands (O198): a region key of regions.toml. A state without one reads region() as Unknown.
+  if (t.contains("region")) {
+    const auto key = t["region"].value<std::string>();
+    const bool known = key && std::any_of(regions_.begin(), regions_.end(), [&](const Region& r) { return r.key == *key; });
+    if (!known) return proto::Unexpected{std::string("region: names no region of regions.toml")};
+    fs.region = *key;
+  }
+  // The regions stood in this journey (O207): `reached`, and the one stood in now. A state without either reads
+  // reached() as Unknown.
+  const auto reach = [&](std::string_view key) {
+    for (std::size_t r = 0; r < regions_.size(); ++r) {
+      if (regions_[r].key == key) {
+        fs.reached[r] = 1;
+        return true;
+      }
+    }
+    return false;
+  };
+  if (t.contains("reached")) {
+    const toml::array* rs = t["reached"].as_array();
+    if (rs == nullptr) return proto::Unexpected{std::string("reached: is not a list of region keys")};
+    for (const toml::node& r : *rs) {
+      const auto key = r.value<std::string>();
+      if (!key || !reach(*key)) return proto::Unexpected{std::string("reached: names no region of regions.toml")};
+    }
+  }
+  if (fs.region) reach(*fs.region);
   if (const toml::table* flags = t["flags"].as_table()) {
     for (auto&& [alias, v] : *flags) {
       const auto i = catalogue_.find(alias.str());
@@ -1368,7 +1728,7 @@ WatchList Knowledge::watch(Realm realm, std::uint32_t version) const {
   w.version = version;
   std::vector<std::pair<std::uint32_t, std::size_t>> by_id;
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
-    if (catalogue_.flags[i].id != 0 && catalogue_.verified(i, realm)) by_id.emplace_back(catalogue_.flags[i].id, i);
+    if (catalogue_.read(i, realm)) by_id.emplace_back(catalogue_.flags[i].id, i);
   }
   std::sort(by_id.begin(), by_id.end());
   for (const auto& [id, i] : by_id) {
@@ -1381,16 +1741,32 @@ WatchList Knowledge::watch(Realm realm, std::uint32_t version) const {
 }
 
 FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
-                                std::uint8_t journey) const {
+                                std::uint8_t journey, std::string_view region,
+                                std::span<const std::string> reached) const {
   FlagState fs = unread();
   fs.journey = std::clamp<std::uint8_t>(journey, 1, 8);
+  // Where the Tarnished stands (O198), whatever the frame: a key regions.toml lacks is no place, and reads Unknown.
+  // Where they have stood this journey (O207): the latch, and where they stand.
+  for (std::size_t r = 0; r < regions_.size(); ++r) {
+    if (!region.empty() && regions_[r].key == region) {
+      fs.region = std::string(region);
+      fs.reached[r] = 1;
+    }
+    if (std::find(reached.begin(), reached.end(), regions_[r].key) != reached.end()) fs.reached[r] = 1;
+  }
   if (frame.watch_version != watch.version || watch.ids.empty()) return fs;
   fs.have_frame = true;
-  for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) fs.verified[i] = catalogue_.verified(i, realm) ? 1 : 0;
-  for (std::size_t b = 0; b < watch.ids.size() && b < proto::kMaxWatchFlags; ++b) {
-    const std::size_t f = watch.flags[b];
-    fs.bits[f] = frame.bits[b] ? 1 : 0;
-    fs.valid[f] = frame.valid[b] ? 1 : 0;
+  // Every alias the realm reads takes its id's bit, two aliases of one id alike (the list holds each id once).
+  for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
+    if (!catalogue_.read(i, realm)) continue;
+    fs.verified[i] = 1;
+    const std::uint32_t id = catalogue_.flags[i].id;
+    const auto at = std::lower_bound(watch.ids.begin(), watch.ids.end(), id);
+    if (at == watch.ids.end() || *at != id) continue;
+    const auto b = static_cast<std::size_t>(at - watch.ids.begin());
+    if (b >= proto::kMaxWatchFlags) continue;
+    fs.bits[i] = frame.bits[b] ? 1 : 0;
+    fs.valid[i] = frame.valid[b] ? 1 : 0;
   }
   return fs;
 }
@@ -1709,6 +2085,9 @@ std::vector<std::size_t> Knowledge::flags_read(const Criteria& c, std::size_t i)
         case KnowledgeOp::Code::Knows:
           walk(stage_when_[op.a], depth + 1);
           break;
+        case KnowledgeOp::Code::Reached:  // its region's gate (O207)
+          if (op.a < regions_.size() && regions_[op.a].gate) walk(*regions_[op.a].gate, depth + 1);
+          break;
         default:
           break;
       }
@@ -1726,6 +2105,97 @@ std::vector<std::size_t> Knowledge::stages_read(const Criteria& c, std::size_t i
     }
   }
   return std::vector<std::size_t>(out.begin(), out.end());
+}
+
+std::vector<std::string> Knowledge::ungated(const Criteria& c, std::size_t i) const {
+  std::vector<std::string> out;
+  if (i >= c.programs.size() || c.programs[i] >= programs_.size()) return out;
+  for (const KnowledgeOp& op : programs_[c.programs[i]]) {
+    if (op.code != KnowledgeOp::Code::Reached || op.a >= regions_.size() || regions_[op.a].gated) continue;
+    if (std::find(out.begin(), out.end(), regions_[op.a].key) == out.end()) out.push_back(regions_[op.a].key);
+  }
+  return out;
+}
+
+Knowledge::Asks Knowledge::asks(const Criteria& c, std::size_t i) const {
+  // Postfix, as the evaluator runs it: each term what it asks for certain; `&&` both sides', `||` what both ask, `!`
+  // nothing. A world stage, a stage and a since() each are an event seen, and a world stage or a stage asks what its
+  // own `when` asks besides (W1: a world stage's reads outcome flags and world() alone).
+  std::function<Asks(std::size_t, int)> walk = [&](std::size_t slot, int depth) -> Asks {
+    if (slot >= programs_.size() || depth > 8) return {};
+    std::vector<Asks> st;
+    for (const KnowledgeOp& op : programs_[slot]) {
+      Asks a;
+      switch (op.code) {
+        case KnowledgeOp::Code::Flag: {
+          const CatalogueFlag& f = catalogue_.flags[op.a];
+          a.flags.push_back(op.a);
+          if (f.alias.rfind("runes.ge", 0) == 0) {
+            a.runes = static_cast<std::uint32_t>(std::atoi(f.alias.c_str() + 8));
+          } else {
+            a.event = f.outcome;
+          }
+          break;
+        }
+        case KnowledgeOp::Code::Runes:
+          a.runes = op.a;
+          break;
+        case KnowledgeOp::Code::Reached:
+          a.place = true;  // and its gate with it; region() is no place reached here, since it asks no gate
+          break;
+        case KnowledgeOp::Code::Stage:
+          a = walk(op.a, depth + 1);
+          a.event = true;
+          break;
+        case KnowledgeOp::Code::World:
+        case KnowledgeOp::Code::Knows:
+          a = walk(stage_when_[op.a], depth + 1);
+          a.event = true;
+          break;
+        case KnowledgeOp::Code::During:
+        case KnowledgeOp::Code::Since:
+          a.event = true;
+          break;
+        case KnowledgeOp::Code::Not:
+          if (!st.empty()) st.back() = Asks{};
+          continue;
+        case KnowledgeOp::Code::And:
+        case KnowledgeOp::Code::Or: {
+          if (st.size() < 2) return {};
+          Asks b = std::move(st.back());
+          st.pop_back();
+          Asks& l = st.back();
+          std::vector<std::size_t> flags;
+          if (op.code == KnowledgeOp::Code::And) {
+            l.runes = std::max(l.runes, b.runes);
+            std::set_union(l.flags.begin(), l.flags.end(), b.flags.begin(), b.flags.end(), std::back_inserter(flags));
+            l.place = l.place || b.place;
+            l.event = l.event || b.event;
+          } else {
+            l.runes = std::min(l.runes, b.runes);
+            std::set_intersection(l.flags.begin(), l.flags.end(), b.flags.begin(), b.flags.end(),
+                                  std::back_inserter(flags));
+            l.place = l.place && b.place;
+            l.event = l.event && b.event;
+          }
+          l.flags = std::move(flags);
+          continue;
+        }
+        default:  // a constant, journey and a memory term ask nothing of the land
+          break;
+      }
+      st.push_back(std::move(a));
+    }
+    return st.size() == 1 ? std::move(st.back()) : Asks{};
+  };
+  if (i >= c.programs.size()) return {};
+  return walk(c.programs[i], 0);
+}
+
+bool Knowledge::reads_region(const Criteria& c, std::size_t i) const {
+  if (i >= c.programs.size() || c.programs[i] >= programs_.size()) return false;
+  const auto& prog = programs_[c.programs[i]];
+  return std::any_of(prog.begin(), prog.end(), [](const KnowledgeOp& op) { return op.code == KnowledgeOp::Code::Region; });
 }
 
 const KnowledgePersona* Knowledge::subject_at(std::size_t subject) const noexcept {
@@ -1945,6 +2415,15 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       append(o.lexicon, part.lexicon);
       append(o.lexicon, part.versions[p->version].lexicon);
       if (part.id == "base") hidden.insert(hidden.end(), seg.hides.begin(), seg.hides.end());  // the stand-in is open
+      // A stand-in is about what it stands for (proposal 0010 §2.1), so the situation picks it as it would them.
+      if (part.id == "base") {
+        for (const auto& [entry, lore_part] : seg.hides) {
+          for (std::string& key : unit_subjects(files_.entries[entry], files_.entries[entry].parts[lore_part])) {
+            const bool held = std::find(o.subjects.begin(), o.subjects.end(), key) != o.subjects.end();
+            if (!held) o.subjects.push_back(std::move(key));
+          }
+        }
+      }
       out.push_back(std::move(o));
       keys.push_back(own_key);
     }
@@ -1961,6 +2440,15 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       OpenUnit o = unit(*p, part);
       o.id = part.id == "base" ? entry.id : entry.id + "#" + part.id;
       o.library = true;
+      // By an involvement from inside, the text as it is told to one who is in the thing (proposal 0009 §2.3).
+      if (seg.inside && !part.versions[p->version].inside.empty()) {
+        o.text = part.versions[p->version].inside;
+        o.inside = true;
+      }
+      o.subjects = unit_subjects(entry, part);
+      for (const std::string& ref : entry.see) {
+        if (const auto r = parse_lore_ref(ref)) o.related.push_back(r->entry);
+      }
       append(o.topics, entry.topics);
       append(o.topics, part.topics);
       append(o.lexicon, entry.lexicon);
@@ -1970,10 +2458,20 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       keys.emplace_back(l.entry, l.lore_part);
     }
   }
-  // A stand-in's own text shows in the library unit's place (O180).
+  // A stand-in's own text shows in the library unit's place (O180). Of a derived unit open twice, by the road and by
+  // a bond, the surer copy shows (proposal 0009 §2.3), the first where they are as sure.
+  const auto surer_copy = [&](std::size_t i) {
+    if (!file->belongs.given || keys[i] == own_key) return false;
+    for (std::size_t j = 0; j < out.size(); ++j) {
+      if (j == i || keys[j] != keys[i]) continue;
+      if (out[j].certainty < out[i].certainty || (out[j].certainty == out[i].certainty && j < i)) return true;
+    }
+    return false;
+  };
   std::vector<OpenUnit> kept;
   for (std::size_t i = 0; i < out.size(); ++i) {
     if (keys[i] != own_key && std::find(hidden.begin(), hidden.end(), keys[i]) != hidden.end()) continue;
+    if (surer_copy(i)) continue;
     kept.push_back(std::move(out[i]));
   }
   return kept;

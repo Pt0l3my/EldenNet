@@ -19,6 +19,8 @@
 // §4.8 and MEM §12.10 beyond these schemas.
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <map>
 #include <optional>
 #include <span>
 #include <string>
@@ -27,6 +29,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/core/belongs.hpp"
 #include "en/proto/expected.hpp"
 
 namespace en::core {
@@ -93,6 +96,7 @@ struct PersonaRow {
   std::vector<EntityRow> entity_ids;
   bool enabled = true;
   bool test_only = false;  // never put in the game's index (NPC §2.1): the self-test, the eval and tests only
+  bool boss = false;       // the game never shows them calm before their fight: Named NPCs tags them "Boss" (D67)
   std::size_t line = 0;
 
   friend bool operator==(const PersonaRow&, const PersonaRow&) = default;
@@ -176,10 +180,22 @@ struct PersonaStage {
   ChatMode chat = ChatMode::Allowed;  // never inherits; `allowed` unless the stage says otherwise
   bool own_chat = false;              // the stage sets `chat` itself
   // The stage shows something of its own (§3.2: `identity`, `beckon`, `gist`, `where`, `mood`, `road`, `at`, `hears`,
-  // `heard`, `short` or `chat = allowed`; or the NPC's knowledge file names it in a during() or since(), proposal
-  // 0006 §4.4): with an Unknown `when` it is inactive. Otherwise it only restricts, and an Unknown `when` leaves it
+  // `heard`, `short`, `journey`, `journey_fell` or `chat = allowed`; or the NPC's knowledge file names it in a during()
+  // or since(),
+  // proposal 0006 §4.4): with an Unknown `when` it is inactive. Otherwise it only restricts, and an Unknown `when` leaves it
   // active.
   bool shows = false;
+  // The Journey's quest step (S14.3.d; O213): Lore's line for the player, as seen, and its title; both or neither.
+  // Shown only once the Tarnished met the NPC while this stage was its own; never in a prompt.
+  std::string journey, journey_title;
+  // When the step stands (`journey_on`, never on the base stage): at a meeting (the default), at the first sighting
+  // (`seen`, a PersonaSeen) or when the stage itself became current in play (`event`, a StageChanged), each while this
+  // stage was the NPC's own.
+  enum class JourneyOn : std::uint8_t { Meeting, Seen, Event };
+  JourneyOn journey_on = JourneyOn::Meeting;
+  // The line on the chain's fell step when the NPC died at this stage and the Tarnished perceived it (`journey_fell`,
+  // SP7); no step of its own. Never in a prompt.
+  std::string journey_fell;
   std::size_t line = 0;
 
   friend bool operator==(const PersonaStage&, const PersonaStage&) = default;
@@ -190,6 +206,14 @@ struct Persona {
   std::string file;
   ContentOrigin origin = ContentOrigin::Shipped;  // its file's: the shipped pack's, or the player's overrides'
   std::string display_name_fallback;  // the runtime NpcName wins once text is read (§2.7)
+  std::string title;  // O196: a title kept apart from the name ("the Seamster"); empty: none (block 2)
+  // O193: `race` and `faction`, each a word of identity/types.toml's [tags] (checked when the identity is built); code
+  // only, never in `resolved()`, so no prompt reads them. Either may be absent.
+  std::map<std::string, std::string, std::less<>> tags;
+  // Proposal 0009 §2.1: what the character is beyond its tags and home, for the deriver (`[belongs]`; given false when
+  // the file has none). Checked in itself here, against the library and the lists when the knowledge is built; code
+  // only, never in `resolved()`, so no prompt reads it.
+  Belongs belongs;
   Register reg = Register::Formal;
   std::uint8_t reply_words_max = 40;
   std::vector<std::string> address_forms;

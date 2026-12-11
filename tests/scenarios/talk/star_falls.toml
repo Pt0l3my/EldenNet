@@ -34,7 +34,7 @@ ms = 7000
 
 [[step]]
 do = "expect"
-prompt_has = ["Travellers off the castle road say the castle on the cliffs is masterless"]
+prompt_has = ["Travellers off the castle road say the one who ruled the castle on the cliffs is dead"]
 prompt_lacks = ["Since you last spoke", "red general", "out of the sky"]
 
 [[step]]

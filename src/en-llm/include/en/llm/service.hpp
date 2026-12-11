@@ -87,7 +87,8 @@ struct ServiceOptions {
 };
 
 // An attempt's request body exactly as it went out (AI › Payloads, O183): the client's own serialised JSON, which
-// holds no key (a key goes in a header). Never logged.
+// holds no key (a key goes in a header), and no picture: each one's data stands replaced by its type and size
+// (body_shown). Never logged.
 struct SentBody {
   RequestId id = 0;
   std::size_t attempt = 0;  // its place among the request's attempts, as the result's attempts list them

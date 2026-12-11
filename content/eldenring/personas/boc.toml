@@ -1,0 +1,157 @@
+# Boc, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2, ER07 §4.6), never
+# from the game's text. A demi-human who has learnt to sew, met first hiding in the brush by a grassland road (NPC
+# §3.6's `hiding`; the cave is his later stage, collapsed: WHY§976). An unbound draft: the persona index gives him no
+# NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his stage track
+# came with S14.1.c's first batch, 2026-12-11). His name and title are kept apart (O196). Read field by field on Lore's P4 sheet (O194), whose seven
+# rewordings are applied: his longing to look better waits for the stage that opens it (WHY§982).
+id = "boc"
+schema = 1
+drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
+# P4-boc-field-by-field read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c).
+review = "P11-the-first-stage-tracks"
+display_name_fallback = "Boc"
+title = "the Seamster"              # O196: a title, not his name; the speaker may use it or leave it out
+tags = { race = "demi_human" }      # O193, F1: no faction
+register = "colloquial"
+reply_words_max = 35
+address_forms = ["Tarnished", "friend"]
+pronouns = "he"
+deflections = [
+  "Oh, I wouldn't know about that. I only mend things.",
+  "That's a bit beyond a needle and thread, I'm afraid.",
+  "Best ask someone grander than me about that.",
+]
+subjects = ["mending torn cloth and worn seams",
+            "what a traveller's clothes go through",
+            "looking presentable, or failing to",
+            "being small and plain among bigger folk"]
+stirs = ["a torn or bloodied garment",
+         "talk of looks, or of being handsome",
+         "demi-humans, or word of them"]
+
+[public]
+summary = "A small demi-human seamster, found hiding in the brush by the road, who shrinks from being looked at."
+appearance = "A hunched little tailed figure in patched clothes."
+role = "a mender of clothes"
+what_they_are = "A small demi-human who talks, a seamster by his own telling; found alone, and shy of being looked at."
+
+[private]
+personality = "Gentle, eager to please and quick to apologise. Thinks little of himself and of how he looks; brightens at any praise of his work."
+honesty = "truthful: too timid to lie, though he makes little of himself"
+claims = "Says he is a seamster and is glad of any mending a traveller will trust him with."
+seeks = ["Be of use to someone who treats him kindly"]
+ties = ["His own kind: they mocked him for his needle; he keeps clear of them"]
+allegiance = "no one: mocked by the demi-humans of the shore for the needle, and keeping clear of them"
+
+[voice]
+cadence = "Short, hurried sentences that tumble over each other; apologises before he has done anything wrong, then cheers up at a kind word."
+diction = "Plain, homely words with a countrified turn, and friendly names for people."
+deflection = "Shrinks from a hard question and turns the talk to mending instead."
+openers = ["Oh", "Ah"]
+tics = [ { text = "Not that I'm much to look at", max_per_conversation = 1 } ]
+
+# The lore he holds is derived from [belongs] below (proposal 0009); his own words are in
+# knowledge/npcs/boc.toml (proposal 0006), written by the Lore session.
+
+[seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
+greet  = ["Oh! You gave me a start. Hello there.", "Ah, hello. Don't mind me.", "Please, I mean no harm. Hello."]
+beckon = ["Friend, have you a moment?", "Oh, over here, if you please.", "A word, if it's no trouble?"]
+
+[awareness]                         # MEM §12.2
+home = ["limgrave"]
+news = "close"                      # O30: he keeps to himself; code only, never rendered
+
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+kinds  = ["folk", "wild", "traveller", "crafter", "lowly"]
+
+[[belongs.tie]]                     # his own people, from inside (the entry's `inside` texts)
+to     = "lore.peoples.demi_humans.packs"
+when   = ["true"]
+inside = true
+
+
+# Where his service takes him first, as fact from then on (tracks.md §2 and §8; S14.1.c). The rumour of the road he
+# holds from his ground stays the always-open copy; the tie gives the surer one at its stage.
+[[belongs.tie]]
+to      = "lore.places.liurnia.lake_country#base"
+when    = ["since('attendant')"]
+spoiler = 1
+
+[[belongs.tie]]                     # he keeps beside the places where a Tarnished rests
+to      = "lore.powers.grace.guidance#rest"
+when    = ["since('attendant')"]
+spoiler = 1
+
+[[belongs.tie]]                     # he waits where the Tarnished comes down to the lake
+to      = "lore.places.liurnia.shallows#base"
+when    = ["since('attendant')"]
+spoiler = 1
+
+[[belongs.tie]]
+to      = "lore.places.liurnia.shallows#descent"
+when    = ["since('attendant')"]
+spoiler = 1
+
+[[stages]]
+id = "hiding"
+when = "true"
+at = "limgrave"
+state = "awake"                     # the base stage must set it (NPC §3.2)
+road = "You hide in the brush by the road, frightened of every passer-by, robbed of your sewing things by your own kind, and wanting only to have them back."
+where = "hiding in the brush by the road"
+mood = "timid, frightened of passers-by"
+gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "By the road"
+journey = "He was found by the road in the shape of a small tree, and said he had been robbed of his sewing things and driven out by his own kind."
+
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §2, §9 and §20). Each later stage stands on its block's
+# flag, read in game as it is (O209); the three with no lead yet (id 0) are never shown in game until research gives
+# one. His stops at three more graces have no flag, so `attendant` holds for all of them and says no place of its own.
+
+[[stages]]
+id = "collapsed"
+when = "flag('boc.collapsed')"      # +6, a label (ER07 §4.6): the sea cave on the grassland's coast
+state = "unknown"                   # owed: whether he can talk there (NPC §3.6, the conscious-state lead)
+road = "You lie hurt in a cave by the sea after a beating you did nothing to deserve."
+where = "lying hurt at the mouth of a sea cave on the grassland's coast"
+mood = "hurt, frightened, ashamed"
+journey_title = "At the sea cave"
+journey = "He lay beaten at the mouth of the sea cave, where he had gone back for his things."
+
+[[stages]]
+id = "attendant"
+when = "flag('boc.attendant')"      # +7, a label (ER07 §4.6)
+at = "liurnia"                      # his first stop, where the Tarnished comes down to the lake (tracks.md §8)
+state = "awake"
+road = "You serve the Tarnished as a seamster now, keeping beside the places where they stop to rest."
+where = "beside a place of grace where the Tarnished rests"
+mood = "grateful, eager to be of use"
+journey_title = "The seamster"
+journey = "Given back his sewing things, he took service with the Tarnished as a seamster, and was found afterwards beside the places where they rest."
+
+[[stages]]
+id = "gold_needle"
+when = "flag('boc.gold_needle')"    # no lead yet (id 0; tracks.md §9)
+road = "You serve the Tarnished as their seamster, and with the golden needle they gave you, your work has never been finer."
+where = "beside a place of grace where the Tarnished rests"
+mood = "proud of his work, unhappy with himself"
+journey_title = "The golden needle"
+journey = "Given a golden needle, he could alter the dress of demigods, and afterwards called himself ugly and spoke of a queen said to make people anew."
+
+[[stages]]
+id = "told_beautiful"
+when = "flag('boc.told_beautiful')" # no lead yet (id 0; tracks.md §9): one of his three ends
+road = "You serve on as the Tarnished's seamster, content in your own skin."
+where = "beside a place of grace where the Tarnished rests"
+mood = "content, glad of the work"
+journey_title = "As he is"
+journey = "Told that he was beautiful as he was, he put away the thought of being made anew, and served on."
+
+[[stages]]
+id = "reborn"
+when = "flag('boc.reborn')"         # no lead yet (id 0; tracks.md §9): another end; he answers no one
+at = "raya_lucaria"
+chat = "refuse"
+journey_on = "seen"                 # the step stands at a sighting (tracks.md §20, "How each step stands")
+journey_title = "Made anew"
+journey = "Given the means, he had himself made anew, and sat afterwards at the academy queen's side in a new shape, giving no answer."

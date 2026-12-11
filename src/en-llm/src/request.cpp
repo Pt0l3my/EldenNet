@@ -3,6 +3,8 @@
 #include <array>
 #include <utility>
 
+#include "en/proto/base64.hpp"
+
 namespace en::llm {
 
 using nlohmann::json;
@@ -84,12 +86,21 @@ json render_messages(const std::vector<Message>& messages, CacheMarks marks) {
   for (Message message : messages) {
     normalise(message);
     json entry = {{"role", to_string(message.role)}};
-    if (marks == CacheMarks::Breakpoints && message.has_cache_break() && breakpoints_left > 0) {
+    const bool marked = marks == CacheMarks::Breakpoints && message.has_cache_break() && breakpoints_left > 0;
+    if (marked || message.has_picture()) {
       json parts = json::array();
-      for (std::size_t i = 0; i < message.parts.size(); ++i) {
+      for (const Part& p : message.parts) {
+        if (p.is_picture()) {
+          // OpenAI's image part, which every flavour's chat endpoint takes: the picture inline as a data URL.
+          const std::string_view type = picture_type(p.image);
+          parts.push_back({{"type", "image_url"},
+                           {"image_url", {{"url", "data:" + std::string(type.empty() ? "image/jpeg" : type) +
+                                                      ";base64," + en::proto::base64_encode(p.image)}}}});
+          continue;
+        }
         // Parts join exactly (Message::joined), so the model reads the same words as from the joined string.
-        json part = {{"type", "text"}, {"text", message.parts[i].text}};
-        if (message.parts[i].cache_break && breakpoints_left > 0) {
+        json part = {{"type", "text"}, {"text", p.text}};
+        if (marked && p.cache_break && breakpoints_left > 0) {
           part["cache_control"] = {{"type", "ephemeral"}};
           --breakpoints_left;
         }
@@ -155,6 +166,27 @@ HttpRequest build_chat_request(const ProviderConfig& provider, const json& body)
   // Invalid UTF-8 (a cut stream in the history, say) becomes U+FFFD rather than failing the request.
   request.body = body.dump(-1, ' ', false, json::error_handler_t::replace);
   return request;
+}
+
+std::string body_shown(json body) {
+  if (auto messages = body.find("messages"); messages != body.end() && messages->is_array()) {
+    for (json& message : *messages) {
+      auto content = message.find("content");
+      if (content == message.end() || !content->is_array()) continue;
+      for (json& part : *content) {
+        if (part.value("type", "") != "image_url") continue;
+        json& url = part["image_url"]["url"];
+        const std::string& text = url.get_ref<const std::string&>();
+        const std::size_t comma = text.find(',');
+        const std::size_t data = comma == std::string::npos ? 0 : text.size() - comma - 1;
+        const std::size_t pad = data >= 2 ? (text.ends_with("==") ? 2 : text.ends_with("=") ? 1 : 0) : 0;
+        // Only the URL's head before the comma is shown (its media type), never what follows it.
+        const std::string head = comma == std::string::npos ? std::string("a link") : text.substr(0, comma);
+        url = "(" + head + ": a picture of " + std::to_string(data / 4 * 3 - pad) + " bytes, sent and not kept)";
+      }
+    }
+  }
+  return body.dump(-1, ' ', false, json::error_handler_t::replace);
 }
 
 HttpRequest build_models_request(const ProviderConfig& provider) {

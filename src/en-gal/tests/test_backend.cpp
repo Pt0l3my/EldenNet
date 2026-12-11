@@ -458,9 +458,14 @@ TEST_CASE("backend: per-tick plausibility: a camera that is no rotation, an hour
   r.w.world();
   r.run(1.0, 60);
   const std::uint64_t view = r.w.mem.get<std::uint64_t>(r.w.instance("camera") + 0x8);
+  // A camera that passed its checks is the snapshot's, for the journey's pictures' crop (S14.3.e).
+  REQUIRE(r.io.last().camera.has_value());
+  for (std::size_t i = 0; i < 16; ++i) CHECK(r.io.last().camera->view[i] == r.w.mem.get<float>(view + i * 4));
+  CHECK(r.io.last().camera->fov_rad == r.w.mem.get<float>(view + 0x40));
   r.w.mem.put<float>(view + 0x40, 5.0f);  // a field of view past 2.5 rad
   r.w.set_hour(25);
   r.run(0.3, 60);
+  CHECK_FALSE(r.io.last().camera.has_value());  // one that failed them is none
   CHECK(r.task.backend().book().breaker_total(Group::Camera) >= 1);
   CHECK(r.task.backend().book().breaker_total(Group::Camera) <= 2);
   CHECK(r.task.backend().book().breaker_total(Group::Place) >= 1);

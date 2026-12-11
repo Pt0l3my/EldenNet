@@ -6,6 +6,8 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.nobles.wandering"
+audience = ["kind:noble", "kind:robber", "kind:trader", "kind:folk~rumour"]
+subjects = ["npc:kenneth_haight"]
 when    = ["true"]
 spoiler = 0
 topics  = ["noble", "finery", "highborn"]

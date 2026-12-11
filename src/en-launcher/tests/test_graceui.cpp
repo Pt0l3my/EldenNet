@@ -91,17 +91,19 @@ TEST_CASE("GraceUI's pre-flight: every listed file matches, the ABI and the floo
   f.put("graceui.dll", kDll);
   f.put("fonts/NotoSans-Regular.ttf", kFont);
   f.put("user/settings.toml", "not listed: GraceUI's own, at run time (D84)");
-  f.manifest("0.2.70", "[1, 10]",
+  f.manifest("0.2.137", "[1, 10]",
              Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
   const GraceReport r = check_graceui(f.grace);
   CHECK(r.result == GraceCheck::Ok);
-  CHECK(r.version == std::array<std::uint16_t, 3>{0, 2, 70});
+  CHECK(r.version == std::array<std::uint16_t, 3>{0, 2, 137});
   CHECK(r.abi_major == 1);
   CHECK(r.files == 2);
   CHECK(r.checked == 2);
   CHECK(r.file.empty());
-  // A newer minor of the same major, and a later version, fit too (D74).
-  f.manifest("0.6.2", "[1, 4]", Folder::entry("graceui.dll", kDll));
+  // A newer minor of the same major, and a later version, fit too (D74), with the same files listed (a list without the
+  // font leaves it present and not listed, which manifest.py's check reports, D349).
+  f.manifest("0.6.2", "[1, 4]",
+             Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
   CHECK(check_graceui(f.grace).result == GraceCheck::Ok);
 }
 
@@ -119,7 +121,7 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
   SUBCASE("a file missing, of another size, or another hash") {
     Folder f;
     f.put("graceui.dll", kDll);
-    f.manifest("0.2.70", "[1, 10]",
+    f.manifest("0.2.137", "[1, 10]",
                Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
     GraceReport r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::FileMissing);
@@ -137,6 +139,42 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     CHECK(graceui_problem(r) == "fonts/NotoSans-Regular.ttf does not match graceui.toml");
     CHECK(graceui_problem(r).find(f.dir.path().string()) == std::string::npos);
   }
+  SUBCASE("a file present but not listed, in the order GraceUI's manifest.py check reports them (D349)") {
+    Folder f;
+    f.put("graceui.dll", kDll);
+    f.put("fonts/NotoSans-Regular.ttf", kFont + "!");  // of another size
+    f.put("user/settings.toml", "GraceUI's own, at run time (D84): never listed, never reported");
+    f.put("web/user/extra.js", "not listed: only the top-level user/ is GraceUI's");
+    f.put("fonts/Extra.ttf", "not listed either");
+    f.manifest("0.2.137", "[1, 10]",
+               Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont) +
+                   Folder::entry("NOTICE.txt", "a notice"));
+    // Missing first, whatever else differs.
+    GraceReport r = check_graceui(f.grace);
+    CHECK(r.result == GraceCheck::FileMissing);
+    CHECK(r.file == "NOTICE.txt");
+    // Then present but not listed, the first by name, before the size that differs, though its name comes first.
+    f.put("NOTICE.txt", "a notice");
+    r = check_graceui(f.grace);
+    CHECK(r.result == GraceCheck::NotListed);
+    CHECK(r.file == "fonts/Extra.ttf");
+    CHECK(r.checked == 0);
+    CHECK(std::string(to_string(r.result)) == "not_listed");
+    CHECK(graceui_problem(r) == "fonts/Extra.ttf is in GraceUI's folder, but graceui.toml does not list it");
+    std::filesystem::remove(f.grace / "fonts" / "Extra.ttf");
+    r = check_graceui(f.grace);
+    CHECK(r.result == GraceCheck::NotListed);
+    CHECK(r.file == "web/user/extra.js");
+    std::filesystem::remove_all(f.grace / "web");
+    // Then the listed files' sizes and hashes; graceui.toml itself and user/ are never named.
+    r = check_graceui(f.grace);
+    CHECK(r.result == GraceCheck::SizeDiffers);
+    CHECK(r.file == "fonts/NotoSans-Regular.ttf");
+    f.put("fonts/NotoSans-Regular.ttf", kFont);
+    r = check_graceui(f.grace);
+    CHECK(r.result == GraceCheck::Ok);
+    CHECK(r.checked == 3);
+  }
   SUBCASE("another ABI major, or a version older than the floor") {
     Folder f;
     f.put("graceui.dll", kDll);
@@ -144,10 +182,10 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     GraceReport r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::AbiMajor);
     CHECK(graceui_problem(r) == "this GraceUI speaks ABI 2, and EldenNet needs ABI 1");
-    f.manifest("0.2.69", "[1, 10]", Folder::entry("graceui.dll", kDll));
+    f.manifest("0.2.136", "[1, 10]", Folder::entry("graceui.dll", kDll));
     r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::TooOld);
-    CHECK(graceui_problem(r) == "this GraceUI is version 0.2.69, and EldenNet needs 0.2.70 or newer");
+    CHECK(graceui_problem(r) == "this GraceUI is version 0.2.136, and EldenNet needs 0.2.137 or newer");
   }
 }
 
@@ -179,13 +217,22 @@ TEST_CASE("graceui.toml: what it must hold, each refusal in fixed words") {
                 "\" }\n") == "graceui.toml lists a file without its size and hash");
   CHECK(refused("graceui = \"0.1.0\"\nabi = [1, 0]\n[files]\n\"graceui.dll\" = 3\n") ==
         "graceui.toml lists a file without its size and hash");
+  // A name of up to 255 bytes, as GraceUI's release tool allows (manifest.py's MAX_NAME), and not one more.
+  const auto with_name = [&](const std::string& name) {
+    return "graceui = \"0.1.0\"\nabi = [1, 0]\n[files]\n" + dll + "\"" + name + "\" = { size = 1, sha256 = \"" +
+           std::string(64, 'c') + "\" }\n";
+  };
+  const std::string longest = "fonts/" + std::string(249, 'a');
+  REQUIRE(longest.size() == 255);
+  CHECK(refused(with_name(longest)).empty());
+  CHECK(refused(with_name(longest + "a")) == "graceui.toml lists a file outside its folder");
   CHECK(refused("graceui = [") == "graceui.toml is not valid TOML");
   CHECK(refused(std::string(kGraceTomlMaxBytes + 1, ' ')) == "graceui.toml is too large");
   CHECK(std::string(to_string(GraceCheck::HashDiffers)) == "hash_differs");
 }
 
 // graceui-manifest.toml (beside this file, compiled in by CMakeLists.txt) is what GraceUI's own writer,
-// tools/release/manifest.py at GraceUI aff589f (D165), wrote for an invented GraceUI folder of these three files:
+// tools/release/manifest.py at GraceUI 36d9117 (D165), wrote for an invented GraceUI folder of these three files:
 //   python3 -I tools/release/manifest.py write FOLDER --released 2026-11-25
 // Its form is the one every GraceUI build now lays out (`GraceUI/` beside `bin/`): a comment, `graceui`, `abi`,
 // `protocol`, `caps` (empty), `released`, a blank line, then `[files]` in the order of their names.
@@ -211,9 +258,9 @@ TEST_CASE("GraceUI's pre-flight: a graceui.toml written by GraceUI's own manifes
   REQUIRE(text.find("released = \"") != std::string::npos);
   auto m = read_graceui_toml(text);
   REQUIRE(m);
-  CHECK(m->version == std::array<std::uint16_t, 3>{0, 2, 111});  // GraceUI aff589f's manifest.py, above EldenNet's floor
+  CHECK(m->version == std::array<std::uint16_t, 3>{0, 2, 137});  // GraceUI 36d9117's manifest.py, at EldenNet's floor
   CHECK(m->abi_major == 1);
-  CHECK(m->abi_minor == 14);  // the GraceUI's own minor; EldenNet connects at its headers' 1.11
+  CHECK(m->abi_minor == 17);  // the GraceUI's own minor, the one EldenNet's headers connect at (D74)
   REQUIRE(m->files.size() == 3);
   CHECK(m->files[0].name == "LICENSE.txt");
   CHECK(m->files[1].name == "NOTICE.txt");

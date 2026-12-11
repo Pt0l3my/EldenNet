@@ -3,6 +3,7 @@
 // and C4: a session whose gate never opens sends nothing, whatever the player does. All data is invented.
 #include <doctest.h>
 
+#include <array>
 #include <string>
 #include <vector>
 
@@ -113,6 +114,38 @@ TEST_CASE("a whole session: boot, the world, the talk key, a line, a reply shown
   CHECK(s.core.log().events().back().reason == EndReason::Travel);
 }
 
+TEST_CASE("the pictures' framing: a persona's feet and the newest snapshot's camera; none without either") {
+  Session s;
+  CHECK(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  CHECK_FALSE(s.core.framing("lantern_keeper"));  // outside a world
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  REQUIRE(s.core.state().phase == Phase::InWorld);
+  CHECK_FALSE(s.core.framing("lantern_keeper"));  // the snapshots carry no camera
+  proto::CameraView camera;
+  camera.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 3, 4, 1};
+  camera.fov_rad = 0.9f;
+  s.t += 250;
+  proto::WorldSnapshot w = with_keeper(test::world(s.t));
+  w.chars[0].pos = {3.0f, 1.0f, -7.5f};
+  w.camera = camera;
+  (void)s.feed(in(w));
+  const auto f = s.core.framing("lantern_keeper");
+  REQUIRE(f);
+  CHECK(f->feet == std::array<float, 3>{3.0f, 1.0f, -7.5f});
+  CHECK(f->camera == camera);
+  CHECK_FALSE(s.core.framing("wren"));  // no such persona here
+  CHECK_FALSE(s.core.framing(""));
+  // Its character gone from the newest snapshot: none.
+  s.t += 250;
+  proto::WorldSnapshot gone = test::world(s.t);
+  gone.camera = camera;
+  (void)s.feed(in(gone));
+  CHECK_FALSE(s.core.framing("lantern_keeper"));
+}
+
 TEST_CASE("in the game's realm the test persona never resolves, so the talk key opens nothing") {
   Session s;
   CHECK(s.core.load_content(content_with_overrides(), Realm::Game).empty());
@@ -145,14 +178,14 @@ TEST_CASE("C4: with the gate closed nothing is ever sent, whatever the player do
 TEST_CASE("the built-in content loads in the game's realm: the pilot's lead row binds, the test persona's none") {
   Core core;
   CHECK(core.load_content(builtin_content(), Realm::Game).empty());
-  CHECK(core.directory().size() == 2);
+  CHECK(core.directory().size() == 35);  // Kalé, thirty-three unbound drafts (S14.1.b, no row) and the test persona
   CHECK(core.directory().index().rows() == 1);
   std::vector<ContentFile> broken = builtin_content();
   for (ContentFile& f : broken) {
     if (f.path == "identity/personas.toml") f.text += "\nunknown_key = 1\n";  // the index: always read
   }
   CHECK_FALSE(core.load_content(broken, Realm::Game).empty());
-  CHECK(core.directory().size() == 2);  // the old content stays
+  CHECK(core.directory().size() == 35);  // the old content stays
 }
 
 TEST_CASE("content loaded anew while a conversation is open ends it, its request cancelled") {

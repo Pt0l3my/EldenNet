@@ -1,0 +1,34 @@
+# # Gostoc's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his
+# track (S14.1.c's fourth batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §12), in our own words. The
+# lore he holds is derived from his persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the
+# batch.
+schema = 1
+npc    = "gostoc"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, his own road (tracks.md §12): each opened by a stage of his persona's track ----
+
+# The dark room, sprung and survived (level 1; rule 5). Its own flag beside since(): the lord's fall may follow without it.
+[[segment]]
+id      = "trading"
+block   = "self"
+when    = ["since('trading') && flag('gostoc.key_taken')"]
+spoiler = 1
+text    = "You shut this Tarnished in a dark room with one of the castle's knights, and laughed. They came out with the key, and you are ready to trade with them as if nothing had passed."
+
+# His lord dead (level 1).
+[[segment]]
+id      = "lord_dead"
+block   = "self"
+when    = ["during('lord_dead')"]
+spoiler = 1
+text    = "Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any love, and you need not hide it now."
+
+# The new court (level 3).
+[[segment]]
+id      = "new_court"
+block   = "self"
+when    = ["during('new_court')"]
+spoiler = 3
+text    = "The storm castle has a new lord, and you serve in her hall. You still have things to sell."

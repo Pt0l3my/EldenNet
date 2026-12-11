@@ -5,6 +5,56 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-06 `pilot_late` fnv1a64:582d29499112a684: sheet A1's addendum (A2): the trader's own line for the castle's
+  fall follows the stage's new line and no longer says "masterless" (block 5b 171/200, 167 before; 1,810 tokens,
+  1,806 before).
+- 2026-12-06 `pilot_middle` fnv1a64:3c1cff8d46e8eff5: the same line (block 5b 159/200, 155 before; 1,886 tokens, 1,882
+  before).
+- 2026-12-06 `pilot_late` fnv1a64:c4fc9c6d72eb7de8: B18 (the middle of the journey): asked of the Mistwood after the
+  star has fallen, the trader now holds where it fell, and as hearsay what its pit leads down to (block 7 295/1000,
+  226 before; 1,806 tokens, 1,738 before).
+- 2026-12-06 `pilot_middle` fnv1a64:eb40016f71d6e6a3: O204 (the owner, 2026-12-06): block 7's cap is 1,000 tokens for
+  now (280 before), and the target and the hard cap rise by the same 720 (3,520 and 4,220). The four lines the pick
+  chose and the old cap trimmed now stand (block 7 384/1000, nothing trimmed; 1,882 tokens, 1,765 before).
+- 2026-12-06 `pilot_late` fnv1a64:2dad3d4f0d1172db: O204's caps in the header, as in `pilot_middle`; the text is
+  unchanged.
+- 2026-12-06 `pilot_start` fnv1a64:36764dcc313b5974: O204's caps in the header; the text is unchanged.
+- 2026-12-06 `first_meeting` fnv1a64:ae116ffff788d819: O204's caps in the header; the text is unchanged.
+- 2026-12-06 `long_talk` fnv1a64:271afb39cad864ee: O204's caps in the header; the text is unchanged.
+- 2026-12-06 `crowded_regen` fnv1a64:d0255a63d34dda3e: O204's caps in the header; the text is unchanged.
+- 2026-12-06 `pilot_late` fnv1a64:e8e9785c9bd7f1d8: the pilot read field by field on Lore's sheet P8: his second
+  subject (plain goods, not named stock), his appearance (a road trader's dress, a fire, a pack beast) and his
+  `where` ("beside your fire").
+- 2026-12-06 `pilot_middle` fnv1a64:bb8b2084e2a80ba3: sheet P8's wordings, as in `pilot_late`.
+- 2026-12-06 `pilot_start` fnv1a64:4e443301db4575d3: sheet P8's wordings, as in `pilot_late`.
+- 2026-12-05 `pilot_late` fnv1a64:cfb1f409993dab49: the base stage's `where` in the second person, as block 7 reads
+  it ("You are ... beside your pack", not "his"); the same fix in Bernahl's, Edgar's and Hewg's files. One token more.
+- 2026-12-05 `pilot_middle` fnv1a64:e180e2b30b0b6aa4: the base stage's `where` in the second person, as in
+  `pilot_late`.
+- 2026-12-05 `pilot_start` fnv1a64:7d92ba3a1ddda563: the base stage's `where` in the second person, as in
+  `pilot_late`.
+- 2026-12-05 `pilot_late` fnv1a64:5aadd991eb6d338b: Kalé's lore is derived (proposal 0009, the switch; sheet P6). The
+  two lines of the library that stood in every prompt of his (what a Tarnished is, the old road) are picked like any
+  other, and only his own line stands; the wood's lines come as what he knows, since the wood is his ground, with
+  its well (block 7 226/280, nothing trimmed).
+- 2026-12-05 `pilot_middle` fnv1a64:d46bb8c97640cf5b: Kalé's lore derived, as in `pilot_late`: the road's three
+  lines by the talk, and the dragons' first line beside the lake's (block 7 267/280).
+- 2026-12-05 `pilot_start` fnv1a64:316a8db225fd4593: Kalé's lore derived, as in `pilot_late`: the talk is of his
+  trade, so the wayside trade's three lines come whole and the two that stood are not chosen (block 7 247/280,
+  nothing trimmed).
+- 2026-12-05 `pilot_late` fnv1a64:e4cfcd65a3715f30: the pick (proposal 0010 §2.2, Lore's): the turn's lines are no
+  longer held to three by topic, so one more is chosen, and block 7's trim takes it (topic lines 1); the prompt's
+  text does not move.
+- 2026-12-05 `pilot_middle` fnv1a64:b2296a11ee495549: the pick, as in `pilot_late`: four more chosen and trimmed
+  (topic lines 4); the prompt's text does not move.
+- 2026-12-05 `pilot_start` fnv1a64:d395c9b0a3c0ac0d: the pick, as in `pilot_late`: one more chosen and trimmed (topic
+  lines 2, from 1); the prompt's text does not move.
+- 2026-12-05 `pilot_late` fnv1a64:641ad9bc6c781537: O193's two fields for Kalé (Lore's F1): block 2 says what he is
+  in his summary's place (WHY§963; 102/120, from 97), and block 3 whom he serves (346/350, from 318): 1,780 tokens.
+- 2026-12-05 `pilot_middle` fnv1a64:15c21c4e95607665: O193's two fields for Kalé, as in `pilot_late` (block 2 102/120,
+  block 3 346/350); no other block moves.
+- 2026-12-05 `pilot_start` fnv1a64:e5181357ae1460d8: O193's two fields for Kalé, as in `pilot_late` (block 2 102/120,
+  block 3 346/350): 1,590 tokens; no other block moves.
 - 2026-12-04 `pilot_late` fnv1a64:3a1c5fe416ee41d2: block 7's knowledge lines carry the map's names (N1, O191): the
   same six units as before, reworded (274/280, from 279); no other block moves.
 - 2026-12-04 `pilot_middle` fnv1a64:33cef64c68ced5f5: block 7's knowledge lines carry the map's names (N1): the same

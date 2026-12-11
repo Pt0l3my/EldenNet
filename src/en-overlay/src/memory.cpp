@@ -3,6 +3,11 @@
 
 #include <algorithm>
 #include <charconv>
+#include <map>
+#include <set>
+#include <utility>
+
+#include "en/overlay/pictures.hpp"
 
 namespace en::overlay {
 
@@ -33,10 +38,288 @@ std::string key_of(std::uint16_t journey, const std::string& persona) {
 
 std::string times(std::uint32_t n) { return n == 1 ? "once" : std::to_string(n) + " times"; }
 
+// At most `most` characters, an ellipsis ending one that was longer.
+std::string cut(const std::string& s, std::size_t most) {
+  std::vector<std::size_t> starts;
+  for (std::size_t i = 0; i < s.size(); ++i) {
+    if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80) starts.push_back(i);
+  }
+  if (starts.size() <= most || most == 0) return s;
+  return s.substr(0, starts[most - 1]) + "…";
+}
 
+// A persona's id as a graph's node id may hold it: 1 to 62 of a-z, 0-9 and '_'.
+bool graph_word(const std::string& s) {
+  if (s.empty() || s.size() > 62) return false;
+  return std::all_of(s.begin(), s.end(),
+                     [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; });
+}
+
+// The journey graph's plan (S14.3.b, c; PAGES §4.6.4; GraceUI D361, D364): the people met, and the moments with them in
+// the order of play, cut into pieces. The topic's own body holds the people, the chains and the newest stretch's last
+// run of moments; every other run is a part, `journey.graph_part/<journey>.<stretch>.<run>`, which changes no more once
+// its stretch has closed, so that a new moment sends the topic alone. The one exception is the oldest stretch drawn
+// once the store's read (its newest kPageMoments) or GraceUI's limits leave its first moments out: its runs then start
+// later with each new moment, and its parts are sent again.
+// The chains (O212): one for each person met, headed by their node, and one of the great foes felled, if any is drawn.
+struct GraphPlan {
+  struct Piece {
+    std::string key;
+    std::size_t begin = 0, end = 0;  // drawn[begin, end)
+  };
+  std::uint16_t journey = 1;
+  std::map<std::string, const MemberFacts*> met;
+  json people = json::array();
+  json chains = json::array();            // in the order of their first step
+  std::vector<const MomentFacts*> drawn;  // oldest first
+  std::size_t first = 0;                  // the first moment drawn: the fights beside are tied to foes from here
+  std::vector<Piece> parts;               // oldest first
+  std::size_t own = 0;                    // the topic's own moments: drawn[own, end)
+  std::map<std::string, const MomentFacts*> firsts;  // a person met at their base stage: its line (WHY§1123)
+};
+
+// The Journey's step family's keys (WHY§1126): a person's card, "<journey>.p.<persona>", a step, named by its
+// first moment, "<journey>.e.<id>", and a quest step, named by the meeting it was seen at, "<journey>.q.<id>"
+// (S14.3.d), apart from the talk that meeting may also begin.
+std::string person_step(std::uint16_t journey, const std::string& persona) {
+  return std::to_string(journey) + ".p." + persona;
+}
+std::string moment_step(std::uint16_t journey, const MomentFacts& m) {
+  return std::to_string(journey) + (m.kind == MomentFacts::Kind::Stage ? ".q." : ".e.") + std::to_string(m.id);
+}
+std::string node_id(const MomentFacts& m) {
+  return (m.kind == MomentFacts::Kind::Stage ? "q/" : "e/") + std::to_string(m.id);
+}
+// Whether a key names a member of the step family a view can ask for: "journey.step/<key>" within a topic's 64 bytes.
+// A persona's id may be 62 long, so a person's card key may not fit; that person then opens no details.
+bool step_fits(const std::string& key) { return kJourneyStepFamily.size() + 1 + key.size() <= 64; }
+
+std::string chain_of(const MomentFacts& m) {
+  return m.kind == MomentFacts::Kind::Felled ? std::string("c/foes") : "c/" + m.persona;
+}
+
+std::optional<GraphPlan> plan_of(const JourneyFacts& j) {
+  GraphPlan g;
+  g.journey = j.journey;
+  std::vector<std::pair<std::uint64_t, json>> chains;  // by the play time of their first step
+  for (const MemberFacts& m : j.members) {
+    if (m.met == 0 || !graph_word(m.persona)) continue;  // only people met on this journey (SP4, SP5)
+    g.met.emplace(m.persona, &m);
+    const std::string name = cut(m.name.empty() ? "Someone you know" : m.name, 64);
+    const std::uint64_t t = m.first_met_pt.value_or(0) / 1000;
+    json person{{"id", "p/" + m.persona}, {"kind", "person"}, {"label", name}, {"t", t},
+                {"chain", "c/" + m.persona}, {"tip", "Met " + times(m.met)}};
+    json chain{{"id", "c/" + m.persona}, {"kind", "person"}, {"title", name}};
+    if (const std::string card = person_step(j.journey, m.persona); step_fits(card)) {
+      person["detail"] = card;
+      chain["detail"] = card;
+    }
+    g.people.push_back(std::move(person));
+    chains.emplace_back(t, std::move(chain));
+  }
+  if (g.met.empty()) return std::nullopt;  // nobody met: nothing drawn (absence is silent)
+  for (const MomentFacts& m : j.moments) {
+    if (m.kind == MomentFacts::Kind::Native || m.kind == MomentFacts::Kind::Seen ||
+        m.kind == MomentFacts::Kind::Changed) {
+      continue;  // a meeting, a sighting or a stage change alone, never a step (add_quest_steps)
+    }
+    if (m.kind == MomentFacts::Kind::Stage && m.base) {   // the first meeting's line: on the person's card
+      if (g.met.count(m.persona) != 0) g.firsts.emplace(m.persona, &m);
+      continue;
+    }
+    if (m.kind == MomentFacts::Kind::Felled || g.met.count(m.persona) != 0) g.drawn.push_back(&m);
+  }
+  // GraceUI's 4,096 nodes across every body, the newest moments kept (a run of talks folded into one step leaves fewer);
+  // links stay well under their 16,384, at most one a moment.
+  if (g.drawn.size() + g.people.size() > kGraphNodes) g.first = g.drawn.size() + g.people.size() - kGraphNodes;
+  g.own = g.drawn.size();
+  const std::uint64_t newest = g.drawn.empty() ? 0 : g.drawn.back()->pt / kGraphStretchMs;
+  for (std::size_t i = g.first; i < g.drawn.size();) {
+    const std::uint64_t stretch = g.drawn[i]->pt / kGraphStretchMs;
+    std::size_t end = i;
+    while (end < g.drawn.size() && g.drawn[end]->pt / kGraphStretchMs == stretch) ++end;
+    std::size_t run = 0;
+    for (std::size_t b = i; b < end; b += kGraphPartMoments, ++run) {
+      const std::size_t e = std::min(end, b + kGraphPartMoments);
+      if (stretch == newest && e - b < kGraphPartMoments) {
+        g.own = b;  // the newest stretch's last run, still growing
+      } else {
+        g.parts.push_back(GraphPlan::Piece{std::to_string(j.journey) + "." + std::to_string(stretch) + "." +
+                                               std::to_string(run),
+                                           b, e});
+      }
+    }
+    i = end;
+  }
+  // GraceUI's 64 parts at most: the oldest left out.
+  if (g.parts.size() > kGraphParts) {
+    const std::size_t drop = g.parts.size() - kGraphParts;
+    g.first = g.parts[drop].begin;
+    g.parts.erase(g.parts.begin(), g.parts.begin() + static_cast<std::ptrdiff_t>(drop));
+  }
+  const auto felled = std::find_if(g.drawn.begin() + static_cast<std::ptrdiff_t>(g.first), g.drawn.end(),
+                                   [](const MomentFacts* m) { return m->kind == MomentFacts::Kind::Felled; });
+  if (felled != g.drawn.end()) {
+    chains.emplace_back((*felled)->pt / 1000, json{{"id", "c/foes"}, {"kind", "boss"}, {"title", "Great foes felled"}});
+  }
+  std::stable_sort(chains.begin(), chains.end(),
+                   [](const auto& a, const auto& b) { return a.first < b.first; });
+  for (auto& c : chains) g.chains.push_back(std::move(c.second));
+  return g;
+}
+
+// A piece's steps (O212), drawn[begin, end) as lists of indexes into `drawn`, in the order of their first moment: a
+// person's moments in their chain, each foe felled in the foes' chain, and a run of talks with one person, with no other
+// step of theirs between, as one step, within the piece alone so that a closed part never changes. A quest step is a
+// step of its own, so the talks at its stage start a new run after it (S14.3.d).
+std::vector<std::vector<std::size_t>> steps_in(const GraphPlan& g, std::size_t begin, std::size_t end) {
+  std::vector<std::vector<std::size_t>> steps;
+  std::map<std::string, std::size_t> open;  // a person's open run of talks: its step
+  for (std::size_t i = begin; i < end; ++i) {
+    const MomentFacts& m = *g.drawn[i];
+    if (m.kind == MomentFacts::Kind::Talk) {
+      if (const auto run = open.find(m.persona); run != open.end()) {
+        steps[run->second].push_back(i);
+        continue;
+      }
+      open.emplace(m.persona, steps.size());
+    } else if (m.kind != MomentFacts::Kind::Felled) {
+      open.erase(m.persona);  // another step of theirs ends the run
+    }
+    steps.push_back({i});
+  }
+  return steps;
+}
+
+std::string name_in(const GraphPlan& g, const MomentFacts& m) {
+  if (m.kind == MomentFacts::Kind::Felled) return {};
+  const MemberFacts* who = g.met.at(m.persona);
+  return who->name.empty() ? "Someone you know" : who->name;
+}
+
+// A step's node: named by its first moment, its chain's, its label and tip, its details' key in the step family, and
+// the picture of its first moment that has one (GraceUI D370, protocol 1.31; S14.3.e), keyed as it was captured.
+json step_node(const GraphPlan& g, const std::vector<std::size_t>& step) {
+  const MomentFacts& m = *g.drawn[step.front()];
+  const std::string name = name_in(g, m);
+  json n = {{"id", node_id(m)}, {"t", m.pt / 1000}, {"chain", chain_of(m)}, {"detail", moment_step(g.journey, m)}};
+  for (const std::size_t i : step) {
+    if (!g.drawn[i]->pictured) continue;
+    n["image"] = Pictures::key(g.journey, static_cast<proto::EventId>(g.drawn[i]->id));
+    break;
+  }
+  switch (m.kind) {
+    case MomentFacts::Kind::Talk:
+      n["kind"] = "talk";
+      if (step.size() > 1) {
+        n["label"] = cut("Talks with " + name, 64);
+        n["tip"] = std::to_string(step.size()) + " talks";
+      } else {
+        n["label"] = cut("A talk with " + name, 64);
+        if (m.lines > 0) n["tip"] = m.lines == 1 ? std::string("1 line") : std::to_string(m.lines) + " lines";
+      }
+      break;
+    case MomentFacts::Kind::Beside:
+      n["kind"] = "beside";
+      n["label"] = cut("Fought beside " + name, 64);
+      break;
+    case MomentFacts::Kind::Fell:
+      n["kind"] = "death";
+      n["label"] = cut(name + " fell", 64);
+      if (m.by_player) n["tip"] = "By your hand";
+      break;
+    case MomentFacts::Kind::Felled:
+      n["kind"] = "boss";
+      n["label"] = "A great foe felled";
+      break;
+    case MomentFacts::Kind::Stage:
+      n["kind"] = "quest";
+      n["label"] = cut(m.title, 64);  // Lore's title for the player (O213), the content's 5 words
+      break;
+    case MomentFacts::Kind::Native:  // never drawn (plan_of)
+    case MomentFacts::Kind::Seen:
+    case MomentFacts::Kind::Changed:
+      break;
+  }
+  return n;
+}
+
+// Moments drawn[begin, end) as their steps' nodes, and the links between chains: a fight beside someone to the great foe
+// felled in it, by the foe's bar, reckoned from the plan's first moment. The order in a chain is the steps' by play
+// time, so no link is sent for it.
+void moments_into(const GraphPlan& g, std::size_t begin, std::size_t end, json& nodes, json& links) {
+  std::vector<std::pair<std::string, std::int64_t>> beside;  // fights beside not yet tied to a foe felled
+  for (std::size_t i = g.first; i < end; ++i) {
+    const MomentFacts& m = *g.drawn[i];
+    const std::string id = node_id(m);
+    if (m.kind == MomentFacts::Kind::Beside && m.foe != 0) beside.emplace_back(id, m.foe);
+    if (m.kind != MomentFacts::Kind::Felled) continue;
+    std::erase_if(beside, [&](const std::pair<std::string, std::int64_t>& b) {
+      if (std::find(m.bars.begin(), m.bars.end(), b.second) == m.bars.end()) return false;
+      if (i >= begin) links.push_back(json{{"from", b.first}, {"to", id}, {"kind", "with"}});
+      return true;
+    });
+  }
+  for (const std::vector<std::size_t>& step : steps_in(g, begin, end)) nodes.push_back(step_node(g, step));
+}
+
+// The step whose first moment is `id`, a quest step's or another's, in whichever piece holds it; none for a moment that
+// names no step.
+std::optional<std::vector<std::size_t>> step_of(const GraphPlan& g, std::uint64_t id, bool quest) {
+  std::vector<std::pair<std::size_t, std::size_t>> pieces;
+  for (const GraphPlan::Piece& p : g.parts) pieces.emplace_back(p.begin, p.end);
+  pieces.emplace_back(g.own, g.drawn.size());
+  for (const auto& [begin, end] : pieces) {
+    for (std::size_t i = begin; i < end; ++i) {
+      if (g.drawn[i]->id != id || (g.drawn[i]->kind == MomentFacts::Kind::Stage) != quest) continue;
+      for (std::vector<std::size_t>& step : steps_in(g, begin, end)) {
+        const MomentFacts& first = *g.drawn[step.front()];
+        if (first.id == id && (first.kind == MomentFacts::Kind::Stage) == quest) return std::move(step);
+      }
+      return std::nullopt;  // a talk folded into an earlier one
+    }
+  }
+  return std::nullopt;
+}
+
+// A body within GraceUI's 256 KiB (D361 as amended), or nothing: a view keeps the graph it last drew whole (D364).
+json within(json body) { return body.dump().size() <= kGraphBytes ? body : json::object(); }
+
+json journey_graph(const JourneyFacts& j) {
+  const std::optional<GraphPlan> g = plan_of(j);
+  if (!g) return json::object();
+  json nodes = g->people;
+  json links = json::array();
+  moments_into(*g, g->own, g->drawn.size(), nodes, links);
+  json body = {{"chains", g->chains}, {"nodes", std::move(nodes)}, {"links", std::move(links)}};
+  if (!g->parts.empty()) {
+    json parts = json::array();
+    for (const GraphPlan::Piece& p : g->parts) parts.push_back(p.key);
+    body["parts"] = std::move(parts);
+  }
+  return within(std::move(body));
+}
+
+json journey_graph_part(const JourneyFacts& j, std::string_view key) {
+  const std::optional<GraphPlan> g = plan_of(j);
+  if (!g) return json::object();
+  for (const GraphPlan::Piece& p : g->parts) {
+    if (p.key != key) continue;
+    json nodes = json::array();
+    json links = json::array();
+    moments_into(*g, p.begin, p.end, nodes, links);
+    return within(json{{"nodes", std::move(nodes)}, {"links", std::move(links)}});
+  }
+  return json::object();  // no such part: absence is silent
+}
+
+
+// PAGES §4.6.4's status words, by precedence (SP7): perceived now, then a seen death, then a last-seen point reached
+// without them, then the last meeting.
 std::string_view status_word(const MemberFacts& m) {
   if (m.here) return "Here now";
-  if (m.fell) return "Fallen";
+  if (m.fell) return "Fell";
+  if (m.away) return "Away";
   return "Alive when last met";
 }
 
@@ -87,7 +370,173 @@ json status_items(const MemberFacts& m) {
   return items;
 }
 
+// The step family's member, "<journey>.p.<persona>", "<journey>.e.<id>" or "<journey>.q.<id>", split: the journey,
+// the kind ('p', 'e' or 'q') and the rest; none for anything else.
+struct StepKey {
+  std::uint16_t journey = 0;
+  char kind = 0;
+  std::string rest;
+};
+std::optional<StepKey> step_key(std::string_view key) {
+  const std::size_t dot = key.find('.');
+  if (dot == std::string_view::npos || key.size() < dot + 4 || key[dot + 2] != '.') return std::nullopt;
+  const auto j = digits(key.substr(0, dot));
+  if (!j || *j == 0 || *j > 0xFFFF) return std::nullopt;
+  StepKey k{static_cast<std::uint16_t>(*j), key[dot + 1], std::string(key.substr(dot + 3))};
+  if (k.kind == 'p' && graph_word(k.rest)) return k;
+  if ((k.kind == 'e' || k.kind == 'q') && digits(k.rest)) return k;
+  return std::nullopt;
+}
+
+// A step's talks, oldest first, and the newest kStepTalks of them whose transcripts the body shows.
+std::vector<const MomentFacts*> talks_of(const GraphPlan& g, const std::vector<std::size_t>& step) {
+  std::vector<const MomentFacts*> out;
+  for (const std::size_t i : step) {
+    if (g.drawn[i]->kind == MomentFacts::Kind::Talk) out.push_back(g.drawn[i]);
+  }
+  return out;
+}
+
+// A step's details (WHY§1126): its card; for talks, the talks, the newest transcripts read, and the memories the NPC
+// kept from any of them. What a step does not have is left out (absence is silent).
+json journey_step(const JourneyFacts& j, const MemoryFacts& f, const StepKey& k) {
+  const std::optional<GraphPlan> g = plan_of(j);
+  if (!g) return json::object();
+  if (k.kind == 'p') {
+    const auto it = g->met.find(k.rest);
+    if (it == g->met.end()) return json::object();  // not met on this journey (SP4, SP5)
+    json items = status_items(*it->second);
+    // The base stage's line, the first meeting's, once they were met at that stage (WHY§1123; O213).
+    if (const auto first = g->firsts.find(k.rest); first != g->firsts.end()) {
+      items.push_back(json{{"label", "First meeting"}, {"value", first->second->line}});
+    }
+    return json{{"card", json{{"items", std::move(items)}}}};
+  }
+  const std::optional<std::vector<std::size_t>> step = step_of(*g, *digits(k.rest), k.kind == 'q');
+  if (!step) return json::object();
+  const MomentFacts& first = *g->drawn[step->front()];
+  const MomentFacts& last = *g->drawn[step->back()];
+  const json node = step_node(*g, *step);
+  json items = json::array({json{{"label", "What"}, {"value", node["label"]}}});
+  items.push_back(json{{"label", "When"},
+                       {"value", step->size() > 1 ? "From " + play_clock(first.pt) + " to " + play_clock(last.pt) +
+                                                        " of play"
+                                                  : "At " + play_clock(first.pt) + " of play"}});
+  if (node.contains("tip")) items.push_back(json{{"label", "Of note"}, {"value", node["tip"]}});
+  // A quest step's line for the player (O213), as seen, and a fell step's for a death at a stage that ends the road
+  // (K72); the NPC's quoted subtitles wait for their ids.
+  if ((first.kind == MomentFacts::Kind::Stage || first.kind == MomentFacts::Kind::Fell) && !first.line.empty()) {
+    items.push_back(json{{"label", "What happened"}, {"value", first.line}});
+  }
+  json body = {{"card", json{{"items", std::move(items)}}}};
+  const std::vector<const MomentFacts*> talks = talks_of(*g, *step);
+  if (talks.empty()) return body;
+  json rows = json::array();
+  std::vector<std::uint64_t> convs;
+  for (const MomentFacts* t : talks) {
+    rows.push_back(json{{"id", std::to_string(t->id)}, {"when", play_clock(t->pt)},
+                        {"lines", t->lines == 0 ? std::string() : std::to_string(t->lines)}});
+    if (t->conv != 0) convs.push_back(t->conv);
+  }
+  body["talks"] = table(json::array({column("when", "Ended"), column("lines", "Lines")}), std::move(rows));
+  json lines = json::array();
+  for (std::size_t n = talks.size() > kStepTalks ? talks.size() - kStepTalks : 0; n < talks.size(); ++n) {
+    const auto it = talks[n]->conv == 0 ? f.transcripts.end() : f.transcripts.find(talks[n]->conv);
+    if (it == f.transcripts.end()) continue;  // not read yet: absence is silent
+    std::size_t i = 0;
+    for (const LineFacts& l : it->second) {
+      lines.push_back(json{{"id", std::to_string(talks[n]->conv) + "." + std::to_string(++i)},
+                           {"who", l.tarnished ? "You" : l.speaker}, {"line", l.text}, {"when", play_clock(l.pt)}});
+    }
+  }
+  if (!lines.empty()) {
+    body["transcript"] =
+        table(json::array({column("who", "Who"), column("line", "Line"), column("when", "When")}), std::move(lines));
+  }
+  json kept = json::array();
+  std::size_t i = 0;
+  for (const KeepsakeFacts& ks : g->met.at(first.persona)->keepsakes) {
+    const bool from = std::any_of(ks.convs.begin(), ks.convs.end(), [&](std::uint64_t c) {
+      return std::find(convs.begin(), convs.end(), c) != convs.end();
+    });
+    if (!from) continue;
+    kept.push_back(json{{"id", std::to_string(++i)}, {"when", play_clock(ks.pt)}, {"keepsake", ks.text},
+                        {"basis", ks.told ? "You told them" : "Seen"}, {"about", ks.about}});
+  }
+  if (!kept.empty()) {
+    body["memories"] = table(json::array({column("when", "When"), column("keepsake", "Keepsake"),
+                                          column("basis", "Basis"), column("about", "About")}),
+                             std::move(kept));
+  }
+  return body;
+}
+
 }  // namespace
+
+void add_quest_steps(std::vector<MomentFacts>& moments, const StageLines& lines) {
+  using Key = std::pair<std::string, std::string>;  // (persona, stage)
+  std::map<Key, std::optional<StageLine>> known;    // each stage's lines, looked up once
+  const auto line_of = [&](const std::string& persona, const std::string& stage) -> const std::optional<StageLine>& {
+    const auto [it, fresh] = known.try_emplace(Key{persona, stage});
+    if (fresh && lines) it->second = lines(persona, stage);
+    return it->second;
+  };
+  std::vector<MomentFacts> out;
+  out.reserve(moments.size());
+  std::set<Key> stood;                             // (persona, stage) whose step stands already
+  std::map<std::string, const MomentFacts*> moved;  // each person's latest stage change, for the fell window
+  for (MomentFacts& m : moments) {
+    const bool own = !m.persona.empty() && !m.stage.empty();
+    std::optional<StageLine::On> at;  // what this moment can stand a step at
+    if ((m.kind == MomentFacts::Kind::Talk || m.kind == MomentFacts::Kind::Native) && m.meeting) {
+      at = StageLine::On::Meeting;
+    } else if (m.kind == MomentFacts::Kind::Seen) {
+      at = StageLine::On::Seen;
+    } else if (m.kind == MomentFacts::Kind::Changed) {
+      at = StageLine::On::Event;
+    }
+    if (own && at && stood.count(Key{m.persona, m.stage}) == 0) {
+      const std::optional<StageLine>& l = line_of(m.persona, m.stage);
+      // A base stage stands at its first meeting alone, whatever it says (the loader refuses journey_on there).
+      const StageLine::On on = l && l->base ? StageLine::On::Meeting : (l ? l->on : StageLine::On::Meeting);
+      // A sighting's stage stands at a meeting too, if one comes first: the Tarnished saw them there.
+      const bool stands = on == *at || (on == StageLine::On::Seen && *at == StageLine::On::Meeting);
+      if (l && !l->title.empty() && !l->line.empty() && stands) {
+        stood.emplace(m.persona, m.stage);
+        MomentFacts q;
+        q.kind = MomentFacts::Kind::Stage;
+        q.id = m.id;
+        q.pt = m.pt;
+        q.persona = m.persona;
+        q.stage = m.stage;
+        q.title = l->title;
+        q.line = l->line;
+        q.base = l->base;
+        // The picture taken at the moment it stands at is the quest step's (O213), not shown twice; a base stage's
+        // line is no step, so its meeting keeps its own.
+        if (!q.base) q.pictured = std::exchange(m.pictured, false);
+        out.push_back(std::move(q));
+      }
+    }
+    if (m.kind == MomentFacts::Kind::Fell && own) {
+      const std::optional<StageLine>& l = line_of(m.persona, m.stage);
+      if (l && !l->fell.empty()) {
+        m.line = l->fell;
+      } else if (const auto mv = moved.find(m.persona); mv != moved.end() && mv->second->stage == m.stage &&
+                                                         !mv->second->from.empty() &&
+                                                         m.pt <= mv->second->pt + kFellWindowMs) {
+        const std::optional<StageLine>& before = line_of(m.persona, mv->second->from);
+        if (before && !before->fell.empty()) m.line = before->fell;
+      }
+    }
+    if (m.kind == MomentFacts::Kind::Changed && !m.persona.empty()) moved[m.persona] = &m;
+    if (m.kind != MomentFacts::Kind::Native && m.kind != MomentFacts::Kind::Seen &&
+        m.kind != MomentFacts::Kind::Changed) {
+      out.push_back(std::move(m));
+    }
+  }
+  moments = std::move(out);
+}
 
 const JourneyFacts* MemoryFacts::journey(std::uint16_t j) const noexcept {
   for (const JourneyFacts& f : journeys) {
@@ -133,10 +582,80 @@ std::optional<std::pair<std::uint16_t, std::string>> MemoryPages::member_key(std
   return std::pair<std::uint16_t, std::string>{static_cast<std::uint16_t>(*j), std::string(persona)};
 }
 
+std::optional<MomentFacts> moment_of(std::uint64_t id, std::uint64_t pt, std::string_view kind,
+                                     std::string_view subject, std::string_view payload, bool seen,
+                                     std::uint64_t conv) {
+  MomentFacts m;
+  m.id = id;
+  m.pt = pt;
+  const json p = json::parse(payload, nullptr, false);
+  const bool obj = p.is_object();
+  constexpr std::string_view kPersona = "persona:";
+  const bool persona = subject.size() > kPersona.size() && subject.substr(0, kPersona.size()) == kPersona;
+  if (persona) m.persona = std::string(subject.substr(kPersona.size()));
+  const auto whole = [&](const char* k) -> std::int64_t {
+    return obj && p.contains(k) && p[k].is_number_integer() ? p[k].get<std::int64_t>() : 0;
+  };
+  const auto word = [&](const char* k) {
+    return obj && p.contains(k) && p[k].is_string() ? p[k].get<std::string>() : std::string();
+  };
+  if (kind == "ConversationEnded" && persona) {
+    m.kind = MomentFacts::Kind::Talk;
+    m.conv = conv;
+    if (obj && p.contains("committed") && p["committed"].is_number_unsigned()) {
+      m.lines = static_cast<std::uint32_t>(std::min<std::uint64_t>(p["committed"].get<std::uint64_t>(), 0xFFFFFFFFu));
+    }
+    // MEM's meeting: a line of the NPC's committed, the conversation's lines less the Tarnished's (en-core's facts).
+    m.meeting = whole("committed") - whole("player_lines") >= 1;
+    m.stage = word("stage");
+    return m;
+  }
+  if (kind == "NativeTalkEnded" && persona) {  // always a meeting
+    m.kind = MomentFacts::Kind::Native;
+    m.meeting = true;
+    m.stage = word("stage");
+    return m;
+  }
+  if (kind == "FoughtBeside" && persona) {
+    m.kind = MomentFacts::Kind::Beside;
+    if (obj && p.contains("boss") && p["boss"].is_number_integer()) m.foe = p["boss"].get<std::int64_t>();
+    return m;
+  }
+  if (kind == "PersonaDied" && persona && seen) {  // a death the Tarnished perceived alone (SP7)
+    m.kind = MomentFacts::Kind::Fell;
+    m.by_player = obj && p.contains("by_player") && p["by_player"].is_boolean() && p["by_player"].get<bool>();
+    m.stage = word("stage");
+    return m;
+  }
+  if (kind == "PersonaSeen" && persona) {  // a sighting: the Tarnished within 10 m of them for 2 s
+    m.kind = MomentFacts::Kind::Seen;
+    m.stage = word("stage");
+    return m;
+  }
+  if (kind == "StageChanged" && persona) {
+    m.kind = MomentFacts::Kind::Changed;
+    m.stage = word("to");
+    m.from = word("from");
+    return m;
+  }
+  if (kind == "BossFightEnded" && seen && obj && p.contains("outcome") && p["outcome"] == "Victory") {
+    m.kind = MomentFacts::Kind::Felled;
+    m.persona.clear();
+    if (p.contains("bars") && p["bars"].is_array()) {
+      for (const json& b : p["bars"]) {
+        if (b.is_number_integer()) m.bars.push_back(b.get<std::int64_t>());
+      }
+    }
+    return m;
+  }
+  return std::nullopt;
+}
+
 bool MemoryPages::owns(std::string_view topic) noexcept {
   if (topic == kJourneysTopic || topic == kMemoryStateTopic || topic == kNearbyTopic) return true;
   for (const std::string_view f : {kPlaythroughFamily, kMetFamily, kConversationsFamily, kConversationFamily,
-                                   kMemoriesFamily, kJournalFamily}) {
+                                   kMemoriesFamily, kJournalFamily, kJourneyGraphFamily,
+                                   kJourneyGraphPartFamily, kJourneyStepFamily}) {
     if (member_of(topic, f)) return true;
   }
   return false;
@@ -204,6 +723,24 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     return table(json::array({column("name", "Name"), column("status", "Status"), column("last_met", "Last met"),
                               column("met", "Times met")}),
                  std::move(rows));
+  }
+  if (const auto j = member_of(topic, kJourneyGraphFamily)) {
+    const auto n = digits(*j);
+    const JourneyFacts* jf = loaded && n && *n <= 0xFFFF ? f->journey(static_cast<std::uint16_t>(*n)) : nullptr;
+    if (jf == nullptr || !jf->moments_read) return json::object();  // not read yet: absence is silent
+    return journey_graph(*jf);
+  }
+  if (const auto key = member_of(topic, kJourneyGraphPartFamily)) {
+    const auto n = digits(key->substr(0, key->find('.')));
+    const JourneyFacts* jf = loaded && n && *n <= 0xFFFF ? f->journey(static_cast<std::uint16_t>(*n)) : nullptr;
+    if (jf == nullptr || !jf->moments_read) return json::object();
+    return journey_graph_part(*jf, *key);
+  }
+  if (const auto key = member_of(topic, kJourneyStepFamily)) {
+    const std::optional<StepKey> k = step_key(*key);
+    const JourneyFacts* jf = loaded && k ? f->journey(k->journey) : nullptr;
+    if (jf == nullptr || !jf->moments_read) return json::object();
+    return journey_step(*jf, *f, *k);
   }
   if (const auto key = member_of(topic, kMetFamily)) {
     const MemberFacts* m = loaded ? member(f, *key) : nullptr;
@@ -321,9 +858,33 @@ std::string MemoryPages::command(std::string_view name, const json& args, const 
 void MemoryPages::want(const std::set<std::string>& watched, const MemoryFacts* f) {
   if (f == nullptr || !f->loaded) {
     asked_.clear();
+    graphs_.clear();
     return;
   }
   for (const std::string& topic : watched) {
+    if (const auto g = member_of(topic, kJourneyGraphFamily)) {
+      const auto n = digits(*g);
+      if (n && *n != 0 && *n <= 0xFFFF && f->journey(static_cast<std::uint16_t>(*n)) != nullptr &&
+          graphs_.insert(static_cast<std::uint16_t>(*n)).second) {
+        requests_.push_back(MemoryRequest{MemoryRequest::Kind::Graph, static_cast<std::uint16_t>(*n), {}, 0});
+      }
+      continue;
+    }
+    // An opened step's talks: the transcripts of the newest kStepTalks it shows (WHY§1126).
+    if (const auto key = member_of(topic, kJourneyStepFamily)) {
+      const std::optional<StepKey> k = step_key(*key);
+      const JourneyFacts* jf = k && k->kind == 'e' ? f->journey(k->journey) : nullptr;
+      const std::optional<GraphPlan> g = jf != nullptr && jf->moments_read ? plan_of(*jf) : std::nullopt;
+      const std::optional<std::vector<std::size_t>> step = g ? step_of(*g, *digits(k->rest), false) : std::nullopt;
+      if (!step) continue;
+      const std::vector<const MomentFacts*> talks = talks_of(*g, *step);
+      for (std::size_t n = talks.size() > kStepTalks ? talks.size() - kStepTalks : 0; n < talks.size(); ++n) {
+        const std::uint64_t conv = talks[n]->conv;
+        if (conv == 0 || f->transcripts.count(conv) != 0 || !asked_.insert(conv).second) continue;
+        requests_.push_back(MemoryRequest{MemoryRequest::Kind::Transcript, k->journey, {}, conv});
+      }
+      continue;
+    }
     const auto id = member_of(topic, kConversationFamily);
     const auto n = id ? digits(*id) : std::nullopt;
     if (!n || f->transcripts.count(*n) != 0 || !asked_.insert(*n).second) continue;

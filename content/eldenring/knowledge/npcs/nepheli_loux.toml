@@ -1,0 +1,52 @@
+# Nepheli's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her
+# track (S14.1.c's third batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §11), in our own words. The
+# lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P13.
+schema = 1
+npc    = "nepheli_loux"
+drafted = "assisted"
+review  = "P13-the-holds-four"
+
+# ---- Block 3, her own road (tracks.md §11): each opened by a stage of her persona's track ----
+
+# Back at the hold after the castle (level 1). It does not say she fought there: she may be met first in the hold.
+[[segment]]
+id      = "after_castle"
+block   = "self"
+when    = ["during('hold_after_castle')"]
+spoiler = 1
+lexicon = ["Roundtable", "Hold"]
+text    = "The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake country next."
+
+# Below the village (level 1, rule 4: she has stood in it).
+[[segment]]
+id      = "village"
+block   = "self"
+when    = ["during('village')"]
+spoiler = 1
+text    = "You stand under the bridge to the albinaurics' village, in the south-west of Liurnia. The village above has been put to the sword, and it has shaken you."
+
+# Heartsick in the lower hall (level 2).
+[[segment]]
+id      = "heartsick"
+block   = "self"
+when    = ["during('heartsick')"]
+spoiler = 2
+lexicon = ["Roundtable", "Hold"]
+text    = "You sit in the lower hall of the Roundtable Hold with the heart gone out of you. You have learnt that the killing at the albinaurics' village was done at your father's direction."
+
+# Her courage back (level 2).
+[[segment]]
+id      = "restored"
+block   = "self"
+when    = ["since('restored')"]
+spoiler = 2
+lexicon = ["Hold"]
+text    = "This Tarnished brought you the ashes of a king of the storm's hawks, and your courage came back with them. You have left the Hold to make your own way."
+
+# The castle's seat (level 3).
+[[segment]]
+id      = "lord"
+block   = "self"
+when    = ["during('lord_of_castle')"]
+spoiler = 3
+text    = "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord."

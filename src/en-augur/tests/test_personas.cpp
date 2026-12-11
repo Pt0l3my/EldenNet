@@ -18,6 +18,22 @@ constexpr std::uint64_t kKale = 0x200;     // persona 0
 constexpr std::uint64_t kKeeper = 0x201;   // persona 1
 constexpr std::uint64_t kFar = 0x202;      // persona 2
 constexpr std::uint64_t kSoldier = 0x300;  // a generic
+constexpr std::uint64_t kAlder = 0x210;    // persona 5, an invented name
+constexpr std::uint64_t kWren = 0x211;     // persona 6, an invented name
+
+// PersonaAway's rule, as the stanza the shipped persona.toml is to take (DESIGN §6.5): the world's away_due rising.
+constexpr const char* kAwayRule = R"(
+[[rule]]
+id = "persona_away"
+emits = "PersonaAway"
+subjects = { kinds = ["world"] }
+signal = "away_due"
+detect = { kind = "count_increment" }
+class = "P"
+confidence = 1.0
+audience = { radius = "none" }
+priority = 40
+)";
 
 std::vector<std::pair<std::uint32_t, How>> audience_of(const Event& e) {
   std::vector<std::pair<std::uint32_t, How>> v;
@@ -203,6 +219,103 @@ TEST_CASE("personas: a kill near personas is a K event for its witnesses; none w
   other.last_hit_by = ChrHandle{test::kPlayer};
   alone.step(with(t, {other}));
   CHECK(alone.of<KilledNear>().empty());
+}
+
+TEST_CASE("personas: the Tarnished's `seen` takes a persona's radius and area, with no row of its own") {
+  const proto::BlockId open = proto::BlockId::of(60, 1, 2, 0);
+  // A death at `at` in `block`, the Tarnished at the origin in `mine`: whether the stored event reads as seen.
+  const auto death_seen = [](std::array<float, 3> at, proto::BlockId block, proto::BlockId mine, bool by_player) {
+    Rig rig;
+    rig.ctx.persona(kAlder, 5);
+    rig.ctx.persona(kWren, 6);
+    auto alder = chr(kAlder, at, 1);
+    alder.block = block;
+    auto wren = chr(kWren, {at[0] + 2, at[1], at[2]}, 1);  // beside the body: always a witness
+    wren.block = block;
+    const auto at_t = [&](Mono t) {
+      proto::WorldSnapshot s = with(t, {alder, wren});
+      s.player->block = mine;
+      return s;
+    };
+    Mono t = 0;
+    for (; t <= 1000; t += 250) rig.step(at_t(t));
+    alder.dead = true;
+    alder.hp = {0, 1000};
+    if (by_player) alder.last_hit_by = ChrHandle{test::kPlayer};
+    rig.step(at_t(t));
+    const auto died = rig.of<PersonaDied>();
+    REQUIRE(died.size() == 1);
+    CHECK(audience_of(died[0]) == std::vector<std::pair<std::uint32_t, How>>{{6, How::Witnessed}});
+    return died[0].seen;
+  };
+  CHECK(death_seen({20, 0, 0}, open, open, false));        // within the death radius (30 m), the same area
+  CHECK_FALSE(death_seen({40, 0, 0}, open, open, false));  // beyond it: "Alive when last met" stays
+  CHECK(death_seen({20, 0, 0}, proto::BlockId::of(60, 3, 4, 0), open, false));  // the open world: the area byte
+  const proto::BlockId hall = proto::BlockId::of(30, 0, 0, 0);
+  CHECK(death_seen({20, 0, 0}, hall, hall, false));
+  CHECK_FALSE(death_seen({20, 0, 0}, hall, proto::BlockId::of(30, 1, 0, 0), false));  // indoors: the same block only
+  CHECK(death_seen({40, 0, 0}, open, open, true));  // the Tarnished's own hand: a party to it, as the victim is
+}
+
+TEST_CASE("personas: PersonaAway once per last-seen point, after 1 s near it without them, never while perceived") {
+  const auto rules = rules_of(kAwayRule);
+  REQUIRE(rules != nullptr);
+  Rig rig(rules);
+  rig.ctx.persona(kAlder, 5);
+  const proto::BlockId open = proto::BlockId::of(60, 1, 2, 0);
+  rig.ctx.away = {AwayPoint{PersonaId{5}, Spot{{4, 0, 0}, open}}};
+  Mono t = 0;
+  // Perceived where they were last seen: nothing, however long.
+  for (; t <= 3000; t += 250) rig.step(with(t, {chr(kAlder, {4, 0, 0}, 1)}));
+  CHECK(rig.of<PersonaAway>().empty());
+  // Gone: 750 ms is not enough; at 1 s, one event naming them, with no audience, at confidence 1.0.
+  const Mono gone = t;
+  for (; t < gone + 1000; t += 250) rig.step(with(t, {}));
+  CHECK(rig.of<PersonaAway>().empty());
+  for (; t <= gone + 4000; t += 250) rig.step(with(t, {}));
+  auto away = rig.of<PersonaAway>();
+  REQUIRE(away.size() == 1);
+  CHECK(std::get<PersonaAway>(away[0].kind).persona == PersonaId{5});
+  REQUIRE(away[0].subject.has_value());
+  CHECK(away[0].subject->kind == ActorRef::Kind::Persona);
+  CHECK(away[0].subject->id == 5);
+  CHECK(away[0].audience.empty());  // the one it names is not there to perceive it
+  CHECK_FALSE(away[0].seen);
+  CHECK(away[0].confidence == doctest::Approx(1.0));
+  // Once per point: lingering, leaving and coming back give no second one.
+  for (; t <= gone + 8000; t += 250) {
+    proto::WorldSnapshot s = with(t, {});
+    if (t > gone + 6000) s.player->pos = {50, 0, 0};
+    rig.step(s);
+  }
+  for (; t <= gone + 11000; t += 250) rig.step(with(t, {}));
+  CHECK(rig.of<PersonaAway>().size() == 1);
+  // A new last-seen point (a meeting since): it may fire again there.
+  rig.ctx.away = {AwayPoint{PersonaId{5}, Spot{{6, 0, 0}, open}}};
+  for (; t <= gone + 14000; t += 250) rig.step(with(t, {}));
+  CHECK(rig.of<PersonaAway>().size() == 2);
+}
+
+TEST_CASE("personas: PersonaAway needs the Tarnished within range.talk_m of the point, in its block") {
+  const auto rules = rules_of(kAwayRule);
+  REQUIRE(rules != nullptr);
+  const proto::BlockId open = proto::BlockId::of(60, 1, 2, 0);
+  const auto fires = [&](Spot at, float talk_m) {
+    Rig rig(rules);
+    rig.ctx.persona(kAlder, 5);
+    rig.augur.set_tuning(Tuning{talk_m, 120});
+    rig.ctx.away = {AwayPoint{PersonaId{5}, at}};
+    for (Mono t = 0; t <= 3000; t += 250) rig.step(with(t, {}));
+    return rig.of<PersonaAway>().size();
+  };
+  CHECK(fires(Spot{{7, 0, 0}, open}, 8.0f) == 1);
+  CHECK(fires(Spot{{9, 0, 0}, open}, 8.0f) == 0);   // beyond the default 8 m
+  CHECK(fires(Spot{{9, 0, 0}, open}, 12.0f) == 1);  // within the player's own setting
+  CHECK(fires(Spot{{2, 0, 0}, proto::BlockId::of(60, 1, 3, 0)}, 8.0f) == 0);  // another block: positions differ there
+  // No point given (no memory, or nobody met): never.
+  Rig none(rules);
+  for (Mono t = 0; t <= 3000; t += 250) none.step(with(t, {}));
+  CHECK(none.of<PersonaAway>().empty());
 }
 
 TEST_CASE("personas: a boss victory with a persona beside the Tarnished is FoughtBeside, by the persona only") {

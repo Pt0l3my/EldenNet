@@ -1,0 +1,57 @@
+# Boc's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Our own words throughout, from the note
+# docs/authoring/lore/npcs/boc.md. Block 7, read by Lore as the owner delegated (O194) on docs/lore/reviews/P1-boc.md,
+# holds what is true of him at every one of his steps. What changes with them (that he lies hurt, that he serves the
+# Tarnished, the needle, what he heard of himself) is block 3, each line behind its stage of his track (S14.1.c's first
+# batch, 2026-12-11); those stages wait for the check of flags in game (S14.1.d), and block 3 for Lore's sheet on that
+# batch. The lore he holds is derived from his persona's `[belongs]` (proposal 0009), which gives him his own people's
+# account from inside (the entry's `inside` texts, sheet I1; his line `kin` stood here until they were written).
+schema = 1
+npc    = "boc"
+drafted = "assisted"
+review  = "P11-the-first-stage-tracks"  # P1-boc read block 7, and P11 block 3
+
+# ---- Block 7, always ----
+
+# His craft, at every state.
+[[segment]]
+id        = "craft"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 60
+topics    = ["seamster", "tailor", "sewing"]
+text      = "A seamster mends and alters clothes with needle and thread."
+
+# ---- Block 3, his own road (S14.1.c; tracks.md §2 and §9): each opened by a stage of his persona's track ----
+
+# What the beating left him (level 0: shown at the cave). If he cannot speak there (NPC §3.6), it is never shown.
+[[segment]]
+id      = "beaten"
+block   = "self"
+when    = ["during('collapsed')"]
+spoiler = 0
+text    = "You went back to the cave for your things and were beaten for it. You lie where they left you."
+
+# His service, from his rescue on.
+[[segment]]
+id      = "service"
+block   = "self"
+when    = ["since('attendant')"]
+spoiler = 1
+text    = "The Tarnished won your things back, and you have taken service with them as a seamster. You set up wherever they stop to rest, and are glad of the work."
+
+# The golden needle, and the wish it wakes (level 2), while it is his road.
+[[segment]]
+id      = "gold_needle"
+block   = "self"
+when    = ["during('gold_needle')"]
+spoiler = 2
+text    = "The Tarnished gave you a golden needle fit for the dress of demigods, and the work is the finest you have done. You have begun to say aloud that you are ugly, and that you have heard the queen of the academy can make a person anew."
+
+# One of his ends (level 3).
+[[segment]]
+id      = "as_he_is"
+block   = "self"
+when    = ["since('told_beautiful')"]
+spoiler = 3
+text    = "This Tarnished has told you that you are beautiful as you are. You have put away the thought of being made anew, and serve on gladly."

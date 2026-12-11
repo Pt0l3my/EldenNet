@@ -16,11 +16,12 @@ src     = ["lore-note:places.stormhill.hill"]
 lexicon = ["Stormgate", "Castle"]
 content = "base"
 drafted = "assisted"
-review  = "N1-names"
+review  = "A1-the-late-state-audit"
 text    = "North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs."
 
   [[entry.part]]
   id      = "shack"
+  subjects = ["npc:roderika"]
   topics  = ["shack", "hut"]
   text    = "A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale."
 
@@ -32,12 +33,12 @@ text    = "North of the Stormgate the road climbs through Stormhill, bare and wi
   [[entry.part]]
   id      = "giant"
   topics  = ["giant", "gate"]
-  text    = "A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it."
+  text    = "A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it."
 
   [[entry.part]]
   id      = "carriages"
   topics  = ["carriage", "wagon", "chained"]
-  text    = "Great carriages are hauled along the Stormhill road by chained giants, under guard."
+  text    = "Great carriages are hauled along the Stormhill road by chained trolls, under guard."
 
 [[entry]]
 id      = "lore.places.stormhill.tower"

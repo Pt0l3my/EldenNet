@@ -1,0 +1,20 @@
+# The library: powers / blood (proposal 0006 §3; B21, the outer powers). Our own words, written from the research note
+# docs/authoring/lore/powers/blood.md and never from the game's text. The god behind the blood-sworn, as the learned
+# have heard of her: the entry is spoiler 2, as it has nothing to say below it. Who her lord is and where he met her
+# are level 3 and are not here. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Once the journey is well on (O207: a line about no one place, so the plateau).
+[[entry]]
+id      = "lore.powers.blood.mother"
+audience = ["kind:learned~rumour"]
+when    = ["runes >= 2 && reached('altus')"]
+spoiler = 2
+topics  = ["formless mother", "god of blood", "blood magic", "burning blood"]
+see     = ["lore.peoples.invaders.bloody_fingers"]
+src     = ["lore-note:powers.blood.mother"]
+lexicon = ["Formless", "Mother"]
+content = "base"
+drafted = "assisted"
+review  = "B21-the-outer-powers"
+text    = "The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those who wound her."

@@ -3,10 +3,12 @@
 # game's text. Everything here is spoiler 1 and waits until the journey is under way (one Great Rune held): at the start
 # the hunters of Tarnished are only a rumour (powers/grace). No one of the Manor is named. Reviewed by Lore on
 # 2026-12-04, as the owner delegated that day (docs/lore/reviews/B7-tarnished-ground.md; PL12).
+# Sheet I2 adds the `inside` texts, for a recusant with a profile, from the stage that owns to it (tracks rule 6).
 schema = 1
 
 [[entry]]
 id      = "lore.peoples.recusants.hunters_of_kin"
+audience = ["kind:hunter~rumour", "kind:tarnished~rumour", "kind:far~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["recusant", "volcano manor", "hunt tarnished"]
@@ -15,10 +17,12 @@ src     = ["lore-note:peoples.recusants.hunters_of_kin"]
 lexicon = ["Recusants", "Volcano", "Manor"]
 content = "base"
 drafted = "assisted"
-review  = "B7-tarnished-ground"
-text    = "Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor."
+review  = "I2-the-made-folk-and-the-hunters"
+text    = "Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano Manor."
+inside  = "You are a recusant: you turned on your own kind, the Tarnished, and hunt them. You swore yourself to the Volcano Manor."
 
   [[entry.part]]
   id      = "letters"
   topics  = ["manor's letter", "quarry", "bounty"]
-  text    = "A recusant is sent after a quarry by letter, and is rewarded when it is done."
+  text    = "It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is done."
+  inside  = "It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is done. That has been your work."

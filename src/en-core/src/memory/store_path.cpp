@@ -3,11 +3,13 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <nlohmann/json.hpp>
 
 #include "en/augur/audience.hpp"
 #include "en/augur/words.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/situation.hpp"  // actor_key
 #include "en/proto/blake3.hpp"
 
 namespace en::core {
@@ -79,20 +81,6 @@ std::vector<std::uint8_t> utf16le(std::string_view s) {
   return out;
 }
 
-std::string actor_key(const augur::ActorRef& a, const Directory& cast) {
-  switch (a.kind) {
-    case augur::ActorRef::Kind::Player:
-      return "player";
-    case augur::ActorRef::Kind::Persona:
-      return a.id < cast.size() ? "persona:" + cast.persona(a.id).id : "mute";
-    case augur::ActorRef::Kind::Card:
-      return "card:" + std::to_string(a.id) + "/" + std::to_string(a.variant);
-    case augur::ActorRef::Kind::Mute:
-      return "mute";
-  }
-  return "mute";
-}
-
 std::string stage_id(const Directory& cast, std::uint32_t persona, std::size_t stage) {
   if (persona >= cast.size()) return {};
   const Persona& p = cast.persona(persona);
@@ -108,6 +96,18 @@ void bars_json(const proto::FixedVector<augur::BossRef, 3>& bars, json& j) {
   json a = json::array();
   for (const augur::BossRef& b : bars) a.push_back(b.name_id);
   j["bars"] = a;
+}
+
+// Where the persona the event names stood (augur's spot), for its last-seen point (MEM §2.2): `at`, three numbers to
+// the centimetre in the block's own frame, and `at_block`, the block's packed id. Nothing when it was not present.
+void spot_json(const augur::Event& ev, json& j) {
+  if (!ev.spot) return;
+  json at = json::array();
+  for (const float v : ev.spot->pos) {
+    at.push_back(std::isfinite(v) ? std::round(static_cast<double>(v) * 100.0) / 100.0 : 0.0);
+  }
+  j["at"] = std::move(at);
+  j["at_block"] = ev.spot->block.packed;
 }
 
 // The stored payload of each P kind (MEM §1.1): ids and numbers, never a handle of the session.
@@ -135,11 +135,19 @@ json payload_of(const augur::Event& ev, const Directory& cast, const KnowledgeVi
             j["outcome"] = augur::to_string(e.outcome);
           },
           [&](const augur::PersonaAttacked& e) { j["via"] = augur::to_string(e.via); },
-          [&](const augur::PersonaDied& e) { j["by_player"] = e.by_player; },
+          [&](const augur::PersonaDied& e) {
+            j["by_player"] = e.by_player;
+            j["stage"] = stage_now(cast, known, e.persona.index);  // its fell line's (K72)
+          },
           [&](const augur::FoughtBeside& e) { j["boss"] = e.boss; },
           [&](const augur::NativeTalkEnded& e) {
             j["held_ms"] = e.held_ms;
             if (e.persona) j["stage"] = stage_now(cast, known, e.persona->index);
+            if (e.persona) spot_json(ev, j);
+          },
+          [&](const augur::PersonaSeen& e) {
+            spot_json(ev, j);
+            j["stage"] = stage_now(cast, known, e.persona.index);  // a quest step's that stands at a sighting (K72)
           },
           [&](const augur::StageChanged& e) {
             j["from"] = stage_id(cast, e.persona.index, e.from);
@@ -248,9 +256,13 @@ void StorePath::close() {
   key_.reset();
   choice_.reset();
   facts_.clear();
+  ++facts_rev_;
   first_frame_.reset();
   forgotten_.clear();
   noted_frame_.reset();
+  reached_.clear();
+  reached_journey_ = 0;
+  unsent_reached_.clear();
   convs_.clear();
   replies_.clear();
   bundles_.clear();
@@ -275,6 +287,12 @@ void StorePath::resolve(db::Choice choice) {
   urgent_ = true;
 }
 
+bool StorePath::picture(std::uint16_t journey, proto::EventId event, std::uint32_t width, std::uint32_t height) {
+  if (mode_ != Mode::Open || journey != journey_ || event <= 0) return false;
+  send(db::PutPicture{journey, event, width, height}, false);
+  return true;
+}
+
 bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt) {
   if (mode_ != Mode::Open || journey != journey_) return false;
   send(db::Forget{journey, persona, at_pt}, true);  // at once: a forget's backup and its rows go before later writes
@@ -282,6 +300,7 @@ bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto:
   latest = std::max(latest, at_pt);
   const auto gone = [&](const std::string& p) { return persona.empty() || p == persona; };
   std::erase_if(facts_, [&](const auto& kv) { return gone(kv.first); });
+  ++facts_rev_;
   std::erase_if(bundles_, [&](const auto& kv) { return gone(kv.first); });
   std::erase_if(jobs_, [&](const auto& kv) { return gone(kv.first); });
   std::erase_if(news_, [&](const auto& kv) { return gone(kv.first); });
@@ -301,6 +320,30 @@ void StorePath::take_frame() {
     send(db::PutFirstFrame{journey_, noted_frame_->frame, noted_frame_->replace}, false);
   }
   noted_frame_.reset();
+}
+
+void StorePath::note_reached(std::uint16_t journey, std::string_view region, proto::Pt pt) {
+  if (region.empty()) return;
+  if (journey != reached_journey_) {
+    reached_.clear();
+    unsent_reached_.clear();
+    reached_journey_ = journey;
+  }
+  const auto at = std::lower_bound(reached_.begin(), reached_.end(), region);
+  if (at != reached_.end() && *at == region) return;
+  reached_.insert(at, std::string(region));
+  if (mode_ == Mode::Open && journey == journey_) {
+    send(db::PutReached{journey, std::string(region), pt}, false);
+  } else if (mode_ == Mode::Opening || mode_ == Mode::Choice) {
+    unsent_reached_.emplace_back(std::string(region), pt);
+  }
+}
+
+void StorePath::take_reached() {
+  if (reached_journey_ == journey_) {
+    for (auto& [region, pt] : unsent_reached_) send(db::PutReached{journey_, std::move(region), pt}, false);
+  }
+  unsent_reached_.clear();
 }
 
 std::optional<proto::Pt> StorePath::forgot_at(std::string_view persona) const {
@@ -355,6 +398,17 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     first_frame_ = o->first_frame;
     forgotten_.clear();
     for (const proto::ForgotRow& f : o->forgotten) forgotten_[f.persona] = f.at_pt;
+    // O207's latch: the file's, and what was noted while it opened, if of its journey.
+    if (reached_journey_ != journey_) {
+      reached_.clear();
+      unsent_reached_.clear();
+      reached_journey_ = journey_;
+    }
+    for (const std::string& r : o->reached) {
+      const auto at = std::lower_bound(reached_.begin(), reached_.end(), r);
+      if (at == reached_.end() || *at != r) reached_.insert(at, r);
+      std::erase_if(unsent_reached_, [&](const auto& u) { return u.first == r; });  // the file's own stands
+    }
     if (o->restored_backup) {
       e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kBackupRestored)});
     }
@@ -378,6 +432,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
   if (r.seq == fold_seq_) {
     fold_seq_ = 0;
     facts_.clear();
+    ++facts_rev_;
     if (const auto* f = std::get_if<db::FoldEvents>(&r.result)) {
       for (proto::PersonaFacts& p : fold_all(f->events)) facts_[p.persona] = std::move(p);
     }
@@ -391,6 +446,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     mode_ = Mode::Open;
     lift();
     take_frame();
+    take_reached();
     return e;
   }
   if (const auto j = job_seqs_.find(r.seq); j != job_seqs_.end()) {
@@ -482,6 +538,7 @@ void StorePath::save_job(const proto::MemoryJob& job) {
 void StorePath::commit_journal(db::CommitJournal c) {
   if (mode_ != Mode::Open) return;
   const std::string persona = c.version.persona;
+  if (!c.facts.empty()) ++facts_rev_;
   for (const proto::FactRow& f : c.facts) {  // the verified facts, in RAM too
     proto::PersonaFacts& pf = facts_[persona];
     pf.persona = persona;
@@ -646,23 +703,41 @@ void StorePath::emit(Op& op) {
   if (next_journey) {
     journey_ = ev.journey;
     facts_.clear();
+    ++facts_rev_;
     bundles_.clear();
     first_frame_.reset();  // speaking up's inputs are the journey's own
     forgotten_.clear();
+    reached_.clear();  // and so is O207's latch
+    unsent_reached_.clear();
+    reached_journey_ = journey_;
   }
   db::Append a;
+  // Each persona's facts the event moved, as rows; a key the fold cleared goes as a row with no value, which the store
+  // deletes (away_pt, MEM §2.2).
+  const auto put = [&](const proto::PersonaFacts& f, const std::vector<std::string>& keys) {
+    if (keys.empty()) return;
+    ++facts_rev_;
+    proto::PersonaFacts delta;
+    delta.persona = f.persona;
+    for (const std::string& k : keys) {
+      if (const proto::FactRow* row = find_fact(f, k)) {
+        delta.facts.push_back(*row);
+      } else {
+        delta.facts.push_back(proto::FactRow{k, std::string(), ev.id, ev.t_play_ms});
+      }
+    }
+    a.facts.push_back(std::move(delta));
+  };
   for (const auto& [persona, how] : augur::perceivers(ev, augur::VisCtx{ev.journey})) {
     if (ev.journey != journey_) continue;
     proto::PersonaFacts& f = facts_[persona];
     f.persona = persona;
-    const std::vector<std::string> keys = fold_fact(f, ev, how);
-    if (keys.empty()) continue;
-    proto::PersonaFacts delta;
-    delta.persona = persona;
-    for (const std::string& k : keys) {
-      if (const proto::FactRow* row = find_fact(f, k)) delta.facts.push_back(*row);
-    }
-    a.facts.push_back(std::move(delta));
+    put(f, fold_fact(f, ev, how));
+  }
+  if (const auto named = named_persona(ev); named && ev.journey == journey_) {
+    proto::PersonaFacts& f = facts_[*named];
+    f.persona = *named;
+    put(f, fold_named(f, ev));
   }
   a.event = std::move(ev);
   send(std::move(a), op.speech);
@@ -684,6 +759,7 @@ proto::StoredEvent StorePath::stored(const augur::Event& ev, const Directory& ca
   s.region = std::string(ev.place.region.view());
   if (ev.place.block.packed != 0) s.block = ev.place.block.packed;
   s.payload = payload_of(ev, cast, known).dump();
+  s.seen = ev.seen;  // the Tarnished's audience (DESIGN §5.4), frozen with the personas'
   augur::freeze_into(s, ev, [&](augur::PersonaId id) -> std::optional<std::string> {
     if (id.index >= cast.size()) return std::nullopt;
     return cast.persona(id.index).id;
@@ -763,6 +839,7 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
       // it whole: MEM §9.6's T1, which the core-level oracle found at 0).
       if (p["pages"].is_array() && !p["pages"].empty()) p["pages"][0]["end"] = sql_length(c.text);
       if (!c.cue.empty()) p["cue"] = c.cue;
+      if (!c.keys.empty()) p["keys"] = c.keys;  // the turn's subject keys (O202; MEM §2.3)
       if (!c.scope.empty()) p["scope"] = c.scope;  // an own line's spoken key (spoke_pt)
       op.event.payload = p.dump();
     }
@@ -776,6 +853,7 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
     p["known"] = c.known ? json::parse(*c.known, nullptr, false) : json(nullptr);
     if (p["known"].is_discarded()) p["known"] = nullptr;
     p["stage"] = idx ? stage_now(cast, known, static_cast<std::uint32_t>(*idx)) : std::string();
+    spot_json(*ev, p);
     op.event.payload = p.dump();
   }
   const proto::Pt at = op.event.t_play_ms;

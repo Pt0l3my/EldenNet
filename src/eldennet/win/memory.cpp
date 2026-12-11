@@ -2,14 +2,16 @@
 // memory.hpp) from the store's page queries, sent to T9 from the pages' own sequence numbers (en-proto's kPageSeq up)
 // and answered in C8's results, and from the core (the open journey, who is perceived now, who is speaking); and the
 // space's requests: a forget goes to the core, which alone writes the store (CoreInput::Forget), and a transcript to
-// T9.
+// T9, as do the journey graph's moments (S14.3.b) once a view watches a journey's graph, read again with the rest.
 //
 // Read again when the file opens, after each forget the core sent, when a conversation ends, and every 5 s while the
 // file is open; only while it is open (never during the rollback choice). Chat and the memory job's words reach the
 // facts for the pages that show them alone: nothing here logs them (PV4); a log line is a count.
 #include <algorithm>
+#include <charconv>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <variant>
 #include <vector>
@@ -35,6 +37,7 @@ struct MemoryLink {
   std::uint64_t refreshed = 0;                     // when the pages' data were last asked for (mono ms)
   bool talking = false;
   std::map<std::uint16_t, ov::JourneyFacts> journeys;  // being gathered
+  std::set<std::uint16_t> graphs;                      // the journeys whose graph a view has watched since it opened
   std::uint64_t read = 0;                          // answers taken, for the log
 };
 
@@ -69,11 +72,42 @@ void refresh(Shell& s, MemoryLink& m, std::uint64_t now) {
   m.refreshed = now;
   ask(s, m, db::PageQuery{db::PageQuery::What::Journeys});
   ask(s, m, db::PageQuery{db::PageQuery::What::Backups});
+  for (const std::uint16_t j : m.graphs) ask(s, m, db::PageQuery{db::PageQuery::What::Graph, j});
 }
 
 std::string name_of(const en::core::Core& core, const std::string& persona) {
   if (const auto i = core.directory().find(persona)) return core.directory().persona(*i).display_name_fallback;
   return "Someone you know";
+}
+
+// The conversations a keepsake's refs cite (MEM §2.3), each once, in the order cited: "c:<id>" names one, and an
+// "e:<id>" talk line names its own, as the store read it for the card. Any other ref names none.
+std::vector<std::uint64_t> cited_conversations(const std::vector<std::string>& refs,
+                                               const std::vector<std::pair<en::proto::EventId, en::proto::RowId>>& cites) {
+  std::vector<std::uint64_t> out;
+  const auto id_of = [](std::string_view r) -> std::optional<std::int64_t> {
+    std::int64_t v = 0;
+    const auto [p, ec] = std::from_chars(r.data() + 2, r.data() + r.size(), v);
+    if (ec != std::errc() || p != r.data() + r.size() || v <= 0) return std::nullopt;
+    return v;
+  };
+  for (const std::string& r : refs) {
+    if (r.size() < 3 || r[1] != ':') continue;
+    const std::optional<std::int64_t> n = id_of(r);
+    if (!n) continue;
+    std::optional<std::int64_t> conv;
+    if (r[0] == 'c') {
+      conv = *n;
+    } else if (r[0] == 'e') {
+      const auto it = std::lower_bound(cites.begin(), cites.end(), std::pair<en::proto::EventId, en::proto::RowId>{*n, 0},
+                                       [](const auto& a, const auto& b) { return a.first < b.first; });
+      if (it != cites.end() && it->first == *n) conv = it->second;
+    }
+    if (conv && std::find(out.begin(), out.end(), static_cast<std::uint64_t>(*conv)) == out.end()) {
+      out.push_back(static_cast<std::uint64_t>(*conv));
+    }
+  }
+  return out;
 }
 
 std::optional<std::uint64_t> number(const std::vector<en::proto::FactRow>& facts, std::string_view key) {
@@ -101,6 +135,11 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
   m.saw_fall = static_cast<std::uint32_t>(number(c.facts, fact::kSeenPlayerDie).value_or(0));
   m.first_met_pt = number(c.facts, fact::kFirstMetPt);
   m.last_met_pt = number(c.facts, fact::kLastMetPt);
+  // Fell and Away come from the journey's records alone (SP7): a stored death the Tarnished perceived, and `away_pt`
+  // (MEM §2.2), which PersonaAway sets and their next meeting clears.
+  m.fell = c.fell;
+  m.away = std::any_of(c.facts.begin(), c.facts.end(),
+                       [](const en::proto::FactRow& f) { return f.key == fact::kAwayPt && !f.value.empty(); });
   if (c.journal) {
     if (const std::optional<en::core::Journal> j = en::core::journal_of(*c.journal)) {
       m.journal = true;
@@ -121,6 +160,7 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
                                            : name_of(core, k.about);
         out.kept = kept && *kept == i;
         out.pt = static_cast<std::uint64_t>(std::max<std::int64_t>(0, k.since_pt));
+        out.convs = cited_conversations(k.refs, c.cites);
         m.keepsakes.push_back(std::move(out));
       }
     }
@@ -132,6 +172,26 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
 }
 
 }  // namespace
+
+// A stage's Journey lines (S14.3.d; O213; K72), as the persona's content gives them: its line for the player and its
+// title, whether it is the base stage (the first in file order), when its step stands, and its fell line; none for a
+// persona or a stage the content does not hold, or a stage with neither line.
+std::optional<ov::StageLine> stage_line(const en::core::Core& core, std::string_view persona, std::string_view stage) {
+  const auto i = core.directory().find(persona);
+  if (!i) return std::nullopt;
+  const std::vector<en::core::PersonaStage>& stages = core.directory().persona(*i).stages;
+  for (std::size_t n = 0; n < stages.size(); ++n) {
+    const en::core::PersonaStage& st = stages[n];
+    if (st.id != stage) continue;
+    if (st.journey.empty() && st.journey_fell.empty()) return std::nullopt;
+    using On = en::core::PersonaStage::JourneyOn;
+    const ov::StageLine::On on = st.journey_on == On::Seen    ? ov::StageLine::On::Seen
+                                 : st.journey_on == On::Event ? ov::StageLine::On::Event
+                                                              : ov::StageLine::On::Meeting;
+    return ov::StageLine{st.journey_title, st.journey, n == 0, on, st.journey_fell};
+  }
+  return std::nullopt;
+}
 
 void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
@@ -146,6 +206,7 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
         m.facts.revision = m.read + 1;
         m.journeys.clear();
         m.pending.clear();
+        m.graphs.clear();
       }
       m.open = false;
       m.talking = talking;
@@ -158,7 +219,8 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
     }
     m.open = true;
     m.talking = talking;
-    // From the core, each wake: the open journey, whether a forget may go, who is perceived and who is speaking.
+    // From the core, each wake: the open journey, whether a forget may go, who is perceived and who is speaking. Fell
+    // and Away are the store's (member_of), never the session's own view.
     ov::MemoryFacts& f = m.facts;
     const std::uint16_t current = store.journey();
     const bool can = core.can_forget(current);
@@ -174,11 +236,9 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
         const auto p =
             std::find_if(present.begin(), present.end(), [&](const auto& x) { return x.first == mm.persona; });
         const bool here = j.current && p != present.end() && !p->second;
-        const bool fell = mm.fell || (j.current && p != present.end() && p->second);
         const bool speaking = j.current && partner && *partner == mm.persona;
-        if (here != mm.here || fell != mm.fell || speaking != mm.speaking) changed = true;
+        if (here != mm.here || speaking != mm.speaking) changed = true;
         mm.here = here;
-        mm.fell = fell;
         mm.speaking = speaking;
       }
     }
@@ -211,6 +271,7 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
           ask(s, *m, db::PageQuery{W::Conversations, j.journey});
           ask(s, *m, db::PageQuery{W::Memories, j.journey});
           m->journeys[j.journey].journey = j.journey;
+          s.pictures.counted(j.journey, j.pictures);  // the journey's pictures as stored (S14.3.e)
         }
         std::erase_if(m->journeys, [&](const auto& kv) {
           return std::none_of(rows->journeys.begin(), rows->journeys.end(),
@@ -256,6 +317,27 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
         }
         break;
       }
+      case W::Graph: {
+        // Only a journey the file still holds: an answer for one forgotten since is dropped.
+        const auto it = m->journeys.find(q.journey);
+        if (it == m->journeys.end()) break;
+        it->second.moments.clear();
+        for (const en::proto::StoredEvent& e : rows->moments) {
+          if (auto mo = ov::moment_of(static_cast<std::uint64_t>(e.id), static_cast<std::uint64_t>(e.t_play_ms),
+                                      e.kind, e.subject, e.payload, e.seen,
+                                      static_cast<std::uint64_t>(e.conv_id.value_or(0)))) {
+            // Recorded only once its capture ended ok (WHY§1129), so a step names only a key GraceUI took (D370).
+            mo->pictured = std::binary_search(rows->pictured.begin(), rows->pictured.end(), e.id);
+            it->second.moments.push_back(std::move(*mo));
+          }
+        }
+        // A quest step at the first meeting at each stage with a Journey line (S14.3.d); the native talks go.
+        ov::add_quest_steps(it->second.moments, [&core](std::string_view persona, std::string_view stage) {
+          return stage_line(core, persona, stage);
+        });
+        it->second.moments_read = true;
+        break;
+      }
       case W::Backups:
         f.backups = rows->backups;
         f.backup_times.clear();
@@ -271,7 +353,6 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
           for (const ov::MemberFacts& o : old.members) {
             if (o.persona == mm.persona) {
               mm.here = o.here;
-              mm.fell = o.fell;
               mm.speaking = o.speaking;
             }
           }
@@ -299,6 +380,12 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
           if (g_memory != nullptr && g_memory->open) {
             ask(s, *g_memory,
                 db::PageQuery{db::PageQuery::What::Transcript, r.journey, static_cast<en::proto::RowId>(r.conv)});
+          }
+          break;
+        case ov::MemoryRequest::Kind::Graph:
+          if (g_memory != nullptr && g_memory->open) {
+            g_memory->graphs.insert(r.journey);
+            ask(s, *g_memory, db::PageQuery{db::PageQuery::What::Graph, r.journey});
           }
           break;
       }

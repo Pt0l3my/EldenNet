@@ -3,7 +3,8 @@
 # label of the game's (MEM §7.6). Every entry is a lead, `verified = false`, until S6 records it in game with evidence
 # (MEM §6.3): an unverified alias evaluates Unknown whatever its bit says, so it can hide content, never show it
 # (MEM §6.4). `id = 0` is unresolved: never watched, always Unknown. The aliases are the ones v0.2's content uses: the
-# nine world stages (MEM §12.4), the great runes, Tanith's track and the pilot's block (NPC §3.4). A boss's `match`
+# nine world stages (MEM §12.4), the great runes, Tanith's track and the pilot's block (NPC §3.4); and, since O206, the
+# leads that spoiler levels 2 and 3 will read (the last section). A boss's `match`
 # words, which offer `slew:<boss>` to the memory job (MEM §2.5), are its name and the one-word title our own world
 # stages give it, where they give one that is its alone. Our lines tell the castle's, the manor's and the blood rites'
 # fallen apart by place and by deed, with no title (WHY§765), and "lord", which the game gives all three, is no one's.
@@ -244,3 +245,1049 @@ src = ["ER07 §4.2"]
 verified = false
 spoiler = 0
 note = "Purpose unknown; possibly the merchant asleep or away."
+
+# ---- Leads that spoiler levels 2 and 3 will read (O206; asked by the Lore session with sheet B18) ----
+# Written now from research and wiki work, every one a lead until alpha testing verifies it in game (O206, MEM
+# §6.3). `reached.*` is the first-visit flag of a place (ER07 §2.2's 130 to 140, MEM §6.1). The fire giant and the
+# godskins carry no `match`: their names are a kind's, which other fights share, so a memory could not tell them apart.
+
+[[flag]]
+alias = "reached.stormveil"
+id = 130
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 1
+note = "The castle reached: a legacy dungeon's first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.raya_lucaria"
+id = 132
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 1
+note = "The academy reached: a legacy dungeon's first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.volcano_manor"
+id = 134
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 2
+note = "The manor on the volcano reached: a first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.leyndell"
+id = 136
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 2
+note = "The royal capital reached: a first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.leyndell_sewers"
+id = 137
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 2
+note = "The capital's sewers reached: a first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.haligtree"
+id = 138
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 3
+note = "The hidden tree's upper part reached: a first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.farum_azula"
+id = 140
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 3
+note = "The crumbling city reached: by elimination only, SPECULATION."
+
+[[flag]]
+alias = "reached.altus"
+id = 0                                 # unresolved: no lead yet
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 2
+note = "The plateau reached: no lead yet; unresolved, always Unknown."
+
+[[flag]]
+alias = "story.festival_preparing"
+id = 9410
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.4"]
+verified = false
+spoiler = 2
+note = "The festival being prepared (label FACT); what it brackets is LIKELY."
+
+[[flag]]
+alias = "story.festival_on"
+id = 9411
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.4"]
+verified = false
+spoiler = 2
+note = "The festival under way (label FACT); what it brackets is LIKELY."
+
+[[flag]]
+alias = "story.festival_aftermath"
+id = 9412
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.4"]
+verified = false
+spoiler = 2
+note = "The festival's aftermath (label FACT); what it brackets is LIKELY."
+
+[[flag]]
+alias = "story.festival_over"
+id = 9413
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.4"]
+verified = false
+spoiler = 2
+note = "The festival over (label FACT); what it brackets is LIKELY."
+
+[[flag]]
+alias = "story.forge"
+id = 110
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.1", "ER07 §2.5"]
+verified = false
+spoiler = 2
+note = "Labelled for the giants' forge; whether it marks the forge reached or its fire, and its order, are owed to S6."
+
+[[flag]]
+alias = "story.frenzy"
+id = 108
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.1"]
+verified = false
+spoiler = 3
+note = "The frenzied flame received (label FACT); 109, a hidden variant, is left out."
+
+[[flag]]
+alias = "boss.fire_giant"
+id = 9131
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §3", "ER07 §2.5"]
+verified = false
+spoiler = 2
+note = "The fire giant defeated, the gate before the forge: a global kill flag."
+
+[[flag]]
+alias = "boss.malenia"
+id = 9120
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §3"]
+verified = false
+spoiler = 3
+match = ["malenia"]
+note = "The blade of the hidden tree defeated: a global kill flag."
+
+[[flag]]
+alias = "boss.godskin_duo"
+id = 9114
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §3"]
+verified = false
+spoiler = 3
+note = "The two godskins in the crumbling city defeated: a global kill flag."
+
+[[flag]]
+alias = "boss.placidusax"
+id = 9115
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §3"]
+verified = false
+spoiler = 3
+match = ["placidusax"]
+note = "The dragon lord in the crumbling city defeated: a global kill flag."
+
+[[flag]]
+alias = "boss.margit"
+id = 9100
+kind = "outcome"
+ng = "unknown"
+src = ["ER05 §7"]
+verified = false
+spoiler = 1
+note = "The castle's gatekeeper defeated: a global kill flag. The gate of the castle (O207; Lore's e76)."
+
+[[flag]]
+alias = "story.hub_open"
+id = 104
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.1"]
+verified = false
+spoiler = 0
+note = "The hub able to be reached (label FACT); 105 is the hub reached. The gate of the Hold (O207; Lore's e76)."
+
+# ---- The five's blocks (S14.1.c batch 1; NPC §3.6; docs/authoring/lore/tracks.md §2 to §6 and §9) ----
+# Each offset is a research lead (ER04 §4.4, ER07 §4.3 to §4.7), read in game as it is (O209). A step the research
+# gives no number stays at id 0 and is never read, so its stage is never shown in game. `kind = "state"`: a step of the
+# character's own road. A flag's `spoiler` is the level of the stage it opens (tracks.md's tables), so a segment or a
+# tie the stage opens stands at least as high (KN5; WHY§1091).
+
+[[block]]                              # Boc's block (ER07 §4.6)
+alias = "boc"
+base = 3940
+src = ["ER07 §4.6"]
+verified = false
+
+[[block]]                              # Alexander's block: the block itself is a lead (ER07 §4.7)
+alias = "alexander"
+base = 3660
+src = ["ER07 §4.7"]
+verified = false
+
+[[block]]                              # Blaidd's block; +6 to +12 are labels (ER04 §4.4, ER07 §4.5)
+alias = "blaidd"
+base = 3600
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+
+[[block]]                              # Patches' block; +5 to +13 are labels (ER04 §4.4, ER07 §4.4)
+alias = "patches"
+base = 3680
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+
+[[block]]                              # Varré's block (ER07 §4.3)
+alias = "varre"
+base = 3180
+src = ["ER07 §4.3"]
+verified = false
+
+[[flag]]
+alias = "boc.collapsed"
+block = "boc"
+offset = 6
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.6"]
+verified = false
+spoiler = 0
+note = "The seamster lying beaten in the sea cave."
+
+[[flag]]
+alias = "boc.attendant"
+block = "boc"
+offset = 7
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.6"]
+verified = false
+spoiler = 1
+note = "The seamster in the Tarnished's service, beside the places where they rest."
+
+[[flag]]
+alias = "boc.gold_needle"
+id = 0                                 # no lead (tracks.md §9): the golden needle given
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.6"]
+verified = false
+spoiler = 2
+note = "The seamster given the golden needle, and wishing to be made anew."
+
+[[flag]]
+alias = "boc.told_beautiful"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.6"]
+verified = false
+spoiler = 3
+note = "The seamster told he is beautiful as he is."
+
+[[flag]]
+alias = "boc.reborn"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.6"]
+verified = false
+spoiler = 3
+note = "The seamster made anew, sitting silent beside the academy's queen."
+
+[[flag]]
+alias = "alexander.tunnel"
+block = "alexander"
+offset = 6
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.7"]
+verified = false
+spoiler = 1
+note = "The jar freed, waiting by a tunnel on the edge of the rotted east."
+
+[[flag]]
+alias = "alexander.festival"
+block = "alexander"
+offset = 8
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.7"]
+verified = false
+spoiler = 2
+note = "The jar at the red castle for the festival of combat."
+
+[[flag]]
+alias = "alexander.stuck_again"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.7"]
+verified = false
+spoiler = 2
+note = "The jar stuck fast a second time, in the lake country."
+
+[[flag]]
+alias = "alexander.lava"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.7"]
+verified = false
+spoiler = 2
+note = "The jar hardening itself in the burning mountain's molten rock."
+
+[[flag]]
+alias = "alexander.duel"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.7"]
+verified = false
+spoiler = 3
+note = "The jar in the falling city, asking the Tarnished for a last duel."
+
+[[flag]]
+alias = "blaidd.darriwil"
+block = "blaidd"
+offset = 6
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 1
+note = "The half-wolf's quarry in the gaol dealt with."
+
+[[flag]]
+alias = "blaidd.sworn"
+block = "blaidd"
+offset = 7
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 2
+note = "The half-wolf in his lady's service, the Tarnished with him."
+
+[[flag]]
+alias = "blaidd.searching"
+block = "blaidd"
+offset = 8
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 2
+note = "The half-wolf searching under the earth on his lady's errand."
+
+[[flag]]
+alias = "blaidd.festival_wait"
+block = "blaidd"
+offset = 9
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 2
+note = "The half-wolf waiting to join the festival of combat."
+
+[[flag]]
+alias = "blaidd.after_star"
+block = "blaidd"
+offset = 10
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 2
+note = "The half-wolf after the star's fall, his lady's way open."
+
+[[flag]]
+alias = "blaidd.imprisoned"
+block = "blaidd"
+offset = 11
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 3
+note = "The half-wolf shut in a stone gaol by his old comrade."
+
+[[flag]]
+alias = "blaidd.mad"
+block = "blaidd"
+offset = 12
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.5"]
+verified = false
+spoiler = 3
+note = "The half-wolf turned, at his lady's door."
+
+[[flag]]
+alias = "patches.lake"
+block = "patches"
+offset = 7
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+spoiler = 1
+note = "The thief met again, keeping shop on an isle in the lake."
+
+[[flag]]
+alias = "patches.after_kick"
+block = "patches"
+offset = 13
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "After the thief's kick from the cliff. +8, the kick laid, opens nothing: a trap is never told before it is sprung."
+
+[[flag]]
+alias = "patches.manor"
+block = "patches"
+offset = 9
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "The thief met again in the manor, the Tarnished its guest too."
+
+[[flag]]
+alias = "patches.contract"
+id = 0                                 # no label names it (tracks.md §9): the contract he passes on
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "The thief passing the Tarnished a contract of his own."
+
+[[flag]]
+alias = "patches.wounded"
+block = "patches"
+offset = 10                            # its label: a gift to carry to the manor's lady; the wiki's castle errand
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "The thief lying hurt in a castle on the plateau, a keepsake for the manor's lady."
+
+[[flag]]
+alias = "patches.ambush_again"
+block = "patches"
+offset = 11                            # its label: met again as a highwayman; the wiki's ambush in his first cave
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "The thief back in his first cave, coming at the Tarnished as its master again."
+
+[[flag]]
+alias = "patches.last_shop"
+block = "patches"
+offset = 12
+kind = "state"
+ng = "unknown"
+src = ["ER04 §4.4", "ER07 §4.4"]
+verified = false
+spoiler = 2
+note = "The thief's last shop, in his first cave."
+
+[[flag]]
+alias = "varre.stormveil"
+block = "varre"
+offset = 6
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 1
+note = "The surgeon's newcomer back from the cliff-top castle."
+
+[[flag]]
+alias = "varre.roundtable"
+block = "varre"
+offset = 7
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 1
+note = "The surgeon's newcomer taken in at the hold."
+
+[[flag]]
+alias = "varre.audience"
+block = "varre"
+offset = 8
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 2
+note = "The surgeon met at the church of roses."
+
+[[flag]]
+alias = "varre.invasions"
+block = "varre"
+offset = 9
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 2
+note = "The surgeon's trials: invading others' worlds."
+
+[[flag]]
+alias = "varre.last_trial"
+block = "varre"
+offset = 10
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 2
+note = "The surgeon's last trial: the white cloth."
+
+[[flag]]
+alias = "varre.great_rune"
+block = "varre"
+offset = 11                            # which flag drives it is SPECULATION (NPC §3.6)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 1
+note = "The surgeon's newcomer now bearing a great rune."
+
+[[flag]]
+alias = "varre.knighted"
+id = 0                                 # no lead (tracks.md §9)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 2
+note = "The Tarnished made a knight of the surgeon's lord."
+
+[[flag]]
+alias = "varre.maze_fight"
+block = "varre"
+offset = 12                            # its place is SPECULATION (NPC §3.6)
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 3
+note = "The surgeon's last fight, on his lord's own ground."
+
+[[flag]]
+alias = "varre.maze_beaten"
+block = "varre"
+offset = 13
+kind = "state"
+ng = "unknown"
+src = ["ER07 §4.3"]
+verified = false
+spoiler = 3
+note = "The surgeon beaten on his lord's own ground."
+
+# ---- The road of the dead (S14.1.c's second batch; docs/authoring/lore/tracks.md §10, §20 and §21) ----
+# No research gives these steps a number, so each is at id 0 and never read in game (O209) until research or alpha
+# play gives one. The sorcerer's move to the hold needs none: the castle lord's fall opens it (tracks.md §10).
+
+[[flag]]
+alias = "rogier.mark_sought"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The sorcerer asking for the assassins' mark."
+
+[[flag]]
+alias = "rogier.named"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The sorcerer naming who stood behind the assassins."
+
+[[flag]]
+alias = "rogier.counsel"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The sorcerer advising service after the witch's refusal."
+
+[[flag]]
+alias = "rogier.sleeping"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 3
+note = "The sorcerer sinking into his last sleep."
+
+[[flag]]
+alias = "d.deathroot_shown"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 1
+note = "The hunter of the dead shown the root of death."
+
+[[flag]]
+alias = "fia.clue"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The companion handing over a map to the mark."
+
+[[flag]]
+alias = "fia.dagger_given"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The companion handing over a worn blade to return."
+
+[[flag]]
+alias = "fia.left_hold"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 2
+note = "The companion gone from the hold after the killing: her farewell once the dagger is given, not the hunter's death alone, which comes either way (P12)."
+
+[[flag]]
+alias = "fia.at_roots"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 3
+note = "The companion down among the roots by the prince."
+
+[[flag]]
+alias = "fia.asleep"
+id = 0                                 # no lead (tracks.md §10)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §10"]
+verified = false
+spoiler = 3
+note = "The companion asleep by the prince."
+
+# ---- The Hold's people (S14.1.c's third batch; docs/authoring/lore/tracks.md §11 and §20) ----
+# No research gives these steps a number, so each is at id 0 and never read in game (O209) until research or alpha
+# play gives one. The world's own stages and the Great Runes open the rest (tracks.md §11).
+
+[[flag]]
+alias = "roderika.in_hold"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 1
+note = "The grieving noblewoman come to the hold."
+
+[[flag]]
+alias = "roderika.tuner"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 1
+note = "The noblewoman taught her trade by the hold's smith."
+
+[[flag]]
+alias = "nepheli.at_village"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 1
+note = "The warrior at the foot of the ruined village's bridge."
+
+[[flag]]
+alias = "nepheli.heartsick"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The warrior downcast in the hold's lower rooms."
+
+[[flag]]
+alias = "nepheli.restored"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The warrior given a hawk king's ashes."
+
+[[flag]]
+alias = "nepheli.lord"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 3
+note = "The warrior seated as the storm castle's lord."
+
+[[flag]]
+alias = "gideon.ambush_done"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The hold's leader after his servant's attack."
+
+[[flag]]
+alias = "gideon.cast_out"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The hold's leader after his ward's telling."
+
+[[flag]]
+alias = "corhyn.left_hold"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The cleric gone from the hold to the plateau."
+
+[[flag]]
+alias = "corhyn.found_master"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The cleric beside the silent scholar."
+
+[[flag]]
+alias = "corhyn.in_capital"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The cleric with the scholar in the capital."
+
+[[flag]]
+alias = "corhyn.riddle_answered"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The cleric after the scholar's riddle is solved."
+
+[[flag]]
+alias = "corhyn.in_snow"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 3
+note = "The cleric with the scholar in the snow."
+
+[[flag]]
+alias = "gostoc.key_taken"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The gatekeeper once the key is taken from his dark room."
+
+[[flag]]
+alias = "gostoc.in_court"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 3
+note = "The gatekeeper serving at the storm castle's new court."
+
+[[flag]]
+alias = "kenneth.fort_retaken"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The claimant told that the knight in his fort is beaten."
+
+[[flag]]
+alias = "kenneth.at_fort"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The claimant back in his fort."
+
+[[flag]]
+alias = "kenneth.in_court"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 3
+note = "The claimant behind the new lord's seat at the storm castle."
+
+[[flag]]
+alias = "irina.letter_taken"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 0
+note = "The blind daughter's letter taken to carry."
+
+[[flag]]
+alias = "edgar.letter_read"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 0
+note = "The castellan given his daughter's letter."
+
+[[flag]]
+alias = "edgar.released"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The castellan freed once the castle's beast is dead."
+
+[[flag]]
+alias = "edgar.at_body"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The castellan by his daughter's body."
+
+[[flag]]
+alias = "hyetta.first_fruit"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The blind traveller given her first fruit."
+
+[[flag]]
+alias = "hyetta.told"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The blind traveller told what the fruit is."
+
+[[flag]]
+alias = "hyetta.at_bellum"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The blind traveller at the church in the lake country's north."
+
+[[flag]]
+alias = "hyetta.at_door"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 3
+note = "The blind traveller before the door beneath the capital."
+
+[[flag]]
+alias = "hyetta.maiden"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 3
+note = "The blind traveller once the flame is taken."
+
+[[flag]]
+alias = "sellen.first_master_told"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 2
+note = "The exiled sorceress told that the first of her old masters is found."
+
+[[flag]]
+alias = "sellen.at_body"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 2
+note = "The exiled sorceress asking the Tarnished to come to her true body."
+
+[[flag]]
+alias = "sellen.stone_given"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 2
+note = "The exiled sorceress's glintstone in the Tarnished's keeping."
+
+[[flag]]
+alias = "sellen.in_puppet"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 2
+note = "The exiled sorceress living again in a puppet's body."
+
+[[flag]]
+alias = "sellen.took_academy"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 2
+note = "The exiled sorceress in the academy's library, its hunter dead."
+
+[[flag]]
+alias = "sellen.changed"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 3
+note = "The exiled sorceress changed once her reaching went wrong."
+
+[[flag]]
+alias = "thops.key_given"
+id = 0                                 # no lead (tracks.md §13)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §13"]
+verified = false
+spoiler = 1
+note = "The shut-out scholar given a key to the academy."

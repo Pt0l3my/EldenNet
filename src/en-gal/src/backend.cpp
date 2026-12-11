@@ -261,6 +261,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   out.player.reset();
   out.place.reset();
   out.clock.reset();
+  out.camera.reset();
   out.boss = proto::Boss{};
   out.chars.clear();
   out.flags.reset();
@@ -597,7 +598,7 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   return true;
 }
 
-void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot&) {
+void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot& out) {
   cam_ok_ = false;
   const auto cam = item_object(gt, Group::Camera, Item::Camera);
   if (!cam) return;
@@ -625,6 +626,7 @@ void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot&) {
     return;
   }
   cam_ok_ = true;
+  out.camera = proto::CameraView{cam_, cam_fov_, cam_aspect_};  // the journey's pictures' crop (S14.3.e)
   if (book_.state(Group::Camera) == proto::GroupState::Untested) book_.set_ok(Group::Camera);
 }
 

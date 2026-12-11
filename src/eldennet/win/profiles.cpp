@@ -114,6 +114,8 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     ov::ProfileRow r;
     r.key = std::string(kPersonaKey) + p.id;
     r.name = p.display_name_fallback;
+    r.title = p.title;
+    r.what_they_are = string_at(p.record, {"public", "what_they_are"});
     r.role = string_at(p.record, {"public", "role"});
     r.summary = string_at(p.record, {"public", "summary"});
     if (const auto it = p.record.find("subjects"); it != p.record.end() && it->is_array()) {
@@ -124,6 +126,7 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     r.register_id = string_at(p.record, {"register"});
     r.reply_words_max = p.record.value("reply_words_max", 40);
     r.news = string_at(p.record, {"awareness", "news"});
+    r.boss = index != nullptr && index->boss;  // the "Boss" tag (D67); the name stays the first-meeting one (SP3)
     if (const ec::ContentFile* f = file_at(st, ec::layer_path(p.id)); f != nullptr) {
       std::vector<ec::LayerFinding> read;
       const auto layer = ec::read_layer(*f, read);

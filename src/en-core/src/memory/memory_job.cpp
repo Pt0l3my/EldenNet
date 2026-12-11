@@ -47,6 +47,33 @@ std::string payload_text(const proto::StoredEvent& e, const char* key) {
   return p[key].get<std::string>();
 }
 
+std::vector<std::string> payload_strings(const proto::StoredEvent& e, const char* key) {
+  std::vector<std::string> out;
+  const json p = json::parse(e.payload, nullptr, false);
+  if (!p.is_object() || !p.contains(key) || !p[key].is_array()) return out;
+  for (const json& s : p[key]) {
+    if (s.is_string()) out.push_back(s.get<std::string>());
+  }
+  return out;
+}
+
+void add_unique(std::vector<std::string>& to, const std::vector<std::string>& from) {
+  for (const std::string& s : from) {
+    if (std::find(to.begin(), to.end(), s) == to.end()) to.push_back(s);
+  }
+}
+
+// What a line takes from one event of its evidence (MEM §2.3): its subject and object as actors, the keeper and
+// `mute` left out; its place when it is the newest so far; and, for a talk line, the keys its turn resolved.
+void take_event(JobLine& l, const proto::StoredEvent& e, const std::string& self, bool talk) {
+  for (const std::string* a : {&e.subject, &e.object}) {
+    if (a->empty() || *a == self || *a == "mute") continue;
+    if (std::find(l.actors.begin(), l.actors.end(), *a) == l.actors.end()) l.actors.push_back(*a);
+  }
+  if (e.place_id) l.place = e.place_id;  // the evidence comes in event order: the last is the newest
+  if (talk) add_unique(l.keys, payload_strings(e, "keys"));
+}
+
 std::string name_of_actor(const std::string& key, const InputCtx& ctx) {
   (void)ctx;
   if (key.rfind("persona:", 0) == 0) return "someone you know";  // another persona's runtime name: not in the store
@@ -116,6 +143,7 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
   }
   // Talk: this persona's conversations' committed lines, in order. Notes: the rest, as MEM §2.6 renders them.
   std::vector<JobLine> talk;
+  std::vector<proto::RowId> talk_conv;  // each talk line's conversation
   struct Note {
     JobLine line;
     proto::Pt pt = 0;
@@ -138,7 +166,10 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
       l.who = l.player ? "The Tarnished" : in.name;
       l.text = *e.text;
       l.event = e.id;
+      l.ref = "e:" + std::to_string(e.id);
+      take_event(l, e, self, true);
       talk.push_back(std::move(l));
+      talk_conv.push_back(*e.conv_id);
       continue;
     }
     if (speech && how == proto::How::Overheard && e.text && e.conv_id) {
@@ -148,7 +179,9 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
         n.line.overheard = true;
         n.line.text = "You overheard the Tarnished speaking with someone:";
         n.line.event = e.id;
+        n.line.ref = "e:" + std::to_string(e.id);
       }
+      take_event(n.line, e, self, true);
       n.line.player = n.line.player || e.kind == "PlayerSaid";
       const auto count = static_cast<std::size_t>(std::count(n.line.text.begin(), n.line.text.end(), '"')) / 2;
       if (count < kOverheardMax) {
@@ -161,7 +194,14 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
     n.pt = e.t_play_ms;
     n.line.kind = JobLine::Kind::Note;
     n.line.event = e.id;
+    n.line.ref = "e:" + std::to_string(e.id);
     n.line.seen = how == proto::How::Direct || how == proto::How::Witnessed;
+    // MEM §2.3 `type`: a saw-death or saw-fall note makes a death, a fought or saw-victory note a fight, a struck or
+    // saw-attack note a deed; a native talk stays talk.
+    n.line.type = e.kind == "PersonaAttacked"                           ? "deed"
+                  : e.kind == "FoughtBeside" || e.kind == "BossFightEnded" ? "fight"
+                  : e.kind == "PersonaDied" || e.kind == "PlayerDied"      ? "death"
+                                                                           : "talk";
     if (e.kind == "PersonaAttacked") {
       n.line.text = e.subject == self ? "The Tarnished struck you."
                                       : "You saw the Tarnished strike " + name_of_actor(e.subject, ctx) + ".";
@@ -183,7 +223,20 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
     } else {
       continue;
     }
+    take_event(n.line, e, self, false);
+    if (ctx.event_keys) add_unique(n.line.keys, ctx.event_keys(e));
     notes.push_back(std::move(n));
+  }
+  // A turn's keys are stored with its reply, since the Tarnished's line is committed before its prompt renders: the
+  // Tarnished's line takes those of the reply that answered it, in the same conversation.
+  for (std::size_t i = 0; i < talk.size(); ++i) {
+    if (!talk[i].player || !talk[i].keys.empty()) continue;
+    for (std::size_t j = i + 1; j < talk.size() && !talk[j].player && talk_conv[j] == talk_conv[i]; ++j) {
+      if (!talk[j].keys.empty()) {
+        talk[i].keys = talk[j].keys;
+        break;
+      }
+    }
   }
   for (auto& [conv, n] : overheard) notes.push_back(std::move(n));
   // Notes: at most 10, newest first.
@@ -215,6 +268,7 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
         if (sh.empty()) continue;
         l.world = true;
         l.text = std::string("(") + certainty_word(e.value("certainty", std::string("rumour"))) + ") " + sh;
+        l.ref = "i:" + e["item"].get<std::string>();
       } else if (e.contains("unit") && e["unit"].is_string()) {
         // A knowledge unit shown in block 7 (MEM §5.5; proposal 0006 §5): its text from the content, by id and version.
         const std::string text = ctx.knowledge != nullptr
@@ -222,12 +276,15 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
                                      : std::string();
         if (text.empty()) continue;
         l.text = std::string("(") + certainty_word(e.value("certainty", std::string("rumour"))) + ") " + text;
+        l.ref = "u:" + e["unit"].get<std::string>();
       } else if (e.contains("line") && e["line"].is_string()) {
         l.just_now = true;
         l.text = e["line"].get<std::string>();
+        l.ref = "c:" + std::to_string(c.id);
       } else {
         continue;
       }
+      if (ctx.context_keys && !l.just_now) l.keys = ctx.context_keys(r.job.persona, l.ref);
       const bool dup =
           std::any_of(in.context.begin(), in.context.end(), [&](const JobLine& x) { return x.text == l.text; });
       if (!dup) in.context.push_back(std::move(l));
@@ -288,6 +345,7 @@ proto::Expected<std::vector<proto::Message>, std::string> memory_messages(std::s
                            {"weight", w},
                            {"about", k.about},
                            {"protected", prot && *prot == i},
+                           {"emotion", k.emotion},
                            {"text", k.text}});
     }
   }
@@ -337,16 +395,24 @@ proto::Expected<std::vector<proto::Message>, std::string> memory_messages(std::s
 
 json memory_schema() {
   const json id = {{"type", json::array({"string", "null"})}, {"pattern", "^k[0-9]{1,4}$"}};
+  json emotions = json::array(), tags = json::array();
+  for (const std::string_view e : kKeepsakeEmotions) emotions.push_back(std::string(e));
+  for (const std::string_view t : kKeepsakeTags) tags.push_back(std::string(t));
+  // MEM §2.3: the model picks the feeling and at most two tags from closed lists; code sets type, actors, place and
+  // keys from what `refs` cites, so none of them is asked.
   const json keepsake = {
       {"type", "object"},
       {"additionalProperties", false},
-      {"required", json::array({"id", "text", "basis", "weight", "about", "refs", "check_key"})},
+      {"required",
+       json::array({"id", "text", "basis", "weight", "about", "emotion", "tags", "refs", "check_key"})},
       {"properties",
        {{"id", id},
         {"text", {{"type", "string"}, {"maxLength", 200}}},
         {"basis", {{"enum", json::array({"said", "seen"})}}},
         {"weight", {{"type", "number"}, {"minimum", 0}, {"maximum", 1}}},
         {"about", {{"enum", json::array({"tarnished", "self", "world"})}}},
+        {"emotion", {{"enum", emotions}}},
+        {"tags", {{"type", "array"}, {"maxItems", kKeepsakeTagsMax}, {"items", {{"enum", tags}}}}},
         {"refs",
          {{"type", "array"}, {"maxItems", 4}, {"items", {{"type", "string"}, {"pattern", "^[LNC][0-9]{1,3}$"}}}}},
         {"check_key", {{"type", json::array({"string", "null"})}, {"maxLength", 32}}}}}};

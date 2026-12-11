@@ -111,6 +111,32 @@ class Api {
   GraceUiStatus hide_panel(GraceUiConsumer consumer, std::uint64_t panel) const noexcept {
     return GRACEUI_API1_COVERS(table_, hide_panel) ? table_->hide_panel(consumer, panel) : GRACEUI_NOT_YET;
   }
+  // ABI 1.15 (D350): the panel moved or resized in place, its layer and flags its own; GRACEUI_NOT_YET before it.
+  GraceUiStatus set_panel_bounds(GraceUiConsumer consumer, std::uint64_t panel,
+                                 const GraceUiPanelDesc& bounds) const noexcept {
+    if (!GRACEUI_API1_COVERS(table_, set_panel_bounds) || !has_cap(GRACEUI_CAP_PANEL_BOUNDS)) {
+      return GRACEUI_NOT_YET;
+    }
+    return table_->set_panel_bounds(consumer, panel, &bounds);
+  }
+  // ABI 1.16 (G46): a window in GraceUI's desktop, made closed, and opened with the keyboard and the pad, answered at
+  // once as request_input is; GRACEUI_NOT_YET before it. hide_panel closes one, set_panel_bounds resizes it.
+  GraceUiStatus create_window(GraceUiConsumer consumer, const GraceUiWindowDesc& window,
+                              std::uint64_t& id) const noexcept {
+    if (!GRACEUI_API1_COVERS(table_, create_window) || !has_cap(GRACEUI_CAP_WINDOWS)) {
+      return GRACEUI_NOT_YET;
+    }
+    return table_->create_window(consumer, &window, &id);
+  }
+  GraceUiStatus open_window(GraceUiConsumer consumer, std::uint64_t window,
+                            GraceUiInputAnswer& answer) const noexcept {
+    answer = GraceUiInputAnswer{};
+    answer.size = sizeof answer;
+    if (!GRACEUI_API1_COVERS(table_, open_window) || !has_cap(GRACEUI_CAP_WINDOWS)) {
+      return GRACEUI_NOT_YET;
+    }
+    return table_->open_window(consumer, window, &answer);
+  }
 
   // ---- Input (D77) and the world-state providers (D78).
   GraceUiStatus request_input(GraceUiConsumer consumer, const GraceUiInputRequest& request,
@@ -147,6 +173,27 @@ class Api {
     in.action_length = action.size();
     in.name = name.data();
     in.name_length = name.size();
+    return table_->register_hotkey(consumer, &in, &id);
+  }
+  // A page key (ABI 1.13, D306; has_cap(GRACEUI_CAP_PAGE_KEYS)): a hotkey whose press opens GraceUI's menu on `page` of
+  // the mod's own space, with no event; pressed again on that page, the menu closes and the press reaches the game.
+  // Keyboard only. A GraceUI before 1.13 takes it as an ordinary hotkey, so check the cap first.
+  GraceUiStatus register_page_key(GraceUiConsumer consumer, std::string_view action, std::string_view name,
+                                  std::uint32_t key, std::uint32_t modifiers, std::string_view page,
+                                  std::uint32_t& id) const noexcept {
+    if (!GRACEUI_API1_COVERS(table_, register_hotkey)) {
+      return GRACEUI_NOT_YET;
+    }
+    GraceUiHotkeyDesc in{};
+    in.size = sizeof in;
+    in.key = key;
+    in.modifiers = modifiers;
+    in.action = action.data();
+    in.action_length = action.size();
+    in.name = name.data();
+    in.name_length = name.size();
+    in.opens = page.data();
+    in.opens_length = page.size();
     return table_->register_hotkey(consumer, &in, &id);
   }
   // The mod's next event: GRACEUI_OK with one, its kind GRACEUI_EVENT_NONE once nothing is waiting. Never waits.
@@ -209,6 +256,20 @@ class Api {
     return GRACEUI_API1_COVERS(table_, answer) && has_cap(GRACEUI_CAP_PAGES)
                ? table_->answer(consumer, reply, frame.data(), frame.size())
                : GRACEUI_NOT_YET;
+  }
+  // The answer to a GRACEUI_EVENT_TILE whose event gave `reply` (ABI 1.12, D298): `status` GRACEUI_TILE_*, and with
+  // GRACEUI_TILE_BYTES the tile's bytes, its kind's length; with none or stale, no bytes.
+  GraceUiStatus answer_tile(GraceUiConsumer consumer, std::uint64_t reply, std::uint32_t status,
+                            const std::uint8_t* bytes = nullptr, std::uint64_t length = 0) const noexcept {
+    if (!GRACEUI_API1_COVERS(table_, answer_tile) || !has_cap(GRACEUI_CAP_TILES)) {
+      return GRACEUI_NOT_YET;
+    }
+    GraceUiTile in{};
+    in.size = sizeof in;
+    in.status = status;
+    in.bytes = bytes;
+    in.length = length;
+    return table_->answer_tile(consumer, reply, &in);
   }
 
  private:

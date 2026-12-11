@@ -329,6 +329,7 @@ class RequestRun {
 ChatResult RequestRun::run() {
   started_ = c_.clock->now();
   if (request_.messages.empty()) throw std::invalid_argument("a chat request needs at least one message");
+  if (const std::string problem = picture_problem(request_); !problem.empty()) throw std::invalid_argument(problem);
   if (!c_.gate_open.load()) return early(ErrorClass::GateClosed, "the offline gate is closed: nothing is sent");
   if (stop_.stop_requested()) return early(ErrorClass::Cancelled, "cancelled before it was sent");
   if (!c_.acquire_slot(slot_name_, slot_->budget.concurrency)) {
@@ -471,7 +472,8 @@ ErrorClass RequestRun::start(Pick pick, BodyMode mode, bool backup, std::string&
   in.stop = &request_.stop;  // build_chat_body sends them in a full body only
   in.mode = mode;
   in.minimal_effort = a.minimal_effort;
-  const HttpRequest http = build_chat_request(*a.provider, build_chat_body(in));
+  const json body = build_chat_body(in);
+  const HttpRequest http = build_chat_request(*a.provider, body);
 
   const bool local = a.provider->kind == ProviderKind::Local;
   a.first_token_budget = local ? slot_->budget.first_token_local : slot_->budget.first_token;
@@ -493,7 +495,9 @@ ErrorClass RequestRun::start(Pick pick, BodyMode mode, bool backup, std::string&
                                a.provider->id + " / " + a.model);
   attempts_.push_back(std::move(live));
   if (observer_ != nullptr) {
-    observer_->on_body(a.info, result_.attempts[a.info], http.body);
+    const bool pictured = std::any_of(request_.messages.begin(), request_.messages.end(),
+                                      [](const Message& m) { return m.has_picture(); });
+    observer_->on_body(a.info, result_.attempts[a.info], pictured ? body_shown(body) : http.body);
     observer_->on_attempt(result_.attempts[a.info]);
   }
   return ErrorClass::None;

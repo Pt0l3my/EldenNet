@@ -256,6 +256,11 @@ void read(const json& j, const At& at, Clock& out) {
   if (out.m > 59) fail(At{&at, "m", 0}, "is out of range");
 }
 
+void read(const json& j, const At& at, CameraView& out) {
+  out = CameraView{};
+  Fields(j, at)("view", out.view)("fov_rad", out.fov_rad)("aspect", out.aspect).done();
+}
+
 void read(const json& j, const At& at, BossBar& out) {
   out = BossBar{};
   Fields(j, at)("handle", out.handle)("name_id", out.name_id)("damage_taken", out.damage_taken).done();
@@ -303,7 +308,7 @@ void read(const json& j, const At& at, WorldSnapshot& out) {
   out = WorldSnapshot{};
   Fields(j, at)("seq", out.seq)("mono_ms", out.mono_ms)("gap", out.gap)("build", out.build)("health", out.health)(
       "session", out.session)("life", out.life)("ui", out.ui)("player", out.player)("place", out.place)(
-      "clock", out.clock)("boss", out.boss)("chars", out.chars)("flags", out.flags)("new_text", out.new_text)(
+      "clock", out.clock)("camera", out.camera)("boss", out.boss)("chars", out.chars)("flags", out.flags)("new_text", out.new_text)(
       "new_params", out.new_params)
       .done();
 }
@@ -593,6 +598,11 @@ void from_json(const json& j, Place& v) { detail::read_root(j, "Place", v); }
 void to_json(json& j, const Clock& v) { j = {{"h", v.h}, {"m", v.m}}; }
 void from_json(const json& j, Clock& v) { detail::read_root(j, "Clock", v); }
 
+void to_json(json& j, const CameraView& v) {
+  j = {{"view", numbers(v.view)}, {"fov_rad", number(v.fov_rad)}, {"aspect", number(v.aspect)}};
+}
+void from_json(const json& j, CameraView& v) { detail::read_root(j, "CameraView", v); }
+
 void to_json(json& j, const BossBar& v) {
   j = {{"handle", json(v.handle)}, {"name_id", v.name_id}, {"damage_taken", v.damage_taken}};
 }
@@ -653,6 +663,7 @@ void to_json(json& j, const WorldSnapshot& v) {
        {"player", or_null(v.player)},
        {"place", or_null(v.place)},
        {"clock", or_null(v.clock)},
+       {"camera", or_null(v.camera)},
        {"boss", json(v.boss)},
        {"chars", list(v.chars)},
        {"flags", or_null(v.flags)},

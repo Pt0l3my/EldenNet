@@ -4,7 +4,10 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <functional>
+#include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "en/core/content.hpp"
@@ -79,7 +82,7 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
-  REQUIRE(pack->rows.size() == 2);
+  REQUIRE(pack->rows.size() == 35);  // Kalé, thirty-three unbound drafts (S14.1.b) and the test persona
   const PersonaRow* keeper = pack->row("lantern_keeper");
   REQUIRE(keeper != nullptr);
   CHECK(keeper->test_only);
@@ -97,6 +100,8 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   const Persona* p = pack->persona("lantern_keeper");
   REQUIRE(p != nullptr);
   CHECK(p->display_name_fallback == "Lantern-Keeper");
+  CHECK(p->title.empty());  // neither the test persona nor the pilot has a title (O196)
+  CHECK(pack->persona("kale")->title.empty());
   CHECK(p->reg == Register::Formal);
   CHECK(p->reply_words_max == 30);
   CHECK(p->openers == std::vector<std::string>{"Hm."});
@@ -110,6 +115,234 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   CHECK(p->chat_at(0) == ChatMode::Allowed);
   CHECK(p->forbid_at(0) == std::vector<std::string>{"what lies at the end of the road"});
   CHECK(pack->hash != 0);
+}
+
+TEST_CASE("Boc, an unbound draft (S14.1.b): his persona loads with the shipped content, with no row to bind him") {
+  const auto files = builtin_content();
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const PersonaRow* row = pack->row("boc");
+  REQUIRE(row != nullptr);
+  CHECK(row->enabled);
+  CHECK_FALSE(row->test_only);
+  CHECK(row->npc_params.empty());  // his rows bind after S1's capture
+  CHECK(row->entity_ids.empty());
+  REQUIRE(row->flag_block.has_value());  // his block came with his stage track (S14.1.c), a lead
+  CHECK(row->flag_block->alias == "boc");
+  CHECK(row->flag_block->base == 3940);
+  CHECK_FALSE(row->flag_block->verified);
+  const Persona* boc = pack->persona("boc");
+  REQUIRE(boc != nullptr);
+  CHECK(boc->display_name_fallback == "Boc");
+  CHECK(boc->title == "the Seamster");  // O196: his title, kept apart from his name
+  CHECK(boc->reg == Register::Colloquial);
+  // His track (S14.1.c): the base stage, then the beating, his service and the three later steps.
+  REQUIRE(boc->stages.size() == 6);
+  CHECK(boc->stages[0].when == "true");
+  CHECK(boc->state_at(0) == Conscious::Awake);
+  std::vector<std::string> ids;
+  for (const PersonaStage& st : boc->stages) ids.push_back(st.id);
+  CHECK(ids == std::vector<std::string>{"hiding", "collapsed", "attendant", "gold_needle", "told_beautiful", "reborn"});
+  CHECK(boc->state_at(1) == Conscious::Unknown);  // whether he can talk in the cave is owed (NPC §3.6)
+  CHECK(boc->state_at(2) == Conscious::Awake);    // and his service sets it again
+  for (std::size_t i = 1; i < boc->stages.size(); ++i) CHECK_MESSAGE(boc->stages[i].shows, boc->stages[i].id);
+  // The title reaches the record the renderer reads; the name never does (the game's, or the fallback, is passed).
+  const nlohmann::json r = boc->resolved(0);
+  CHECK(r["title"] == "the Seamster");
+  CHECK_FALSE(r.contains("display_name_fallback"));
+}
+
+TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags on every persona") {
+  const auto files = builtin_content();
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  for (const char* id : {"alexander", "blaidd", "patches", "varre", "yura", "roderika", "gostoc", "rogier",
+                         "nepheli_loux", "kenneth_haight", "bernahl", "irina", "edgar", "melina", "ranni", "d",
+                         "sellen", "fia", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
+    CAPTURE(id);
+    const PersonaRow* row = pack->row(id);
+    REQUIRE(row != nullptr);
+    CHECK(row->enabled);
+    CHECK_FALSE(row->test_only);
+    CHECK(row->npc_params.empty());  // their rows bind after S1's capture
+    const Persona* p = pack->persona(id);
+    REQUIRE(p != nullptr);
+    REQUIRE(!p->stages.empty());
+    CHECK(p->stages[0].when == "true");
+    // P2's four have their tracks and flag blocks since S14.1.c's first batch; the road of the dead and the Hold's
+    // four their tracks since the second, the castle and the headland's four since the third, and the sorceress since
+    // the fourth, with no block (every step a lead at id 0, or a world stage, a rune count or a region reached); the
+    // others wait for theirs.
+    const std::string_view v(id);
+    const bool blocked = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
+    const bool tracked = blocked || v == "rogier" || v == "d" || v == "fia" || v == "roderika" || v == "nepheli_loux" ||
+                         v == "gideon_ofnir" || v == "corhyn" || v == "gostoc" || v == "kenneth_haight" ||
+                         v == "irina" || v == "edgar" || v == "sellen";
+    CHECK(row->flag_block.has_value() == blocked);
+    CHECK((p->stages.size() > 1) == tracked);
+  }
+  // Their tracks, in file order (NPC §3.6, as tracks.md §9 corrects it).
+  const auto ids = [&](const char* id) {
+    std::vector<std::string> out;
+    for (const PersonaStage& st : pack->persona(id)->stages) out.push_back(st.id);
+    return out;
+  };
+  CHECK(ids("alexander") == std::vector<std::string>{"stuck", "tunnel", "after_fall", "festival", "after_festival",
+                                                      "stuck_again", "lava", "duel"});
+  CHECK(ids("blaidd") == std::vector<std::string>{"mistwood", "after_darriwil", "sworn", "searching",
+                                                   "awaiting_festival", "general_fallen", "after_star", "imprisoned", "mad"});
+  CHECK(ids("patches") == std::vector<std::string>{"cave", "lake", "cliff_kick", "manor_reunion", "manor_gift", "wounded",
+                                                    "last_shop"});
+  CHECK(ids("varre") == std::vector<std::string>{"first_step", "after_stormveil", "roundtable", "after_rune", "rose_church",
+                                                  "trials", "last_trial", "knighted", "maze_fight", "maze_beaten"});
+  // The road of the dead (tracks.md §10, with §21's `named` and `counsel`).
+  CHECK(ids("rogier") == std::vector<std::string>{"in_the_chapel", "hold", "mark_sought", "named", "counsel", "sleeping"});
+  CHECK(ids("d") == std::vector<std::string>{"by_the_village", "hold"});
+  CHECK(ids("fia") == std::vector<std::string>{"at_the_hold", "clue", "dagger_given", "farewell", "at_the_roots", "asleep"});
+  // The Hold's four (tracks.md §11).
+  CHECK(ids("roderika") == std::vector<std::string>{"in_the_shack", "hold_idle", "tuner", "tree_burning", "failing_hold"});
+  CHECK(ids("nepheli_loux") == std::vector<std::string>{"in_the_castle", "hold_after_castle", "village", "heartsick", "restored",
+                                                         "lord_of_castle"});
+  CHECK(ids("gideon_ofnir") == std::vector<std::string>{"at_the_hold", "first_rune", "ambush_excused", "daughter_cast_out",
+                                                         "capital_reached", "hall_lost", "bars_the_way"});
+  CHECK(ids("corhyn") == std::vector<std::string>{"at_the_hold", "seeking", "found", "capital", "riddle_answered", "snow"});
+  // The castle and the headland, and the blind traveller (tracks.md §12).
+  CHECK(ids("gostoc") == std::vector<std::string>{"at_the_gate", "trading", "lord_dead", "new_court"});
+  CHECK(ids("kenneth_haight") == std::vector<std::string>{"atop_the_ruin", "fort_retaken", "at_fort", "new_court"});
+  CHECK(ids("irina") == std::vector<std::string>{"by_the_road", "letter_taken"});
+  CHECK(ids("edgar") == std::vector<std::string>{"at_his_post", "letter_read", "released", "bereaved"});
+  CHECK(ids("hyetta") == std::vector<std::string>{"by_the_cliffs", "following", "told", "another_fruit", "at_the_door",
+                                                   "maiden"});
+  // The academy's people (tracks.md §13 and §21); the tortoise has no stages.
+  CHECK(ids("sellen") == std::vector<std::string>{"in_the_cellar", "first_master", "true_body", "stone_given", "new_body",
+                                                   "took_academy", "ruined"});
+  CHECK(ids("thops") == std::vector<std::string>{"in_the_church", "key_given"});
+  CHECK(pack->persona("alexander")->title == "Iron Fist");
+  CHECK(pack->persona("varre")->title == "White Mask");
+  CHECK(pack->persona("blaidd")->title.empty());
+  CHECK(pack->persona("patches")->title.empty());
+  // Part 34's nine: a title only where our notes hold one (O196; WHY§975).
+  CHECK(pack->persona("gostoc")->title == "Gatekeeper");
+  CHECK(pack->persona("edgar")->title == "Castellan");
+  for (const char* id : {"yura", "roderika", "rogier", "nepheli_loux", "kenneth_haight", "bernahl", "irina"}) {
+    CAPTURE(id);
+    CHECK(pack->persona(id)->title.empty());
+  }
+  // Part 38's nine: the same rule. The witch's title is the one her first meeting's name carries (ER04 §7), and her
+  // display name is the name she gives there (ER04 §1); the scribe's name waits for S6's check (Lore's note; O196).
+  CHECK(pack->persona("ranni")->title == "Witch");
+  CHECK(pack->persona("ranni")->display_name_fallback == "Renna");
+  CHECK(pack->persona("gideon_ofnir")->title == "the All-Knowing");
+  CHECK(pack->persona("corhyn")->display_name_fallback == "the scribe");
+  for (const char* id : {"melina", "d", "sellen", "fia", "hewg", "enia", "corhyn"}) {
+    CAPTURE(id);
+    CHECK(pack->persona(id)->title.empty());
+  }
+  // O193: every shipped persona has what it is and whom it serves (Lore's F1, verbatim), and its tags; a hidden
+  // loyalty's tag stays empty for good.
+  using Tags = std::map<std::string, std::string, std::less<>>;
+  const std::vector<std::pair<std::string, Tags>> tags = {
+      {"kale", {{"race", "human"}, {"faction", "merchants"}}},
+      {"boc", {{"race", "demi_human"}}},
+      {"lantern_keeper", {{"race", "human"}}},
+      {"alexander", {{"race", "living_jar"}}},
+      {"blaidd", {{"race", "half_wolf"}}},
+      {"patches", {{"race", "human"}}},
+      {"varre", {{"race", "human"}}},
+      {"yura", {{"race", "human"}}},
+      {"roderika", {{"race", "human"}}},
+      {"gostoc", {{"race", "human"}, {"faction", "castle_garrison"}}},  // what he claims to be (WHY§975)
+      {"rogier", {{"race", "human"}}},
+      {"nepheli_loux", {{"race", "human"}}},
+      {"kenneth_haight", {{"race", "human"}}},
+      {"bernahl", {{"race", "human"}}},
+      {"irina", {{"race", "human"}}},
+      {"edgar", {{"race", "human"}}},
+      {"melina", {{"race", "human"}}},
+      {"ranni", Tags{}},  // no race tag until her stage and her row are read (WHY§975)
+      {"d", {{"race", "human"}, {"faction", "golden_order"}}},
+      {"sellen", {{"race", "human"}}},
+      {"fia", {{"race", "human"}}},
+      {"hewg", Tags{}},  // no race tag until S1's rows bear one out
+      {"enia", {{"race", "human"}, {"faction", "two_fingers"}}},
+      {"gideon_ofnir", {{"race", "human"}, {"faction", "roundtable"}}},
+      {"corhyn", {{"race", "human"}, {"faction", "golden_order"}}},
+  };
+  for (const auto& [id, want] : tags) {
+    CAPTURE(id);
+    const Persona* p = pack->persona(id);
+    REQUIRE(p != nullptr);
+    CHECK(p->tags == want);
+    const nlohmann::json r = p->resolved(0);
+    CHECK_FALSE(r["public"].value("what_they_are", std::string()).empty());
+    CHECK_FALSE(r["private"].value("allegiance", std::string()).empty());
+  }
+}
+
+TEST_CASE("O196: a title is optional, text of 48 characters at most, and held apart from the name") {
+  // No title: none, and the record has none.
+  {
+    const auto files = pack_of(kIndex, kWren);
+    auto pack = load_content(files);
+    REQUIRE(pack.has_value());
+    CHECK(pack->personas.at(0).title.empty());
+    CHECK_FALSE(pack->personas.at(0).resolved(0).contains("title"));
+  }
+  // A title: the persona's own, beside the name, and in the resolved record.
+  {
+    const std::string titled = with(kWren, "display_name_fallback = \"Wren\"",
+                                    "display_name_fallback = \"Wren\"\ntitle = \"of the Low Ford\"");
+    const auto files = pack_of(kIndex, titled.c_str());
+    auto pack = load_content(files);
+    REQUIRE_MESSAGE(pack.has_value(), (pack.has_value() ? std::string() : describe(pack.error().front())));
+    const Persona& p = pack->personas.at(0);
+    CHECK(p.display_name_fallback == "Wren");
+    CHECK(p.title == "of the Low Ford");
+    CHECK(p.resolved(0)["title"] == "of the Low Ford");
+  }
+  // Too long, or not text: refused, naming the key and never the value.
+  {
+    const std::string long_title = with(kWren, "display_name_fallback = \"Wren\"",
+                                        "display_name_fallback = \"Wren\"\ntitle = \"" + std::string(49, 'w') + "\"");
+    const auto errors = errors_of(kIndex, long_title.c_str());
+    CHECK(has(errors, "title"));
+    for (const ContentError& e : errors) CHECK(describe(e).find(std::string(49, 'w')) == std::string::npos);
+    const std::string number =
+        with(kWren, "display_name_fallback = \"Wren\"", "display_name_fallback = \"Wren\"\ntitle = 7");
+    CHECK(has(errors_of(kIndex, number.c_str()), "title"));
+  }
+}
+
+TEST_CASE("O193: what it is and whom it serves, the cards' two fields with their caps; tags in words, code only") {
+  // Both fields and both tags: read, the fields into the record, the tags kept apart from it.
+  const std::string tagged = with(kWren, "display_name_fallback = \"Wren\"",
+                                  "display_name_fallback = \"Wren\"\n"
+                                  "tags = { race = \"human\", faction = \"ford_folk\" }");
+  const std::string full = with(tagged, "[voice]\n",
+                                "[public]\nwhat_they_are = \"A river woman who mends nets.\"\n"
+                                "[private]\nallegiance = \"the ford and its folk\"\n[voice]\n");
+  {
+    const auto files = pack_of(kIndex, full.c_str());
+    auto pack = load_content(files);
+    REQUIRE_MESSAGE(pack.has_value(), (pack.has_value() ? std::string() : describe(pack.error().front())));
+    const Persona& p = pack->personas.at(0);
+    CHECK(p.tags.size() == 2);
+    CHECK(p.resolved(0)["public"]["what_they_are"] == "A river woman who mends nets.");
+    CHECK(p.resolved(0)["private"]["allegiance"] == "the ford and its folk");
+    CHECK_FALSE(p.resolved(0).contains("tags"));
+  }
+  // The cards' caps: 30 words and 20 words.
+  std::string words31 = "A river woman";
+  for (int i = 0; i < 28; ++i) words31 += " net";
+  CHECK(has(errors_of(kIndex, with(full, "A river woman who mends nets.", words31).c_str()), "public.what_they_are"));
+  std::string words21 = "the ford";
+  for (int i = 0; i < 19; ++i) words21 += " ford";
+  CHECK(has(errors_of(kIndex, with(full, "the ford and its folk", words21).c_str()), "private.allegiance"));
+  // A tag is a word, of race or faction only; the error never quotes the value.
+  const auto spaced = errors_of(kIndex, with(full, "\"ford_folk\"", "\"Ford Folk\"").c_str());
+  CHECK(has(spaced, "tags.faction"));
+  for (const ContentError& e : spaced) CHECK(describe(e).find("Ford Folk") == std::string::npos);
+  CHECK(has(errors_of(kIndex, with(full, "race = \"human\"", "creed = \"human\"").c_str()), "tags"));
 }
 
 TEST_CASE("the resolved record holds what may be rendered, and none of what never is") {
@@ -127,7 +360,8 @@ TEST_CASE("the resolved record holds what may be rendered, and none of what neve
   const nlohmann::json& s = r["stage"];
   CHECK(s["where"] == "beside the lamp at the crossroads");
   CHECK(s["road"].get<std::string>().rfind("You tend one lamp", 0) == 0);
-  for (const char* never : {"id", "at", "forbid", "when", "beckon", "beckon_src", "approach", "state", "chat"}) {
+  for (const char* never : {"id", "at", "forbid", "when", "beckon", "beckon_src", "approach", "state", "chat",
+                           "journey", "journey_title", "journey_on", "journey_fell"}) {
     CAPTURE(never);
     CHECK_FALSE(s.contains(never));
   }
@@ -148,12 +382,13 @@ void leaves(const nlohmann::json& j, const std::string& at, std::vector<std::str
 }  // namespace
 
 TEST_CASE("the resolved record is exactly what the renderer reads: kRecordFields, the file's own values") {
-  // An invented record with every field the dialogue prompt reads, and fields it does not.
+  // An invented record with every field the dialogue prompt reads, and fields it does not (O193's tags among them).
   constexpr const char* kFull = R"toml(id = "wren"
 schema = 1
 drafted = "hand"
 review = "ci"
 display_name_fallback = "Wren"
+title = "of the Low Ford"
 register = "colloquial"
 reply_words_max = 25
 address_forms = ["friend"]
@@ -161,16 +396,19 @@ pronouns = "she"
 instructions = "Speak of the ford and the nets, and of little else, whoever asks, and keep it short."
 deflections = ["Not today.", "Ask the wind.", "That is mine to keep."]
 subjects = ["the ford"]
+tags = { race = "human", faction = "ford_folk" }
 [public]
 summary = "A net-mender at the ford."
 appearance = "A small woman with tar on her hands."
 role = "net-mender"
+what_they_are = "A river woman who mends the ferry's nets."
 [private]
 personality = "Quick and wary."
 honesty = "guarded: says little of the ferry"
 claims = "Says the ford was hers first."
 seeks = ["a dry spring"]
 ties = ["The ferryman: an old quarrel"]
+allegiance = "the ford and its folk"
 [voice]
 cadence = "Short, quick sentences."
 diction = "River words."
@@ -207,6 +445,10 @@ gist = "You have met before."
   std::sort(got.begin(), got.end());
   std::sort(want.begin(), want.end());
   CHECK(got == want);
+  // O193's tags are read and kept, never rendered: no prompt reads them.
+  CHECK(p.tags.at("race") == "human");
+  CHECK(p.tags.at("faction") == "ford_folk");
+  CHECK_FALSE(p.resolved(1).contains("tags"));
   CHECK(p.resolved(1)["stage"]["road"] == "You mend nets by the ford.");  // inherited
   got.clear();
   leaves(p.resolved(0), "", got);
@@ -252,6 +494,24 @@ TEST_CASE("M3: the four keys proposal 0006 moved are refused, each with where it
   }
 }
 
+TEST_CASE("an index row's `boss` (D67) reads false unless set, and must be a boolean") {
+  {
+    const auto files = pack_of(kIndex, kWren);
+    auto pack = load_content(files);
+    REQUIRE(pack.has_value());
+    REQUIRE(pack->row("wren") != nullptr);
+    CHECK_FALSE(pack->row("wren")->boss);
+  }
+  const std::string boss = with(kIndex, "file = ", "boss = true\nfile = ");
+  const auto files = pack_of(boss.c_str(), kWren);
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  CHECK(pack->row("wren")->boss);
+  CHECK_FALSE(pack->row("wren")->test_only);  // a key of its own, beside test_only
+  const std::string word = with(kIndex, "file = ", "boss = \"yes\"\nfile = ");
+  CHECK(has(errors_of(word.c_str(), kWren), "boss"));
+}
+
 TEST_CASE("a stage inherits road, at and hears; chat and the rest never") {
   const auto files = pack_of(kIndex, kWren);
   auto pack = load_content(files);
@@ -268,6 +528,78 @@ TEST_CASE("a stage inherits road, at and hears; chat and the rest never") {
   CHECK(p.resolved(9)["stage"]["gist"] == "You have met before.");  // past the last: the last
   CHECK(p.forbid_at(1).empty());                   // forbid never inherits
   CHECK(p.origin == ContentOrigin::Shipped);
+}
+
+TEST_CASE("a stage's Journey line and title: read as a pair, a stage of its own, and never in a prompt (S14.3.d)") {
+  const std::string journeyed = with(with(kWren, "gist = \"You have met before.\"\n", ""), "state = \"asleep\"",
+                                     "state = \"asleep\"\njourney = \"The netmender spoke of the ford.\"\n"
+                                     "journey_title = \"By the ford\"");
+  const auto files = pack_of(kIndex, journeyed.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.stages[1].journey == "The netmender spoke of the ford.");
+  CHECK(p.stages[1].journey_title == "By the ford");
+  CHECK(p.stages[1].shows);  // its line alone makes it a stage of its own: never active on an Unknown `when`
+  CHECK(p.stages[0].journey.empty());
+  const nlohmann::json r = p.resolved(1);
+  CHECK(r.dump().find("netmender") == std::string::npos);  // the player's line, never the prompt's
+  CHECK_FALSE(r["stage"].contains("journey"));
+  CHECK_FALSE(r["stage"].contains("journey_title"));
+  // Both or neither.
+  const std::string half = with(kWren, "state = \"asleep\"", "state = \"asleep\"\njourney = \"A line.\"");
+  CHECK(has(errors_of(kIndex, half.c_str()), "stages[1].journey: needs journey_title, and journey_title needs journey"));
+  const std::string title = with(kWren, "state = \"asleep\"", "state = \"asleep\"\njourney_title = \"A title\"");
+  CHECK(has(errors_of(kIndex, title.c_str()), "stages[1].journey: needs journey_title"));
+  // Their caps: 48 words and 5.
+  std::string long_line;
+  for (int i = 0; i < 49; ++i) long_line += i == 0 ? "word" : " word";
+  const std::string longer = with(kWren, "state = \"asleep\"",
+                                  "state = \"asleep\"\njourney = \"" + long_line + "\"\njourney_title = \"A title\"");
+  CHECK(has(errors_of(kIndex, longer.c_str()), "stages[1].journey: is longer than 48 words"));
+  const std::string wordy = with(kWren, "state = \"asleep\"",
+                                 "state = \"asleep\"\njourney = \"A line.\"\njourney_title = \"one two three four five six\"");
+  CHECK(has(errors_of(kIndex, wordy.c_str()), "stages[1].journey_title: is longer than 5 words"));
+}
+
+TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its line on the fell step (K72)") {
+  const std::string pair = "state = \"asleep\"\njourney = \"A line.\"\njourney_title = \"A title\"";
+  const auto load = [](const std::string& text) {
+    const auto files = pack_of(kIndex, text.c_str());
+    return load_content(files);
+  };
+  // Seen and event, on a later stage with its line; unset is the meeting.
+  for (const auto& [word, on] : {std::pair{"seen", PersonaStage::JourneyOn::Seen},
+                                 std::pair{"event", PersonaStage::JourneyOn::Event}}) {
+    CAPTURE(word);
+    const auto pack =
+        load(with(kWren, "state = \"asleep\"", pair + "\njourney_on = \"" + std::string(word) + "\""));
+    REQUIRE(pack.has_value());
+    CHECK(pack->personas.at(0).stages[1].journey_on == on);
+    CHECK(pack->personas.at(0).stages[0].journey_on == PersonaStage::JourneyOn::Meeting);
+  }
+  const std::string other = with(kWren, "state = \"asleep\"", pair + "\njourney_on = \"talk\"");
+  CHECK_FALSE(load(other).has_value());
+  // It needs the line it places, and never stands on the base stage, whose line is the first meeting's.
+  const std::string bare = with(kWren, "state = \"asleep\"", "state = \"asleep\"\njourney_on = \"seen\"");
+  CHECK(has(errors_of(kIndex, bare.c_str()), "stages[1].journey_on: needs journey, the line it places"));
+  const std::string base = with(kWren, "road = ", "journey_on = \"seen\"\njourney = \"A line.\"\n"
+                                                  "journey_title = \"A title\"\nroad = ");
+  CHECK(has(errors_of(kIndex, base.c_str()), "stages[0].journey_on: never on the base stage"));
+  // The fell line: alone, on any stage, at most 48 words; a stage of its own, and never in a prompt.
+  const auto fell = load(with(with(kWren, "gist = \"You have met before.\"\n", ""), "state = \"asleep\"",
+                              "state = \"asleep\"\njourney_fell = \"The netmender fell at the ford.\""));
+  REQUIRE(fell.has_value());
+  const Persona& p = fell->personas.at(0);
+  CHECK(p.stages[1].journey_fell == "The netmender fell at the ford.");
+  CHECK(p.stages[1].journey.empty());
+  CHECK(p.stages[1].shows);
+  CHECK(p.resolved(1).dump().find("netmender") == std::string::npos);
+  std::string long_line;
+  for (int i = 0; i < 49; ++i) long_line += i == 0 ? "word" : " word";
+  const std::string longer =
+      with(kWren, "state = \"asleep\"", "state = \"asleep\"\njourney_fell = \"" + long_line + "\"");
+  CHECK(has(errors_of(kIndex, longer.c_str()), "stages[1].journey_fell: is longer than 48 words"));
 }
 
 TEST_CASE("the overrides replace a shipped file whole and add their own") {

@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.beasts.vermin.vermin"
+audience = ["kind:folk", "kind:lowly"]
 when    = ["true"]
 spoiler = 0
 topics  = ["rat", "vermin", "cellar"]
@@ -20,3 +21,16 @@ text    = "Rats as big as dogs run in packs in caves, cellars and catacombs."
   id      = "bats"
   topics  = ["bat", "singing", "night song"]
   text    = "Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's voice."
+
+# B13: the scarabs, reviewed by Lore as the owner delegated (O194). Spoiler 0.
+[[entry]]
+id      = "lore.beasts.vermin.scarabs"
+audience = ["kind:wild", "kind:traveller", "kind:tarnished", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["scarab", "dung beetle", "beetle"]
+src     = ["lore-note:beasts.vermin.scarabs"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught."

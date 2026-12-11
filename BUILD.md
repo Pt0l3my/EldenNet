@@ -66,14 +66,14 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI's `graceui-sys` headers are vendored in `third_party/graceui-sys` from GraceUI
-at 157cbf2 (GraceUI 0.2.82, protocol 1.23, ABI 1.11; EldenNet uses none of its uploads, its on_present, its
-pad_keyboard, its set_hotkey_enabled and its flows), the four of the connection from that one commit, each checked
-against its SHA-256 when the build is configured. GraceUI is pinned at aff589f (0.2.111), whose graceui.h and
-graceui_sys.hpp differ only by ABI 1.12's map tiles (D298), 1.13's page keys (D306) and 1.14's log (D323): they stay
-157cbf2's until EldenNet declares a map (S17.1.d), registers its map key or writes to GraceUI's log, so it connects at
-ABI 1.11, and a space with no maps registers as before. The fake game's `graceui_test.h` is taken at each pin,
-aff589f's now (since 0.2.91, D315, the test build's sized exports fill as far as an older header's size reaches). `en_overlay_tests.exe` runs the connection's tests
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 36d9117 (GraceUI 0.2.137, protocol 1.31, ABI 1.17). Its `graceui-sys`
+headers are vendored in `third_party/graceui-sys` from the pin, 36d9117 (GraceUI 0.2.137, protocol 1.31, ABI 1.17),
+each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
+their has_cap, and ABI 1.15's set_panel_bounds (D350), likewise, so EldenNet connects at ABI 1.17 and still works with
+its floor, and a space with no maps registers as before. It uses none of their uploads, on_present, pad_keyboard,
+set_hotkey_enabled, flows, map tiles, page keys or 0.2.129's desktop of windows (ABI 1.16). graceui_sys.h is unchanged
+since beca859. The fake game's `graceui_test.h` is taken at each pin that changes it for EldenNet, 36d9117's now (since 0.2.91, D315, the test
+build's sized exports fill as far as an older header's size reaches). `en_overlay_tests.exe` runs the connection's tests
 against a fake GraceUI table of our own under Wine; on Linux, `en_overlay_tests` runs the view's lines (Augur's events
 and en-core's changes among them), its rings and the world-state claims.
 
@@ -164,11 +164,13 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (aff589f, GraceUI 0.2.111; third_party/graceui-sys holds its ABI 1.11 headers, 157cbf2's), so the space and the
+  (36d9117, GraceUI 0.2.137; third_party/graceui-sys holds its ABI 1.17 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
-  (`tests/pages/lint.py`): the page data is protocol 1.22's since the rail's icons (the owner's O149, GraceUI D277),
-  which an older registration refuses, so the GraceUI floor is 0.2.70 and the page data's minor its floor's (before
-  them, 1.21's memory pages: History › Memories' Forget waits 1 s before its second press counts and the
+  (`tests/pages/lint.py`): the page data is protocol 1.31's since a step's picture (S14.3.e, GraceUI D370: a graph's node
+  names its picture's key as its `image`), which an older registration refuses, so the GraceUI floor is 0.2.137 and the
+  page data's minor its floor's (before it, 1.30's Journey chains, D368; 1.29's journey graph in parts, D361 to D365; 1.22's
+  rail icons, the owner's O149, GraceUI D277, and
+  1.21's memory pages: History › Memories' Forget waits 1 s before its second press counts and the
   conversations' and journals' topics are private, D274).
   `launcher-eldennet-graceui-pages` drives EldenNet's pages through that GraceUI, Content
   packs, Docs, Bug report and Logs drawn in game among them, `-pause` Pause AI by its quick switch's command and by
@@ -239,9 +241,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at aff589f>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 36d9117>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at aff589f>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at 36d9117>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps). Every dump passes grace-dev's check of a mod's draw list: since GraceUI 0.2.49 (D256) what is out of view

@@ -294,9 +294,29 @@ struct SpeechTap::Impl {
     Impl& tap_;
   };
 
+  // The prompt, rendered through its report so that block 7's estimate and trim are noted.
+  class Prompt final : public core::PromptRenderer {
+   public:
+    explicit Prompt(Impl& tap) : tap_(tap) {}
+    [[nodiscard]] proto::Expected<core::RenderedPrompt, core::PromptError> render(
+        const core::DialogueContext& c) const override {
+      auto r = tap_.prompt->report(c);
+      if (!r) return proto::Unexpected{std::move(r.error())};
+      constexpr auto k = static_cast<std::size_t>(core::Block::Knowledge);
+      tap_.renders.push_back(TapRender{r->prompt.tokens, r->blocks[k].tokens,
+                                       static_cast<std::uint32_t>(c.knowledge.size()), r->topics_trimmed});
+      return std::move(r->prompt);
+    }
+
+   private:
+    Impl& tap_;
+  };
+
+  std::deque<TapRender> renders;
   Sanitizer tap_sanitizer{*this};
   Lint tap_lint{*this};
   Pager tap_pager{*this};
+  Prompt tap_prompt{*this};
 };
 
 SpeechTap::SpeechTap(std::shared_ptr<const core::SpeechLint> lint, std::shared_ptr<const core::DialoguePrompt> prompt)
@@ -308,10 +328,11 @@ SpeechTap::SpeechTap(std::shared_ptr<const core::SpeechLint> lint, std::shared_p
 SpeechTap::~SpeechTap() = default;
 
 core::SpeechParts SpeechTap::parts() const noexcept {
-  return core::SpeechParts{impl_->tap_sanitizer, impl_->tap_lint, impl_->tap_pager, *impl_->prompt};
+  return core::SpeechParts{impl_->tap_sanitizer, impl_->tap_lint, impl_->tap_pager, impl_->tap_prompt};
 }
 
 const std::deque<TapAttempt>& SpeechTap::attempts() const noexcept { return impl_->attempts; }
+const std::deque<TapRender>& SpeechTap::renders() const noexcept { return impl_->renders; }
 const core::Sanitizer& SpeechTap::sanitizer() const noexcept { return impl_->sanitizer; }
 const core::Lint& SpeechTap::lint() const noexcept { return *impl_->lint; }
 const core::Pager& SpeechTap::pager() const noexcept { return impl_->pager; }

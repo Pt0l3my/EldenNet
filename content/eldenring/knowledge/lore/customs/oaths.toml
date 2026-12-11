@@ -1,0 +1,17 @@
+# The library: customs / oaths (proposal 0006 §3; B14, arts and signs). Our own words, written from the research note
+# docs/authoring/lore/customs/oaths.md and never from the game's text. Aid given and called for between those who walk
+# the road: the gold signs, as a Tarnished meets them. Spoiler 0. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.customs.oaths.signs"
+audience = ["kind:tarnished", "kind:guided"]
+when    = ["true"]
+spoiler = 0
+topics  = ["summon sign", "summoning sign", "gold sign", "golden sign", "sign of gold", "sign on the ground"]
+see     = ["lore.powers.grace.tarnished"]
+src     = ["lore-note:customs.oaths.signs"]
+content = "base"
+drafted = "assisted"
+review  = "B14-arts-and-signs"
+text    = "A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight."

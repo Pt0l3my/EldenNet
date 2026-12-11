@@ -1,7 +1,8 @@
 # An overrides folder for the pilot's tests and eval (DESIGN §11.4; WHY§364 (1)): this index replaces the shipped one
 # whole. It binds the pilot to an invented character of the fake game, NpcParam row 81200, and keeps the test persona at
 # its row 81100, test_only. The pilot's flag block agrees with this folder's test catalogue (flags/catalog.toml). Every
-# number here is invented; the shipped index keeps the pilot's research leads (NPC §2.1).
+# number here is invented; the shipped index keeps the pilot's research leads (NPC §2.1). The shipped personas that
+# are still unbound drafts are listed as shipped, with no row, so that their knowledge files load in the test world.
 schema = 1
 
 [[persona]]
@@ -9,6 +10,161 @@ id = "kale"
 file = "personas/kale.toml"
 flag_block = { alias = "kale", base = 990700, verified = true }
 npc_params = [ { param = 81200, form = "default", expect_name_id = 0, verified = true } ]
+
+[[persona]]
+id = "boc"
+file = "personas/boc.toml"
+flag_block = { alias = "boc", base = 991000, verified = true }
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "alexander"
+file = "personas/alexander.toml"
+flag_block = { alias = "alexander", base = 991100, verified = true }
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "blaidd"
+file = "personas/blaidd.toml"
+flag_block = { alias = "blaidd", base = 991200, verified = true }
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "patches"
+file = "personas/patches.toml"
+flag_block = { alias = "patches", base = 991300, verified = true }
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "varre"
+file = "personas/varre.toml"
+flag_block = { alias = "varre", base = 991400, verified = true }
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "yura"
+file = "personas/yura.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "roderika"
+file = "personas/roderika.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "gostoc"
+file = "personas/gostoc.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "rogier"
+file = "personas/rogier.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "nepheli_loux"
+file = "personas/nepheli_loux.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "kenneth_haight"
+file = "personas/kenneth_haight.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "bernahl"
+file = "personas/bernahl.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "irina"
+file = "personas/irina.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "edgar"
+file = "personas/edgar.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "melina"
+file = "personas/melina.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "ranni"
+file = "personas/ranni.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "d"
+file = "personas/d.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "sellen"
+file = "personas/sellen.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "fia"
+file = "personas/fia.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "hewg"
+file = "personas/hewg.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "hyetta"
+file = "personas/hyetta.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.c's third batch gives her a knowledge file)
+enabled = true
+
+[[persona]]
+id = "thops"
+file = "personas/thops.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.c's fourth batch gives him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "enia"
+file = "personas/enia.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "gideon_ofnir"
+file = "personas/gideon_ofnir.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "corhyn"
+file = "personas/corhyn.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
 
 [[persona]]
 id = "lantern_keeper"

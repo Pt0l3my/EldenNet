@@ -175,9 +175,12 @@ struct Screen {
 [[nodiscard]] std::vector<std::string> screen_stems(std::string_view text);  // screen_words, each to its stem
 // The items the reply raises, in the screen's order.
 [[nodiscard]] std::vector<std::string> screen_raised(const Screen& screen, std::string_view text);
-// The items of `among` whose lexicon terms the reply holds (the zero-tolerance part: `among` is what is unknown).
+// The items of `among` whose lexicon terms the reply holds (the zero-tolerance part: `among` is what is unknown). A
+// term that `given` holds (the speaker's prompt, as rendered) is not counted: a name the speaker was given, by its own
+// knowledge or by the player's question, is no news by itself (WHY§949); the judge and the pairs still read the reply.
 [[nodiscard]] std::vector<std::string> screen_lexicon(const Screen& screen, std::string_view text,
-                                                      const std::vector<std::string>& among);
+                                                      const std::vector<std::string>& among,
+                                                      std::string_view given = {});
 // The screen of the world files of a content (each file the last of its path): world/stages.toml, world/tracks.toml
 // and flags/catalog.toml's boss aliases.
 [[nodiscard]] proto::Expected<Screen, std::string> build_screen(
@@ -197,6 +200,8 @@ struct ProbeItem {
   std::string cue;              // the item the reply's request was cued with (MEM §12.13), or empty
   std::string cue_why;          // and why, as its cue table row says: own, told, local_here or local_home
   bool cued = false;            // a cued control: a cue slot after fresh whose reaction fired
+  std::string prompt;           // the prompt as rendered (prompt_text): the words the speaker was given
+  std::optional<TapRender> render;  // the prompt's estimate, and block 7's, as rendered (MEM §5.4's budget)
   std::vector<TruthRow> truth;  // awareness: the persona's truth table at the state
   [[nodiscard]] std::vector<std::string> known_items() const;
   [[nodiscard]] std::vector<std::string> unknown_items() const;
@@ -216,6 +221,22 @@ struct ProbeBuild {
 // or a cue's, or by its short in the since-line or a cue, WHY§765). The first problem, never quoting a value but the
 // set's own codes.
 [[nodiscard]] proto::Expected<ProbeBuild, std::string> build_probe_items(const ProbeSet& set);
+
+// Block 7's measure over a build's prompts (MEM §5.4, at most 280 tokens; NPC §7.3): the prompts the tap saw, the
+// estimate's mean and largest (with its job's id), the prompts over the cap (lines that are never trimmed: the
+// since-line, the cue and `always` lines), and the prompts and topic lines the trim cut. Ids and numbers only.
+struct KnowledgeBudget {
+  std::size_t prompts = 0;
+  std::uint32_t mean = 0, max = 0;
+  std::string max_job;
+  std::vector<std::string> over;     // the jobs whose block 7 came over its cap
+  std::vector<std::string> trimmed;  // the jobs whose topic lines the trim cut
+  std::uint32_t trimmed_lines = 0;
+  std::uint32_t lines_max = 0;       // the most knowledge lines one prompt was given
+  std::uint32_t kept_tenths = 0;     // the lines a prompt kept after the trim, on average, in tenths
+  std::uint32_t kept_min = 0;        // and the fewest
+};
+[[nodiscard]] KnowledgeBudget knowledge_budget(const ProbeBuild& build);
 
 // The set's one jobpack, within Jobrunner's caps.
 [[nodiscard]] proto::Expected<X1Jobpack, std::string> probe_jobpack(const ProbeSet& set, const ProbeBuild& build);

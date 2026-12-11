@@ -75,8 +75,16 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(editor["editor"]["notes_max"] == 400);
   int families = 0;
   for (const json& t : pages["topics"]) families += t.value("family", false) ? 1 : 0;
-  // named and profiles; Docs' documents (docs.hpp); the memory pages' six (memory.hpp); and AI › Payloads' payload
-  CHECK(families == 10);
+  // named and profiles; Docs' documents (docs.hpp); the memory pages' six, the journey graph's two and its step family
+  // (memory.hpp); and AI › Payloads' payload
+  CHECK(families == 13);
+  // The Journey's step details hold the player's and the NPCs' words and the memory job's (WHY§1126, GraceUI D368):
+  // private, so they are drawn only in their own blocks (D274).
+  bool step_private = false;
+  for (const json& t : pages["topics"]) {
+    if (t.value("id", "") == "journey.step") step_private = t.value("family", false) && t.value("private", false);
+  }
+  CHECK(step_private);
   CHECK(pages["slow_commands"] == json{"profile.draft"});
   // The player's notes are saved, reset and restored on this PC alone (the owner's O112 (b)); a check and a draft write
   // nothing and stay open to a paired device, as Pause AI does (ai.pause). Workshop's recording.set writes to this PC's
@@ -84,17 +92,18 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
                                             "memory.forget_journey"});
-  CHECK(pages["minor"] == 22);  // the floor's (GraceUI 0.2.70, D277), on 1.21's to 1.8's marks
+  CHECK(pages["minor"] == 31);  // the floor's (GraceUI 0.2.137, D370), on 1.31's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
   }
-  // Sensitive settings: the developer view and the recordings, and nothing else (S11.4.e).
+  // Sensitive settings: the developer view, the recordings and the journey's pictures (what is written to this PC's
+  // disk, WHY§1130), and nothing else (S11.4.e).
   std::vector<std::string> sensitive;
   const json description = json::parse(settings_description());
   for (const json& s : description["settings"]) {
     if (s.value("sensitive", false)) sensitive.push_back(s["key"]);
   }
-  CHECK(sensitive == std::vector<std::string>{"debug.panel", "debug.record_sessions"});
+  CHECK(sensitive == std::vector<std::string>{"debug.panel", "debug.record_sessions", "journey.pictures"});
 }
 
 TEST_CASE("characters: the list and a general profile hold what a first meeting shows, in our labels") {
@@ -111,10 +120,48 @@ TEST_CASE("characters: the list and a general profile hold what a first meeting 
   CHECK(general["items"][4]["value"] == "Speaks of news that touches them or you");
   // The weaver has no news temperament: absent, never a placeholder.
   CHECK(Characters::general_body(f, "persona.weaver")["items"].size() == 4);
+  // A title (O196) comes first, as its own item, and the name stays without it; with none, no item.
+  CharacterFacts titled;
+  titled.rows.push_back(test::ferryman());
+  titled.rows[0].title = "the Boatman";
+  const json with_title = Characters::general_body(&titled, "persona.ferryman");
+  REQUIRE(with_title["items"].size() == 6);
+  CHECK(with_title["items"][0] == json{{"label", "Title"}, {"value", "the Boatman"}});
+  CHECK(Characters::list_body(&titled)["rows"][0]["name"] == "Old Bram");
+  CHECK(general["items"][0]["label"] != "Title");
+  // What it is (O193) follows the title, as a stranger sees it; with none, no item.
+  titled.rows[0].what_they_are = "A boatman of the lower ford.";
+  const json with_what = Characters::general_body(&titled, "persona.ferryman");
+  REQUIRE(with_what["items"].size() == 7);
+  CHECK(with_what["items"][1] == json{{"label", "What they are"}, {"value", "A boatman of the lower ford."}});
   // Before the content loads, an empty list; a key no row has, no body.
   CHECK(Characters::list_body(nullptr)["rows"].empty());
   CHECK(Characters::general_body(f, "persona.nobody").empty());
   CHECK(Characters::document_body(nullptr, "persona.ferryman").empty());
+}
+
+TEST_CASE("characters: a boss row is tagged \"Boss\" by its name as the rows give it; no tag column without one (D67)") {
+  CharacterFacts f;
+  f.rows.push_back(test::ferryman());
+  const json plain = Characters::list_body(&f);
+  CHECK(plain["columns"].size() == 2);  // absence is silent: no tag column, no tag, no chip on the name
+  CHECK_FALSE(plain["columns"][0].contains("tag"));
+  CHECK_FALSE(plain["rows"][0].contains("tag"));
+  ProfileRow reeve = test::ferryman();
+  reeve.key = "persona.millreeve";
+  reeve.name = "The Mill Reeve";  // the first-meeting name until the game shows another (SP3)
+  reeve.boss = true;
+  f.rows.push_back(reeve);
+  const json list = Characters::list_body(&f);
+  REQUIRE(list["columns"].size() == 3);
+  // The chip after the name (D360), and the tag kept as a drawer's column for a filter.
+  CHECK(list["columns"][0] == json{{"id", "name"}, {"label", "Name"}, {"tag", "tag"}});
+  CHECK(list["columns"][2] == json{{"id", "tag"}, {"label", "Tag"}, {"drawer", true}});
+  REQUIRE(list["rows"].size() == 2);
+  CHECK_FALSE(list["rows"][0].contains("tag"));
+  CHECK(list["rows"][1]["tag"] == "Boss");
+  CHECK(list["rows"][1]["name"] == "The Mill Reeve");
+  CHECK(Characters::general_body(&f, "persona.millreeve") == Characters::general_body(&f, "persona.ferryman"));
 }
 
 TEST_CASE("characters: the editor's document: the four fields, null where left to the shipped profile, its state") {

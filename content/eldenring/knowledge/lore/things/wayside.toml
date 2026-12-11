@@ -1,0 +1,91 @@
+# The library: things / wayside (proposal 0006 §3; B13, things by the wayside). Our own words, written from the research
+# note docs/authoring/lore/things/wayside.md and never from the game's text. What a traveller meets by the road and does
+# not at first understand, told as it is seen: what each is for, and who made it, are not here. Everything is spoiler 0.
+# Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.things.wayside.map_pillars"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["map", "map pillar", "stone pillar"]
+see     = ["lore.places.limgrave.roads"]
+src     = ["lore-note:things.wayside.map_pillars"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had."
+
+[[entry]]
+id      = "lore.things.wayside.pointing_statues"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["pointing statue", "stone figure", "statue by the road"]
+see     = ["lore.customs.burial.rites"]
+src     = ["lore-note:things.wayside.pointing_statues"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "By some roads stands a stone figure with an arm raised, pointing the way to the nearest catacomb."
+
+[[entry]]
+id      = "lore.things.wayside.waygates"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["waygate", "gate of light", "sending gate", "portal"]
+src     = ["lore-note:things.wayside.waygates"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Here and there a gate of pale light stands between old stones, and whoever steps through it comes out somewhere far away."
+
+[[entry]]
+id      = "lore.things.wayside.trap_chests"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["trapped chest", "chest trap", "snare chest"]
+src     = ["lore-note:things.wayside.trap_chests"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Some chests are snares: a mist comes out, and whoever lifted the lid wakes somewhere far off."
+
+[[entry]]
+id      = "lore.things.wayside.walking_tombs"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["walking tomb", "walking mausoleum", "mausoleum", "tolling bell"]
+see     = ["lore.customs.burial.rites"]
+src     = ["lore-note:things.wayside.walking_tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Great stone tombs walk the land on legs of their own, tolling a bell as they go."
+
+  # B20: what they carry, as those who know the dead hold it, once the journey is well on. Level 2. No names.
+  [[entry.part]]
+  id      = "within"
+  audience = ["kind:death_wise", "kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["what the tombs carry", "soulless demigod", "headless knights"]
+  text    = "The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice, to go with their lords into death."
+
+# B14: the winds that lift a rider. Reviewed by Lore, as the owner delegated (O194).
+[[entry]]
+id      = "lore.things.wayside.updraughts"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["updraught", "updraft", "rising wind", "wind from the ground", "spirit spring", "up the cliff"]
+see     = ["lore.beasts.spirit_beasts.spirits"]
+src     = ["lore-note:things.wayside.updraughts"]
+content = "base"
+drafted = "assisted"
+review  = "B14-arts-and-signs"
+text    = "Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff."

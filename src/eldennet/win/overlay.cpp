@@ -14,6 +14,7 @@
 //   and what a command changed applied (the log's detail now) and handed to T11 for settings.toml after 300 ms of
 //   quiet (D14). The space holds the log's lines from T1's first, through T11's tail, whether GraceUI answered or not.
 #include <algorithm>
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <string>
@@ -22,6 +23,7 @@
 #include "dll.hpp"
 #include "en/augur/words.hpp"
 #include "en/gal/guarded.hpp"
+#include "en/gal/sys_boot.hpp"
 #include "en/overlay/overlay.hpp"
 #include "en/overlay/space.hpp"
 #include "en/overlay/world.hpp"
@@ -51,7 +53,14 @@ struct OverlayLink {
   std::uint32_t plain_changes = 0;  // the surfaces' changes of Plain text logged (D268)
   std::uint32_t choice_shown = 0;   // the rollback choice's panel last logged as shown, by its id
   std::size_t choice_focus = 0;     // and its focus as last logged
+  // The journey's pictures: each answer of capture's but ok and busy, and each end but ok, logged once a session.
+  std::uint32_t capture_told = 0;  // a bit by GraceUiStatus
+  std::uint32_t ended_told = 0;    // a bit by GRACEUI_CAPTURE_*
 };
+
+// journey.pictures' bounds in settings.toml are the rules' own (pictures.hpp).
+static_assert(en::shell::kJourneyPictures.lo == en::overlay::Pictures::kMinLimit &&
+              en::shell::kJourneyPictures.hi == en::overlay::Pictures::kMaxLimit);
 
 namespace {
 
@@ -197,6 +206,7 @@ SpaceState& space_state(const Shell& s) {
     sp.set_value("debug.panel", s.settings.debug_panel);
     sp.set_value("debug.record_sessions", s.settings.record_sessions);
     sp.set_value("debug.log_level", en::shell::to_string(s.settings.log_level));
+    sp.set_value("journey.pictures", s.settings.journey_pictures);
   }
   return *g_space;
 }
@@ -339,6 +349,17 @@ void fill_perf(const Shell& s, const en::core::Core& core, en::proto::PerfView& 
   p.log_capacity = en::core::MemoryLog::kCapacity;
 }
 
+// A capture's end in the log's words (GraceUI D369).
+const char* capture_word(std::uint32_t status) noexcept {
+  switch (status) {
+    case GRACEUI_CAPTURE_OK: return "ok";
+    case GRACEUI_CAPTURE_OVERLAID: return "overlaid";
+    case GRACEUI_CAPTURE_FAILED: return "failed";
+    case GRACEUI_CAPTURE_OFF: return "off";
+    default: return "other";
+  }
+}
+
 const char* note_word(en::overlay::SpaceNote::What w) noexcept {
   switch (w) {
     case en::overlay::SpaceNote::What::Watched: return "watched";
@@ -392,7 +413,17 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
         if (e.text == kLevels[i]) set_log_level(static_cast<LogLevel>(i));
       }
     }
-    log(Line("setting").word("key", c.key).word("effect", c.key == "debug.log_level" ? "now" : "next_launch"));
+    // The journey's pictures (S14.3.e): the next moment's capture reads the limit. The space checked it is a whole
+    // number within its bounds; anything else is neither applied nor written.
+    const bool now_key = c.key == "debug.log_level" || c.key == "journey.pictures";
+    if (c.key == "journey.pictures") {
+      if (!e.is_number || e.number < en::shell::kJourneyPictures.lo || e.number > en::shell::kJourneyPictures.hi) {
+        log(Line("setting").word("key", c.key).word("effect", "refused"), LogLevel::Warn);
+        continue;
+      }
+      s.pictures.set_limit(static_cast<std::uint32_t>(e.number));
+    }
+    log(Line("setting").word("key", c.key).word("effect", now_key ? "now" : "next_launch"));
     st.edits[c.key] = std::move(e);
     st.changed_ms = now;
     st.unwritten = true;
@@ -405,17 +436,19 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
   }
 }
 
-// GraceUI's own font files, from the folder its graceui.dll was loaded from (Game\GraceUI\fonts\): the surfaces'
-// faces are GraceUI's (WHY§364 (2)), registered by EldenNet as its scaled faces, of the type connect chooses (O134:
-// EB Garamond Regular and Italic with Noto Sans Regular, or, with GraceUI's Plain text on, Noto Sans Regular and
+// GraceUI's own font files, from the folder of the graceui.dll that answers EldenNet (Game\GraceUI\fonts\): the
+// surfaces' faces are GraceUI's (WHY§364 (2)), registered by EldenNet as its scaled faces, of the type connect chooses
+// (O134: EB Garamond Regular and Italic with Noto Sans Regular, or, with GraceUI's Plain text on, Noto Sans Regular and
 // SemiBold), each read only when that type names it. Empty where GraceUI ships none: the italic below GraceUI 0.2.36
-// (D241), when the Tarnished's lines are drawn upright. No reader without GraceUI's folder.
-en::overlay::Surfaces::Fonts grace_fonts() {
-  HMODULE grace = GetModuleHandleW(L"graceui.dll");
-  if (grace == nullptr) return {};
+// (D241), when the Tarnished's lines are drawn upright. No reader without GraceUI's folder. The module is the one that
+// holds `table`'s connect, the copy EldenNet connects to, never another module of that name (an idle second copy,
+// D72; Grace's ABI review, point 8).
+en::overlay::Surfaces::Fonts grace_fonts(const GraceUiApi1* table) {
+  if (table == nullptr || table->connect == nullptr) return {};
   wchar_t path[MAX_PATH];
-  const DWORD n = GetModuleFileNameW(grace, path, MAX_PATH);
-  if (n == 0 || n >= MAX_PATH) return {};
+  namespace sb = en::gal::sys::boot;  // the address's cast is en-gal's sys's (ARCH §2.4)
+  const std::size_t n = sb::module_path(sb::address_of_function(table->connect), path, MAX_PATH);
+  if (n == 0) return {};
   std::wstring folder(path, n);
   const std::size_t at = folder.find_last_of(L"\\/");
   if (at == std::wstring::npos) return {};
@@ -472,7 +505,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
     if (!banner_path && found.api) {
       options.surfaces = true;
-      options.fonts = grace_fonts();
+      options.fonts = grace_fonts(found.api.table());
     }
     en::overlay::Report r;
     en::overlay::Overlay* o = en::overlay::Overlay::connect(found.api, options, r);
@@ -539,18 +572,24 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       // A test run's banner is a plain note; every other is a warning (boot.cpp's show_banner).
       const bool test_run = cs.banner && *cs.banner == en::core::BannerReason::SpikeRun;
       const GraceUiStatus st = o.banner(text, test_run ? GRACEUI_TONE_NORMAL : GRACEUI_TONE_WARNING);
-      if (cs.banner || link->banner_known) {
-        log(Line("notice").word("what", "banner").word("reason", cs.banner ? en::core::to_string(*cs.banner) : "none")
-                .num("status", st),
-            st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+      // Recorded only once GraceUI took it: a full answer is not shown, so the next tick posts it again (WHY§900), as
+      // the content notice below is. Overlay::banner keeps its text only on GRACEUI_OK, so the retry calls GraceUI.
+      if (st != GRACEUI_FULL) {
+        if (cs.banner || link->banner_known) {
+          log(Line("notice").word("what", "banner").word("reason", cs.banner ? en::core::to_string(*cs.banner) : "none")
+                  .num("status", st),
+              st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+        }
+        link->banner_known = true;
+        link->banner = cs.banner;
       }
-      link->banner_known = true;
-      link->banner = cs.banner;
     }
     if (cs.badge != link->badge) {
       const GraceUiStatus st = o.badge(cs.badge ? en::core::kBadgeMultiplayer : std::string_view());
-      log(Line("notice").word("what", "badge").flag("up", cs.badge).num("status", st));
-      link->badge = cs.badge;
+      if (st != GRACEUI_FULL) {  // likewise
+        log(Line("notice").word("what", "badge").flag("up", cs.badge).num("status", st));
+        link->badge = cs.badge;
+      }
     }
     // The content's first problem, once, for 15 s (NPC §4.7: the file, the key and the line, never the text).
     if (!s.content_notice.empty()) {
@@ -663,6 +702,16 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       log(Line("view").word("refused", "submit_or_panel").num("status", step.refused), LogLevel::Warn);
     }
     link->refused = step.refused;
+    // The journey's pictures (S14.3.e): each capture's end; a picture taken goes to the core, which records it. An end
+    // other than ok is logged once a session by its status (off: the player's switch on GraceUI's page).
+    for (const en::overlay::Overlay::Step::Captured& c : step.captured) {
+      if (const auto t = s.pictures.ended(c.ticket, c.status, c.width, c.height)) {
+        s.pictures_taken.push_back(en::core::CoreInput::Picture{t->journey, t->event, t->width, t->height});
+      } else if (c.status < 32 && (link->ended_told & (1u << c.status)) == 0) {
+        link->ended_told |= 1u << c.status;
+        log(Line("pictures").word("ended", capture_word(c.status)));
+      }
+    }
     // GraceUI's Plain text changed in the session (D268): the faces stay the type chosen at connect until the next
     // launch (O134), so nothing is registered or uploaded for it (GraceUI's invariant 11).
     const en::overlay::Surfaces* sf = o.surfaces();
@@ -674,6 +723,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
               .word("effect", same ? "none" : "next_launch"));
     }
     if (step.lost) {
+      s.pictures.reset();
       link->lost = true;
       log(Line("overlay").flag("lost", true), LogLevel::Warn);
     }
@@ -684,6 +734,58 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     link->overlay->fault();
     log(Line("overlay").word("fault", "tick"), LogLevel::Error);
   }
+}
+
+void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en::proto::DbRequest>& db,
+                      std::optional<std::uint64_t> play_ms) noexcept {
+  OverlayLink* link = s.overlay.load(std::memory_order_acquire);
+  const bool done = en::proto::ffi_guard(en::proto::Component::Overlay, false, [&] {
+    en::overlay::Overlay* o = link != nullptr && !link->lost ? link->overlay : nullptr;
+    const bool on = o != nullptr && o->pictures();
+    for (const en::proto::DbRequest& r : db) {
+      // A journey's forget: its pictures go by its prefix, which no other journey's keys share; an NPC's forget
+      // leaves its pictures to the journey's (one key may be another's prefix, WHY§1129).
+      if (const auto* f = std::get_if<en::proto::db::Forget>(&r.op); f != nullptr && f->persona.empty()) {
+        s.pictures.forgotten(f->journey);
+        if (on) {
+          const GraceUiStatus st = o->forget_pictures(en::overlay::Pictures::prefix(f->journey));
+          log(Line("pictures").word("forgot", "journey").num("status", st),
+              st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+        }
+        continue;
+      }
+      const auto* a = std::get_if<en::proto::db::Append>(&r.op);
+      if (!on || a == nullptr || !play_ms) continue;
+      const std::optional<en::overlay::Pictures::Ask> ask =
+          s.pictures.want(a->event, *play_ms, [&core](std::string_view persona, std::string_view stage) {
+            return stage_line(core, persona, stage);
+          });
+      if (!ask) continue;
+      s.pictures.tried(*ask);
+      // The moment's character framed (WHY§1164): its position and the camera at the core's newest snapshot, at the
+      // display's aspect (the camera's own is not confirmed); the whole frame without any of them, or for a great foe.
+      std::optional<en::overlay::Crop> crop;
+      if (const auto f = core.framing(ask->persona)) {
+        const en::overlay::Surfaces* sf = o->surfaces();
+        if (sf != nullptr && sf->display().known()) {
+          crop = en::overlay::crop_of(f->camera, f->feet, sf->display().width / sf->display().height);
+        }
+      }
+      std::uint64_t ticket = 0;
+      const GraceUiStatus st = o->capture(ask->key, crop, ticket);
+      if (st == GRACEUI_OK) {
+        s.pictures.asked(*ask, ticket);
+        log(Line("pictures").word("capture", "asked").flag("crop", crop.has_value()));
+      } else if (st != GRACEUI_BUSY && st < 32 && (link->capture_told & (1u << st)) == 0) {
+        // Dropped, never asked again (GR31a); a refusal or another answer logged once a session. Busy is GraceUI's
+        // three waiting, met by a burst of moments: expected, and not logged.
+        link->capture_told |= 1u << st;
+        log(Line("pictures").word("capture", "dropped").num("status", st), LogLevel::Warn);
+      }
+    }
+    return true;
+  });
+  if (!done) log(Line("pictures").word("fault", "capture"), LogLevel::Error);
 }
 
 std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now,

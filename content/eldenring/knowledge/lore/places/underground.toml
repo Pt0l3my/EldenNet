@@ -1,0 +1,76 @@
+# The library: places / underground (proposal 0006 §3; B11, the lands further on). Our own words, written from the
+# research note docs/authoring/lore/places/underground.md and never from the game's text. Places are named as the map
+# names them (O191). Everything here is spoiler 1 and waits until the journey is under way (one Great Rune held). The
+# horned folk by the first river are spoiler 1 too. What else lies by the rivers is spoiler 2 and opens on O207's rule
+# (two Great Runes held and the underground reached): the city on the heights and the red lake (B22). Who built there
+# is peoples/ancients'. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.places.underground.rivers"
+audience = ["kind:learned~rumour"]
+when    = ["runes >= 1", "region('underground')"]
+spoiler = 1
+topics  = ["siofra", "ainsel", "underground river", "river under the land"]
+see     = ["lore.places.limgrave.river"]
+src     = ["lore-note:places.underground.rivers"]
+lexicon = ["Siofra", "Ainsel"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them."
+
+  [[entry.part]]
+  id      = "sky"
+  topics  = ["stars underground", "false sky", "sky below"]
+  text    = "By the rivers under the land there seems to be a night sky overhead, with stars in it."
+
+  # B22: the horned folk by the first river, as they are met. Level 1, with the entry.
+  [[entry.part]]
+  id      = "ancestors"
+  topics  = ["horned folk", "ancestor rites", "people by the siofra"]
+  text    = "By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs."
+
+  # B22: the city on the heights (O207: two Great Runes and the underground reached). Level 2: who built it is
+  # peoples/ancients'.
+  [[entry.part]]
+  id      = "city"
+  when    = ["runes >= 2 && reached('underground')"]
+  spoiler = 2
+  topics  = ["nokron", "city underground", "city above the siofra"]
+  lexicon = ["Nokron"]
+  text    = "Nokron, an old city, stands on the heights above the Siofra, under the stars of the underground."
+
+  # B22: the red lake (O207: two Great Runes and the underground reached). Level 2.
+  [[entry.part]]
+  id      = "lake"
+  when    = ["runes >= 2 && reached('underground')"]
+  spoiler = 2
+  topics  = ["red lake", "lake of rot", "down the ainsel"]
+  text    = "Far down the Ainsel lies a red lake that rots whatever stands in it."
+
+  # B25: the second city (O207: two Great Runes and the underground reached). Level 2: it bears no name, since the
+  # first well already counts as the underground reached.
+  [[entry.part]]
+  id      = "second_city"
+  when    = ["runes >= 2 && reached('underground')"]
+  spoiler = 2
+  topics  = ["nokstella", "second city", "city on the ainsel"]
+  text    = "A second old city stands on the main reach of the Ainsel, above the red lake."
+
+# B25: the palace by the lake of blood (O207: its lord fallen, which is its own event seen; the underground reached
+# would open it at the first well). Level 3: it bears no name, since the palace's name holds its lord's. Hearsay to
+# hunters only.
+[[entry]]
+id      = "lore.places.underground.blood_palace"
+audience = ["kind:hunter~rumour"]
+when    = ["flag('boss.mohg_lord')"]
+spoiler = 3
+topics  = ["palace of blood", "lake of blood", "court of the lord of blood"]
+see     = ["lore.peoples.invaders.bloody_fingers", "lore.powers.blood.mother"]
+src     = ["lore-note:places.underground.blood_palace"]
+content = "base"
+drafted = "assisted"
+review  = "B25-the-far-places"
+text    = "In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his dynasty to begin."

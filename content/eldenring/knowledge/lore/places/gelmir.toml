@@ -1,0 +1,35 @@
+# The library: places / gelmir (proposal 0006 §3; B11, the lands further on). Our own words, written from the research
+# note docs/authoring/lore/places/gelmir.md and never from the game's text. Places are named as the map names them
+# (O191). Everything here is spoiler 1 and waits until the journey is under way (one Great Rune held). Whose war it was,
+# and the house on the mountain, are spoiler 2 and are not here. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.places.gelmir.mountain"
+subjects = ["boss:rykard", "w:manor_lord_fallen"]
+when    = ["runes >= 1", "region('gelmir')"]
+spoiler = 1
+topics  = ["gelmir", "burnt mountain", "volcano"]
+see     = ["lore.places.altus.plateau"]
+src     = ["lore-note:places.gelmir.mountain"]
+lexicon = ["Mount", "Gelmir", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war."
+
+  # B19: whose war it was, once the journey is well on. Level 2.
+  [[entry.part]]
+  id      = "war"
+  audience = ["home:gelmir", "home:volcano_manor", "home:altus~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('gelmir')"]
+  spoiler = 2
+  topics  = ["war on the mountain", "whose war", "war on the manor"]
+  lexicon = ["Volcano", "Manor"]
+  text    = "In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst fighting of that war."
+
+  [[entry.part]]
+  id      = "fire"
+  topics  = ["molten rock", "lava"]
+  text    = "Molten rock runs down Mount Gelmir's sides."

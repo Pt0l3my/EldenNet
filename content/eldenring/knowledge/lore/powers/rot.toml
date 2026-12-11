@@ -1,0 +1,43 @@
+# The library: powers / rot (proposal 0006 §3; B8, the land's ways and works). Our own words, written from the research
+# note docs/authoring/lore/powers/rot.md and never from the game's text. The rot as a sickness is spoiler 0 (the land
+# beyond the Mistwood is known to have rotted from the first hour, places/caelid); how it came is spoiler 1 and waits
+# until the journey is under way (one Great Rune held), and names no one. What the rot is the mark of, and where it lies
+# deepest, are spoiler 2 and wait for the check of flags. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.powers.rot.scarlet_rot"
+audience = ["home:caelid", "kind:learned~rumour", "kind:folk~rumour"]
+subjects = ["region:caelid"]
+when    = ["true"]
+spoiler = 0
+topics  = ["scarlet rot", "rot", "blight"]
+see     = ["lore.places.caelid.rot_country"]
+src     = ["lore-note:powers.rot.scarlet_rot"]
+content = "base"
+drafted = "assisted"
+review  = "A1-the-late-state-audit"
+text    = "The scarlet rot is a sickness that takes land, beast and people alike. What it takes swells and reddens, and does not heal."
+
+  [[entry.part]]
+  id      = "sick"
+  topics  = ["rotting", "infected", "cure for rot"]
+  text    = "Those the rot touches sicken by degrees. Fire holds it back for a while; nothing is known to end it."
+
+  # Tells how Caelid fell, so it waits until the journey is under way: one Great Rune held.
+  [[entry.part]]
+  id      = "coming"
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["rot began", "battle in caelid", "how caelid fell"]
+  text    = "The rot came on Caelid in one battle between two of the demigods, and has spread ever since."
+
+  # B21: the god of the rot, as the learned have heard it, once the journey is well on (O207: a line about no one
+  # place, so the plateau). Level 2: where the seal lies and who serves the god are not here.
+  [[entry.part]]
+  id      = "sealed"
+  audience = ["kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["god of rot", "blind swordsman", "rot bound"]
+  text    = "It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago."

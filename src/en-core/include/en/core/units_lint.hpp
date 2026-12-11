@@ -13,7 +13,8 @@
 // - KN6 Verified (release, report): a criterion at spoiler 2 or more on a flag not verified in the game's realm is
 //   inert.
 // - KN7 Caps: at most four `always` units open per fixture state, and the open `self` units within 80 words.
-// - KN8 Wording: every capitalised non-initial word of a text in its lexicon or the public one (W6); the library's
+// - KN8 Wording: every capitalised non-initial word of a text in its lexicon or the public one (W6), or a word of a
+//   persona's name (its display_name_fallback, read from the pack's persona files; O196); the library's
 //   and a `known` segment's texts impersonal; a news line with no witness verb, no doer and no number; no text that
 //   says a later event has not happened (the stale-safe list); no "quest" (W7).
 // - KN9 Coverage (report): profiles with no knowledge file, and census ids no entry holds.
@@ -26,6 +27,7 @@
 #include <cstdint>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "en/core/knowledge.hpp"
@@ -63,11 +65,20 @@ struct UnitLintOptions {
                                                   const UnitLintOptions& options = {});
 
 // The unlock golden (0006 §9.4; MEM §7.8): per NPC with a knowledge file and fixture state, the open units with their
-// block, mode, certainty, effective spoiler, the version given, their id and their text. Made by
+// block, mode, certainty, effective spoiler, the version given, their id and their text. A character's first section
+// is the state at which the fewest units are open, in full; each other state lists what differs from it (`+` open
+// here and not there, `-` open there and not here), so a file does not hold every line once for every state. Made by
 // `eldennet-engine golden update --unlock`, read by the reviewer and committed; a later change shows as a diff.
 // `only`: the NPCs it covers, by id (empty: every NPC with a knowledge file), so that a test content's golden does
 // not move with the shipped content it is laid over.
 [[nodiscard]] std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
                                         std::span<const std::string> only = {});
+
+// The unlock golden as one file per character, so that no one file grows with the roster: the NPCs it covers, sorted
+// by id (those with a knowledge file and a profile; `only` as above), and the index that lists their files, one
+// `@ <folder>/<npc>.txt` line each under a comment header. Each file is unlock_golden(k, states, {npc}).
+[[nodiscard]] std::vector<std::string> unlock_npcs(const Knowledge& k, std::span<const std::string> only = {});
+[[nodiscard]] std::string unlock_index(const Knowledge& k, std::string_view folder,
+                                       std::span<const std::string> only = {});
 
 }  // namespace en::core

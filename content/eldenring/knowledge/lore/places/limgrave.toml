@@ -31,11 +31,13 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
 
   [[entry.part]]
   id      = "dragon"
+  audience = ["home:limgrave~rumour", "home:stormhill~rumour"]
   topics  = ["dragon", "lake"]
   text    = "A dragon is said to hunt over Agheel Lake."
 
 [[entry]]
 id      = "lore.places.limgrave.east_woods"
+subjects = ["npc:blaidd"]
 when    = ["true"]
 spoiler = 0
 topics  = ["woods", "mist", "howl", "howling", "wolf"]
@@ -59,8 +61,26 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
   topics  = ["the well", "a well", "old well"]
   text    = "An old well in the Mistwood goes down further than a well should."
 
+  # B18: where the star came down, told once that is news. What the pit leads to is level 2.
+  [[entry.part]]
+  id      = "crater"
+  when    = ["world('star_fallen')"]
+  spoiler = 1
+  topics  = ["crater", "fallen star", "where the star fell", "great pit"]
+  text    = "A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it."
+
+  [[entry.part]]
+  id      = "below"
+  audience = ["home:limgrave~rumour", "kind:learned~rumour"]
+  when    = ["world('star_fallen')"]
+  spoiler = 2
+  topics  = ["under the pit", "city under the earth", "bottom of the pit"]
+  text    = "The pit the fallen star left goes down to a city under the earth that no road reached before."
+
 [[entry]]
 id      = "lore.places.limgrave.castle"
+audience = ["home:stormhill", "home:stormveil", "home:limgrave~rumour", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+subjects = ["region:stormveil", "boss:godrick", "w:castle_fallen"]
 when    = ["true"]
 spoiler = 0
 topics  = ["castle", "cliffs", "storm"]
@@ -68,8 +88,8 @@ src     = ["lore-note:places.limgrave.castle"]
 lexicon = ["Castle", "Stormgate"]
 content = "base"
 drafted = "assisted"
-review  = "N1-names"
-text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it."
+review  = "A1-the-late-state-audit"
+text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate."
 
   # The lord, before and after the news of his fall: a reader gets the later version only when it has that news.
   [[entry.part]]
@@ -81,14 +101,14 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
     spoiler = 1
-    text    = "Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open."
+    text    = "Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open."
 
   [[entry.part]]
   id      = "warden"
   topics  = ["warden", "bridge", "horned"]
     [[entry.part.version]]
     when    = ["true"]
-    text    = "A horned warden bars the bridge to Stormveil Castle against all comers."
+    text    = "A horned warden has long barred the bridge to Stormveil Castle against all comers."
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
     spoiler = 1
@@ -96,6 +116,7 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
 
 [[entry]]
 id      = "lore.places.limgrave.church"
+subjects = ["npc:kale", "npc:ranni"]
 when    = ["true"]
 spoiler = 0
 topics  = ["church", "ruin", "shelter"]
@@ -151,3 +172,24 @@ text    = "West of the road the land ends in cliffs, with a wet shore below them
   id      = "dens"
   topics  = ["shore cave", "demi-human", "dusk"]
   text    = "Demi-humans den in the shore caves and come up towards the road at dusk."
+
+# B15 (teachers and tokens): the drowned village in the north-east, where a hunter of the dead is met. Reviewed by Lore,
+# as the owner delegated (O194).
+[[entry]]
+id      = "lore.places.limgrave.summonwater"
+subjects = ["npc:d"]
+when    = ["true"]
+spoiler = 0
+topics  = ["summonwater", "drowned village", "ruined village", "village of the dead"]
+see     = ["lore.beasts.the_dead.risen"]
+src     = ["lore-note:places.limgrave.summonwater"]
+lexicon = ["Summonwater", "Village"]
+content = "base"
+drafted = "assisted"
+review  = "B15-teachers-and-tokens"
+text    = "Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there."
+
+  [[entry.part]]
+  id      = "boatman"
+  topics  = ["boatman", "boat", "horn"]
+  text    = "A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead."

@@ -1,0 +1,11 @@
+# A fixture flag state (MEM §7.8, §12.11; O198): a new journey that has gone round the castle: the Tarnished stands
+# in the lake country and holds no Great Rune.
+# Invented test data, our own: catalogue aliases (MEM §6.1) and their values, every one verified; an alias not
+# listed reads false (verified). No flag id and no text of the game: the catalogue maps the aliases (S6).
+schema = 1
+state = "lake_no_rune"
+journey = 1
+region = "liurnia"
+reached = ["limgrave", "stormhill", "liurnia"]    # the regions stood in so far (O207)
+
+[flags]

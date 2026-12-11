@@ -5,6 +5,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.commoners.folk"
+audience = ["kind:folk", "kind:noble", "kind:robber", "kind:trader"]
 when    = ["true"]
 spoiler = 0
 topics  = ["common folk", "commoners", "villagers", "mourners", "pilgrims"]

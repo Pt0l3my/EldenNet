@@ -125,11 +125,26 @@ bool Characters::owns_command(std::string_view name) noexcept {
 
 json Characters::list_body(const CharacterFacts* facts) {
   json rows = json::array();
+  bool tagged = false;
   if (facts != nullptr) {
-    for (const ProfileRow& r : facts->rows) rows.push_back(json{{"id", r.key}, {"name", r.name}, {"role", r.role}});
+    for (const ProfileRow& r : facts->rows) {
+      json row{{"id", r.key}, {"name", r.name}, {"role", r.role}};
+      // A boss the game never shows calm before its fight (D67), by its name as the rows give it (SP3).
+      if (r.boss) {
+        row["tag"] = "Boss";
+        tagged = true;
+      }
+      rows.push_back(std::move(row));
+    }
   }
-  return json{{"columns", json::array({json{{"id", "name"}, {"label", "Name"}}, json{{"id", "role"}, {"label", "What they do"}}})},
-              {"rows", std::move(rows)}};
+  // The tag shows as a chip after the name (GraceUI 0.2.130, D360; eldennet-changes §160), and stays a column in the
+  // row's drawer so that a filter can name it. Neither is there with no boss row: absence is silent. A GraceUI older
+  // than 0.2.130 leaves the chip out without a word, and still shows the drawer's column.
+  json name{{"id", "name"}, {"label", "Name"}};
+  if (tagged) name["tag"] = "tag";
+  json columns = json::array({std::move(name), json{{"id", "role"}, {"label", "What they do"}}});
+  if (tagged) columns.push_back(json{{"id", "tag"}, {"label", "Tag"}, {"drawer", true}});
+  return json{{"columns", std::move(columns)}, {"rows", std::move(rows)}};
 }
 
 json Characters::general_body(const CharacterFacts* facts, std::string_view key) {
@@ -140,6 +155,8 @@ json Characters::general_body(const CharacterFacts* facts, std::string_view key)
   const auto item = [&](std::string_view label, const std::string& value) {
     if (!value.empty()) items.push_back(json{{"label", label}, {"value", value}});
   };
+  item("Title", r->title);  // O196: shown apart from the name, as the prompt keeps it
+  item("What they are", r->what_they_are);  // O193: as a stranger sees it; whom they serve is private, never here
   item("Who they appear to be", r->summary);
   item("What they do", r->role);
   std::string subjects;

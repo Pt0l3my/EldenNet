@@ -1,0 +1,85 @@
+# Blaidd's knowledge (proposal 0006 §4; MEM §12.2): what his stage track opens beyond his bio. Our own words throughout,
+# from docs/authoring/lore/tracks.md §4 and §9 (Lore's drafts) and NPC §3.6's two stakes. The lore he holds is derived
+# from his persona's `[belongs]` (proposal 0009); this file holds only his own road (block 3) and his own stakes in the
+# general's fall and the star's (block 5b), each opened by a stage of his persona's track (S14.1.c). His lady is never
+# named here (tracks.md rule 8). His last stage refuses talk, and what a shadow is may never be a line of his.
+schema = 1
+npc    = "blaidd"
+drafted = "assisted"
+review  = "P11-the-first-stage-tracks"
+
+# ---- Block 5b: his own stakes (NPC §3.6) ----
+
+# His road waited on the general's fall: his own to know from the bridging stage on.
+[[segment]]
+id      = "general"
+block   = "news"
+by      = "own"
+when    = ["since('general_fallen')"]
+news    = "w:general_fallen"
+spoiler = 2
+
+# The star, as his own, with his own line.
+[[segment]]
+id      = "star"
+block   = "news"
+by      = "own"
+when    = ["since('after_star')"]
+news    = "w:star_fallen"
+spoiler = 2
+lexicon = []
+text    = "A star came down when the general fell, and with that your lady's errand could move at last."
+
+# ---- Block 3, his own road ----
+
+# The quarry he cannot reach (level 0: he tells it at the first meeting).
+[[segment]]
+id      = "quarry"
+block   = "self"
+when    = ["during('mistwood')"]
+spoiler = 0
+text    = "The man you hunt is shut in one of the old stone gaols near here, where you cannot reach him alone."
+
+# The debt, while it is his road.
+[[segment]]
+id      = "debt"
+block   = "self"
+when    = ["during('after_darriwil')"]
+spoiler = 1
+text    = "The traitor is dead, and this Tarnished stood with you against him. You owe them for it, and you pay what you owe."
+
+# The hidden loyalty opens once, at its stage (tracks.md rule 6).
+[[segment]]
+id      = "sworn"
+block   = "self"
+when    = ["since('sworn')"]
+spoiler = 2
+text    = "You are the sworn blade of the lady of the lake country's house, and this Tarnished has entered her service too. You call her your lady, and give her name to no one she has not received."
+
+[[segment]]
+id      = "searching"
+block   = "self"
+when    = ["during('searching')"]
+spoiler = 2
+text    = "Your lady has sent you under the earth to find the way into a hidden city, and you have found none. You wait by the river below for word."
+
+[[segment]]
+id      = "festival"
+block   = "self"
+when    = ["during('awaiting_festival')"]
+spoiler = 2
+text    = "The way you seek stays shut until the general in the east is brought down, so you have come to his castle to see it done in the festival's fight."
+
+[[segment]]
+id      = "way_open"
+block   = "self"
+when    = ["during('after_star')"]
+spoiler = 2
+text    = "The general has fallen and a star with him, and the way into the hidden city lies open. You are going there on your lady's business."
+
+[[segment]]
+id      = "gaoled"
+block   = "self"
+when    = ["during('imprisoned')"]
+spoiler = 3
+text    = "Your old comrade the smith has shut you in a stone gaol, saying you would bring your lady only harm. You do not understand it, and want only to be let out and go back to her side."

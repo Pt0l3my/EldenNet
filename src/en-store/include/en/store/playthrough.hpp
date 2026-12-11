@@ -47,6 +47,9 @@ struct Playthrough {
 // The journey's first flag frame (MEM §12.14; WHY§847), in `meta` as `first_frame.<journey>` = "<pt> <0|1>": written
 // when the journey has none, or over it with `replace` (a JourneyChanged's frame).
 [[nodiscard]] Result<void> put_first_frame(Playthrough& pt, const proto::db::PutFirstFrame& f);
+[[nodiscard]] Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r);
+// A picture taken for a moment (S14.3.e): written only for an event of that journey and a size within 1 to 512.
+[[nodiscard]] Result<void> put_picture(Playthrough& pt, const proto::db::PutPicture& p);
 
 // ---- Queries ----
 
@@ -64,6 +67,8 @@ struct Playthrough {
 // which the fold takes as none: the motive fails closed); and the latest Forget of each persona in `forgotten` (an
 // empty persona: the whole journey), in persona order.
 [[nodiscard]] Result<std::optional<proto::FirstFrame>> first_frame(const Db& db, std::uint16_t journey);
+// The regions a journey's Tarnished stood in (PutReached), sorted.
+[[nodiscard]] Result<std::vector<std::string>> reached(const Db& db, std::uint16_t journey);
 [[nodiscard]] Result<std::vector<proto::ForgotRow>> forgotten_latest(const Db& db, std::uint16_t journey);
 
 // The block 6a tail's length: the last committed direct lines of the most recent ended conversation (MEM §4.2).
@@ -122,6 +127,12 @@ namespace events {
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> all_of(const Db& db, std::uint16_t journey);
 // A conversation's PlayerSaid and NpcSaid rows, oldest first, without their audiences: the transcript page's.
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> lines_of(const Db& db, proto::RowId conv);
+// The journey graph's moments (S14.3.b; PAGES §4.6.4), the newest `n`, oldest first, without their text or audiences:
+// every ConversationEnded and FoughtBeside, a BossFightEnded the Tarnished won and perceived, and a PersonaDied they
+// perceived (`seen`, SP7); and, for the quest steps alone (S14.3.d), a persona's every NativeTalkEnded and
+// StageChanged, and its first PersonaSeen at each stage its payload records. What each draws is en-overlay's
+// (memory.hpp's moment_of and add_quest_steps).
+[[nodiscard]] Result<std::vector<proto::StoredEvent>> moments_of(const Db& db, std::uint16_t journey, std::size_t n);
 // The events a cut removes, summarised (O144): turns, lines addressed to the Tarnished, witnessed events, stage
 // changes, with their newest items.
 [[nodiscard]] Result<void> summarise_cut(const Db& db, const CutPlan& plan, proto::db::RollbackSummary& out);

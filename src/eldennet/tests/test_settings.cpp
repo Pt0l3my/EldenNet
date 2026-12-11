@@ -58,6 +58,7 @@ TEST_CASE("settings: v0.4's pacing, reactions, autonomy, pools and allow are rea
 autonomy = { enabled = false, period_s = 300 }
 pacing   = { gap_s = 4, group_gap_s = 12.5, window_s = 90, fight_max = 4, idle_max = 0, talk_max = 2 }
 pools = { max_jobs_per_session = 0 }
+knowledge = { lines = 6 }
 [reactions]
 engaged      = { on = true, cooldown_s = 25 }
 player_fell  = { on = false, cooldown_s = 0 }
@@ -83,6 +84,7 @@ reactions = false
   CHECK(b.pacing.idle_max == 0);
   CHECK(b.pacing.talk_max == 2);
   CHECK(b.pools.max_jobs_per_session == 0);
+  CHECK(b.knowledge.lines == 6);
   CHECK(b.reactions.at(Reaction::Engaged).cooldown_s == 25);
   CHECK_FALSE(b.reactions.at(Reaction::PlayerFell).on);
   CHECK(b.reactions.at(Reaction::News).cooldown_s == 120);
@@ -102,6 +104,9 @@ reactions = false
       {"pacing = { ambient = 2 }\n", "pacing.ambient"},
       {"autonomy = { period_s = 10 }\n", "autonomy.period_s"},
       {"pools = { max_jobs_per_session = -1 }\n", "pools.max_jobs_per_session"},
+      {"knowledge = { lines = 17 }\n", "knowledge.lines"},
+      {"knowledge = { lines = 3 }\n", "knowledge.lines"},
+      {"knowledge = { topics = 3 }\n", "knowledge.topics"},
       {"[reactions]\nautonomy = { on = false }\n", "reactions.autonomy"},
       {"[reactions]\nidle = { cooldown_s = 99999 }\n", "reactions.idle.cooldown_s"},
       {"[reactions]\nidle = { on = 1 }\n", "reactions.idle.on"},
@@ -312,4 +317,29 @@ TEST_CASE("settings: the pages' edits, written over an accepted file and never o
   CHECK(en::shell::edit_settings("", {SettingsEdit{"debug.colour", true, false, "red"}}, false).why ==
         "result_refused");
   CHECK(en::shell::edit_settings("", {SettingsEdit{"schema", false, true, {}}}, false).why == "unknown_key");
+}
+
+TEST_CASE("settings: journey.pictures, a whole number from 10 to 2000, written back as one (S14.3.e)") {
+  CHECK(parse_settings("", false).settings.journey_pictures == 300);
+  LoadedSettings s = parse_settings("journey = { pictures = 120 }\n", false);
+  CHECK_FALSE(s.refused);
+  CHECK(s.settings.journey_pictures == 120);
+  for (const char* text : {"journey = { pictures = 9 }\n", "journey = { pictures = 2001 }\n",
+                           "journey = { pictures = 120.0 }\n", "journey = { pictures = \"120\" }\n",
+                           "journey = { limit = 120 }\n"}) {
+    CAPTURE(text);
+    CHECK(parse_settings(text, false).refused);
+  }
+  // The pages' edit, a number, goes to the file as a whole number, which reads back; a range's too.
+  const auto written = edit_settings("schema = 2\n", {SettingsEdit{"journey.pictures", false, false, {}, true, 500.0},
+                                                       SettingsEdit{"range.talk_m", false, false, {}, true, 12.0}},
+                                     false);
+  REQUIRE(written.ok);
+  CHECK(written.text.find("pictures = 500\n") != std::string::npos);
+  const LoadedSettings back = parse_settings(written.text, false);
+  CHECK_FALSE(back.refused);
+  CHECK(back.settings.journey_pictures == 500);
+  CHECK(back.settings.behaviour.range.talk_m == 12.0f);
+  CHECK(edit_settings("schema = 2\n", {SettingsEdit{"journey.pictures", false, false, {}, true, 500.5}}, false).why ==
+        "result_refused");
 }

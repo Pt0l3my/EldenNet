@@ -122,6 +122,52 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
     if (hit_by_player(tr) || crit_by_player(tr) || combatant(tr)) signal = true;
   }
   if (signal) last_combat_signal_ = t;
+  update_away(t, ctx);
+}
+
+// PersonaAway's watch (DESIGN §6.5): en-core's points this step, each kept with its state while it stays where it was.
+// A point is near while the Tarnished stands in its block within range.talk_m of it, and perceived while a character
+// of its persona is in the snapshot, alive or not (a corpse is Fell's, not Away's).
+void WorldModel::update_away(Mono t, const AugurCtx& ctx) {
+  const std::span<const AwayPoint> points = ctx.away_points();
+  const bool same = points.size() == away_.size() &&
+                    std::equal(points.begin(), points.end(), away_.begin(),
+                               [](const AwayPoint& p, const AwayWatch& w) { return p == w.point; });
+  if (!same) {
+    std::vector<AwayWatch> next;
+    next.reserve(points.size());
+    for (const AwayPoint& p : points) {
+      const auto it =
+          std::find_if(away_.begin(), away_.end(), [&](const AwayWatch& w) { return w.point == p; });
+      next.push_back(it != away_.end() ? *it : AwayWatch{p, std::nullopt, false, false});
+    }
+    away_ = std::move(next);
+  }
+  for (AwayWatch& w : away_) {
+    if (w.due || w.fired) continue;
+    const bool perceived = std::any_of(trackers_.begin(), trackers_.end(), [&](const Tracker& tr) {
+      return tr.present && tr.subject.kind == Subject::Kind::Persona && tr.subject.persona == w.point.persona;
+    });
+    const bool near = player_.present && player_.p.block == w.point.at.block &&
+                      distance(player_.p.pos, w.point.at.pos) <= tuning_.talk_m;
+    if (!near || perceived) {
+      w.near_since.reset();
+      continue;
+    }
+    if (!w.near_since) w.near_since = t;
+    if (t - *w.near_since >= kAwayDwellMs) {
+      w.due = true;
+      ++away_due_;
+    }
+  }
+}
+
+void WorldModel::take_away_due(std::vector<PersonaId>& out) {
+  for (AwayWatch& w : away_) {
+    if (!w.due || w.fired) continue;
+    w.fired = true;
+    out.push_back(w.point.persona);
+  }
 }
 
 void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
@@ -357,6 +403,7 @@ void WorldModel::loading(std::span<const Rule> rules) {
   squads_.clear();
   last_combat_signal_.reset();
   talk_with_.reset();
+  for (AwayWatch& w : away_) w.near_since.reset();  // a dwell never spans a load
   for (const Rule& r : rules) {
     if (r.index < player_.det.size()) on_loading(r.detect, player_.det[r.index]);
     if (r.index < world_.det.size()) on_loading(r.detect, world_.det[r.index]);
@@ -464,6 +511,8 @@ Value WorldModel::sample_world(SignalId id) const noexcept {
       return Value::of(world_.ui.popup_talk_id.has_value() || world_.ui.talk_cam);
     case SignalId::BossActive:
       return Value::of(world_.boss.active);
+    case SignalId::AwayDue:
+      return Value::some(static_cast<double>(away_due_));
     default:
       return Value{};
   }

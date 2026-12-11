@@ -19,20 +19,22 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 | Field | Into |
 |---|---|
 | `register` (default `formal`), `pronouns` (default `they`), `reply_words_max` (default 40, clamped to 10–60) | `register`, `pronoun`, `possessive`, `words_max` |
-| `public.role`, `public.summary`, `public.appearance` | `persona.role`, `.summary`, `.appearance` |
-| `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list) | `persona.…` |
+| `title` (optional: a title kept apart from the name, O196; block 2 says so only when it is set) | `persona.title` |
+| `public.role`, `public.summary`, `public.appearance`, `public.what_they_are` (O193: block 2's "What you are") | `persona.role`, `.summary`, `.appearance`, `.what_they_are` |
+| `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list), `.allegiance` (O193: block 3's "Whom you serve") | `persona.…` |
 | `voice.cadence`, `.diction`, `.deflection`, `.openers` (list), `.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.…`; `persona.tics` holds the texts |
 | `instructions`, `address_forms` (list: the first, then the others) | `persona.instructions`, `persona.address`, `persona.address_also` |
 | `stage.identity` | `persona.identity` |
 | `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist` |
 
-Phrases (`public.role`, `private.honesty`, `stage.where`, `stage.mood`) lose a final full stop, since the templates
-end their clauses.
+Phrases (`title`, `public.role`, `public.what_they_are`, `private.honesty`, `private.allegiance`, `stage.where`,
+`stage.mood`) lose a final full stop, since the templates end their clauses.
 
 ## The template data
 
 Every name is always present (null, `""` or `[]` when unset), so the templates' names are fixed and the load's lint
-checks them: `name` (as the game shows it), `pronoun`, `possessive`, `register`, `words_max`, `persona.*` and
+checks them: `name` (as the game shows it), `name_alone` (block 2's: `name` less a trailing `persona.title` after a
+space or comma, compared without regard to case; whole when it is only the title or has no title; O196), `pronoun`, `possessive`, `register`, `words_max`, `persona.*` and
 `stage.*` (above); `persona.self` (block 3's later truths: the open `self` units of the NPC's knowledge file, in the
 file's order; proposal 0006 §5); `standing.tied` and `standing.land`, each `{known, heard, believed}` (block 5b's
 lines); `kb.know`, `kb.heard` and `kb.believe` (block 7's knowledge lines by certainty, each list in the selection's
@@ -53,17 +55,19 @@ The templates are `prompts/dialogue/NN_*.j2|md`, one per block: `01` to `05`, `0
 part refuses the load. Each block is rendered alone (a block that renders nothing is left out), and the blocks'
 messages are merged by role, keeping their breakpoints: cache A after block 1, one after block 5, cache B after 5b
 (left out with 5b when it is empty). `report()` gives each block's estimate against its cap and what the trim took;
-the trim and the budgets are dialogue_prompt.hpp's, whose cap table sums to 3,490 (`kBlockCapsSum`, within the 3,500
-hard cap). Engine's ruling on the two blocks whose fields could pass their caps (WHY§388):
+the trim and the budgets are dialogue_prompt.hpp's, whose cap table sums to 4,210 (`kBlockCapsSum`, within the 4,220
+hard cap; 3,490 and 3,500 until O204). Engine's ruling on the two blocks whose fields could pass their caps (WHY§388):
 
-- **Block 7** is trimmed to its 280 tokens by the knowledge lines the talk chose, the last first (NPC §7.3, priority
-  3); past the 2,800 target the same lines go after block 6's history and block 8's keepsakes and before the nearby
+- **Block 7** is trimmed to its 1,000 tokens (280 until O204) by the knowledge lines the talk chose, the last first (NPC §7.3, priority
+  3); past the 3,520 target the same lines go after block 6's history and block 8's keepsakes and before the nearby
   others. Its since-line, cue and `always` lines are never trimmed. `RenderedPrompt::topics_trimmed` says how many
   went, so the conversation records as shown only what the prompt held.
 - **Block 2** stays at 120 tokens and is never trimmed, though identity, role, summary and appearance at their schema
   caps come to about 300. The content's load checks it whole for each persona's every stage (`block_tokens`,
   speech_content.hpp): past its cap it is an error for shipped and test content, and a warning for the player's own
   files, which still render under the hard cap. The prompt goldens' fixtures are held to it too (`golden check`).
+  Where `public.what_they_are` is set (O193), block 2 renders it in the summary's place: the two say much the same,
+  and the stage's road and place say where and doing what; the summary stays for the pages (WHY§963).
 - **Block 11** rose from 40 to 70 tokens and carries one tic note at most, the newest, beside the reminder: the ask
   (about 26), a note (about 20) and a reminder (about 12) fit. Since O181 it opens with the Recall ask (one line
   beginning "Recall:", what the Tarnished's line takes for granted and whether the memory above holds it, then the

@@ -16,6 +16,22 @@ Message Message::user(std::string text) { return Message{Role::User, {Part{std::
 
 Message Message::assistant(std::string text) { return Message{Role::Assistant, {Part{std::move(text), false}}}; }
 
+Message Message::user_with_picture(std::string text, std::string picture) {
+  return Message{Role::User, {Part{std::move(text), false}, Part::picture(std::move(picture))}};
+}
+
+Part Part::picture(std::string bytes) {
+  Part part;
+  part.image = std::move(bytes);
+  return part;
+}
+
+std::string_view picture_type(std::string_view bytes) {
+  if (bytes.size() >= 3 && bytes.substr(0, 3) == std::string_view("\xFF\xD8\xFF", 3)) return "image/jpeg";
+  if (bytes.size() >= 8 && bytes.substr(0, 8) == std::string_view("\x89PNG\r\n\x1A\n", 8)) return "image/png";
+  return {};
+}
+
 std::string Message::joined() const {
   std::string out;
   for (const Part& part : parts) out.append(part.text);
@@ -24,7 +40,14 @@ std::string Message::joined() const {
 
 bool Message::has_cache_break() const {
   for (const Part& part : parts) {
-    if (part.cache_break) return true;
+    if (part.cache_break && !part.is_picture()) return true;
+  }
+  return false;
+}
+
+bool Message::has_picture() const {
+  for (const Part& part : parts) {
+    if (part.is_picture()) return true;
   }
   return false;
 }
@@ -32,11 +55,25 @@ bool Message::has_cache_break() const {
 void normalise(Message& message) {
   std::vector<Part> kept;
   kept.reserve(message.parts.size());
+  // A mark that has no text of its own goes to the nearest text before it, if any.
+  const auto move_mark = [&kept] {
+    for (auto it = kept.rbegin(); it != kept.rend(); ++it) {
+      if (!it->is_picture()) {
+        it->cache_break = true;
+        return;
+      }
+    }
+  };
   for (Part& part : message.parts) {
-    if (!part.text.empty()) {
+    if (part.is_picture()) {
+      if (part.cache_break) move_mark();
+      part.text.clear();
+      part.cache_break = false;
       kept.push_back(std::move(part));
-    } else if (part.cache_break && !kept.empty()) {
-      kept.back().cache_break = true;
+    } else if (!part.text.empty()) {
+      kept.push_back(std::move(part));
+    } else if (part.cache_break) {
+      move_mark();
     }
   }
   message.parts = std::move(kept);

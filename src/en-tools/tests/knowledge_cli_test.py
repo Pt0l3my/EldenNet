@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""eldennet-engine's lint --knowledge and golden --unlock, end to end (proposal 0006, 9.3 and 9.4): the knowledge
-fixtures lint clean and agree with their committed golden; the shipped content lints with no error; a slip in a copy of
+"""eldennet-engine's lint --knowledge, golden --unlock, golden --pick and explain, end to end (proposal 0006, 9.3 and
+9.4; 0009, 2.3; 0010, 3):
+the knowledge fixtures lint clean and agree with their committed golden; the shipped content lints with no error; a slip in a copy of
 the fixtures is an error named by rule, file and key, never by a value; a changed criterion shows as a diff of the
 golden, and golden update writes the new one; usage errors. Every word of the fixtures is invented.
 
@@ -55,7 +56,7 @@ def main():
     # The fixtures: no error, no warning; the golden agrees.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("44 entries, 4 NPC files, 9 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    need("123 entries, 29 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
     only = ["--npc", "test_stake", "--npc", "test_tollwarden"]
@@ -64,16 +65,21 @@ def main():
 
     # The shipped content: no error; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
-    need(code == 0 and "39 entries, 2 NPC files, 9 states: 0 errors, 0 warnings" in out,
+    need(code == 0 and "117 entries, 35 NPC files, 11 states: 0 errors, 0 warnings" in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
     shipped_golden = os.path.join(a.root, "tests", "knowledge", "golden", "unlock.txt")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
     need(code == 0 and "agrees" in out, "golden check --unlock, the shipped content: exit %d (%s)" % (code, err.strip()))
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states, "--release")
-    # A release refuses a review that is still to come (KN10). Every shipped entry and both NPC files carry a review
-    # by its sheet's name (docs/lore/reviews): the owner's of 2026-12-04 to B6, and Lore's from B7 on, as the owner
-    # delegated that day. So the shipped content passes; test_units_lint.cpp holds the refusal itself.
-    need(code == 0 and "KN10" not in out and "0 errors" in out,
+    # A release refuses a review that is still to come (KN10). Every shipped entry and NPC file carries a review by
+    # its sheet's name (docs/lore/reviews): the owner's of 2026-12-04 to B6, and Lore's from B7 on, as the owner
+    # delegated that day, S14.1.c's stage tracks on P11 to P13 among them; but the seven NPC files of S14.1.c's
+    # third and fourth batches (tracks.md §12 and §13) wait for Lore's sheets. When they are answered this expects
+    # none; test_units_lint.cpp holds the refusal itself.
+    waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
+    batch = ("npcs/gostoc.toml", "npcs/kenneth_haight.toml", "npcs/irina.toml", "npcs/edgar.toml", "npcs/hyetta.toml",
+             "npcs/sellen.toml", "npcs/thops.toml")
+    need(code == 1 and len(waits) == 7 and "7 errors" in out and all(any(k in line for k in batch) for line in waits),
          "lint --knowledge --release, the shipped content: exit %d" % code)
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
@@ -96,6 +102,71 @@ def main():
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(broken))
     need(code == 1 and "error knowledge/npcs/test_stake.toml:" in out, "lint --knowledge, a broken file: exit %d" % code)
 
+    # One file per character (the shipped golden's form): the index lists a file for each NPC with a knowledge file;
+    # update keeps the form; a changed file, a file no character has and a character with no file all show as a diff.
+    with open(shipped_golden, encoding="utf-8") as f:
+        index = [line.rstrip("\n") for line in f if line.startswith("@ ")]
+    need("@ unlock/kale.txt" in index and len(index) == 35, "the shipped golden: an index of thirty-five files")
+    need(all(os.path.isfile(os.path.join(os.path.dirname(shipped_golden), line[2:])) for line in index),
+         "the shipped golden: a file the index names is missing")
+    per = os.path.join(a.work, "per", "unlock.txt")
+    os.makedirs(os.path.dirname(per))
+    code, out, err = run(a.engine, "golden", "update", "--per-npc", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0 and os.path.isfile(os.path.join(a.work, "per", "unlock", "kale.txt")),
+         "golden update --unlock --per-npc: exit %d (%s)" % (code, err.strip()))
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0 and "agrees" in out, "golden check --unlock, one file per character: exit %d" % code)
+    for name in sorted(os.listdir(os.path.join(a.work, "per", "unlock"))):
+        with open(os.path.join(a.work, "per", "unlock", name), encoding="utf-8") as f:
+            mine_text = f.read()
+        with open(os.path.join(os.path.dirname(shipped_golden), "unlock", name), encoding="utf-8") as f:
+            need(mine_text == f.read(), "the shipped golden: %s is not what update writes" % name)
+        need(all(len(line) <= 120 for line in mine_text.split("\n")), "the unlock golden: a line passes 120 columns")
+    kale = os.path.join(a.work, "per", "unlock", "kale.txt")
+    edit(kale, "known always fact s0 text trade\n", "known always rumour s0 text trade\n")
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 1 and "differs" in out and "- == kale @ fresh  known always rumour s0 text trade" in out,
+         "golden check --unlock, a changed file: exit %d" % code)
+    need("== boc @" not in out, "golden check --unlock, a changed file: another character's lines are in the diff")
+    with open(per, "a", encoding="utf-8", newline="\n") as f:
+        f.write("@ unlock/zz_ghost.txt\n")
+    ghost = os.path.join(a.work, "per", "unlock", "zz_ghost.txt")
+    keep = os.path.join(a.work, "per", "unlock", "notes.md")
+    for path in (ghost, keep):
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write("nobody's\n")
+    os.remove(os.path.join(a.work, "per", "unlock", "boc.txt"))
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 1 and "- @ unlock/zz_ghost.txt" in out, "golden check --unlock: a file no character has: exit %d" % code)
+    need("+ == boc @ fresh" in out, "golden check --unlock: a character with no file")
+    code, out, err = run(a.engine, "golden", "update", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0 and not os.path.exists(ghost) and os.path.isfile(keep),
+         "golden update --unlock: the file the old index named is removed, and nothing else")
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0, "golden check --unlock, after the update: exit %d" % code)
+    # An index names only files of its own shape, in order by id: another folder, a path upwards, an absolute path
+    # or a line out of order is refused with the line's number, by check and by update, and nothing is removed.
+    with open(per, encoding="utf-8") as f:
+        good = f.read()
+    victim = os.path.join(a.work, "per", "victim.txt")
+    with open(victim, "w", encoding="utf-8", newline="\n") as f:
+        f.write("not a golden\n")
+    for bad_line in ("@ unlock/../victim.txt", "@ ../per/victim.txt", "@ /tmp/victim.txt", "@ other/zz.txt",
+                     "@ unlock/Zed.txt", "@ unlock/alexander.txt", "unlock/zz.txt"):
+        with open(per, "w", encoding="utf-8", newline="\n") as f:
+            f.write(good + bad_line + "\n")
+        for verb in ("check", "update"):
+            code, out, err = run(a.engine, "golden", verb, "--unlock", content, "--states", states, "--golden", per)
+            need(code == 2 and ("line %d of the index" % (len(good.splitlines()) + 1)) in err, "golden %s --unlock, a bad index line (%s): exit %d"
+                 % (verb, bad_line, code))
+    need(os.path.isfile(victim), "golden update --unlock: a file outside the folder was removed")
+    with open(per, "w", encoding="utf-8", newline="\n") as f:
+        f.write(good)
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--npc", "kale",
+                         "--golden", per)
+    need(code == 1 and "- @ unlock/boc.txt" in out and "== kale @" not in out,
+         "golden check --unlock --npc: the golden covers the NPCs named and no others: exit %d" % code)
+
     # A changed criterion shows as a diff, by NPC, state and unit; update writes the new golden, which then agrees.
     later = os.path.join(a.work, "later")
     shutil.copytree(fixtures, later)
@@ -103,16 +174,94 @@ def main():
          "when    = [\"world('castle_fallen')\", \"runes >= 2\"]", "when    = [\"world('queen_fallen')\"]")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, *layers(later), *only, "--golden", golden)
     need(code == 1 and "differs" in out, "golden check --unlock, a changed criterion: exit %d" % code)
-    need("- == test_tollwarden @ after_godrick  known topic rumour s1 text lore.things.test_bridge.gully_ford" in out,
+    need("- == test_tollwarden @ after_godrick  + known topic rumour s1 text lore.things.test_bridge.gully_ford" in out,
          "golden check --unlock: the diff names the unit that closed")
     need("+ == " not in out, "golden check --unlock: the diff adds a line though nothing opened")
     mine = os.path.join(a.work, "unlock.txt")
-    code, out, err = run(a.engine, "golden", "update", "--unlock", content, *layers(later), "--golden", mine)
+    code, out, err = run(a.engine, "golden", "update", "--unlock", content, *layers(later), *only, "--golden", mine)
     need(code == 0 and os.path.isfile(mine), "golden update --unlock: exit %d" % code)
-    code, out, err = run(a.engine, "golden", "check", "--unlock", content, *layers(later), "--golden", mine)
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, *layers(later), *only, "--golden", mine)
     need(code == 0, "golden check --unlock, after update: exit %d" % code)
     with open(mine, encoding="utf-8") as f:
         need(all(len(line.rstrip("\n")) <= 120 for line in f), "the unlock golden: a line passes 120 columns")
+
+    # explain (proposal 0009, 2.3): a hand-made file names the segment that links a unit; a file with [belongs] names
+    # the path that gave it, or the audience it does not meet.
+    # No shipped file is hand-made any longer (the switch, sheet P6): the fixtures' toll-warden is.
+    code, out, err = run(a.engine, "explain", "--knowledge", content, *layers(fixtures)[:-2], "--npc", "test_tollwarden",
+                         "--unit", "lore.things.test_bridge.toll_bridge")
+    need(code == 0 and "lore.things.test_bridge.toll_bridge#base  linked by hand in segment bridge" in out,
+         "explain, a hand-made file: exit %d (%s %s)" % (code, out.strip(), err.strip()))
+    derived = os.path.join(a.work, "derived")
+    shutil.copytree(fixtures, derived)
+    with open(os.path.join(derived, "knowledge", "npcs", "test_tollwarden.toml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write('schema = 1\nnpc    = "test_tollwarden"\ndrafted = "hand"\nreview  = "fixture"\n\n[[segment]]\n'
+                'id        = "post"\nwhen      = ["true"]\nmode      = "always"\ncertainty = "fact"\npriority  = 80\n'
+                'text      = "The toll at the bridge is two coins for a traveller and four for a cart."\n\n'
+                '[belongs]\nkinds = ["warrior"]\n')
+    quiet = layers(derived)[:-2]  # explain reads no state
+    code, out, err = run(a.engine, "explain", "--knowledge", content, *quiet, "--npc", "test_tollwarden", "--unit",
+                         "lore.places.limgrave.roads#base")
+    need(code == 0 and "fact    lore.places.limgrave.roads#base  by ground" in out,
+         "explain, a derived file: exit %d (%s %s)" % (code, out.strip(), err.strip()))
+    code, out, err = run(a.engine, "explain", "--knowledge", content, *quiet, "--npc", "test_tollwarden", "--unit",
+                         "lore.things.test_bridge.toll_bridge#base")
+    need(code == 0 and "lore.things.test_bridge.toll_bridge#base  not held: it meets none of the audience: none" in out,
+         "explain, a unit not held: exit %d (%s)" % (code, out.strip()))
+    code, out, err = run(a.engine, "explain", "--knowledge", content, *quiet, "--npc", "test_tollwarden")
+    need(code == 0 and "kinds: warrior" in out and " by kind:warrior" in out, "explain, the whole file: exit %d" % code)
+    code, out, err = run(a.engine, "explain", "--knowledge", content)
+    need(code == 2 and "usage:" in err, "explain with no npc: exit %d" % code)
+    code, out, err = run(a.engine, "explain", "--knowledge", content, "--npc", "kale", "--unit", "lore.places.limgrave.none")
+    need(code == 2 and "names no entry" in err, "explain with an unknown unit: exit %d" % code)
+    code, out, err = run(a.engine, "explain", "--knowledge", content, "--npc", "nobody")
+    need(code == 2, "explain with an unknown npc: exit %d" % code)
+
+    # The pick golden (proposal 0010, 3 rule 5): the shipped content's fixture turns agree; a changed turn shows as a
+    # diff under its case; an update rewrites it; the cases file is read strictly.
+    cases = os.path.join(a.root, "tests", "knowledge", "pick", "cases.toml")
+    pick_golden = os.path.join(a.root, "tests", "knowledge", "golden", "pick.txt")
+    pick = ("--pick", content, "--states", states)
+    code, out, err = run(a.engine, "golden", "check", *pick, "--cases", cases, "--golden", pick_golden)
+    need(code == 0 and "agrees" in out, "golden check --pick, the shipped content: exit %d (%s)" % (code, err.strip()))
+    with open(pick_golden, encoding="utf-8") as f:
+        need(all(len(line.rstrip("\n")) <= 120 for line in f), "the pick golden: a line passes 120 columns")
+    with open(cases, encoding="utf-8") as f:
+        cases_text = f.read()
+    moved = os.path.join(a.work, "cases_moved.toml")
+    with open(moved, "w", encoding="utf-8") as f:
+        f.write(cases_text.replace('name   = "kale_greets"\nnpc    = "kale"\nstate  = "fresh"\n',
+                                   'name   = "kale_greets"\nnpc    = "kale"\nstate  = "fresh"\nnearby = ["blaidd"]\n'))
+    code, out, err = run(a.engine, "golden", "check", *pick, "--cases", moved, "--golden", pick_golden)
+    need(code == 1 and "differs" in out and "+ == kale_greets: kale at fresh  =3 " in out and "- " not in out,
+         "golden check --pick, a changed turn: exit %d (%s)" % (code, out.strip()))
+    mine_pick = os.path.join(a.work, "pick.txt")
+    code, out, err = run(a.engine, "golden", "update", *pick, "--cases", moved, "--golden", mine_pick)
+    need(code == 0 and os.path.isfile(mine_pick), "golden update --pick: exit %d" % code)
+    code, out, err = run(a.engine, "golden", "check", *pick, "--cases", moved, "--golden", mine_pick)
+    need(code == 0, "golden check --pick, after update: exit %d" % code)
+    head = '[[case]]\nname = "one"\nnpc = "kale"\nstate = "fresh"\n'
+    for text, says in ((head + 'mood = "wry"\n', "case[0].mood: is no key of a case"),
+                       (head + 'nearby = "blaidd"\n', "case[0].nearby: is of the wrong kind"),
+                       (head + "lines = 40\n", "case[0].lines: is 1 to 16"),
+                       (head + head, "case[1].name: is given twice"),
+                       (head.replace("kale", "nobody"), "one: its npc has no knowledge file"),
+                       (head.replace("fresh", "never"), "one: its state is no file of --states"),
+                       (head + '[[case.event]]\nsubject = "player"\n', "case[0].event[0].kind: is missing"),
+                       (head + '[[case.event]]\nkind = "A"\n[[case.event]]\nkind = "B"\nprompt = true\n',
+                        "case[0].event[1].prompt: only the first event prompts the line"),
+                       ('title = "x"\n' + head, "holds [[case]] tables and nothing else"),
+                       ("", "holds [[case]] tables and nothing else")):
+        bad = os.path.join(a.work, "cases_bad.toml")
+        with open(bad, "w", encoding="utf-8") as f:
+            f.write(text)
+        code, out, err = run(a.engine, "golden", "check", *pick, "--cases", bad, "--golden", pick_golden)
+        need(code == 2 and says in err, "golden check --pick, a bad cases file (%s): exit %d (%s)" % (says, code, err.strip()))
+    code, out, err = run(a.engine, "golden", "check", *pick, "--golden", pick_golden)
+    need(code == 2 and "usage:" in err, "golden --pick with no cases: exit %d" % code)
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--cases", cases,
+                         "--golden", pick_golden)
+    need(code == 2 and "usage:" in err, "golden --unlock with cases: exit %d" % code)
 
     # Usage.
     code, out, err = run(a.engine, "lint", "--knowledge", content)

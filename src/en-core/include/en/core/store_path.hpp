@@ -96,6 +96,10 @@ class StorePath {
   // `persona` is empty; the store takes a backup first. What the core holds of it goes with it (facts, bundles, open
   // jobs, news). False, and nothing sent, unless the file is open on that journey.
   bool forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt);
+  // A picture GraceUI took for one of the open journey's moments (S14.3.e; WHY§1129): its record (db::PutPicture),
+  // which the store keeps only for an event of that journey it holds. False, and nothing sent, unless the file is open
+  // on that journey.
+  bool picture(std::uint16_t journey, proto::EventId event, std::uint32_t width, std::uint32_t height);
   // Speaking up's two inputs the file keeps (MEM §12.14; WHY§847). The session's first flag frame of a journey, noted
   // whenever the core sees one: written when the file, open on that journey, has none (or over it with `replace`, a
   // JourneyChanged's); noted while the file is opening, it goes out once the open answers. An open forgets a frame
@@ -105,6 +109,12 @@ class StorePath {
   // journey's, whichever is later); none when there is none.
   [[nodiscard]] const std::optional<proto::FirstFrame>& first_frame() const noexcept { return first_frame_; }
   [[nodiscard]] std::optional<proto::Pt> forgot_at(std::string_view persona) const;
+  // O207's latch: a region of regions.toml the Tarnished stands in, noted while in the world. Kept for the journey in
+  // RAM at once, and written once per journey and region to the file open on that journey (held while it opens; an
+  // open forgets what was noted before it, as close does). A later journey starts empty.
+  void note_reached(std::uint16_t journey, std::string_view region, proto::Pt pt);
+  // The regions stood in this journey, sorted: the file's and this session's.
+  [[nodiscard]] const std::vector<std::string>& reached() const noexcept { return reached_; }
 
   // What a result means for the core: the world may go on (the open answered, whichever way), and what to toast.
   struct Effect {
@@ -131,6 +141,8 @@ class StorePath {
   [[nodiscard]] bool waiting_open() const noexcept { return waiting_open_; }
   [[nodiscard]] const std::optional<proto::db::RollbackSummary>& choice() const noexcept { return choice_; }
   [[nodiscard]] const std::map<std::string, proto::PersonaFacts>& facts() const noexcept { return facts_; }
+  // Moves whenever facts() may have changed (a fold, a refold, a forget, a close, a new journey).
+  [[nodiscard]] std::uint64_t facts_rev() const noexcept { return facts_rev_; }
   [[nodiscard]] std::uint16_t journey() const noexcept { return journey_; }
   [[nodiscard]] std::size_t held() const noexcept { return held_.size(); }
   [[nodiscard]] std::uint64_t dropped() const noexcept { return dropped_; }
@@ -197,6 +209,7 @@ class StorePath {
   std::uint16_t journey_ = 1;
   std::optional<proto::db::RollbackSummary> choice_;
   std::map<std::string, proto::PersonaFacts> facts_;  // the journey's, by profile id
+  std::uint64_t facts_rev_ = 0;
   std::optional<proto::FirstFrame> first_frame_;      // the journey's, as kept (or as this session wrote it)
   std::map<std::string, proto::Pt, std::less<>> forgotten_;  // the journey's latest Forget per persona ("": all)
   struct NotedFrame {
@@ -205,6 +218,10 @@ class StorePath {
     bool replace = false;
   };
   std::optional<NotedFrame> noted_frame_;  // the session's, until the file open on its journey has taken it
+  std::vector<std::string> reached_;                                // O207: this journey's regions stood in, sorted
+  std::uint16_t reached_journey_ = 0;                               // the journey they are of; 0: none yet
+  std::vector<std::pair<std::string, proto::Pt>> unsent_reached_;  // noted while the file opens
+  void take_reached();                                              // writes them once the file is open
   void take_frame();                       // writes the noted frame if the open file wants it
   std::map<proto::ConvId, proto::RowId> convs_;
   std::map<std::pair<proto::ConvId, proto::ReplyId>, proto::EventId> replies_;  // each NpcSaid, for its pages

@@ -9,6 +9,8 @@
 // - fault_site: where a faulting address lies, for the crash record: its module's file name (no folder) and the
 //   offset in it. Allocation-free and with a small stack (a crash filter after a stack overflow), and it touches no
 //   memory but the loader's own lists.
+// - module_path: the full path of the module whose code holds a function another module handed over (GraceUI's
+//   table's connect, for the files beside the copy EldenNet connects to), by the loader's lists alone.
 #include <cstddef>
 #include <cstdint>
 
@@ -32,5 +34,15 @@ void fault_site(std::uint64_t address, FaultSite& out) noexcept;
 
 // The address of our own module's marker export, or of any symbol in it, as a number (the module's base for `pin`).
 [[nodiscard]] std::uint64_t address_of_module(void* module) noexcept;
+
+// The full path of the module whose code holds `address` (a function's, as a number), written to `path`: its length
+// in characters, or 0 for no module, or a path that does not fit in `capacity` with its terminator.
+[[nodiscard]] std::size_t module_path(std::uint64_t address, wchar_t* path, std::size_t capacity) noexcept;
+// A function pointer's value as such a number: nothing is called or read through it.
+template <class R, class... A>
+[[nodiscard]] std::uint64_t address_of_function(R (*fn)(A...)) noexcept {
+  // SAFETY: the pointer's value alone, for the loader to look up in its lists.
+  return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(fn));
+}
 
 }  // namespace en::gal::sys::boot

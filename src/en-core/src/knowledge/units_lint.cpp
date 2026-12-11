@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <iterator>
 #include <set>
 
 #include "en/core/speech_lint.hpp"  // lint_words
@@ -28,10 +29,11 @@ bool has_word(const std::vector<std::string>& words, std::string_view w) {
   return std::find(words.begin(), words.end(), w) != words.end();
 }
 
-// The capitalised words of a text that do not begin a sentence, without their punctuation and possessive.
-std::vector<std::string> proper_words(std::string_view text) {
+// The capitalised words of a text that do not begin a sentence, without their punctuation and possessive. With
+// `from_start`, the first word counts too (a name's words).
+std::vector<std::string> proper_words(std::string_view text, bool from_start = false) {
   std::vector<std::string> out;
-  bool initial = true;
+  bool initial = !from_start;
   std::size_t i = 0;
   while (i < text.size()) {
     while (i < text.size() && text[i] == ' ') ++i;
@@ -56,12 +58,26 @@ std::vector<std::string> proper_words(std::string_view text) {
   return out;
 }
 
+// O207's floors: what a chain asks is what each of its levels asks (`&&`); a level asks what every one of its criteria
+// asks (`||`); a level without criteria asks nothing.
+void ask_both(Knowledge::Asks& a, const Knowledge::Asks& b) {
+  std::vector<std::size_t> flags;
+  std::set_union(a.flags.begin(), a.flags.end(), b.flags.begin(), b.flags.end(), std::back_inserter(flags));
+  a = {std::max(a.runes, b.runes), std::move(flags), a.place || b.place, a.event || b.event};
+}
+void ask_either(Knowledge::Asks& a, const Knowledge::Asks& b) {
+  std::vector<std::size_t> flags;
+  std::set_intersection(a.flags.begin(), a.flags.end(), b.flags.begin(), b.flags.end(), std::back_inserter(flags));
+  a = {std::min(a.runes, b.runes), std::move(flags), a.place && b.place, a.event && b.event};
+}
+
 struct UnitLint {
   const Knowledge& k;
   std::span<const LintState> states;
   const UnitLintOptions& options;
   std::vector<UnitFinding> out;
   std::vector<WorldView> views;
+  std::vector<std::string> names;  // the words of the personas' names (O196), each known to KN8
 
   void add(const char* rule, LintLevel level, const std::string& file, std::size_t line, std::string words) {
     UnitFinding f{rule, level, file, line, std::move(words)};
@@ -90,72 +106,146 @@ struct UnitLint {
   // KN5 (its own criteria) and KN6, for one level.
   void level(const Criteria& c, std::uint8_t spoiler, const std::string& file, std::size_t line, const std::string& at) {
     if (spoiler < most(c)) add("KN5", LintLevel::Error, file, line, at + ".spoiler: lower than the flags and world stages its criteria read");
+    // KN12 (O207): a place reached asks the event that opens its part of the game, from knowledge/floors.toml.
+    for (std::size_t i = 0; i < c.programs.size(); ++i) {
+      for (const std::string& region : k.ungated(c, i)) {
+        add("KN12", LintLevel::Report, file, line,
+            at + ".when[" + std::to_string(i) + "]: reached('" + region + "') waits for its gate in knowledge/floors.toml (O207)");
+      }
+    }
     if (!options.release || spoiler < 2) return;
     for (std::size_t i = 0; i < c.programs.size(); ++i) {
       for (const std::size_t f : k.flags_read(c, i)) {
-        const CatalogueFlag& flag = k.catalogue().flags[f];
-        if (flag.verified && !flag.ci) continue;
-        add("KN6", LintLevel::Report, file, line, at + ".when[" + std::to_string(i) + "]: inert until its flags are verified in game");
+        if (k.catalogue().read(f, Realm::Game)) continue;  // O209: an id from research is read, verified or not
+        add("KN6", LintLevel::Report, file, line, at + ".when[" + std::to_string(i) + "]: inert in game, a flag it reads not read there (O209: no id yet, or a test alias)");
         break;
       }
     }
   }
 
+  // KN12 (O207): a unit of spoiler 2 or more opens on its level's floor (knowledge/floors.toml) and its own place
+  // reached or its event seen, asked somewhere on its chain; where the floor says so, its event seen opens it alone.
+  // Reported where the unit's spoiler is set: at its part, or at a version that raises it.
+  const KnowledgeFiles::Floor* floor_of(std::uint8_t spoiler) const {
+    const KnowledgeFiles::Floor* best = nullptr;
+    for (const auto& f : k.knowledge_files().floors) {
+      if (f.spoiler <= spoiler && (best == nullptr || f.spoiler > best->spoiler)) best = &f;
+    }
+    return best;
+  }
+  Knowledge::Asks level_asks(const Criteria& c) const {
+    if (!c.given || c.programs.empty()) return {};
+    Knowledge::Asks out = k.asks(c, 0);
+    for (std::size_t i = 1; i < c.programs.size(); ++i) ask_either(out, k.asks(c, i));
+    return out;
+  }
+  void floors(const Criteria& parent, const KnPart& p, const std::string& file) {
+    if (k.knowledge_files().floors.empty()) return;
+    Knowledge::Asks chain = level_asks(parent);
+    ask_both(chain, level_asks(p.when));
+    for (const KnVersion& v : p.versions) {
+      const KnowledgeFiles::Floor* floor = floor_of(v.spoiler);
+      if (floor == nullptr) continue;
+      Knowledge::Asks a = chain;
+      ask_both(a, level_asks(v.when));
+      if (floor->event_opens && a.event) continue;
+      std::vector<std::string> lacks;
+      if (a.runes < floor->runes) lacks.push_back("runes >= " + std::to_string(floor->runes));
+      for (const std::string& alias : floor->flags) {
+        const auto f = k.catalogue().find(alias);
+        if (!f || !std::binary_search(a.flags.begin(), a.flags.end(), *f)) lacks.push_back("flag('" + alias + "')");
+      }
+      if (!a.place && !a.event) lacks.emplace_back("a place reached or an event seen");
+      if (lacks.empty()) continue;
+      std::string words;
+      for (const std::string& l : lacks) words += (words.empty() ? "" : ", ") + l;
+      const bool raised = v.spoiler > p.spoiler;
+      add("KN12", LintLevel::Error, file, raised ? v.line : p.line,
+          (raised ? v.at : p.at) + ": spoiler " + std::to_string(v.spoiler) +
+              (floor->event_opens ? " opens on its floor with its place reached, or on its event seen"
+                                  : " opens on its floor with its place reached or its event seen") +
+              " (O207); its chain lacks " + words);
+    }
+  }
+
   // KN8, for one text. `kind`: 'l' the library's, 'k' a known segment's, 's' a self segment's, 'n' a news line.
+  // 'i' is a library text's `inside`: told to one who is in the thing, so it holds the second person.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
-               const std::string& at) {
+               const std::string& where) {
+    const std::string at = kind == 'i' ? where + ".inside" : where + ".text";
     const std::vector<std::string> words = lint_words(text);
     const std::string low = lower(text);
     for (const std::string& w : proper_words(text)) {
       const std::span<const std::string> pub = k.public_lexicon();
       const bool known = std::find(lexicon.begin(), lexicon.end(), w) != lexicon.end() ||
                          std::find(pub.begin(), pub.end(), w) != pub.end() ||
-                         std::find(options.public_lexicon.begin(), options.public_lexicon.end(), w) != options.public_lexicon.end();
+                         std::find(options.public_lexicon.begin(), options.public_lexicon.end(), w) !=
+                             options.public_lexicon.end() ||
+                         std::find(names.begin(), names.end(), w) != names.end();
       if (!known) {
-        add("KN8", LintLevel::Error, file, line, at + ".text: a capitalised word is in neither its lexicon nor the public one (W6)");
+        add("KN8", LintLevel::Error, file, line, at + ": a capitalised word is in neither its lexicon nor the public one (W6)");
         break;
       }
     }
     if (kind == 'l' || kind == 'k') {
       for (const std::string_view w : kSecondPerson) {
         if (has_word(words, w)) {
-          add("KN8", LintLevel::Error, file, line, at + ".text: is impersonal, with no second person");
+          add("KN8", LintLevel::Error, file, line, at + ": is impersonal, with no second person");
           break;
         }
       }
     }
+    if (kind == 'i') {
+      const bool second = std::any_of(kSecondPerson.begin(), kSecondPerson.end(), [&](std::string_view w) { return has_word(words, w); });
+      if (!second) add("KN8", LintLevel::Error, file, line, at + ": speaks to the one inside, in the second person");
+    }
     if (kind == 'n') {
       for (const std::string_view w : kWitness) {
-        if (has_word(words, w)) add("KN8", LintLevel::Error, file, line, at + ".text: a news line holds no witness verb (W7)");
+        if (has_word(words, w)) add("KN8", LintLevel::Error, file, line, at + ": a news line holds no witness verb (W7)");
       }
       if (low.find("the tarnished") != std::string::npos || low.find("by your hand") != std::string::npos) {
-        add("KN8", LintLevel::Error, file, line, at + ".text: a news line names no doer (W7)");
+        add("KN8", LintLevel::Error, file, line, at + ": a news line names no doer (W7)");
       }
       if (std::any_of(text.begin(), text.end(), [](char c) { return c >= '0' && c <= '9'; })) {
-        add("KN8", LintLevel::Error, file, line, at + ".text: a news line holds no number (W7)");
+        add("KN8", LintLevel::Error, file, line, at + ": a news line holds no number (W7)");
       }
     }
     for (const std::string_view phrase : kStale) {
       if (low.find(phrase) != std::string::npos) {
-        add("KN8", LintLevel::Error, file, line, at + ".text: says a later event has not happened (the stale-safe list, W7)");
+        add("KN8", LintLevel::Error, file, line, at + ": says a later event has not happened (the stale-safe list, W7)");
         break;
       }
     }
-    if (has_word(words, "quest") || has_word(words, "quests")) add("KN8", LintLevel::Error, file, line, at + ".text: holds a banned word (W7)");
+    if (has_word(words, "quest") || has_word(words, "quests")) add("KN8", LintLevel::Error, file, line, at + ": holds a banned word (W7)");
   }
 
+  // KN5 for the library's region() (O198): a place entry may open on its own region, and only ground of spoiler 1 at
+  // most: standing in a place never opens a reveal.
+  void own_region(const Criteria& c, std::uint8_t spoiler, const std::string& file, std::size_t line, const std::string& at) {
+    if (spoiler < 2) return;
+    for (std::size_t i = 0; i < c.programs.size(); ++i) {
+      if (k.reads_region(c, i)) {
+        add("KN5", LintLevel::Error, file, line,
+            at + ".when[" + std::to_string(i) + "]: region() opens library ground of spoiler 1 at most (O198)");
+      }
+    }
+  }
   // KN3, KN4, KN5's own criteria, KN6 and KN8 for the parts of one entry or segment, read by `reader`.
   void parts(const std::vector<KnPart>& ps, const Criteria& parent, std::uint8_t parent_spoiler, std::size_t reader, char kind,
              const std::vector<std::string>& lexicon, const std::string& file) {
     for (const KnPart& p : ps) {
       if (p.when.given) level(p.when, p.spoiler, file, p.line, p.at);
+      if (kind != 'n') floors(parent, p, file);
+      if (kind == 'l') own_region(p.when, std::max(parent_spoiler, p.spoiler), file, p.line, p.at);
       std::vector<std::string> part_lexicon = lexicon;
       part_lexicon.insert(part_lexicon.end(), p.lexicon.begin(), p.lexicon.end());
       for (const KnVersion& v : p.versions) {
         if (v.when.given) level(v.when, v.spoiler, file, v.line, v.at);
+        if (kind == 'l') own_region(v.when, std::max({parent_spoiler, p.spoiler, v.spoiler}), file, v.line, v.at);
         std::vector<std::string> lx = part_lexicon;
         lx.insert(lx.end(), v.lexicon.begin(), v.lexicon.end());
         wording(v.text, kind, lx, file, v.line, v.at);
+        if (!v.inside.empty()) wording(v.inside, 'i', lx, file, v.line, v.at);
       }
       // The world stages the versions name: each is also turned off (as W10 turns an awaited one off).
       std::set<std::size_t> named;
@@ -221,6 +311,7 @@ struct UnitLint {
     const KnowledgeFiles& files = k.knowledge_files();
     for (const LoreEntry& e : files.entries) {
       level(e.when, e.spoiler, e.file, e.line, e.at);
+      own_region(e.when, e.spoiler, e.file, e.line, e.at);
       parts(e.parts, e.when, e.spoiler, Knowledge::kLand, 'l', e.lexicon, e.file);
     }
     // KN9: the census's ids no entry holds.
@@ -247,8 +338,10 @@ struct UnitLint {
     const KnowledgeFiles& files = k.knowledge_files();
     const auto subject = k.subject(n.npc);
     if (!subject) return;
+    // A derived segment stands at its membership's line, in the file that gives the [belongs] (a persona's own).
+    const auto file_of = [&](const Segment& seg) -> const std::string& { return seg.derived ? n.belongs.file : n.file; };
     for (const Segment& seg : n.segments) {
-      level(seg.when, seg.spoiler, n.file, seg.line, seg.at);
+      level(seg.when, seg.spoiler, file_of(seg), seg.line, seg.at);
       const char kind = seg.block == UnitBlock::Known ? 'k' : seg.block == UnitBlock::Self ? 's' : 'n';
       parts(seg.parts, seg.when, seg.spoiler, *subject, kind, seg.lexicon, n.file);
       if (seg.block == UnitBlock::News) continue;
@@ -278,7 +371,7 @@ struct UnitLint {
           levels.push_back(&seg.parts[l.part].when);
           spoiler = std::max(spoiler, seg.parts[l.part].spoiler);
         }
-        chain(levels, spoiler, n.file, seg.line, seg.at + ".link");
+        chain(levels, spoiler, file_of(seg), seg.line, seg.at + ".link");
       }
     }
     // KN7: what is open together.
@@ -359,17 +452,46 @@ std::string describe(const UnitFinding& f) {
 }
 
 std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states, const UnitLintOptions& options) {
-  UnitLint lint{k, states, options, {}, {}};
+  UnitLint lint{k, states, options, {}, {}, {}};
+  for (const std::string& name : k.persona_names()) {
+    for (std::string& w : proper_words(name, true)) lint.names.push_back(std::move(w));
+  }
   lint.run();
   return std::move(lint.out);
+}
+
+std::vector<std::string> unlock_npcs(const Knowledge& k, std::span<const std::string> only) {
+  std::vector<std::string> out;
+  for (const NpcKnowledge& n : k.knowledge_files().npcs) {
+    if (!k.subject(n.npc)) continue;
+    if (!only.empty() && std::find(only.begin(), only.end(), n.npc) == only.end()) continue;
+    out.push_back(n.npc);
+  }
+  std::sort(out.begin(), out.end());  // by id, so that the index never changes by order alone
+  return out;
+}
+
+std::string unlock_index(const Knowledge& k, std::string_view folder, std::span<const std::string> only) {
+  std::string out =
+      "# The unlock golden (proposal 0006 9.4), one file per character: each line below names a file beside this one,\n"
+      "# which lists the units open for that character at each fixture state. Made by\n"
+      "# `eldennet-engine golden update --unlock`; read them, never edit them.\n";
+  for (const std::string& npc : unlock_npcs(k, only)) {
+    out += "@ ";
+    out += folder;
+    out += "/" + npc + ".txt\n";
+  }
+  return out;
 }
 
 std::string unlock_golden(const Knowledge& k, std::span<const LintState> states, std::span<const std::string> only) {
   std::string out =
       "# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as\n"
       "# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120\n"
-      "# columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.\n"
-      "# A line that starts with ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is\n"
+      "# columns. A character's first section is the state at which the fewest units are open, in full; each other\n"
+      "# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.\n"
+      "# Made by `eldennet-engine golden update --unlock`; read it, never edit it.\n"
+      "# A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is\n"
       "# shut for a stranger, and shown here as it stands when every memory term reads in its favour.\n";
   // The text under its unit, folded at spaces so no line passes 120 columns (a word longer than a line stands alone).
   const auto fold = [&out](std::string_view text) {
@@ -386,32 +508,63 @@ std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
       text.remove_prefix(std::min(cut + 1, text.size()));
     }
   };
+  struct Row {
+    std::string line, text;
+    bool operator==(const Row&) const = default;
+  };
   for (const NpcKnowledge& n : k.knowledge_files().npcs) {
     const auto subject = k.subject(n.npc);
     if (!subject) continue;
     if (!only.empty() && std::find(only.begin(), only.end(), n.npc) == only.end()) continue;
-    for (const LintState& s : states) {
-      out += "\n== " + n.npc + " @ " + s.name + "\n";
+    std::vector<std::vector<Row>> open(states.size());
+    for (std::size_t si = 0; si < states.size(); ++si) {
+      const LintState& s = states[si];
       const WorldView view = k.derive(s.state);
       const auto row = [](const OpenUnit& u) {
         return std::string(to_string(u.block)) + " " + (u.block == UnitBlock::Known ? to_string(u.mode) : "-") + " " +
                (u.certainty ? to_string(*u.certainty) : "-") + " s" + std::to_string(u.spoiler) + " " +
-               (u.version < 0 ? std::string("text") : "v" + std::to_string(u.version)) + " " + u.id + "\n";
+               (u.version < 0 ? std::string("text") : "v" + std::to_string(u.version)) + " " + u.id;
       };
       // A stranger's reading first, then what only a memory opens or gives another version of.
       const std::vector<OpenUnit> stranger = k.open_units(*subject, s.state, view);
-      for (const OpenUnit& u : stranger) {
-        out += row(u);
-        fold(u.text);
-      }
+      for (const OpenUnit& u : stranger) open[si].push_back(Row{row(u), u.text});
       for (const OpenUnit& u : k.open_units(*subject, s.state, view, {}, kRecallFavour)) {
         const bool same = std::any_of(stranger.begin(), stranger.end(), [&](const OpenUnit& o) {
           return o.id == u.id && o.version == u.version && o.text == u.text && o.certainty == u.certainty;
         });
-        if (same) continue;
-        out += "~ " + row(u);
-        fold(u.text);
+        if (!same) open[si].push_back(Row{"~ " + row(u), u.text});
       }
+    }
+    // The state at which the fewest are open (the first of equals) stands in full; the others against it, so that a
+    // character's file holds each line once for each state that changes it, not once for every state.
+    std::size_t base = 0;
+    for (std::size_t si = 1; si < states.size(); ++si) {
+      if (open[si].size() < open[base].size()) base = si;
+    }
+    const auto has = [](const std::vector<Row>& rows, const Row& r) { return std::find(rows.begin(), rows.end(), r) != rows.end(); };
+    const auto section = [&](std::size_t si) {
+      out += "\n== " + n.npc + " @ " + states[si].name + "\n";
+      if (si == base) {
+        for (const Row& r : open[si]) {
+          out += r.line + "\n";
+          fold(r.text);
+        }
+        return;
+      }
+      out += "= as @ " + states[base].name + "\n";
+      for (const Row& r : open[base]) {
+        if (!has(open[si], r)) out += "- " + r.line + "\n";
+      }
+      for (const Row& r : open[si]) {
+        if (has(open[base], r)) continue;
+        out += "+ " + r.line + "\n";
+        fold(r.text);
+      }
+    };
+    if (states.empty()) continue;
+    section(base);
+    for (std::size_t si = 0; si < states.size(); ++si) {
+      if (si != base) section(si);
     }
   }
   return out;

@@ -1,0 +1,162 @@
+# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
+# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
+# columns. A character's first section is the state at which the fewest units are open, in full; each other
+# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# Made by `eldennet-engine golden update --unlock`; read it, never edit it.
+# A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
+# shut for a stranger, and shown here as it stands when every memory term reads in its favour.
+
+== jar_bairn @ fresh
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    The children of Marika's house, and their line, are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
+    Ring was broken.
+known topic fact s0 text lore.peoples.jars.living_jars
+    You are a living jar: a great vessel of clay that walks and fights.
+known topic fact s0 text lore.peoples.jars.living_jars#warriors
+    Your kind seeks out battle, and honours great warriors.
+known topic rumour s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
+
+== jar_bairn @ after_godrick
+= as @ fresh
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
+
+== jar_bairn @ after_mohg
+= as @ fresh
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
+
+== jar_bairn @ after_morgott
+= as @ fresh
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
+
+== jar_bairn @ after_radahn
+= as @ fresh
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
+
+== jar_bairn @ after_rykard
+= as @ fresh
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
+
+== jar_bairn @ ashen
+= as @ fresh
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
+
+== jar_bairn @ capital_reached
+= as @ fresh
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
+
+== jar_bairn @ erdtree_burned
+= as @ fresh
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
+
+== jar_bairn @ lake_no_rune
+= as @ fresh
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
+
+== jar_bairn @ two_runes
+= as @ fresh
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.

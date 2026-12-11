@@ -8,7 +8,8 @@
 // - **Topics.** `named.list`, the master list: a table of every profile EldenNet voices, a row each, by its key
 //   (WHY§387: `persona.<id>`, a slot's colon a dot), its name as the game shows it or its first-meeting name (SP3) and
 //   its role. `named/<key>`, a family: the row's general profile, what a first meeting shows and nothing else (SP1:
-//   `public.summary`, `public.role` and `subjects`; our labels for its way of speaking and its news temperament).
+//   the title, `public.what_they_are`, `public.summary`, `public.role` and `subjects`; our labels for its way of
+//   speaking and its news temperament).
 //   `profiles/<key>`, a family: the editor's document over the player's own layer (GraceUI D217): the four fields a
 //   layer may set (NPC §4.5), each with the shipped value beside it as its reference, null where the layer leaves it to
 //   the shipped profile; a state line; the draft's help or why it cannot run now. Never a private field, a stage, a
@@ -49,12 +50,15 @@ struct ProfileRow {
   std::string key;      // "persona.kale"
   std::string name;     // the first-meeting name (the record's fallback; the runtime name once text is read, SP3)
   // What a first meeting shows (SP1), reviewed when written (PL11):
+  std::string title;    // the persona's title, apart from its name (O196); empty with none
+  std::string what_they_are;  // public.what_they_are, as a stranger sees it (O193); empty with none
   std::string role;     // public.role
   std::string summary;  // public.summary
   std::vector<std::string> subjects;
   std::string register_id = "formal";  // the shipped way of speaking (NPC §3.3's register)
   int reply_words_max = 40;            // the shipped longest reply
   std::string news;                    // awareness.news: close, plain or eager; empty when unset
+  bool boss = false;                   // the index row's `boss`: the list tags it "Boss" (PAGES §4.6.4; D67)
   // The player's own layer (NPC §4.7):
   bool layer = false;          // a layer file of the player's is loaded and merged
   std::uint32_t rev = 0;       // its revision; 0 with none

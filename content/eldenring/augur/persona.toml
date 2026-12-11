@@ -16,6 +16,20 @@ confidence = 1.0
 audience = { radius = "subject" }
 priority = 40
 
+# PersonaAway: the Tarnished within range.talk_m of a met persona's last-seen point, in its block, without perceiving
+# them for 1 s; once per point (P, 1.0; DESIGN §6.5). The rule names the persona, who is not in its audience: the
+# Playthrough page's Away (`away_pt`, MEM §2.2).
+[[rule]]
+id = "persona_away"
+emits = "PersonaAway"
+subjects = { kinds = ["world"] }
+signal = "away_due"
+detect = { kind = "count_increment" }
+class = "P"
+confidence = 1.0
+audience = { radius = "none" }
+priority = 40
+
 # PersonaApproached: within 6 m for 1 s; re-armed beyond 10 m (T, 1.0): the memory bundle's prefetch (MEM §4.1) and
 # the warm-up. Its use by the pre-S3 rule and own-initiative lines waits for v0.4 (O147).
 [[rule]]

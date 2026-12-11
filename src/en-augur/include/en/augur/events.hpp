@@ -138,6 +138,12 @@ struct FoughtBeside {
   std::int32_t boss = 0;
   friend bool operator==(const FoughtBeside&, const FoughtBeside&) = default;
 };
+// The Tarnished came within range.talk_m of a met persona's last-seen point, in its block, and did not perceive it for
+// 1 s (DESIGN §6.5; MEM §2.2's away_pt): once per last-seen point. It names the persona, who is not in its audience.
+struct PersonaAway {
+  PersonaId persona;
+  friend bool operator==(const PersonaAway&, const PersonaAway&) = default;
+};
 struct NativeTalkStarted {
   std::optional<PersonaId> persona;
   TalkSignals signals;
@@ -333,9 +339,9 @@ struct DecisionMade {
 
 using EventKind =
     std::variant<PlaceEntered, GraceRested, RestEnded, GraceLit, FlagChanged, BossFightStarted, BossFightEnded,
-                 PersonaSeen, PersonaApproached, PersonaAttacked, PersonaDied, FoughtBeside, NativeTalkStarted,
-                 NativeTalkEnded, StageChanged, PlayerDied, MountChanged, Struck, LowHp, Healed, Engaged, Disengaged,
-                 AllyDied, CritLanded, KilledNear, IdleNear, FoeKilled, StatusStarted, StatusEnded, StatusBurst,
+                 PersonaSeen, PersonaApproached, PersonaAttacked, PersonaDied, FoughtBeside, PersonaAway,
+                 NativeTalkStarted, NativeTalkEnded, StageChanged, PlayerDied, MountChanged, Struck, LowHp, Healed,
+                 Engaged, Disengaged, AllyDied, CritLanded, KilledNear, IdleNear, FoeKilled, StatusStarted, StatusEnded, StatusBurst,
                  CameNear, AutonomyTick, PlayerSaid, NpcSaid, CalloutSent, CalloutReplied, ConversationStarted,
                  ConversationEnded, DataReady, PlaythroughReady, LoadingStarted, LoadingEnded, TitleReached,
                  JourneyChanged, GateChanged, GroupTripped, LadderChanged, NativeLineHeard, NpcThought, DecisionMade>;
@@ -346,14 +352,15 @@ inline constexpr std::size_t kKindCount = std::variant_size_v<EventKind>;
 inline constexpr std::array<std::string_view, kKindCount> kKindNames = {
     "PlaceEntered",      "GraceRested",       "RestEnded",         "GraceLit",          "FlagChanged",
     "BossFightStarted",  "BossFightEnded",    "PersonaSeen",       "PersonaApproached", "PersonaAttacked",
-    "PersonaDied",       "FoughtBeside",      "NativeTalkStarted", "NativeTalkEnded",   "StageChanged",
-    "PlayerDied",        "MountChanged",      "Struck",            "LowHp",             "Healed",
-    "Engaged",           "Disengaged",        "AllyDied",          "CritLanded",        "KilledNear",
-    "IdleNear",          "FoeKilled",         "StatusStarted",     "StatusEnded",       "StatusBurst",
-    "CameNear",          "AutonomyTick",      "PlayerSaid",        "NpcSaid",           "CalloutSent",
-    "CalloutReplied",    "ConversationStarted", "ConversationEnded", "DataReady",       "PlaythroughReady",
-    "LoadingStarted",    "LoadingEnded",      "TitleReached",      "JourneyChanged",    "GateChanged",
-    "GroupTripped",      "LadderChanged",     "NativeLineHeard",   "NpcThought",        "DecisionMade"};
+    "PersonaDied",       "FoughtBeside",      "PersonaAway",       "NativeTalkStarted", "NativeTalkEnded",
+    "StageChanged",      "PlayerDied",        "MountChanged",      "Struck",            "LowHp",
+    "Healed",            "Engaged",           "Disengaged",        "AllyDied",          "CritLanded",
+    "KilledNear",        "IdleNear",          "FoeKilled",         "StatusStarted",     "StatusEnded",
+    "StatusBurst",       "CameNear",          "AutonomyTick",      "PlayerSaid",        "NpcSaid",
+    "CalloutSent",       "CalloutReplied",    "ConversationStarted", "ConversationEnded", "DataReady",
+    "PlaythroughReady",  "LoadingStarted",    "LoadingEnded",      "TitleReached",      "JourneyChanged",
+    "GateChanged",       "GroupTripped",      "LadderChanged",     "NativeLineHeard",   "NpcThought",
+    "DecisionMade"};
 
 [[nodiscard]] std::string_view kind_name(std::size_t index) noexcept;
 [[nodiscard]] inline std::string_view kind_name(const EventKind& k) noexcept { return kind_name(k.index()); }
@@ -385,6 +392,12 @@ struct Event {
   float distance_m = 0;
   std::uint64_t order_handle = 0;
   Radius radius = Radius::None;
+  // The Tarnished's audience (DESIGN §5.4): the Tarnished perceived it, on the same radii and in the same area as a
+  // persona's, with no row of its own. Resolved and frozen with the audience; the store's `seen` (MEM §8.7).
+  bool seen = false;
+  // Where the persona it names stood when it was resolved: its subject's, or a native talk's persona, if present
+  // (MEM §2.2's last_seen_pos and last_seen_block). Positions are the block's own, so the block goes with them.
+  std::optional<Spot> spot;
 };
 
 using EventBatch = std::vector<Event>;

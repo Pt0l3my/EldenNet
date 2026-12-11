@@ -50,8 +50,9 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
   call: `probe`, `snapshot`, `render_feed` and `apply`, which answer `Expected<void, ReadError>` (`Inert`, `Loading`,
   `BudgetSpent`, `Faulted`, `Ended`, `Unsteady`) and `Expected<void, ApplyError>` (`Inert`, `Invalid`, `Unsupported`).
 - **The model client's messages** (`llm.hpp`): what the core asks of en-llm and what comes back. The slots' names,
-  roles, message parts and messages (with `system`, `user`, `assistant`, `joined`, `has_cache_break` and
-  `normalise`), purposes, `ChatRequest`, the error classes, usage, token logprobs, attempts, `ChatResult`, decision
+  roles, message parts and messages (with `system`, `user`, `assistant`, `user_with_picture`, `joined`,
+  `has_cache_break`, `has_picture` and `normalise`; a part may be a picture, JPEG or PNG bytes, only for the vision
+  job, proposal 0011), purposes, `ChatRequest`, the error classes, usage, token logprobs, attempts, `ChatResult`, decision
   calls (kinds, options, records, `DecisionCall`), `DecisionPick` (how it was made and read, its probability, its
   row), `WarmUpOutcome`, request ids and epochs, `LlmRequest`, and the event kinds and `LlmEvent`. A decision call's
   rules fallback is data: `rule` is the key the caller's rules picked from the same state, and en-llm checks that it
@@ -91,6 +92,8 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
   launcher's backup manifests, ARCH §4.4), the keyed hash and the derive-key mode (the playthrough's fingerprint, whose
   key is derived from a context string). A 32-byte digest of a stream fed in pieces of any size, with no allocation.
   It moved here from en-launcher with v0.3, so that en-core and the launcher share one implementation.
+- **Base64** (`base64.hpp`; proposal 0011): our own, RFC 4648's padded alphabet; a picture's bytes in a part's JSON
+  form and in en-llm's data URLs. Decoding refuses anything but the one canonical spelling.
 - **The store's messages** (`store.hpp`; ARCH §1.3's C8, MEM §8.6): `DbRequest` (a sequence number and one of
   `Open`, `Resolve`, `Close`, `Append`, `AppendPage`, `ConvOpen`, `ConvClose`, `UpsertJob`, `CommitJournal`,
   `CommitLived`, `PutFacts`, `Forget`, `Checkpoint` and the queries `Bundle`, `JobInput`, `LivedInput`,

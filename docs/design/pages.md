@@ -54,6 +54,10 @@ EldenNet's space they read:
 
 1. **Projections only.** No view of these pages ever receives raw content, flags, stages, prompts or unshown model text
    (spoilers, SP1; the spoiler goldens, §5).
+   *Since 2026-12-04 (O183 to O187; proposal 0007):* one exception, by the owner's word: AI › Requests' payload
+   section (§4.6.2) shows every call's prompt and its whole answer to every player, in both views, with no guard.
+   Nothing else changes: no other view receives a prompt or unshown text, and the payload is never in a log, report or
+   search (PV4).
 2. **Absence is silent.** Nothing not reached is shown, counted, greyed or hinted at; the veiled look is only for a
    perceived character whose name the game has not shown (SP5; the goldens, §5). The one exception is the roster, by
    the owner's decision (G5, G8): every NPC type, and every named NPC's and named boss's general profile, are listed
@@ -194,6 +198,7 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `pools.max_jobs_per_session` | Prepared-line batches per session | AI › Models (Prepared lines) | Combat | Next request |
 | `[slots.<slot>]` `provider`, `model`, `fallback`, `fallback_provider` (`providers.toml`, ARCH §11.1; O88) | Each job's provider, model and fallback | AI › Models (one row per slot) | — | Next request |
 | `safety.level` | Content safety: faithful or gentle (O17) | Behaviour › Conversation | — | Next request |
+| `knowledge.lines` | What an NPC brings to mind each turn: 4 to 16 lines, 10 by default (proposal 0010) | Behaviour › Conversation | — | Next request |
 | `hotkeys.talk`, `hotkeys.skip_page` | Talk; skip page (*since G37, 2026-11-22: defaults EldenNet registers, rebound on GraceUI › Hotkeys; WHY§362*) | Settings › Hotkeys | Conversation | Now |
 | `hotkeys.menu` *new*, *GraceUI's*, replacing `hotkeys.settings` | Open the menu (F5) | GraceUI › Hotkeys | Settings › Hotkeys (a link) | Now |
 | `hotkeys.debug` | Debug view (F11) (*since G37, 2026-11-22: a default EldenNet registers, rebound on GraceUI › Hotkeys; WHY§362*) | Settings › Hotkeys | Settings › Developer | Now |
@@ -237,7 +242,7 @@ the commands to refuse.
 changed only through EldenNet's plugin commands) on Plugins. `providers.toml` (read and write) on AI › Providers (its
 entries) and AI › Models (each slot's provider, model and fallback, and the preset); `secrets.toml` **write-only** on
 AI › Providers (the UI sees set, missing or rejected, never a value); `models.toml` (read) on AI › Models;
-`identity/types.toml` (read) on NPC types; persona and bio display fields only (`display_name_fallback`,
+`identity/types.toml` (read) on NPC types; persona and bio display fields only (`display_name_fallback`, `title`,
 `public.summary`, `public.role`, `subjects`, the news temperament) on Named NPCs; each persona stage's public line, for
 the stage seen only, on Playthrough; a world stage's `line` only for stages that hold, on History › World; `overrides/`
 and `disable.toml` (read, as relative paths, ids and counts) on Content packs.
@@ -434,6 +439,33 @@ dialog and Related card of GraceUI §4.2.4.
   tokens, outcome; the row drawer shows the displayed text only if it was shown, and the error class in words.
 - **Data.** Reads `calls` (20 kept, 200 in developer mode), `usage`.
 - **Rules.** No prompt or unshown text, ever (invariant 1); no base URL.
+  *Open, 2026-12-04 (O183):* as built by v0.3 slice 13, the row drawer shows a reply's Recall line (O181) with Developer
+  views alone; it stays only if the owner allows that exception to invariant 1 and PV4.
+  *2026-12-04 (O183, decided):* the owner wants a call's payload, its prompt and its Recall line, visible to every
+  player in the call's details; [proposal 0007](../proposals/0007-payload-visible.md) works it out (O184 to O187 open),
+  and this rule stands as written until it is decided.
+  *Since 2026-12-04, decided (O184 to O187):* the row drawer gains a section, "What was sent and what came back", for
+  every call the record lists (replies, own lines, call-out replies, barks and their pools, memory work, decisions,
+  the self-test). What was sent: the messages in order, each block under its own label (NPC §7.3's names for a
+  dialogue call), folded by default and opened one by one, and the sampling (the model as the configuration names it,
+  temperature, `max_tokens`, stop sequences, reasoning asked or not). What came back: the whole answer as it arrived,
+  beside the text that was shown, with the Recall line and each removal of the speech pipeline marked, and the finish
+  reason; a regeneration is a request of its own. No confirmation and no ribbon (O185 b); both views (O186 a). Never a
+  key, a base URL, a server's own message or a path (invariant 5, PV5). `calls` keeps the payloads of the same 20 rows
+  (200 in developer mode), in memory only, cleared when the game closes and, for a persona, by Forget this NPC.
+  Home › Model calls links each row to it. This replaces slice 13's Developer-only Recall line.
+  *Later, 2026-12-04 (the owner: "Just make EldenNet show the payloads. Prompts as sent and full response as a payload.
+  Just like SkyrimNet does."):* the payloads move to a page of their own, AI › Payloads, a list of the calls kept and
+  the chosen call's prompt exactly as sent and full response exactly as received, on GraceUI's master and detail (D215);
+  the drawer section, its folded blocks and its marks above are not built. Requests' rows stay as they are, less slice
+  13's Recall line column.
+  *As built, 2026-12-04 (engine 68461a5; WHY§876 to §884):* AI › Payloads follows Requests in the AI group. Its master
+  lists the kept calls, newest first (time and purpose; speaker, model and outcome), and the chosen call is one GraceUI
+  document (D251) on the private topic `payload/<row>`: Sent (each attempt's settings as its body carried them, then
+  each message under its role) and Received (the answer and any reasoning whole, then the finish reason, the model,
+  the tokens, the times and how it ended). A call past GraceUI's document caps shows the head of each long text with
+  the bytes left out counted on the page; the keeper holds every text whole. Forget drops every payload, not only the
+  forgotten persona's (WHY§880). The page's words are drafts for the owner.
 - **Related.** Models, System › Traces, System › Logs.
 - *Since 2026-11-24, as built (engine 2f27925; GraceUI D250, D252):* the slot is shown as its job's label ("Job"); the
   row drawer's fields are the table's last two columns, Why and Text shown, until GraceUI has a row drawer; the hour's
@@ -519,8 +551,10 @@ base-game roster by EldenNet v1.0).
   view and are absent at the title screen. Right, tabs: **Profile** (the name, with the veiled look for a perceived
   character whose name the game has not shown, SP5; the **general profile**, from its bio's first-meeting layer (a
   persona's, or the roster bio of every other named NPC and named boss, EldenNet O46), each field reviewed at the
-  opening state when written (the Stranger Test, EldenNet NPC §3.1): who they appear to be (`public.summary`), what they
-  do (`public.role`) and, for one that speaks, what they like to talk about (`subjects`); the news temperament in words;
+  opening state when written (the Stranger Test, EldenNet NPC §3.1): a persona's title (`title`, O196), shown as its own
+  item with the name left without it; what they are (`public.what_they_are`, O193), as a stranger sees it; who they
+  appear to be (`public.summary`), what they do (`public.role`) and, for one that speaks, what they like to talk
+  about (`subjects`); the news temperament in words;
   for a met character, an "On this journey" line with the status word and a link to their row on Playthrough);
   **Allowances** (the slot's row of `allow."<slot>"`, its slot `persona:…`, `character:…`, `mine:…` or `named:…`, as
   shortcuts, with inherited values faint and their source); **Reactions** (this slot's per-reaction tri-states,
@@ -529,7 +563,8 @@ base-game roster by EldenNet v1.0).
 - **Data.** Reads `named`, `named/<id>`, `kinds`. Writes `settings.set` (shortcut rows).
 - **Rules.** A general profile holds first-meeting knowledge only (G8): its bio's `public.summary`, `public.role` and
   `subjects` (EldenNet O46); never a stage, fate, later form, reveal, quest step or relation the story discloses later,
-  nor a road, gist, private field, tie, forbid list, beckon, knowledge entry or quest track (SP1). Every named boss and
+  nor a road, gist, private field, tie, `[belongs]` membership or involvement (proposal 0009), forbid list, beckon,
+  knowledge entry or quest track (SP1). Every named boss and
   every named invader with a shipped bio is in the roster from the start, by its first-meeting name (for a boss the game
   never shows calm before its fight, the name its bar shows), read from the player's install; its general profile says
   only what a first meeting shows: for such a boss, which has the seen fields only and never converses (EldenNet O46;
@@ -641,7 +676,9 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 
 - **Purpose.** Talking with named NPCs, calling out to others, and how faithful lines are.
 - **Sections.** **Conversation**: `features.chat`, with one sentence. **Call-out**: `features.callout`. **Content
-  safety**: `safety.level` (faithful, gentle; O17), with "Safety and spoiler rules always apply". **Keys**: talk and
+  safety**: `safety.level` (faithful, gentle; O17), with "Safety and spoiler rules always apply". **What comes to
+  mind**: `knowledge.lines` (4 to 16, 10 by default; proposal 0010), with one sentence: more lines let an NPC bring more
+  of what it knows to a turn, at a longer prompt. **Keys**: talk and
   skip page (shortcuts), reach (`range.talk_m`, a shortcut), following the game's subtitles (a shortcut). **Notes**:
   typing only at safe moments (O9), the Steam keyboard on a pad (O11), names only once told (O18), lines to the
   Tarnished wait while this menu is open (D34). A later-version line: choosing from a list of intents on a pad (v1.1).
@@ -937,6 +974,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   impersonal: `public.summary`, `public.role` and `subjects` (the roster's general profiles, every named NPC's and
   named boss's, G5, G8; EldenNet O43, O46), a world stage's `line`, a persona stage's public line for the stage seen
   (Playthrough), our labels and our help. Workshop is the one exception (SP8).
+  *Since 2026-12-04 (O183 to O187):* and AI › Requests' payload section, every call's prompt and whole answer, shown to
+  every player with no gate, by the owner's word (§4.6.2; proposal 0007).
 - **SP2. Shown, grounded or impersonal (was the lock filter).**
   *Later (2026-11-15):* EldenNet's O86 keeps spoilers by grounding alone and drops its locked-term sets and output
   lock, so this filter goes; SP2 is re-cut in EldenNet's fold (its roadmap S7.13.b): the views show only what was
@@ -972,10 +1011,17 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   device (GraceUI §7.2); no remote access.
 - **PV2. Write-only secrets.** Keys go in and never come out. A provider's base URL is shown on AI › Providers only.
   The character's name shows only in the top bar's Journey control and on pages about the player's own story.
+  *Since 2026-12-04 (O185, proposal 0007 §9):* it also shows on AI › Payloads, inside a prompt exactly as it was sent;
+  a payload is never masked for it. Keys, base URLs and path-shaped model ids stay masked there as everywhere.
 - **PV3. GraceUI keeps nothing.** GraceUI's framework rule (GraceUI §4.9), binding these pages too.
 - **PV4. Chat and model text stay on screen**: only on Home's Lines and Model calls cards, AI › Requests (shown text
   only), AI › Self-test and First light (the test line), History › Conversations, History › Memories and Workshop;
   never in a log, report, URL, title, toast history or search.
+  *Since 2026-12-04 (O183 to O187):* AI › Requests also shows each call's whole payload, prompt and answer, in its
+  payload section (§4.6.2); the rest of this rule stands, so it is never in a log, report, URL, title, toast history,
+  search or file.
+  *Later, 2026-12-04 (proposal 0007 §9):* the payloads have a page of their own, AI › Payloads (§4.6.2), in place of
+  the drawer's section; the same holds for it.
 - **PV5. Scrubbing.** System › Logs and the Bug report scrub SteamID64, absolute paths and
   the Windows user name, the character's name, and base-URL hosts that are not a known public provider, and, with
   `dashboard.lan` (G9), the PC's network addresses and the paired devices' names.

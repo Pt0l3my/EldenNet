@@ -57,8 +57,9 @@ enum class SignalId : std::uint8_t {
   BossActive,
   Lifecycle,
   TalkingWith,
+  AwayDue,
 };
-inline constexpr std::size_t kSignalCount = static_cast<std::size_t>(SignalId::TalkingWith) + 1;
+inline constexpr std::size_t kSignalCount = static_cast<std::size_t>(SignalId::AwayDue) + 1;
 
 struct SignalInfo {
   SignalId id;
@@ -109,6 +110,9 @@ inline constexpr std::array<SignalInfo, kSignalCount> kSignals = {{
     // v0.3: the persona a native talk is with, the nearest within 3 m while the popup's talk id, the talk camera or the
     // HUD's pop-up menu is up (DESIGN §6.5; S3 picks the signals), for the P NativeTalkStarted and Ended with it.
     {SignalId::TalkingWith, "talking_with", SignalType::Bool, kChr, true},
+    // S14.3.a: how many met personas' last-seen points have come due, the Tarnished within range.talk_m of one, in its
+    // block, for 1 s without perceiving its persona (DESIGN §6.5; MEM §2.2), for PersonaAway's count_increment.
+    {SignalId::AwayDue, "away_due", SignalType::Integer, kWorld, true},
 }};
 
 [[nodiscard]] constexpr const SignalInfo& signal_info(SignalId id) noexcept {

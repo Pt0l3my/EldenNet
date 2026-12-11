@@ -1,0 +1,24 @@
+# The library: beasts / spirit_beasts (proposal 0006 §3; B9, peoples apart and the land at war). Our own words, written
+# from the research note docs/authoring/lore/beasts/spirit_beasts.md and never from the game's text. Everything here is
+# spoiler 0. The spirit beasts of the deep places are spoiler 2 and are not here; the ashes Tarnished call on are
+# powers/spirits'. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.beasts.spirit_beasts.spirits"
+audience = ["kind:spirit_wise", "kind:guide"]
+when    = ["true"]
+spoiler = 0
+topics  = ["jellyfish", "floating spirit", "drifting light"]
+see     = ["lore.beasts.the_dead.risen", "lore.powers.spirits.ashes"]
+src     = ["lore-note:beasts.spirit_beasts.spirits"]
+content = "base"
+drafted = "assisted"
+review  = "B9-peoples-apart"
+text    = "Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone."
+
+  [[entry.part]]
+  id      = "steed"
+  subjects = ["npc:melina"]
+  topics  = ["steed", "horse", "mount", "whistle"]
+  text    = "A horned steed comes at its rider's whistle, and is gone when it is not wanted."

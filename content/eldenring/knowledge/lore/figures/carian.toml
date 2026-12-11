@@ -1,0 +1,43 @@
+# The library: figures / carian (proposal 0006 §3; B10, the queen's house by name). Our own words, written from the
+# research note docs/authoring/lore/figures/carian.md and never from the game's text. What others hold of the queen of
+# the lake's academy, by plain name (O196). Everything here is spoiler 1 and waits until the journey is under way (one
+# Great Rune held); what broke her, and her children, are spoiler 2 and are not here. Reviewed by Lore, as the owner
+# delegated (O194).
+schema = 1
+
+# The queen of the lake, before and after the news of her fall: a reader gets the later version only when it has that
+# news.
+[[entry]]
+id      = "lore.figures.carian.rennala"
+audience = ["home:liurnia", "home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour", "kind:far~rumour"]
+subjects = ["boss:rennala", "w:queen_fallen", "region:raya_lucaria", "region:liurnia"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["rennala", "queen of the academy", "queen of the lake", "carian"]
+see     = ["lore.places.liurnia.lake_country", "lore.peoples.sorcerers.academy_folk"]
+src     = ["lore-note:figures.carian.rennala"]
+lexicon = ["Rennala"]
+content = "base"
+drafted = "assisted"
+review  = "A1-the-late-state-audit"
+
+  [[entry.part]]
+  id      = "queen"
+  topics  = ["rennala"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Rennala is the queen who keeps to the great library of the lake's academy."
+    [[entry.part.version]]
+    when    = ["world('queen_fallen')"]
+    text    = "Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall."
+
+  # B19: why she keeps to her library, as her own academy holds it and the lake country tells it. The champion is not
+  # named (the held-back names' rule). Told so that it holds after her fall.
+  [[entry.part]]
+  id      = "left"
+  audience = ["home:raya_lucaria", "home:liurnia~rumour", "kind:sorcery~rumour", "kind:learned~rumour"]
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["rennala's husband", "left her", "broken heart"]
+  lexicon = ["Marika"]
+  text    = "The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke of it."
