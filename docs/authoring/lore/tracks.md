@@ -1650,6 +1650,70 @@ mine. The expansion's foes wait for the expansion's own research.
 than one (the omen at the bridge and the king at the thrones; the queen before and after her fall; the beast in
 its sanctum and at the city's end; Gideon), and the substance of the seen fields, from H. Seeds are the Engine's.
 
+### Later (2026-12-11): the owner's answer, and twenty-four more foes
+
+The owner settled O216's open point the same day: "The ones that are part of quests and progression and story."
+That is wider than the rule above, and replaces it. A foe is on the main road on any one of three grounds:
+
+- **progression**: its fall opens a way onward (a region, or a place the road or a character's road must pass),
+  or the road to the ending requires it;
+- **quests**: a character's road sends the Tarnished against it, runs through its fight, or turns on its fall;
+- **story**: it leaves a remembrance.
+
+The nineteen above stand, each on the first or the third ground. The research run of `primer/wiki/J-more-foes.md`
+(49 pages) read the foes the other grounds add and looked for more; twenty-four are added, forty-three in all.
+The column says whose road each is on. Rules as above; every line rests on what J holds, and the second reader
+(batch 12) checked each against it: twelve lines and four titles reworded, six details kept that J does hold.
+
+| Foe (our name for it) | On the road by | Title | As faced | As felled |
+|---|---|---|---|---|
+| The wolf in the academy | progression | The red wolf | In a hall of debate within the academy a giant red wolf barred the way further in, leaping about and casting sorcery. | It fought with a blade of gold light held in its jaws; when it fell, the way on to the courtyard lay open. |
+| The knight at the royal manor | progression; quest (Ranni) | The knight of the manor | On a round court floored with water behind the royal manor in the lake country, the ghostly figure of a mounted knight with a polearm barred the way, casting sorcery. | Beaten, the figure was gone, and a door led on from the court to the land behind the manor. |
+| The wyrm on the climb | progression | The wyrm on the precipice | At the top of a cliff of ruins and caves north of the lake country a great wyrm came against the Tarnished with fire and a great blade. | It fell, and from the far mouth of its cave a way led up to the plateau. |
+| The sentinel at the capital's gate | progression; quest (Corhyn, Goldmask) | The sentinel at the gate | On the road before the gate of the capital a huge knight in golden armour sat a huge horse, with mace and shield, unmoving until it saw the Tarnished. | Hard pressed, it called down red lightning; when it fell, the road to the capital's gate was clear. |
+| The one in the manor's temple | progression; quest (Rya) | The one in the temple | Halfway through a temple in the depths of the manor on the mountain a figure appeared, with a thin sword and black fire. | Midway he swelled up and rolled his whole body at the Tarnished; when he fell, something lay on the altar where he had appeared. |
+| The omen in the sewers | progression; quest (Hyetta) | The omen under the capital | In a cathedral at the bottom of the sewers under the capital an omen with a three-pronged spear came against the Tarnished. | (none) |
+| The commander in the snow | progression | The commander in the snow | High in a castle on the snowbound mountaintops a tall old knight in heavy armour, with a false leg and a halberd that was also a standard, raised the standard, and two ghostly knights came to fight for him. | With the two gone he came on himself, in frost and lightning; when he fell, the way to the castle's far tower was open. |
+| The knight below the Haligtree's town | progression | The knight below the town | Below the town in the Haligtree's boughs a mounted knight with a polearm barred the way down, loosing great arrows of sorcery from the first. | The knight fell, and the way down to the Haligtree's lower part lay open. |
+| The gargoyles at the falls | progression; quest (D's twin) | The gargoyle at the falls | In a great hall with a waterfall, deep under the earth, a gargoyle with a greatsword leapt down the falls at the Tarnished. | A second joined it midway, with a twin blade; when both had fallen, a coffin stood at the back of the hall. |
+| The silver double | progression; quest (Ranni) | The silver double | In a ruined temple of the city under the earth a silver puddle lay still, and rose as the Tarnished's own double when they came near, armed as they were. | When it fell, a bridge lay beyond to the woods of that city. |
+| The beast at the headland castle | quest (Irina, Edgar) | The beast with the sword | At the far end of the castle on the southern headland a wild man-beast with a crimson mane came at the Tarnished with a great sword. | It fell, and left a great sword behind. |
+| The prisoner of the hound's gaol | quest (Blaidd) | The prisoner of the gaol | Within an old stone gaol in the south of the grassland the Tarnished faced the prisoner kept there. | (none) |
+| The mariner at the drowned village | quest (D) | The mariner on the pond | On the pond of a drowned village in the east of the grassland a hunched skeleton dressed in lace rode a ghostly boat, with a long horn, and skeletons rose to fight for it. | It could fade and come back elsewhere; when it fell, it left Deathroot behind. |
+| The champions among the roots | quest (Fia) | The warrior among the roots | In a hollow among the great roots under the earth a lone ghostly warrior, nameless, stood out against the Tarnished. | Others followed: a ghostly sorcerer under Rogier's name, then a knight who cast skulls and a deathly mist, with two more nameless ones, until all were down. |
+| The lord of the shaded castle | quest (Patches) | The shaded castle's keeper | In the hall at the top of a shaded castle between the mountain and the plateau a fierce man with a great sword and a shield of briars waited. | He made his sword fly and strike of itself, and fell in his own hall all the same. |
+| The witch's dragon | quest (Ranni) | The dragon of sorcery | A dragon that fought with sorcery came against the Tarnished. | It bit a blade of cold light into being, and fell before a cathedral on a moonlit plateau far above the lake country. |
+| The commander in the swamp | quest (Gowry, Millicent) | The commander in the swamp | In a clearing ringed by gnarled trees at the heart of the rotting swamp in the east a man with a standard for a halberd called up ghostly soldiers and hung back behind them. | He called up larger ones before the end; when he fell, he left a needle of gold behind. |
+| The assassin in the catacombs | quest (Rogier) | The assassin in the catacombs | Behind a false wall in catacombs of the lake country a quick, dodging knife-fighter set on the Tarnished. | It fell, and left behind the mark of a blade. |
+| The shadow under the earth | quest (Ranni) | The shadow in the cave | In a cave under the earth, on the witch's errand, a wolf-like swordsman in the very likeness of Blaidd set on the Tarnished. | (none) |
+| The keeper of the cellar | quest (Sellen) | The keeper of the cellar | In the cellar of ruins in the grassland a huge man in a helm shaped like a pumpkin barred the way. | He fell, and a room lay open beyond. |
+| The chiefs in the sea cave | quest (Boc) | The sea cave's chiefs | In a sea cave on the grassland's shore two demi-human chiefs with knives set on the Tarnished. | They fell, and among what they left were someone's sewing things. |
+| The knight in the crystal cave | quest (Latenna) | The crystal cave's knight | In the last chamber of a crystal cave under the lake country's southern ridge a man who went on all fours, with a large curved sword, set on the Tarnished. | He fell, and the cave's far end opened on a shack. |
+| The one with the cleavers | quest (Nepheli) | The one with the cleavers | Up the hill from a village in the south-west of the lake country, over a stone bridge, a figure with two saw-toothed cleavers set on the Tarnished. | (none) |
+| The one above the windmills | quest (Millicent) | The one above the windmills | At the very top of a village of windmills on the plateau a figure set on the Tarnished with a twin blade and black fire. | (none) |
+
+**Notes on the added rows.**
+
+- **Left off, and why.** The two omens on the bridge to the tower east of the capital (no one's road, and the
+  tower only wakes runes: the research itself calls the ground weak). The two constructs under the manor on the
+  mountain (no one is found there and no road waits on their fall). The other three mariners (only the one where
+  D stands is on a road; the rest leave Deathroot and no more). The first foe of all, in the chapel where the
+  game begins (a fight meant to be lost, on no road). Each has the plain step of the second chain.
+- **On their own chains, as Gideon is.** Patches in his cave is the first step of his own chain (§20), and the
+  other personas' fights are theirs. Named invaders stay held with bodies found, for Lodestar's finding.
+- **Two places, one foe.** The dragon can be first faced among the towers behind the royal manor, where it flies
+  off when hard pressed, or only at the cathedral; its line as faced names no place and its line as felled names
+  the only place it can fall.
+- **The same knight twice.** The ghostly knight at the royal manor and the knight below the Haligtree's town are
+  two steps; the game's bars give them one name, and no line says more.
+- **Names in lines.** Two lines name a person, each because the fight itself shows it: Rogier's name stands on the
+  bar of the sorcerer among the champions (the line does not say he is dead: he may still sit in the Hold), and
+  the shadow under the earth wears Blaidd's likeness, which any player on the witch's errand knows.
+- **What was left behind** is told where a character's road turns on it (the needle, the sewing things, the mark
+  of a blade, Deathroot, the thing on the altar), in plain words and never by its name.
+- **Owed to play.** Most pages are guides to the fights and give no opening moment, so several lines as faced
+  say only where the foe stood and what it was.
+
 ## 25. The bosses who speak: a `road` line for each state (drafted 2026-12-11)
 
 For the Engine session (K99 c): DESIGN §9.10 prepares a boss's short combat lines ahead of its fight from a block
@@ -1671,21 +1735,21 @@ What the lines keep, beyond §1's rules:
 | Foe (our name) | State | What sets it | `at` | Talk | `road` |
 |---|---|---|---|---|---|
 | The omen who bars the storm castle | `at_the_bridge` | (base) he bars the castle's approach | `stormhill` | refuse | "You hold the bridge before the storm castle against all who come seeking lordship. This Tarnished is one more of them, and you mean to end their climb here." |
-| The omen who bars the storm castle | `at_the_outer_wall` | the capital's outskirts reached; he waits there in a commoner's shape | `altus` | refuse | "You wait below the capital's outer wall in the shape of a common man, for any who come near the city with designs on it. This Tarnished has come near, and you turn on them." |
-| The capital's king | `at_the_thrones` | (base) he stands before the thrones | `leyndell` | refuse | "You are king of the capital and the Erdtree's defender, and you stand before the thrones. This Tarnished has come to take what you guard, as others came before: their kind you hold unworthy, and the demigods who marched on the city traitors." |
-| The capital's king | `beaten` | he has fallen and lies by the thrones, until spoken to | `leyndell` | open | "You lie beaten and dying beside the thrones you guarded. You hold that the Erdtree admits no one, and that this Tarnished, fool that they are, will fail before it as all have." |
-| The storm castle's lord | `in_his_court` | (base) | `stormveil` | refuse | "You are lord of the storm castle and count yourself rightful heir of the golden line, made mighty by limbs taken from others. A Tarnished of no account has come into your court; you mean to crush them, and to have your forebears see it." |
+| The omen who bars the storm castle | `at_the_outer_wall` | the capital's outskirts reached; he waits there in a commoner's shape | `altus` | refuse | "You wait below the capital's outer wall in a common man's shape, for any who come near with designs on the city. This Tarnished has, and you turn on them." |
+| The capital's king | `at_the_thrones` | (base) he stands before the thrones | `leyndell` | refuse | "You are king of the capital and the Erdtree's defender. This Tarnished has come for the thrones you guard; you hold their kind unworthy, and the demigods traitors." |
+| The capital's king | `beaten` | he has fallen and lies by the thrones, until spoken to | `leyndell` | open | "You lie beaten and dying beside the thrones you guarded. You hold that the Erdtree admits no one, and that this Tarnished, a fool, will fail before it." |
+| The storm castle's lord | `in_his_court` | (base) | `stormveil` | refuse | "You are lord of the storm castle and count yourself heir of the golden line, mighty by limbs taken from others. You mean to crush this worthless Tarnished." |
 | The storm castle's lord | (second part) | he has taken the dragon's head for an arm | `stormveil` | refuse | "You have cut off your own arm and set a dragon's head in its place, and you exult in it, and praise the dragon whose head it was." |
-| The academy's queen | `among_her_scholars` | (base) she drifts in the great library | `raya_lucaria` | refuse | "You drift in the academy's great library with the amber egg in your arms, among the young scholars you bring to birth again and again. An intruder has come among your young, and you hush the intruder as you would a child." |
+| The academy's queen | `among_her_scholars` | (base) she drifts in the great library | `raya_lucaria` | refuse | "You drift in the academy's great library with the amber egg, among young scholars you bring to birth anew. You hush the intruder among them as you would a child." |
 | The academy's queen | `after_the_fight` | she has been beaten; she sits in the library and fights no more | `raya_lucaria` | open | "You sit in the academy's great library, cradling the amber egg. You take this Tarnished for a child who might be born again of it, and you offer that gently." |
 | The general in the east | `at_the_festival` | (base) the festival is on | `caelid` | refuse | "The rot has taken your mind and your speech. You roam the dunes beyond your castle on your small horse, and you fall on whatever comes against you." |
-| The manor's lord on the mountain | `in_the_serpent` | (base); he speaks only once his face has shown | `gelmir` | refuse | "You are lord of the manor on the mountain, one body now with a great serpent, and you mean to swallow the gods themselves. You would take this Tarnished into your household to do it with you." |
-| The omen of the blood palace | `at_the_palace` | (base) | `underground` | refuse | "You stand at the top of your palace under the earth, before the cocoon of the one you mean to raise to godhood and reign beside. This Tarnished has walked into the place where your house is to begin, and you welcome them as a host does." |
-| The swordswoman of the Haligtree | `at_the_roots` | (base) | `haligtree` | refuse | "You have sat long at the roots of the Haligtree, as in a dream, waiting. You are your twin's blade, and you rise against this Tarnished who has come down to you." |
+| The manor's lord on the mountain | `in_the_serpent` | (base); he speaks only once his face has shown | `gelmir` | refuse | "You are the manor's lord on the mountain, one body with a great serpent. You mean to swallow the gods, and would take this Tarnished into your household for it." |
+| The omen of the blood palace | `at_the_palace` | (base) | `underground` | refuse | "You stand atop your palace under the earth, before the cocoon of the one you mean to raise to godhood and reign beside. You welcome this Tarnished as a host." |
+| The swordswoman of the Haligtree | `at_the_roots` | (base) | `haligtree` | refuse | "You have sat long at the roots of the Haligtree, as in a dream, waiting. You are your twin's blade, and you rise against this Tarnished." |
 | The swordswoman of the Haligtree | (second part) | beaten once, she has risen in bloom | `haligtree` | refuse | "Beaten down once, you have risen again in a bloom of scarlet rot, and you turn the rot itself on this Tarnished." |
-| The old warrior | `returned` | (base) he stands before the Erdtree in the ashen capital | `leyndell` | refuse | "You were the first lord, driven out long ago with your warriors, and you have come back to the Erdtree. You have just laid the dead king of this city to rest. You meet this Tarnished as a warrior, and hold that the crown goes to the stronger." |
-| The old warrior | (second part) | he has killed the lion at his back | `leyndell` | refuse | "You have thanked the beast that rode your back and held your fury down, and killed it, and cast off your armour. You fight now bare-handed, under your old name, as the warrior you were before you were lord." |
-| The beast at the falling city's end | `guarding` | (base) he guards at the city's end | `farum_azula` | refuse | "You guard the death that was entrusted to you, at the end of the falling city. Part of it was stolen from you once, and you mean to keep what is left from every hand." |
+| The old warrior | `returned` | (base) he stands before the Erdtree in the ashen capital | `leyndell` | refuse | "You were the first lord, driven out long ago, now come back to the Erdtree. You have laid this city's dead king to rest. The crown goes to the stronger." |
+| The old warrior | (second part) | he has killed the lion at his back | `leyndell` | refuse | "You have thanked and killed the beast that rode your back and held your fury down, and cast off your armour. You fight bare-handed now, under your old name." |
+| The beast at the falling city's end | `guarding` | (base) he guards at the city's end | `farum_azula` | refuse | "You guard the death entrusted to you, at the falling city's end. Part of it was stolen from you once, and you mean to keep the rest from every hand." |
 | The beast at the falling city's end | `guarding`, a second line | the same, once the Tarnished has fed him for the ninth time in his sanctum | `farum_azula` | refuse | "You know this Tarnished: they fed you in your sanctum. You cannot understand why they of all people have come to take what you guard." |
 | The beast at the falling city's end | (second part) | he has drawn the blade | `farum_azula` | refuse | "You have cast off your guise and drawn the blade of death, and you fight now as its keeper, in earnest." |
 
@@ -1708,5 +1772,7 @@ What the lines keep, beyond §1's rules:
   line stands.
 - **Silent, so no line:** the capital's warrior of gold light, the giant at the forge, the two in the falling
   city, the two within the Erdtree, the lesser omen under the capital, and the four great beasts of §24.
+- **The cap.** A `road` is capped at 30 words by the content rule (the Engine session, K102). Eleven lines first
+  ran longer and were cut to it the same day, by trimming only: nothing was added after the second reading.
 - **Second reading** (batch 11): fourteen lines read against H; nine reworded, and the second parts added on its
   finding and read in their turn (batch 11b): three reworded to what the research holds.

@@ -34,6 +34,11 @@ wording holds anything of his lord or of what he truly thinks of the Two Fingers
 "Ready to tell" says what he will say and not that he believes it, which keeps his own view out of the line
 until the church. "This one" is kept, as his other roads have it.
 
+*Later the same day (K102):* a `road` is capped at 30 words by the content rule, and the `roundtable` wording above
+is 36. The line to take, 30 words: "This one has reached the Roundtable Hold, whose company you disdain. You are
+ready to tell them belonging there takes a Great Rune and an audience with the Two Fingers." It drops "won from
+the castle's lord", which his line for the player keeps.
+
 ## The count
 
 Two changes, both to `road` lines of Varré's. With them his stage track is reviewed (his knowledge file was read in

@@ -87,3 +87,12 @@ reader script drops very long sentences, so two bosses' long speeches came back 
 that `H-bosses-merchants.md` does not hold (where each is met, what it is seen to be, what the fight shows), and
 the looks and opening acts of the eleven it does. 15 pages in 26 reads. The pages are guides to the fights, so
 several looks were not found; `../../tracks.md` §24 lists what is owed to play.
+
+## 2026-12-11: more foes of the main road
+
+`J-more-foes.md`: after the owner settled which foes are on the journey's main road (O216: "The ones that are
+part of quests and progression and story."), a research run under the same rules as H read sixteen foes that
+stand in a doorway or on a character's road, and ten more candidates it found from the wiki's list of bosses: 49
+pages in 58 reads, with three more reads by Lore at the end. Each entry says where the foe is met, what its fall
+opens, whose road it is on, and what the fight shows. Twenty-four of them are on the road (`../../tracks.md` §24,
+the later part); the rest are named there with the reason they are left off.

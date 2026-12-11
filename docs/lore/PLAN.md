@@ -1676,7 +1676,14 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   title, a line as faced and a line as felled; two passes by the second reader. Every other named boss goes on a
   second chain with the Engine's plain step.
 
-**Next:** the `road` lines and seen fields for the bosses with more than one state, as a sheet; the reading of
-batch 3's files (the castle and the headland) and of Varré's two redrafted roads when the Engine session pushes
-them. **Waiting on:** the owner's word on O216's open point (which foes are on the main road); the Engine
-session's list of boss ids for the sheet's keys.
+- **The owner's answer on O216**: "The ones that are part of quests and progression and story." Wider than the
+  nineteen: twenty-four more foes researched (`../authoring/lore/primer/wiki/J-more-foes.md`) and drafted, each
+  with a title and lines, forty-three in all (`tracks.md` §24, the later part).
+- **The bosses who speak** (`tracks.md` §25): a `road` line for each state, and a second line where the fight
+  turns, for the Engine session's combat pools; within the 30-word cap.
+- **Sheets P14 and P15** (`reviews/`): sheets P11 to P13 as applied, with two changes to Varré's redrafted roads;
+  and the castle and the headland (Gostoc, Kenneth Haight, Irina, Edgar, Hyetta), which passes as built.
+
+**Next:** each further batch of stage tracks as the Engine session sends it (tracks §13 to §18); the main
+road's entries mapped to the Engine session's boss ids once its file's shape is settled. **Waiting on:** the
+owner's word on whether the general speaks in words in his fight (Lore recommends cries only).
