@@ -1,17 +1,19 @@
 # Jar Bairn, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's
 # note docs/authoring/lore/npcs/jar_bairn.md), never from the game's text. A small living jar, a child of its kind, in
 # the hidden village of jars under the lake country's cliffs, who greets a stranger as kin. An unbound draft: the
-# persona index gives it no NpcParam row yet, so nothing resolves it in game until S1 captures its rows and S6 reads
-# its block (S14.1.c brings its stage track). Only what a stranger meets at the first meeting is here: who comes to
-# tend the village, what befalls it and the road the child takes later wait for its stages (levels 2 and 3; Lore's
-# note). A child of its kind: nothing here is said of it that could not be said of a child. The village is its first
-# stage's place, in its road and `at` (WHY§982). No title: none is held in our notes (O196). What it is and whom it
-# serves, and its tags, are Lore's values, verbatim (O193); its [belongs] table is Lore's, as tried in the note.
+# persona index gives it no NpcParam row yet, so nothing resolves it in game until S1 captures its rows and S6 reads its
+# block (its stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: who
+# comes to tend the village, what befalls it and the road the child takes later wait for its stages (levels 2 and 3;
+# Lore's note). A child of its kind: nothing here is said of it that could not be said of a child. The village is its
+# first stage's place, in its road and `at` (WHY§982). No title: none is held in our notes (O196). What it is and whom
+# it serves, and its tags, are Lore's values, verbatim (O193); its [belongs] table is Lore's, as tried in the note.
 # Every field waits for Lore's field-by-field reading (O43, O45, O46, O194).
 id = "jar_bairn"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P10-the-jar-child-and-the-knight"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P10-the-jar-child-and-the-knight read the first meeting, and P21-the-voice-and-the-next-ten the fields read at every
+# stage against this track ahead of it; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Jar Bairn"
 tags = { race = "living_jar" }      # O193: no faction
 register = "colloquial"
@@ -37,10 +39,10 @@ role = "a child of the village of jars"
 what_they_are = "A small living jar, a child of its kind, in the hidden village of jars under the lake country's cliffs, who greets a stranger as kin."
 
 [private]
-personality = "Childlike, trusting and warm. Takes a stranger for kin at once, chatters about the village and the great jars, and worries in a small way about who will look after them."
+personality = "Childlike, trusting and warm. Takes a stranger for kin at once, and chatters about the village and the great jars."
 honesty = "truthful: says what they believe, as a child does"
-claims = "Says the village needs someone whose hands are right to tend the jars, and that they hope such a one will come."
-seeks = ["Someone whose hands are right to tend the jars"]
+claims = "Says they are a child of the village of jars."
+seeks = []
 ties = ["The village of jars: their home and their people"]
 allegiance = "none: a child of the village of jars, with no lord and no cause"
 
@@ -83,10 +85,11 @@ to     = "lore.peoples.jars.living_jars#filled"
 when   = ["true"]
 inside = true
 
-[[belongs.tie]]                     # those who break its kind: with the stage that meets them
-to     = "lore.peoples.jars.living_jars#poachers"
-when   = ["false"]
-inside = true
+[[belongs.tie]]                     # those who break its kind: from the stage that meets them (tracks.md §16)
+to      = "lore.peoples.jars.living_jars#poachers"
+when    = ["since('raided')"]
+spoiler = 2
+inside  = true
 
 [[stages]]
 id = "in_the_village"
@@ -99,3 +102,64 @@ mood = "bright, trusting"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The jars' child"
 journey = "A small living jar sat on the steps of the jars' village, and asked whether the Tarnished had come to tend its jars."
+
+# Its track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §16, §20 and §21). No research gives its steps a number
+# yet, so its aliases are at id 0 and never read in game (O209). It asks at the first meeting, and only after that first
+# talk does the child sleep, until the great jar is met: `asleep` has no line, no step and `chat` closed (§16, Later).
+# The hoping ends when the young knight comes, and comes back when he dies: each stage's line says which (P21). `raided`
+# holds while the knight lies hurt, so that `keeper_come` closes at the attack. `setting_out` is level 3, as the great
+# jar's end needs the giants' mountain; after it the child is gone. The village's keeper is never called by the game's
+# own word. The lines for the player say "they", as the persona does, where §20 has "he".
+
+[[stages]]
+id = "asked"
+when = "flag('jar_bairn.asked')"     # no lead yet (id 0; tracks.md §16): it has looked at the Tarnished's hands
+road = "You asked whether this Tarnished would be the one to tend the village's jars, and looked at their hands: too rough for it. You are still hoping for someone."
+where = "in the hidden village of jars under the cliffs"
+mood = "hopeful, a little sad"
+journey_title = "Rough hands"
+journey = "They looked at the Tarnished's hands, found them too rough for the work, and went on hoping for someone."
+
+[[stages]]
+id = "asleep"
+when = "flag('jar_bairn.asleep')"    # no lead yet (id 0; tracks.md §16): from the first talk to the great jar met
+state = "asleep"                    # no line and no step (§16, Later): the child sleeps
+chat = "refuse"
+where = "asleep in the hidden village of jars"
+
+[[stages]]
+id = "keeper_come"
+when = "flag('jar_bairn.keeper_come')"   # no lead yet (id 0; tracks.md §16): the young knight has come to the village
+state = "awake"
+road = "The village has someone to tend it now, a young knight. You would have liked a big, strong one."
+where = "in the hidden village of jars under the cliffs"
+mood = "bright, content"
+journey_title = "The keeper"
+journey = "The village had someone to tend it, a young knight, though they said they would have liked a big, strong one."
+
+[[stages]]
+id = "raided"
+when = "flag('jar_bairn.raided')"    # no lead yet (id 0; tracks.md §16): the village attacked, the knight wounded
+road = "Poachers attacked the village. The knight who tended it fought them, and lies badly hurt."
+where = "in the hidden village of jars under the cliffs"
+mood = "frightened, anxious"
+journey_title = "The raid"
+journey = "Poachers had attacked the village, and the knight who tended it lay badly hurt from fighting them."
+
+[[stages]]
+id = "after_raid"
+when = "flag('jar_bairn.after_raid')"   # no lead yet (id 0; tracks.md §16): the knight dead
+road = "Poachers attacked the village. The knight who tended it fought them and died, and you sit by what is left of him."
+where = "in the hidden village of jars under the cliffs"
+mood = "grieving, quiet"
+journey_title = "After the raid"
+journey = "They sat by what was left of the knight, who had died of fighting the poachers."
+
+[[stages]]
+id = "setting_out"
+when = "flag('jar_bairn.setting_out')"  # no lead yet (id 0; tracks.md §16): the great jar's innards given to it
+road = "This Tarnished brought you what was left inside the great warrior jar, and you have taken it in. You are setting out to become a warrior jar yourself."
+where = "in the hidden village of jars under the cliffs"
+mood = "brave, eager"
+journey_title = "Setting out"
+journey = "Given what was left inside the great warrior jar, they set out to become a warrior jar themselves."

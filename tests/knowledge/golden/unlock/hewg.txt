@@ -131,6 +131,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == hewg @ ashen
 = as @ fresh
++ self - - s1 text charge
+    You have a charge from Queen Marika: to forge a weapon that can kill a god. It is your life's aim.
++ self - - s3 text forgetting
+    The hall has changed, and you do not understand how, nor why a girl in the hall grieves. You no longer know who this
+    Tarnished is. You suspect your memory is failing you. You go on smithing.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -150,6 +155,14 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == hewg @ erdtree_burned
 = as @ fresh
++ self - - s1 text charge
+    You have a charge from Queen Marika: to forge a weapon that can kill a god. It is your life's aim.
++ self - - s1 text promise
+    This Tarnished has brought down a great foe, and you will smith for them as long as they pursue the end you work
+    for.
++ self - - s3 text unbound
+    The Erdtree burns, and the hall with it. You know you are no longer bound here, and what staying means. You have no
+    wish for freedom: you mean to end your days at your forge.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.

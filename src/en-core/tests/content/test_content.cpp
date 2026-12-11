@@ -171,14 +171,15 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
     CHECK(p->stages[0].when == "true");
     // P2's four have their tracks and flag blocks since S14.1.c's first batch; the road of the dead and the Hold's
     // four their tracks since the second, the castle and the headland's four since the third, the sorceress since the
-    // fourth, the storm-hill knight since the fifth, and the rot country's three since the sixth, with no block (every
-    // step a lead at id 0, or a world stage, a rune count or a region reached); the others wait for theirs.
+    // fourth, the storm-hill knight since the fifth, the rot country's three since the sixth, and the smith, the reader
+    // and the jars' child since the seventh, with no block (every step a lead at id 0, or a world stage, a rune count
+    // or a region reached); the others wait for theirs.
     const std::string_view v(id);
     const bool blocked = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
     const bool tracked = blocked || v == "rogier" || v == "d" || v == "fia" || v == "roderika" || v == "nepheli_loux" ||
                          v == "gideon_ofnir" || v == "corhyn" || v == "gostoc" || v == "kenneth_haight" ||
                          v == "irina" || v == "edgar" || v == "sellen" || v == "bernahl" || v == "boggart" ||
-                         v == "gowry" || v == "millicent";
+                         v == "gowry" || v == "millicent" || v == "hewg" || v == "enia" || v == "jar_bairn";
     CHECK(row->flag_block.has_value() == blocked);
     CHECK((p->stages.size() > 1) == tracked);
   }
@@ -231,6 +232,11 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
                                                   "weeping", "bereft"});
   CHECK(ids("millicent") == std::vector<std::string>{"in_the_church", "healed", "at_the_shack", "on_plateau", "armed",
                                                       "windmill", "snows", "at_the_tree", "after_sisters"});
+  // The smith, the reader and the jars' child (tracks.md §16).
+  CHECK(ids("hewg") == std::vector<std::string>{"at_the_forge", "task_named", "unbound", "forgetting"});
+  CHECK(ids("enia") == std::vector<std::string>{"at_the_hold", "second_rune", "refused", "waiting", "death_loosed"});
+  CHECK(ids("jar_bairn") == std::vector<std::string>{"in_the_village", "asked", "asleep", "keeper_come", "raided",
+                                                      "after_raid", "setting_out"});
   CHECK(pack->persona("alexander")->title == "Iron Fist");
   CHECK(pack->persona("varre")->title == "White Mask");
   CHECK(pack->persona("blaidd")->title.empty());

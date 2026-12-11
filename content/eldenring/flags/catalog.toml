@@ -1601,3 +1601,83 @@ src = ["tracks.md §15"]
 verified = false
 spoiler = 3
 note = "The girl of the rot, her sisters fought off with the Tarnished's help."
+
+[[flag]]
+alias = "hewg.task_named"
+id = 0                                 # no lead (tracks.md §16)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §16"]
+verified = false
+spoiler = 1
+note = "The smith of the hold, his charge named after a great foe's fall."
+
+[[flag]]
+alias = "enia.refused"
+id = 0                                 # no lead (tracks.md §16)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §16"]
+verified = false
+spoiler = 2
+note = "The finger reader, the Tarnished turned away by the tree's thorns."
+
+[[flag]]
+alias = "jar_bairn.asked"
+id = 0                                 # no lead (tracks.md §16)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §16"]
+verified = false
+spoiler = 1
+note = "The jars' child, the Tarnished's hands looked at."
+
+[[flag]]
+alias = "jar_bairn.asleep"
+id = 0                                 # no lead (tracks.md §16)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §16"]
+verified = false
+spoiler = 1
+note = "The jars' child asleep after the first talk."
+
+[[flag]]
+alias = "jar_bairn.keeper_come"
+id = 0                                 # no lead (tracks.md §16)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §16"]
+verified = false
+spoiler = 2
+note = "The jars' child, the young knight come to tend the village."
+
+[[flag]]
+alias = "jar_bairn.raided"
+id = 0                                 # no lead (tracks.md §16)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §16"]
+verified = false
+spoiler = 2
+note = "The jars' child, the village raided and its knight hurt."
+
+[[flag]]
+alias = "jar_bairn.after_raid"
+id = 0                                 # no lead (tracks.md §16)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §16"]
+verified = false
+spoiler = 2
+note = "The jars' child, the village's knight dead."
+
+[[flag]]
+alias = "jar_bairn.setting_out"
+id = 0                                 # no lead (tracks.md §16)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §16"]
+verified = false
+spoiler = 3
+note = "The jars' child setting out, given the great jar's innards."

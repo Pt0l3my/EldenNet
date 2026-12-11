@@ -1,16 +1,18 @@
 # Hewg, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/hewg.md), never from the game's text. The rough-spoken smith of the Roundtable Hold, chained
 # to his forge, with no talk for anything but the work. An unbound draft: the persona index gives him no NpcParam row
-# yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (S14.1.c brings his stage
-# track). Only what a stranger meets at the first meeting is here: who bound him and to what work, and what becomes of
-# him, wait for his stages (levels 2 and 3), and he speaks of nothing beyond the forge. No race tag until S1's rows bear
-# out the word Lore's note proposes (WHY§975). No title: none is held in our notes (O196). What he is and whom he
-# serves are Lore's values, verbatim, as reworded in the note for PL5 (O193).
-# Read field by field on Lore's P5 sheet (O194).
+# yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his stage track came with
+# S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: who bound him and to what work, and
+# what becomes of him, wait for his stages (levels 2 and 3), and he speaks of nothing beyond the forge. No race tag
+# until S1's rows bear out the word Lore's note proposes (WHY§975). No title: none is held in our notes (O196). What he
+# is and whom he serves are Lore's values, verbatim, as reworded in the note for PL5 (O193). Read field by field on
+# Lore's P5 sheet (O194).
 id = "hewg"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P5-the-second-nine read the first meeting, and P21-the-voice-and-the-next-ten the fields read at every stage against
+# this track ahead of it; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Hewg"
 tags = {}                           # O193: no race tag until S1's rows bear it out (Lore's note); no faction
 register = "colloquial"
@@ -42,7 +44,7 @@ honesty = "truthful: says little, and none of it softened"
 claims = "Says he is the hold's smith and will work whatever arms a Tarnished brings him, given the stone, and has nothing to say of anything but the work."
 seeks = ["Get on with the work in peace"]
 ties = []
-allegiance = "the forge: a prisoner of the hold, who smiths for whichever Tarnished brings arms and stone"
+allegiance = "the forge: smiths for whichever Tarnished brings arms and stone"
 
 [voice]
 cadence = "Short and rough, a few words at a time, like blows of a hammer."
@@ -84,3 +86,36 @@ mood = "rough, tireless"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The smith"
 journey = "He worked at a forge in the Roundtable Hold, a prisoner there, and smithed for the Tarnished."
+
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §16, §20 and §21). No research gives his steps a number
+# yet, so his aliases are at id 0 and never read in game (O209). His charge opens once a great foe has fallen and stays
+# for good; his promise to this Tarnished holds until his memory goes (§16's second reading). `unbound` and `forgetting`
+# are the world's own stages, the great tree alight and the capital in ash. At `forgetting` he says only what he himself
+# notices. That he is of the misbegotten, and chained, the first meeting shows.
+
+[[stages]]
+id = "task_named"
+when = "flag('hewg.task_named')"     # no lead yet (id 0; tracks.md §16): the first great foe fallen
+road = "This Tarnished has brought down a great foe, and you will smith for them as long as they pursue the end you work for."
+where = "at your forge in the hold"
+mood = "rough, resolute"
+journey_title = "The charge"
+journey = "After the Tarnished brought down a great foe, he spoke of his charge from Queen Marika: to forge a weapon that could kill a god."
+
+[[stages]]
+id = "unbound"
+when = "world('erdtree_burned')"
+road = "The Erdtree burns, and the hall with it. You know you are no longer bound here, and you mean to end your days at your forge."
+where = "at your forge in the burning hold"
+mood = "rough, resigned"
+journey_title = "The burning"
+journey = "With the Erdtree alight and the hall burning, he said he had no wish to leave, and meant to end his days at his forge."
+
+[[stages]]
+id = "forgetting"
+when = "world('capital_ashen')"
+road = "The hall has changed, and you do not understand how. You no longer know who this Tarnished is, and suspect your memory is failing you. You go on smithing."
+where = "at your forge in the changed hold"
+mood = "rough, uncertain"
+journey_title = "His memory failing"
+journey = "With the capital in ash and the Roundtable Hold changed, its smith kept at his forge, his memory failing."

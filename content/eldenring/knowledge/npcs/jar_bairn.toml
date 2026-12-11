@@ -1,0 +1,49 @@
+# Jar Bairn's knowledge (proposal 0006 §4; MEM §12.2): what they hold beyond their bio, each line behind a stage of
+# their track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §16), in our own words. The lore they
+# hold is derived from their persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the batch.
+schema = 1
+npc    = "jar_bairn"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, their own road (tracks.md §16): each opened by a stage of their persona's track ----
+
+# Rough hands (level 1): the first talk.
+[[segment]]
+id      = "asked"
+block   = "self"
+when    = ["during('asked')"]
+spoiler = 1
+text    = "You asked whether this Tarnished would be the one to tend the village's jars, and looked at their hands: too rough for it. You are still hoping for someone."
+
+# The keeper (level 2): the hoping ends.
+[[segment]]
+id      = "keeper_come"
+block   = "self"
+when    = ["during('keeper_come')"]
+spoiler = 2
+text    = "The village has someone to tend it now, a young knight. You would have liked a big, strong one."
+
+# The raid (level 2): the knight hurt.
+[[segment]]
+id      = "raided"
+block   = "self"
+when    = ["during('raided')"]
+spoiler = 2
+text    = "Poachers attacked the village. The knight who tended it fought them, and lies badly hurt."
+
+# After the raid (level 2): the knight dead.
+[[segment]]
+id      = "after_raid"
+block   = "self"
+when    = ["during('after_raid')"]
+spoiler = 2
+text    = "Poachers attacked the village. The knight who tended it fought them and died, and you sit by what is left of him."
+
+# Setting out (level 3): the great jar's end needs the giants' mountain.
+[[segment]]
+id      = "setting_out"
+block   = "self"
+when    = ["during('setting_out')"]
+spoiler = 3
+text    = "This Tarnished brought you what was left inside the great warrior jar, and you have taken it in. You are setting out to become a warrior jar yourself."
