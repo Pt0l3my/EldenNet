@@ -4803,7 +4803,7 @@ V1 runs on 1.5.1 as it is, EldenNet's export inlines the captures in jobpack/1 u
 ## O216
 
 **The great foes on the journey page: what a step holds, and which foes are on the main road** · *Open since
-2026-12-11 (asked by the Lore session, its e120 and e121)*
+2026-12-11 (asked by the Lore session, its e120 and e121) · Decided by the owner the same day*
 
 **Question.** O212 gives the journey one chain of the great foes felled, its main road, with "a great foe felled" as
 the step, and leaves open what that step says and which foes it holds. On 2026-12-11 the owner said bosses and great
@@ -4831,7 +4831,28 @@ that no longer reads as one).
 title and lines, and a foe with an entry stands on the main road. So (a) or (b) changes only which entries Lore writes,
 and the step, the tries and the second chain can be built before the answer.
 
-**Follows from.** O42 (c), O45, O212, O213, DESIGN §9.10, PAGES §4.8 (SP2); WHY§1176.
+**Follows from.** O42 (c), O45, O212, O213, DESIGN §9.10, PAGES §4.8 (SP2); WHY§1176, §1179.
+
+**Note (2026-12-11), the rule sharpened.** Lore's draft of the main road (its tracks §24) bounds option (a): a foe
+stands on the main road if its fall is a region's gate in `knowledge/floors.toml` (O207), the road to the ending
+requires it, or it leaves a remembrance. That is nineteen in the base game, not about twenty-two; other foes that
+stand in a doorway go on the second chain. The expansion's foes wait for its own research. The draft also gives one
+step per foe for two-part fights, and the name of the bar first seen until a later bar is seen in play, never a name
+ahead of the fight. Still recommended; still open.
+
+**Decision (2026-12-11).** Wider than (a) as recommended. Asked "Which bosses get a written step on the journey's main
+road?", the owner answered by three grounds, which the Lore session reads as any one enough:
+- **progression:** its fall opens a way onward (a region, or a place the road or a quest must pass), or the road to
+  the ending requires it;
+- **quests:** a character's road sends the Tarnished against it, or runs through its fight;
+- **story:** it leaves a remembrance, the game's own mark of its great figures.
+
+Each such foe has Lore's title and lines; every other named boss (the foes of caves, catacombs and gaols and the field
+foes that open nothing and belong to no one's road, and the repeats) goes on "Other foes felled" with the engine's
+plain step. About thirty-four in the base game by Lore's first reading, each confirmed before it is drafted; named
+invaders stay on their persons' chains. Membership stays data, so the engine part does not change.
+
+**Owner's words.** "The ones that are part of quests and progression and story."
 
 ## GraceUI's decisions that change EldenNet
 

@@ -1199,6 +1199,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1174 | 2026-12-11 | A line for the player must be true of a first meeting wherever one can fall | METHOD | `#lore` `#journey` |
 | 1175 | 2026-12-11 | The second batch read: P12 and P13 applied, a talk stands at the stage it ends in | DECIDED | `#tracks` `#review` `#journey` |
 | 1176 | 2026-12-11 | The great foes on the journey page: a step at the first facing, the main road as data | DECIDED | `#journey` `#bosses` |
+| 1177 | 2026-12-11 | The third batch of stage tracks, and a draft with a file must be in the test world's index | FACT | `#tracks` `#tests` |
+| 1178 | 2026-12-11 | A great foe's step has two lines: as faced, and as felled | METHOD | `#journey` `#bosses` |
+| 1179 | 2026-12-11 | The main road's foes: those of quests, progression and story | DECIDED | `#journey` `#bosses` |
+| 1180 | 2026-12-11 | A road says what the character is ready to say, never that it was said | METHOD | `#tracks` `#prompt` |
 
 ## Entries
 
@@ -16653,3 +16657,56 @@ WHY§1173, Lore's e118.1
 - METHOD: the main road's membership is data, a content file keyed by the boss's id with Lore's title and lines; a foe
   with no entry goes on a second chain with a plain step. So the owner's choice of which foes changes only which
   entries Lore writes, and the engine part can be built first.
+
+### 1177. The third batch of stage tracks, and a draft with a file must be in the test world's index
+
+`2026-12-11` · FACT · `#tracks` `#tests` · refs: S14.1.c, WHY§1171, WHY§1175, K99
+
+- The castle and the headland's four (the gatekeeper, the claimant, the blind daughter and the castellan) and the blind
+  traveller take their stage tracks from tracks.md §12, with five knowledge files of their own road and fourteen
+  aliases at id 0 (engine 0accf516). Every file waits for Lore's sheet, and the release lint names the five.
+- Two steps that a later stage can follow without them keep their own flag beside `since`, as WHY§1171 asks: the
+  gatekeeper's trading and the traveller's being told. The units test now accepts a persona's own flag there, where
+  it named one persona's.
+- FACT: the pilot's overrides replace the shipped persona index whole, so a draft with a knowledge file must be listed
+  there as well, or the test world reads the file as naming no persona (KN1) and leaves it unread. The traveller is
+  added there; the shipped index is unchanged.
+- In the fixture states where the castle's lord has fallen, the gatekeeper's line on his lord's death now opens (the
+  unlock golden). The second batch's knowledge headers now name the sheets that read them.
+
+### 1178. A great foe's step has two lines: as faced, and as felled
+
+`2026-12-11` · METHOD · `#journey` `#bosses` · refs: O216, WHY§1176, Lore's e122 and its tracks §24
+
+- From Lore's e122.1: a great foe's step has two lines. As faced holds only what the opening of the first fight
+  shows, so it is true for a player who lost at once; as felled holds what the whole fight and the fall showed, and is
+  left empty where the fall showed nothing more. A hidden identity is only ever in the second.
+- Membership of the main road is bound to data the project already holds: a region's gate in the floors file, the
+  road to the ending, or a remembrance (O216's note). Doorway foes outside the floors file stay on the second chain.
+- For the page: one step per foe, a two-fight foe included, showing the name of the bar last seen in play for it and
+  never a name ahead of the fight; no link between two foes unless one entry holds both bars. The steps stay out of
+  the closed parts so that a step can change when its foe falls (S14.3.f).
+
+### 1179. The main road's foes: those of quests, progression and story
+
+`2026-12-11` · DECIDED · `#journey` `#bosses` · refs: O216, WHY§1176, §1178, Lore's e123
+
+- From Lore's e123.1: the owner settled which foes are on the main road: "The ones that are part of quests and
+  progression and story." Lore reads it as three grounds, any one enough: a fall that opens a way onward or that the
+  ending needs; a character's road that runs through the fight; a remembrance left. That widens O216's (a), and its
+  note of the same day, from nineteen to about thirty-four in the base game.
+- The foes of caves, catacombs and gaols and the field foes that open nothing and belong to no one's road, and the
+  repeats, stay on the second chain with the engine's plain step. Named invaders stay on their persons' chains.
+- Nothing in the engine part changes: membership is a foe's entry in the content file, so the answer only adds rows
+  for Lore to write.
+
+### 1180. A road says what the character is ready to say, never that it was said
+
+`2026-12-11` · METHOD · `#tracks` `#prompt` · refs: S14.1.c, WHY§1174, Lore's e124 and its sheet P14
+
+- From Lore's e124.1: a road line is read from the moment its stage is current, before the talk the stage is about,
+  so it says what the character is ready to say, never that it has been said. "Ready to tell" also keeps the
+  character's own belief out of a line whose point is what he says.
+- Lore's sheet P14 read P11 to P13 as applied, with the engine's own three choices (two steps standing at an event,
+  one stage given the region its road leads to, one character's news from a later stage).
+- A redrafted road must still fit the content's cap of 30 words; one of the two came back at 36 and goes back to Lore.

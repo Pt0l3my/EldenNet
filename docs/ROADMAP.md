@@ -3583,6 +3583,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     P12 and P13 (docs/lore 2f194e7, 4aa13e0) read the second batch the same day, with a check of every stage at which a
     first meeting can fall (engine 082dd555; WHY§1174, §1175): no file of the first two batches waits for a sheet,
     but one persona's two redrafted roads. Next: §12 to §18 in road order.
+    The third batch, §12, landed the same day (engine 0accf516; WHY§1177): the castle and the headland's four and the
+    blind traveller take their stage tracks, with five knowledge files of their own road and fourteen aliases at id 0,
+    all waiting for Lore's sheet. Next: §13 to §18.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -4163,6 +4166,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     run time from the player's install, its place by region). A foe who is also a person met keeps their own chain,
     joined by O212's link. Which foes have entries waits on O216; the engine part can be built before. Lore drafts the
     main road's lines in tracks.md, and stage roads for the bosses with more than one state.
+    Later (2026-12-11, WHY§1179): O216 decided by the owner: the foes "part of quests and progression and story", about
+    thirty-four in the base game; Lore drafts their rows (tracks.md §24 and its addition).
+    Later (2026-12-11, K102): with it, a stage condition on the bar now shown, so that a boss's block can change when its
+    fight turns and shows a new bar (Lore's second-part road lines, tracks.md §25); a turn that shows no new bar cannot
+    be read. Owed to play: whether the capital's king, beaten by the thrones, offers any talk or only scripted lines.
 
 ### S14.4 v0.5's exit checks
 
