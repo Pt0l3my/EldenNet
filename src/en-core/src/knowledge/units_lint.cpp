@@ -6,6 +6,7 @@
 #include <iterator>
 #include <set>
 
+#include "../content/schema.hpp"     // words_of
 #include "en/core/speech_lint.hpp"  // lint_words
 
 namespace en::core {
@@ -377,19 +378,105 @@ struct UnitLint {
         chain(levels, spoiler, file_of(seg), seg.line, seg.at + ".link");
       }
     }
-    // KN7: what is open together.
+    // KN7: what is open together. Words are counted by spaces, as the schema's caps and block 3's cut in play count
+    // them (WHY§1243): a hyphenated word is one.
     for (std::size_t s = 0; s < states.size(); ++s) {
       std::size_t always_open = 0;
       std::size_t self_words = 0;
       for (const OpenUnit& u : k.open_units(*subject, states[s].state, views[s], {}, kRecallFavour)) {
         if (u.block == UnitBlock::Known && u.mode == UnitMode::Always) ++always_open;
-        if (u.block == UnitBlock::Self) self_words += lint_words(u.text).size();
+        if (u.block == UnitBlock::Self) self_words += schema::words_of(u.text);
       }
       if (always_open > kAlwaysOpenMax) {
         add("KN7", LintLevel::Error, n.file, 0, "more than 4 always units are open at " + states[s].name);
       }
       if (self_words > kSelfWordsMax) {
         add("KN7", LintLevel::Error, n.file, 0, "the open self units pass 80 words at " + states[s].name);
+      }
+    }
+    walk_stages(n, *subject);
+  }
+
+  // KN7 by stage (WHY§1242): a fixture state reaches only the stages its flags set, and a stage on a step of no id
+  // none, so each stage of a persona is walked as the active one at each state. The flags its own `when` names are
+  // tried both ways, so that the stage holds by them; those an earlier stage names are set, and those only a later
+  // stage names are clear. A flag the NPC's self units name under `!`, of an earlier stage (which may have been passed
+  // by) or of none, is tried both ways too, since holding it may close a line its absence leaves open (Lore's e155); one
+  // they name only plainly is set, as holding it can only open more. Every other flag is the state's. What is open is
+  // counted as at a state, once the stage is the active one.
+  static constexpr std::size_t kWalkFree = 10;  // flags tried both ways at most; past them, set
+
+  void walk_stages(const NpcKnowledge& n, std::size_t subject) {
+    const std::vector<Knowledge::StageFlags> stages = k.stage_flags(subject);
+    if (stages.size() < 2) return;
+    const KnowledgeFiles& files = k.knowledge_files();
+    std::set<std::size_t> self, negated;
+    const auto named = [&](const Criteria& c) {
+      for (std::size_t i = 0; i < c.programs.size(); ++i) {
+        for (const std::size_t f : k.flags_named(c, i)) self.insert(f);
+        for (const std::size_t f : k.flags_negated(c, i)) negated.insert(f);
+      }
+    };
+    for (const Segment& seg : n.segments) {
+      if (seg.block != UnitBlock::Self) continue;
+      named(seg.when);
+      for (const KnPart& p : seg.parts) {
+        named(p.when);
+        for (const KnVersion& v : p.versions) named(v.when);
+      }
+    }
+    for (const LinkedUnit& l : n.linked) {
+      const Segment& seg = n.segments[l.segment];
+      if (seg.block != UnitBlock::Self) continue;
+      const LoreEntry& e = files.entries[l.entry];
+      named(e.when);
+      named(e.parts[l.lore_part].when);
+      for (const KnVersion& v : e.parts[l.lore_part].versions) named(v.when);
+      if (l.part != kNoPart) named(seg.parts[l.part].when);
+    }
+    for (std::size_t i = 0; i < stages.size(); ++i) {
+      std::set<std::size_t> earlier, later, all(self.begin(), self.end());
+      for (std::size_t j = 0; j < stages.size(); ++j) {
+        if (j == i) continue;
+        (j < i ? earlier : later).insert(stages[j].flags.begin(), stages[j].flags.end());
+        all.insert(stages[j].flags.begin(), stages[j].flags.end());
+      }
+      all.insert(stages[i].flags.begin(), stages[i].flags.end());
+      std::vector<std::size_t> free;
+      std::vector<std::pair<std::size_t, std::uint8_t>> fixed;
+      for (const std::size_t f : all) {
+        const bool own = std::binary_search(stages[i].flags.begin(), stages[i].flags.end(), f);
+        const bool before = earlier.count(f) != 0;
+        if ((own || (negated.count(f) != 0 && (before || later.count(f) == 0))) && free.size() < kWalkFree) {
+          free.push_back(f);
+        } else {
+          fixed.emplace_back(f, static_cast<std::uint8_t>(own || before || later.count(f) == 0 ? 1 : 0));
+        }
+      }
+      bool always_over = false;
+      bool words_over = false;
+      for (std::size_t s = 0; s < states.size() && !(always_over && words_over); ++s) {
+        for (std::uint32_t m = 0; m < (1u << free.size()) && !(always_over && words_over); ++m) {
+          FlagState fs = states[s].state;
+          for (const auto& [f, v] : fixed) fs.bits[f] = v;
+          for (std::size_t b = 0; b < free.size(); ++b) fs.bits[free[b]] = static_cast<std::uint8_t>((m >> b) & 1u);
+          if (k.active_stage(subject, fs) != i) continue;
+          std::size_t always_open = 0;
+          std::size_t self_words = 0;
+          for (const OpenUnit& u : k.open_units(subject, fs, k.derive(fs), {}, kRecallFavour, Knowledge::Units::SelfAndAlways)) {
+            if (u.block == UnitBlock::Known && u.mode == UnitMode::Always) ++always_open;
+            if (u.block == UnitBlock::Self) self_words += schema::words_of(u.text);
+          }
+          const std::string at = "stage " + stages[i].id + " (from " + states[s].name + ")";
+          if (!always_over && always_open > kAlwaysOpenMax) {
+            add("KN7", LintLevel::Error, n.file, 0, "more than 4 always units are open at " + at);
+            always_over = true;
+          }
+          if (!words_over && self_words > kSelfWordsMax) {
+            add("KN7", LintLevel::Error, n.file, 0, "the open self units pass 80 words at " + at);
+            words_over = true;
+          }
+        }
       }
     }
   }
