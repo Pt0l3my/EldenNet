@@ -80,7 +80,8 @@ constexpr std::array<Field, 5> kAwareness = {
 };
 constexpr std::array<Field, 2> kCompanion = {text("skills", 60), text("beside", 40)};
 constexpr std::array<Field, 2> kSeed = {list("greet", 3, 3, 20), list("beckon", 3, 3, 20)};
-constexpr std::array<Field, 27> kStage = {
+constexpr Spec kSeedSpec{kSeed};
+constexpr std::array<Field, 28> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -112,10 +113,13 @@ constexpr std::array<Field, 27> kStage = {
     // at this stage (K72). Neither is rendered in a prompt.
     choice("journey_on", kJourneyOn),
     text("journey_fell", 48),
+    // The stage's own fallback lines (P21 §3): `greet` and `beckon` as the persona's [seed] holds them, each kept by
+    // the later stages until one sets its own (Persona::seed_at). Never rendered in a prompt.
+    table("seed", &kSeedSpec),
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kTagsSpec{kTags}, kVoiceSpec{kVoice},
-    kAwarenessSpec{kAwareness}, kCompanionSpec{kCompanion}, kSeedSpec{kSeed};
+    kAwarenessSpec{kAwareness}, kCompanionSpec{kCompanion};
 constexpr std::array<Field, 24> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
@@ -418,13 +422,14 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
     // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
     // Unknown `when`.
-    constexpr std::array<std::string_view, 12> kShows = {"identity", "beckon", "gist",  "where",   "mood",
+    constexpr std::array<std::string_view, 13> kShows = {"identity", "beckon", "gist",  "where",   "mood",
                                                          "road",     "at",     "hears", "heard",   "short",
-                                                         "journey",  "journey_fell"};
+                                                         "journey",  "journey_fell", "seed"};
     s.shows = std::any_of(kShows.begin(), kShows.end(), [&](std::string_view k) { return st.contains(k); }) ||
               (s.own_chat && s.chat == ChatMode::Allowed);
     if (i == 0) {
       if (s.when != "true") errors.add(file.path, s.line, at + ".when: the base stage's must be \"true\"");
+      if (st.contains("seed")) errors.add(file.path, s.line, at + ".seed: the base stage's seed is the persona's [seed]");
       for (const std::string_view k : {std::string_view("road"), std::string_view("at"), std::string_view("state")}) {
         if (!st.contains(k)) errors.add(file.path, s.line, at + "." + std::string(k) + ": the base stage must set it");
       }
@@ -521,6 +526,30 @@ nlohmann::json Persona::resolved(std::size_t active, bool with_layer) const {
       start = dot + 1;
     }
     if (v != nullptr) out[nlohmann::json::json_pointer(pointer)] = *v;
+  }
+  return out;
+}
+
+std::vector<std::string> Persona::seed_at(std::size_t active, std::string_view key) const {
+  const std::string k(key);
+  const auto lines_of = [](const nlohmann::json& holder) -> const nlohmann::json* {
+    const auto s = holder.find("seed");
+    return s != holder.end() && s->is_object() ? &*s : nullptr;
+  };
+  const nlohmann::json* found = nullptr;
+  if (const auto rs = record.find("stages"); rs != record.end() && rs->is_array() && !rs->empty()) {
+    for (std::size_t i = std::min(active, rs->size() - 1); i > 0 && found == nullptr; --i) {
+      if (const nlohmann::json* s = lines_of((*rs)[i]); s != nullptr && s->contains(k)) found = &(*s)[k];
+    }
+  }
+  if (found == nullptr) {
+    if (const nlohmann::json* s = lines_of(record); s != nullptr && s->contains(k)) found = &(*s)[k];
+  }
+  std::vector<std::string> out;
+  if (found != nullptr && found->is_array()) {
+    for (const auto& x : *found) {
+      if (x.is_string() && !x.get<std::string>().empty()) out.push_back(x.get<std::string>());
+    }
   }
   return out;
 }

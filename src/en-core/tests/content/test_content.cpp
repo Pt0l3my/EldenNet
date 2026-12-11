@@ -587,6 +587,52 @@ TEST_CASE("a stage's Journey line and title: read as a pair, a stage of its own,
   CHECK(has(errors_of(kIndex, wordy.c_str()), "stages[1].journey_title: is longer than 5 words"));
 }
 
+TEST_CASE("a stage's own seed lines: kept by the later stages key by key, a stage of its own, never in a prompt") {
+  // P21 §3: a greeting written once cannot serve a stage of grief. The base keeps the persona's [seed]; `later` sets its
+  // own `greet`, which `after` keeps; `last` sets its own `beckon` alone and keeps `later`'s greeting.
+  const std::string seeded = std::string(kWren) +
+                             "[stages.seed]\ngreet = [\"Oh. You.\", \"Leave me be.\", \"Not now.\"]\n"
+                             "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                             "[[stages]]\nid = \"last\"\nwhen = \"runes >= 4\"\n"
+                             "[stages.seed]\nbeckon = [\"Over here.\", \"A word.\", \"Wait.\"]\n"
+                             "[seed]\ngreet = [\"Well met.\", \"Hello.\", \"Good day.\"]\n"
+                             "beckon = [\"Come here.\", \"Stay a moment.\", \"Listen.\"]\n";
+  const auto files = pack_of(kIndex, seeded.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  using Lines = std::vector<std::string>;
+  CHECK(p.seed_at(0, "greet") == Lines{"Well met.", "Hello.", "Good day."});
+  CHECK(p.seed_at(1, "greet") == Lines{"Oh. You.", "Leave me be.", "Not now."});
+  CHECK(p.seed_at(2, "greet") == Lines{"Oh. You.", "Leave me be.", "Not now."});  // kept
+  CHECK(p.seed_at(3, "greet") == Lines{"Oh. You.", "Leave me be.", "Not now."});  // kept past a beckon of its own
+  CHECK(p.seed_at(1, "beckon") == Lines{"Come here.", "Stay a moment.", "Listen."});  // key by key
+  CHECK(p.seed_at(3, "beckon") == Lines{"Over here.", "A word.", "Wait."});
+  CHECK(p.seed_at(9, "beckon") == Lines{"Over here.", "A word.", "Wait."});  // past the last: the last
+  CHECK(p.seed_at(1, "idle").empty());
+  CHECK_FALSE(p.stages[2].shows);
+  CHECK(p.stages[3].shows);  // its lines alone make it a stage of its own: never active on an Unknown `when`
+  const nlohmann::json r = p.resolved(3);
+  CHECK_FALSE(r["stage"].contains("seed"));
+  CHECK(r.dump().find("Over here") == std::string::npos);
+  CHECK(r.dump().find("Leave me be") == std::string::npos);
+  // Without a persona [seed], a stage's lines still serve, and the stages before them have none.
+  const std::string alone = std::string(kWren) + "[stages.seed]\ngreet = [\"Oh. You.\", \"Leave me be.\", \"Not now.\"]\n";
+  const auto files2 = pack_of(kIndex, alone.c_str());
+  auto pack2 = load_content(files2);
+  REQUIRE(pack2.has_value());
+  CHECK(pack2->personas.at(0).seed_at(0, "greet").empty());
+  CHECK(pack2->personas.at(0).seed_at(1, "greet").size() == 3);
+  // The base stage's seed is the persona's [seed]; a stage's lines are held as the persona's are: three, 20 words.
+  const std::string base = with(kWren, "forbid = [\"where the boats went\"]\n",
+                                "forbid = [\"where the boats went\"]\n[stages.seed]\ngreet = [\"A.\", \"B.\", \"C.\"]\n");
+  CHECK(has(errors_of(kIndex, base.c_str()), "stages[0].seed: the base stage's seed is the persona's [seed]"));
+  const std::string two = std::string(kWren) + "[stages.seed]\ngreet = [\"Oh. You.\", \"Not now.\"]\n";
+  CHECK(has(errors_of(kIndex, two.c_str()), "stages[1].seed.greet"));
+  const std::string other = std::string(kWren) + "[stages.seed]\nidle = [\"A.\", \"B.\", \"C.\"]\n";
+  CHECK(has(errors_of(kIndex, other.c_str()), "stages[1].seed"));
+}
+
 TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its line on the fell step (K72)") {
   const std::string pair = "state = \"asleep\"\njourney = \"A line.\"\njourney_title = \"A title\"";
   const auto load = [](const std::string& text) {

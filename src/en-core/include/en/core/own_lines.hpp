@@ -64,6 +64,9 @@ inline constexpr Mono kOwnDrawMs = 4000;                    // from publishing t
 struct OwnHost {
   // MEM §12.14's beckons(P, now) for persona P: its stage's id and beckon, when its stage waits on the Tarnished.
   std::function<std::optional<Beckon>(std::size_t persona)> beckon;
+  // P's active stage (its index in the track), whose seed lines a failed live line falls back to (Persona::seed_at).
+  // Unset, the base stage's.
+  std::function<std::size_t(std::size_t persona)> stage;
   // The play time P last said a line under a spoken key (spoke_pt), if the record holds one.
   std::function<std::optional<PlayMs>(std::size_t persona, std::string_view key)> spoke;
   // P's dialogue prompt with the task; none when it does not render (then nothing is sent).
@@ -144,6 +147,7 @@ class OwnLines {
     std::string key;       // spoken
     std::string pace_key;  // the pacer's
     std::string stage;     // stage_talk's
+    std::size_t stage_at = 0;  // P's active stage at the request: its seed lines are the fallback
     std::uint64_t reservation = 0;
     proto::RequestId request = 0;  // 0: no call live
     std::uint64_t epoch = 0;
