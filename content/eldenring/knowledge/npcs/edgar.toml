@@ -1,0 +1,33 @@
+# # Edgar's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c's fourth batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §12), in our own words. The lore he
+# holds is derived from his persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the batch.
+schema = 1
+npc    = "edgar"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, his own road (tracks.md §12): each opened by a stage of his persona's track ----
+
+# His daughter's letter (level 0).
+[[segment]]
+id      = "letter_read"
+block   = "self"
+when    = ["during('letter_read')"]
+spoiler = 0
+text    = "This Tarnished brought you your daughter's letter. You cannot go to her yet: your duty is to keep the castle's sword out of the hands of the misbegotten who have risen."
+
+# The castle won (level 1).
+[[segment]]
+id      = "released"
+block   = "self"
+when    = ["during('released')"]
+spoiler = 1
+text    = "The great misbegotten that held the castle is dead and the castle's sword is out of the misbegotten's reach, by this Tarnished's doing. You count yourself in their debt, and free at last to go to your daughter."
+
+# By her body (level 1).
+[[segment]]
+id      = "bereaved"
+block   = "self"
+when    = ["during('bereaved')"]
+spoiler = 1
+text    = "Your daughter is dead by the road where she waited for you. You have sworn to be revenged for her."

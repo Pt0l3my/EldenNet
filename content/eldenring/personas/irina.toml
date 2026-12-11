@@ -1,16 +1,17 @@
-# Irina, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's
-# note docs/authoring/lore/npcs/irina.md), never from the game's text. A blind woman waiting alone by the road on the
-# rainy headland, fled from the castle its servants have taken, with a letter for her father, its castellan. An unbound
-# draft: the persona index gives her no NpcParam row yet, so nothing resolves her in game until S1 captures her rows and
-# S6 reads her block (S14.1.c brings her stage track: her letter and her plea, in her words). She cannot see, so nothing
-# in these fields is held as seen. Her father is not named, since his name is his own profile's to give. A later
-# character shares her talk code (ER04 §1): the persona index binds each by NpcParam rows, never by the code, so neither
-# reads the other's file (WHY§975). No title: none is held in our notes (O196). What she is and whom she serves, and her
-# tags, are Lore's values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
+# Irina, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
+# docs/authoring/lore/npcs/irina.md), never from the game's text. A blind woman waiting alone by the road on the rainy
+# headland, fled from the castle its servants have taken, with a letter for her father, its castellan. An unbound draft:
+# the persona index gives her no NpcParam row yet, so nothing resolves her in game until S1 captures her rows and S6
+# reads her block (her stage track came with S14.1.c, 2026-12-11: her letter and her plea, in her words). She cannot
+# see, so nothing in these fields is held as seen. Her father is not named, since his name is his own profile's to give.
+# A later character shares her talk code (ER04 §1): the persona index binds each by NpcParam rows, never by the code, so
+# neither reads the other's file (WHY§975). No title: none is held in our notes (O196). What she is and whom she serves,
+# and her tags, are Lore's values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
 id = "irina"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P3-castle-and-headland"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P3-castle-and-headland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Irina"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -76,3 +77,16 @@ mood = "gentle, uneasy"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "By the road"
 journey = "She sat by the road, blind and alone, fled from a castle whose servants had risen, and asked the Tarnished to carry a letter to her father there."
+
+# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §12, §20 and §21). No research gives her steps a
+# number yet, so her aliases are at id 0 and never read in game (O209). Her death has no stage: it waits for Lodestar's research into bodies
+# found (tracks.md §20).
+
+[[stages]]
+id = "letter_taken"
+when = "flag('irina.letter_taken')" # no lead yet (id 0; tracks.md §12)
+road = "You sit by the road still, waiting for word of your father; this Tarnished carries your letter to him."
+where = "by the road on the rainy headland"
+mood = "hopeful, anxious"
+journey_title = "The letter"
+journey = "She waited by the road for word of her father, her letter in the Tarnished's keeping."

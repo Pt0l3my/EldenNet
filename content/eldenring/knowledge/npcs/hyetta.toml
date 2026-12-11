@@ -1,0 +1,54 @@
+# # Hyetta's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her
+# track (S14.1.c's fourth batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §12), in our own words. The
+# lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the
+# batch.
+schema = 1
+npc    = "hyetta"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, her own road (tracks.md §12): each opened by a stage of her persona's track ----
+
+# The far light (level 1).
+[[segment]]
+id      = "following"
+block   = "self"
+when    = ["during('following')"]
+spoiler = 1
+text    = "This Tarnished gave you the fruit you asked for. It lets you see a far light, and you are following that light across the lake country; you need more of the fruit to go on."
+
+# What the fruit is, once told (level 1). Its own flag beside since(): the church may follow without it.
+[[segment]]
+id      = "told"
+block   = "self"
+when    = ["since('told') && flag('hyetta.told')"]
+spoiler = 1
+lexicon = ["Fingers"]
+text    = "This Tarnished has told you what the fruit is: human eyes. It sickened you. Then you took it as the reason you can follow the light, and as the price of becoming a maiden of the Fingers."
+
+# The church (level 1).
+[[segment]]
+id      = "another_fruit"
+block   = "self"
+when    = ["during('another_fruit')"]
+spoiler = 1
+lexicon = ["Bellum", "Church"]
+text    = "The light has brought you to Bellum Church. The fruit you need here is of another kind, and only this Tarnished can bring it."
+
+# The door, and whom she is to serve (level 3; rule 6).
+[[segment]]
+id      = "at_the_door"
+block   = "self"
+when    = ["during('at_the_door')"]
+spoiler = 3
+lexicon = ["Three", "Fingers"]
+text    = "You wait before a door far beneath the capital. Beyond it are the Three Fingers, whose flame you are to serve as maiden. Whoever goes in to them must first lay aside all they wear."
+
+# The flame taken (level 3).
+[[segment]]
+id      = "maiden"
+block   = "self"
+when    = ["since('maiden')"]
+spoiler = 3
+lexicon = ["Three", "Fingers"]
+text    = "This Tarnished has taken the flame from the Three Fingers, and you are maiden to its bearer. You have one last thing to say to this Tarnished, and then your part is done."

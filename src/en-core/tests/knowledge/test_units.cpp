@@ -56,12 +56,12 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 6);
-  // The two fixtures', between the twenty-five shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
-  // pilot's, the Lantern-Keeper's).
+  // The two fixtures', between the twenty-six shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // pilot's, the Lantern-Keeper's, and Hyetta's since S14.1.c's third batch).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
   CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "edgar", "enia", "fia",
-                                          "gideon_ofnir", "gostoc", "hewg", "irina", "kale", "kenneth_haight",
+                                          "gideon_ofnir", "gostoc", "hewg", "hyetta", "irina", "kale", "kenneth_haight",
                                           "lantern_keeper", "melina", "nepheli_loux", "patches", "ranni", "roderika",
                                           "rogier", "sellen", "test_stake", "test_tollwarden", "varre", "yura"});
 
@@ -409,17 +409,22 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // to him at every stage; the file is still to be read on Lore's sheet.
   // The road of the dead and the Hold's four (S14.1.c's second batch) the same way, each self line opened by its own
   // track.
-  // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13.
+  // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13. The third
+  // batch (the castle and the headland's four, and the blind traveller) waits for its own.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
-                          "gideon_ofnir", "corhyn"}) {
+                          "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta"}) {
     const NpcKnowledge& n = file(npc);
     const std::string_view v(npc);
     const bool first = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
     const bool dead = v == "rogier" || v == "d" || v == "fia";
+    const bool hold = v == "roderika" || v == "nepheli_loux" || v == "gideon_ofnir" || v == "corhyn";
     CHECK_MESSAGE(n.review == (first  ? "P11-the-first-stage-tracks"
                                : dead ? "P12-the-road-of-the-dead"
-                                      : "P13-the-holds-four"),
+                               : hold ? "P13-the-holds-four"
+                                      : "pending"),
                   n.npc);
+    // A step's own flag beside its `since`, where a later stage can follow without it: the persona's own flags only.
+    const std::string own_flag = "flag('" + n.npc.substr(0, n.npc.find('_')) + ".";
     std::size_t derived = 0, own = 0;
     for (const Segment& s : n.segments) {
       if (s.derived) {
@@ -431,15 +436,15 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
       ++own;
       const std::string at = n.npc + "." + s.id;
       CHECK_MESSAGE(s.block != UnitBlock::Known, at);
-      const bool tracked = std::all_of(s.when.source.begin(), s.when.source.end(), [](const std::string& c) {
-        return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind("flag('patches.", 0) == 0;
+      const bool tracked = std::all_of(s.when.source.begin(), s.when.source.end(), [&](const std::string& c) {
+        return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind(own_flag, 0) == 0;
       });
       CHECK_MESSAGE((tracked || (n.npc == "varre" && s.id == "castle")), at);
     }
     CHECK_MESSAGE(derived > 0, n.npc);
     CHECK_MESSAGE(own > 0, n.npc);
   }
-  for (const char* npc : {"yura", "gostoc", "kenneth_haight", "bernahl", "irina", "edgar"}) {
+  for (const char* npc : {"yura", "bernahl"}) {
     links_alone(npc, "P3-castle-and-headland");
   }
   for (const char* npc : {"melina", "ranni", "sellen", "hewg", "enia"}) {

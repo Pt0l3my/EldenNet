@@ -2,15 +2,16 @@
 # §2.8; Lore's note docs/authoring/lore/npcs/kenneth_haight.md), never from the game's text. A grand-spoken nobleman who
 # calls down to passers-by from the top of a ruin in the grassland's east, sure of being owed the land. An unbound
 # draft: the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and
-# S6 reads his block (S14.1.c brings his stage track). Only what a stranger meets at the first meeting is here: his
-# fort, the knight who holds it, what he finds there and the lord he comes to serve wait for his stages. No title: his
-# house is in his name, and no other is held in our notes (O196); KN8 knows every word of the name, "Haight" with it.
-# What he is and whom he serves, and his tags, are Lore's values, verbatim (O193). Every field waits for review (O43,
-# O45, O46, O194).
+# S6 reads his block (his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is
+# here: his fort, the knight who holds it, what he finds there and the lord he comes to serve wait for his stages. No
+# title: his house is in his name, and no other is held in our notes (O196); KN8 knows every word of the name, "Haight"
+# with it. What he is and whom he serves, and his tags, are Lore's values, verbatim (O193). Every field waits for review
+# (O43, O45, O46, O194).
 id = "kenneth_haight"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P3-castle-and-headland"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P3-castle-and-headland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Kenneth Haight"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -77,3 +78,34 @@ mood = "pompous, impatient"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The claimant"
 journey = "He hailed the Tarnished from the top of a ruin, called himself Limgrave's rightful ruler, and asked them to take back his fort from the knight who held it."
+
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §12, §20 and §21). No research gives his steps a
+# number yet, so his aliases are at id 0 and never read in game (O209). The lord's road may fail: then `at_fort` goes on serving.
+
+[[stages]]
+id = "fort_retaken"
+when = "flag('kenneth.fort_retaken')"  # no lead yet (id 0; tracks.md §12): told that the knight is beaten
+road = "This Tarnished has told you the knight who held your fort is beaten. You mean to have them in your service."
+where = "on top of a ruin in the grassland's east"
+mood = "gratified, grand"
+journey_title = "The fort retaken"
+journey = "Told that the knight was beaten, he owned himself in the Tarnished's debt, and asked for their service."
+
+[[stages]]
+id = "at_fort"
+when = "flag('kenneth.at_fort')"    # no lead yet (id 0; tracks.md §12)
+road = "You are back in your fort, looking for a true lord for the grassland to serve."
+where = "in your fort in the grassland's east"
+mood = "restless, high-minded"
+journey_title = "Back at the fort"
+journey = "Back in his fort, he said he could knight no one until Limgrave had a true lord, and that he meant to find one."
+
+[[stages]]
+id = "new_court"
+when = "flag('kenneth.in_court')"   # no lead yet (id 0; tracks.md §12)
+at = "stormveil"
+road = "You have found the grassland's true lord, and you stand behind her seat in the storm castle."
+where = "behind the new lord's seat in the castle's throne room"
+mood = "proud, content"
+journey_title = "The new court"
+journey = "He stood behind the seat of the storm castle's new lord, the lord he had been looking for."

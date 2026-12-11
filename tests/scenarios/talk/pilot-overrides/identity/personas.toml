@@ -137,6 +137,12 @@ npc_params = []                           # an unbound draft, as shipped (S14.1.
 enabled = true
 
 [[persona]]
+id = "hyetta"
+file = "personas/hyetta.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.c's third batch gives her a knowledge file)
+enabled = true
+
+[[persona]]
 id = "enia"
 file = "personas/enia.toml"
 npc_params = []                           # an unbound draft, as shipped (S14.1.b)

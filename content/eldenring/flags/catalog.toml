@@ -1081,3 +1081,143 @@ src = ["tracks.md §11"]
 verified = false
 spoiler = 3
 note = "The cleric with the scholar in the snow."
+
+[[flag]]
+alias = "gostoc.key_taken"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The gatekeeper once the key is taken from his dark room."
+
+[[flag]]
+alias = "gostoc.in_court"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 3
+note = "The gatekeeper serving at the storm castle's new court."
+
+[[flag]]
+alias = "kenneth.fort_retaken"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The claimant told that the knight in his fort is beaten."
+
+[[flag]]
+alias = "kenneth.at_fort"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The claimant back in his fort."
+
+[[flag]]
+alias = "kenneth.in_court"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 3
+note = "The claimant behind the new lord's seat at the storm castle."
+
+[[flag]]
+alias = "irina.letter_taken"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 0
+note = "The blind daughter's letter taken to carry."
+
+[[flag]]
+alias = "edgar.letter_read"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 0
+note = "The castellan given his daughter's letter."
+
+[[flag]]
+alias = "edgar.released"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The castellan freed once the castle's beast is dead."
+
+[[flag]]
+alias = "edgar.at_body"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The castellan by his daughter's body."
+
+[[flag]]
+alias = "hyetta.first_fruit"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The blind traveller given her first fruit."
+
+[[flag]]
+alias = "hyetta.told"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The blind traveller told what the fruit is."
+
+[[flag]]
+alias = "hyetta.at_bellum"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 1
+note = "The blind traveller at the church in the lake country's north."
+
+[[flag]]
+alias = "hyetta.at_door"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 3
+note = "The blind traveller before the door beneath the capital."
+
+[[flag]]
+alias = "hyetta.maiden"
+id = 0                                 # no lead (tracks.md §12)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §12"]
+verified = false
+spoiler = 3
+note = "The blind traveller once the flame is taken."

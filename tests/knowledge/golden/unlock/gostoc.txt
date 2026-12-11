@@ -273,6 +273,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text lord_dead
+    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
+    love, and you need not hide it now.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -346,6 +349,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text lord_dead
+    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
+    love, and you need not hide it now.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -438,6 +444,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text lord_dead
+    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
+    love, and you need not hide it now.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -530,6 +539,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text lord_dead
+    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
+    love, and you need not hide it now.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -609,6 +621,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text lord_dead
+    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
+    love, and you need not hide it now.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -687,6 +702,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text lord_dead
+    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
+    love, and you need not hide it now.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -781,6 +799,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text lord_dead
+    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
+    love, and you need not hide it now.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -866,6 +887,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text lord_dead
+    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
+    love, and you need not hide it now.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -996,6 +1020,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text lord_dead
+    Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
+    love, and you need not hide it now.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
