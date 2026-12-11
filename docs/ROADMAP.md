@@ -3589,6 +3589,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The fourth batch, §13 with §21, the same day (engine a2e25ac0; WHY§1181): the sorceress's track of six steps (her
     glintstone an event step, with no one there to speak) and the scholar's key, two knowledge files, seven aliases at
     id 0, waiting for Lore's sheet; the tortoise has no stages. Next: §14 to §18.
+    Lore's sheet P15 (docs/lore 5a68307) passed the third batch as built the same day, and P14's line for the masked
+    greeter's first road landed at the cap (engine 98d939fa; WHY§1183). The fifth batch, §14, the same day (engine
+    92d60a05; WHY§1184): the Manor's three take their tracks, with three knowledge files and fifteen aliases at id 0,
+    waiting for Lore's sheet with the fourth. Next: §15 to §18.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

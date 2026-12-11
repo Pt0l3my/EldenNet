@@ -1205,6 +1205,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1180 | 2026-12-11 | A road says what the character is ready to say, never that it was said | METHOD | `#tracks` `#prompt` |
 | 1181 | 2026-12-11 | The fourth batch of stage tracks: a step with no one to speak, and a world stage as a guard | DECIDED | `#tracks` `#journey` |
 | 1182 | 2026-12-11 | The main road is forty-three foes, and a foe's entry is not its bar | FACT | `#journey` `#bosses` |
+| 1183 | 2026-12-11 | The castle and the headland's tracks pass as built; the masked greeter's roads are read | DECIDED | `#tracks` |
+| 1184 | 2026-12-11 | The fifth batch of stage tracks: a house that opens at its stage, and a guard that keeps a loyalty hidden | DECIDED | `#tracks` `#journey` |
 
 ## Entries
 
@@ -16745,3 +16747,33 @@ WHY§1173, Lore's e118.1
   can share a name on their bars and still be two entries: an entry has its own key and lists its bars by id, with
   the place as an optional field should the ids prove to be one. Several bars in one fight are one entry, opened by
   the first seen.
+
+### 1183. The castle and the headland's tracks pass as built; the masked greeter's roads are read
+
+`2026-12-11` · DECIDED · `#tracks` · refs: S14.1.c, WHY§1177, §1180, Lore's e125 and its sheets P14 and P15
+
+- Lore's sheet P15 read the third batch of stage tracks (WHY§1177) field by field and passes it with no change: every
+  line verbatim, the roads, places and moods agreeing with the research, rules 5 and 6 held, the guards right. The
+  five persona and knowledge files take P15's name at engine 98d939fa.
+- The masked greeter's first road came back at 30 words and says what he is ready to tell (WHY§1180); with it P14 has
+  read both redrafted roads, and his persona takes P14's name. The release lint then waits only on the fourth batch.
+- P15 leaves three points to play, none a change now: the castellan first spoken to after the beast with no letter
+  given, the claimant at the court for a player who never met him, and what brings the blind traveller.
+
+### 1184. The fifth batch of stage tracks: a house that opens at its stage, and a guard that keeps a loyalty hidden
+
+`2026-12-11` · DECIDED · `#tracks` `#journey` · refs: S14.1.c, WHY§1180, §1181, tracks.md §14, §19 (F13, F14, F17)
+
+- The Manor's people (tracks.md §14, with §20's lines for the player and §21's for the recusant) take their tracks
+  at engine 92d60a05: the girl from the lake seven steps, the young knight five and the storm-hill knight four, each
+  with a knowledge file of Lore's lines and fifteen aliases at id 0, waiting for Lore's sheet. Two of the three were
+  not on the pilot's persona list and join it, as a draft with a knowledge file must.
+- The house opens to each as one of it at the stage that shows it (a tie, as fact), and the jars' village and its
+  people to the young knight at his; the storm-hill knight's place among the hunters of kin, shut until now, opens at
+  the Manor, from inside. The girl's shape and true name are the one `since` line, and open once.
+- Two guards beside flags: the raid on the jars' village stands only after the general's fall (F17), and the lord's
+  fall reads the knight's own Manor flag beside the world stage, so a player who fells the lord without joining the
+  house never sees a stage that names him one of it (rule 6).
+- The places Lore's research gives are kept: the hint follows the house's second request and the girl's last choice
+  is in her room in the Manor's depths (F13); the young knight reaches the jars only after the jars' child has spoken
+  of poachers (F14). The roads say what each is ready to say, the girl's asking for her death among them.
