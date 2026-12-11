@@ -1540,6 +1540,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     character. The owner then ruled the error at quitting no line of work, named in reports as the game's own end
     (WHY§1213). The heap check found a read of freed memory in the bug report's state part, fixed (engine 5418be0c;
     WHY§1212).
+    Round 32 built and verified on 2026-12-11 (package 0.1.0-lodestar.42; plan 14, the lines, by read.cmd, and plan
+    15, the body, by body.cmd; report schema 33, tape schema 2; feat/lodestar d51dd8bb; K115, K117, K119, K123, K130;
+    WHY§1249 to §1252). The thirty-first round's tape again, with the game's talk record read by name at every look,
+    and the same fields watched ten times a second with values and times through one pointer (FieldWatch's via). The
+    report's world block says who stands within three metres at each mark, the character at hand always among them.
+    The tape's writer no longer spares a word that points into a page a moved object held before (the thirty-first
+    round's refusal; a unit test holds it). The body's run is a run of its own: two stands of fifteen seconds, by a
+    body a quest leaves and by a living NPC, on another character of the owner's. With the owner; the review follows
+    the two uploads.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -3639,8 +3648,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     tenth batch, the voice in the hunter's body, as a file of its own with one stage (engine 3b7b79ef; WHY§1234). Lore's
     P25 §7 and e155 the same day: four lines that tell of something done with this Tarnished take their stage's flag,
     as `since()` reads file order, and the guide's tie to the monks' watch opens at three stages (engine b377f7d1;
-    WHY§1239 to WHY§1241). Next: the lint's count by stage, Lore's sheet on the ninth and tenth batches, then the six
-    mid-game profiles.
+    WHY§1239 to WHY§1241). The lint's count by stage the same day (engine ffd44222; WHY§1242, WHY§1243): KN7 walks each stage
+    as the active one at each fixture state, and counts words by spaces, as play does; the shipped content passes.
+    Lore's sheet on the ninth and tenth batches, P26, applied whole the same day (engine f89400c1; WHY§1244 to WHY§1248):
+    every stage track of the roster is now read on a sheet. Next: the six mid-game profiles.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

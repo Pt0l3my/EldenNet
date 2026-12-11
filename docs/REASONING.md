@@ -1264,6 +1264,17 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1239 | 2026-12-11 | `since()` reads file order, so a line that tells of something done with this Tarnished also takes its stage's flag | FACT | `#lore` `#stages` `#knowledge` |
 | 1240 | 2026-12-11 | Every sheet asks of each `since` line whether each later stage can be reached past its stage | METHOD | `#lore` `#review` |
 | 1241 | 2026-12-11 | The voice in the hunter's body carries no race tag, and the guide's tie to the monks' watch opens at three stages | DECIDED | `#lore` `#stages` |
+| 1242 | 2026-12-11 | KN7 walks each stage of a persona as the active one, since a fixture state reaches only the stages its flags set | FACT | `#knowledge` `#lint` `#stages` |
+| 1243 | 2026-12-11 | KN7 counts words by spaces, as block 3's cut and the schema's caps do | FACT | `#knowledge` `#lint` |
+| 1244 | 2026-12-11 | Lore's sheet P26 on the witch, the guide and the voice applied: the last of the roster's stage tracks | FACT | `#personas` `#stages` `#knowledge` `#lore` `#review` |
+| 1245 | 2026-12-11 | The guide talks about herself three times: early at a grace, on the plateau, and after the voice in the mountains | FACT | `#lore` `#stages` |
+| 1246 | 2026-12-11 | The witch leaves the doll when the shadow falls; her talks as the doll both come before it | FACT | `#lore` `#stages` |
+| 1247 | 2026-12-11 | The second reader holds a built stage track against the wiki's page for each stage | METHOD | `#lore` `#review` |
+| 1248 | 2026-12-11 | At the door's refusal the guide has no line for her promise about the fire: the cap is full there | LIKELY | `#lore` `#cap` |
+| 1249 | 2026-12-11 | The tape's writer records where an object stands, and holds its page, before it spares any word | METHOD | `#lodestar` `#tape` |
+| 1250 | 2026-12-11 | A watched field may lie behind one pointer of a static's object, read once a look | METHOD | `#lodestar` `#watch` |
+| 1251 | 2026-12-11 | The game gives the character at hand a distance of -1; "within three metres" counts it, apart | METHOD | `#lodestar` `#world` |
+| 1252 | 2026-12-11 | Plan 15, the body, runs plan 14's whole reading; the talk record's offsets stay leads of the probe | DECIDED | `#lodestar` `#plans` |
 
 ## Entries
 
@@ -17440,6 +17451,8 @@ WHY§1173, Lore's e118.1
   after (her past before the shadow's fall), as file order then gives it the right road. If the talk comes after,
   the later stage stays active: the segment still opens on its flag, but the talk's quest step never stands. Owed:
   a step that can stand on its own flag.
+- *Later (2026-12-11, Lore's P26 §3; WHY§1246):* the case does not arise for the witch: both of her talks as the doll
+  come before the shadow's fall, and after it she has left the doll. The owed step stays owed for any other track.
 
 ### 1232. Under the 80-word cap a stage's road holds the state, and its self lines what was told
 
@@ -17535,3 +17548,122 @@ WHY§1173, Lore's e118.1
 - The guide's tie to why the giants' flame is watched opens while the door is refused, at her own choice and at the
   forge, as three `during`s in one list of which any one holds, not as a `since`: the forsaking comes after them in
   the file and can be reached by one who never tried the door, and there that fire is not hers to raise.
+
+### 1242. KN7 walks each stage of a persona as the active one, since a fixture state reaches only the stages its flags set
+
+`2026-12-11` · FACT · `#knowledge` `#lint` `#stages` · refs: MEM §5.4 (KN7); WHY§1236, §1237, §1239; Lore's e155; engine ffd44222
+
+- WHY§1236 found that the 80-word count read the fixture states alone, so a stage on a step of no id was never
+  counted. KN7 now walks each stage of a persona as the active one at each fixture state. The flags its own `when`
+  names are tried both ways and the stage must come out active (a stage may ask that a flag be clear, as the witch's
+  star asks that she be awake); the flags of earlier stages are set, and those only later stages name are clear.
+- Lore's case (e155): a `self` line may read a flag of an earlier stage that can be passed by, and holding that flag
+  may close a line its absence leaves open. So a flag the NPC's `self` units name under `!`, of an earlier stage or
+  of none, is tried both ways too; one they name only plainly is set, as holding it can only open more. Every other
+  flag is the state's, so `world()` keeps the states' order of events.
+- Ten flags at most are tried both ways for one stage; past them, they are set. Only `flag()` named in a criterion
+  itself counts, not what a world stage reads for it, so a later stage's `world()` never clears the world's flags.
+- **Cost.** Read in full, the walk took four fifths of the lint's time, nearly all of it in the links of segments KN7
+  does not count. It reads `open_units` with only the `self` segments' and the `always` ones' links, which a test holds
+  equal to the full reading for every NPC at every fixture state (and which agreed at all 1961 points the walk reaches
+  on the shipped content), and the lint takes as long as it did before.
+- On the shipped content the walk finds nothing past the cap once words are counted as play counts them (WHY§1243).
+  Its tests: two stages of the CI persona on flags no fixture state sets, one with lines past the cap and one whose
+  second line opens only where the earlier stage was passed by; a mutation that sets that flag instead of trying it
+  both ways fails the second.
+
+### 1243. KN7 counts words by spaces, as block 3's cut and the schema's caps do
+
+`2026-12-11` · FACT · `#knowledge` `#lint` · refs: MEM §5.2, §5.4; WHY§1242; engine ffd44222
+
+- KN7 counted the open `self` words with the speech lint's split, which breaks a word at a hyphen. Block 3's cut in
+  play (`self_lines`) counts by spaces, as the schema's "at most N words" caps do. The walk's first finding (the
+  witch's counsellor at the half-wolf's release, 81) was the hyphen in "half-wolf": 80 by spaces, so nothing is
+  dropped in play. KN7 now counts by spaces, at the fixture states and in the walk; a test holds a line at 80 by
+  spaces that the split would have made 110.
+
+### 1244. Lore's sheet P26 on the witch, the guide and the voice applied: the last of the roster's stage tracks
+
+`2026-12-11` · FACT · `#personas` `#stages` `#knowledge` `#lore` `#review` · refs: Lore's P26; tracks.md §28; WHY§1231, §1241, §1242; engine f89400c1
+
+- All fourteen points, as their own commit after KN7's walk. The guide: a new `self` line for her early talk, from
+  the bargain until the plateau's talk, said only if asked; the plateau's line and step rewritten to that talk's own
+  matter; her own-choice road holds her promise about the fire as intent and the telling as told; the first road
+  names neither the gate nor the steed; four talking stages take "beside this Tarnished, at grace"; the hub's road
+  says she has brought them there, and the hub's own line ends. The witch: a road for the shadow's fall in which she
+  thanks the Tarnished, gives a key and leaves the doll, with no `where`; after the ring she is reached through the
+  small doll at the top of her tower; a `where` for her past; greetings for five stages. The voice's line says "the
+  man", as his profile does. The review name clears the release lint's three pending reviews.
+- **The witch's stilled-stars tie** asks that the star has fallen, as Lore wrote it, but by `knows()`: a tie becomes
+  one of her own segments, and a personal criterion reads `knows()`, never `world()`. Before the fall it is now shut
+  at the draught (it opened there before, by file order). After the fall the line is hers as before, at the news's
+  certainty: a copy is no surer than the news its version rests on.
+- KN7's walk finds every stage of the three within 80 words, as Lore counted. The unlock golden changes in the voice's
+  line alone: no fixture state reaches the other two's stages.
+
+### 1245. The guide talks about herself three times: early at a grace, on the plateau, and after the voice in the mountains
+
+`2026-12-11` · FACT · `#lore` `#stages` · refs: Lore's e159.1; P26 §2; tracks.md §28; the wiki's page on the guide
+
+- An early talk, chosen by the player at a grace before the first castle: her task, her mother, burnt and bodiless.
+  The plateau's: where she was born, and that she has yet to learn why she lives on. The one after the voice in the
+  mountains: she goes on by her own choice. Her promise about what the fire needs is said after the finger reader's
+  talk, or in her plea. Batch 18's first reading had merged the first two.
+
+### 1246. The witch leaves the doll when the shadow falls; her talks as the doll both come before it
+
+`2026-12-11` · FACT · `#lore` `#stages` · refs: Lore's e159.2; P26 §3; tracks.md §28; the wiki's page on the witch
+
+- At the shadow's fall she thanks the Tarnished, gives a key, says farewell and leaves the doll. Both of her talks
+  as the doll are at graces before it. After the ring she is spoken to only through the small doll, at the top of
+  her tower. As the doll she answers only once spoken to several times; the doll's step, when a number is found for
+  it, should be her first answer and not the finding.
+
+### 1247. The second reader holds a built stage track against the wiki's page for each stage
+
+`2026-12-11` · METHOD · `#lore` `#review` · refs: Lore's e159.3; P26; WHY§1111
+
+- Not against our notes or an earlier reading: batch 18's first reading had merged two of the guide's talks, and the
+  built files carried it. Each of the second reader's findings is checked on the page before it is taken.
+
+### 1248. At the door's refusal the guide has no line for her promise about the fire: the cap is full there
+
+`2026-12-11` · LIKELY · `#lore` `#cap` · refs: Lore's e159.4; P26 §2
+
+- After the finger reader's talk she tells the Tarnished to give no thought to what the fire must be fed. At
+  `door_refused` her two standing lines fill the 80 words, so she turns the question aside there, which is in
+  character and tells nothing false; her road holds the promise from her own choice on. Owed if the cap ever changes.
+
+### 1249. The tape's writer records where an object stands, and holds its page, before it spares any word
+
+`2026-12-11` · METHOD · `#lodestar` `#tape` · refs: Lodestar's 170 (t); WHY§1199; feat/lodestar d51dd8bb
+
+- The writer recorded an object's address and held its page only after the sparing rule had run, so a word that
+  pointed into the page the object held before it moved could be spared against a page the checker no longer held:
+  round 31's one refusal. The record and the hold now come first. A reading stands for another only where it is as
+  wide, as deep and read as often. The checker is unchanged; a unit test moves an object that points into its former
+  page, and fails on the old writer.
+
+### 1250. A watched field may lie behind one pointer of a static's object, read once a look
+
+`2026-12-11` · METHOD · `#lodestar` `#watch` · refs: Lodestar's 170 (u); K117, K119
+
+- FieldWatch's `via`: the pointer is read once a look through the guarded reader, and a look where it is nothing,
+  implausible or unreadable has no value and no retry, and is counted (`no_way_looks`). On the fake game the talk
+  record was watched in 583 looks with a way and 140 without.
+
+### 1251. The game gives the character at hand a distance of -1; "within three metres" counts it, apart
+
+`2026-12-11` · METHOD · `#lodestar` `#world` · refs: Lodestar's 169, 170 (v); K145
+
+- The report's world block counts the character at hand as within three metres, apart (`at_hand_looks`), and always
+  gives it a row: at the body it is the very character the run asks about. The report never shows a distance below
+  zero: where the character at hand never had a plain one, `has_distance` is false and no distance stands.
+
+### 1252. Plan 15, the body, runs plan 14's whole reading; the talk record's offsets stay leads of the probe
+
+`2026-12-11` · DECIDED · `#lodestar` `#plans` · refs: Lodestar's 170 (w); K130
+
+- Plan 15 reads what plan 14 reads, tape included, over two stands of fifteen seconds; its files have the round's
+  names, so each run's files are sent before the other run starts. The talk record's offsets stay constants of the
+  probe, leads of one round each, until a second reading holds them: no layout rows before that.

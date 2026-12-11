@@ -903,7 +903,11 @@ keeps its lines for two turns.
   never rendered, so an alias may even name what no prompt shows yet: a match only chooses among units that are
   already open, and a word in the Tarnished's line never opens anything.
 - **Lint (KN7):** at most 4 `always` units open together, and the open `self` units within 80 words, at every
-  fixture flag state (§7.8); world stages never count.
+  fixture flag state (§7.8); world stages never count. Words are counted by spaces, as the schema's caps and block 3's
+  cut count them (WHY§1243). Since a fixture state reaches only the stages its flags set, each stage of a persona is
+  also walked as the active one at each state (WHY§1242): the flags its own `when` names are tried both ways so that
+  it holds, those of earlier stages are set and those only later stages name are clear, and a flag the NPC's `self`
+  units name under `!`, of an earlier stage or of none, is tried both ways too.
 - **What the NPC remembers** (§6.5's memory terms) is read once, when the conversation opens, and held to its last
   line, so the open set does not move within a talk for that reason.
 - Selection is deterministic: the same inputs give the same lines.
