@@ -255,6 +255,8 @@ prefix still keeps a rename cheap, should one ever be asked for.
 
 *2026-11-09, by O63:* Melina is no longer silent: our own character profile binds her, conversable only while the Tarnished rests at a site of grace, once she has met them.
 
+*2026-12-11, by O217:* a boss the game never voices stays silent in its fights for good; one that is otherwise a conscious being may have written lines as memory and story, never voiced.
+
 ## O20
 
 **Memories in NG+** · *2026-11-06 · The design's recommended default, accepted by the owner with O1–O24*
@@ -511,6 +513,9 @@ deterministic guards, tells, the output lock and the fallback ladder are dropped
 **Owner's words.** "agreed, and yes I want combat dialogue, not only for bosses but any NPCs the are engaged in combat (with player or each other)." and "yes, combat dialogue should be on by default, and should only fire when the NPC isn't speaking scripted dialogue".
 
 **Amends.** The design's generic barks against the Tarnished only, with none in boss fights; O19: combat dialogue applies in their fights to every speaker that has a voice.
+
+**Note (2026-12-11), by O217.** For bosses, "every combatant" means every boss the game voices: a boss with no voice
+sample speaks no combat line.
 
 ## O43
 
@@ -851,6 +856,10 @@ creature voices give skeletons and flame atronachs voices of their own, shared v
 "Maybe we could use some of those voices too." They may serve where they fit, under O53's permission, once Min
 confirms they are SkyrimNet's own to give and says how they were made; any shipped with EldenNet keep their notice and
 credit.
+
+*2026-12-11, by O217:* a silent boss is taken out of the note above: a boss with no voice sample in the game gets no
+generated voice and speaks no line, though one that is otherwise a conscious being may have written lines as memory and
+story. Speakers that are not bosses keep the note as it stands.
 
 ## O63
 
@@ -4857,6 +4866,42 @@ invaders stay on their persons' chains. Membership stays data, so the engine par
 **Note (2026-12-11, later), the count.** Lore's rows on the owner's three grounds come to forty-three foes in the
 base game, not about thirty-four: the nineteen of the sharpened rule and twenty-four more whose fall opens a way
 onward or on whom a character's road turns (tracks.md §24's later part; WHY§1182). The decision is unchanged.
+
+## O217
+
+**A boss the game never voices speaks no line; a conscious one may have lines as memory and story** · *Asked by the
+Lore session on 2026-12-11 (its e124 point 4, relayed in e127 and e128) · Decided by the owner the same day*
+
+**Question.** As put to the owner: whether the general in the east speaks in words during his fight; the
+recommendation was cries only. Behind it, the note of 2026-11-09 on O62 (a silent boss of a speaking people gets a
+voice generated to fit it) and O42's combat lines for every combatant.
+
+**Decision.** In two sentences of the owner's, a few minutes apart:
+
+1. A boss with no voice sample in the game speaks no line of ours: no combat line in its fight and no voice generated
+   for it. The general has none (no voice actor and no line of his own in the research; roars only), so he has no
+   combat lines.
+2. A boss that is otherwise a conscious being, one that could speak, may still have lines as memory and story. Read
+   (LIKELY, told to the owner through Lore so that a correction can come): written lines only, never voiced and never
+   shown in its fight: its step on the journey page, its profile's story, and what others and the Tarnished remember
+   of it. Beasts, dragons, giants and constructs stay without lines, as before.
+
+The owner's words name bosses only: speakers the game never voices that are not bosses (generic humanoids, O61's
+kinds) keep O62's generated voices.
+
+**Engine.** Whether a boss has a voice sample is a fact about the game, read from the research now and from the
+player's install with the voice work (O8, O62). A boss's combat pools are prepared only where it has one; a silent
+boss keeps its seen fields and its step on the journey page (O216), and a step's lines are already story lines.
+
+**Owner's words.** "Does [the general] even have a voice? If it doesn't have a voice sample then it can't speak. We are
+not going to make bosses speak that do not have any voice sample to work with." Then: "but if it's otherwise a
+conscious entity, that would be capable to speak, it can still be allowed to have lines as memory/story." (The
+brackets stand for the name the owner used.)
+
+**Amends.** O42 (combat lines for every combatant: for bosses, only those the game voices); O62's later change of
+2026-11-09, as far as bosses go; O19.
+
+**Follows from.** O19, O42, O43, O62, O216; WHY§1185, §1186.
 
 ## GraceUI's decisions that change EldenNet
 

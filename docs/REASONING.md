@@ -1207,6 +1207,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1182 | 2026-12-11 | The main road is forty-three foes, and a foe's entry is not its bar | FACT | `#journey` `#bosses` |
 | 1183 | 2026-12-11 | The castle and the headland's tracks pass as built; the masked greeter's roads are read | DECIDED | `#tracks` |
 | 1184 | 2026-12-11 | The fifth batch of stage tracks: a house that opens at its stage, and a guard that keeps a loyalty hidden | DECIDED | `#tracks` `#journey` |
+| 1185 | 2026-12-11 | A boss with no voice sample speaks no line: the general is silent | DECIDED | `#bosses` `#voice` |
+| 1186 | 2026-12-11 | A conscious boss may have lines as memory and story, written and never voiced | DECIDED | `#bosses` `#voice` `#journey` |
 
 ## Entries
 
@@ -16777,3 +16779,29 @@ WHY§1173, Lore's e118.1
 - The places Lore's research gives are kept: the hint follows the house's second request and the girl's last choice
   is in her room in the Manor's depths (F13); the young knight reaches the jars only after the jars' child has spoken
   of poachers (F14). The roads say what each is ready to say, the girl's asking for her death among them.
+
+### 1185. A boss with no voice sample speaks no line: the general is silent
+
+`2026-12-11` · DECIDED · `#bosses` `#voice` · refs: O217, O42, O62, O19, Lore's e127 and tracks.md §25
+
+- From Lore's e127.1: the owner, asked whether the general speaks in his fight: "If it doesn't have a voice sample
+  then it can't speak. We are not going to make bosses speak that do not have any voice sample to work with." The
+  research gives the general no voice actor and no line of his own, roars only, so he has no combat lines.
+- The rule is wider than the general: a boss the game never voices says nothing of ours aloud. It narrows O62's note
+  of 2026-11-09 (a silent boss of a speaking people given a generated voice) and O42 for bosses; it says nothing of
+  speakers that are not bosses, which keep O62's generated voices.
+- Whether a boss is voiced is a fact about the game (the research now, the install with the voice work), not about
+  Lore's lines: a boss's combat pools are prepared only where it is.
+
+### 1186. A conscious boss may have lines as memory and story, written and never voiced
+
+`2026-12-11` · DECIDED · `#bosses` `#voice` `#journey` · refs: O217, O216, O43, Lore's e128
+
+- From Lore's e128.1: minutes later the owner added: "but if it's otherwise a conscious entity, that would be capable
+  to speak, it can still be allowed to have lines as memory/story."
+- Read (LIKELY, told to the owner so a correction can come): written lines only, never voiced and never shown in the
+  fight. The shapes already exist: a great foe's step lines on the journey page (O216), the profile's story (O43), and
+  what others and the Tarnished remember of it (the memory job). No new kind of line is needed, so Lore drafts none
+  for the silent foes until a need shows.
+- Lore keeps the general's row in tracks.md §25 marked "story only, never voiced"; beasts, dragons, giants and
+  constructs stay without lines.

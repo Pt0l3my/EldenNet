@@ -3356,7 +3356,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     settings; the reservation rule built and tested, with nothing calling it before slices 4 and 5.
   - refs: O33, O38
 - c Combat for every combatant; generic exchanges and autonomy; boss-fight lines, kind by kind
-  - refs: O34, O42, DESIGN§9.10
+  - refs: O34, O42, O217, DESIGN§9.10
+  - gives: Later (2026-12-11, O217; WHY§1185, §1186): a boss's combat lines only where the game gives it a voice
+    sample; a boss the game never voices speaks no line and gets no generated voice, and a conscious one keeps written
+    lines as memory and story alone (its journey step, its profile, what others remember).
 - d Status awareness and reactions as S8 passes; generic calm lines once it verifies sleep; sparse idle remarks
   - refs: O40, O44, O14
 - e Character profiles: bindings, resolution, card layers and the player's own; profiles converse and remember on the test fixtures
