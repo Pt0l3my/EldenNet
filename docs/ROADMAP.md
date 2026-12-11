@@ -3586,6 +3586,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The third batch, §12, landed the same day (engine 0accf516; WHY§1177): the castle and the headland's four and the
     blind traveller take their stage tracks, with five knowledge files of their own road and fourteen aliases at id 0,
     all waiting for Lore's sheet. Next: §13 to §18.
+    The fourth batch, §13 with §21, the same day (engine a2e25ac0; WHY§1181): the sorceress's track of six steps (her
+    glintstone an event step, with no one there to speak) and the scholar's key, two knowledge files, seven aliases at
+    id 0, waiting for Lore's sheet; the tortoise has no stages. Next: §14 to §18.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

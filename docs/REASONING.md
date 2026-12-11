@@ -1203,6 +1203,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1178 | 2026-12-11 | A great foe's step has two lines: as faced, and as felled | METHOD | `#journey` `#bosses` |
 | 1179 | 2026-12-11 | The main road's foes: those of quests, progression and story | DECIDED | `#journey` `#bosses` |
 | 1180 | 2026-12-11 | A road says what the character is ready to say, never that it was said | METHOD | `#tracks` `#prompt` |
+| 1181 | 2026-12-11 | The fourth batch of stage tracks: a step with no one to speak, and a world stage as a guard | DECIDED | `#tracks` `#journey` |
 
 ## Entries
 
@@ -16710,3 +16711,20 @@ WHY§1173, Lore's e118.1
 - Lore's sheet P14 read P11 to P13 as applied, with the engine's own three choices (two steps standing at an event,
   one stage given the region its road leads to, one character's news from a later stage).
 - A redrafted road must still fit the content's cap of 30 words; one of the two came back at 36 and goes back to Lore.
+
+### 1181. The fourth batch of stage tracks: a step with no one to speak, and a world stage as a guard
+
+`2026-12-11` · DECIDED · `#tracks` `#journey` · refs: S14.1.c, WHY§1175, §1177, §1180
+
+- The academy's people (tracks.md §13 with §21) take their tracks at engine a2e25ac0: the exiled sorceress six steps
+  and the shut-out scholar one, with a knowledge file each and seven aliases at id 0, waiting for Lore's sheet. The
+  tortoise who keeps the church has no stages, so nothing of his changes.
+- The sorceress's glintstone is a step for the player only: while it lasts no one is there to speak, so that stage is
+  `mute` and stands as an event (P13's list), at the body's region. Her next stage sets talk back to allowed.
+- Her true body opens only with the general's fall (§19's F12). Its flag has no number yet, so the stage reads the
+  world stage beside it, which keeps it shut on any path where the flag could rise early; the line holds what she has
+  just said, since the stage opens at her asking.
+- At the end of her road she keeps her voice: she can still teach, and the line keeps the prompt from describing a
+  woman. Her tie to the academy's queen, shut until now, opens at the academy, level 2.
+- One character's roads are being redrafted (WHY§1180): the second landed as given, at the cap of 30 words; the first
+  came back at 36 and waits for a shorter one.
