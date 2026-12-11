@@ -2911,6 +2911,10 @@
             "value": "The camera"
           },
           {
+            "label": "Problems",
+            "value": "The camera: EldenNet stopped reading it after faults."
+          },
+          {
             "label": "AI",
             "value": "AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again."
           },

@@ -1303,6 +1303,10 @@
             "value": "Not started"
           },
           {
+            "label": "Problems",
+            "value": "EldenNet inactive: game build 3.14.15.0 not supported yet\nYour settings file has a problem, so EldenNet uses its defaults."
+          },
+          {
             "label": "AI",
             "value": "EldenNet inactive: game build 3.14.15.0 not supported yet"
           },
