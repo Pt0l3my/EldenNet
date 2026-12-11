@@ -82,8 +82,10 @@ the different values it took (eight at most) and, for its first 64 changes, the 
 NEW IN THE REPORT, WHO STANDS WITHIN THREE METRES OF YOU, task by task: up to four characters, one by one, each
 with its handle, its entity id, its NPC param id (the game's number for its kind), in how many looks it stood
 there, was on screen, had its dead bit set and was the character at hand (the one the game offers a talk or
-another act with), and its least distance in centimetres. The tape has held all of this for every character
-near you since the thirtieth round; the report now says it too, for the body's run.
+another act with), and its least distance in centimetres (the game gives the character at hand no distance:
+it counts as within three metres, and where it never had one the report says so and writes none). The tape has
+held all of this for every character near you since the thirtieth round; the report now says it too, for the
+body's run.
 
 FEWER QUESTIONS TO WINDOWS, as in the last round: one answer of Windows about a stretch of memory serves every
 read of that stretch in the same look, and the tape's own reads for up to a second, with the same rare risk said
@@ -346,8 +348,8 @@ The steps
      %APPDATA%\EldenNet\logs\eldennet.log           helpful
      %APPDATA%\EldenNet\logs\launcher.log           helpful
      %APPDATA%\EldenNet\crashes\                    the newest file there, if the game ended with an error
-                                                    code (the launcher keeps a short record of it: see the top
-                                                    of this file)
+                                                    code (a short record: the code, the module and the
+                                                    time, never a dump; see the end of "What it does")
 
    (Type %APPDATA%\EldenNet into Explorer's address bar to open the folder.) Pack them with 7-Zip into one
    archive, split into volumes of 25 MiB (7-Zip's "Split to volumes" box: 25M), and send every volume. You can
