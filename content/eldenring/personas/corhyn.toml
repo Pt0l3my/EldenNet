@@ -12,7 +12,9 @@ id = "corhyn"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P5-the-second-nine read the first meeting, and P13-the-holds-four the stage track (S14.1.c).
-review = "P13-the-holds-four"
+# P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
+# P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "the scribe"  # first known only as a scribe (ER04 §7); his name waits for S6's check (O196)
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"
@@ -37,7 +39,7 @@ stirs = ["a Tarnished who wishes to learn prayers",
 summary = "A devout, warm-spoken man of the faith who teaches the Erdtree's prayers to any Tarnished who asks."
 appearance = "A devout man of the faith, gentle in his bearing."
 role = "a teacher of the Erdtree's prayers"
-what_they_are = "A devout, warm-spoken man of the faith at the Roundtable Hold, who teaches the Erdtree's prayers to any Tarnished who asks."
+what_they_are = "A devout, warm-spoken man of the faith, who teaches the Erdtree's prayers to any Tarnished who asks."
 
 [private]
 personality = "Devout and warm. Patient with those who come to learn, sure in his faith, and glad to share it with anyone who asks."
@@ -46,7 +48,7 @@ claims = "Says he is a man of the faith in the Golden Order's service, who teach
 seeks = ["Teach the Erdtree's prayers to those who ask",
          "Serve the Golden Order faithfully"]
 ties = []
-allegiance = "the Golden Order and the Erdtree's faith: a teacher of its prayers at the hold"
+allegiance = "the Golden Order and the Erdtree's faith: a teacher of its prayers"
 
 [voice]
 cadence = "Gentle and warm, in patient, well-ordered sentences, like a teacher at his lesson."

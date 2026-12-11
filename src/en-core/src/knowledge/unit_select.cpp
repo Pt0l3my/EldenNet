@@ -103,6 +103,20 @@ std::string_view Knowledge::boss_of(std::int32_t name_id) const noexcept {
   return {};
 }
 
+const KnowledgeFiles::Foe* Knowledge::foe_of(std::span<const std::int32_t> bars, std::string_view region) const noexcept {
+  const KnowledgeFiles::Foe* first = nullptr;
+  for (const KnowledgeFiles::Foe& foe : files_.foes) {
+    const bool named = std::any_of(bars.begin(), bars.end(), [&](std::int32_t id) {
+      return std::find(foe.bars.begin(), foe.bars.end(), id) != foe.bars.end() ||
+             (!foe.boss.empty() && boss_of(id) == foe.boss);
+    });
+    if (!named) continue;
+    if (!foe.region.empty() && foe.region == region) return &foe;
+    if (foe.region.empty() && first == nullptr) first = &foe;
+  }
+  return first;
+}
+
 std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                       const TurnTalk& talk, std::span<const Seen> seen,
                                                       const Recall& recall) const {

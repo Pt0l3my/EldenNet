@@ -4,8 +4,8 @@
 // gives a picture taken to the core, which alone writes the store (CoreInput::Picture, db::PutPicture).
 //
 // The rules (WHY§1129): a capture is asked for a moment the Journey draws (memory.hpp's moment_of: a talk ended, a
-// fight beside, a death seen, a great foe felled; and the sighting or stage change a quest step stands at, once a
-// session each), while it is fresh (its play time within kFreshMs of the newest
+// fight beside, a death seen; a foe's fall seen, its step's (fight_of, S14.3.f); and the sighting or stage change a
+// quest step stands at, once a session each), while it is fresh (its play time within kFreshMs of the newest
 // snapshot's: an event the store path held while the file opened would otherwise stand for a later frame), and while
 // its journey holds fewer pictures than the limit: at the limit it takes no more (the oldest never give way). The
 // count is the store's (as last read) plus the captures waiting and those taken since that read; a journey's count

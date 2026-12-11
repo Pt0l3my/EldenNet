@@ -61,7 +61,8 @@ bool graph_word(const std::string& s) {
 // its stretch has closed, so that a new moment sends the topic alone. The one exception is the oldest stretch drawn
 // once the store's read (its newest kPageMoments) or GraceUI's limits leave its first moments out: its runs then start
 // later with each new moment, and its parts are sent again.
-// The chains (O212): one for each person met, headed by their node, and one of the great foes felled, if any is drawn.
+// The chains (O212): one for each person met, headed by their node; and, of the foes fought (S14.3.f; O216), one of the
+// great foes, from the first one faced, and one of the other foes felled, from the first felled.
 struct GraphPlan {
   struct Piece {
     std::string key;
@@ -76,11 +77,12 @@ struct GraphPlan {
   std::vector<Piece> parts;               // oldest first
   std::size_t own = 0;                    // the topic's own moments: drawn[own, end)
   std::map<std::string, const MomentFacts*> firsts;  // a person met at their base stage: its line (WHY§1123)
+  std::vector<const FoeFacts*> foes;  // by first facing: every great foe faced, and any other once felled
 };
 
 // The Journey's step family's keys (WHY§1126): a person's card, "<journey>.p.<persona>", a step, named by its
-// first moment, "<journey>.e.<id>", and a quest step, named by the meeting it was seen at, "<journey>.q.<id>"
-// (S14.3.d), apart from the talk that meeting may also begin.
+// first moment, "<journey>.e.<id>", a quest step, named by the meeting it was seen at, "<journey>.q.<id>"
+// (S14.3.d), apart from the talk that meeting may also begin, and a foe's step, "<journey>.f.<key>" (S14.3.f).
 std::string person_step(std::uint16_t journey, const std::string& persona) {
   return std::to_string(journey) + ".p." + persona;
 }
@@ -94,9 +96,11 @@ std::string node_id(const MomentFacts& m) {
 // A persona's id may be 62 long, so a person's card key may not fit; that person then opens no details.
 bool step_fits(const std::string& key) { return kJourneyStepFamily.size() + 1 + key.size() <= 64; }
 
-std::string chain_of(const MomentFacts& m) {
-  return m.kind == MomentFacts::Kind::Felled ? std::string("c/foes") : "c/" + m.persona;
-}
+std::string chain_of(const MomentFacts& m) { return "c/" + m.persona; }
+
+// A foe's step (S14.3.f; O216): a great foe's stands at its first facing, any other's at its fall.
+std::uint64_t foe_pt(const FoeFacts& f) { return f.great ? f.first_pt : f.felled_pt.value_or(f.first_pt); }
+std::string foe_step(std::uint16_t journey, const FoeFacts& f) { return std::to_string(journey) + ".f." + f.key; }
 
 std::optional<GraphPlan> plan_of(const JourneyFacts& j) {
   GraphPlan g;
@@ -117,7 +121,10 @@ std::optional<GraphPlan> plan_of(const JourneyFacts& j) {
     g.people.push_back(std::move(person));
     chains.emplace_back(t, std::move(chain));
   }
-  if (g.met.empty()) return std::nullopt;  // nobody met: nothing drawn (absence is silent)
+  for (const FoeFacts& f : j.foes) {
+    if ((f.great || f.felled_id) && graph_word(f.key)) g.foes.push_back(&f);
+  }
+  if (g.met.empty() && g.foes.empty()) return std::nullopt;  // nobody met and no foe drawn: nothing (absence is silent)
   for (const MomentFacts& m : j.moments) {
     if (m.kind == MomentFacts::Kind::Native || m.kind == MomentFacts::Kind::Seen ||
         m.kind == MomentFacts::Kind::Changed) {
@@ -127,11 +134,13 @@ std::optional<GraphPlan> plan_of(const JourneyFacts& j) {
       if (g.met.count(m.persona) != 0) g.firsts.emplace(m.persona, &m);
       continue;
     }
-    if (m.kind == MomentFacts::Kind::Felled || g.met.count(m.persona) != 0) g.drawn.push_back(&m);
+    if (g.met.count(m.persona) != 0) g.drawn.push_back(&m);
   }
   // GraceUI's 4,096 nodes across every body, the newest moments kept (a run of talks folded into one step leaves fewer);
   // links stay well under their 16,384, at most one a moment.
-  if (g.drawn.size() + g.people.size() > kGraphNodes) g.first = g.drawn.size() + g.people.size() - kGraphNodes;
+  if (const std::size_t fixed = g.people.size() + g.foes.size(); g.drawn.size() + fixed > kGraphNodes) {
+    g.first = std::min(g.drawn.size(), g.drawn.size() + fixed - kGraphNodes);
+  }
   g.own = g.drawn.size();
   const std::uint64_t newest = g.drawn.empty() ? 0 : g.drawn.back()->pt / kGraphStretchMs;
   for (std::size_t i = g.first; i < g.drawn.size();) {
@@ -157,10 +166,15 @@ std::optional<GraphPlan> plan_of(const JourneyFacts& j) {
     g.first = g.parts[drop].begin;
     g.parts.erase(g.parts.begin(), g.parts.begin() + static_cast<std::ptrdiff_t>(drop));
   }
-  const auto felled = std::find_if(g.drawn.begin() + static_cast<std::ptrdiff_t>(g.first), g.drawn.end(),
-                                   [](const MomentFacts* m) { return m->kind == MomentFacts::Kind::Felled; });
-  if (felled != g.drawn.end()) {
-    chains.emplace_back((*felled)->pt / 1000, json{{"id", "c/foes"}, {"kind", "boss"}, {"title", "Great foes felled"}});
+  // The foes' two chains, each from its first step.
+  for (const bool great : {true, false}) {
+    std::optional<std::uint64_t> at;
+    for (const FoeFacts* f : g.foes) {
+      if (f->great == great && (!at || foe_pt(*f) < *at)) at = foe_pt(*f);
+    }
+    if (!at) continue;
+    chains.emplace_back(*at / 1000, great ? json{{"id", "c/foes"}, {"kind", "boss"}, {"title", "Great foes"}}
+                                          : json{{"id", "c/others"}, {"kind", "boss"}, {"title", "Other foes felled"}});
   }
   std::stable_sort(chains.begin(), chains.end(),
                    [](const auto& a, const auto& b) { return a.first < b.first; });
@@ -183,7 +197,7 @@ std::vector<std::vector<std::size_t>> steps_in(const GraphPlan& g, std::size_t b
         continue;
       }
       open.emplace(m.persona, steps.size());
-    } else if (m.kind != MomentFacts::Kind::Felled) {
+    } else {
       open.erase(m.persona);  // another step of theirs ends the run
     }
     steps.push_back({i});
@@ -192,7 +206,6 @@ std::vector<std::vector<std::size_t>> steps_in(const GraphPlan& g, std::size_t b
 }
 
 std::string name_in(const GraphPlan& g, const MomentFacts& m) {
-  if (m.kind == MomentFacts::Kind::Felled) return {};
   const MemberFacts* who = g.met.at(m.persona);
   return who->name.empty() ? "Someone you know" : who->name;
 }
@@ -228,10 +241,6 @@ json step_node(const GraphPlan& g, const std::vector<std::size_t>& step) {
       n["label"] = cut(name + " fell", 64);
       if (m.by_player) n["tip"] = "By your hand";
       break;
-    case MomentFacts::Kind::Felled:
-      n["kind"] = "boss";
-      n["label"] = "A great foe felled";
-      break;
     case MomentFacts::Kind::Stage:
       n["kind"] = "quest";
       n["label"] = cut(m.title, 64);  // Lore's title for the player (O213), the content's 5 words
@@ -244,23 +253,48 @@ json step_node(const GraphPlan& g, const std::vector<std::size_t>& step) {
   return n;
 }
 
-// Moments drawn[begin, end) as their steps' nodes, and the links between chains: a fight beside someone to the great foe
-// felled in it, by the foe's bar, reckoned from the plan's first moment. The order in a chain is the steps' by play
-// time, so no link is sent for it.
-void moments_into(const GraphPlan& g, std::size_t begin, std::size_t end, json& nodes, json& links) {
-  std::vector<std::pair<std::string, std::int64_t>> beside;  // fights beside not yet tied to a foe felled
-  for (std::size_t i = g.first; i < end; ++i) {
-    const MomentFacts& m = *g.drawn[i];
-    const std::string id = node_id(m);
-    if (m.kind == MomentFacts::Kind::Beside && m.foe != 0) beside.emplace_back(id, m.foe);
-    if (m.kind != MomentFacts::Kind::Felled) continue;
-    std::erase_if(beside, [&](const std::pair<std::string, std::int64_t>& b) {
-      if (std::find(m.bars.begin(), m.bars.end(), b.second) == m.bars.end()) return false;
-      if (i >= begin) links.push_back(json{{"from", b.first}, {"to", id}, {"kind", "with"}});
-      return true;
-    });
-  }
+// Moments drawn[begin, end) as their steps' nodes. The order in a chain is the steps' by play time, so no link is sent
+// for it.
+void moments_into(const GraphPlan& g, std::size_t begin, std::size_t end, json& nodes) {
   for (const std::vector<std::size_t>& step : steps_in(g, begin, end)) nodes.push_back(step_node(g, step));
+}
+
+// A foe's tip: before its fall, how often it was faced; at its fall, how often before (O216's count, no model text).
+std::string foe_tip(const FoeFacts& f) {
+  if (!f.felled_id) return "Faced " + times(f.faced_times);
+  return f.tries == 0 ? std::string("Felled at the first try") : "Faced " + times(f.tries) + " before it fell";
+}
+
+// A foe's node (S14.3.f; O216): a great foe on the great foes' chain, with Lore's title, a foe still standing until its
+// fall; any other foe felled on the others' chain, with the engine's plain words until the game's names are read
+// (S14.3.a). The picture is the one taken at its fall (S14.3.e).
+json foe_node(const GraphPlan& g, const FoeFacts& f) {
+  json n = {{"id", "f/" + f.key},
+            {"t", foe_pt(f) / 1000},
+            {"chain", f.great ? "c/foes" : "c/others"},
+            {"kind", f.great && !f.felled_id ? "foe" : "boss"},
+            {"label", f.great ? cut(f.title, 64) : std::string("A foe felled")},
+            {"tip", foe_tip(f)}};
+  if (const std::string key = foe_step(g.journey, f); step_fits(key)) n["detail"] = key;
+  if (f.pictured && f.felled_id) n["image"] = Pictures::key(g.journey, static_cast<proto::EventId>(*f.felled_id));
+  return n;
+}
+
+// The links between chains (O212's telling link): a fight beside someone to the foe fought in it, by the foe's bar:
+// the foe drawn whose bars hold it, the latest faced by then. In the topic's own body alone, which holds every foe.
+json links_of(const GraphPlan& g) {
+  json links = json::array();
+  for (std::size_t i = g.first; i < g.drawn.size(); ++i) {
+    const MomentFacts& m = *g.drawn[i];
+    if (m.kind != MomentFacts::Kind::Beside || m.foe == 0) continue;
+    const FoeFacts* to = nullptr;
+    for (const FoeFacts* f : g.foes) {
+      if (std::find(f->bars.begin(), f->bars.end(), m.foe) == f->bars.end()) continue;
+      if (to == nullptr || f->first_pt <= m.pt) to = f;
+    }
+    if (to != nullptr) links.push_back(json{{"from", node_id(m)}, {"to", "f/" + to->key}, {"kind", "with"}});
+  }
+  return links;
 }
 
 // The step whose first moment is `id`, a quest step's or another's, in whichever piece holds it; none for a moment that
@@ -289,9 +323,9 @@ json journey_graph(const JourneyFacts& j) {
   const std::optional<GraphPlan> g = plan_of(j);
   if (!g) return json::object();
   json nodes = g->people;
-  json links = json::array();
-  moments_into(*g, g->own, g->drawn.size(), nodes, links);
-  json body = {{"chains", g->chains}, {"nodes", std::move(nodes)}, {"links", std::move(links)}};
+  moments_into(*g, g->own, g->drawn.size(), nodes);
+  for (const FoeFacts* f : g->foes) nodes.push_back(foe_node(*g, *f));
+  json body = {{"chains", g->chains}, {"nodes", std::move(nodes)}, {"links", links_of(*g)}};
   if (!g->parts.empty()) {
     json parts = json::array();
     for (const GraphPlan::Piece& p : g->parts) parts.push_back(p.key);
@@ -306,9 +340,8 @@ json journey_graph_part(const JourneyFacts& j, std::string_view key) {
   for (const GraphPlan::Piece& p : g->parts) {
     if (p.key != key) continue;
     json nodes = json::array();
-    json links = json::array();
-    moments_into(*g, p.begin, p.end, nodes, links);
-    return within(json{{"nodes", std::move(nodes)}, {"links", std::move(links)}});
+    moments_into(*g, p.begin, p.end, nodes);
+    return within(json{{"nodes", std::move(nodes)}, {"links", json::array()}});
   }
   return json::object();  // no such part: absence is silent
 }
@@ -370,8 +403,8 @@ json status_items(const MemberFacts& m) {
   return items;
 }
 
-// The step family's member, "<journey>.p.<persona>", "<journey>.e.<id>" or "<journey>.q.<id>", split: the journey,
-// the kind ('p', 'e' or 'q') and the rest; none for anything else.
+// The step family's member, "<journey>.p.<persona>", "<journey>.e.<id>", "<journey>.q.<id>" or "<journey>.f.<key>",
+// split: the journey, the kind ('p', 'e', 'q' or 'f') and the rest; none for anything else.
 struct StepKey {
   std::uint16_t journey = 0;
   char kind = 0;
@@ -383,7 +416,7 @@ std::optional<StepKey> step_key(std::string_view key) {
   const auto j = digits(key.substr(0, dot));
   if (!j || *j == 0 || *j > 0xFFFF) return std::nullopt;
   StepKey k{static_cast<std::uint16_t>(*j), key[dot + 1], std::string(key.substr(dot + 3))};
-  if (k.kind == 'p' && graph_word(k.rest)) return k;
+  if ((k.kind == 'p' || k.kind == 'f') && graph_word(k.rest)) return k;
   if ((k.kind == 'e' || k.kind == 'q') && digits(k.rest)) return k;
   return std::nullopt;
 }
@@ -410,6 +443,23 @@ json journey_step(const JourneyFacts& j, const MemoryFacts& f, const StepKey& k)
     if (const auto first = g->firsts.find(k.rest); first != g->firsts.end()) {
       items.push_back(json{{"label", "First meeting"}, {"value", first->second->line}});
     }
+    return json{{"card", json{{"items", std::move(items)}}}};
+  }
+  if (k.kind == 'f') {
+    // A foe's step (S14.3.f; O216): when it was first faced and felled, how often, and Lore's lines for a great foe.
+    const auto it = std::find_if(g->foes.begin(), g->foes.end(), [&](const FoeFacts* e) { return e->key == k.rest; });
+    if (it == g->foes.end()) return json::object();
+    const FoeFacts& foe = **it;
+    json items = json::array();
+    const auto item = [&](std::string_view label, const std::string& value) {
+      if (!value.empty()) items.push_back(json{{"label", label}, {"value", value}});
+    };
+    item("What", foe.great ? cut(foe.title, 64) : std::string("A foe felled"));
+    if (foe.great) item("First faced", "At " + play_clock(foe.first_pt) + " of play");
+    if (foe.great) item("What happened", foe.faced);
+    if (foe.felled_pt) item("Felled", "At " + play_clock(*foe.felled_pt) + " of play");
+    item("Of note", foe_tip(foe));
+    if (foe.felled_id) item("At its fall", foe.felled);
     return json{{"card", json{{"items", std::move(items)}}}};
   }
   const std::optional<std::vector<std::size_t>> step = step_of(*g, *digits(k.rest), k.kind == 'q');
@@ -638,17 +688,102 @@ std::optional<MomentFacts> moment_of(std::uint64_t id, std::uint64_t pt, std::st
     m.from = word("from");
     return m;
   }
-  if (kind == "BossFightEnded" && seen && obj && p.contains("outcome") && p["outcome"] == "Victory") {
-    m.kind = MomentFacts::Kind::Felled;
-    m.persona.clear();
+  return std::nullopt;
+}
+
+std::optional<FightEvent> fight_of(std::uint64_t id, std::uint64_t pt, std::string_view kind, std::string_view payload,
+                                   bool seen, std::string_view region) {
+  const bool start = kind == "BossFightStarted";
+  if (!start && kind != "BossFightEnded") return std::nullopt;
+  FightEvent f{id, pt, start, false, seen, {}, std::string(region), false};
+  const json p = json::parse(payload, nullptr, false);
+  if (p.is_object()) {
     if (p.contains("bars") && p["bars"].is_array()) {
       for (const json& b : p["bars"]) {
-        if (b.is_number_integer()) m.bars.push_back(b.get<std::int64_t>());
+        if (b.is_number_integer() && b.get<std::int64_t>() != 0) f.bars.push_back(b.get<std::int64_t>());
       }
     }
-    return m;
+    f.won = !start && p.contains("outcome") && p["outcome"] == "Victory";
   }
-  return std::nullopt;
+  return f;
+}
+
+std::vector<FoeFacts> foes_of(std::span<const FightEvent> fights, const FoeEntries& entries) {
+  std::vector<FoeFacts> out;
+  constexpr std::size_t kNone = static_cast<std::size_t>(-1);
+  const auto shares = [](const std::vector<std::int64_t>& a, const std::vector<std::int64_t>& b) {
+    return std::any_of(a.begin(), a.end(), [&](std::int64_t x) { return std::find(b.begin(), b.end(), x) != b.end(); });
+  };
+  // The foe a fight's bars name: a great foe by its entry's key; any other by a bar shared with one not yet felled, or
+  // a new one keyed by its first bar.
+  const auto foe = [&](const FightEvent& e) -> std::size_t {
+    const std::optional<FoeEntry> entry = entries ? entries(e.bars, e.region) : std::nullopt;
+    if (entry) {
+      for (std::size_t i = 0; i < out.size(); ++i) {
+        if (out[i].great && out[i].key == entry->key) return i;
+      }
+    } else {
+      for (std::size_t i = 0; i < out.size(); ++i) {
+        if (!out[i].great && !out[i].felled_id && shares(out[i].bars, e.bars)) return i;
+      }
+    }
+    FoeFacts f;
+    f.great = entry.has_value();
+    if (entry) {
+      f.key = entry->key;
+      f.title = entry->title;
+      f.faced = entry->faced;
+      f.felled = entry->felled;
+    } else {
+      const std::string base = "b" + std::to_string(e.bars.front());
+      const auto n = std::count_if(out.begin(), out.end(), [&](const FoeFacts& o) {
+        return o.key == base || o.key.rfind(base + "_", 0) == 0;
+      });
+      f.key = n == 0 ? base : base + "_" + std::to_string(n + 1);
+    }
+    f.region = e.region;
+    f.first_id = e.id;
+    f.first_pt = e.pt;
+    out.push_back(std::move(f));
+    return out.size() - 1;
+  };
+  const auto merge = [](FoeFacts& f, const std::vector<std::int64_t>& bars) {
+    for (const std::int64_t b : bars) {
+      if (std::find(f.bars.begin(), f.bars.end(), b) == f.bars.end()) f.bars.push_back(b);
+    }
+  };
+  std::size_t open = kNone;
+  for (const FightEvent& e : fights) {
+    if (e.start) {
+      open = kNone;
+      if (!e.seen || e.bars.empty()) continue;  // a fight the Tarnished did not perceive, or no bar: none
+      open = foe(e);
+      FoeFacts& f = out[open];
+      merge(f, e.bars);
+      if (f.felled_id) {
+        open = kNone;  // fought again after its fall: nothing more is counted
+        continue;
+      }
+      ++f.faced_times;
+      continue;
+    }
+    std::size_t at = std::exchange(open, kNone);
+    if (at == kNone) {
+      if (!(e.won && e.seen) || e.bars.empty()) continue;  // an end with no start read: only a fall stands alone
+      at = foe(e);
+    }
+    FoeFacts& f = out[at];
+    merge(f, e.bars);
+    if (f.felled_id) continue;
+    if (e.won && e.seen) {
+      f.felled_id = e.id;
+      f.felled_pt = e.pt;
+      f.pictured = e.pictured;  // the picture taken at its fall (S14.3.e)
+    } else {
+      ++f.tries;
+    }
+  }
+  return out;
 }
 
 bool MemoryPages::owns(std::string_view topic) noexcept {

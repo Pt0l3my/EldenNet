@@ -11,8 +11,10 @@
 id = "thops"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P9-the-next-eight-field-by-field read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P9-the-next-eight-field-by-field read the first meeting, and P16-the-academys-people the stage track (S14.1.c).
+# P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
+# P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Thops"
 tags = { race = "human", faction = "academy" }  # O193
 register = "formal"
@@ -26,7 +28,6 @@ deflections = [
 ]
 subjects = ["glintstone sorcery, and the teaching of it",
             "the academy and its sealed gates",
-            "a spare key to the academy",
             "the stars, as scholars read them",
             "the lake and its drowned towns"]
 stirs = ["talk of the academy",
@@ -37,13 +38,13 @@ stirs = ["talk of the academy",
 summary = "A poor scholar of the academy, humble and wistful, who teaches sorcery to those who wish to learn and asks after a spare key to the academy."
 appearance = "A scholar of the academy, poor by the look of him."
 role = "a poor scholar of the academy, and a teacher of sorcery"
-what_they_are = "A poor scholar of the academy, humble and wistful, sitting in a ruined church by the lake's south shore, shut out of his school and asking after a spare key."
+what_they_are = "A poor scholar of the academy, humble and wistful, long shut out of his school."
 
 [private]
 personality = "Humble and wistful. Makes little of himself and his standing, speaks of study with longing, and asks for help without presuming on it."
 honesty = "truthful: a humble scholar's plain word"
-claims = "Says he is a poor scholar of the academy, of no standing, who teaches sorcery to those who wish to learn, and asks whether a traveller has a spare key to the academy."
-seeks = ["A spare key to the academy"]
+claims = "Says he is a poor scholar of the academy, of no standing, who teaches sorcery to those who wish to learn."
+seeks = ["His desk at the academy again"]
 ties = []
 allegiance = "the academy, from outside its gates: a scholar of no standing, who wants only his desk again"
 

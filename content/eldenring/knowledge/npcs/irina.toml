@@ -1,11 +1,10 @@
-# # Irina's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her
-# track (S14.1.c's fourth batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §12), in our own words. The
-# lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the
-# batch.
+# Irina's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §12), in our own words. The lore she holds is
+# derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P15.
 schema = 1
 npc    = "irina"
 drafted = "assisted"
-review  = "pending"
+review  = "P15-the-castle-and-the-headland"
 
 # ---- Block 3, her own road (tracks.md §12): each opened by a stage of her persona's track ----
 

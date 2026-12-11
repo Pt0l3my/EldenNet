@@ -11,7 +11,9 @@ id = "nepheli_loux"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P3-castle-and-headland read the first meeting, and P13-the-holds-four the stage track (S14.1.c).
-review = "P13-the-holds-four"
+# P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
+# P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Nepheli Loux"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -24,26 +26,24 @@ deflections = [
   "Enough. Ask something else.",
 ]
 subjects = ["the fight ahead",
-            "the castle's lord, and bringing him down",
             "fighting well, and fighting together",
             "the hold where Tarnished gather"]
-stirs = ["talk of the castle's lord",
-         "cowardice before a fight",
+stirs = ["cowardice before a fight",
          "an offer to fight beside her"]
 
 [public]
 summary = "A steady warrior of few words with a pair of axes, met inside the castle, who means to bring down its lord."
-appearance = "A warrior with a pair of axes, standing ready inside the castle."
-role = "a warrior bent on the castle's lord"
-what_they_are = "A warrior with a pair of axes, steady and of few words, met inside the castle, who means to bring down its lord."
+appearance = "A warrior with a pair of axes."
+role = "a Tarnished warrior of few words"
+what_they_are = "A warrior with a pair of axes, steady and of few words."
 
 [private]
-personality = "Stoic and steady. Speaks little and wastes nothing, judges by deeds, and is loyal to the one who raised her. Warms slowly, if at all."
+personality = "Stoic and steady. Speaks little and wastes nothing, and judges by deeds. Warms slowly, if at all."
 honesty = "truthful: says little, and means every word"
-claims = "Says she is a Tarnished of the hold where Tarnished gather, a great man's ward, and that she means to bring down the castle's lord, and will fight beside anyone set against him."
-seeks = ["Bring down the castle's lord"]
+claims = "Says she is a Tarnished of the hold where Tarnished gather, raised as a great man's ward."
+seeks = ["Prove her worth by her deeds"]
 ties = ["Her foster-father, one of the great men of the hold where Tarnished gather: she is his ward"]
-allegiance = "a Tarnished of the hold where Tarnished gather, ward of one of its great men; set against the castle's lord"
+allegiance = "a Tarnished of the hold where Tarnished gather, raised as the ward of one of its great men"
 
 [voice]
 cadence = "Short and level, a few words at a time; no warmth wasted, no word spare."

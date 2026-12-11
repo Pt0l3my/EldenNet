@@ -127,6 +127,22 @@ constexpr std::array<Field, 3> kFloorsFields = {required(integer("schema", 1, 1)
                                                 tables("gate", 0, 64, &kGateSpec)};
 constexpr Spec kFloorsSpec{kFloorsFields};
 
+// knowledge/foes.toml (O216; S14.3.f): the great foes on the journey's main road, by their bars.
+constexpr std::array<std::string_view, 3> kGroundNames = {"progression", "quests", "story"};
+constexpr Field kGroundField = [] {
+  Field f = list("ground", 1, 3);
+  f.one_of = kGroundNames;
+  return f;
+}();
+constexpr std::array<Field, 11> kFoe = {
+    required(text("key", 0, 40)), integers("bars", 8, 1, 2147483647), text("boss", 0, 48), text("region", 0, 32),
+    required(kGroundField),       text("persona", 0, 64),             text("stage", 0, 48), text("title", 5),
+    text("faced", 48),            text("felled", 48),                 list("lexicon", 0, 8, 0, 32)};
+constexpr Spec kFoeSpec{kFoe};
+constexpr std::array<Field, 4> kFoesFields = {required(integer("schema", 1, 1)), choice("drafted", kDraftedNames),
+                                              text("review", 0, 64), tables("foe", 0, 0, &kFoeSpec)};
+constexpr Spec kFoesSpec{kFoesFields};
+
 std::string at_index(const std::string& table, std::size_t i) { return table + "[" + std::to_string(i) + "]"; }
 
 // `knowledge/lore/<category>/<subcategory>.toml`, split; none for any other shape under the directory.
@@ -578,6 +594,86 @@ void read_floors_file(const ContentFile& f, Errors& errors, KnowledgeFiles& out)
   }
 }
 
+// knowledge/foes.toml: each key a word and once; a persona's foe takes its title and faced line from the stage it names,
+// any other gives both; two entries that share a bar's id each name a different region. That a boss is the catalogue's,
+// a region regions.toml's and a stage the persona's is Knowledge's to check.
+void read_foes_file(const ContentFile& f, Errors& errors, KnowledgeFiles& out) {
+  const std::size_t before = errors.count();
+  const auto t = parse(f, kContentFileMaxBytes, errors);
+  if (!t) return;
+  Checker(f.path, errors).check(*t, kFoesSpec, "");
+  if (errors.count() != before) return;
+  out.has_foes = true;
+  out.foes_drafted = (*t)["drafted"].value_or(std::string());
+  out.foes_review = (*t)["review"].value_or(std::string());
+  const toml::array* rows = (*t)["foe"].as_array();
+  for (std::size_t i = 0; rows != nullptr && i < rows->size(); ++i) {
+    const toml::table& row = *rows->get(i)->as_table();
+    const std::string at = at_index("foe", i);
+    KnowledgeFiles::Foe foe;
+    foe.key = row["key"].value_or(std::string());
+    if (const toml::array* bars = row["bars"].as_array()) {
+      for (const toml::node& n : *bars) foe.bars.push_back(static_cast<std::int32_t>(n.value_or(std::int64_t{0})));
+    }
+    foe.boss = row["boss"].value_or(std::string());
+    foe.region = row["region"].value_or(std::string());
+    if (const toml::array* g = row["ground"].as_array()) {
+      for (const toml::node& n : *g) foe.ground.push_back(n.value_or(std::string()));
+    }
+    foe.persona = row["persona"].value_or(std::string());
+    foe.stage = row["stage"].value_or(std::string());
+    foe.title = row["title"].value_or(std::string());
+    foe.faced = row["faced"].value_or(std::string());
+    foe.felled = row["felled"].value_or(std::string());
+    if (const toml::array* lx = row["lexicon"].as_array()) {
+      for (const toml::node& n : *lx) foe.lexicon.push_back(n.value_or(std::string()));
+    }
+    foe.line = line_of(row);
+    if (!is_slug(foe.key, 40)) errors.add(f.path, foe.line, at + ".key: is one word of a to z, 0 to 9 and _");
+    if (std::any_of(out.foes.begin(), out.foes.end(), [&](const KnowledgeFiles::Foe& o) { return o.key == foe.key; })) {
+      errors.add(f.path, foe.line, at + ".key: is named twice");
+    }
+    if (foe.persona.empty() != foe.stage.empty()) {
+      errors.add(f.path, foe.line, at + ": gives a persona and its stage, or neither");
+    }
+    if (!foe.persona.empty() && (!foe.title.empty() || !foe.faced.empty())) {
+      errors.add(f.path, foe.line, at + ": a persona's foe takes its title and faced line from its stage, so gives neither");
+    }
+    if (foe.persona.empty() && (foe.title.empty() || foe.faced.empty())) {
+      errors.add(f.path, foe.line, at + ": gives a title and a faced line, or a persona and its stage");
+    }
+    for (std::size_t b = 0; b < foe.bars.size(); ++b) {
+      if (std::find(foe.bars.begin(), foe.bars.begin() + static_cast<std::ptrdiff_t>(b), foe.bars[b]) !=
+          foe.bars.begin() + static_cast<std::ptrdiff_t>(b)) {
+        errors.add(f.path, foe.line, at + ".bars[" + std::to_string(b) + "]: is named twice");
+      }
+    }
+    for (std::size_t b = 0; b < foe.lexicon.size(); ++b) {
+      if (foe.lexicon[b].empty() || foe.lexicon[b].find(' ') != std::string::npos) {
+        errors.add(f.path, foe.line, at + ".lexicon[" + std::to_string(b) + "]: is one word");
+      }
+    }
+    out.foes.push_back(std::move(foe));
+  }
+  // Two entries that share a bar's id: each names its region, and not the same one.
+  for (std::size_t i = 0; i < out.foes.size(); ++i) {
+    for (std::size_t j = i + 1; j < out.foes.size(); ++j) {
+      const KnowledgeFiles::Foe& a = out.foes[i];
+      const KnowledgeFiles::Foe& b = out.foes[j];
+      const bool shared = std::any_of(a.bars.begin(), a.bars.end(), [&](std::int32_t id) {
+        return std::find(b.bars.begin(), b.bars.end(), id) != b.bars.end();
+      });
+      if (shared && (a.region.empty() || b.region.empty() || a.region == b.region)) {
+        errors.add(f.path, b.line, at_index("foe", j) + ".region: shares a bar's id with foe[" + std::to_string(i) +
+                                       "], so each names a different region");
+      }
+      if (!a.boss.empty() && a.boss == b.boss) {
+        errors.add(f.path, b.line, at_index("foe", j) + ".boss: is foe[" + std::to_string(i) + "]'s already");
+      }
+    }
+  }
+}
+
 // A reference resolves to an entry, or to one of its parts.
 bool resolves(const KnowledgeFiles& files, std::string_view ref) {
   const auto r = parse_lore_ref(ref);
@@ -721,6 +817,7 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
     if (f.path == kAudienceFile) read_audience_file(f, regions, errors, out);
     if (f.path == kBossBarsFile) read_bars_file(f, errors, out);
     if (f.path == kFloorsFile) read_floors_file(f, errors, out);
+    if (f.path == kFoesFile) read_foes_file(f, errors, out);
     if (f.path.rfind(kLoreDir, 0) == 0) lore.push_back(&f);
     if (f.path.rfind(kNpcKnowledgeDir, 0) == 0) npcs.push_back(&f);
   }

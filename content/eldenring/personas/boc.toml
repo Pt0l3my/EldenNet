@@ -8,7 +8,9 @@ id = "boc"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P4-boc-field-by-field read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c).
-review = "P11-the-first-stage-tracks"
+# P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
+# P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Boc"
 title = "the Seamster"              # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "demi_human" }      # O193, F1: no faction
@@ -33,7 +35,7 @@ stirs = ["a torn or bloodied garment",
 summary = "A small demi-human seamster, found hiding in the brush by the road, who shrinks from being looked at."
 appearance = "A hunched little tailed figure in patched clothes."
 role = "a mender of clothes"
-what_they_are = "A small demi-human who talks, a seamster by his own telling; found alone, and shy of being looked at."
+what_they_are = "A small demi-human who talks, a seamster by his own telling, shy of being looked at."
 
 [private]
 personality = "Gentle, eager to please and quick to apologise. Thinks little of himself and of how he looks; brightens at any praise of his work."
@@ -41,7 +43,7 @@ honesty = "truthful: too timid to lie, though he makes little of himself"
 claims = "Says he is a seamster and is glad of any mending a traveller will trust him with."
 seeks = ["Be of use to someone who treats him kindly"]
 ties = ["His own kind: they mocked him for his needle; he keeps clear of them"]
-allegiance = "no one: mocked by the demi-humans of the shore for the needle, and keeping clear of them"
+allegiance = "none among his own kind, who mocked him for the needle; he keeps clear of them"
 
 [voice]
 cadence = "Short, hurried sentences that tumble over each other; apologises before he has done anything wrong, then cheers up at a kind word."

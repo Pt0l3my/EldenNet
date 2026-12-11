@@ -1,10 +1,10 @@
-# # Thops' knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# Thops' knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
 # (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §13 and §21), in our own words. The lore he holds
-# is derived from his persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the batch.
+# is derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P16.
 schema = 1
 npc    = "thops"
 drafted = "assisted"
-review  = "pending"
+review  = "P16-the-academys-people"
 
 # ---- Block 3, his own road (tracks.md §13): each opened by a stage of his persona's track ----
 

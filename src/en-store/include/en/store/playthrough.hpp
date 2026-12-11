@@ -128,11 +128,14 @@ namespace events {
 // A conversation's PlayerSaid and NpcSaid rows, oldest first, without their audiences: the transcript page's.
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> lines_of(const Db& db, proto::RowId conv);
 // The journey graph's moments (S14.3.b; PAGES §4.6.4), the newest `n`, oldest first, without their text or audiences:
-// every ConversationEnded and FoughtBeside, a BossFightEnded the Tarnished won and perceived, and a PersonaDied they
-// perceived (`seen`, SP7); and, for the quest steps alone (S14.3.d), a persona's every NativeTalkEnded and
-// StageChanged, and its first PersonaSeen at each stage its payload records. What each draws is en-overlay's
-// (memory.hpp's moment_of and add_quest_steps).
+// every ConversationEnded and FoughtBeside, and a PersonaDied the Tarnished perceived (`seen`, SP7); and, for the quest
+// steps alone (S14.3.d), a persona's every NativeTalkEnded and StageChanged, and its first PersonaSeen at each stage its
+// payload records. What each draws is en-overlay's (memory.hpp's moment_of and add_quest_steps).
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> moments_of(const Db& db, std::uint16_t journey, std::size_t n);
+// The journey graph's fights (S14.3.f; O216), the newest `n`, oldest first, without their text or audiences: every
+// BossFightStarted and BossFightEnded, perceived or not. Which foe each names, and whether it fell, is en-overlay's
+// (memory.hpp's fight_of and foes_of).
+[[nodiscard]] Result<std::vector<proto::StoredEvent>> fights_of(const Db& db, std::uint16_t journey, std::size_t n);
 // The events a cut removes, summarised (O144): turns, lines addressed to the Tarnished, witnessed events, stage
 // changes, with their newest items.
 [[nodiscard]] Result<void> summarise_cut(const Db& db, const CutPlan& plan, proto::db::RollbackSummary& out);

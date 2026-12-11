@@ -56,15 +56,15 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 6);
-  // The two fixtures', between the twenty-seven shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
-  // pilot's, the Lantern-Keeper's, and Hyetta's and Thops' since S14.1.c's third and fourth batches).
+  // The two fixtures', between the twenty-nine shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // pilot's, the Lantern-Keeper's, and Hyetta's, Thops', Rya's and Diallos' since S14.1.c's third to fifth batches).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
-  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "edgar", "enia", "fia",
-                                          "gideon_ofnir", "gostoc", "hewg", "hyetta", "irina", "kale", "kenneth_haight",
-                                          "lantern_keeper", "melina", "nepheli_loux", "patches", "ranni", "roderika",
-                                          "rogier", "sellen", "test_stake", "test_tollwarden", "thops", "varre",
-                                          "yura"});
+  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "diallos", "edgar",
+                                          "enia", "fia", "gideon_ofnir", "gostoc", "hewg", "hyetta", "irina", "kale",
+                                          "kenneth_haight", "lantern_keeper", "melina", "nepheli_loux", "patches",
+                                          "ranni", "roderika", "rogier", "rya", "sellen", "test_stake",
+                                          "test_tollwarden", "thops", "varre", "yura"});
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -410,21 +410,26 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // to him at every stage; the file is still to be read on Lore's sheet.
   // The road of the dead and the Hold's four (S14.1.c's second batch) the same way, each self line opened by its own
   // track.
-  // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13. The third
-  // batch (the castle and the headland's four, and the blind traveller) and the fourth (the academy's two) wait for
-  // their own.
+  // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13, the third
+  // batch (the castle and the headland's four, and the blind traveller) on P15, and the fourth (the academy's two) on
+  // P16, and the fifth (the Manor's three) on P17.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
-                          "thops"}) {
+                          "thops", "rya", "diallos", "bernahl"}) {
     const NpcKnowledge& n = file(npc);
     const std::string_view v(npc);
     const bool first = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
     const bool dead = v == "rogier" || v == "d" || v == "fia";
     const bool hold = v == "roderika" || v == "nepheli_loux" || v == "gideon_ofnir" || v == "corhyn";
-    CHECK_MESSAGE(n.review == (first  ? "P11-the-first-stage-tracks"
-                               : dead ? "P12-the-road-of-the-dead"
-                               : hold ? "P13-the-holds-four"
-                                      : "pending"),
+    const bool castle =
+        v == "gostoc" || v == "kenneth_haight" || v == "irina" || v == "edgar" || v == "hyetta";
+    const bool academy = v == "sellen" || v == "thops";
+    CHECK_MESSAGE(n.review == (first     ? "P11-the-first-stage-tracks"
+                               : dead    ? "P12-the-road-of-the-dead"
+                               : hold    ? "P13-the-holds-four"
+                               : castle  ? "P15-the-castle-and-the-headland"
+                               : academy ? "P16-the-academys-people"
+                                         : "P17-the-manors-people"),
                   n.npc);
     // A step's own flag beside its `since`, where a later stage can follow without it: the persona's own flags only.
     const std::string own_flag = "flag('" + n.npc.substr(0, n.npc.find('_')) + ".";
@@ -447,7 +452,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     CHECK_MESSAGE(derived > 0, n.npc);
     CHECK_MESSAGE(own > 0, n.npc);
   }
-  for (const char* npc : {"yura", "bernahl"}) {
+  for (const char* npc : {"yura"}) {
     links_alone(npc, "P3-castle-and-headland");
   }
   for (const char* npc : {"melina", "ranni", "hewg", "enia"}) {
@@ -700,4 +705,39 @@ TEST_CASE("K1: a personal file names a persona or a character, and holds 16 KB a
     }
   });
   CHECK_MESSAGE(errors.empty(), joined(errors));
+}
+
+TEST_CASE("O216: the shipped great foes, Lore's forty-three, wait for verified bars, read on Lore's P20") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  const KnowledgeFiles& files = k->knowledge_files();
+  REQUIRE(files.has_foes);
+  CHECK(files.foes_drafted == "assisted");
+  CHECK(files.foes_review == "P20-the-great-foes-file");
+  REQUIRE(files.foes.size() == 43);
+  std::size_t bosses = 0, regions = 0, personas = 0;
+  for (const KnowledgeFiles::Foe& f : files.foes) {
+    CHECK_MESSAGE(f.bars.empty(), f.key);  // no name id verified yet: each entry stands for a fight by its boss alone
+    CHECK_MESSAGE(!f.ground.empty(), f.key);
+    bosses += f.boss.empty() ? 0 : 1;
+    regions += f.region.empty() ? 0 : 1;
+    if (!f.persona.empty()) {
+      ++personas;
+      CHECK(f.key == "gideon");
+      CHECK(f.persona == "gideon_ofnir");
+      CHECK(f.title.empty());
+      CHECK(f.faced.empty());
+    } else {
+      CHECK_MESSAGE(!f.title.empty(), f.key);
+      CHECK_MESSAGE(!f.faced.empty(), f.key);
+    }
+  }
+  CHECK(bosses == 12);
+  CHECK(regions == 7);  // the two knights who share a name on their bars, and five names on other fights (P20)
+  CHECK(personas == 1);
+  CHECK(files.foes.front().key == "bridge_omen");
+  // Until a bar's id is verified only bosses.toml's bars name a great foe, and it gives none yet.
+  CHECK(k->foe_of(std::vector<std::int32_t>{904100}, "limgrave") == nullptr);
 }

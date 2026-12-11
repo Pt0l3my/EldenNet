@@ -169,10 +169,11 @@ struct UnitLint {
   }
 
   // KN8, for one text. `kind`: 'l' the library's, 'k' a known segment's, 's' a self segment's, 'n' a news line.
-  // 'i' is a library text's `inside`: told to one who is in the thing, so it holds the second person.
+  // 'i' is a library text's `inside`: told to one who is in the thing, so it holds the second person. 'f' is a great
+  // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
                const std::string& where) {
-    const std::string at = kind == 'i' ? where + ".inside" : where + ".text";
+    const std::string at = kind == 'i' ? where + ".inside" : kind == 'f' ? where : where + ".text";
     const std::vector<std::string> words = lint_words(text);
     const std::string low = lower(text);
     for (const std::string& w : proper_words(text)) {
@@ -187,7 +188,7 @@ struct UnitLint {
         break;
       }
     }
-    if (kind == 'l' || kind == 'k') {
+    if (kind == 'l' || kind == 'k' || kind == 'f') {
       for (const std::string_view w : kSecondPerson) {
         if (has_word(words, w)) {
           add("KN8", LintLevel::Error, file, line, at + ": is impersonal, with no second person");
@@ -210,8 +211,10 @@ struct UnitLint {
         add("KN8", LintLevel::Error, file, line, at + ": a news line holds no number (W7)");
       }
     }
+    // A foe's line is a dated record of its moment for the player's page, and never reaches a prompt: what held then
+    // stays true of then, as a persona's Journey line does (O213).
     for (const std::string_view phrase : kStale) {
-      if (low.find(phrase) != std::string::npos) {
+      if (kind != 'f' && low.find(phrase) != std::string::npos) {
         add("KN8", LintLevel::Error, file, line, at + ": says a later event has not happened (the stale-safe list, W7)");
         break;
       }
@@ -428,6 +431,16 @@ struct UnitLint {
         }
       }
     }
+    // KN8 for knowledge/foes.toml (O216): each title and line, its capitalised words in the entry's lexicon or the
+    // public one.
+    for (std::size_t i = 0; i < k.knowledge_files().foes.size(); ++i) {
+      const KnowledgeFiles::Foe& foe = k.knowledge_files().foes[i];
+      const std::string file(kFoesFile);
+      const std::string at = "foe[" + std::to_string(i) + "]";
+      if (!foe.title.empty()) wording(foe.title, 'f', foe.lexicon, file, foe.line, at + ".title");
+      if (!foe.faced.empty()) wording(foe.faced, 'f', foe.lexicon, file, foe.line, at + ".faced");
+      if (!foe.felled.empty()) wording(foe.felled, 'f', foe.lexicon, file, foe.line, at + ".felled");
+    }
     // KN10 (release): a review still to come is no review record (PL12): nothing ships on a draft's word.
     if (options.release) {
       const auto pending = [](const std::string& review) { return review.empty() || review == "pending"; };
@@ -436,6 +449,9 @@ struct UnitLint {
       }
       for (const NpcKnowledge& n : k.knowledge_files().npcs) {
         if (pending(n.review)) add("KN10", LintLevel::Error, n.file, 0, "review: is still to come (PL12)");
+      }
+      if (k.knowledge_files().has_foes && pending(k.knowledge_files().foes_review)) {
+        add("KN10", LintLevel::Error, std::string(kFoesFile), 0, "review: is still to come (PL12)");
       }
     }
   }
