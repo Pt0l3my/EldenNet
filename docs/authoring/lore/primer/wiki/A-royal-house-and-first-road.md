@@ -626,6 +626,11 @@ A summary of the detail below. "No change found" means no search tied the event 
   - 2 (Diallos comes to tend the village; poachers come; he does not live): confirmed; the trigger is disputed.
   - 3 (given Alexander's innards, sets out to be a warrior): confirmed.
 - Unsure: which event sets off the attack.
+- Later (2026-12-11, the page read again for sheet P22): "First met" above is **corrected**. The child is awake
+  at the first visit: it asks whether the visitor will be the village's keeper and looks at their hands (or, told
+  no, says they can talk all the same), and talks of flowers. Only after that first talk is it found asleep,
+  murmuring, until the great jar has been met or freed once (wiki/K had this). Awake again, it speaks of its
+  uncle the great jar, of being a warrior jar one day, and of poachers.
 
 ### boc
 - Wiki page: https://eldenring.wiki.fextralife.com/Boc_the_Seamster
@@ -666,6 +671,9 @@ A summary of the detail below. "No change found" means no search tied the event 
   which the searches neither gave nor denied).
 - What the character knows and hides: openly a seamster robbed of his tools, glad to serve. His shame at his
   looks and the wish to be remade come out only after the gold needle.
+- Later (2026-12-11, his page read again for sheet P22): the line above is **too broad**. In his first talk he
+  already speaks of his own looks, defensively, and offers himself as a seamster. What comes out only after the
+  gold needle is his asking what the player thinks of his looks, and the wish to be made anew.
 - Primer check:
   - 1 (a demi-human seamster robbed and driven from his cave; first met hiding as a bush by the road; found in the
     cave): confirmed. He is disguised as a small tree; he is then at the cave's mouth. "Lying beaten": not spelt

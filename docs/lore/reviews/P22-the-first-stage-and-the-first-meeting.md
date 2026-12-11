@@ -8,29 +8,21 @@ the same rule failing the other way: a field written from the character's whole 
 **first** meeting shows. The profiles were drafted from the primer, before the wiki's order of each road was read
 (research A to K), so every profile's first stage is read here against the research's "First met" and first steps:
 thirty-four personas, by a reader who reported only contradictions it could cite, each then checked against the
-notes and, where they were thin, the wiki's page.
+notes and the wiki's page.
 
-Twenty-eight pass. Six change: Boggart (P21, one more value here), Boc, Gideon, Iji, Jar Bairn and Gowry.
+Thirty pass. Four change: Boggart (P21, one more value here), Gideon, Iji and Gowry. Two of the reader's
+findings (Boc, Jar Bairn) rested on a line of the notes that the wiki's own page does not bear out; they are
+recorded below for that reason, and the notes are corrected.
 
-## Boc
+## Boc: read, and left as he is
 
-The research (wiki/A, his "knows and hides") has his shame at his looks, and his wish to be made anew, come out
-only after the gold needle: it is the thing his road opens, at `gold_needle` and `told_beautiful`, and those
-stages' lines hold it. The profile has carried it from the first meeting. And he mends for the Tarnished only
-once his things are brought back (`attendant`): before that the offer is early.
-
-| Field | Now | Wanted |
-|---|---|---|
-| `what_they_are` | "A small demi-human who talks, a seamster by his own telling, shy of being looked at." | "A small demi-human who talks, a seamster by his own telling, timid and quick to make little of himself." |
-| `personality` | "… Thinks little of himself and of how he looks; brightens at any praise of his work." | "Gentle, eager to please and quick to apologise. Thinks little of himself; brightens at any praise of his work." |
-| `claims` | "Says he is a seamster and is glad of any mending a traveller will trust him with." | "Says he is a seamster, and makes little of himself." |
-| `tics` | "Not that I'm much to look at" | "Not that I'm anyone much" |
-| `subjects` | "looking presentable, or failing to" | "keeping a traveller's clothes presentable" |
-| `subjects` | "being small and plain among bigger folk" | "being small among bigger folk" |
-| `stirs` | "talk of looks, or of being handsome" | "praise of his work" |
-
-His timidity and his low opinion of himself are his from the first word, and stay. `summary` stays (he is found
-hiding; that is the first meeting's own picture).
+The reader found two things early in him, on the strength of wiki/A's "knows and hides" line (his shame at his
+looks comes out only after the gold needle): the shame itself, which the profile carries from the first word,
+and his offer of mending before his things are brought back. His page, read again, does not bear either out. In
+his very first talk he speaks of his own looks, defensively, and he is at the Tarnished's service as a seamster
+in so many words; what waits for the gold needle is his asking what the Tarnished thinks of them, and the wish
+to be made anew, and those are `gold_needle`'s and `told_beautiful`'s already. That he has no tools yet is in the
+first stage's `road`. No change. wiki/A is corrected by a Later note.
 
 ## Gideon
 
@@ -51,29 +43,28 @@ summary, not the first stage's.
 
 ## Iji
 
-To a stranger he says only that he once served the royal house (wiki/F §7); that he is its smith now, and his
-lady's war counsellor, he owns at `in_service`. P21's table for him is corrected in place for it:
+To a stranger he names no master: by his page his first words call the land once the royal family's and warn
+the stranger off, and only at `in_service` does he name himself the family's smith and his lady's war
+counsellor, and ask pardon for the misleading warning (wiki/F §7 reads the first as "once served"). P21's table
+for him is corrected in place for it:
 
 | Field | Wanted |
 |---|---|
 | `role` | "a troll smith at an anvil by the manor road" |
 | `claims` | "Says he is a smith, and will work a traveller's arms." |
-| first stage's `road` | "You sit at your anvil by the road to Caria Manor, working travellers' arms and warning strangers off the manor. You say only that you once served the royal house." |
+| first stage's `road` | "You sit at your anvil by the road to Caria Manor, working travellers' arms and warning strangers off the manor. Of whom you serve, you say nothing to a stranger." |
 
 `seeks` and `allegiance` are what is true of him, not what he says, and stay as P21 has them.
 
-## Jar Bairn
+## Jar Bairn: read, and left as it is
 
-The asking about the village's keeper, and the look at the Tarnished's hands, need the great jar to have been met
-or freed once; before that the child has a first talk and is then found asleep (wiki/A and wiki/K). So the hope
-is not the first stage's either. Beside P21's table:
-
-| Field | Wanted |
-|---|---|
-| first stage's `road` | "You live in the hidden village of jars under the lake country's cliffs, a child of your kind, glad of any visitor." |
-
-`asked` holds the hoping ("You are still hoping for someone"), and the track wants a stage for the sleep between
-the first talk and the great jar's meeting, with `chat` closed: a lead, `jar_bairn.asleep`, with no number.
+The reader found his hoping early, on the strength of wiki/A's "First met" line (the asking needs the great jar
+met, or the child only sleeps). The page itself, read again, says otherwise, and wiki/K had it nearer: at the
+first meeting the child asks whether the visitor will be the village's keeper and looks at their hands; after
+that first talk it is found asleep until the great jar has been met or freed once; then it talks again. So the
+first stage's `road` is right as it stands, `asked` follows at the same visit, and only the sleep is missing
+from the track: a stage after the first talk and before the great jar's meeting, with `chat` closed (lead
+`jar_bairn.asleep`, no number). wiki/A is corrected by a Later note. P21's table for him stands.
 
 ## Boggart and Gowry: a subject each
 
@@ -96,6 +87,12 @@ teaches only from `back_trading`.
   is `at` the grassland, and the notes put him in the north of the storm-hill; D's first stage is "beside a ruined
   village", and the notes put him on the road towards it, east of the hill's shack. The `at` key decides what
   "place reached" means for each.
+
+## A second rule, from the two that failed
+
+A finding drawn from the research notes is checked against the wiki's page before it is acted on, not against
+the notes again: the notes are our summary, and two of their lines (Jar Bairn's "First met", Boc's "knows and
+hides") were wrong or too broad. Both were caught here only because the pages were read again for the batch.
 
 ## The rule, widened again
 

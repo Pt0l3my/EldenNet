@@ -1708,7 +1708,7 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   that their batches carry the values; twelve stages now wait on a greeting per stage.
 
 - **Sheet P22** (`reviews/`): every profile's first stage read against the research's first meeting (thirty-four
-  personas): six change (Boggart, Boc, Gideon, Iji, Jar Bairn, Gowry), where the profile said at the first
+  personas): four change (Boggart, Gideon, Iji, Gowry), where the profile said at the first
   meeting what the road opens only later. Ahead of the batch of tracks §15 and §16, four pages read again and
   two second readings (batches 14 and 15): Gowry owns his part by degrees (a stage `girl_healed`, a second
   segment at `back_trading`), Enia's counsel on the burning and her last word (`death_loosed`), Boggart's lines

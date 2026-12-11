@@ -131,9 +131,8 @@ The hoping ends when the young knight comes, and comes back when he dies: each s
 | `allegiance` | "the royal house of the lake country, as its smith" |
 
 From `in_service` he no longer hides whom he serves, and no longer warns this Tarnished off the manor. Two rows
-are as sheet P22 corrected them: to a stranger he says only that he once served the house, and P22 gives the
-first stage's `road` for it. P22 also changes the first stage's `road` for Jar Bairn, and a subject each for
-Boggart and Gowry.
+are as sheet P22 corrected them: to a stranger he names no master, and P22 gives the first stage's `road` for
+it. P22 also changes a subject each for Boggart and Gowry.
 
 ### Yura (`dragon_dead` to `dying`)
 

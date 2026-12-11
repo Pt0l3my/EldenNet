@@ -708,9 +708,10 @@ missing just when she can be asked. Her talk of the Rune of Death there is left 
 once when the capital is in ash: by the page she has one last word there, and only then no more. That stage,
 `death_loosed`, has no `self` line and `chat` closed, as the Engine session judged for her silence: the game
 speaks her last word itself, and the line for the player holds it (§20). Hewg's last two stages are confirmed
-by a second read. Jar Bairn's first stage loses its hoping (sheet P22): the asking needs the great jar met, and
-between the first talk and that meeting the child sleeps, a stage with no line and `chat` closed; lead
-`jar_bairn.asleep`. One more lead: `enia.death_loosed` (the world's own flag for the ash serves).
+by a second read. Jar Bairn asks at the first meeting, as drafted (his page, read again; wiki/A's "First met"
+line had it wrong): only after that first talk does the child sleep, until the great jar is met, a stage with
+no line and `chat` closed; lead `jar_bairn.asleep`. One more lead: `enia.death_loosed` (the world's own flag for
+the ash serves).
 
 ## 17. The royal house's smith and the hunter: Iji and Yura (drafted 2026-12-06)
 
