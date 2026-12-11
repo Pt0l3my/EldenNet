@@ -343,6 +343,10 @@ A summary of the detail below. "No change found" means no search tied the event 
   - 3 (shuts Blaidd away; killed at his anvil by the same kind of assassins as the Night's): corrected in detail.
     It happens only after Blaidd's death has been reported to him, and three of the assassins lie dead beside him.
 - Unsure: his first words to a stranger; whether he dies if Blaidd's death is never reported.
+- Later (2026-12-11, his page read again for tracks §26): in his talk of the festival, while the Tarnished serves
+  her, he says that the royal house's fate is guided by the stars, and names her the first heir of the royal
+  line; and that the general holds the stars, which would move again if he fell. So her house is named by her own
+  counsellor from `in_service`, and the cause of the stilled stars is his to tell there, not hers.
 
 ### seluvis
 - Wiki page: https://eldenring.wiki.fextralife.com/Preceptor_Seluvis

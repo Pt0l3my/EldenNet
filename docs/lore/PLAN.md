@@ -1726,6 +1726,13 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   session and taken; a doubt on a name in one road, a question on the roads of closed stages, and a miss of Lore's
   own in Corhyn's greetings.
 
+- **Tracks §26: the 80-word cap** (K134). Ranni's and Melina's lines came to 278 and 185 words at their fullest,
+  and the engine keeps 80. Reshaped without changing the cap: a stage's road holds the state, the `self` lines
+  hold what was told and must stay known, a stage set by an optional talk owns no road. One new stage for Ranni
+  (`gone_ahead`), her five ties by stage, her name's line; and a profile for the voice in Yura's body, which gets
+  a file of its own. Read twice by the second reader (batches 19 and 19b). The jars' child's lines for the player
+  say "they".
+
 **Next:** the last three batches of stage tracks as the Engine session sends them (tracks §16 to §18: Hewg, Enia
 and Jar Bairn; Iji and Yura; Ranni and Melina); the main road's entries mapped to the Engine session's boss ids
 as play or research gives them. **Waiting on:** the Engine session, for the boss ids and the next batch

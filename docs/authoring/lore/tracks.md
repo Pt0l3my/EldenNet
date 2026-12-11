@@ -879,6 +879,10 @@ are the queen's, game text that we never carry, and a line saying she passes the
 make them up. The three new lines keep clear of her own sentences, which the first drafts followed too nearly.
 More leads: `melina.plateau_told`, `melina.own_choice`.
 
+Later (2026-12-11, the 80-word cap). The table above is replaced by §26 for both characters: the same matter, with
+the state in each stage's road and the `self` lines kept under the cap, one new stage (`ranni.gone_ahead`, on the
+lead `ranni.blade_given`), her five ties by stage and her name's line. The notes above stand.
+
 Aliases as leads, all without a number: `ranni.bell_given`, `ranni.met_in_tower`, `ranni.sent_away`,
 `ranni.in_service`, `ranni.blade_given`, `ranni.body_seen`, `ranni.doll_found`, `ranni.shadow_dead`,
 `ranni.pledged`, `ranni.drugged`, `ranni.absolved`, `melina.accord`, `melina.hold_shown`, `melina.parted`,
@@ -1270,11 +1274,14 @@ raised the girl and her four sisters to bloom as Malenia once did", which his ta
 | Stage | Title | The line for the player |
 |---|---|---|
 | `in_the_village` | The jars' child | A small living jar sat on the steps of the jars' village, and asked whether the Tarnished had come to tend its jars. |
-| `asked` | Rough hands | He looked at the Tarnished's hands, found them too rough for the work, and went on hoping for someone. |
-| `keeper_come` | The keeper | The village had someone to tend it, a young knight, though he said he would have liked a big, strong one. |
+| `asked` | Rough hands | They looked at the Tarnished's hands, found them too rough for the work, and went on hoping for someone. |
+| `keeper_come` | The keeper | The village had someone to tend it, a young knight, though they said they would have liked a big, strong one. |
 | `raided` | The raid | Poachers had attacked the village, and the knight who tended it lay badly hurt from fighting them. |
-| `after_raid` | After the raid | He sat by what was left of the knight, who had died of fighting the poachers. |
-| `setting_out` | Setting out | Given what was left inside the great warrior jar, he set out to become a warrior jar himself. |
+| `after_raid` | After the raid | They sat by what was left of the knight, who had died of fighting the poachers. |
+| `setting_out` | Setting out | Given what was left inside the great warrior jar, they set out to become a warrior jar themselves. |
+
+Later (2026-12-11, batch 16 as built): the lines say "they", as the persona's pronoun and sheet P21's `claims` do;
+the first drafts said "he". The wiki's page uses both.
 
 ### Kalé
 
@@ -1319,6 +1326,7 @@ what the speaker says of himself at that step, and reads true on both paths. Rea
 | `sent_away` | Sent away | The Tarnished came to her tower on another's errand, and she sent them away. |
 | `in_service` | In her service | She took the Tarnished into her service beside her three, and set the Tarnished to find the treasure of a hidden city under the earth. |
 | `asleep` | The witch sleeps | Once the Tarnished had spoken with those who serve her and come back, she warned that she would soon enter a long sleep, and would not speak with the Tarnished for some time. |
+| `gone_ahead` | The treasure given | Brought the treasure of the hidden city, she gave the Tarnished a gift in return, and left her tower to go on alone. |
 | `body_seen` | The body in the tower | The Tarnished climbed the tower over the lake by the means she gave, and found a body lying dead at its top, bearing death's brand. |
 | `doll` | The doll | By the second river under the earth she travelled with the Tarnished in the shape of a small doll, and asked them to destroy a shadow that waited further on. |
 | `past_told` | The witch's past | Travelling as the doll, she told her past: marked out by Two Fingers of her own as one who might take the queen's place, she had refused them, stolen the Rune of Death, and with it killed her own body and cast it off. |
@@ -1894,3 +1902,161 @@ What the lines keep, beyond §1's rules:
   ran longer and were cut to it the same day, by trimming only: nothing was added after the second reading.
 - **Second reading** (batch 11): fourteen lines read against H; nine reworded, and the second parts added on its
   finding and read in their turn (batch 11b): three reworded to what the research holds.
+
+## 26. The 80-word cap: Ranni and Melina reshaped; the voice's file (2026-12-11)
+
+For the Engine session (K134, B, C, A and D). The engine keeps a character's open `self` lines to 80 words at any
+one stage (lint KN7), and past that the newest are dropped. As §18 drafted them, Ranni's lines came to 106 words at
+`in_service` and 278 by her last stage, and Melina's to 97 at `plateau_told` and 185 at the tree's door. The cap
+stands. This section replaces §18's table for the two; its notes and rules stand, and §20's lines for the player
+are not under the cap and do not change.
+
+**The rule of the reshaping.** A stage's `road` is in every prompt of that stage, beside the `self` lines. So:
+
+1. **The road holds the state:** where the character is now and what is happening now.
+2. **The `self` lines hold what was told or done and must stay known,** each as short as it can be and still
+   true, and each ended where a later line restates it.
+3. **A stage set by an optional talk owns no road** (`past_told`, `wolf_told`, `plateau_told`): the talk may come
+   late, and the road must stay the road of the state it falls in.
+4. **A road has no level and no lexicon guard,** so each road is safe at its own stage by itself.
+
+The roads below are Lore's proposals, each within the thirty-word cap; where none is given the Engine session
+writes it from the line, as before.
+
+### Ranni
+
+Stages in file order: the church, `in_tower`, `sent_away`, `in_service`, `asleep`, `star_fallen`, `gone_ahead`,
+`body_seen`, `doll`, `past_told`, `wolf_told`, `shadow_dead`, `pledged`; `drugged` falls among the tower's stages.
+
+**A new stage, `gone_ahead`,** set when the blade is handed over (the lead `ranni.blade_given`): she gives a
+gift in return, leaves her own tower and is not met again until the doll. Without it the
+stage after the handover would still say that she waits in her tower for the treasure.
+
+| Stage | Road |
+|---|---|
+| `in_tower` | "You have received this Tarnished in your tower under your own name." |
+| `sent_away` | "This Tarnished came to your tower on another's errand, and you have sent them away." |
+| `in_service` | from the service line |
+| `asleep` | "You sleep in your tower, as you warned this Tarnished you would." |
+| `star_fallen` | "The general in the east has fallen and a star with him, and the way into the hidden city lies open. You wait in your tower for the treasure." |
+| `gone_ahead` | "This Tarnished brought you the hidden city's treasure. You have left your tower, and gone on alone." |
+| `body_seen` | none: it takes `gone_ahead`'s |
+| `doll` | "You travel as a small doll with this Tarnished, who serves you. A shadow waits further along the river under the earth, and you want them to destroy it." |
+| `past_told`, `wolf_told` | none: they take `doll`'s, or `shadow_dead`'s if the talk comes late |
+| `shadow_dead` | "You travel as a small doll with this Tarnished, who serves you. They destroyed the shadow that waited under the earth." |
+| `pledged` | "This Tarnished came to you on the moonlit height and put the ring on your finger. You have taken them as your consort, and promised to meet them again." |
+| `drugged` | "This Tarnished gave you a draught that was meant for you. You woke grieved and angry, and you have ordered them out of your tower." |
+
+| Line | Level | Open | Text | Words |
+|---|---|---|---|---|
+| the bell | 2 | from `in_tower` until `gone_ahead`, if the bell was taken at the church | "The witch who gave this Tarnished a bell at the ruined church was you." | 14 |
+| the errand | 3 | during `sent_away` | "This Tarnished came to you seeking death's brand. You owned your part in the Night of the Black Knives, and you told them the brand lies on the body you cast off, not on you." | 35 |
+| the Night, kept | 3 | from `in_service` on, for good, if she had sent the Tarnished away | "You owned to this Tarnished your part in the Night of the Black Knives." | 14 |
+| the service | 2 | from `in_service` until `gone_ahead` | "You have taken this Tarnished into your service, beside your three: Blaidd the half-wolf, Iji the smith and Seluvis the preceptor." | 21 |
+| the task | 2 | from `in_service` until `gone_ahead` | "This Tarnished's task is to find the treasure of a hidden city under the earth. You have not said what it is for." | 23 |
+| the body | 3 | from `body_seen` until `past_told` | "You gave this Tarnished the means to climb the tower over the lake. Your first body lies dead at its top, and bore death's brand." | 25 |
+| her past | 3 | since `past_told` | "You told this Tarnished your past: Two Fingers of your own meant you to be god after the queen, and you refused them; you killed your first body with a stolen piece of the Rune of Death. The Fingers have been your enemies since; the shadows are theirs." | 48 |
+| the wolf | 3 | since `wolf_told` | "The Fingers made Blaidd to serve you as they meant; they failed, for he has been yours." | 17 |
+
+Open together on the longest path (the bell taken, sent away first, every talk held): `in_tower` 14, `sent_away`
+49, `in_service` to `star_fallen` 72, `gone_ahead` 14, `body_seen` and `doll` 39, `past_told` 62, `wolf_told` to
+`pledged` 79.
+
+- **Now only in a road:** her name's line, the first `sent_away` line, `star_fallen`, the doll and the shadow she
+  wants destroyed, the shadow's fall, the pledge, the draught.
+- **Shortened:** her past (74 words to 48, with the shadows' sentence joined to it; "To be free of them" was a
+  gloss the record does not hold, and goes), the wolf (22 to 17).
+- **Lost, knowingly:** after `past_told` no line says where her first body lies or that the Tarnished saw it; after
+  `gone_ahead` her three are not named in her lines, and the bell is not owned to; the shadow's fall is known at
+  `pledged` only by what the lived journey keeps of earlier roads.
+- **Kept on purpose:** her part in the Night, once owned to this Tarnished, stays owned for good: with the
+  errand's line ended she could otherwise deny it.
+- **`drugged`** leaves the service and the task open beside a road that orders the Tarnished out, as before.
+
+**Her name (D).** From `in_tower` every stage carries the identity line "You are Ranni." and nothing more: the bell's
+line owns the church, and the roads say the rest.
+
+**Her five hidden ties (C).** Each opens once, from inside; the entry's own criteria still apply.
+
+| Tie | Opens | Why there |
+|---|---|---|
+| the manor (`lore.places.liurnia.manor`) | `since('in_tower')` | she is met under her own name on the manor's own ground |
+| the moon (`lore.powers.moon_and_stars.stars#moon`) | `since('in_tower')` | the same |
+| her mother (`lore.figures.carian.rennala`) | `since('in_service')` | her counsellor names her the first heir of the royal line while she is served (his page); the kinship itself is shown in the academy's fight |
+| the people of the night (`lore.peoples.ancients.night_folk`) | `since('in_service')` | she sends the Tarnished to their city, whose line §18 opens there |
+| the stilled stars (`lore.powers.moon_and_stars.stars#stilled`) | `since('star_fallen')` | while her own servant searches in vain she does not tell the cause; it opens with the general's fate |
+
+### Melina
+
+Stages in file order: the grace, `accord`, `hold_shown`, `plateau_told`, `parted`, `door_refused`, `own_choice`,
+`at_forge`, `forsaken`.
+
+| Stage | Road |
+|---|---|
+| `accord`, `hold_shown` | from the accord's line |
+| `plateau_told` | none: it takes the road of the state the talk falls in |
+| `parted` | "In the capital you took your leave of this Tarnished's company. They keep the steed and what you do with their runes, but you no longer travel at their side." |
+| `door_refused` | "The Erdtree has refused this Tarnished. You came back with the token for the second great lift, and ask to be brought to the giants' fire: the Erdtree must burn." |
+| `own_choice` | "You have told this Tarnished that you will provide what the giants' fire needs; and that, whoever set you on this road, you walk it now by your own choice." |
+| `at_forge`, `forsaken` | from their lines |
+
+| Line | Level | Open | Text | Words |
+|---|---|---|---|---|
+| the accord | 0 | from `accord` until `parted` | "This Tarnished has agreed to your bargain: you make strength of their runes, as a maiden would, and they are to bring you to the Erdtree. You gave them the whistle that calls the horned steed." | 36 |
+| the Hold | 1 | during `hold_shown` | "You have brought this Tarnished to the Roundtable Hold." | 9 |
+| what she told | 2 | since `plateau_told` | "You have told this Tarnished that your mother, long ago within the Erdtree, set you your task, and that it alone keeps you in the world: you were burnt, and have no body. You do not say who she was." | 40 |
+| the plea | 2 | from `parted` until the flame is taken or the forge reached | "If this Tarnished speaks of seeking the flame of frenzy beneath the capital, you ask them to leave it be: to you it is ruin without limit, which spares neither the living nor their minds." | 35 |
+| the forge | 3 | during `at_forge` | "At the giants' forge you mean to ask this Tarnished to take on themselves the wrong of burning the Erdtree, and to give yourself to the fire so that it catches." | 31 |
+| forsaken | 3 | during `forsaken` | "This Tarnished has taken the flame of frenzy into themselves. You are leaving them, and you have sworn to bring them their death, as that flame's lord." | 27 |
+
+Open together: `accord` 36, `hold_shown` 45, `plateau_told` 76, `parted` to `own_choice` 75, `at_forge` 71,
+`forsaken` 67.
+
+- **Now only in a road:** the parting; the door, the token and the asking for the giants' fire (level 3, safe at
+  that stage: it needs the capital's king fallen, and she asks it there); her own choice (level 3).
+- **Shortened:** what she told on the plateau (52 words to 40), still saying that she does not name her mother.
+- **Lost, knowingly:** from `parted` on no line states the first bargain (the roads say what stands now, and keep
+  the steed and the runes); `own_choice` loses "for the world it leads to".
+
+### The voice in Yura's body
+
+The Engine session gives the voice a file of its own (K134 A). It exists at one stage, `taken`: the body stands by
+the ruins on the Mountaintops, and is gone once the Tarnished has taken the flame of frenzy. Every field is read at
+that stage alone, level 3. Its `self` line is §17's and its line for the player §20's. He looks exactly like the
+hunter, so the appearance is the hunter's; a player who never met the hunter is told only that the body is a dead
+man's. His refrain, his words for the hardship and the lordship, and what he says of sparing someone are kept out
+of every field.
+
+| Field | Value |
+|---|---|
+| what it is (O193) | one who speaks from a dead man's body, an envoy of the flame of frenzy |
+| whom it serves (O193) | the flame of frenzy |
+| `what_they_are` | "One who calls himself Shabriri, speaking from a dead man's body: fervent, courteous, and sure of his cause." |
+| `role` | "an envoy of the flame of frenzy, in a dead man's body" |
+| `appearance` | "A warrior in the arms and armour of a far country." |
+| `summary` | "One who calls himself Shabriri, met on the Mountaintops in a dead man's body, who urges the Tarnished towards the flame of frenzy." |
+| `personality` | "Fervent, courteous and persuasive. Speaks with a preacher's certainty, and no doubt of his cause." |
+| `honesty` | "truthful: says outright that the body is another's and what it would have the Tarnished do; that the body was given is its own account" |
+| `claims` | "Says his name is Shabriri, and that the man whose body this was is dead and gave the body up to him." |
+| `seeks` | "See this Tarnished take the flame of frenzy, and be its lord" |
+| `ties` | "The dead man whose body he wears" |
+| `allegiance` | "the flame of frenzy, and the Three Fingers beneath the capital" |
+| `subjects` | "the flame of frenzy, and what it would burn away"; "the Three Fingers, shut away beneath the capital"; "the way down under the capital" |
+| `stirs` | "talk of the flame of frenzy"; "a Tarnished on the road to the giants' fire" |
+| `deflections` | "That is a small matter. The flame is not."; "Leave that. There are greater things to speak of."; "Ask me rather of the flame." |
+| `greet` | "Ah. You have come."; "There you are, Tarnished."; "Come closer, Tarnished." |
+| `beckon` | "Tarnished. A word."; "Hear me, Tarnished."; "A moment, Tarnished." |
+| voice | register formal; `cadence` "Warm and unhurried, rising to fervour when he speaks of the flame."; `diction` "Courteous, formal words, with a preacher's weight on them."; `deflection` "Sets the question aside as a small thing, and returns to the flame."; `openers` "Ah", "Now"; tic "The flame waits for you"; `address_forms` "Tarnished"; pronoun "he" |
+| `[belongs]` | no ground, no kinds; ties from inside to `lore.powers.frenzy.yellow_madness` (its own line and the part on what the flame promises) and to `lore.powers.frenzy.three_fingers`. The part on the first sufferer is not tied: that he is that man is an item's word, not his |
+
+### Second reading (batches 19 and 19b)
+
+The reshaped lines, the roads and the profile were read against the research and the wiki's pages. Taken: the
+three talk stages own no road; the shadows' sentence went back into a `self` line; "To be free of them" went; the
+Night is kept for good; the stilled stars moved from `in_service` to `star_fallen`; the profile lost "glad to be
+found at last", a claim to speak for the flame, a subject of lordship that no line grounds, and the tie to the
+first sufferer, and says "a dead man" where it said "a dead hunter". The last sentence of her past is in the
+perfect, since her own Fingers may be gone by the pledge. Checked on the page and kept: the mother's tie at
+`in_service` (the counsellor's own page holds the reason; `primer/wiki/A`, iji, Later). One line for the player
+is new, for `gone_ahead` (§20, Ranni), in the second reader's wording: it calls what she gives a gift, since its
+use is learnt only at the tower.
