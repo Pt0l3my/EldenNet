@@ -1,10 +1,11 @@
 # Shabriri's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, behind his one stage (S14.1.c,
 # 2026-12-11). Lore's line (docs/authoring/lore/tracks.md §17, kept by §26), in our own words. The lore he holds is
-# derived from his persona's `[belongs]` (proposal 0009). The line waits for Lore's sheet on the batch.
+# derived from his persona's `[belongs]` (proposal 0009). The line was read on Lore's sheet
+# P26-the-witch-the-guide-and-the-voice (tracks.md §28: "the man", as his profile says).
 schema = 1
 npc    = "shabriri"
 drafted = "assisted"
-review  = "pending"
+review  = "P26-the-witch-the-guide-and-the-voice"
 
 # ---- Block 3, his own road (tracks.md §17): opened by his one stage ----
 
@@ -15,4 +16,4 @@ block   = "self"
 when    = ["during('taken')"]
 spoiler = 3
 lexicon = ["Three", "Fingers"]
-text    = "You are not the hunter whose body this is: he died, and gave it up to you. Your name is Shabriri. You urge this Tarnished to seek the Three Fingers beneath the capital, take the flame of frenzy from them, and be its lord."
+text    = "You are not the man whose body this is: he died, and gave it up to you. Your name is Shabriri. You urge this Tarnished to seek the Three Fingers beneath the capital, take the flame of frenzy from them, and be its lord."

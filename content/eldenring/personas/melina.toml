@@ -9,10 +9,10 @@
 id = "melina"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P5-the-second-nine read the first meeting, and P21-the-voice-and-the-next-ten the fields read at every stage against
-# this track ahead of it, and P24-greetings-by-stage the greeting of `forsaken`; the stage track (S14.1.c) waits for
-# its own sheet.
-review = "pending"
+# P5-the-second-nine read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage against
+# this track ahead of it, P24-greetings-by-stage the greeting of `forsaken`, and P26-the-witch-the-guide-and-the-voice
+# the stage track (S14.1.c).
+review = "P26-the-witch-the-guide-and-the-voice"
 display_name_fallback = "Melina"
 tags = { race = "human" }           # O193: by what is seen; no faction, now or later
 register = "formal"
@@ -100,7 +100,7 @@ id = "at_grace"
 when = "true"
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You have come unasked to a Tarnished resting at grace near the gate, offering an accord, and the horned steed, for passage to the Erdtree's foot."
+road = "You have come unasked to a Tarnished resting at grace, offering an accord: strength from their runes, for passage to the Erdtree's foot."   # P26: any of several graces; the steed comes after
 where = "beside a Tarnished resting at grace"
 mood = "calm, guarded"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
@@ -127,15 +127,18 @@ journey = "The Tarnished took her bargain, and she gave them the whistle that ca
 id = "hold_shown"
 when = "flag('melina.hold_shown')"    # no lead yet (id 0; tracks.md §18): she has brought them to the Hold
 mood = "calm, guarded"
+road = "You travel with this Tarnished towards the Erdtree, and come to them when they rest at grace. You have brought them to the Roundtable Hold."
+where = "beside this Tarnished, at grace"
 journey_title = "The Hold"
 journey = "She brought the Tarnished to the Roundtable Hold."
 
 [[stages]]
 id = "plateau_told"
 when = "flag('melina.plateau_told')"  # no lead yet (id 0; tracks.md §18, Later): her talk at a grace on the plateau
+where = "beside this Tarnished, at grace"
 mood = "calm, candid"
 journey_title = "Her task"
-journey = "On the plateau she said that her mother had set her task long ago within the Erdtree, and that the task alone kept her in the world, burnt and without a body of her own."
+journey = "On the plateau she said that she had been born at the foot of the Erdtree, where her mother set her task, and that she had yet to learn why she lived on, burnt and without a body of her own."
 
 [[stages]]
 id = "parted"
@@ -160,10 +163,11 @@ journey = "After the Erdtree refused the Tarnished at its door she came back to 
 id = "own_choice"
 when = "flag('melina.own_choice')"    # no lead yet (id 0; tracks.md §18, Later): the voice in the mountains heard, then her talk
 at = "mountaintops"
-road = "You have told this Tarnished that you will provide what the giants' fire needs; and that, whoever set you on this road, you walk it now by your own choice."
+road = "What the giants' fire needs, you will provide. You have told this Tarnished that your mother set you on this road, but you walk it now by your own choice."
+where = "beside this Tarnished, at grace"
 mood = "resolute, calm"
 journey_title = "Her own choice"
-journey = "After the Tarnished had heard the voice in the mountains, she said that she would provide what the fire needed, and that she went on by her own choice, whatever her mother had meant for her."
+journey = "After the Tarnished had heard the voice in the mountains, she said that she went on by her own choice, whatever her mother had meant for her."
 
 [[stages]]
 id = "at_forge"
@@ -180,6 +184,7 @@ id = "forsaken"
 when = "flag('melina.forsaken')"      # no lead yet (id 0; tracks.md §18): the flame of frenzy taken before the forge
 at = "leyndell"                       # the flame is beneath the capital; where she goes, no record holds
 road = "This Tarnished has taken the flame of frenzy into themselves, and you are leaving their side."
+where = "beside this Tarnished, at grace"
 mood = "cold, resolute"
 journey_title = "Left behind"
 journey = "After the Tarnished took the flame of frenzy into themselves she left them, swearing to bring death to that flame's lord."

@@ -1,11 +1,11 @@
 # Ranni's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
 # (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §26, which replaces §18's table under the 80-word
-# cap), in our own words. The lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every line waits
-# for Lore's sheet on the batch.
+# cap, and §28), in our own words. The lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every
+# line was read on Lore's sheet P26-the-witch-the-guide-and-the-voice.
 schema = 1
 npc    = "ranni"
 drafted = "assisted"
-review  = "pending"
+review  = "P26-the-witch-the-guide-and-the-voice"
 
 # ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
 

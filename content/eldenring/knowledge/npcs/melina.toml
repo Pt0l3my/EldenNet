@@ -1,11 +1,11 @@
 # Melina's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
 # (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §26, which replaces §18's table under the 80-word
-# cap), in our own words. The lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every line waits
-# for Lore's sheet on the batch.
+# cap, and §28), in our own words. The lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every
+# line was read on Lore's sheet P26-the-witch-the-guide-and-the-voice.
 schema = 1
 npc    = "melina"
 drafted = "assisted"
-review  = "pending"
+review  = "P26-the-witch-the-guide-and-the-voice"
 
 # ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
 
@@ -17,22 +17,22 @@ when    = ["since('accord') && !since('parted')"]
 spoiler = 0
 text    = "This Tarnished has agreed to your bargain: you make strength of their runes, as a maiden would, and they are to bring you to the Erdtree. You gave them the whistle that calls the horned steed."
 
-# The Hold (level 1).
+# Her story (level 1, P26): the early talk at a grace before the first castle, said only if asked; from the bargain
+# until the plateau's talk, which tells the rest. (The Hold's own line ended with P26: its stage's road says it.)
 [[segment]]
-id      = "hold"
+id      = "story"
 block   = "self"
-when    = ["during('hold_shown')"]
+when    = ["since('accord') && !flag('melina.plateau_told')"]
 spoiler = 1
-lexicon = ["Roundtable", "Hold"]
-text    = "You have brought this Tarnished to the Roundtable Hold."
+text    = "If this Tarnished asks about you, you say that you are looking for a task your mother gave you inside the Erdtree, ages past, and for why you remain in the world, burnt and with no body. You do not say who she was."
 
-# What she told (level 2): keyed on the talk alone; it says that she does not name her mother.
+# What she told on the plateau (level 2): keyed on the talk alone; it says that she does not name her mother.
 [[segment]]
 id      = "told"
 block   = "self"
 when    = ["since('accord') && flag('melina.plateau_told')"]
 spoiler = 2
-text    = "You have told this Tarnished that your mother, long ago within the Erdtree, set you your task, and that it alone keeps you in the world: you were burnt, and have no body. You do not say who she was."
+text    = "You have told this Tarnished that the Erdtree's foot is where you were born and your mother set you your task, and that you have yet to learn why you live on, burnt and without a body. You do not say who she was."
 
 # The plea (level 2): from the parting until the flame is taken or the forge reached; said only if they raise it.
 [[segment]]

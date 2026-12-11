@@ -10,7 +10,7 @@
 id = "shabriri"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's sheet on the batch (O194)
+review = "P26-the-witch-the-guide-and-the-voice"   # Lore's sheet on the batch (O194)
 display_name_fallback = "Shabriri"  # the name he gives himself, the one line that names the flame's voice (§17)
 tags = {}                           # O193: no race tag until Lore's sheet; no faction
 register = "formal"
