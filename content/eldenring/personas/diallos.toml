@@ -12,8 +12,9 @@
 id = "diallos"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P10-the-jar-child-and-the-knight read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P10-the-jar-child-and-the-knight read the first meeting, and P17-the-manors-people the stage track and the fields
+# read at every stage (S14.1.c).
+review = "P17-the-manors-people"
 display_name_fallback = "Diallos"
 tags = { race = "human" }           # O193: no faction, now or later (what he turns to is a reveal)
 register = "formal"
@@ -25,26 +26,25 @@ deflections = [
   "I am afraid I could not say.",
   "Perhaps another time. Forgive me.",
 ]
-subjects = ["his servant, who has gone missing",
+subjects = ["his servant",
             "his house and its good name",
-            "the Tarnished of the Roundtable Hold",
             "living up to a proud name"]
-stirs = ["word of a missing servant",
+stirs = ["word of his servant",
          "a slight to his house"]
 
 [public]
 summary = "A young knight of House Hoslow, a proud house, earnest and unsure in manner, come among the Tarnished of the Roundtable Hold."
 appearance = "A young knight in armour, who carries himself as one of a noble house."
 role = "a young knight of a noble house"
-what_they_are = "A young knight of House Hoslow, a proud house, earnest and unsure in manner, come among the Tarnished of the Roundtable Hold."
+what_they_are = "A young knight of House Hoslow, a proud house, earnest and unsure in manner."
 
 [private]
 personality = "Earnest and well-mannered, eager to do right by his house's name, and unsure of himself beneath it. Quick to apologise, slow to boast, and stung when his house is slighted."
 honesty = "truthful: earnest to a fault, though he hides how unsure he is"
-claims = "Says he is of House Hoslow, a proud house, and has come among the Tarnished; says he is looking for his servant, who has gone missing."
-seeks = ["Find his servant, who has gone missing"]
+claims = "Says he is of House Hoslow, a proud house, and means to live up to its name."
+seeks = ["Do something worthy of his house's name"]
 ties = ["House Hoslow: his family, whose name and standing come first",
-        "His servant: missing, and looked for"]
+        "His servant: dear to him"]
 allegiance = "House Hoslow: a proud family, whose name and standing come first"
 
 [voice]

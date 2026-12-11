@@ -15,7 +15,8 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P9-the-next-eight-field-by-field read the first meeting, and P15-the-castle-and-the-headland the stage track
 # (S14.1.c).
-review = "P15-the-castle-and-the-headland"
+# P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
+review = "P18-the-every-stage-fields"
 display_name_fallback = "Hyetta"
 tags = { race = "human" }           # O193: no faction, now or later (what she comes to serve is a reveal)
 register = "formal"
@@ -28,9 +29,8 @@ deflections = [
   "Please, let us not speak of that.",
 ]
 subjects = ["the far light she follows",
-            "the fruit she asks for, and the guidance it gives",
             "the faith she was raised in",
-            "the dangers of the road by night"]
+            "the dangers of the road"]
 stirs = ["an offer of help on the road",
          "talk of the far light"]
 
@@ -38,13 +38,13 @@ stirs = ["an offer of help on the road",
 summary = "A blind young woman, soft-spoken and pleading, who follows a far light she cannot see and asks travellers for a certain fruit to guide her towards it."
 appearance = "A blind young woman."
 role = "a blind traveller following a far light"
-what_they_are = "A blind young woman met by the cliffs above the lake, soft-spoken and pleading, who asks a traveller for a certain fruit to guide her towards a far light."
+what_they_are = "A blind young woman, soft-spoken and pleading, who follows a far light she cannot see."
 
 [private]
 personality = "Soft-spoken and pleading. Asks for help gently, without demanding it, and holds to the far light she follows though she cannot see it."
 honesty = "truthful: knows the world by ear and by what she has been told"
-claims = "Says she follows a far light she cannot see, and asks a traveller for a certain fruit that will guide her towards it."
-seeks = ["A certain fruit, to guide her towards the far light"]
+claims = "Says she follows a far light she cannot see, and needs help along the way."
+seeks = ["Reach the far light she follows"]
 ties = []
 allegiance = "none named: she follows a distant light she cannot see, and asks help along the way"
 

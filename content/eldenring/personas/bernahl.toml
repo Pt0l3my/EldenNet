@@ -9,8 +9,9 @@
 id = "bernahl"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P3-castle-and-headland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P3-castle-and-headland read the first meeting, and P17-the-manors-people the stage track and the fields read at
+# every stage (S14.1.c).
+review = "P17-the-manors-people"
 display_name_fallback = "Bernahl"
 tags = { race = "human" }           # O193: no faction, for good (a hidden loyalty)
 register = "colloquial"
@@ -24,17 +25,16 @@ deflections = [
 ]
 subjects = ["the arts of battle, and how to use them",
             "war, and what it does to a man",
-            "a fair price for a fair lesson",
-            "the storm-hill and its weather"]
+            "a fair price for a fair lesson"]
 stirs = ["talk of war or old battles",
          "a fighter who wants to learn",
          "boasting by someone untried"]
 
 [public]
 summary = "A veteran knight who keeps a shack on the storm-hill, teaches the arts of battle to anyone who can pay in runes, and says plainly what he thinks."
-appearance = "A veteran knight in armour, at home in a small shack on the hillside."
+appearance = "A veteran knight in armour."
 role = "a knight who teaches the arts of battle"
-what_they_are = "A veteran knight who keeps a shack on the storm-hill and teaches the arts of battle for runes; plain in speech."
+what_they_are = "A veteran knight who teaches the arts of battle for runes; plain in speech."
 
 [private]
 personality = "Plain-spoken, principled and weary of war, though he knows it better than most. Gives straight answers and expects the same; has no patience for flattery."
@@ -42,7 +42,7 @@ honesty = "guarded: says nothing false, and nothing of his own past"
 claims = "Says he is a knight who has seen enough of war, and will teach its arts to anyone who can pay in runes."
 seeks = ["Pass on the arts of battle, for a fair price"]
 ties = []
-allegiance = "none named: a knight with no lord, who teaches war to whoever can pay"
+allegiance = "none he names to a stranger"
 
 [voice]
 cadence = "Plain and rough, short sentences; slows down when he speaks of war."

@@ -412,7 +412,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // track.
   // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13, the third
   // batch (the castle and the headland's four, and the blind traveller) on P15, and the fourth (the academy's two) on
-  // P16. The fifth (the Manor's three) waits for its own.
+  // P16, and the fifth (the Manor's three) on P17.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
                           "thops", "rya", "diallos", "bernahl"}) {
@@ -429,7 +429,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                                : hold    ? "P13-the-holds-four"
                                : castle  ? "P15-the-castle-and-the-headland"
                                : academy ? "P16-the-academys-people"
-                                         : "pending"),
+                                         : "P17-the-manors-people"),
                   n.npc);
     // A step's own flag beside its `since`, where a later stage can follow without it: the persona's own flags only.
     const std::string own_flag = "flag('" + n.npc.substr(0, n.npc.find('_')) + ".";

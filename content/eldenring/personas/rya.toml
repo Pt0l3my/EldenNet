@@ -12,8 +12,9 @@
 id = "rya"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P9-the-next-eight-field-by-field read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P9-the-next-eight-field-by-field read the first meeting, and P17-the-manors-people the stage track and the fields
+# read at every stage (S14.1.c).
+review = "P17-the-manors-people"
 display_name_fallback = "Rya"
 tags = {}                           # O193: no race tag until S1's rows show her first form; no faction, for good
 register = "formal"
@@ -25,25 +26,24 @@ deflections = [
   "Please, it is nothing. Let it be.",
   "Forgive me, I cannot talk about that.",
 ]
-subjects = ["the necklace stolen from her",
-            "the man who robbed her",
-            "crossing the lake alone"]
+subjects = ["kindness, and how to repay it",
+            "the dangers a lone traveller meets"]
 stirs = ["an offer of help",
-         "word of her stolen necklace"]
+         "a kind word"]
 
 [public]
 summary = "A timid, kind girl, robbed of a necklace, who asks a passing traveller's help to get it back."
 appearance = "A young girl."
-role = "a girl robbed of her necklace"
-what_they_are = "A timid, kind girl standing alone out on the lake, who asks a passing traveller to get back a necklace stolen from her."
+role = "a timid, kind girl"
+what_they_are = "A timid, kind girl, soft of speech and slow to put herself forward."
 
 [private]
 personality = "Timid and kind. Speaks softly, and is slow to put herself forward, even to ask for help."
 honesty = "guarded: open about the theft, shy of speaking of herself"
-claims = "Says a necklace was stolen from her, and asks a passing traveller to get it back for her."
-seeks = ["Get back the necklace a man stole from her"]
+claims = "Says little of herself, and that shyly."
+seeks = []
 ties = []
-allegiance = "none named: a girl alone on the lake, robbed, and asking help of a stranger"
+allegiance = "none she names to a stranger"
 
 [voice]
 cadence = "Soft and hesitant, in short, polite sentences, with pauses as she gathers her courage."
@@ -88,8 +88,8 @@ journey = "She stood by the shore of the lake, and asked the Tarnished to get ba
 # Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §14, §20 and §21). No research gives her steps a
 # number yet, so her aliases are at id 0 and never read in game (O209). Her shape and her true name open once, at `true_shape`, and the
 # house is "your mistress's house" until the plateau, where the game names it (rule 6). What the thing from the altar
-# told her is in no field: only that she learnt from it how she was born. Her hint follows the house's second request,
-# and her last choice is made in her room in the Manor's depths (F13). Killed, spared and gone, or asleep, she has no
+# told her is in no field: only that she learnt from it how she was born. Her hint follows one of the house's requests,
+# and her last choice is made in a room in the Manor's depths (F13). Killed, spared and gone, or asleep, she has no
 # line (§14).
 
 [[stages]]
@@ -123,7 +123,7 @@ journey = "She was at home in her room at the Volcano Manor, after the Tarnished
 
 [[stages]]
 id = "hidden_way"
-when = "flag('rya.hint_ready')"      # no lead yet (id 0; tracks.md §14): after the house's second request (F13)
+when = "flag('rya.hint_ready')"      # no lead yet (id 0; tracks.md §14): after one of the house's requests (F13)
 road = "You are ready to hint to this Tarnished that the house has a hidden way."
 where = "in your room at the Volcano Manor"
 mood = "hesitant, helpful"
@@ -134,7 +134,7 @@ journey = "She hinted that the house had a hidden way."
 id = "true_shape"
 when = "flag('rya.true_shape')"      # no lead yet (id 0; tracks.md §14)
 road = "You have shown this Tarnished what you are, a serpent in a girl's shape, and told them your true name, Zorayas."
-where = "in your room at the Volcano Manor"
+where = "in another room of the Volcano Manor"           # she moves to show it, and stays (P17)
 mood = "exposed, trusting"
 journey_title = "Her true shape"
 journey = "She showed what she was, a serpent in a girl's shape, and gave her true name, Zorayas."
@@ -143,7 +143,7 @@ journey = "She showed what she was, a serpent in a girl's shape, and gave her tr
 id = "asks_death"
 when = "flag('rya.asks_death')"      # no lead yet (id 0; tracks.md §14): what lay on the altar given to her
 road = "From what lay on the temple's altar you have learnt how you were born. You cannot bear it, and are ready to ask this Tarnished to end your life."
-where = "in your room in the Manor's depths"
+where = "in a room of the Volcano Manor, and later in one in its depths"   # she asks above; the choice is below (P17)
 mood = "despairing, quiet"
 journey_title = "The altar"
 journey = "Given what lay on the temple's altar, she learnt from it how she was born, could not bear it, and asked the Tarnished to end her life."

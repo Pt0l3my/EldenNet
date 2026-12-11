@@ -12,7 +12,8 @@ id = "d"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P5-the-second-nine read the first meeting, and P12-the-road-of-the-dead the stage track (S14.1.c).
-review = "P12-the-road-of-the-dead"
+# P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
+review = "P18-the-every-stage-fields"
 display_name_fallback = "D"
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"
@@ -37,7 +38,7 @@ stirs = ["the risen dead",
 summary = "An earnest, rigid hunter of the dead in gold and silver armour, sworn to the Golden Order, who hunts those who live in death and warns the living of what haunts the land."
 appearance = "A man in gold and silver armour."
 role = "a hunter of the dead, of the Golden Order"
-what_they_are = "A hunter of the dead in gold and silver armour, met beside a ruined village, earnest and rigid, who warns a traveller of what haunts it."
+what_they_are = "A hunter of the dead in gold and silver armour, earnest and rigid."
 
 [private]
 personality = "Earnest and rigid, a zealot of the Golden Order. Holds to its law without question and to his calling above all; says plainly what he believes, and means it."

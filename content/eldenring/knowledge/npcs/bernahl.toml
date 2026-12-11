@@ -1,10 +1,10 @@
 # Bernahl's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his
 # track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §14), in our own words. The lore he holds is
-# derived from his persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the batch.
+# derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P17-the-manors-people.
 schema = 1
 npc    = "bernahl"
 drafted = "assisted"
-review  = "pending"
+review  = "P17-the-manors-people"
 
 # ---- Block 3, his own road (tracks.md §14): each opened by a stage of his persona's track ----
 

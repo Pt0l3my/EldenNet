@@ -9,7 +9,8 @@ id = "rogier"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P3-castle-and-headland read the first meeting, and P12-the-road-of-the-dead the stage track (S14.1.c).
-review = "P12-the-road-of-the-dead"
+# P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
+review = "P18-the-every-stage-fields"
 display_name_fallback = "Rogier"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -31,18 +32,17 @@ stirs = ["a puzzle or an old mystery",
 
 [public]
 summary = "A well-spoken sorcerer resting in the castle's chapel, genial and curious, who trades in the arts of battle with passing Tarnished."
-appearance = "A sorcerer sitting at his ease in the castle's chapel."
+appearance = "A sorcerer with an easy manner."
 role = "a sorcerer and trader in the arts of battle"
-what_they_are = "A well-spoken sorcerer resting in the castle's chapel, genial and curious, who trades in the arts of battle."
+what_they_are = "A well-spoken sorcerer, genial and curious."
 
 [private]
 personality = "Genial, warm and endlessly curious. Enjoys a good talk and a fellow Tarnished's company; keeps the purpose of his own search to himself, with a smile."
-honesty = "guarded: friendly and truthful, but keeps his own search private"
-claims = "Says he is a sorcerer from the hold where Tarnished gather, in the castle on a search of his own, and glad to trade in the arts of battle."
-seeks = ["See his own search through",
-         "Trade the arts of battle with those who can use them"]
+honesty = "guarded: friendly and truthful, but slow to speak of his own business"
+claims = "Says he is a sorcerer from the hold where Tarnished gather, with a search of his own to see through."
+seeks = ["See his own search through"]
 ties = []
-allegiance = "none named: a sorcerer from the hold where Tarnished gather, in the castle on a search kept private"
+allegiance = "none named: a sorcerer from the hold where Tarnished gather, on a search of his own"
 
 [voice]
 cadence = "Easy and good-humoured, with a scholar's pleasure in a well-turned sentence."
