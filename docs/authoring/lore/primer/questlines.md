@@ -59,6 +59,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   leaves. Ties to add: Sellen, Rogier, Fia.
 - Wiki (2026-12-06, wiki/F): [W s3] To a Tarnished sent by Rogier she owns her part in the Night, says the mark lies
   on the body she cast off, and sends them away; on the next visit she takes them into service.
+- Wiki (2026-12-11, wiki/G): [W s2] Once her three have been spoken to she says she will soon sleep; she is past talk
+  until the blade is brought.
 
 ### blaidd
 1. [F ER07§5 s1] A howl in the Mistwood; Kalé tells of it. Blaidd comes down to a traveller who answers it. He is
@@ -101,6 +103,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   the manor; he owns to being his lady's war counsellor only once the Tarnished serves her.
 - Wiki: [W? s3] The talk about Blaidd's death is the only way to his own that the page gives; it never says he lives
   if untold.
+- Wiki (2026-12-11, wiki/G): [W s3] Asked why Blaidd is gaoled, once the Tarnished has spoken with Blaidd there, he
+  gives his reason: the Two Fingers gave Blaidd to his lady, and Blaidd's own mind does not decide the matter.
 
 ### seluvis
 1. [F ER04§2.2 s2] Ranni's preceptor, in a tower of his own; he greets a new servant with contempt.
@@ -243,6 +247,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 - Ties: Fia, D, Ranni.
 - Wiki (2026-12-06, wiki/B): [W s2] The wiki has him crippled by the blight of death. [W s3] The sleep comes once the
   Tarnished serves Ranni, whether or not his road was followed; the letter tells what he had found.
+- Wiki (2026-12-11, wiki/G): [W s2] He sends the Tarnished to find the witch; only when told she sent them away
+  does he counsel entering her service. Entering it before he asks sends him into his sleep.
 
 ### nepheli_loux
 1. [F ER04§2.2 s1] A warrior met in the castle, Gideon's ward, who offers her axes against Godrick.
@@ -366,6 +372,8 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   the Tarnished to her true body: the general's fall, by her page.
 - Wiki (2026-12-06, wiki/F): [W s2] The step at her body opens with the general's fall.
 - Wiki: [W?] Whether the second old master must be found first is not said.
+- Wiki (2026-12-11, wiki/G): [W s2] In the Limgrave cellar she asks the Tarnished to come to her body; the glintstone
+  is handed over there, at the body.
 
 ### thops
 1. [F ER04§2.2 s1] A poor scholar at a church by the lake who asks for a spare key to the academy.

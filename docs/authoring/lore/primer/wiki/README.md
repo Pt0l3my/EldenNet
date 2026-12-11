@@ -60,3 +60,14 @@ words asked for, about forty reads in all. It cuts the readers' comments off, so
 page's own text. Fifteen of its twenty points are settled, three in part, and two not at all (the rule of the
 guide's first coming, and what the needle changes for her). What it changes in the stage lines is in
 `../../tracks.md` §19.
+
+## 2026-12-11: four more points, read by page
+
+`G-four-points.md`: the four points the lines for the player left owed (`../../tracks.md` §20), read the same
+way in five page reads. All four are settled: Rogier's counsel and Sellen's handing over of her glintstone are
+stages of their own, Iji gives his reason for the gaoling when asked, and Ranni is past talk between the service
+and the blade. What it changes is in `../../tracks.md` §21.
+
+The same file holds six more page reads of that day, for the eight characters of `../../tracks.md` §22: points
+the second reader of that batch could not confirm from the earlier files (Jerren, Tanith, the Hold's prisoner,
+Seluvis, Albus, Gurranq). Six were borne out, Seluvis's order of steps was corrected, and two were not held.

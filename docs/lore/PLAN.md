@@ -1630,3 +1630,21 @@ the six mid-game drafts; the stage tracks (S14.1.c).
 **Next, with nothing to wait for:** library lines as the drafts ask for them. **Waiting on the Engine session:**
 the six mid-game drafts; the stage tracks (S14.1.c), with which both kinds of stage line land; whether the
 steps' titles are wanted; the table of subtitle ids by step, once DataPiler's ids exist.
+
+## 70. Eight more characters drafted ahead, and four owed points settled (2026-12-11)
+
+- **Why.** The owner asked for work to go on while the Engine session's stage tracks and its six mid-game drafts
+  are still to come. Two things needed nothing from anyone.
+- **Four owed points** from part 69, read from the wiki's own pages (`primer/wiki/G-four-points.md`): Rogier's
+  counsel and Sellen's handing over of her glintstone are stages of their own; Iji gives his reason for the
+  gaoling when asked; Ranni is past talk between the service and the blade. `tracks.md` §21 holds the changed
+  lines.
+- **Eight characters** (`tracks.md` §22): Seluvis, Latenna, Albus, Jerren, Gurranq, Tanith, the Hold's prisoner
+  and Goldmask: 19 stage lines and 39 lines for the player, as proposals for the Engine's stage lists.
+  Second-read: 33 points, nine checked against the characters' own pages.
+- **For the Engine session's drafts:** Jerren is first known as the castle's castellan; Seluvis's own page
+  orders his road otherwise than the first check did.
+
+**Next, with nothing to wait for:** the same for the next named characters once the Engine session says which
+come after these. **Waiting on the Engine session:** the six mid-game drafts; the stage tracks (S14.1.c), with
+which both kinds of stage line land; Lodestar's answer on bodies and invaders.

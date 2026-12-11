@@ -1301,3 +1301,210 @@ A step stands in one of four ways, and each row above is one of them:
 - **Ordinary met stages that the tracks do not have yet:** Boc's golden needle and his being told; Alexander
   stuck again, in the mountain's heat and asking for the duel; Varré's knighting; Boggart `(dying)`; Sellen
   `(at the body)`.
+
+## 21. Four owed points settled by page, and what they change (2026-12-11)
+
+Section 20's notes left four points owed. They were read from the wiki's own pages (`primer/wiki/G-four-points.md`),
+as §19's twenty were. Three change stage lines; one confirms a stage with no step.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Rogier | `named` (changed) | he has named her: the mark given, the place left and come back to, and his talk heard again | 2 | `self`, `since` | "The mark has told you who was behind the Night of the Black Knives: the witch of the lake country's royal house. You have asked this Tarnished to find her." |
+| Rogier | `counsel` (new) | told that the witch sent the Tarnished away | 2 | `self`, `during` | "This Tarnished found the witch and was sent away. You have counselled them to enter her service all the same, and to learn what they can from within it." |
+| Sellen | `true_body` (changed) | she asks the Tarnished to come to her body | 2 | `self`, `during` | "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall on the Weeping Peninsula, and cannot be freed. You have asked this Tarnished to come to it." |
+| Iji | `wolf_gaoled` (changed) | the Tarnished has spoken with Blaidd in the gaol | 3 | `self`, `during` | "You have shut the half-wolf Blaidd in a gaol. If this Tarnished has found him there and asks why, you are ready to say: the Two Fingers gave Blaidd to your lady as her follower, and what Blaidd himself wants does not settle whom he serves." |
+
+Notes on these.
+
+- **Rogier.** The page puts his counsel after the witch has sent the Tarnished away and he has been told of it,
+  as the second reader of §20 held. So `named` ends at his asking that she be found, and the counsel is a stage of
+  its own. `sleeping` follows as before.
+- **Sellen.** In the Limgrave cellar she says where her body lies and asks the Tarnished to come to it; the
+  glintstone is handed over at the body. The bracketed row `(at the body)` of §20 becomes `stone_given`, a step
+  for the player only: while it lasts she is a stone in the Tarnished's keeping, and no one is there to speak.
+- **Iji.** He does show the player something while Blaidd is gaoled: asked why, he gives the reason. The stage
+  therefore opens on the Tarnished having spoken with Blaidd in the gaol (the page ties the question to it), not
+  on the gaoling alone, and its line may hold the reason as what he is ready to say. This is the half of
+  Blaidd's secret that the first reading cut from the line because nothing then held that he said it; the page
+  holds it. What a shadow is, and what it does to Blaidd, stays in no line of Iji's.
+- **Ranni.** Once the Tarnished has spoken to her three and come back, she says she will soon sleep and cannot
+  speak for a time; she is then past talk until the blade is brought. So `star_fallen` shows the player nothing
+  of its own, and has no step: confirmed. Her warning of the sleep falls inside `in_service` and needs no line.
+- **Still owed** (alpha play): how many graces bring Melina's first coming (the page says only "a certain
+  number"); what the needle changes for her; whether the asking at Iji's anvil can be read by a flag.
+
+Lines for the player that change with these (they replace §20's rows of the same stage):
+
+| Persona | Stage | Title | The line for the player |
+|---|---|---|---|
+| Rogier | `named` | The name | Shown the mark, he named the witch of the lake country's royal house as the one behind the Night of the Black Knives, and asked the Tarnished to find her. |
+| Rogier | `counsel` | The counsel | Told that the witch had sent the Tarnished away, he counselled them to enter her service and learn what they could from within it. |
+| Sellen | `stone_given` | The glintstone | At her chained body she gave the Tarnished her glintstone, which held what she was, to be carried to a new body. |
+| Iji | `wolf_gaoled` | Why the gaol | Asked why Blaidd was in the gaol, he said the Two Fingers had given Blaidd to his lady as a follower, and that what Blaidd himself wanted did not settle whom he served. |
+
+## 22. Eight more characters, drafted ahead (2026-12-11)
+
+The six mid-game characters whose personas the Engine session is to draft (Seluvis, Latenna, Albus, Jerren,
+Gurranq, Tanith), the Hold's prisoner (whose persona waits on O208's safety probes) and the scholar Goldmask (who
+never speaks: seen fields only, so lines for the player and no `self` line). As in §10 to §18 the stages are
+proposals for the Engine session, from the wiki check (`primer/wiki/A` to `C`), and every alias is a lead with no
+number (O209). Rules as §1, §9 and §20.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Seluvis | `potion_given` | he has handed over the potion | 2 | `self`, `during` | "You have given this Tarnished a draught, and asked as a favour that Nepheli Loux, a warrior of the Roundtable Hold, be given it to drink. You have not said what it does." |
+| Seluvis | `cellar_owned` | asked about his hidden cellar | 2 | `self`, `since` | "This Tarnished has found your hidden cellar of puppets and asked you about it. You have owned it, and offered them one of your puppets." |
+| Seluvis | `scheme` | he has spoken of his scheme | 3 | `self`, `during` | "You have told this Tarnished your scheme: a draught that would make a puppet even of a demigod. You need a fallen star of amber light for it, to be found on the Altus Plateau. You have not said whom it is for." |
+| Seluvis | `draught_made` | the draught handed over | 3 | `self`, `since` | "This Tarnished brought you the starlight, and you made of it a draught meant for your mistress: drunk, it would make her your puppet. You have given it to this Tarnished to give her." |
+| Latenna | `trusting` | shown half of the secret token | 2 | `self`, `since` | "This Tarnished showed you half of the secret token, entrusted to them by an elder of your people, and you trust them for it. You have taken leave of your wolf, and you travel with this Tarnished as a spirit: you have asked to be carried to the haven your people seek, far in the north." |
+| Latenna | `trusting` | the same | 2 | `self`, `since` | "Without your wolf you cannot move from the place where you are called." |
+| Latenna | `on_the_mountaintops` | called up on the Mountaintops | 3 | `self`, `during` | "You are ready to tell this Tarnished where the other half of the token was kept when you set out: a castle in the north of the Mountaintops of the Giants." |
+| Latenna | `errand_done` | what she carried passed on in the hidden snowfield | 3 | `self`, `since` | "In the hidden snowfield you gave what you carried to a great sister of your people: a droplet meant to give your people new life. Your errand is done, and you go on with this Tarnished." |
+| Albus | `token_given` | he has handed over his half | 2 | `self`, `during` | "You have given this Tarnished your half of the secret token, the key to the haven your people seek, and asked that it be given to Latenna, a young woman of your people, if they meet her. You are old, and near your end." |
+| Jerren | `herald` | the festival is on | 2 | `self`, `during` | "The festival is on, and you are its herald. You tell the fighters who have gathered what has become of your general: the rot destroyed his mind, and he wanders without purpose. The festival is a festival of war, held to give him his last battle." |
+| Jerren | `after_festival` | the general fallen | 2 | `self`, `during` | "Your general has had his last battle and is dead, and the festival is over. You sit in his castle." |
+| Jerren | `at_the_body` | he stands over the sorceress's body | 2 | `self`, `during` | "You are a hunter of witches, and you stand over the dead body of the sorceress Sellen, in a cellar on the Weeping Peninsula. You do not believe she is finished, and you mean to go to the academy after her." |
+| Jerren | `hunt_done` | the Tarnished fought beside him at the library | 2 | `self`, `during` | "This Tarnished fought beside you against the sorceress Sellen at the academy's great library, and she is dead. You stand at the library's door, and you are in their debt." |
+| Gurranq | `fed` | the first Deathroot given | 1 | `self`, `since` | "This Tarnished has brought you Deathroot, and you have repaid it. You hunger for more." |
+| Gurranq | `calmed` | his fit after the fourth has passed | 2 | `self`, `during` | "After the fourth Deathroot a fit of hunger took you, and you set on this Tarnished. It passed, and you came to yourself. You take Deathroot from them as before." |
+| Tanith | `joined` | the Tarnished has taken a place in the house | 2 | `self`, `since` | "This Tarnished has taken a place in your house." |
+| Tanith | `joined` | the same, until her lord falls | 2 | `self`, `during` | "You set the house's champions to hunt their own kind, other Tarnished, each named in a letter, and you reward the work yourself." |
+| Tanith | `audience_offered` | the house's three hunts done | 3 | `self`, `during` | "This Tarnished has done the three hunts you set them. You have offered to bring them before your lord." |
+| Tanith | `lord_fallen` | her lord fallen; spoken to at the Manor | 3 | `self`, `during` | "Your lord is dead by this Tarnished's hand." |
+| Tanith | `at_the_body` | she is with her lord's remains | 3 | `self`, `since` | "You are where your lord fell, with what is left of him, and you eat of it: you mean to take him into yourself. Nothing will move you from him." |
+| The Hold's prisoner | `key_given` | shown a curse of his kind | 2 | `self`, `during` | "This Tarnished has shown you a curse of your kind, and you count them worth a word. You have given them a gaol key, and told them your body is held under the capital." |
+| The Hold's prisoner | `asks_curses` | beaten at the moat; back at the Hold | 3 | `self`, `since` | "This Tarnished beat you at the capital's moat, and you count them fit for your design. You mean your curse to fall on everyone born hereafter. You have asked them to bring more curses of your kind to your body, which sits bound in its cell, until a rune of the curse forms there." |
+
+Notes on these.
+
+- **Rule 5 at Seluvis's potion.** What the draught does is his to hide until it is done: `potion_given` says only
+  what he says aloud, and no line of his says what became of the one who drank it. That is left for the player
+  to find in his cellar, which is a place, and no stage of his.
+- **Rule 6 for Seluvis.** His design against his mistress opens once, at `draught_made` (level 3). `scheme` says
+  what the draught would do and not whom it is for. Her name stays "your mistress". His own page orders the
+  road otherwise than the first check did (`primer/wiki/G-four-points.md`): the first puppet is offered when he
+  is asked about his hidden cellar, and the scheme is told after a second puppet is bought.
+- **Rule 6 for Jerren.** That he hunts one sorceress in particular shows only at `at_the_body`; his base stage,
+  `herald` and `after_festival` say nothing of it. His past as a guest of the lake's royal house is his
+  persona's, not a stage's.
+- **Gurranq's other name and office are in no line of his**, at any stage (level 3, and the name held back): he
+  asks only to be fed. The foe met in the falling city is a boss's row of its own.
+- **Tanith and rule 5.** What her lord has become, and what lies behind the house's false wall, are in no line
+  before the Tarnished is taken to the one or finds the other; `audience_offered` says only that she offers.
+  The tonic she gives for Rya's sake belongs with Rya's `asks_death`, and waits for her persona.
+- **The Hold's prisoner.** The shape of his road only, as the primer keeps it: no line describes his deeds
+  (O208). His design is said plainly at `asks_curses` because he says it plainly himself; it is level 3 as the
+  ending it opens is.
+- **Albus's end** is said by the stage itself ("near your end"); the wiki gives old age, on one line.
+- **Left without a `self` line:** Seluvis dead in his tower; Latenna never joined; Jerren dead if the Tarnished
+  fights for the sorceress; Gurranq in his fit (he is the enemy then) and at his leaving (he says it and is
+  gone in the same talk); Tanith's knight; the prisoner let out of his cell (he is gone until the moat), at the
+  moat (an invader) and finished; Goldmask throughout. Each still has its line for the player below.
+- **Levels.** Seluvis's `scheme` and `draught_made` and the prisoner's `asks_curses` are level 3 for what they
+  tell, yet can open at the plateau or before the capital's king falls. A stage is its own event seen (§9), so
+  its `self` line needs no further place; the level is for anyone else who would speak of it.
+- **For the Engine session's drafts:** Jerren's own page gives him first as the castle's castellan, which the
+  first check had not found; and it holds that he does not think the sorceress finished (`G-four-points.md`).
+- **Aliases as leads, all without a number:** `seluvis.potion_given`, `seluvis.cellar_owned`, `seluvis.scheme`,
+  `seluvis.draught_made`, `latenna.trusting`, `latenna.on_the_mountaintops`, `latenna.errand_done`,
+  `albus.token_given`, `jerren.herald`, `jerren.at_the_body`, `jerren.hunt_done`, `gurranq.fed`, `gurranq.calmed`,
+  `gurranq.leaving`, `tanith.joined`, `tanith.audience_offered`, `tanith.at_the_body`, `prisoner.key_given`,
+  `prisoner.freed`, `prisoner.asks_curses`. The world's own flags serve for the general's fall and the Manor's
+  lord's.
+
+### The lines for the player, for these eight
+
+Kinds as §20's "How each step stands": met unless marked.
+
+### Seluvis
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| (base) | The preceptor | He was met as one of his lady's three, a preceptor with a tower of his own, and made no secret of his contempt for a newcomer. |
+| `potion_given` | The favour | He gave the Tarnished a draught, and asked as a favour that a warrior woman of the Roundtable Hold be given it to drink. |
+| `cellar_owned` | The hidden cellar | Asked about his hidden cellar of puppets, he owned it, and offered the Tarnished one of his puppets. |
+| `scheme` | The scheme | He told of a scheme to make a draught that would make a puppet even of a demigod, and asked for a fallen star of amber light to be found for it on the Altus Plateau. |
+| `draught_made` | The second draught | He handed over the draught he had made of the star, and asked the Tarnished to give it to his own mistress. |
+| (dead; a body found) | In his tower | He was found dead in his tower. |
+
+### Latenna
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| (base) | The archer | An archer of the albinaurics, she sat in a shack by the lake beside her dead wolf, and would have nothing to do with a stranger. |
+| `trusting` | The token | Shown half of the secret token, she begged pardon for her hostility, took leave of her wolf, and asked to be carried north as a spirit. |
+| `on_the_mountaintops` | The other half | Called up on the Mountaintops of the Giants, she said the other half of the token was kept in a castle to the north. |
+| `errand_done` | The errand done | Called up before a great woman of her people in the hidden snowfield, she passed on what she had carried, and her errand was done. |
+
+### Albus
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| (base) | The elder | He was found hiding in the slaughtered village of his people in the shape of a large pot, an old man of the albinaurics. |
+| `token_given` | Half a token | He gave the Tarnished half of a secret token, said it was a key that led to a far city, and asked that it be given to a young woman of his people named Latenna. |
+| (his end; fell, on `token_given`) | The end | He died where he had hidden, in the village of his people. |
+
+### Jerren
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| (base) | The old swordsman | He received the Tarnished in the red castle in the east, an old swordsman in its lord's service. |
+| `herald` | The herald | He proclaimed the festival, told the gathered fighters what the rot had made of his general, and opened the way to the fight. |
+| `after_festival` | After the festival | After the general fell he sat in the castle, the festival over. |
+| `at_the_body` | Over the body | He stood over the dead body of a sorceress, chained in a cellar on the Weeping Peninsula, and said he did not think her finished. |
+| `hunt_done` | The hunt done | After the Tarnished fought beside him against the sorceress at the academy's great library, he stood at its door and gave his thanks. |
+
+### Gurranq
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| (base) | The beast in robes | A great beast in a cleric's robes kept a far sanctum, and asked only to be fed Deathroot. |
+| `fed` | The first feeding | Fed Deathroot, he repaid it, and hungered for more. |
+| (in his fit; seen) | The fit | After the fourth Deathroot a fit of hunger took him, and he turned on the Tarnished. |
+| `calmed` | The fit passed | Beaten back, he came to himself, and was ready to take Deathroot as before. |
+| `leaving` | The ninth | Fed for the ninth time, he said his hunger had not eased and that he would go hunting himself, and was gone from the sanctum. |
+
+### Tanith
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| (base) | The Manor's lady | She received the Tarnished in the hall of the Volcano Manor, its lady, and offered them a place in the house. |
+| `joined` | The letters | With the Tarnished in the house, she set them to hunt other Tarnished named in letters, for pay from her own hand. |
+| `audience_offered` | The audience | After the house's third hunt she offered to bring the Tarnished before her lord. |
+| `lord_fallen` | The lord fallen | After her lord fell she spoke to the Tarnished once more at the Manor, and then was gone from it. |
+| `at_the_body` | With her lord | She was found where her lord had fallen, eating what was left of him. |
+
+### The Hold's prisoner
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| (base) | The locked room | A red phantom sat in a locked room of the Roundtable Hold, hateful to all comers, and sent the Tarnished away. |
+| `key_given` | The gaol key | Shown a curse of his kind, he gave the Tarnished a gaol key and said his body was held under the capital. |
+| `freed` | The cell | The Tarnished found his body in a cell under the capital and let him out. |
+| (at the moat; an invader) | The moat | At the capital's outer moat he came at the Tarnished as an invader, and was beaten. |
+| `asks_curses` | The curses | Back at the Hold he asked the Tarnished to bring more curses of his kind to his body in its cell, until a rune of the curse should form there. |
+| (finished; a body found) | The rune | Given the fifth curse, he was finished, and a rune of his curse was left on his body. |
+
+### Goldmask
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| (base) | The silent scholar | A scholar in a golden mask stood at the end of a broken bridge in the north of the plateau, and answered nothing. |
+| `in_the_capital` | The riddle | He stood on a height in Leyndell with the cleric who served him, caught on a riddle of the Golden Order. |
+| `answered` | The answer | The Tarnished told him the answer to the riddle, and he took it without a word. |
+| `in_the_snow` | In the snow | He stood on a bridge on the Mountaintops of the Giants, as silent as before. |
+| (dead; a body found) | In the ash | He was found dead in the ashen capital, and a rune of his making was left on his body. |
+
+Notes on these lines.
+
+- **Kinds.** A row marked "(base)" is the first meeting. Seen: Gurranq in his fit; Tanith with her lord's
+  remains. Fell: Albus's end, on `token_given`. Held with the bodies and the invaders (§20): Seluvis and
+  Goldmask found dead, the prisoner finished, and the prisoner at the moat. The rest are met.
+- **Steps with no `self` line** (no one is there to speak): Sellen's `stone_given` (§21), the prisoner's
+  `freed`, Gurranq's `leaving`, and all of Goldmask's.
+- **Second reading (2026-12-11).** 33 points on §21 and §22 together, of the same kinds as before and two new
+  ones: a stage set a step too early for what its line says (Rogier's naming, Seluvis's second draught), and a
+  present-tense habit in a `since` line that a later stage ends (Tanith's letters, Gurranq's repaying). Nine
+  points turned on facts the earlier files did not hold; each was read from the character's own page
+  (`primer/wiki/G-four-points.md`), which bore out six, corrected Seluvis's order of steps, and left two
+  unheld: those clauses were cut (Tanith calling the house finished; Albus calling Latenna an archer).
