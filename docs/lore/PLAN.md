@@ -1714,6 +1714,13 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   segment at `back_trading`), Enia's counsel on the burning and her last word (`death_loosed`), Boggart's lines
   for the player true on every path, Millicent's windmill stop and Hewg's last stages confirmed.
 
+- **Tracks §17 and §18 read again by page** (second reading, batches 16 to 18): Yura's word on the one he hunts
+  (a segment at `at_gate`); Ranni's sleep (`asleep`), the past she tells as the doll (`past_told`) and what she
+  says of Blaidd (`wolf_told`); Melina's telling on the plateau (`plateau_told`), her pleas against the flame of
+  frenzy, and her own choice (`own_choice`); the echoes kept out of every line, with the reason. Sheet P22
+  corrected by the pages: Boc and Jar Bairn stand as they were, and a finding from the notes is now checked on
+  the page itself.
+
 **Next:** each further batch of stage tracks as the Engine session sends it (tracks §15 to §18); the main
 road's entries mapped to the Engine session's boss ids once its file's shape is settled. **Waiting on:** the
 Engine session, for the boss ids and the next batch (tracks §15).

@@ -635,18 +635,18 @@ is dead, because she may die early, before anything of his part has come out. Hi
 needle is handed back. Boggart's `at_moat` closes when the man he fears is let out. Millicent's needle "holds the
 rot in check", and her made limb is not said to be an arm: the research does not say which.
 
-Later (2026-12-11, his page and Boggart's read again ahead of the batch; second reading, batch 14). Gowry owns
-his part by degrees, not all at `weeping` (wiki/C, his Later note), so two things are added: a stage
-`girl_healed`, set when the girl has the mended needle and ended when she stands in his shack, where he thanks
-the Tarnished and calls her one of his daughters, a foundling of the swamp (the daughter line stays for good);
-and a second segment at `back_trading`, his pride in her as in something he is growing. Neither says what the
-sisters are for, what he wants done to her, or what he is: `weeping` still opens those. His talk of Malenia
-after his last spell is bought gets no stage (a purchase is too fine a thing to hang one on) and stays in
-`weeping`'s line; that she may outdo her sisters is left out by choice. `needle_mended` stands: the page's
-summary says the town's secret is given on agreeing, but its record of his talk, and the note's own page, have
-it given when the needle is brought. On the road where the Tarnished fought against the girl he is found dead:
-a stage with no line. Boggart's `prawn_seller` said "boiled prawn", two words that together are an item's name:
-it says "boiled shellfish" now, as his profile does. Millicent's stop at the windmill village is needed before
+Later (2026-12-11, his page and Boggart's read again ahead of the batch; second reading, batch 14). Gowry owns his
+part by degrees, not all at `weeping` (wiki/C, his Later note), so two things are added: a stage `girl_healed`, set
+when the girl has the mended needle and ended when she stands in his shack, where he thanks the Tarnished and calls
+her one of his daughters, a foundling of the swamp (the daughter line stays for good); and a second segment at
+`back_trading`, his pride in her as in something he is growing. Neither says what the sisters are for, what he wants
+done to her, or what he is: `weeping` still opens those. His talk of Malenia after his last spell is bought gets no
+stage (a purchase is too fine a thing to hang one on) and stays in `weeping`'s line; that she may outdo her sisters is
+left out by choice. `needle_mended` stands: the page's summary says the town's secret is given on agreeing, but its
+record of his talk, and the note's own page, have it given when the needle is brought. On the road where the Tarnished
+fought against the girl his page has him found dead and another page has him alive: unsettled, owed to play, so no
+stage and no line rest on it. Boggart's `prawn_seller` said "boiled prawn", two words that together are an item's
+name: it says "boiled shellfish" now, as his profile does. Millicent's stop at the windmill village is needed before
 the snows (wiki/C, her Later note): the owed point is settled. One more lead: `gowry.girl_healed`.
 
 ## 16. The smith, the reader and the jars' child: Hewg, Enia, Jar Bairn; and Kalé (drafted 2026-12-06)
@@ -798,9 +798,12 @@ return (what the treasure is for, the guide's parentage, the words she passes on
 | Ranni | `drugged` | the draught given to her | 3 | `self`, `during` | "This Tarnished gave you a draught that was meant for you. You woke grieved and angry, and you have ordered them out of your tower." |
 | Melina | `accord` | the bargain taken | 0 | `self`, `since` | "This Tarnished has agreed to your bargain: you make strength of their runes, as a maiden would, and they are to bring you to the Erdtree. You gave them the whistle that calls the horned steed." |
 | Melina | `hold_shown` | she has brought them to the Hold | 1 | `self`, `since` | "You have brought this Tarnished to the Roundtable Hold." |
+| Melina | `plateau_told` | she has spoken at a grace on the plateau | 2 | `self`, `since` | "You have told this Tarnished something of yourself: it was your mother, long ago and within the Erdtree, who set you your task, and that task is all that keeps you in the world, for you were burnt and have no body of your own. You do not say who she was." |
 | Melina | `parted` | the capital reached, her leave taken | 2 | `self`, `during` | "In the capital you have taken your leave of this Tarnished's company. They keep the steed and what you do with their runes, but you no longer travel at their side." |
+| Melina | `parted` | from the parting until the flame is taken or the forge reached | 2 | `self` | "If this Tarnished speaks of seeking the flame of frenzy beneath the capital, you ask them to leave it be: to you it is ruin without limit, which spares neither the living nor their minds." |
 | Melina | `door_refused` | the king fallen and the door tried | 2 | `self`, `during` | "The Erdtree has refused this Tarnished at its door. You have come back to them, and given them the token that works the second great lift." |
 | Melina | `door_refused` | the same | 3 | `self`, `during` | "You have asked this Tarnished to bring you to the fire the giants kept, in the high mountains beyond the capital: you mean the Erdtree to burn." |
+| Melina | `own_choice` | the voice in the mountains heard, then her talk at a grace | 3 | `self`, `during` | "You have told this Tarnished that what the giants' fire needs you will provide; and that, whoever first set you on this road, you walk it now because you choose to, for the world it leads to." |
 | Melina | `at_forge` | at the forge, the flame of frenzy not taken | 3 | `self`, `during` | "At the giants' forge you mean to ask this Tarnished to take on themselves the wrong of burning the Erdtree, and to give yourself to the fire so that it catches." |
 | Melina | `forsaken` | the flame of frenzy taken before the forge | 3 | `self`, `during` | "This Tarnished has taken the flame of frenzy into themselves. You are leaving them, and you have sworn to bring them their death, as that flame's lord." |
 
@@ -817,8 +820,9 @@ Notes on these.
   line does not name its maker (she could know him only by inference). Blaidd's turning and Iji's gaol are their
   own files' matter (§9, §17); her lines do not look ahead to them. The first `sent_away` line does not name the
   errand; the second holds what she herself says of it there (§19), in the name Rogier's lines use (§10).
-- **Rule 6 for Melina.** That she gives herself opens at `at_forge` and nowhere before. The burning opens with
-  the token, in a level-3 segment of `door_refused` (§19: the pages hold that she asks it there). It is level 2, as the
+- **Rule 6 for Melina.** That she gives herself opens at `at_forge` and nowhere before (but see the Later note below:
+  where the voice in the mountains was heard, she says this much, veiled, at `own_choice`). The burning opens with the
+  token, in a level-3 segment of `door_refused` (§19: the pages hold that she asks it there). It is level 2, as the
   library's line on the barred tree and Enia's `refused` are. The four units B26 keeps from her stay kept back at
   every stage; `forsaken` holds what she needs of the flame by itself.
 - **`since` and `during`.** Her name, the service, the body, the shadow's fall and the pledge are facts that stay
@@ -857,6 +861,19 @@ word for those chosen. **Blaidd:** one grace later she says what he was made for
 own, set on that second talk (`wolf_told`), so that she never tells it a talk early; it does not call him a
 shadow, which no line of anyone's does (§4, §9, §21). More leads: `ranni.asleep`, `ranni.past_told`,
 `ranni.wolf_told`.
+
+Later (2026-12-11, Melina's page read again ahead of the batch; second reading, batch 18). Four things the
+searches had not returned (wiki/A, her Later note). **On the plateau** she tells who set her task and what she
+is: a stage `plateau_told`, keyed on that talk and on nothing else (a player may rest in the capital first), and
+the line says in so many words that she does not name her mother, so that no model supplies a name. **Her
+pleas** against the flame of frenzy: one segment, said only if the Tarnished raises it, holding from `parted`
+until the flame is taken or the forge reached; level 2, since that road can be walked before the capital's king
+falls. **Her own choice:** where the voice in the mountains has been heard she says, veiled, that she will
+provide what the fire needs, and that she goes on by her own will: a stage `own_choice`, never reached by one
+who did not hear the voice. **The echoes** stay out of every line, now with the reason: the words she passes on
+are the queen's, game text that we never carry, and a line saying she passes them on would invite a model to
+make them up. The three new lines keep clear of her own sentences, which the first drafts followed too nearly.
+More leads: `melina.plateau_told`, `melina.own_choice`.
 
 Aliases as leads, all without a number: `ranni.bell_given`, `ranni.met_in_tower`, `ranni.sent_away`,
 `ranni.in_service`, `ranni.blade_given`, `ranni.body_seen`, `ranni.doll_found`, `ranni.shadow_dead`,
@@ -1312,8 +1329,10 @@ what the speaker says of himself at that step, and reads true on both paths. Rea
 | `at_grace` | The offer | She came to the Tarnished at a place of grace and offered a bargain: she would make strength of their runes, as a maiden would, if they brought her to the Erdtree. |
 | `accord` | The bargain | The Tarnished took her bargain, and she gave them the whistle that calls the horned steed. |
 | `hold_shown` | The Hold | She brought the Tarnished to the Roundtable Hold. |
+| `plateau_told` | Her task | On the plateau she said that her mother had set her task long ago within the Erdtree, and that the task alone kept her in the world, burnt and without a body of her own. |
 | `parted` | The parting | In the capital she took her leave of the Tarnished's company, leaving them the steed and the use of their runes. |
 | `door_refused` | The thorns | After the Erdtree refused the Tarnished at its door she came back to them, gave them the token that works the second great lift, and asked to be brought to the fire the giants kept, by which she meant the Erdtree to burn. |
+| `own_choice` | Her own choice | After the Tarnished had heard the voice in the mountains, she said that she would provide what the fire needed, and that she went on by her own choice, whatever her mother had meant for her. |
 | `at_forge` | The forge | At the giants' forge she asked whether the Tarnished was ready to take on the wrong of burning the Erdtree. |
 | (burnt) | The fire | She gave herself to the giants' fire, and the Erdtree caught. |
 | `forsaken` | Left behind | After the Tarnished took the flame of frenzy into themselves she left them, swearing to bring death to that flame's lord. |

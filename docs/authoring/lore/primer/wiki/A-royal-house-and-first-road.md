@@ -111,7 +111,9 @@ A summary of the detail below. "No change found" means no search tied the event 
   thought without end. (vi) **Her own choice.** Once the voice in the mountains has been heard, at a grace
   after: she will see to the fire's fuel herself; her purpose was her mother's gift, but what she does now is by
   her own will, for the world she would have, whatever her mother designed. (vii) At the forge, and after the
-  flame is taken, as held. If the flame was taken she does not come to the forge at all.
+  flame is taken, as held. If the flame was taken she does not come to the forge at all. Where the section above
+  says her parentage and her purpose were not found, read it with (i), (iii) and (vi): she tells her purpose's
+  source herself, and never names her mother.
 
 ### torrent
 - Wiki page: https://eldenring.wiki.fextralife.com/Torrent_(Spirit_Steed)

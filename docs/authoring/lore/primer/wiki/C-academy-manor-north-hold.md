@@ -445,20 +445,21 @@ falls, or their rewards are gone until the next journey.
   (foster-father by his own design, not kin).
 - Unsure: when exactly he first admits his part (the searches give the weeping stage; earlier hints not checked).
 - Later (2026-12-11, his page read again ahead of his batch): he admits his part **by degrees**, not all at the
-  weeping. By the page's own order of his talk: (i) asked for the needle, he promises the town's secret and gives
-  it only when the broken needle is brought (the page's summary says "after agreeing", but its own record of his
-  talk has him say the needle comes first; the note's page agrees); (ii) once the girl has the mended needle he
-  thanks the player, calls her one of his daughters and says he found her as an infant in the swamp; (iii) once
-  she has stood in his shack and gone, he speaks of her as something he is growing, the finest he has had, yet
-  to flower; (iv) once she has her made limb he is pleased and says she may outdo her sisters, and after his
-  last spell is bought he speaks of Malenia and of having given himself to her since the bloom in the swamp; (v)
-  the weeping and the asking, as above; (vi) if the player stood with her, he laments that she took the needle
-  out; if she was killed early at the church, he laments her as his most promising. Found dead only where the
-  player fought against her. At the weeping itself, by the page's record of his talk: he names her sisters, asks
-  the player to side with them and kill her, says that betrayal will make her flower the more, and that when
-  Malenia rises to godhood the girl will be reborn. He does not say there that he raised the sisters: an item's
-  text says they came north under his care. So "comes out in stage 4" above holds for his wish and his belief,
-  not for the whole of his part.
+  weeping. By the page's own order of his talk: (i) asked for the needle, he promises the town's secret and gives it
+  only when the broken needle is brought (the page's summary says "after agreeing", but its own record of his talk has
+  him say the needle comes first; the note's page agrees); (ii) once the girl has the mended needle he thanks the
+  player, calls her one of his daughters and says he found her as an infant in the swamp; (iii) once she has stood in
+  his shack and gone, he speaks of her as something he is growing, the finest he has had, yet to flower; (iv) once she
+  has her made limb he is pleased and says she may outdo her sisters, and after his last spell is bought he speaks of
+  Malenia and of having given himself to her since the bloom in the swamp; (v) the weeping and the asking, as above;
+  (vi) if the player stood with her, he laments that she took the needle out; if she was killed early at the church,
+  he laments her as his most promising. Where the player fought against her his page says he is found dead, but the
+  talisman's page has him alive and killable after either end (stage 5 above): **unsettled**, owed to play, and no
+  line rests on it. At the weeping itself, by the page's record of his talk: he names her sisters, asks the player to
+  side with them and kill her, says that betrayal will make her flower the more, and that when Malenia rises to
+  godhood the girl will be reborn. He does not say there that he raised the sisters: an item's text says they came
+  north under his care. So "comes out in stage 4" above holds for his wish and his belief, not for the whole of his
+  part.
 
 ### millicent
 - Wiki page: https://eldenring.wiki.fextralife.com/Millicent
