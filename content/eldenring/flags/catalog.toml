@@ -1771,3 +1771,233 @@ src = ["tracks.md §17"]
 verified = false
 spoiler = 2
 note = "The hunter, dying in the church on the plateau."
+
+[[flag]]
+alias = "ranni.bell_given"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 1
+note = "The witch, the bell taken from her at the church."
+
+[[flag]]
+alias = "ranni.met_in_tower"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 2
+note = "The witch, met at the top of her tower."
+
+[[flag]]
+alias = "ranni.sent_away"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 2
+note = "The witch, the Tarnished come on another's errand and sent away."
+
+[[flag]]
+alias = "ranni.in_service"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 2
+note = "The witch, the Tarnished taken into her service."
+
+[[flag]]
+alias = "ranni.asleep"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 2
+note = "The witch, asleep from her warning until the treasure is brought."
+
+[[flag]]
+alias = "ranni.drugged"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 3
+note = "The witch, the draught given to her."
+
+[[flag]]
+alias = "ranni.absolved"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 3
+note = "The witch, the draught forgiven."
+
+[[flag]]
+alias = "ranni.blade_given"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 2
+note = "The witch, the hidden city's treasure handed to her."
+
+[[flag]]
+alias = "ranni.body_seen"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 3
+note = "The witch, the tower over the lake climbed."
+
+[[flag]]
+alias = "ranni.doll_found"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 3
+note = "The witch, the doll found by the second river."
+
+[[flag]]
+alias = "ranni.past_told"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 3
+note = "The witch, the doll spoken to at the eternal city's grace."
+
+[[flag]]
+alias = "ranni.wolf_told"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 3
+note = "The witch, the doll spoken to again by the waterfall."
+
+[[flag]]
+alias = "ranni.shadow_dead"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 3
+note = "The witch, the shadow under the earth fallen."
+
+[[flag]]
+alias = "ranni.pledged"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 3
+note = "The witch, the ring put on her finger."
+
+[[flag]]
+alias = "melina.accord"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 0
+note = "The guide, her bargain taken."
+
+[[flag]]
+alias = "melina.hold_shown"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 1
+note = "The guide, the Tarnished brought to the Hold."
+
+[[flag]]
+alias = "melina.plateau_told"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 2
+note = "The guide, her talk at a grace on the plateau."
+
+[[flag]]
+alias = "melina.parted"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 2
+note = "The guide, her leave taken in the capital."
+
+[[flag]]
+alias = "melina.token_given"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 2
+note = "The guide, the token given after the door refused."
+
+[[flag]]
+alias = "melina.own_choice"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 3
+note = "The guide, her talk after the voice in the mountains."
+
+[[flag]]
+alias = "melina.at_forge"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 3
+note = "The guide, at the giants' forge."
+
+[[flag]]
+alias = "melina.forsaken"
+id = 0                                 # no lead (tracks.md §18)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+verified = false
+spoiler = 3
+note = "The guide, the flame of frenzy taken before the forge."
+
+[[flag]]
+alias = "melina.burnt"
+id = 0                                 # no lead (tracks.md §20)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §20"]
+verified = false
+spoiler = 3
+note = "The guide, given to the giants' fire."

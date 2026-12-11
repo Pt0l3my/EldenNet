@@ -103,13 +103,13 @@ enabled = true
 [[persona]]
 id = "melina"
 file = "personas/melina.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+npc_params = []                           # an unbound draft (S14.1.c's ninth batch gives her a knowledge file)
 enabled = true
 
 [[persona]]
 id = "ranni"
 file = "personas/ranni.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+npc_params = []                           # an unbound draft (S14.1.c's ninth batch gives her a knowledge file)
 enabled = true
 
 [[persona]]

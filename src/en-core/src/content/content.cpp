@@ -144,7 +144,7 @@ constexpr std::array<Field, 24> kPersona = {
     table("awareness", &kAwarenessSpec),
     table("companion", &kCompanionSpec),
     table("seed", &kSeedSpec),
-    required(tables("stages", 1, 12, &kStageSpec)),
+    required(tables("stages", 1, 16, &kStageSpec)),  // NPC §3.2: 16 since WHY§1230 (the witch's track has 13)
 };
 constexpr Spec kPersonaSpec{kPersona};
 

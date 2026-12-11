@@ -394,18 +394,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     REQUIRE_MESSAGE(it != all.end(), npc);
     return *it;
   };
-  // P3's nine and P5's nine but the three with tracks: lore derived from the persona's `[belongs]` alone (proposal
-  // 0009); no always-line, no news of their own, and each reviewed on its sheet.
-  const auto links_alone = [&](std::string_view npc, std::string_view sheet) {
-    const NpcKnowledge& n = file(npc);
-    CHECK_MESSAGE(n.review == sheet, n.npc);
-    CHECK_MESSAGE(!n.segments.empty(), n.npc);
-    for (const Segment& s : n.segments) {
-      CHECK_MESSAGE(s.block == UnitBlock::Known, n.npc);
-      CHECK_MESSAGE(s.mode == UnitMode::Topic, n.npc);
-      CHECK_MESSAGE(s.derived, n.npc);
-    }
-  };
+  // P3's nine and P5's nine held lore derived from the persona's `[belongs]` alone (proposal 0009) until their tracks
+  // came, the witch and the guide last (S14.1.c's ninth batch); no file now links its lore alone.
   // P2's four since their tracks landed (S14.1.c): the derived lore as above, and beside it their own road (block 3)
   // and their stakes and ties (block 5b), each opened by the persona's own track but Varré's castle, which stands out
   // to him at every stage; the file is still to be read on Lore's sheet.
@@ -414,12 +404,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13, the third
   // batch (the castle and the headland's four, and the blind traveller) on P15, and the fourth (the academy's two) on
   // P16, the fifth (the Manor's three) on P17, and the sixth (the lake's cook and the rot country's two) on P23. The
-  // seventh (the smith, the reader and the jars' child) and the eighth (the royal house's smith and the hunter) wait
-  // for theirs.
+  // seventh (the smith, the reader and the jars' child), the eighth (the royal house's smith and the hunter) and the
+  // ninth (the witch and the guide) wait for theirs.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
                           "thops", "rya", "diallos", "bernahl", "boggart", "gowry", "millicent", "hewg", "enia",
-                          "jar_bairn", "iji", "yura"}) {
+                          "jar_bairn", "iji", "yura", "melina", "ranni"}) {
     const NpcKnowledge& n = file(npc);
     const std::string_view v(npc);
     const bool first = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
@@ -459,9 +449,6 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     }
     CHECK_MESSAGE(derived > 0, n.npc);
     CHECK_MESSAGE(own > 0, n.npc);
-  }
-  for (const char* npc : {"melina", "ranni"}) {
-    links_alone(npc, "P5-the-second-nine");
   }
   // Boc's first file (P1): his craft always; his own road from his track (S14.1.c), each self line opened by one of
   // his stages; the rest is derived from his persona's `[belongs]` (proposal 0009), his kin among it from inside

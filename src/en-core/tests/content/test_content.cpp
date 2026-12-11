@@ -172,15 +172,16 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
     // P2's four have their tracks and flag blocks since S14.1.c's first batch; the road of the dead and the Hold's
     // four their tracks since the second, the castle and the headland's four since the third, the sorceress since the
     // fourth, the storm-hill knight since the fifth, the rot country's three since the sixth, the smith, the reader and
-    // the jars' child since the seventh, and the royal house's smith and the hunter since the eighth, with no block
-    // (every step a lead at id 0, or a world stage, a rune count or a region reached); the others wait for theirs.
+    // the jars' child since the seventh, the royal house's smith and the hunter since the eighth, and the witch and
+    // the guide since the ninth, with no block (every step a lead at id 0, or a world stage, a rune count or a region
+    // reached); the others wait for theirs.
     const std::string_view v(id);
     const bool blocked = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
     const bool tracked = blocked || v == "rogier" || v == "d" || v == "fia" || v == "roderika" || v == "nepheli_loux" ||
                          v == "gideon_ofnir" || v == "corhyn" || v == "gostoc" || v == "kenneth_haight" ||
                          v == "irina" || v == "edgar" || v == "sellen" || v == "bernahl" || v == "boggart" ||
                          v == "gowry" || v == "millicent" || v == "hewg" || v == "enia" || v == "jar_bairn" ||
-                         v == "iji" || v == "yura";
+                         v == "iji" || v == "yura" || v == "melina" || v == "ranni";
     CHECK(row->flag_block.has_value() == blocked);
     CHECK((p->stages.size() > 1) == tracked);
   }
@@ -242,6 +243,12 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
   CHECK(ids("iji") == std::vector<std::string>{"at_the_anvil", "sent_by_wolf", "in_service", "wolf_gaoled",
                                                 "wolf_freed", "told_of_death"});
   CHECK(ids("yura") == std::vector<std::string>{"by_the_lake", "dragon_dead", "after_gully", "at_gate", "dying"});
+  // The witch and the guide (tracks.md §26): thirteen stages, the most a file has held (WHY§1230).
+  CHECK(ids("ranni") == std::vector<std::string>{"church_by_night", "in_tower", "sent_away", "in_service", "asleep",
+                                                  "star_fallen", "drugged", "gone_ahead", "body_seen", "doll",
+                                                  "past_told", "shadow_dead", "pledged"});
+  CHECK(ids("melina") == std::vector<std::string>{"at_grace", "accord", "hold_shown", "plateau_told", "parted",
+                                                   "door_refused", "own_choice", "at_forge", "forsaken", "burnt"});
   CHECK(pack->persona("alexander")->title == "Iron Fist");
   CHECK(pack->persona("varre")->title == "White Mask");
   CHECK(pack->persona("blaidd")->title.empty());
@@ -720,6 +727,15 @@ TEST_CASE("errors name the file, the line and the key, and never quote a value")
     CHECK(has(errors_of(kIndex, bad.c_str()), "voice.openers: must hold 0 to 4 entries"));
     const std::string two = with(kWren, "openers = [\"So,\", \"Well,\"]", "openers = [\"Now then\"]");
     CHECK(has(errors_of(kIndex, two.c_str()), "voice.openers[0]: must be one word"));
+  }
+  SUBCASE("sixteen stages at most (NPC §3.2; WHY§1230)") {
+    std::string more = kWren;
+    for (int i = 0; i < 14; ++i) more += "[[stages]]\nid = \"s" + std::to_string(i) + "\"\nwhen = \"runes >= 2\"\n";
+    const auto files = pack_of(kIndex, more.c_str());
+    const auto sixteen = load_content(files);
+    CHECK(sixteen.has_value());
+    more += "[[stages]]\nid = \"s14\"\nwhen = \"runes >= 2\"\n";
+    CHECK(has(errors_of(kIndex, more.c_str()), "stages: must hold 1 to 16 entries"));
   }
   SUBCASE("a value of the wrong type, and one outside its closed set") {
     const std::string bad = with(kWren, "pronouns = \"she\"", "pronouns = 3");
