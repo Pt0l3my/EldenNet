@@ -8,9 +8,10 @@
 id = "varre"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P2-four-on-the-grassland read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c); P12
-# gave two lines and the order of roundtable and after_rune, and their two roads, redrafted to agree, wait for a sheet.
-review = "pending"
+# P2-four-on-the-grassland read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c); P12 gave
+# two lines and the order of roundtable and after_rune, and P14-the-sheets-applied read their two roads, redrafted to
+# agree.
+review = "P14-the-sheets-applied"
 display_name_fallback = "Varré"
 title = "White Mask"                # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human" }           # O193, F1: no faction, for good (a hidden loyalty)
@@ -134,7 +135,7 @@ mood = "intrigued, still condescending"
 [[stages]]
 id = "roundtable"
 when = "flag('varre.roundtable')"   # +7
-road = "This one has reached the Roundtable Hold, whose company you disdain. You have told them that belonging there takes a Great Rune and an audience with the Two Fingers."
+road = "This one has reached the Roundtable Hold, whose company you disdain. You are ready to tell them belonging there takes a Great Rune and an audience with the Two Fingers."
 where = "where the Tarnished first come into the land"
 mood = "smooth, persuasive"
 journey_title = "To belong there"

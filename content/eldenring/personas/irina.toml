@@ -10,8 +10,8 @@
 id = "irina"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P3-castle-and-headland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P3-castle-and-headland read the first meeting, and P15-the-castle-and-the-headland the stage track (S14.1.c).
+review = "P15-the-castle-and-the-headland"
 display_name_fallback = "Irina"
 tags = { race = "human" }           # O193: no faction
 register = "formal"

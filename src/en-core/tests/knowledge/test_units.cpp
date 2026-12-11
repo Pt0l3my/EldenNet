@@ -410,9 +410,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // to him at every stage; the file is still to be read on Lore's sheet.
   // The road of the dead and the Hold's four (S14.1.c's second batch) the same way, each self line opened by its own
   // track.
-  // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13. The third
-  // batch (the castle and the headland's four, and the blind traveller) and the fourth (the academy's two) wait for
-  // their own.
+  // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13, and the
+  // third batch (the castle and the headland's four, and the blind traveller) on P15. The fourth (the academy's two)
+  // waits for its own.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
                           "thops"}) {
@@ -421,10 +421,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool first = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
     const bool dead = v == "rogier" || v == "d" || v == "fia";
     const bool hold = v == "roderika" || v == "nepheli_loux" || v == "gideon_ofnir" || v == "corhyn";
-    CHECK_MESSAGE(n.review == (first  ? "P11-the-first-stage-tracks"
-                               : dead ? "P12-the-road-of-the-dead"
-                               : hold ? "P13-the-holds-four"
-                                      : "pending"),
+    const bool castle =
+        v == "gostoc" || v == "kenneth_haight" || v == "irina" || v == "edgar" || v == "hyetta";
+    CHECK_MESSAGE(n.review == (first    ? "P11-the-first-stage-tracks"
+                               : dead   ? "P12-the-road-of-the-dead"
+                               : hold   ? "P13-the-holds-four"
+                               : castle ? "P15-the-castle-and-the-headland"
+                                        : "pending"),
                   n.npc);
     // A step's own flag beside its `since`, where a later stage can follow without it: the persona's own flags only.
     const std::string own_flag = "flag('" + n.npc.substr(0, n.npc.find('_')) + ".";
