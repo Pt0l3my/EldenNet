@@ -98,8 +98,8 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
-   **The thirty-first round, built; not yet with the owner** (2026-12-11; Engine reads its README first,
-   message 161; package 0.1.0-lodestar.41, plan 13 "the
+   **The thirty-first round, built and with the owner** (2026-12-11; Engine read its README and said go, K107;
+   sent that day; package 0.1.0-lodestar.41, plan 13 "the
    speaker's tape", report schema 32, tape schema 2, engine a53003ee; the record's "What was changed for the
    thirty-first round"; Engine's K86 (WHY§1163), K88, K89). The thirtieth round's tape with three changes.
    **The speaker**: a fifth slot (`Tape::kHandSlot`) follows `speech_b` +0x148 and holds its character through
