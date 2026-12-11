@@ -921,6 +921,19 @@ std::vector<std::pair<std::string, bool>> Core::present() const {
   return out;
 }
 
+std::optional<Core::Framing> Core::framing(std::string_view persona) const {
+  if (!last_ || !content_loaded_ || state_.phase != Phase::InWorld || !last_->camera || persona.empty()) {
+    return std::nullopt;
+  }
+  for (const proto::Chr& c : last_->chars) {
+    const auto bound = directory_.index().resolve(c);
+    if (!bound || bound->persona >= directory_.size() || directory_.persona(bound->persona).id != persona) continue;
+    if (!std::isfinite(c.pos[0]) || !std::isfinite(c.pos[1]) || !std::isfinite(c.pos[2])) return std::nullopt;
+    return Framing{c.pos, *last_->camera};
+  }
+  return std::nullopt;
+}
+
 bool Core::can_forget(std::uint16_t journey) const noexcept {
   return store_.mode() == StorePath::Mode::Open && store_.journey() == journey &&
          conversation_.state() == proto::ConvState::Closed;

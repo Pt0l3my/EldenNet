@@ -224,6 +224,19 @@ struct Clock {
   friend constexpr bool operator==(const Clock&, const Clock&) = default;
 };
 
+// The camera as the Camera group read it at this snapshot, only a reading that passed ARCH §6.7's checks (WHY§960):
+// its transform, rows of row vectors (rows 0 to 2 its right, up and forward axes in the world, row 3 its place), the
+// picture's whole vertical angle in radians (WHY§1159) and the view's own aspect. The render feed carries the same
+// reading (ARCH §7.4); the snapshot's lets the journey's pictures frame a character at the snapshot that saw the moment,
+// with no character tracked (S14.3.e).
+struct CameraView {
+  std::array<float, 16> view{};
+  float fov_rad = 0;
+  float aspect = 0;
+
+  friend constexpr bool operator==(const CameraView&, const CameraView&) = default;
+};
+
 struct BossBar {
   ChrHandle handle;
   std::int32_t name_id = 0;
@@ -316,6 +329,7 @@ struct WorldSnapshot {
   std::optional<Player> player;  // empty when main_player is null
   std::optional<Place> place;
   std::optional<Clock> clock;
+  std::optional<CameraView> camera;  // empty unless the Camera group read and passed its checks this snapshot
   Boss boss;
   FixedVector<Chr, kMaxSnapshotChars> chars;            // nearest first
   std::optional<FlagFrame> flags;                       // every 4th snapshot
@@ -394,6 +408,8 @@ void to_json(nlohmann::json& j, const Place& v);
 void from_json(const nlohmann::json& j, Place& v);
 void to_json(nlohmann::json& j, const Clock& v);
 void from_json(const nlohmann::json& j, Clock& v);
+void to_json(nlohmann::json& j, const CameraView& v);
+void from_json(const nlohmann::json& j, CameraView& v);
 void to_json(nlohmann::json& j, const BossBar& v);
 void from_json(const nlohmann::json& j, BossBar& v);
 void to_json(nlohmann::json& j, const Boss& v);

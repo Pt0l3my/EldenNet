@@ -2,6 +2,7 @@
 #include "fake_grace.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
@@ -828,12 +829,24 @@ GraceUiStatus capture(GraceUiConsumer me, const GraceUiCaptureRequest* request, 
       (request->flags & ~GRACEUI_CAPTURE_CROP) != 0 || !picture_key(request->key, request->key_length)) {
     return GRACEUI_REFUSED;
   }
-  if ((request->flags & GRACEUI_CAPTURE_CROP) != 0) return GRACEUI_REFUSED;  // EldenNet takes the whole frame
+  std::optional<std::array<float, 4>> crop;
+  if ((request->flags & GRACEUI_CAPTURE_CROP) != 0) {
+    // GraceUI's rule (grace-pictures' valid_crop): finite, a sixteenth each way at least, inside the frame within 0.001.
+    crop = std::array<float, 4>{request->crop_x, request->crop_y, request->crop_w, request->crop_h};
+    for (const float v : *crop) {
+      if (!std::isfinite(v)) return GRACEUI_REFUSED;
+    }
+    if (request->crop_x < 0 || request->crop_y < 0 || request->crop_w < 1.0f / 16 || request->crop_h < 1.0f / 16 ||
+        request->crop_x + request->crop_w > 1.001f || request->crop_y + request->crop_h > 1.001f) {
+      return GRACEUI_REFUSED;
+    }
+  }
   if (g.capture_answer != GRACEUI_OK) return g.capture_answer;
   if (g.captures_waiting >= 3) return GRACEUI_BUSY;
   ++g.captures_waiting;
   *ticket = g.next_ticket++;
   g.captures.emplace_back(std::string(request->key, request->key_length), *ticket);
+  g.crops.push_back(crop);
   return GRACEUI_OK;
 }
 

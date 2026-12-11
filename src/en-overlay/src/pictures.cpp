@@ -2,11 +2,37 @@
 #include "en/overlay/pictures.hpp"
 
 #include <algorithm>
+#include <cmath>
 
+#include "en/overlay/barks.hpp"
 #include "en/overlay/memory.hpp"
 #include "graceui.h"
 
 namespace en::overlay {
+
+std::optional<Crop> crop_of(const proto::CameraView& camera, const std::array<float, 3>& feet, float aspect) noexcept {
+  const std::array<float, 3> head{feet[0], feet[1] + kCropStandM, feet[2]};  // y up, as the labels' anchor
+  const barks::Projection low = barks::project(camera.view, camera.fov_rad, feet, aspect);
+  const barks::Projection high = barks::project(camera.view, camera.fov_rad, head, aspect);
+  if (low.behind || high.behind) return std::nullopt;
+  const float mid_x = (low.ndc_x + high.ndc_x) / 2.0f;
+  const float mid_y = (low.ndc_y + high.ndc_y) / 2.0f;
+  if (!std::isfinite(mid_x) || !std::isfinite(mid_y) || std::fabs(mid_x) > 1.0f || std::fabs(mid_y) > 1.0f) {
+    return std::nullopt;
+  }
+  // Ndc to the frame's fractions: x from the left, y from the top; the figure's height as a fraction of the frame's.
+  const float figure = std::fabs(high.ndc_y - low.ndc_y) / 2.0f;
+  const float side = std::max(figure / kCropFill, kCropMinSide);
+  if (!std::isfinite(side) || side >= 1.0f) return std::nullopt;
+  const float cx = (mid_x + 1.0f) / 2.0f;
+  const float cy = (1.0f - mid_y) / 2.0f;
+  Crop c;
+  c.w = side;
+  c.h = side;
+  c.x = std::clamp(cx - side / 2.0f, 0.0f, 1.0f - side);
+  c.y = std::clamp(cy - side / 2.0f, 0.0f, 1.0f - side);
+  return c;
+}
 
 void Pictures::set_limit(std::uint32_t limit) noexcept { limit_ = std::clamp(limit, kMinLimit, kMaxLimit); }
 
@@ -50,7 +76,7 @@ std::optional<Pictures::Ask> Pictures::want(const proto::StoredEvent& ev, std::u
   for (const auto& [ticket, ask] : waiting_) {
     if (ask.event == ev.id && ask.journey == ev.journey) return std::nullopt;  // asked already
   }
-  return Ask{ev.journey, ev.id, key(ev.journey, ev.id), std::move(once)};
+  return Ask{ev.journey, ev.id, key(ev.journey, ev.id), std::move(once), m->persona};
 }
 
 void Pictures::tried(const Ask& ask) {

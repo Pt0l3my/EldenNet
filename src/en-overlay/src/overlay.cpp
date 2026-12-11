@@ -534,12 +534,19 @@ void Overlay::fault() noexcept {
 
 bool Overlay::pictures() const noexcept { return caps_pictures_ && !lost_; }
 
-GraceUiStatus Overlay::capture(std::string_view key, std::uint64_t& ticket) noexcept {
+GraceUiStatus Overlay::capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket) noexcept {
   ticket = 0;
   if (!pictures()) return GRACEUI_NOT_YET;
   GraceUiCaptureRequest request{};
   request.size = sizeof request;
-  request.flags = 0;  // the whole frame: the engine has no NPC's box on the screen yet (WHY§1129)
+  request.flags = 0;  // the whole frame, unless a crop frames the moment's character (WHY§1164)
+  if (crop) {
+    request.flags = GRACEUI_CAPTURE_CROP;
+    request.crop_x = crop->x;
+    request.crop_y = crop->y;
+    request.crop_w = crop->w;
+    request.crop_h = crop->h;
+  }
   request.key = key.data();
   request.key_length = key.size();
   return api_.table()->capture(me_, &request, &ticket);

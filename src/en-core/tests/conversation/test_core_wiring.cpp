@@ -3,6 +3,7 @@
 // and C4: a session whose gate never opens sends nothing, whatever the player does. All data is invented.
 #include <doctest.h>
 
+#include <array>
 #include <string>
 #include <vector>
 
@@ -111,6 +112,38 @@ TEST_CASE("a whole session: boot, the world, the talk key, a line, a reply shown
   CHECK(o.ended == EndReason::Travel);
   CHECK(s.core.log().events().back().kind == Commit::Kind::Ended);
   CHECK(s.core.log().events().back().reason == EndReason::Travel);
+}
+
+TEST_CASE("the pictures' framing: a persona's feet and the newest snapshot's camera; none without either") {
+  Session s;
+  CHECK(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  CHECK_FALSE(s.core.framing("lantern_keeper"));  // outside a world
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  REQUIRE(s.core.state().phase == Phase::InWorld);
+  CHECK_FALSE(s.core.framing("lantern_keeper"));  // the snapshots carry no camera
+  proto::CameraView camera;
+  camera.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 3, 4, 1};
+  camera.fov_rad = 0.9f;
+  s.t += 250;
+  proto::WorldSnapshot w = with_keeper(test::world(s.t));
+  w.chars[0].pos = {3.0f, 1.0f, -7.5f};
+  w.camera = camera;
+  (void)s.feed(in(w));
+  const auto f = s.core.framing("lantern_keeper");
+  REQUIRE(f);
+  CHECK(f->feet == std::array<float, 3>{3.0f, 1.0f, -7.5f});
+  CHECK(f->camera == camera);
+  CHECK_FALSE(s.core.framing("wren"));  // no such persona here
+  CHECK_FALSE(s.core.framing(""));
+  // Its character gone from the newest snapshot: none.
+  s.t += 250;
+  proto::WorldSnapshot gone = test::world(s.t);
+  gone.camera = camera;
+  (void)s.feed(in(gone));
+  CHECK_FALSE(s.core.framing("lantern_keeper"));
 }
 
 TEST_CASE("in the game's realm the test persona never resolves, so the talk key opens nothing") {

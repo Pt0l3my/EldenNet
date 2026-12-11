@@ -29,9 +29,11 @@
 // command's ranges and indices, clip rectangles inside the panel, known texture ids, the atlas's generation, the
 // command stride). graceui-sys has no C mock; this is what stands in for one. One fake at a time (the table's functions
 // are plain C pointers).
+#include <array>
 #include <cstdint>
 #include <deque>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -156,9 +158,11 @@ struct Grace {
   std::deque<std::string> frames;  // the protocol events' frames, in the order of their events
   std::uint64_t next_reply = 100;
   // The pictures (ABI 1.17, D369; with the "pictures" cap, which it does not grant by default): each capture taken
-  // (its key and ticket, a crop refused), each forget's prefix, and capture's answer when not ok. Three of the mod's
-  // captures wait at most, until their end is polled: busy past them.
+  // (its key and ticket, and its crop: x, y, w, h, or none for the whole frame; a crop outside GraceUI's rule refused),
+  // each forget's prefix, and capture's answer when not ok. Three of the mod's captures wait at most, until their end
+  // is polled: busy past them.
   std::vector<std::pair<std::string, std::uint64_t>> captures;
+  std::vector<std::optional<std::array<float, 4>>> crops;
   std::vector<std::string> forgotten;
   GraceUiStatus capture_answer = GRACEUI_OK;
   std::uint32_t captures_waiting = 0;

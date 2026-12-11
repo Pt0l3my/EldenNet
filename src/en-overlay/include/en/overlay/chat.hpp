@@ -143,6 +143,8 @@ class Surfaces {
   [[nodiscard]] bool plain_text_now() const noexcept { return plain_now_; }
   [[nodiscard]] std::uint32_t plain_text_changes() const noexcept { return plain_changes_; }
   [[nodiscard]] bool holding() const noexcept { return holding_; }
+  // The display as GraceUI last gave it (the back buffer's size), for the pictures' crop; not known until it has.
+  [[nodiscard]] const surfaces::Display& display() const noexcept { return display_; }
   // The rollback choice's panel (MEM §9.1, O144): whether it holds input now, and the focused answer.
   [[nodiscard]] bool choice_holding() const noexcept { return choice_holding_; }
   [[nodiscard]] std::size_t choice_focus() const noexcept { return choice_focus_; }

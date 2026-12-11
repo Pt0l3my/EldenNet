@@ -329,6 +329,14 @@ class Core {
   // The personas perceived in the newest snapshot (SP7), alive, by profile id: Home's Nearby and Playthrough's "Here
   // now"; and whether a perceived one lies dead (never "Here now"; Fell itself is the store's, a seen death, SP7).
   [[nodiscard]] std::vector<std::pair<std::string, bool>> present() const;
+  // What a crop of the journey's pictures frames a persona by (S14.3.e; WHY§1164): its position in the newest snapshot
+  // (the nearest character bound to it, at its feet) and that snapshot's camera; none outside a world, before the
+  // content, without the camera, or with no character of it there.
+  struct Framing {
+    std::array<float, 3> feet{};
+    proto::CameraView camera;
+  };
+  [[nodiscard]] std::optional<Framing> framing(std::string_view persona) const;
   // How many forgets the core has sent the store (the shell reads the pages' data again after each).
   [[nodiscard]] std::uint64_t forgets() const noexcept { return forgets_; }
   // Whether a memory job is in flight (its input asked for, or its request out).

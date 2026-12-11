@@ -3,6 +3,8 @@
 // a capture's end, and a journey's forget. Every persona and number here is invented.
 #include <doctest.h>
 
+#include <array>
+#include <cmath>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -10,10 +12,25 @@
 #include "en/overlay/pictures.hpp"
 #include "graceui.h"
 
+using en::overlay::Crop;
+using en::overlay::crop_of;
 using en::overlay::Pictures;
 namespace pr = en::proto;
 
 namespace {
+
+// A camera at `at`, turned `yaw` about the vertical (0: looking along +z), level, with tan(fov / 2) = 0.5: rows 0 to 2
+// its right, up and forward axes, row 3 its place (barks.hpp's reading).
+pr::CameraView camera(std::array<float, 3> at, float yaw = 0.0f) {
+  pr::CameraView c;
+  const float s = std::sin(yaw), k = std::cos(yaw);
+  c.view = {k, 0, -s, 0, 0, 1, 0, 0, s, 0, k, 0, at[0], at[1], at[2], 1};
+  c.fov_rad = 2.0f * std::atan(0.5f);
+  c.aspect = 1.0f;  // not read: the display's aspect is given
+  return c;
+}
+constexpr float kWide = 16.0f / 9.0f;
+const std::array<float, 3> kEye{0.0f, 1.6f, 0.0f};
 
 pr::StoredEvent event(pr::EventId id, std::string kind, std::string subject, std::string payload, bool seen = false,
                       std::uint16_t journey = 1, pr::Pt pt = 60000) {
@@ -43,9 +60,12 @@ TEST_CASE("pictures: the moments the Journey draws ask a capture, keyed by journ
   CHECK(t->journey == 1);
   CHECK(t->event == 41);
   CHECK(t->key == "j1.s41");
+  CHECK(t->persona == "ferry_warden");  // whom the crop frames
   CHECK(p.want(event(42, "FoughtBeside", "persona:ferry_warden", R"({"boss":900})"), 60000));
   CHECK(p.want(event(43, "PersonaDied", "persona:ferry_warden", R"({"by_player":false})", true), 60000));
-  CHECK(p.want(event(44, "BossFightEnded", "", R"({"bars":[900],"outcome":"Victory"})", true), 60000));
+  const auto felled = p.want(event(44, "BossFightEnded", "", R"({"bars":[900],"outcome":"Victory"})", true), 60000);
+  REQUIRE(felled);
+  CHECK(felled->persona.empty());  // a great foe felled: the whole frame
   // A death or a foe felled the Tarnished did not perceive (SP7), a loss, and anything the Journey does not draw.
   CHECK_FALSE(p.want(event(45, "PersonaDied", "persona:ferry_warden", R"({"by_player":false})", false), 60000));
   CHECK_FALSE(p.want(event(46, "BossFightEnded", "", R"({"bars":[900],"outcome":"Death"})", true), 60000));
@@ -184,4 +204,55 @@ TEST_CASE("pictures: a journey's forget drops its captures waiting and starts it
   CHECK(p.want(talk(43, 1), 60000));  // the journey goes on: its later moments are captured again
   p.reset();
   CHECK(p.waiting() == 0);
+}
+
+// ---- The crop (S14.3.e; WHY§1137, WHY§1159, WHY§1164) ----
+
+TEST_CASE("pictures' crop: a figure ahead fills six tenths of a crop in the frame's shape, centred on it") {
+  // 10 m ahead, the eye 1.6 m up: feet at ndc y -0.32, head (2 m) at 0.08; the figure 0.2 of the frame's height.
+  const std::optional<Crop> c = crop_of(camera(kEye), {0.0f, 0.0f, 10.0f}, kWide);
+  REQUIRE(c);
+  CHECK(c->w == doctest::Approx(0.2f / 0.6f));
+  CHECK(c->h == c->w);  // the frame's own shape: its thumbnail's square middle is the figure
+  CHECK(c->x == doctest::Approx(0.5f - c->w / 2));
+  CHECK(c->y == doctest::Approx(0.56f - c->w / 2));  // the box's middle 0.12 below the centre in ndc
+  // A turned camera reads its rows as right, up and forward: the same figure, ahead along +x, frames the same.
+  const std::optional<Crop> turned = crop_of(camera(kEye, 3.14159265f / 2.0f), {10.0f, 0.0f, 0.0f}, kWide);
+  REQUIRE(turned);
+  CHECK(turned->x == doctest::Approx(c->x));
+  CHECK(turned->y == doctest::Approx(c->y));
+  CHECK(turned->w == doctest::Approx(c->w));
+}
+
+TEST_CASE("pictures' crop: far, a quarter of the frame at least; near, the whole frame") {
+  const std::optional<Crop> far = crop_of(camera(kEye), {0.0f, 0.0f, 40.0f}, kWide);
+  REQUIRE(far);
+  CHECK(far->w == en::overlay::kCropMinSide);
+  CHECK(far->h == en::overlay::kCropMinSide);
+  CHECK(far->x == doctest::Approx(0.375f));
+  CHECK(far->y == doctest::Approx(0.515f - 0.125f));
+  CHECK_FALSE(crop_of(camera(kEye), {0.0f, 0.0f, 3.0f}, kWide));  // a crop as large as the frame
+}
+
+TEST_CASE("pictures' crop: moved inside the frame at its edge, never shrunk; none off the screen or behind") {
+  // 8 m right of 10 m ahead: ndc x 0.9, so the box's middle lies 0.95 across; the crop is moved in to end at the edge.
+  const std::optional<Crop> edge = crop_of(camera(kEye), {8.0f, 0.0f, 10.0f}, kWide);
+  REQUIRE(edge);
+  CHECK(edge->w == doctest::Approx(0.2f / 0.6f));
+  CHECK(edge->x + edge->w == doctest::Approx(1.0f));
+  CHECK(edge->x + edge->w <= 1.001f);  // GraceUI's leeway
+  CHECK(edge->x >= 0.0f);
+  CHECK(edge->y >= 0.0f);
+  CHECK_FALSE(crop_of(camera(kEye), {30.0f, 0.0f, 10.0f}, kWide));   // its middle off the screen
+  CHECK_FALSE(crop_of(camera(kEye), {0.0f, 0.0f, -10.0f}, kWide));   // behind the camera
+  CHECK_FALSE(crop_of(camera(kEye), {0.0f, 0.0f, 0.05f}, kWide));    // the feet at the lens
+}
+
+TEST_CASE("pictures' crop: no aspect, a position or a camera that is not finite: the whole frame") {
+  CHECK_FALSE(crop_of(camera(kEye), {0.0f, 0.0f, 10.0f}, 0.0f));
+  CHECK_FALSE(crop_of(camera(kEye), {std::nanf(""), 0.0f, 10.0f}, kWide));
+  pr::CameraView bad = camera(kEye);
+  bad.fov_rad = std::nanf("");
+  CHECK_FALSE(crop_of(bad, {0.0f, 0.0f, 10.0f}, kWide));
+  CHECK_FALSE(crop_of(pr::CameraView{}, {0.0f, 0.0f, 10.0f}, kWide));  // no field of view
 }

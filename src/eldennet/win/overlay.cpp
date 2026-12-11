@@ -762,10 +762,20 @@ void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en
           });
       if (!ask) continue;
       s.pictures.tried(*ask);
+      // The moment's character framed (WHY§1164): its position and the camera at the core's newest snapshot, at the
+      // display's aspect (the camera's own is not confirmed); the whole frame without any of them, or for a great foe.
+      std::optional<en::overlay::Crop> crop;
+      if (const auto f = core.framing(ask->persona)) {
+        const en::overlay::Surfaces* sf = o->surfaces();
+        if (sf != nullptr && sf->display().known()) {
+          crop = en::overlay::crop_of(f->camera, f->feet, sf->display().width / sf->display().height);
+        }
+      }
       std::uint64_t ticket = 0;
-      const GraceUiStatus st = o->capture(ask->key, ticket);
+      const GraceUiStatus st = o->capture(ask->key, crop, ticket);
       if (st == GRACEUI_OK) {
         s.pictures.asked(*ask, ticket);
+        log(Line("pictures").word("capture", "asked").flag("crop", crop.has_value()));
       } else if (st != GRACEUI_BUSY && st < 32 && (link->capture_told & (1u << st)) == 0) {
         // Dropped, never asked again (GR31a); a refusal or another answer logged once a session. Busy is GraceUI's
         // three waiting, met by a burst of moments: expected, and not logged.

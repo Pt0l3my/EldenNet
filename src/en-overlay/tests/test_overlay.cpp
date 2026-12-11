@@ -904,7 +904,7 @@ TEST_CASE("overlay: pictures only where GraceUI offers them; a capture's end in 
   REQUIRE(a != nullptr);
   CHECK_FALSE(a->pictures());
   std::uint64_t ticket = 7;
-  CHECK(a->capture("j1.s41", ticket) == GRACEUI_NOT_YET);
+  CHECK(a->capture("j1.s41", std::nullopt, ticket) == GRACEUI_NOT_YET);
   CHECK(ticket == 0);
   CHECK(a->forget_pictures("j1.") == GRACEUI_NOT_YET);
   CHECK(none.captures.empty());
@@ -914,17 +914,24 @@ TEST_CASE("overlay: pictures only where GraceUI offers them; a capture's end in 
   auto o = connect(g, options(false, true), r);
   REQUIRE(o != nullptr);
   REQUIRE(o->pictures());
-  REQUIRE(o->capture("j1.s41", ticket) == GRACEUI_OK);
+  REQUIRE(o->capture("j1.s41", std::nullopt, ticket) == GRACEUI_OK);
   CHECK(ticket == 1);
   REQUIRE(g.captures.size() == 1);
   CHECK(g.captures[0].first == "j1.s41");
   std::uint64_t t2 = 0;
   std::uint64_t t3 = 0;
   std::uint64_t t4 = 0;
-  CHECK(o->capture("j1.s42", t2) == GRACEUI_OK);
-  CHECK(o->capture("j1.s43", t3) == GRACEUI_OK);
-  CHECK(o->capture("j1.s44", t4) == GRACEUI_BUSY);  // three wait already: dropped by the caller, never retried
-  CHECK(o->capture("J1.S45", t4) == GRACEUI_REFUSED);
+  CHECK(g.crops[0] == std::nullopt);  // the whole frame
+  // A crop (pictures.hpp's crop_of) goes as GraceUI's crop, flagged; the fake holds it to GraceUI's rule.
+  CHECK(o->capture("j1.s42", en::overlay::Crop{0.25f, 0.4f, 0.5f, 0.5f}, t2) == GRACEUI_OK);
+  REQUIRE(g.crops.size() == 2);
+  REQUIRE(g.crops[1].has_value());
+  CHECK(*g.crops[1] == std::array<float, 4>{0.25f, 0.4f, 0.5f, 0.5f});
+  CHECK(o->capture("j1.s47", en::overlay::Crop{0.75f, 0.0f, 0.5f, 0.5f}, t3) == GRACEUI_REFUSED);  // past the edge
+  CHECK(o->capture("j1.s43", std::nullopt, t3) == GRACEUI_OK);
+  // Three wait already: dropped by the caller, never retried.
+  CHECK(o->capture("j1.s44", std::nullopt, t4) == GRACEUI_BUSY);
+  CHECK(o->capture("J1.S45", std::nullopt, t4) == GRACEUI_REFUSED);
   g.press("mark");
   g.captured(1, GRACEUI_CAPTURE_OK, 512, 288);
   g.captured(t2, GRACEUI_CAPTURE_OFF);
@@ -938,7 +945,7 @@ TEST_CASE("overlay: pictures only where GraceUI offers them; a capture's end in 
   CHECK(s.captured[1].ticket == t2);
   CHECK(s.captured[1].status == GRACEUI_CAPTURE_OFF);
   CHECK(g.events.empty());
-  CHECK(o->capture("j1.s44", t4) == GRACEUI_OK);  // told, their places free
+  CHECK(o->capture("j1.s44", std::nullopt, t4) == GRACEUI_OK);  // told, their places free
   CHECK(o->forget_pictures("j1.") == GRACEUI_OK);
   REQUIRE(g.forgotten.size() == 1);
   CHECK(g.forgotten[0] == "j1.");
@@ -947,7 +954,7 @@ TEST_CASE("overlay: pictures only where GraceUI offers them; a capture's end in 
   g.poll_status = GRACEUI_NOT_CONNECTED;
   CHECK(o->step(status()).lost);
   CHECK_FALSE(o->pictures());
-  CHECK(o->capture("j1.s46", t4) == GRACEUI_NOT_YET);
+  CHECK(o->capture("j1.s46", std::nullopt, t4) == GRACEUI_NOT_YET);
 }
 
 TEST_CASE("overlay: no pictures for a connection that never polls (notices only)") {
