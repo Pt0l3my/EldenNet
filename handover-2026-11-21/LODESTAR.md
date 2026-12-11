@@ -98,6 +98,25 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The thirtieth round, reviewed** (2026-12-11; the record's "The thirtieth round in game"). Fifteen marks of
+   fifteen, 357 s, no fault of the reader; the game ended with 0xC0000374 after its window had gone, the second
+   round running, both with a tape, not explained. The tape: 3.9 MiB, 2,338 looks, `tape.py check` passes. **The
+   asking is the slow half in the game**: 1.17 ms a question to Windows about a page against microseconds a
+   copy (the reverse of Wine), so the tape made 8 to 9 looks a second, not thirty. **Found**: `speech_a` +0x2C
+   holds a number while a talk is offered and all ones when not; `speech_b` +0x148 points at the character it
+   is offered with (the two NPCs' own objects, eight changes of eight). A talk begins when the prompt goes and
+   the player does not walk on, and ends with the menus' closing sign (+0x10, +0x18, +0x20, +0x394), subtitles
+   on or off, four talks of four. `speech_d` +0xEC4, +0xF08, +0xF18 step with each line of voice (and three
+   times outside a talk): the store of streamed sound, a lead. Part 16 +0x168 is up while moving or talking, no
+   more. No single field marks a talk alone. **The field of view (K74) is answered**: `fov` is the whole vertical
+   angle in radians; the edge presses agree within the smith's width. **The spirits (K27)**: the stretch's
+   counts change with the reader's reading; the handles are not in what the tape followed, the spirits never in
+   the near list; one handle lay in the object of the unnamed static 0x3D71208 at +0x528, a lead. **Our fault**:
+   the near list's distance reads −1 for the character at hand, the seating rule took that for none, and the
+   NPC spoken to had no slot in any talk. **The next tape** (to Engine, then the owner): the page's answer kept
+   for a short while; the prompt's character seated first and held through the talk; the summon list a step
+   further; that static at every look; the body left by a quest (K73, K76); and a look at the exit code. The
+   upload (`up30`) and `r30/offline/out` stay in scratch until the next round is built, then go (O111).
    **The thirtieth round, built and with the owner** (2026-12-07; package 0.1.0-lodestar.40, plan 12 "the
    narrow tape", report schema 31, tape schema 2, engine 920c981b; the record's "What was changed for the
    thirtieth round"; Engine's K81 to K84, WHY§1146, WHY§1153 to WHY§1155). No voice plan beside
