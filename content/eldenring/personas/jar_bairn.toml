@@ -125,6 +125,7 @@ id = "asleep"
 when = "flag('jar_bairn.asleep')"    # no lead yet (id 0; tracks.md §16): from the first talk to the great jar met
 state = "asleep"                    # no line and no step (§16, Later): the child sleeps
 chat = "refuse"
+road = "You are asleep in the hidden village of jars."  # ours, for the memory keeper and the lived journey (P23 3b)
 where = "asleep in the hidden village of jars"
 
 [[stages]]

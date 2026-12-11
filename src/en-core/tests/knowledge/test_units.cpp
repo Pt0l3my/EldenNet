@@ -413,9 +413,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // track.
   // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13, the third
   // batch (the castle and the headland's four, and the blind traveller) on P15, and the fourth (the academy's two) on
-  // P16, and the fifth (the Manor's three) on P17. The sixth (the lake's cook and the rot country's two), the seventh
-  // (the smith, the reader and the jars' child) and the eighth (the royal house's smith and the hunter) wait for
-  // theirs.
+  // P16, the fifth (the Manor's three) on P17, and the sixth (the lake's cook and the rot country's two) on P23. The
+  // seventh (the smith, the reader and the jars' child) and the eighth (the royal house's smith and the hunter) wait
+  // for theirs.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
                           "thops", "rya", "diallos", "bernahl", "boggart", "gowry", "millicent", "hewg", "enia",
@@ -429,12 +429,14 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
         v == "gostoc" || v == "kenneth_haight" || v == "irina" || v == "edgar" || v == "hyetta";
     const bool academy = v == "sellen" || v == "thops";
     const bool manor = v == "rya" || v == "diallos" || v == "bernahl";
+    const bool rot = v == "boggart" || v == "gowry" || v == "millicent";
     CHECK_MESSAGE(n.review == (first     ? "P11-the-first-stage-tracks"
                                : dead    ? "P12-the-road-of-the-dead"
                                : hold    ? "P13-the-holds-four"
                                : castle  ? "P15-the-castle-and-the-headland"
                                : academy ? "P16-the-academys-people"
                                : manor   ? "P17-the-manors-people"
+                               : rot     ? "P23-the-fifteenth-batch"
                                          : "pending"),
                   n.npc);
     // A step's own flag beside its `since`, where a later stage can follow without it: the persona's own flags only.

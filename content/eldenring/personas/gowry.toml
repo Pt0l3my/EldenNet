@@ -13,9 +13,9 @@ id = "gowry"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P9-the-next-eight-field-by-field read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage
-# against this track ahead of it, and P22-the-first-stage-and-the-first-meeting the first
-# stage against the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# against this track ahead of it, P22-the-first-stage-and-the-first-meeting the first stage against the first meeting,
+# and P23-the-fifteenth-batch the stage track (S14.1.c).
+review = "P23-the-fifteenth-batch"
 display_name_fallback = "Gowry"
 tags = { race = "human" }           # O193: by what is seen (what he is stays a reveal); no faction, now or later
 register = "formal"
@@ -134,7 +134,7 @@ journey = "With the girl gone north, he was back in his shack, teaching sorcery 
 [[stages]]
 id = "weeping"
 when = "flag('gowry.weeping')"       # no lead yet (id 0; tracks.md §15): the choice at the tree is open (F15)
-road = "You weep in your shack. You raised the girl and her sisters to bloom as Malenia once did, and want this Tarnished to join her sisters and kill her."
+road = "You weep in your shack. You raised the girl and her sisters to bloom in the rot, and want this Tarnished to join her sisters and kill her."
 where = "weeping in your shack"
 mood = "tearful, pleading"
 journey_title = "The sage's design"

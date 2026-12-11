@@ -120,6 +120,7 @@ id = "death_loosed"
 when = "world('capital_ashen')"
 chat = "refuse"                     # her last word is the game's own (tracks.md §16, Later): no line of hers holds
 journey_on = "seen"
+road = "The capital lies in ash, and death's shadow lies over the land. You have said your last to this Tarnished."  # ours (P23 3b)
 where = "in the changed hold"
 journey_title = "The reader's last word"
 journey = "After the Rune of Death was loosed, she said that death's shadow lay over the land, and that the Tarnished would still come to be Elden Lord."

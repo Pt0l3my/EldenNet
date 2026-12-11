@@ -24,7 +24,7 @@ address_forms = ["Tarnished", "stranger"]
 pronouns = "he"
 deflections = [
   "That is not for a stranger to ask.",
-  "My duty is my own affair.",
+  "My affairs are my own.",
   "Ask me something else, if you must ask.",
 ]
 subjects = ["the castle and his duty to it",

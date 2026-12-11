@@ -61,7 +61,7 @@ tics = [ { text = "Faith will see us through", max_per_conversation = 1 } ]
 # knowledge/npcs/corhyn.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Welcome, friend. Have you come to learn?", "Ah, a Tarnished. Be welcome.", "Good day to you, Tarnished."]
+greet  = ["Ah, friend. Have you come to learn?", "Ah, a Tarnished. Well met.", "Good day to you, Tarnished."]
 beckon = ["Friend, a moment?", "Tarnished, a word, if you would.", "A moment of your time, friend."]
 
 [awareness]                         # MEM §12.2

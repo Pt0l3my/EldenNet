@@ -12,9 +12,9 @@ id = "boggart"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P9-the-next-eight-field-by-field read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage
-# against this track ahead of it, and P22-the-first-stage-and-the-first-meeting the first
-# stage against the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# against this track ahead of it, P22-the-first-stage-and-the-first-meeting the first stage against the first meeting,
+# and P23-the-fifteenth-batch the stage track (S14.1.c).
+review = "P23-the-fifteenth-batch"
 display_name_fallback = "Boggart"
 tags = { race = "human" }           # O193: no faction
 register = "colloquial"
@@ -110,7 +110,8 @@ journey = "He had set up in the capital's outer moat, and warned the Tarnished o
 [[stages]]
 id = "dying"
 when = "flag('boggart.dying')"       # no lead yet (id 0; tracks.md §15): the man he feared let out
-chat = "refuse"                     # no line of its own yet (tracks.md §15): no talk, so no prompt without one
+chat = "refuse"                     # no talk; its road is for the memory keeper and the lived journey (P23)
+road = "You lie dying in the capital's outer moat."
 journey_on = "seen"
 where = "dying in the capital's outer moat"
 journey_title = "In the moat"
