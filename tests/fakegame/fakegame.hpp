@@ -805,6 +805,8 @@ class PhraseBookImp {  // MsgRepository's role
   void* tables = nullptr;     // 0x10: kPhraseTables pointers to PhraseTables
   std::int32_t count = 0;     // 0x18
   std::int32_t spare1 = 0;
+  std::uint8_t more[0x20]{};  // 0x20
+  void* talk_record = nullptr;  // 0x40, --talk-record: the record of the talk under way (world.cpp), from the first talk
 };
 
 }  // namespace FG

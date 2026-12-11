@@ -839,11 +839,15 @@ class PhaseScan {
 // kFastUs, a static's object once for all its fields; its slow ones every kSlowUs, the main player's object once.
 // A look is a few reads of a few hundred bytes: it is made at the start of the stepping thread's step, before
 // the round's longer passes, so that none of them keeps it waiting. Everything is allocated when it is made.
+// Every read is the guarded reader's, within its budget; nothing is read twice in a look.
 class FieldWatch {
  public:
   static constexpr std::size_t kMaxFields = 32, kEvents = 64, kValues = 8;
   static constexpr std::uint32_t kSpans = 16;
-  static constexpr std::uint32_t kStaticSpan = 0x100, kPlayerSpan = 0x800;
+  static constexpr std::uint32_t kStaticSpan = 0x200, kPlayerSpan = 0x800;
+  // A field behind one pointer of a static's object (the thirty-second round; Engine's K119, A): where the
+  // pointer stands in the static's object, and how far into the object behind it a field may lie.
+  static constexpr std::uint32_t kNoVia = 0xFFFF'FFFF, kViaSpan = 0x800;
   static constexpr std::uint64_t kFastUs = 100'000, kSlowUs = 1'000'000;
   enum : std::uint32_t { kStatic = 0, kPlayer = 1 };
 
@@ -851,11 +855,14 @@ class FieldWatch {
     std::uint32_t kind = kStatic;
     std::uint32_t id = 0;       // the catalogue's number, where the static has one
     std::uint32_t rva = 0;      // kStatic: the static
-    std::uint32_t offset = 0;   // of the 32-bit field, below kStaticSpan or kPlayerSpan
+    std::uint32_t offset = 0;   // of the 32-bit field, below kStaticSpan or kPlayerSpan (kViaSpan behind `via`)
     std::uint32_t bit = 32;     // one bit of it, or 32: the whole field
     bool fast = false;
     bool values = false;        // its values are told
     bool times = false;         // its changes' times are told
+    // kStatic: the field lies in the object behind the pointer at `via` in the static's object, one pointer only.
+    // A look in which that pointer is nothing or cannot be read gives the field no value, and is counted.
+    std::uint32_t via = kNoVia;
   };
   struct Options {
     const ByteSource* image = nullptr;

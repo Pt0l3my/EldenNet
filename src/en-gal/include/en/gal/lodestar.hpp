@@ -842,8 +842,25 @@ struct WorldAt {
   std::uint32_t max_hp = 0;
   std::uint32_t near_all = 0; // the near list's elements
 };
+// One character that stood within three metres of the main player in a span (the thirty-second round; Engine's
+// K119, B): which it is by the game's own numbers, and counts of the frames it stood there.
+struct WorldClose {
+  std::uint64_t handle = 0;      // its handle (0: the row is empty)
+  std::uint32_t entity = 0;      // its entity id (0: none)
+  std::uint32_t param = 0;       // its kind's number
+  std::uint32_t looks = 0;       // frames it stood within three metres
+  std::uint32_t dead = 0;        //   of them with its dead bit set
+  std::uint32_t on_screen = 0;   //   and with its on-screen bit set
+  std::uint32_t at_hand = 0;     //   and with a distance below zero: the game's own for the character at hand
+  std::uint32_t nearest_cm = 0;  // the least distance the near list gave for it (0xFFFFFFFF: none but at hand)
+};
 struct WorldRead {
   static constexpr std::size_t kSpans = 16;  // before the first mark, then after each of fifteen
+  static constexpr std::size_t kClose = 4;   // rows of `close_by` a span
+  // By span, kClose rows each: the first different characters seen within three metres in it, one by one; and
+  // the sightings of further ones that found no row.
+  std::vector<WorldClose> close_by;
+  std::vector<std::uint32_t> close_more_by;
   std::uint32_t lacks = 0;          // the parts the layout does not bind (ErBackend::WorldAlone's bits); 0: none
   std::uint64_t calls = 0;          // frames asked for
   std::uint64_t state_frames = 0;   // in which the game's state's object was there
@@ -1132,6 +1149,9 @@ struct FieldTold {
   std::vector<std::uint32_t> values;       // those values, where the round tells them
   std::vector<std::uint32_t> change_ms;    // when the first changes came, where the round tells it
   std::vector<std::uint32_t> change_to;    //   and to which value, where the values are told
+  // The field lies behind the pointer at `via` in the static's object (0xFFFFFFFF: in the static's object itself).
+  std::uint32_t via = 0xFFFF'FFFF;
+  std::uint32_t no_way = 0;                // looks in which that pointer was nothing or could not be read: no value
 };
 struct FieldsFound {
   std::uint32_t fast_passes = 0;

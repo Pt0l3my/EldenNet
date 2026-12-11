@@ -893,6 +893,37 @@ void FG::ClockTask::run(const FrameInfo* frame) {
                                            std::find(t.talk_mutes.begin(), t.talk_mutes.end(), talk_n) != t.talk_mutes.end());
         if (line && !(t.voice && muted)) kind |= 0x200;
         if (t.voice && talking) kind |= 0x800;
+        if (t.talk_record) {
+          // --talk-record: who speaks, which line and who spoke last, in a record behind the phrase book's word.
+          static char* record = nullptr;
+          static bool was_line = false, was_talking = false;
+          static std::uint32_t line_number = 7000;
+          static std::uint64_t speaker = ~std::uint64_t{0};
+          auto* book = static_cast<FG::PhraseBookImp*>(fg_get_phrases());
+          if (record == nullptr && talking && book != nullptr) {
+            record = static_cast<char*>(fakegame::alloc_block(0x500));
+            const std::uint64_t none = ~std::uint64_t{0};
+            std::memcpy(record + 0x4C0, &none, sizeof none);
+            std::memcpy(record + 0x4C8, &none, sizeof none);
+          }
+          if (record != nullptr && book != nullptr) {
+            book->talk_record = record;  // again after the statics have moved
+            std::size_t whom = talk_n % 2 == 1 ? 2 : 3;
+            if (talk_n != 0 && talk_n <= t.talk_who.size()) whom = t.talk_who[talk_n - 1] == 0 ? 2 : 3;
+            const std::uint64_t now_speaker = talking && w.npcs.size() > 3 ? w.npcs[whom]->a.handle : ~std::uint64_t{0};
+            if (talking) speaker = now_speaker;
+            std::memcpy(record + 0x4C0, &now_speaker, sizeof now_speaker);
+            if (was_talking && !talking) std::memcpy(record + 0x4C8, &speaker, sizeof speaker);
+            if (line && !was_line) {
+              ++line_number;
+              std::memcpy(record + 0x4D0, &line_number, sizeof line_number);
+            }
+            const float fade = talking ? 1.0f : 0.0f;
+            std::memcpy(record + 0x4E0, &fade, sizeof fade);
+          }
+          was_line = line;
+          was_talking = talking;
+        }
         if (auto* menu = static_cast<FG::MenuDeskImp*>(fg_get_menu())) {
           put(menu, 0x1C, kind);
           put(menu, 0x30, talking ? 4242 : 0);

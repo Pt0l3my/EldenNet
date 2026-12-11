@@ -964,6 +964,11 @@ constexpr auto kKeys = std::to_array<Key>({
     U("pos_frames"), U("list_frames"), U("near_most"), U("near_read"), U("near_chr"), U("near_distance"),
     U("near_rising"), AU("pos_frames_by"), AU("pos_moved_by"), AO("at_marks"), B("there"), B("loaded"), B("has_hp"),
     U("hp"), U("max_hp"), U("near"),
+    // The characters within three metres of the main player, one by one, by the marks passed (`mark`): the
+    // game's own numbers of each (its handle's two halves, its entity id, its kind's number) and counts of frames.
+    AO("close_by"), U("handle_word"), U("area_word"), U("entity_id"), U("kind_number"), U("close_looks"),
+    U("dead_looks"), U("on_screen_looks"), U("at_hand_looks"), U("nearest_cm"), B("has_distance"),
+    AU("close_more_by"),
     // A character's other fields through the layout: counts only.
     U("fields_bound"), U("fields_frames"), U("chr_self"), U("chr_object"), U("chr_handle"), U("chr_param"),
     U("chr_kin"), U("chr_entity"), U("chr_dead"), U("chr_on_screen"), U("handles_shared"), U("objects_most"),
@@ -1010,6 +1015,9 @@ constexpr auto kKeys = std::to_array<Key>({
     O("field_watch"), U("fast_passes"), U("slow_passes"), AU("mark_ms"), AO("watch_fields"), U("bit_of"), B("fast"),
     U("field_looks"), U("set_looks"), U("changed_looks"), U("rose_by_one"), AU("field_looks_by"), AU("set_by"),
     AU("changed_by"), U("values_seen"), AU("values_told"), AU("change_ms"), AU("change_to"),
+    // A watched field behind one pointer of its static's object (`via_word`: where that pointer stands), and the
+    // looks in which the pointer was nothing or could not be read.
+    U("no_way_looks"),
     // The search for the camera's matrix (in game): where a candidate lies, and counts of looks; no axis, no
     // position, no angle.
     O("camera_seek"), U("searches"), U("objects_copied"), U("seek_looks"), U("without_player"),
@@ -1079,7 +1087,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 32, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 33, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2069,6 +2077,28 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.end_object();
     }
     w.end_array();
+    if (!f.close_by.empty()) {
+      w.begin_array("close_by");
+      for (std::size_t i = 0; i < f.close_by.size(); ++i) {
+        const WorldClose& c = f.close_by[i];
+        if (c.handle == 0) continue;
+        w.begin_object();
+        w.number("mark", i / WorldRead::kClose);
+        w.number("handle_word", c.handle & 0xFFFF'FFFFu);
+        w.number("area_word", c.handle >> 32);
+        w.number("entity_id", c.entity);
+        w.number("kind_number", c.param);
+        w.number("close_looks", c.looks);
+        w.number("dead_looks", c.dead);
+        w.number("on_screen_looks", c.on_screen);
+        w.number("at_hand_looks", c.at_hand);
+        w.boolean("has_distance", c.nearest_cm != 0xFFFF'FFFFu);
+        w.number("nearest_cm", c.nearest_cm != 0xFFFF'FFFFu ? c.nearest_cm : 0);
+        w.end_object();
+      }
+      w.end_array();
+      numbers(w, "close_more_by", f.close_more_by);
+    }
     w.number("fields_bound", f.fields_bound);
     w.number("fields_frames", f.fields_frames);
     w.number("chr_self", f.chr_self);
@@ -2299,6 +2329,10 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       numbers(w, "values_told", t.values);
       numbers(w, "change_ms", t.change_ms);
       numbers(w, "change_to", t.change_to);
+      if (t.via != 0xFFFF'FFFFu) {
+        w.number("via_word", t.via);
+        w.number("no_way_looks", t.no_way);
+      }
       w.end_object();
     }
     w.end_array();

@@ -138,6 +138,11 @@ struct Options {
   // runs on to its last frame without one, as a game does that closes its window before it ends.
   bool prompt = false;
   std::vector<std::uint32_t> prompt_spans;
+  // The lines (the thirty-second round), with talk_spans, talk_who and talk_lines. talk_record: from the first
+  // talk's beginning the phrase book's word at 0x40 points to a record of 0x500 bytes: at 0x4C0 the handle of the
+  // character that speaks while a talk is held (all ones otherwise), at 0x4C8 the last speaker's once a talk has
+  // ended, at 0x4D0 a number that goes up by one with each line spoken, at 0x4E0 a fraction that fades.
+  bool talk_record = false;
   std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the

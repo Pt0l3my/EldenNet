@@ -43,6 +43,10 @@ inline constexpr std::uint32_t kVersion = 3;  // 2: probe_plan appended; 3: prob
 // begins and where it ends, the last two with the subtitles off; a spirit summoned and sent away at one spot).
 // 11: the tape (the voice's tasks again, the tester walking to each NPC and standing where the talk ended; the
 // round keeps a tape of what changed).
+// 12 and 13: the tape narrowed to the leads, then with the character at hand held through the talks. 14: the
+// lines (four talks, two with the subtitles off, and the spirits; the tape with the game's talk record in it and its
+// fields watched). 15: the body (a run of its own on another character: two short tasks, by a body the game left
+// and beside a living NPC; plan 14's reading).
 // The DLL takes a number it does not know for a refusal of the round, never for plan 0.
 inline constexpr std::uint32_t kPlanRounds = 0;
 inline constexpr std::uint32_t kPlanSurvey = 1;
@@ -58,7 +62,9 @@ inline constexpr std::uint32_t kPlanVoice = 10;
 inline constexpr std::uint32_t kPlanTape = 11;
 inline constexpr std::uint32_t kPlanNarrow = 12;
 inline constexpr std::uint32_t kPlanSpeaker = 13;
-inline constexpr std::uint32_t kPlanCount = 14;
+inline constexpr std::uint32_t kPlanLines = 14;
+inline constexpr std::uint32_t kPlanBody = 15;
+inline constexpr std::uint32_t kPlanCount = 16;
 // What the round says of a task that ended with a mark (Block::probe_gathered, the owner's wish of 2026-11-24: "a
 // per task feedback that what was needed did gather"): two bits a mark, the first mark's the lowest.
 inline constexpr std::uint32_t kGatherUntold = 0;  // the round has not said (or cannot tell)
