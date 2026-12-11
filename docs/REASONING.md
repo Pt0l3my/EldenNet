@@ -1193,6 +1193,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1168 | 2026-12-11 | Two more faults a second reading finds in stage lines | METHOD | `#lore` `#journey` `#review` |
 | 1169 | 2026-12-11 | A point a character's first check missed is settled on that character's own page | FACT | `#lore` `#wiki` |
 | 1170 | 2026-12-11 | The road of the dead's tracks, and the self-line cap that drops the newest line | DECIDED | `#tracks` `#knowledge` `#review` |
+| 1171 | 2026-12-11 | The hold's four tracks, and a `since` on an optional step that a world stage follows | DECIDED | `#tracks` `#knowledge` `#method` |
 
 ## Entries
 
@@ -16554,3 +16555,24 @@ WHY§1092
   counsel's own line names the witch), and Lore may shorten a line instead.
 - The hold's region has no sky, so its residents never hold the burning tree as fact (WHY§1167 found the same of the
   underground); §11's lines say the hold burns with it. Put to Lore with the batch.
+
+### 1171. The hold's four tracks, and a `since` on an optional step that a world stage follows
+
+`2026-12-11` · DECIDED · `#tracks` `#knowledge` `#method` · refs: S14.1.c, tracks.md §11 (docs/lore 0afc1a4), WHY§1170,
+K94
+
+- The second batch's second half gives the four of tracks.md §11 their stages, 13 aliases at `id = 0` and Lore's
+  lines: four new knowledge files at review `pending`, and the four persona files back at `pending`, each with a
+  comment naming the sheet that read its first meeting. Four of the master's stages open on conditions the engine
+  already reads (a rune count, a region reached and two world stages), and the warrior's return to the hold on the
+  castle's fall, so only those two unlock goldens move; every other step is at `id = 0`.
+- METHOD: `since('s')` holds at any later stage in file order, so a `since` line or tie of an optional step, followed
+  by a stage the world opens (the capital reached, the tree alight, the capital in ash), would hold on a path that never
+  took the step. Such a line or tie carries `&& flag('<step>')` too, as the merchant's kick did: the tuner's line and
+  tie, and the master's three ties to what he hid.
+- The cap, counted by hand (WHY§1170): at most 68 words open at any stage, the tuner's last. The master's lines are
+  `during` but the last, his conclusion; the warrior's restoring line stays to her last stage; the priest's are all
+  `during`.
+- Put to Lore with the batch (K95): the warrior's restored stage names no place and keeps the hold from the stage
+  before; her return reads the castle's fall alone, as the sorcerer's balcony does; and the hold's missing sky
+  (WHY§1170), which the master's own line contradicts at the tree's burning.

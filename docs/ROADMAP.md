@@ -3574,6 +3574,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     4aec86b7; WHY§1170): three tracks, ten aliases at `id = 0`, three new knowledge files. The selection drops the
     newest self line past 80 words, and a stage at `id = 0` meets no fixture, so the cap is counted by hand as each
     track lands. Next: §11, the Hold's four.
+    The rest of the second batch, the Hold's four (tracks.md §11), landed the same day (engine 4592c8e4; WHY§1171):
+    four tracks, 13 aliases at `id = 0`, four new knowledge files. A `since` line or tie on an optional step carries
+    the step's own flag where a world stage can follow it. Next: §12 to §18 in road order.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
