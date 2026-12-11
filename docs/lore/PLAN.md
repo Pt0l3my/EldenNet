@@ -1764,6 +1764,14 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   is fed, so his first stage should refuse talk; Tanith names her lord after the second hunt and never holds him
   dead. Six research notes carry a Later line.
 
-**Next:** the five mid-game profile drafts on sheet P27, when the Engine session's head with them lands; Tanith
-with her stage track; the prisoner's profile (who drafts it is asked of the Engine session); the main road's
-entries mapped to boss ids as play or research gives them. **Waiting on:** the Engine session.
+- **Sheet P27** (`reviews/`): the six mid-game profiles at their first stage, read at the Engine session's
+  8c18d178 against each one's page and against what the engine records them as knowing, with the second reader
+  (batches 23, 23b). Forty-three values change: Seluvis is a preceptor in sorcery who serves his lady, first met in
+  her tower; Latenna's first words are an accusation and the village was never hers; Albus denies everything
+  until he is sure; Jerren sends a comer off before the festival; Gurranq refuses talk until fed and is kept
+  from six library lines that tell his own deeds as hearsay; Tanith speaks of no lord and no hunts at the first
+  meeting. Three own lines (Latenna, Albus, Jerren).
+
+**Next:** P27 as applied; the six stage tracks from §29, with the fields read at every stage; the prisoner's
+note as fields for the Engine session to build and probe (K152: Lore's note, the Engine's file and probes); the
+main road's entries mapped to boss ids as play or research gives them. **Waiting on:** the Engine session.
