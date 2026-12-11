@@ -1540,3 +1540,25 @@ Notes on these lines.
   points turned on facts the earlier files did not hold; each was read from the character's own page
   (`primer/wiki/G-four-points.md`), which bore out six, corrected Seluvis's order of steps, and left two
   unheld: those clauses were cut (Tanith calling the house finished; Albus calling Latenna an archer).
+
+## 23. The royal house's servant, and the Hold's silent sellers (2026-12-11)
+
+From `primer/wiki/H-bosses-merchants.md`. The Engine session named these as next in road order after §22's eight.
+
+**Pidia.** One stage, the base: he is found in a storeroom of the royal manor in the lake country, reached by a
+hidden way over its roofs once the manor has been passed through. He has no road of his own and no later line:
+late in the witch's road he is found dead there, killed by the puppets he kept, with no one left to speak. No
+stage line is needed beyond his profile's own fields. A guess the wiki records, that he worked another's
+strings, is in no line. Level 1: he is behind the manor.
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| (base) | The puppets' keeper | He was found in a storeroom of the royal manor in the lake country, a stammering servant who said he was charged with the manor's puppets, and offered to sell the better things kept there. |
+| (dead) | Among the puppets | He lay dead in a storeroom of the royal manor in the lake country, among its puppets. |
+
+The row "(dead)" is a body found, held with the others of §20 for Lodestar's finding; it names the place again
+because a player may come on the body without having met him. Both lines second-read.
+
+**The Hold's silent sellers.** Two shrouded figures who never speak, never move and cannot be fought; they sell
+what is brought to them. With no talk there is no meeting, so they have no chain and no line for the player, and
+no stage line; their profile is seen fields only, the Engine session's.
