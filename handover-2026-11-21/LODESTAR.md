@@ -106,7 +106,11 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    handle at +0x4C0, who spoke last at +0x4C8, the line's number at +0x4D0 (it names the line: the same NPC
    saying the same had the same numbers), a fade at +0x4E0. Part 10 +0x28 names the player through each talk;
    the offer to talk held a third round; the spirits stood in `handle_a`'s table a second round; `close_by`
-   works. The owner's four answers are still to come. **The body's run changed shape** (the owner's idea,
+   works. The owner's answers: heard in every talk, no list open at a press, the spirits
+   followed and vanished on the way out, no stutter. Engine ruled (K155): layout rows as leads (sent in 173),
+   the next round with EldenNet's own reader on the talk record, the speaker's NPC param id beside each line
+   number and one talk with subtitles off; the devkit's check waits for its text read (S7.11.d). The round's
+   upload is deleted (O111). **The body's run changed shape** (the owner's idea,
    2026-12-11; Engine told in message 171): `body.cmd` twice with the package as it stands, once on a new
    character by the quest's NPC alive, once on the usual character by her body; compared by entity id and NPC
    param id. So two more uploads come, both plan 15; each tape's size is told apart. The owner is asked to keep
