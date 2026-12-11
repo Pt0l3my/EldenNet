@@ -1347,6 +1347,12 @@ Notes on these.
   after all (his own page holds what he says once the Hold is reached and once a Great Rune is held; §20 had
   them as showing nothing new), and D's first-meeting line no longer names the road by the village, since he
   may be met first in the Hold with nothing to tell the two apart. Rows in the table below; second-read.
+- **Later (2026-12-11, sheet P13): the same rule read through all of §20.** Five more lines leaned on an
+  earlier meeting at a stage where a first meeting can fall (Nepheli back at the Hold, Bernahl at the Manor, Iji
+  once the Tarnished serves his lady, Hewg in the changed hall, Gostoc at the new court): reworded, second-read,
+  rows below. What is lost for those who did meet them earlier is Iji's asking pardon and Hewg's not knowing the
+  Tarnished; neither is true on every path. The sheet also lists the steps that no meeting can reach, which
+  should stand as events (Patches' kick, Ranni's ring and draught, Sellen's stone, and Melina's scenes).
 - **Still owed** (alpha play): how many graces bring Melina's first coming (the page says only "a certain
   number"); what the needle changes for her; whether the asking at Iji's anvil can be read by a flag.
 
@@ -1361,6 +1367,11 @@ Lines for the player that change with these (they replace §20's rows of the sam
 | Varré | `roundtable` | To belong there | He praised the Tarnished for reaching the castle, spoke slightingly of those who sat at the Roundtable Hold, and said that to belong there they must win a Great Rune from the castle's lord and ask an audience of the Two Fingers. |
 | Varré | `after_rune` | Sent to the Fingers | He praised the Tarnished for winning a Great Rune, and sent them to the Roundtable Hold for an audience with the Two Fingers. |
 | D | `by_the_village` | The hunter of the dead | He named himself a hunter of the dead, sworn to the Golden Order, whose quarry was those who live in death. |
+| Nepheli | `hold_after_castle` | At the Hold | With the castle's lord dead she was met in the Roundtable Hold, a warrior. |
+| Bernahl | `at_manor` | The recusant | At the Volcano Manor he was one of its recusants, of long standing among them, and traded in the arts of battle. |
+| Iji | `in_service` | The counsellor | Once the Tarnished had entered his lady's service, the troll smith at his anvil named himself her war counsellor. |
+| Hewg | `forgetting` | His memory failing | With the capital in ash and the Roundtable Hold changed, its smith kept at his forge, his memory failing. |
+| Gostoc | `new_court` | The new court | He served in the hall of the storm castle's new lord, and sold things there. |
 | Iji | `wolf_gaoled` | Why the gaol | Asked why Blaidd was in the gaol, he said the Two Fingers had given Blaidd to his lady as a follower, and that what Blaidd himself wanted did not settle whom he served. |
 
 ## 22. Eight more characters, drafted ahead (2026-12-11)

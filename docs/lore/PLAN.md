@@ -1663,6 +1663,12 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   of them a fault of Lore's own found by reading the paths again: Rogier's sleep comes even when his road was not
   followed, so his line and its line for the player lose their thanks.
 
+- **Sheet P13** (`reviews/P13-the-holds-four.md`): the Hold's four (Roderika, Nepheli, Gideon, Corhyn). Three
+  changes. It also carries a rule the Engine session made plain that day: a character first met at a later
+  stage is shown that stage's line, so every such line must read true as a first meeting. All of `tracks.md`
+  §20 was read again for it: eight lines reworded or added across P12 and P13, and a list of steps that no
+  meeting can reach, to stand as events.
+
 **Next:** stage lines and lines for the player for the royal house's servant, and seen fields for the Hold's
 silent sellers; then the talking bosses, once it is settled with the Engine session what a boss's track and
 chain are. **Waiting on the Engine session:** batch 2 (the road of the dead), then the rest in order.
