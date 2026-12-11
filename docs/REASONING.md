@@ -1279,6 +1279,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1254 | 2026-12-11 | The lady of the manor's id is her world track's too: her persona waits until one of them changes | FACT | `#personas` `#stages` `#world` `#lore` |
 | 1255 | 2026-12-11 | The manor's world track takes the id "manor"; its lady's persona joins the five | DECIDED | `#personas` `#world` `#lore` |
 | 1256 | 2026-12-11 | The stage tracks of S14.1.c are all built and reviewed: 34 characters, sheets P11 to P26 | FACT | `#lore` `#stages` |
+| 1257 | 2026-12-11 | Lines drafted ahead from a first wiki check are read again against the character's own page before the build | METHOD | `#lore` `#stages` |
 
 ## Entries
 
@@ -17719,3 +17720,14 @@ WHY§1173, Lore's e118.1
 - Lore read P26 as applied (sheet P26 §7): all fourteen points in the files as written. On f89400c1 its build has no
   warnings and the release lint 0 errors, and its walk by stage over all 36 files finds nothing over 80 words. Every
   stage track of S14.1.c is built and under a review name.
+
+### 1257. Lines drafted ahead from a first wiki check are read again against the character's own page before the build
+
+`2026-12-11` · METHOD · `#lore` `#stages` · refs: Lore's e164 (e164.1); tracks.md §29; WHY§1247, WHY§1253
+
+- For the six mid-game characters, Lore held tracks.md §22 against each one's own page, in order, with the second
+  reader twice: 38 lines changed or new (tracks.md §29). Among them a line false on the page (the preceptor's scheme)
+  and a stage set one talk too early (the archer's), and a stage the first draft lacked (the preceptor's pupil).
+- So the Engine session builds the six's tracks from §29, after the sheet on the profiles. A dry run of §22 against
+  the lint, in a scratch tree, had found the archer's standing lines past 80 words at two stages; §29's sums are 72
+  and 80.
