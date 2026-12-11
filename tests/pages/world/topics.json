@@ -1723,14 +1723,19 @@
       {
         "id": "c/foes",
         "kind": "boss",
-        "title": "Great foes felled"
+        "title": "Great foes"
+      },
+      {
+        "id": "c/others",
+        "kind": "boss",
+        "title": "Other foes felled"
       }
     ],
     "links": [
       {
         "from": "e/102",
         "kind": "with",
-        "to": "e/103"
+        "to": "f/tower_sentinel"
       }
     ],
     "nodes": [
@@ -1761,15 +1766,6 @@
         "t": 4000
       },
       {
-        "chain": "c/foes",
-        "detail": "1.e.103",
-        "id": "e/103",
-        "image": "j1.s103",
-        "kind": "boss",
-        "label": "A great foe felled",
-        "t": 4100
-      },
-      {
         "chain": "c/lantern_keeper",
         "detail": "1.e.105",
         "id": "e/105",
@@ -1778,11 +1774,35 @@
         "label": "A talk with Oswin the Lamplighter",
         "t": 8900,
         "tip": "6 lines"
+      },
+      {
+        "chain": "c/foes",
+        "detail": "1.f.tower_sentinel",
+        "id": "f/tower_sentinel",
+        "image": "j1.s103",
+        "kind": "boss",
+        "label": "A sentinel at the old tower",
+        "t": 3900,
+        "tip": "Faced once before it fell"
+      },
+      {
+        "chain": "c/others",
+        "detail": "1.f.b7100",
+        "id": "f/b7100",
+        "kind": "boss",
+        "label": "A foe felled",
+        "t": 9500,
+        "tip": "Felled at the first try"
       }
     ]
   },
   "journey.graph/2": {
     "chains": [
+      {
+        "id": "c/foes",
+        "kind": "boss",
+        "title": "Great foes"
+      },
       {
         "detail": "2.p.lantern_keeper",
         "id": "c/lantern_keeper",
@@ -1808,22 +1828,17 @@
         "kind": "beside",
         "label": "Fought beside Oswin the Lamplighter",
         "t": 690
+      },
+      {
+        "chain": "c/foes",
+        "detail": "2.f.tower_sentinel",
+        "id": "f/tower_sentinel",
+        "kind": "foe",
+        "label": "A sentinel at the old tower",
+        "t": 695,
+        "tip": "Faced once"
       }
     ]
-  },
-  "journey.step/1.e.103": {
-    "card": {
-      "items": [
-        {
-          "label": "What",
-          "value": "A great foe felled"
-        },
-        {
-          "label": "When",
-          "value": "At 1:08 of play"
-        }
-      ]
-    }
   },
   "journey.step/1.e.105": {
     "card": {

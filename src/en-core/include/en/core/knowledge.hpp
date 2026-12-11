@@ -602,6 +602,11 @@ class Knowledge {
   // knowledge/bosses.toml: the boss of the catalogue a boss bar's name id names, without `boss.`; empty when no row
   // holds the id.
   [[nodiscard]] std::string_view boss_of(std::int32_t name_id) const noexcept;
+  // knowledge/foes.toml (O216; S14.3.f): the great foe of a fight, by its bars' name ids, each matched by the entry's
+  // own ids or by the boss bosses.toml gives it. Where entries share an id, the one whose region is the fight's, else
+  // the first that names no region. Null when none matches: the fight's foe goes on the second chain.
+  [[nodiscard]] const KnowledgeFiles::Foe* foe_of(std::span<const std::int32_t> bars,
+                                                  std::string_view region) const noexcept;
   // Block 3's later truths (0006 §5): the texts of the open `self` units, in the file's order, while they stay within
   // kSelfWordsMax words together.
   [[nodiscard]] std::vector<std::string> self_lines(std::size_t subject, const FlagState& fs, const WorldView& view,

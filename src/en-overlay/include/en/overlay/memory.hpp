@@ -24,10 +24,12 @@
 // - **Characters › Journey** (`characters.journey`; S14.3.b, O210, PAGES §4.6.4): `journey.graph/<journey>`, the
 //   body GraceUI's graph component draws (protocol 1.28, D361): {nodes, links}. The nodes are the people met on the
 //   journey (SP4, SP5), each opening its `met` card, and the moments the store holds with them (MomentFacts): their
-//   talks with the Tarnished, the fights beside them, the deaths of theirs the Tarnished saw (SP7), and the great foes
-//   the Tarnished felled and saw fall. Each moment is linked to its people and threaded through the others in the
-//   order of play. Nothing is drawn for a person not met. Places, stories and the foes' names wait for the game's
-//   text and the authored story lines (S14.3.a). Nothing is published until the moments are read, and watching the
+//   talks with the Tarnished, the fights beside them and the deaths of theirs the Tarnished saw (SP7). Each moment is
+//   linked to its people and threaded through the others in the order of play. Nothing is drawn for a person not met.
+//   The foes fought (S14.3.f; O216) are steps of two chains of their own, always in the topic's own body: a great foe
+//   of knowledge/foes.toml from its first facing, with Lore's title and lines, and marked felled at its fall; any
+//   other foe once the Tarnished felled it and saw it fall. Places and the other foes' names wait for the game's text
+//   (S14.3.a). Nothing is published until the moments are read, and watching the
 //   topic asks the DLL for them. A long journey comes in parts (GraceUI D364): `journey.graph_part/<journey>.<stretch>.
 //   <run>`, each closed stretch of play's runs of moments, which change no more; the topic's own body holds the people
 //   and the newest stretch's last run, and names the parts. Within GraceUI's limits, the newest moments are kept.
@@ -43,6 +45,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -138,20 +141,19 @@ struct LocalTime {
 [[nodiscard]] std::string time_words(const LocalTime& t);
 
 // A moment the journey graph draws (S14.3.b), from a stored event (en-store's moments_of): a talk with the Tarnished
-// (ConversationEnded), a fight beside them (FoughtBeside), a death of theirs the Tarnished saw (PersonaDied), or a
-// great foe felled that the Tarnished saw fall (BossFightEnded, won).
+// (ConversationEnded), a fight beside them (FoughtBeside) or a death of theirs the Tarnished saw (PersonaDied). The
+// foes fought are read from their fights instead (FightEvent, foes_of; S14.3.f).
 struct MomentFacts {
   // Stage: a quest step (S14.3.d), made by add_quest_steps from a meeting, a sighting or a stage change. Native (a talk
   // in the game's own dialogue, a meeting), Seen (a PersonaSeen) and Changed (a StageChanged) are never drawn
   // themselves: add_quest_steps drops them, and the plan never draws one.
-  enum class Kind : std::uint8_t { Talk, Beside, Fell, Felled, Stage, Native, Seen, Changed };
+  enum class Kind : std::uint8_t { Talk, Beside, Fell, Stage, Native, Seen, Changed };
   Kind kind = Kind::Talk;
   std::uint64_t id = 0;  // the event's, which names its node
   std::uint64_t pt = 0;  // play time, ms
   std::string persona;   // Talk, Beside, Fell: whose
   std::uint32_t lines = 0;          // Talk: the lines shown, 0 when the event holds none
   std::int64_t foe = 0;             // Beside: the foe's bar, by the game's name id; 0 for none
-  std::vector<std::int64_t> bars;   // Felled: its bars' name ids
   bool by_player = false;           // Fell
   std::uint64_t conv = 0;           // Talk: its conversation's id, 0 when the event names none
   bool pictured = false;            // a picture GraceUI took at this moment is kept (S14.3.e; GraceUI D370)
@@ -168,7 +170,7 @@ struct MomentFacts {
   bool operator==(const MomentFacts&) const = default;
 };
 // A stored event's moment, from its kind, subject, payload and `seen` alone (never its text); none for anything else,
-// and none for a death or a foe felled the Tarnished did not perceive (SP7). A native talk (NativeTalkEnded), a
+// and none for a death the Tarnished did not perceive (SP7). A native talk (NativeTalkEnded), a
 // sighting (PersonaSeen) and a stage change (StageChanged) of a persona are moments of kind Native, Seen and Changed,
 // for add_quest_steps alone.
 [[nodiscard]] std::optional<MomentFacts> moment_of(std::uint64_t id, std::uint64_t pt, std::string_view kind,
@@ -202,12 +204,57 @@ using StageLines = std::function<std::optional<StageLine>(std::string_view perso
 // Changed moments are dropped.
 void add_quest_steps(std::vector<MomentFacts>& moments, const StageLines& lines);
 
+// A great foe's entry as the content gives it (knowledge/foes.toml; O216): its key, and Lore's title and lines for the
+// player, a persona's foe taking its stage's Journey title and line as faced.
+struct FoeEntry {
+  std::string key, title, faced, felled;
+};
+// The entry a fight's bars name, where the fight is (its region word); none for a foe with no entry.
+using FoeEntries = std::function<std::optional<FoeEntry>(std::span<const std::int64_t> bars, std::string_view region)>;
+
+// A fight's start or end (BossFightStarted, BossFightEnded) that the store read (en-store's fights_of), from its kind,
+// payload, `seen` and region alone: its bars' name ids, zero dropped; for an end, whether it was won.
+struct FightEvent {
+  std::uint64_t id = 0, pt = 0;
+  bool start = false;
+  bool won = false;
+  bool seen = false;
+  std::vector<std::int64_t> bars;
+  std::string region;
+  bool pictured = false;  // an end's: a picture GraceUI took at it is kept (S14.3.e)
+  bool operator==(const FightEvent&) const = default;
+};
+[[nodiscard]] std::optional<FightEvent> fight_of(std::uint64_t id, std::uint64_t pt, std::string_view kind,
+                                                 std::string_view payload, bool seen, std::string_view region);
+
+// A foe the Tarnished fought on this journey (S14.3.f; O216), one step each. A foe with an entry is a great foe: its
+// step stands on the main road's chain from its first facing, and is marked felled at its fall. Any other stands on
+// the other foes' chain once felled. `tries` counts its fights that ended without its fall, before the fall or so far.
+struct FoeFacts {
+  std::string key;  // the entry's; for a foe with none, "b" and its first bar's name id, then "_2" and on for a repeat
+  bool great = false;
+  std::string title, faced, felled;  // the entry's, Lore's (O213); empty for a foe with none
+  std::vector<std::int64_t> bars;    // every bar's name id seen in its fights, in the order first seen
+  std::string region;                // where it was first faced, as the stored event recorded it
+  std::uint64_t first_id = 0, first_pt = 0;  // its first facing seen; its fall's, when no start of it was read
+  std::uint32_t faced_times = 0, tries = 0;
+  std::optional<std::uint64_t> felled_id, felled_pt;
+  bool pictured = false;  // a picture GraceUI took at its fall is kept (S14.3.e)
+  bool operator==(const FoeFacts&) const = default;
+};
+// The foes of a journey's fights, oldest first, in the order of their first facing. A start the Tarnished perceived,
+// with a bar, opens a fight with the foe its bars name (`entries` telling a great foe, which may span several bars and
+// two fights); the next end closes it: a won end they perceived (SP7) is its fall, any other a try. An end with no
+// start read before it stands for its fight alone. A fight with a foe already felled counts nothing more.
+[[nodiscard]] std::vector<FoeFacts> foes_of(std::span<const FightEvent> fights, const FoeEntries& entries);
+
 struct JourneyFacts {
   std::uint16_t journey = 1;
   bool current = false;
   std::vector<MemberFacts> members;              // by name
   std::vector<ConversationFacts> conversations;  // newest first
   std::vector<MomentFacts> moments;              // oldest first: the graph's, read while a view watches it
+  std::vector<FoeFacts> foes;                    // by first facing: the graph's foes (S14.3.f), read with the moments
   bool moments_read = false;
   bool operator==(const JourneyFacts&) const = default;
 };

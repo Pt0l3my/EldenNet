@@ -312,3 +312,32 @@ TEST_CASE("O202: an event's keys and a shown line's, by the same tables") {
   CHECK(w.knowledge.boss_of(kLordBar) == "godrick");
   CHECK(w.knowledge.boss_of(7).empty());
 }
+
+TEST_CASE("O216: a fight's great foe, by its bars' ids or its boss's, and by region where two share an id") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    after(files, kBarsFile, "schema = 1\n", "[[bar]]\nname_id = 904100\nboss    = \"godrick\"\n");
+    for (ContentFile& f : files) {
+      if (f.path != kFoesFile) continue;
+      const auto row = [](const std::string& key, const std::string& more) {
+        return "\n[[foe]]\nkey    = \"" + key + "\"\nground = [\"story\"]\ntitle  = \"A test foe\"\nfaced  = \"It stood there.\"\n" + more;
+      };
+      f.text = "schema  = 1\ndrafted = \"hand\"\nreview  = \"fixture\"\n" + row("test_lord", "boss = \"godrick\"\n") +
+               row("east", "bars = [555]\nregion = \"limgrave\"\n") + row("west", "bars = [555, 556]\nregion = \"liurnia\"\n") +
+               row("plain", "bars = [777]\n");
+    }
+  });
+  const auto key = [&](std::vector<std::int32_t> bars, std::string_view region) {
+    const KnowledgeFiles::Foe* f = w.knowledge.foe_of(bars, region);
+    return f == nullptr ? std::string("-") : f->key;
+  };
+  CHECK(key({kLordBar}, "") == "test_lord");      // by the boss bosses.toml gives the bar
+  CHECK(key({7, kLordBar}, "caelid") == "test_lord");
+  CHECK(key({555}, "limgrave") == "east");         // one id, two entries: the fight's region tells them apart
+  CHECK(key({555}, "liurnia") == "west");
+  CHECK(key({556}, "liurnia") == "west");
+  CHECK(key({556}, "caelid") == "-");             // an entry that names a region stands for fights there alone
+  CHECK(key({555}, "caelid") == "-");             // neither's region: no great foe, so the second chain
+  CHECK(key({777}, "") == "plain");
+  CHECK(key({7}, "limgrave") == "-");
+  CHECK(key({}, "limgrave") == "-");
+}

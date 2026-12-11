@@ -801,7 +801,7 @@ TEST_CASE("store: the pages' reads: journeys, a journey's conversations, a trans
   CHECK(std::holds_alternative<db::Failed>(rig.send(db::PageQuery{db::PageQuery::What::Journeys}).result));
 }
 
-TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived where they must be, oldest first") {
+TEST_CASE("store: the journey graph's moments and fights: the kinds it draws, perceived where they must be, oldest first") {
   Rig rig;
   rig.open_at(kHour);
   const auto put = [&](std::string kind, proto::Pt t, std::string subject, std::string payload, bool seen,
@@ -824,9 +824,13 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
       put("NativeTalkEnded", kHour + 5 * kMin + 500, "persona:kale", R"({"held_ms":900,"stage":"base"})", false);
   const proto::EventId fell = put("PersonaDied", kHour + 6 * kMin, "persona:boc", R"({"by_player":false})", true);
   const proto::EventId beside = put("FoughtBeside", kHour + 7 * kMin, "persona:kale", R"({"boss":123})", false);
+  // The fights, every start and end, perceived or not: the graph's foes, never its moments (S14.3.f).
+  const proto::EventId start = put("BossFightStarted", kHour + 7 * kMin + 1, "", R"({"bars":[123]})", true);
   const proto::EventId won = put("BossFightEnded", kHour + 8 * kMin, "", R"({"bars":[123],"outcome":"Victory"})", true);
-  put("BossFightEnded", kHour + 9 * kMin, "", R"({"bars":[456],"outcome":"Death"})", true);        // lost
-  put("BossFightEnded", kHour + 9 * kMin + 1, "", R"({"bars":[789],"outcome":"Victory"})", false);  // not perceived
+  const proto::EventId lost =
+      put("BossFightEnded", kHour + 9 * kMin, "", R"({"bars":[456],"outcome":"Death"})", true, "An invented text.");
+  const proto::EventId unseen =
+      put("BossFightEnded", kHour + 9 * kMin + 1, "", R"({"bars":[789],"outcome":"Victory"})", false);
   put("PersonaDied", kHour + 10 * kMin, "persona:edgar", R"({"by_player":false})", false);         // not perceived
   put("PersonaSeen", kHour + 11 * kMin, "persona:kale", "{}", false);                     // no stage recorded
   put("NativeTalkEnded", kHour + 11 * kMin + 1, "npc:4711", R"({"held_ms":900})", false);  // no persona
@@ -840,18 +844,33 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
       put("StageChanged", kHour + 11 * kMin + 6, "persona:kale", R"({"from":"mad","to":"cured"})", false);
   const proto::RowId c = rig.conversation("kale", kHour + 12 * kMin);
   rig.line(c, "NpcSaid", kHour + 12 * kMin + 1000, "An invented line.", "kale");                      // not drawn
-  const auto moments = [&](std::uint16_t journey) {
+  const auto graph = [&](std::uint16_t journey) {
     const proto::DbResult r = rig.send(db::PageQuery{db::PageQuery::What::Graph, journey});
     const auto* rows = std::get_if<db::PageRows>(&r.result);
     REQUIRE(rows != nullptr);
-    return rows->moments;
+    return *rows;
   };
+  const auto moments = [&](std::uint16_t journey) { return graph(journey).moments; };
   const std::vector<proto::StoredEvent> m = moments(1);
   std::vector<proto::EventId> ids;
   for (const proto::StoredEvent& e : m) ids.push_back(e.id);
   // Oldest first.
-  CHECK(ids == std::vector<proto::EventId>{ended, native, fell, beside, won, sighted, other, later, moved});
-  REQUIRE(m.size() == 9);
+  CHECK(ids == std::vector<proto::EventId>{ended, native, fell, beside, sighted, other, later, moved});
+  REQUIRE(m.size() == 8);
+  const std::vector<proto::StoredEvent> fights = graph(1).fights;
+  ids.clear();
+  for (const proto::StoredEvent& e : fights) {
+    ids.push_back(e.id);
+    CHECK_FALSE(e.text.has_value());  // no chat or model text (PV4)
+  }
+  CHECK(ids == std::vector<proto::EventId>{start, won, lost, unseen});
+  CHECK(fights[1].payload == R"({"bars":[123],"outcome":"Victory"})");
+  CHECK_FALSE(fights[3].seen);
+  CHECK(graph(2).fights.empty());
+  const auto newest_fights = events::fights_of(rig.store.playthrough()->db, 1, 1);
+  REQUIRE(newest_fights.has_value());
+  REQUIRE(newest_fights->size() == 1);
+  CHECK((*newest_fights)[0].id == unseen);
   CHECK(m[0].payload == R"({"reason":"walked_away","committed":4})");
   CHECK(m[1].payload == R"({"held_ms":900,"stage":"base"})");
   CHECK(m[2].subject == "persona:boc");

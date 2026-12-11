@@ -705,11 +705,16 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
       auto m = events::moments_of(pt.db, q.journey, proto::db::kPageMoments);
       if (!m) return Unexpected{m.error()};
       out.moments = std::move(*m);
-      // Which of them have a picture (S14.3.e), for a step's `image`: within the moments read, ascending.
-      if (!out.moments.empty()) {
+      auto f = events::fights_of(pt.db, q.journey, proto::db::kPageFights);
+      if (!f) return Unexpected{f.error()};
+      out.fights = std::move(*f);
+      // Which of them have a picture (S14.3.e), for a step's `image`: within the moments and fights read, ascending.
+      if (!out.moments.empty() || !out.fights.empty()) {
+        const proto::EventId from = std::min(out.moments.empty() ? out.fights.front().id : out.moments.front().id,
+                                             out.fights.empty() ? out.moments.front().id : out.fights.front().id);
         auto s = Stmt::prepare(pt.db, "SELECT event_id FROM pictures WHERE journey = ?1 AND event_id >= ?2 ORDER BY event_id");
         if (!s) return Unexpected{s.error()};
-        s->bind(1, std::int64_t{q.journey}).bind(2, out.moments.front().id);
+        s->bind(1, std::int64_t{q.journey}).bind(2, from);
         if (auto r = rows(*s, [&](const Stmt& st) { out.pictured.push_back(st.i64(0)); }); !r) {
           return Unexpected{r.error()};
         }

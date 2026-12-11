@@ -58,7 +58,12 @@ std::optional<Pictures::Ask> Pictures::want(const proto::StoredEvent& ev, std::u
   const auto pt = static_cast<std::uint64_t>(ev.t_play_ms);
   if (pt + kFreshMs < play_ms) return std::nullopt;  // held while the file opened: a later frame would stand for it
   const std::uint64_t conv = ev.conv_id && *ev.conv_id > 0 ? static_cast<std::uint64_t>(*ev.conv_id) : 0;
-  const auto m = moment_of(static_cast<std::uint64_t>(ev.id), pt, ev.kind, ev.subject, ev.payload, ev.seen, conv);
+  auto m = moment_of(static_cast<std::uint64_t>(ev.id), pt, ev.kind, ev.subject, ev.payload, ev.seen, conv);
+  if (!m) {
+    // A foe's fall the Tarnished saw (SP7): its step's picture, the whole frame (S14.3.f; foes_of).
+    const auto f = fight_of(static_cast<std::uint64_t>(ev.id), pt, ev.kind, ev.payload, ev.seen, "");
+    if (f && f->won && f->seen && !f->bars.empty()) m = MomentFacts{};
+  }
   if (!m || m->kind == MomentFacts::Kind::Native) {
     return std::nullopt;  // nothing the Journey draws (a native talk is never a step of its own)
   }

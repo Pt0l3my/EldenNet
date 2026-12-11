@@ -37,6 +37,7 @@ inline constexpr std::string_view kNpcKnowledgeDir = "knowledge/npcs/";
 inline constexpr std::string_view kAudienceFile = "knowledge/audience.toml";  // proposal 0009: kinds and neighbours
 inline constexpr std::string_view kBossBarsFile = "knowledge/bosses.toml";  // proposal 0010 §2.3: a bar to its boss
 inline constexpr std::string_view kFloorsFile = "knowledge/floors.toml";  // O207: what spoiler 2 and 3 each ask
+inline constexpr std::string_view kFoesFile = "knowledge/foes.toml";  // O216: the great foes on the journey's road
 inline constexpr std::size_t kNpcKnowledgeMaxBytes = 16 * 1024;  // 0006 §4.1
 inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
@@ -232,6 +233,23 @@ struct KnowledgeFiles {
     std::size_t line = 0;
   };
   std::vector<Gate> gates;
+  // knowledge/foes.toml (O216; S14.3.f): the great foes on the journey's main road, with Lore's title and lines for the
+  // player. An entry is a fight's foe when one of its bars' name ids is the entry's own or, with `boss`, one
+  // bosses.toml gives that boss; `region` tells apart two entries that share one. An entry with no id matches no fight.
+  struct Foe {
+    std::string key;
+    std::vector<std::int32_t> bars;    // verified ids only, as bosses.toml's
+    std::string boss;                  // the catalogue's boss alias, without `boss.`; empty for none
+    std::string region;                // only where two entries share a bar's id: where the fight is
+    std::vector<std::string> ground;   // why it is on the road: progression, quests, story (O216)
+    std::string persona, stage;        // a persona's foe: that stage's Journey title and line stand as faced
+    std::string title, faced, felled;  // Lore's, for the player; `felled` may be empty
+    std::vector<std::string> lexicon;  // its capitalised words beyond the public lexicon (W6)
+    std::size_t line = 0;
+  };
+  std::vector<Foe> foes;
+  std::string foes_drafted, foes_review;  // provenance (PL12), for the whole file
+  bool has_foes = false;                  // the file is in the pack
 
   [[nodiscard]] const LoreEntry* entry(std::string_view id) const noexcept;
   [[nodiscard]] const NpcKnowledge* npc(std::string_view id) const noexcept;

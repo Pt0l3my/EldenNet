@@ -1196,6 +1196,31 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           errors.add(std::string(kFloorsFile), floor.line, "floor[" + std::to_string(i) + "].runes: needs its runes.ge alias in the catalogue");
         }
       }
+      // knowledge/foes.toml (O216): a boss of the catalogue, a region of regions.toml, and a persona's stage that has
+      // its Journey title and line.
+      for (std::size_t i = 0; i < k.files_.foes.size(); ++i) {
+        const KnowledgeFiles::Foe& foe = k.files_.foes[i];
+        const std::string at = "foe[" + std::to_string(i) + "]";
+        const std::string file(kFoesFile);
+        if (!foe.boss.empty() && !k.catalogue_.find("boss." + foe.boss)) {
+          errors.add(file, foe.line, at + ".boss: names no boss alias of the catalogue");
+        }
+        if (!foe.region.empty() && !k.regions_.empty() && !b.region_index(foe.region)) {
+          errors.add(file, foe.line, at + ".region: names no region of regions.toml");
+        }
+        if (foe.persona.empty()) continue;
+        const auto p = std::find_if(pack.personas.begin(), pack.personas.end(), [&](const Persona& x) { return x.id == foe.persona; });
+        if (p == pack.personas.end()) {
+          k.notes_.push_back(Note{ContentError{file, foe.line, at + ".persona: names no persona of the content"}, true});
+          continue;
+        }
+        const auto s = std::find_if(p->stages.begin(), p->stages.end(), [&](const PersonaStage& x) { return x.id == foe.stage; });
+        if (s == p->stages.end()) {
+          errors.add(file, foe.line, at + ".stage: names no stage of " + foe.persona);
+        } else if (s->journey.empty() || s->journey_title.empty()) {
+          errors.add(file, foe.line, at + ".stage: has no Journey title and line to stand as faced");
+        }
+      }
       // Its gates (O207): each names a region of regions.toml, and its when is compiled as a world stage's is.
       for (std::size_t i = 0; i < k.files_.gates.size(); ++i) {
         const KnowledgeFiles::Gate& gate = k.files_.gates[i];

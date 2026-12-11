@@ -706,3 +706,38 @@ TEST_CASE("K1: a personal file names a persona or a character, and holds 16 KB a
   });
   CHECK_MESSAGE(errors.empty(), joined(errors));
 }
+
+TEST_CASE("O216: the shipped great foes, Lore's forty-three, wait for verified bars and for Lore's sheet") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  const KnowledgeFiles& files = k->knowledge_files();
+  REQUIRE(files.has_foes);
+  CHECK(files.foes_drafted == "assisted");
+  CHECK(files.foes_review == "pending");
+  REQUIRE(files.foes.size() == 43);
+  std::size_t bosses = 0, regions = 0, personas = 0;
+  for (const KnowledgeFiles::Foe& f : files.foes) {
+    CHECK_MESSAGE(f.bars.empty(), f.key);  // no name id verified yet: each entry stands for a fight by its boss alone
+    CHECK_MESSAGE(!f.ground.empty(), f.key);
+    bosses += f.boss.empty() ? 0 : 1;
+    regions += f.region.empty() ? 0 : 1;
+    if (!f.persona.empty()) {
+      ++personas;
+      CHECK(f.key == "gideon");
+      CHECK(f.persona == "gideon_ofnir");
+      CHECK(f.title.empty());
+      CHECK(f.faced.empty());
+    } else {
+      CHECK_MESSAGE(!f.title.empty(), f.key);
+      CHECK_MESSAGE(!f.faced.empty(), f.key);
+    }
+  }
+  CHECK(bosses == 12);
+  CHECK(regions == 2);  // the two knights who share a name on their bars
+  CHECK(personas == 1);
+  CHECK(files.foes.front().key == "bridge_omen");
+  // Until a bar's id is verified only bosses.toml's bars name a great foe, and it gives none yet.
+  CHECK(k->foe_of(std::vector<std::int32_t>{904100}, "limgrave") == nullptr);
+}

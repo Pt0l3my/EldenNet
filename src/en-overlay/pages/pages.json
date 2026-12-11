@@ -1124,7 +1124,7 @@
         "steps": [
           "Choose a journey at the top: the current one shows first; an earlier one is read only.",
           "Drag to turn the picture, scroll to zoom, and use the range beneath it to narrow the play time.",
-          "Each person you met has a row beneath the picture, and so do the great foes you felled: choose a title to bring its chain to the screen, and choose it again to let it go.",
+          "Each person you met has a row beneath the picture, and so do the great foes you faced and the other foes you felled: choose a title to bring its chain to the screen, and choose it again to let it go.",
           "Choose a step to see its details below: who and when, the talks and what was said in them, and what the NPC kept of it.",
           "Open Playthrough for the same people as a list."
         ]
@@ -2277,8 +2277,13 @@
       "name": "Your journey",
       "kinds": [
         {
+          "id": "foe",
+          "name": "Great foes still standing",
+          "icon": "flame"
+        },
+        {
           "id": "boss",
-          "name": "Great foes felled",
+          "name": "Foes felled",
           "icon": "swords"
         },
         {

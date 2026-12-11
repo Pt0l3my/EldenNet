@@ -65,7 +65,10 @@ TEST_CASE("pictures: the moments the Journey draws ask a capture, keyed by journ
   CHECK(p.want(event(43, "PersonaDied", "persona:ferry_warden", R"({"by_player":false})", true), 60000));
   const auto felled = p.want(event(44, "BossFightEnded", "", R"({"bars":[900],"outcome":"Victory"})", true), 60000);
   REQUIRE(felled);
-  CHECK(felled->persona.empty());  // a great foe felled: the whole frame
+  CHECK(felled->persona.empty());  // a foe's fall (S14.3.f): the whole frame
+  CHECK(felled->key == "j1.s44");
+  CHECK_FALSE(p.want(event(49, "BossFightEnded", "", R"({"bars":[],"outcome":"Victory"})", true), 60000));  // no bar
+  CHECK_FALSE(p.want(event(49, "BossFightStarted", "", R"({"bars":[900]})", true), 60000));
   // A death or a foe felled the Tarnished did not perceive (SP7), a loss, and anything the Journey does not draw.
   CHECK_FALSE(p.want(event(45, "PersonaDied", "persona:ferry_warden", R"({"by_player":false})", false), 60000));
   CHECK_FALSE(p.want(event(46, "BossFightEnded", "", R"({"bars":[900],"outcome":"Death"})", true), 60000));
