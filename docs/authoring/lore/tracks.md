@@ -1783,6 +1783,10 @@ What the lines keep, beyond §1's rules:
 - **Other silent foes who could speak** (the first of the two within the Erdtree, the knights and commanders of
   §24, the shaded castle's keeper, the hooded ones) may be given story lines by the same rule. None is drafted
   until the Engine session settles what shape an unvoiced line takes; the research gives them no words.
+  *Later the same day (K106):* the rule is O217, for bosses only, and no new kind of line is needed. A silent
+  foe's written lines are the ones that exist already: its step on the main road (§24), its profile's story and
+  what others remember of it. A text line shown in a fight counts as speaking and is not shown. So nothing more
+  is drafted for the silent foes until a need shows.
 - **Gideon** is not here: his own chain's `bars_the_way` stage (§11, P13) is his state as a foe, and its `self`
   line stands.
 - **No line at all:** beasts, dragons, giants and constructs (the giant at the forge, the second of the two
