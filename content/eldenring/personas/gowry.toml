@@ -139,6 +139,9 @@ where = "weeping in your shack"
 mood = "tearful, pleading"
 journey_title = "The sage's design"
 journey = "He wept in his shack and, asked why, begged the Tarnished to side with the girl's sisters and kill her, saying that betrayal would make her bloom."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Oh... forgive me, traveller. You find me weeping.", "Ah... it is you, friend.", "Come in, traveller. Pay no mind to an old man's tears."]
+beckon = ["Traveller... a word, I beg you.", "Friend, come here. Please.", "Traveller, hear an old man out."]
 
 [[stages]]
 id = "bereft"
@@ -148,3 +151,6 @@ where = "weeping in your shack"
 mood = "grief-stricken"
 journey_title = "The girl dead"
 journey = "He wept in his shack: the girl he had tended was dead."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Oh... traveller.", "Forgive an old man his tears.", "Ah. You."]
+beckon = ["Traveller. A word.", "A moment, traveller.", "Traveller... here."]

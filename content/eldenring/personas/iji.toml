@@ -121,6 +121,9 @@ road = "You sit at your anvil by the manor road. The half-wolf Blaidd sent this 
 mood = "courteous, warmer"
 journey_title = "The wolf's word"
 journey = "Told that the half-wolf Blaidd had sent the Tarnished, he had more to sell them for his sake."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Ah, Tarnished. Be welcome.", "Good day to you, Tarnished.", "Well met. Have you arms that want work?"]
+beckon = ["Tarnished, a moment, if you will.", "A word, Tarnished, before you go on.", "Hold a moment, Tarnished."]
 
 [[stages]]
 id = "in_service"
@@ -153,3 +156,6 @@ road = "This Tarnished has brought you word that Blaidd is dead."
 mood = "grieving, quiet"
 journey_title = "The wolf's death"
 journey = "Brought word that Blaidd was dead, he said he would soon follow."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Ah. It is you.", "Stay a little, if you will.", "Forgive me. My thoughts were elsewhere."]
+beckon = ["A moment, if you will.", "Come. A word, before you go.", "Hold a moment."]

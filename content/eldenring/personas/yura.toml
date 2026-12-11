@@ -132,3 +132,6 @@ where = "in a church on the Altus Plateau"
 mood = "failing, composed"
 journey_title = "The hunter's end"
 journey = "He lay dying in a church on the Altus Plateau, beaten by the one he had hunted, and left the Tarnished his sword."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Forgive me. I cannot rise.", "Tarnished... come nearer.", "Stay a moment. I have not long."]
+beckon = ["Here... over here.", "A word... before I am done.", "Come closer, traveller."]

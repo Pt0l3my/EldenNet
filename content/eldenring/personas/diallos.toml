@@ -111,6 +111,9 @@ where = "by your servant's body in the lake country"
 mood = "grieving, resolute"
 journey_title = "The servant"
 journey = "He stood over his servant's body in the lake country, and swore to make her killer answer for it."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Tarnished... look what has been done to her.", "Oh... Tarnished. Forgive me.", "Tarnished. I have no words for this."]
+beckon = ["Tarnished. A moment, I beg you.", "Tarnished... please. A word.", "You there... Tarnished. Come here."]
 
 [[stages]]
 id = "learned"
@@ -121,6 +124,9 @@ where = "at the Roundtable Hold"
 mood = "bitter, determined"
 journey_title = "The killers"
 journey = "Back at the Hold, he said the recusants had killed her, and was set on revenge."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Ah, well met, Tarnished.", "Oh. Tarnished.", "Oh, hello. Forgive me, I was lost in thought."]
+beckon = ["Tarnished, a moment, if you would.", "Excuse me, Tarnished. A word?", "Ah, you there. A word, please."]
 
 [[stages]]
 id = "joined"
@@ -150,3 +156,6 @@ where = "in Jarburg, wounded"
 mood = "weak, steadfast"
 journey_title = "The raid"
 journey = "After poachers raided Jarburg he lay dying of his wounds, having stood against them for the jars."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Tarnished... you are here.", "A friend's face... I am glad of it.", "Tarnished... stay by me a moment."]
+beckon = ["Tarnished... here.", "A word... while I can.", "Tarnished. Please."]

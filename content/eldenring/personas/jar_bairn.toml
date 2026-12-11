@@ -57,7 +57,7 @@ tics = [ { text = "the jars need tending", max_per_conversation = 1 } ]
 # knowledge/npcs/jar_bairn.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Oh! Hello, kin.", "A visitor! Hello, kin.", "Hello there, kin. I'm glad you came."]
+greet  = ["Oh! Hello, kin.", "A visitor! Hello, kin.", "Hello there, kin. It's nice you're here."]
 beckon = ["Kin! Over here!", "Hello? Kin, over here.", "Oh, kin, come and see."]
 
 [awareness]                         # MEM §12.2
@@ -146,6 +146,9 @@ where = "in the hidden village of jars under the cliffs"
 mood = "frightened, anxious"
 journey_title = "The raid"
 journey = "Poachers had attacked the village, and the knight who tended it lay badly hurt from fighting them."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Oh, kin! Something awful's happened!", "Kin! Oh, it's bad, it's so bad.", "Oh... kin. I don't know what to do."]
+beckon = ["Kin! Kin, over here! Quick!", "Kin! Please come!", "Over here, kin! Hurry!"]
 
 [[stages]]
 id = "after_raid"
@@ -155,6 +158,9 @@ where = "in the hidden village of jars under the cliffs"
 mood = "grieving, quiet"
 journey_title = "After the raid"
 journey = "They sat by what was left of the knight, who had died of fighting the poachers."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Oh... hello, kin.", "Kin. Stay a bit, will you?", "Hello, kin. I'm being brave. I am."]
+beckon = ["Kin... over here.", "Kin? Come and sit by me.", "Hello? Kin?"]
 
 [[stages]]
 id = "setting_out"
@@ -164,3 +170,6 @@ where = "in the hidden village of jars under the cliffs"
 mood = "brave, eager"
 journey_title = "Setting out"
 journey = "Given what was left inside the great warrior jar, they set out to become a warrior jar themselves."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Kin! I'm glad I got to see you!", "Kin! I'm nearly ready to go.", "Kin! Wish me luck, will you?"]
+beckon = ["Kin! Over here!", "Hello? Kin, over here.", "Oh, kin, come and see."]

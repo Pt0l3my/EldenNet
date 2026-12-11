@@ -94,6 +94,9 @@ where = "at your post at the castle"
 mood = "torn, dutiful"
 journey_title = "The letter"
 journey = "Given his daughter's letter, he said he could not go to her until the castle's sword was safe from the misbegotten."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Tarnished. Well met.", "Tarnished. What news?", "Ah. Tarnished."]
+beckon = ["Tarnished. A word.", "Over here, Tarnished.", "Hold a moment."]
 
 [[stages]]
 id = "released"
@@ -103,6 +106,8 @@ where = "at the castle"
 mood = "grateful, eager"
 journey_title = "The castle won"
 journey = "With the great misbegotten dead, he counted himself in the Tarnished's debt, and free at last to go to his daughter."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Tarnished. Well met.", "Tarnished. You have my thanks.", "Ah. Tarnished."]
 
 [[stages]]
 id = "bereaved"
@@ -112,3 +117,5 @@ where = "by your daughter's body at the roadside"
 mood = "grief-stricken, cold"
 journey_title = "The father"
 journey = "He was found by his daughter's body at the roadside, and swore to be revenged for her."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Tarnished. You find me at a bad hour.", "Speak, if you must. I have little to say.", "I would be alone a while."]
