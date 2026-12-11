@@ -7,8 +7,8 @@
 id = "boc"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P4-boc-field-by-field read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P4-boc-field-by-field read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c).
+review = "P11-the-first-stage-tracks"
 display_name_fallback = "Boc"
 title = "the Seamster"              # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "demi_human" }      # O193, F1: no faction
@@ -69,10 +69,6 @@ to     = "lore.peoples.demi_humans.packs"
 when   = ["true"]
 inside = true
 
-[[belongs.tie]]                     # true to his life, and leaning on his later steps: with its stage
-to     = "lore.powers.golden_order.order#scorn"
-when   = ["false"]
-inside = true
 
 # Where his service takes him first, as fact from then on (tracks.md §2 and §8; S14.1.c). The rumour of the road he
 # holds from his ground stays the always-open copy; the tie gives the surer one at its stage.

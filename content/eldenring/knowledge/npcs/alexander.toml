@@ -6,16 +6,17 @@
 schema = 1
 npc    = "alexander"
 drafted = "assisted"
-review  = "pending"                # Lore's sheet for S14.1.c's first batch
+review  = "P11-the-first-stage-tracks"
 
 # ---- Block 5b: his own stake (NPC §3.6) ----
 
-# He fought in the battle: the general's fall is his own to know, from then on.
+# He stands on the field: the general's fall is his own to know on either path (P11); the news holds only once
+# the fall has happened, so the festival's place before it in file order opens nothing early.
 [[segment]]
 id      = "general"
 block   = "news"
 by      = "own"
-when    = ["since('after_festival')"]
+when    = ["since('after_fall')"]
 news    = "w:general_fallen"
 spoiler = 2
 

@@ -7,7 +7,7 @@
 schema = 1
 npc    = "varre"
 drafted = "assisted"
-review  = "pending"                # Lore's sheet for S14.1.c's first batch
+review  = "P11-the-first-stage-tracks"
 
 # ---- Block 5b ----
 

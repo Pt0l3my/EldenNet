@@ -8,8 +8,8 @@
 id = "varre"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P2-four-on-the-grassland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P2-four-on-the-grassland read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c).
+review = "P11-the-first-stage-tracks"
 display_name_fallback = "Varré"
 title = "White Mask"                # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human" }           # O193, F1: no faction, for good (a hidden loyalty)
@@ -183,16 +183,17 @@ journey = "He took the stained cloth, anointed the Tarnished a knight of his lor
 
 [[stages]]
 id = "maze_fight"
-when = "flag('varre.maze_fight')"   # +12; its place is SPECULATION (NPC §3.6). He comes as an invader: a fight
-at = "underground"
-road = "You wait for this Tarnished in the deep place, ready to test them yourself."
+when = "flag('varre.maze_fight')"   # +12; its place is SPECULATION (NPC §3.6). The Tarnished enters his world
+at = "underground"                  # by his sign; in their own world he is not there to be spoken to (P11)
+chat = "refuse"
+road = "This Tarnished has come to your lord's own ground, and you fight them there."
 journey_title = "On his lord's ground"
 journey = "The Tarnished entered his world on his lord's own ground, and he fought them there."
 
 [[stages]]
 id = "maze_beaten"
 when = "flag('varre.maze_beaten')"  # +13
-road = "This Tarnished bested you in the deep place. Your road with them has run its course."
+road = "This Tarnished beat you on your lord's own ground. Your road with them has run its course."
 mood = "spent, bitter"
 journey_title = "The end"
 journey = "Beaten, he lay dying close by, on his lord's own ground."

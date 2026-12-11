@@ -8,7 +8,7 @@
 schema = 1
 npc    = "boc"
 drafted = "assisted"
-review  = "pending"                # P1-boc read block 7; block 3 waits for Lore's sheet on S14.1.c's first batch
+review  = "P11-the-first-stage-tracks"  # P1-boc read block 7, and P11 block 3
 
 # ---- Block 7, always ----
 

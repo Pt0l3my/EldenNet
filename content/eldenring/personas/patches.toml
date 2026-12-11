@@ -7,8 +7,8 @@
 id = "patches"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P2-four-on-the-grassland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P2-four-on-the-grassland read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c).
+review = "P11-the-first-stage-tracks"
 display_name_fallback = "Patches"
 tags = { race = "human" }           # O193, F1: no faction
 register = "colloquial"
@@ -171,7 +171,7 @@ id = "manor_reunion"
 when = "flag('patches.manor')"      # +9
 at = "volcano_manor"
 road = "You're lying low among the manor's strange company, with an eye on who might be worth fleecing."
-where = "in the great hall of the manor on the burning mountain"
+where = "in the entrance hall of the manor on the burning mountain"
 mood = "at ease, sly"
 journey_title = "The manor's guest"
 journey = "He was found in the hall of the Volcano Manor as its guest, after the Tarnished had joined the house."
@@ -180,7 +180,7 @@ journey = "He was found in the hall of the Volcano Manor as its guest, after the
 id = "manor_gift"
 when = "flag('patches.contract')"   # no label names it (id 0; tracks.md §9)
 road = "You're settled in at the manor, and you've passed the Tarnished a piece of the house's business you'd sooner leave to someone else."
-where = "in the great hall of the manor on the burning mountain"
+where = "in the entrance hall of the manor on the burning mountain"
 mood = "sly, a little relieved"
 journey_title = "A contract passed on"
 journey = "He passed on to the Tarnished a contract that had been sent to him."

@@ -127,6 +127,8 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
 known topic fact s0 text lore.powers.grace.tarnished
     The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
 known topic fact s0 text lore.powers.grace.tarnished#claim

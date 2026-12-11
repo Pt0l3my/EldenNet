@@ -8,8 +8,8 @@
 id = "alexander"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P2-four-on-the-grassland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P2-four-on-the-grassland read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c).
+review = "P11-the-first-stage-tracks"
 display_name_fallback = "Alexander"
 title = "Iron Fist"                 # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "living_jar" }      # O193, F1: no faction
@@ -82,10 +82,11 @@ to     = "lore.peoples.jars.living_jars#filled"
 when   = ["true"]
 inside = true
 
-[[belongs.tie]]                     # those who break his kind: with the stage that meets them
-to     = "lore.peoples.jars.living_jars#poachers"
-when   = ["false"]
-inside = true
+[[belongs.tie]]                     # those who break his kind: his own people's knowledge, from his first step (P11 b)
+to      = "lore.peoples.jars.living_jars#poachers"
+when    = ["since('tunnel')"]
+inside  = true
+spoiler = 1
 
 # The rotted east, as fact once he stands at its edge; until then the road's rumour (tracks.md §3, rule 3; S14.1.c).
 [[belongs.tie]]
@@ -97,6 +98,17 @@ spoiler = 1
 to      = "lore.powers.rot.scarlet_rot#base"
 when    = ["since('tunnel')"]
 spoiler = 1
+
+# The burning mountain, as fact once he sits in its molten rock (P11 c); not its war, which says whose war it was.
+[[belongs.tie]]
+to      = "lore.places.gelmir.mountain#base"
+when    = ["since('lava')"]
+spoiler = 2
+
+[[belongs.tie]]
+to      = "lore.places.gelmir.mountain#fire"
+when    = ["since('lava')"]
+spoiler = 2
 
 # The general and the battle, as fact once he has come to fight in it (tracks.md §3 and §9).
 [[belongs.tie]]
@@ -139,16 +151,18 @@ journey = "He waited behind a tunnel on the edge of the rotted east, and spoke o
 [[stages]]                          # bridging (W10): freed, and the general fell; +6 says nothing of the festival
 id = "after_fall"
 when = "flag('alexander.tunnel') && world('general_fallen')"
-road = "The talk in the east is that the battle at the red castle is over, and you are already seeking a trial worthy of a warrior of your kind."
-where = "by a tunnel on the edge of the rotted east"
+road = "The general is dead, and you are on the dunes below his castle, gathering up what the fallen left."
+where = "on the dunes below the general's castle"
 mood = "restless, looking for the next trial"
+journey_title = "The dunes"
+journey = "After the general fell, he stayed on the dunes to gather up what the dead had left, and said it made him stronger."
 
 [[stages]]
 id = "festival"
 when = "flag('alexander.festival')" # +8, a lead (ER07 §4.7)
 awaits = "w:general_fallen"
-road = "You have come to the festival at the red castle to test yourself against the general, as warriors from every road have done."
-where = "among the fighters gathered at the red castle"
+road = "You have come to the festival at the general's castle in the east to test yourself against the general, as warriors from every road have done."
+where = "among the fighters gathered at the general's castle in the east"
 mood = "keyed up, proud to be here"
 journey_title = "The festival"
 journey = "He stood among the fighters in the castle in the east, come to fight the greatest of the generals."
@@ -157,7 +171,7 @@ journey = "He stood among the fighters in the castle in the east, come to fight 
 id = "after_festival"
 when = "flag('alexander.festival') && world('general_fallen')"
 road = "The battle against the general is over and you came through it whole. A warrior could not ask for a finer trial."
-where = "on the dunes below the red castle"
+where = "on the dunes below the general's castle in the east"
 mood = "satisfied, hungry for more"
 journey_title = "The dunes"
 journey = "After the general fell, he stayed on the dunes to gather up what the dead had left, and said it made him stronger."

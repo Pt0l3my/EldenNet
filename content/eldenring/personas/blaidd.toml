@@ -9,8 +9,8 @@
 id = "blaidd"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P2-four-on-the-grassland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P2-four-on-the-grassland read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c).
+review = "P11-the-first-stage-tracks"
 display_name_fallback = "Blaidd"
 tags = { race = "half_wolf" }       # O193, F1: no faction, for good (a hidden loyalty)
 register = "colloquial"
@@ -164,8 +164,8 @@ journey = "He leapt down from the ruin where he had been howling, and said he wa
 [[stages]]
 id = "after_darriwil"
 when = "flag('blaidd.darriwil')"    # +6
-road = "The one you hunted is dealt with, and the Tarnished fought at your side. You owe them a debt and mean to keep it."
-where = "in the misty woods of the grassland's east"
+road = "The man you hunted is dead, and this Tarnished fought him. You count yourself in their debt for it."
+where = "outside an old stone gaol in the south of the grassland"
 mood = "grateful, gruffly warm"
 journey_title = "The debt"
 journey = "The man he hunted was dead in one of the old stone gaols, and he thanked the Tarnished and paid what he owed."
@@ -195,7 +195,7 @@ id = "awaiting_festival"
 when = "flag('blaidd.festival_wait')"   # +9
 at = "caelid"
 awaits = "w:general_fallen"
-road = "You wait in the east for the festival of combat, where warriors may face the red general. Your lady's plan cannot move until he falls."
+road = "You wait in the east for the festival of combat, where warriors may face the general. Your lady's plan cannot move until he falls."
 where = "among the fighters at the general's castle in the east"
 mood = "grim, impatient"
 journey_title = "The festival"
@@ -204,15 +204,16 @@ journey = "He stood among the fighters at the general's castle in the east, wait
 [[stages]]                          # bridging (W10): the general is dead, +10 not yet set
 id = "general_fallen"
 when = "flag('blaidd.festival_wait') && world('general_fallen')"
-road = "The red general has fallen at the festival, and you are eager to carry the word to your lady and see her plan move at last."
-where = "at the general's castle in the east"
+road = "The general has fallen at the festival, and your lady's errand need wait no longer."
+where = "on the dunes below the general's castle"
 mood = "eager, ready to move"
 
 [[stages]]
 id = "after_star"
 when = "flag('blaidd.after_star')"  # +10
-at = "liurnia"
-road = "Your lady's errand can go forward now, and you keep close, waiting on her next word."
+at = "caelid"
+road = "Your lady's errand can go forward now."
+where = "on the dunes below the general's castle"
 mood = "eager, purposeful"
 journey_title = "The way open"
 journey = "After the general fell and a star with him, he said the way to the hidden city lay open and that he was going there."
@@ -220,6 +221,7 @@ journey = "After the general fell and a star with him, he said the way to the hi
 [[stages]]
 id = "imprisoned"
 when = "flag('blaidd.imprisoned')"  # +11; he can still be spoken to, and asks to be let out (tracks.md §9)
+at = "limgrave"                     # the gaol in the south of the grassland where he once hunted (P11)
 hears = "none"
 road = "You are shut away, alone, and hear nothing of the world outside."
 where = "shut in a stone gaol"
@@ -230,6 +232,7 @@ journey = "He was shut in an old stone gaol, put there, he said, by the smith wh
 [[stages]]
 id = "mad"
 when = "flag('blaidd.mad')"         # +12
+at = "liurnia"                      # at the door of his lady's tower (P11)
 chat = "refuse"
 journey_on = "seen"                 # the step stands at a sighting (tracks.md §20, "How each step stands")
 journey_title = "At the tower door"

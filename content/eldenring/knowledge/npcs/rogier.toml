@@ -43,7 +43,8 @@ id      = "counsel"
 block   = "self"
 when    = ["during('counsel')"]
 spoiler = 2
-text    = "This Tarnished found the witch and was sent away. You have counselled them to enter her service all the same, and to learn what they can from within it."
+lexicon = ["Night", "Black", "Knives"]
+text    = "By the mark you know that the witch of the lake country's royal house was behind the Night of the Black Knives. This Tarnished found her and was sent away, and you have counselled them to enter her service all the same, to learn more from within."
 
 # The sleep coming over him (level 3).
 [[segment]]

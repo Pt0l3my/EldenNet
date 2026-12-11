@@ -409,10 +409,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // to him at every stage; the file is still to be read on Lore's sheet.
   // The road of the dead and the Hold's four (S14.1.c's second batch) the same way, each self line opened by its own
   // track.
+  // P2's four are read on P11; the rest wait for their sheets.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn"}) {
     const NpcKnowledge& n = file(npc);
-    CHECK_MESSAGE(n.review == "pending", n.npc);
+    const std::string_view v(npc);
+    const bool read = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
+    CHECK_MESSAGE(n.review == (read ? "P11-the-first-stage-tracks" : "pending"), n.npc);
     std::size_t derived = 0, own = 0;
     for (const Segment& s : n.segments) {
       if (s.derived) {
@@ -443,7 +446,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // (sheet I1), and he has no news of his own yet.
   const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
-  CHECK(boc.review == "pending");  // P1-boc read block 7; block 3 (S14.1.c) waits for its sheet
+  CHECK(boc.review == "P11-the-first-stage-tracks");  // P1-boc read block 7, and P11 block 3 (S14.1.c)
   REQUIRE(boc.segments.size() > 5);
   CHECK(boc.segments[0].id == "craft");
   const std::vector<std::string> road = {"beaten", "service", "gold_needle", "as_he_is"};

@@ -6,7 +6,7 @@
 schema = 1
 npc    = "blaidd"
 drafted = "assisted"
-review  = "pending"                # Lore's sheet for S14.1.c's first batch
+review  = "P11-the-first-stage-tracks"
 
 # ---- Block 5b: his own stakes (NPC §3.6) ----
 
@@ -28,7 +28,7 @@ when    = ["since('after_star')"]
 news    = "w:star_fallen"
 spoiler = 2
 lexicon = []
-text    = "The star has come down at last, and with it your lady's errand can move."
+text    = "A star came down when the general fell, and with that your lady's errand could move at last."
 
 # ---- Block 3, his own road ----
 
