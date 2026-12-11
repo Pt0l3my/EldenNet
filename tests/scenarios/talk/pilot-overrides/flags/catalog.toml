@@ -681,3 +681,122 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+
+# ---- S14.1.c's third batch, mirrored with invented ids (ci:pilot) ----
+
+[[flag]]
+alias = "roderika.in_hold"
+id = 990058
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "roderika.tuner"
+id = 990059
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "nepheli.at_village"
+id = 990060
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "nepheli.heartsick"
+id = 990061
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "nepheli.restored"
+id = 990062
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "nepheli.lord"
+id = 990063
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "gideon.ambush_done"
+id = 990064
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "gideon.cast_out"
+id = 990065
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "corhyn.left_hold"
+id = 990066
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "corhyn.found_master"
+id = 990067
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "corhyn.in_capital"
+id = 990068
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "corhyn.riddle_answered"
+id = 990069
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "corhyn.in_snow"
+id = 990070
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3

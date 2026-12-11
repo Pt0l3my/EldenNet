@@ -1,0 +1,55 @@
+# Corhyn's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c's third batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §11), in our own words; none says
+# what the riddle's answer is (rule 5). The lore he holds is derived from his persona's `[belongs]` (proposal 0009).
+# Every line waits for Lore's sheet on the batch.
+schema = 1
+npc    = "corhyn"
+drafted = "assisted"
+review  = "pending"                # Lore's sheet for S14.1.c's third batch
+
+# ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
+
+# Seeking his master (level 2).
+[[segment]]
+id      = "seeking"
+block   = "self"
+when    = ["during('seeking')"]
+spoiler = 2
+lexicon = ["Roundtable", "Hold", "Altus", "Plateau", "Goldmask"]
+text    = "You have left the Roundtable Hold for the Altus Plateau, and you are looking for the scholar Goldmask."
+
+# His master found (level 2).
+[[segment]]
+id      = "found"
+block   = "self"
+when    = ["during('found')"]
+spoiler = 2
+lexicon = ["Goldmask"]
+text    = "This Tarnished told you where Goldmask stands, on a broken bridge in the north of the plateau. You have joined him and are proud to serve him. He does not speak."
+
+# The riddle in the capital (level 2).
+[[segment]]
+id      = "capital"
+block   = "self"
+when    = ["during('capital')"]
+spoiler = 2
+lexicon = ["Goldmask", "Leyndell", "Golden", "Order"]
+text    = "You stand with Goldmask on a height in Leyndell. He is caught on a riddle of the Golden Order and will not move on until it is answered."
+
+# The riddle answered (level 2).
+[[segment]]
+id      = "answered"
+block   = "self"
+when    = ["during('riddle_answered')"]
+spoiler = 2
+lexicon = ["Mountaintops", "Giants"]
+text    = "This Tarnished has told your master the answer to his riddle. You are bound with him for the Mountaintops of the Giants."
+
+# On the mountaintops (level 3).
+[[segment]]
+id      = "snow"
+block   = "self"
+when    = ["during('snow')"]
+spoiler = 3
+lexicon = ["Goldmask", "Mountaintops", "Giants", "Golden", "Order"]
+text    = "You have followed Goldmask to a bridge on the Mountaintops of the Giants. You fear he has come to doubt the Golden Order itself, and you cannot understand why he makes for the giants' forbidden peak."

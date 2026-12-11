@@ -407,8 +407,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // P2's four since their tracks landed (S14.1.c): the derived lore as above, and beside it their own road (block 3)
   // and their stakes and ties (block 5b), each opened by the persona's own track but Varré's castle, which stands out
   // to him at every stage; the file is still to be read on Lore's sheet.
-  // The road of the dead (S14.1.c's second batch) the same way, each self line opened by its own track.
-  for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia"}) {
+  // The road of the dead and the Hold's four (S14.1.c's second batch) the same way, each self line opened by its own
+  // track.
+  for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
+                          "gideon_ofnir", "corhyn"}) {
     const NpcKnowledge& n = file(npc);
     CHECK_MESSAGE(n.review == "pending", n.npc);
     std::size_t derived = 0, own = 0;
@@ -430,10 +432,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     CHECK_MESSAGE(derived > 0, n.npc);
     CHECK_MESSAGE(own > 0, n.npc);
   }
-  for (const char* npc : {"yura", "roderika", "gostoc", "nepheli_loux", "kenneth_haight", "bernahl", "irina", "edgar"}) {
+  for (const char* npc : {"yura", "gostoc", "kenneth_haight", "bernahl", "irina", "edgar"}) {
     links_alone(npc, "P3-castle-and-headland");
   }
-  for (const char* npc : {"melina", "ranni", "sellen", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
+  for (const char* npc : {"melina", "ranni", "sellen", "hewg", "enia"}) {
     links_alone(npc, "P5-the-second-nine");
   }
   // Boc's first file (P1): his craft always; his own road from his track (S14.1.c), each self line opened by one of

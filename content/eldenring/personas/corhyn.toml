@@ -1,17 +1,18 @@
 # Corhyn, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2, §7; Lore's
 # note docs/authoring/lore/npcs/corhyn.md), never from the game's text. A devout, warm-spoken man of the faith who
 # teaches the Erdtree's prayers, met first at the Roundtable Hold. An unbound draft: the persona index gives him no
-# NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (S14.1.c brings
-# his stage track). Only what a stranger meets at the first meeting is here: where his faith later leads him, and with
-# whom, waits for his stages (levels 2 and 3). He is first known only as a scribe (ER04 §7; Lore's note), and his
-# name's first use is S6's check (O196), so his display name is that plain description, not his name (WHY§945). The
-# hold is his first stage's place, in its road and `at` (WHY§982). No title: none is held in our notes for the first
-# meeting (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193).
-# Read field by field on Lore's P5 sheet (O194).
+# NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his stage track
+# came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: where his faith later leads
+# him, and with whom, waits for his stages (levels 2 and 3). He is first known only as a scribe (ER04 §7; Lore's note),
+# and his name's first use is S6's check (O196), so his display name is that plain description, not his name (WHY§945).
+# The hold is his first stage's place, in its road and `at` (WHY§982). No title: none is held in our notes for the first
+# meeting (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193). Read field by field
+# on Lore's P5 sheet (O194).
 id = "corhyn"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P5-the-second-nine read the first meeting; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "the scribe"  # first known only as a scribe (ER04 §7); his name waits for S6's check (O196)
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"
@@ -82,3 +83,55 @@ mood = "devout, warm"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The Hold's cleric"
 journey = "He sat at the Hold's table, a cleric of the Golden Order, and taught its prayers for a price."
+
+# His track (S14.1.c's third batch; NPC §3.6, docs/authoring/lore/tracks.md §11 and §20). No research gives his steps
+# a number yet, so his aliases are at id 0 and never read in game (O209). Nothing of his says what the riddle's answer
+# is (rule 5); after the snow he has no line, and whether he speaks in the ash is owed to research (§11).
+
+[[stages]]
+id = "seeking"
+when = "flag('corhyn.left_hold')"   # no lead yet (id 0; tracks.md §11)
+at = "altus"
+road = "You have left the Hold for the plateau, searching for the scholar you mean to serve."
+where = "on a road of the plateau"
+mood = "hopeful, earnest"
+journey_title = "Seeking a scholar"
+journey = "He was met on the Altus Plateau, having left the Hold to look for the scholar Goldmask."
+
+[[stages]]
+id = "found"
+when = "flag('corhyn.found_master')" # no lead yet (id 0; tracks.md §11)
+road = "You keep beside your master on a broken bridge in the north of the plateau."
+where = "on a broken bridge in the north of the plateau"
+mood = "proud, devoted"
+journey_title = "The master found"
+journey = "Told where Goldmask stood, on a broken bridge in the north of the plateau, he joined him there, proud to serve a master who did not speak."
+
+[[stages]]
+id = "capital"
+when = "flag('corhyn.in_capital')"  # no lead yet (id 0; tracks.md §11)
+at = "leyndell"
+road = "You keep beside your master on a height of the capital, waiting on his riddle."
+where = "on a height of the capital, beside your master"
+mood = "patient, puzzled"
+journey_title = "The riddle"
+journey = "He stood with Goldmask on a height in Leyndell, and said his master was caught on a riddle of the Golden Order."
+
+[[stages]]
+id = "riddle_answered"
+when = "flag('corhyn.riddle_answered')" # no lead yet (id 0; tracks.md §11)
+road = "You make ready to follow your master to the mountaintops."
+where = "on a height of the capital, beside your master"
+mood = "eager, a little uneasy"
+journey_title = "The answer"
+journey = "After the Tarnished gave his master the answer to the riddle, the two set out from the capital."
+
+[[stages]]
+id = "snow"
+when = "flag('corhyn.in_snow')"     # no lead yet (id 0; tracks.md §11)
+at = "mountaintops"
+road = "You keep beside your master on a bridge in the snow of the mountaintops."
+where = "on a bridge in the snow, beside your master"
+mood = "troubled, cold"
+journey_title = "The doubt"
+journey = "On a bridge on the Mountaintops of the Giants, he feared his master had come to doubt the Golden Order itself."

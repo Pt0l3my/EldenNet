@@ -947,3 +947,137 @@ src = ["tracks.md §10"]
 verified = false
 spoiler = 3
 note = "The companion asleep by the prince."
+
+# ---- The Hold's people (S14.1.c's third batch; docs/authoring/lore/tracks.md §11 and §20) ----
+# No research gives these steps a number, so each is at id 0 and never read in game (O209) until research or alpha
+# play gives one. The world's own stages and the Great Runes open the rest (tracks.md §11).
+
+[[flag]]
+alias = "roderika.in_hold"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 1
+note = "The grieving noblewoman come to the hold."
+
+[[flag]]
+alias = "roderika.tuner"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 1
+note = "The noblewoman taught her trade by the hold's smith."
+
+[[flag]]
+alias = "nepheli.at_village"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 1
+note = "The warrior at the foot of the ruined village's bridge."
+
+[[flag]]
+alias = "nepheli.heartsick"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The warrior downcast in the hold's lower rooms."
+
+[[flag]]
+alias = "nepheli.restored"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The warrior given a hawk king's ashes."
+
+[[flag]]
+alias = "nepheli.lord"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 3
+note = "The warrior seated as the storm castle's lord."
+
+[[flag]]
+alias = "gideon.ambush_done"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The hold's leader after his servant's attack."
+
+[[flag]]
+alias = "gideon.cast_out"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The hold's leader after his ward's telling."
+
+[[flag]]
+alias = "corhyn.left_hold"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The cleric gone from the hold to the plateau."
+
+[[flag]]
+alias = "corhyn.found_master"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The cleric beside the silent scholar."
+
+[[flag]]
+alias = "corhyn.in_capital"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The cleric with the scholar in the capital."
+
+[[flag]]
+alias = "corhyn.riddle_answered"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 2
+note = "The cleric after the scholar's riddle is solved."
+
+[[flag]]
+alias = "corhyn.in_snow"
+id = 0                                 # no lead (tracks.md §11)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §11"]
+verified = false
+spoiler = 3
+note = "The cleric with the scholar in the snow."

@@ -2,7 +2,7 @@
 # Lore's note docs/authoring/lore/npcs/gideon_ofnir.md), never from the game's text. The polished, ambitious leader
 # of the Roundtable Hold, who knows something of everything and shares it at a price in news. An unbound draft: the
 # persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads
-# his block (S14.1.c brings his stage track: his counsel at each Great Rune). Only what a stranger meets at the first
+# his block (his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first
 # meeting is here: what he has had done in secret, what he tells of each great figure's whereabouts and why he turns
 # at the last wait for his stages (levels 1 to 3), each told step by step as news is brought. His ward waits too (the
 # note's Waits: her road after S6), so he has no tie yet. His title is the one our notes hold (ER04 §2.2:
@@ -11,7 +11,8 @@
 id = "gideon_ofnir"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P5-the-second-nine read the first meeting; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Gideon Ofnir"
 title = "the All-Knowing"           # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human", faction = "roundtable" }  # O193
@@ -69,19 +70,22 @@ news = "eager"                      # O30: code only, never rendered
 kinds  = ["tarnished", "guided", "learned", "far"]
 
 [[belongs.tie]]                     # a hidden deed: with its stage
-to     = "lore.peoples.albinaurics.made_folk"
-when   = ["false"]
-inside = true
+to      = "lore.peoples.albinaurics.made_folk"
+when    = ["since('daughter_cast_out') && flag('gideon.cast_out')"]
+inside  = true
+spoiler = 2
 
 [[belongs.tie]]                     # a hidden deed: with its stage
-to     = "lore.places.liurnia.albinauric_village"
-when   = ["false"]
-inside = true
+to      = "lore.places.liurnia.albinauric_village"
+when    = ["since('daughter_cast_out') && flag('gideon.cast_out')"]
+inside  = true
+spoiler = 2
 
 [[belongs.tie]]                     # the hidden deed's aim, the second token: with its stage
-to     = "lore.places.mountaintops.hidden_field"
-when   = ["false"]
-inside = true
+to      = "lore.places.mountaintops.hidden_field"
+when    = ["since('ambush_excused') && flag('gideon.ambush_done')"]
+inside  = true
+spoiler = 2
 
 [[stages]]
 id = "at_the_hold"
@@ -94,3 +98,59 @@ mood = "polished, watchful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The study"
 journey = "He kept a study in the Roundtable Hold, and had little time for a Tarnished without a Great Rune."
+
+# His track (S14.1.c's third batch; NPC §3.6, docs/authoring/lore/tracks.md §11 and §20). The world's own stages and
+# the Great Runes open four of his stages; his man's attack and his daughter's telling have no number yet (id 0, never
+# read in game: O209). File order puts the two before the capital, so a later stage of the world's never stands for
+# them; every line but the last is `during` (WHY§1170's cap: his since lines together would pass 80 words).
+
+[[stages]]
+id = "first_rune"
+when = "runes >= 1"
+where = "at the Roundtable Hold"
+mood = "polished, attentive"
+journey_title = "A rune-bearer"
+journey = "Once the Tarnished held a Great Rune he counted them worth his notice, and offered what he knew of where the shardbearers were to be found."
+
+[[stages]]
+id = "ambush_excused"
+when = "flag('gideon.ambush_done')" # no lead yet (id 0; tracks.md §11): only once the attack is over (rule 5)
+where = "at the Roundtable Hold"
+mood = "smooth, unruffled"
+journey_title = "The ambush"
+journey = "After his man set on the Tarnished in the Hold for the half of a secret token, he put it down to zeal, and offered to say where an albinauric woman hid."
+
+[[stages]]
+id = "daughter_cast_out"
+when = "flag('gideon.cast_out')"    # no lead yet (id 0; tracks.md §11): her telling in the lower hall heard (rule 6)
+where = "at the Roundtable Hold"
+mood = "cold, composed"
+journey_title = "The daughter"
+journey = "He spoke coldly of the warrior he had raised as a daughter, whose faith in him was gone."
+
+[[stages]]
+id = "capital_reached"
+when = "reached('leyndell')"
+where = "at the Roundtable Hold"
+mood = "eager, calculating"
+journey_title = "The hidden shardbearers"
+journey = "Once the Tarnished had reached the capital, he offered to name the shardbearers who kept hidden, and to pay for word of them."
+
+[[stages]]
+id = "hall_lost"
+when = "world('erdtree_burned')"
+road = "You keep to your study as the Hold burns with the great tree, and count the hall finished."
+where = "in the burning Roundtable Hold"
+mood = "resigned, composed"
+journey_title = "The hall lost"
+journey = "With the Erdtree and the Hold alight, he said the hall was finished."
+
+[[stages]]
+id = "bars_the_way"
+when = "world('capital_ashen')"
+at = "leyndell"
+road = "You stand in the ashen capital to bar this Tarnished's way."
+where = "in the ashen capital"
+mood = "grave, resolved"
+journey_title = "In the ashen capital"
+journey = "He stood in the ashen capital to bar the Tarnished's way, and told them the throne was not to be taken."

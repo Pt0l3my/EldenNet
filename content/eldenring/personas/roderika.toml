@@ -1,15 +1,16 @@
 # Roderika, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's
 # note docs/authoring/lore/npcs/roderika.md), never from the game's text. A grieving noblewoman sitting alone in a shack
 # by the road below the castle. An unbound draft: the persona index gives her no NpcParam row yet, so nothing resolves
-# her in game until S1 captures her rows and S6 reads her block (S14.1.c brings her stage track). Only what a stranger
-# meets at the first meeting is here: what became of her companions in the castle is her first stage's own line, and the
-# hold she goes to and the gift she finds there wait for her later stages. No title: none is held in our notes (O196).
-# What she is and whom she serves, and her tags, are Lore's values, verbatim (O193). Every field waits for review (O43,
-# O45, O46, O194).
+# her in game until S1 captures her rows and S6 reads her block (her stage track came with S14.1.c, 2026-12-11). Only
+# what a stranger meets at the first meeting is here: what became of her companions in the castle is her first stage's
+# own line, and the hold she goes to and the gift she finds there wait for her later stages. No title: none is held in
+# our notes (O196). What she is and whom she serves, and her tags, are Lore's values, verbatim (O193). Every field waits
+# for review (O43, O45, O46, O194).
 id = "roderika"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P3-castle-and-headland"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P3-castle-and-headland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Roderika"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -66,9 +67,10 @@ news = "close"                      # O30: code only, never rendered
 kinds  = ["folk", "noble", "spirit_wise"]
 
 [[belongs.tie]]                     # her, as others tell it: with her stage
-to     = "lore.powers.spirits.ashes#tuner"
-when   = ["false"]
-inside = true
+to      = "lore.powers.spirits.ashes#tuner"
+when    = ["since('tuner') && flag('roderika.tuner')"]
+inside  = true
+spoiler = 1
 
 [[stages]]
 id = "in_the_shack"
@@ -81,3 +83,45 @@ mood = "grieving, fearful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The shack"
 journey = "She sat alone in a shack on the storm hill, her companions gone ahead to the castle, and had not the heart to follow them."
+
+# Her track (S14.1.c's third batch; NPC §3.6, docs/authoring/lore/tracks.md §11 and §20). No research gives her steps
+# a number yet, so her aliases are at id 0 and never read in game (O209). The burning and the failing hold are the
+# world's own stages, and they are hers only once she is in the hold. Her keepsake and her word on the hold's prisoner
+# have no line (§11).
+
+[[stages]]
+id = "hold_idle"
+when = "flag('roderika.in_hold')"   # no lead yet (id 0; tracks.md §11)
+at = "roundtable"
+road = "You sit by the fire in the Roundtable Hold, with no trade yet and no notion of what you are for."
+where = "by the fire in the Roundtable Hold"
+mood = "lost, quietly hopeful"
+journey_title = "By the fire"
+journey = "She had come to the Roundtable Hold and sat by its fire, unsure what she was for."
+
+[[stages]]
+id = "tuner"
+when = "flag('roderika.tuner')"     # no lead yet (id 0; tracks.md §11)
+road = "You keep to the Roundtable Hold as its spirit tuner, strengthening the ashes Tarnished bring you."
+where = "in the Roundtable Hold, near the smith"
+mood = "gentle, settled"
+journey_title = "A trade found"
+journey = "She learnt from the Hold's smith to strengthen the ashes that call spirits, and took it up as her trade."
+
+[[stages]]
+id = "tree_burning"
+when = "flag('roderika.in_hold') && world('erdtree_burned')"
+road = "You keep to the Hold as it burns with the great tree, afraid for the smith."
+where = "in the burning Roundtable Hold"
+mood = "frightened, pleading"
+journey_title = "The burning"
+journey = "With the Erdtree alight and the Hold burning, she asked the Tarnished to persuade the smith to leave."
+
+[[stages]]
+id = "failing_hold"
+when = "flag('roderika.in_hold') && world('capital_ashen')"
+road = "You stay in the failing Hold beside the smith."
+where = "in the failing Roundtable Hold"
+mood = "sorrowful, steadfast"
+journey_title = "The failing Hold"
+journey = "In the failing Hold she said the smith was forgetting things, and that she would stay with him."

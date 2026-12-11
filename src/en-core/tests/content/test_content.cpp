@@ -169,11 +169,13 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
     REQUIRE(p != nullptr);
     REQUIRE(!p->stages.empty());
     CHECK(p->stages[0].when == "true");
-    // P2's four have their tracks and flag blocks since S14.1.c's first batch; the road of the dead its tracks since
-    // the second, with no block (every step a lead at id 0); the others wait for theirs.
+    // P2's four have their tracks and flag blocks since S14.1.c's first batch; the road of the dead and the Hold's
+    // four their tracks since the second, with no block (every step a lead at id 0, or a world stage, a rune count or
+    // a region reached); the others wait for theirs.
     const std::string_view v(id);
     const bool blocked = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
-    const bool tracked = blocked || v == "rogier" || v == "d" || v == "fia";
+    const bool tracked = blocked || v == "rogier" || v == "d" || v == "fia" || v == "roderika" || v == "nepheli_loux" ||
+                         v == "gideon_ofnir" || v == "corhyn";
     CHECK(row->flag_block.has_value() == blocked);
     CHECK((p->stages.size() > 1) == tracked);
   }
@@ -195,6 +197,13 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
   CHECK(ids("rogier") == std::vector<std::string>{"in_the_chapel", "hold", "mark_sought", "named", "counsel", "sleeping"});
   CHECK(ids("d") == std::vector<std::string>{"by_the_village", "hold"});
   CHECK(ids("fia") == std::vector<std::string>{"at_the_hold", "clue", "dagger_given", "farewell", "at_the_roots", "asleep"});
+  // The Hold's four (tracks.md §11).
+  CHECK(ids("roderika") == std::vector<std::string>{"in_the_shack", "hold_idle", "tuner", "tree_burning", "failing_hold"});
+  CHECK(ids("nepheli_loux") == std::vector<std::string>{"in_the_castle", "hold_after_castle", "village", "heartsick", "restored",
+                                                         "lord_of_castle"});
+  CHECK(ids("gideon_ofnir") == std::vector<std::string>{"at_the_hold", "first_rune", "ambush_excused", "daughter_cast_out",
+                                                         "capital_reached", "hall_lost", "bars_the_way"});
+  CHECK(ids("corhyn") == std::vector<std::string>{"at_the_hold", "seeking", "found", "capital", "riddle_answered", "snow"});
   CHECK(pack->persona("alexander")->title == "Iron Fist");
   CHECK(pack->persona("varre")->title == "White Mask");
   CHECK(pack->persona("blaidd")->title.empty());
