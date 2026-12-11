@@ -943,8 +943,8 @@ a batch's captures share a stretch of play.
   - gives: bound, evaluated and shipped batch by batch: the first in v0.5 (S14.2), the rest of
     the base game in v0.6 (S15.1.d), all of it verified by v1.0 (S16.1.c).
     Under way since 2026-12-04: thirty-one drafts from Lore's notes, reviewed field by field on Lore's sheets P1 to
-    P9, unbound until S6 reads their ids (S14.1.b). Five more on 2026-12-11, the first of the six mid-game profiles,
-    waiting for their sheet (WHY§1253).
+    P9, unbound until S6 reads their ids (S14.1.b). Six more on 2026-12-11, the mid-game profiles, waiting for their
+    sheet (WHY§1253, WHY§1255).
 
 ## S10 v0.1 Eyes
 
@@ -3568,6 +3568,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The jar child and the young knight landed on sheet P10 the same day (engine d027920c; WHY§1074): seven rewordings, the
     jar child's own word of address replaced by "kin" and its pronoun by "they", with the prose that names it after
     it. Thirty-five characters are shipped. Since O209 (2026-12-06) nothing here waits for a check in game.
+    Six more of the eight drafted on 2026-12-11 from Lore's notes, unbound at review "pending" until Lore's sheet
+    (engine df0094ae, 3172c53a; WHY§1253 to WHY§1255): the preceptor, the two albinaurics, the castellan in the rot
+    country, the beast priest and the lady of the manor, whose world track took another id. Forty-one characters are
+    shipped; the release lint refuses the six until the sheet. Left of the eight: the Hold's prisoner (O208's probes)
+    and the silent scholar (seen fields only).
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
@@ -3654,8 +3659,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Lore's sheet on the ninth and tenth batches, P26, applied whole the same day (engine f89400c1; WHY§1244 to WHY§1248):
     every stage track of the roster is now read on a sheet. Next: the six mid-game profiles.
     Five of the six drafted the same day from Lore's notes (engine df0094ae; WHY§1253, WHY§1254): unbound, at review
-    "pending", so the release lint refuses them until Lore's sheet. The sixth, the lady of the manor, waits: her id
-    is her world track's too. Next: Lore's sheet on the five and word on that id, then the six's tracks (§22).
+    "pending", so the release lint refuses them until Lore's sheet. The sixth, the lady of the manor, joined once Lore
+    chose that her world track take another id, "manor" (engine 3172c53a; WHY§1255). Lore has read every stage track
+    (WHY§1256). Next: Lore's sheet on the six, then their stage tracks (§22).
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

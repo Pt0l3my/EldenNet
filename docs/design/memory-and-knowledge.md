@@ -1017,7 +1017,7 @@ spoiler = 0
 note = "Kalé's vanilla talk about the howling has happened."
 ```
 
-- **Naming:** `boss.<name>`, `runes.ge1`…`runes.ge7` (flags 181–187; 180 means zero, ER05 §2), `story.<beat>`, `rest.at_grace` (9000), `weather.<w>`, and `<persona>.<state>` for persona blocks, `<track>.<state>` for track blocks (`tanith.devouring`). Predicates and Augur signals use the alias (`flag:<alias>`).
+- **Naming:** `boss.<name>`, `runes.ge1`…`runes.ge7` (flags 181–187; 180 means zero, ER05 §2), `story.<beat>`, `rest.at_grace` (9000), `weather.<w>`, and `<persona>.<state>` for persona blocks, `<block>.<state>` for track blocks (`tanith.devouring`, the manor's track on its lady's block). Predicates and Augur signals use the alias (`flag:<alias>`).
   *Note (2026-12-06, O206):* a further family, `reached.<place>`, holds a place's first-visit flag (ER07 §2.2's 130
   to 140); the festival's four flags (9410 to 9413) are `story.festival_<state>`. Both came with the leads that levels
   2 and 3 will read, catalogued on the Lore session's request with sheet B18.
@@ -1847,7 +1847,7 @@ note    = "Meteor after the general's fall. Where it lands is GK and stays out o
 schema = 1
 
 [[track]]
-id    = "tanith"
+id    = "manor"                         # not the lady's id: her persona has it (WHY§1254); her block keeps its name
 block = "tanith"                        # catalogue [[block]], base 3100 (ER04 §4.4); the block has two label sets (ER07 §6 item 16)
 note  = "The lady of the volcano manor. Offsets, and which label set the game reads, owed to S6."
 
@@ -1895,7 +1895,7 @@ id        = "manor_lady"
 block     = "news"
 # Unlock mode; true only while he is at the manor, whether block 3680 is exclusive or cumulative
 when      = ["(stage('patches', 'manor_reunion') || stage('patches', 'manor_gift')) && !stage('patches', 'highwayman') && !stage('patches', 'last_shop')"]
-news      = "q:tanith"                     # a whole track, or a world stage "w:<id>"
+news      = "q:manor"                      # a whole track, or a world stage "w:<id>"
 from      = "hosting"                      # track ties: the earliest step shown
 certainty = "fact"                         # optional for world stages; required for tracks: adds a path (§12.5)
 basis     = "flag"                         # flag | played (W8)

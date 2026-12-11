@@ -1277,6 +1277,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1252 | 2026-12-11 | Plan 15, the body, runs plan 14's whole reading; the talk record's offsets stay leads of the probe | DECIDED | `#lodestar` `#plans` |
 | 1253 | 2026-12-11 | Five of the six mid-game profiles drafted from Lore's notes, unbound, each waiting for its sheet | FACT | `#personas` `#roster` `#lore` |
 | 1254 | 2026-12-11 | The lady of the manor's id is her world track's too: her persona waits until one of them changes | FACT | `#personas` `#stages` `#world` `#lore` |
+| 1255 | 2026-12-11 | The manor's world track takes the id "manor"; its lady's persona joins the five | DECIDED | `#personas` `#world` `#lore` |
+| 1256 | 2026-12-11 | The stage tracks of S14.1.c are all built and reviewed: 34 characters, sheets P11 to P26 | FACT | `#lore` `#stages` |
 
 ## Entries
 
@@ -17684,6 +17686,8 @@ WHY§1173, Lore's e118.1
 - Method: `lint --knowledge` does not run a persona file's own checks. Block 2's token cap and PL5's effect words are
   checked by the content load, so a new persona needs the core's tests too: they caught one draft at 124 tokens of
   120 (the summary is left out where what they are is set, so the appearance was cut) and two effect words in another.
+- Later (2026-12-11): each of the six now carries Lore's own title and line for the player at the first meeting
+  (tracks.md §22), in place of the drafts' (engine 8c18d178).
 
 ### 1254. The lady of the manor's id is her world track's too: her persona waits until one of them changes
 
@@ -17696,3 +17700,22 @@ WHY§1173, Lore's e118.1
   hear of them unchanged and the one tie re-pointed (recommended: a persona's stages carry no news for others to
   hear, and it is the smaller change); or her stage track (tracks.md §22) takes the world track in, which would need
   that news on a persona's stage. MEM§12.4 follows whichever is chosen.
+- Later (2026-12-11): Lore chose the first way (e162); see WHY§1255.
+
+### 1255. The manor's world track takes the id "manor"; its lady's persona joins the five
+
+`2026-12-11` · DECIDED · `#personas` `#world` `#lore` · refs: Lore's e162; K149, K151; WHY§1254; MEM§12.4; engine 3172c53a
+
+- Lore chose the first way: the world track is now `manor`, its two steps, their news and its flag block (still named
+  for her, as her persona's stages will be) unchanged; the one tie reads `q:manor`, and the fixture state and the
+  tests that named the track follow. MEM's track example and the tie in NPC §5 follow too.
+- Her persona then joins the five at its base stage, an unbound draft at review "pending", with its index row and the
+  manor's faction word, so that Lore's one sheet takes all six. The release lint refuses the six until it is read.
+
+### 1256. The stage tracks of S14.1.c are all built and reviewed: 34 characters, sheets P11 to P26
+
+`2026-12-11` · FACT · `#lore` `#stages` · refs: Lore's e163 (e163.1); sheet P26 §7; tracks.md §28; engine f89400c1
+
+- Lore read P26 as applied (sheet P26 §7): all fourteen points in the files as written. On f89400c1 its build has no
+  warnings and the release lint 0 errors, and its walk by stage over all 36 files finds nothing over 80 words. Every
+  stage track of S14.1.c is built and under a review name.
