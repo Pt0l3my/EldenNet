@@ -4078,7 +4078,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     take the picture captured there, once a session (PAGES §4.6.4, NPC §3.1, MEM §1.1). Left: Lore's other 137 lines
     with their tracks; the bodies found, after Lodestar's run (Lore's list of reachable bodies asked in K75); the
     quotations, after DataPiler's ids; and the head's true name.
-- S14.3.e Pictures for the journey's steps, captured in game when a step or event happens
+- S14.3.e Pictures for the journey's steps, captured in game when a step or event happens [done]
   - needs: c
   - refs: O213, WHY§1122
   - gives: GraceUI's half (asked of the Grace session, K47): a capture service in grace-host, taken before GraceUI's
@@ -4125,6 +4125,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-11, WHY§1159): answered. `view.fov` is the picture's whole vertical angle in radians, confirmed in
     game, so the crop is built next: the box of the persona's feet and a standing height, padded and clamped to
     GraceUI's sixteenth, and the whole frame when its centre is off the screen.
+    Built on 2026-12-11 (engine 04534f2f on feat/engine; WHY§1164): the snapshot carries the camera that passed its
+    checks (the render feed has one only while a label's speaker is tracked), the core gives a persona's feet and that
+    snapshot's camera together (`Core::framing`), and a moment's capture frames its character: the box of the feet and
+    2 m at the display's aspect, the figure 0.6 of a crop in the frame's own shape, a quarter of the frame at least
+    (not GraceUI's sixteenth, too few pixels for a picture), moved inside it; the whole frame for a great foe felled,
+    without the camera or the display, or with the box behind the camera, off the screen or as large as the frame. The
+    GCC suite passed 59 of 59, and the MinGW and clang-cl trees their ten unit programs each under Wine. Its check in
+    game is Lodestar's round 31 (K87): a talk at 3 m the whole frame, at 10 m a third of it on the NPC.
 
 ### S14.4 v0.5's exit checks
 
