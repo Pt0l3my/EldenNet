@@ -98,7 +98,9 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
-   **The thirty-second round, built** (2026-12-11; package 0.1.0-lodestar.42; plan 14 "the lines" by `read.cmd`,
+   **The thirty-second round, built and with the owner** (2026-12-11; Engine read its README and said go, K145;
+   package 0.1.0-lodestar.42, built at engine d51dd8bb: 7cacc306 with two wordings of the README that K145
+   asked for; plan 14 "the lines" by `read.cmd`,
    plan 15 "the body" by `body.cmd`; report schema 33, tape schema 2; engine 7cacc306; the record's "What was
    changed for the thirty-second round"; Engine's K115, K117, K119, K123, K130). The thirty-first round's tape
    with the game's talk record in it, and a run of its own for the body a quest leaves. **The writer mended**
