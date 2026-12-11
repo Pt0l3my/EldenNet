@@ -96,3 +96,8 @@ stand in a doorway or on a character's road, and ten more candidates it found fr
 pages in 58 reads, with three more reads by Lore at the end. Each entry says where the foe is met, what its fall
 opens, whose road it is on, and what the fight shows. Twenty-four of them are on the road (`../../tracks.md` §24,
 the later part); the rest are named there with the reason they are left off.
+
+`K-meetings-out-of-order.md`: after a second read of one page found a character's later form standing in the
+world long before its stage (sheet P16), the same question put to the pages of the eleven characters of
+`../../tracks.md` §15 to §18: what can be found early, whose first meeting can fall late, which steps can be
+skipped or swapped. Twelve pages in 24 reads; twelve cases listed, strongest first. Read with each batch's sheet.

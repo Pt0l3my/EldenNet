@@ -1691,6 +1691,12 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
 - **Sheet P16** (`reviews/`): the academy's people (Sellen, Thops), with four changes, and a finding for the
   binding: her chained body can be found before her request, and is not her persona or a meeting until then.
 
-**Next:** each further batch of stage tracks as the Engine session sends it (tracks §14 to §18); the main
+- **Sheets P17 and P18** (`reviews/`): the Manor's people (Rya, Diallos, Bernahl), and a miss of Lore's own
+  made good: the persona fields read at every stage, written for the first meeting, read against every stage of
+  every track now built (WHY§982). Seventy-one new values in eighteen personas.
+- **Wiki research K** (`../authoring/lore/primer/wiki/K-meetings-out-of-order.md`): where the eleven characters
+  still to come can be met out of the order their stages assume.
+
+**Next:** each further batch of stage tracks as the Engine session sends it (tracks §15 to §18); the main
 road's entries mapped to the Engine session's boss ids once its file's shape is settled. **Waiting on:** the
-Engine session, for the boss ids and the next batch (tracks §14).
+Engine session, for the boss ids and the next batch (tracks §15).
