@@ -1224,6 +1224,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1199 | 2026-12-11 | The thirty-first tape was refused for two words its writer spared in the wrong order | FACT | `#lodestar` `#tape` `#checker` |
 | 1200 | 2026-12-11 | The game still ends with an error after every thread of ours sleeps; what of ours runs then is the CRT's | FACT | `#lodestar` `#leaving` `#exit` |
 | 1201 | 2026-12-11 | In the game, one question a region a step leaves 2 in 100 copies asking Windows | FACT | `#lodestar` `#asking` |
+| 1202 | 2026-12-11 | The chat box's proposal is filed as one decision with seven parts, its settings given a home of their own | METHOD | `#chat` `#ui` `#graceui` `#decisions` |
+| 1203 | 2026-12-11 | Behind the talk object the game keeps a record of who speaks and which line, subtitles or not | FACT | `#lodestar` `#talk` |
+| 1204 | 2026-12-11 | The speaking NPC's own data names whom it speaks to and marks each line's edge | FACT | `#lodestar` `#talk` |
+| 1205 | 2026-12-11 | A table of the characters around the player, by handle, holds a summoned spirit while it exists | FACT | `#lodestar` `#characters` |
+| 1206 | 2026-12-11 | With one question a region a step, the tape reads twenty times a second in the game | FACT | `#lodestar` `#tape` |
+| 1207 | 2026-12-11 | A root that reads an address first makes every later root on that address its alias | METHOD | `#lodestar` `#tape` |
 
 ## Entries
 
@@ -17019,3 +17025,73 @@ WHY§1173, Lore's e118.1
 - From Lodestar's thirty-first report: of 4,549,217 copies asked for, 85,580 put a question to Windows (2 in 100);
   4,334,720 used an answer of the same step and 130,078 one of an earlier step; none failed after. One question a
   region a step alone would have left about 5 in 100 asking; keeping an answer a second brought it to 2.
+
+### 1202. The chat box's proposal is filed as one decision with seven parts, its settings given a home of their own
+
+`2026-12-11` · METHOD · `#chat` `#ui` `#graceui` `#decisions` · refs: O218, O113, O97; proposal 0012; Grace's GR35 to GR39, GR36b, GR37b; K114, K118
+
+- The Grace session wrote the proposal at the owner's request and the owner decided it the same day, then widened it
+  in six messages and one answer. Its third version (GR37, with GR38's wording) is filed as proposal 0012, replacing
+  GR35 and GR36, with one decision, O218, whose parts (a) to (g) are the proposal's §8, as GraceUI's G15 (a) and the
+  like are cited; O113 keeps its words and gains a dated note for the part that (a) amends.
+- PAGES had no Interface page: the box's five settings and its place are given Settings › Interface (Chat box) as their
+  one home, the gear's sheet being shortcuts, as the proposal asks. The keys are `chat.*`.
+- Part (g)'s dots can show only while O97's addressee decision runs: with one profiled NPC who may answer there is no
+  call, and the call is bounded by the `decisions` slot's first-token time (1.5 s cloud, 3 s local), so on cloud at
+  most the fourth dot is held, for at most 0.45 s. The decision has no `none`, so "You" alone is rare. The box is told
+  "picking" and "picked" (NPC §5.1). Until the decision is built (S13.2.h) the partner is picked at once (K118).
+- The separator between the two names is "›" (U+203A), the typographic form of ">", and the dots are full stops, as
+  the owner wrote them: the Grace session named both (GR39) after its text reached here through a relay that turns
+  < > & into entities, which hid the character. A peer's text with < > & in it is checked by code point.
+- The mock-ups' source (mock.html, render.js and anim.js, invented names, GraceUI's OFL faces) is kept beside the
+  proposal without the fonts or the pictures; rendered here with GraceUI's own font files, the nine pictures and the
+  animation's six frames draw as described, the dots counting up in one row.
+- The build is S14.1.p, after the pin of GraceUI 0.2.139 (S14.3.g) for the pointer's start, the mouse dropped and
+  taken back within a hold, and the pointer's shape. The rest of the box needs nothing new of GraceUI.
+
+### 1203. Behind the talk object the game keeps a record of who speaks and which line, subtitles or not
+
+`2026-12-11` · FACT · `#lodestar` `#talk` · refs: Lodestar's 164; K117; WHY§1156
+
+- From Lodestar's thirty-first round, by place and behaviour only: behind the talk object's pointer at +0x40 (our
+  name for the static, talk_world), a record holds all ones outside a talk; during each of four talks of four, +0x4C0
+  and +0x4C4 hold the handle and area of the NPC who speaks, the same two numbers as that NPC's own object holds at +8
+  and +0xC, and +0x4D0 a number that goes up by one at each new line. +0x4C8 and +0x4CC hold the last speaker when the
+  talk ends, and +0x4E0 a fraction falling from one to nothing in the second after. The same with subtitles off; set
+  within 0.16 s of the prompt going.
+- A lead, one round: confirmed only by a second round, with the tape off (K117). What it would give: a game talk in
+  progress and its speaker by handle, with no subtitle and no text read. *LIKELY, not verified:* the line's number is
+  the key of the game's talk text table; K117 names a check by ids alone, for after the leads are confirmed.
+
+### 1204. The speaking NPC's own data names whom it speaks to and marks each line's edge
+
+`2026-12-11` · FACT · `#lodestar` `#talk` · refs: Lodestar's 164; K117
+
+- In the speaking NPC's part 10 (by the holder's order), +0x28 holds the player character's own handle during each
+  talk and all ones outside (four of four); +0x18 is three bytes, each one during a talk and zero outside, the first
+  dipping to zero for some 60 ms at each new line, when the talk record's number steps. Part 16 +0x90 changes with
+  the talk too, but follows what the body does, not speech. A lead, one round.
+
+### 1205. A table of the characters around the player, by handle, holds a summoned spirit while it exists
+
+`2026-12-11` · FACT · `#lodestar` `#characters` · refs: Lodestar's 164; K117
+
+- The static handle_a (our name) is a table of characters, 0x90 a record, a handle at +0xA8 of the first with an
+  area number beside it: the player's own handle first, then the place's characters. The second spirit's handle stood
+  in one record from 0.4 s before the reader's list had it until it emptied; the counts beside the list stepped with
+  it for a third round running. A lead: the spirits' second way, owed since round 29.
+
+### 1206. With one question a region a step, the tape reads twenty times a second in the game
+
+`2026-12-11` · FACT · `#lodestar` `#tape` · refs: Lodestar's 164; WHY§1162, §1201
+
+- Twenty looks a second in the thirty-first round (eight in the thirtieth), with no stutter the owner saw. Of 156 s
+  spent in looks, the text rule took 68 s and the copies 63 s: asking Windows is no longer the larger half of a look.
+
+### 1207. A root that reads an address first makes every later root on that address its alias
+
+`2026-12-11` · METHOD · `#lodestar` `#tape` · refs: Lodestar's 164
+
+- While the prompt showed, an older root read the character's address first, so the hand slot's own 8 KiB root was
+  its alias and was read only during the talks. A wider root must come first, or the narrower one be dropped; the next
+  tape drops the older root.

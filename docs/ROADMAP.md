@@ -1526,6 +1526,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-11, K88; WHY§1162, §1163): the probe's own allocations go to a heap of the DLL's, never the game's,
     so in place of an allocation-free tape the round counts the tape thread's allocations and its two threads stop
     once the game's window has gone, then sleep; the owner saw no error box at either exit.
+    Round 31 run and reviewed on 2026-12-11 (Lodestar's 162 and 164; WHY§1199 to §1201, §1203 to §1207): the game's own
+    talk record found as a lead (the speaker's handle, the number of the line being spoken and the last speaker, the
+    same with subtitles off); in the speaker's own data, whom it speaks to and each line's edges; a table of the
+    characters around the player by handle, a summoned spirit in it while it exists. The prompt's two fields are
+    confirmed in a second round. The tape reads twenty times a second. The game still ends with a silent error after
+    quitting (WHY§1200). Next (K117): the game alone and GraceUI alone as baselines, the engine's audit of its
+    exit-time destructors, then round 32 with the tape off, the new leads watched by named fields.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -3993,6 +4000,20 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     on 1.5.1 as it stands, with the captures inlined in jobpack/1 under its 2 MB cap; no new version is built.
     Later (2026-12-07, WHY§1148 to §1151): M2's re-measure ran without V1, which waits for the owner's captures; the
     blocks' place goes to O181's review with the arms of the cue's place and the proved claim.
+- p The chat box as the conversation's history, with the pointer, moved and resized (proposal 0012) [next]
+  - needs: S14.3.g
+  - refs: O218, O113, O97, O134, NPC§5.1, NPC§10.1, PAGES§4.5, docs/proposals/0012-chat-box.md, GraceUI:D350
+  - gives: the box (O218, decided 2026-12-11) becomes the conversation's history: the playthrough's last 200 committed
+    lines with the game's time, names coloured by kind, the earlier sessions' lines read from the store; the header
+    gives way to the placeholder and a strip of who else hears; `@` and Tab, or a clicked name, address another NPC
+    who hears (O97's pick). Every line names its speaker and its listener ("Speaker › Listener"); a line sent with no
+    one named shows dots in its row while the addressee decision runs (S13.2.h; until it is built the partner is
+    picked at once and no dots show). Opened by the talk key it takes the mouse (O113 amended), Ctrl giving it back to the
+    camera; dragged it moves, from a corner it resizes, attached to the screen's edges and kept across openings, with
+    a reset button and a gear's sheet of its five settings (Settings › Interface › Chat box). In order: the history
+    and the strip, with the store's read; the settings and their sheet; `@` and the clicked name; the pointer, Ctrl's
+    look around, the drag, the corners and Reset (these on GraceUI's ABI 1.19). Tests: preview shots of the nine
+    mock-ups' states, fake-game cases for every key, click and drag, and the contrast check (proposal 0012 §6).
 
 ### S14.2 The roster's first batch
 
@@ -4199,6 +4220,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     lines in the card, the picture of the fall, and the link from a fight beside someone to the foe fought. The content
     file holds the forty-three, inert until their bar ids are verified, and waits for Lore's sheet (KN10). Still to do:
     Lore's sheet, the verified ids, and the stage condition on the bar now shown (K102).
+
+- S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [planned]
+  - refs: O218, docs/proposals/0012-chat-box.md
+  - gives: the pin of the GraceUI that a request for input may name where its pointer starts, a holder may drop and
+    take back the mouse without ending its hold (Ctrl's look around), and ask for the pointer's shape (arrow, text
+    beam, move, diagonal resize); built by the Grace session on 2026-12-11 (its GR36). Waits for its merge and the exact
+    ABI.
 
 ### S14.4 v0.5's exit checks
 

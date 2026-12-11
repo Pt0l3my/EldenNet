@@ -2294,6 +2294,11 @@ during chat box open." (2026-11-23)
 
 **Follows from.** NPC §5.1, §5.6; GraceUI's D176, D178; S11.4.c; WHY§529.
 
+*Later (2026-12-11):* amended for the box by O218 (a): the box now takes the mouse while it is open, opened by the talk
+key, its pointer starting over the box and never at the screen's centre; Ctrl held hides the pointer and gives the
+mouse back to the camera. Opened by the pad chord, it still takes the keyboard and the pad alone. The rest stands: its
+place at the bottom centre (now its default place, O218 (d), (e)) and no pointer spawned at the centre.
+
 ## O114
 
 **What EldenNet says when it knows the game build but cannot read it** · *2026-11-23 · Decided by the owner, as recommended*
@@ -4902,6 +4907,60 @@ brackets stand for the name the owner used.)
 2026-11-09, as far as bosses go; O19.
 
 **Follows from.** O19, O42, O43, O62, O216; WHY§1185, §1186.
+
+## O218
+
+**The chat box as the conversation's history, with the pointer, moved and resized** · *Proposed by the Grace session
+on 2026-12-11 at the owner's request (its GR35 to GR38) · Decided by the owner the same day, then widened by them*
+
+**Question.** The owner asked: "would it be possible to render a similar chatbox to SkyrimNet's, look and layout and
+functions?" The Grace session answered that GraceUI already gives what the box needs, and put three points to the owner
+(the mouse, the lower third, the scope) with recommendations; then, as the owner widened it, how the pointer should
+appear (hold Alt, tap to toggle, or always).
+
+**Decision.** Proposal 0012 ([docs/proposals/0012-chat-box.md](proposals/0012-chat-box.md)), its §8:
+
+- (a) **The pointer, always, while the box is open.** The box takes the mouse while it is open, opened by the talk key:
+  names and buttons are clicked, a name clicked is the one replied to, and the pointer starts over the box, never at
+  the screen's centre. Ctrl held hides the pointer and gives the mouse back to the camera. This amends O113 for the box.
+- (b) **The reply stays in the lower third.** The box is the history, and a reply joins it when its pages end.
+- (c) **The first scope:** the look, the history with its times kept per playthrough, the strip of who else hears, the
+  settings and `@` addressing, with the pointer, clicks and the settings button. Whisper, group, editing earlier lines
+  and a right-click menu come later, each its own decision.
+- (d) **Moving and resizing:** dragged from a corner, the box is resized; from anywhere else, moved. It attaches to the
+  screen's edges, never goes past them, and is opened again where it was left.
+- (e) **Its place and the reset button:** centred on the bottom edge by default; a reset button, its tooltip "Reset
+  Chatbox position to default", takes it back.
+- (f) **The settings button:** a gear opens a sheet of the box's settings, shortcuts to their one home in Settings >
+  Interface > Chat box.
+- (g) **Speaker and listener on every line:** each line names its speaker and its listener ("Lantern-Keeper › You").
+  A line the player sends with no one named joins the history as "You › " while EldenNet picks who answers (O97's
+  addressee decision): a dot at 150 ms and one more every 300 ms, four at most, in the same row, filled once and then
+  held, and the name taking their place at the pick.
+
+GraceUI needs ABI 1.19 (GraceUI 0.2.139) for the pointer's start, the mouse dropped and taken back without ending the
+hold, and the pointer's shape; the rest of the box needs nothing new. GraceUI carries nothing of this design (its G19
+(a)). Nothing of SkyrimNet's interface files is read or used: their licence reserves them, and O53 is not relied on.
+
+**Owner's words.** "yes write the proposal, go with your recommendations" (2026-12-11). Then: "don't forget about
+setting button (settings that SN chatbox has) and clickable buttons by cursor (for example, let user click on an NPC
+name to directly reply to)"; asked how the pointer should appear, "Always"; "if the user holds down ctrl then the mouse
+pointer gets hidden and the user instead can move the camera with chatbox open"; "can you make the chat box be able to
+drag and extend by corners when dragged from corner? so when dragged at corner then extend the size, if draged anywhere
+else then the whole chatbox gets dragged. Also make it auto attack to screen edge (and it doesn't drag past screen
+edge), where the chatbox is left after dragging stays there and that position gets remembered when next chatbox is
+opened."; "normally the chatbox is positioned at bottom centre edge of screen, so also add a position reset button
+that can be clicked."; "change the tooltip for the position reset button: Reset Chatbox position to default"; "I like
+the idea to show who replies who. Such as Speaker > listener. When a direct reply is selected with @ or clicked on a
+name it's obvious, but when the player enters a text and the framework needs to decide who is the listener (direct
+first choice for reception and then reply (other will still hear/see nearby)), then make it show "Speaker > ...." with
+progressing dots to show that the listener is being decided."; and, on the mock-ups, "I don't want new rows created for
+each dot. I wanted the dots to count in the same row to simulate progression symbol" (all 2026-12-11, as the Grace
+session relayed them).
+
+**Amends.** O113 (for the box: see its dated note).
+
+**Follows from.** O97, O113, O134, O53; NPC §5, §10.1; PAGES; GraceUI's D139, D176, D178, D350, G19.
 
 ## GraceUI's decisions that change EldenNet
 

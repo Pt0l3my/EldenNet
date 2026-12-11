@@ -1611,6 +1611,20 @@ twenty-second read round and the game's key tables confirm it; the hint and the 
   overhear, and never answer on their own while a conversation is open (§9.4's gates). The box shows no word of its own
   for the move: the header's new name is the cue. *For the owner's review:* whether a moved box should also say so,
   for example with a short status line (no wording proposed here).
+  *2026-12-11, O218 (proposal 0012 §3.2, §3.5):* the header goes. The input's placeholder names the partner ("Speak to
+  Kalé…"), and a strip under the history names the others who hear ("Also heard by Varré"), hidden when there are
+  none. A move to another addressee shows in the placeholder and in the history ("You › Varré"), which answers the
+  review point above. The player may also choose the addressee: `@` at the line's start opens a list of the profiled
+  NPCs who hear them, completed with Tab, and a name clicked in the history or the strip does the same; the line then
+  goes to that NPC, theirs the pick over the rules', and the `@Name` prefix never reaches the model.
+  *2026-12-11, O218 (g) (proposal 0012 §3.2, §3.5):* every line of the history names its speaker and its listener
+  ("Kalé › You"), and the store keeps each line's listener. A line sent with no one named joins the history at once as
+  "You › " while the addressee decision (§9.2) runs: a dot at 150 ms and one more every 300 ms, four at most, in the
+  same row, filled once and held; at the pick the name takes their place, and a pick of another NPC moves the box as
+  `@` does. The box is told "picking" when the decision is called at dispatch and "picked", with the listener, when it
+  ends; with one who may answer there is no call and no dots. The decision's bound (the `decisions` slot's first-token
+  time, 1.5 s cloud, 3 s local) bounds the dots too, so on cloud at most the fourth is held, for at most 0.45 s. Only
+  when no profiled NPC can answer at dispatch does the row show "You" alone.
 - **Pressing the key with no valid target**, or a target that fails a check, never produces generated speech:
   - a mute candidate with `hint = nothing_to_say`, or whose `dialogue` allowance is off (§1.4) → "They have nothing to say to you." (2 s);
   - stage `refuse` → "(Kalé will not speak with you)";
@@ -1622,6 +1636,15 @@ twenty-second read round and the game's key tables confirm it; the hint and the 
 frame went to GraceUI 1 ms after the talk key on the fake game. Tab, the skip key, is masked from the game whenever it
 is bound, not only while a page shows, since GraceUI's hotkeys have no pause: S4 checks the game does not need it. A
 refused or not-now box toasts "Chat cannot take the keyboard just now.", which does not yet name the holder.
+
+*2026-12-11, O218 (proposal 0012 §3.7 to §3.9; amends O113 for the box):* opened by the talk key, the box takes the
+mouse while it is open, its pointer starting at the input row's right end, never at the screen's centre. Names and
+buttons are clicked; a click outside the box does nothing and no click reaches the game. Ctrl held hides the pointer and
+gives the mouse back to the camera until it is let go; the keyboard stays the box's. Opened by the pad chord, it takes
+the keyboard and the pad alone and shows no pointer. The box is moved by dragging and resized from a corner, attaches to
+the screen's edges, never goes past them, and opens again where it was left; a reset button ("Reset Chatbox position
+to default") and a gear's sheet of its settings sit at the input row's right end. These need GraceUI's ABI 1.19 (the
+pointer's start, the mouse dropped and taken back within a hold, the pointer's shape).
 
 ### 5.2 Target order with arming (DESIGN §8.1)
 
@@ -2944,6 +2967,21 @@ is Noto Sans SemiBold 20 px, the page's text, the history and the input are Noto
 lines keep their colour with no italic (GraceUI ships no sans italic). The header and the hint stay Noto Sans 18 px. A
 change of Plain text in the session takes effect at the next launch; F11 keeps its own face. Every face is GraceUI's,
 read from its folder.
+
+*2026-12-11, O218 (proposal 0012 §3.1, §3.2, §3.6):* the chat box becomes the conversation's history, and the table's
+row stands until it is built. Its place is centred on the bottom edge, flush, until the player moves it, and is kept
+across openings and sessions (as fractions of the screen and the edges it is attached to). Its width is 0.46 W at
+first (360 px to 0.70 W) and its height follows its rows (6 at first, 2 to 16): 10 px, the rows at 28 px, 6 px, the
+strip (22 px), 6 px, the input row (42 px), 10 px. The ground is `#0B0A08` in a gradient from α 0.74 to 0.86 at the
+default opacity, with the edge `#C8B27A` α 0.35. A history row is a 52 px column for the game's time (Noto Sans 14 px
+`#ADA799`), the speaker's and the listener's names, "Speaker › Listener" (Noto Sans SemiBold 17 px: gold for an NPC,
+`#9DB4C7` for "You"; the "›" (U+203A) in Noto Sans Regular `#ADA799` with 5 px each side, O218 (g)) and the words (EB Garamond 20 px
+on 28 px rows; the Tarnished's in italic `#B4AE9F`); EldenNet's own notes are italic `#ADA799` with no name. It holds
+the last 200 committed lines of the playthrough's conversations, a reply joining it when its pages end, and fades its
+top 44 px while older lines lie above. The lower third keeps its place unless the box would cover it, then stands 16 px
+above the box (or below it when there is no room above). Width, rows, text size, the ground's opacity and the times are
+settings with one home (Settings > Interface > Chat box, PAGES), applied while the box is open. Every text colour reads
+4.5:1 or better at the default opacity, even over a white frame.
 
 ### 10.2 Visibility rules
 

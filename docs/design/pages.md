@@ -211,8 +211,15 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `map.base`, `map.key_opens` (the game's map), `map.glow`, `map.flare_new`, `map.layers`, `map.lore_by_ai` (on) *new* (1.1, D95) | The map's settings: base map, the map key, glow, brighten new things once, the layers shown, Lore notes by AI | Settings › Map | Map | Now |
 | `augur.allow_custom_rules` | Your own event rules | Behaviour › Reactions (a locked "later version" row) | — | — |
 | `debug.panel`, `.record_sessions`, `.record_redact_text`, `.log_level` | Developer options | Settings › Developer | Logs (log level), Workshop (panel) | Now |
+| `chat.width` (46%), `chat.rows` (6), `chat.text_size` (medium), `chat.opacity` (80%), `chat.times` (on) *new* (O218) | The chat box's width (360 px to 70% of the screen), history rows (2 to 16), text size (small, medium, large), ground opacity (60% to 95%) and times | Settings › Interface (Chat box) | The chat box's gear sheet | Now (applied while the box is open) |
+| `chat.place` *new* (O218) | Where the chat box was left and its size, kept as fractions of the screen and the edges it is attached to; reset to the bottom centre | Settings › Interface (Chat box), as its Reset | The chat box (drag, its reset button, the sheet's Reset) | Now |
 
 The first proposal's `ui.menu.names` is dropped: names are plain only (D39).
+
+*2026-12-11, O218 (proposal 0012 §3.6, §3.9):* Settings gains an Interface tab whose Chat box section is the one home
+of the box's settings; the box's gear opens a sheet of shortcuts to them, which ends with a link to that section (as
+GraceUI's quick switches do, never a second home). Width and rows are also set by dragging the box's corner, and its
+place by dragging the box: both are written to the same keys. The place is the same for every playthrough.
 
 **A row per slot** (O88, whose "Settings › AI" is the AI page's Models). AI › Models shows one row for each job slot,
 with its provider, model and fallback: Conversation (`dialogue`), Quick lines (`bark_live`), Prepared lines
