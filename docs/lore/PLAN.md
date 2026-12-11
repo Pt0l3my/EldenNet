@@ -1721,6 +1721,11 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   corrected by the pages: Boc and Jar Bairn stand as they were, and a finding from the notes is now checked on
   the page itself.
 
+- **Sheet P23** (`reviews/`): the fifteenth batch as built (Boggart, Gowry, Millicent; twenty-six characters with
+  a track). Sheets P19 to P22 applied without a miss; seventy-five lines word for word, one reworded by the Engine
+  session and taken; a doubt on a name in one road, a question on the roads of closed stages, and a miss of Lore's
+  own in Corhyn's greetings.
+
 **Next:** each further batch of stage tracks as the Engine session sends it (tracks §15 to §18); the main
 road's entries mapped to the Engine session's boss ids once its file's shape is settled. **Waiting on:** the
 Engine session, for the boss ids and the next batch (tracks §15).

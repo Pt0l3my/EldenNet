@@ -592,7 +592,7 @@ proposals, aliases leads with no number, rules as before.
 | Gowry | `girl_healed` | the girl has the mended needle | 1 | `self`, `during` | "The girl has the needle, and you are grateful to this Tarnished." |
 | Gowry | `girl_healed` | the same, and ever after | 1 | `self`, `since` | "You call the girl one of your daughters: you found her as an infant in the rot's swamp, and say so freely." |
 | Gowry | `back_trading` | the girl has gone north | 1 | `self`, `during` | "The girl is well enough to walk, and has gone north. You are back in your shack, and you teach sorcery to this Tarnished for a price." |
-| Gowry | `back_trading` | the same | 1 | `self`, `during` | "The girl is more to you than a patient: you are as proud of her as a grower of his best plant, which has not yet come to what it can be, and you say so." |
+| Gowry | `back_trading` | the same | 1 | `self`, `during` | "The girl is more to you than a patient: you are as proud of her as a grower of his best plant, before it has come to what it can be, and you say so." |
 | Gowry | `weeping` | the choice at the tree is open | 3 | `self`, `during` | "You weep in your shack. You found the girl and her four sisters as infants in the rot's swamp and raised them to bloom as Malenia once did; she is the likeliest. You want this Tarnished to join her sisters and kill her: you believe betrayal by one she trusts will make her bloom." |
 | Gowry | `bereft` | the girl dead, by any road | 1 | `self`, `since` | "You weep in your shack. The girl you tended is dead." |
 | Millicent | `healed` | the needle given to her | 1 | `self`, `during` | "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church." |
@@ -648,6 +648,10 @@ fought against the girl his page has him found dead and another page has him ali
 stage and no line rest on it. Boggart's `prawn_seller` said "boiled prawn", two words that together are an item's
 name: it says "boiled shellfish" now, as his profile does. Millicent's stop at the windmill village is needed before
 the snows (wiki/C, her Later note): the owed point is settled. One more lead: `gowry.girl_healed`.
+
+Later (2026-12-11, sheet P23, the track as built). Gowry's second segment at `back_trading` reads "before it has
+come to what it can be" where the draft had "which has not yet come to": the lint's list of words that go stale
+refused "not yet", the Engine session reworded it, and the sheet takes it. The table above holds the new wording.
 
 ## 16. The smith, the reader and the jars' child: Hewg, Enia, Jar Bairn; and Kalé (drafted 2026-12-06)
 
