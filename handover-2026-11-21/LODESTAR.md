@@ -98,6 +98,33 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The thirty-second round, built** (2026-12-11; package 0.1.0-lodestar.42; plan 14 "the lines" by `read.cmd`,
+   plan 15 "the body" by `body.cmd`; report schema 33, tape schema 2; engine 7cacc306; the record's "What was
+   changed for the thirty-second round"; Engine's K115, K117, K119, K123, K130). The thirty-first round's tape
+   with the game's talk record in it, and a run of its own for the body a quest leaves. **The writer mended**
+   (K115, 1b): the address record and the hold move before the sparing rule; a unit test moves an object that
+   points into its former page; the checker is unchanged. An alias stands only for a reading as wide, as deep
+   and as often read. **The talk record**: a `kBehind` root on `talk_world` +0x40 at every look, its four fields
+   kept by name; part 10 and part 16 of the character at hand and the first handles of `handle_a` kept by name;
+   the older root behind `speech_b` +0x148 is gone. The offsets are constants of `probe_read.cpp`, leads of one
+   round each, no layout rows yet. **The watch behind one pointer** (K119, A): `FieldWatch::Field::via`, read
+   once a look through the guarded reader, no value and no retry where it leads nowhere (`no_way_looks`); eleven
+   fields watched ten times a second with values and times. **Within three metres** (K119, B): `close_by` in the
+   report's world block, four rows a span, the character at hand (distance -1) always among them. **The body's
+   run** (K119, C; K130): plan 15 is plan 14's whole reading, tape included, over two stands of fifteen seconds
+   on another character of the owner's; four marks; its files have the round's names, so each run is sent before
+   the other starts. The owner's word closed the game's error code at quitting: the game's own end (WHY§1213).
+   Verified: clang-cl Release 0 warnings, the fake-game suite 139 of 139, MinGW, ASan and Debug (17 of 17) clean;
+   clang and GCC 55 of 56 on a Python check that still named schema 32, mended and passed after. The thirty-first round's upload, the tape's copy and what was derived from it are deleted
+   (O111). **When the uploads come** (two, one a run; plan 15's tape size is told apart, K130): `tape.py check`
+   first on each. The round: the talk record a second time (the watch's line numbers and their times against
+   the tape; the speaker's handle against the NPC's own; part 10 +0x28 against the player's handle), the
+   spirits in `handle_a`'s table, the pace. The body's run: the rows of `close_by` in the spans 1 and 3 and the
+   tape's near list and slots: is the body the quest's character itself with its dead bit, a character of its
+   own, or none; does the game offer anything at it (`speech_a` +0x2C, `speech_b` +0x148). That answer goes to
+   Engine (K73, K76). Then the owner's page, the record's "in game" section, log drafts. After a second
+   reading: layout rows for what held twice, and Engine's devkit check of the line numbers (yes or no and
+   counts only).
    **The thirty-first round, reviewed** (2026-12-11; the record's "The thirty-first round in game"). Fifteen
    marks of fifteen; the tape whole, 5,740 looks at twenty a second (eight in the thirtieth), no stutter seen.
    **The checker refused the tape** for two spared words in one target in the look it moved (the writer runs
