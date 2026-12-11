@@ -191,7 +191,7 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
                                                    "awaiting_festival", "general_fallen", "after_star", "imprisoned", "mad"});
   CHECK(ids("patches") == std::vector<std::string>{"cave", "lake", "cliff_kick", "manor_reunion", "manor_gift", "wounded",
                                                     "last_shop"});
-  CHECK(ids("varre") == std::vector<std::string>{"first_step", "after_stormveil", "after_rune", "roundtable", "rose_church",
+  CHECK(ids("varre") == std::vector<std::string>{"first_step", "after_stormveil", "roundtable", "after_rune", "rose_church",
                                                   "trials", "last_trial", "knighted", "maze_fight", "maze_beaten"});
   // The road of the dead (tracks.md §10, with §21's `named` and `counsel`).
   CHECK(ids("rogier") == std::vector<std::string>{"in_the_chapel", "hold", "mark_sought", "named", "counsel", "sleeping"});

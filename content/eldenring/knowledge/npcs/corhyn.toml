@@ -5,7 +5,7 @@
 schema = 1
 npc    = "corhyn"
 drafted = "assisted"
-review  = "pending"                # Lore's sheet for S14.1.c's third batch
+review  = "P13-the-holds-four"
 
 # ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
 

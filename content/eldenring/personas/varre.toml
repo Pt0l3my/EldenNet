@@ -8,8 +8,9 @@
 id = "varre"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P2-four-on-the-grassland read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c).
-review = "P11-the-first-stage-tracks"
+# P2-four-on-the-grassland read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c); P12
+# gave two lines and the order of roundtable and after_rune, and their two roads, redrafted to agree, wait for a sheet.
+review = "pending"
 display_name_fallback = "Varré"
 title = "White Mask"                # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human" }           # O193, F1: no faction, for good (a hidden loyalty)
@@ -131,18 +132,22 @@ where = "where the Tarnished first come into the land"
 mood = "intrigued, still condescending"
 
 [[stages]]
-id = "after_rune"
-when = "flag('varre.great_rune')"   # +11 (SPECULATION: which flag drives it)
-road = "This one now bears a great rune. Strength of that kind is wasted on the usual road, and you mean to offer them another."
-where = "where the Tarnished first come into the land"
-mood = "keen, taking their measure"
-
-[[stages]]
 id = "roundtable"
 when = "flag('varre.roundtable')"   # +7
-road = "This one has been taken in where the Tarnished gather. You mean to show them a truer road than the one offered there."
+road = "This one has reached the Roundtable Hold, whose company you disdain. You have told them that belonging there takes a Great Rune and an audience with the Two Fingers."
 where = "where the Tarnished first come into the land"
 mood = "smooth, persuasive"
+journey_title = "To belong there"
+journey = "He praised the Tarnished for reaching the castle, spoke slightingly of those who sat at the Roundtable Hold, and said that to belong there they must win a Great Rune from the castle's lord and ask an audience of the Two Fingers."
+
+[[stages]]                          # after the Hold in file order: once a rune is held he speaks of the audience,
+id = "after_rune"                   # whether or not the Hold came first (P12)
+when = "flag('varre.great_rune')"   # +11 (SPECULATION: which flag drives it)
+road = "This one now bears a Great Rune, and you have sent them to the Roundtable Hold to seek an audience with the Two Fingers."
+where = "where the Tarnished first come into the land"
+mood = "keen, taking their measure"
+journey_title = "Sent to the Fingers"
+journey = "He praised the Tarnished for winning a Great Rune, and sent them to the Roundtable Hold for an audience with the Two Fingers."
 
 [[stages]]
 id = "rose_church"

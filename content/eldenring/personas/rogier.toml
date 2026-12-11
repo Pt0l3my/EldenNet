@@ -8,8 +8,8 @@
 id = "rogier"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P3-castle-and-headland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P3-castle-and-headland read the first meeting, and P12-the-road-of-the-dead the stage track (S14.1.c).
+review = "P12-the-road-of-the-dead"
 display_name_fallback = "Rogier"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -131,4 +131,4 @@ road = "You keep to your balcony in the Hold, too weary now for more than talk."
 where = "on a balcony of the Roundtable Hold"
 mood = "drowsy, grateful"
 journey_title = "The sleep"
-journey = "He said a sleep was coming over him that he did not expect to wake from, and thanked the Tarnished for what they had done."
+journey = "He said a sleep was coming over him that he did not expect to wake from."

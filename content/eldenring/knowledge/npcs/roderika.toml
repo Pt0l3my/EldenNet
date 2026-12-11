@@ -5,7 +5,7 @@
 schema = 1
 npc    = "roderika"
 drafted = "assisted"
-review  = "pending"                # Lore's sheet for S14.1.c's third batch
+review  = "P13-the-holds-four"
 
 # ---- Block 3, her own road (tracks.md §11): each opened by a stage of her persona's track ----
 

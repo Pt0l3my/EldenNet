@@ -161,6 +161,7 @@ journey = "He was found keeping shop on an isle in the shallows of the lake coun
 id = "cliff_kick"
 when = "flag('patches.after_kick')" # +13, after the kick: never +8, the kick laid (rule 5)
 at = "gelmir"
+journey_on = "event"                # no meeting reaches it: he is next met at the manor (Lore's e119)
 road = "You keep to the burning mountain's paths, never far from the manor up there."
 mood = "pleased with himself"
 journey_title = "The cliff"

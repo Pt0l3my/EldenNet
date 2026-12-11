@@ -5,7 +5,7 @@
 schema = 1
 npc    = "rogier"
 drafted = "assisted"
-review  = "pending"                # Lore's sheet for S14.1.c's second batch
+review  = "P12-the-road-of-the-dead"
 
 # ---- Block 3, his own road (tracks.md §10 and §21): each opened by a stage of his persona's track ----
 
@@ -52,4 +52,4 @@ id      = "sleep"
 block   = "self"
 when    = ["during('sleeping')"]
 spoiler = 3
-text    = "A sleep is coming over you that you do not expect to wake from. You are glad of what this Tarnished did for you."
+text    = "A sleep is coming over you that you do not expect to wake from."

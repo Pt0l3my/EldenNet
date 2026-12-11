@@ -11,8 +11,8 @@
 id = "corhyn"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P5-the-second-nine read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P5-the-second-nine read the first meeting, and P13-the-holds-four the stage track (S14.1.c).
+review = "P13-the-holds-four"
 display_name_fallback = "the scribe"  # first known only as a scribe (ER04 §7); his name waits for S6's check (O196)
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"

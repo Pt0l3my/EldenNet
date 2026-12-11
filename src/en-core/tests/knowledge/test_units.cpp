@@ -409,13 +409,17 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // to him at every stage; the file is still to be read on Lore's sheet.
   // The road of the dead and the Hold's four (S14.1.c's second batch) the same way, each self line opened by its own
   // track.
-  // P2's four are read on P11; the rest wait for their sheets.
+  // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn"}) {
     const NpcKnowledge& n = file(npc);
     const std::string_view v(npc);
-    const bool read = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
-    CHECK_MESSAGE(n.review == (read ? "P11-the-first-stage-tracks" : "pending"), n.npc);
+    const bool first = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
+    const bool dead = v == "rogier" || v == "d" || v == "fia";
+    CHECK_MESSAGE(n.review == (first  ? "P11-the-first-stage-tracks"
+                               : dead ? "P12-the-road-of-the-dead"
+                                      : "P13-the-holds-four"),
+                  n.npc);
     std::size_t derived = 0, own = 0;
     for (const Segment& s : n.segments) {
       if (s.derived) {

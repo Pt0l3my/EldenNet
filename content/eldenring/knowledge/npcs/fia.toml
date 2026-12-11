@@ -5,7 +5,7 @@
 schema = 1
 npc    = "fia"
 drafted = "assisted"
-review  = "pending"                # Lore's sheet for S14.1.c's second batch
+review  = "P12-the-road-of-the-dead"
 
 # ---- Block 3, her own road (tracks.md §10): each opened by a stage of her persona's track ----
 

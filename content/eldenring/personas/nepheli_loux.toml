@@ -10,8 +10,8 @@
 id = "nepheli_loux"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P3-castle-and-headland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P3-castle-and-headland read the first meeting, and P13-the-holds-four the stage track (S14.1.c).
+review = "P13-the-holds-four"
 display_name_fallback = "Nepheli Loux"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -95,8 +95,8 @@ at = "roundtable"
 road = "You are back at the Roundtable Hold now that the storm castle's lord is dead, and bound for the lake country next."
 where = "at the Roundtable Hold"
 mood = "steady, restless"
-journey_title = "Back at the Hold"
-journey = "With the castle's lord dead she was back in the Roundtable Hold."
+journey_title = "At the Hold"                    # true of a first meeting here (P13)
+journey = "With the castle's lord dead she was met in the Roundtable Hold, a warrior."
 
 [[stages]]
 id = "village"
@@ -121,6 +121,8 @@ journey = "She sat in the lower hall of the Hold with the heart gone out of her,
 [[stages]]
 id = "restored"
 when = "flag('nepheli.restored')"   # no lead yet (id 0; tracks.md §11)
+at = "stormveil"                    # gone from the Hold at once, found nowhere until the castle; a stage must name a
+                                    # region, so the one her road leads to (P13 a; K98)
 road = "You have left the Hold to make your own way, your courage come back to you."
 where = "on your own road, away from the Hold"
 mood = "resolute, quietly proud"

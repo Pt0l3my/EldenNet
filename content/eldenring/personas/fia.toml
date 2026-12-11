@@ -10,8 +10,8 @@
 id = "fia"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P5-the-second-nine read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P5-the-second-nine read the first meeting, and P12-the-road-of-the-dead the stage track (S14.1.c).
+review = "P12-the-road-of-the-dead"
 display_name_fallback = "Fia"
 tags = { race = "human" }           # O193: no faction, for good (a hidden loyalty)
 register = "formal"

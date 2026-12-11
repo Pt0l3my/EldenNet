@@ -212,6 +212,7 @@ mood = "eager, ready to move"
 id = "after_star"
 when = "flag('blaidd.after_star')"  # +10
 at = "caelid"
+journey_on = "event"                # the dunes talk sets it: the step stands at that change, whatever the talk's stage (K97)
 road = "Your lady's errand can go forward now."
 where = "on the dunes below the general's castle"
 mood = "eager, purposeful"

@@ -926,7 +926,7 @@ ng = "unknown"
 src = ["tracks.md §10"]
 verified = false
 spoiler = 2
-note = "The companion gone from the hold after the killing."
+note = "The companion gone from the hold after the killing: her farewell once the dagger is given, not the hunter's death alone, which comes either way (P12)."
 
 [[flag]]
 alias = "fia.at_roots"

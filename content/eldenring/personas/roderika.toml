@@ -9,8 +9,8 @@
 id = "roderika"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P3-castle-and-headland read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P3-castle-and-headland read the first meeting, and P13-the-holds-four the stage track (S14.1.c).
+review = "P13-the-holds-four"
 display_name_fallback = "Roderika"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
