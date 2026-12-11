@@ -41,13 +41,23 @@ the accord offered, the hands hoped for). A field not named passes.
 
 | Field | Wanted |
 |---|---|
-| `what_they_are` | "A rough, surly man who boils shellfish and sells what he cooks, and meets a stranger with a challenge." |
-| `claims` | "Says he is his own man, who sells what he cooks to anyone who will pay." |
+| `what_they_are` | "A rough, surly man who boils shellfish for his living, and meets a stranger with a challenge." |
+| `role` | "a rough man who lives by boiling shellfish" |
+| `claims` | "Says he is his own man, and lives by what he cooks." |
+| `seeks` | "Look after himself, with whatever comes to hand" alone |
 | `allegiance` | "none: his own man, living off whatever comes to hand" |
 | `subjects` | "making a living off the lake" becomes "making a living off what the water gives" |
+| `deflections` | "You buying, or just asking?" becomes "What's it to you?" |
+| `greet` | "Hungry, are you? Or just nosy?" becomes "What d'you want, then?" |
+| `beckon` | "Here, you. Hungry?" becomes "Here, you."; "You. Over here, if you're buying." becomes "You. Over here." |
 | `voice.deflection` | "Tells the stranger it is none of their business, and says no more." |
+| first stage's `road` | "You boil shellfish in a shack on the lake's shore, and you meet any stranger who walks in with a challenge." |
 
-The lake's shore is one stage's place: he trades in the capital's moat later.
+Two things fail here. The lake's shore is one stage's place: he trades in the capital's moat later. And the
+selling is not the first stage's: the wiki's page (read again for this sheet) has him sell what he cooks only once
+the necklace's business is done, which is `prawn_seller`, and that stage's line says it. At the first meeting he
+has nothing for a stranger but a challenge, so the first stage's `road` loses its selling, and the lines shown
+directly lose their offers of food.
 
 ### Gowry (`needle_mended`, `back_trading`, `weeping`, `bereft`)
 
@@ -180,7 +190,6 @@ The fields read against every new stage of a track, in the same sheet as its bat
 
 ## Owed
 
-- To play: whether Boggart sells at his first stage before the necklace's business is done; whether Millicent
-  can be met first anywhere but the church.
+- To play: whether Millicent can be met first anywhere but the church.
 - To the Engine session: the name a prompt answers under, by stage, for Ranni (and for Corhyn and Iji, whose
   names wait for S6's check already).

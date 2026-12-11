@@ -408,6 +408,10 @@ falls, or their rewards are gone until the next journey.
   was bought. "If the Dung Eater is loose, he does not live": **corrected**: that is the default, but the wiki
   gives two ways he survives.
 - Unsure: the two survival routes rest on one guide; his exact spot in the moat.
+- Later (2026-12-11, his page read again for sheet P21): the page's order is **confirmed**: he is introduced as
+  the thief, offers the necklace for sale, and only once it is bought can his cooking be bought. So at the first
+  meeting he sells no food, and a profile field read at every stage cannot say that he does. Going to the Manor
+  without having spoken to Rya on the lake loses him and his trade for that journey (as wiki/K has it).
 
 ---
 
