@@ -1194,6 +1194,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1169 | 2026-12-11 | A point a character's first check missed is settled on that character's own page | FACT | `#lore` `#wiki` |
 | 1170 | 2026-12-11 | The road of the dead's tracks, and the self-line cap that drops the newest line | DECIDED | `#tracks` `#knowledge` `#review` |
 | 1171 | 2026-12-11 | The hold's four tracks, and a `since` on an optional step that a world stage follows | DECIDED | `#tracks` `#knowledge` `#method` |
+| 1172 | 2026-12-11 | Reading a stage track field by field, most faults are of place | METHOD | `#lore` `#review` `#tracks` |
+| 1173 | 2026-12-11 | The first batch read: P11 applied, and a first meeting at a later stage | DECIDED | `#tracks` `#review` `#journey` |
 
 ## Entries
 
@@ -16576,3 +16578,30 @@ K94
 - Put to Lore with the batch (K95): the warrior's restored stage names no place and keeps the hold from the stage
   before; her return reads the castle's fall alone, as the sorcerer's balcony does; and the hold's missing sky
   (WHY§1170), which the master's own line contradicts at the tree's burning.
+
+### 1172. Reading a stage track field by field, most faults are of place
+
+`2026-12-11` · METHOD · `#lore` `#review` `#tracks` · refs: docs/lore reviews/P11 (0a8f567), S14.1.c, Lore's e117.1
+
+- Lore's finding on P11: reading a stage track field by field, most faults are of place. A stage keeps the place of
+  the stage before it when the character has moved (three of one character's stages, one of another's), or a road
+  says how the Tarnished helped when only some players did. So each stage's `at` and `where` is checked against the
+  step's place in the notes, and each road against every path to its flag.
+
+### 1173. The first batch read: P11 applied, and a first meeting at a later stage
+
+`2026-12-11` · DECIDED · `#tracks` `#review` `#journey` · refs: docs/lore reviews/P11 (0a8f567), S14.1.c, WHY§1123,
+WHY§1167, WHY§1171, K95
+
+- P11's 23 changes are applied as written (engine 83b9c0fb), and the five files of the first batch take its name.
+  With them go its two points on §10: the sorcerer's counsel line is rewritten to stand alone (77 words with his
+  always-open line), and the companion's file gains two ties to the side she keeps from her farewell on, as fact at
+  that stage's level. Their files stay `pending` for P12.
+- FACT, from the goldens: a tie whose `when` is `false` holds back the part's common text that the character's kinds
+  would give. Dropping the seamster's shut tie to the order's scorn gives him that common text at level 0, as P11
+  meant ("he holds its common text through his kinds already").
+- A news segment's `since` needs no step guard (WHY§1171): the news holds only once its world stage does, so a stage
+  that file order puts after the opening one, but before the event, opens nothing early.
+- The journey page already shows a first meeting at a later stage by that stage's own line (WHY§1123): the card's
+  First meeting item is the base stage's alone. A later stage with no Journey line, or one that stands only at an
+  event, gives such a meeting no line; put to Lore for P12 (K95).

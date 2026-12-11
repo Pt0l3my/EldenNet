@@ -3577,6 +3577,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The rest of the second batch, the Hold's four (tracks.md §11), landed the same day (engine 4592c8e4; WHY§1171):
     four tracks, 13 aliases at `id = 0`, four new knowledge files. A `since` line or tie on an optional step carries
     the step's own flag where a world stage can follow it. Next: §12 to §18 in road order.
+    Lore's sheet P11 (docs/lore 0a8f567) read the first batch field by field the same day: its 23 changes and its two
+    points on §10 are applied (engine 83b9c0fb; WHY§1172, §1173), and the first batch's five files take its name.
+    The second batch's seven wait for P12 and the sheet after it.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
