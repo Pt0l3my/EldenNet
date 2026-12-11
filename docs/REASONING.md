@@ -1204,6 +1204,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1179 | 2026-12-11 | The main road's foes: those of quests, progression and story | DECIDED | `#journey` `#bosses` |
 | 1180 | 2026-12-11 | A road says what the character is ready to say, never that it was said | METHOD | `#tracks` `#prompt` |
 | 1181 | 2026-12-11 | The fourth batch of stage tracks: a step with no one to speak, and a world stage as a guard | DECIDED | `#tracks` `#journey` |
+| 1182 | 2026-12-11 | The main road is forty-three foes, and a foe's entry is not its bar | FACT | `#journey` `#bosses` |
 
 ## Entries
 
@@ -16728,3 +16729,19 @@ WHY§1173, Lore's e118.1
   woman. Her tie to the academy's queen, shut until now, opens at the academy, level 2.
 - One character's roads are being redrafted (WHY§1180): the second landed as given, at the cap of 30 words; the first
   came back at 36 and waits for a shorter one.
+
+### 1182. The main road is forty-three foes, and a foe's entry is not its bar
+
+`2026-12-11` · FACT · `#journey` `#bosses` · refs: O216, S14.3.f, WHY§1176, §1178, §1179, Lore's e125 and tracks.md §24
+
+- From Lore's e125.1: on the owner's three grounds (O216) the base game's main road is forty-three foes: nineteen by
+  a gate, the road's need or a remembrance, and twenty-four more whose fall opens a way onward or on whom a
+  character's road turns. O216's "about thirty-four" came to forty-three. Each row has the ground it is on the road
+  by, a title and its lines, second-read against a new research note; the foes left off are listed with reasons.
+- The research's fight pages are guides to the fights and give almost no opening moment, so many lines as faced say
+  only where the foe stood and what it was.
+- Three shapes S14.3.f must hold. One foe can be faced in either of two places and fall only in the second: one
+  entry, two fights, the first ending with no fall and counted as a try, its line as faced naming no place. Two foes
+  can share a name on their bars and still be two entries: an entry has its own key and lists its bars by id, with
+  the place as an optional field should the ids prove to be one. Several bars in one fight are one entry, opened by
+  the first seen.

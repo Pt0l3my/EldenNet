@@ -4174,6 +4174,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-11, K102): with it, a stage condition on the bar now shown, so that a boss's block can change when its
     fight turns and shows a new bar (Lore's second-part road lines, tracks.md §25); a turn that shows no new bar cannot
     be read. Owed to play: whether the capital's king, beaten by the thrones, offers any talk or only scripted lines.
+    Later (2026-12-11, WHY§1182): the rows came to forty-three foes. One foe faced in two places is one entry with two
+    fights; two foes whose bars share a name are two entries, keyed by their own keys, with an optional place should
+    their bar ids prove to be one; several bars in one fight are one entry.
 
 ### S14.4 v0.5's exit checks
 

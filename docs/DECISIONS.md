@@ -4854,6 +4854,10 @@ invaders stay on their persons' chains. Membership stays data, so the engine par
 
 **Owner's words.** "The ones that are part of quests and progression and story."
 
+**Note (2026-12-11, later), the count.** Lore's rows on the owner's three grounds come to forty-three foes in the
+base game, not about thirty-four: the nineteen of the sharpened rule and twenty-four more whose fall opens a way
+onward or on whom a character's road turns (tracks.md §24's later part; WHY§1182). The decision is unchanged.
+
 ## GraceUI's decisions that change EldenNet
 
 GraceUI's decisions keep their G-numbers and are recorded in full, with the question, the options and the reasons, in
