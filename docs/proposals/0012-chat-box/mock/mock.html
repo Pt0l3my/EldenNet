@@ -69,8 +69,15 @@
   .chip { position: absolute; right: 18px; bottom: 4px; font: 600 13px/22px "Sans"; color: #15130F; background: var(--gold);
           border-radius: 11px; padding: 0 10px; }
   .strip { display: flex; justify-content: space-between; align-items: center; height: 22px; margin-top: 6px; }
-  .heard { font: 400 15px "Sans"; color: var(--muted); }
-  .heard b { font-weight: 600; color: var(--gold); margin-left: 6px; }
+  /* The names in hearing, the box's foot (decision (h)): the partner first, each a click to reply to them. */
+  .near { display: flex; align-items: center; height: 24px; margin-top: 6px; white-space: nowrap; overflow: hidden;
+          font: 400 15px/24px "Sans"; }
+  .near .nm { color: var(--gold); }
+  .near .nm.partner { font-weight: 600; }
+  .near .nm.hover { color: #E6CF94; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .near i { font-style: normal; color: var(--muted); margin: 0 9px; }
+  .near .more { margin-left: 12px; font: 400 13px/20px "Sans"; color: var(--muted); padding: 0 8px;
+                border: 1px solid rgba(200, 178, 122, 0.45); border-radius: 10px; }
   .hints { font: 400 14px "Sans"; color: var(--muted); display: flex; gap: 14px; align-items: center; }
   .cap { display: inline-block; min-width: 22px; height: 20px; padding: 0 5px; margin-right: 5px; border: 1px solid rgba(200,178,122,0.6);
          border-radius: 3px; font: 600 12px/18px "Sans"; color: var(--text); text-align: center; }
@@ -78,7 +85,7 @@
            font: 400 24px/42px "Garamond"; color: var(--text); padding-left: 2px; white-space: nowrap; }
   .input .ph { font-style: italic; color: var(--muted); }
   .caret { display: inline-block; width: 2px; height: 26px; background: var(--text); vertical-align: -5px; margin-left: 2px; }
-  .complete { position: absolute; left: 16px; bottom: 54px; width: 320px; padding: 6px 0;
+  .complete { position: absolute; left: 16px; bottom: 84px; width: 320px; padding: 6px 0;
               background: #0E0D0A; border: 1px solid rgba(200, 178, 122, 0.45); border-radius: 4px;
               box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }
   .complete div { font: 400 17px/32px "Sans"; color: var(--text); padding: 0 12px; }
@@ -219,6 +226,16 @@
       input: { placeholder: "Speak to Lantern-Keeper…" },
       gear: true,
     },
+    near: {
+      scene: "dark", label: "10 · Everyone in hearing at the foot, the partner first: click a name to reply to them",
+      rows: talk, more: true, rowsShown: 6,
+      heard: ["Mirel the Weaver"], nearHover: "Mirel the Weaver", nearMax: 6,
+      near: ["Lantern-Keeper", "Mirel the Weaver", "Mikka Two-Lamps", "Old Tamsin", "Brother Ashe", "Wren of the Ferry",
+             "the Lute-Bearer", "Gull-Eyed Ned", "Captain Odrik"],
+      hints: [["Enter", "Send"], ["Esc", "Close"], ["PgUp", "Earlier"], ["Ctrl", "Look around"]],
+      input: { placeholder: "Speak to Lantern-Keeper…" },
+      gear: true, pointer: { at: ".nm.hover", dx: 40, dy: 12 }, tip: { at: ".nm.hover", text: "Reply to Mirel the Weaver" },
+    },
     steps: {
       scene: "dark", label: "9 · One row, the same row, at seven moments: its dots count up in place, then the name",
       steps: [["sent", you("14:05", "Who else keeps a lamp on this road?", null, 0)],
@@ -266,7 +283,7 @@
   }
   const H = v.rowsShown * 28;
   let html = `<div class="scene ${v.scene}"><div class="label">${esc(v.label)}</div>`;
-  const boxH = 10 + H + 6 + 22 + 6 + 42 + 10 + 2;
+  const boxH = 10 + H + 6 + 22 + 6 + 42 + 6 + 24 + 10 + 2;
   if (v.guide === "left") html += `<div class="guide" style="left:0;top:0;width:3px;height:1080px"></div>`;
   if (v.third) {
     const bottom = 1080 - boxH + 16;  // the reply's block sits 16 px above the box
@@ -281,7 +298,7 @@
   if (v.scrolled) html += `<div class="thumb" style="top:8px;height:52px"></div><div class="chip">Latest ▾</div>`;
   else html += `<div class="thumb" style="bottom:2px;height:96px"></div>`;
   html += `</div>`;
-  html += `<div class="strip"><div class="heard">Also heard by<b>${v.heard.map(esc).join(", ")}</b></div>` +
+  html += `<div class="strip"><div></div>` +
           `<div class="hints">${v.hints.map(([k, w]) => `<span><span class="cap">${esc(k)}</span>${esc(w)}</span>`).join("")}</div></div>`;
   const inp = v.input.text !== undefined ? `${esc(v.input.text)}${v.input.caret ? '<span class="caret"></span>' : ""}`
                                          : `<span class="ph">${esc(v.input.placeholder)}</span><span class="caret"></span>`;
@@ -301,6 +318,15 @@
   html += `<div class="inrow"><div class="input">${inp}</div>` +
           (v.reset ? `<div class="gear reset ${v.reset === "hot" ? "on" : ""}">${home}</div>` : "") +
           (v.gear ? `<div class="gear ${v.gear === "on" ? "on" : ""}">${cog}</div>` : "") + `</div>`;
+  {  // the names in hearing: the partner first (the placeholder names it), then the others, newest last
+    const partner = v.partner || ((v.input.placeholder || "").match(/^Speak to (.*)…$/) || [])[1] || "Lantern-Keeper";
+    const near = v.near || [partner, ...v.heard.filter((n) => n !== partner), "Mikka Two-Lamps", "Old Tamsin"];
+    const shown = v.nearMax ? near.slice(0, v.nearMax) : near;
+    let names = shown.map((n, i) => `<span class="nm${i === 0 ? " partner" : ""}${n === v.nearHover ? " hover" : ""}">` +
+                                     `${esc(n)}</span>`).join("<i>·</i>");
+    if (shown.length < near.length) names += `<span class="more">+${near.length - shown.length} more</span>`;
+    html += `<div class="near">${names}</div>`;
+  }
   if (v.sheet) {
     html += `<div class="sheet" style="bottom:${boxH + 6}px"><h4>Chat box</h4>` +
       `<div class="r">Width<span class="step"><span class="btn">−</span><b>46%</b><span class="btn hot">+</span></span></div>` +

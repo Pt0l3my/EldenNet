@@ -1625,6 +1625,13 @@ twenty-second read round and the game's key tables confirm it; the hint and the 
   ends; with one who may answer there is no call and no dots. The decision's bound (the `decisions` slot's first-token
   time, 1.5 s cloud, 3 s local) bounds the dots too, so on cloud at most the fourth is held, for at most 0.45 s. Only
   when no profiled NPC can answer at dispatch does the row show "You" alone.
+  *2026-12-11, O218 (h) (proposal 0012 §3.2, §3.5, §3.8):* the strip goes. The box's bottom row, under the input,
+  names every profiled NPC who hears the player now (the speech audience, as the `@` list has them): the partner first,
+  then the others in the order they came within hearing, newest last, never by distance, so that a name does not move
+  under the pointer; one leaving fades out, and those after it close up only when the pointer is off the row. Each is
+  a click to reply, as a name in the history is; "+N more" opens the `@` list; with no one in hearing the row is hidden
+  and the placeholder says "No one hears you". On a pad, with the input empty, the D-pad's Left and Right walk the
+  names and A takes one. Generic NPCs are not listed: their one reply is the call-out (§9.7), never a line of the box.
 - **Pressing the key with no valid target**, or a target that fails a check, never produces generated speech:
   - a mute candidate with `hint = nothing_to_say`, or whose `dialogue` allowance is off (§1.4) → "They have nothing to say to you." (2 s);
   - stage `refuse` → "(Kalé will not speak with you)";
@@ -2972,7 +2979,9 @@ read from its folder.
 row stands until it is built. Its place is centred on the bottom edge, flush, until the player moves it, and is kept
 across openings and sessions (as fractions of the screen and the edges it is attached to). Its width is 0.46 W at
 first (360 px to 0.70 W) and its height follows its rows (6 at first, 2 to 16): 10 px, the rows at 28 px, 6 px, the
-strip (22 px), 6 px, the input row (42 px), 10 px. The ground is `#0B0A08` in a gradient from α 0.74 to 0.86 at the
+keys' hints (22 px), 6 px, the input row (42 px), 6 px, the names in hearing (24 px, Noto Sans 15 px gold, the partner
+in SemiBold, a middle dot `#ADA799` between names, a hovered name `#E6CF94` and underlined; O218 (h)), 10 px: 294 px
+with 6 rows. The ground is `#0B0A08` in a gradient from α 0.74 to 0.86 at the
 default opacity, with the edge `#C8B27A` α 0.35. A history row is a 52 px column for the game's time (Noto Sans 14 px
 `#ADA799`), the speaker's and the listener's names, "Speaker › Listener" (Noto Sans SemiBold 17 px: gold for an NPC,
 `#9DB4C7` for "You"; the "›" (U+203A) in Noto Sans Regular `#ADA799` with 5 px each side, O218 (g)) and the words (EB Garamond 20 px

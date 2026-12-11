@@ -1,4 +1,4 @@
-// Renders the nine mock-ups of mock/mock.html at 1920 x 1080 into out/, and a 1:1 crop of each box.
+// Renders the ten mock-ups of mock/mock.html at 1920 x 1080 into out/, and a 1:1 crop of each box.
 const { chromium } = require("playwright");
 const path = require("path");
 
@@ -6,7 +6,7 @@ const path = require("path");
   const dir = __dirname;
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
-  for (const v of ["open", "complete", "scrolled", "reply", "settings", "drag", "reset", "deciding", "steps"]) {
+  for (const v of ["open", "complete", "scrolled", "reply", "settings", "drag", "reset", "deciding", "near", "steps"]) {
     await page.goto("file://" + path.join(dir, "mock", "mock.html") + "?v=" + v);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(200);

@@ -2,8 +2,9 @@
 
 **Status: proposed 2026-12-11 by the Grace session at the owner's request; decided by the owner the same day (§8),
 and widened by them the same day: the pointer, the settings button, moving and resizing, the reset button, Ctrl to
-look around, and each line's speaker and listener (§8 (a), (d) to (g)). Filed by the Engine session as proposal 0012,
-its decision O218, parts (a) to (g) as §8 names them; O218 (a) amends O113 for the box.** The owner asked: "would it be possible to render a similar
+look around, each line's speaker and listener, and the names in hearing at its foot (§8 (a), (d) to (h)). Filed by the
+Engine session as proposal 0012, its decision O218, parts (a) to (h) as §8 names them; O218 (a) amends O113 for the
+box.** The owner asked: "would it be possible to render a similar
 chatbox to SkyrimNet's, look and layout and functions?" (2026-12-11), and answered the points put to them: "yes write
 the proposal, go with your recommendations" (2026-12-11). Their later words are in §8. A bare §n is a section of this
 proposal; NPC is the design of NPCs and dialogue, PAGES the pages. Where this text and the designs differ, the
@@ -17,8 +18,8 @@ The chat box (NPC §5, §10.1) becomes the conversation's history, as SkyrimNet'
   a colour of its kind, scrolled with keys, the pad and the mouse's wheel. It holds this playthrough's lines across
   sessions.
 - **The header goes.** "Speak to Lantern-Keeper — heard by: Lantern-Keeper" names the partner twice when the partner
-  alone hears. The input's placeholder names the partner ("Speak to Lantern-Keeper…"), and a strip under the history
-  names the others who hear ("Also heard by Mirel the Weaver"), hidden when there are none.
+  alone hears. The input's placeholder names the partner ("Speak to Lantern-Keeper…"), and a row at the very bottom
+  of the box names everyone in hearing, each name a click to reply to them.
 - **The pointer.** The box takes the mouse while it is open, its pointer starting over the box, never at the screen's
   centre. Names and buttons are clicked; a name clicked is the one the next line goes to. Holding Ctrl hides the
   pointer and gives the mouse back to the camera until it is let go.
@@ -51,7 +52,7 @@ settings button; a strip naming who can hear.
 |---|---|
 | A history kept across sessions, with times | Now (§3.3) |
 | Names coloured by kind | Now (§3.2) |
-| A live strip of who can hear | Now, replacing the header (§3.2) |
+| A live strip of who can hear | Now: the names in hearing at the foot, each a click (§3.2) |
 | A settings button: font, opacity, anchor and width set in game | Now: the gear's sheet (§3.6), and moving and resizing by hand (§3.9) |
 | `@Name` with Tab completion | Now (§3.5) |
 | A pointer: names and buttons clicked, a scroll bar | Now (§3.7, §3.8) |
@@ -69,8 +70,9 @@ Sizes are pixels at 1080p and scale 1.0, as NPC §10.1's are.
 - **Its place:** at first, and after a reset (§3.9), centred and attached to the bottom edge of the screen. After the
   player moves it, where they left it (§3.9).
 - **Its width:** 0.46 W at first; 360 px to 0.70 W (§3.6, §3.9).
-- **Its height** follows its rows: 10 px, the history's rows at 28 px each, 6 px, the strip (22 px), 6 px, the input
-  row (42 px), 10 px. With the first 6 rows it is 264 px. Rows: 2 to 16 (§3.6, §3.9).
+- **Its height** follows its rows: 10 px, the history's rows at 28 px each, 6 px, the hints (22 px), 6 px, the input
+  row (42 px), 6 px, the names in hearing (24 px), 10 px. With the first 6 rows it is 294 px. Rows: 2 to 16 (§3.6,
+  §3.9).
 - **The reply:** the lower third keeps its place (bottom centre, its block's bottom at 0.80 H) unless the box would
   cover it. It then stands 16 px above the box, or 16 px below it when there is no room above.
 - **Within a draw list:** the caps on width and rows keep the box, with its list and its sheet, under GraceUI's 13,107
@@ -88,14 +90,25 @@ Sizes are pixels at 1080p and scale 1.0, as NPC §10.1's are.
   #ADA799 with no name.
 - **Speaker and listener:** each line's name is its speaker's, then "›" in Noto Sans Regular #ADA799 with 5 px each
   side, then its listener's, each name in the colour of its kind: "You › Lantern-Keeper", "Lantern-Keeper › You". The
-  listener is the one the line was for, who answers it; the others who heard it are on the strip. A line with no
+  listener is the one the line was for, who answers it; the others who heard it are at the box's foot. A line with no
   listener shows its speaker alone. While the listener is being picked, the dots take its place (§3.5).
 - **Scrollback:** the history's top 44 px fade out while older lines lie above. A 3 px thumb, #C8B27A α 0.55, at the
   right edge while the history holds more than it shows. Between the earlier sessions' lines and this one's, a hairline
   with "This session" in Noto Sans 13 px, tracked, upper case, #ADA799.
-- **The strip:** "Also heard by" in Noto Sans 15 px #ADA799, then the names in SemiBold gold. On its right the box's
-  keys, as GraceUI's hints show them by device: Enter Send, Esc Close, PgUp Earlier and Ctrl Look around with keys;
-  LB and RB Scroll and B Close on a pad. Each is also a button (§3.8).
+- **The hints row:** above the input, on its right, the box's keys as GraceUI's hints show them by device: Enter
+  Send, Esc Close, PgUp Earlier and Ctrl Look around with keys; LB and RB Scroll and B Close on a pad. Each is also a
+  button (§3.8).
+- **The names in hearing:** the box's bottom row, under the input, names every NPC who hears the player now (the speech
+  audience, DESIGN §5.4, as the `@` list has them), in Noto Sans 15 px gold, a middle dot #ADA799 between them:
+  - The partner first, in SemiBold; then the others in the order they came within hearing, newest last. The order
+    never follows distance, so a name does not move while the player reaches for it.
+  - A name that comes within hearing fades in at the end. One that leaves fades out over 120 ms; the names after it
+    close up only when the pointer is not over the row.
+  - Names as the box shows them anywhere: a veiled name stays veiled (SP5).
+  - More names than fit the row: the last place shows "+3 more", a button that opens the `@` list with every name.
+  - Each name is a click to reply to them (§3.5): hovered, it brightens to #E6CF94, underlined, with the tooltip
+    "Reply to Mirel the Weaver".
+  - Hidden when no one hears the player. Then the placeholder says so ("No one hears you").
 - **The input row:** a hairline above it (#C8B27A α 0.35); EB Garamond 24 px #E8E2D0; the placeholder in italic
   #ADA799; the caret 2 px, a pixel clear of the last letter (as now). At its right end, 32 px buttons with a 1 px gold
   edge: the gear (§3.6) and, while the box is away from its place or its size (§3.9), the reset button before it: a
@@ -131,11 +144,11 @@ Sizes are pixels at 1080p and scale 1.0, as NPC §10.1's are.
 ### 3.5 Addressing, and who answers
 
 - `@` at the start of the line opens a list above the input: the profiled NPCs who hear the player now (the speech
-  audience, DESIGN §5.4), named as the strip names them, matching the letters typed, five at most. Tab or Up and Down
+  audience, DESIGN §5.4), named as the foot names them, matching the letters typed, five at most. Tab or Up and Down
   choose; Tab, Enter or a click completes "@Mirel the Weaver ".
-- **A name clicked**, in the history or the strip, does the same: "@Name " is put at the input's start, the caret at
-  its end. Either name of a row, its speaker's or its listener's, can be clicked, but only the names of NPCs who hear
-  the player now; "You" and the others are not.
+- **A name clicked**, in the history or at the box's foot, does the same: "@Name " is put at the input's start, the
+  caret at its end. Either name of a row, its speaker's or its listener's, can be clicked, but only the names of NPCs
+  who hear the player now; "You" and the others are not.
 - Sent, the line goes to that NPC: theirs is the pick, over the rules' pick (O97), and the box moves to them
   (`retarget`, NPC §5.7). The placeholder then names them, and the history shows "You › Mirel the Weaver". This also
   answers O97's open review point: the placeholder and the history say that the box moved.
@@ -143,7 +156,7 @@ Sizes are pixels at 1080p and scale 1.0, as NPC §10.1's are.
   Weaver cannot hear you now."
 - The `@Name` prefix is not part of the line the model reads; it only names the addressee.
 - **With no name given**, EldenNet picks who the line is for, as now (O97): the listener, who receives it first and
-  answers; the others in hearing still hear it, and the strip names them. The row joins the history at once as
+  answers; the others in hearing still hear it, and the foot names them. The row joins the history at once as
   "You › ", and:
   - If the pick is known within 150 ms, its name shows at once, and no dots are seen.
   - Otherwise a dot shows at 150 ms and one more every 300 ms, four at most, in the same row: "You › ....". They then
@@ -155,6 +168,7 @@ Sizes are pixels at 1080p and scale 1.0, as NPC §10.1's are.
     "You" alone.
   - A queued line ("(waiting)", §3.3) is picked for when it is sent, and shows its dots then.
 - On a pad, `@` is typed on Steam's keyboard as any letter, and the list is walked with the D-pad and taken with A.
+  With the input empty, the D-pad's Left and Right walk the names at the box's foot, and A takes one as a click.
 - Tab is the box's while it holds input: GraceUI's hotkeys stand aside while a holder has input (GraceUI DESIGN §5),
   so the skip key keeps its meaning outside the box.
 
@@ -195,9 +209,10 @@ They apply while the box is open (GraceUI's `set_panel_bounds`, ABI 1.15).
 
 ### 3.8 What a click does
 
-- **A name** that can be clicked, a row's speaker or its listener: reply to them (§3.5).
-- **The keys' hints** on the strip: as the key (Send sends, Close closes, Earlier scrolls back; Look around needs Ctrl
-  held, so a click does nothing).
+- **A name** that can be clicked, a row's speaker or its listener, or one at the box's foot: reply to them (§3.5).
+  **"+3 more"** at the foot: the `@` list, every name in hearing.
+- **The keys' hints** above the input: as the key (Send sends, Close closes, Earlier scrolls back; Look around needs
+  Ctrl held, so a click does nothing).
 - **The gear:** the settings sheet (§3.6). **The reset button:** the box back to its place (§3.9).
 - **"Latest ▾":** back to the latest line. **The thumb and its track:** as in §3.4.
 - **A row of the `@` list:** that name, completed.
@@ -267,21 +282,24 @@ GraceUI carries nothing of this design (its G19 (a)): the box is EldenNet's surf
 
 ## 6. Work for EldenNet
 
-- **Design:** NPC §5.1 (the header becomes the placeholder and the strip; the box takes the mouse), §10.1 (the chat
-  box's row with its speaker and listener, its place kept, and the lower third's place while the box is open); the
-  pick's start and end told to the box (O97, §3.5); PAGES (the settings); the history read from the store, each line
+- **Design:** NPC §5.1 (the header becomes the placeholder and the names in hearing; the box takes the mouse), §10.1
+  (the chat box's row with its speaker and listener, its place kept, and the lower third's place while the box is open);
+  the pick's start and end told to the box (O97, §3.5); PAGES (the settings); the history read from the store, each line
   with its listener; O113 amended (§8 (a)).
 - **Code:** the box's layout and painter (`surfaces`); scrolling, completion, the keys, the pointer, clicks, the sheet,
   moving and resizing (`chat`); the store's read; the place kept in the settings.
 - **Tests:**
   - New preview shots: a talk run of three exchanges; the completion list; scrolled back; a name hovered; the sheet
-    open; the box moved to an edge; the reset button; a line whose listener is being picked.
+    open; the box moved to an edge; the reset button; a line whose listener is being picked; a name at the foot
+    hovered, and the foot's "+N more".
   - Fake-game cases: scrolling by keys, wheel and pad; completion and a clicked name, and the move to the addressee;
     the settings applied while open; a drag that moves, a corner that resizes, the attachment to an edge and the centre
     line, no drag past an edge, the place kept across openings and sessions, Reset; Ctrl's look around (the pointer
     hidden, the game given the mouse, the pointer back where it was); the listener's pick (a pick within 150 ms shows
     no dots, the dots at fixed times on a fake clock, four at most and held, the name at the pick, a pick of another
-    NPC moving the box, no one picked); Plain text; no input leak across the menu, F11 and the box.
+    NPC moving the box, no one picked); the names in hearing (the partner first, arrival order, one leaving without
+    the others moving under the pointer, "+N more", hidden with no one in hearing); Plain text; no input leak across
+    the menu, F11 and the box.
   - A check of the box's colours against §3.2's contrast.
 - **Showcase:** the preview shots replaced. The ones published now still show the old talk key.
 
@@ -310,7 +328,7 @@ O218, its parts (a) to (g) as below.
   instead can move the camera with chatbox open". This amends O113 for the box: it takes the mouse, its pointer
   starting over the box and never at the screen's centre, and Ctrl held gives the mouse to the camera (§3.7).
 - (b) **The reply stays in the lower third.** The box is the history, and a reply joins it when its pages end.
-- (c) **The first scope:** the look, the history with its times kept per playthrough, the strip, the settings and `@`
+- (c) **The first scope:** the look, the history with its times kept per playthrough, who hears, the settings and `@`
   addressing, now with the pointer, clicks and the settings button. Whisper, group, editing earlier lines and a
   right-click menu come later, each its own decision (§5).
 - (d) **Moving and resizing:** "can you make the chat box be able to drag and extend by corners when dragged from
@@ -330,10 +348,14 @@ O218, its parts (a) to (g) as below.
   as "›", the typographic form of ">", and the dots fill once and
   hold rather than loop, as GraceUI's invariant 14 and NPC §10.1 ask. Dots that loop until the pick ends would need
   the owner's exception to both.
+- (h) **Names in hearing at the box's foot:** "also at the very bottom of the chatbox, I would like NPC names to be
+  shown when they are in listening range. so the user can click on those NPC names to directly reply to." This
+  replaces the "Also heard by" strip: the names move to the bottom row, the partner among them, and the keys' hints
+  keep the row above the input (§3.2, §3.5, §3.8).
 
 ## 9. Mock-ups
 
-Nine pictures at 1920 × 1080:
+Ten pictures at 1920 × 1080:
 
 1. The box open mid-conversation, the reply above it.
 2. `@` with its list.
@@ -345,6 +367,8 @@ Nine pictures at 1920 × 1080:
 8. A line sent with no one named, its listener being picked: "You › ...".
 9. One row, the same row, at seven moments: its dots counting up in place, then the name, or no one picked. No row is
    added for a dot.
+10. The names in hearing at the box's foot, the pointer over one ("Reply to Mirel the Weaver"), and "+3 more" where the
+   box is narrow.
 
 An animation of picture 8 shows the same in the box itself, one row whose dots count up in place and then give way to
 the name: six frames, shown for 150, 300, 300, 300, 1400 and 2200 ms (the animation repeats, the box does not). They

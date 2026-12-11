@@ -4005,14 +4005,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O218, O113, O97, O134, NPC§5.1, NPC§10.1, PAGES§4.5, docs/proposals/0012-chat-box.md, GraceUI:D350
   - gives: the box (O218, decided 2026-12-11) becomes the conversation's history: the playthrough's last 200 committed
     lines with the game's time, names coloured by kind, the earlier sessions' lines read from the store; the header
-    gives way to the placeholder and a strip of who else hears; `@` and Tab, or a clicked name, address another NPC
-    who hears (O97's pick). Every line names its speaker and its listener ("Speaker › Listener"); a line sent with no
+    gives way to the placeholder and, at the box's foot, the names of every profiled NPC who hears, the partner first
+    (O218 (h)); `@` and Tab, or a clicked name, in the history or at the foot, address another NPC who hears (O97's
+    pick). Every line names its speaker and its listener ("Speaker › Listener"); a line sent with no
     one named shows dots in its row while the addressee decision runs (S13.2.h; until it is built the partner is
     picked at once and no dots show). Opened by the talk key it takes the mouse (O113 amended), Ctrl giving it back to the
     camera; dragged it moves, from a corner it resizes, attached to the screen's edges and kept across openings, with
     a reset button and a gear's sheet of its five settings (Settings › Interface › Chat box). In order: the history
-    and the strip, with the store's read; the settings and their sheet; `@` and the clicked name; the pointer, Ctrl's
-    look around, the drag, the corners and Reset (these on GraceUI's ABI 1.19). Tests: preview shots of the nine
+    and the names in hearing, with the store's read; the settings and their sheet; `@` and the clicked name; the pointer, Ctrl's
+    look around, the drag, the corners and Reset (these on GraceUI's ABI 1.19). Tests: preview shots of the ten
     mock-ups' states, fake-game cases for every key, click and drag, and the contrast check (proposal 0012 §6).
 
 ### S14.2 The roster's first batch

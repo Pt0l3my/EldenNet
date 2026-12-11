@@ -4958,6 +4958,18 @@ progressing dots to show that the listener is being decided."; and, on the mock-
 each dot. I wanted the dots to count in the same row to simulate progression symbol" (all 2026-12-11, as the Grace
 session relayed them).
 
+*Later (2026-12-11):* widened by the owner with (h), **the names in hearing at the box's foot**: "also at the very
+bottom of the chatbox, I would like NPC names to be shown when they are in listening range. so the user can click on
+those NPC names to directly reply to." (as the Grace session relayed it, its GR41). (c)'s strip of who else hears gives
+way to the box's bottom row, under the input, which names every profiled NPC who hears the player now, as the `@` list
+names them: the partner first, in SemiBold, then the others in the order they came within hearing, never by distance;
+each name a click to reply; one leaving fades out and the rest close up only when the pointer is off the row; "+N more"
+opens the `@` list; the row is hidden when no one hears, the placeholder then saying "No one hears you"; on a pad, with
+the input empty, the D-pad's Left and Right walk the names and A takes one. The keys' hints keep the row above the
+input, and the box grows by 30 px (294 px with 6 rows). It needs nothing new of GraceUI. Generic NPCs are not in the
+row, as they are not in the `@` list: they never take a line of the box's, their one reply being the call-out (NPC
+§9.7), so a click could not reply to them (the Engine session's reading).
+
 **Amends.** O113 (for the box: see its dated note).
 
 **Follows from.** O97, O113, O134, O53; NPC §5, §10.1; PAGES; GraceUI's D139, D176, D178, D350, G19.

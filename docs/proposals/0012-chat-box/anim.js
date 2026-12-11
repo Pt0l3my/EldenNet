@@ -10,7 +10,7 @@ const path = require("path");
     await page.goto("file://" + path.join(dir, "mock", "mock.html") + "?v=deciding&" + q);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(150);
-    await page.screenshot({ path: path.join(dir, "out", `anim-${n}.png`), clip: { x: 470, y: 760, width: 980, height: 320 } });
+    await page.screenshot({ path: path.join(dir, "out", `anim-${n}.png`), clip: { x: 470, y: 730, width: 980, height: 350 } });
   }
   await browser.close();
 })();
