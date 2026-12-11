@@ -1230,6 +1230,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1205 | 2026-12-11 | A table of the characters around the player, by handle, holds a summoned spirit while it exists | FACT | `#lodestar` `#characters` |
 | 1206 | 2026-12-11 | With one question a region a step, the tape reads twenty times a second in the game | FACT | `#lodestar` `#tape` |
 | 1207 | 2026-12-11 | A root that reads an address first makes every later root on that address its alias | METHOD | `#lodestar` `#tape` |
+| 1208 | 2026-12-11 | Lore's sheet P19 rewords eighteen lines shown directly, and the review names keep the earlier ones | METHOD | `#lore` `#personas` `#review` |
+| 1209 | 2026-12-11 | Five great foes' names also stand on fights that are not theirs, so a region goes wherever a name is not unique | FACT | `#lore` `#journey` `#bosses` |
+| 1210 | 2026-12-11 | No static of eldennet.dll can run a destructor at exit, by the build's own rule | FACT | `#exit` `#engine` |
+| 1211 | 2026-12-11 | The game alone, started by our launcher offline, ends with the same fault after its window | FACT | `#exit` `#lodestar` `#launcher` |
+| 1212 | 2026-12-11 | Wine's heap channel found the bug report reading a body freed before its loop | FACT | `#engine` `#overlay` `#memory` |
+| 1213 | 2026-12-11 | The game's error code after its window has closed is its own on the owner's PC, and no line of work | DECIDED | `#exit` `#lodestar` |
 
 ## Entries
 
@@ -17017,6 +17023,9 @@ WHY§1173, Lore's e118.1
   destructors of eldennet.dll's statics, and the exiting thread's thread-locals. Next, in code: an audit for exit-time
   destructors, each made a process-lifetime object; then a round with the tape off; then, if it stays, a baseline with
   GraceUI alone.
+- *Later (2026-12-11):* the audit found no static of ours with a destructor to run, by the build's own rule
+  (WHY§1210); and the game alone, started by our launcher offline, ends with the same code after its window
+  (WHY§1211). The fault at quitting is the game's own; round 32 is the next tape, not a round with the tape off.
 
 ### 1201. In the game, one question a region a step leaves 2 in 100 copies asking Windows
 
@@ -17095,3 +17104,78 @@ WHY§1173, Lore's e118.1
 - While the prompt showed, an older root read the character's address first, so the hand slot's own 8 KiB root was
   its alias and was read only during the talks. A wider root must come first, or the narrower one be dropped; the next
   tape drops the older root.
+
+### 1208. Lore's sheet P19 rewords eighteen lines shown directly, and the review names keep the earlier ones
+
+`2026-12-11` · METHOD · `#lore` `#personas` `#review` · refs: Lore's e136, P19 (docs/lore 812f9df); K113, K116; O86
+
+- P19 read every line the player sees directly in the twenty-three personas with a track and reworded eighteen of
+  them in twelve personas, so that a greeting or a brush-off, shown at any stage and in any place, names no place, task
+  or time it may not fit. One persona's honesty loses its first half. Applied word for word (engine 387a6e5a).
+- Each of the twenty-three takes P19's name as its review; the name it had before stands in a comment above it, as
+  the earlier sheets' names did, so no sheet that read a file drops out of its record.
+
+### 1209. Five great foes' names also stand on fights that are not theirs, so a region goes wherever a name is not unique
+
+`2026-12-11` · FACT · `#lore` `#journey` `#bosses` · refs: Lore's e138, P20 (docs/lore a3444fa); K121; WHY§1182, §1197
+
+- From Lore's sheet P20: the names of five great foes also stand on other fights in the base game (the mariner, the
+  assassin of the knives, the sentinel, the hooded one of the windmills, the one in the pumpkin helm). An entry of
+  foes.toml therefore takes its region wherever its name is not unique in the game, not only where two entries share
+  it: without it, the other fight would take the entry's title and lines.
+- Applied with five regions by our keys (engine 387a6e5a), and the file's review names P20. The capital's outskirts
+  read as leyndell's until the map from areas to keys is verified (NPC §9.5). Owed to research: every bar id.
+
+### 1210. No static of eldennet.dll can run a destructor at exit, by the build's own rule
+
+`2026-12-11` · FACT · `#exit` `#engine` · refs: WHY§1162, §1200, §1211; K115, K117; ARCH §3.1, §1.7
+
+- The audit K115 ordered: every module the DLL links is already compiled with `-Werror=exit-time-destructors` and
+  `-Werror=global-constructors` (the build's en_dll_module, ARCH §3.1 and §1.7), Dear ImGui's core included; SQLite is
+  C. Its four thread-locals are two flags, a thread id and a pointer. So nothing of ours has a destructor to run at
+  DLL_PROCESS_DETACH; what still runs then is the static C runtime's own teardown (the C++ library's statics, such as
+  the locale facets that six files' streams bring in).
+- Two checks here: Wine's heap channel over five of the clang-cl unit programs (after the fix every case passes, 862
+  of 862, with no heap line), and the suite under AddressSanitizer with UndefinedBehaviorSanitizer (56 of 56 tests,
+  with no report; the browser check left out). The first found a read of freed memory in the overlay, fixed
+  (WHY§1212); nothing in it touches the exit.
+- The audit was ordered because round 31 ended with 0xC0000005 on a game thread, in ntdll, after the window. WHY§1211
+  answers that from the other side: the game alone ends the same way.
+
+### 1211. The game alone, started by our launcher offline, ends with the same fault after its window
+
+`2026-12-11` · FACT · `#exit` `#lodestar` `#launcher` · refs: Lodestar's 167; K123; WHY§1200, §1210; O71, O115
+
+- The owner ran the game with the launcher in its vanilla-offline mode: nothing of ours injected, no crash filter, a
+  save loaded, a few steps, out by the game's own menu. The launcher recorded 0xC0000005 after the window, as round 31
+  did with all of EldenNet at rest. The error at quitting is the game's own when it is started this way. One run; the
+  0xC0000374 of rounds 29 and 30 is not settled by it.
+- Ruled (K123): round 32 is the next tape, with part 10 and the talk record's watch, not a round with the tape off;
+  the audit gates nothing; no baseline with GraceUI alone. Nothing changes for players: an end after the window is
+  already kept quietly and never explained (O115). Round reports count such ends apart from crashes, as the game's
+  own end when nothing of ours recorded the fault.
+
+### 1212. Wine's heap channel found the bug report reading a body freed before its loop
+
+`2026-12-11` · FACT · `#engine` `#overlay` `#memory` · refs: WHY§1210; PAGES §4.6.8; ARCH §12.1
+
+- The bug report's state part looped over `errors_body(f)["checks"]`. `operator[]` returns a reference into the
+  temporary body, and C++20's range-for keeps alive only what its range binds, so the loop read the body after it was
+  freed. The report's state part lost its Problems line; in game the page could have read garbage, or crashed, while
+  it was built. The body is now held by name (engine 5418be0c); one test looped the same way and is fixed too.
+- How it showed: the unit programs passed under Wine as usual, but five overlay cases failed under Wine's heap
+  channel (`warn+heap`), which fills heap blocks with a pattern: an unknown JSON type, which nlohmann names "number".
+  Valgrind on the Linux build named the line; after the fix it finds no error over the overlay suite.
+- METHOD: the normal runs could not see it, because freed memory read as empty JSON there. The Wine heap run and the
+  sanitizer build stay in the full check from now on (ARCH §12.1's test stage). A search for the same pattern found no
+  other: a range over a data member of a temporary is kept alive; over what a function returns from one, it is not.
+
+### 1213. The game's error code after its window has closed is its own on the owner's PC, and no line of work
+
+`2026-12-11` · DECIDED · `#exit` `#lodestar` · refs: Lodestar's 168; WHY§1200, §1211; O115
+
+- The owner, 2026-12-11, to the Lodestar session: "We had that issue before, and Engine agent concluded it's the game
+  itself doing it on my PC, so ignore it."
+- So the error code after the game's window has closed is the game's own on the owner's PC (the same code with
+  nothing of ours loaded, WHY§1211). It is no line of work, no further starts are asked for it, and a round's report
+  names it "the game's own end".

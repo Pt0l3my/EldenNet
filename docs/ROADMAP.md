@@ -1533,6 +1533,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     confirmed in a second round. The tape reads twenty times a second. The game still ends with a silent error after
     quitting (WHY§1200). Next (K117): the game alone and GraceUI alone as baselines, the engine's audit of its
     exit-time destructors, then round 32 with the tape off, the new leads watched by named fields.
+    Later (2026-12-11, K119, K123; WHY§1210, §1211): the audit finds no static of ours that can run at exit, by the
+    build's rule; and the game alone, started by our launcher offline, ends with the same fault after its window, so
+    the error at quitting is the game's own (kept quietly, O115). Round 32 is the next tape, with part 10 and the talk
+    record's fields in the watch (one pointer followed), and a separate run at a body a quest leaves, on a new
+    character. The owner then ruled the error at quitting no line of work, named in reports as the game's own end
+    (WHY§1213). The heap check found a read of freed memory in the bug report's state part, fixed (engine 5418be0c;
+    WHY§1212).
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -3609,6 +3616,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     changed, and cut the fields read at every stage of eighteen personas to what holds at every stage: seventy-one
     values, and P18's addendum ten personas' subjects and stirs (engine a8baeaa3; WHY§1194 to WHY§1196). No shipped
     file waits for a sheet now. Next: §15 to §18, each sheet reading those fields against the new stages (WHY§1196).
+    Lore's sheet P19 (docs/lore 812f9df) reworded eighteen lines shown directly in twelve personas, so that none names
+    a place, task or time it may not fit, applied with the review names of all twenty-three (engine 387a6e5a; WHY§1208).
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -4221,6 +4230,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     lines in the card, the picture of the fall, and the link from a fight beside someone to the foe fought. The content
     file holds the forty-three, inert until their bar ids are verified, and waits for Lore's sheet (KN10). Still to do:
     Lore's sheet, the verified ids, and the stage condition on the bar now shown (K102).
+    Later (2026-12-11, WHY§1209): Lore's sheet P20 (docs/lore a3444fa) passed the foes' file with one change, applied
+    (engine 387a6e5a): a region wherever a foe's name also stands on another fight, five entries. Owed to research: every
+    bar id, then the bar-shown stage condition (K102).
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [planned]
   - refs: O218, docs/proposals/0012-chat-box.md
