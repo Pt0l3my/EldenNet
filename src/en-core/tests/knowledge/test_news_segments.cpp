@@ -92,7 +92,7 @@ TEST_CASE("K4: a news segment's item is checked, and one item is given once") {
       {warden, "news = \"q:nobody\"\ncertainty = \"rumour\"\n", "segment[8].news: names no track"},
       {warden, "news = \"q:test_tollwarden\"\ncertainty = \"rumour\"\n", "segment[8].news: never the NPC's own track (W8)"},
       {stake, "news = \"q:test_stake\"\ncertainty = \"rumour\"\n", "segment[6].news: never the NPC's own track (W8)"},
-      {warden, "news = \"q:tanith\"\nfrom = \"feasting\"\ncertainty = \"rumour\"\n", "segment[8].from: names no step of its track"},
+      {warden, "news = \"q:manor\"\nfrom = \"feasting\"\ncertainty = \"rumour\"\n", "segment[8].from: names no step of its track"},
       {warden, "news = \"w:capital_ashen\"\nspoiler = 2\n", "segment[8].spoiler: at least its item's"},
       {warden, "news = \"w:star_fallen\"\nspoiler = 1\n", "segment[8].news: another news segment of this file names the same item"},
       // The fixture persona's file holds its own stake in the castle's fall: a second segment is the same item twice.
@@ -105,7 +105,7 @@ TEST_CASE("K4: a news segment's item is checked, and one item is given once") {
     CHECK_MESSAGE(any_has(errors, r.words), joined(errors));
   }
   // A track of the world files, and a step of it, are fine.
-  CHECK(adding(warden, "news = \"q:tanith\"\nfrom = \"vigil\"\ncertainty = \"rumour\"\nspoiler = 2\n").empty());
+  CHECK(adding(warden, "news = \"q:manor\"\nfrom = \"vigil\"\ncertainty = \"rumour\"\nspoiler = 2\n").empty());
 }
 
 TEST_CASE("M1: a tie to the track of a persona the player turned off is inert, with a note") {

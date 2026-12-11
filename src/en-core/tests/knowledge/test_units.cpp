@@ -380,11 +380,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
-  // Forty-one files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
+  // Forty-two files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch
-  // the voice's in the hunter's body, a file of its own (WHY§1234); and since S14.1.b's mid-game drafts, five
-  // from their personas alone (Seluvis, Latenna, Albus, Jerren and Gurranq; WHY§1253).
+  // the voice's in the hunter's body, a file of its own (WHY§1234); and since S14.1.b's mid-game drafts, six from
+  // their personas alone (Seluvis, Latenna, Albus, Jerren, Gurranq and Tanith; WHY§1253, WHY§1254).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : k->knowledge_files().npcs) names.push_back(n.npc);
   CHECK(names == std::vector<std::string>{"albus", "alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d",
@@ -392,7 +392,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                                           "gurranq", "hewg", "hyetta", "iji", "irina", "jar_bairn", "jerren", "kale",
                                           "kenneth_haight", "lantern_keeper", "latenna", "melina", "millicent", "miriel",
                                           "nepheli_loux", "patches", "ranni", "roderika", "rogier", "rya", "sellen",
-                                          "seluvis", "shabriri", "thops", "varre", "yura"});
+                                          "seluvis", "shabriri", "tanith", "thops", "varre", "yura"});
   const auto file = [&](std::string_view npc) -> const NpcKnowledge& {
     const auto& all = k->knowledge_files().npcs;
     const auto it = std::find_if(all.begin(), all.end(), [&](const NpcKnowledge& n) { return n.npc == npc; });

@@ -39,6 +39,7 @@
 @ unlock/sellen.txt
 @ unlock/seluvis.txt
 @ unlock/shabriri.txt
+@ unlock/tanith.txt
 @ unlock/thops.txt
 @ unlock/varre.txt
 @ unlock/yura.txt

@@ -275,8 +275,7 @@ talk_code = 314                           # metadata only; never used to resolve
 npc_params = []
 enabled = true
 
-# Five of the six mid-game characters (S14.1.b, 2026-12-11): unbound drafts from Lore's notes, awaiting Lore's sheet.
-# The lady of the manor waits: the world track of hers (world/tracks.toml) has her id, and ids are unique.
+# The six mid-game characters (S14.1.b, 2026-12-11): unbound drafts from Lore's notes, awaiting Lore's sheet.
 
 [[persona]]
 id = "seluvis"
@@ -310,5 +309,12 @@ enabled = true
 id = "gurranq"
 file = "personas/gurranq.toml"
 talk_code = 202                           # metadata only; never used to resolve
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "tanith"
+file = "personas/tanith.toml"
+talk_code = 300                           # metadata only; never used to resolve; her block has two label sets (ER07)
 npc_params = []
 enabled = true

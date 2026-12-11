@@ -65,7 +65,7 @@ def main():
 
     # The shipped content: no error; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
-    need(code == 0 and "117 entries, 41 NPC files, 11 states: 0 errors, 0 warnings" in out,
+    need(code == 0 and "117 entries, 42 NPC files, 11 states: 0 errors, 0 warnings" in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
     shipped_golden = os.path.join(a.root, "tests", "knowledge", "golden", "unlock.txt")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
@@ -75,12 +75,12 @@ def main():
     # its sheet's name (docs/lore/reviews): the owner's of 2026-12-04 to B6, and Lore's from B7 on, as the owner
     # delegated that day, S14.1.c's stage tracks on P11 to P13 and P15 to P17 among them, and the great foes' file
     # on P20, the sixth batch (tracks.md §15) on P23, the seventh and eighth (§16, §17) on P25, and the ninth and
-    # tenth (§26, §28) on P26; but the five mid-game profiles drafted from Lore's notes (S14.1.b) wait for Lore's
+    # tenth (§26, §28) on P26; but the six mid-game profiles drafted from Lore's notes (S14.1.b) wait for Lore's
     # sheet. When it is answered this expects none; test_units_lint.cpp holds the refusal itself.
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
     drafts = ("personas/albus.toml", "personas/gurranq.toml", "personas/jerren.toml", "personas/latenna.toml",
-              "personas/seluvis.toml")
-    need(code == 1 and len(waits) == 5 and "5 errors" in out and all(any(k in line for k in drafts) for line in waits),
+              "personas/seluvis.toml", "personas/tanith.toml")
+    need(code == 1 and len(waits) == 6 and "6 errors" in out and all(any(k in line for k in drafts) for line in waits),
          "lint --knowledge --release, the shipped content: exit %d" % code)
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
@@ -107,7 +107,7 @@ def main():
     # update keeps the form; a changed file, a file no character has and a character with no file all show as a diff.
     with open(shipped_golden, encoding="utf-8") as f:
         index = [line.rstrip("\n") for line in f if line.startswith("@ ")]
-    need("@ unlock/kale.txt" in index and len(index) == 41, "the shipped golden: an index of forty-one files")
+    need("@ unlock/kale.txt" in index and len(index) == 42, "the shipped golden: an index of forty-two files")
     need(all(os.path.isfile(os.path.join(os.path.dirname(shipped_golden), line[2:])) for line in index),
          "the shipped golden: a file the index names is missing")
     per = os.path.join(a.work, "per", "unlock.txt")
