@@ -56,7 +56,7 @@ def main():
     # The fixtures: no error, no warning; the golden agrees.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("123 entries, 29 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    need("123 entries, 31 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
     only = ["--npc", "test_stake", "--npc", "test_tollwarden"]
@@ -73,12 +73,12 @@ def main():
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states, "--release")
     # A release refuses a review that is still to come (KN10). Every shipped entry and NPC file carries a review by
     # its sheet's name (docs/lore/reviews): the owner's of 2026-12-04 to B6, and Lore's from B7 on, as the owner
-    # delegated that day, S14.1.c's stage tracks on P11 to P13 and P15 among them; but the two NPC files of
-    # S14.1.c's fourth batch (tracks.md §13) wait for Lore's sheet. When it is answered this expects none;
-    # test_units_lint.cpp holds the refusal itself.
+    # delegated that day, S14.1.c's stage tracks on P11 to P13 and P15 among them; but the five NPC files of
+    # S14.1.c's fourth and fifth batches (tracks.md §13 and §14) wait for Lore's sheets. When they are answered this
+    # expects none; test_units_lint.cpp holds the refusal itself.
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    batch = ("npcs/sellen.toml", "npcs/thops.toml")
-    need(code == 1 and len(waits) == 2 and "2 errors" in out and all(any(k in line for k in batch) for line in waits),
+    batch = ("npcs/sellen.toml", "npcs/thops.toml", "npcs/rya.toml", "npcs/diallos.toml", "npcs/bernahl.toml")
+    need(code == 1 and len(waits) == 5 and "5 errors" in out and all(any(k in line for k in batch) for line in waits),
          "lint --knowledge --release, the shipped content: exit %d" % code)
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]

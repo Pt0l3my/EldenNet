@@ -1,0 +1,43 @@
+# # Bernahl's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his
+# track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §14), in our own words. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the batch.
+schema = 1
+npc    = "bernahl"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, his own road (tracks.md §14): each opened by a stage of his persona's track ----
+
+# The recusant (level 2; rule 6): his place in the house opens here, true of a first meeting (P13).
+[[segment]]
+id      = "at_manor"
+block   = "self"
+when    = ["during('at_manor')"]
+spoiler = 2
+lexicon = ["Volcano", "Manor"]
+text    = "This Tarnished has joined the Volcano Manor and finds you there: you are one of its recusants, and no newcomer among them. You still trade in battle arts."
+
+# The hunt offered (level 2): holds before and after his letter is handed over.
+[[segment]]
+id      = "hunt_offered"
+block   = "self"
+when    = ["during('hunt_offered')"]
+spoiler = 2
+text    = "You have a hunt of your own for this Tarnished: two Tarnished in the capital, to be taken together, you and they against the pair."
+
+# The hunt (level 2).
+[[segment]]
+id      = "hunt_done"
+block   = "self"
+when    = ["during('hunt_done')"]
+spoiler = 2
+text    = "You and this Tarnished have hunted two Tarnished in the capital, side by side."
+
+# The lord's fall (level 2).
+[[segment]]
+id      = "lord_fallen"
+block   = "self"
+when    = ["during('lord_fallen')"]
+spoiler = 2
+lexicon = ["Volcano", "Manor", "Erdtree"]
+text    = "The lord of the Volcano Manor is dead by this Tarnished's hand. You hold no grudge for it: the house is finished, and you mean to carry on its war against the Erdtree alone."

@@ -1291,3 +1291,153 @@ src = ["tracks.md §13"]
 verified = false
 spoiler = 1
 note = "The shut-out scholar given a key to the academy."
+
+[[flag]]
+alias = "rya.invited"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 1
+note = "The girl from the lake given back her necklace, her invitation given."
+
+[[flag]]
+alias = "rya.on_plateau"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The girl from the lake waiting on the plateau."
+
+[[flag]]
+alias = "rya.at_home"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The girl from the lake at home in the house, the Tarnished of it."
+
+[[flag]]
+alias = "rya.hint_ready"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The girl from the lake ready to hint at the house's hidden way."
+
+[[flag]]
+alias = "rya.true_shape"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The girl from the lake having shown her true shape."
+
+[[flag]]
+alias = "rya.asks_death"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The girl from the lake given what lay on the temple's altar."
+
+[[flag]]
+alias = "rya.forgotten"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The girl from the lake woken after the draught."
+
+[[flag]]
+alias = "diallos.at_body"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 1
+note = "The young knight by his servant's body."
+
+[[flag]]
+alias = "diallos.learned"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 1
+note = "The young knight told who killed his servant."
+
+[[flag]]
+alias = "diallos.joined"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The young knight sitting in the house he came after."
+
+[[flag]]
+alias = "diallos.in_jarburg"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The young knight settled in the jars' village."
+
+[[flag]]
+alias = "diallos.dying"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The young knight dying after the raid on the jars' village."
+
+[[flag]]
+alias = "bernahl.at_manor"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The storm-hill knight met in the house, one of its own."
+
+[[flag]]
+alias = "bernahl.hunt_offered"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The storm-hill knight's own hunt offered."
+
+[[flag]]
+alias = "bernahl.hunt_done"
+id = 0                                 # no lead (tracks.md §14)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §14"]
+verified = false
+spoiler = 2
+note = "The storm-hill knight's hunt in the capital done."

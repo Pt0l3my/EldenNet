@@ -1,0 +1,68 @@
+# # Rya's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §14), in our own words. The lore she holds is
+# derived from her persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the batch.
+schema = 1
+npc    = "rya"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, her own road (tracks.md §14): each opened by a stage of her persona's track ----
+
+# The invitation (level 1): the house is still her mistress's, unnamed (rule 6).
+[[segment]]
+id      = "invited"
+block   = "self"
+when    = ["during('invited')"]
+spoiler = 1
+text    = "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house. You are going on ahead of them."
+
+# On the plateau (level 2): where the game names the house.
+[[segment]]
+id      = "on_plateau"
+block   = "self"
+when    = ["during('on_plateau')"]
+spoiler = 2
+lexicon = ["Altus", "Plateau", "Volcano", "Manor"]
+text    = "You wait on the Altus Plateau, ready to carry this Tarnished to the Volcano Manor if they will come."
+
+# At home (level 2).
+[[segment]]
+id      = "at_home"
+block   = "self"
+when    = ["during('at_home')"]
+spoiler = 2
+lexicon = ["Volcano", "Manor"]
+text    = "You are at home in your room at the Volcano Manor, and this Tarnished is of the house now."
+
+# The hint (level 2): only that the way is there, not where (§14's second reading).
+[[segment]]
+id      = "hidden_way"
+block   = "self"
+when    = ["during('hidden_way')"]
+spoiler = 2
+text    = "You are ready to hint to this Tarnished that the house has a hidden way."
+
+# Her true shape (level 2; rule 6): her shape and her name open here and stay open.
+[[segment]]
+id      = "true_shape"
+block   = "self"
+when    = ["since('true_shape')"]
+spoiler = 2
+lexicon = ["Zorayas"]
+text    = "You have shown this Tarnished what you are: a serpent in a girl's shape, whose true name is Zorayas. Only your mistress and this Tarnished know it."
+
+# The altar (level 2): only that she learnt how she was born, which is all she says of it.
+[[segment]]
+id      = "asks_death"
+block   = "self"
+when    = ["during('asks_death')"]
+spoiler = 2
+text    = "This Tarnished brought you what lay on the temple's altar, and from it you have learnt how you were born. You cannot bear it, and you want this Tarnished to end your life."
+
+# The draught (level 2): her waking line does not tell her there was a grief.
+[[segment]]
+id      = "forgotten"
+block   = "self"
+when    = ["during('forgotten')"]
+spoiler = 2
+text    = "You drank what this Tarnished gave you, and slept. You have woken in the drawing room of a house that has emptied, and your mind is at rest."

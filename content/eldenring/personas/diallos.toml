@@ -1,18 +1,19 @@
-# Diallos, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's
-# note docs/authoring/lore/npcs/diallos.md), never from the game's text. A young knight of House Hoslow, a proud
-# house, earnest and unsure in manner, met first at the Roundtable Hold. An unbound draft: the persona index gives him
-# no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (S14.1.c
-# brings his stage track). Only what a stranger meets at the first meeting is here: what he finds of his servant,
-# whom he turns to and where he ends wait for his stages (levels 2 and 3; Lore's note), and what he later turns to
-# stays out of his tags for good (O193). That he looks for his servant is his first stage's road (WHY§982), held for
-# now in his asks too, as one stage is every stage there is (WHY§1052). The hold is his first stage's place, in its
-# road and `at`. No title: none is held in our notes (O196). What he is and whom he serves, and his tags, are Lore's
-# values, verbatim (O193); his [belongs] table is Lore's, as tried in the note. Every field waits for Lore's
-# field-by-field reading (O43, O45, O46, O194).
+# Diallos, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
+# docs/authoring/lore/npcs/diallos.md), never from the game's text. A young knight of House Hoslow, a proud house,
+# earnest and unsure in manner, met first at the Roundtable Hold. An unbound draft: the persona index gives him no
+# NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his stage track
+# came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: what he finds of his servant,
+# whom he turns to and where he ends wait for his stages (levels 2 and 3; Lore's note), and what he later turns to stays
+# out of his tags for good (O193). That he looks for his servant is his first stage's road (WHY§982), held for now in
+# his asks too, as one stage is every stage there is (WHY§1052). The hold is his first stage's place, in its road and
+# `at`. No title: none is held in our notes (O196). What he is and whom he serves, and his tags, are Lore's values,
+# verbatim (O193); his [belongs] table is Lore's, as tried in the note. Every field waits for Lore's field-by-field
+# reading (O43, O45, O46, O194).
 id = "diallos"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P10-the-jar-child-and-the-knight"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P10-the-jar-child-and-the-knight read the first meeting; the stage track (S14.1.c) waits for its own sheet.
+review = "pending"
 display_name_fallback = "Diallos"
 tags = { race = "human" }           # O193: no faction, now or later (what he turns to is a reveal)
 register = "formal"
@@ -67,6 +68,21 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, its note)
 kinds = ["folk", "noble", "warrior", "tarnished", "guided"]
 
+[[belongs.tie]]                     # the house that talked him round, as one of it knows it (§14)
+to      = "lore.places.volcano_manor.house"
+when    = ["since('joined')"]
+spoiler = 2
+
+[[belongs.tie]]                     # the jars' village and its people, as their keeper knows them (§14)
+to      = "lore.places.liurnia.jarburg"
+when    = ["since('jar_keeper')"]
+spoiler = 2
+
+[[belongs.tie]]
+to      = "lore.peoples.jars.living_jars"
+when    = ["since('jar_keeper')"]
+spoiler = 2
+
 [[stages]]
 id = "at_the_hold"
 when = "true"
@@ -78,3 +94,58 @@ mood = "earnest, unsure"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The young noble"
 journey = "He stood in the Roundtable Hold, a young man of a noble house, asking after a servant of his who had gone missing."
+
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §14, §20 and §21). No research gives his steps a
+# number yet, so his aliases are at id 0 and never read in game (O209). He hides nothing, so each line is what he says at that stage; the
+# killers are named only back at the Hold. He leaves the house at its second letter or its lord's fall, whichever
+# comes first, and reaches the jars' village once the jars' child has spoken of poachers (F14); the raid needs the
+# general's fall (F17). Whether the house's third quarry is his kin is in no field; his death has no line (§14).
+
+[[stages]]
+id = "found_her"
+when = "flag('diallos.at_body')"     # no lead yet (id 0; tracks.md §14): by his servant's body
+at = "liurnia"
+road = "You stand over your servant's body in the lake country. Someone killed her, and you have sworn to make them answer for it."
+where = "by your servant's body in the lake country"
+mood = "grieving, resolute"
+journey_title = "The servant"
+journey = "He stood over his servant's body in the lake country, and swore to make her killer answer for it."
+
+[[stages]]
+id = "learned"
+when = "flag('diallos.learned')"     # no lead yet (id 0; tracks.md §14): back at the Hold
+at = "roundtable"
+road = "You have learnt that the recusants killed your servant, and you are set on revenge."
+where = "at the Roundtable Hold"
+mood = "bitter, determined"
+journey_title = "The killers"
+journey = "Back at the Hold, he said the recusants had killed her, and was set on revenge."
+
+[[stages]]
+id = "joined"
+when = "flag('diallos.joined')"      # no lead yet (id 0; tracks.md §14): he sits in the Manor
+at = "volcano_manor"
+road = "You came after the house that killed your servant, and it talked you round. You sit in the Volcano Manor's drawing room, one of its own."
+where = "in the Volcano Manor's drawing room"
+mood = "uneasy, persuaded"
+journey_title = "The Manor"
+journey = "He sat in the drawing room of the Volcano Manor, talked round by the house he had come after."
+
+[[stages]]
+id = "jar_keeper"
+when = "flag('diallos.in_jarburg')"  # no lead yet (id 0; tracks.md §14): settled in the jars' village (F14)
+at = "liurnia"
+road = "You have left the Volcano Manor, and live in Jarburg among the living jars, looking after them."
+where = "in Jarburg, among the living jars"
+mood = "gentle, settled"
+journey_title = "The jars' keeper"
+journey = "He had left the Manor for Jarburg, where he looked after the living jars."
+
+[[stages]]
+id = "dying"
+when = "flag('diallos.dying') && world('general_fallen')"  # no lead yet (id 0); the raid needs the general's fall (F17)
+road = "Poachers raided Jarburg. You stood against them for the jars, and you are dying of your wounds."
+where = "in Jarburg, wounded"
+mood = "weak, steadfast"
+journey_title = "The raid"
+journey = "After poachers raided Jarburg he lay dying of his wounds, having stood against them for the jars."
