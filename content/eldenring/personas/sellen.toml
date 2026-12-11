@@ -10,8 +10,9 @@
 id = "sellen"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P5-the-second-nine read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P5-the-second-nine read the first meeting, and P16-the-academys-people the stage track (S14.1.c), whose four changes
+# to her are applied.
+review = "P16-the-academys-people"
 display_name_fallback = "Sellen"
 tags = { race = "human" }           # O193: no faction (the academy cast her out)
 register = "formal"
@@ -36,7 +37,7 @@ stirs = ["talk of the academy",
 summary = "A brisk, ambitious sorceress cast out by the academy, who teaches glintstone sorcery to a pupil she judges worth the teaching."
 appearance = "A sorceress with a scholar's bearing."
 role = "a sorceress cast out by the academy, and a teacher of sorcery"
-what_they_are = "A sorceress who teaches from a cellar under ruins on the grassland, brisk and ambitious, cast out by the academy and willing to take a pupil."
+what_they_are = "A sorceress, brisk and ambitious, cast out by the academy and willing to take a pupil."
 
 [private]
 personality = "Brisk and ambitious, with no patience for wasted time. Judges a would-be pupil quickly, and holds her craft above all else."
@@ -101,11 +102,16 @@ mood = "eager, calculating"
 journey_title = "The first master"
 journey = "Told that one of her old masters had been found on the volcano, she said a second had been sealed away in Caelid."
 
+# Spoken in two places while it lasts (P16): the sending in the grassland cellar, where she asks, and her body in a
+# cellar on the Weeping Peninsula, which thanks the Tarnished for coming. Its `at` stays the grassland's, inherited,
+# where the stage opens; the peninsula's comes with stone_given. Before this stage her chained body is not this persona
+# and finding it is no meeting (P16, WHY§1193): the binding of her rows must hold that, since a stage's `chat` cannot
+# tell one body from the other (roadmap S14.2.c).
 [[stages]]
 id = "true_body"
 when = "flag('sellen.at_body') && world('general_fallen')"  # no lead yet (id 0); opens with the general's fall (F12)
-road = "You have told this Tarnished that the teacher in this cellar is only a sending of yours, and asked them to come to your true body."
-where = "in a cellar under ruins on the grassland"
+road = "You have told this Tarnished that the teacher in the grassland cellar is only a sending of yours, and asked them to come to your true body."
+where = "as a sending in the grassland cellar, and in chains in a cellar on the Weeping Peninsula"
 mood = "urgent, guarded"
 journey_title = "The true body"
 journey = "She said the teacher in the cellar was a sending of hers, that her body was chained in a cellar on the Weeping Peninsula, and asked the Tarnished to come to it."
@@ -139,17 +145,21 @@ journey = "She lived again in a puppet's body, in a hidden cellar behind the roy
 id = "took_academy"
 when = "flag('sellen.took_academy')"  # no lead yet (id 0; tracks.md §13): the Tarnished fought for her
 at = "raya_lucaria"
-road = "You have come back to take the academy. The hunter sent to stop you is dead, and you stand in its great library."
+road = "You have come back to take the academy. The hunter who came to stop you is dead, and you stand in its great library."
 where = "in the academy's great library"
 mood = "triumphant, cold"
 journey_title = "The academy"
 journey = "She came back to take the academy, and after the Tarnished fought for her against the hunter who came to stop her, she stood in its great library."
 
-# The end of her road, level 3 by what it tells (§13). She keeps her voice: she can still teach, and the line keeps the
-# prompt from describing a woman.
+# The end of her road, level 3 by what it tells (§13). Mute (P16): the research gives the changed form no word (it
+# trades, which the game does itself), and the fields read at every stage (her looks, her voice, her greetings) would
+# describe the woman she no longer is. Not by O217, which reaches bosses alone. Its road and the level 3 self line stay,
+# for the page and for a later change of mind.
 [[stages]]
 id = "ruined"
 when = "flag('sellen.changed')"     # no lead yet (id 0; tracks.md §13)
+chat = "mute"
+journey_on = "seen"                 # no meeting reaches a mute stage: the step stands when she is seen
 road = "Your reaching went wrong. You are a mass of sorcerers' heads grown together at the library's side, and you can still teach."
 where = "at the side of the academy's great library"
 mood = "diminished, still proud"

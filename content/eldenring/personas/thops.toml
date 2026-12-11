@@ -11,8 +11,8 @@
 id = "thops"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-# P9-the-next-eight-field-by-field read the first meeting; the stage track (S14.1.c) waits for its own sheet.
-review = "pending"
+# P9-the-next-eight-field-by-field read the first meeting, and P16-the-academys-people the stage track (S14.1.c).
+review = "P16-the-academys-people"
 display_name_fallback = "Thops"
 tags = { race = "human", faction = "academy" }  # O193
 register = "formal"
