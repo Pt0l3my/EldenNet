@@ -315,6 +315,11 @@ falls, or their rewards are gone until the next journey.
 - Unsure: which contract triggers the hint at the hidden way (one answer said the second; not cross-checked);
   where exactly the hidden room of step 10 lies; whether the letter is left only on the spared branch (one answer
   lists letter and talisman together after "exhaust her talk and reload").
+- Later (2026-12-11, her page read again ahead of the Manor's batch): the house can be joined without ever
+  speaking to her by the lake, so her first meeting can fall at the Manor (the thief then never speaks). On the
+  hint, the page disagrees with itself: its list of her talk puts the talk of strange sounds in the house after
+  the first request, and her serpent's greeting after the second, while its walkthrough has her change rooms and
+  shape after the first. Either way the hint comes before the shape, which is all the stage lines rest on.
 
 ### tanith
 - Wiki page: https://eldenring.wiki.fextralife.com/Tanith
@@ -371,6 +376,10 @@ falls, or their rewards are gone until the next journey.
   keeper of the jar village and dies defending it": confirmed.
 - Unsure: the searches did not state Juno Hoslow's relation to him (only the shared name); the exact trigger of
   the raid (the general's fall plus Alexander's talk on one page; a night's passing on another).
+- Later (2026-12-11, his page read again ahead of the Manor's batch): he leaves the Manor after the second
+  letter is accepted **or** after the lord's fall, whichever comes first, and can reach the jars' village with no
+  request done; he appears there only once the young jar's own road has been taken up. The page calls the third
+  request's target his brother, on the strength of their matching masks and armour; no line of ours holds it.
 
 ### boggart
 - Wiki page: https://eldenring.wiki.fextralife.com/Blackguard_Big_Boggart
