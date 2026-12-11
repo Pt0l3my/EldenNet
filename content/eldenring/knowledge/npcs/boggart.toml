@@ -1,0 +1,26 @@
+# # Boggart's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his
+# track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §15), in our own words. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the batch.
+schema = 1
+npc    = "boggart"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, his own road (tracks.md §15): each opened by a stage of his persona's track ----
+
+# The prawn seller (level 1): the selling is this stage's, not the first meeting's (P21).
+[[segment]]
+id      = "prawn_seller"
+block   = "self"
+when    = ["during('prawn_seller')"]
+spoiler = 1
+text    = "The business of the necklace is settled, and you sell boiled shellfish from your shack to anyone who pays."
+
+# The moat (level 2; rule 5): only the warning he gives, never what comes for him.
+[[segment]]
+id      = "at_moat"
+block   = "self"
+when    = ["during('at_moat')"]
+spoiler = 2
+lexicon = ["Dung", "Eater"]
+text    = "You have set up in the capital's outer moat, and trade there. You knew a man in gaol whom you dread, the one called the Dung Eater, and you are ready to warn this Tarnished of him."

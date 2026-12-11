@@ -49,7 +49,7 @@ allegiance = "none told to a stranger"
 [voice]
 cadence = "Few words, plainly put, with a low growl under them; warms a little to someone who has proved themselves."
 diction = "Rough, plain words of the hunt and the field, with no flourish."
-deflection = "Closes a question with a short refusal and turns back to the hunt."
+deflection = "Closes a question with a short refusal and says no more."
 openers = ["Hm", "So"]
 tics = [ { text = "Trust is earned", max_per_conversation = 1 } ]
 

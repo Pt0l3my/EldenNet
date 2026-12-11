@@ -56,15 +56,16 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 6);
-  // The two fixtures', between the twenty-nine shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
-  // pilot's, the Lantern-Keeper's, and Hyetta's, Thops', Rya's and Diallos' since S14.1.c's third to fifth batches).
+  // The two fixtures', between the thirty-two shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // pilot's, the Lantern-Keeper's, and Hyetta's, Thops', Rya's, Diallos', Boggart's, Gowry's and Millicent's since
+  // S14.1.c's third to sixth batches).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
-  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "diallos", "edgar",
-                                          "enia", "fia", "gideon_ofnir", "gostoc", "hewg", "hyetta", "irina", "kale",
-                                          "kenneth_haight", "lantern_keeper", "melina", "nepheli_loux", "patches",
-                                          "ranni", "roderika", "rogier", "rya", "sellen", "test_stake",
-                                          "test_tollwarden", "thops", "varre", "yura"});
+  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d", "diallos",
+                                          "edgar", "enia", "fia", "gideon_ofnir", "gostoc", "gowry", "hewg", "hyetta",
+                                          "irina", "kale", "kenneth_haight", "lantern_keeper", "melina", "millicent",
+                                          "nepheli_loux", "patches", "ranni", "roderika", "rogier", "rya", "sellen",
+                                          "test_stake", "test_tollwarden", "thops", "varre", "yura"});
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -412,10 +413,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // track.
   // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13, the third
   // batch (the castle and the headland's four, and the blind traveller) on P15, and the fourth (the academy's two) on
-  // P16, and the fifth (the Manor's three) on P17.
+  // P16, and the fifth (the Manor's three) on P17. The sixth (the lake's cook and the rot country's two) waits for its
+  // own.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
-                          "thops", "rya", "diallos", "bernahl"}) {
+                          "thops", "rya", "diallos", "bernahl", "boggart", "gowry", "millicent"}) {
     const NpcKnowledge& n = file(npc);
     const std::string_view v(npc);
     const bool first = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
@@ -424,12 +426,14 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool castle =
         v == "gostoc" || v == "kenneth_haight" || v == "irina" || v == "edgar" || v == "hyetta";
     const bool academy = v == "sellen" || v == "thops";
+    const bool manor = v == "rya" || v == "diallos" || v == "bernahl";
     CHECK_MESSAGE(n.review == (first     ? "P11-the-first-stage-tracks"
                                : dead    ? "P12-the-road-of-the-dead"
                                : hold    ? "P13-the-holds-four"
                                : castle  ? "P15-the-castle-and-the-headland"
                                : academy ? "P16-the-academys-people"
-                                         : "P17-the-manors-people"),
+                               : manor   ? "P17-the-manors-people"
+                                         : "pending"),
                   n.npc);
     // A step's own flag beside its `since`, where a later stage can follow without it: the persona's own flags only.
     const std::string own_flag = "flag('" + n.npc.substr(0, n.npc.find('_')) + ".";

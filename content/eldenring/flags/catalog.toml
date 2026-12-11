@@ -1441,3 +1441,163 @@ src = ["tracks.md §14"]
 verified = false
 spoiler = 2
 note = "The storm-hill knight's hunt in the capital done."
+
+[[flag]]
+alias = "boggart.prawn_seller"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 1
+note = "The shellfish cook selling his catch, the necklace's business done."
+
+[[flag]]
+alias = "boggart.at_moat"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 2
+note = "The shellfish cook set up in the capital's moat."
+
+[[flag]]
+alias = "boggart.dying"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 2
+note = "The shellfish cook dying in the capital's moat."
+
+[[flag]]
+alias = "gowry.needle_in"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 1
+note = "The old sage of the rot given the broken needle."
+
+[[flag]]
+alias = "gowry.girl_healed"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 1
+note = "The old sage of the rot, the girl given the mended needle."
+
+[[flag]]
+alias = "gowry.back"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 1
+note = "The old sage of the rot back in his shack, the girl gone north."
+
+[[flag]]
+alias = "gowry.weeping"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 3
+note = "The old sage of the rot weeping, his design owned."
+
+[[flag]]
+alias = "gowry.bereft"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 1
+note = "The old sage of the rot, the girl he tended dead."
+
+[[flag]]
+alias = "millicent.healed"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 1
+note = "The girl of the rot given the needle."
+
+[[flag]]
+alias = "millicent.at_shack"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 1
+note = "The girl of the rot standing in the sage's shack."
+
+[[flag]]
+alias = "millicent.on_plateau"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 2
+note = "The girl of the rot met on the plateau."
+
+[[flag]]
+alias = "millicent.armed"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 2
+note = "The girl of the rot given a made limb."
+
+[[flag]]
+alias = "millicent.at_windmill"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 2
+note = "The girl of the rot at the windmill village."
+
+[[flag]]
+alias = "millicent.in_snows"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 3
+note = "The girl of the rot met in the snows."
+
+[[flag]]
+alias = "millicent.at_tree"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 3
+note = "The girl of the rot waiting at the tree."
+
+[[flag]]
+alias = "millicent.sisters_beaten"
+id = 0                                 # no lead (tracks.md §15)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §15"]
+verified = false
+spoiler = 3
+note = "The girl of the rot, her sisters fought off with the Tarnished's help."

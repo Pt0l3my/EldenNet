@@ -171,13 +171,14 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
     CHECK(p->stages[0].when == "true");
     // P2's four have their tracks and flag blocks since S14.1.c's first batch; the road of the dead and the Hold's
     // four their tracks since the second, the castle and the headland's four since the third, the sorceress since the
-    // fourth, and the storm-hill knight since the fifth, with no block (every step a lead at id 0, or a world stage, a
-    // rune count or a region reached); the others wait for theirs.
+    // fourth, the storm-hill knight since the fifth, and the rot country's three since the sixth, with no block (every
+    // step a lead at id 0, or a world stage, a rune count or a region reached); the others wait for theirs.
     const std::string_view v(id);
     const bool blocked = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
     const bool tracked = blocked || v == "rogier" || v == "d" || v == "fia" || v == "roderika" || v == "nepheli_loux" ||
                          v == "gideon_ofnir" || v == "corhyn" || v == "gostoc" || v == "kenneth_haight" ||
-                         v == "irina" || v == "edgar" || v == "sellen" || v == "bernahl";
+                         v == "irina" || v == "edgar" || v == "sellen" || v == "bernahl" || v == "boggart" ||
+                         v == "gowry" || v == "millicent";
     CHECK(row->flag_block.has_value() == blocked);
     CHECK((p->stages.size() > 1) == tracked);
   }
@@ -224,6 +225,12 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
                                                     "dying"});
   CHECK(ids("bernahl") == std::vector<std::string>{"in_the_shack", "at_manor", "hunt_offered", "hunt_done",
                                                     "lord_fallen"});
+  // The lake's cook and the rot country's two (tracks.md §15).
+  CHECK(ids("boggart") == std::vector<std::string>{"in_the_shack", "prawn_seller", "at_moat", "dying"});
+  CHECK(ids("gowry") == std::vector<std::string>{"in_the_shack", "needle_mended", "girl_healed", "back_trading",
+                                                  "weeping", "bereft"});
+  CHECK(ids("millicent") == std::vector<std::string>{"in_the_church", "healed", "at_the_shack", "on_plateau", "armed",
+                                                      "windmill", "snows", "at_the_tree", "after_sisters"});
   CHECK(pack->persona("alexander")->title == "Iron Fist");
   CHECK(pack->persona("varre")->title == "White Mask");
   CHECK(pack->persona("blaidd")->title.empty());

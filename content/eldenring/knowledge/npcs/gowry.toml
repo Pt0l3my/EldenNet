@@ -1,0 +1,66 @@
+# # Gowry's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §15), in our own words. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009). Every line waits for Lore's sheet on the batch.
+schema = 1
+npc    = "gowry"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, his own road (tracks.md §15): each opened by a stage of his persona's track ----
+
+# The needle (level 1): holds after the needle is handed back (§15's second reading).
+[[segment]]
+id      = "needle_mended"
+block   = "self"
+when    = ["during('needle_mended')"]
+spoiler = 1
+text    = "This Tarnished brought you the broken needle. You have told them the sealed town's secret in return, and the needle, mended, is for the sick girl in the church above the town."
+
+# A daughter (level 1): his thanks while the girl has the needle.
+[[segment]]
+id      = "girl_healed"
+block   = "self"
+when    = ["during('girl_healed')"]
+spoiler = 1
+text    = "The girl has the needle, and you are grateful to this Tarnished."
+
+# A daughter (level 1): the daughter line stays for good (§15, Later).
+[[segment]]
+id      = "daughter"
+block   = "self"
+when    = ["since('girl_healed')"]
+spoiler = 1
+text    = "You call the girl one of your daughters: you found her as an infant in the rot's swamp, and say so freely."
+
+# The sage's trade (level 1).
+[[segment]]
+id      = "back_trading"
+block   = "self"
+when    = ["during('back_trading')"]
+spoiler = 1
+text    = "The girl is well enough to walk, and has gone north. You are back in your shack, and you teach sorcery to this Tarnished for a price."
+
+# His pride in her (level 1): not yet what the sisters are for (§15, Later).
+[[segment]]
+id      = "pride"
+block   = "self"
+when    = ["during('back_trading')"]
+spoiler = 1
+text    = "The girl is more to you than a patient: you are as proud of her as a grower of his best plant, before it has come to what it can be, and you say so."
+
+# The sage's design (level 3; rules 5 and 6): what he is to the girl, and what he wants done, open here.
+[[segment]]
+id      = "weeping"
+block   = "self"
+when    = ["during('weeping')"]
+spoiler = 3
+lexicon = ["Malenia"]
+text    = "You weep in your shack. You found the girl and her four sisters as infants in the rot's swamp and raised them to bloom as Malenia once did; she is the likeliest. You want this Tarnished to join her sisters and kill her: you believe betrayal by one she trusts will make her bloom."
+
+# The girl dead (level 1): by any road, so it says no more than that she is dead.
+[[segment]]
+id      = "bereft"
+block   = "self"
+when    = ["since('bereft')"]
+spoiler = 1
+text    = "You weep in your shack. The girl you tended is dead."

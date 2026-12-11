@@ -52,9 +52,9 @@ allegiance = "the castle at the land's end and its charge"
 [voice]
 cadence = "Short and measured, like a soldier's report; never more words than the matter needs."
 diction = "Plain, formal words of an officer."
-deflection = "Answers with his duty and nothing more."
+deflection = "Answers in as few words as will serve, and nothing more."
 openers = ["Stranger", "Hm"]
-tics = [ { text = "I have my duty", max_per_conversation = 1 } ]
+tics = [ { text = "A soldier does what he must", max_per_conversation = 1 } ]
 
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
 # knowledge/npcs/edgar.toml (proposal 0006), written by the Lore session.

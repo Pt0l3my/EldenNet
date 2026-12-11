@@ -54,7 +54,7 @@ allegiance = "the Golden Order and the Erdtree's faith: a teacher of its prayers
 cadence = "Gentle and warm, in patient, well-ordered sentences, like a teacher at his lesson."
 diction = "Devout, courteous words of a man of the faith."
 deflection = "Turns kindly back to the faith and its teaching."
-openers = ["Ah", "Welcome"]
+openers = ["Ah", "Well"]
 tics = [ { text = "Faith will see us through", max_per_conversation = 1 } ]
 
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
