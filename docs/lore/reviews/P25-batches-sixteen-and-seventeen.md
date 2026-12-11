@@ -99,10 +99,33 @@ the place (Patches `cliff_kick`, Varré `maze_beaten`).
 
 `P25-batches-sixteen-and-seventeen`, for the five personas and their five knowledge files.
 
+## 7. Added the same day: "since" reads the file's order, not what happened
+
+`since('stage')` holds when the active stage is that stage or any after it in the file. It does not ask whether
+the stage itself was ever reached. Where a later stage can be reached past it, a line that tells of something
+done with this Tarnished is shown although it never happened. The Engine session already guards five such lines
+with the stage's own flag (Gostoc, Hyetta, Patches, Roderika, Gideon's ties). All 95 uses of `since` in the built
+files were read for the same fault. Four more lines have it, each by the wiki's own account of the road:
+
+| Line | What goes wrong | Change |
+|---|---|---|
+| Iji `sent_by_wolf` | The half-wolf's word is an optional talk. One who enters his lady's service without it is told "Blaidd sent this Tarnished to you". | `since('sent_by_wolf') && flag('iji.sent_by_wolf')` |
+| Iji `in_service` | He gaols the half-wolf whatever the Tarnished has done, so `wolf_gaoled` is reached by one who never served: "This Tarnished has entered your lady's service". | `since('in_service') && flag('iji.in_service')` |
+| Blaidd `sworn` | He comes to the festival even when the great lift opened it and the witch was never met; from there on, "this Tarnished has entered her service too". | `since('sworn') && flag('blaidd.sworn')` |
+| Boc `as_he_is` | His ends exclude one another; at `reborn` he would still hold "told you that you are beautiful ... put away the thought of being made anew". | `during('told_beautiful')` |
+
+The roads of Blaidd's and Iji's later stages say "your lady" on every path, as the game's own talk does there,
+and stay. Ties opened by `since` are what a character knows of a place or a people, and claim no meeting with
+this Tarnished; they were read and are left.
+
+From now on every `since` line on a sheet is asked of each later stage: can this stage be reached without that
+one? Batch 18 is read with it (Melina's line on what she told at the plateau rests on an optional talk).
+
 ## Checks
 
 - Applied values, by script: P21 and P22 for the five, P23's six values, P24's 82 lines (four set aside).
 - Lines word for word against tracks.md: 76, with no miss once §27 was written.
 - The count by stage over all 35 knowledge files: two stages over 80, both above.
 - Roads within 30 words, lines for the player within 48, titles within five.
+- Every `since` in the built files, 95 uses, read against the stages after it: four lines above.
 - The privacy sweep on this sheet and on tracks.md: clean.

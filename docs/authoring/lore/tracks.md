@@ -2091,3 +2091,9 @@ Hewg, Enia and Jar Bairn (§16) and Iji and Yura (§17) are built, and sheet P25
   ruined road by the lake".
 - **Iji's first line for the player stands.** By his page he gives his name at the first meeting and says he
   once served the royal house; that he serves it still, and whom, he keeps until `in_service`.
+- **"Since" reads the file's order** (added the same day). `since('stage')` holds at every later stage in the
+  file whether or not that stage was ever reached, so a line that tells of something done with this Tarnished
+  takes the stage's own flag as well wherever a later stage can be reached past it. Four built lines gain it:
+  Iji's `sent_by_wolf` and `in_service`, Blaidd's `sworn`, and Boc's `as_he_is`, which becomes
+  `during('told_beautiful')`. A rule for every later draft: each "from this stage on" in the tables above means
+  "once it has happened", and is built so.
