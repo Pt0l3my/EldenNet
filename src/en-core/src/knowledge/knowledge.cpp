@@ -917,6 +917,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
               errors.add(f->path, line_of(*as->get(i)), at_index("alias", i) + ": each of says and the topic holds a word");
               continue;
             }
+            // Split once here: the selection matches every alias on each turn (TopicAlias).
+            a.topic_words = topic_words(a.topic);
+            for (const std::string& w : a.says) a.says_words.push_back(topic_words(w));
             k.aliases_.push_back(std::move(a));
           }
         }

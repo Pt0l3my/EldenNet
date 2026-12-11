@@ -108,6 +108,19 @@ TEST_CASE("M2: topic_in matches whole words and contiguous phrases, a plural's e
     CHECK(topic_in(r.term, w) == r.plain);
     CHECK(topic_in(r.term, w, aliases) == r.aliased);
   }
+  // The aliases split once, as a loaded file holds them, answer exactly as the ones built by hand.
+  std::vector<TopicAlias> split = aliases;
+  for (TopicAlias& a : split) {
+    a.topic_words = words(a.topic);
+    for (const std::string& s : a.says) a.says_words.push_back(words(s));
+  }
+  for (const Row& r : rows) {
+    CAPTURE(r.term);
+    CAPTURE(r.line);
+    const std::vector<std::string> w = words(r.line);
+    CHECK(topic_in(r.term, w, split) == r.aliased);
+    CHECK(topic_words_in(words(r.term), w, split) == r.aliased);
+  }
 }
 
 const std::string kFord = "lore.things.test_bridge.gully_ford";

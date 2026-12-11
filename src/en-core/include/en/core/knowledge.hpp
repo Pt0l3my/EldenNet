@@ -450,6 +450,10 @@ struct TopicAlias {
   std::vector<std::string> says;  // the words or phrases that stand for it
   std::string topic;
   std::size_t line = 0;           // its table's line in the file, for the lint (KN11)
+  // Both split by topic_words once, when the file is loaded, since every turn matches them: `says_words` holds one
+  // entry per `says`. An alias built by hand leaves them empty and is split at each match.
+  std::vector<std::string> topic_words{};
+  std::vector<std::vector<std::string>> says_words{};
 };
 inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
 inline constexpr std::string_view kPublicLexiconPath = "lexicon/public.toml";
@@ -675,6 +679,9 @@ class Knowledge {
 [[nodiscard]] std::vector<std::string> topic_words(std::string_view text);
 [[nodiscard]] bool topic_in(std::string_view term, std::span<const std::string> words,
                             std::span<const TopicAlias> aliases = {});
+// The same, for a term already split by topic_words.
+[[nodiscard]] bool topic_words_in(std::span<const std::string> term, std::span<const std::string> words,
+                                  std::span<const TopicAlias> aliases = {});
 // Whether two words or phrases are one to that matching (`mage` and `mages` are): KN11 reads the aliases by it.
 [[nodiscard]] bool same_topic(std::string_view a, std::string_view b);
 
