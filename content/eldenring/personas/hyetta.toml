@@ -16,7 +16,8 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P9-the-next-eight-field-by-field read the first meeting, and P15-the-castle-and-the-headland the stage track
 # (S14.1.c).
 # P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
-review = "P18-the-every-stage-fields"
+# P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Hyetta"
 tags = { race = "human" }           # O193: no faction, now or later (what she comes to serve is a reveal)
 register = "formal"

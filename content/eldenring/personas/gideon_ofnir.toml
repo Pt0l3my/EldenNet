@@ -12,7 +12,8 @@ id = "gideon_ofnir"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P5-the-second-nine read the first meeting, and P13-the-holds-four the stage track (S14.1.c).
-review = "P13-the-holds-four"
+# P13-the-holds-four, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Gideon Ofnir"
 title = "the All-Knowing"           # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human", faction = "roundtable" }  # O193

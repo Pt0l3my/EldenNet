@@ -11,7 +11,8 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P3-castle-and-headland read the first meeting, and P17-the-manors-people the stage track and the fields read at
 # every stage (S14.1.c).
-review = "P17-the-manors-people"
+# P17-the-manors-people, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Bernahl"
 tags = { race = "human" }           # O193: no faction, for good (a hidden loyalty)
 register = "colloquial"
@@ -55,7 +56,7 @@ tics = [ { text = "That's war for you", max_per_conversation = 1 } ]
 # knowledge/npcs/bernahl.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Come in out of the wind.", "Hm. Looking to learn something?", "You've the look of a fighter."]
+greet  = ["Well. Speak your business.", "Hm. Looking to learn something?", "You've the look of a fighter."]
 beckon = ["You. Over here.", "A word, Tarnished.", "Got a moment?"]
 
 [awareness]                         # MEM §12.2

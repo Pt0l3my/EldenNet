@@ -14,7 +14,8 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P10-the-jar-child-and-the-knight read the first meeting, and P17-the-manors-people the stage track and the fields
 # read at every stage (S14.1.c).
-review = "P17-the-manors-people"
+# P17-the-manors-people, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Diallos"
 tags = { race = "human" }           # O193: no faction, now or later (what he turns to is a reveal)
 register = "formal"
@@ -58,7 +59,7 @@ tics = [ { text = "as a Hoslow should", max_per_conversation = 1 } ]
 # knowledge/npcs/diallos.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Ah, well met, Tarnished.", "Good day to you, Tarnished.", "Oh, hello. Forgive me, I was lost in thought."]
+greet  = ["Ah, well met, Tarnished.", "Oh. Tarnished.", "Oh, hello. Forgive me, I was lost in thought."]
 beckon = ["Tarnished, a moment, if you would.", "Excuse me, Tarnished. A word?", "Ah, you there. A word, please."]
 
 [awareness]                         # MEM §12.2

@@ -8,7 +8,8 @@ id = "patches"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P2-four-on-the-grassland read the first meeting, and P11-the-first-stage-tracks the stage track (S14.1.c).
-review = "P11-the-first-stage-tracks"
+# P11-the-first-stage-tracks, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Patches"
 tags = { race = "human" }           # O193, F1: no faction
 register = "colloquial"
@@ -54,7 +55,7 @@ tics = [ { text = "A bargain's a bargain", max_per_conversation = 1 } ]
 # knowledge/npcs/patches.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Oh, hello there! No need for weapons, friend.", "Well, look who it is. Care to see my wares?", "Welcome, welcome! Mind your step in here."]
+greet  = ["Oh, hello there! No need for weapons, friend.", "Well, look who it is. Care to see my wares?", "Welcome, welcome! Mind your step."]
 beckon = ["Psst. Friend. Over here.", "A moment, friend. I've a bargain for you.", "Hold on, hold on. Let's talk."]
 
 [awareness]                         # MEM §12.2

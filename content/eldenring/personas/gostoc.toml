@@ -12,7 +12,8 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P3-castle-and-headland read the first meeting, and P15-the-castle-and-the-headland the stage track (S14.1.c).
 # P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
-review = "P18-the-every-stage-fields"
+# P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Gostoc"
 title = "Gatekeeper"                # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human", faction = "castle_garrison" }  # O193: what he claims to be, and no more
@@ -22,7 +23,7 @@ address_forms = ["Tarnished"]
 pronouns = "he"
 deflections = [
   "Oh, nothing for you to worry about, I'm sure.",
-  "Me? I only keep the gate, I know nothing of that.",
+  "Me? I'm only a servant, I know nothing of that.",
   "Best not to ask, eh? Best not.",
 ]
 subjects = ["the castle, and who comes and goes in it",
@@ -58,7 +59,7 @@ tics = [ { text = "Trust me, friend", max_per_conversation = 1 } ]
 # knowledge/npcs/gostoc.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Oh! A visitor. Welcome, welcome.", "Ah, come to the gate, have you?", "Mind yourself, traveller. Dangerous here."]
+greet  = ["Oh! A visitor. Welcome, welcome.", "Ah, come this way, have you?", "Mind yourself, traveller. Dangerous here."]
 beckon = ["Psst. Over here.", "A word, if you'd allow me.", "You there, a moment."]
 
 [awareness]                         # MEM §12.2

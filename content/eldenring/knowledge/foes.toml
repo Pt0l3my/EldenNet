@@ -6,10 +6,12 @@
 # the engine's plain step. `bars` are the game's name ids on the foe's health bars, numbers only, each put in only once
 # verified in game, as bosses.toml's are; an entry that names `boss` (the catalogue's alias) also takes the bars
 # bosses.toml gives that boss. None has a verified id yet, so every entry is inert until research gives them. `region`
-# is given only where two entries share a name on their bars. The file waits for Lore's sheet.
+# (our keys, regions.toml) is given wherever the foe's name also stands on another fight in the game, whether that
+# fight has an entry or not (Lore's P20): without it, the other fight would take this entry's title and lines. The
+# capital's outskirts are leyndell's until the map from areas to keys is verified (NPC §9.5).
 schema  = 1
 drafted = "assisted"
-review  = "pending"
+review  = "P20-the-great-foes-file"
 
 # The omen who bars the storm castle (on the road by: gate (the castle))
 [[foe]]
@@ -224,6 +226,7 @@ felled  = "It fell, and from the far mouth of its cave a way led up to the plate
 [[foe]]
 key     = "gate_sentinel"
 bars    = []
+region  = "leyndell"
 ground  = ["progression", "quests"]
 title   = "The sentinel at the gate"
 faced   = "On the road before the gate of the capital a huge knight in golden armour sat a huge horse, with mace and shield, unmoving until it saw the Tarnished."
@@ -305,6 +308,7 @@ faced   = "Within an old stone gaol in the south of the grassland the Tarnished 
 [[foe]]
 key     = "drowned_mariner"
 bars    = []
+region  = "limgrave"
 ground  = ["quests"]
 title   = "The mariner on the pond"
 faced   = "On the pond of a drowned village in the east of the grassland a hunched skeleton dressed in lace rode a ghostly boat, with a long horn, and skeletons rose to fight for it."
@@ -351,6 +355,7 @@ felled  = "He called up larger ones before the end; when he fell, he left a need
 [[foe]]
 key     = "catacomb_assassin"
 bars    = []
+region  = "liurnia"
 ground  = ["quests"]
 title   = "The assassin in the catacombs"
 faced   = "Behind a false wall in catacombs of the lake country a quick, dodging knife-fighter set on the Tarnished."
@@ -368,6 +373,7 @@ faced   = "In a cave under the earth, on the witch's errand, a wolf-like swordsm
 [[foe]]
 key     = "cellar_keeper"
 bars    = []
+region  = "limgrave"
 ground  = ["quests"]
 title   = "The keeper of the cellar"
 faced   = "In the cellar of ruins in the grassland a huge man in a helm shaped like a pumpkin barred the way."
@@ -403,6 +409,7 @@ faced   = "Up the hill from a village in the south-west of the lake country, ove
 [[foe]]
 key     = "windmill_one"
 bars    = []
+region  = "altus"
 ground  = ["quests"]
 title   = "The one above the windmills"
 faced   = "At the very top of a village of windmills on the plateau a figure set on the Tarnished with a twin blade and black fire."

@@ -14,7 +14,8 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P9-the-next-eight-field-by-field read the first meeting, and P17-the-manors-people the stage track and the fields
 # read at every stage (S14.1.c).
-review = "P17-the-manors-people"
+# P17-the-manors-people, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Rya"
 tags = {}                           # O193: no race tag until S1's rows show her first form; no faction, for good
 register = "formal"
@@ -39,7 +40,7 @@ what_they_are = "A timid, kind girl, soft of speech and slow to put herself forw
 
 [private]
 personality = "Timid and kind. Speaks softly, and is slow to put herself forward, even to ask for help."
-honesty = "guarded: open about the theft, shy of speaking of herself"
+honesty = "guarded: shy of speaking of herself"
 claims = "Says little of herself, and that shyly."
 seeks = []
 ties = []
@@ -56,7 +57,7 @@ tics = [ { text = "I'm sorry to trouble you", max_per_conversation = 1 } ]
 # knowledge/npcs/rya.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Oh! A traveller.", "Oh, hello. Forgive me, you startled me.", "Hello. Are you passing this way?"]
+greet  = ["Oh! A traveller.", "Oh, hello. Forgive me, you startled me.", "Oh... hello there."]
 beckon = ["Please, could you spare a moment?", "Traveller, please, a moment?", "Please, wait a moment."]
 
 [awareness]                         # MEM §12.2

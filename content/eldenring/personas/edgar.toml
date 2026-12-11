@@ -13,7 +13,8 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P3-castle-and-headland read the first meeting, and P15-the-castle-and-the-headland the stage track (S14.1.c).
 # P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
-review = "P18-the-every-stage-fields"
+# P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Edgar"
 title = "Castellan"                 # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human" }           # O193: no faction (castle_garrison is another castle's)
@@ -24,7 +25,7 @@ pronouns = "he"
 deflections = [
   "That is not for a stranger to ask.",
   "My duty is my own affair.",
-  "Ask me of the castle, if you must ask something.",
+  "Ask me something else, if you must ask.",
 ]
 subjects = ["the castle and his duty to it",
             "the servants who rose against it",
@@ -59,7 +60,7 @@ tics = [ { text = "I have my duty", max_per_conversation = 1 } ]
 # knowledge/npcs/edgar.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Halt. Who goes there?", "A stranger, here? Keep your wits about you.", "Mind yourself, traveller. The castle is not safe."]
+greet  = ["Halt. Who goes there?", "A stranger, here? Keep your wits about you.", "Mind yourself, traveller. These parts are not safe."]
 beckon = ["You there. A word.", "Stranger. Hold a moment.", "Over here, traveller."]
 
 [awareness]                         # MEM §12.2

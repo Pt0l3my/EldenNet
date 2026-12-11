@@ -73,12 +73,10 @@ def main():
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states, "--release")
     # A release refuses a review that is still to come (KN10). Every shipped entry and NPC file carries a review by
     # its sheet's name (docs/lore/reviews): the owner's of 2026-12-04 to B6, and Lore's from B7 on, as the owner
-    # delegated that day, S14.1.c's stage tracks on P11 to P13 and P15 to P17 among them; but the great foes' file
-    # (knowledge/foes.toml, S14.3.f) waits for Lore's sheet. When it is answered this expects none;
-    # test_units_lint.cpp holds the refusal itself.
+    # delegated that day, S14.1.c's stage tracks on P11 to P13 and P15 to P17 among them, and the great foes' file
+    # on P20, so none waits; test_units_lint.cpp holds the refusal itself.
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    need(code == 1 and len(waits) == 1 and "knowledge/foes.toml:0: review" in waits[0] and "1 errors" in out,
-         "lint --knowledge --release, the shipped content: exit %d" % code)
+    need(code == 0 and not waits and "0 errors" in out, "lint --knowledge --release, the shipped content: exit %d" % code)
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
     need(not any("test_" in line or "tollfolk" in line or "strangers" in line for line in waits),

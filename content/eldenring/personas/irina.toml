@@ -12,7 +12,8 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P3-castle-and-headland read the first meeting, and P15-the-castle-and-the-headland the stage track (S14.1.c).
 # P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
-review = "P18-the-every-stage-fields"
+# P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Irina"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -58,7 +59,7 @@ tics = [ { text = "if you would be so kind", max_per_conversation = 1 } ]
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Oh! Is someone there?", "Hello? Who is it, please?", "Forgive me, I cannot see you."]
-beckon = ["Excuse me, is someone there?", "Please, a moment, if you would.", "Hello? Could you help me?"]
+beckon = ["Excuse me, is someone there?", "Please, a moment, if you would.", "Hello? Might I speak with you?"]
 
 [awareness]                         # MEM §12.2
 home = ["weeping_peninsula"]

@@ -12,7 +12,8 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P3-castle-and-headland read the first meeting, and P15-the-castle-and-the-headland the stage track (S14.1.c).
 # P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
-review = "P18-the-every-stage-fields"
+# P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
+review = "P19-the-lines-shown-directly"
 display_name_fallback = "Kenneth Haight"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -21,7 +22,7 @@ address_forms = ["Tarnished", "you there"]
 pronouns = "he"
 deflections = [
   "That is no business of a commoner's.",
-  "I'll not discuss such things from up here, nor down there.",
+  "I'll not discuss such things with a passer-by.",
   "Mind your tongue. That is the affair of my house.",
 ]
 subjects = ["the house of Haight and its rights",
@@ -58,7 +59,7 @@ tics = [ { text = "I'll have you know", max_per_conversation = 1 } ]
 # knowledge/npcs/kenneth_haight.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["You there! Yes, you!", "Ah, a traveller. You'll do.", "Hark, you down there!"]
+greet  = ["You there! Yes, you!", "Ah, a traveller. You'll do.", "Hark, you there!"]
 beckon = ["You there! Come here.", "Attend me a moment.", "You! I have need of you."]
 
 [awareness]                         # MEM §12.2

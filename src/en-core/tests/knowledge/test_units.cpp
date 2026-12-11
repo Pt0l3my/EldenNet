@@ -707,7 +707,7 @@ TEST_CASE("K1: a personal file names a persona or a character, and holds 16 KB a
   CHECK_MESSAGE(errors.empty(), joined(errors));
 }
 
-TEST_CASE("O216: the shipped great foes, Lore's forty-three, wait for verified bars and for Lore's sheet") {
+TEST_CASE("O216: the shipped great foes, Lore's forty-three, wait for verified bars, read on Lore's P20") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());
   auto k = Knowledge::build(*pack);
@@ -715,7 +715,7 @@ TEST_CASE("O216: the shipped great foes, Lore's forty-three, wait for verified b
   const KnowledgeFiles& files = k->knowledge_files();
   REQUIRE(files.has_foes);
   CHECK(files.foes_drafted == "assisted");
-  CHECK(files.foes_review == "pending");
+  CHECK(files.foes_review == "P20-the-great-foes-file");
   REQUIRE(files.foes.size() == 43);
   std::size_t bosses = 0, regions = 0, personas = 0;
   for (const KnowledgeFiles::Foe& f : files.foes) {
@@ -735,7 +735,7 @@ TEST_CASE("O216: the shipped great foes, Lore's forty-three, wait for verified b
     }
   }
   CHECK(bosses == 12);
-  CHECK(regions == 2);  // the two knights who share a name on their bars
+  CHECK(regions == 7);  // the two knights who share a name on their bars, and five names on other fights (P20)
   CHECK(personas == 1);
   CHECK(files.foes.front().key == "bridge_omen");
   // Until a bar's id is verified only bosses.toml's bars name a great foe, and it gives none yet.
