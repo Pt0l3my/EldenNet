@@ -237,6 +237,10 @@ struct Options {
   std::uint32_t foe_actor = 0;
   std::uint64_t hit_foe_at = 0;
   bool no_camera = false;
+  // --one-block: every character near in the player's own block (0x0A1B0000, outside the open world's areas), so that
+  // all of them are in one place for Augur's hearing and witness tests (the chat box's crowd case); otherwise each
+  // stands in a block of its own (its index in the block id's low byte) and none shares the player's.
+  bool one_block = false;
   struct Probe {
     std::uint32_t rect[4] = {0, 0, 0, 0};  // x0, y0, x1, y1 in the back buffer's pixels
     std::uint32_t colour[3] = {0, 0, 0};

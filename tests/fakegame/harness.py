@@ -4173,6 +4173,99 @@ case("launcher-eldennet-graceui-chatbox-place", LGAME + ["--dll", "{eldennetdll}
      what="The chat box's size and kept place through GraceUI's test build: a corner's drag resizing it with the "
           "opposite corner staying, the box opened again where it was left, and Ctrl hiding the pointer while held "
           "and giving it back where it was")
+# The chat box among several characters (proposal 0012 §3.3 to §3.5), through GraceUI's test build: the crowd's overrides
+# (tests/scenarios/crowd: the test persona and three more of the tests' own, invented, bound to the fake game's rows at
+# 4, 7 and 10 m, in hearing with --one-block, and 19 m, beyond it) and three scripted replies. B opens the box on the
+# nearest, the Lantern-Keeper; a line and its
+# reply; `@` shows the names in hearing, one clicked and a line sent to it: that character answers, and the box moves to
+# it (the foot's first name another); a third line to the new partner; the wheel over the history scrolls back, and the
+# jump to the latest shows; Esc. Invented words throughout, none of them in the log.
+# Long enough that the history holds more rows than the box shows, so that the wheel has somewhere to go.
+CROWD_REPLIES = [["Evening. ", "The lamp is lit, and the road beyond it is quiet tonight. ",
+                  "Sit if you like; the bench by the wall is dry, and the kettle will be warm before long."],
+                 ["Mm. ", "Moss holds better than you would think. I weave it tight, ",
+                  "and it keeps the cold off longer than wool does, if you let it dry first. ",
+                  "Bring me a basket of it from the north bank one day and I will show you how."],
+                 ["Safe roads, ", "traveller. Mind the bridge past the mill; its boards are loose at the far end."]]
+CROWD_BITS = ("Soft-spoken and careful", "Cheerful and blunt", "Restless and wry")  # the three's personalities
+CROWD_KEYS = "1500:b,1620:return,2100:return,2500:return,2940:escape"
+CROWD_TYPED = "1560:Good evening,1900:@,2040:Fine work,2440:Farewell"
+CROWD_POINTER = ("1540:hit:foot:0,1580:hit:foot:2,1600:hit:foot:3,1940:hit:offer:3,1960:hit:offer:1,2000:down,"
+                 "2004:up,2400:hit:foot:0,2800:hit:box:0:0.5:0.3,2840:wheel:3,2880:hit:latest:0,2900:down,2904:up,"
+                 "2930:hit:latest:0")
+CROWD_REPORTS = "1440,1530,1880,2380,2780,2920,3000"
+
+
+def install_crowd(paths):
+    """GraceUI's folder; the fake model server with three scripted replies; providers.toml as the talk cases'; the
+    crowd's overrides; the hits file's path."""
+    install_graceui(paths)
+    server = fake_models.FakeModels("fk-invented-" + os.urandom(12).hex(), [], open_prefix="/own/",
+                                    open_models=["invented-lantern-a"], scripted=CROWD_REPLIES)
+    TALK_RUNS[paths["case"]] = server
+    cfg = os.path.join(paths["appdata"], "EldenNet", "config")
+    with open(os.path.join(cfg, "providers.toml"), "w") as f:
+        f.write('schema = 1\npreset = "custom"\n\n[[provider]]\nid = "lantern-box"\nflavor = "openai"\n'
+                'kind = "local"\nbase_url = "http://127.0.0.1:%d/own/v1"\n\n'
+                '[slots.dialogue]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n' % server.port)
+    here = os.path.dirname(os.path.abspath(__file__))
+    shutil.copytree(os.path.join(here, "..", "scenarios", "crowd", "overrides"),
+                    os.path.join(paths["appdata"], "EldenNet", "overrides"))
+    paths["hits"] = os.path.join(paths["case"], "hits.txt")
+
+
+def check_chatbox_crowd(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
+    prompts = server.prompts_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    steps = pointer_steps(r)
+    print("pointer steps: %s" % [(f, e.get("what"), e.get("hit"), e.get("found"), e.get("rect"), e.get("ok"))
+                                 for f, e in sorted(steps.items())])
+    print("hits at the end: %s" % chat_hits(r))
+    print("model: %s; prompts: %s" % (counts, [[b for b in (TALK_PROMPT_BIT,) + CROWD_BITS if b in p]
+                                               for p in prompts]))
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    submits = [e.get("to") for e in r.events("ELDENNET", "chat") if e.get("what") == "submit"]
+    need(submits == ["pick", "named", "pick"], "the lines sent: %s" % submits, failures)
+    # Who answered: the partner first, then the one named, then the new partner; after them, the memory job at the
+    # close (its ids from kMemoryRequests), which no personality is given to.
+    said = [[b for b in (TALK_PROMPT_BIT,) + CROWD_BITS if b in p] for p in prompts]
+    need(len(said) == 4 and not said[3], "the requests after the three replies: %s" % said[3:], failures)
+    said = said[:3]
+    need(len(said) == 3 and said[0] == [TALK_PROMPT_BIT] and len(said[1]) == 1 and said[1][0] in CROWD_BITS and
+         said[2] == said[1], "who was asked: %s" % said, failures)
+    for frame in ("1540", "1580", "1960", "2400", "2800", "2880"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    # Three in hearing, at the foot and in `@`'s list: not the fourth bound (19 m, beyond the speech's 16); and the
+    # jump to the latest clicked puts the view at the latest, its mark gone.
+    for frame in ("1600", "1940", "2930"):
+        e = steps.get(frame, {})
+        need(e.get("found") == "0", "the pointer's step at %s found its target: %s" % (frame, e), failures)
+    rect = lambda f: [int(v) for v in steps.get(f, {}).get("rect", "0,0,0,0").split(",")]
+    before, after = rect("1540"), rect("2400")
+    need(before[2] - before[0] != after[2] - after[0], "the foot's first name as wide before (%s) as after (%s) the "
+         "move to the addressee" % (before, after), failures)
+    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for words in ("Good evening", "Fine work", "Farewell", "Moss holds"):
+        need(words.split()[-1] not in text.split(), "the log holds chat text: %s" % words, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-crowd", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--one-block", "--press-keys", CROWD_KEYS, "--type-at", CROWD_TYPED, "--cursor-once",
+          "--pointer", CROWD_POINTER, "--hits-file", "{hits}", "--grace-report", CROWD_REPORTS, frames=3040),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=300,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_crowd), check=check_chatbox_crowd,
+     what="The chat box among four characters through GraceUI's test build: the names in hearing at its foot, `@` "
+          "listing them, a name clicked and a line sent to it answered by that character with the box moved to it, "
+          "the wheel scrolling the history back; no chat text in the log")
 # The gear's sheet by the pad alone (proposal 0012 §3.6), through GraceUI's test build: the talk chord opens the box (no
 # key, no mouse); Y (free in the box) opens the sheet, its focus on the first row; three D-pad downs to the ground's
 # opacity, Left a step down (80 to 75); down again to the times, A turns them off; B closes the sheet alone, B again the

@@ -587,6 +587,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--shot-at") ok = p.numbers(o.shot_at);
     else if (n == L"--shot-dir") ok = p.value(o.shot_dir);
     else if (n == L"--cursor-once") o.cursor_once = true;
+    else if (n == L"--one-block") o.one_block = true;
     else if (n == L"--pointer") {
       std::wstring list;
       ok = p.value(list) && parse_pointer(list, o.pointer);
@@ -696,7 +697,7 @@ void print_usage() {
       "  --d3d12  --press-f11-at F,F...  --grace-report F,F...  --grace-probe x0,y0,x1,y1,r,g,b[,tol] (up to 3 times)",
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
-      "  --foe-actor I  --hit-foe-at F  --no-camera",
+      "  --foe-actor I  --hit-foe-at F  --no-camera  --one-block",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --cursor-once",
       "  --describe  --verbose"};
   for (const char* line : kUsage) status("usage %s", line);

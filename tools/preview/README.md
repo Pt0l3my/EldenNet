@@ -7,16 +7,25 @@ do, and shoots each state once its fades have settled:
 
 | Shot | Run | What it shows |
 |---|---|---|
-| `hint` | talk | the talk hint, before T is pressed |
+| `hint` | talk | the talk hint, before the talk key is pressed |
 | `chat` | talk | the chat box open with a draft typed |
 | `lower-third` | talk | the reply's page in the lower third, under the speaker's name |
+| `chat-completion` | chatbox | `@`'s list of the names in hearing |
+| `chat-history` | chatbox | the box's history with two characters, the last reply still on its page above the box |
+| `chat-name-hover` | chatbox | a speaker's name hovered: brighter, with its tooltip |
+| `chat-foot-hover` | chatbox | a name in hearing at the box's foot hovered |
+| `chat-scrolled` | chatbox | the history scrolled back by the wheel, the jump to the latest showing |
+| `chat-sheet` | chatbox | the gear's settings sheet |
+| `chat-edge` | chatbox | the box dragged against the left edge, Reset showing |
+| `chat-reset` | chatbox | Reset hovered, with its tooltip |
 | `f11` | events | F11's view on Augur's events |
 | `menu-mouse` | pages | F5's menu on EldenNet's Home as a mouse player sees it: no focus ring (GraceUI's G42) |
 | `menu-ring` | pages | the same after a key press: the gold focus ring |
 | `graceui` | pages | one of GraceUI's own pages, reached through F5's rail |
 
 The talk run is `launcher-eldennet-graceui-talk`'s (the test persona, the fake model server's scripted reply, the line
-the case types), the events run `launcher-eldennet-graceui-events`' and the pages run `launcher-eldennet-graceui-pages`'
+the case types), the chatbox run `launcher-eldennet-graceui-chatbox-crowd`'s set-up (four invented characters, three in
+hearing and one beyond it, three scripted replies) with the pointer steered to the places the probe build writes, the events run `launcher-eldennet-graceui-events`' and the pages run `launcher-eldennet-graceui-pages`'
 title screen with presses of its own; only the cases' invented names and words appear. The fake game runs with
 `--d3d12 --backdrop --swap-size 1920x1080 --swap-format 24` (R10G10B10A2_UNORM), `--shot-at` and `--cursor-once` (its
 README: the cursor put in the window once, or the ring would go again after each key under Wine), and a check run

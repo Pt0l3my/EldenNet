@@ -323,7 +323,7 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.handle = make_handle(index, generation);
   a.a.npc_param_id = index == 0 ? 0 : 81000 + 100 * index;
   a.a.chr_type = index == 0 ? 0 : 2 + static_cast<std::int32_t>(index % 2);
-  a.a.block_id = 0x0A1B0000u | index;
+  a.a.block_id = 0x0A1B0000u | (options().one_block ? 0u : index);  // --one-block: the player's (program.hpp)
   a.a.team = static_cast<std::uint8_t>(index == 0 ? 1 : 10 + index % 3);
   if (index != 0 && index == options().foe_actor) a.a.team = 6;  // --foe-actor: a hostile team (program.hpp)
   a.a.flags = static_cast<std::uint8_t>(1u << FG::kActorOnScreenBit);
