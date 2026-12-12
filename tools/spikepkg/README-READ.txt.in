@@ -8,35 +8,62 @@ so on), without knowing which is which. This round starts the game with EldenNet
 the game as it runs, which of those places holds which of the eleven managers EldenNet needs. Then it tries, for a few
 minutes, the way EldenNet v1 will read the game: from a thread of its own, about ten times a second.
 
-This is the thirty-second round, and beside it a short run of its own, the body's run (body.cmd; below). The
-thirty-first ran to its end: all fifteen presses were gathered, the tape came at twenty looks a second (eight
-before), the NPC you spoke to was read through every talk, and the round left cleanly when the game's window
-closed. For the first time it showed WHO SPEAKS, WHICH LINE AND TO WHOM, in a record the game itself keeps of
-the talk under way:
+This is the thirty-third round. The thirty-second ran to its end: all thirteen presses were gathered, the tape
+passed my checker at its first run, and the game's record of the talk under way held a second time, by two
+readers, in all four talks, with the subtitles on or off:
   - who speaks: the speaking character's handle (the game's own number for a loaded character) stands there
     while a talk is held, and nothing outside one;
-  - which line: a number that goes up by one with every line spoken, the same with the subtitles off;
+  - which line: a number that goes up by one with every line spoken; the same NPC saying the same lines gave
+    the same numbers again;
   - to whom: a part of the speaking character holds your character's handle through the talk.
-One round's reading is a lead, not a fact. Two faults were the tape's, not yours:
-  - MY CHECKER REFUSED THE TAPE, for two numbers the round had kept as addresses of an object's old place after
-    the object had moved. I took the two out of a copy, the checker passed the copy, and I read the copy only.
-    The round now notes where an object stands before it decides what to keep, and a test holds it to that.
-  - ONE READING STOOD IN FOR ANOTHER outside the talks: an older, narrower reading of the character at hand took
-    the place of the new, wider one. The older one is gone from this round.
-The game's error code at quitting showed again, and your start of the game with nothing of EldenNet's loaded
-ended with the same code. It is the game's own on this PC, as you said, and no longer a question.
+Your spirits stood in the game's table of characters a second time. And the body's two runs answered their
+question: the body a quest leaves is a character of its own, not the NPC with its dead bit set. Neither is
+asked again.
 
-THIS ROUND IS THE SAME TAPE AGAIN, WITH THE TALK RECORD IN IT. It is to settle two things:
-  1. WHO SPEAKS, WHICH LINE AND TO WHOM, a second reading: the talk record is now read whole at every look,
-     and its few fields are also watched ten times a second beside the tape (below).
-  2. YOUR SPIRITS IN THE GAME'S TABLE OF CHARACTERS (a lead, EldenNet's label handle_a): a spirit's handle
-     stood in that table while the spirit existed. A second reading, with the table's first handles named.
-The two prompts without a talk are not asked again: both were answered.
+THIS ROUND IS SHORT, AND IT IS THE FIRST IN WHICH EldenNet's OWN READER READS THE TALK RECORD, the way version 1
+will: through the table of places for your game's build (gal\layouts), which now has rows for the record. It is
+to settle three things:
+  1. THE READER READS WHAT THE TAPE AND THE WATCH READ. All three read the same record in the same talks, each
+     in its own way; I hold them against each other on my side.
+  2. WHICH NPC SPEAKS EACH LINE. The report now puts, beside each line's number, the speaker's NPC param id (the
+     game's number for its kind) and its entity id, which the reader takes from the list of characters near you.
+     With those two numbers EldenNet can tell which character a line belongs to.
+  3. THE SAME WITH THE SUBTITLES OFF, in one talk.
+Three talks in the Roundtable Hold. No spirits, no body, no second character.
 
 ONE THING TO DO FOR THE TAPE, as before: after your character is loaded, let about A MINUTE pass before your first
 press of Pause. Walking to the smith is enough.
 
-WHAT THE TAPE READS AT EVERY LOOK, read-only, on EldenNet's own thread. As in the last round:
+NEW: EldenNet's OWN READER, TEN TIMES A SECOND IN THIS ROUND (once a second before), read-only, on EldenNet's own
+thread, through the table of places:
+  - THE TALK RECORD. The reader takes the address of the talks' object from the table's own entry (the lead
+    talk_world), copies the first 72 bytes of that object, follows the pointer at 0x40 where it holds an aligned
+    address, and reads three fields of the object there, by the table's rows alone: the speaker's handle (0x4C0,
+    8 bytes), the last speaker's (0x4C8, 8 bytes) and the line's number (0x4D0, 4 bytes). Every read is the same
+    guarded copy as all the others; where the pointer reads nothing, is no address, or the memory behind it
+    cannot be read, the reader has no value for that look and tries nothing again within it.
+  - EVERYTHING ELSE THE READER READ ONCE A SECOND is read ten times a second too, so that a short line is not
+    missed between two looks: your character's object and its parts, the list of characters near you (128 at
+    most), the menus and the loading object, the list of your spirits (empty in this round); and, five times a
+    second where it was every other second, the first 496 bytes of each character near you. About 62 KiB a
+    second, and up to 310 KiB a second more for the near characters, where it was a tenth of that. If the game
+    stutters, carry on, as you said.
+
+NEW IN THE REPORT, THE LINES THE READER READ, with their values: for each different pair of line number and
+speaker (96 pairs at most), in the order they came: the line's number; the speaker's handle in two halves; the
+speaker's entity id and NPC param id, where the list of characters near you held that handle (0 where it did
+not); in how many looks the pair was read; the tasks in which it was first and last read; how many times it came;
+and whether the record's last speaker was the same character throughout. And counts: the looks that asked for
+the record, those that reached it (task by task), those whose first copy was refused, and those whose pair found
+no row.
+  These are values of the game as it ran: handles, which name no one outside the running game; the line's
+  number, the entity id and the NPC param id, which are the game's own numbers and none of its words. You
+  allowed values in the report on 6 December ("Yes, values too"); like the tape, the report goes no further
+  than me.
+
+THE TAPE AND THE WATCH READ AS IN THE LAST ROUND, as second and third readers. Nothing of theirs is new.
+
+WHAT THE TAPE READS AT EVERY LOOK, read-only, on EldenNet's own thread, as in the last round:
   - the first 16 KiB of the game's menus object, and of the talks' object (the lead talk_world);
   - 768 bytes of the characters manager around the list of your spirits, the list, the characters in it, and
     what their pointers lead to (three steps, 256 objects at most);
@@ -53,44 +80,36 @@ WHAT THE TAPE READS AT EVERY LOOK, read-only, on EldenNet's own thread. As in th
     position, 1 KiB of each of the others;
   - FOUR OF THE CHARACTERS NEAREST TO YOU, a character whose distance reads -1 before all others: of each, the
     first 1 KiB of its object, the first 256 bytes of its part with the position, and the first 1 KiB of its
-    sixteenth and of its eighteenth part.
-  NEW IN THIS ROUND:
+    sixteenth and of its eighteenth part;
   - THE TALK RECORD: the first 2 KiB of the object behind the pointer at 0x40 of the talks' object. In it the
     tape names four fields, so that none of its rules takes a reading of them away: the speaker's handle (0x4C0,
-    8 bytes), the last speaker's (0x4C8, 8 bytes), the line's number (0x4D0) and a fraction that fades (0x4E0).
+    8 bytes), the last speaker's (0x4C8, 8 bytes), the line's number (0x4D0) and a fraction that fades (0x4E0);
   - NAMED LIKEWISE: in the tenth part of the character at hand, three bytes that moved with each line (0x18)
     and the handle of whom it speaks to (0x28, yours through a talk); in its sixteenth part, the number that
     said what the body does (0x90); and the first eight handles of the table of characters (handle_a).
-  - GONE: the 2 KiB behind the pointer at 0x148 of speech_b's object, the older reading named above.
   IN TURN, with the time a look has left, as before: what the pointers of the menus object, of the talks' object
   and of your character's object lead to; the three other leads (sound_world, sound, lips), your character's
   other parts, the managers the round has named and every other main object it has seen.
 
-NEW, WATCHED TEN TIMES A SECOND BESIDE THE TAPE, and written into the REPORT with their values: for each field
-the different values it took (eight at most) and, for its first 64 changes, the time and the value it changed to.
+WATCHED TEN TIMES A SECOND BESIDE THE TAPE, as in the last round, and written into the REPORT with their values:
+for each field the different values it took (eight at most) and, for its first 64 changes, the time and the value
+it changed to.
   - In the talk record: the speaker's handle and the last speaker's (each in two halves), and the line's number.
     The pointer to the record is read once at each look, through the same guarded copy as every read; where it
     reads nothing or cannot be followed, these fields have no value for that look, and the look is counted.
   - The two fields of the offer to talk (0x2C and 0x5C of speech_a's object), and the pointer to the character
     at hand (0x148 of speech_b's object, in two halves: an address of the game's memory).
-  - The first two handles of the table of characters (0xA8 and 0x138 of handle_a's object): yours, by the last
-    tape, and the next one's.
-  These are values of the game as it ran: handles, which name no one outside the running game; the line's number,
-  which is the game's own number for a line and none of its words; and one address. You allowed values in the
-  report on 6 December ("Yes, values too"); like the tape, the report goes no further than me.
+  - The first two handles of the table of characters (0xA8 and 0x138 of handle_a's object).
 
-NEW IN THE REPORT, WHO STANDS WITHIN THREE METRES OF YOU, task by task: up to four characters, one by one, each
-with its handle, its entity id, its NPC param id (the game's number for its kind), in how many looks it stood
-there, was on screen, had its dead bit set and was the character at hand (the one the game offers a talk or
-another act with), and its least distance in centimetres (the game gives the character at hand no distance:
-it counts as within three metres, and where it never had one the report says so and writes none). The tape has
-held all of this for every character near you since the thirtieth round; the report now says it too, for the
-body's run.
+IN THE REPORT AS LAST TIME, WHO STANDS WITHIN THREE METRES OF YOU, task by task: up to four characters, one by
+one, each with its handle, its entity id, its NPC param id, in how many looks it stood there, was on screen, had
+its dead bit set and was the character at hand (the one the game offers a talk or another act with), and its
+least distance in centimetres (the game gives the character at hand no distance: it counts as within three
+metres, and where it never had one the report says so and writes none).
 
-FEWER QUESTIONS TO WINDOWS, as in the last round: one answer of Windows about a stretch of memory serves every
+FEWER QUESTIONS TO WINDOWS, as in the last rounds: one answer of Windows about a stretch of memory serves every
 read of that stretch in the same look, and the tape's own reads for up to a second, with the same rare risk said
-then (memory that changes hands within that second). No read failed after an older answer last time, out of
-four and a half million.
+then (memory that changes hands within that second).
 
 ON THE TAPE AS LAST TIME, all of it values of the game as it ran, as you allowed on 6 December ("Yes, values too"):
   - ADDRESSES. A number that is an address of the game's memory is kept even where its bytes happen to read as
@@ -103,7 +122,8 @@ ON THE TAPE AS LAST TIME, all of it values of the game as it ran, as you allowed
     counts beside it; the camera's matrix and field of view; a near character's handle and the word with its
     on-screen bit; your position and that of each of the four near characters. These are kept as they are.
   - THE CHARACTERS NEAR YOU: all of them (128 at most), each with its handle, address, entity id, NPC param id,
-    its distance from you as the game's list gives it, and its on-screen and dead bits.
+    its distance from you as the game's list gives it, and its on-screen and dead bits; ten times a second in
+    this round.
   - A FIELD THAT CHANGES AT NEARLY EVERY LOOK (a timer, the camera's matrix while you turn): in everything read
     at every look, a named field is always written; any other such field is written one time in ten, and once
     more when it comes to rest.
@@ -121,18 +141,18 @@ WHAT THE TAPE NEVER HOLDS is unchanged, and these rules run first, on every copy
     recognised; the report says in which look the whole number was first met, and I check for it first.
   Nothing of the name or of the account's number is ever spared as an address or as a named field. My side checks
   the tape against the same rule, with a reader written apart from the round's, before anything else reads it,
-  and it tests every number the tape kept as an address. That check is what refused the last tape.
+  and it tests every number the tape kept as an address.
 
-WHEN YOU QUIT, as in the last round: once the game's window has closed the round reads nothing more, writes the
+WHEN YOU QUIT, as in the last rounds: once the game's window has closed the round reads nothing more, writes the
 tape's last bytes and the last report, closes its log, and its threads only sleep until the game ends them. If
 the launcher then notes the game's error code, that is the game's own end, as settled; there is nothing to do.
 If you ever see the round stop while the game is still on screen (the panel would stop saying "Got it."), tell
 me.
 
 THE TAPE'S FILE is %APPDATA%\EldenNet\probe\lodestar-tape.bin, written twice a second, 512 MiB at most (from 384
-MiB on only what is read at every look is followed). The last one came to 42 MiB; expect about as much, and see
-that the disk has room for the full 512 all the same. Pack the files with 7-Zip into one archive, split into
-volumes of 25 MiB if it comes to more than that.
+MiB on only what is read at every look is followed). The last one came to 32 MiB over thirteen minutes; expect
+less, and see that the disk has room for the full 512 all the same. Pack the files with 7-Zip into one archive,
+split into volumes of 25 MiB if it comes to more than that.
 
 WHERE THE TAPE AND THE REPORT GO: from your PC to me, and no further. They stay in my scratch folder and are
 deleted when the work with them is done. Nothing of their values goes into the repository, a record, a page or a
@@ -140,56 +160,30 @@ message to another session: those keep to places, counts and EldenNet's own labe
 
 IF THE GAME STUTTERS: carry on, as you said. Only if it freezes for good, quit it and tell me.
 
-THE TASKS, about thirteen minutes in the game, with no death, no level and no invader:
+THE TASKS, about six minutes in the game, with no death, no level, no spirits and no invader:
   - In the Roundtable Hold, subtitles on: stand by the smith; talk to the smith; talk to the second NPC.
-  - Subtitles off: the smith again; the second NPC again. (Four talks.)
-  - Subtitles back on, then THE SPIRITS. Go to a spot where the spirit icon shows: stand ten seconds with no
-    spirit; summon and stay fifteen seconds; then walk away slowly. They pulse first; keep walking until they
-    vanish, then STOP WHERE YOU ARE and press Pause. You need not find the spot again.
+  - Subtitles off: the smith again. (Three talks.) Then eight seconds standing, and quit.
 
 THE TALKS, as before. Each has TWO presses of Pause: the first the moment the NPC starts speaking (subtitles off:
-the moment you hear them; a second's delay does not matter, the tape runs on its own clock), then LET EVERY
+the moment you hear him; a second's delay does not matter, the readers run on their own clock), then LET EVERY
 LINE PLAY TO ITS END, close the list if one opens, without choosing, and press again when you can move. Open no
-menu in the eight seconds after that press. To turn the subtitles off or on, wait until the panel asks for it.
+menu in the eight seconds after that press. To turn the subtitles off, wait until the panel asks for it.
 
-AFTERWARDS, in the chat: whether you heard the NPC in both talks with the subtitles off; whether a list opened
-in any talk, and whether you closed it before or after your press; whether both spirits stood there when you
-pressed and had gone at your last press; whether the game stuttered; and anything that went differently from
-the steps.
-
-THE BODY'S RUN (body.cmd), a second, short run of its own. It is to answer one question EldenNet needs for
-version 1: when a quest leaves a character's body lying in the world, is that body the character itself with its
-dead bit set, another character in its place, or no character at all?
-  - WITH ANOTHER CHARACTER than your usual one, as you proposed: one played to the point where a quest's
-    character has died by the story and its body lies there. Which quest is yours to choose; the one we spoke
-    of in the chat serves. Play up to it as you like, with or without EldenNet: start the game from Steam as
-    usual for that.
-  - IT NEEDS A LIVING NPC AS WELL, the nearer to the body the better: the two are read side by side.
-  - WHEN THAT CHARACTER STANDS A SHORT WALK FROM THE BODY, quit the game, double-click body.cmd, wait at the
-    title as in any round, load THAT character, and follow the panel. Two stands of fifteen seconds: right
-    beside the body, touching nothing; then beside the living NPC, close enough to talk, without talking. Then
-    quit. About two minutes in the game.
-  - WHAT IT READS is exactly what the round above reads: the same tape, the same watch, the same report, over
-    those two stands. So this run's tape holds numbers of THAT character as the round's holds your usual one's,
-    and the same rules take out its name, your account's number and all text. The warning about a name of one
-    single letter (below) holds for that character too.
-  - ITS FILES HAVE THE SAME NAMES IN THE SAME FOLDER as the round's. Pack and send one run's files, or move them
-    away, BEFORE you start the other run: the second run writes over the first. Say which archive is which.
-  - In either order, and on another day if you like. The round does not wait for the body's run, nor the
-    reverse.
-  - AFTERWARDS, in the chat: whether the game offered anything at the body (a prompt on screen), and in your own
-    words of what kind; and how far the living NPC stood from the body, roughly.
+AFTERWARDS, in the chat: whether you heard the smith in the talk with the subtitles off; whether a list opened
+in any talk, and whether you closed it before or after your press; whether the game stuttered more than in the
+last round; and anything that went differently from the steps.
 
 If something cannot be done, do the task as far as you can and press Pause: the run still counts, and the panel says
-what it could not gather. "Got it." under a task says that the tape took looks in it (at the spirit's spot: that
-EldenNet's reader read the list of the summoned); it says nothing of what they show.
+what it could not gather. "Got it." under a task says that the tape took looks in it (and, at the press that ends
+a talk, that EldenNet's reader reached the talk record in it); it says nothing of what they show.
 
 No keys are tried in this round. GraceUI is not loaded in a read round, EldenNet registers no key, and the launcher
 holds one key only, Pause. A read round starts no store either: EldenNet's memory of conversations stays off, and
 nothing is written under EldenNet's saves folder.
 
-Beside the tape, as in the last rounds and told in full under "What it does": EldenNet's own reader once a second
-(your spirits through the table, the subtitles' two small numbers, the kinds near you), the watch of listed
+Beside the tape, as in the last rounds and told in full under "What it does": EldenNet's own reader, ten times a
+second in this round (the talk record, your spirits through the table, the subtitles' two small numbers, the
+kinds near you), the watch of listed
 fields, and the background reading near the event flags. NOT in this round: the follow, the talk's watch, the
 search for the line's text, the survey, the sheet scan, the scan by phases, the manager's other lists, the set of
 players, the camera's counts, the invader.
@@ -202,8 +196,8 @@ REPORT holds neither the level, nor a letter, nor the count. One case the guards
 LETTER. If the character you load has such a name, do not run with it, and tell me.
 
 The REPORT (lodestar-found.json) holds, as before, your health, your maximum health and the save's slot as they
-stood just after each task, never where you stand, and no number of your character's sheet; and, new, the values
-said in the two NEW entries above. The TAPE is the wider file. Neither goes further than me.
+stood just after each task, never where you stand, and no number of your character's sheet; and the values said
+above: the lines the reader read (new), the watched fields and who stands within three metres. The TAPE is the wider file. Neither goes further than me.
 
 It only reads. It calls nothing in the game, adds nothing to it and changes nothing in it. The panel is a window of
 the launcher's own, outside the game. Nothing in this package is for playing with yet.
@@ -215,17 +209,15 @@ alone, labelled @LABEL@.
 How long it takes
 -----------------
 
-The round: about 25 minutes: 5 to unzip and start, 1 at the title screen, then about 13 for the tasks (more if the
-NPCs have much to say: nothing in a talk is timed), and a few to pack and send the files. The body's run: about
-10 minutes once your other character stands near the body, 2 of them in the game's world. The panel keeps the
-time for you.
+About 15 minutes: 5 to unzip and start, 1 at the title screen, then about 6 for the tasks (more if the NPCs have
+much to say: nothing in a talk is timed), and a few to pack and send the files. The panel keeps the time for
+you.
 
 
 What is in it
 -------------
 
   read.cmd                Double-click this to start the round.
-  body.cmd                Double-click this to start the body's run (the same programs, another list of tasks).
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, and watches the game until it ends.
   eldennet.dll            EldenNet in the game: the probe build, which runs this round and nothing else.
@@ -264,9 +256,7 @@ Before you start
 The steps
 ---------
 
-1. Double-click read.cmd. (Or, in a command prompt in this folder: eldennet-launcher.exe --read --read-plan 14)
-   For the body's run: body.cmd (eldennet-launcher.exe --read --read-plan 15); its tasks are listed after
-   the round's, and everything else in these steps is the same.
+1. Double-click read.cmd. (Or, in a command prompt in this folder: eldennet-launcher.exe --read --read-plan 16)
 
    The first time, the launcher asks where eldenring.exe is if it cannot find it through Steam, and shows its notices.
 
@@ -295,35 +285,10 @@ The steps
                                                 HEAR him speak, press Pause
      11. Let him finish                         as 5
      12. Stand still, 8 s                       as 6
-     13. The second NPC, subtitles still off    walk to the other NPC and start talking; the moment you hear
-                                                them speak, press Pause
-     14. Let them finish                        as 5
-     15. Stand still, 8 s                       as 6
-     16. Go where a spirit can be called        turn the subtitles back on; travel to a place where the spirit
-                                                icon shows and stand there, on foot, with no spirit out; then
-                                                press Pause
-     17. Stand still, 10 s                      on that spot
-     18. Summon your spirits                    without leaving the spot; when they stand there, press Pause
-     19. Stay on the spot, 15 s                 where you stood, with them near
-     20. Walk off until they vanish             walk away slowly; they pulse first: keep walking until they
-                                                vanish, then stop where you are and press Pause
-     21. Stand still, 10 s                      where you stopped
-     22. Quit the game
-
-   The body's run (body.cmd) has these instead:
-
-      1. Wait at the title screen               (the run does this one itself)
-      2. Stand by the body                      load the character whose quest left the body, and walk up to the
-                                                body until you stand right beside it; touch nothing; once about
-                                                a minute has passed since the load, press Pause
-      3. Stay by the body, 15 s                 right beside it, hands off the controls
-      4. Stand by a living NPC                  walk up to a living NPC, close enough to talk, but do not talk;
-                                                the nearer to the body the better; then press Pause
-      5. Stay by the NPC, 15 s                  beside them, hands off the controls
-      6. Quit the game
+     13. Quit the game                          turn the subtitles back on first if you like
 
    Take your time over the tasks of your own: nothing is counted until you press Pause. Whatever goes wrong on the
-   way (a talk that will not start, no spirit, no prompt at the body), carry on with the tasks as they come and
+   way (a talk that will not start, a line you skipped), carry on with the tasks as they come and
    send the files whatever the panel says at the end. Under a done task the panel says "Got it." or "Not
    gathered."; for a task that put the game into a state, only once the next task of yours is confirmed or its
    own waiting task ends. When all are done, its foot and the console say whether the run is usable.
@@ -340,7 +305,7 @@ The steps
 4. Quit the game as you usually do. The console then says whether the report and the table passed their check, and
    the launcher ends. (The tape is not checked on your PC: my side checks it.)
 
-5. Send these files back to us, after EACH run and before the other is started (the names are the same):
+5. Send these files back to us:
 
      %APPDATA%\EldenNet\probe\lodestar-found.json   required
      %APPDATA%\EldenNet\probe\lodestar-table.toml   required
@@ -391,7 +356,7 @@ What it does
     Pause goes to the launcher and not to the game meanwhile) and gives it back at the end. When you confirm a
     task of yours, or a standing or looking task's time is up, the launcher writes the moment into the small
     block of memory it shares with EldenNet, and the round reads it there. The launcher also writes there, before
-    the game starts, which list of tasks this run follows (read.cmd names it: --read-plan 14; body.cmd: 15). And
+    the game starts, which list of tasks this run follows (read.cmd names it: --read-plan 16). And
     the round writes there, for the panel, two bits for each task that ends with a mark: whether what the task was for
     was gathered; and one bit more: that the round has left (below). Nothing else passes between the two.
   - From the same thread, every two seconds, the watch: it follows the way to each named manager's object and
@@ -454,7 +419,8 @@ What it does
     flag. It writes each such flag's number, whether it read as set, and whether that agrees with what the round
     saw. Before that, once, it looks through the game's code as loaded for the places the table names and checks
     them (the same reading as the round's first pass).
-  - EldenNet's own reader on your character, from the same thread, once a second, through the table of places for
+  - EldenNet's own reader on your character, from the same thread, ten times a second in this round (once a second
+    before), through the table of places for
     your game's build (gal\layouts): the address of the game's state's object and the save's slot in it (4
     bytes); from the character manager, your character's address and the two ends of the list of characters near
     you (32 bytes); the first eight bytes of your character's object, to see that it is of the player's kind, then
@@ -464,9 +430,9 @@ What it does
     first 256 bytes of the game's loading object and of its menus object; and, as in the last rounds, the first
     24 bytes of the camera's object and the first 88 bytes of the object it points to (read, and in this round
     not counted or written).
-    About 6.2 KiB a second at most.
-    Every other second, as in the last round: of each of those 128 that is a character and not your own, the
-    first 496 bytes of its object (62 KiB at most), from which it takes the fields the table places: the handle, the
+    About 62 KiB a second at most.
+    In every other look, five times a second (every other second before): of each of those 128 that is a character and not your own, the
+    first 496 bytes of its object (62 KiB a look at most), from which it takes the fields the table places: the handle, the
     kind, the model, the map's id, the side, the dead bit, the on-screen bit, and now the type and the block.
     Every second, as in the last rounds: the world's clock (the first 32 bytes of its object), the play time (the first
     168 bytes of the save data's object) and your sheet (its first 192 bytes, for your level and for the length of your
@@ -496,7 +462,17 @@ What it does
     types there were and how many characters of the commonest. It never writes the position itself, your block's
     number, or any of those numbers of other characters. Where the table lacks one of these places the reader reads
     nothing of it and says which.
-  - Your spirits, as in the last round, in the same look of EldenNet's reader, once a second, through the table of
+  - New in this round, in the same look of EldenNet's reader: the talk record. The reader takes the address of the
+    talks' object from the table's own entry (talk_world), copies its first 72 bytes, and where the eight bytes at
+    0x40 hold an aligned address it reads, of the object there, the eight bytes at 0x4C0 (the speaker's handle),
+    the eight at 0x4C8 (the last speaker's) and the four at 0x4D0 (the line's number): places the table's rows
+    give, and no others. A read that is refused ends that look's reading of the record and is counted. For each
+    different pair of line number and speaker (96 at most) it writes: the number, the handle in two halves, the
+    speaker's entity id and NPC param id as the list of characters near you gave them for that handle (0 where the
+    list did not hold it), the looks, the first and the last task, how many times the pair came, and whether the
+    last speaker was the same character throughout; and it counts the looks that asked, reached the record (task
+    by task), were refused, and found no row.
+  - Your spirits, as in the last round, in the same look of EldenNet's reader, through the table of
     places: from the characters manager's object, the pointer to the list of the summoned and the two counts beside
     it (8, 4 and 4 bytes); where the pointer holds an address, the list's first 432 bytes; and of the character at
     the list's start and of each of the seven places after it that holds an address (eight characters at most):
@@ -518,7 +494,7 @@ What it does
     64 changes the time, in thousandths of a second since the watch's first look, and the value it changed to. Of
     the loading count: the same counts, the times of the changes, how many were a rise by one, and no value. And
     when each of your confirmations came, on the same clock. Nothing of your character's object in this round.
-    New in this round, in the same looks and told the same way (values, eight at most; times and values of the
+    As in the last round, in the same looks and told the same way (values, eight at most; times and values of the
     first 64 changes): the two numbers at 0x2C and 0x5C of the object the table names as the lead speech_a (its
     first 96 bytes are copied); the two halves of the word at 0x148 of speech_b's object (its first 336 bytes);
     the numbers at 0xA8 and 0x138 of handle_a's object (its first 320 bytes); and, behind one pointer, five
@@ -542,14 +518,14 @@ What it does
     names as the leads speech_a to speech_e, found offline in your executable file by the kind of object each
     holds (4 KiB each; one whose place does not hold up is a line in the log and nothing more), and what the word
     at 0x30 of the first and the word at 0x148 of the second point to (2 KiB each); the place the table names
-    as the lead handle_a (4 KiB, and what its pointers lead to, one step, 2 KiB each, 64 objects); new in this
-    round, what the word at 0x40 of talk_world's object points to (2 KiB: the talk record), and no longer
-    what the word at 0x148 of speech_b's object points to; and four
-    slots for the characters nearest to you, as EldenNet's reader hands them over once a second: the first 1 KiB
+    as the lead handle_a (4 KiB, and what its pointers lead to, one step, 2 KiB each, 64 objects); what the
+    word at 0x40 of talk_world's object points to (2 KiB: the talk record); and four
+    slots for the characters nearest to you, as EldenNet's reader hands them over (five times a second in this
+    round): the first 1 KiB
     of the character's object, the first 256 bytes of its part with the position, and the first 1 KiB of its
     sixteenth and of its eighteenth part. The two nearest by the list's distance always have a slot (where none
     is free, the slot whose character stands furthest gives way), and a distance that reads below zero counts
-    as the nearest of all (new: the game gives the character at hand -1); another keeps its slot while it is
+    as the nearest of all (the game gives the character at hand -1); another keeps its slot while it is
     among the six nearest; a free slot takes the nearest character that has none. For a slot's parts the tape
     reads the address of the character's holder of parts (8 bytes) and the holder's first 256 bytes, again
     every sixteenth look.
@@ -672,12 +648,10 @@ What it does
     EldenNet's memory is a heap of its own, apart from the game's); and whether the round left when the game's
     window closed, with the thousandths of a second that took. The launcher does not ask Windows about the
     game's window in this round.
-  - What it gathered, for the panel: the round tells the launcher one of two things for each of your twelve
-    confirmations and the one timed end, each once the next has come. The load: a save was loaded and your
-    character was there. Each press of the talks: the tape took looks between it and the next. The spirit's
-    spot without a spirit, with them, and after they vanished: EldenNet's reader read the list of the summoned
-    there; the last also at the timed end. In the body's run, for each of the three marks after the load: the
-    tape took looks in the span that the mark ends. "Got it." says that the looks
+  - What it gathered, for the panel: the round tells the launcher one of two things for each of your seven
+    confirmations and the one timed end. The load: a save was loaded and your character was there. Each later
+    one: the tape took looks in the span that it ends, and, where that span was a talk (the press that ends a
+    talk), EldenNet's reader reached the talk record in it. "Got it." says that the looks
     were taken, not what they show. The launcher shows it under the task, and writes it into its log.
   - Every two seconds it writes lodestar-found.json into %APPDATA%\EldenNet\probe, and lodestar-table.toml when
     another manager is named. This round's report may be up to 1 MiB; if it ever grows past that, the detail of the
