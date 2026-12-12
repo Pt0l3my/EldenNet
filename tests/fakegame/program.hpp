@@ -241,6 +241,13 @@ struct Options {
   // all of them are in one place for Augur's hearing and witness tests (the chat box's crowd case); otherwise each
   // stands in a block of its own (its index in the block id's low byte) and none shares the player's.
   bool one_block = false;
+  // --near-ring: the characters near circle the player at 2, 4, 6 m and on, 2 m apart (otherwise at 4, 7, 10 m and on,
+  // 3 m apart), so that five of the six (the fourth is dead) stand within the speech's 16 m, none on its edge: the
+  // chat box's foot case, with "+N more".
+  bool near_ring = false;
+  // --block-at-frame F: at frame F the player crosses into another block, as --block-at-s does by the world's seconds;
+  // by frames, for a case whose other steps are by frames (the world's seconds follow the wall clock).
+  std::uint64_t block_at_frame = 0;
   struct Probe {
     std::uint32_t rect[4] = {0, 0, 0, 0};  // x0, y0, x1, y1 in the back buffer's pixels
     std::uint32_t colour[3] = {0, 0, 0};

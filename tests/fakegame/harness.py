@@ -2251,6 +2251,11 @@ PLAIN_SETTINGS = 'schema = 2\ndebug = { panel = true, record_sessions = false, l
 def install_plain(paths):
     """GraceUI's folder, with Plain text kept on in its own settings."""
     install_graceui(paths)
+    keep_plain_text(paths)
+
+
+def keep_plain_text(paths):
+    """Plain text kept on in GraceUI's own settings, its folder already installed."""
     user = os.path.join(paths["gamedir"], "GraceUI", "user")
     os.makedirs(user, exist_ok=True)
     with open(os.path.join(user, "settings.json"), "w", encoding="utf-8") as f:
@@ -4173,6 +4178,72 @@ case("launcher-eldennet-graceui-chatbox-place", LGAME + ["--dll", "{eldennetdll}
      what="The chat box's size and kept place through GraceUI's test build: a corner's drag resizing it with the "
           "opposite corner staying, the box opened again where it was left, and Ctrl hiding the pointer while held "
           "and giving it back where it was")
+# The box's snaps and its place across sessions (proposal 0012 §3.9), through GraceUI's test build, on the 960 by 540
+# back buffer (content scale 0.5, so a snap of 8 px): B opens the box at home, centred; dragged 100 px left it stays
+# where it was let go; dragged 96 px back, its centre 4 px from the screen's, it snaps home to the centre line; dragged
+# 400 px right, it stops at the right edge with the pointer past its grab point, never beyond the screen. The next
+# session opens it where the first left it.
+KEPT_KEYS = "1500:b,2100:escape"
+KEPT_POINTER = ("1560:hit:box:0:0.3:0.04,1600:down,1610:hit:box:0:0.3:0.04:-100:0,1660:up,1700:hit:box:0,"
+                "1740:hit:box:0:0.3:0.04,1780:down,1790:hit:box:0:0.3:0.04:96:0,1840:up,1880:hit:box:0,"
+                "1920:hit:box:0:0.3:0.04,1960:down,1970:hit:box:0:0.3:0.04:400:0,2020:up,2060:hit:box:0")
+KEPT_REPORTS = "1440,1530,2140"
+KEPT_AGAIN_KEYS = "1500:b,1620:escape"
+KEPT_AGAIN_POINTER = "1560:hit:box:0"
+
+
+def check_chatbox_kept(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    first, second = r.runs[0], r.runs[-1]
+    steps, again = pointer_steps(first), pointer_steps(second)
+    print("pointer steps: %s; again %s" % ([(f, e.get("what"), e.get("rect"), e.get("ok")) for f, e in
+                                            sorted(steps.items())], [(f, e.get("rect"), e.get("ok")) for f, e in
+                                                                     sorted(again.items())]))
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(first)
+    failures += check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                            ("LAUNCHER", "end", {"kind": "clean"}))(second)
+    for frame in ("1560", "1610", "1700", "1740", "1790", "1880", "1920", "1970", "2060"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    need(again.get("1560", {}).get("ok") == "1", "the second session's step: %s" % again.get("1560"), failures)
+    rect = lambda s, f: [int(v) for v in s.get(f, {}).get("rect", "0,0,0,0").split(",")]
+    home, left, centred, edge = rect(steps, "1560"), rect(steps, "1700"), rect(steps, "1880"), rect(steps, "2060")
+    width = home[2] - home[0]
+    # 100 px left of home: no snap (its centre 100 px off the screen's, its edge far from the screen's).
+    need(abs(left[0] - (home[0] - 100)) <= 2 and left[2] - left[0] == width and left[1] == home[1],
+         "the box at home %s, 100 px left %s" % (home, left), failures)
+    # 96 px back, 4 px short of home: on the centre line.
+    need(abs(centred[0] - home[0]) <= 1 and centred[2] - centred[0] == width, "the box at home %s, near the centre "
+         "line %s" % (home, centred), failures)
+    # 400 px right: at the right edge, never past it.
+    need(edge[2] == 960 and edge[2] - edge[0] == width and edge[1] == home[1],
+         "the box dragged past the right edge: %s" % edge, failures)
+    places = [e for e in first.events("ELDENNET", "setting") if e.get("key") == "chat.place"]
+    need(len(places) == 3, "chat.place kept %d times, wanted 3 (the three drags)" % len(places), failures)
+    # The next session: where the first left it.
+    need(rect(again, "1560") == edge, "the box opened in the second session at %s, left at %s" %
+         (rect(again, "1560"), edge), failures)
+    for run in r.runs:
+        failures += any_line(run, "ELDENNET", "chat", what="close", reason="escape")
+        failures += en_log_is_clean(run)
+    return failures
+
+
+case("launcher-eldennet-graceui-chatbox-kept", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", KEPT_KEYS, "--cursor-once", "--pointer", KEPT_POINTER,
+          "--hits-file", "{hits}", "--grace-report", KEPT_REPORTS, frames=2200),
+     again=[LGAME + ["--dll", "{eldennetdll}", "--console"] +
+            game("--d3d12", "--calm", "--press-keys", KEPT_AGAIN_KEYS, "--cursor-once", "--pointer",
+                 KEPT_AGAIN_POINTER, "--hits-file", "{hits}", frames=1700)],
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=300,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox_kept,
+     what="The chat box's snaps and kept place through GraceUI's test build: no snap 100 px from home, the centre "
+          "line's snap 4 px from it, a drag past the right edge stopping at it, and the next session opening the box "
+          "where the first left it")
 # The chat box among several characters (proposal 0012 §3.3 to §3.5), through GraceUI's test build: the crowd's overrides
 # (tests/scenarios/crowd: the test persona and three more of the tests' own, invented, bound to the fake game's rows at
 # 4, 7 and 10 m, in hearing with --one-block, and 19 m, beyond it) and three scripted replies. B opens the box on the
@@ -4266,6 +4337,71 @@ case("launcher-eldennet-graceui-chatbox-crowd", LGAME + ["--dll", "{eldennetdll}
      what="The chat box among four characters through GraceUI's test build: the names in hearing at its foot, `@` "
           "listing them, a name clicked and a line sent to it answered by that character with the box moved to it, "
           "the wheel scrolling the history back; no chat text in the log")
+# The box's foot and its scrolling (proposal 0012 §3.3, §3.4), through GraceUI's test build, among the crowd closer in
+# (--near-ring: the four bound at 2, 4, 6 and 12 m, a generic one at 10 m) in a narrow box at the large text size:
+# the partner and "+N more" at the foot, the others behind it; three lines and their replies, then PgUp scrolls back
+# and "Latest" shows, End brings the latest back, the pad's LB scrolls back and RB twice forward again (each press
+# held six frames through GraceUI's XInput filter, none seen by the game); at frame 3200 the player crosses into
+# another block: the others leave the foot, and the partner stays, as the one spoken to hears wherever the player
+# stands (MEM §1.1). "+N more" is hit at the place of the first name it stands for (here the fourth). All of it under
+# GraceUI's Plain text, kept on in its settings: every line in Noto Sans, the italic by colour alone (O134).
+FOOT_SETTINGS = TALK_SETTINGS + 'chat = { width = 20, text_size = "large" }\n'
+FOOT_KEYS = "1500:b,1620:return,2040:return,2440:return,2860:prior,2920:end"
+FOOT_TYPED = "1560:Good evening,1980:Fine work,2380:Farewell"
+FOOT_POINTER = ("1540:hit:foot:0,1580:hit:foot_more:3,1600:hit:foot:3,2880:hit:latest:0,2940:hit:latest:0,"
+                "3000:hit:latest:0,3090:hit:latest:0,3300:hit:foot:1")
+FOOT_PRESSES = "2980:lb,3040:rb,3060:rb"
+FOOT_REPORTS = "1530,2850,3390"
+
+
+def check_chatbox_foot(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    steps = pointer_steps(r)
+    print("pointer steps: %s" % [(f, e.get("what"), e.get("hit"), e.get("found"), e.get("rect"), e.get("ok"))
+                                 for f, e in sorted(steps.items())])
+    print("hits at the end: %s" % chat_hits(r))
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4}),
+                           ("ELDENNET", "faces", {"type": "plain", "plain_cap": 1, "text": "NotoSans-Regular",
+                                                  "name": "NotoSans-SemiBold", "ui": "NotoSans-Regular"}),
+                           ("FAKEGAME", "block_crossed", {"frame": 3200}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    submits = [e.get("to") for e in r.events("ELDENNET", "chat") if e.get("what") == "submit"]
+    need(submits == ["pick", "pick", "pick"], "the lines sent: %s" % submits, failures)
+    # The partner and "+N more" at the foot, a hidden name not; scrolled back by PgUp and LB, at the latest after End
+    # and RB twice; the partner alone at the foot once the player has crossed into another block.
+    for frame in ("1540", "1580", "2880", "3000"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    for frame in ("1600", "2940", "3090", "3300"):
+        e = steps.get(frame, {})
+        need(e.get("found") == "0", "the pointer's step at %s found its target: %s" % (frame, e), failures)
+    hits = chat_hits(r)
+    need("box" in hits and [h[0] for h in hits.get("foot", [])] == [0] and not hits.get("foot_more"),
+         "the hits at the end, the box open and the partner alone in hearing: %s" % hits, failures)
+    pads = {e.get("frame"): e for e in r.events("FAKEGAME", "pad")}
+    for frame in ("2980", "3040", "3060"):
+        e = pads.get(frame, {})
+        need(e.get("found") == "1" and e.get("seen") == "0", "the pad's press at %s: %s" % (frame, e), failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for words in ("Good evening", "Fine work", "Farewell"):
+        need(words.split()[-1] not in text.split(), "the log holds chat text: %s" % words, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-foot", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--one-block", "--near-ring", "--block-at-frame", "3200", "--press-keys", FOOT_KEYS,
+          "--type-at", FOOT_TYPED, "--cursor-once", "--pointer", FOOT_POINTER, "--hits-file", "{hits}", "--pad-at",
+          FOOT_PRESSES, "--grace-report", FOOT_REPORTS, frames=3400),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=300,
+     prepare=install_eldennet(FOOT_SETTINGS, probe=True, then=lambda p: (install_crowd(p), keep_plain_text(p))),
+     check=check_chatbox_foot,
+     what="The chat box's foot and scrolling among four characters close in, through GraceUI's test build: \"+N more\" "
+          "in a narrow box under GraceUI's Plain text, PgUp and End, the pad's LB and RB, and the partner alone at the "
+          "foot once the player has crossed into another block; no chat text in the log")
 # The gear's sheet by the pad alone (proposal 0012 §3.6), through GraceUI's test build: the talk chord opens the box (no
 # key, no mouse); Y (free in the box) opens the sheet, its focus on the first row; three D-pad downs to the ground's
 # opacity, Left a step down (80 to 75); down again to the times, A turns them off; B closes the sheet alone, B again the
