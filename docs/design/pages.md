@@ -228,6 +228,12 @@ size scales everything in the box (Small 0.9, Medium 1, Large 1.2), its rows and
 "Reset place and size" (`chat.reset`) puts width and rows back and keeps the rest; `chat.place` and the gear's sheet
 come with the pointer part.
 
+*2026-12-12, built (part 3b, WHY§1289):* `chat.place` is four keys of `settings.toml`'s `[chat]` table: `x` and `y`,
+the box's centre as fractions of the screen (0 to 1), and `attach_x` (free, left, centre, right) and `attach_y` (free,
+top, bottom), the edge or centre line it is attached to. The DLL writes them when the player lets go of the box,
+with `chat.width` and `chat.rows` when a corner was dragged; no page shows them. "Reset place and size" and the box's
+Reset put them back (centred, on the bottom edge) with the width and rows.
+
 **A row per slot** (O88, whose "Settings › AI" is the AI page's Models). AI › Models shows one row for each job slot,
 with its provider, model and fallback: Conversation (`dialogue`), Quick lines (`bark_live`), Prepared lines
 (`bark_pool`), Memory (`memory`), Profile drafts (`draft`), Decisions (`decisions`) and Self-test (`selftest`). A slot

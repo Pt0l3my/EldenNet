@@ -1311,6 +1311,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1286 | 2026-12-12 | `@` in the chat box: the keys' choices the proposal left open, and a line that names one who no longer hears | DECIDED | `#chat` `#ui` `#conversation` |
 | 1287 | 2026-12-12 | The chat box's overlay cases build only in the Windows trees, so a Linux run of the overlay tests says nothing of them | METHOD | `#tests` `#chat` |
 | 1288 | 2026-12-12 | The chat box's pointer as built: a click is a press and its release on the same thing, and the choices proposal 0012 left open | DECIDED | `#chat` `#ui` `#graceui` |
+| 1289 | 2026-12-12 | The chat box moved, resized and reset as built: its place as GraceUI's bottom offsets, the edges it snaps to, and a corner before anything else | DECIDED | `#chat` `#ui` `#graceui` |
 
 ## Entries
 
@@ -18206,3 +18207,41 @@ en-gal src/layout.cpp
 - What can be clicked is what was submitted: paint_box fills a map of fixed size (96 places, no allocation), which
   the box keeps only when GraceUI accepts the panel's list.
 - Tests: six chat cases in the Windows trees and one surfaces case (engine 8f2c37aa; Windows overlay tests 208).
+
+### 1289. The chat box moved, resized and reset as built: its place as GraceUI's bottom offsets, the edges it snaps to, and a corner before anything else
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#graceui` · refs: O218 (a); proposal 0012 §3.3, §3.6, §3.9; NPC §5.1; PAGES §4.5; GraceUI D350, D374; WHY§1283; WHY§1288
+
+- The box keeps GraceUI's bottom anchor, and its place is the anchor's two offsets (x rightwards from centred, y
+  upwards from the bottom, as grace-abi's panel tests read them). At home both are 0, so a box never moved is the
+  panel it was before.
+- The place is kept as the box's centre in fractions of the screen and, on each axis, what it is attached to: free,
+  left, centre or right across; free, top or bottom down. An attached box stays flush with its edge, or centred, on
+  any screen and at any size; a free one keeps its centre's fractions, always inside the screen. Home is 46%, 6 rows,
+  centred and on the bottom edge.
+- In `settings.toml` these are `[chat]`'s `x`, `y`, `attach_x` and `attach_y` (PAGES' `chat.place`), written by the
+  DLL when the player lets go of the box (the fractions to four places), never a row of a page. A move or a resize
+  that Ctrl or the holder's end cuts short is kept where it was, as at a release. The DLL's own settings, given each
+  tick, undo neither a drag nor a place not yet written.
+- A press within 14 px (scaled) of one of the box's corners resizes from it, before any name, hint or the thumb near
+  it (a click at the very top of the history's track is now a resize); hovering there shows the two-headed arrow of
+  that diagonal. The opposite corner stays; the width follows the pointer as a whole percentage within 20 to 70 and
+  the 360 px floor; the rows are the whole number from 2 to 16 whose height is nearest the pointer's.
+- A press on the box where nothing can be clicked moves it, the four-way arrow shown while it does. An edge within
+  16 px (scaled) of the screen's edge snaps flush and is attached; the box's centre within 16 px of the screen's
+  centre line is centred; it never goes past an edge.
+- While the pointer is over the box, its corners show short gold marks (two 10 px arms, 2 px thick, inside the gold
+  edge), at 55% alpha, the one under the pointer in the hover gold; Ctrl or the mouse's loss takes them away. Each
+  change of them draws the box again (at most every 100 ms, as any change).
+- Moved alone, its size the same, the box's panel is moved in place (`set_panel_bounds`) with no new list; leaving
+  home or coming back draws it once more, for Reset. A new size is a new list, as any change of its settings. The
+  lower third keeps clear of the box by their real rectangles, now that they may sit apart across the screen.
+- Reset is the proposal's button: 32 px with a 1 px gold edge, a frame with a bar at its foot and an arrow down to it,
+  drawn of rectangles, shown only away from home. It stands where it will stay when the gear comes (part 3c), one
+  button and a 6 px gap inside the input row's end; the input's text ends 6 px before it, and the pointer still starts
+  at the gear's place. A click puts the box home and is kept as a drag is. Settings › Interface's "Reset place and
+  size" puts the width and rows back as before and also sends the DLL a change, `chat.place` = "home", which puts the
+  place back: the page does not hold the place, so the change goes each time. The tooltip comes with the hover part.
+- Pointer positions come in the panel's own pixels, so a drag is reckoned on the screen from the press: the panel's
+  place as last given plus the event's. An event that GraceUI placed before the panel moved can put the box one move
+  off for one frame; the next move puts it right, since each is reckoned from the press.

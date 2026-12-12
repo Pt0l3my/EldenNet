@@ -4123,6 +4123,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the thumb and its track; a click on a name in hearing, "+N more", a hint, "Latest", a row of the `@` list or the
     input. Still to do: the drag, the corners, the edges and the kept place, Reset and the gear's sheet; the preview
     shots and fake-game cases.
+    Later (2026-12-12, WHY§1289): the move and the resize are built (engine 80f95b0f): a corner resizes, the opposite
+    one staying, and shows its marks while the pointer is over the box; a press elsewhere on the ground moves it; it
+    snaps to the screen's edges and centre line, is kept in `settings.toml` when let go, and comes back with Reset.
+    Still to do: the gear and its sheet; the hover (a name's brightening and underline, a button's tint, tooltips);
+    the preview shots and fake-game cases.
 
 ### S14.2 The roster's first batch
 

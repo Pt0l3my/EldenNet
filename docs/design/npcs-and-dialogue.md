@@ -1657,6 +1657,11 @@ pointer's start, the mouse dropped and taken back within a hold, the pointer's s
 hear the player now can be clicked, and one clicked replaces the address the line starts with; "+N more" lists every
 name in hearing; the wheel scrolls three rows a notch. The drag, the corners, Reset and the gear come next.
 
+*2026-12-12, as built (WHY§1289):* a press within 14 px of a corner resizes the box from it, before anything else
+there; a press elsewhere on its ground moves it; it snaps to the screen's edges and centre line within 16 px and is
+kept where it is let go, as its centre's fractions and the edges it is attached to. Reset, a 32 px button before the
+gear's place, shows while it is away. The gear and the hover come next.
+
 ### 5.2 Target order with arming (DESIGN §8.1)
 
 0. **A persona whose line addressed to the Tarnished showed ≤ 10 s ago** → answer it (the conversation opens with `opened_by = Npc`, §5.9).
