@@ -91,6 +91,7 @@ struct WorldState {
   float clock_s = 0.0f;
   float world_s = 0.0f;  // seconds in the world
   bool retitled = false; // the game went back to its title once (--retitle-at-s)
+  FG::Actor* at_hand = nullptr;  // --prompt: the character a talk is offered or held with now
   bool died = false;     // the player died (--die-at-s) and the world has not loaded again yet
   bool reborn = false;   // and it has
   bool levelled = false; // the hero gained its level (--level-at-s): the most of its focus stays ten more
@@ -346,7 +347,7 @@ void rebuild_near() {
       const float* p = npc->a.parts->motion->pos;
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
-      begin[n++] = FG::NearEntry{npc, d, 0};
+      begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
       const bool on = looking ? (static_cast<std::uint32_t>(w.world_s / 2.0f) + index) % 2 == 0 : d < 30.0f;
       npc->a.flags = static_cast<std::uint8_t>(on ? (npc->a.flags | (1u << FG::kActorOnScreenBit))
                                                   : (npc->a.flags & ~(1u << FG::kActorOnScreenBit)));
@@ -400,6 +401,8 @@ void despawn() {
     roster->f.player_count = 0;
     roster->f.near_end = roster->f.near_begin;
   }
+  w.at_hand = nullptr;
+  if (auto* gauges = static_cast<FG::GaugeBoardImp*>(fg_static_gauges)) gauges->prompt_for = nullptr;
   for (FG::Actor* npc : w.npcs) retire(npc, nullptr);
   if (w.player != nullptr) retire(w.player, nullptr);
   for (FG::ActorParts* parts : w.parts) free_parts(parts);
@@ -854,6 +857,32 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           }
         }
         if (talking) kind |= 0x40;
+        if (t.prompt) {
+          // --prompt: who a talk is offered with (before a talk, after it, and over --prompt-spans), in the gauge
+          // board's word; nothing there during the talk, and the character stays the one at hand.
+          FG::Actor* at_hand = nullptr;
+          const auto whom_of = [&](std::size_t n, bool by_list) {
+            std::size_t whom = n % 2 == 0 ? 2 : 3;
+            if (by_list && n < t.talk_who.size()) whom = t.talk_who[n] == 0 ? 2 : 3;
+            return w.npcs.size() > 3 ? w.npcs[whom] : nullptr;
+          };
+          for (std::size_t i = 0; i + 1 < t.talk_spans.size(); i += 2) {
+            if (w.world_s >= static_cast<float>(t.talk_spans[i]) - 6.0f &&
+                w.world_s < static_cast<float>(t.talk_spans[i + 1]) + 3.0f) {
+              at_hand = whom_of(i / 2, true);
+            }
+          }
+          for (std::size_t i = 0; i + 1 < t.prompt_spans.size(); i += 2) {
+            if (w.world_s >= static_cast<float>(t.prompt_spans[i]) &&
+                w.world_s < static_cast<float>(t.prompt_spans[i + 1])) {
+              at_hand = whom_of(i / 2, false);
+            }
+          }
+          w.at_hand = at_hand;
+          if (auto* gauges = static_cast<FG::GaugeBoardImp*>(fg_get_gauges())) {
+            gauges->prompt_for = talking ? nullptr : at_hand;
+          }
+        }
         // --talk-lines: a line is spoken up to two seconds before the talk's end (--voice: half a second). --voice:
         // the talk's own bit, and no line's bit in a talk held with the subtitles off.
         // And --voice: nothing is spoken for two seconds between a talk's two lines.
@@ -864,6 +893,37 @@ void FG::ClockTask::run(const FrameInfo* frame) {
                                            std::find(t.talk_mutes.begin(), t.talk_mutes.end(), talk_n) != t.talk_mutes.end());
         if (line && !(t.voice && muted)) kind |= 0x200;
         if (t.voice && talking) kind |= 0x800;
+        if (t.talk_record) {
+          // --talk-record: who speaks, which line and who spoke last, in a record behind the phrase book's word.
+          static char* record = nullptr;
+          static bool was_line = false, was_talking = false;
+          static std::uint32_t line_number = 7000;
+          static std::uint64_t speaker = ~std::uint64_t{0};
+          auto* book = static_cast<FG::PhraseBookImp*>(fg_get_phrases());
+          if (record == nullptr && talking && book != nullptr) {
+            record = static_cast<char*>(fakegame::alloc_block(0x500));
+            const std::uint64_t none = ~std::uint64_t{0};
+            std::memcpy(record + 0x4C0, &none, sizeof none);
+            std::memcpy(record + 0x4C8, &none, sizeof none);
+          }
+          if (record != nullptr && book != nullptr) {
+            book->talk_record = record;  // again after the statics have moved
+            std::size_t whom = talk_n % 2 == 1 ? 2 : 3;
+            if (talk_n != 0 && talk_n <= t.talk_who.size()) whom = t.talk_who[talk_n - 1] == 0 ? 2 : 3;
+            const std::uint64_t now_speaker = talking && w.npcs.size() > 3 ? w.npcs[whom]->a.handle : ~std::uint64_t{0};
+            if (talking) speaker = now_speaker;
+            std::memcpy(record + 0x4C0, &now_speaker, sizeof now_speaker);
+            if (was_talking && !talking) std::memcpy(record + 0x4C8, &speaker, sizeof speaker);
+            if (line && !was_line) {
+              ++line_number;
+              std::memcpy(record + 0x4D0, &line_number, sizeof line_number);
+            }
+            const float fade = talking ? 1.0f : 0.0f;
+            std::memcpy(record + 0x4E0, &fade, sizeof fade);
+          }
+          was_line = line;
+          was_talking = talking;
+        }
         if (auto* menu = static_cast<FG::MenuDeskImp*>(fg_get_menu())) {
           put(menu, 0x1C, kind);
           put(menu, 0x30, talking ? 4242 : 0);
@@ -949,6 +1009,27 @@ void FG::ClockTask::run(const FrameInfo* frame) {
                 const char16_t path[] = u"Games\\\u0627\u0644\u0633\\Saved";
                 std::memcpy(digits + 0x80, path, sizeof path);
                 std::memcpy(pane + 0x30, &digits, sizeof digits);
+              }
+              if (t.tape_page) {
+                // --tape-page: a block where the address itself reads as text, pointed to twice from the desk.
+                static char* paged = nullptr;
+                static bool asked = false;
+                if (!asked) {
+                  asked = true;
+                  auto* const block = static_cast<char*>(
+                      VirtualAlloc(reinterpret_cast<void*>(std::uintptr_t{0x4E2D'4E01'0000ull}), 0x10000,
+                                   MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
+                  if (block != nullptr) {
+                    paged = block + 0x4E08;
+                    const std::uint32_t seven = 7;
+                    std::memcpy(paged + 0x10, &seven, sizeof seven);
+                    char* const desk_bytes = static_cast<char*>(static_cast<void*>(menu));
+                    const std::uint32_t units = 0x4E00'4E00u;
+                    std::memcpy(desk_bytes + 0xC0, &paged, sizeof paged);
+                    std::memcpy(desk_bytes + 0xCC, &units, sizeof units);
+                    std::memcpy(desk_bytes + 0xD0, &paged, sizeof paged);
+                  }
+                }
               }
               // The talk's own object: there only while the talk goes on, a new one for each talk.
               static char* talk_obj = nullptr;

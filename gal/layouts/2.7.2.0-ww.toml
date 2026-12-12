@@ -470,6 +470,57 @@ rva = 0x4590B78
 found_by = ["instance_class"]
 status = "lead"
 
+# LEADS of the twenty-ninth round's tape, for the thirtieth round (2026-12-07): five statics among those the round
+# names by the class of the object they hold, each with a field that read one value in the stands and another in
+# the talks, the talks without subtitles among them, in single slow readings (one in some twenty seconds). No class
+# and no field is claimed: the thirtieth round's tape reads their first 4 KiB at every look, and what stands behind
+# the pointer at 0x30 of the first and at 0x148 of the second. The labels are ours, and say only what they are for.
+[item.speech_a]
+id = 1020
+kind = "static"
+rva = 0x3D75498
+found_by = ["instance_class"]
+status = "lead"
+
+[item.speech_b]
+id = 1021
+kind = "static"
+rva = 0x3D75558
+found_by = ["instance_class"]
+status = "lead"
+
+[item.speech_c]
+id = 1022
+kind = "static"
+rva = 0x3D6D2E8
+found_by = ["instance_class"]
+status = "lead"
+
+[item.speech_d]
+id = 1023
+kind = "static"
+rva = 0x3D8B348
+found_by = ["instance_class"]
+status = "lead"
+
+[item.speech_e]
+id = 1024
+kind = "static"
+rva = 0x3D8B4A0
+found_by = ["instance_class"]
+status = "lead"
+
+# A LEAD of the thirtieth round's tape, for the thirty-first (2026-12-11): a static the round saw and never named,
+# read in turn then. At 0x528 its object held one of the two summoned characters' handles while they stood, and a
+# hold character's handle before. No class and no field is claimed: the thirty-first round's tape reads its first
+# 4 KiB at every look, with what its pointers lead to. The label is ours.
+[item.handle_a]
+id = 1025
+kind = "static"
+rva = 0x3D71208
+found_by = ["instance_class"]
+status = "lead"
+
 [item.character]
 id = 3001
 kind = "class"

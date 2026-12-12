@@ -211,6 +211,11 @@ struct Shell {
   bool settings_refused = false;    // settings.toml was refused at Settings: the defaults are in use
   bool logger_started = false;      // T11
   std::atomic<bool> watcher_started{false};  // T10, set by T1 once it is made
+#if EN_PROBE
+  // A read round has left (probe_read.cpp, plan 13): the game's window went, and the round's files are written.
+  // From then on T10 only sleeps, and T11 closes the log once its ring is empty and only sleeps.
+  std::atomic<bool> round_left{false};
+#endif
   std::atomic<bool> recording{false};          // T6's recorder writes (debug.record_sessions)
   std::atomic<std::uint64_t> recorded{0};      // its lines
   // T6's: the recorder's state for Tools › Workshop (why it is on or off, its file, lines and bytes), kept by core_main

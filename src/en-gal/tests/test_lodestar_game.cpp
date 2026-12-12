@@ -4875,7 +4875,7 @@ TEST_CASE("in game: the watch of listed fields counts by span, and tells a value
   o.fields.push_back({Watch::kPlayer, 0, 0, 0x790, 32, false, false, false});
   o.fields.push_back({Watch::kPlayer, 0, 0, 0x538, 28, false, false, false});
   o.fields.push_back({Watch::kPlayer, 0, 0, 0x7FE, 32, false, false, false});  // not a field's place: left out
-  o.fields.push_back({Watch::kStatic, 1010, rva(w.at("st_menus")), 0x100, 32, true, false, false});  // past the span
+  o.fields.push_back({Watch::kStatic, 1010, rva(w.at("st_menus")), 0x200, 32, true, false, false});  // past the span
   Watch watch(o);
   GuardedReader reader(*w.sys);
   const auto gt = en::proto::GameThread::issue();
@@ -4976,6 +4976,125 @@ TEST_CASE("in game: the watch of listed fields counts by span, and tells a value
   CHECK(text->find("\"field_watch\"") != std::string::npos);
   CHECK(text->find("\"values_told\": [0, 1, 2]") != std::string::npos);
   CHECK(text->find("305419896") == std::string::npos);
+}
+
+TEST_CASE("in game: a watched field behind one pointer of a static's object is read when the pointer leads "
+          "somewhere, and has no value in a look where it is nothing or cannot be followed") {
+  // Invented objects: a static's object with a pointer at 0x40 to a record, and in the record a handle of two
+  // halves and a count that goes up by one. A second field of the static's own object is watched beside them.
+  FakeWorld w;
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t owner = w.mem.alloc(0x100), record = w.mem.alloc(0x500), other = w.mem.alloc(0x500);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), owner);
+  w.mem.put<std::uint64_t>(owner + 0x40, record);
+  using Watch = lodestar::FieldWatch;
+  Watch::Options o;
+  o.image = &w.sys->image();
+  const auto behind = [&](std::uint32_t offset, std::uint32_t via) {
+    Watch::Field f{Watch::kStatic, 1010, rva(w.at("st_menus")), offset, 32, true, true, true};
+    f.via = via;
+    return f;
+  };
+  o.fields.push_back(behind(0x4C0, 0x40));
+  o.fields.push_back(behind(0x4C4, 0x40));
+  o.fields.push_back(behind(0x4D0, 0x40));
+  o.fields.push_back({Watch::kStatic, 1010, rva(w.at("st_menus")), 0x1C, 32, true, true, true});  // the owner's own
+  o.fields.push_back(behind(0x4C0, 0x44));   // no pointer's place: left out
+  o.fields.push_back(behind(0x7FE, 0x40));   // no field's place: left out
+  o.fields.push_back(behind(0x800, 0x40));   // past the span behind a pointer: left out
+  Watch watch(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 50'000'000;
+  const auto run = [&](std::uint32_t ms) {
+    for (std::uint32_t t = 0; t < ms; t += 30) {
+      now += 30'000;
+      reader.begin_tick();
+      if (watch.due(now)) watch.step(gt, reader, now);
+    }
+  };
+  // The pointer followed: the record's fields are read, at their own places, in one copy of a few bytes.
+  w.mem.put<std::uint32_t>(record + 0x4C0, 0xFFFF'FFFFu);
+  w.mem.put<std::uint32_t>(record + 0x4C4, 0xFFFF'FFFFu);
+  w.mem.put<std::uint32_t>(record + 0x4D0, 100);
+  w.mem.put<std::uint32_t>(owner + 0x1C, 3);
+  run(2000);
+  w.mem.put<std::uint32_t>(record + 0x4C0, 0x1104'0007u);
+  w.mem.put<std::uint32_t>(record + 0x4C4, 60);
+  run(1000);
+  w.mem.put<std::uint32_t>(record + 0x4D0, 101);
+  run(1000);
+  w.mem.put<std::uint32_t>(record + 0x4D0, 102);
+  run(1000);
+  const lodestar::FieldsFound followed = watch.found();
+  REQUIRE(followed.fields.size() == 4);
+  const lodestar::FieldTold& who = followed.fields[0];
+  CHECK(who.via == 0x40);
+  CHECK(who.offset == 0x4C0);
+  CHECK(who.looks == followed.fast_passes);
+  CHECK(who.no_way == 0);
+  CHECK(who.changes == 1);
+  CHECK(who.values == std::vector<std::uint32_t>{0xFFFF'FFFFu, 0x1104'0007u});
+  CHECK(followed.fields[1].values == std::vector<std::uint32_t>{0xFFFF'FFFFu, 60});
+  const lodestar::FieldTold& line = followed.fields[2];
+  CHECK(line.changes == 2);
+  CHECK(line.rose == 2);
+  CHECK(line.change_to == std::vector<std::uint32_t>{101, 102});
+  // The owner's own field beside them: no pointer, read as before.
+  CHECK(followed.fields[3].via == Watch::kNoVia);
+  CHECK(followed.fields[3].looks == followed.fast_passes);
+  CHECK(followed.fields[3].values == std::vector<std::uint32_t>{3});
+  // Three reads a look at the most: the pointer, the record's few bytes, the owner's object.
+  CHECK(reader.total_copies() <= std::uint64_t{followed.fast_passes} * 3);
+
+  // The pointer nothing: no value in those looks, each counted, nothing told as a change, and the owner's own
+  // field is read on.
+  w.mem.put<std::uint64_t>(owner + 0x40, 0);
+  run(2000);
+  const lodestar::FieldsFound null = watch.found();
+  const std::uint32_t without = null.fast_passes - followed.fast_passes;
+  CHECK(without >= 18);
+  CHECK(null.fields[0].looks == who.looks);
+  CHECK(null.fields[0].no_way == without);
+  CHECK(null.fields[2].no_way == without);
+  CHECK(null.fields[0].changes == who.changes);
+  CHECK(null.fields[3].looks == null.fast_passes);
+  CHECK(null.fields[3].no_way == 0);
+
+  // The pointer bad: a number that is no address, then an address with nothing behind it, then one whose object
+  // ends before the fields. No value, each look counted, and no read is tried again within a look.
+  const std::uint64_t reads_before = reader.total_copies();
+  w.mem.put<std::uint64_t>(owner + 0x40, 0x0000'0001'2345'6781ull);
+  run(1000);
+  w.mem.put<std::uint64_t>(owner + 0x40, 0x0000'0077'0000'0000ull);
+  run(1000);
+  const std::uint64_t small = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(owner + 0x40, small);
+  run(1000);
+  const lodestar::FieldsFound bad = watch.found();
+  const std::uint32_t lost = bad.fast_passes - null.fast_passes;
+  CHECK(lost >= 27);
+  CHECK(bad.fields[0].looks == who.looks);
+  CHECK(bad.fields[0].no_way == without + lost);
+  CHECK(bad.fields[0].values_seen == 2);
+  CHECK(reader.total_copies() - reads_before <= std::uint64_t{lost} * 3);
+
+  // The pointer to another record: followed again, and the change from the last value read is told once.
+  w.mem.put<std::uint32_t>(other + 0x4C0, 0x1104'0009u);
+  w.mem.put<std::uint32_t>(other + 0x4D0, 7);
+  w.mem.put<std::uint64_t>(owner + 0x40, other);
+  run(1000);
+  const lodestar::FieldsFound again = watch.found();
+  CHECK(again.fields[0].looks > who.looks);
+  CHECK(again.fields[0].changes == who.changes + 1);
+  CHECK(again.fields[0].no_way == bad.fields[0].no_way);
+
+  lodestar::Found found;
+  found.fields = again;
+  const auto text = lodestar::write_report(found);  // refused where a key is not the vocabulary's
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"via_word\": 64") != std::string::npos);
+  CHECK(text->find("\"no_way_looks\"") != std::string::npos);
 }
 
 TEST_CASE("in game: the scan by phases tells where a field or a bit fits the tester's phases, and never a value") {

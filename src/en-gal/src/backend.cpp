@@ -36,7 +36,7 @@ using namespace slots;
 namespace {
 
 std::uint32_t list_bytes(const roles::Bound& b) {
-  return kWalkEntries * std::min<std::uint32_t>(b.stride_of(Cls::NearEntry), kMaxCopyBytes / kWalkEntries);
+  return kWalkMost * std::min<std::uint32_t>(b.stride_of(Cls::NearEntry), kMaxCopyBytes / kWalkMost);
 }
 
 template <class E>
@@ -1291,14 +1291,14 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
         *end - *begin <= kMaxNearListBytes) {
       done.list = true;
       done.near_all = static_cast<std::uint32_t>((*end - *begin) / stride);
-      const std::uint32_t count = std::min<std::uint32_t>(done.near_all, kWalkEntries);
+      const std::uint32_t count = std::min<std::uint32_t>(done.near_all, walk_);
       const std::size_t bytes = std::size_t{count} * stride;
       if (count != 0 && bytes <= scratch_->list().size()) {
         const std::span<std::byte> list = scratch_->list().first(bytes);
         if (reader_.copy_into(gt, Group::World, *begin, list, 8)) {
           float last = -1.0f;
           // What the fields' counts need of each character, for this call only: nothing of it leaves the function.
-          std::array<std::uint64_t, kWalkEntries> handles{}, params{}, entities{}, teams{}, types{};
+          std::array<std::uint64_t, kWalkMost> handles{}, params{}, entities{}, teams{}, types{};
           std::size_t handle_n = 0, param_n = 0, entity_n = 0, team_n = 0, type_n = 0;
           for (std::uint32_t k = 0; k < count && !reader_.spent(); ++k) {
             const ObjView entry(list.subspan(std::size_t{k} * stride, stride));
@@ -1350,6 +1350,9 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
                 one.entity = static_cast<std::uint32_t>(*e);
               }
               if (param && *param > 0 && *param <= 0xFFFF'FFFFLL) one.param = static_cast<std::uint32_t>(*param);
+              if (dist && std::isfinite(*dist) && *dist >= 0.0f && *dist <= 1.0e6f) one.distance = *dist;
+              one.dead = c->bit(dead_field).value_or(false);
+              one.on_screen = c->bit(screen_field).value_or(false);
             }
             if (const auto block = block_of(c->integer(block_field))) {
               ++done.near_block;
@@ -1359,7 +1362,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
             done.near_on_screen += c->bit(screen_field).value_or(false) ? 1 : 0;
           }
           // How many different ones, and the largest group of one value.
-          const auto different = [](std::array<std::uint64_t, kWalkEntries>& v, std::size_t n, std::uint32_t* most) {
+          const auto different = [](std::array<std::uint64_t, kWalkMost>& v, std::size_t n, std::uint32_t* most) {
             std::sort(v.begin(), v.begin() + static_cast<std::ptrdiff_t>(n));
             std::uint32_t distinct = 0, run = 0;
             for (std::size_t i = 0; i < n; ++i) {

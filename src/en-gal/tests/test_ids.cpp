@@ -166,13 +166,15 @@ TEST_CASE("the repository's catalogue reads, and every role of the code is one o
 
 TEST_CASE("the catalogue's first ids are permanent: a number never changes its label or its kind") {
   // Append here when an id is added; never edit a line. A changed line is a renumbering, which the catalogue forbids.
-  constexpr std::array<std::pair<std::uint32_t, std::string_view>, 24> kPinned = {{
+  constexpr std::array<std::pair<std::uint32_t, std::string_view>, 30> kPinned = {{
       {1001, "module_handle"}, {1002, "save_data"},   {1003, "game_state"},       {1004, "field_area"},
       {1005, "task_hub"},      {1006, "characters"},  {1007, "session"},          {1008, "event_flags"},
       {1009, "hud"},           {1010, "menus"},       {1011, "loading"},          {1012, "world_clock"},
       {1013, "camera"},        {1014, "param_store"}, {1015, "messages"},         {2001, "task_add"},
       {2002, "task_remove"},   {3001, "character"},   {3002, "player_character"}, {4001, "task_groups"},
       {1016, "talk_world"},    {1017, "sound_world"}, {1018, "sound"},            {1019, "lips"},
+      {1020, "speech_a"},      {1021, "speech_b"},    {1022, "speech_c"},         {1023, "speech_d"},
+      {1024, "speech_e"},      {1025, "handle_a"},
   }};
   const auto catalogue = parse_ids(test::kRepositoryIdsToml);
   REQUIRE(catalogue.has_value());

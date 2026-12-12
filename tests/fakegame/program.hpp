@@ -125,6 +125,25 @@ struct Options {
   // only while a talk goes on, an object of the talk's own (a new one for each talk) that holds the entity id of
   // who is spoken to at 0x08 and counts the talk's lines at 0x10. All of it for the tape's guards and its reader.
   bool tape = false;
+  // The narrow tape (the thirtieth round), with tape: a block at an address whose upper half reads as text (two
+  // far-eastern units), pointed to twice from the desk: at 0xC0 with zeros before it, and at 0xD0 straight after
+  // four bytes that read as two far-eastern units, so that the text rule would take that pointer out with them.
+  // The tape is to spare it, since it holds an object on the page it points into (the one behind 0xC0).
+  bool tape_page = false;
+  // The speaker's tape (the thirty-first round), with talk_spans and talk_who. prompt: the gauge board's word at
+  // 0x148 points to the character a talk is offered with, from six seconds before each talk to three after it and
+  // over each of prompt_spans (pairs of seconds, the third near character in the first, the fourth in the second,
+  // and so on), and reads nothing during the talk itself; and that character's distance in the near list reads -1
+  // all that time, the talk included. close_window_at: at that frame the window is destroyed, and the program
+  // runs on to its last frame without one, as a game does that closes its window before it ends.
+  bool prompt = false;
+  std::vector<std::uint32_t> prompt_spans;
+  // The lines (the thirty-second round), with talk_spans, talk_who and talk_lines. talk_record: from the first
+  // talk's beginning the phrase book's word at 0x40 points to a record of 0x500 bytes: at 0x4C0 the handle of the
+  // character that speaks while a talk is held (all ones otherwise), at 0x4C8 the last speaker's once a talk has
+  // ended, at 0x4D0 a number that goes up by one with each line spoken, at 0x4E0 a fraction that fades.
+  bool talk_record = false;
+  std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game

@@ -839,11 +839,15 @@ class PhaseScan {
 // kFastUs, a static's object once for all its fields; its slow ones every kSlowUs, the main player's object once.
 // A look is a few reads of a few hundred bytes: it is made at the start of the stepping thread's step, before
 // the round's longer passes, so that none of them keeps it waiting. Everything is allocated when it is made.
+// Every read is the guarded reader's, within its budget; nothing is read twice in a look.
 class FieldWatch {
  public:
   static constexpr std::size_t kMaxFields = 32, kEvents = 64, kValues = 8;
   static constexpr std::uint32_t kSpans = 16;
-  static constexpr std::uint32_t kStaticSpan = 0x100, kPlayerSpan = 0x800;
+  static constexpr std::uint32_t kStaticSpan = 0x200, kPlayerSpan = 0x800;
+  // A field behind one pointer of a static's object (the thirty-second round; Engine's K119, A): where the
+  // pointer stands in the static's object, and how far into the object behind it a field may lie.
+  static constexpr std::uint32_t kNoVia = 0xFFFF'FFFF, kViaSpan = 0x800;
   static constexpr std::uint64_t kFastUs = 100'000, kSlowUs = 1'000'000;
   enum : std::uint32_t { kStatic = 0, kPlayer = 1 };
 
@@ -851,11 +855,14 @@ class FieldWatch {
     std::uint32_t kind = kStatic;
     std::uint32_t id = 0;       // the catalogue's number, where the static has one
     std::uint32_t rva = 0;      // kStatic: the static
-    std::uint32_t offset = 0;   // of the 32-bit field, below kStaticSpan or kPlayerSpan
+    std::uint32_t offset = 0;   // of the 32-bit field, below kStaticSpan or kPlayerSpan (kViaSpan behind `via`)
     std::uint32_t bit = 32;     // one bit of it, or 32: the whole field
     bool fast = false;
     bool values = false;        // its values are told
     bool times = false;         // its changes' times are told
+    // kStatic: the field lies in the object behind the pointer at `via` in the static's object, one pointer only.
+    // A look in which that pointer is nothing or cannot be read gives the field no value, and is counted.
+    std::uint32_t via = kNoVia;
   };
   struct Options {
     const ByteSource* image = nullptr;
@@ -1168,14 +1175,29 @@ class TapeSeek {
  public:
   // kLateReserve of the targets are kept for what was not there at first.
   static constexpr std::size_t kMaxRoots = 512, kMaxTargets = 16384, kLateReserve = 4096, kMaxParts = 32,
-                               kMaxNear = 48, kMaxListed = 8, kMaxName = 32, kMaxRuns = 256;
+                               kMaxNear = 128, kMaxListed = 8, kMaxName = 32, kMaxRuns = 256, kNearSlots = 4,
+                               kNearFirst = 2, kHandSlot = kNearSlots, kSlots = kNearSlots + 1;
   static constexpr std::uint32_t kSpans = 16, kMaxSpan = 0x4000, kLeastSpan = 0x40, kChildSpan = 0x800, kNoise = 200,
-                                 kRestless = 40, kPutOffAfter = 3, kPutOffLooks = 50, kSchema = 1;
+                                 kRestless = 40, kPutOffAfter = 3, kPutOffLooks = 50, kSchema = 2;
+  // The thirtieth round's (Engine's ruling K81, WHY§1146). A word that the text rule would take out is spared where
+  // it is a pointer: its upper 16 bits zero, the address it holds a multiple of 8, in the game's image or in a
+  // region (the 4 GiB an address lies in) where the tape has read a root or a followed object, and read by the tape
+  // (the image through the tape's own reading of it; elsewhere 8 bytes there, remembered by page for kPageLooks
+  // looks, kSpareProbes such readings a look at most; a page a target was read on needs none). Where a region's
+  // number itself reads as text (it is the address's third UTF-16 unit; Engine's K82), a word is spared only where
+  // the tape's records hold a target on the page it points into. kHotAlways: a root read
+  // whole, with all behind it, at every look of every span. A look pays for the readings in turn kLeastRing at least.
+  static constexpr std::uint32_t kPageLooks = 128, kSpareProbes = 32, kSpareTries = 4, kHotAlways = 0xFFFF,
+                                 kLeastRing = 8, kGuardEvery = 256;
+  static constexpr std::uint64_t kGuard = 0x9D5A'C3E1'7B24'F086ull;
   // A field's heat: up by kHeatUp at a change, down by one at a look without; at kHot it is noise (24 changes on
   // end, or two changes in every three looks for a while). A target's address likewise, by kMoveUp to kMoveHot.
   static constexpr std::uint32_t kHeatUp = 4, kHot = 96, kMoveUp = 8, kMoveHot = 64;
   // A field that is noise is still after kStill looks on end without a change; kAtRest marks it told.
   static constexpr std::uint32_t kStill = 5, kAtRest = 255, kMaxTurns = 200;
+  // A noise field of a target read at every look: its value is written at every kSampleEvery-th look in which it
+  // changed (by the look's number and the field's, so that the fields take turns), and when it comes to rest.
+  static constexpr std::uint32_t kSampleEvery = 10;
   // A root's share is for what its targets' pointers lead to at their first whole reading (kEarly marks such a
   // word); what a pointer leads to later, and all that stands behind it, has a share of the same size of its own.
   // A word whose address was refused kGivenUp times is given up; kNever marks a word that the first share could
@@ -1193,10 +1215,22 @@ class TapeSeek {
   static constexpr std::size_t kMaxAccounts = 4;
   static constexpr std::uint64_t kEveryUs = 100'000, kAfterLastUs = 2'000'000, kMaxBytes = 512ull << 20;
   static constexpr std::size_t kHeldBytes = std::size_t{128} << 20;  // held in memory before the first hand-over
-  enum : std::uint32_t { kStatic = 0, kPlayer = 1, kPart = 2, kStretch = 3 };
+  // kBehind: what the pointer at `offset` in the static's object leads to. kNearOne: the character in the near
+  // slot `part` (the nearest characters the round told of, each kept in its slot while it stays among the nearer);
+  // kNearPart: that character's part at the place `offset` (in words) of its holder of parts. kPartBehind: what
+  // the pointer at `offset` in the main player's part `part` leads to.
+  // The thirty-first round's: the slot kHandSlot, after the near slots, is the character at hand (Options::hand_rva):
+  // the one a talk is offered with, held through the talk. kNearOne and kNearPart name it by `part` as any slot.
+  enum : std::uint32_t {
+    kStatic = 0, kPlayer = 1, kPart = 2, kStretch = 3, kBehind = 4, kNearOne = 5, kNearPart = 6, kPartBehind = 7,
+  };
+  static constexpr std::uint32_t kPartsEvery = 16;  // a near slot's holder of parts is read again after so many looks
   enum : std::uint8_t {
     kLook = 1, kMark = 2, kTarget = 3, kAt = 4, kChanges = 5, kRuns = 6, kNear = 7, kSummons = 8, kNoisy = 9,
     kRestlessNow = 10, kEnd = 11, kTook = 12, kStillNow = 13, kStirs = 14, kLean = 15, kRead = 16,
+    kArena = 17,   // u16: a region's number (address >> 32), told when the tape first reads a target in it
+    kKeep = 18,    // u16 root, u16 offset, u16 size: a field the layout names as a number or a pointer; at the start
+    kSpared = 19,  // u16 target, u16 n, n * u16 word: the words spared as pointers, whenever the set changes
   };
 
   struct Root {
@@ -1208,10 +1242,17 @@ class TapeSeek {
     std::uint32_t span = 0x1000; // bytes copied, a multiple of 8 up to kMaxSpan; less where memory ends sooner
     std::uint32_t depth = 0;     // steps of pointers followed behind it
     std::uint32_t share = 0;     // targets that may be made behind it
+    std::uint32_t hot = 0;       // by span, a bit each: it and all behind it are read at every look of that span
   };
   struct Near {
     std::uint64_t handle = 0, at = 0;
     std::uint32_t entity = 0, param = 0;
+    float distance = -1.0f;      // the near list's (negative: none)
+    std::uint8_t flags = 0;      // 1: on screen; 2: dead
+    friend bool operator==(const Near&, const Near&) = default;
+  };
+  struct Keep {
+    std::uint32_t root = 0, offset = 0, size = 0;  // a field of a root's own bytes
   };
   struct Summons {
     bool list = false, head = false;
@@ -1235,6 +1276,19 @@ class TapeSeek {
     std::uint64_t hold_us = 0;            // nothing is handed over before this long after the first look, and
                                           //   before the main player's object was read (0: the first passes only)
     std::uint64_t max_bytes = kMaxBytes;  // the tape's size
+    std::uint64_t every_us = kEveryUs;    // a look this long after the last one began, at the soonest
+    std::uint32_t look_us = kLookUs;      // what a look may cost
+    bool pay_always = false;              // the readings made at every look are paid from look_us too
+    std::vector<Keep> keep;               // the fields that the layout names as numbers or pointers (ruling b, ii)
+    bool spare_pointers = false;          // ruling b, i
+    // The character at hand (the thirty-first round; WHY§1157): the pointer at `hand_offset` in the object of the
+    // static `hand_rva` leads to the character the game offers a talk with, and reads zero during the talk. The
+    // slot kHandSlot is that character, kept while the pointer reads zero, until it leads to another or the
+    // character's own memory is refused. 0: no such slot.
+    std::uint32_t hand_rva = 0, hand_offset = 0;
+    // The caller's clock, for what the copies and the text rule cost (null: not measured).
+    std::uint64_t (*clock)(void*) = nullptr;
+    void* clock_self = nullptr;
   };
   explicit TapeSeek(Options options);
   ~TapeSeek();
@@ -1272,8 +1326,22 @@ class TapeSeek {
   struct Scrubbed {
     std::uint32_t wide = 0, narrow = 0, name = 0, more = 0, account = 0, account_low = 0;
   };
+  // What the rule leaves alone (Engine's ruling K81): the named fields, whole, and of the words that the rule would
+  // take out those that `pointer` says are pointers (asked only of a word whose upper 16 bits are zero and whose
+  // value is a multiple of 8). The name and the account id are taken out first, of these too. `words` are the
+  // words spared, rising; `waits` says that a word could not be asked about in this look. The rest is the caller's
+  // room for the rule's work.
+  struct Spare {
+    std::span<const Keep> fields;
+    bool (*pointer)(void* self, std::uint64_t value) = nullptr;
+    void* self = nullptr;
+    std::vector<std::uint16_t> words;
+    bool waits = false;
+    std::vector<std::byte> base, work;
+    std::vector<std::uint8_t> state;
+  };
   static Scrubbed scrub(std::span<std::byte> bytes, std::span<const char16_t> name, std::vector<Run>& runs,
-                        Accounts* accounts = nullptr);
+                        Accounts* accounts = nullptr, Spare* spare = nullptr);
 
  private:
   struct Impl;

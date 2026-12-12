@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cstring>
 #include <mutex>
+#include <utility>
 
 namespace en::gal::lodestar {
 
@@ -56,8 +57,10 @@ struct FieldWatch::Impl {
     buffer.resize(std::max(kStaticSpan, kPlayerSpan));
     kept.reserve(o.fields.size());
     for (const Field& f : o.fields) {
-      const std::uint32_t span = f.kind == kStatic ? kStaticSpan : kPlayerSpan;
+      const bool behind = f.kind == kStatic && f.via != kNoVia;
+      const std::uint32_t span = behind ? kViaSpan : f.kind == kStatic ? kStaticSpan : kPlayerSpan;
       if (f.offset % 4 != 0 || f.offset + 4 > span) continue;
+      if (behind && (f.via % 8 != 0 || f.via + 8 > kViaSpan)) continue;
       Kept k;
       k.f = f;
       k.told.kind = f.kind;
@@ -66,6 +69,7 @@ struct FieldWatch::Impl {
       k.told.offset = f.offset;
       k.told.bit = std::min<std::uint32_t>(f.bit, 32);
       k.told.fast = f.fast;
+      k.told.via = behind ? f.via : kNoVia;
       k.told.looks_by.assign(kSpans, 0);
       k.told.set_by.assign(kSpans, 0);
       k.told.changes_by.assign(kSpans, 0);
@@ -80,10 +84,10 @@ struct FieldWatch::Impl {
     return std::min(marks.load(std::memory_order_acquire), kSpans - 1);
   }
 
-  // One look at a field in a copy of its object.
-  void look(Kept& k, std::span<const std::byte> bytes, std::uint64_t now_us) {
-    if (k.f.offset + 4 > bytes.size()) return;
-    std::uint32_t v = field_at(bytes, k.f.offset);
+  // One look at a field in a copy of its object, the copy beginning `from` bytes into the object.
+  void look(Kept& k, std::span<const std::byte> bytes, std::uint64_t now_us, std::uint32_t from = 0) {
+    if (k.f.offset < from || k.f.offset - from + 4 > bytes.size()) return;
+    std::uint32_t v = field_at(bytes, k.f.offset - from);
     if (k.told.bit < 32) v = (v >> k.told.bit) & 1u;
     const std::uint32_t span = span_now();
     ++k.told.looks;
@@ -123,26 +127,52 @@ struct FieldWatch::Impl {
 
   // The fields of one static's object, or of the main player's, that are due: one copy for all of them.
   void pass(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us, bool fast) {
-    std::array<std::uint32_t, kMaxFields> done{};  // the statics' rvas read in this pass
+    std::array<std::pair<std::uint32_t, std::uint32_t>, kMaxFields> done{};  // the objects read in this pass
     std::size_t done_count = 0;
     bool player_tried = false, player_there = false;
     for (std::size_t i = 0; i < kept.size(); ++i) {
       if (kept[i].f.fast != fast) continue;
       const Field& f = kept[i].f;
       if (f.kind == kStatic) {
-        if (std::find(done.begin(), done.begin() + done_count, f.rva) != done.begin() + done_count) continue;
-        done[done_count++] = f.rva;
-        std::uint32_t need = 0;
+        // One copy for all the due fields of one object: the static's own, or the one behind one pointer of it.
+        const auto same = [&](const Kept& k) {
+          return k.f.kind == kStatic && k.f.rva == f.rva && k.told.via == kept[i].told.via && k.f.fast == fast;
+        };
+        const std::pair<std::uint32_t, std::uint32_t> key{f.rva, kept[i].told.via};
+        if (std::find(done.begin(), done.begin() + done_count, key) != done.begin() + done_count) continue;
+        done[done_count++] = key;
+        std::uint32_t low = 0xFFFF'FFFFu, need = 0;
         for (const Kept& k : kept) {
-          if (k.f.kind == kStatic && k.f.rva == f.rva && k.f.fast == fast) need = std::max(need, k.f.offset + 4);
+          if (!same(k)) continue;
+          low = std::min(low, k.f.offset & ~7u);
+          need = std::max(need, k.f.offset + 4);
         }
         need = (need + 7) & ~7u;
-        if (!copy(gt, reader, slot_value(o.image, f.rva), need)) continue;
+        std::uint64_t object = slot_value(o.image, f.rva);
+        const std::uint32_t via = kept[i].told.via;
+        if (via == kNoVia) {
+          low = 0;  // the static's own object from its start, as since the twenty-fourth round
+        } else {
+          // The one pointer, read once in this look; nothing, or not readable, and these fields have no value now.
+          std::uint64_t behind = 0;
+          if (object != 0 && copy(gt, reader, object + via, 8)) {
+            behind = word_at(std::span<const std::byte>(buffer.data(), 8), 0);
+          }
+          object = plausible(behind) ? behind + low : 0;
+          need -= low;
+        }
+        if (object == 0 || !copy(gt, reader, object, need)) {
+          if (via != kNoVia) {
+            const std::lock_guard lock(mutex);
+            for (Kept& k : kept) {
+              if (same(k)) ++k.told.no_way;
+            }
+          }
+          continue;
+        }
         const std::lock_guard lock(mutex);
         for (Kept& k : kept) {
-          if (k.f.kind == kStatic && k.f.rva == f.rva && k.f.fast == fast) {
-            look(k, std::span<const std::byte>(buffer.data(), need), now_us);
-          }
+          if (same(k)) look(k, std::span<const std::byte>(buffer.data(), need), now_us, low);
         }
       } else if (!player_tried) {
         player_tried = true;

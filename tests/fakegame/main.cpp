@@ -332,6 +332,11 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--far-lists") o.far_lists = true;
     else if (n == L"--voice") o.voice = true;
     else if (n == L"--tape") o.tape = true;
+    else if (n == L"--tape-page") o.tape_page = true;
+    else if (n == L"--prompt") o.prompt = true;
+    else if (n == L"--talk-record") o.talk_record = true;
+    else if (n == L"--prompt-spans") ok = p.numbers(o.prompt_spans) && o.prompt_spans.size() % 2 == 0;
+    else if (n == L"--close-window-at") ok = p.number(o.close_window_at);
     else if (n == L"--talk-who") ok = p.numbers(o.talk_who);
     else if (n == L"--talk-mutes") ok = p.numbers(o.talk_mutes);
     else if (n == L"--wide-sheet") o.wide_sheet = true;
@@ -657,6 +662,12 @@ int run(HINSTANCE instance) {
       sum_ms += dt_s * 1000.0;
     }
     if (window != nullptr) pump();
+    if (o.close_window_at != 0 && frame == o.close_window_at && window != nullptr) {
+      DestroyWindow(window);
+      window = nullptr;
+      pump();
+      status("window closed frame=%llu", static_cast<unsigned long long>(frame));
+    }
     if (o.stall_at == frame) {
       status("stall frame=%llu ms=%u", static_cast<unsigned long long>(frame), o.stall_ms);
       status_flush();
