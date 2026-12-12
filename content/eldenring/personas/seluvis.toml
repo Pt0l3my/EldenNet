@@ -11,7 +11,7 @@
 id = "seluvis"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's sheet on the six's tracks (tracks.md §29); P27 read the first meeting
+review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
 display_name_fallback = "Seluvis"
 title = "Preceptor"                 # O196: a title, not his name; the speaker may use it or leave it out
 tags = { faction = "carian" }       # O193: no race tag until S1's rows bear it out; his lady's household, as Iji's
@@ -106,6 +106,8 @@ where = "in your tower among the Three Sisters"
 mood = "sly, expectant"
 journey_title = "The potion"
 journey = "He set the Tarnished an errand: a potion of his was to reach a woman named Nepheli and be drunk by her."
+[stages.seed]                       # P28 §2: this stage's own fallback lines, kept by the later stages
+greet  = ["Hmph. You again.", "Well? Speak.", "What is it you want of me?"]
 
 [[stages]]
 id = "pupil"
@@ -140,3 +142,5 @@ where = "in your tower among the Three Sisters"
 mood = "eager, triumphant"
 journey_title = "The second draught"
 journey = "He handed over the draught he had made of the star, and asked the Tarnished to give it to his own mistress."
+[stages.seed]                       # P28 §2: he is waiting on the Tarnished
+greet  = ["Well? Is it done?", "You are back. And?", "My patience is short."]

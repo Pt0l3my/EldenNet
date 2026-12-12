@@ -10,7 +10,7 @@
 id = "albus"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's sheet on the six's tracks (tracks.md §29); P27 read the first meeting
+review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
 display_name_fallback = "Albus"
 tags = { race = "albinauric" }      # O193: no faction
 register = "colloquial"
@@ -95,8 +95,11 @@ journey = "He was found hiding in the slaughtered village of his people in the s
 [[stages]]
 id = "token_given"
 when = "flag('albus.token_given')"           # no lead yet (id 0; tracks.md §29): he has handed over his half
+road = "You hide in what is left of your village in the lake country. You have trusted this Tarnished, and shown yourself to them."
 where = "hiding in the ruins of your village"
 mood = "weary, at peace"
 journey_title = "Half a token"
 journey = "He gave the Tarnished half of a secret token, said it was a key that led to a far city, and asked that it be given to a young woman of his people named Latenna."
 journey_fell = "He died where he had hidden, in the village of his people."
+[stages.seed]                       # P28 §4: he knows who stands there
+greet  = ["Ah... it is you.", "You came back.", "Is it safe?"]
