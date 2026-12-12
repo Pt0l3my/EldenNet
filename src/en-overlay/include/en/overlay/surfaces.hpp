@@ -79,7 +79,7 @@ struct BoxStyle {
   std::uint32_t width_pct = 46;      // chat.width: of the screen's width (kBoxWidthPct), never under kBoxMinWidthPx
   std::uint32_t rows = 6;            // chat.rows: the history's rows (kBoxRowsRange)
   TextSize text = TextSize::Medium;  // chat.text_size: the words at 18, 20 or 24 px, the box's other sizes following
-  std::uint32_t opacity_pct = 80;    // chat.opacity: the ground (kBoxOpacityPct); 80 is 0.74 at the top to 0.86 below
+  std::uint32_t opacity_pct = 80;    // chat.opacity: the ground (kBoxOpacityPct); 80 is 0.80 at the top to 0.86 below
   bool times = true;                 // chat.times: each line's time on the game's clock
   // Proposal 0012 §3.9, where the player left it (chat.x, chat.y, chat.attach_x, chat.attach_y; kept, not shown): its
   // centre's fractions of the screen, used on a free axis; at first centred on the bottom edge.
@@ -100,6 +100,15 @@ inline constexpr WholeRange kBoxOpacityPct{60, 95};
 inline constexpr float kBoxMinWidthPx = 360.0f;  // at 1080 lines and scale 1.0, as the sizes above
 // The style within its bounds: a value outside one is taken to its nearer end.
 [[nodiscard]] BoxStyle clamped(BoxStyle s) noexcept;
+// §3.2's ground: #0B0A08 in a vertical gradient from the box's opacity at the top to 0.06 deeper at the input and below
+// it (0.80 to 0.86 at the default 80%). Its lightest point is the opacity itself, so that over a white frame the ground
+// composes to #3C3B39 at 80%, where every text colour reads 4.5:1 or better (WHY§1297; the proposal's first figures
+// started the gradient 0.06 lighter, below that).
+struct GroundAlphas {
+  float top = 0;
+  float low = 0;
+};
+[[nodiscard]] GroundAlphas ground_alphas(const BoxStyle& st) noexcept;
 // How the text size scales the box's sizes: its words at 18, 20 or 24 px, so 0.9, 1 or 1.2 of Medium's.
 [[nodiscard]] constexpr float text_scale(TextSize t) noexcept {
   return t == TextSize::Small ? 0.9f : t == TextSize::Large ? 1.2f : 1.0f;

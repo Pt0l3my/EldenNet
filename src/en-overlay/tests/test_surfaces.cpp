@@ -738,7 +738,7 @@ TEST_CASE("surfaces: rounded corners: the corner's pixels faded, the sides' as r
     HistoryView view;
     (void)paint_box(p, ff.faces(), d, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
     CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
-    const float side = alpha_at(p, static_cast<int>(panel.width / 2), 0);  // the ground's #0B0A08 at 0.74
+    const float side = alpha_at(p, static_cast<int>(panel.width / 2), 0);  // the ground's #0B0A08 at 0.80
     CHECK(side > 0.6f);
     CHECK(alpha_at(p, 0, 0) < side);  // the corner faded (at 1080 lines and above, not drawn at all)
     if (d.content_scale >= 1.0f) CHECK(alpha_at(p, 0, 0) == doctest::Approx(0));
@@ -1105,13 +1105,82 @@ TEST_CASE("surfaces: the box's settings: its width, rows, text size, ground and 
   // Six rows, each "18:xx" (five glyphs) in the ui's face, beside the hints; none with the times off.
   CHECK(quads_of(with, 0.83f) - quads_of(without, 0.83f) == 6 * 5);
   CHECK(quads_of(with, 0.6f) == quads_of(without, 0.6f));
-  // The ground: its first quad at the opacity less 0.06 (0.74 at 80%, 0.89 at 95%).
+  // The ground: its first quad at the opacity itself, its lightest (0.80 at 80%, 0.95 at 95%; WHY§1297).
   const auto top_alpha = [](const Painter& p) { return p.vertices().front().colour >> 24; };
-  CHECK(top_alpha(with) == static_cast<std::uint32_t>(0.74f * 255.0f + 0.5f));
+  CHECK(top_alpha(with) == static_cast<std::uint32_t>(0.80f * 255.0f + 0.5f));
   BoxStyle dark;
   dark.opacity_pct = 95;
   HistoryView dv;
-  CHECK(top_alpha(paint(dark, dv)) == static_cast<std::uint32_t>(0.89f * 255.0f + 0.5f));
+  CHECK(top_alpha(paint(dark, dv)) == static_cast<std::uint32_t>(0.95f * 255.0f + 0.5f));
+  CHECK(ground_alphas(dark).low == doctest::Approx(1.0f));
+}
+
+namespace {
+
+// WCAG 2's contrast: the relative luminance of an sRGB colour packed as rgba() packs it, and the ratio of two.
+double luminance(std::uint32_t c) {
+  const auto lin = [](std::uint32_t v) {
+    const double x = static_cast<double>(v & 0xFFu) / 255.0;
+    return x <= 0.04045 ? x / 12.92 : std::pow((x + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * lin(c) + 0.7152 * lin(c >> 8) + 0.0722 * lin(c >> 16);
+}
+double contrast(std::uint32_t a, std::uint32_t b) {
+  const double la = luminance(a), lb = luminance(b);
+  return (std::max(la, lb) + 0.05) / (std::min(la, lb) + 0.05);
+}
+// `top` (its alpha its own) laid over the opaque `under`, rounded to whole channels as the screen shows them.
+std::uint32_t over(std::uint32_t top, std::uint32_t under) {
+  const double a = static_cast<double>(top >> 24) / 255.0;
+  const auto ch = [&](int shift) {
+    const double v = a * static_cast<double>((top >> shift) & 0xFFu) +
+                     (1.0 - a) * static_cast<double>((under >> shift) & 0xFFu);
+    return static_cast<std::uint32_t>(std::lround(v)) << shift;
+  };
+  return ch(0) | ch(8) | ch(16) | 0xFF000000u;
+}
+
+}  // namespace
+
+TEST_CASE("surfaces: the box's text reads 4.5:1 or better at the default opacity, even over a white frame (§3.2)") {
+  constexpr std::uint32_t kWhiteFrame = rgba(0xFF, 0xFF, 0xFF, 0xFF);
+  constexpr std::uint32_t kBlackFrame = rgba(0x00, 0x00, 0x00, 0xFF);
+  const GroundAlphas ga = ground_alphas(BoxStyle{});
+  CHECK(ga.top == doctest::Approx(0.80f));
+  CHECK(ga.low == doctest::Approx(0.86f));
+  // The ground at its lightest, its top, over a white frame: #3C3B39.
+  const std::uint32_t ground = over(faded(kBoxShade, ga.top), kWhiteFrame);
+  CHECK(ground == rgba(0x3C, 0x3B, 0x39, 0xFF));
+  // §3.2's figures: the words 8.6, gold 5.4, the Tarnished's name 5.2 and words 5.1, the muted colour 4.7.
+  CHECK(contrast(kTextInk, ground) == doctest::Approx(8.6).epsilon(0.01));
+  CHECK(contrast(kNameGold, ground) == doctest::Approx(5.4).epsilon(0.01));
+  CHECK(contrast(kYouName, ground) == doctest::Approx(5.2).epsilon(0.01));
+  CHECK(contrast(kYouWords, ground) == doctest::Approx(5.1).epsilon(0.01));
+  CHECK(contrast(kMuted, ground) == doctest::Approx(4.7).epsilon(0.01));
+  // Every colour the rows, the hints, the names and the input draw text in, on the ground over either frame.
+  const std::uint32_t inks[] = {kTextInk, kNameGold, kYouName, kYouWords, kMuted, kHoverGold, kCaret};
+  for (const std::uint32_t frame : {kWhiteFrame, kBlackFrame}) {
+    const std::uint32_t g = over(faded(kBoxShade, ga.top), frame);
+    for (const std::uint32_t ink : inks) {
+      CAPTURE(ink);
+      CHECK(contrast(ink, g) >= 4.5);
+    }
+    // "Latest ▾" on its own shade over the rows.
+    CHECK(contrast(kNameGold, over(faded(kBoxShade, 0.9f), g)) >= 4.5);
+    // `@`'s list on its ground over the rows; its chosen row's words on the selection's gold.
+    const std::uint32_t list = over(faded(kBoxShade, 0.96f), g);
+    CHECK(contrast(kNameGold, list) >= 4.5);
+    CHECK(contrast(kTextInk, over(kSelection, list)) >= 4.5);
+    // The gear's sheet stands beside the box, straight over the frame, on its own ground at 0.94.
+    const std::uint32_t sheet = over(faded(kBoxShade, 0.94f), frame);
+    for (const std::uint32_t ink : {kTextInk, kMuted, kNameGold, kHoverGold}) CHECK(contrast(ink, sheet) >= 4.5);
+  }
+  // A tooltip, on its own opaque ground.
+  CHECK(contrast(kTipInk, kTipGround) >= 4.5);
+  // Below the default the player chooses less: at 60%, over a white frame, the muted colour no longer reads 4.5:1.
+  BoxStyle light;
+  light.opacity_pct = kBoxOpacityPct.lo;
+  CHECK(contrast(kMuted, over(faded(kBoxShade, ground_alphas(light).top), kWhiteFrame)) < 4.5);
 }
 
 TEST_CASE("surfaces: `@` (proposal 0012 §3.5): the list's names by any word's start, five at most; a whole name read") {

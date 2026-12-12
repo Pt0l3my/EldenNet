@@ -618,6 +618,11 @@ void Painter::round_edge(float x0, float y0, float x1, float y1, float radius, f
   mesh(white_, shape_.data(), shape_.size(), shape_indices_.data(), shape_indices_.size());
 }
 
+GroundAlphas ground_alphas(const BoxStyle& st) noexcept {
+  const float a = static_cast<float>(std::clamp(st.opacity_pct, kBoxOpacityPct.lo, kBoxOpacityPct.hi)) / 100.0f;
+  return GroundAlphas{a, std::min(1.0f, a + 0.06f)};
+}
+
 void Painter::arrowhead(float cx, float cy, float r, std::uint32_t colour) {
   if ((colour >> 24) == 0) return;
   const GraceUiDrawVert v[3] = {{cx - r, cy - 0.5f * r, u_, v_, colour}, {cx + r, cy - 0.5f * r, u_, v_, colour},
@@ -858,10 +863,10 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   const float hints_top = rows_bottom + 6.0f * u;
   const float input_top = hints_top + (kHintsRowPx + 6.0f) * u;
   const float names_top = input_top + (kInputRowPx + 6.0f) * u;
-  // The ground: #0B0A08 at its opacity less 0.06 at the top, to its opacity and 0.06 more at the input and below it
-  // (0.74 to 0.86 at 80%); the gold edge.
-  const float top_a = static_cast<float>(st.opacity_pct) / 100.0f - 0.06f;
-  const float low_a = std::min(1.0f, static_cast<float>(st.opacity_pct) / 100.0f + 0.06f);
+  // The ground (ground_alphas): #0B0A08 at its opacity at the top, 0.06 deeper at the input and below it; the gold edge.
+  const GroundAlphas ga = ground_alphas(st);
+  const float top_a = ga.top;
+  const float low_a = ga.low;
   p.round_rect(0, 0, w, h, radius, faded(kBoxShade, top_a));
   const float deeper = (low_a - top_a) / (1.0f - top_a);
   const float shade_to = input ? input_top : h - radius;
