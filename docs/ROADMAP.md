@@ -4088,7 +4088,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-07, WHY§1148 to §1151): M2's re-measure ran without V1, which waits for the owner's captures; the
     blocks' place goes to O181's review with the arms of the cue's place and the proved claim.
 - p The chat box as the conversation's history, with the pointer, moved and resized (proposal 0012) [active]
-  - needs: S14.3.g
+  - needs: S14.3.g, S14.3.h
   - refs: O218, O113, O97, O134, NPC§5.1, NPC§10.1, PAGES§4.5, docs/proposals/0012-chat-box.md, GraceUI:D350
   - gives: the box (O218, decided 2026-12-11) becomes the conversation's history: the playthrough's last 200 committed
     lines with the game's time, names coloured by kind, the earlier sessions' lines read from the store; the header
@@ -4144,6 +4144,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     ("+N more" in a narrow box, one leaving the foot, no one in hearing, the centre line, no drag past an edge, the
     place kept across sessions, the keys' and the pad's scrolling, Plain text); the sheet's last line as a link, on
     GraceUI's `open-page` (0.2.140, ABI 1.20) once it is merged.
+    Later (2026-12-12, WHY§1298 to §1301): the rest of §6's cases are in (engine 23389516, 4b617f7c): "+N more" in a
+    narrow box at the large text size, the others leaving the foot when the Tarnished crosses into another block, the
+    keys' and the pad's scrolling, Plain text, the centre line, a drag stopped at the screen's edge and the place kept
+    across sessions; and the sheet's last line is a link on GraceUI 0.2.140 (S14.3.h), which opens Settings › Interface
+    in GraceUI's menu and closes the box as the menu key does, its draft kept. "No one in hearing" cannot be reached
+    while the partner is present, since the one spoken to always hears (WHY§1298). Still to do: the listener's dots,
+    with S13.2.h.
 
 ### S14.2 The roster's first batch
 
@@ -4367,6 +4374,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     bytes (D373) and 1.19's pointer (D374, cap "pointer"), taken by neither until the chat box is built (S13.2.h), each
     behind its has_cap; so the floor stays 0.2.137, the page data's minor stays 31 and the launcher's graceui.toml
     fixture stays at the floor. The three toolchains passed with the sixth batch of tracks.
+
+- S14.3.h Pin GraceUI 0.2.140 (ABI 1.20) for the chat box's sheet link [done]
+  - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D375, WHY§1300
+  - gives: the pin of the GraceUI whose menu a holder of input may open on one of its pages in one step, handing the
+    input over (open_page, cap "open-page", the holder's end GRACEUI_CLOSED_OPEN_PAGE); built by the Grace session on
+    2026-12-12 (its GR47). Pinned at GraceUI's main a74e672 (0.2.140) in engine 4b617f7c: graceui.h is its own and
+    graceui_test.h is unchanged; the chat box's sheet asks it behind its has_cap, so the floor stays 0.2.137, the page
+    data's minor stays 31 and the launcher's graceui.toml fixture stays at the floor. The GraceUI family of fake-game
+    cases passed on the new build (36, the link's among them; the package's case waits for the owner's package), and
+    the three toolchains with the full check.
 
 ### S14.4 v0.5's exit checks
 

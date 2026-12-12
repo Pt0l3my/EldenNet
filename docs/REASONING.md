@@ -1320,6 +1320,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1295 | 2026-12-12 | "Latest ▾": no face we ship has U+25BE, so the triangle is drawn | FACT | `#chat` `#overlay` `#ui` |
 | 1296 | 2026-12-12 | toml++ writes floats long unless told to use to_chars | FACT | `#build` `#engine` |
 | 1297 | 2026-12-12 | The chat box's ground starts at its opacity, so §3.2's contrast holds over a white frame | DECIDED | `#chat` `#ui` `#overlay` |
+| 1298 | 2026-12-12 | The partner stays at the chat box's foot wherever the player stands; "+N more" is hit at its first hidden name | FACT | `#chat` `#augur` `#tests` |
+| 1299 | 2026-12-12 | The fake game's world seconds follow the wall clock: a step timed by frames crosses a block by frames | METHOD | `#harness` `#tests` |
+| 1300 | 2026-12-12 | GraceUI 0.2.140 pinned: the chat box's sheet opens its settings' page with open_page, and the box closes as by the menu key | DECIDED | `#chat` `#graceui` `#overlay` `#build` |
+| 1301 | 2026-12-12 | Esc in GraceUI's menu goes up to the rail first and closes it at the second press | FACT | `#graceui` `#harness` `#input` |
 
 ## Entries
 
@@ -18363,6 +18367,13 @@ en-gal src/layout.cpp
   after the word.
 - Every other non-ASCII character in the overlay's string literals is in all four faces, checked against their
   character maps. METHOD: a new character in a panel's text is checked the same way before it ships.
+- Later (2026-12-12, the Grace session's GR48, checked again against the character maps of GraceUI 0.2.140's fonts):
+  the first point is wrong for EB Garamond, whose four files have ← to ↓ (U+2190 to U+2193) and ▼ (U+25BC), though
+  not ▾ (U+25BE) or ⌄ (U+2304); Noto Sans has none of them. The box came from the ranges: EldenNet registers its faces
+  with `ranges` null, so GraceUI bakes its default ranges for a mod's face (Basic Latin, Latin-1, Latin Extended-A,
+  General Punctuation and U+FFFD, `GraceUiFaceDesc`), and a code point outside them is not baked even where the font
+  has it. The drawn triangle stands. METHOD, amended: a new character in a panel's text must be in the font's map and
+  in the ranges its face is registered with.
 
 ### 1296. toml++ writes floats long unless told to use to_chars
 
@@ -18387,3 +18398,49 @@ en-gal src/layout.cpp
 - A unit test checks every colour the box draws text in on the ground at its lightest over a white and a black frame,
   "Latest", the `@` list and its chosen row, the gear's sheet and the tooltip, with §3.2's figures (8.6, 5.4, 5.2, 5.1,
   4.7). At 60%, the player's choice, the muted colour reads 2.2 over white, as §3.2 allows.
+
+### 1298. The partner stays at the chat box's foot wherever the player stands; "+N more" is hit at its first hidden name
+
+`2026-12-12` · FACT · `#chat` `#augur` `#tests` · refs: proposal 0012 §3.2; MEM §1.1; en-augur `resolve_audience`; WHY§1294
+
+- Augur gives the one spoken to the speech directly, whatever block the snapshot puts the Tarnished in (MEM §1.1,
+  "direct for the addressee"), so the conversation's partner is always among those in hearing while it is present and
+  alive. Crossing into another block (the fake game's `--block-at-frame`) took the others off the foot and left the
+  partner: the foot empties only when the partner is gone, and §3.2's "none when no one hears" is that case.
+- The "+N more" hit carries the place of the first name it stands for, not 0: in the narrow box at the large text size
+  three names fitted and "+1 more" was hit 3. The foot case reads it there.
+- Done with this: the chat box's tests for "+N more", one leaving the foot, the keys' and the pad's scrolling, the
+  centre line, a drag stopped at the screen's edge, the place kept across sessions and Plain text (engine 23389516).
+
+### 1299. The fake game's world seconds follow the wall clock: a step timed by frames crosses a block by frames
+
+`2026-12-12` · METHOD · `#harness` `#tests` · refs: tests/fakegame `--block-at-s`, `--block-at-frame`; WHY§1292
+
+- The fake game adds each frame's real time to its world's seconds (capped at 0.25 s a frame), so `--block-at-s` lands
+  on a frame that depends on the machine's load: in one crowd run frame 3000 was 52.7 s into the world, not 49.3.
+- A case whose pointer and keys are timed by frames uses `--block-at-frame F` instead, which also writes a
+  `block_crossed` line the check can read. The world's other seconds-timed options stay for the cases timed by seconds.
+
+### 1300. GraceUI 0.2.140 pinned: the chat box's sheet opens its settings' page with open_page, and the box closes as by the menu key
+
+`2026-12-12` · DECIDED · `#chat` `#graceui` `#overlay` `#build` · refs: O218; proposal 0012 §3.6; GraceUI D375, D306; WHY§1291
+
+- GraceUI's main a74e672 (0.2.140, ABI 1.20) is the pin: only graceui.h changed among the vendored files (open_page,
+  slot 35, cap "open-page", GRACEUI_CLOSED_OPEN_PAGE 10); the page lint's files and graceui_test.h are as at 0.2.139. The
+  floor stays 0.2.137: the link is asked behind its has_cap, and before 0.2.140 the sheet's last line is plain words.
+- With the cap, "Kept in Settings › Interface › Chat box" is a link: a click, or Enter or A once the D-pad or the
+  arrows walk on to it (a stop after Place and size), calls open_page on `settings.interface`. Granted, GraceUI hands
+  the box's input to its menu in one step and the holder ends with GRACEUI_CLOSED_OPEN_PAGE: the box closes with a new
+  close reason, `open_page`, which the core treats as the menu key's (the draft kept, the reply pacing on, the
+  conversation open). Refused or not now, nothing changes and the sheet stays open. The log line names the status and
+  the answer's numbers, never words; EldenNet names "open-page" among its caps.
+- Tested by two unit tests on the fake GraceUI (granted, refused, not now; the keys' stop; no link before the cap) and
+  the fake-game case `launcher-eldennet-graceui-chatbox-link` on GraceUI's test build of 0.2.140.
+
+### 1301. Esc in GraceUI's menu goes up to the rail first and closes it at the second press
+
+`2026-12-12` · FACT · `#graceui` `#harness` `#input` · refs: GraceUI DESIGN §5.3; WHY§1300
+
+- Opened on a page (by open_page or by its rail), GraceUI's menu takes the first Esc as "back", up a level to the rail,
+  and closes at the second (its keyboard table: a modal, a drawer, search or capture first, then up a level, then
+  close). The link's case presses Esc twice: one press left the menu open and the next B unheard by EldenNet.

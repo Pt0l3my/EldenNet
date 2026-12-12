@@ -184,6 +184,11 @@ the sheet ends with "Kept in Settings > Interface > Chat box", a link there. A c
 again closes it. On a pad, a button the Engine session picks among those the box leaves free opens it, and the D-pad
 walks it.
 
+Later (2026-12-12, WHY§1300): the link is GraceUI's open_page (0.2.140, its D375), asked for the page
+`settings.interface`. The D-pad and the arrows walk on to it after the last setting, and Enter or A opens it, as a
+click does. Granted, GraceUI's menu takes the input and the box closes as it does for the menu key, its draft kept.
+Refused or not now, the sheet stays open. Before 0.2.140 the line is words alone.
+
 | Setting | Range | Default |
 |---|---|---|
 | Width | 360 px to 70% of the screen, also by dragging a corner | 46% |
