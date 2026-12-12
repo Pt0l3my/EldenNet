@@ -281,6 +281,9 @@ class Painter {
   void round_rect(float x0, float y0, float x1, float y1, float radius, std::uint32_t colour);
   void round_edge(float x0, float y0, float x1, float y1, float radius, float thickness, std::uint32_t colour);
   void diamond(float cx, float cy, float radius, std::uint32_t colour);
+  // A small triangle pointing down, centred on (cx, cy), 2 * half_width wide and half_width high: the "▾" of
+  // "Latest ▾", which the faces we ship lack.
+  void arrowhead(float cx, float cy, float half_width, std::uint32_t colour);
   // A line of text from the pen at (x, y), the line's top, as GraceUI's glyph quads are measured; answers the pen's x
   // after it. A glyph's quad is clipped by the current clip.
   float text(const Face& face, float px, float x, float y, std::u32string_view text, std::uint32_t colour,

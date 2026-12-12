@@ -556,8 +556,9 @@ TEST_CASE("surfaces: the box's scrolling: by a page, held where it is as lines c
   Painter earlier;
   paint(earlier);
   CHECK(quads_of(earlier, 0.1f) == 5 * 3 + 1);
-  // "Latest ▾" while scrolled back, in the ui's face (the fake lacks "▾": its U+FFFD).
-  CHECK(quads_of(earlier, 0.83f) == quads_of(latest, 0.83f) + std::string("Latest").size() + 1);
+  // "Latest ▾" while scrolled back: the word in the ui's face, the triangle drawn (no face we ship has "▾", and no
+  // U+FFFD box takes its place).
+  CHECK(quads_of(earlier, 0.83f) == quads_of(latest, 0.83f) + std::string("Latest").size());
   std::string why;
   CHECK_MESSAGE(valid(earlier, panel.width, panel.height, why), why);
   // Lines that come while scrolled back leave the view where it is.

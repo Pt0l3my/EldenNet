@@ -618,6 +618,13 @@ void Painter::round_edge(float x0, float y0, float x1, float y1, float radius, f
   mesh(white_, shape_.data(), shape_.size(), shape_indices_.data(), shape_indices_.size());
 }
 
+void Painter::arrowhead(float cx, float cy, float r, std::uint32_t colour) {
+  if ((colour >> 24) == 0) return;
+  const GraceUiDrawVert v[3] = {{cx - r, cy - 0.5f * r, u_, v_, colour}, {cx + r, cy - 0.5f * r, u_, v_, colour},
+                                {cx, cy + 0.5f * r, u_, v_, colour}};
+  poly(white_, v, 3);
+}
+
 void Painter::diamond(float cx, float cy, float r, std::uint32_t colour) {
   if ((colour >> 24) == 0) return;
   const GraceUiDrawVert v[4] = {{cx, cy - r, u_, v_, colour}, {cx + r, cy, u_, v_, colour},
@@ -1029,13 +1036,17 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     hit.thumb_travel = track - th;
   }
   if (view.back > 0) {
-    const std::u32string mark = U"Latest ▾";
-    const float mw = measure(f.ui, kBoxHintPx * u, mark);
+    // "Latest" and a small triangle pointing down, drawn: neither face we ship has "▾" (U+25BE).
+    const std::u32string mark = U"Latest";
+    const float em = kBoxHintPx * u;
+    const float tw = measure(f.ui, em, mark);
+    const float r = 0.22f * em;  // the triangle's half width; its height is r
+    const float mw = tw + 0.3f * em + 2.0f * r;
     const float mx = right - mw - 8.0f * s;
-    const float my = rows_bottom - lh(kBoxHintPx * u) - 6.0f * s;
-    p.round_rect(mx - 6.0f * s, my - 2.0f * s, right, my + lh(kBoxHintPx * u) + 2.0f * s, radius,
-                 faded(kBoxShade, 0.9f));
-    p.text(f.ui, kBoxHintPx * u, mx, my, mark, kNameGold);
+    const float my = rows_bottom - lh(em) - 6.0f * s;
+    p.round_rect(mx - 6.0f * s, my - 2.0f * s, right, my + lh(em) + 2.0f * s, radius, faded(kBoxShade, 0.9f));
+    p.text(f.ui, em, mx, my, mark, kNameGold);
+    p.arrowhead(mx + tw + 0.3f * em + r, my + 0.55f * lh(em), r, kNameGold);
     hit.add(HitKind::Latest, 0, mx - 6.0f * s, my - 2.0f * s, right, my + lh(kBoxHintPx * u) + 2.0f * s);
   }
   if (!input) return Caret{};
