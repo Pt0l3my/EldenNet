@@ -1560,6 +1560,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-12, K159; WHY§1265, WHY§1270): the rows are in the layout as leads (engine c492a384), on a merge
     of round 32. Round 33's reader reaches the record by the address of the layout's own item, passed in by the
     caller; the seventeenth Item waits for the commit that rules the fields confirmed.
+    Round 33 (plan 16, the reader): built, package 0.1.0-lodestar.43 with the owner, 2026-12-12 (Lodestar's 180 and
+    181; feat/lodestar 7e3a0140; WHY§1279 to WHY§1281). EldenNet's own reader reads the game's talk record through the
+    layout's rows (leads), the static's address from the layout's own item; the report (schema 34) tells each pair of
+    line number and speaker with the speaker's entity id and NPC param id, and the reader's frames' own cost; three
+    talks, one without subtitles; the tape and the watch as second and third readers. Awaits the owner's run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]

@@ -1301,6 +1301,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1276 | 2026-12-12 | The names at the box's foot are the audience a line of the Tarnished's to the partner would have | DECIDED | `#chat` `#augur` |
 | 1277 | 2026-12-12 | The box drawn in rows: a fourth face for its names, scrolled by page, row and End, the lower third lifted above it | DECIDED | `#chat` `#overlay` `#graceui` |
 | 1278 | 2026-12-12 | A test that counts glyphs by their place on the atlas needs each fake face's whole span apart | METHOD | `#tests` `#overlay` |
+| 1279 | 2026-12-12 | A reading added to the backend for a round runs only where its caller sets it, and costs nothing until then | METHOD | `#lodestar` `#reader` |
+| 1280 | 2026-12-12 | Plan 16 reads the reader's whole frame ten times a second and reports the frames' own cost | METHOD | `#lodestar` `#round` |
+| 1281 | 2026-12-12 | The probe build takes a layout's lead classes and a release build refuses them, so the reader's rows must be ruled confirmed before v1 reads them | FACT | `#lodestar` `#tests` |
+| 1282 | 2026-12-12 | The fake game's GraceUI cases read the page data's minor, the event kinds and the shipped cast from the source tree | METHOD | `#tests` `#graceui` |
 
 ## Entries
 
@@ -18034,3 +18038,44 @@ WHY§1173, Lore's e118.1
   fourth face's tests failed with too many ui glyphs until the faces sat a whole span apart (0.1, 0.35, 0.6, 0.83).
 - The chat surface's own tests (`test_chat.cpp`, the fake GraceUI) build only for Windows. A change of the faces'
   count is checked there only by the full check's Windows units, not by the Linux test run.
+
+### 1279. A reading added to the backend for a round runs only where its caller sets it, and costs nothing until then
+
+`2026-12-12` · METHOD · `#lodestar` `#reader` · refs: K159; Lodestar's 181; engine f9240cea (feat/lodestar)
+
+- The thirty-third round's reading of the talk record runs only where the caller gives the backend the static's
+  address (`set_talk_static`, called by the probe's reader). A unit test holds the count of copies equal to that of
+  a layout without the record's rows when no address is set: a lead's rows in the layout cost nothing until a caller
+  asks for them.
+
+### 1280. Plan 16 reads the reader's whole frame ten times a second and reports the frames' own cost
+
+`2026-12-12` · METHOD · `#lodestar` `#round` · refs: K163; Lodestar's 181; engine a2ca5d1a (feat/lodestar)
+
+- In plan 16 the reader's whole frame comes ten times a second (one frame, one rate), so that a short line is not
+  missed. The report carries the frames' own time, bytes and copies, so the cost is read off the round, not guessed.
+  If it shows in the frame times, the talk record gets a rate of its own.
+
+### 1281. The probe build takes a layout's lead classes and a release build refuses them, so the reader's rows must be ruled confirmed before v1 reads them
+
+`2026-12-12` · FACT · `#lodestar` `#tests` · refs: WHY§1265; Lodestar's 181; engine f9240cea (feat/lodestar);
+en-gal src/layout.cpp
+
+- The probe build takes classes of status "lead" from the layout (the fake game's reader case runs on two of them); a
+  release build refuses a lead class whole, whatever its fields say. So the talk record's rows must be ruled
+  confirmed, by a commit of their own, before v1's own build reads them.
+
+### 1282. The fake game's GraceUI cases read the page data's minor, the event kinds and the shipped cast from the source tree
+
+`2026-12-12` · METHOD · `#tests` `#graceui` · refs: WHY§1277; Grace's GR42; K175; engine 1c86c610
+
+- Grace's run of the fake game's GraceUI cases on engine bab73f7e (GR42): 27 of 32 passed; the five others failed on
+  expectations gone stale since they last ran, not on the chat box. The Journey page added a Page Down to three menu
+  walks and a row to the pause case's live pages; the checks still wanted the page data's minor 22 (now 31), 50
+  event kinds (now 51) and a shipped cast of one (now 42).
+- The harness now reads those three from the source tree it was built from (`pages.json`, en-augur's `kKindNames`,
+  checked by name and order, and `identity/personas.toml`'s rows that are not test_only), so they follow the work.
+  The menu walks stay written out, since GraceUI decides which pages a walk meets.
+- The editor case's draft answered not_now; the only not_now on that path is the document's own `draft_blocked`. The
+  case now waits for the document to offer a draft before asking, and names the document's words if it never does.
+  The rerun is Grace's (this container has no GraceUI test build).
