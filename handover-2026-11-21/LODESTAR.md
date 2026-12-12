@@ -127,6 +127,18 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    devkit's check of the line's numbers on the owner's PC; the two body runs' review and the answer for K73
    and K76. The round's upload is kept until Engine has the review, then deleted (O111).
 
+   **The thirty-third round, built and with the owner** (2026-12-12; package 0.1.0-lodestar.43, built at engine
+   7e3a0140 on the merge of Engine's 3bc420ba; plan 16 "the reader" by `read.cmd`; report schema 34, tape schema 2;
+   the record's "What was changed for the thirty-third round"; Engine's K155, K158, K159, K163, K169). EldenNet's
+   own reader reads the game's talk record through the layout's rows (leads), the static's address from the
+   layout's own item; the world's frame comes ten times a second in this plan, with its own cost in the report;
+   the report tells each pair of line number and speaker with the speaker's entity id and NPC param id. Three
+   talks in the Roundtable Hold, one without subtitles; the tape and the watch as second and third readers.
+   **When the files come**: `tape.py check` first; then hold the reader's `talk_lines` against the watch's fields
+   and the tape's record (the report does not compare them), the line numbers against the last round's for the
+   same NPCs, and read the frames' cost (K163: if ten times the bytes shows in the frame times, split the rates in
+   the next plan). Delete the upload when the review is with Engine (O111).
+
    **The thirty-second round, built and with the owner** (2026-12-11; Engine read its README and said go, K145;
    package 0.1.0-lodestar.42, built at engine d51dd8bb: 7cacc306 with two wordings of the README that K145
    asked for; plan 14 "the lines" by `read.cmd`,
