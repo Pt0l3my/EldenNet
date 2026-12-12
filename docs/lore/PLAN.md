@@ -1782,6 +1782,13 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   seeds; the body in its cell takes no generated speech and he has no companion lines. Read twice by the second
   reader (batches 25, 25b).
 
-**Next:** P27 as applied; the six stage tracks as built (the Engine session's K154), with the fields read at
-every stage; the prisoner's file and probes when the Engine session has built them; the main road's entries
-mapped to boss ids as play or research gives them. **Waiting on:** the Engine session.
+- **Sheet P28** (`reviews/P28-the-mid-game-six-tracks.md`, 2026-12-12): P27 as applied (43 of 43 values) and
+  the six stage tracks as built, every stage held against the character's page and the one-valued fields read
+  against every stage. 34 values change: roads inherited where they had turned false, first-meeting fields and
+  seeds, and two faults of Lore's own lines (Tanith's `since` line, Latenna's road north). Read twice by the
+  second reader (batches 26, 26b).
+
+**Paused here by the owner (2026-12-12):** no new main job is started. **When work resumes:** P28 as applied;
+Tanith's talk about her daughter, missing from her track, as a batch of its own; the prisoner's file and its
+O208 probes on a sheet when the Engine session has built them, then his track from §30; the main road's
+entries mapped to boss ids as play or research gives them.
