@@ -1777,6 +1777,11 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   in general words and no field holds a deed, a cause, a name's meaning or a body elsewhere. Read twice by the
   second reader (batches 24, 24b).
 
+- **The prisoner's later stages** (`tracks.md` §30, 2026-12-12): read against his page before his track is
+  built, as the six were in §29. Two roads, two lines of his own, six lines for the player and two sets of stage
+  seeds; the body in its cell takes no generated speech and he has no companion lines. Read twice by the second
+  reader (batches 25, 25b).
+
 **Next:** P27 as applied; the six stage tracks as built (the Engine session's K154), with the fields read at
 every stage; the prisoner's file and probes when the Engine session has built them; the main road's entries
 mapped to boss ids as play or research gives them. **Waiting on:** the Engine session.

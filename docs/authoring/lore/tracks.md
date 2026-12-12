@@ -1542,7 +1542,7 @@ Notes on these.
   The tonic she gives for Rya's sake belongs with Rya's `asks_death`, and waits for her persona.
 - **The Hold's prisoner.** The shape of his road only, as the primer keeps it: no line describes his deeds
   (O208). His design is said plainly at `asks_curses` because he says it plainly himself; it is level 3 as the
-  ending it opens is.
+  ending it opens is. Later (2026-12-12): his lines are read against his own page and replaced in §30.
 - **Albus's end** is said by the stage itself ("near your end"); the wiki gives old age, on one line.
 - **Left without a `self` line:** Seluvis dead in his tower; Latenna never joined; Jerren dead if the Tarnished
   fights for the sorceress; Gurranq in his fit (he is the enemy then) and at his leaving (he says it and is
@@ -2291,3 +2291,97 @@ player in §22 said "a locked room": the room is shut until the plateau is reach
 reads "A red phantom kept to a room of the Roundtable Hold that had stood locked, hateful to all comers, and sent
 the Tarnished away." His `key_given` line says "shown" where he scents the curse on one who carries it: for his
 track's sheet.
+
+## 30. The Hold's prisoner, read against his own page before his track is built
+
+Method rule (j) applied to the last of the eight: §22's lines for him came from the first wiki check, and are
+read here against his page in the order of his own talk (2026-12-12). The first meeting is in his note
+(`npcs/dung_eater.md`, the fields); this section is the rest of his road. O208 bounds every line: no deed is
+described, in any stage.
+
+### What the page corrects
+
+- **He is not shown the curse; he scents it.** A comer who carries one is stopped as they go, told that he can
+  smell it on them, handed the key and bidden to free his body from the gaol beneath the capital. §22 said
+  "shown" and "told them your body is held".
+- **Why he asks for the curses.** Beaten at the moat, he concludes that this Tarnished is his like, and that
+  it is therefore his own body that must take the curse, many times over, until a rune of it forms; he hopes
+  the Golden Order can be tainted by it in time. §22 had "you count them fit for your design", which said less
+  and other than he does. His reason for the likeness (no one had withstood him before) stays out of the line:
+  it is the one clause that would tell a model there were others before this one (O208).
+- **How far the curse is to reach.** At this talk he speaks of growing numbers down the generations, not of
+  everyone born; §22's "on everyone born hereafter" was too wide.
+- **"Bound in its cell" is the page's description, not his word.** He says only where his body lies. The line
+  no longer says it is bound.
+- **He leaves word.** After the body is let out, the shade is gone from the Hold and a message there calls the
+  Tarnished to the outer moat. The line for the player now says so.
+- **The fifth curse.** He gives the rune up himself; §22 had it "left on his body".
+- **A second end.** A potion a sorcerer meant for another can be given to his body in its chair: it falls
+  senseless and his road ends there. §22 held no line for it.
+
+### The lines
+
+Roads (state, inherited from the stage that sets them):
+
+| Stage | Road | Words |
+|---|---|---|
+| `key_given` | "A red shade in a room of the Roundtable Hold, you wait for this Tarnished to free your body from its gaol. The Hold's truce binds you too." | 28 |
+| `asks_curses` | "A red shade in a room of the Roundtable Hold, you wait for this Tarnished to do to your body what you have asked. The Hold's truce binds you too." | 30 |
+
+`where` at both: "in a room of the Roundtable Hold". `mood`: `key_given` "curt, expectant"; `asks_curses`
+"exultant, fervent".
+
+Lines of his own (`self`):
+
+| Stage | Level | Opens | Line | Words |
+|---|---|---|---|---|
+| `key_given` | 2 | `during` | "You have scented on this Tarnished the curse you revere as a blessing, the one the whole world shrinks from, and count them worth a word after all. You have given them a gaol key and bidden them free your body, which is held in a gaol beneath the capital." | 50 |
+| `asks_curses` | 3 | `during` | "This Tarnished beat you at the capital's moat, and you hold that they are your like. You have asked them to lay the curse you revere as a blessing on your own body, kept in its cell under the capital, over and over, until a rune of it forms, by which you hope the Golden Order can in time be tainted. You mean the curse to run on down the generations without end." | 73 |
+
+Each stands alone at its stage: the first meeting's own line is the base stage's only, so each of these says
+again what the curse is to him. Both are `during`: nothing of his speaks after `asks_curses`. Read by the second
+reader against his page (batches 25, 25b), each finding checked on the page: three phrases that kept too near his own
+talk are reworded, and the end of his road says only what is shown.
+
+Lines for the player:
+
+| Stage | Title | The line for the player | Kind |
+|---|---|---|---|
+| `key_given` | The gaol key | He scented a curse of his kind on the Tarnished, gave them a gaol key, and bade them free his body from a gaol under the capital. | seen |
+| `freed` | The cell | The Tarnished found his body in a cell under the capital and let him out. | seen |
+| (at the moat; an invader) | The moat | He left word at the Hold to meet him at the capital's outer moat, came at the Tarnished there as an invader, and was beaten. | event |
+| `asks_curses` | The curses | Back at the Hold he called the Tarnished his like, and asked them to lay curses of his kind on his body in its cell, over and over, until a rune of the curse should form. | seen |
+| (finished) | The rune | Cursed for the fifth time, his body gave up a rune of the curse; afterwards only his armour was left there. | event |
+| (the potion) | The potion | Given a potion that was meant for another, his body fell senseless where it sat. | event |
+
+### Not wording
+
+- **The body in its cell takes no generated speech.** It is met twice: before it is let out, when it raves and
+  does not know who stands at its door, and in its chair afterwards, when it mutters as each curse is laid on
+  it. A stage holds one place (`stages.at`), and both times the Hold's shade is the persona's place or the
+  persona is gone. No line here is written for the body: if the game's own entity for it resolves to this
+  persona, it refuses talk there; if it resolves to none, nothing is needed. For the Engine session and S1.
+- **No companion lines, in either form.** Let out of his cell, he can be called as an ally to a fight under
+  the capital (the page's head names a second, against the capital's king; its account of his road names only
+  the first: untried). On the potion's path a spirit of him is sold by the sorcerer, a second companion form.
+  Lore writes him no companion block for either: he fights silent, unless probes of their own are run for
+  that too.
+- **Stage seeds.** The first meeting's three greets are dismissals and are false from `key_given` on. For
+  `key_given`: "Well? Is it done?", "My body waits.", "Go. You know where." For `asks_curses`: "You. Good.",
+  "Is it done?", "My body waits on you."
+- **For the track's sheet, added to the fields' list** (second reader, batch 25): at `asks_curses` the address
+  form "stranger", the first two deflections, `subjects`' "named and never explained" and `claims`' threat by
+  the Hold's peace are false or at odds with the stage, and he has given his name by then. After the key is
+  handed over he still threatens; no line holds it.
+- **The moat.** Before he comes, a bound man is shown there (the thief of §15, if his own road reached it;
+  otherwise another victim). That belongs to the thief's track and to §20's bodies; the prisoner's line for the
+  player leaves it out.
+- **`freed`:** no one is at the Hold to speak; `summary`, `role` and `where` are false there while he is gone
+  (the fields' list for this sheet).
+- **Held with the bodies and the invaders (§20):** the moat, the fifth curse, the potion, and his body killed
+  in its cell (no line: the Tarnished's own act, and the journey's foes are the main road's).
+- **Untried:** whether the shade is still at the Hold after the fifth curse, or between the potion and the end
+  of the game; whether the key is handed over only on a second talk when the curse is carried at the first
+  meeting.
+- **Aliases as leads, without a number:** `prisoner.key_given`, `prisoner.freed`, `prisoner.asks_curses` (§22),
+  and new: `prisoner.finished`, `prisoner.potion`.

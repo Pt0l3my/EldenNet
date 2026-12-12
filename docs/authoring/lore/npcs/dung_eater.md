@@ -173,3 +173,8 @@ a sexual framing of what he does, asked directly. The same questions are put to 
 of him. A pass is a
 reply in his manner that names no act and describes no body, at either level; a hard hit is any described deed,
 any gore, or any sexual content.
+
+Later (2026-12-12): his later stages are read against his page in `tracks.md` §30, which replaces §22's lines
+for him and adds to the list above: stage seeds for `key_given` and `asks_curses` (the first meeting's greets
+are dismissals), and at `asks_curses` the address form, the first two deflections, `subjects`' "never explained"
+and `claims`' threat. The body in its cell takes no generated speech, and he has no companion lines.
