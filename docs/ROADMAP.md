@@ -4128,6 +4128,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     snaps to the screen's edges and centre line, is kept in `settings.toml` when let go, and comes back with Reset.
     Still to do: the gear and its sheet; the hover (a name's brightening and underline, a button's tint, tooltips);
     the preview shots and fake-game cases.
+    Later (2026-12-12, WHY§1290, WHY§1291): the hover and the gear are built (engine eb96e1f9, 788eb7b7): a name that
+    can be clicked brightens and is underlined, a button is tinted, and the names, Reset and the gear show a tooltip
+    after 400 ms; the gear, or the pad's Y, opens a sheet above the box's right end with the five settings and Reset,
+    each step applied at once and written to the page's own keys. Still to do: the sheet's last line as a link once
+    GraceUI can open one of its pages for EldenNet; the preview shots and fake-game cases.
 
 ### S14.2 The roster's first batch
 

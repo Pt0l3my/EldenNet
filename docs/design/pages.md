@@ -234,6 +234,10 @@ top, bottom), the edge or centre line it is attached to. The DLL writes them whe
 with `chat.width` and `chat.rows` when a corner was dragged; no page shows them. "Reset place and size" and the box's
 Reset put them back (centred, on the bottom edge) with the width and rows.
 
+*2026-12-12, built (part 3d, WHY§1291):* the gear's sheet in the box is a set of shortcuts to these keys, never a second
+home: each step writes `chat.width`, `chat.rows`, `chat.text_size`, `chat.opacity` or `chat.times` as this page does,
+and its Reset writes the place's four keys with the width and rows. Its last line names this page.
+
 **A row per slot** (O88, whose "Settings › AI" is the AI page's Models). AI › Models shows one row for each job slot,
 with its provider, model and fallback: Conversation (`dialogue`), Quick lines (`bark_live`), Prepared lines
 (`bark_pool`), Memory (`memory`), Profile drafts (`draft`), Decisions (`decisions`) and Self-test (`selftest`). A slot

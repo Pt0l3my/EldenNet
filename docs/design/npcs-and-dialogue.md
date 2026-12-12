@@ -1662,6 +1662,12 @@ there; a press elsewhere on its ground moves it; it snaps to the screen's edges 
 kept where it is let go, as its centre's fractions and the edges it is attached to. Reset, a 32 px button before the
 gear's place, shows while it is away. The gear and the hover come next.
 
+*2026-12-12, as built (WHY§1290, WHY§1291):* a name that can be clicked brightens and is underlined under the pointer, a
+button is tinted, and the names, Reset and the gear show a tooltip after 400 ms. The gear, or the pad's Y, opens a sheet
+above the box's right end (below it when there is no room): the five settings as steppers and buttons, and Reset; the
+D-pad or the arrows walk and step it, A or Enter toggles or resets, and Esc, B, Y, the gear or a press outside closes it,
+the box staying open. Each step applies at once.
+
 ### 5.2 Target order with arming (DESIGN §8.1)
 
 0. **A persona whose line addressed to the Tarnished showed ≤ 10 s ago** → answer it (the conversation opens with `opened_by = Npc`, §5.9).

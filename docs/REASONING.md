@@ -1312,6 +1312,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1287 | 2026-12-12 | The chat box's overlay cases build only in the Windows trees, so a Linux run of the overlay tests says nothing of them | METHOD | `#tests` `#chat` |
 | 1288 | 2026-12-12 | The chat box's pointer as built: a click is a press and its release on the same thing, and the choices proposal 0012 left open | DECIDED | `#chat` `#ui` `#graceui` |
 | 1289 | 2026-12-12 | The chat box moved, resized and reset as built: its place as GraceUI's bottom offsets, the edges it snaps to, and a corner before anything else | DECIDED | `#chat` `#ui` `#graceui` |
+| 1290 | 2026-12-12 | The chat box's hover as built: what brightens, what is tinted, and when a tooltip shows | DECIDED | `#chat` `#ui` `#graceui` |
+| 1291 | 2026-12-12 | The chat box's gear and sheet as built: its place, its rows, the pad's Y, and what closes it | DECIDED | `#chat` `#ui` `#graceui` |
 
 ## Entries
 
@@ -18245,3 +18247,54 @@ en-gal src/layout.cpp
 - Pointer positions come in the panel's own pixels, so a drag is reckoned on the screen from the press: the panel's
   place as last given plus the event's. An event that GraceUI placed before the panel moved can put the box one move
   off for one frame; the next move puts it right, since each is reckoned from the press.
+
+### 1290. The chat box's hover as built: what brightens, what is tinted, and when a tooltip shows
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#graceui` · refs: O218 (a); proposal 0012 §3.3, §3.8; GraceUI DESIGN §3.6 (tooltips); WHY§1288; WHY§1289
+
+- The box keeps what the pointer is over: whether it is over the box, the corner under it (first), and otherwise the
+  clickable thing under it by its kind and index, from the hits last drawn. Each change draws the box again (at most
+  every 100 ms, as any change); a move within the same thing draws nothing.
+- A name that can be clicked (a row's speaker or listener who hears the player now, a name at the foot) and "+N more"
+  brighten to #E6CF94 under the pointer and are underlined: a hairline at 86% of the line's height, the name's width.
+- A button under it takes a gold tint over its rectangle: the hints, "Latest ▾", Reset, the gear and a row of the `@`
+  list. GraceUI's own `tint.hover` is gold at 5% over its grounds; over the box's dark, translucent ground that hardly
+  shows, so the box uses 12%.
+- Tooltips, as GraceUI draws its own (its DESIGN §3.6): `ground.4` #2F2A21, an `edge` #7E7460 border, Noto Sans at
+  ui.sm's 13.5 px (scaled with the text size), one soft shadow; after 400 ms on the same thing. The names have one
+  ("Reply to <the name as the box shows it>"), Reset ("Reset Chatbox position to default") and the gear ("Chat box
+  settings"), each naming what a click does, as the proposal asks; the hints and "Latest ▾" say it in their own words.
+  The tooltip stands above where the pointer was when it came, centred on it, inside the panel, and below it when
+  there is no room above.
+- A press puts the tooltip away, and it does not come back until the pointer is over another thing. The pointer
+  leaving the box, Ctrl and the holder's end take the hover away with the corners' marks.
+- The 400 ms are reckoned on the box's own clock at each show (the DLL's tick), so the tooltip shows at the first show
+  after them, within a tick and the box's 100 ms pacing.
+
+### 1291. The chat box's gear and sheet as built: its place, its rows, the pad's Y, and what closes it
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#graceui` · refs: O218 (a), (f); proposal 0012 §3.6, §3.7, §3.9; PAGES §4.5 (Settings › Interface › Chat box); GraceUI D41, D350; WHY§1283; WHY§1289; WHY§1290
+
+- The gear is a 32 px button with a 1 px gold edge at the input row's right end, home or away; Reset stands before it
+  while the box is away. Its mark is a disc with eight teeth and a hole, of rectangles, diamonds and two round
+  rectangles. The talk key's pointer starts on it (§3.7).
+- The sheet is a fourth panel of the box's set, made at its first opening (a session that never opens it makes none),
+  on the panel layer, bottom-anchored and without `TAKES_INPUT`: the box's holder keeps the input, and its pointer
+  events, which GraceUI reports outside the box's panel too, are mapped onto the sheet by the two panels' places on
+  the screen. It stands above the box's right end, 6 px clear, 300 px wide at Medium (scaled with the text size),
+  below the box when there is no room above, and is moved in place (D350) whenever the box moves or changes size.
+- Its rows: Width (1% a step, 20 to 70), History rows (1 a step, 2 to 16), Text size (Small, Medium, Large) and Ground
+  opacity (5% a step, 60 to 95) as steppers whose − or + dims at its bound; Times as an On or Off button; Place and
+  size as Reset. Then a hairline and "Kept in Settings › Interface › Chat box": plain words until GraceUI can open
+  one of its pages for a consumer (asked of the GraceUI session as an `open-page` slot), a link after.
+- Each step applies at once and goes to the DLL as a drag's place does: the DLL writes the same `chat.*` keys as the
+  page (width, rows, text size, opacity, times, and the place's four), so the page stays their one home (GraceUI's
+  D41) and `settings.toml` is written once quiet (D14). Until the DLL has taken a step, the settings it gives back
+  each tick do not undo it.
+- Keys and pad: the pad's Y opens it (A, B, the D-pad, LB and RB are the box's own; X stays free); the D-pad or the
+  arrows walk the rows, round, and step the focused one; A, Enter or Space toggle Times or reset. A step on Reset does
+  nothing, so a walk never resets. The focus ring shows once a key or the pad has moved it. While the sheet is open it
+  takes every key, character and pad button, so nothing reaches the line or the history behind it.
+- It closes on Esc, B or Y (the sheet alone: the next Esc closes the box), the gear again, a press anywhere outside it
+  (which does nothing else: no drag starts, no click lands), the holder's end and the box's closing. A press and its
+  release on the same button act, as in the box.
