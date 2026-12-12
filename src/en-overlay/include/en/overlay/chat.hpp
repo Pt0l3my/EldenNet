@@ -166,6 +166,8 @@ class Surfaces {
     std::uint64_t swallowed = 0;
   };
   [[nodiscard]] const Counts& counts() const noexcept { return counts_; }
+  // The box's history as the player scrolled it (proposal 0012 §3.4), for the tests.
+  [[nodiscard]] const surfaces::HistoryView& history() const noexcept { return history_; }
   // The own-initiative lines' counts, and what each line came to at its first frame since the last take (no text).
   [[nodiscard]] const barks::Stage::Counts& bark_counts() const noexcept { return stage_.counts(); }
   [[nodiscard]] std::vector<barks::ShownNote> take_bark_notes();
@@ -207,6 +209,7 @@ class Surfaces {
   std::uint32_t ui_face_ = 0;
   std::uint32_t italic_face_ = 0;  // 0: none, and the Tarnished's lines are drawn upright in the text's face
   std::uint32_t name_face_ = 0;    // 0: none (the serif's type), and the name line is the text's
+  std::uint32_t label_face_ = 0;   // the box's names (proposal 0012 §3.2); 0: the ui's
   surfaces::Faces faces_;
   surfaces::Type type_ = surfaces::Type::Serif;
   bool plain_cap_ = false;
@@ -243,6 +246,10 @@ class Surfaces {
   std::optional<proto::ChatBox> last_box_;
   std::uint32_t box_edits_ = 0;
   float scroll_ = 0;
+  float page_asked_y_ = -1.0f;  // the lower third's place last asked of GraceUI (proposal 0012 §3.1)
+  surfaces::HistoryView history_;  // the box's history as the player scrolled it (proposal 0012 §3.4)
+  std::uint64_t history_moves_ = 0;  // each scroll: the box is drawn again
+  std::uint64_t history_drawn_ = 0;
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

@@ -56,6 +56,30 @@ inline constexpr float kHeaderPx = 18.0f;   // the box's header
 inline constexpr float kHistoryPx = 20.0f;  // the box's history strip
 inline constexpr float kInputPx = 24.0f;    // the box's input
 inline constexpr float kHintPx = 18.0f;     // the hint
+// The box (proposal 0012 §3.1, §3.2), at 1080 lines and scale 1.0: 0.46 W wide, its height following its rows.
+inline constexpr float kBoxWidth = 0.46f;
+inline constexpr std::size_t kBoxRows = 6;  // the history's rows at first (2 to 16 with the box's settings, §3.6)
+inline constexpr float kRowPx = 28.0f;      // a history row
+inline constexpr float kTimeColPx = 52.0f;  // a row's time column
+inline constexpr float kTimePx = 14.0f;     // its time, Noto Sans
+inline constexpr float kLabelPx = 17.0f;    // its names, Noto Sans SemiBold
+inline constexpr float kHintsRowPx = 22.0f;
+inline constexpr float kInputRowPx = 42.0f;
+inline constexpr float kNamesRowPx = 24.0f;
+inline constexpr float kFootPx = 15.0f;     // the names in hearing
+inline constexpr float kSessionPx = 13.0f;  // "THIS SESSION"
+inline constexpr float kBoxHintPx = 14.0f;  // the hints row
+// 10, the rows, 6, the hints, 6, the input, 6, the names, 10: 294 px with the first 6 rows.
+[[nodiscard]] constexpr float box_height(std::size_t rows) noexcept {
+  return 10.0f + static_cast<float>(rows) * kRowPx + 6.0f + kHintsRowPx + 6.0f + kInputRowPx + 6.0f + kNamesRowPx +
+         10.0f;
+}
+inline constexpr std::uint32_t kMuted = rgba(0xAD, 0xA7, 0x99, 0xFF);     // times, notes, the placeholder, hints
+inline constexpr std::uint32_t kYouName = rgba(0x9D, 0xB4, 0xC7, 0xFF);   // "You"
+inline constexpr std::uint32_t kYouWords = rgba(0xB4, 0xAE, 0x9F, 0xFF);  // the Tarnished's words, in italic
+inline constexpr std::uint32_t kBoxShade = rgba(0x0B, 0x0A, 0x08, 0xFF);  // the ground's colour, its alpha by place
+inline constexpr std::uint32_t kBoxRule = rgba(0xC8, 0xB2, 0x7A, 0x59);   // the edge and the hairlines, α 0.35
+inline constexpr std::uint32_t kThumb = rgba(0xC8, 0xB2, 0x7A, 0x8C);     // α 0.55
 inline constexpr float kNameTracking = 0.08f;
 // The corners' radii, GraceUI's own (its tokens/grace.toml, [radius]), so that EldenNet's panels and GraceUI's menu
 // round alike: a card's for the box (NPC §10.1's 4 px), a control's for the hint's key box. Scaled with the content.
@@ -87,6 +111,10 @@ struct Display {
 [[nodiscard]] GraceUiPanelDesc page_panel(const Display& d) noexcept;  // the lower third, hud layer, bottom centre
 [[nodiscard]] GraceUiPanelDesc box_panel(const Display& d) noexcept;   // the chat box, panel layer, takes input
 [[nodiscard]] GraceUiPanelDesc hint_panel(const Display& d) noexcept;  // the hint and its marker, hud layer
+// The lower third clear of the box (proposal 0012 §3.1): where it is unless the box would cover it, then 16 px above
+// the box, or 16 px below it where there is no room above. Both centred on the bottom edge; any other anchor, as given.
+[[nodiscard]] GraceUiPanelDesc page_clear_of(const Display& d, GraceUiPanelDesc page,
+                                             const GraceUiPanelDesc& box) noexcept;
 
 // ---- Faces: a glyph table, read-only (GraceUI's, valid while its generation is current) ----
 
@@ -114,9 +142,11 @@ struct Faces {
   Face ui;
   Face italic;
   Face name;
+  Face label;  // the box's names (proposal 0012 §3.2): Noto Sans SemiBold
   [[nodiscard]] bool usable() const noexcept { return text.usable() && ui.usable(); }
   [[nodiscard]] const Face& tarnished() const noexcept { return italic.usable() ? italic : text; }
   [[nodiscard]] const Face& name_line() const noexcept { return name.usable() ? name : text; }
+  [[nodiscard]] const Face& names() const noexcept { return label.usable() ? label : ui; }
 };
 
 // ---- The type: GraceUI's serif faces, or its Plain text (O134; GraceUI D267, D268) ----
@@ -131,7 +161,7 @@ enum class Type : std::uint8_t { Serif, Plain };
 
 // A face EldenNet registers: its role, its font file in GraceUI's folder, and the size it is baked at (at 1080 lines
 // and the default Menu size; GRACEUI_FACE_SCALED scales it with the display). EldenNet ships no font file.
-enum class Role : std::uint8_t { Text, Ui, Italic, Name };
+enum class Role : std::uint8_t { Text, Ui, Italic, Name, Label };
 struct FaceFile {
   Role role;
   std::string_view file;  // relative to GraceUI's folder, as GraceUI names it (eldennet-changes §33, §69, §94)
@@ -140,6 +170,7 @@ struct FaceFile {
 inline constexpr float kTextFacePx = 30.0f;  // the text's, the page's size (the history's and the input's scale down)
 inline constexpr float kUiFacePx = 18.0f;    // the ui's: the box's header and the hint
 inline constexpr float kNameFacePx = 20.0f;  // Plain text's name line, at its own size
+inline constexpr float kLabelFacePx = 17.0f;  // the box's names, SemiBold (proposal 0012 §3.2)
 // A type's faces, in their order of registration. The serif: EB Garamond Regular for the text, Noto Sans Regular for
 // the ui, EB Garamond Italic for the Tarnished's lines. Plain text, as GraceUI's menu takes it (D267: SemiBold for
 // its display and title roles, Regular for prose): Noto Sans Regular for the text and the ui, and Noto Sans SemiBold
@@ -168,6 +199,10 @@ inline constexpr float kNameFacePx = 20.0f;  // Plain text's name line, at its o
 // must be. What does not fit the last line is cut, ending in "…".
 [[nodiscard]] std::vector<std::u32string> wrap(const Face& face, float px, std::u32string_view text, float width,
                                                std::size_t max_lines);
+// The same with the first line `first_width` wide and the others `width` (the box's rows, proposal 0012 §3.2: a
+// wrapped line continues under the name).
+[[nodiscard]] std::vector<std::u32string> wrap_rows(const Face& face, float px, std::u32string_view text,
+                                                    float first_width, float width, std::size_t max_lines);
 
 // ---- Draw lists in GraceUI's form (D76) ----
 
@@ -192,6 +227,8 @@ class Painter {
   // The clip rectangle for what follows (in the panel's pixels, within it); clip_all() for the whole panel.
   void clip(float x0, float y0, float x1, float y1);
   void clip_all();
+  // A rectangle shaded from `top` at its top edge to `bottom` at its bottom edge, on the white texel.
+  void vgradient(float x0, float y0, float x1, float y1, std::uint32_t top, std::uint32_t bottom);
 
   [[nodiscard]] GraceUiDrawList view() const noexcept;
   [[nodiscard]] bool empty() const noexcept { return commands_.empty(); }
@@ -247,12 +284,27 @@ struct Caret {
   float y = 0;
   float height = 0;
 };
-// The box: its ground and edge, the header ("Speak to …", "— heard by: …" when others listen, NPC §5.1, O97), the
-// history strip's newest lines (a waiting line greyed, "(waiting)"), a strip page if the page is the strip's, and the
-// input with its selection and caret, scrolled so the caret shows (`scroll` is the box's, kept between frames). Answers
-// the caret's rectangle, for the IME (set_caret). With the view Strip, the strip alone: no input, no caret.
+// The box's history as the player scrolls it (proposal 0012 §3.4), kept between frames: how many rows back from the
+// latest, and the rows it held and showed at the last paint (a new row keeps a view scrolled back still; a page is the
+// rows shown less one).
+struct HistoryView {
+  std::size_t back = 0;
+  std::size_t total = 0;
+  std::size_t shown = kBoxRows;
+  // PgUp and PgDn by a page, the pad's D-pad by a row (positive: earlier), End to the latest.
+  void by(long rows) noexcept;
+  void page(int dir) noexcept { by(dir * static_cast<long>(shown > 1 ? shown - 1 : 1)); }
+  void latest() noexcept { back = 0; }
+};
+// The box (proposal 0012 §3.1 to §3.4): its ground, the history's rows (each its time on the game's clock, "Speaker ›
+// Listener" and the words, wrapped under the name; a waiting line greyed, "(waiting)"; the earlier sessions' lines
+// above a "This session" hairline; the top faded and a thumb while older rows lie above; "Latest ▾" while scrolled
+// back), a strip page if the page is the strip's, the hints row, the input with its placeholder ("Speak to …", or "No
+// one hears you"), selection and caret, scrolled so the caret shows (`scroll` is the box's, kept between frames), and
+// the names in hearing at its foot, the partner first ("+N more" past the row's room). Answers the caret's rectangle,
+// for the IME (set_caret). With the view Strip, the history's rows alone: no hints, input, caret or names.
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatBox& box, const EditView& edit,
-                const proto::PageView* strip_page, float strip_alpha, float& scroll);
+                const proto::PageView* strip_page, float strip_alpha, float& scroll, HistoryView& view);
 
 // The hint, "[B] Speak — Kalé", "[B] Answer — Kalé" or "Speak to Kalé next", its key boxed (`key`, the words GraceUI's
 // describe_hotkey gives; empty, no key), under the marker's diamond.
@@ -325,9 +377,13 @@ class InputMap {
     Escape,  // Esc, or the pad's B
     Skip,    // Tab: the page up ends its hold
     Ended,   // the holder ended: `reason`, or none when the box released it itself
+    Scroll,  // the history (proposal 0012 §3.4): `scroll`
+    End,     // End: the latest line while the history is scrolled back, else the editor's
   };
+  enum class Scroll : std::uint8_t { PageUp, PageDown, RowUp, RowDown };
   struct Mapped {
     Action action = Action::None;
+    Scroll scroll = Scroll::PageUp;  // Scroll: which way
     std::optional<proto::CloseReason> reason;  // Ended: why; none for GraceUI's `released` (the box's own release)
     bool swallowed = false;                    // the opening key's character, dropped
   };

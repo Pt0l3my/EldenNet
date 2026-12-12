@@ -163,15 +163,50 @@ TEST_CASE("surfaces: the panels sit where NPC §10.1 puts them, within the displ
   const GraceUiPanelDesc box = box_panel(kHd);
   CHECK(box.layer == GRACEUI_LAYER_PANEL);
   CHECK((box.flags & GRACEUI_PANEL_TAKES_INPUT) != 0);
-  CHECK(box.width == doctest::Approx(768));  // 0.40 W
-  CHECK(box.y + box.height == doctest::Approx(0.18f * 1080).epsilon(0.01));  // top 0.82 H, bottom 0.97 H
+  // Proposal 0012 §3.1: 0.46 W, centred, attached to the bottom edge; 6 rows of 28 px, the hints, the input and the
+  // names: 10 + 168 + 6 + 22 + 6 + 42 + 6 + 24 + 10.
+  CHECK(box.anchor == GRACEUI_ANCHOR_BOTTOM);
+  CHECK(box.width == doctest::Approx(883));
+  CHECK(box.y == 0);
+  CHECK(box_height(6) == doctest::Approx(294));
+  CHECK(box.height == doctest::Approx(294));
   const GraceUiPanelDesc hint = hint_panel(kHd);
   CHECK(hint.anchor == GRACEUI_ANCHOR_TOP);
   CHECK(hint.y + 26.0f == doctest::Approx(0.68f * 1080).epsilon(0.002));
   // At 4K and a larger Menu size, the same fractions, the heights by the content scale.
   const Display uhd{3840, 2160, 2.4f, 2.4f};
-  CHECK(box_panel(uhd).width == doctest::Approx(1536));
+  CHECK(box_panel(uhd).width == doctest::Approx(1766));
+  CHECK(box_panel(uhd).height == doctest::Approx(706));  // 294 × 2.4, rounded up
   CHECK(page_panel(uhd).height > page_panel(kHd).height * 2.3f);
+}
+
+TEST_CASE("surfaces: the lower third clear of the box: 16 px above it, or below it with no room above") {
+  // Proposal 0012 §3.1.
+  const GraceUiPanelDesc page = page_panel(kHd);
+  const GraceUiPanelDesc box = box_panel(kHd);
+  const GraceUiPanelDesc up = page_clear_of(kHd, page, box);
+  CHECK(up.y == doctest::Approx(294 + 16));
+  CHECK(up.width == page.width);
+  CHECK(up.height == page.height);
+  CHECK(up.anchor == page.anchor);
+  CHECK(up.layer == page.layer);
+  // At 4K and a larger Menu size, the gap by the content scale (16 × 2.4, rounded).
+  const Display uhd{3840, 2160, 2.4f, 2.4f};
+  CHECK(page_clear_of(uhd, page_panel(uhd), box_panel(uhd)).y == doctest::Approx(706 + 38));
+  // Clear of it already: where it was.
+  GraceUiPanelDesc low = box;
+  low.height = 100;
+  CHECK(page_clear_of(kHd, page, low).y == page.y);
+  // No room above it (a box near the top, as moving it will allow): 16 px below it.
+  GraceUiPanelDesc high = box;
+  high.y = 1080 - 294 - 10;
+  GraceUiPanelDesc over = page;
+  over.y = 800;
+  CHECK(page_clear_of(kHd, over, high).y == doctest::Approx(high.y - 16 - page.height));
+  // Another anchor: as given.
+  GraceUiPanelDesc top = box;
+  top.anchor = GRACEUI_ANCHOR_TOP;
+  CHECK(page_clear_of(kHd, page, top).y == page.y);
 }
 
 TEST_CASE("surfaces: text, decoded, upper-cased and wrapped") {
@@ -289,16 +324,21 @@ TEST_CASE("surfaces: each type's faces: the serif's files, or Plain text's Noto 
     }
     return out;
   };
-  // Roles: 0 the text, 1 the ui, 2 the italic, 3 the name line.
+  // Roles: 0 the text, 1 the ui, 2 the italic, 3 the name line, 4 the box's names (proposal 0012 §3.2, in both types).
   CHECK(listed(Type::Serif) == std::vector<std::string>{"0 fonts\\EBGaramond-Regular.ttf 30",
                                                         "1 fonts\\NotoSans-Regular.ttf 18",
-                                                        "2 fonts\\EBGaramond-Italic.ttf 30"});
+                                                        "2 fonts\\EBGaramond-Italic.ttf 30",
+                                                        "4 fonts\\NotoSans-SemiBold.ttf 17"});
   CHECK(listed(Type::Plain) == std::vector<std::string>{"0 fonts\\NotoSans-Regular.ttf 30",
                                                         "1 fonts\\NotoSans-Regular.ttf 18",
-                                                        "3 fonts\\NotoSans-SemiBold.ttf 20"});
-  // Neither carries the other's faces (O134: nobody bakes both sets), and each stays within EldenNet's eight (D139).
+                                                        "3 fonts\\NotoSans-SemiBold.ttf 20",
+                                                        "4 fonts\\NotoSans-SemiBold.ttf 17"});
+  // Neither carries the other's faces (O134: nobody bakes both sets): the serif's one SemiBold is the box's names', in
+  // both types; and each stays within EldenNet's eight (D139).
   for (const FaceFile& f : faces_of(Type::Plain)) CHECK(f.file.find("Garamond") == std::string_view::npos);
-  for (const FaceFile& f : faces_of(Type::Serif)) CHECK(f.file.find("SemiBold") == std::string_view::npos);
+  for (const FaceFile& f : faces_of(Type::Serif)) {
+    CHECK((f.file.find("SemiBold") == std::string_view::npos || f.role == Role::Label));
+  }
   CHECK(faces_of(Type::Serif).size() <= GRACEUI_FACES_ELDENNET);
   CHECK(faces_of(Type::Plain).size() <= GRACEUI_FACES_ELDENNET);
   CHECK(face_name("fonts\\NotoSans-SemiBold.ttf") == "NotoSans-SemiBold");
@@ -306,7 +346,7 @@ TEST_CASE("surfaces: each type's faces: the serif's files, or Plain text's Noto 
   CHECK(face_name("fonts/NotoSans-Regular") == "NotoSans-Regular");
 }
 
-TEST_CASE("surfaces: the box: header, history, input, selection and the caret, scrolled to show it") {
+TEST_CASE("surfaces: the box: history, input, selection and the caret, scrolled to show it") {
   const FakeFace ff;
   const Faces faces = ff.faces();
   const GraceUiPanelDesc panel = box_panel(kHd);
@@ -322,9 +362,10 @@ TEST_CASE("surfaces: the box: header, history, input, selection and the caret, s
   const std::string text = "Where does it go";
   EditView edit{text, text.size(), 6, 10};
   float scroll = 0;
+  HistoryView view;
   Painter p;
   p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  const Caret caret = paint_box(p, faces, kHd, box, edit, nullptr, 0, scroll);
+  const Caret caret = paint_box(p, faces, kHd, box, edit, nullptr, 0, scroll, view);
   std::string why;
   CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
   CHECK(scroll == 0);  // the line fits
@@ -344,7 +385,7 @@ TEST_CASE("surfaces: the box: header, history, input, selection and the caret, s
   EditView end{longer, longer.size(), longer.size(), longer.size()};
   Painter q;
   q.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  const Caret far = paint_box(q, faces, kHd, box, end, nullptr, 0, scroll);
+  const Caret far = paint_box(q, faces, kHd, box, end, nullptr, 0, scroll, view);
   CHECK(scroll > 0);
   CHECK(far.x <= panel.width - 10);
   CHECK(far.x >= 10);
@@ -352,7 +393,7 @@ TEST_CASE("surfaces: the box: header, history, input, selection and the caret, s
   EditView home{longer, 0, 0, 0};
   Painter r;
   r.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  const Caret back = paint_box(r, faces, kHd, box, home, nullptr, 0, scroll);
+  const Caret back = paint_box(r, faces, kHd, box, home, nullptr, 0, scroll, view);
   CHECK(scroll == 0);
   CHECK(back.x == doctest::Approx(16));
   // The strip alone (subtitles off, the box hidden by danger): no input, no caret; a strip page joins its lines.
@@ -361,17 +402,243 @@ TEST_CASE("surfaces: the box: header, history, input, selection and the caret, s
   strip.surface = proto::Surface::HistoryStrip;
   Painter st;
   st.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  const Caret none = paint_box(st, faces, kHd, box, edit, &strip, 1.0f, scroll);
+  const Caret none = paint_box(st, faces, kHd, box, edit, &strip, 1.0f, scroll, view);
   CHECK(none.height == 0);
   CHECK_MESSAGE(valid(st, panel.width, panel.height, why), why);
-  // Every history line is far more than the strip holds: still within GraceUI's bounds.
+  // The playthrough's 200 lines, each far longer than a row: still within GraceUI's bounds, at every scale, scrolled
+  // to the latest or to the earliest.
   box.view = proto::BoxView::Open;
-  box.history.assign(40, proto::HistoryLine{proto::HistoryLine::Who::Npc, "Lantern-Keeper", std::string(230, 'w'),
-                                            false});
-  Painter big;
-  big.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(big, faces, kHd, box, edit, nullptr, 0, scroll);
-  CHECK_MESSAGE(valid(big, panel.width, panel.height, why), why);
+  box.history.assign(200, proto::HistoryLine{proto::HistoryLine::Who::Npc, "Lantern-Keeper", std::string(230, 'w'),
+                                             false});
+  for (const Display& d : {kHd, Display{3840, 2160, 2.4f, 2.4f}, Display{1280, 720, 0.6f, 0.6f}}) {
+    const GraceUiPanelDesc bp = box_panel(d);
+    for (const long rows : {0L, 100000L}) {
+      HistoryView v;
+      Painter big;
+      big.reset(bp.width, bp.height, kWhite, 0.5f, 0.5f);
+      (void)paint_box(big, faces, d, box, edit, nullptr, 0, scroll, v);
+      v.by(rows);
+      big.reset(bp.width, bp.height, kWhite, 0.5f, 0.5f);
+      (void)paint_box(big, faces, d, box, edit, nullptr, 0, scroll, v);
+      CHECK_MESSAGE(valid(big, bp.width, bp.height, why), why);
+      CHECK(v.back == (rows == 0 ? 0 : v.total - v.shown));
+      CHECK(v.total > 200);  // each line wrapped to rows of its own
+    }
+  }
+}
+
+namespace {
+
+// The quads drawn from a face, told by its place on the atlas: two of a quad's four vertices carry its u0.
+std::size_t quads_of(const Painter& p, float u0) {
+  std::size_t n = 0;
+  for (const GraceUiDrawVert& v : p.vertices()) n += std::abs(v.u - u0) < 1e-6f ? 1 : 0;
+  return n / 2;
+}
+
+// Four faces each on its own place: the text's words (u 0.1), the Tarnished's italic (0.35), the names' SemiBold
+// (0.6) and the ui's times, arrows, hints and notes (0.83); each quad spans 0.2 of u, so no two share a u.
+struct FourFaces {
+  FakeFace text, italic{true, 1, 0.35f}, label{true, 1, 0.6f}, ui{true, 1, 0.83f};
+  Faces faces() const {
+    Faces f;
+    f.text = Face::of(text.table);
+    f.italic = Face::of(italic.table);
+    f.label = Face::of(label.table);
+    f.ui = Face::of(ui.table);
+    return f;
+  }
+};
+
+proto::HistoryLine said(proto::HistoryLine::Who who, std::string speaker, std::string text) {
+  return proto::HistoryLine{who, std::move(speaker), std::move(text), false};
+}
+
+}  // namespace
+
+TEST_CASE("surfaces: the box's rows: the time, the speaker and listener in SemiBold, the words; the session's rule") {
+  // Proposal 0012 §3.2. The strip view alone, so only the rows draw glyphs.
+  using Who = proto::HistoryLine::Who;
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  const GraceUiPanelDesc panel = box_panel(kHd);
+  proto::ChatBox box;
+  box.view = proto::BoxView::Strip;
+  proto::HistoryLine you = said(Who::Tarnished, "", "Good evening.");
+  you.to = Who::Npc;
+  you.listener = "Lantern-Keeper";
+  you.time = proto::Clock{18, 5};
+  proto::HistoryLine npc = said(Who::Npc, "Lantern-Keeper", "Hm.");
+  npc.to = Who::Tarnished;
+  npc.time = proto::Clock{18, 6};
+  box.history = {you, npc};
+  float scroll = 0;
+  HistoryView view;
+  Painter p;
+  p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  (void)paint_box(p, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  std::string why;
+  CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
+  // "18:05" and "18:06" and the two arrows (the fake face lacks "›": its U+FFFD) in the ui's face; "You", the
+  // listener, the speaker and "You" again in SemiBold; the words in the text's and the italic.
+  CHECK(quads_of(p, 0.83f) == 5 + 5 + 2);
+  CHECK(quads_of(p, 0.6f) == std::string("YouLantern-KeeperLantern-KeeperYou").size());
+  CHECK(quads_of(p, 0.35f) == std::string("Goodevening.").size());
+  CHECK(quads_of(p, 0.1f) == std::string("Hm.").size());
+  CHECK(view.total == 2);
+  CHECK(view.back == 0);
+  // A line with no time (one from before the game's clock was read) leaves its column empty; a line with no listener
+  // has no arrow.
+  box.history = {said(Who::Npc, "Lantern-Keeper", "Hm.")};
+  Painter bare;
+  bare.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  (void)paint_box(bare, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  CHECK(quads_of(bare, 0.83f) == 0);
+  CHECK(quads_of(bare, 0.6f) == std::string("Lantern-Keeper").size());
+  // Earlier sessions' lines, then this session's: the "THIS SESSION" rule between them, a row of its own; with only
+  // earlier lines, the rule closes them.
+  proto::HistoryLine before = said(Who::Npc, "Lantern-Keeper", "Hm.");
+  before.earlier = true;
+  box.history = {before, said(Who::Npc, "Lantern-Keeper", "Again.")};
+  Painter ruled;
+  ruled.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  (void)paint_box(ruled, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  CHECK(quads_of(ruled, 0.83f) == std::string("THISSESSION").size());
+  CHECK(view.total == 3);
+  box.history = {before};
+  Painter closing;
+  closing.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  (void)paint_box(closing, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  CHECK(view.total == 2);
+  box.history = {said(Who::Npc, "Lantern-Keeper", "Again.")};
+  Painter none;
+  none.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  (void)paint_box(none, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  CHECK(view.total == 1);  // this session alone: no rule
+  // A line wraps under its names, within the words' column.
+  box.history = {said(Who::Npc, "Lantern-Keeper", std::string(150, 'w'))};
+  Painter wrapped;
+  wrapped.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  (void)paint_box(wrapped, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  CHECK(view.total > 1);
+  CHECK(quads_of(wrapped, 0.1f) == 150);
+}
+
+TEST_CASE("surfaces: the box's scrolling: by a page, held where it is as lines come, back to the latest") {
+  // Proposal 0012 §3.4. Twenty one-row lines, the newest six "n", the older "ooo": the words drawn tell the rows shown.
+  using Who = proto::HistoryLine::Who;
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  const GraceUiPanelDesc panel = box_panel(kHd);
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  box.partner = "A";
+  box.heard_by = {"A"};
+  for (int i = 0; i < 14; ++i) box.history.push_back(said(Who::Npc, "A", "ooo"));
+  for (int i = 0; i < 6; ++i) box.history.push_back(said(Who::Npc, "A", "n"));
+  float scroll = 0;
+  HistoryView view;
+  const auto paint = [&](Painter& p) {
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    (void)paint_box(p, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  };
+  Painter latest;
+  paint(latest);
+  CHECK(view.total == 20);
+  CHECK(view.shown == 6);
+  CHECK(view.back == 0);
+  CHECK(quads_of(latest, 0.1f) == 6);  // the newest six
+  // A page back: the rows shown less one, so one row stays in sight.
+  view.page(1);
+  CHECK(view.back == 5);
+  Painter earlier;
+  paint(earlier);
+  CHECK(quads_of(earlier, 0.1f) == 5 * 3 + 1);
+  // "Latest ▾" while scrolled back, in the ui's face (the fake lacks "▾": its U+FFFD).
+  CHECK(quads_of(earlier, 0.83f) == quads_of(latest, 0.83f) + std::string("Latest").size() + 1);
+  std::string why;
+  CHECK_MESSAGE(valid(earlier, panel.width, panel.height, why), why);
+  // Lines that come while scrolled back leave the view where it is.
+  box.history.push_back(said(Who::Npc, "A", "n"));
+  box.history.push_back(said(Who::Npc, "A", "n"));
+  Painter held;
+  paint(held);
+  CHECK(view.back == 7);
+  CHECK(quads_of(held, 0.1f) == 5 * 3 + 1);
+  // As far back as it goes, and no further; a row at a time; then the latest again.
+  view.by(1000);
+  CHECK(view.back == 16);
+  view.by(-1);
+  CHECK(view.back == 15);
+  view.page(-1);
+  CHECK(view.back == 10);
+  view.latest();
+  Painter again;
+  paint(again);
+  CHECK(view.back == 0);
+  CHECK(quads_of(again, 0.1f) == 6);
+  CHECK(quads_of(again, 0.83f) == quads_of(latest, 0.83f));
+  // A history that fits draws no thumb and cannot scroll.
+  box.history.resize(3);
+  Painter small;
+  paint(small);
+  view.page(1);
+  CHECK(view.back == 0);
+}
+
+TEST_CASE("surfaces: the box's foot: the names in hearing, the partner first in SemiBold; \"+N more\"; the "
+          "placeholder") {
+  // Proposal 0012 §3.2 and part (h). An open box with no history: the hints, the input and the foot draw alone.
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  const GraceUiPanelDesc panel = box_panel(kHd);
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  box.partner = "Lantern-Keeper";
+  box.heard_by = {"Lantern-Keeper", "Rook", "Moth"};
+  float scroll = 0;
+  HistoryView view;
+  Painter p;
+  p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  (void)paint_box(p, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  std::string why;
+  CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
+  const std::size_t hints = std::string("EnterSendEscClosePgUpEarlier").size();
+  CHECK(quads_of(p, 0.6f) == std::string("Lantern-Keeper").size());  // the partner, in SemiBold
+  CHECK(quads_of(p, 0.83f) == hints + std::string("RookMoth").size() + 2);  // two middle dots, each the fake's U+FFFD
+  // The placeholder in the italic: whom the line goes to.
+  CHECK(quads_of(p, 0.35f) == std::u32string(U"SpeaktoLantern-Keeper…").size());
+  // The partner out of hearing: the others alone, none in SemiBold.
+  box.heard_by = {"Rook", "Moth"};
+  Painter others;
+  others.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  (void)paint_box(others, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  CHECK(quads_of(others, 0.6f) == 0);
+  CHECK(quads_of(others, 0.83f) == hints + std::string("RookMoth").size() + 1);
+  // More names than the row holds: as many as fit, then "+N more" for the rest.
+  box.heard_by = {"Lantern-Keeper"};
+  for (int i = 0; i < 29; ++i) box.heard_by.push_back("Watcher");
+  Painter crowd;
+  crowd.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  (void)paint_box(crowd, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  CHECK_MESSAGE(valid(crowd, panel.width, panel.height, why), why);
+  // At 15 px the fake's glyphs are 7.5 px: the partner and eight watchers fit in the 857 px row, then "+21 more".
+  CHECK(quads_of(crowd, 0.83f) == hints + 8 * (1 + 7) + 1 + std::string("+21more").size());
+  // No one in hearing: no names, and the placeholder says so.
+  box.heard_by.clear();
+  Painter alone;
+  alone.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  (void)paint_box(alone, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  CHECK(quads_of(alone, 0.6f) == 0);
+  CHECK(quads_of(alone, 0.83f) == hints);
+  CHECK(quads_of(alone, 0.35f) == std::string("Noonehearsyou").size());
+  // Typed text replaces the placeholder, in the text's face.
+  const std::string typed = "Hello";
+  Painter typing;
+  typing.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  (void)paint_box(typing, f, kHd, box, EditView{typed, typed.size(), 0, 0}, nullptr, 0, scroll, view);
+  CHECK(quads_of(typing, 0.35f) == 0);
+  CHECK(quads_of(typing, 0.1f) == typed.size());
 }
 
 TEST_CASE("surfaces: the Tarnished's lines in the italic face, the NPCs' upright; upright alone with no italic") {
@@ -380,13 +647,14 @@ TEST_CASE("surfaces: the Tarnished's lines in the italic face, the NPCs' upright
   const FakeFace italic(true, 1, 0.6f);
   const GraceUiPanelDesc panel = box_panel(kHd);
   proto::ChatBox box;
-  box.view = proto::BoxView::Strip;  // the strip alone: no header, no input, only the history's glyphs
+  box.view = proto::BoxView::Strip;  // the strip alone: no hints, no input, only the history's glyphs
   box.conv = 3;
   box.history = {{proto::HistoryLine::Who::Tarnished, "", "Good evening.", false},
                  {proto::HistoryLine::Who::Npc, "Lantern-Keeper", "Hm.", false},
                  {proto::HistoryLine::Who::Tarnished, "", "And the lamp?", true}};
   const std::size_t tarnished = std::string("Goodevening.").size() + std::string("Andthelamp?(waiting)").size();
-  const std::size_t npc = std::string("Lantern-Keeper:Hm.").size();
+  // The NPC's words, and every name: with no SemiBold registered, the names are the ui's, here the text's own table.
+  const std::size_t npc = std::string("YouLantern-KeeperHm.You").size();
   // The glyph quads drawn from each face: two of a quad's four vertices carry its u0.
   const auto quads = [](const Painter& p, float u0) {
     std::size_t n = 0;
@@ -394,12 +662,13 @@ TEST_CASE("surfaces: the Tarnished's lines in the italic face, the NPCs' upright
     return n / 2;
   };
   float scroll = 0;
+  HistoryView view;
   Painter with;
   with.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
   Faces f = serif.faces();
   f.italic = Face::of(italic.table);
   CHECK(&f.tarnished() == &f.italic);
-  (void)paint_box(with, f, kHd, box, EditView{}, nullptr, 0, scroll);
+  (void)paint_box(with, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
   std::string why;
   CHECK_MESSAGE(valid(with, panel.width, panel.height, why), why);
   CHECK(quads(with, 0.6f) == tarnished);
@@ -409,7 +678,7 @@ TEST_CASE("surfaces: the Tarnished's lines in the italic face, the NPCs' upright
   without.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
   const Faces upright = serif.faces();
   CHECK(&upright.tarnished() == &upright.text);
-  (void)paint_box(without, upright, kHd, box, EditView{}, nullptr, 0, scroll);
+  (void)paint_box(without, upright, kHd, box, EditView{}, nullptr, 0, scroll, view);
   CHECK(quads(without, 0.6f) == 0);
   CHECK(quads(without, 0.1f) == tarnished + npc);
 }
@@ -463,9 +732,10 @@ TEST_CASE("surfaces: rounded corners: the corner's pixels faded, the sides' as r
     Painter p;
     p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
     float scroll = 0;
-    (void)paint_box(p, ff.faces(), d, box, EditView{}, nullptr, 0, scroll);
+    HistoryView view;
+    (void)paint_box(p, ff.faces(), d, box, EditView{}, nullptr, 0, scroll, view);
     CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
-    const float side = alpha_at(p, static_cast<int>(panel.width / 2), 0);  // the ground's #000 at 0.70
+    const float side = alpha_at(p, static_cast<int>(panel.width / 2), 0);  // the ground's #0B0A08 at 0.74
     CHECK(side > 0.6f);
     CHECK(alpha_at(p, 0, 0) < side);  // the corner faded (at 1080 lines and above, not drawn at all)
     if (d.content_scale >= 1.0f) CHECK(alpha_at(p, 0, 0) == doctest::Approx(0));
@@ -657,8 +927,28 @@ TEST_CASE("surfaces: the box's input: Enter, Esc, Tab, the pad, the holder's end
   CHECK(m.map(pad, 0).action == A::Escape);
   pad.button = 0x1000;  // A
   CHECK(m.map(pad, 0).action == A::Submit);
-  pad.button = 0x0001;
+  pad.button = 0x0004;  // the D-pad's left: the editor's
   CHECK(m.map(pad, 0).action == A::Edit);
+  // The history's (proposal 0012 §3.4): LB and RB by a page, the D-pad's up and down by a row, on the press.
+  using S = InputMap::Scroll;
+  for (const auto& [button, way] : {std::pair{0x0100u, S::PageUp}, std::pair{0x0200u, S::PageDown},
+                                    std::pair{0x0001u, S::RowUp}, std::pair{0x0002u, S::RowDown}}) {
+    pad.button = button;
+    pad.pressed = 1;
+    CHECK(m.map(pad, 0).action == A::Scroll);
+    CHECK(m.map(pad, 0).scroll == way);
+    pad.pressed = 0;
+    CHECK(m.map(pad, 0).action == A::None);
+  }
+  pad.pressed = 1;
+  // PgUp and PgDn by a page, held to repeat; End to the latest (the box gives it to the editor when at the latest).
+  CHECK(m.map(key(0x21, true), 0).action == A::Scroll);
+  CHECK(m.map(key(0x21, true), 0).scroll == S::PageUp);
+  CHECK(m.map(key(0x22, true, true), 0).scroll == S::PageDown);
+  CHECK(m.map(key(0x22, true, true), 0).action == A::Scroll);
+  CHECK(m.map(key(0x21, false), 0).action == A::None);
+  CHECK(m.map(key(0x23, true), 0).action == A::End);
+  CHECK(m.map(key(0x23, false), 0).action == A::Edit);
   GraceUiEvent pointer{};
   pointer.size = sizeof pointer;
   pointer.kind = GRACEUI_EVENT_POINTER;

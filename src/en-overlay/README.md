@@ -113,26 +113,35 @@ The view takes no input (D142): F11 shows it and hides it.
   corners (GraceUI's own radii from its token file, a card's 4 px and a control's 2 px, scaled: a fan of points a
   corner and a half-pixel fringe each side fading to nothing, as Dear ImGui's anti-aliased shapes; the sides cover the
   pixels a square rectangle does). The lower third (a name line in gold, upper case, +0.08 em, and two wrapped lines,
-  with a shadow; the card's "…"; no ground, as NPC §10.1 has it), the box (its header "Speak to … — heard by: …", the
-  history strip's newest lines, the Tarnished's in the italic where GraceUI has it and upright otherwise, a
-  waiting line greyed, the input with its selection and caret, scrolled so the caret shows, or the strip alone), and
+  with a shadow; the card's "…"; no ground, as NPC §10.1 has it), the box (proposal 0012 part 1: 0.46 W, attached to
+  the bottom edge, 6 rows of 28 px; each line's game time in its column, its speaker and listener in Noto Sans
+  SemiBold, "You" in blue, its words wrapped under them, the Tarnished's in the italic where GraceUI has it and upright
+  otherwise, a waiting line greyed; a "THIS SESSION" rule after the earlier sessions' lines; the top's fade, a thumb
+  and "Latest ▾" while scrolled back; the hints row; the input with its selection and caret, scrolled so the caret
+  shows, or the placeholder, "Speak to …" or "No one hears you"; the names in hearing at the foot, the partner first in
+  SemiBold, "+N more" where the row runs out; or the strip alone; the lower third lifted 16 px above it while it is
+  up), and
   the hint ("[B] Speak — …", B the talk key's default since O153, its key boxed in the words describe_hotkey gives,
   under the marker's diamond, at (0.50 W, 0.68 H): no render feed yet). The fades are stepped at T6's pace (120 ms in, a
   120 ms cross-fade, 350 ms out), and a Speech page's first submitted frame, never transparent, is the one PageShown
   names (WHY§364 (3)). Toasts are GraceUI notices under EldenNet's keys 3 and 4, each id posted once and let go when the
   model no longer lists it; a toast GraceUI answered full frees its key and is posted again while listed (WHY§900).
-  The box's input mapping: Enter and the pad's A send, Esc and the pad's B close, Tab skips, the rest to the editor; the holder's end by its reason; the opening key's own character within 100 ms
-  swallowed (NPC §5.1).
+  The box's input mapping: Enter and the pad's A send, Esc and the pad's B close, Tab skips, PgUp and PgDn (held, they
+  repeat) and the pad's LB and RB scroll the history by a page (the rows less one), the D-pad's up and down by a row,
+  End returns to the latest (at the latest, the editor's End), the rest to the editor; sending and opening return to
+  the latest, and lines that come leave a scrolled view where it is; the holder's end by its reason; the opening key's
+  own character within 100 ms swallowed (NPC §5.1).
 - **Through GraceUI, on T6** (`chat.hpp`, Windows): at connect, in the registration window, the white texture and
   GRACEUI_FACE_SCALED faces of the type GraceUI's Plain text asks for at connect (O134; ABI 1.9's `plain_text` behind
   `has_cap("plain-text")`, GraceUI 0.2.61's D268, so an older GraceUI gets the serif), the DLL reading from GraceUI's
   folder only the files that type names (`surfaces.hpp`'s `faces_of`; too late after warm-up: then GraceUI's notices'
   face): the serif's, GraceUI's own EB Garamond (30 px) and Noto Sans (18 px), and its EB Garamond Italic (30 px)
-  where the folder has it (GraceUI 0.2.36, D241; three of the eight faces EldenNet may register, D139, graceui.h's
-  GRACEUI_FACES_ELDENNET since 0.2.39; none below it, and the Tarnished's lines are drawn upright); or Plain text's,
-  Noto Sans Regular for the text (30 px) and for the header and the hint (18 px), and Noto Sans SemiBold (20 px) for
-  the page's name line, as GraceUI's menu takes SemiBold for its titles (D267), the Tarnished's lines told by their
-  colour alone (no sans italic ships); a change of Plain text in the session is noted, and waits for the next launch
+  where the folder has it (GraceUI 0.2.36, D241; none below it, and the Tarnished's lines are drawn upright); or Plain
+  text's, Noto Sans Regular for the text (30 px) and for the hints and the hint (18 px), and Noto Sans SemiBold (20 px)
+  for the page's name line, as GraceUI's menu takes SemiBold for its titles (D267), the Tarnished's lines told by their
+  colour alone (no sans italic ships); in both, Noto Sans SemiBold (17 px) for the box's names (proposal 0012 §3.2):
+  four of the eight faces EldenNet may register (D139, graceui.h's GRACEUI_FACES_ELDENNET since 0.2.39); a change of
+  Plain text in the session is noted, and waits for the next launch
   (no face registered after warm-up, GraceUI's invariant 11); the F11 view keeps its own face. The hotkeys `talk`
   (T, with the pad chord D-pad Up then View behind `has_cap("pad-chords")`) and `skip-page` (Tab), named "Talk" and
   "Skip the page";

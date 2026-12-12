@@ -147,21 +147,22 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
-  // The three faces, GraceUI's own files as the DLL read them, scaled, before warm-up (eldennet-changes §33, §69): the
-  // serif, the sans and the serif's italic, at the serif's size (the Tarnished's lines scale down from it). Plain text
-  // is off (the fake's default): the serif's type.
-  REQUIRE(g.faces.size() == 3);
-  CHECK(r.surfaces.faces == 3);
+  // The four faces, GraceUI's own files as the DLL read them, scaled, before warm-up (eldennet-changes §33, §69): the
+  // serif, the sans and the serif's italic, at the serif's size (the Tarnished's lines scale down from it), and the
+  // box's names in Noto Sans SemiBold at 17 (proposal 0012 §3.2). Plain text is off (the fake's default): the serif's
+  // type.
+  REQUIRE(g.faces.size() == 4);
+  CHECK(r.surfaces.faces == 4);
   CHECK(r.surfaces.italic);
   CHECK(r.surfaces.type == surfaces::Type::Serif);
   CHECK(r.surfaces.plain_cap);
-  CHECK(r.surfaces.files == 3);
+  CHECK(r.surfaces.files == 4);
   // GraceUI's log (S13.2.l): the connect's outcome and the faces, in fixed words.
   REQUIRE(g.log_lines.size() == 2);
   CHECK(g.log_lines[0].first == GRACEUI_LOG_INFO);
   CHECK(g.log_lines[0].second == "connected: conversation ready");
   CHECK(g.log_lines[1].first == GRACEUI_LOG_INFO);
-  CHECK(g.log_lines[1].second == "faces: 3 of EldenNet's registered (serif, with the italic)");
+  CHECK(g.log_lines[1].second == "faces: 4 of EldenNet's registered (serif, with the italic)");
   CHECK(r.surfaces.text == "EBGaramond-Regular");
   CHECK(r.surfaces.name == "EBGaramond-Regular");
   CHECK(r.surfaces.tarnished == "EBGaramond-Italic");
@@ -173,6 +174,8 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   CHECK(g.faces[2].pixel_height == 30);
   CHECK(g.faces[2].flags == GRACEUI_FACE_SCALED);
   CHECK(g.faces[2].bytes == kItalic.size());
+  CHECK(g.faces[3].pixel_height == 17);
+  CHECK(g.faces[3].bytes == kSansBold.size());
   // The hotkeys by their stable ids and players' names (§48): talk on B (O153) with the pad chord, D-pad Up then View
   // (§47), and skip on Tab.
   REQUIRE(g.hotkeys.size() == 2);
@@ -201,7 +204,7 @@ TEST_CASE("chat: faces after warm-up are too late, and the surfaces draw GraceUI
   CHECK(r.surfaces.faces == 0);
   CHECK_FALSE(r.surfaces.italic);
   CHECK(r.surfaces.face_status == GRACEUI_TOO_LATE);
-  CHECK(g.faces_too_late == 3);
+  CHECK(g.faces_too_late == 4);
   g.display();
   (void)o->step(status(), nullptr, nullptr, 1000);
   proto::UiModel m;
@@ -224,14 +227,16 @@ TEST_CASE("chat: the italic face read for each show where GraceUI's folder has i
     CHECK(s.g.glyph_tables_of[kItalicFace] >= 1);
     CHECK(s.g.refused_lists == 0);
   }
-  // Without the file (an older GraceUI): two faces, no third asked for, and the box drawn all the same.
+  // Without the file (an older GraceUI): no italic registered, the names' SemiBold taking the next id, and the box
+  // drawn all the same.
   fake::Grace g;
   Report r;
   auto o = connect(g, options(true, false), r);
   REQUIRE(o != nullptr);
   CHECK(std::string(r.surfaces.state) == "ready");
-  CHECK(g.faces.size() == 2);
-  CHECK(r.surfaces.faces == 2);
+  REQUIRE(g.faces.size() == 3);
+  CHECK(r.surfaces.faces == 3);
+  CHECK(g.faces[2].bytes == kSansBold.size());  // id 18 is the names' face here
   CHECK_FALSE(r.surfaces.italic);
   g.warm_up();
   (void)o->step(status(), nullptr, nullptr, 10'000);
@@ -240,7 +245,7 @@ TEST_CASE("chat: the italic face read for each show where GraceUI's folder has i
   CHECK(o->show(m, 10'000).empty());
   CHECK(g.holding);
   CHECK(g.refused_lists == 0);
-  CHECK(g.glyph_tables_of.count(kItalicFace) == 0);
+  for (const fake::Face& f : g.faces) CHECK(f.bytes != kItalic.size());
 }
 
 TEST_CASE("chat: Plain text on at connect (O134): Noto Sans Regular and SemiBold, the serif files neither read nor "
@@ -259,15 +264,18 @@ TEST_CASE("chat: Plain text on at connect (O134): Noto Sans Regular and SemiBold
   // Each file once, Noto Sans Regular serving the text and the ui; neither EB Garamond asked for.
   CHECK(asked == std::vector<std::string>{"fonts\\NotoSans-Regular.ttf", "fonts\\NotoSans-SemiBold.ttf"});
   CHECK(r.surfaces.files == 2);
-  // Three faces, as many as the serif's: the text at the page's 30 px, the ui at 18, the name line at its 20.
-  REQUIRE(g.faces.size() == 3);
-  CHECK(r.surfaces.faces == 3);
+  // Four faces, as many as the serif's: the text at the page's 30 px, the ui at 18, the name line at its 20, the
+  // box's names at 17 (proposal 0012 §3.2), each file read once.
+  REQUIRE(g.faces.size() == 4);
+  CHECK(r.surfaces.faces == 4);
   CHECK(g.faces[0].pixel_height == 30);
   CHECK(g.faces[0].bytes == kSans.size());
   CHECK(g.faces[1].pixel_height == 18);
   CHECK(g.faces[1].bytes == kSans.size());
   CHECK(g.faces[2].pixel_height == 20);
   CHECK(g.faces[2].bytes == kSansBold.size());
+  CHECK(g.faces[3].pixel_height == 17);
+  CHECK(g.faces[3].bytes == kSansBold.size());
   for (const fake::Face& f : g.faces) CHECK(f.flags == GRACEUI_FACE_SCALED);
   CHECK_FALSE(r.surfaces.italic);  // no sans italic: the Tarnished's lines are the text's, told by their colour
   CHECK(r.surfaces.text == "NotoSans-Regular");
@@ -298,8 +306,8 @@ TEST_CASE("chat: the serif without the cap or with Plain text off, whatever else
     CHECK_FALSE(r.surfaces.plain_cap);
     CHECK(r.surfaces.type == surfaces::Type::Serif);
     CHECK(asked == std::vector<std::string>{"fonts\\EBGaramond-Regular.ttf", "fonts\\NotoSans-Regular.ttf",
-                                            "fonts\\EBGaramond-Italic.ttf"});
-    CHECK(g.faces.size() == 3);
+                                            "fonts\\EBGaramond-Italic.ttf", "fonts\\NotoSans-SemiBold.ttf"});
+    CHECK(g.faces.size() == 4);
     // Its display events say nothing of Plain text either: nothing is noted.
     g.warm_up();
     g.set_plain_text(false);
@@ -315,8 +323,10 @@ TEST_CASE("chat: the serif without the cap or with Plain text off, whatever else
     REQUIRE(o != nullptr);
     CHECK(r.surfaces.plain_cap);
     CHECK(r.surfaces.type == surfaces::Type::Serif);
-    CHECK(std::find(asked.begin(), asked.end(), "fonts\\NotoSans-SemiBold.ttf") == asked.end());
-    CHECK(g.faces.size() == 3);
+    // Noto Sans SemiBold for the box's names alone (proposal 0012 §3.2): no name line at its 20 px.
+    CHECK(std::count(asked.begin(), asked.end(), "fonts\\NotoSans-SemiBold.ttf") == 1);
+    CHECK(g.faces.size() == 4);
+    for (const fake::Face& f : g.faces) CHECK(f.pixel_height != 20);
   }
 }
 
@@ -341,7 +351,7 @@ TEST_CASE("chat: Plain text changed in the session: noted, and no face registere
     CHECK(sf.plain_text_changes() == 1);
     CHECK(sf.plain_text_now() == !at_launch);
     CHECK(sf.type() == type);  // the faces chosen at connect stay
-    CHECK(g.faces.size() == 3);
+    CHECK(g.faces.size() == 4);
     CHECK(g.faces_too_late == 0);  // nothing even asked for after warm-up (invariant 11)
     CHECK(g.textures.size() == 1);
     CHECK(asked.size() == files);
@@ -355,7 +365,7 @@ TEST_CASE("chat: Plain text changed in the session: noted, and no face registere
     (void)o->step(status(), nullptr, nullptr, 10'300);
     CHECK(sf.plain_text_changes() == 2);
     CHECK(sf.plain_text_now() == at_launch);
-    CHECK(g.faces.size() == 3);
+    CHECK(g.faces.size() == 4);
   }
 }
 
@@ -444,6 +454,115 @@ TEST_CASE("chat: typing: the talk key's character swallowed, the caret moves, En
   auto pad = find<proto::UiEvent::Submit>(s.poll());
   REQUIRE(pad);
   CHECK(pad->text == "Yes");
+}
+
+TEST_CASE("chat: the history scrolled by PgUp, PgDn, End and the pad, drawn again each time; sending returns to the "
+          "latest") {
+  // Proposal 0012 §3.4: twenty one-row lines in six rows.
+  Session s;
+  s.g.press("talk");
+  (void)s.poll();
+  proto::UiModel m = open_box();
+  for (int i = 0; i < 20; ++i) m.chat.history.push_back({proto::HistoryLine::Who::Npc, "Lantern-Keeper", "Hm.", false});
+  REQUIRE(s.show(m).empty());
+  REQUIRE(s.g.holding);
+  const Surfaces& sf = *s.o->surfaces();
+  CHECK(sf.history().total == 20);
+  CHECK(sf.history().shown == 6);
+  CHECK(sf.history().back == 0);
+  const fake::Panel* box = s.g.holder();
+  REQUIRE(box != nullptr);
+  // Each move, then a show some frames later: drawn again.
+  const auto moved = [&](const auto& press, std::size_t back) {
+    const std::uint64_t lists = box->lists;
+    press();
+    s.now += 100;
+    CHECK(s.poll().empty());
+    CHECK(sf.history().back == back);
+    CHECK(s.show(m).empty());
+    CHECK(box->lists == lists + 1);
+  };
+  moved([&] { s.g.key(0x21, true); }, 5);                     // PgUp: a page, the rows less one
+  moved([&] { s.g.key(0x21, true, true); }, 10);              // held, it repeats
+  moved([&] { s.g.key(0x21, true, true); }, 14);              // as far as it goes
+  s.g.key(0x21, false);
+  moved([&] { s.g.pad(0x0002, true); s.g.pad(0x0002, false); }, 13);  // the D-pad's down: a row
+  moved([&] { s.g.pad(0x0200, true); s.g.pad(0x0200, false); }, 8);   // RB: a page later
+  moved([&] { s.g.pad(0x0100, true); s.g.pad(0x0100, false); }, 13);  // LB: a page earlier
+  moved([&] { s.g.key(0x22, true); s.g.key(0x22, false); }, 8);       // PgDn
+  moved([&] { s.g.key(0x23, true); s.g.key(0x23, false); }, 0);       // End: the latest
+  // At the latest a move that changes nothing draws nothing.
+  const std::uint64_t lists = box->lists;
+  s.g.key(0x22, true);
+  s.g.key(0x22, false);
+  s.now += 100;
+  CHECK(s.poll().empty());
+  CHECK(s.show(m).empty());
+  CHECK(box->lists == lists);
+  // A line that comes while scrolled back leaves the view where it is; sending returns to the latest.
+  moved([&] { s.g.key(0x21, true); s.g.key(0x21, false); }, 5);
+  m.chat.history.push_back({proto::HistoryLine::Who::Npc, "Lantern-Keeper", "More.", false});
+  s.now += 100;
+  CHECK(s.show(m).empty());
+  CHECK(sf.history().back == 6);
+  s.g.type("Yes");
+  s.g.key(0x0D, true);
+  s.now += 40;
+  CHECK(find<proto::UiEvent::Submit>(s.poll()).has_value());
+  CHECK(sf.history().back == 0);
+  // Opened again: at the latest.
+  moved([&] { s.g.key(0x21, true); s.g.key(0x21, false); }, 5);
+  s.g.key(0x1B, true);
+  s.now += 40;
+  (void)s.poll();
+  proto::UiModel closed;
+  CHECK(s.show(closed).empty());
+  s.now += 2000;
+  s.g.press("talk");
+  (void)s.poll();
+  CHECK(s.show(m).empty());
+  CHECK(sf.history().back == 0);
+  CHECK(s.g.refused_lists == 0);
+}
+
+TEST_CASE("chat: the lower third moved 16 px above the box while the box is up, and back when it closes") {
+  // Proposal 0012 §3.1, moved in place (D350).
+  Session s;
+  const auto page = [&]() -> const fake::Panel* {
+    for (const auto& [id, p] : s.g.panels) {
+      if (p.desc.layer == GRACEUI_LAYER_HUD && p.desc.anchor == GRACEUI_ANCHOR_BOTTOM) return &p;
+    }
+    return nullptr;
+  };
+  proto::UiModel m;
+  m.page = speech(0);
+  CHECK(find<proto::UiEvent::PageShown>(s.show(m)).has_value());
+  REQUIRE(page() != nullptr);
+  const float base = page()->desc.y;
+  CHECK(base == doctest::Approx(216));
+  s.g.press("talk");
+  (void)s.poll();
+  s.now += 100;
+  proto::UiModel open = open_box();
+  open.page = speech(0);
+  CHECK(s.show(open).empty());
+  REQUIRE(s.g.holder() != nullptr);
+  const GraceUiPanelDesc box = s.g.holder()->desc;
+  REQUIRE(page() != nullptr);
+  CHECK(page()->desc.y == doctest::Approx(box.y + box.height + 16));
+  const std::uint64_t calls = s.g.bounds_calls;
+  s.now += 100;
+  CHECK(s.show(open).empty());
+  CHECK(s.g.bounds_calls == calls);  // asked once for its place
+  // Closed: back where it was.
+  s.g.key(0x1B, true);
+  s.now += 40;
+  (void)s.poll();
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(page()->desc.y == doctest::Approx(base));
+  CHECK(s.g.bounds_refused == 0);
+  CHECK(s.g.refused_lists == 0);
 }
 
 TEST_CASE("chat: the line keeps NPC §8.5's limit, and the kept draft is typed on, never replaced") {

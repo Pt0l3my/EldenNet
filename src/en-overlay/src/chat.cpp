@@ -212,6 +212,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
     std::uint32_t& id = f.role == surfaces::Role::Text     ? s->text_face_
                         : f.role == surfaces::Role::Ui     ? s->ui_face_
                         : f.role == surfaces::Role::Italic ? s->italic_face_
+                        : f.role == surfaces::Role::Label  ? s->label_face_
                                                            : s->name_face_;
     if (bytes.empty()) continue;
     GraceUiFaceDesc d{};
@@ -227,7 +228,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
       id = 0;
     }
   }
-  static_assert(GRACEUI_FACES_ELDENNET >= 3, "the surfaces' three faces are within what GraceUI gives EldenNet (D139)");
+  static_assert(GRACEUI_FACES_ELDENNET >= 4, "the surfaces' four faces are within what GraceUI gives EldenNet (D139)");
   report.italic = s->italic_face_ != 0;
   const auto file_of = [&](surfaces::Role role) -> std::string_view {
     for (const surfaces::FaceFile& f : surfaces::faces_of(s->type_)) {
@@ -372,9 +373,31 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
           if (!line.empty()) {
             out.emplace_back(proto::UiEvent::Submit{line});
             editor_.clear();
+            if (history_.back != 0) ++history_moves_;
+            history_.latest();  // sending always returns to the latest (proposal 0012 §3.4)
           }
           break;
         }
+        case A::Scroll: {
+          using S = surfaces::InputMap::Scroll;
+          const std::size_t was = history_.back;
+          switch (m.scroll) {
+            case S::PageUp: history_.page(1); break;
+            case S::PageDown: history_.page(-1); break;
+            case S::RowUp: history_.by(1); break;
+            case S::RowDown: history_.by(-1); break;
+          }
+          if (history_.back != was) ++history_moves_;
+          break;
+        }
+        case A::End:
+          if (history_.back != 0) {
+            history_.latest();
+            ++history_moves_;
+          } else {
+            editor_.feed(e, now);
+          }
+          break;
         case A::Escape: release(&out, proto::CloseReason::Escape); break;
         case A::Skip: {
           const auto& page = lower_.current();
@@ -612,6 +635,7 @@ bool Surfaces::panels(std::uint64_t) {
     bool moved = resize(page_, surfaces::page_panel(display_));
     moved = resize(box_, surfaces::box_panel(display_)) && moved;
     moved = resize(hint_, surfaces::hint_panel(display_)) && moved;
+    page_asked_y_ = -1.0f;
     if (moved) {
       made_for_ = display_;
       last_box_.reset();
@@ -639,6 +663,7 @@ bool Surfaces::panels(std::uint64_t) {
   hide(box_);
   hide(hint_);
   page_ = std::move(page);
+  page_asked_y_ = -1.0f;
   box_ = std::move(box);
   hint_ = std::move(hint);
   made_for_ = display_;
@@ -672,6 +697,7 @@ bool Surfaces::faces() {
   };
   faces_.italic = own(italic_face_);
   faces_.name = own(name_face_);
+  faces_.label = own(label_face_);
   return text && ui && faces_.usable();
 }
 
@@ -762,7 +788,17 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
   // ---- The rollback choice (MEM §9.1): its panel on the modal layer while the model holds it.
   show_choice(model, now, out);
 
-  // ---- The lower third.
+  // ---- The lower third: 16 px above the box while the box is up (proposal 0012 §3.1), moved in place (D350).
+  if (bounds_cap_ && page_.id != 0) {
+    const GraceUiPanelDesc base = surfaces::page_panel(display_);
+    const GraceUiPanelDesc want =
+        box.view != proto::BoxView::Closed ? surfaces::page_clear_of(display_, base, box_.desc) : base;
+    // Asked once for each place: a refusal (a defect, counted) is not asked again every frame.
+    if (want.y != page_.desc.y && want.y != page_asked_y_) {
+      page_asked_y_ = want.y;
+      (void)resize(page_, want);
+    }
+  }
   std::optional<proto::PageView> lower;
   if (model.page && model.page->surface == proto::Surface::LowerThird) lower = model.page;
   lower_.update(lower, now);
@@ -807,17 +843,20 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       editor_.set(box.draft, box.max_chars, box.max_bytes);
       box_conv_ = box.conv;
       scroll_ = 0;
+      history_.latest();
       // The talk key's own character is swallowed if it follows the open (NPC §5.1); the chord types nothing.
       input_.open(now, pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_ ? talk_vk_ : 0u);
     }
     const auto strip_frame = strip_.frame(now);
     const bool changed = opening || !last_box_ || *last_box_ != box || editor_.edits() != box_edits_ ||
-                         strip_.moving(now) || !box_.shown;
+                         strip_.moving(now) || !box_.shown || history_moves_ != history_drawn_;
     if (changed && (opening || due(box_, now))) {
       box_.painter.reset(box_.desc.width, box_.desc.height, white_, 0.5f, 0.5f);
       const surfaces::EditView edit = box.view == proto::BoxView::Open ? editor_.view() : surfaces::EditView{};
       const float strip_alpha = strip_frame.empty() ? 0.0f : strip_frame.back().alpha;
-      caret_ = surfaces::paint_box(box_.painter, faces_, display_, box, edit, strip_page, strip_alpha, scroll_);
+      caret_ =
+          surfaces::paint_box(box_.painter, faces_, display_, box, edit, strip_page, strip_alpha, scroll_, history_);
+      history_drawn_ = history_moves_;
       if (submit(box_, now, opening)) {
         last_box_ = box;
         box_edits_ = editor_.edits();
