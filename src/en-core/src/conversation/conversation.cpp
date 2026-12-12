@@ -1885,6 +1885,16 @@ void Conversation::notice(ToastClass cls, proto::ToastLevel level, std::string t
 
 void Conversation::start_playthrough() { impl_->history.clear(); }
 
+void Conversation::seed_history(std::vector<proto::HistoryLine> earlier) {
+  auto& h = impl_->history;
+  std::erase_if(h, [](const Impl::Said& s) { return s.line.earlier; });
+  for (auto it = earlier.rbegin(); it != earlier.rend(); ++it) {
+    if (h.size() >= Impl::kHistoryCap) break;  // this session's lines first, then the newest of the earlier
+    it->earlier = true;
+    h.push_front(Impl::Said{std::move(*it), 0, 0});
+  }
+}
+
 proto::ConvState Conversation::state() const noexcept { return impl_->state(); }
 bool Conversation::box_open() const noexcept { return impl_->conv && impl_->conv->box_open; }
 std::optional<std::string> Conversation::partner() const {

@@ -127,6 +127,9 @@ namespace events {
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> all_of(const Db& db, std::uint16_t journey);
 // A conversation's PlayerSaid and NpcSaid rows, oldest first, without their audiences: the transcript page's.
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> lines_of(const Db& db, proto::RowId conv);
+// The chat box's history (proposal 0012 §3.3): the journey's newest `n` conversation lines, the PlayerSaid and NpcSaid
+// rows of its conversations, oldest first, without their audiences.
+[[nodiscard]] Result<std::vector<proto::StoredEvent>> recent_lines(const Db& db, std::uint16_t journey, std::size_t n);
 // The journey graph's moments (S14.3.b; PAGES §4.6.4), the newest `n`, oldest first, without their text or audiences:
 // every ConversationEnded and FoughtBeside, and a PersonaDied the Tarnished perceived (`seen`, SP7); and, for the quest
 // steps alone (S14.3.d), a persona's every NativeTalkEnded and StageChanged, and its first PersonaSeen at each stage its

@@ -120,6 +120,40 @@ TEST_CASE("The history (proposal 0012 §3.2, §3.3): a reply joins when its page
   CHECK(h[1].time == std::optional<proto::Clock>{proto::Clock{18, 30}});
 }
 
+TEST_CASE("The history's earlier sessions (proposal 0012 §3.3): the file's lines above this session's, the newest kept") {
+  using Who = proto::HistoryLine::Who;
+  Rig r;
+  proto::HistoryLine asked{Who::Tarnished, "", "Is the lamp yours?"};
+  asked.to = Who::Npc;
+  asked.listener = "Lantern-Keeper";
+  asked.time = proto::Clock{6, 5};
+  r.conv.seed_history({asked, proto::HistoryLine{Who::Npc, "Lantern-Keeper", "It keeps me as I keep it."}});
+  r.open_box();
+  r.say("Still?");
+  {
+    const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+    REQUIRE(h.size() == 3);
+    CHECK(h[0] == [&] {
+      proto::HistoryLine e = asked;
+      e.earlier = true;
+      return e;
+    }());
+    CHECK(h[1].earlier);
+    CHECK(h[2].text == "Still?");
+    CHECK_FALSE(h[2].earlier);
+  }
+  // A second seed replaces the first's lines; with 200 in all, the oldest earlier ones go first.
+  std::vector<proto::HistoryLine> many;
+  for (int i = 0; i < 250; ++i) many.emplace_back(Who::Npc, "Lantern-Keeper", "Earlier " + std::to_string(i) + ".");
+  r.conv.seed_history(many);
+  r.wait(250);
+  const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+  REQUIRE(h.size() == 200);
+  CHECK(h[0].text == "Earlier 51.");
+  CHECK(h[198].text == "Earlier 249.");
+  CHECK(h[199].text == "Still?");
+}
+
 TEST_CASE("The names in hearing (proposal 0012 §3.2): the partner first, whoever is nearer; none when no one hears") {
   Rig r;
   r.hears = std::vector<std::string>{"wren", "lantern_keeper"};  // Augur's order: nearest first

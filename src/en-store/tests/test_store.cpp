@@ -641,6 +641,48 @@ TEST_CASE("store (O207): the regions stood in come back at open, each journey it
   CHECK(rig.value("SELECT count(*) FROM meta WHERE k GLOB 'reached.2.*'") == "0");  // the journey taken back whole
 }
 
+TEST_CASE("store: the chat box's history comes back at open: the journey's conversation lines, the newest 200") {
+  // Proposal 0012 §3.3: oldest first, with each line's tod; an own line (no conversation) and other events left out.
+  Rig rig;
+  const db::Opened first = rig.open_at(kHour);
+  CHECK(first.recent_lines.empty());
+  const proto::RowId c = rig.conversation("kale", kHour + kMin);
+  db::Append said;
+  said.event = event(rig.next++, "PlayerSaid", kHour + kMin + 10, {{"kale", How::Direct}});
+  said.event.conv_id = c;
+  said.event.text = "Is the lamp yours?";
+  said.event.subject = "player";
+  said.event.object = "persona:kale";
+  said.event.tod = "06:05";
+  rig.ok(rig.send(said));
+  rig.line(c, "NpcSaid", kHour + kMin + 20, "It keeps me as I keep it.", "kale");
+  db::Append own;  // an own line: no conversation
+  own.event = event(rig.next++, "NpcSaid", kHour + kMin + 30, {{"kale", How::Direct}});
+  own.event.text = "A word, traveller.";
+  own.event.subject = "persona:kale";
+  rig.ok(rig.send(own));
+  rig.put("PlaceEntered", kHour + kMin + 40);
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened again = rig.open_at(kHour + 2 * kMin);
+  REQUIRE(again.recent_lines.size() == 2);
+  CHECK(again.recent_lines[0].kind == "PlayerSaid");
+  CHECK(again.recent_lines[0].text == std::optional<std::string>{"Is the lamp yours?"});
+  CHECK(again.recent_lines[0].tod == "06:05");
+  CHECK(again.recent_lines[0].object == "persona:kale");
+  CHECK(again.recent_lines[1].text == std::optional<std::string>{"It keeps me as I keep it."});
+  CHECK(again.recent_lines[1].audience.empty());
+  // The newest 200, oldest first.
+  for (int i = 0; i < 210; ++i) rig.line(c, "NpcSaid", kHour + 3 * kMin + i, "Line " + std::to_string(i) + ".", "kale");
+  const auto newest = events::recent_lines(rig.store.playthrough()->db, 1, 200);
+  REQUIRE(newest.has_value());
+  REQUIRE(newest->size() == 200);
+  CHECK(newest->front().text == std::optional<std::string>{"Line 10."});
+  CHECK(newest->back().text == std::optional<std::string>{"Line 209."});
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened ng = rig.open_at(40 * kHour, 2);  // each journey has its own
+  CHECK(ng.recent_lines.empty());
+}
+
 TEST_CASE("store: NG+ starts a journey's epoch; a save from the earlier journey asks, and Forget takes it back") {
   Rig rig;
   rig.open_at(kHour);

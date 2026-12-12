@@ -988,6 +988,45 @@ void Core::choice_model(Mono now, Outputs& out) {
 
 namespace {
 
+// The file's lines as the chat box's history shows them (proposal 0012 §3.3): each persona by the name the box gives
+// it, the time as the line's `tod` kept it; a line naming a persona the content no longer has is left out.
+std::vector<proto::HistoryLine> earlier_lines(const std::vector<proto::StoredEvent>& rows, const Directory& cast) {
+  using Who = proto::HistoryLine::Who;
+  const auto name = [&](std::string_view ref) -> std::optional<std::string> {
+    constexpr std::string_view kPersona = "persona:";
+    if (!ref.starts_with(kPersona)) return std::nullopt;
+    const auto idx = cast.find(ref.substr(kPersona.size()));
+    if (!idx) return std::nullopt;
+    return cast.persona(*idx).display_name_fallback;
+  };
+  std::vector<proto::HistoryLine> out;
+  out.reserve(rows.size());
+  for (const proto::StoredEvent& e : rows) {
+    if (!e.text) continue;
+    proto::HistoryLine l;
+    if (e.kind == "PlayerSaid" && e.subject == "player") {
+      const auto to = name(e.object);
+      if (!to) continue;
+      l.who = Who::Tarnished;
+      l.to = Who::Npc;
+      l.listener = *to;
+    } else if (e.kind == "NpcSaid") {
+      const auto from = name(e.subject);
+      if (!from) continue;
+      l.who = Who::Npc;
+      l.speaker = *from;
+      if (e.object == "player") l.to = Who::Tarnished;
+    } else {
+      continue;
+    }
+    l.text = *e.text;
+    l.time = tod_clock(e.tod);
+    l.earlier = true;
+    out.push_back(std::move(l));
+  }
+  return out;
+}
+
 augur::EndReason augur_reason(EndReason r) noexcept {
   switch (r) {
     case EndReason::Travel:
@@ -1077,7 +1116,8 @@ void Core::speech_events(const std::vector<Commit>& commits, Mono at, Outputs& o
         continue;
     }
     augur_.resolve_audience(ev, view_);
-    store_.commit(c, c.kind == Commit::Kind::Started ? nullptr : &ev, directory_, known, pt_now);
+    store_.commit(c, c.kind == Commit::Kind::Started ? nullptr : &ev, directory_, known, pt_now,
+                  last_ ? last_->clock : std::nullopt);
     batch.push_back(std::move(ev));
   }
   if (!batch.empty()) bus_.run(std::move(batch), at, augur_, view_, out.events);
@@ -1088,6 +1128,7 @@ void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
   StorePath::Effect e = store_.on_result(r);
   if (e.ready && state_.phase == Phase::Playthrough) enter(Phase::InWorld, now, out);
   for (StoreNotice& n : e.notices) conversation_.notice(n.cls, n.level, std::move(n.text), now);
+  if (e.recent_lines && content_loaded_) conversation_.seed_history(earlier_lines(*e.recent_lines, directory_));
   if (e.job_input) on_job_input(*e.job_input, now, out);
   if (e.lived_input) on_lived_input(*e.lived_input, e.lived_persona, now, out);
   if (store_.mode() != StorePath::Mode::Open) memory_run_.reset();  // memory off, or a choice: the job waits

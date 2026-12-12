@@ -239,6 +239,9 @@ class Conversation {
   // A playthrough starts (the title left, or another character): the box's history, the playthrough's, empties
   // (proposal 0012 §3.3).
   void start_playthrough();
+  // The earlier sessions' lines from the playthrough's file, oldest first (proposal 0012 §3.3), above this session's;
+  // a second call replaces the first's. The history keeps the newest 200 in all.
+  void seed_history(std::vector<proto::HistoryLine> earlier);
 
   [[nodiscard]] const SpeechParts& parts() const noexcept { return parts_; }
   // For tests and the debug view.
