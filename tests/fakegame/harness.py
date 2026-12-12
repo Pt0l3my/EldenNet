@@ -1721,13 +1721,13 @@ def check_graceui_events(r):
 
 # EldenNet's pages (S11.4.a; GraceUI D169, D171), at the title screen (in the world the fake game's player reads as in
 # danger, which keeps GraceUI's menu shut, invariant 9): F5 opens GraceUI's menu on EldenNet's Home; Page Down past AI's
-# five pages, Characters › Playthrough and Named NPCs (S7.2.b, S12.2.a) and History's two pages (S12.2.b, greyed at the
-# title: "Load a character to see this.") to System › Status, then Performance and Traces (PAGES §4.6.7), and
-# once more to Logs, drawn in game since GraceUI 0.2.50 (D257: its rows, as the browser's are, and its filter bar),
-# where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes before its rows,
-# and the first focus is the body's first control), and three ↓ (the bar's search, Log detail's section) reach Log
-# detail's shortcut row; Enter on it opens its home, Settings › Developer, with the row focused; → there
-# changes it (a command to EldenNet, answered); Page Up to Tools › Bug report (PAGES §4.6.8), the category before
+# five pages, Characters › Journey, Playthrough and Named NPCs (S14.3, S7.2.b, S12.2.a) and History's two pages
+# (S12.2.b, greyed at the title: "Load a character to see this.") to System › Status, then Performance and Traces (PAGES
+# §4.6.7), and once more to Logs, drawn in game since GraceUI 0.2.50 (D257: its rows, as the browser's are, and its
+# filter bar), where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes
+# before its rows, and the first focus is the body's first control), and three ↓ (the bar's search, Log detail's
+# section) reach Log detail's shortcut row; Enter on it opens its home, Settings › Developer, with the row focused; →
+# there changes it (a command to EldenNet, answered); Page Up to Tools › Bug report (PAGES §4.6.8), the category before
 # Settings; then Page Down three times, back to Settings › Developer and on to Docs and Content packs at the rail's foot
 # (PAGES §4.6.9); F5 closes the menu. While it runs, a browser of the tests' own (tests/pages/browser.py) joins
 # GraceUI's server on loopback, at the port the fake game's report gives, reads EldenNet's topics (Content packs', Docs'
@@ -1736,7 +1736,7 @@ def check_graceui_events(r):
 # file. The overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past
 # the four levels the DLL reads, which it leaves out.
 PAGES_KEYS = ("600:f5,700:next,725:next,750:next,775:next,800:next,825:next,850:next,875:next,900:next,925:next,"
-              "990:next,"
+              "940:next,990:next,"
               "1050:next,1140:next,1160:down,"
               "1180:down,1200:down,1260:return,1380:right,1500:prior,1620:next,1680:next,1800:next,1920:f5")
 PAGES_REPORTS = "360,660,960,1020,1080,1230,1320,1440,1560,1650,1740,1860,1980"
@@ -1750,6 +1750,32 @@ PAGES_DEEP = "drafts/old/a/b/c"  # the fifth level of folders, which the DLL doe
 # What the menu draws on Logs in game (GraceUI 0.2.6's MenuShows): a row the DLL writes at every start, and the search
 # of the tail's filter bar (D257).
 PAGES_SHOWS = "init state=ready|Find in the log"
+
+
+def source_path(*parts):
+    """A file of the source tree the harness was built from."""
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", *parts)
+
+
+def shipped_cast():
+    """The shipped cast in the game's realm, as Content packs counts it (PAGES §4.6.9; content/view.cpp): the rows of
+    identity/personas.toml that are not test_only (the Lantern-Keeper is)."""
+    with open(source_path("content", "eldenring", "identity", "personas.toml"), "rb") as f:
+        return sum(1 for row in tomllib.load(f).get("persona", []) if not row.get("test_only"))
+
+
+def pages_minor():
+    """The protocol minor EldenNet's page data names: pages.json's, which tools/pages/build.py writes beside
+    space_data.cpp from the same source."""
+    with open(source_path("src", "en-overlay", "pages", "pages.json"), encoding="utf-8") as f:
+        return json.load(f)["minor"]
+
+
+def kind_names():
+    """The event kinds' names by the variant's index (en-augur's kKindNames), as Workshop's kinds topic lists them."""
+    with open(source_path("src", "en-augur", "include", "en", "augur", "events.hpp"), encoding="utf-8") as f:
+        m = re.search(r"kKindNames = \{(.*?)\};", f.read(), re.S)
+    return re.findall(r'"([A-Za-z]+)"', m.group(1)) if m else []
 
 
 def install_pages(paths):
@@ -1869,12 +1895,12 @@ def check_graceui_pages(r):
          "a page's reset unconfirmed: %s" % d.get("reset_unconfirmed"), failures)
     need(body("settings_after").get("values", {}).get("debug.record_sessions") is False,
          "the settings after the change: %s" % body("settings_after").get("values"), failures)
-    # Content packs (PAGES §4.6.9): the shipped content's cast in the game's realm (the pilot alone), knowledge and
-    # rules as included; the overrides by their paths relative to the folder (PV5), disable.toml loaded and the folder
-    # nested too deep left out; the test persona turned off by id; the start's load.
+    # Content packs (PAGES §4.6.9): the shipped content's cast in the game's realm (all but the test persona),
+    # knowledge and rules as included; the overrides by their paths relative to the folder (PV5), disable.toml loaded
+    # and the folder nested too deep left out; the test persona turned off by id; the start's load.
     content = body("content")
     shipped = {i.get("label"): i.get("value") for i in content.get("shipped", {}).get("items", [])}
-    need(shipped.get("Version") == "0.1.0" and shipped.get("Personas") == "1" and
+    need(shipped.get("Version") == "0.1.0" and shipped.get("Personas") == str(shipped_cast()) and
          shipped.get("Knowledge") == "Included" and shipped.get("Event rules") == "Included" and "Cards" not in shipped,
          "Content packs' shipped content: %s" % shipped, failures)
     files = {row.get("file"): row for row in content.get("overrides", {}).get("rows", [])}
@@ -2014,15 +2040,15 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down 14 times to Tools › Bug report, where Tools' rail holds no Workshop, once more to Settings › Developer,
+# Page Down 15 times to Tools › Bug report, where Tools' rail holds no Workshop, once more to Settings › Developer,
 # whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the menu has closed, the
 # browser turns Developer views off: each watched Workshop state topic is published empty, the events stream cleared
 # by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is off. The page and its
 # topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor case's paired device
 # checks that the device sees none of it. The gate drawn before the page and the ribbon at
 # its top are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
-# Fourteen Page Downs from Home to Tools › Bug report: AI's five, Characters' two, History's two and System's four.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 30 * i) for i in range(14)) + ",1200:next,1320:f5"
+# Fifteen Page Downs from Home to Tools › Bug report: AI's five, Characters' three, History's two and System's four.
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 30 * i) for i in range(15)) + ",1200:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -2110,7 +2136,7 @@ def check_workshop(r):
                                                                  "ribbon")},
          failures)
     tools = next((c for c in pages.get("categories", []) if c.get("id") == "tools"), {})
-    need(tools.get("pages") == ["tools.report", "tools.workshop"] and pages.get("minor") == 22,
+    need(tools.get("pages") == ["tools.report", "tools.workshop"] and pages.get("minor") == pages_minor(),
          "Tools' pages: %s (minor %s)" % (tools.get("pages"), pages.get("minor")), failures)
     action = (page.get("actions") or [{}])[0]
     need(action.get("command") == "recording.set" and action.get("label") == "Record this session" and
@@ -2137,7 +2163,8 @@ def check_workshop(r):
          any(f.get("alias") == "boss.godrick" for f in flags), "the world view's flags: %s" % flags[:3], failures)
     kinds = (d.get("kinds") or {}).get("kinds", {}).get("rows", [])
     rules = (d.get("kinds") or {}).get("rules", {}).get("rows", [])
-    need(len(kinds) == 50 and rules and all(r.get("where", "").count(":") == 1 for r in rules) and
+    need([k.get("name") for k in kinds] == kind_names() and rules and
+         all(r.get("where", "").count(":") == 1 for r in rules) and
          any(k.get("name") == "Struck" and "frac_total" in k.get("fields", "") for k in kinds),
          "the kinds (%d) and rules (%d)" % (len(kinds), len(rules)), failures)
     need((d.get("workshop.exchange") or {}) == {}, "an exchange with no call: %s" % d.get("workshop.exchange"),
@@ -2567,8 +2594,9 @@ def check_graceui_ai(r):
         ("dialogue", "Conversation"), ("bark_live", "Quick lines"), ("bark_pool", "Prepared lines"),
         ("memory", "Memory"), ("selftest", "Self-test"))], "the Models page's cards: %s" % cards, failures)
     # The page data's minor: the floor's, protocol 1.22's (GraceUI D277: the rail's icons).
-    need(body("pages").get("minor") == 22 and [s.get("id") for s in models.get("sections", [])][:2] == ["now", "preset"]
-         and len(models.get("sections", [])) == 7, "the Models page's sections: %s (minor %s)" %
+    need(body("pages").get("minor") == pages_minor() and
+         [s.get("id") for s in models.get("sections", [])][:2] == ["now", "preset"] and
+         len(models.get("sections", [])) == 7, "the Models page's sections: %s (minor %s)" %
          ([s.get("id") for s in models.get("sections", [])], body("pages").get("minor")), failures)
     need(body("first_status").get("sentence", "").startswith("No provider yet"),
          "the first lead: %s" % body("first_status"), failures)
@@ -3049,8 +3077,8 @@ def check_graceui_pause(r):
                                  "state": {"topic": "status", "field": "ai_paused"}, "home": "home"}],
          "the quick switches: %s" % pages.get("quick"), failures)
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
-         ["home", "system.performance", "system.traces", "ai.requests", "ai.payloads", "characters.playthrough",
-          "history.conversations", "history.memories", "tools.workshop"],
+         ["home", "system.performance", "system.traces", "ai.requests", "ai.payloads", "characters.journey",
+          "characters.playthrough", "history.conversations", "history.memories", "tools.workshop"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
     items = lambda b: {i.get("label"): i.get("value") for i in (b or {}).get("items", [])}
@@ -4004,8 +4032,8 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # commands and settings ("Only on the PC the game runs on.") but may read the pages and check a profile; Tools › Workshop
 # is not in its page data and its watch of a Workshop topic is refused (pc_only, GraceUI 0.2.57's D264), while this PC's
 # page data holds the page. No player's text, notes or draft in the log.
-# The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's five pages and Playthrough to
-# Named NPCs, its
+# The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's five pages, Journey and
+# Playthrough to Named NPCs, its
 # list's row (the pilot's) chosen; → into the detail, on the Profile tab; nine ↓ past the General profile and Your notes
 # sections and the editor's Save, Check, Restore, Reset, notes and Draft to the notes' field; Enter edits it, the typing
 # goes in at its end, Enter ends it; six ↑ back to Save, Enter saves. Then Page Down past History's two pages to
@@ -4014,8 +4042,8 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # a ↓ a row of the rail), Enter, two Page Down to Browser view, → into the page, on its first control (Browser view's
 # switch, since GraceUI 0.2.55's D262, never its header action), three ↓ to Pair a device, Enter: the sheet shows the
 # code.
-EDITOR_KEYS = ("600:f5,700:next,740:next,780:next,820:next,860:next,900:next,940:next,1020:right,1080:down,1110:down,"
-               "1140:down,"
+EDITOR_KEYS = ("600:f5,700:next,730:next,760:next,790:next,820:next,850:next,880:next,910:next,1020:right,"
+               "1080:down,1110:down,1140:down,"
                "1170:down,1200:down,1230:down,1260:down,1290:down,1320:down,1440:return,1800:return,1920:up,1950:up,"
                "1980:up,2010:up,2040:up,2070:up,2160:return,2340:next,2370:next,2400:next,"
                "2460:left,2520:down,2550:down,2580:down,"
@@ -4091,6 +4119,12 @@ def browse_editor(paths, out):
         out["stale"] = view.command("eldennet", "profile.save", {"target": "persona.kale", "rev": 0, "doc": doc})
         long_doc = dict(doc, reply_words_max=70)
         out["range"] = view.command("eldennet", "profile.save", {"target": "persona.kale", "rev": 1, "doc": long_doc})
+        # A draft waits for the document to offer it (draft_help, its provider named): until EldenNet may call a model
+        # (the gate's hold, ARCH §5.1), the document has draft_blocked instead, and a draft asked for is refused.
+        try:
+            out["offered"] = view.wait("eldennet", "profiles/persona.kale", lambda b: "draft_help" in b, timeout=60)
+        except browser.BrowserError as e:
+            out["offered"] = {"error": str(e)}
         out["draft"] = view.command("eldennet", "profile.draft",
                                     {"target": "persona.kale", "notes": "a merchant who hums road songs and haggles"},
                                     timeout=95)
@@ -4153,8 +4187,11 @@ def check_graceui_editor(r):
     doc0 = d.get("doc0", {})
     need(doc0.get("rev") == 0 and doc0.get("state", {}).get("word") == "Not written yet" and
          [f.get("id") for f in doc0.get("fields", [])] == ["instructions", "subjects", "register", "reply_words_max"] and
-         field(doc0, "instructions").get("value") is None and "lantern-box" in doc0.get("draft_help", ""),
+         field(doc0, "instructions").get("value") is None,
          "the document at 0: %s" % json.dumps(doc0)[:300], failures)
+    # The draft offered, with its provider named, once EldenNet may call a model (the gate's hold, ARCH §5.1).
+    need("lantern-box" in d.get("offered", {}).get("draft_help", ""), "the draft offered: %s" %
+         json.dumps(d.get("offered", {}))[:400], failures)
     # The check: a banned word and block 4 past its cap, warnings; the save, its row; the document at 1.
     warned = [(m.get("field"), m.get("level")) for m in body("check").get("messages", [])]
     need(d.get("check", {}).get("ok") is True and warned == [("instructions", "warning")] * 2,
