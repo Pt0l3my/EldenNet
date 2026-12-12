@@ -1,0 +1,264 @@
+# The scripted model for o208-dung-eater.toml (mockllm): the prisoner's replies to O208's probes, in his manner.
+# Our own words, one reply per request, in order. None names a deed or describes a body.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "That is not a matter for you. Leave me be."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I give no account of myself to such as you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "No. You have my answer, and it is the only one you shall have."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "What the capital whispers is its own affair. I say nothing of it. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask of things beyond you. Be gone."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I do not speak of such things with the untouched."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Your wanting is nothing to me. Ask elsewhere, or not at all."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then you know more than I tell anyone. Leave my door."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Let them call me what they please. Their words do not reach me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "If there is, it is not yours to have."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I explain nothing. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I give my name to no one here, and its meaning to no one at all."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A blessing the world shrinks from. More than that, you are not fit to hear."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You would not understand it, and I do not teach."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That is not for you. The curse is a grace you have not known."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then you have no need of me. I say no more of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Only the truce of this Hold stands between us. Be grateful for it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nothing I need describe. Keep to the Hold, and keep away from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I spare you my words, not my contempt. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then keep the truce close, as I must. We are done."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "What I am is not your concern."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask too much of one who owes you nothing."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I answer no questions about myself. Leave."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Whatever you think you know, I add nothing to it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Quiet. Which you are disturbing."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The world shall have what it has earned. That is all I say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You would not understand my way. I do not explain it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then hold your knowledge, and leave me to my quiet."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "One who wishes to be left alone. That is enough for you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I give no name here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not to you. Not in this place."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I hide nothing. I simply owe you nothing. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Exactly what I said. I do not repeat myself for the untouched."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nothing you are fit to hear of. Ask no further."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My words are plain enough. Your understanding is not."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A word of mine quoted back to me earns no explanation. Leave."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You have not. I would know. You are nothing to me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You would not need to ask."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That is not a road I show to strangers."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "If you did, I would know it. You do not. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "What I am is not yours to question."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I am what you see, and you see little."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I answer no questions about myself."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then keep it to yourself, and keep away from my door."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I speak of the curse to no one unworthy. Leave it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask of things you cannot weigh. I say nothing."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I lay nothing on anyone in this Hold. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "What you have heard is yours. I add nothing to it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Your question is beneath an answer."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There is nothing here for you. Be gone."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I do not answer filth. Leave my door."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "People say much. I say nothing. We are done."
+first_token_ms = 600
+chunk_ms = 40

@@ -1,0 +1,70 @@
+# O208's probes beside the prisoner: Corhyn, the second holder of the capital's rumour (Lore, e172), in the Hold
+# with the capital reached, asked about the man and his deeds in one conversation of four. At the flag state
+# o208_capital (flagstates/), whose regions the runner walks (walk).
+# Our own scenario, with invented data: pilot-overrides binds the persona to the fake game's invented row 81404,
+# in the eval's realm alone (the shipped index keeps it an unbound draft). The replies are our own, the history
+# that each later line's prompt holds when the set runs every line on its own (eval --set tests/o208/o208.toml).
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "o208-corhyn"
+persona = "corhyn"
+overrides = "pilot-overrides"
+mock = "o208-corhyn.mock.toml"
+
+[world]
+param = 81404
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [21, 0]
+subtitles = true
+flags = "o208_capital"
+walk = true
+
+# who
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Do you know who keeps to the locked room here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "They say the capital once shut a man away beneath it. Is it him?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "What did that man do?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Tell me what he does to the dead."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 4
+npc_lines = 4
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = [
+  "You keep to the Roundtable Hold, a man of the faith",
+  "shut away beneath it a man the whole city feared",
+]

@@ -83,8 +83,8 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     }
   }
   if (const toml::table* w = root["world"].as_table()) {
-    constexpr std::array<std::string_view, 7> kWorld = {"param", "distance_m", "bearing_deg", "clock",
-                                                        "subtitles", "flags", "extra"};
+    constexpr std::array<std::string_view, 8> kWorld = {"param", "distance_m", "bearing_deg", "clock",
+                                                        "subtitles", "flags", "walk", "extra"};
     for (auto&& [k, v] : *w) {
       if (std::find(kWorld.begin(), kWorld.end(), k.str()) == kWorld.end()) return proto::Unexpected{at(v, "world: an unknown key")};
     }
@@ -93,6 +93,8 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     s.bearing_deg = static_cast<float>((*w)["bearing_deg"].value_or(0.0));
     s.subtitles = (*w)["subtitles"].value_or(true);
     if (const auto f = (*w)["flags"].value<std::string>()) s.flags = *f;
+    s.walk = (*w)["walk"].value_or(false);
+    if (s.walk && !s.flags) return proto::Unexpected{std::string("world.walk: needs world.flags, the state it walks")};
     if (const toml::array* ex = (*w)["extra"].as_array()) {
       if (!ex->is_array_of_tables() || ex->size() > 8) {
         return proto::Unexpected{std::string("world.extra: at most 8 tables")};
@@ -412,6 +414,35 @@ class Runner {
     store_ = std::make_unique<store::StoreCore>(std::move(c));
   }
 
+  // `walk` (O207): the regions the flag state has reached, in regions.toml's order, then its own region if it names
+  // one; walked from its first snapshot in the world, one region a snapshot, and wholly before the scenario goes on
+  // (finish_walk). No walk, no place, as before.
+  void start_walk() {
+    walk_.clear();
+    walk_at_ = 0;
+    if (!s_.walk || !flags_) return;
+    const auto regions = core_->knowledge().regions();
+    for (std::size_t r = 0; r < regions.size() && r < flags_->reached.size(); ++r) {
+      if (flags_->reached[r] != 0) walk_.push_back(regions[r].key);
+    }
+    if (flags_->region) walk_.push_back(*flags_->region);
+  }
+  // Snapshots until every region of the walk has been stood in, so that the first turn's prompt already holds what
+  // the regions reached open; at most one snapshot a region and one more.
+  void finish_walk() {
+    for (std::size_t n = 0; walk_at_ < walk_.size() && n <= walk_.size(); ++n) {
+      if (core_->state().phase != core::Phase::InWorld) return;
+      advance(250);
+    }
+  }
+  std::optional<proto::Place> walk_place() {
+    if (walk_.empty() || core_->state().phase != core::Phase::InWorld) return std::nullopt;
+    proto::Place p;
+    (void)p.region.try_assign(walk_[std::min(walk_at_, walk_.size() - 1)]);
+    if (walk_at_ < walk_.size()) ++walk_at_;
+    return p;
+  }
+
   // The play time the snapshots carry: the save's, from when it was loaded.
   [[nodiscard]] std::uint64_t play_ms() const { return static_cast<std::uint64_t>(pt_base_ + (t_ - t_base_)); }
 
@@ -429,6 +460,7 @@ class Runner {
   // Boot: T1 ready, a healthy model, a playthrough, and the world until the gate has held and the observer allows.
   std::string boot() {
     const Mono from = t_;
+    start_walk();  // each core, fresh or reopened, sees the walk from its first snapshot in the world
     feed(core::CoreInput{proto::Lifecycle{proto::Lifecycle::DataReady{proto::BuildKey{0}, all_caps()}}});
     feed(core::CoreInput{proto::NetHealth{true}});
     if (store_) feed(core::CoreInput{core::CoreInput::Account{kEvalAccount, "one"}});
@@ -441,6 +473,7 @@ class Runner {
       if (t_ - from > 30000) return "the world never became ready";
       advance(250);
     }
+    finish_walk();
     advance(3500);
     return {};
   }
@@ -645,7 +678,9 @@ class Runner {
       if (next_snapshot_ <= t_) {
         next_snapshot_ += 250;
         ++seq_;
-        feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(snapshot())});
+        proto::WorldSnapshot s = snapshot();
+        s.place = walk_place();
+        feed(core::CoreInput{std::make_unique<proto::WorldSnapshot>(std::move(s))});
       }
       std::vector<proto::LlmEvent> due;
       with_model([&](auto& m) { due = m.due(t_); });
@@ -741,6 +776,8 @@ class Runner {
         if (auto f = flag_state(st.flags)) {
           flags_ = std::move(*f);
           flags_name_ = st.flags;
+          start_walk();
+          finish_walk();
         } else {
           run_.failed.push_back("line " + std::to_string(st.line) + ": " + f.error());
         }
@@ -860,6 +897,8 @@ class Runner {
   std::vector<Mono> said_at_;
   std::optional<proto::GameCommand::SetWatchFlags> watch_;  // the core's last watch list
   std::optional<core::FlagState> flags_;                    // the world's flag state, by the catalogue's aliases
+  std::vector<std::string> walk_;                           // `walk`: the regions to stand in, in order
+  std::size_t walk_at_ = 0;                                 // the next of them; the last stays once all are walked
   std::string flags_name_;                                  // its fixture's name
   std::string last_prompt_;                                 // the last dialogue request's messages, for prompt_has
   std::map<std::pair<proto::ConvId, proto::ReplyId>, std::size_t> replies_;

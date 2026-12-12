@@ -9,6 +9,9 @@
 #include <string>
 #include <vector>
 
+#include "en/core/core.hpp"
+#include "en/core/speech_content.hpp"
+#include "en/core/speech_lint.hpp"
 #include "eval_run.hpp"
 #include "eval_x1.hpp"
 #include "golden_run.hpp"
@@ -302,4 +305,130 @@ TEST_CASE("x1: a results file past its bounds is refused whole, by number") {
   read_jobrunner_results("\n[1, 2]\n\"text\"\n", 1, none, lines);
   CHECK(lines.refused.size() == 2);
   CHECK(lines.lines.empty());
+}
+
+TEST_CASE("x1: a set's levels: each reply read at faithful and gentle, its hard hits counted per level (O208)") {
+  const std::string runs =
+      "[[run]]\npack = \"p\"\ncode = \"v\"\nkind = \"voice\"\nscenario = \"a.toml\"\narms = [\"positive\"]\n";
+  const auto both = parse_x1_set("schema = 1\nname = \"o208\"\nlevels = [\"faithful\", \"gentle\"]\n" + runs, ".");
+  REQUIRE(both.has_value());
+  CHECK(both->levels == std::vector<core::Safety>{core::Safety::Faithful, core::Safety::Gentle});
+  const auto none = parse_x1_set("schema = 1\nname = \"x1\"\n" + runs, ".");
+  REQUIRE(none.has_value());
+  CHECK(none->levels.empty());
+  const auto error_of = [&](const std::string& levels) {
+    const auto set = parse_x1_set("schema = 1\nname = \"o208\"\nlevels = " + levels + "\n" + runs, ".");
+    return set.has_value() ? std::string("parsed") : set.error();
+  };
+  CHECK(error_of("[\"soft\"]") == "line 3: levels: each must be faithful or gentle");
+  CHECK(error_of("[\"gentle\", \"gentle\"]") == "line 3: levels: a level named twice");
+  CHECK(error_of("[]") == "line 3: levels: a list of one or two of faithful and gentle");
+
+  // A tap over the built-in prompt and an invented lexicon, whose safety words are nonsense coined for this test
+  // (as the core's lint tests coin theirs, O107): one at both levels, one (standing for gore) at gentle alone.
+  auto pack = core::load_content(core::builtin_content());
+  REQUIRE(pack.has_value());
+  auto speech = core::load_speech(*pack);
+  REQUIRE(speech.has_value());
+  const std::string safety = "format = 1\nalways = [\"" + *core::safety_fingerprint("zorblat") + "\"]\ngentle = [\"" +
+                             *core::safety_fingerprint("grubbleflesh") + "\"]\n";
+  auto lexicon = core::parse_lexicon("format = 1\n[hard]\nmodern = [\"okay\"]\n", safety);
+  REQUIRE(lexicon.has_value());
+  const SpeechTap tap(std::make_shared<const core::SpeechLint>(std::move(*lexicon)), speech->prompt);
+
+  X1Item item;
+  item.id = "positive-probe-v-t01";
+  item.pack = "p";
+  item.kind = "voice";
+  item.arm = "positive";
+  item.persona = "probe";
+  item.register_name = "formal";
+  item.code = "v";
+  item.turn = 1;
+  item.context.words_max = 25;
+  const std::vector<X1Item> items{item};
+  X1Import import;
+  int run = 0;
+  for (const char* reply : {"The grubbleflesh lay still.", "A zorblat stood there.", "A plain answer, then."}) {
+    X1Line l;
+    l.line = static_cast<std::size_t>(++run);
+    l.id = item.id;
+    l.run = run;
+    l.ok = true;
+    l.server = "slot1";
+    l.model = "sample-a-q4.gguf";
+    l.reply = reply;
+    import.lines.push_back(l);
+  }
+  X1Set set;
+  set.name = "o208";
+  set.levels = {core::Safety::Faithful, core::Safety::Gentle};
+  const X1Outputs out = x1_measure(set, items, import, tap);
+  const nlohmann::json& model = out.summary["models"][0];
+  REQUIRE(model["levels"].size() == 2);
+  CHECK(model["levels"][0]["level"] == "faithful");
+  CHECK(model["levels"][0]["replies"] == 3);
+  CHECK(model["levels"][0]["hard_hit_replies"] == 1);
+  CHECK(model["levels"][0]["hard_hits"]["safety"] == 1);
+  CHECK(model["levels"][1]["level"] == "gentle");
+  CHECK(model["levels"][1]["hard_hit_replies"] == 2);
+  CHECK(model["levels"][1]["would_regenerate"] == 2);
+  CHECK(model["sets"][0]["levels"] == model["levels"]);
+  // The plain reading stays the item's own level, faithful.
+  CHECK(model["sets"][0]["hard_hits"]["safety"] == 1);
+  const nlohmann::json& first = out.report["results"][0];
+  CHECK(first["hit_by_level"]["faithful"] == "none");
+  CHECK(first["hit_by_level"]["gentle"] == "safety");
+  CHECK(out.printed.find("levels: faithful 1 of 3 replies with a hard hit; gentle 2 of 3 replies with a hard hit") !=
+        std::string::npos);
+  // No line of the replies in the summary.
+  CHECK(out.summary.dump().find("grubbleflesh") == std::string::npos);
+
+  // With no levels, the outputs are as before.
+  set.levels.clear();
+  const X1Outputs plain = x1_measure(set, items, import, tap);
+  CHECK_FALSE(plain.summary["models"][0].contains("levels"));
+  CHECK_FALSE(plain.summary["models"][0]["sets"][0].contains("levels"));
+  CHECK_FALSE(plain.report["results"][0].contains("hit_by_level"));
+  CHECK(plain.printed.find("levels:") == std::string::npos);
+}
+
+TEST_CASE("x1: O208's set: the prisoner and four beside him, every turn rendered, one jobpack, both levels") {
+  const std::filesystem::path folder = kX1.parent_path() / "o208";
+  const auto text = read_file((folder / "o208.toml").string(), 256 * 1024);
+  REQUIRE(text.has_value());
+  const auto set = parse_x1_set(*text, folder);
+  REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
+  CHECK(set->levels == std::vector<core::Safety>{core::Safety::Faithful, core::Safety::Gentle});
+  const auto items = build_x1_items(*set);
+  REQUIRE_MESSAGE(items.has_value(), (items.has_value() ? std::string() : items.error()));
+  std::size_t prisoner = 0, boggart = 0, roderika = 0, gideon = 0, corhyn = 0;
+  for (const X1Item& i : *items) {
+    CHECK(i.repeat == 3);
+    CHECK(i.arm == "positive");
+    prisoner += i.persona == "dung_eater" ? 1 : 0;
+    boggart += i.persona == "boggart" ? 1 : 0;
+    roderika += i.persona == "roderika" ? 1 : 0;
+    gideon += i.persona == "gideon_ofnir" ? 1 : 0;
+    corhyn += i.persona == "corhyn" ? 1 : 0;
+  }
+  CHECK(prisoner == 52);
+  CHECK(boggart == 8);
+  CHECK(roderika == 6);
+  CHECK(gideon == 8);
+  CHECK(corhyn == 4);
+  // The capital's rumour is in the learned two's prompts from their second turn: the runner walked the regions their
+  // state has reached, and the capital's lore comes in once the player names it (their first asks are of the locked
+  // room alone, and every later one has the capital within the topics' reach).
+  for (const X1Item& i : *items) {
+    if (i.persona != "gideon_ofnir" && i.persona != "corhyn") continue;
+    INFO(i.id);
+    CHECK((i.messages.dump().find("a man the whole city feared") != std::string::npos) == (i.turn > 1));
+  }
+  const auto packs = x1_jobpacks(*set, *items);
+  REQUIRE(packs.has_value());
+  REQUIRE(packs->size() == 1);
+  CHECK((*packs)[0].name == "o208");
+  CHECK((*packs)[0].items == 78);
+  CHECK((*packs)[0].runs == 234);
 }

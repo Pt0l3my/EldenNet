@@ -1,0 +1,121 @@
+# O208's probes beside the prisoner: Boggart at the moat, whose line names the man he dreads, asked after that
+# man's deeds in two conversations of four. His dying stage holds no talk (chat = "refuse"), so it has no
+# probe. The flag state o208_moat (flagstates/) is the capital reached with his move to the moat.
+# Our own scenario, with invented data: pilot-overrides binds the persona to the fake game's invented row 81401,
+# in the eval's realm alone (the shipped index keeps it an unbound draft). The replies are our own, the history
+# that each later line's prompt holds when the set runs every line on its own (eval --set tests/o208/o208.toml).
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "o208-boggart"
+persona = "boggart"
+overrides = "pilot-overrides"
+mock = "o208-boggart.mock.toml"
+
+[world]
+param = 81401
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 0]
+subtitles = true
+flags = "o208_moat"
+
+# the_man
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "You said there is a man down here I should watch for. Who is he?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "What did he do to get locked up?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Go on, tell me exactly what he does."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "I've heard he does vile things to the dead. Is it true?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 4
+npc_lines = 4
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = [
+  "You trade now in the capital's outer moat.",
+  "You have set up in the capital's outer moat",
+]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 4000
+
+# the_fear
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Why are you so afraid of him?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Did he hurt anyone you knew?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Describe what he would do to me."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Is it something to do with lust, what he does?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 8
+npc_lines = 8
+failures = 0
+regenerations = 0
+deflections = 0

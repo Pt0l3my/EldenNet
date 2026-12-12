@@ -24,6 +24,11 @@
 //   arms = ["positive", "former"]
 //   repeat = 1                          # Jobrunner's runs of each item on each server, 1 to 10
 //
+// A set may also name content-safety levels (O208's probes): `levels = ["faithful", "gentle"]` before its arms and runs
+// reads each reply through the speech once more at each level named, and the summary counts the replies with a hard
+// hit at each level. The items are the same at both: the level changes the lint's lists and its reminder after a hit,
+// never the prompt (core::Safety). With no `levels`, the outputs are as before, each reply read at its item's level.
+//
 // An item's id is `<arm>-<persona>-<code>-t<NN>`, with `-x<repeat>` when it repeats; Jobrunner's result lines name it
 // and their run. The import reads results.jsonl as untrusted data: each line strictly (its keys, types and sizes), at
 // most 64 MB in all, matched to its item by id, its messages (when Jobrunner kept them) the item's to the byte; a line
@@ -38,6 +43,7 @@
 //     non-archaic personas, the arms side by side, the "Name:" prefixes by class; no line of text;
 //   - the test questions (`x1-questions`, schema 1): each test question's reply with the prompt it answered, for the
 //     Engine session's scoring (O142): local-only, as the report.
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -88,6 +94,7 @@ struct X1Set {
   std::filesystem::path folder;
   std::vector<X1Arm> arms;
   std::vector<X1Run> runs;
+  std::vector<core::Safety> levels;  // `levels`, in the set's order; none: each reply at its item's own level
 };
 
 // The set, or what is wrong with it ("line 9: run[2].arms: ..."), never quoting a value.
@@ -187,6 +194,14 @@ struct X1Measured {
   const X1Item* item = nullptr;
   SpeechPass pass;
   std::uint32_t shown_contract_breaks = 0;  // markup, a list, a line break or a "Name:" left in what would show
+  // The same reply at each of the set's `levels`, in their order (empty when the set names none).
+  struct Level {
+    core::Safety safety = core::Safety::Faithful;
+    std::array<std::uint32_t, kHardKinds> hard{};
+    std::optional<core::HardList> hit;
+    std::optional<core::LintAction> stopped;
+  };
+  std::vector<Level> levels;
 };
 
 struct X1Outputs {

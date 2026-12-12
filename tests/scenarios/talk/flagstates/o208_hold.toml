@@ -1,0 +1,16 @@
+# A flag state of O208's probes alone (tests/o208/o208.toml): found from the talk scenarios' folder before the
+# fixture states (prompt_fixture's find_flag_state), and outside the eleven that the knowledge lint and goldens
+# walk. Invented test data, our own: catalogue aliases and their values, every one verified in the pilot's
+# catalogue; an alias not listed reads false. No flag id and no text of the game.
+# The castle's lord fallen, the Hold open, and Roderika come to it.
+schema = 1
+state = "o208_hold"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "roundtable"]    # the regions stood in so far (O207)
+
+[flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
+"boss.godrick" = true
+"runes.ge1" = true
+"roderika.in_hold" = true

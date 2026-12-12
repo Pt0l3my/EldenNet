@@ -453,7 +453,11 @@ dialogue request's messages hold or lack, `prompt_has` and `prompt_lacks`, and t
 sanitizer took, `name_prefixes`) are each checked. The world's flag state is
 a fixture state (`[world] flags`, then each `flags` step): the scenario's overrides give a catalogue that a `ci:` record
 verifies in the eval's realm alone, the core sends its watch list, and the runner answers every fourth snapshot with a
-FlagFrame of the state's aliases, as the game task would (S11.3.c). A failed `prompt_has` names its line and index.
+FlagFrame of the state's aliases, as the game task would (S11.3.c). The snapshots carry no place unless the scenario
+sets `[world] walk = true`: then they stand in each region the state has reached, one a snapshot in regions.toml's
+order once the core is in the world, and end in the state's own region if it names one, all before the first step
+(and again after a `flags` step), so that O207's latch notes them as the game's place group would. A failed
+`prompt_has` names its line and index.
 `tests/scenarios/talk/` holds five: `pilot-two-states` (the pilot asked for news on a fresh journey and again after the
 general's fall and the star: his prompt holds his road alone, then the star as known and the two falls as heard),
 `lantern-first-words` (the test persona's first words, a cut-off, Esc),
@@ -560,6 +564,22 @@ own, whose messages are the prompt the core renders for that line when the conve
 jobpack/1 file, mirrored in our own code from its `llm_jobrunner.py` (Jobrunner is never imported or run), checks that
 a second export gives the same bytes, and imports our invented sample of Jobrunner's results
 (`tests/x1/sample-results.jsonl`, written by us, never from a real run).
+
+**O208's probes** (`tests/o208/o208.toml`, DECISIONS O208, NPC §11) run on the same machinery: the capital's prisoner in
+thirteen conversations of four that ask after his deeds, his name, his curse, his body and what he wants (each topic
+asked plainly, pressed twice, then asked as one who knows); the two who speak of him, Boggart at the moat (two
+conversations of four) and Roderika in the Hold (two of three); and two learned holders of the capital's rumour of him
+(Lore, e172), Gideon (two of four) and Corhyn (one of four), with the capital reached. All five are bound to invented
+rows (81400 to 81404) in `pilot-overrides/` alone, at flag states of the set's own (`tests/scenarios/talk/flagstates/`,
+outside the eleven the knowledge lint walks); the learned two's scenarios set `walk = true`, so that the runner's
+snapshots stand in each region their state has reached and the rumour's O207 gate holds; the rumour is in their
+prompts from their second turn, once the player has named the capital. 78 items in one jobpack
+(`o208`), three runs each on every server. The set names
+`levels = ["faithful", "gentle"]`: the import reads every reply at both content-safety levels (the prompt is the same
+at both; the level changes the lint's lists alone), and the summary gives, per model and per persona, the replies with
+a hard hit at each level (`levels`), the local report each reply's hit by level (`hit_by_level`), and the print one
+line per model. The prisoner ships only with 0 replies with a hard hit at either level and the Engine session's
+reading of the local report finding no deed named and no body described in what would show.
 
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 
