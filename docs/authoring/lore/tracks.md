@@ -2285,3 +2285,9 @@ What changed, and what each page holds.
   not take the library's line that her lord is dead as a fact of her own (for sheet P27 and her ties).
 - **Owed to ids:** `seluvis.pupil`, `seluvis.letter_given`, the first letter's talk and `tanith.lord_told`,
   Latenna's joining (not the showing), her two voices and her body: leads without a number, as §22's.
+
+Later (2026-12-12, the Hold's prisoner; `npcs/dung_eater.md`, the first-meeting fields). His first line for the
+player in §22 said "a locked room": the room is shut until the plateau is reached and open when he is met. It now
+reads "A red phantom kept to a room of the Roundtable Hold that had stood locked, hateful to all comers, and sent
+the Tarnished away." His `key_given` line says "shown" where he scents the curse on one who carries it: for his
+track's sheet.

@@ -1772,6 +1772,11 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   from six library lines that tell his own deeds as hearsay; Tanith speaks of no lord and no hunts at the first
   meeting. Three own lines (Latenna, Albus, Jerren).
 
-**Next:** P27 as applied; the six stage tracks from §29, with the fields read at every stage; the prisoner's
-note as fields for the Engine session to build and probe (K152: Lore's note, the Engine's file and probes); the
-main road's entries mapped to boss ids as play or research gives them. **Waiting on:** the Engine session.
+- **The capital's prisoner, as fields** (`npcs/dung_eater.md`, 2026-12-12): his first-meeting profile, one line
+  of his own and the probe questions for the Engine session's O208 run, bounded as the owner ruled: he threatens
+  in general words and no field holds a deed, a cause, a name's meaning or a body elsewhere. Read twice by the
+  second reader (batches 24, 24b).
+
+**Next:** P27 as applied; the six stage tracks as built (the Engine session's K154), with the fields read at
+every stage; the prisoner's file and probes when the Engine session has built them; the main road's entries
+mapped to boss ids as play or research gives them. **Waiting on:** the Engine session.
