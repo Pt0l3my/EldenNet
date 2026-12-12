@@ -4114,6 +4114,65 @@ case("launcher-eldennet-graceui-chatbox", LGAME + ["--dll", "{eldennetdll}", "--
      what="The chat box's pointer through GraceUI's test build, steered by relative mouse moves to the places the "
           "probe build writes: the box dragged to the left edge and kept, Reset putting it home, the gear's sheet "
           "making it a step wider, Esc closing the sheet alone, then the box; no mouse input or key the game's")
+# The box's size and kept place, and Ctrl's look around (proposal 0012 §3.7, §3.9), through GraceUI's test build: B
+# opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
+# whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the
+# pointer and gives the mouse to the game, the box keeping the keyboard; let go, the pointer is back where it was.
+CHATPLACE_KEYS = "1500:b,1740:escape,1800:b,1900:ctrl_down,1960:ctrl_up,2020:escape"
+CHATPLACE_POINTER = "1560:hit:box:0:0:0:3:3,1600:down,1610:hit:box:0:0:0:-97:-57,1660:up,1700:hit:box:0,1860:hit:box:0"
+CHATPLACE_REPORTS = "1440,1530,1690,1770,1830,1890,1930,1990,2060"
+
+
+def check_chatbox_place(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    grace = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
+    steps = pointer_steps(r)
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    for frame in ("1560", "1610", "1700", "1860"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    rect = lambda f: [int(v) for v in steps.get(f, {}).get("rect", "0,0,0,0").split(",")]
+    home, sized, again = rect("1560"), rect("1700"), rect("1860")
+    # The corner's drag: the right and bottom edges stay, the box wider and taller.
+    need(sized[2] == home[2] and sized[3] == home[3] and sized[0] < home[0] and sized[1] < home[1],
+         "the box at home %s, after the corner's drag %s" % (home, sized), failures)
+    # Closed and opened again: where it was left.
+    need(again == sized, "the box opened again at %s, left at %s" % (again, sized), failures)
+    failures += want_grace(r, 1770, holder=0) + want_grace(r, 1830, holder=2, cursor=1)
+    places = [e for e in r.events("ELDENNET", "setting") if e.get("key") == "chat.place"]
+    need(len(places) == 1, "chat.place kept %d times, wanted 1 (the resize)" % len(places), failures)
+    # Ctrl: the pointer hidden while it is held, the box still holding the keyboard; back where it was when let go.
+    failures += want_grace(r, 1930, holder=2, cursor=0) + want_grace(r, 1990, holder=2, cursor=1)
+    at = lambda f: (grace.get(str(f), {}).get("pointer_x"), grace.get(str(f), {}).get("pointer_y"))
+    need(at(1990) == at(1890), "the pointer at %s after Ctrl, at %s before" % (at(1990), at(1890)), failures)
+    need(grace.get("1990", {}).get("game_keys") == grace.get("1830", {}).get("game_keys"),
+         "keys reached the game while the box held", failures)
+    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
+    failures += want_grace(r, 2060, holder=0)
+    path = os.path.join(r.paths["appdata"], "EldenNet", "config", "settings.toml")
+    try:
+        with open(path, "rb") as f:
+            chat = tomllib.load(f).get("chat", {})
+    except (OSError, tomllib.TOMLDecodeError):
+        chat = {}
+    need(chat.get("width", 0) > 46 and chat.get("rows", 0) > 6, "settings.toml's chat after the resize: %s" % chat,
+         failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-place", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", CHATPLACE_KEYS, "--cursor-once", "--pointer", CHATPLACE_POINTER,
+          "--hits-file", "{hits}", "--grace-report", CHATPLACE_REPORTS, frames=2100),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox_place,
+     what="The chat box's size and kept place through GraceUI's test build: a corner's drag resizing it with the "
+          "opposite corner staying, the box opened again where it was left, and Ctrl hiding the pointer while held "
+          "and giving it back where it was")
 # The gear's sheet by the pad alone (proposal 0012 §3.6), through GraceUI's test build: the talk chord opens the box (no
 # key, no mouse); Y (free in the box) opens the sheet, its focus on the first row; three D-pad downs to the ground's
 # opacity, Left a step down (80 to 75); down again to the times, A turns them off; B closes the sheet alone, B again the

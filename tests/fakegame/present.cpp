@@ -978,13 +978,14 @@ namespace {
 
 using GetInputFn = uint32_t (*)(GraceUiTestInput*);
 
-// GraceUI's pointer as its last frame left it, in the back buffer's pixels, or false without a test build.
+// GraceUI's pointer as its last frame left it, in the back buffer's pixels, or false without a test build or while it
+// draws no pointer (no holder takes the mouse, or Ctrl gave it to the game: Dear ImGui's position is then -FLT_MAX).
 bool grace_pointer(float& x, float& y) {
   const auto get_input = export_of<GetInputFn>(reported_copy(), "GraceUI_Test_GetInput");
   if (get_input == nullptr) return false;
   GraceUiTestInput in{};
   in.size = sizeof in;
-  if (get_input(&in) == 0) return false;
+  if (get_input(&in) == 0 || in.imgui_draws_cursor == 0) return false;
   x = static_cast<float>(in.imgui_mouse_x);
   y = static_cast<float>(in.imgui_mouse_y);
   return true;
