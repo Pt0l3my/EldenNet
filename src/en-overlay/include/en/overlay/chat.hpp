@@ -179,6 +179,7 @@ class Surfaces {
   // with GraceUI's pointer; not while Ctrl is held), and what its pointer can click, as the box was last drawn.
   [[nodiscard]] bool mouse() const noexcept { return holding_ && mouse_; }
   [[nodiscard]] const surfaces::HitMap& hits() const noexcept { return hits_; }
+  [[nodiscard]] const surfaces::BoxHover& hover() const noexcept { return hover_; }  // what the pointer is over (§3.3)
   // The box's settings (proposal 0012 §3.6), taken within their bounds: a change moves and redraws the box at the next
   // show, while it is open too (set_panel_bounds, ABI 1.15); before 1.15, at the next display.
   // While the player drags the box, or before the DLL took where they left it, its place and size stay the box's own
@@ -228,7 +229,7 @@ class Surfaces {
   // Proposal 0012 §3.7, §3.8: the holder's pointer events (its shape, the wheel, the thumb's drag, a click: a left
   // press and its release on the same thing), Ctrl's keys (the mouse to the game while held), a click's deed, a
   // name in hearing put at the line's start, and the pointer's state forgotten when the holder ends.
-  void take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& out);
+  void take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& out, std::uint64_t now);
   void take_ctrl(const GraceUiEvent& e);
   void click(const surfaces::Hit& h, std::vector<proto::UiEvent>& out);
   void address(std::size_t who);
@@ -338,6 +339,8 @@ class Surfaces {
   surfaces::BoxHover hover_;
   std::uint64_t hover_moves_ = 0;
   std::uint64_t hover_drawn_ = 0;
+  std::uint64_t hover_since_ = 0;  // when the pointer came onto what it is over (§3.3's tooltip, after kTipMs)
+  float pointer_x_ = 0, pointer_y_ = 0;  // where it last was, in the box panel's pixels
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

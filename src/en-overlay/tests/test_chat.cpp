@@ -1828,3 +1828,49 @@ TEST_CASE("chat: a drag the holder's end or Ctrl cuts short is kept where it was
   CHECK(draft_at_close(s).empty());  // Esc ends the holder mid-drag
   CHECK(s.o->surfaces()->take_placed().has_value());
 }
+
+TEST_CASE("chat: the hover: a name brightens at once, its tooltip after 400 ms, a press puts it away (§3.3)") {
+  Session s(0, true, true);
+  s.open();
+  REQUIRE(redraw(s, open_box()).empty());
+  const std::uint64_t lists = s.g.panels.at(s.g.holder_panel).lists;
+  const surfaces::Hit name = hit(s, surfaces::HitKind::Foot, 0);
+  const auto [nx, ny] = middle(name);
+  s.g.pointer(nx, ny);
+  (void)s.poll();
+  const std::uint64_t came = s.now;
+  CHECK(s.o->surfaces()->hover().kind == surfaces::HitKind::Foot);
+  CHECK_FALSE(s.o->surfaces()->hover().tip);
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(s.g.panels.at(s.g.holder_panel).lists == lists + 1);  // drawn again, the name brightened
+  const std::uint32_t plain = s.g.panels.at(s.g.holder_panel).last_vertices;
+  // Not yet: 320 ms on it.
+  s.now = came + 320;
+  REQUIRE(s.show(open_box()).empty());
+  CHECK_FALSE(s.o->surfaces()->hover().tip);
+  CHECK(s.g.panels.at(s.g.holder_panel).lists == lists + 1);
+  // 400 ms: the tooltip, where the pointer is.
+  s.now = came + 420;
+  REQUIRE(s.show(open_box()).empty());
+  CHECK(s.o->surfaces()->hover().tip);
+  CHECK(s.o->surfaces()->hover().tip_x == nx);
+  CHECK(s.g.panels.at(s.g.holder_panel).lists == lists + 2);
+  CHECK(s.g.panels.at(s.g.holder_panel).last_vertices > plain);
+  // A press puts it away, and it does not come back while the pointer stays on the same name.
+  s.g.button(nx, ny, true);
+  (void)s.poll();
+  CHECK_FALSE(s.o->surfaces()->hover().tip);
+  s.g.button(nx, ny, false);
+  (void)s.poll();
+  s.now += 2000;
+  (void)s.show(open_box());
+  CHECK_FALSE(s.o->surfaces()->hover().tip);
+  // Onto the ground: nothing hovered but the box; Ctrl: nothing at all.
+  s.g.pointer(nx, 4.0f);
+  (void)s.poll();
+  CHECK(s.o->surfaces()->hover().over);
+  CHECK(s.o->surfaces()->hover().kind == surfaces::HitKind::None);
+  s.g.key(0x11, true);
+  (void)s.poll();
+  CHECK_FALSE(s.o->surfaces()->hover().over);
+}

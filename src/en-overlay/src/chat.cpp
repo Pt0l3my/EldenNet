@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <limits>
 
 #include "graceui_imgui.hpp"
 #include "imgui.h"
@@ -15,6 +16,8 @@ namespace {
 
 constexpr float kEditorWidth = 2048.0f;  // the editor's own window: wide enough that nothing scrolls it
 constexpr float kEditorHeight = 64.0f;
+// A tooltip's wait that never ends (§3.3): after a press, until the pointer is over another thing.
+constexpr std::uint64_t kNever = std::numeric_limits<std::uint64_t>::max() / 2;
 
 // NPC §8.5's characters (code points, not bytes): a line past them loses what was typed last, before the caret.
 int on_edit(ImGuiInputTextCallbackData* d) {
@@ -382,7 +385,7 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
       }
       if (!holding_ || grant != box_grant_) return true;  // a holder EldenNet let go: its `released` end
       if (e.kind == GRACEUI_EVENT_POINTER) {
-        take_pointer(e, out);  // proposal 0012 §3.7, §3.8
+        take_pointer(e, out, now);  // proposal 0012 §3.7, §3.8
         return true;
       }
       if (e.kind == GRACEUI_EVENT_KEY) take_ctrl(e);  // Ctrl held: the mouse to the game, the key still the line's
@@ -652,7 +655,7 @@ void Surfaces::take_ctrl(const GraceUiEvent& e) {
   }
 }
 
-void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& out) {
+void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& out, std::uint64_t now) {
   if (!mouse_) return;  // Ctrl gave the mouse to the game: a press seen before still ends here, and does nothing
   using K = surfaces::HitKind;
   const auto moved = [&](std::size_t was) {
@@ -718,8 +721,14 @@ void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& 
   }
   const bool on_box = e.x >= 0 && e.y >= 0 && e.x < static_cast<float>(box_.desc.width) &&
                       e.y < static_cast<float>(box_.desc.height);
-  if (const surfaces::BoxHover now{on_box, corner}; now != hover_) {
-    hover_ = now;
+  pointer_x_ = e.x;
+  pointer_y_ = e.y;
+  // §3.3: what it is over, a corner first; a change draws the box again and starts the tooltip's wait.
+  const surfaces::HitKind kind = on_box && !corner ? over.kind : K::None;
+  const std::size_t index = kind != K::None ? over.index : 0;
+  if (hover_.over != on_box || hover_.corner != corner || hover_.kind != kind || hover_.index != index) {
+    hover_ = surfaces::BoxHover{on_box, corner, kind, index};
+    hover_since_ = now;
     ++hover_moves_;
   }
   if (e.wheel_y != 0 && on_box) {
@@ -729,6 +738,13 @@ void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& 
     const std::size_t was = history_.back;
     history_.by(rows);  // away from the player: earlier
     moved(was);
+  }
+  if (e.button_event != 0 && e.pressed != 0) {  // a press puts the tooltip away until the pointer is over another thing
+    hover_since_ = kNever;
+    if (hover_.tip) {
+      hover_.tip = false;
+      ++hover_moves_;
+    }
   }
   if (e.button_event == 0 || e.button != GRACEUI_BUTTON_LEFT) return;  // a move or the wheel; a right-click: §5
   if (e.pressed != 0) {
@@ -1333,6 +1349,14 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       history_.latest();
       // The talk key's own character is swallowed if it follows the open (NPC §5.1); the chord types nothing.
       input_.open(now, pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_ ? talk_vk_ : 0u);
+    }
+    // §3.3: the tooltip after kTipMs over the same name or Reset, where the pointer is then.
+    if (mouse_ && hover_.over && !hover_.tip && surfaces::has_tip(hover_.kind) && hover_since_ != kNever &&
+        now >= hover_since_ + surfaces::kTipMs) {
+      hover_.tip = true;
+      hover_.tip_x = pointer_x_;
+      hover_.tip_y = pointer_y_;
+      ++hover_moves_;
     }
     const auto strip_frame = strip_.frame(now);
     const bool changed = opening || !last_box_ || *last_box_ != box || editor_.edits() != box_edits_ ||

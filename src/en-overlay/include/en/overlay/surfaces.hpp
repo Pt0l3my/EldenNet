@@ -378,17 +378,19 @@ struct Addressed {
   std::string_view rest;
 };
 [[nodiscard]] Addressed addressed(std::string_view text, const std::vector<std::string>& names);
-// Proposal 0012 §3.3, §3.9: while the pointer is over the open box, its four corners show short gold marks, the one
-// under the pointer (a corner's bits: 1 its right side, 2 its bottom) brighter.
-struct BoxHover {
-  bool over = false;
-  std::optional<std::uint8_t> corner;
-  friend bool operator==(const BoxHover&, const BoxHover&) = default;
-};
 inline constexpr float kBoxButtonPx = 32.0f;     // the input row's buttons (§3.3): the gear, and Reset before it
 inline constexpr float kBoxButtonGapPx = 6.0f;   // between them, and between the input and the first
 inline constexpr float kCornerMarkPx = 10.0f;    // a corner mark's arms
 inline constexpr std::uint32_t kHoverGold = rgba(0xE6, 0xCF, 0x94, 0xFF);  // what the pointer is over (§3.3)
+inline constexpr float kHoverTint = 0.12f;
+inline constexpr float kUnderlineAt = 0.86f;  // a hovered name's underline, down its line's height  // a button under the pointer: gold at this alpha over it (§3.3)
+// A tooltip, as GraceUI draws its own (its DESIGN §3.6): ground.4, an `edge` border, ui.sm, one soft shadow; after
+// 400 ms of hover on the same thing.
+inline constexpr std::uint32_t kTipGround = rgba(0x2F, 0x2A, 0x21, 0xFF);
+inline constexpr std::uint32_t kTipEdge = rgba(0x7E, 0x74, 0x60, 0xFF);
+inline constexpr std::uint32_t kTipInk = rgba(0xCF, 0xC6, 0xB1, 0xFF);  // ink.body
+inline constexpr float kTipPx = 13.5f;
+inline constexpr std::uint64_t kTipMs = 400;
 
 // Proposal 0012 §3.8: what the pointer can click in the open box, as paint_box drew it, in the panel's own pixels. A
 // row's name by its line in `box.history` (its speaker or its listener, and only one who hears the player now, §3.5),
@@ -422,6 +424,24 @@ struct HitMap {
   // The first of `kind` (and `index`, if given), for the tests and the pointer's start.
   [[nodiscard]] std::optional<Hit> find(HitKind kind, std::optional<std::size_t> index = std::nullopt) const noexcept;
 };
+// Proposal 0012 §3.3, §3.9: what the pointer is over in the open box. Its four corners show short gold marks while it
+// is over the box, the one under it (a corner's bits: 1 its right side, 2 its bottom) brighter; a name that can be
+// clicked under it ("+N more" too) brightens and is underlined; a button (a hint, "Latest ▾", Reset, a row of the `@`
+// list) takes a gold tint; and after kTipMs on the same name or Reset, its tooltip shows where the pointer was then.
+struct BoxHover {
+  bool over = false;
+  std::optional<std::uint8_t> corner;
+  HitKind kind = HitKind::None;
+  std::size_t index = 0;
+  bool tip = false;
+  float tip_x = 0, tip_y = 0;
+  friend bool operator==(const BoxHover&, const BoxHover&) = default;
+};
+// Whether a hover over `kind` gets a tooltip: a name ("Reply to …") and Reset.
+[[nodiscard]] constexpr bool has_tip(HitKind kind) noexcept {
+  return kind == HitKind::Speaker || kind == HitKind::Listener || kind == HitKind::Foot || kind == HitKind::Reset;
+}
+
 // The byte offset in `text` (at a character's start) whose caret lies nearest to `x`, measured from the text's left
 // edge in `face` at `px`: where a click in the input puts the caret.
 [[nodiscard]] std::size_t caret_index(const Face& face, float px, std::string_view text, float x);

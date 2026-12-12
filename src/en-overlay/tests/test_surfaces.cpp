@@ -2,6 +2,7 @@
 // layout from an invented glyph table, the fades and PageShown, the toasts' notice keys and the box's input mapping.
 #include <doctest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -1423,4 +1424,71 @@ TEST_CASE("surfaces: the box's place (proposal 0012 §3.9): its edges, the centr
   CHECK(at_corner == over);
   CHECK(over_gold == plain_gold);
   CHECK(corner_gold == plain_gold + 2 * 4);
+}
+
+TEST_CASE("surfaces: the hover (proposal 0012 §3.3): a name brightens and is underlined, a button tinted, a tooltip") {
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  box.partner = "A";
+  box.heard_by = {"A", "B"};
+  box.history.push_back(proto::HistoryLine{proto::HistoryLine::Who::Npc, "A", "Hm."});
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  float scroll = 0;
+  HistoryView view;
+  struct Drawn {
+    std::size_t hover_gold = 0, tint = 0, tip_ground = 0, glyphs = 0;
+    float tip_top = 1e9f, tip_bottom = -1e9f;
+    HitMap hits;
+  };
+  const auto draw = [&](const BoxStyle& st, const BoxHover& hover) {
+    const GraceUiPanelDesc panel = box_panel(kHd, st);
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    Drawn d;
+    (void)paint_box(p, f, kHd, st, box, EditView{}, nullptr, 0, scroll, view, Addressing{}, &d.hits, hover);
+    for (const GraceUiDrawVert& v : p.vertices()) {
+      d.hover_gold += v.colour == kHoverGold ? 1 : 0;
+      d.tint += v.colour == faded(kNameGold, kHoverTint) ? 1 : 0;
+      if (v.colour == kTipGround) {
+        ++d.tip_ground;
+        d.tip_top = std::min(d.tip_top, v.y);
+        d.tip_bottom = std::max(d.tip_bottom, v.y);
+      }
+    }
+    d.glyphs = p.glyphs();
+    return d;
+  };
+  const BoxStyle home;
+  const Drawn plain = draw(home, BoxHover{});
+  CHECK(plain.hover_gold == 0);
+  CHECK(plain.tint == 0);
+  CHECK(plain.tip_ground == 0);
+  // A name at the foot under the pointer: its glyphs and an underline in the hover gold; the tooltip only once due.
+  const Drawn foot = draw(home, BoxHover{true, std::nullopt, HitKind::Foot, 1});
+  CHECK(foot.hover_gold >= 2 * 4);  // B's glyph and its underline
+  CHECK(foot.tip_ground == 0);
+  CHECK(foot.glyphs == plain.glyphs);
+  const Hit b = *plain.hits.find(HitKind::Foot, 1);
+  BoxHover due{true, std::nullopt, HitKind::Foot, 1, true, (b.x0 + b.x1) * 0.5f, (b.y0 + b.y1) * 0.5f};
+  const Drawn tip = draw(home, due);
+  CHECK(tip.tip_ground > 0);
+  CHECK(tip.glyphs >= plain.glyphs + 8);  // "Reply to B"
+  CHECK(tip.tip_bottom <= due.tip_y);     // above the pointer
+  // The speaker of a row, the same; and a tooltip with no room above goes below the pointer.
+  const Drawn speaker = draw(home, BoxHover{true, std::nullopt, HitKind::Speaker, 0, true, 100.0f, 4.0f});
+  CHECK(speaker.hover_gold >= 2 * 4);
+  CHECK(speaker.tip_ground > 0);
+  CHECK(speaker.tip_top >= 4.0f);
+  // A hint under the pointer: a gold tint over it, no tooltip (its words say what it does).
+  const Drawn hint = draw(home, BoxHover{true, std::nullopt, HitKind::Hint, 0, true, 100.0f, 200.0f});
+  CHECK(hint.tint == 4);
+  CHECK(hint.tip_ground == 0);
+  // Reset, away from home: tinted, and its tooltip.
+  BoxStyle away = home;
+  away.attach_y = AttachY::Top;
+  const Drawn reset = draw(away, BoxHover{true, std::nullopt, HitKind::Reset, 0, true, 700.0f, 200.0f});
+  CHECK(reset.tint == 4);
+  CHECK(reset.tip_ground > 0);
+  CHECK(reset.glyphs >= plain.glyphs + 25);  // "Reset Chatbox position to default"
 }

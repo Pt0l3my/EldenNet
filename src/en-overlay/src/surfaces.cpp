@@ -830,6 +830,9 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   HitMap none;
   HitMap& hit = hits != nullptr ? *hits : none;
   hit.clear();
+  // §3.3: the thing under the pointer, and the name its tooltip gives.
+  const auto hot = [&](HitKind k, std::size_t i) { return hover.over && hover.kind == k && hover.index == i; };
+  std::u32string tip_name;
   using Who = proto::HistoryLine::Who;
   const BoxStyle st = clamped(style);
   const float s = d.content_scale;
@@ -987,16 +990,25 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
       const auto hears = [&](const std::string& n) {
         return std::find(box.heard_by.begin(), box.heard_by.end(), n) != box.heard_by.end();
       };
-      float x = p.text(names, label_px, text_x, ly, r.speaker, faded(r.speaker_colour, a));
-      if (line != nullptr && line->who == Who::Npc && hears(line->speaker)) {
-        hit.add(HitKind::Speaker, r.line, text_x, hy0, x, hy1);
+      const bool speaker_can = line != nullptr && line->who == Who::Npc && hears(line->speaker);
+      const bool speaker_hot = speaker_can && hot(HitKind::Speaker, r.line);
+      float x = p.text(names, label_px, text_x, ly, r.speaker,
+                       faded(speaker_hot ? kHoverGold : r.speaker_colour, a));
+      if (speaker_can) hit.add(HitKind::Speaker, r.line, text_x, hy0, x, hy1);
+      if (speaker_hot) {
+        p.rect(text_x, ly + lh(label_px) * kUnderlineAt, x, ly + lh(label_px) * kUnderlineAt + hair, kHoverGold);
+        tip_name = r.speaker;
       }
       if (!r.listener.empty()) {
         x = p.text(f.ui, label_px, x + 5.0f * s, ly, std::u32string(1, kArrow), faded(kMuted, a));
         const float lx = x + 5.0f * s;
-        x = p.text(names, label_px, lx, ly, r.listener, faded(r.listener_colour, a));
-        if (line != nullptr && line->to == Who::Npc && hears(line->listener)) {
-          hit.add(HitKind::Listener, r.line, lx, hy0, x, hy1);
+        const bool listener_can = line != nullptr && line->to == Who::Npc && hears(line->listener);
+        const bool listener_hot = listener_can && hot(HitKind::Listener, r.line);
+        x = p.text(names, label_px, lx, ly, r.listener, faded(listener_hot ? kHoverGold : r.listener_colour, a));
+        if (listener_can) hit.add(HitKind::Listener, r.line, lx, hy0, x, hy1);
+        if (listener_hot) {
+          p.rect(lx, ly + lh(label_px) * kUnderlineAt, x, ly + lh(label_px) * kUnderlineAt + hair, kHoverGold);
+          tip_name = r.listener;
         }
       }
     }
@@ -1181,15 +1193,31 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
         if (x + more_w <= right || i == 0) {
           x = p.text(f.ui, fpx, x, y, dot, kMuted);
           const float mx = x;
-          x = p.text(f.ui, fpx, x, y, more, kNameGold);
+          const bool more_hot = hot(HitKind::FootMore, i);
+          x = p.text(f.ui, fpx, x, y, more, more_hot ? kHoverGold : kNameGold);
+          if (more_hot) p.rect(mx, y + lh(fpx) * kUnderlineAt, x, y + lh(fpx) * kUnderlineAt + hair, kHoverGold);
           hit.add(HitKind::FootMore, i, mx, names_top, x, names_top + kNamesRowPx * u);
         }
         break;
       }
       if (i != 0) x = p.text(f.ui, fpx, x, y, dot, kMuted);
       const float nx = x;
-      x = p.text(face, fpx, x, y, n, kNameGold);
+      const bool name_hot = hot(HitKind::Foot, i);
+      x = p.text(face, fpx, x, y, n, name_hot ? kHoverGold : kNameGold);
+      if (name_hot) {
+        p.rect(nx, y + lh(fpx) * kUnderlineAt, x, y + lh(fpx) * kUnderlineAt + hair, kHoverGold);
+        tip_name = n;
+      }
       hit.add(HitKind::Foot, i, nx, names_top, x, names_top + kNamesRowPx * u);
+    }
+  }
+  // §3.3: a button under the pointer takes a gold tint.
+  p.clip_all();
+  if (input && hover.over &&
+      (hover.kind == HitKind::Hint || hover.kind == HitKind::Latest || hover.kind == HitKind::Reset ||
+       hover.kind == HitKind::Offer)) {
+    if (const std::optional<Hit> b = hit.find(hover.kind, hover.index)) {
+      p.rect(b->x0, b->y0, b->x1, b->y1, faded(kNameGold, kHoverTint));
     }
   }
   // §3.9: the corners' marks while the pointer is over the open box, inside the gold edge.
@@ -1207,6 +1235,30 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
       const float vx0 = r ? w - in - t : in;
       const float vy0 = b ? h - in - arm : in;
       p.rect(vx0, vy0, vx0 + t, vy0 + arm, colour);
+    }
+  }
+  // §3.3: the tooltip, over everything, above where the pointer was when it came (below it if no room), inside the
+  // panel; names as the box shows them.
+  if (input && hover.over && hover.tip && has_tip(hover.kind)) {
+    std::u32string tip;
+    if (hover.kind == HitKind::Reset) {
+      tip = U"Reset Chatbox position to default";
+    } else if (!tip_name.empty()) {
+      tip = U"Reply to " + tip_name;
+    }
+    if (!tip.empty()) {
+      const float tpx = kTipPx * u;
+      const float tw = std::round(measure(f.ui, tpx, tip) + 16.0f * s);
+      const float th = std::round(lh(tpx) + 8.0f * s);
+      const float edge = 2.0f * s;
+      const float tx0 = std::clamp(std::round(hover.tip_x - tw * 0.5f), edge, std::max(edge, w - tw - edge));
+      float ty0 = std::round(hover.tip_y - th - 10.0f * s);
+      if (ty0 < edge) ty0 = std::min(std::round(hover.tip_y + 18.0f * s), std::max(edge, h - th - edge));
+      p.round_rect(tx0 + 2.0f * s, ty0 + 3.0f * s, tx0 + tw + 2.0f * s, ty0 + th + 3.0f * s, radius,
+                   rgba(0, 0, 0, 0x59));
+      p.round_rect(tx0, ty0, tx0 + tw, ty0 + th, radius, kTipGround);
+      p.round_edge(tx0, ty0, tx0 + tw, ty0 + th, radius, hair, kTipEdge);
+      p.text(f.ui, tpx, tx0 + 8.0f * s, ty0 + (th - lh(tpx)) * 0.5f, tip, kTipInk);
     }
   }
   return Caret{cx, ty, lh(px)};
