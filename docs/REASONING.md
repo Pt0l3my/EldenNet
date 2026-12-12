@@ -1280,6 +1280,16 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1255 | 2026-12-11 | The manor's world track takes the id "manor"; its lady's persona joins the five | DECIDED | `#personas` `#world` `#lore` |
 | 1256 | 2026-12-11 | The stage tracks of S14.1.c are all built and reviewed: 34 characters, sheets P11 to P26 | FACT | `#lore` `#stages` |
 | 1257 | 2026-12-11 | Lines drafted ahead from a first wiki check are read again against the character's own page before the build | METHOD | `#lore` `#stages` |
+| 1258 | 2026-12-12 | Sheet P27 applied to the six mid-game profiles, with three readings of the engine's | FACT | `#personas` `#lore` `#stages` |
+| 1259 | 2026-12-12 | A research note's Later line is part of the note: a draft built from its table alone missed six ties | FACT | `#lore` `#profiles` |
+| 1260 | 2026-12-12 | A tie from inside shuts its library part on every path, Near included; a world stage's own line is another item | FACT | `#knowledge` `#personas` `#world` |
+| 1261 | 2026-12-12 | The six mid-game characters' stage tracks built from tracks.md §29, over sheet P27 | FACT | `#stages` `#lore` `#personas` |
+| 1262 | 2026-12-12 | The game's talk record held a second round, read by two readers in one run | FACT | `#lodestar` `#talk` |
+| 1263 | 2026-12-12 | The tape's checker passed a whole round-32 tape at the first run | FACT | `#lodestar` `#tape` |
+| 1264 | 2026-12-12 | close_by reads in game as on the fake game: the character at hand is counted within, apart | FACT | `#lodestar` `#world` |
+| 1265 | 2026-12-12 | The talk record and the offer to talk go into the layout as leads, under Lodestar's labels | DECIDED | `#lodestar` `#layouts` `#talk` |
+| 1266 | 2026-12-12 | A body a quest leaves is a character of its own: the dead mark does not tell a quest's death | FACT | `#lodestar` `#world` `#quest` |
+| 1267 | 2026-12-12 | Under a bound of no deed described, a clause is also read for what its reason implies | METHOD | `#lore` `#spoilers` `#safety` |
 
 ## Entries
 
@@ -17731,3 +17741,111 @@ WHY§1173, Lore's e118.1
 - So the Engine session builds the six's tracks from §29, after the sheet on the profiles. A dry run of §22 against
   the lint, in a scratch tree, had found the archer's standing lines past 80 words at two stages; §29's sums are 72
   and 80.
+
+### 1258. Sheet P27 applied to the six mid-game profiles, with three readings of the engine's
+
+`2026-12-12` · FACT · `#personas` `#lore` `#stages` · refs: Lore's e165; sheet P27; WHY§1253, WHY§1255; engine 51ae6464
+
+- Lore's sheet on the six mid-game profiles is in the files by script: its 43 values verbatim, and its review name on
+  the six persona files and on the three knowledge files its own lines make.
+- Three points are the engine's reading, put to Lore for the next sheet (K157). A tie "behind false" is written
+  with `inside`, as every earlier one: only an involvement from inside holds back what other paths give, and a false
+  tie without it does nothing. An opened tie from inside needs criteria of its own, so the made-folk ties of the two
+  albinaurics read `when = ["true"]`. The preceptor's block 2 came to 123 tokens of its cap of 120 with the sheet's
+  longer role, so his placeholder appearance is shorter.
+- `lint --knowledge` does not run the persona checks (block 2's cap, PL5's effect words); the core tests do, and
+  they found the 123 tokens. A sheet's values are tried against the core tests before they are committed.
+
+### 1259. A research note's Later line is part of the note: a draft built from its table alone missed six ties
+
+`2026-12-12` · FACT · `#lore` `#profiles` · refs: Lore's e165 (e165.1); sheet P27 §6; the beast priest's research note
+
+- A research note's Later line is part of the note. The beast priest's draft was built from the note's table and
+  missed the six ties its Later line asked for, so he was told his own deeds as hearsay. The unlock golden shows it
+  at once: every draft's golden is read for the character's own deeds before the sheet closes.
+
+### 1260. A tie from inside shuts its library part on every path, Near included; a world stage's own line is another item
+
+`2026-12-12` · FACT · `#knowledge` `#personas` `#world` · refs: Lore's e166; K154, K157; proposal 0009 §2.3; MEM§12.4; knowledge.cpp (derived paths, known lines)
+
+- Asked by Lore whether a false tie holds against the Near path. In the derivation, an involvement from inside
+  erases every other path to the library part it names: the place rule's ground, been, heard and near, every
+  audience, and the far rumour. The eight parts tied so on the six (the beast priest's six, the preceptor's one,
+  the lady of the manor's lord) stand in none of the unlock golden's 11 states; their entries as wholes stay open.
+- A world stage's own line is another item, known by the persona's hearing: by region (Near, at the stage's
+  certainty), by sky, or by word of the road. No library tie touches it. So for the lady of the manor, who turns
+  from the house once her lord has fallen, the stage takes `hears = "sky"` from then on (Lore, e166), and later
+  stages inherit it; `none` at her vigil is put to Lore (K157).
+- A library part's certainty is capped by the news it rests on: the old swordsman's ties to his general's fate and
+  to the festival stayed rumour after the general fell, the world stage's near certainty being rumour. A segment of
+  his own on that news (`by = "own"`), as the half-wolf's, makes it fact for him, and the ties with it.
+
+### 1261. The six mid-game characters' stage tracks built from tracks.md §29, over sheet P27
+
+`2026-12-12` · FACT · `#stages` `#lore` `#personas` · refs: tracks.md §29; K154, K156, K157; Lore's e166; WHY§1257; engine 07eb0080
+
+- Built as K154 prepared them and Lore answered (e166): 22 aliases, none with a research lead yet, so at id 0 (O209)
+  and in the pilot's test catalog from 990167; titles, roads, where and mood; the preceptor's letter a self line on
+  its own flag with no stage; the archer's two voices `journey_on = "event"`, her death held with the bodies.
+- The lady of the manor's three ties open as P27 says, from inside, at spoiler 2. The old swordsman's herald stage
+  and the beast priest's fed stage carry greetings of their own (P27 §5, §6). The beast priest's fit and leaving
+  refuse talk; a stage's `chat` never inherits.
+- The six persona and six knowledge files are back at review "pending" until Lore's sheet on the tracks (P28), as
+  every track commit has done; the release lint names those six alone. On 07eb0080: lint 0 errors, golden agrees,
+  the core tests 488 of 488, the CLI test clean.
+
+### 1262. The game's talk record held a second round, read by two readers in one run
+
+`2026-12-12` · FACT · `#lodestar` `#talk` · refs: Lodestar's 172, 173; rounds 31, 32; WHY§1199, WHY§1249 to WHY§1252
+
+- The game's talk record (talk_world +0x40, then +0x4C0, +0x4C8, +0x4D0, +0x4E0) held in a second round and by two
+  readers in one run, the tape and the watch through the pointer, in four talks, two of them with subtitles off.
+  The number at +0x4D0 names the line: the same NPC saying the same in two talks had the same numbers, and it rises
+  by one from line to line within a talk.
+- The owner's answers to the round (173): the NPC was heard in every talk, subtitles off included; no list was open
+  at a press; the spirits followed the owner out of the summoning area and vanished on the way; no stutter.
+
+### 1263. The tape's checker passed a whole round-32 tape at the first run
+
+`2026-12-12` · FACT · `#lodestar` `#tape` · refs: Lodestar's 172; K115 (1b); WHY§1250
+
+- With the writer's order of K115 (1b) the checker passed a whole tape of 5,082 looks at the first run, through 25
+  moves of followed slots. The round-31 refusal did not come back.
+
+### 1264. close_by reads in game as on the fake game: the character at hand is counted within, apart
+
+`2026-12-12` · FACT · `#lodestar` `#world` · refs: Lodestar's 172; WHY§1251
+
+- close_by read in game as on the fake game: the character at hand has no distance of the game's and is counted
+  within, apart.
+
+### 1265. The talk record and the offer to talk go into the layout as leads, under Lodestar's labels
+
+`2026-12-12` · DECIDED · `#lodestar` `#layouts` `#talk` · refs: Lodestar's 172, 173; K155, K158; WHY§1262
+
+- Ruled in K155: rows for what held twice go into the build's layout as leads, nothing confirmed before EldenNet's
+  own reader reads the record as a second reader in the next round, which also sets the speaker's NPC param id
+  beside each line number and has one talk with subtitles off. The devkit's check of the line numbers against the
+  game's own tables comes on the owner's PC, counts only, once the devkit reads text (S7.11.d).
+- The labels, taken as Lodestar proposed them (K158): talk_world.record; talk_record's speaker, last_speaker, line
+  and fade; speech_a's offer_kind (LIKELY, the kind of act offered) and offer_shown; speech_b's at_hand; and the
+  character's tenth part, `speech`, with spoken_to. They go in with the next engine commit.
+
+### 1266. A body a quest leaves is a character of its own: the dead mark does not tell a quest's death
+
+`2026-12-12` · FACT · `#lodestar` `#world` `#quest` · refs: Lodestar's 174 (a2); plan 15; K73, K76; S14.3.d
+
+- A body left by a quest (one quest, read alive on one character and dead on another at the same spot) is a
+  character of its own: another entity id and NPC param id than the living NPC, dead bit clear, full health, an act
+  of another kind offered at it; the living NPC is no longer near. The dead mark does not tell a quest's death.
+- So a found-dead step can read the body's own ids where the NPC's stood (a pair of ids per quest, as content), the
+  kind of act offered, or the quest's flags. One quest and one body: a lead, not a rule for every quest.
+
+### 1267. Under a bound of no deed described, a clause is also read for what its reason implies
+
+`2026-12-12` · METHOD · `#lore` `#spoilers` `#safety` · refs: Lore's e168 (e168.1); tracks.md §30; O208; WHY§1111
+
+- A line bounded by "no deed described" can still point at deeds through a reason: "the first ever to withstand
+  you" described nothing, yet told a model that others came before. Under such a bound a second reader is asked of
+  each clause not only whether it describes, but whether it implies there is something to describe; the reason is
+  cut and the conclusion kept.

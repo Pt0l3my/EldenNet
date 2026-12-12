@@ -762,6 +762,8 @@ replay harness.
   - gives: a lead to try, from two loaders read for context (2026-12-11, WHY§1165): a player's mod folders can replace
     files the game loads, so a reading of the install's archives may differ from what the game runs; the devkit is to
     say which it read.
+    Later (2026-12-12, K155; WHY§1265): once it reads text, a check on the owner's PC of the talk record's line
+    numbers against the game's own tables, counts only, the values staying in the report there (K27).
 - e DataPiler reads through the devkit (its DP35, amending its DP28) and keeps a local index of the game's data [planned]
   - needs: d
   - refs: O74
@@ -944,7 +946,7 @@ a batch's captures share a stretch of play.
     the base game in v0.6 (S15.1.d), all of it verified by v1.0 (S16.1.c).
     Under way since 2026-12-04: thirty-one drafts from Lore's notes, reviewed field by field on Lore's sheets P1 to
     P9, unbound until S6 reads their ids (S14.1.b). Six more on 2026-12-11, the mid-game profiles, waiting for their
-    sheet (WHY§1253, WHY§1255).
+    sheet (WHY§1253, WHY§1255). Their sheet, P27, applied on 2026-12-12 (engine 51ae6464; WHY§1258).
 
 ## S10 v0.1 Eyes
 
@@ -1550,6 +1552,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     round's refusal; a unit test holds it). The body's run is a run of its own: two stands of fifteen seconds, by a
     body a quest leaves and by a living NPC, on another character of the owner's. With the owner; the review follows
     the two uploads.
+    Reviewed on 2026-12-11 and 2026-12-12 (Lodestar's 172 to 174; WHY§1262 to WHY§1266): thirteen marks of thirteen,
+    the tape checked whole at the first run; the talk record held a second round by two readers in one run, and its
+    rows go into the layout as leads under Lodestar's labels (K155, K158); the body a quest leaves is a character
+    of its own. Next: round 33, EldenNet's own reader as the second reader of the record, the speaker's NPC param
+    id beside each line number, one talk with subtitles off.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -3573,6 +3580,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     country, the beast priest and the lady of the manor, whose world track took another id. Forty-one characters are
     shipped; the release lint refuses the six until the sheet. Left of the eight: the Hold's prisoner (O208's probes)
     and the silent scholar (seen fields only).
+    Later (2026-12-12): Lore's sheet P27 applied to the six (engine 51ae6464; WHY§1258, WHY§1259); their stage tracks
+    followed at once (S14.1.c). Lore's fields for the prisoner came the same day (e167), with the probes for O208's
+    run; his file is next.
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
@@ -3662,6 +3672,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     "pending", so the release lint refuses them until Lore's sheet. The sixth, the lady of the manor, joined once Lore
     chose that her world track take another id, "manor" (engine 3172c53a; WHY§1255). Lore has read every stage track
     (WHY§1256). Next: Lore's sheet on the six, then their stage tracks (§22).
+    Later (2026-12-12): sheet P27 applied (engine 51ae6464; WHY§1258), then the six's stage tracks from tracks.md §29
+    over it (engine 07eb0080; WHY§1260, WHY§1261): 22 aliases at id 0, the old swordsman's own news on his general's
+    fall, the lady of the manor's ties opening by stage. Their files are back at review "pending" until Lore's sheet
+    on the tracks, P28. Next: P28; the lady of the manor's hearing from her lord's fall on (`sky`, WHY§1260); the
+    prisoner's track from tracks.md §30, after his first-meeting file.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -4195,6 +4210,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     take the picture captured there, once a session (PAGES §4.6.4, NPC §3.1, MEM §1.1). Left: Lore's other 137 lines
     with their tracks; the bodies found, after Lodestar's run (Lore's list of reachable bodies asked in K75); the
     quotations, after DataPiler's ids; and the head's true name.
+    Later (2026-12-12, Lodestar's 174; WHY§1266): the run answers K73 and K76 for one quest. The body a quest leaves
+    is a character of its own, with other ids than the living NPC and no dead mark. So a found-dead step reads the
+    body's ids where the NPC's stood (a pair per quest, as content), the kind of act offered, or the quest's flags,
+    never the dead mark.
 - S14.3.e Pictures for the journey's steps, captured in game when a step or event happens [done]
   - needs: c
   - refs: O213, WHY§1122
