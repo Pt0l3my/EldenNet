@@ -4007,6 +4007,164 @@ case("launcher-eldennet-graceui-talk-danger", LGAME + ["--dll", "{eldennetdll}",
           "provider, GraceUI ends the box's holder at once (danger), the draft kept through a talk key GraceUI answers "
           "not now during it, and given back when the box opens again once the danger is over; nothing typed reaches "
           "the game")
+# The chat box's pointer (proposal 0012 §3.6 to §3.9) through GraceUI's real test build: the fake game steers GraceUI's
+# pointer by relative mouse moves, as a player's mouse would (--pointer), to the places EldenNet's probe build writes
+# to the case's hits file (ELDENNET_TEST_HITS: the box's rectangle and each thing it can click, in the back buffer's
+# pixels, numbers alone), and checks where GraceUI's pointer went. B opens the box; the pointer into the input, then onto
+# the box's ground; a press there, a move 300 px to the left and the release: the box moved, against the left edge (its
+# place kept, written to settings.toml); Reset, which shows only while the box is away, puts it home; the gear opens its
+# sheet, whose width's + makes the box a step wider; Esc closes the sheet alone, Esc again the box. The holder's pointer
+# drawn throughout, where the last move left it (--cursor-once: no press moves it), and no mouse input or key the game's
+# while the box held input.
+CHATBOX_KEYS = "1500:b,2060:escape,2120:escape"
+CHATBOX_POINTER = ("1560:hit:input:0,1600:hit:box:0:0.3:0.04,1640:down,1650:hit:box:0:0.3:0.04:-300:0,1700:up,"
+                   "1730:hit:box:0,1760:hit:reset:0,1800:down,1804:up,1860:hit:gear:0,1900:down,1904:up,1960:hit:sheet_up:0,"
+                   "2000:down,2004:up")
+CHATBOX_REPORTS = "1440,1530,1630,1690,1750,1850,1950,2050,2090,2180"
+
+
+def install_chatbox(paths):
+    install_talk(paths)
+    paths["hits"] = os.path.join(paths["case"], "hits.txt")
+
+
+def chat_hits(r):
+    """The hits file as the probe build last wrote it: {kind: [(index, x0, y0, x1, y1)]}, with "box" and "sheet"."""
+    out = {}
+    try:
+        with open(r.paths["hits"], encoding="utf-8") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) == 5 and parts[0] in ("box", "sheet"):
+                    out.setdefault(parts[0], []).append(tuple([0] + [int(v) for v in parts[1:]]))
+                elif len(parts) == 6:
+                    out.setdefault(parts[0], []).append(tuple(int(v) for v in parts[1:]))
+                elif len(parts) == 2:
+                    out[parts[0]] = int(parts[1])
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def pointer_steps(r):
+    return {e.get("frame"): e for e in r.events("FAKEGAME", "pointer")}
+
+
+def check_chatbox(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    grace = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
+    steps = pointer_steps(r)
+    print("pointer steps: %s" % [(f, e.get("what"), e.get("hit"), e.get("x"), e.get("y"), e.get("at_x"),
+                                  e.get("at_y"), e.get("tries"), e.get("ok")) for f, e in sorted(steps.items())])
+    print("hits at the end: %s" % chat_hits(r))
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    need([e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"], "no box opened", failures)
+    failures += want_grace(r, 1440, holder=0) + want_grace(r, 1530, holder=2, cursor=1)
+    # Each move ended where it was aimed, within 1.5 px, as GraceUI's pointer reads it.
+    for frame in ("1560", "1600", "1650", "1730", "1760", "1860", "1960"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    # The drag: the box from its home (centred) to the left edge, as wide and at the same height; then Reset, shown
+    # while it is away, and on it.
+    rect = lambda f: [int(v) for v in steps.get(f, {}).get("rect", "0,0,0,0").split(",")]
+    home, moved, reset = rect("1600"), rect("1730"), rect("1760")
+    need(home[0] > 0 and moved[0] == 0 and moved[2] - moved[0] == home[2] - home[0] and moved[1] == home[1],
+         "the box at home %s, after the drag %s" % (home, moved), failures)
+    need(moved[0] <= reset[0] and reset[2] <= moved[2], "Reset %s outside the moved box %s" % (reset, moved), failures)
+    places = [e for e in r.events("ELDENNET", "setting") if e.get("key") == "chat.place"]
+    need(len(places) == 3, "chat.place kept %d times, wanted 3 (the move, Reset, the sheet's step)" % len(places),
+         failures)
+    # The gear's sheet opened by the pointer (its focus on the first row), its width's + on it; open at 2050, closed by
+    # Esc at 2060 with the box still holding and the pointer where it was; Esc again closes the box.
+    sheet = [(e.get("open"), e.get("focus")) for e in r.events("ELDENNET", "chat") if e.get("what") == "sheet"]
+    need(sheet == [("1", "0"), ("0", "0")], "the sheet's lines: %s" % sheet, failures)
+    sheet_up = rect("1960")
+    need(sheet_up[1] < home[1], "the sheet's + at %s, not above the box %s" % (sheet_up, home), failures)
+    failures += want_grace(r, 2050, holder=2, cursor=1, shown=2) + want_grace(r, 2090, holder=2, cursor=1, shown=1)
+    at = lambda f: (grace.get(str(f), {}).get("pointer_x"), grace.get(str(f), {}).get("pointer_y"))
+    need(at(2090) == at(2050), "the pointer moved from %s to %s across Esc" % (at(2050), at(2090)), failures)
+    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
+    failures += want_grace(r, 2180, holder=0)
+    held = [grace.get(str(f), {}) for f in (1530, 1630, 1690, 1750, 1850, 1950, 2050, 2090)]
+    need(all(g.get("passed_mouse") == held[0].get("passed_mouse") for g in held),
+         "mouse input reached the game while the box held: %s" % [g.get("passed_mouse") for g in held], failures)
+    need(grace.get("2090", {}).get("game_keys") == grace.get("1530", {}).get("game_keys"),
+         "keys reached the game while the box held", failures)
+    # settings.toml: home again after Reset, a step wider from the sheet.
+    path = os.path.join(r.paths["appdata"], "EldenNet", "config", "settings.toml")
+    try:
+        with open(path, "rb") as f:
+            chat = tomllib.load(f).get("chat", {})
+    except (OSError, tomllib.TOMLDecodeError):
+        chat = {}
+    need(chat.get("width") == 47, "settings.toml's chat after the sheet: %s" % chat, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", CHATBOX_KEYS, "--cursor-once", "--pointer", CHATBOX_POINTER,
+          "--hits-file", "{hits}", "--grace-report", CHATBOX_REPORTS, frames=2220),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox,
+     what="The chat box's pointer through GraceUI's test build, steered by relative mouse moves to the places the "
+          "probe build writes: the box dragged to the left edge and kept, Reset putting it home, the gear's sheet "
+          "making it a step wider, Esc closing the sheet alone, then the box; no mouse input or key the game's")
+# The gear's sheet by the pad alone (proposal 0012 §3.6), through GraceUI's test build: the talk chord opens the box (no
+# key, no mouse); Y (free in the box) opens the sheet, its focus on the first row; three D-pad downs to the ground's
+# opacity, Left a step down (80 to 75); down again to the times, A turns them off; B closes the sheet alone, B again the
+# box. Each press held six frames through GraceUI's XInput filter (--pad-at) and none of them seen by the game.
+CHATPAD_PRESSES = "1620:y,1660:down,1700:down,1740:down,1780:left,1820:down,1860:a,1900:b,1960:b"
+CHATPAD_REPORTS = "1440,1600,1890,1940,2020"
+
+
+def check_chatbox_pad(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound", "chord": "asked"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("FAKEGAME", "pad_chord", {"frame": 1500, "view_seen": 0}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    need([e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"], "no box opened", failures)
+    pads = {e.get("frame"): e for e in r.events("FAKEGAME", "pad")}
+    for frame in CHATPAD_PRESSES.split(","):
+        e = pads.get(frame.split(":")[0], {})
+        need(e.get("found") == "1" and e.get("reads") == "6" and e.get("seen") == "0",
+             "the pad's press at %s: %s" % (frame, e), failures)
+    # Y opened the sheet by the pad, B closed it with the box still holding, B again closed the box.
+    sheet = [(e.get("open"), e.get("focus")) for e in r.events("ELDENNET", "chat") if e.get("what") == "sheet"]
+    need(sheet == [("1", "0"), ("0", "0")], "the sheet's lines: %s" % sheet, failures)
+    failures += want_grace(r, 1440, holder=0) + want_grace(r, 1600, holder=2)
+    failures += want_grace(r, 1890, holder=2, shown=2) + want_grace(r, 1940, holder=2, shown=1)
+    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
+    failures += want_grace(r, 2020, holder=0)
+    places = [e for e in r.events("ELDENNET", "setting") if e.get("key") == "chat.place"]
+    need(len(places) == 2, "chat.place kept %d times, wanted 2 (the opacity's step, the times)" % len(places), failures)
+    path = os.path.join(r.paths["appdata"], "EldenNet", "config", "settings.toml")
+    try:
+        with open(path, "rb") as f:
+            chat = tomllib.load(f).get("chat", {})
+    except (OSError, tomllib.TOMLDecodeError):
+        chat = {}
+    need(chat.get("opacity") == 75 and chat.get("times") is False and chat.get("width") == 46,
+         "settings.toml's chat after the pad: %s" % chat, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-pad", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--pad-chord-at", "1500", "--pad-at", CHATPAD_PRESSES, "--grace-report",
+          CHATPAD_REPORTS, frames=2040),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_chatbox_pad,
+     what="The chat box's gear sheet by the pad alone through GraceUI's test build: the chord opens the box, Y the "
+          "sheet, the D-pad walks and steps its rows, A turns the times off, B closes the sheet and then the box; no "
+          "press seen by the game, the settings kept in settings.toml")
 case("launcher-eldennet-realm-release", LGAME + ["--dll", "{eldennetdll}", "--console"] + game(frames=600),
      program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",),
      env=dict(EN_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_PAUSE="on"), timeout=120,

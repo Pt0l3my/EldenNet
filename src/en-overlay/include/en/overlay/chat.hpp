@@ -186,6 +186,10 @@ class Surfaces {
   [[nodiscard]] std::size_t sheet_focus() const noexcept { return sheet_focus_; }
   [[nodiscard]] std::uint64_t sheet_panel() const noexcept { return sheet_.id; }
   [[nodiscard]] const surfaces::HitMap& sheet_hits() const noexcept { return sheet_hits_; }
+  // §3.9: the box's panel on the screen as GraceUI was last told, and the sheet's (what a hit in either panel's pixels
+  // is on the screen: the tests' probe build writes them for the fake game's pointer).
+  [[nodiscard]] surfaces::BoxRect box_on_screen() const noexcept;
+  [[nodiscard]] surfaces::BoxRect sheet_on_screen() const noexcept;
   // The box's settings (proposal 0012 §3.6), taken within their bounds: a change moves and redraws the box at the next
   // show, while it is open too (set_panel_bounds, ABI 1.15); before 1.15, at the next display.
   // While the player drags the box, or before the DLL took where they left it, its place and size stay the box's own
@@ -241,9 +245,8 @@ class Surfaces {
   void address(std::size_t who);
   void shape(std::uint32_t s);
   void forget_pointer() noexcept;
-  // §3.9: the box's panel on the screen as GraceUI was last told; the drag let go (where it is kept); a corner under
-  // (x, y) in the panel's pixels (bit 1 the right, bit 2 the bottom), or none.
-  [[nodiscard]] surfaces::BoxRect box_on_screen() const noexcept;
+  // §3.9: the drag let go (where it is kept); a corner under (x, y) in the panel's pixels (bit 1 the right, bit 2 the
+  // bottom), or none.
   void let_go() noexcept;
   [[nodiscard]] std::optional<std::uint8_t> corner_at(float x, float y) const noexcept;
   // §3.6's sheet: opened by the gear or the pad's Y, closed by Esc, B, Y, the gear again, a press outside it, the

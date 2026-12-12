@@ -1285,6 +1285,29 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   return Caret{cx, ty, lh(px)};
 }
 
+std::string_view to_string(HitKind k) noexcept {
+  switch (k) {
+    case HitKind::None: return "none";
+    case HitKind::Speaker: return "speaker";
+    case HitKind::Listener: return "listener";
+    case HitKind::Foot: return "foot";
+    case HitKind::FootMore: return "foot_more";
+    case HitKind::Hint: return "hint";
+    case HitKind::Latest: return "latest";
+    case HitKind::Thumb: return "thumb";
+    case HitKind::Track: return "track";
+    case HitKind::Offer: return "offer";
+    case HitKind::Input: return "input";
+    case HitKind::Reset: return "reset";
+    case HitKind::Gear: return "gear";
+    case HitKind::SheetDown: return "sheet_down";
+    case HitKind::SheetUp: return "sheet_up";
+    case HitKind::SheetRow: return "sheet_row";
+    case HitKind::SheetLink: return "sheet_link";
+  }
+  return "none";
+}
+
 BoxRect sheet_rect(const Display& d, const BoxStyle& style) noexcept {
   const BoxStyle st = clamped(style);
   const float s = d.content_scale;

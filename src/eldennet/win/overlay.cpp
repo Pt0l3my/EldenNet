@@ -14,6 +14,7 @@
 //   and what a command changed applied (the log's detail now) and handed to T11 for settings.toml after 300 ms of
 //   quiet (D14). The space holds the log's lines from T1's first, through T11's tail, whether GraceUI answered or not.
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <map>
@@ -76,6 +77,50 @@ namespace {
 // kViewEvents, which fill_view copies into the view's fixed status (nothing allocated, here or on the present thread).
 constinit en::overlay::ChangeRing g_changes{};
 constinit en::overlay::EventRing g_events{};
+// The gear's sheet (proposal 0012 §3.6) as last logged: its opening and closing are told at debug.
+constinit bool g_sheet_open = false;
+
+#if EN_PROBE
+// The tests' hits file (a probe build's alone, at the path ELDENNET_TEST_HITS names): what the chat box's pointer can
+// click now, on the screen, for the fake game's pointer to aim at (tests/fakegame's --pointer), written again when it
+// changes. Kinds, indexes and pixels only: no name, no text.
+constinit std::array<char, 8192> g_hits_last{};
+constinit std::size_t g_hits_len = 0;
+
+void write_hits(const en::overlay::Surfaces& sf) {
+  wchar_t path[1024];
+  const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_HITS", path, 1024);
+  if (n == 0 || n >= 1024) return;
+  std::string text;
+  const auto rect = [&](const char* what, const en::overlay::surfaces::BoxRect& r) {
+    text += what;
+    text += ' ' + std::to_string(std::lround(r.left)) + ' ' + std::to_string(std::lround(r.top)) + ' ' +
+            std::to_string(std::lround(r.left + r.width)) + ' ' + std::to_string(std::lround(r.top + r.height)) + '\n';
+  };
+  const auto hits = [&](const en::overlay::surfaces::HitMap& m, const en::overlay::surfaces::BoxRect& at) {
+    for (std::size_t i = 0; i < m.count; ++i) {
+      const en::overlay::surfaces::Hit& h = m.hits[i];
+      text += std::string(en::overlay::surfaces::to_string(h.kind)) + ' ' + std::to_string(h.index) + ' ' +
+              std::to_string(std::lround(at.left + h.x0)) + ' ' + std::to_string(std::lround(at.top + h.y0)) + ' ' +
+              std::to_string(std::lround(at.left + h.x1)) + ' ' + std::to_string(std::lround(at.top + h.y1)) + '\n';
+    }
+  };
+  text += sf.mouse() ? "mouse 1\n" : "mouse 0\n";
+  if (sf.holding()) {
+    rect("box", sf.box_on_screen());
+    hits(sf.hits(), sf.box_on_screen());
+  }
+  if (sf.sheet_open()) {
+    rect("sheet", sf.sheet_on_screen());
+    hits(sf.sheet_hits(), sf.sheet_on_screen());
+  }
+  if (text.size() > g_hits_last.size()) return;
+  if (text.size() == g_hits_len && std::equal(text.begin(), text.end(), g_hits_last.begin())) return;
+  if (!write_text(std::wstring(path, n), text)) return;
+  std::copy(text.begin(), text.end(), g_hits_last.begin());
+  g_hits_len = text.size();
+}
+#endif
 
 en::overlay::EventFrom from_of(en::augur::SourceId s) noexcept {
   switch (s) {
@@ -827,6 +872,14 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && space != nullptr) {
       if (const auto b = sf->take_placed()) placed(*space, *b, now);
     }
+    if (const en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && sf->sheet_open() != g_sheet_open) {
+      g_sheet_open = sf->sheet_open();
+      log(Line("chat").word("what", "sheet").num("open", g_sheet_open ? 1 : 0)
+              .num("focus", g_sheet_open ? sf->sheet_focus() : 0), LogLevel::Debug);
+    }
+#if EN_PROBE
+    if (const en::overlay::Surfaces* sf = o.surfaces()) write_hits(*sf);
+#endif
     if (space != nullptr) flush_settings(*space, now);
     if (pages) {
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {

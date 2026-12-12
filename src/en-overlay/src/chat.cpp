@@ -596,14 +596,20 @@ std::optional<surfaces::BoxStyle> Surfaces::take_placed() noexcept {
   return p;
 }
 
-surfaces::BoxRect Surfaces::box_on_screen() const noexcept {
+namespace {
+surfaces::BoxRect bottom_rect(const surfaces::Display& d, const GraceUiPanelDesc& p) noexcept {
   surfaces::BoxRect r;
-  r.width = box_.desc.width;
-  r.height = box_.desc.height;
-  r.left = std::floor((display_.width - r.width) * 0.5f) + box_.desc.x;  // the bottom anchor's offsets (§3.9)
-  r.top = display_.height - r.height - box_.desc.y;
+  r.width = p.width;
+  r.height = p.height;
+  r.left = std::floor((d.width - r.width) * 0.5f) + p.x;  // the bottom anchor's offsets (§3.9)
+  r.top = d.height - r.height - p.y;
   return r;
 }
+}  // namespace
+
+surfaces::BoxRect Surfaces::box_on_screen() const noexcept { return bottom_rect(display_, box_.desc); }
+
+surfaces::BoxRect Surfaces::sheet_on_screen() const noexcept { return bottom_rect(display_, sheet_.desc); }
 
 std::optional<std::uint8_t> Surfaces::corner_at(float x, float y) const noexcept {
   const float c = surfaces::kCornerPx * display_.content_scale;
@@ -996,8 +1002,9 @@ bool Surfaces::take_sheet(const GraceUiEvent& e) {
 void Surfaces::sheet_pointer(const GraceUiEvent& e, float sx, float sy) {
   using K = surfaces::HitKind;
   shape(GRACEUI_POINTER_ARROW);
-  const float x = sx - (std::floor((display_.width - sheet_.desc.width) * 0.5f) + sheet_.desc.x);
-  const float y = sy - (display_.height - sheet_.desc.height - sheet_.desc.y);
+  const surfaces::BoxRect at = sheet_on_screen();
+  const float x = sx - at.left;
+  const float y = sy - at.top;
   const bool on = x >= 0 && y >= 0 && x < sheet_.desc.width && y < sheet_.desc.height;
   const surfaces::Hit over = on ? sheet_hits_.at(x, y) : surfaces::Hit{};
   if (over.kind != sheet_over_ || over.index != sheet_over_index_) {

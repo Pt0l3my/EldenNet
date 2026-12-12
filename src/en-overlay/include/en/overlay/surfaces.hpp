@@ -403,6 +403,7 @@ enum class HitKind : std::uint8_t {
   // §3.6: the gear, and on its sheet a row's step down and up (by its row), a row itself and the last line's link.
   Gear, SheetDown, SheetUp, SheetRow, SheetLink
 };
+[[nodiscard]] std::string_view to_string(HitKind k) noexcept;  // "gear", "sheet_up", … (the tests' probe build)
 struct Hit {
   HitKind kind = HitKind::None;
   std::size_t index = 0;

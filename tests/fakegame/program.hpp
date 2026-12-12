@@ -202,6 +202,7 @@ struct Options {
     std::uint64_t frame = 0;
     unsigned vk = 0;
     unsigned scan = 0;
+    std::uint8_t hold = 0;  // 0: pressed and released; 1: pressed alone (ctrl_down); 2: released alone (ctrl_up)
   };
   std::vector<KeyPress> press_keys;
   // The first conversation (S11.3, part C): --calm makes the world one a conversation may start in (no boss bar, no
@@ -257,6 +258,36 @@ struct Options {
   // --cursor-once: the cursor put in the window at the first key press alone (as GraceUI's harness puts it), so that
   // the later presses move no mouse; otherwise it is put there before every press.
   bool cursor_once = false;
+  // The chat box's pointer and pad (EldenNet's proposal 0012, its fake-game cases), with --d3d12 and GraceUI's test
+  // build: --pointer F:STEP,F:STEP... at each frame: `to:X:Y` steers GraceUI's pointer to (X, Y) in the back buffer's
+  // pixels; `hit:KIND:I[:FX:FY[:DX:DY]]` to a point of what EldenNet's probe build last wrote to --hits-file for that
+  // kind and index (its `box` and `sheet` lines too, index 0): FX and FY its fractions (0.5 by default, the middle), DX
+  // and DY pixels more; `down` and `up` the left button; `wheel:N` N notches away from the player (negative towards). A
+  // move is relative motion of at most 6 counts a step (Wine doubles an injected move above its first threshold, as
+  // Windows' legacy acceleration does), its counts the pixels' at the window's ratio to the swap chain, checked two
+  // frames later with GraceUI_Test_GetInput and corrected, three times at most; one `pointer` line each, with the
+  // rectangle aimed at for a `hit` (`rect`). Cases with keys besides take --cursor-once, so that no press moves the
+  // pointer. --pad-at
+  // F:BUTTON,... presses one pad button (a, b, x, y, up, down, left, right, lb, rb) for six frames through the test
+  // build's XInput filter (GraceUI_Test_PadRead), then lets it go; one `pad` line each. Not during a --pad-chord-at's
+  // chord (900 ms).
+  struct PointerStep {
+    enum class Kind : std::uint8_t { To, Hit, Down, Up, Wheel };
+    std::uint64_t frame = 0;
+    Kind kind = Kind::To;
+    float x = 0, y = 0;    // To: the point; Hit: the pixels more
+    float fx = 0.5f, fy = 0.5f;  // Hit: the point's fractions of the rectangle
+    std::string hit;       // Hit: the kind's name (tests' own words: letters and _)
+    std::uint32_t index = 0;
+    int notches = 0;
+  };
+  std::vector<PointerStep> pointer;
+  std::wstring hits_file;
+  struct PadPress {
+    std::uint64_t frame = 0;
+    std::uint32_t button = 0;
+  };
+  std::vector<PadPress> pad_at;
   std::wstring status_file;
   std::uint32_t exit_code = 0;
   bool describe = false;
@@ -273,7 +304,7 @@ void present_frame();
 // --shot-at: the frame just presented, read back once GraceUI has drawn on it, written to --shot-dir as a BMP.
 void shot(std::uint64_t frame);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
-void press_key_into(HWND window, unsigned vk, unsigned scan);
+void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold = 0);
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.
 std::uint32_t game_keys() noexcept;
 std::uint32_t game_chars() noexcept;
@@ -289,6 +320,9 @@ void grace_lan();
 void grace_copy(std::uint64_t frame);
 // --pad-chord-at: called every frame; reads pad 0 through GraceUI's filter while a chord is being pressed.
 void pad_chord_frame(std::uint64_t frame);
+// --pointer and --pad-at: called every frame; each step at its frame, a move checked and corrected on later frames.
+void pointer_frame(std::uint64_t frame, HWND window);
+void pad_frame(std::uint64_t frame);
 
 // Parses the command line. On an error, writes the reason to `error` and answers false.
 bool parse_options(int argc, wchar_t** argv, Options& out, std::string& error);
