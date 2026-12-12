@@ -162,7 +162,8 @@ message to another session: those keep to places, counts and EldenNet's own labe
 IF THE GAME STUTTERS: carry on, as you said. Only if it freezes for good, quit it and tell me.
 
 THE TASKS, about six minutes in the game, with no death, no level, no spirits and no invader:
-  - In the Roundtable Hold, subtitles on: stand by the smith; talk to the smith; talk to the second NPC.
+  - In the Roundtable Hold, subtitles on: stand by the smith; talk to the smith; talk to the second NPC (the
+    same one as in the last round, so that its lines can be held against that round's).
   - Subtitles off: the smith again. (Three talks.) Then eight seconds standing, and quit.
 
 THE TALKS, as before. Each has TWO presses of Pause: the first the moment the NPC starts speaking (subtitles off:
@@ -277,7 +278,8 @@ The steps
                                                 close it without choosing; when the list is closed and you can
                                                 move again, press Pause
       6. Stand still, 8 s                       where the talk ended, hands off the controls, no menu open
-      7. Talk to the second NPC                 walk to the other NPC and start talking; the moment they start
+      7. Talk to the second NPC                 walk to the other NPC (the same one as in the last round) and
+                                                start talking; the moment they start
                                                 speaking, press Pause
       8. Let them finish                        as 5
       9. Stand still, 8 s                       as 6
