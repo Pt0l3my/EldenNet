@@ -206,7 +206,7 @@ class ErBackend final : public proto::GameBackend {
     // static's address (set_talk_static) and the layout binds the pointer and the record's fields. `asked`: the
     // read was tried; `way`: the static held an object and its pointer led to a record that was copied. Then the
     // speaker's and the last speaker's handles and the line's number, each as read (all ones where the game holds
-    // none). Leads. The caller tells no handle.
+    // none). Leads. The caller tells them in the round's own report alone.
     struct TalkRead {
       bool asked = false, way = false, failed = false;
       std::optional<std::uint64_t> speaker, last_speaker;

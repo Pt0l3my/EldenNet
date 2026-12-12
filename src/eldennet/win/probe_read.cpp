@@ -748,7 +748,16 @@ class Body final : public en::gal::TaskBody {
         backend->set_summons(world_summons_.load(std::memory_order_acquire));
         backend->set_walk(world_walk_.load(std::memory_order_acquire));
         backend->set_talk_static(world_talk_.load(std::memory_order_acquire));
-        world_frame(backend->world_alone(gt, world_fields_now_));
+        // The frame's own cost (Engine's K163): its time by this thread's clock, and the bytes and copies of its reads.
+        const std::uint64_t frame_began = quiet_.now_us();
+        const en::gal::ErBackend::WorldAlone alone = backend->world_alone(gt, world_fields_now_);
+        const std::uint64_t frame_took = quiet_.now_us() - frame_began;
+        world_local_.frame_us += frame_took;
+        world_local_.frame_most_us = std::max(world_local_.frame_most_us, frame_took);
+        world_local_.frame_bytes += backend->reader().bytes();
+        world_local_.frame_bytes_most = std::max<std::uint64_t>(world_local_.frame_bytes_most, backend->reader().bytes());
+        world_local_.frame_copies += backend->reader().copies();
+        world_frame(alone);
 
       }
     }
@@ -1363,6 +1372,11 @@ class Body final : public en::gal::TaskBody {
     std::copy(w.chr_on_screen_by.begin(), w.chr_on_screen_by.end(), world_shared_.chr_on_screen_by.begin());
     std::copy(w.close_by.begin(), w.close_by.end(), world_shared_.close_by.begin());
     std::copy(w.close_more_by.begin(), w.close_more_by.end(), world_shared_.close_more_by.begin());
+    world_shared_.frame_us = w.frame_us;
+    world_shared_.frame_most_us = w.frame_most_us;
+    world_shared_.frame_bytes = w.frame_bytes;
+    world_shared_.frame_bytes_most = w.frame_bytes_most;
+    world_shared_.frame_copies = w.frame_copies;
     world_shared_.talk_asked = w.talk_asked;
     world_shared_.talk_way = w.talk_way;
     world_shared_.talk_failed = w.talk_failed;

@@ -874,6 +874,9 @@ struct WorldRead {
   // copy the game refused; by span, the frames that reached it; the pairs, in the order they first came; and the
   // frames whose pair found no row.
   std::uint64_t talk_asked = 0, talk_way = 0, talk_failed = 0, talk_more = 0;
+  // What the frames themselves cost (Engine's K163): their time by the reader thread's clock, summed and the
+  // longest; the bytes of their reads, summed and the most in one; and their copies.
+  std::uint64_t frame_us = 0, frame_most_us = 0, frame_bytes = 0, frame_bytes_most = 0, frame_copies = 0;
   std::vector<std::uint32_t> talk_way_by;
   std::vector<WorldLine> lines;
   static constexpr std::size_t kSpans = 16;  // before the first mark, then after each of fifteen

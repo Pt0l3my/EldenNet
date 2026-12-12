@@ -55,7 +55,8 @@ speaker's entity id and NPC param id, where the list of characters near you held
 not); in how many looks the pair was read; the tasks in which it was first and last read; how many times it came;
 and whether the record's last speaker was the same character throughout. And counts: the looks that asked for
 the record, those that reached it (task by task), those whose first copy was refused, and those whose pair found
-no row.
+no row; and what the reader's looks cost: their time by EldenNet's own clock, all together and the longest, and
+the bytes and the copies they read (nothing of your PC).
   These are values of the game as it ran: handles, which name no one outside the running game; the line's
   number, the entity id and the NPC param id, which are the game's own numbers and none of its words. You
   allowed values in the report on 6 December ("Yes, values too"); like the tape, the report goes no further

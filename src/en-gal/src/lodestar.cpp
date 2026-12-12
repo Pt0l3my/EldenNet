@@ -972,6 +972,7 @@ constexpr auto kKeys = std::to_array<Key>({
     // The thirty-third round: the game's talk record as EldenNet's own reader read it through the layout. Counts of
     // frames, and each pair of line number and speaker in the order it first came, with the speaker's handle in two
     // halves and, where the near list held that handle, its entity id and its kind's number.
+    U("frame_us"), U("frame_most_us"), U("frame_bytes"), U("frame_bytes_most"), U("frame_copies"),
     U("talk_asked"), U("talk_way"), U("talk_failed"), U("talk_more"), AU("talk_way_by"),
     AO("talk_lines"), U("line_number"), U("speaker_word"), U("speaker_area"), U("line_looks"), U("first_mark"),
     U("last_mark"), U("came"), B("last_same"),
@@ -2106,6 +2107,11 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       numbers(w, "close_more_by", f.close_more_by);
     }
     if (f.talk_asked != 0) {
+      w.number("frame_us", f.frame_us);
+      w.number("frame_most_us", f.frame_most_us);
+      w.number("frame_bytes", f.frame_bytes);
+      w.number("frame_bytes_most", f.frame_bytes_most);
+      w.number("frame_copies", f.frame_copies);
       w.number("talk_asked", f.talk_asked);
       w.number("talk_way", f.talk_way);
       w.number("talk_failed", f.talk_failed);

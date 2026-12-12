@@ -7739,6 +7739,9 @@ def check_read_reader(result):
     by = world.get("talk_way_by") or []
     none = 0xFFFFFFFF
     spoken = [l for l in lines if (l["speaker_word"], l["speaker_area"]) != (none, none)]
+    need(0 < world.get("frame_most_us", 0) <= world.get("frame_us", 0) and world.get("frame_copies", 0) > 0 and
+         0 < world.get("frame_bytes_most", 0) <= world.get("frame_bytes", 0),
+         "the frames' own cost: %s" % {k: world.get(k) for k in world if k.startswith("frame_")}, failures)
     need(world.get("talk_asked", 0) >= 400 and world.get("talk_failed") == 0 and world.get("talk_more") == 0 and
          0 < world.get("talk_way", 0) <= world["talk_asked"] and len(by) == 9 and sum(by) == world["talk_way"] and
          all(by[k] >= 30 for k in (2, 4, 6)),
