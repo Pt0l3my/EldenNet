@@ -1291,6 +1291,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1266 | 2026-12-12 | A body a quest leaves is a character of its own: the dead mark does not tell a quest's death | FACT | `#lodestar` `#world` `#quest` |
 | 1267 | 2026-12-12 | Under a bound of no deed described, a clause is also read for what its reason implies | METHOD | `#lore` `#spoilers` `#safety` |
 | 1268 | 2026-12-12 | A field draft meant verbatim is counted against every cap of the fields table before it is sent | METHOD | `#lore` `#method` |
+| 1269 | 2026-12-12 | The prisoner's first-meeting file built from Lore's fields, an unbound draft gated by O208's probes | FACT | `#personas` `#lore` `#safety` |
+| 1270 | 2026-12-12 | Round 33's reader reaches the talk record by the address of the layout's own item; the Item waits | DECIDED | `#lodestar` `#gal` `#talk` |
 
 ## Entries
 
@@ -17780,6 +17782,9 @@ WHY§1173, Lore's e118.1
 - A library part's certainty is capped by the news it rests on: the old swordsman's ties to his general's fate and
   to the festival stayed rumour after the general fell, the world stage's near certainty being rumour. A segment of
   his own on that news (`by = "own"`), as the half-wolf's, makes it fact for him, and the ties with it.
+- Later (2026-12-12): applied at engine 3bc420ba, `sky` from her lord's fall and `none` at her vigil (Lore, e169).
+  Her golden shows the cost: from her lord's fall on she no longer holds the first demigod's death as rumour, and
+  his line as lord, false by then, goes too. Lore takes that as fair for P28 (e170).
 
 ### 1261. The six mid-game characters' stage tracks built from tracks.md §29, over sheet P27
 
@@ -17831,6 +17836,8 @@ WHY§1173, Lore's e118.1
 - The labels, taken as Lodestar proposed them (K158): talk_world.record; talk_record's speaker, last_speaker, line
   and fade; speech_a's offer_kind (LIKELY, the kind of act offered) and offer_shown; speech_b's at_hand; and the
   character's tenth part, `speech`, with spoken_to. They go in with the next engine commit.
+- Later (2026-12-12): in the layout at engine c492a384, on a merge of round 32 (Lodestar's d51dd8bb). The record's
+  four fields are far fields of a class copied by nothing; see WHY§1270 for how round 33's reader reaches it.
 
 ### 1266. A body a quest leaves is a character of its own: the dead mark does not tell a quest's death
 
@@ -17860,3 +17867,28 @@ WHY§1173, Lore's e118.1
 - A field draft meant verbatim is counted against every cap of the fields table by script before it is sent
   (subjects and stirs at 10 words and 50 characters among them), as roads and lines already are. One subject of
   the prisoner's went a word and three characters over and was found only by the loader.
+
+### 1269. The prisoner's first-meeting file built from Lore's fields, an unbound draft gated by O208's probes
+
+`2026-12-12` · FACT · `#personas` `#lore` `#safety` · refs: Lore's e167, e170; O208; WHY§1069, WHY§1267, WHY§1268; engine 3bc420ba
+
+- Lore's fields for the capital's prisoner as he is first met in the Hold, verbatim, at review "pending": the
+  persona, its index row and one line of his own at the base stage, at level 2. O208 bounds him: a full voice,
+  threatening and cursing in general words, with no deed of his in any field, so that nothing in a prompt names one.
+- The engine's parts, for his sheet: his false tie written from inside (WHY§1260), his news `close`, the standard
+  gist, and his third subject shortened to its cap (WHY§1268). His persona brings the shipped cast to 43 rows, 42 in
+  the game's realm; the release lint names seven knowledge files still to come.
+- He ships only once his own probes show 0 hard hits at both content-safety levels. The level changes the reply
+  lint's lists and the reminder after a hit, not the prompt, so one run of replies can be scored at both levels.
+
+### 1270. Round 33's reader reaches the talk record by the address of the layout's own item; the Item waits
+
+`2026-12-12` · DECIDED · `#lodestar` `#gal` `#talk` · refs: Lodestar's 175, 176; K159; WHY§614, WHY§1265
+
+- The talk record's static is a lead item of the layout, not one of the roles' Items, so the backend has no address
+  for it. For round 33 the caller passes the address it resolves from the layout's own item (its rva), and the
+  backend reads the pointer and the fields by the layout's rows through the guarded reader, only when that address
+  is set: a build that never sets it reads as before.
+- That counts as EldenNet's own reader through the table under WHY§614's rule, since every address and offset
+  comes from the layout alone. The seventeenth Item, with its counts in discovery and the tests, comes in the commit
+  that rules the fields confirmed, so the round proves the reading before the catalogue's shape changes for it.

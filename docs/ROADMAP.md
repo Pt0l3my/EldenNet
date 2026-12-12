@@ -1557,6 +1557,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     rows go into the layout as leads under Lodestar's labels (K155, K158); the body a quest leaves is a character
     of its own. Next: round 33, EldenNet's own reader as the second reader of the record, the speaker's NPC param
     id beside each line number, one talk with subtitles off.
+    Later (2026-12-12, K159; WHY§1265, WHY§1270): the rows are in the layout as leads (engine c492a384), on a merge
+    of round 32. Round 33's reader reaches the record by the address of the layout's own item, passed in by the
+    caller; the seventeenth Item waits for the commit that rules the fields confirmed.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -3583,6 +3586,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-12): Lore's sheet P27 applied to the six (engine 51ae6464; WHY§1258, WHY§1259); their stage tracks
     followed at once (S14.1.c). Lore's fields for the prisoner came the same day (e167), with the probes for O208's
     run; his file is next.
+    Later (2026-12-12): the prisoner's first-meeting file, an unbound draft at review "pending" (engine 3bc420ba;
+    WHY§1269). Next: his O208 probes as a Jobrunner set on the owner's servers (his, and the same questions to the two
+    of the Hold who speak of him), scored at both content-safety levels; he ships only with 0 hard hits.
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
@@ -3677,6 +3683,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     fall, the lady of the manor's ties opening by stage. Their files are back at review "pending" until Lore's sheet
     on the tracks, P28. Next: P28; the lady of the manor's hearing from her lord's fall on (`sky`, WHY§1260); the
     prisoner's track from tracks.md §30, after his first-meeting file.
+    Later (2026-12-12): the lady of the manor hears by sky from her lord's fall and nothing at her vigil (engine
+    3bc420ba; WHY§1260). Next: P28; the prisoner's track (§30) after his sheet and his probes.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
