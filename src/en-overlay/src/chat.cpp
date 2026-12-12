@@ -631,11 +631,15 @@ bool Surfaces::panels(std::uint64_t) {
   if (!display_.known()) return false;
   if (page_.id != 0 && display_ == made_for_) return true;
   if (page_.id != 0 && bounds_cap_) {
-    // One set for the session (D350): each moved in place, the box even while it holds input.
-    bool moved = resize(page_, surfaces::page_panel(display_));
-    moved = resize(box_, surfaces::box_panel(display_)) && moved;
+    // One set for the session (D350): each moved in place, the box even while it holds input; the lower third straight
+    // to its place above the box while the box shows (proposal 0012 §3.1), so it is not moved twice.
+    const GraceUiPanelDesc box_at = surfaces::box_panel(display_);
+    const GraceUiPanelDesc page_base = surfaces::page_panel(display_);
+    const GraceUiPanelDesc page_at = box_.shown ? surfaces::page_clear_of(display_, page_base, box_at) : page_base;
+    bool moved = resize(page_, page_at);
+    moved = resize(box_, box_at) && moved;
     moved = resize(hint_, surfaces::hint_panel(display_)) && moved;
-    page_asked_y_ = -1.0f;
+    page_asked_y_ = page_at.y;
     if (moved) {
       made_for_ = display_;
       last_box_.reset();

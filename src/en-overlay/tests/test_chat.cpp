@@ -1008,12 +1008,19 @@ TEST_CASE("chat: one set of panels for the session, moved in place at each displ
       CHECK(s.g.panels.size() == made);
       CHECK(s.g.holding);
       CHECK(s.g.holder_panel == box);
-      CHECK(same_bounds(s.g.panels.at(box).desc,
-                        surfaces::box_panel(display_of(static_cast<float>(d.width), static_cast<float>(d.height),
-                                                       d.content_scale))));
+      const surfaces::Display at =
+          display_of(static_cast<float>(d.width), static_cast<float>(d.height), d.content_scale);
+      CHECK(same_bounds(s.g.panels.at(box).desc, surfaces::box_panel(at)));
+      for (const auto& [id, p] : s.g.panels) {  // the lower third above the box (proposal 0012 §3.1)
+        if (p.desc.layer == GRACEUI_LAYER_HUD && p.desc.anchor == GRACEUI_ANCHOR_BOTTOM) {
+          CHECK(same_bounds(p.desc, surfaces::page_clear_of(at, surfaces::page_panel(at), surfaces::box_panel(at))));
+        }
+      }
     }
   }
-  CHECK(s.g.bounds_calls == 3 * changes);  // the page's, the box's and the hint's
+  // The lower third lifted above the box at the open; then the page's, the box's and the hint's at each change, the
+  // page's straight to its place above the box.
+  CHECK(s.g.bounds_calls == 1 + 3 * changes);
   CHECK(s.g.bounds_refused == 0);
   CHECK(s.g.refused_lists == 0);
   CHECK(s.o->surfaces()->counts().refused == 0);
