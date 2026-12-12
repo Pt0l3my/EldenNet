@@ -59,6 +59,16 @@ ChatBox sample_box() {
   b.history = {HistoryLine{HistoryLine::Who::Tarnished, "", "Where does this road go?", false},
                HistoryLine{HistoryLine::Who::Npc, "Oswin the Lamplighter", "Down, mostly.", false},
                HistoryLine{HistoryLine::Who::Tarnished, "", "And then?", true}};
+  // Proposal 0012 §3.2: an earlier session's line with its time, and this one's with their listeners.
+  HistoryLine earlier{HistoryLine::Who::Npc, "Oswin the Lamplighter", "Mind the bridge.", false};
+  earlier.to = HistoryLine::Who::Tarnished;
+  earlier.time = Clock{23, 5};
+  earlier.earlier = true;
+  b.history.insert(b.history.begin(), earlier);
+  b.history[1].to = HistoryLine::Who::Npc;
+  b.history[1].listener = "Oswin the Lamplighter";
+  b.history[1].time = Clock{7, 40};
+  b.history[2].to = HistoryLine::Who::Tarnished;
   b.draft = "And after th";
   b.max_chars = 200;
   b.max_bytes = 600;
@@ -133,7 +143,11 @@ TEST_CASE("the model's parts round-trip, every field away from its default") {
   CHECK(hint.dump().find(std::to_string(kBigHandle)) != std::string::npos);
   CHECK(json(sample_box())["view"] == "strip");
   CHECK(json(sample_box())["state"] == "held");
-  CHECK(json(sample_box())["history"][2]["waiting"] == true);
+  CHECK(json(sample_box())["history"][3]["waiting"] == true);
+  CHECK(json(sample_box())["history"][3]["to"] == nullptr);
+  CHECK(json(sample_box())["history"][1]["to"] == "npc");
+  CHECK(json(sample_box())["history"][1]["time"] == json{{"h", 7}, {"m", 40}});
+  CHECK(json(sample_box())["history"][0]["earlier"] == true);
 }
 
 TEST_CASE("a whole model round-trips with its version; an empty one is the default") {

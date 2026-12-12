@@ -653,6 +653,19 @@ void Augur::resolve_deferred(Mono now, bool timer, const AugurCtx& ctx, EventBat
   }
 }
 
+std::vector<PersonaId> Augur::in_hearing(const ActorRef& partner, const AugurCtx& ctx) const {
+  Event ev;
+  ev.event_class = Class::P;
+  ev.subject = ActorRef::player();
+  ev.object = partner;
+  ev.radius = Radius::Speech;
+  resolve_audience(ev, ctx);
+  std::vector<PersonaId> out;
+  out.reserve(ev.audience.size());
+  for (const AudienceEntry& a : ev.audience) out.push_back(a.persona);
+  return out;
+}
+
 void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   ev.audience.clear();
   // Where the persona it names stands, if present (MEM §2.2's last-seen point): its subject's.

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <deque>
 #include <map>
 #include <type_traits>
 #include <unordered_map>
@@ -173,7 +174,10 @@ struct Active {
   std::optional<Mono> failure_until;
   proto::ReplyId failure_reply = 0;  // the reply the "…" page stands for: each failure a page of its own
   std::vector<Turn> turns;                  // committed, oldest first
-  std::vector<proto::HistoryLine> strip;    // the history strip: committed lines
+  // Proposal 0012 §3.2: who hears the Tarnished besides the partner, in the order they came within hearing (never
+  // by distance, so a name does not move under the pointer); and whether the partner hears.
+  std::vector<std::size_t> hearing;
+  bool partner_hears = true;
   LintTally tally;
   proto::ReplyId next_reply = 1;
   std::uint16_t player_lines = 0, committed = 0;
@@ -256,6 +260,16 @@ struct Conversation::Impl {
 
   std::optional<Active> conv;
   std::vector<Grace> grace;
+  // Proposal 0012 §3.3: the playthrough's history, every conversation's committed lines, oldest first, the newest 200;
+  // a playthrough's start empties it. A reply's line is kept from its first page; the box leaves it out while a page
+  // of it is up, so it joins when its pages end.
+  struct Said {
+    proto::HistoryLine line;
+    proto::ConvId conv = 0;
+    proto::ReplyId reply = 0;  // a reply's line; 0 for the Tarnished's and rule 0's
+  };
+  static constexpr std::size_t kHistoryCap = 200;
+  std::deque<Said> history;
   std::optional<std::uint64_t> cast_hash;  // the content the candidates and the conversation were read from
 
   bool calm = false;  // the last step's moment (Conversation::calm)
@@ -792,7 +806,7 @@ struct Conversation::Impl {
     // The box's history strip shows it too, as the line the Tarnished answers.
     if (answering != nullptr) {
       a.turns.push_back(Turn{Turn::Who::Persona, answering->text});
-      a.strip.push_back(proto::HistoryLine{proto::HistoryLine::Who::Npc, a.name, answering->text, false});
+      said(proto::HistoryLine::Who::Npc, a.name, answering->text, a.id, 0);
     }
     conv = std::move(a);
     ++epoch;  // a box opening is an input epoch (§5.9)
@@ -1032,7 +1046,7 @@ struct Conversation::Impl {
     commit(std::move(c));
     ++conv->player_lines;
     ++conv->committed;
-    conv->strip.push_back(proto::HistoryLine{proto::HistoryLine::Who::Tarnished, "", line, false});
+    said(proto::HistoryLine::Who::Tarnished, conv->name, line, conv->id, 0);
     conv->turns.push_back(Turn{Turn::Who::Tarnished, std::move(line)});
     conv->idle_from = now;
     if (!in->world.speech || in->world.dormant) {  // C4: nothing goes out while gated
@@ -1293,12 +1307,52 @@ struct Conversation::Impl {
     commit(std::move(c));
     if (index == 0) {
       ++conv->committed;
-      conv->strip.push_back(proto::HistoryLine{proto::HistoryLine::Who::Npc, conv->name, text, false});
+      said(proto::HistoryLine::Who::Npc, conv->name, text, conv->id, reply);
       conv->turns.push_back(Turn{Turn::Who::Persona, text});
-    } else if (!conv->strip.empty()) {
-      conv->strip.back().text += ' ' + text;
-      conv->turns.back().text += ' ' + text;
+    } else {
+      // A later page: its reply's line, wherever it stands (the Tarnished's queued line may have followed it).
+      for (auto it = history.rbegin(); it != history.rend(); ++it) {
+        if (it->conv == conv->id && it->reply == reply) {
+          it->line.text += ' ' + text;
+          break;
+        }
+      }
+      if (!conv->turns.empty()) conv->turns.back().text += ' ' + text;
     }
+  }
+
+  // Who hears the Tarnished now (proposal 0012 §3.2): those gone leave the list, newcomers join at its end, nearest
+  // first among those who came on the same step.
+  void listen() {
+    if (!conv || !in->world.hearing || cast() == nullptr) return;
+    const std::vector<std::size_t> now_in = in->world.hearing(conv->persona);
+    const auto has = [](const std::vector<std::size_t>& v, std::size_t p) {
+      return std::find(v.begin(), v.end(), p) != v.end();
+    };
+    std::erase_if(conv->hearing, [&](std::size_t p) { return !has(now_in, p); });
+    for (const std::size_t p : now_in) {
+      if (p != conv->persona && !has(conv->hearing, p)) conv->hearing.push_back(p);
+    }
+    conv->partner_hears = has(now_in, conv->persona);
+  }
+
+  // A committed line into the history (proposal 0012 §3.2, §3.3): the Tarnished's for `partner`, an NPC's for the
+  // Tarnished, each with the game's clock as the newest snapshot read it.
+  void said(proto::HistoryLine::Who who, const std::string& partner, const std::string& text, proto::ConvId c,
+            proto::ReplyId reply) {
+    proto::HistoryLine l;
+    l.who = who;
+    l.text = text;
+    if (who == proto::HistoryLine::Who::Npc) {
+      l.speaker = partner;
+      l.to = proto::HistoryLine::Who::Tarnished;
+    } else {
+      l.to = proto::HistoryLine::Who::Npc;
+      l.listener = partner;
+    }
+    if (snap() != nullptr) l.time = snap()->clock;
+    history.push_back(Said{std::move(l), c, reply});
+    while (history.size() > kHistoryCap) history.pop_front();
   }
 
   // The reply's page up becomes the tail, staying `stay` from its first frame; the reply itself is done.
@@ -1707,9 +1761,26 @@ struct Conversation::Impl {
     box.conv = conv->id;
     box.state = st;
     box.partner = conv->name;
-    box.heard_by = {conv->name};  // one partner in v0.2 (O97)
-    box.history = conv->strip;
-    if (conv->queued) box.history.push_back(proto::HistoryLine{proto::HistoryLine::Who::Tarnished, "", *conv->queued, true});
+    // §3.2: the names in hearing, the partner first, then in the order they came.
+    if (conv->partner_hears) box.heard_by.push_back(conv->name);
+    if (cast() != nullptr) {
+      for (const std::size_t p : conv->hearing) box.heard_by.push_back(cast()->persona(p).display_name_fallback);
+    }
+    // §3.3: committed lines only, and a reply's once its pages end.
+    const auto up = [&](const Said& h) {
+      if (h.reply == 0 || h.conv != conv->id) return false;
+      return (conv->reply && conv->reply->id == h.reply) || (conv->tail && conv->tail->view.id.reply == h.reply);
+    };
+    box.history.reserve(history.size() + 1);
+    for (const Said& h : history) {
+      if (!up(h)) box.history.push_back(h.line);
+    }
+    if (conv->queued) {
+      proto::HistoryLine q{proto::HistoryLine::Who::Tarnished, "", *conv->queued, true};
+      q.to = proto::HistoryLine::Who::Npc;
+      q.listener = conv->name;
+      box.history.push_back(std::move(q));
+    }
     box.draft = conv->box_draft;
     const bool strip = surface() == proto::Surface::HistoryStrip;
     box.view = conv->box_open ? proto::BoxView::Open : (strip && pacing() ? proto::BoxView::Strip : proto::BoxView::Closed);
@@ -1795,6 +1866,7 @@ struct Conversation::Impl {
       w.active = true;  // the ladder's clause aside: the choice needs no model
       calm = input.world.in_world && !input.world.loading && input.world.snapshot != nullptr && !safe_context(w);
     }
+    listen();
     o.ui = model();
     in = nullptr;
     out = nullptr;
@@ -1810,6 +1882,8 @@ ConversationOutput Conversation::step(const ConversationInput& in) { return impl
 void Conversation::notice(ToastClass cls, proto::ToastLevel level, std::string text, Mono now) {
   impl_->toasts.post(cls, level, std::move(text), now);
 }
+
+void Conversation::start_playthrough() { impl_->history.clear(); }
 
 proto::ConvState Conversation::state() const noexcept { return impl_->state(); }
 bool Conversation::box_open() const noexcept { return impl_->conv && impl_->conv->box_open; }

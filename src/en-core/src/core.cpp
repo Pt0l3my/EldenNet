@@ -53,6 +53,16 @@ struct Overloaded : F... {
 template <class... F>
 Overloaded(F...) -> Overloaded<F...>;
 
+// A persona as Augur tracks it, when present (its position is its speech's origin); else by its index alone.
+augur::ActorRef persona_ref(const augur::Augur& a, std::size_t idx) {
+  for (const augur::Tracker& t : a.world().trackers()) {
+    if (t.present && t.subject.kind == augur::Subject::Kind::Persona && t.subject.persona.index == idx) {
+      return augur::ActorRef::of(t.subject, t.handle);
+    }
+  }
+  return augur::ActorRef{augur::ActorRef::Kind::Persona, {}, static_cast<std::uint32_t>(idx), 0};
+}
+
 }  // namespace
 
 const char* to_string(Phase p) noexcept {
@@ -860,6 +870,12 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   }
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
+  // Proposal 0012 §3.2: the chat box's names in hearing, a line's speech audience as Augur would resolve it now.
+  w.hearing = [this](std::size_t partner) {
+    std::vector<std::size_t> out;
+    for (const augur::PersonaId p : augur_.in_hearing(persona_ref(augur_, partner), view_)) out.push_back(p.index);
+    return out;
+  };
   // Target rule 0 (NPC §5.9): an own line the Tarnished may answer, within its 10 s.
   if (const auto& a = barks_.own().answer(); a && at < a->until) {
     w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};
@@ -1005,14 +1021,7 @@ void Core::speech_events(const std::vector<Commit>& commits, Mono at, Outputs& o
     }
     const auto idx = directory_.find(c.persona);
     if (!idx) continue;
-    // The partner as Augur tracks it, when present (its position is the speech's origin); else by id alone.
-    augur::ActorRef partner{augur::ActorRef::Kind::Persona, {}, static_cast<std::uint32_t>(*idx), 0};
-    for (const augur::Tracker& t : augur_.world().trackers()) {
-      if (t.present && t.subject.kind == augur::Subject::Kind::Persona && t.subject.persona.index == *idx) {
-        partner = augur::ActorRef::of(t.subject, t.handle);
-        break;
-      }
-    }
+    const augur::ActorRef partner = persona_ref(augur_, *idx);
     augur::Event ev;
     ev.id = augur_.next_id();
     ev.t_mono_ms = at;
@@ -1372,6 +1381,7 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   pending_.reset();
   ++state_.playthroughs;
   forget_flags();  // MEM §6.6: every alias Unknown until this playthrough's first frame
+  conversation_.start_playthrough();
   enter(Phase::Playthrough, s.mono_ms, out);
   // ARCH §9: the key, then Open; the world waits for the answer. Without a store (none attached, or memory off) there
   // is no file to open, and the world follows at once.

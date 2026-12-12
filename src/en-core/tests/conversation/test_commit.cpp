@@ -121,6 +121,10 @@ TEST_CASE("the history strip and the next prompt read only committed text") {
   r.shown(r.page()->id);
   r.say("And then?");  // cuts off after "Shown."
   const auto& box = r.last.ui.chat;
+  // Proposal 0012 §3.3: the cut reply's page is still up, so its line joins when it goes.
+  REQUIRE(box.history.size() == 2);
+  CHECK(box.history[1].text == "And then?");
+  r.wait(3000);
   REQUIRE(box.history.size() == 3);
   CHECK(box.history[1].text == "Shown.");
   CHECK(box.history[2].text == "And then?");

@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -94,10 +95,18 @@ enum class BoxView : std::uint8_t {
 // A line of the history strip, oldest first.
 struct HistoryLine {
   enum class Who : std::uint8_t { Tarnished, Npc };
+  HistoryLine() = default;
+  HistoryLine(Who w, std::string s, std::string t, bool wait = false)
+      : who(w), speaker(std::move(s)), text(std::move(t)), waiting(wait) {}
   Who who = Who::Tarnished;
   std::string speaker;   // an NPC line's speaker, as the game shows the name; empty for the Tarnished
   std::string text;      // committed text (NPC §8.7 item 6), or the player's queued line
   bool waiting = false;  // the queued line, greyed with "(waiting)" until it is dispatched (NPC §6.3)
+  // Proposal 0012 §3.2: the one the line was for, who answers it ("Speaker › Listener"); none shows the speaker alone.
+  std::optional<Who> to;
+  std::string listener;          // an NPC listener's name, as the game shows it; empty for the Tarnished
+  std::optional<Clock> time;     // the game's clock when the line was committed; none before the first snapshot's
+  bool earlier = false;          // an earlier session's line (the store's), above the "This session" hairline
 
   bool operator==(const HistoryLine&) const = default;
 };

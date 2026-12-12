@@ -85,6 +85,93 @@ TEST_CASE("Open to Awaiting to Streaming to Paging to Open: a reply's pages, eac
   CHECK(box.history[1].text == "Hm. The road runs east. Mind the dark.");
 }
 
+TEST_CASE("The history (proposal 0012 §3.2, §3.3): a reply joins when its pages end; each line its listener and time") {
+  using Who = proto::HistoryLine::Who;
+  Rig r;
+  r.open_box();
+  r.say("Where does it go?");
+  {
+    const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+    REQUIRE(h.size() == 1);
+    CHECK(h[0].who == Who::Tarnished);
+    CHECK(h[0].to == std::optional<Who>{Who::Npc});
+    CHECK(h[0].listener == "Lantern-Keeper");
+    CHECK(h[0].time == std::optional<proto::Clock>{proto::Clock{18, 30}});
+    CHECK_FALSE(h[0].earlier);
+  }
+  r.delta("Hm. The road runs east. Mind");
+  REQUIRE(r.of(Commit::Kind::NpcSaid).size() == 1);  // its first page committed, still up
+  CHECK(r.last.ui.chat.history.size() == 1);
+  r.delta(" the dark.");
+  r.finish();
+  r.wait(4000);
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->last);
+  CHECK(r.last.ui.chat.history.size() == 1);  // its last page up
+  r.wait(2000);
+  REQUIRE(r.conv.state() == ConvState::Open);
+  const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+  REQUIRE(h.size() == 2);
+  CHECK(h[1].who == Who::Npc);
+  CHECK(h[1].speaker == "Lantern-Keeper");
+  CHECK(h[1].to == std::optional<Who>{Who::Tarnished});
+  CHECK(h[1].listener.empty());
+  CHECK(h[1].text == "Hm. The road runs east. Mind the dark.");
+  CHECK(h[1].time == std::optional<proto::Clock>{proto::Clock{18, 30}});
+}
+
+TEST_CASE("The names in hearing (proposal 0012 §3.2): the partner first, whoever is nearer; none when no one hears") {
+  Rig r;
+  r.hears = std::vector<std::string>{"wren", "lantern_keeper"};  // Augur's order: nearest first
+  r.open_box();
+  CHECK(r.last.ui.chat.heard_by == std::vector<std::string>{"Lantern-Keeper", "Wren"});
+  r.hears = std::vector<std::string>{"lantern_keeper"};
+  r.wait(250);
+  CHECK(r.last.ui.chat.heard_by == std::vector<std::string>{"Lantern-Keeper"});
+  r.hears = std::vector<std::string>{};
+  r.wait(250);
+  CHECK(r.last.ui.chat.heard_by.empty());
+}
+
+TEST_CASE("The history is the playthrough's: a later conversation opens on the earlier lines, 200 at most") {
+  Rig r;
+  r.open_box();
+  r.snap.clock = proto::Clock{6, 5};
+  r.say("Hello.");
+  r.delta("Hm.");
+  r.finish();
+  r.wait(2500);
+  REQUIRE(r.conv.state() == ConvState::Open);
+  r.close(proto::CloseReason::Escape);
+  REQUIRE(r.conv.state() == ConvState::Closed);
+  r.open_box();
+  {
+    const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+    REQUIRE(h.size() == 2);
+    CHECK(h[0].text == "Hello.");
+    CHECK(h[0].time == std::optional<proto::Clock>{proto::Clock{6, 5}});
+    CHECK(h[1].text == "Hm.");
+  }
+  // The newest 200: each line sent is one, its reply another.
+  for (int i = 0; i < 100; ++i) {
+    r.say("Line " + std::to_string(i) + ".");
+    r.delta("Hm.");
+    r.finish();
+    r.wait(2500);
+  }
+  {
+    const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+    REQUIRE(h.size() == 200);
+    CHECK(h[0].text == "Line 0.");
+    CHECK(h[198].text == "Line 99.");
+  }
+  // A playthrough's start empties it.
+  r.close(proto::CloseReason::Escape);
+  r.conv.start_playthrough();
+  r.open_box();
+  CHECK(r.last.ui.chat.history.empty());
+}
+
 TEST_CASE("Awaiting: a line waits in the one queued slot, a later one replaces it, and it goes at the last page") {
   Rig r;
   r.open_box();

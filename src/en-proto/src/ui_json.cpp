@@ -144,6 +144,7 @@ const char* to_string(BarkDrop v) {
 namespace detail {
 
 void read(const json& j, const At& at, ChrHandle& out);  // game_json.cpp
+void read(const json& j, const At& at, Clock& out);      // game_json.cpp
 
 void read(const json& j, const At& at, ConvState& out);
 void read(const json& j, const At& at, PageKind& out);
@@ -232,7 +233,9 @@ void read(const json& j, const At& at, PageView& out) {
 
 void read(const json& j, const At& at, HistoryLine& out) {
   out = HistoryLine{};
-  Fields(j, at)("who", out.who)("speaker", out.speaker)("text", out.text)("waiting", out.waiting).done();
+  Fields(j, at)("who", out.who)("speaker", out.speaker)("text", out.text)("waiting", out.waiting)("to", out.to)(
+      "listener", out.listener)("time", out.time)("earlier", out.earlier)
+      .done();
 }
 
 void read(const json& j, const At& at, ChatBox& out) {
@@ -392,7 +395,14 @@ json write(const PageView& v) {
 }
 
 json write(const HistoryLine& v) {
-  return {{"who", to_string(v.who)}, {"speaker", v.speaker}, {"text", v.text}, {"waiting", v.waiting}};
+  return {{"who", to_string(v.who)},
+          {"speaker", v.speaker},
+          {"text", v.text},
+          {"waiting", v.waiting},
+          {"to", v.to ? json(to_string(*v.to)) : json(nullptr)},
+          {"listener", v.listener},
+          {"time", v.time ? json(*v.time) : json(nullptr)},
+          {"earlier", v.earlier}};
 }
 
 json write(const ChatBox& v) {
