@@ -1305,6 +1305,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1280 | 2026-12-12 | Plan 16 reads the reader's whole frame ten times a second and reports the frames' own cost | METHOD | `#lodestar` `#round` |
 | 1281 | 2026-12-12 | The probe build takes a layout's lead classes and a release build refuses them, so the reader's rows must be ruled confirmed before v1 reads them | FACT | `#lodestar` `#tests` |
 | 1282 | 2026-12-12 | The fake game's GraceUI cases read the page data's minor, the event kinds and the shipped cast from the source tree | METHOD | `#tests` `#graceui` |
+| 1283 | 2026-12-12 | The chat box's settings as built: width as a whole percentage over a 360 px floor, the text size scaling every size in the box, applied while it is open | DECIDED | `#chat` `#ui` `#settings` |
+| 1284 | 2026-12-12 | The editor case turns off every shipped persona but the pilot, so its list of Named NPCs stays one row long | METHOD | `#tests` `#graceui` |
+| 1285 | 2026-12-12 | A test looped over an element of a returned temporary: the plain runs passed, and both heap checks caught the read after free | METHOD | `#tests` `#cpp` |
 
 ## Entries
 
@@ -18079,3 +18082,55 @@ en-gal src/layout.cpp
 - The editor case's draft answered not_now; the only not_now on that path is the document's own `draft_blocked`. The
   case now waits for the document to offer a draft before asking, and names the document's words if it never does.
   The rerun is Grace's (this container has no GraceUI test build).
+- Later (2026-12-12): Grace's rerun on 1c86c610 (GR43) passed pages, workshop, pause and ai; the editor case now
+  reached Named NPCs, on the full cast's first row rather than the pilot's (WHY§1284).
+
+### 1283. The chat box's settings as built: width as a whole percentage over a 360 px floor, the text size scaling every size in the box, applied while it is open
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#settings` · refs: O218; proposal 0012 §3.6; PAGES §4.5; WHY§1202; WHY§1275
+
+- Settings › Interface is a page of its own (`settings.interface`, before Developer), and its Chat box section holds
+  the five keys proposal 0012 §3.6 lists: `chat.width`, `chat.rows`, `chat.text_size`, `chat.opacity` and
+  `chat.times`, in `settings.toml`'s `[chat]` table. The page's action "Reset place and size" (`chat.reset`) puts width
+  and rows back to 46% and 6 and keeps the rest; `chat.place` joins it with the pointer part (§3.9). With the settings
+  file refused, it answers not now and names Logs, as every change does.
+- Width is a whole percentage of the screen, 20 to 70, with a floor of 360 px at the content scale. The proposal's
+  "360 px to 70%" then holds on any screen, and the setting stays one number the sheet, the page and a drag can share.
+  The floor wins over the share where they meet (20% of a 1024 px screen is 360 px), and never past the screen.
+- The text size scales every size inside the box, not only the words: the rows, the hints, the input, the names in
+  hearing and the times (Small 0.9, Medium 1, Large 1.2: the proposal's 18, 20 and 24 px), so a row never clips its
+  line. The box's height follows its rows and that scale.
+- The ground is the opacity less 0.06 at the top and 0.06 more at the input, capped at 1 (0.74 to 0.86 at the default
+  80%, as before). With the times off, the time column is gone and the words start at the left.
+- A change applies while the box is open: its three panels move in place, once (`set_panel_bounds`, ABI 1.15), the
+  box keeps its holder and its draft, and it is drawn again at its new size. Before ABI 1.15 a change waits for the
+  next display's new set; no panel is made for a setting alone.
+- The gear's sheet waits for the pointer part (§3.7), which brings the clicks it needs; until then the page is the one
+  way to change them.
+
+### 1284. The editor case turns off every shipped persona but the pilot, so its list of Named NPCs stays one row long
+
+`2026-12-12` · METHOD · `#tests` `#graceui` · refs: WHY§1282; Grace's GR43; K177
+
+- Named NPCs lists by name. With a shipped cast of 42 its first row is no longer the pilot's, and the editor case's
+  walk (one press onto the list's row) typed its notes into another persona's document, so the browser's wait for the
+  pilot's revision 2 ran until the game ended (GR43).
+- The case now writes an overrides `disable.toml` turning off every shipped persona but the pilot, its ids read from
+  `identity/personas.toml`, so the list is one row long whatever the cast becomes, and the walk's keys stay as written.
+  A core test checks that the shipped content with all but the pilot turned off loads with no error and no warning.
+- Rejected: walking down to the pilot's row. Its place depends on every persona's name and would move with each one
+  added.
+
+### 1285. A test looped over an element of a returned temporary: the plain runs passed, and both heap checks caught the read after free
+
+`2026-12-12` · METHOD · `#tests` `#cpp` · refs: WHY§1283; O60
+
+- The Interface test looped `for (const json& d : s.settings_body()["description"])`. The range binds to an element of
+  the returned body, which is destroyed at the end of that expression: C++20 extends only the outermost temporary of
+  a range expression (every temporary in it from C++23, P2718). gcc's run, MinGW's and the plain clang-cl run read the
+  freed nodes intact and passed. The clang-cl run under Wine's heap channel, which refills freed blocks, threw a JSON
+  type error in that loop, and AddressSanitizer named the read as heap-use-after-free on that line.
+- The test now holds the body first. A search of `src` for the same shape found no other loop (a loop over a returned
+  container itself is extended and safe).
+- The heap step's line counts doctest's summary as well as heap messages, so it caught this as one failed case with
+  no heap line: read `heap.log` in full, not only the step's end.

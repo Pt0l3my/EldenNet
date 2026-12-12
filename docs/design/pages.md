@@ -135,7 +135,7 @@ Plugins (1.1)
 | Behaviour | Conversation `behaviour.conversation` · Speaking up `behaviour.speaking` · Combat `behaviour.combat` · Awareness `behaviour.awareness` · Reactions `behaviour.reactions` · Pacing `behaviour.pacing` · Acts `behaviour.acts` (WIP: later) | 0.2 (file) to 0.6; Acts a statement from 0.6 |
 | System | Status `system.status` · Performance `system.performance` · Traces `system.traces` · Logs `system.logs` | 0.2 |
 | Tools | Event monitor `tools.monitor` · Bug report `tools.report` · Workshop `tools.workshop` (browser, `debug.panel`) | 0.4; 0.2; 0.2 |
-| Foot | Settings `settings` (groups `settings.general`, `settings.hotkeys`, `settings.menu`, `settings.browser`, `settings.developer`, and `settings.map` from 1.1; tab `settings.all`) · Docs `docs` · Content packs `content` · Plugins `plugins` (from 1.1, D104) | 0.2 (browser, partly read-only), 0.6 |
+| Foot | Settings `settings` (groups `settings.general`, `settings.interface` (O218), `settings.hotkeys`, `settings.menu`, `settings.browser`, `settings.developer`, and `settings.map` from 1.1; tab `settings.all`) · Docs `docs` · Content packs `content` · Plugins `plugins` (from 1.1, D104) | 0.2 (browser, partly read-only), 0.6 |
 
 Home and 30 pages in eight categories: Home and 24 pages work in v1, one arrives in 1.1 (Map, GraceUI §4.13), two in
 v1.5, two are later-version statements and Workshop is for developers; then three foot pages, and a fourth, Plugins,
@@ -220,6 +220,13 @@ The first proposal's `ui.menu.names` is dropped: names are plain only (D39).
 of the box's settings; the box's gear opens a sheet of shortcuts to them, which ends with a link to that section (as
 GraceUI's quick switches do, never a second home). Width and rows are also set by dragging the box's corner, and its
 place by dragging the box: both are written to the same keys. The place is the same for every playthrough.
+
+*2026-12-12, built (part 2a, WHY§1283):* Settings › Interface is a page of its own, `settings.interface`, before
+Developer; its Chat box section holds the five keys above, in `settings.toml`'s `[chat]` table. `chat.width` is a whole
+percentage, 20 to 70, with a floor of 360 px at the content scale, which keeps "360 px to 70%" on any screen. The text
+size scales everything in the box (Small 0.9, Medium 1, Large 1.2), its rows and height with it. The page's action
+"Reset place and size" (`chat.reset`) puts width and rows back and keeps the rest; `chat.place` and the gear's sheet
+come with the pointer part.
 
 **A row per slot** (O88, whose "Settings › AI" is the AI page's Models). AI › Models shows one row for each job slot,
 with its provider, model and fallback: Conversation (`dialogue`), Quick lines (`bark_live`), Prepared lines

@@ -4109,6 +4109,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     16 px above it. Still to do: the settings and their sheet, `@` and the clicked name, the pointer and the wheel, the
     drag and Reset, the preview shots and fake-game cases; and whether a persona's own line that no conversation
     answered belongs in the history (WHY§1275).
+    Later (2026-12-12, WHY§1283): the settings are built (engine f3f13760): Settings › Interface, a page of its own,
+    whose Chat box section holds the five keys and the action "Reset place and size" (width and rows; the place joins it
+    with the drag). Width is a whole percentage, 20 to 70, over a floor of 360 px; the text size scales the whole box. A
+    change applies while the box is open, moved in place with its draft kept. The gear's sheet moves to the pointer
+    part, which brings its clicks.
 
 ### S14.2 The roster's first batch
 
