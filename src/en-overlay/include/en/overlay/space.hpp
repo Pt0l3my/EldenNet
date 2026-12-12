@@ -301,6 +301,10 @@ inline constexpr std::string_view kTracesTopic = "traces";
 // the core in the same wake, and `status.ai_paused` follows. Not sensitive: a paired device may pause and resume, as it
 // may run the self-test (G9, D221); it writes no file and keeps nothing.
 inline constexpr std::string_view kPauseCommand = "ai.pause";
+// Settings › Interface's Reset place and size (proposal 0012 §3.6, §3.9): the chat box's width and rows back to their
+// defaults (its place too, once it moves), as a reset of each key would; refused while settings.toml is.
+inline constexpr std::string_view kChatReset = "chat.reset";
+inline constexpr std::array<std::string_view, 2> kChatResetKeys = {"chat.width", "chat.rows"};
 
 // ---- Tools › Bug report (PAGES §4.6.8; GraceUI D251): the bundle's preview, the topic `report`, a part a member of
 // its `parts`, each {id, label, optional, included, fields: [{label, value, code}]}. What it holds is what EldenNet

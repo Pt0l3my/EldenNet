@@ -8,6 +8,7 @@
 // increments (ui, budget, safety, hotkeys, augur) are accepted as tables and not read yet. Two tables are this build's
 // own: `gal` (the copy primitive, S0-D) and, in a probe build only (EN_PROBE), `probe` (the read-only round and S0-D's
 // fault injection).
+#include <array>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -40,6 +41,22 @@ struct ProbeSettings {
   std::uint32_t fault_after_s = 2;
 };
 
+// The chat box's settings (proposal 0012 §3.6; PAGES §4.5's chat.*), settings.toml's `[chat]`, as en-overlay's
+// BoxStyle takes them; their bounds are BoxStyle's (the DLL checks that they agree).
+struct ChatBoxSettings {
+  std::uint32_t width = 46;    // chat.width: per cent of the screen's width
+  std::uint32_t rows = 6;      // chat.rows: the history's rows
+  std::uint8_t text_size = 1;  // chat.text_size: 0 small, 1 medium, 2 large
+  std::uint32_t opacity = 80;  // chat.opacity: per cent, the ground's
+  bool times = true;           // chat.times: each line's time
+
+  friend bool operator==(const ChatBoxSettings&, const ChatBoxSettings&) = default;
+};
+inline constexpr core::WholeBounds kChatWidth{20, 70};
+inline constexpr core::WholeBounds kChatRows{2, 16};
+inline constexpr core::WholeBounds kChatOpacity{60, 95};
+inline constexpr std::array<std::string_view, 3> kChatTextSizes = {"small", "medium", "large"};
+
 struct Settings {
   bool enabled = true;            // false: Off (T1 exits at once)
   bool record_sessions = false;   // debug.record_sessions: the recorder (ARCH §7.5)
@@ -48,6 +65,7 @@ struct Settings {
   bool debug_panel = false;       // debug.panel: the F11 debug view (PAGES SP8: a developer view, off by default)
   CopyMode copy = CopyMode::Seh;  // gal.copy
   std::uint32_t journey_pictures = 300;  // journey.pictures: kept per journey (en-overlay's pictures.hpp, WHY§1129)
+  ChatBoxSettings chat;           // chat.*: the chat box's width, rows, text size, ground and times
   core::Behaviour behaviour;      // features, range, pacing, reactions, autonomy, pools and allow, for set_behaviour
   ProbeSettings probe;
 };

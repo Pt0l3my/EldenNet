@@ -379,7 +379,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
     CHECK(p["increment"].get<std::string>() <= std::string(kIncrement));
   }
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
-                                        "settings.developer", "ai.providers", "ai.models", "ai.selftest",
+                                        "settings.interface", "settings.developer", "ai.providers", "ai.models", "ai.selftest",
                                         "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
                                         "characters.named", "history.conversations", "history.memories", "content",
                                         "tools.report", "tools.workshop", "docs"});
@@ -413,7 +413,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "providers.add", "providers.remove", "providers.key", "profile.check",
                                           "profile.save", "profile.reset", "profile.restore", "profile.draft",
                                           "report.build", "report.part", "ai.pause", "recording.set",
-                                          "memory.forget_npc", "memory.forget_journey"}));
+                                          "memory.forget_npc", "memory.forget_journey", "chat.reset"}));
   // The floor's minor, GraceUI 0.2.137's (D264: register_pages refuses a newer one): 1.31's node image (D370), on
   // 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's category icons (D277), on
   // 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share
@@ -511,7 +511,8 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   Space s;
   REQUIRE(s.valid());
   json defaults{{"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
-                {"ai.preset", "cloud-budget"}, {"journey.pictures", 300}};
+                {"ai.preset", "cloud-budget"}, {"journey.pictures", 300}, {"chat.width", 46}, {"chat.rows", 6},
+                {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true}};
   for (const char* slot : {"dialogue", "bark_live", "bark_pool", "memory", "selftest"}) {
     for (const char* row : {"provider", "model", "fallback_provider", "fallback"}) {
       defaults[std::string("slots.") + slot + "." + row] = "";  // each job's four rows: the preset's (GraceUI D199)
@@ -520,11 +521,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 25);
+  CHECK(s.values().size() == 30);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 25);
+  CHECK(body["description"].size() == 30);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -2934,4 +2935,66 @@ TEST_CASE("space: a prompt and an unshown answer reach payload/<row> and no othe
       CHECK(shown);  // and the exception is used: the call's member shows it
     }
   }
+}
+
+TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset place and size (proposal 0012 §3.6)") {
+  Space s;
+  REQUIRE(s.valid());
+  const SpaceFacts f = title();
+  // Their one home is Settings › Interface, each live and taking effect at once; none is sensitive.
+  const json pages = json::parse(space_pages());
+  const auto page = std::find_if(pages["pages"].begin(), pages["pages"].end(),
+                                 [](const json& p) { return p["id"] == "settings.interface"; });
+  REQUIRE(page != pages["pages"].end());
+  CHECK((*page)["actions"][0]["command"] == "chat.reset");
+  CHECK((*page)["sections"][0]["blocks"][0]["keys"] ==
+        json::array({"chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"}));
+  // The body is held first: a loop over an element of the returned temporary would read it after it is gone.
+  const json body = s.settings_body();
+  for (const json& d : body.at("description")) {
+    if (d["key"].get<std::string>().rfind("chat.", 0) != 0) continue;
+    CHECK(d["home"] == "settings.interface");
+    CHECK(d["effect"] == "now");
+    CHECK_FALSE(d.value("sensitive", false));
+  }
+  const auto error_of = [&](const json& args) {
+    return frame(s.command(cmd(args), f)).value("error", std::string("none"));
+  };
+  // Within their bounds, the box's own (surfaces.hpp).
+  CHECK(error_of({{"key", "chat.width"}, {"value", 71}}) == "invalid_value");
+  CHECK(error_of({{"key", "chat.width"}, {"value", 19}}) == "invalid_value");
+  CHECK(error_of({{"key", "chat.rows"}, {"value", 17}}) == "invalid_value");
+  CHECK(error_of({{"key", "chat.rows"}, {"value", 2.5}}) == "invalid_value");
+  CHECK(error_of({{"key", "chat.opacity"}, {"value", 96}}) == "invalid_value");
+  CHECK(error_of({{"key", "chat.text_size"}, {"value", "huge"}}) == "invalid_value");
+  CHECK(error_of({{"key", "chat.times"}, {"value", "off"}}) == "invalid_value");
+  CHECK(s.take_changes().empty());
+  CHECK(error_of({{"key", "chat.width"}, {"value", 60}}) == "none");
+  CHECK(error_of({{"key", "chat.rows"}, {"value", 12}}) == "none");
+  CHECK(error_of({{"key", "chat.text_size"}, {"value", "large"}}) == "none");
+  CHECK(error_of({{"key", "chat.times"}, {"value", false}}) == "none");
+  CHECK(s.take_changes().size() == 4);
+  // Reset place and size: the width and rows back to their defaults, as two changes; the text size and times kept.
+  json r = frame(s.command(cmd(json::object(), "chat.reset"), f));
+  CHECK(r["ok"] == true);
+  auto changes = s.take_changes();
+  REQUIRE(changes.size() == 2);
+  CHECK(changes[0].key == "chat.width");
+  CHECK(changes[0].value == 46);
+  CHECK(changes[1].key == "chat.rows");
+  CHECK(changes[1].value == 6);
+  CHECK(s.values()["chat.text_size"] == "large");
+  CHECK(s.values()["chat.times"] == false);
+  // Again, nothing to change; and while settings.toml is refused, not now, in words.
+  CHECK(frame(s.command(cmd(json::object(), "chat.reset"), f))["ok"] == true);
+  CHECK(s.take_changes().empty());
+  SpaceFacts refused = f;
+  refused.settings_refused = true;
+  r = frame(s.command(cmd(json::object(), "chat.reset"), refused));
+  CHECK(r["error"] == "not_now");
+  CHECK(r["detail"].get<std::string>().find("settings file") != std::string::npos);
+  const auto notes = s.take_notes();
+  REQUIRE_FALSE(notes.empty());
+  CHECK(notes.back().topic == "chat.reset");
+  CHECK(notes.back().result == "not_now");
 }

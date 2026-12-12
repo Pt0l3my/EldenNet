@@ -92,15 +92,27 @@ GraceUiPanelDesc page_panel(const Display& d) noexcept {
   return p;
 }
 
-GraceUiPanelDesc box_panel(const Display& d) noexcept {
+BoxStyle clamped(BoxStyle s) noexcept {
+  s.width_pct = std::clamp(s.width_pct, kBoxWidthPct.lo, kBoxWidthPct.hi);
+  s.rows = std::clamp(s.rows, kBoxRowsRange.lo, kBoxRowsRange.hi);
+  s.opacity_pct = std::clamp(s.opacity_pct, kBoxOpacityPct.lo, kBoxOpacityPct.hi);
+  if (s.text != TextSize::Small && s.text != TextSize::Large) s.text = TextSize::Medium;
+  return s;
+}
+
+GraceUiPanelDesc box_panel(const Display& d, const BoxStyle& style) noexcept {
+  const BoxStyle st = clamped(style);
   GraceUiPanelDesc p{};
   p.size = sizeof p;
   p.layer = GRACEUI_LAYER_PANEL;
   p.anchor = GRACEUI_ANCHOR_BOTTOM;
   p.flags = GRACEUI_PANEL_TAKES_INPUT;
-  // Proposal 0012 §3.1: centred, attached to the bottom edge, 0.46 W wide, its height following its rows.
-  p.width = std::max(1.0f, std::floor(kBoxWidth * d.width));
-  p.height = std::max(1.0f, std::ceil(box_height(kBoxRows) * d.content_scale));
+  // Proposal 0012 §3.1, §3.6: centred, attached to the bottom edge, its width a share of the screen's (0.46 W at
+  // first), never under 360 px at the scale nor over 0.70 W, its height following its rows at its text's scale.
+  const float share = static_cast<float>(st.width_pct) / 100.0f * d.width;
+  const float least = std::min(kBoxMinWidthPx * d.content_scale, d.width);
+  p.width = std::max(1.0f, std::floor(std::max(std::min(share, 0.70f * d.width), least)));
+  p.height = std::max(1.0f, std::ceil(box_height(st.rows, text_scale(st.text)) * d.content_scale));
   p.x = 0;
   p.y = 0;
   return p;
@@ -630,27 +642,33 @@ constexpr char32_t kArrow = U'›';
 
 }  // namespace
 
-Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatBox& box, const EditView& edit,
-                const proto::PageView* strip_page, float strip_alpha, float& scroll, HistoryView& view) {
+Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
+                const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
+                HistoryView& view) {
   using Who = proto::HistoryLine::Who;
+  const BoxStyle st = clamped(style);
   const float s = d.content_scale;
-  const GraceUiPanelDesc panel = box_panel(d);
+  const float u = s * text_scale(st.text);  // the text's sizes and the rows they set (§3.6's text size)
+  const GraceUiPanelDesc panel = box_panel(d, st);
   const float w = panel.width;
   const float h = panel.height;
   const float pad = std::round(10.0f * s);
   const bool input = box.view == proto::BoxView::Open;
   const float radius = std::round(kCardRadius * s);
   const float hair = std::max(1.0f, std::round(s));
-  const float row_h = kRowPx * s;
-  // The rows' room: in the open box the first 6 rows above the hints, the input and the names; in the strip, all.
+  const float row_h = kRowPx * u;
+  // The rows' room: in the open box its rows above the hints, the input and the names; in the strip, all.
   const float rows_top = pad;
-  const float rows_bottom = input ? rows_top + static_cast<float>(kBoxRows) * row_h : h - pad;
-  const float hints_top = rows_bottom + 6.0f * s;
-  const float input_top = hints_top + (kHintsRowPx + 6.0f) * s;
-  const float names_top = input_top + (kInputRowPx + 6.0f) * s;
-  // The ground: #0B0A08 at 0.74 at the top, to 0.86 at the input and below it; the gold edge.
-  p.round_rect(0, 0, w, h, radius, faded(kBoxShade, 0.74f));
-  const float deeper = (0.86f - 0.74f) / (1.0f - 0.74f);
+  const float rows_bottom = input ? rows_top + static_cast<float>(st.rows) * row_h : h - pad;
+  const float hints_top = rows_bottom + 6.0f * u;
+  const float input_top = hints_top + (kHintsRowPx + 6.0f) * u;
+  const float names_top = input_top + (kInputRowPx + 6.0f) * u;
+  // The ground: #0B0A08 at its opacity less 0.06 at the top, to its opacity and 0.06 more at the input and below it
+  // (0.74 to 0.86 at 80%); the gold edge.
+  const float top_a = static_cast<float>(st.opacity_pct) / 100.0f - 0.06f;
+  const float low_a = std::min(1.0f, static_cast<float>(st.opacity_pct) / 100.0f + 0.06f);
+  p.round_rect(0, 0, w, h, radius, faded(kBoxShade, top_a));
+  const float deeper = (low_a - top_a) / (1.0f - top_a);
   const float shade_to = input ? input_top : h - radius;
   p.vgradient(0, radius, w, shade_to, faded(kBoxShade, 0.0f), faded(kBoxShade, deeper));
   if (input) p.rect(0, input_top, w, h - radius, faded(kBoxShade, deeper));
@@ -659,10 +677,10 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatB
   // ---- The history's rows.
   const float x0 = pad;
   const float right = w - pad - 6.0f * s;  // the thumb's room at the right edge
-  const float text_x = x0 + kTimeColPx * s;
+  const float text_x = x0 + (st.times ? kTimeColPx * u : 0.0f);
   const Face& names = f.names();
-  const float label_px = kLabelPx * s;
-  const float words_px = kHistoryPx * s;
+  const float label_px = kLabelPx * u;
+  const float words_px = kHistoryPx * u;
   std::vector<BoxRow> rows;
   const auto add_line = [&](const std::u32string& time, std::u32string speaker, std::uint32_t speaker_colour,
                             std::u32string listener, std::uint32_t listener_colour, const std::u32string& words,
@@ -728,7 +746,7 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatB
       listener = name_of(l.listener);
     }
     const float a = l.waiting ? 0.6f : 1.0f;
-    add_line(l.time ? clock_text(*l.time) : std::u32string(), npc ? name_of(l.speaker) : std::u32string(U"You"),
+    add_line(l.time && st.times ? clock_text(*l.time) : std::u32string(), npc ? name_of(l.speaker) : std::u32string(U"You"),
              faded(npc ? kNameGold : kYouName, a), std::move(listener), faded(listener_colour, a), words,
              npc ? f.text : f.tarnished(), faded(npc ? kTextInk : kYouWords, a));
   }
@@ -761,17 +779,17 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatB
     if (first > 0) a = std::clamp((y + row_h * 0.5f - rows_top) / (44.0f * s), 0.2f, 1.0f);
     if (r.rule) {
       const std::u32string label = U"THIS SESSION";
-      const float tw = measure(f.ui, kSessionPx * s, label, 0.08f);
+      const float tw = measure(f.ui, kSessionPx * u, label, 0.08f);
       const float cx = (x0 + right) * 0.5f;
       const float my = std::round(y + row_h * 0.5f);
       p.rect(x0, my, cx - tw * 0.5f - 8.0f * s, my + hair, faded(kBoxRule, a));
       p.rect(cx + tw * 0.5f + 8.0f * s, my, right, my + hair, faded(kBoxRule, a));
-      p.text(f.ui, kSessionPx * s, cx - tw * 0.5f, y + (row_h - lh(kSessionPx * s)) * 0.5f, label, faded(kMuted, a),
+      p.text(f.ui, kSessionPx * u, cx - tw * 0.5f, y + (row_h - lh(kSessionPx * u)) * 0.5f, label, faded(kMuted, a),
              0.08f);
       continue;
     }
     if (!r.time.empty()) {
-      p.text(f.ui, kTimePx * s, x0, y + (row_h - lh(kTimePx * s)) * 0.5f, r.time, faded(kMuted, a));
+      p.text(f.ui, kTimePx * u, x0, y + (row_h - lh(kTimePx * u)) * 0.5f, r.time, faded(kMuted, a));
     }
     if (!r.speaker.empty()) {
       const float ly = y + (row_h - lh(label_px)) * 0.5f;
@@ -796,12 +814,12 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatB
   }
   if (view.back > 0) {
     const std::u32string mark = U"Latest ▾";
-    const float mw = measure(f.ui, kBoxHintPx * s, mark);
+    const float mw = measure(f.ui, kBoxHintPx * u, mark);
     const float mx = right - mw - 8.0f * s;
-    const float my = rows_bottom - lh(kBoxHintPx * s) - 6.0f * s;
-    p.round_rect(mx - 6.0f * s, my - 2.0f * s, right, my + lh(kBoxHintPx * s) + 2.0f * s, radius,
+    const float my = rows_bottom - lh(kBoxHintPx * u) - 6.0f * s;
+    p.round_rect(mx - 6.0f * s, my - 2.0f * s, right, my + lh(kBoxHintPx * u) + 2.0f * s, radius,
                  faded(kBoxShade, 0.9f));
-    p.text(f.ui, kBoxHintPx * s, mx, my, mark, kNameGold);
+    p.text(f.ui, kBoxHintPx * u, mx, my, mark, kNameGold);
   }
   if (!input) return Caret{};
 
@@ -809,12 +827,12 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatB
   {
     const std::array<std::pair<std::u32string_view, std::u32string_view>, 3> keys = {
         {{U"Enter", U"Send"}, {U"Esc", U"Close"}, {U"PgUp", U"Earlier"}}};
-    const float px = kBoxHintPx * s;
+    const float px = kBoxHintPx * u;
     const float gap = 6.0f * s;
     float width = 0;
     for (const auto& [k, a] : keys) width += measure(f.ui, px, k) + gap + measure(f.ui, px, a) + 16.0f * s;
     float x = right - width + 16.0f * s;
-    const float y = hints_top + (kHintsRowPx * s - lh(px)) * 0.5f;
+    const float y = hints_top + (kHintsRowPx * u - lh(px)) * 0.5f;
     for (const auto& [k, a] : keys) {
       x = p.text(f.ui, px, x, y, k, kHintInk) + gap;
       x = p.text(f.ui, px, x, y, a, kMuted) + 16.0f * s;
@@ -826,9 +844,9 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatB
   const float fx0 = pad;
   const float fx1 = w - pad;
   const float fy0 = input_top;
-  const float fy1 = input_top + kInputRowPx * s;
+  const float fy1 = input_top + kInputRowPx * u;
   p.rect(fx0, fy0, fx1, fy0 + hair, kBoxRule);
-  const float px = kInputPx * s;
+  const float px = kInputPx * u;
   const float inner = 6.0f * s;
   const float room_x = std::max(1.0f, fx1 - fx0 - 2 * inner);
   const std::size_t cursor = std::min(edit.cursor, edit.text.size());
@@ -869,8 +887,8 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatB
   // ---- The names in hearing at the foot: the partner first, in SemiBold, then in the order they came; "+N more"
   // where the row has no room; none when no one hears.
   if (!box.heard_by.empty()) {
-    const float fpx = kFootPx * s;
-    const float y = names_top + (kNamesRowPx * s - lh(fpx)) * 0.5f;
+    const float fpx = kFootPx * u;
+    const float y = names_top + (kNamesRowPx * u - lh(fpx)) * 0.5f;
     const std::u32string dot = U" · ";
     const float dot_w = measure(f.ui, fpx, dot);
     float x = x0;

@@ -107,3 +107,23 @@ TEST_CASE("disable.toml is checked as any content: an unknown key or a wrong typ
   CHECK(empty->disabled_personas.empty());
   CHECK(empty->warnings.empty());
 }
+
+TEST_CASE("disable.toml: every shipped persona but the pilot turned off loads clean (the fake game's editor case)") {
+  const auto plain = load_content(builtin_content());
+  REQUIRE(plain.has_value());
+  std::string list;
+  std::size_t off = 0;
+  for (const PersonaRow& r : plain->rows) {
+    if (r.test_only || r.id == "kale") continue;
+    list += (list.empty() ? "\"" : ", \"") + r.id + "\"";
+    ++off;
+  }
+  REQUIRE(off > 1);
+  Core core;
+  CHECK(core.load_content(shipped_with_disable("personas = [" + list + "]\n"), Realm::Game).empty());
+  CHECK(core.content_warnings().empty());
+  CHECK(core.directory().pack().disabled_personas.size() == off);
+  CHECK(core.directory().find("kale").has_value());
+  CHECK(core.directory().pack().persona("kale") != nullptr);
+  CHECK(core.directory().pack().personas.size() == plain->personas.size() - off);  // the pilot and the test persona
+}

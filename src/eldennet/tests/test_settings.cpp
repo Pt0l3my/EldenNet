@@ -319,6 +319,36 @@ TEST_CASE("settings: the pages' edits, written over an accepted file and never o
   CHECK(en::shell::edit_settings("", {SettingsEdit{"schema", false, true, {}}}, false).why == "unknown_key");
 }
 
+TEST_CASE("settings: chat, the chat box's width, rows, text size, ground and times (proposal 0012 §3.6)") {
+  const ChatBoxSettings defaults = parse_settings("", false).settings.chat;
+  CHECK(defaults == ChatBoxSettings{46, 6, 1, 80, true});
+  LoadedSettings s = parse_settings(
+      "[chat]\nwidth = 60\nrows = 12\ntext_size = \"large\"\nopacity = 90\ntimes = false\n", false);
+  CHECK_FALSE(s.refused);
+  CHECK(s.settings.chat == ChatBoxSettings{60, 12, 2, 90, false});
+  CHECK(parse_settings("chat = { width = 20, rows = 2, opacity = 60, text_size = \"small\" }\n", false).settings.chat ==
+        ChatBoxSettings{20, 2, 0, 60, true});
+  for (const char* text : {"chat = { width = 19 }\n", "chat = { width = 71 }\n", "chat = { rows = 1 }\n",
+                           "chat = { rows = 17 }\n", "chat = { rows = 6.5 }\n", "chat = { opacity = 59 }\n",
+                           "chat = { opacity = 96 }\n", "chat = { text_size = \"huge\" }\n",
+                           "chat = { times = \"on\" }\n", "chat = { place = 1 }\n", "chat = 3\n"}) {
+    CAPTURE(text);
+    CHECK(parse_settings(text, false).refused);
+  }
+  // The pages' edits go to the file as the parse reads them back; the features' chat switch is another table's.
+  const auto written = edit_settings("schema = 2\nfeatures = { chat = true }\n",
+                                     {SettingsEdit{"chat.width", false, false, {}, true, 55.0},
+                                      SettingsEdit{"chat.text_size", true, false, "small", false, 0},
+                                      SettingsEdit{"chat.times", false, false, {}, false, 0}},
+                                     false);
+  REQUIRE(written.ok);
+  CHECK(written.text.find("width = 55\n") != std::string::npos);
+  const LoadedSettings back = parse_settings(written.text, false);
+  CHECK_FALSE(back.refused);
+  CHECK(back.settings.chat == ChatBoxSettings{55, 6, 0, 80, false});
+  CHECK(back.settings.behaviour.features.chat);
+}
+
 TEST_CASE("settings: journey.pictures, a whole number from 10 to 2000, written back as one (S14.3.e)") {
   CHECK(parse_settings("", false).settings.journey_pictures == 300);
   LoadedSettings s = parse_settings("journey = { pictures = 120 }\n", false);

@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "67d608e174033c4a"
+    "hash": "749815923285ed82"
   },
   "settings": [
     {
@@ -95,6 +95,125 @@
       "availability": "live",
       "locked": false,
       "sensitive": true
+    },
+    {
+      "key": "chat.width",
+      "type": "integer",
+      "default": 46,
+      "min": 20,
+      "max": 70,
+      "step": 1,
+      "unit": "%",
+      "label": "Width",
+      "help": "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Changes at once.",
+      "synonyms": [
+        "chat",
+        "box",
+        "width",
+        "wide",
+        "size"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "chat.rows",
+      "type": "integer",
+      "default": 6,
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "label": "History rows",
+      "help": "How many rows of the conversation the chat box shows above the line you type. Older rows are a scroll away. Changes at once.",
+      "synonyms": [
+        "chat",
+        "box",
+        "history",
+        "rows",
+        "lines",
+        "height"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "chat.text_size",
+      "type": "choice",
+      "default": "medium",
+      "choices": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "label": "Text size",
+      "help": "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Changes at once.",
+      "synonyms": [
+        "chat",
+        "box",
+        "text",
+        "font",
+        "size",
+        "larger",
+        "smaller"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "chat.opacity",
+      "type": "integer",
+      "default": 80,
+      "min": 60,
+      "max": 95,
+      "step": 5,
+      "unit": "%",
+      "label": "Ground opacity",
+      "help": "How dark the ground behind the chat box's words is: the higher, the less of the game shows through. Changes at once.",
+      "synonyms": [
+        "chat",
+        "box",
+        "opacity",
+        "transparency",
+        "background",
+        "dark"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "chat.times",
+      "type": "bool",
+      "default": true,
+      "label": "Times",
+      "help": "Shows the time of day in the game beside each line in the chat box. Changes at once.",
+      "synonyms": [
+        "chat",
+        "box",
+        "time",
+        "clock",
+        "timestamps"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
     },
     {
       "key": "ai.preset",

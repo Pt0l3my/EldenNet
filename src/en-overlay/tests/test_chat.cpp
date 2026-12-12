@@ -1074,6 +1074,88 @@ TEST_CASE("chat: without panel-bounds, a new set per display as before 0.2.126, 
   CHECK(s.g.refused_lists == 0);
 }
 
+TEST_CASE("chat: the box's settings changed while it holds: moved in place, drawn again, the draft kept (§3.6)") {
+  Session s;
+  s.open();
+  s.g.type("Half");
+  (void)s.poll();
+  const std::size_t made = s.g.panels.size();
+  const std::uint64_t box = s.g.holder_panel;
+  const std::uint32_t calls = s.g.bounds_calls;
+  const std::uint32_t lists = s.g.panels.at(box).lists;
+  const surfaces::Display at = display_of(1920, 1080, 1.0f);
+  REQUIRE(same_bounds(s.g.panels.at(box).desc, surfaces::box_panel(at)));
+  // The same settings again move nothing.
+  s.o->surfaces()->style(surfaces::BoxStyle{});
+  s.now += 50;
+  (void)s.poll();
+  CHECK(s.show(open_box()).empty());
+  CHECK(s.g.bounds_calls == calls);
+  // Wider, taller, larger text and fainter, the times off: the three panels moved once, the lower third above the
+  // box's new top; out of bounds, clamped.
+  surfaces::BoxStyle st;
+  st.width_pct = 99;
+  st.rows = 12;
+  st.text = surfaces::TextSize::Large;
+  st.opacity_pct = 60;
+  st.times = false;
+  s.o->surfaces()->style(st);
+  CHECK(s.o->surfaces()->style().width_pct == 70);
+  s.now += 50;
+  (void)s.poll();
+  CHECK(s.show(open_box()).empty());
+  CHECK(s.g.bounds_calls == calls + 3);
+  CHECK(s.g.bounds_refused == 0);
+  CHECK(s.g.panels.size() == made);
+  CHECK(s.g.holding);
+  CHECK(s.g.holder_panel == box);
+  CHECK(same_bounds(s.g.panels.at(box).desc, surfaces::box_panel(at, st)));
+  CHECK(s.g.panels.at(box).desc.width == doctest::Approx(1344));
+  for (const auto& [id, p] : s.g.panels) {
+    if (p.desc.layer == GRACEUI_LAYER_HUD && p.desc.anchor == GRACEUI_ANCHOR_BOTTOM) {
+      CHECK(same_bounds(p.desc, surfaces::page_clear_of(at, surfaces::page_panel(at), surfaces::box_panel(at, st))));
+    }
+  }
+  CHECK(s.g.panels.at(box).lists > lists);  // drawn again for its new size
+  CHECK(s.g.refused_lists == 0);
+  // Set once, it holds: the next shows move nothing.
+  s.now += 50;
+  (void)s.poll();
+  (void)s.show(open_box());
+  CHECK(s.g.bounds_calls == calls + 3);
+  // Still typed on, and the line sent whole.
+  s.g.type("way");
+  s.g.key(0x0D, true);
+  const auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == "Halfway");
+}
+
+TEST_CASE("chat: without panel-bounds, the box's settings wait for the next display's new set") {
+  Session s(0, false);
+  proto::UiModel m;
+  m.page = speech(0);
+  (void)s.show(m);
+  REQUIRE(s.g.panels.size() == 3);
+  surfaces::BoxStyle st;
+  st.rows = 12;
+  s.o->surfaces()->style(st);
+  s.now += 50;
+  (void)s.poll();
+  (void)s.show(m);
+  CHECK(s.g.panels.size() == 3);  // no new set for a setting alone
+  s.g.display(2560, 1440, 1.333f);
+  s.now += 50;
+  (void)s.poll();
+  (void)s.show(m);
+  REQUIRE(s.g.panels.size() == 6);
+  const surfaces::Display at = display_of(2560, 1440, 1.333f);
+  bool found = false;
+  for (const auto& [id, p] : s.g.panels) found = found || same_bounds(p.desc, surfaces::box_panel(at, st));
+  CHECK(found);
+  CHECK(s.g.bounds_calls == 0);
+}
+
 TEST_CASE("chat: the rollback choice granted on the modal layer, answered, and closed by danger (point 2)") {
   Session s;
   proto::UiModel m;

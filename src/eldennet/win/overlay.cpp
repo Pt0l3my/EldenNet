@@ -14,6 +14,7 @@
 //   and what a command changed applied (the log's detail now) and handed to T11 for settings.toml after 300 ms of
 //   quiet (D14). The space holds the log's lines from T1's first, through T11's tail, whether GraceUI answered or not.
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -61,6 +62,13 @@ struct OverlayLink {
 // journey.pictures' bounds in settings.toml are the rules' own (pictures.hpp).
 static_assert(en::shell::kJourneyPictures.lo == en::overlay::Pictures::kMinLimit &&
               en::shell::kJourneyPictures.hi == en::overlay::Pictures::kMaxLimit);
+// The chat box's in settings.toml are the box's own (surfaces.hpp, proposal 0012 §3.6).
+static_assert(en::shell::kChatWidth.lo == en::overlay::surfaces::kBoxWidthPct.lo &&
+              en::shell::kChatWidth.hi == en::overlay::surfaces::kBoxWidthPct.hi &&
+              en::shell::kChatRows.lo == en::overlay::surfaces::kBoxRowsRange.lo &&
+              en::shell::kChatRows.hi == en::overlay::surfaces::kBoxRowsRange.hi &&
+              en::shell::kChatOpacity.lo == en::overlay::surfaces::kBoxOpacityPct.lo &&
+              en::shell::kChatOpacity.hi == en::overlay::surfaces::kBoxOpacityPct.hi);
 
 namespace {
 
@@ -190,11 +198,23 @@ void fill_view(const Shell& s, const en::core::Core& core, const en::proto::Worl
 }
 
 // EldenNet's space and what its commands changed, T6's alone, made at its first wake and never destroyed (R14).
+// The chat box's settings as the surfaces take them (proposal 0012 §3.6).
+en::overlay::surfaces::BoxStyle box_style(const en::shell::ChatBoxSettings& c) noexcept {
+  en::overlay::surfaces::BoxStyle b;
+  b.width_pct = c.width;
+  b.rows = c.rows;
+  b.text = static_cast<en::overlay::surfaces::TextSize>(c.text_size);
+  b.opacity_pct = c.opacity;
+  b.times = c.times;
+  return en::overlay::surfaces::clamped(b);
+}
+
 struct SpaceState {
   en::overlay::Space space;
   std::map<std::string, en::shell::SettingsEdit> edits;  // every edit of the session, by key
   std::uint64_t changed_ms = 0;                           // the last change, for D14's 300 ms of quiet
   bool unwritten = false;
+  en::shell::ChatBoxSettings chat;  // the chat box's settings: settings.toml's at the start, the pages' since
 };
 constinit SpaceState* g_space = nullptr;
 
@@ -207,6 +227,13 @@ SpaceState& space_state(const Shell& s) {
     sp.set_value("debug.record_sessions", s.settings.record_sessions);
     sp.set_value("debug.log_level", en::shell::to_string(s.settings.log_level));
     sp.set_value("journey.pictures", s.settings.journey_pictures);
+    const en::shell::ChatBoxSettings& c = s.settings.chat;
+    g_space->chat = c;
+    sp.set_value("chat.width", c.width);
+    sp.set_value("chat.rows", c.rows);
+    sp.set_value("chat.text_size", std::string(en::shell::kChatTextSizes[c.text_size % 3]));
+    sp.set_value("chat.opacity", c.opacity);
+    sp.set_value("chat.times", c.times);
   }
   return *g_space;
 }
@@ -372,6 +399,33 @@ const char* note_word(en::overlay::SpaceNote::What w) noexcept {
 // What the commands changed: the log's detail at once (its effect "now"); the rest at the next launch. Each change
 // joins the session's edits, which T11 writes once the pages have been quiet for 300 ms (D14). The AI pages' preset and
 // each job's model are providers.toml's (ai.cpp): made at once, the next request taking them.
+// One of the chat box's settings changed from the pages: `c` with it applied, or false for a key or a value outside its
+// description (which the space refuses before this).
+bool chat_edit(en::shell::ChatBoxSettings& c, const en::shell::SettingsEdit& e) noexcept {
+  const auto whole = [&](en::core::WholeBounds b, std::uint32_t& to) {
+    if (!e.is_number || e.number != std::floor(e.number) || e.number < b.lo || e.number > b.hi) return false;
+    to = static_cast<std::uint32_t>(e.number);
+    return true;
+  };
+  if (e.key == "chat.width") return whole(en::shell::kChatWidth, c.width);
+  if (e.key == "chat.rows") return whole(en::shell::kChatRows, c.rows);
+  if (e.key == "chat.opacity") return whole(en::shell::kChatOpacity, c.opacity);
+  if (e.key == "chat.times") {
+    if (e.is_number || e.is_text) return false;
+    c.times = e.flag;
+    return true;
+  }
+  if (e.key == "chat.text_size" && e.is_text) {
+    for (std::size_t i = 0; i < en::shell::kChatTextSizes.size(); ++i) {
+      if (e.text == en::shell::kChatTextSizes[i]) {
+        c.text_size = static_cast<std::uint8_t>(i);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
   for (en::overlay::Space::Change& c : st.space.take_changes()) {
     if (c.key == "ai.preset" || c.key.rfind("slots.", 0) == 0) {
@@ -412,6 +466,19 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
       for (std::size_t i = 0; i < kLevels.size(); ++i) {
         if (e.text == kLevels[i]) set_log_level(static_cast<LogLevel>(i));
       }
+    }
+    // The chat box's settings (proposal 0012 §3.6): the surfaces take them at the next tick, the box open or not. The
+    // space checked each against its description; anything else is neither applied nor written.
+    if (c.key.rfind("chat.", 0) == 0) {
+      if (!chat_edit(st.chat, e)) {
+        log(Line("setting").word("key", c.key).word("effect", "refused"), LogLevel::Warn);
+        continue;
+      }
+      log(Line("setting").word("key", c.key).word("effect", "now"));
+      st.edits[c.key] = std::move(e);
+      st.changed_ms = now;
+      st.unwritten = true;
+      continue;
     }
     // The journey's pictures (S14.3.e): the next moment's capture reads the limit. The space checked it is a whole
     // number within its bounds; anything else is neither applied nor written.
@@ -662,6 +729,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       // Tools › Workshop (workshop.cpp): null while Developer views are off.
       facts.workshop = workshop_tick(s, core, latest, space->space, now);
     }
+    // The chat box's settings (proposal 0012 §3.6): settings.toml's at the start, the pages' changes since.
+    if (en::overlay::Surfaces* sf = o.surfaces()) sf->style(box_style(space != nullptr ? space->chat : s.settings.chat));
     en::overlay::Overlay::Step step =
         pages ? o.step(view, &space->space, &facts, now) : o.step(view, nullptr, nullptr, now);
     for (en::proto::UiEvent& e : step.ui) {

@@ -365,7 +365,7 @@ TEST_CASE("surfaces: the box: history, input, selection and the caret, scrolled 
   HistoryView view;
   Painter p;
   p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  const Caret caret = paint_box(p, faces, kHd, box, edit, nullptr, 0, scroll, view);
+  const Caret caret = paint_box(p, faces, kHd, BoxStyle{}, box, edit, nullptr, 0, scroll, view);
   std::string why;
   CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
   CHECK(scroll == 0);  // the line fits
@@ -385,7 +385,7 @@ TEST_CASE("surfaces: the box: history, input, selection and the caret, scrolled 
   EditView end{longer, longer.size(), longer.size(), longer.size()};
   Painter q;
   q.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  const Caret far = paint_box(q, faces, kHd, box, end, nullptr, 0, scroll, view);
+  const Caret far = paint_box(q, faces, kHd, BoxStyle{}, box, end, nullptr, 0, scroll, view);
   CHECK(scroll > 0);
   CHECK(far.x <= panel.width - 10);
   CHECK(far.x >= 10);
@@ -393,7 +393,7 @@ TEST_CASE("surfaces: the box: history, input, selection and the caret, scrolled 
   EditView home{longer, 0, 0, 0};
   Painter r;
   r.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  const Caret back = paint_box(r, faces, kHd, box, home, nullptr, 0, scroll, view);
+  const Caret back = paint_box(r, faces, kHd, BoxStyle{}, box, home, nullptr, 0, scroll, view);
   CHECK(scroll == 0);
   CHECK(back.x == doctest::Approx(16));
   // The strip alone (subtitles off, the box hidden by danger): no input, no caret; a strip page joins its lines.
@@ -402,7 +402,7 @@ TEST_CASE("surfaces: the box: history, input, selection and the caret, scrolled 
   strip.surface = proto::Surface::HistoryStrip;
   Painter st;
   st.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  const Caret none = paint_box(st, faces, kHd, box, edit, &strip, 1.0f, scroll, view);
+  const Caret none = paint_box(st, faces, kHd, BoxStyle{}, box, edit, &strip, 1.0f, scroll, view);
   CHECK(none.height == 0);
   CHECK_MESSAGE(valid(st, panel.width, panel.height, why), why);
   // The playthrough's 200 lines, each far longer than a row: still within GraceUI's bounds, at every scale, scrolled
@@ -416,10 +416,10 @@ TEST_CASE("surfaces: the box: history, input, selection and the caret, scrolled 
       HistoryView v;
       Painter big;
       big.reset(bp.width, bp.height, kWhite, 0.5f, 0.5f);
-      (void)paint_box(big, faces, d, box, edit, nullptr, 0, scroll, v);
+      (void)paint_box(big, faces, d, BoxStyle{}, box, edit, nullptr, 0, scroll, v);
       v.by(rows);
       big.reset(bp.width, bp.height, kWhite, 0.5f, 0.5f);
-      (void)paint_box(big, faces, d, box, edit, nullptr, 0, scroll, v);
+      (void)paint_box(big, faces, d, BoxStyle{}, box, edit, nullptr, 0, scroll, v);
       CHECK_MESSAGE(valid(big, bp.width, bp.height, why), why);
       CHECK(v.back == (rows == 0 ? 0 : v.total - v.shown));
       CHECK(v.total > 200);  // each line wrapped to rows of its own
@@ -476,7 +476,7 @@ TEST_CASE("surfaces: the box's rows: the time, the speaker and listener in SemiB
   HistoryView view;
   Painter p;
   p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(p, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(p, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   std::string why;
   CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
   // "18:05" and "18:06" and the two arrows (the fake face lacks "›": its U+FFFD) in the ui's face; "You", the
@@ -492,7 +492,7 @@ TEST_CASE("surfaces: the box's rows: the time, the speaker and listener in SemiB
   box.history = {said(Who::Npc, "Lantern-Keeper", "Hm.")};
   Painter bare;
   bare.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(bare, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(bare, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   CHECK(quads_of(bare, 0.83f) == 0);
   CHECK(quads_of(bare, 0.6f) == std::string("Lantern-Keeper").size());
   // Earlier sessions' lines, then this session's: the "THIS SESSION" rule between them, a row of its own; with only
@@ -502,24 +502,24 @@ TEST_CASE("surfaces: the box's rows: the time, the speaker and listener in SemiB
   box.history = {before, said(Who::Npc, "Lantern-Keeper", "Again.")};
   Painter ruled;
   ruled.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(ruled, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(ruled, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   CHECK(quads_of(ruled, 0.83f) == std::string("THISSESSION").size());
   CHECK(view.total == 3);
   box.history = {before};
   Painter closing;
   closing.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(closing, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(closing, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   CHECK(view.total == 2);
   box.history = {said(Who::Npc, "Lantern-Keeper", "Again.")};
   Painter none;
   none.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(none, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(none, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   CHECK(view.total == 1);  // this session alone: no rule
   // A line wraps under its names, within the words' column.
   box.history = {said(Who::Npc, "Lantern-Keeper", std::string(150, 'w'))};
   Painter wrapped;
   wrapped.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(wrapped, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(wrapped, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   CHECK(view.total > 1);
   CHECK(quads_of(wrapped, 0.1f) == 150);
 }
@@ -540,7 +540,7 @@ TEST_CASE("surfaces: the box's scrolling: by a page, held where it is as lines c
   HistoryView view;
   const auto paint = [&](Painter& p) {
     p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-    (void)paint_box(p, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+    (void)paint_box(p, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   };
   Painter latest;
   paint(latest);
@@ -600,7 +600,7 @@ TEST_CASE("surfaces: the box's foot: the names in hearing, the partner first in 
   HistoryView view;
   Painter p;
   p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(p, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(p, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   std::string why;
   CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
   const std::size_t hints = std::string("EnterSendEscClosePgUpEarlier").size();
@@ -612,7 +612,7 @@ TEST_CASE("surfaces: the box's foot: the names in hearing, the partner first in 
   box.heard_by = {"Rook", "Moth"};
   Painter others;
   others.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(others, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(others, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   CHECK(quads_of(others, 0.6f) == 0);
   CHECK(quads_of(others, 0.83f) == hints + std::string("RookMoth").size() + 1);
   // More names than the row holds: as many as fit, then "+N more" for the rest.
@@ -620,7 +620,7 @@ TEST_CASE("surfaces: the box's foot: the names in hearing, the partner first in 
   for (int i = 0; i < 29; ++i) box.heard_by.push_back("Watcher");
   Painter crowd;
   crowd.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(crowd, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(crowd, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   CHECK_MESSAGE(valid(crowd, panel.width, panel.height, why), why);
   // At 15 px the fake's glyphs are 7.5 px: the partner and eight watchers fit in the 857 px row, then "+21 more".
   CHECK(quads_of(crowd, 0.83f) == hints + 8 * (1 + 7) + 1 + std::string("+21more").size());
@@ -628,7 +628,7 @@ TEST_CASE("surfaces: the box's foot: the names in hearing, the partner first in 
   box.heard_by.clear();
   Painter alone;
   alone.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(alone, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(alone, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   CHECK(quads_of(alone, 0.6f) == 0);
   CHECK(quads_of(alone, 0.83f) == hints);
   CHECK(quads_of(alone, 0.35f) == std::string("Noonehearsyou").size());
@@ -636,7 +636,7 @@ TEST_CASE("surfaces: the box's foot: the names in hearing, the partner first in 
   const std::string typed = "Hello";
   Painter typing;
   typing.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
-  (void)paint_box(typing, f, kHd, box, EditView{typed, typed.size(), 0, 0}, nullptr, 0, scroll, view);
+  (void)paint_box(typing, f, kHd, BoxStyle{}, box, EditView{typed, typed.size(), 0, 0}, nullptr, 0, scroll, view);
   CHECK(quads_of(typing, 0.35f) == 0);
   CHECK(quads_of(typing, 0.1f) == typed.size());
 }
@@ -668,7 +668,7 @@ TEST_CASE("surfaces: the Tarnished's lines in the italic face, the NPCs' upright
   Faces f = serif.faces();
   f.italic = Face::of(italic.table);
   CHECK(&f.tarnished() == &f.italic);
-  (void)paint_box(with, f, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(with, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   std::string why;
   CHECK_MESSAGE(valid(with, panel.width, panel.height, why), why);
   CHECK(quads(with, 0.6f) == tarnished);
@@ -678,7 +678,7 @@ TEST_CASE("surfaces: the Tarnished's lines in the italic face, the NPCs' upright
   without.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
   const Faces upright = serif.faces();
   CHECK(&upright.tarnished() == &upright.text);
-  (void)paint_box(without, upright, kHd, box, EditView{}, nullptr, 0, scroll, view);
+  (void)paint_box(without, upright, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
   CHECK(quads(without, 0.6f) == 0);
   CHECK(quads(without, 0.1f) == tarnished + npc);
 }
@@ -733,7 +733,7 @@ TEST_CASE("surfaces: rounded corners: the corner's pixels faded, the sides' as r
     p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
     float scroll = 0;
     HistoryView view;
-    (void)paint_box(p, ff.faces(), d, box, EditView{}, nullptr, 0, scroll, view);
+    (void)paint_box(p, ff.faces(), d, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
     CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
     const float side = alpha_at(p, static_cast<int>(panel.width / 2), 0);  // the ground's #0B0A08 at 0.74
     CHECK(side > 0.6f);
@@ -1037,4 +1037,76 @@ TEST_CASE("surfaces: the rollback choice's input: arrows and the D-pad move, Ent
   CHECK(end.action == A::Ended);
   CHECK(end.reason == proto::CloseReason::FocusLost);
   CHECK_FALSE(ChoiceInput::map(ended(GRACEUI_CLOSED_RELEASED)).reason.has_value());
+}
+
+TEST_CASE("surfaces: the box's settings: its width, rows, text size, ground and times (proposal 0012 §3.6)") {
+  using Who = proto::HistoryLine::Who;
+  // The width: a share of the screen's, never under 360 px at the scale nor over 70%; outside its bounds, clamped.
+  BoxStyle st;
+  st.width_pct = 20;
+  CHECK(box_panel(kHd, st).width == doctest::Approx(384));
+  CHECK(box_panel(Display{1280, 720, 2.0f / 3.0f, 2.0f / 3.0f}, st).width == doctest::Approx(256));
+  CHECK(box_panel(Display{1024, 1080, 1.0f, 1.0f}, st).width == doctest::Approx(360));  // 20% is 204: 360 at least
+  st.width_pct = 70;
+  CHECK(box_panel(kHd, st).width == doctest::Approx(1344));
+  st.width_pct = 99;
+  CHECK(box_panel(kHd, st).width == doctest::Approx(1344));
+  CHECK(clamped(st).width_pct == 70);
+  // The rows and the text's size set the height: 10, the rows and the rest at the text's scale, 10.
+  BoxStyle rows;
+  rows.rows = 2;
+  CHECK(box_panel(kHd, rows).height == doctest::Approx(182));  // 10 + (56 + 106) + 10
+  rows.rows = 16;
+  CHECK(box_panel(kHd, rows).height == doctest::Approx(574));  // 10 + (448 + 106) + 10
+  rows.rows = 1;
+  CHECK(box_panel(kHd, rows).height == doctest::Approx(182));
+  BoxStyle large;
+  large.text = TextSize::Large;
+  CHECK(box_panel(kHd, large).height == doctest::Approx(349));  // 10 + 274 × 1.2 + 10, rounded up
+  BoxStyle small;
+  small.text = TextSize::Small;
+  CHECK(box_panel(kHd, small).height == doctest::Approx(267));  // 10 + 274 × 0.9 + 10, rounded up
+  CHECK(box_panel(kHd, BoxStyle{}).height == box_panel(kHd).height);
+
+  // Painted: as many rows as asked are shown; with the times off, no time is drawn and the words start at the left.
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  for (int i = 0; i < 20; ++i) {
+    proto::HistoryLine l = said(Who::Npc, "Lantern-Keeper", "Hm.");
+    l.time = proto::Clock{18, static_cast<std::uint8_t>(i)};
+    box.history.push_back(l);
+  }
+  const auto paint = [&](const BoxStyle& style, HistoryView& view) {
+    const GraceUiPanelDesc panel = box_panel(kHd, style);
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    float scroll = 0;
+    (void)paint_box(p, f, kHd, style, box, EditView{}, nullptr, 0, scroll, view);
+    std::string why;
+    CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
+    return p;
+  };
+  HistoryView six, twelve, plain;
+  const Painter with = paint(BoxStyle{}, six);
+  CHECK(six.shown == 6);
+  BoxStyle tall;
+  tall.rows = 12;
+  (void)paint(tall, twelve);
+  CHECK(twelve.shown == 12);
+  BoxStyle untimed;
+  untimed.times = false;
+  const Painter without = paint(untimed, plain);
+  CHECK(plain.shown == 6);
+  // Six rows, each "18:xx" (five glyphs) in the ui's face, beside the hints; none with the times off.
+  CHECK(quads_of(with, 0.83f) - quads_of(without, 0.83f) == 6 * 5);
+  CHECK(quads_of(with, 0.6f) == quads_of(without, 0.6f));
+  // The ground: its first quad at the opacity less 0.06 (0.74 at 80%, 0.89 at 95%).
+  const auto top_alpha = [](const Painter& p) { return p.vertices().front().colour >> 24; };
+  CHECK(top_alpha(with) == static_cast<std::uint32_t>(0.74f * 255.0f + 0.5f));
+  BoxStyle dark;
+  dark.opacity_pct = 95;
+  HistoryView dv;
+  CHECK(top_alpha(paint(dark, dv)) == static_cast<std::uint32_t>(0.89f * 255.0f + 0.5f));
 }

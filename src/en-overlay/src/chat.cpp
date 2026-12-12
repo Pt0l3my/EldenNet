@@ -629,11 +629,13 @@ bool Surfaces::resize(Panel& p, const GraceUiPanelDesc& desc) {
 
 bool Surfaces::panels(std::uint64_t) {
   if (!display_.known()) return false;
-  if (page_.id != 0 && display_ == made_for_) return true;
+  // The box's settings changed (proposal 0012 §3.6): moved in place where GraceUI can; before ABI 1.15, they wait for
+  // the next display's new set.
+  if (page_.id != 0 && display_ == made_for_ && (style_ == made_style_ || !bounds_cap_)) return true;
   if (page_.id != 0 && bounds_cap_) {
     // One set for the session (D350): each moved in place, the box even while it holds input; the lower third straight
     // to its place above the box while the box shows (proposal 0012 §3.1), so it is not moved twice.
-    const GraceUiPanelDesc box_at = surfaces::box_panel(display_);
+    const GraceUiPanelDesc box_at = surfaces::box_panel(display_, style_);
     const GraceUiPanelDesc page_base = surfaces::page_panel(display_);
     const GraceUiPanelDesc page_at = box_.shown ? surfaces::page_clear_of(display_, page_base, box_at) : page_base;
     bool moved = resize(page_, page_at);
@@ -642,6 +644,7 @@ bool Surfaces::panels(std::uint64_t) {
     page_asked_y_ = page_at.y;
     if (moved) {
       made_for_ = display_;
+      made_style_ = style_;
       last_box_.reset();
       last_hint_.reset();
       return true;
@@ -655,7 +658,7 @@ bool Surfaces::panels(std::uint64_t) {
   Panel box;
   Panel hint;
   page.desc = surfaces::page_panel(display_);
-  box.desc = surfaces::box_panel(display_);
+  box.desc = surfaces::box_panel(display_, style_);
   hint.desc = surfaces::hint_panel(display_);
   if (api_.create_panel(me_, page.desc, page.id) != GRACEUI_OK ||
       api_.create_panel(me_, box.desc, box.id) != GRACEUI_OK ||
@@ -671,6 +674,7 @@ bool Surfaces::panels(std::uint64_t) {
   box_ = std::move(box);
   hint_ = std::move(hint);
   made_for_ = display_;
+  made_style_ = style_;
   last_box_.reset();
   last_hint_.reset();
   return true;
@@ -859,7 +863,8 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       const surfaces::EditView edit = box.view == proto::BoxView::Open ? editor_.view() : surfaces::EditView{};
       const float strip_alpha = strip_frame.empty() ? 0.0f : strip_frame.back().alpha;
       caret_ =
-          surfaces::paint_box(box_.painter, faces_, display_, box, edit, strip_page, strip_alpha, scroll_, history_);
+          surfaces::paint_box(box_.painter, faces_, display_, made_style_, box, edit, strip_page, strip_alpha, scroll_,
+                              history_);
       history_drawn_ = history_moves_;
       if (submit(box_, now, opening)) {
         last_box_ = box;

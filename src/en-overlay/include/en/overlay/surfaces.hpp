@@ -69,9 +69,36 @@ inline constexpr float kNamesRowPx = 24.0f;
 inline constexpr float kFootPx = 15.0f;     // the names in hearing
 inline constexpr float kSessionPx = 13.0f;  // "THIS SESSION"
 inline constexpr float kBoxHintPx = 14.0f;  // the hints row
-// 10, the rows, 6, the hints, 6, the input, 6, the names, 10: 294 px with the first 6 rows.
-[[nodiscard]] constexpr float box_height(std::size_t rows) noexcept {
-  return 10.0f + static_cast<float>(rows) * kRowPx + 6.0f + kHintsRowPx + 6.0f + kInputRowPx + 6.0f + kNamesRowPx +
+// The box's settings (proposal 0012 §3.6; PAGES §4.5's chat.*, settings.toml's [chat]), applied while it is open.
+enum class TextSize : std::uint8_t { Small, Medium, Large };
+struct BoxStyle {
+  std::uint32_t width_pct = 46;      // chat.width: of the screen's width (kBoxWidthPct), never under kBoxMinWidthPx
+  std::uint32_t rows = 6;            // chat.rows: the history's rows (kBoxRowsRange)
+  TextSize text = TextSize::Medium;  // chat.text_size: the words at 18, 20 or 24 px, the box's other sizes following
+  std::uint32_t opacity_pct = 80;    // chat.opacity: the ground (kBoxOpacityPct); 80 is 0.74 at the top to 0.86 below
+  bool times = true;                 // chat.times: each line's time on the game's clock
+
+  friend bool operator==(const BoxStyle&, const BoxStyle&) = default;
+};
+struct WholeRange {
+  std::uint32_t lo = 0;
+  std::uint32_t hi = 0;
+};
+inline constexpr WholeRange kBoxWidthPct{20, 70};
+inline constexpr WholeRange kBoxRowsRange{2, 16};
+inline constexpr WholeRange kBoxOpacityPct{60, 95};
+inline constexpr float kBoxMinWidthPx = 360.0f;  // at 1080 lines and scale 1.0, as the sizes above
+// The style within its bounds: a value outside one is taken to its nearer end.
+[[nodiscard]] BoxStyle clamped(BoxStyle s) noexcept;
+// How the text size scales the box's sizes: its words at 18, 20 or 24 px, so 0.9, 1 or 1.2 of Medium's.
+[[nodiscard]] constexpr float text_scale(TextSize t) noexcept {
+  return t == TextSize::Small ? 0.9f : t == TextSize::Large ? 1.2f : 1.0f;
+}
+// 10, then at the text's scale `t` the rows, 6, the hints, 6, the input, 6 and the names, then 10: 294 px with the
+// first 6 rows at Medium.
+[[nodiscard]] constexpr float box_height(std::size_t rows, float t = 1.0f) noexcept {
+  return 10.0f +
+         (static_cast<float>(rows) * kRowPx + 6.0f + kHintsRowPx + 6.0f + kInputRowPx + 6.0f + kNamesRowPx) * t +
          10.0f;
 }
 inline constexpr std::uint32_t kMuted = rgba(0xAD, 0xA7, 0x99, 0xFF);     // times, notes, the placeholder, hints
@@ -109,7 +136,9 @@ struct Display {
 // The surfaces' panels, in the display's pixels from their anchors, for the display they are drawn on: given to a panel
 // made once and moved in place at each display where GraceUI can (ABI 1.15, D350), or to a new panel where it cannot.
 [[nodiscard]] GraceUiPanelDesc page_panel(const Display& d) noexcept;  // the lower third, hud layer, bottom centre
-[[nodiscard]] GraceUiPanelDesc box_panel(const Display& d) noexcept;   // the chat box, panel layer, takes input
+// The chat box, panel layer, takes input: `style`'s width (a share of the screen, at least 360 px at the scale and at
+// most 70%) and its rows at its text's scale.
+[[nodiscard]] GraceUiPanelDesc box_panel(const Display& d, const BoxStyle& style = {}) noexcept;
 [[nodiscard]] GraceUiPanelDesc hint_panel(const Display& d) noexcept;  // the hint and its marker, hud layer
 // The lower third clear of the box (proposal 0012 §3.1): where it is unless the box would cover it, then 16 px above
 // the box, or 16 px below it where there is no room above. Both centred on the bottom edge; any other anchor, as given.
@@ -302,9 +331,11 @@ struct HistoryView {
 // back), a strip page if the page is the strip's, the hints row, the input with its placeholder ("Speak to …", or "No
 // one hears you"), selection and caret, scrolled so the caret shows (`scroll` is the box's, kept between frames), and
 // the names in hearing at its foot, the partner first ("+N more" past the row's room). Answers the caret's rectangle,
-// for the IME (set_caret). With the view Strip, the history's rows alone: no hints, input, caret or names.
-Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatBox& box, const EditView& edit,
-                const proto::PageView* strip_page, float strip_alpha, float& scroll, HistoryView& view);
+// for the IME (set_caret). With the view Strip, the history's rows alone: no hints, input, caret or names. `style` gives
+// its size, its rows, its text's size, its ground's opacity and whether the times show (§3.6).
+Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
+                const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
+                HistoryView& view);
 
 // The hint, "[B] Speak — Kalé", "[B] Answer — Kalé" or "Speak to Kalé next", its key boxed (`key`, the words GraceUI's
 // describe_hotkey gives; empty, no key), under the marker's diamond.

@@ -168,6 +168,10 @@ class Surfaces {
   [[nodiscard]] const Counts& counts() const noexcept { return counts_; }
   // The box's history as the player scrolled it (proposal 0012 §3.4), for the tests.
   [[nodiscard]] const surfaces::HistoryView& history() const noexcept { return history_; }
+  // The box's settings (proposal 0012 §3.6), taken within their bounds: a change moves and redraws the box at the next
+  // show, while it is open too (set_panel_bounds, ABI 1.15); before 1.15, at the next display.
+  void style(const surfaces::BoxStyle& s) noexcept { style_ = surfaces::clamped(s); }
+  [[nodiscard]] const surfaces::BoxStyle& style() const noexcept { return style_; }
   // The own-initiative lines' counts, and what each line came to at its first frame since the last take (no text).
   [[nodiscard]] const barks::Stage::Counts& bark_counts() const noexcept { return stage_.counts(); }
   [[nodiscard]] std::vector<barks::ShownNote> take_bark_notes();
@@ -222,6 +226,8 @@ class Surfaces {
   void* wake_ = nullptr;
   surfaces::Display display_;
   surfaces::Display made_for_;
+  surfaces::BoxStyle style_;       // the box's settings now
+  surfaces::BoxStyle made_style_;  // ... and those its panels were last laid out for
   bool bounds_cap_ = false;  // GraceUI moves a panel in place (has_cap("panel-bounds"), ABI 1.15, D350)
   Panel page_;
   Panel box_;

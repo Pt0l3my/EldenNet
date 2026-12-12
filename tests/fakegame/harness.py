@@ -1727,18 +1727,20 @@ def check_graceui_events(r):
 # filter bar), where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes
 # before its rows, and the first focus is the body's first control), and three ↓ (the bar's search, Log detail's
 # section) reach Log detail's shortcut row; Enter on it opens its home, Settings › Developer, with the row focused; →
-# there changes it (a command to EldenNet, answered); Page Up to Tools › Bug report (PAGES §4.6.8), the category before
-# Settings; then Page Down three times, back to Settings › Developer and on to Docs and Content packs at the rail's foot
-# (PAGES §4.6.9); F5 closes the menu. While it runs, a browser of the tests' own (tests/pages/browser.py) joins
-# GraceUI's server on loopback, at the port the fake game's report gives, reads EldenNet's topics (Content packs', Docs'
-# and Bug report's among them; the logs stream let go once read, so that the menu meets Logs with no rows held), sends
-# commands, and gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no
-# file. The overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past
-# the four levels the DLL reads, which it leaves out.
+# there changes it (a command to EldenNet, answered); Page Up twice, past Settings › Interface (the chat box's settings,
+# proposal 0012 §3.6), to Tools › Bug report (PAGES §4.6.8), the category before Settings; then Page Down four times,
+# past Interface back to Settings › Developer and on to Docs and Content packs at the rail's foot (PAGES §4.6.9); F5
+# closes the menu. While it runs, a browser of the tests' own (tests/pages/browser.py) joins GraceUI's server on
+# loopback, at the port the fake game's report gives, reads EldenNet's topics (Content packs', Docs' and Bug report's
+# among them; the logs stream let go once read, so that the menu meets Logs with no rows held), sends commands, and
+# gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no file. The
+# overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past the four
+# levels the DLL reads, which it leaves out.
 PAGES_KEYS = ("600:f5,700:next,725:next,750:next,775:next,800:next,825:next,850:next,875:next,900:next,925:next,"
               "940:next,990:next,"
               "1050:next,1140:next,1160:down,"
-              "1180:down,1200:down,1260:return,1380:right,1500:prior,1620:next,1680:next,1800:next,1920:f5")
+              "1180:down,1200:down,1260:return,1380:right,1500:prior,"
+              "1525:prior,1600:next,1625:next,1680:next,1800:next,1920:f5")
 PAGES_REPORTS = "360,660,960,1020,1080,1230,1320,1440,1560,1650,1740,1860,1980"
 PAGES_FRAMES = 2100
 # What happened, in words of the case's own (invented), with a line break and a fragment no page shows.
@@ -1762,6 +1764,12 @@ def shipped_cast():
     identity/personas.toml that are not test_only (the Lantern-Keeper is)."""
     with open(source_path("content", "eldenring", "identity", "personas.toml"), "rb") as f:
         return sum(1 for row in tomllib.load(f).get("persona", []) if not row.get("test_only"))
+
+
+def shipped_but(keep):
+    """The shipped cast's ids but `keep`, for a disable.toml that leaves a case's list of Named NPCs one row long."""
+    with open(source_path("content", "eldenring", "identity", "personas.toml"), "rb") as f:
+        return [row["id"] for row in tomllib.load(f).get("persona", []) if not row.get("test_only") and row["id"] != keep]
 
 
 def pages_minor():
@@ -2040,15 +2048,15 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down 15 times to Tools › Bug report, where Tools' rail holds no Workshop, once more to Settings › Developer,
-# whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the menu has closed, the
-# browser turns Developer views off: each watched Workshop state topic is published empty, the events stream cleared
-# by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is off. The page and its
-# topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor case's paired device
-# checks that the device sees none of it. The gate drawn before the page and the ribbon at
-# its top are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
+# Page Down 15 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
+# to Settings › Developer, whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the
+# menu has closed, the browser turns Developer views off: each watched Workshop state topic is published empty, the
+# events stream cleared by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is
+# off. The page and its topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor
+# case's paired device checks that the device sees none of it. The gate drawn before the page and the ribbon at its top
+# are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
 # Fifteen Page Downs from Home to Tools › Bug report: AI's five, Characters' three, History's two and System's four.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 30 * i) for i in range(15)) + ",1200:next,1320:f5"
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 30 * i) for i in range(15)) + ",1200:next,1230:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -4021,17 +4029,19 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
           "nowhere in the menu")
 # The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.126 with its listener at home on
 # 127.0.0.2 alone (the fake game's --grace-lan, GraceUI loaded first with the launcher's --also, Other devices on in its
-# own settings). A browser of the tests' own on this PC reads Characters › Named NPCs (the shipped pilot's row, its
-# general profile and the editor's document at revision 0), checks notes holding a banned word (a warning), saves them
-# (the answer names the same row, D218; the document comes back at revision 1, and the player's layer is a file of its
-# own in the overrides folder), is refused a stale save (conflict) and a reply length out of range (its message), and
-# asks for a draft, which a local model server of the tests' own answers with a scripted JSON draft (its proposals come
-# back; the sentence naming someone the notes do not is left out). In game, F5's menu opens Named NPCs, goes into the
-# editor, types into the notes' field and saves (the document at revision 2, the file holding the typed words), then
-# opens GraceUI's Browser view page and pairs a device; that device, on 127.0.0.2, is refused EldenNet's sensitive
-# commands and settings ("Only on the PC the game runs on.") but may read the pages and check a profile; Tools › Workshop
-# is not in its page data and its watch of a Workshop topic is refused (pc_only, GraceUI 0.2.57's D264), while this PC's
-# page data holds the page. No player's text, notes or draft in the log.
+# own settings), with every shipped persona but the pilot turned off by a disable.toml of the case's own (Named NPCs
+# lists by name, and the walk below is for a list of one row). A browser of the tests' own on this PC reads Characters ›
+# Named NPCs (the shipped pilot's row, its general profile and the editor's document at revision 0), checks notes
+# holding a banned word (a warning), saves them (the answer names the same row, D218; the document comes back at
+# revision 1, and the player's layer is a file of its own in the overrides folder), is refused a stale save (conflict)
+# and a reply length out of range (its message), and asks for a draft, which a local model server of the tests' own
+# answers with a scripted JSON draft (its proposals come back; the sentence naming someone the notes do not is left
+# out). In game, F5's menu opens Named NPCs, goes into the editor, types into the notes' field and saves (the document
+# at revision 2, the file holding the typed words), then opens GraceUI's Browser view page and pairs a device; that
+# device, on 127.0.0.2, is refused EldenNet's sensitive commands and settings ("Only on the PC the game runs on.") but
+# may read the pages and check a profile; Tools › Workshop is not in its page data and its watch of a Workshop topic is
+# refused (pc_only, GraceUI 0.2.57's D264), while this PC's page data holds the page. No player's text, notes or draft
+# in the log.
 # The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's five pages, Journey and
 # Playthrough to Named NPCs, its
 # list's row (the pilot's) chosen; → into the detail, on the Profile tab; nine ↓ past the General profile and Your notes
@@ -4077,6 +4087,11 @@ def install_editor(paths):
                 'kind = "local"\nbase_url = "http://127.0.0.1:%d/own/v1"\n\n'
                 '[slots.dialogue]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n' % server.port)
     paths["text_editor_shows"] = "Named NPCs|Your notes on how they speak|" + EDITOR_TYPED[:24]
+    # Every shipped persona but the pilot turned off: Named NPCs lists by name, and the walk's keys are a list of one row.
+    folder = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "disable.toml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("personas = [%s]\n" % ", ".join('"%s"' % i for i in shipped_but("kale")))
 
 
 def pairing_code(paths, deadline):
