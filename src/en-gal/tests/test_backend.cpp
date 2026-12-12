@@ -1217,3 +1217,101 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
   CHECK(bent.state == plain.state);
   CHECK(bent.pos.has_value());
 }
+
+TEST_CASE("backend: the game's talk record is read through the layout only where the caller gives the static, and "
+          "has no value where its way leads nowhere") {
+  FakeWorld w;
+  w.world();
+  std::string layout = w.layout;
+  layout += "\n[class.talk_world]\ncopy_size = 0x48\nstatus = \"confirmed\"\n[class.talk_world.fields]\n"
+            "record = { off = 0x40, ty = \"ptr\", group = \"ui\" }\n"
+            "\n[class.talk_record]\ncopy_size = 0\nstatus = \"confirmed\"\n[class.talk_record.fields]\n"
+            "speaker = { off = 0x4C0, ty = \"handle\", far = true, group = \"ui\" }\n"
+            "last_speaker = { off = 0x4C8, ty = \"handle\", far = true, group = \"ui\" }\n"
+            "line = { off = 0x4D0, ty = \"u32\", far = true, group = \"ui\" }\n";
+  auto gated = gate_image(*w.sys, w.builds);
+  REQUIRE(gated.has_value());
+  DiscoveryOptions options;
+  options.frame = FrameProvider::OwnThread;
+  options.partial = true;
+  const auto d = discover(*w.sys, *gated, w.patterns, layout, options);
+  if (!d.has_value()) {
+    for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
+  }
+  REQUIRE(d.has_value());
+  ErBackend backend(*w.sys, *d);
+  const auto gt = en::proto::GameThread::issue();
+  (void)backend.first_tick(gt, false);
+  using WA = ErBackend::WorldAlone;
+  // A static of the fake game's own, its owner object and the record behind the owner's pointer.
+  const std::uint64_t slot = w.mem.alloc(0x10), owner = w.mem.alloc(0x100), record = w.mem.alloc(0x600);
+  w.mem.put<std::uint64_t>(slot, owner);
+  w.mem.put<std::uint64_t>(owner + 0x40, record);
+  w.mem.put<std::uint64_t>(record + 0x4C0, 0x0B0A00001040001Cull);
+  w.mem.put<std::uint64_t>(record + 0x4C8, ~0ull);
+  w.mem.put<std::uint32_t>(record + 0x4D0, 7001);
+  // Not given: nothing is read for it, as many copies as on a layout without the rows.
+  const std::uint64_t before = backend.reader().total_copies();
+  const WA plain = backend.world_alone(gt);
+  const std::uint64_t plain_reads = backend.reader().total_copies() - before;
+  CHECK_FALSE(plain.talk.asked);
+  CHECK_FALSE(plain.talk.way);
+  {
+    const auto bare = discover(*w.sys, *gated, w.patterns, w.layout, options);
+    REQUIRE(bare.has_value());
+    ErBackend without(*w.sys, *bare);
+    (void)without.first_tick(gt, false);
+    const std::uint64_t b = without.reader().total_copies();
+    (void)without.world_alone(gt);
+    CHECK(without.reader().total_copies() - b == plain_reads);
+    // Given, on a layout without the rows: still nothing.
+    without.set_talk_static(slot);
+    const std::uint64_t b2 = without.reader().total_copies();
+    const WA none = without.world_alone(gt);
+    CHECK(without.reader().total_copies() - b2 == plain_reads);
+    CHECK_FALSE(none.talk.asked);
+  }
+  // Given: the three values, by five copies more at the most (the static, the owner, the three far fields).
+  backend.set_talk_static(slot);
+  const std::uint64_t b3 = backend.reader().total_copies();
+  const WA read = backend.world_alone(gt);
+  const std::uint64_t more = backend.reader().total_copies() - b3 - plain_reads;
+  CHECK(more >= 3);
+  CHECK(more <= 5);
+  CHECK(read.talk.asked);
+  REQUIRE(read.talk.way);
+  CHECK_FALSE(read.talk.failed);
+  REQUIRE(read.talk.speaker.has_value());
+  CHECK(*read.talk.speaker == 0x0B0A00001040001Cull);
+  REQUIRE(read.talk.last_speaker.has_value());
+  CHECK(*read.talk.last_speaker == ~0ull);
+  REQUIRE(read.talk.line.has_value());
+  CHECK(*read.talk.line == 7001);
+  // The next line.
+  w.mem.put<std::uint32_t>(record + 0x4D0, 7002);
+  CHECK(backend.world_alone(gt).talk.line.value_or(0) == 7002);
+  // The owner's pointer is nothing: asked, no way, no failure, and no copy of a record.
+  w.mem.put<std::uint64_t>(owner + 0x40, 0);
+  const WA null_ptr = backend.world_alone(gt);
+  CHECK(null_ptr.talk.asked);
+  CHECK_FALSE(null_ptr.talk.way);
+  CHECK_FALSE(null_ptr.talk.failed);
+  CHECK_FALSE(null_ptr.talk.line.has_value());
+  // An unaligned pointer, and one that leads nowhere readable: no way; the second is told as failed.
+  w.mem.put<std::uint64_t>(owner + 0x40, record + 3);
+  CHECK_FALSE(backend.world_alone(gt).talk.way);
+  w.mem.put<std::uint64_t>(owner + 0x40, 0x7FFF'0000'0000ull);
+  const WA bad = backend.world_alone(gt);
+  CHECK_FALSE(bad.talk.way);
+  CHECK(bad.talk.failed);
+  // The static holds nothing (the title): asked, no way, no failure.
+  w.mem.put<std::uint64_t>(slot, 0);
+  const WA title = backend.world_alone(gt);
+  CHECK(title.talk.asked);
+  CHECK_FALSE(title.talk.way);
+  CHECK_FALSE(title.talk.failed);
+  // Turned off again: as before.
+  backend.set_talk_static(0);
+  CHECK_FALSE(backend.world_alone(gt).talk.asked);
+}
+

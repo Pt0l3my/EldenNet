@@ -38,7 +38,7 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "player_data", "item_id",    "game_state", "field_area",  "session",     "hud",        "boss_bar",
     "menus",       "popup",      "loading",    "world_clock", "camera",      "view",       "event_flags",
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
-    "summons",     "summon_slot"};
+    "summons",     "summon_slot", "talk_world",  "talk_record"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -160,6 +160,13 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Summons, "head", Kind::Ptr, kWorld, true},
     {Cls::Summons, "slots", Kind::Array, kWorld, true},
     {Cls::SummonSlot, "chr", Kind::Ptr, kWorld, true},
+    // The game's talk record (the thirty-first and thirty-second rounds' leads; Engine's K155, K158, K159): in the
+    // object of the layout's lead item talk_world a pointer to the record, and in the record who speaks, who spoke
+    // last and the line's number. Read only where the caller gives the static's address (set_talk_static).
+    {Cls::TalkWorld, "record", Kind::Ptr, kUi, true},
+    {Cls::TalkRecord, "speaker", Kind::Int, kUi, true},
+    {Cls::TalkRecord, "last_speaker", Kind::Int, kUi, true},
+    {Cls::TalkRecord, "line", Kind::Int, kUi, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

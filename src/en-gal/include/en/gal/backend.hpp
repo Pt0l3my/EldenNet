@@ -202,6 +202,17 @@ class ErBackend final : public proto::GameBackend {
     // The state of the subtitle of a talk's line and of an event's (the twenty-eighth round), each byte as read
     // where the layout binds it: leads, states of the game's own.
     std::optional<std::uint32_t> subtitle_talk, subtitle_event;
+    // The game's talk record through the layout (the thirty-third round), read only where the caller gave the
+    // static's address (set_talk_static) and the layout binds the pointer and the record's fields. `asked`: the
+    // read was tried; `way`: the static held an object and its pointer led to a record that was copied. Then the
+    // speaker's and the last speaker's handles and the line's number, each as read (all ones where the game holds
+    // none). Leads. The caller tells no handle.
+    struct TalkRead {
+      bool asked = false, way = false, failed = false;
+      std::optional<std::uint64_t> speaker, last_speaker;
+      std::optional<std::uint32_t> line;
+    };
+    TalkRead talk;
     // The player's summoned spirits through the layout (the twenty-eighth round), where it binds the manager's
     // pointer to their list: the two counts beside it as read; whether the list's object was copied; and of the
     // character at its start and of each slot that holds one (kOnes in all at most), its handle, its type and
@@ -266,6 +277,10 @@ class ErBackend final : public proto::GameBackend {
   // The summoned spirits' list is read by world_alone only where the caller asks for it (a round's plan): the
   // layout binding its leads is not enough, so that a run that does not use them takes no reads for them.
   void set_summons(bool on) noexcept { summons_ = on; }
+  // The talk record is read by world_alone only where the caller gives the address of the layout's lead static
+  // that holds its owner (the item talk_world, by its rva; Engine's K159): nothing where it is 0, so that a build
+  // that never calls this reads as before. The pointer's and the fields' offsets are the layout's rows alone.
+  void set_talk_static(std::uint64_t address) noexcept { talk_static_ = address; }
   // How many of the near list's elements world_alone walks (kWalkEntries unless a round asks; kWalkMost at most).
   void set_walk(std::uint32_t entries) noexcept { walk_ = std::clamp<std::uint32_t>(entries, 1, kWalkMost); }
   [[nodiscard]] ReadMode last_mode() const noexcept { return mode_; }
@@ -372,6 +387,7 @@ class ErBackend final : public proto::GameBackend {
   bool throttled_ = false;
   bool flag_frame_due_ = false;
   bool summons_ = false;
+  std::uint64_t talk_static_ = 0;
   std::uint32_t walk_ = kWalkEntries;
   ReadMode mode_ = ReadMode::Dormant;
   std::uint32_t phase_a_ticks_ = 0;

@@ -1096,6 +1096,41 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
       }
     }
   }
+  // The game's talk record (the thirty-third round), only where the caller gave the static's address
+  // (set_talk_static) and the layout binds the pointer and at least one of the record's fields. Three guarded
+  // copies at the most: the static's word, its object's first bytes, the record's far fields. A word that is
+  // nothing, unaligned or unreadable ends the look there with no value and no second try; nothing here is the
+  // group's fault: a lead is read or it is not.
+  if (const FieldLayout* rec_ptr = b_.field(Fld::TalkRecordPtr);
+      talk_static_ != 0 && rec_ptr != nullptr && b_.size_of(Cls::TalkWorld) != 0 && b_.size_of(Cls::TalkRecord) != 0 &&
+      (b_.field(Fld::TalkSpeaker) != nullptr || b_.field(Fld::TalkLastSpeaker) != nullptr ||
+       b_.field(Fld::TalkLine) != nullptr)) {
+    done.talk.asked = true;
+    const auto plausible = [](std::uint64_t at) { return at >= 0x10000 && at % 8 == 0 && at < 0x0000'8000'0000'0000ull; };
+    const auto owner_at = reader_.copy<std::uint64_t>(gt, Group::Ui, talk_static_);
+    if (!owner_at) {
+      done.talk.failed = true;
+    } else if (plausible(*owner_at)) {
+      std::uint64_t record_at = 0;
+      if (const auto owner = object(gt, Group::Ui, Cls::TalkWorld, *owner_at, kTalkWorld, nullptr, false)) {
+        record_at = owner->ptr(rec_ptr).value_or(0);
+      } else {
+        done.talk.failed = true;
+      }
+      if (plausible(record_at)) {
+        if (const auto record = object(gt, Group::Ui, Cls::TalkRecord, record_at, kTalkRecord, nullptr, false)) {
+          done.talk.way = true;
+          if (const FieldLayout* f = b_.field(Fld::TalkSpeaker)) done.talk.speaker = record->u64(f);
+          if (const FieldLayout* f = b_.field(Fld::TalkLastSpeaker)) done.talk.last_speaker = record->u64(f);
+          if (const FieldLayout* f = b_.field(Fld::TalkLine)) {
+            if (const auto n = record->u64(f)) done.talk.line = static_cast<std::uint32_t>(*n);
+          }
+        } else {
+          done.talk.failed = true;
+        }
+      }
+    }
+  }
   if (d_.address(Item::Loading).has_value() && b_.field(Fld::LoadCounter) != nullptr) {
     if (const auto loading = item_object(gt, Group::Ui, Item::Loading, false)) {
       if (const auto n = loading->integer(b_.field(Fld::LoadCounter)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
