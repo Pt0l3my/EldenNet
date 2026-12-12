@@ -87,6 +87,31 @@ TEST_CASE("K3: the open units equal tests/knowledge/unlock.toml for each fixture
   CHECK(rows == 9 * (15 + 8));
 }
 
+TEST_CASE("K3: KN7's reading gives the self and always units the full reading gives, for every NPC (WHY§1242)") {
+  const UnitsWorld w = units_world();
+  // What KN7 counts, in order: the self units, and the known units of mode always.
+  const auto counted = [](const std::vector<OpenUnit>& units) {
+    std::vector<std::string> out;
+    for (const OpenUnit& u : units) {
+      if (u.block == UnitBlock::Self || (u.block == UnitBlock::Known && u.mode == UnitMode::Always)) out.push_back(u.id + " " + u.text);
+    }
+    return out;
+  };
+  std::size_t compared = 0;
+  for (const char* state : kStates) {
+    const FlagState fs = units_state(w, state);
+    const WorldView view = w.knowledge.derive(fs);
+    for (std::size_t s = 0; s < w.knowledge.subjects(); ++s) {
+      const std::vector<std::string> all = counted(w.knowledge.open_units(s, fs, view, {}, kRecallFavour));
+      const std::vector<std::string> few =
+          counted(w.knowledge.open_units(s, fs, view, {}, kRecallFavour, Knowledge::Units::SelfAndAlways));
+      CHECK_MESSAGE(all == few, (std::string(w.knowledge.subject_id(s)) + " at " + state));
+      compared += all.size();
+    }
+  }
+  CHECK(compared > 100);
+}
+
 TEST_CASE("K3: a unit carries its segment's route, the library's topics and the text of the version given") {
   const UnitsWorld w = units_world();
   const std::vector<OpenUnit> fresh = open_at(w, "test_tollwarden", units_state(w, "fresh"));

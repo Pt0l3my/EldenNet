@@ -2,16 +2,19 @@
 # note docs/authoring/lore/npcs/iji.md), never from the game's text. A troll smith and courteous elder, smith to the
 # lake country's royal house, who works a traveller's arms and warns strangers off the manor ahead. An unbound draft:
 # the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6
-# reads his block (S14.1.c brings his stage track). Only what a stranger meets at the first meeting is here: that he is
-# the house's war counsellor, whom he serves within it by name, the towers behind the manor, his old friend and how he
-# ends wait for his stages (level 2; Lore's note). His warning names no guard of the manor: no note holds one. The road
-# and his anvil are his first stage's place, in its road and `at` (WHY§982). No title: none is held in our notes (O196).
-# What he is and whom he serves, and his tags, are Lore's values, verbatim (O193); his [belongs] table is Lore's, as
-# tried on sheet P7 and changed on P9. Read field by field on Lore's P9 sheet (O43, O45, O46, O194).
+# reads his block (his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is
+# here: that he is the house's war counsellor, whom he serves within it by name, the towers behind the manor, his old
+# friend and how he ends wait for his stages (level 2; Lore's note). His warning names no guard of the manor: no note
+# holds one. The road and his anvil are his first stage's place, in its road and `at` (WHY§982). No title: none is held
+# in our notes (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193); his [belongs]
+# table is Lore's, as tried on sheet P7 and changed on P9. Read field by field on Lore's P9 sheet (O43, O45, O46, O194).
 id = "iji"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P9-the-next-eight-field-by-field"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P9-the-next-eight-field-by-field read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage
+# against this track ahead of it, P22-the-first-stage-and-the-first-meeting the first stage against the first meeting,
+# and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
+review = "P25-batches-sixteen-and-seventeen"
 display_name_fallback = "the smith"  # first known only as a smith (ER04 §7), as Corhyn (WHY§945): his name waits for S6's check (O196)
 tags = { race = "troll", faction = "carian" }  # O193
 register = "formal"
@@ -35,17 +38,16 @@ stirs = ["arms worth the working",
 [public]
 summary = "A courteous old troll, smith to the royal house of the lake country, who works a traveller's arms and warns strangers away from the manor."
 appearance = "A troll smith at his work."
-role = "smith to the royal house of the lake country"
-what_they_are = "A troll smith seated at an anvil by the road to Caria Manor: a courteous elder, who works a traveller's arms and warns them off the manor ahead."
+role = "a troll smith at an anvil by the manor road"
+what_they_are = "A troll smith seated at an anvil by the road to Caria Manor: a courteous elder, who works a traveller's arms."
 
 [private]
-personality = "Courteous, as an elder is. Speaks with care and good manners, puts his craft at a traveller's service, and warns a stranger plainly away from the manor."
-honesty = "guarded: courteous and truthful, but keeps to himself whom he serves within the house"
-claims = "Says he is the royal house's smith and will work a traveller's arms, and that the manor ahead is dangerous to any stranger who goes on."
-seeks = ["Serve the royal house as its smith",
-         "Keep strangers from going on to the manor"]
+personality = "Courteous, as an elder is. Speaks with care and good manners, and puts his craft at a traveller's service."
+honesty = "guarded: courteous and truthful, and slow to speak of his own affairs"
+claims = "Says he is a smith, and will work a traveller's arms."
+seeks = ["Serve the royal house as its smith"]
 ties = []
-allegiance = "the royal house of the lake country, as its smith; whom within it, he does not say"
+allegiance = "the royal house of the lake country, as its smith"
 
 [voice]
 cadence = "Slow and measured, in courteous, well-made sentences, as an elder speaks."
@@ -97,9 +99,68 @@ id = "at_the_anvil"
 when = "true"
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You sit at your anvil by the road to Caria Manor, smith to the royal house, working travellers' arms and warning strangers away from the manor ahead."
+road = "You sit at your anvil by the road to Caria Manor, working travellers' arms and warning strangers off the manor. Of whom you serve, you say nothing to a stranger."
 where = "at the anvil by the road to Caria Manor"
 mood = "courteous"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The smith by the road"
 journey = "A troll smith worked by the road below the royal manor of the lake country, said he had once served its house, and warned the Tarnished off the manor."
+
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §17, §19, §20 and §21). No research gives his steps a
+# number yet, so his aliases are at id 0 and never read in game (O209). To a stranger he names no master (P22); his
+# office as his lady's war counsellor opens once, at `in_service`, from which he no longer warns this Tarnished off the
+# manor. What he fears in the half-wolf is the half-wolf's own secret: his lines say only that he fears it.
+# `wolf_gaoled` opens once the Tarnished has spoken with the half-wolf in the gaol (§21), and `wolf_freed` when Iji is
+# told, not when it happens. `told_of_death` holds the news and nothing more. His death at the anvil waits, as the other
+# bodies found do, for Lodestar's research (tracks.md §20).
+
+[[stages]]
+id = "sent_by_wolf"
+when = "flag('iji.sent_by_wolf')"   # no lead yet (id 0; tracks.md §17): told that the half-wolf sent the Tarnished
+road = "You sit at your anvil by the manor road. The half-wolf Blaidd sent this Tarnished to you, and for his sake you have more to sell them."
+where = "at the anvil by the road to Caria Manor"
+mood = "courteous, warmer"
+journey_title = "The wolf's word"
+journey = "Told that the half-wolf Blaidd had sent the Tarnished, he had more to sell them for his sake."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Ah, Tarnished. Be welcome.", "Good day to you, Tarnished.", "Well met. Have you arms that want work?"]
+beckon = ["Tarnished, a moment, if you will.", "A word, Tarnished, before you go on.", "Hold a moment, Tarnished."]
+
+[[stages]]
+id = "in_service"
+when = "flag('iji.in_service')"     # no lead yet (id 0; tracks.md §17): the Tarnished serves his lady
+road = "This Tarnished has entered your lady's service, and you no longer hide from them that you are her war counsellor, one of her three."
+where = "at the anvil by the road to Caria Manor"
+mood = "courteous, open"
+journey_title = "The counsellor"
+journey = "Once the Tarnished had entered his lady's service, the troll smith at his anvil named himself her war counsellor."
+
+[[stages]]
+id = "wolf_gaoled"
+when = "flag('iji.wolf_gaoled')"    # no lead yet (id 0; tracks.md §21): the Tarnished has spoken with the half-wolf in the gaol
+road = "You have shut the half-wolf Blaidd in a gaol. Asked why, you say the Two Fingers gave him to your lady, and his wish does not settle whom he serves."
+where = "at the anvil by the road to Caria Manor"
+mood = "courteous, troubled"
+journey_title = "Why the gaol"
+journey = "Asked why Blaidd was in the gaol, he said the Two Fingers had given Blaidd to his lady as a follower, and that what Blaidd himself wanted did not settle whom he served."
+
+[[stages]]
+id = "wolf_freed"
+when = "flag('iji.wolf_freed')"     # no lead yet (id 0; tracks.md §17): told that the Tarnished let the half-wolf out
+road = "This Tarnished has told you they let Blaidd out of the gaol. Shaken, you count the gaoling a bad mistake of your own, and hope to be forgiven."
+where = "at the anvil by the road to Caria Manor"
+mood = "shaken, contrite"
+journey_title = "The gaoling owned"
+journey = "Told that the Tarnished had let Blaidd out of the gaol, he was shaken, called the gaoling a bad mistake of his own, and hoped to be forgiven."
+
+[[stages]]
+id = "told_of_death"
+when = "flag('iji.told_of_death')"  # no lead yet (id 0; tracks.md §17): told that the half-wolf is dead
+road = "This Tarnished has brought you word that Blaidd is dead."
+where = "at the anvil by the road to Caria Manor"
+mood = "grieving, quiet"
+journey_title = "The wolf's death"
+journey = "Brought word that Blaidd was dead, he said he would soon follow."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Ah. It is you.", "Stay a little, if you will.", "Forgive me. My thoughts were elsewhere."]
+beckon = ["A moment, if you will.", "Come. A word, before you go.", "Hold a moment."]

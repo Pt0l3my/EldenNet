@@ -49,7 +49,7 @@ UnitsWorld pick_world() {
           "subjects = [\"npc:test_stake\", \"region:limgrave\", \"w:castle_fallen\", \"boss:godrick\"]\n");
     after(files, kBarsFile, "schema = 1\n", "[[bar]]\nname_id = 904100\nboss    = \"godrick\"\n");
     after(files, kBridgeFile, "  id     = \"watch\"\n", "  subjects = [\"region:stormhill\"]\n");
-    after(files, kFolkFile, kWardensId, "subjects = [\"q:tanith\"]\n");
+    after(files, kFolkFile, kWardensId, "subjects = [\"q:manor\"]\n");
   });
 }
 
@@ -185,7 +185,7 @@ TEST_CASE("0010: an affair newly learned brings what is about it") {
   cued.cued = "w:castle_fallen";
   CHECK(pick(w, cued) == kPost + " " + kBridge + "=3 " + kWatch + "=3");
   Moment road;
-  road.since = {"q:tanith.hosting"};
+  road.since = {"q:manor.hosting"};
   CHECK(pick(w, road) == kPost + " " + kTrade + "=3");
   Moment other;
   other.since = {"w:star_fallen"};
@@ -232,7 +232,7 @@ TEST_CASE("0010: the pick opens nothing") {
   now.region = "limgrave";
   now.nearby = {"test_stake"};
   now.prompt = event("PersonaDied", "persona:test_stake");
-  const std::vector<std::string> since = {"w:castle_fallen", "q:tanith.hosting"};
+  const std::vector<std::string> since = {"w:castle_fallen", "q:manor.hosting"};
   const std::vector<std::string> said = {"The bridge, the toll, the stranger, the ford, the castle: tell me all of it."};
   TurnTalk talk;
   talk.situation = &now;
@@ -275,8 +275,8 @@ TEST_CASE("O202: a turn's keys are the situation's, then what the talk touched i
   Moment e;
   e.events = {event("PersonaDied", "persona:test_stake", "player"), fight("BossFightEnded", {kLordBar, 7})};
   e.prompted = true;
-  e.since = {"q:tanith.hosting", "w:star_fallen"};
-  CHECK(keys(w, e) == Keys{"npc:test_stake", "boss:godrick", "q:tanith", "w:star_fallen"});
+  e.since = {"q:manor.hosting", "w:star_fallen"};
+  CHECK(keys(w, e) == Keys{"npc:test_stake", "boss:godrick", "q:manor", "w:star_fallen"});
   // The speaker and the Tarnished are no key.
   Moment own;
   own.nearby = {"test_tollwarden"};
@@ -286,7 +286,7 @@ TEST_CASE("O202: a turn's keys are the situation's, then what the talk touched i
   Moment beside;
   beside.player = {"What of the bridge?"};
   const Keys got = keys(w, beside);
-  CHECK(std::find(got.begin(), got.end(), "q:tanith") == got.end());
+  CHECK(std::find(got.begin(), got.end(), "q:manor") == got.end());
 }
 
 TEST_CASE("O202: an event's keys and a shown line's, by the same tables") {
@@ -301,11 +301,11 @@ TEST_CASE("O202: an event's keys and a shown line's, by the same tables") {
 
   CHECK(w.knowledge.context_keys("test_tollwarden", "u:" + kWatch) ==
         Keys{kBridge, "npc:test_stake", "region:limgrave", "w:castle_fallen", "boss:godrick", "region:stormhill"});
-  CHECK(w.knowledge.context_keys("test_tollwarden", "u:" + kTrade) == Keys{"lore.peoples.tollfolk.wardens", "q:tanith"});
+  CHECK(w.knowledge.context_keys("test_tollwarden", "u:" + kTrade) == Keys{"lore.peoples.tollfolk.wardens", "q:manor"});
   CHECK(w.knowledge.context_keys("test_tollwarden", "u:post").empty());  // its own text, standing for nothing
   CHECK(w.knowledge.context_keys("test_tollwarden", "u:lore.things.test_bridge.no_such").empty());
   CHECK(w.knowledge.context_keys("test_tollwarden", "i:w:castle_fallen") == Keys{"w:castle_fallen"});
-  CHECK(w.knowledge.context_keys("test_tollwarden", "i:q:tanith.hosting") == Keys{"q:tanith"});
+  CHECK(w.knowledge.context_keys("test_tollwarden", "i:q:manor.hosting") == Keys{"q:manor"});
   CHECK(w.knowledge.context_keys("test_tollwarden", "c:12").empty());
   CHECK(w.knowledge.context_keys("test_tollwarden", "u:").empty());
 

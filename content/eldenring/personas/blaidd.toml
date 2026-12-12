@@ -49,7 +49,7 @@ allegiance = "none told to a stranger"
 [voice]
 cadence = "Few words, plainly put, with a low growl under them; warms a little to someone who has proved themselves."
 diction = "Rough, plain words of the hunt and the field, with no flourish."
-deflection = "Closes a question with a short refusal and turns back to the hunt."
+deflection = "Closes a question with a short refusal and says no more."
 openers = ["Hm", "So"]
 tics = [ { text = "Trust is earned", max_per_conversation = 1 } ]
 
@@ -236,6 +236,8 @@ id = "mad"
 when = "flag('blaidd.mad')"         # +12
 at = "liurnia"                      # at the door of his lady's tower (P11)
 chat = "refuse"
+road = "You stand at the door of your lady's tower, speaking to yourself, and you have turned on this Tarnished."  # ours (P23 3b)
+where = "at the door of your lady's tower"
 journey_on = "seen"                 # the step stands at a sighting (tracks.md §20, "How each step stands")
 journey_title = "At the tower door"
 journey = "He stood at the door of his lady's tower speaking to himself, and then turned on the Tarnished."

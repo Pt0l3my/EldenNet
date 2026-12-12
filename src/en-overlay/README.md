@@ -9,11 +9,11 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 36d9117, GraceUI
-0.2.137, ABI 1.17, protocol 1.31, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
-page keys, D306, and desktop of windows, G46, it does not use; its log, D323, its set_panel_bounds, D350 (one set of
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 6f77718, GraceUI
+0.2.139, ABI 1.19, protocol 1.31, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+page keys, D306, desktop of windows, G46, capture bytes, D373, and pointer, D374, it does not use; its log, D323, its set_panel_bounds, D350 (one set of
 panels for the session, moved in place at each display), and its pictures, D369, it calls behind their has_cap;
-built and tested against GraceUI 0.2.137, 36d9117; its floor,
+built and tested against GraceUI 0.2.139, 6f77718; its floor,
 0.2.137, for a step's picture in the Journey graph (D370, D371, protocol 1.31: a node's `image`, which an older
 registration refuses), with 0.2.135's Journey chains (D368, protocol 1.30: chains, their rows and a private detail
 family for the steps' details), with 0.2.133's journey graph (D361 to D365: its parts, its icons and a

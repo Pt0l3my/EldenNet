@@ -82,7 +82,7 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
-  REQUIRE(pack->rows.size() == 35);  // Kalé, thirty-three unbound drafts (S14.1.b) and the test persona
+  REQUIRE(pack->rows.size() == 43);  // Kalé, forty-one unbound drafts (S14.1.b) and the test persona
   const PersonaRow* keeper = pack->row("lantern_keeper");
   REQUIRE(keeper != nullptr);
   CHECK(keeper->test_only);
@@ -171,13 +171,17 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
     CHECK(p->stages[0].when == "true");
     // P2's four have their tracks and flag blocks since S14.1.c's first batch; the road of the dead and the Hold's
     // four their tracks since the second, the castle and the headland's four since the third, the sorceress since the
-    // fourth, and the storm-hill knight since the fifth, with no block (every step a lead at id 0, or a world stage, a
-    // rune count or a region reached); the others wait for theirs.
+    // fourth, the storm-hill knight since the fifth, the rot country's three since the sixth, the smith, the reader and
+    // the jars' child since the seventh, the royal house's smith and the hunter since the eighth, and the witch and
+    // the guide since the ninth, with no block (every step a lead at id 0, or a world stage, a rune count or a region
+    // reached); the others wait for theirs.
     const std::string_view v(id);
     const bool blocked = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
     const bool tracked = blocked || v == "rogier" || v == "d" || v == "fia" || v == "roderika" || v == "nepheli_loux" ||
                          v == "gideon_ofnir" || v == "corhyn" || v == "gostoc" || v == "kenneth_haight" ||
-                         v == "irina" || v == "edgar" || v == "sellen" || v == "bernahl";
+                         v == "irina" || v == "edgar" || v == "sellen" || v == "bernahl" || v == "boggart" ||
+                         v == "gowry" || v == "millicent" || v == "hewg" || v == "enia" || v == "jar_bairn" ||
+                         v == "iji" || v == "yura" || v == "melina" || v == "ranni";
     CHECK(row->flag_block.has_value() == blocked);
     CHECK((p->stages.size() > 1) == tracked);
   }
@@ -224,6 +228,33 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
                                                     "dying"});
   CHECK(ids("bernahl") == std::vector<std::string>{"in_the_shack", "at_manor", "hunt_offered", "hunt_done",
                                                     "lord_fallen"});
+  // The lake's cook and the rot country's two (tracks.md §15).
+  CHECK(ids("boggart") == std::vector<std::string>{"in_the_shack", "prawn_seller", "at_moat", "dying"});
+  CHECK(ids("gowry") == std::vector<std::string>{"in_the_shack", "needle_mended", "girl_healed", "back_trading",
+                                                  "weeping", "bereft"});
+  CHECK(ids("millicent") == std::vector<std::string>{"in_the_church", "healed", "at_the_shack", "on_plateau", "armed",
+                                                      "windmill", "snows", "at_the_tree", "after_sisters"});
+  // The smith, the reader and the jars' child (tracks.md §16).
+  CHECK(ids("hewg") == std::vector<std::string>{"at_the_forge", "task_named", "unbound", "forgetting"});
+  CHECK(ids("enia") == std::vector<std::string>{"at_the_hold", "second_rune", "refused", "waiting", "death_loosed"});
+  CHECK(ids("jar_bairn") == std::vector<std::string>{"in_the_village", "asked", "asleep", "keeper_come", "raided",
+                                                      "after_raid", "setting_out"});
+  // The royal house's smith and the hunter (tracks.md §17); the voice in the hunter's body waits for its own file.
+  CHECK(ids("iji") == std::vector<std::string>{"at_the_anvil", "sent_by_wolf", "in_service", "wolf_gaoled",
+                                                "wolf_freed", "told_of_death"});
+  CHECK(ids("yura") == std::vector<std::string>{"by_the_lake", "dragon_dead", "after_gully", "at_gate", "dying"});
+  // The witch and the guide (tracks.md §26): thirteen stages, the most a file has held (WHY§1230).
+  CHECK(ids("ranni") == std::vector<std::string>{"church_by_night", "in_tower", "sent_away", "in_service", "asleep",
+                                                  "star_fallen", "drugged", "gone_ahead", "body_seen", "doll",
+                                                  "past_told", "shadow_dead", "pledged"});
+  CHECK(ids("melina") == std::vector<std::string>{"at_grace", "accord", "hold_shown", "plateau_told", "parted",
+                                                   "door_refused", "own_choice", "at_forge", "forsaken", "burnt"});
+  // The voice in the hunter's body (tracks.md §26): a file of its own, of one stage, the hunter's talk code as
+  // metadata only (WHY§1234).
+  CHECK(ids("shabriri") == std::vector<std::string>{"taken"});
+  REQUIRE(pack->row("shabriri") != nullptr);
+  CHECK(pack->row("shabriri")->talk_code == pack->row("yura")->talk_code);
+  CHECK(pack->row("shabriri")->npc_params.empty());
   CHECK(pack->persona("alexander")->title == "Iron Fist");
   CHECK(pack->persona("varre")->title == "White Mask");
   CHECK(pack->persona("blaidd")->title.empty());
@@ -274,6 +305,7 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
       {"enia", {{"race", "human"}, {"faction", "two_fingers"}}},
       {"gideon_ofnir", {{"race", "human"}, {"faction", "roundtable"}}},
       {"corhyn", {{"race", "human"}, {"faction", "golden_order"}}},
+      {"shabriri", Tags{}},  // §26 gives none
   };
   for (const auto& [id, want] : tags) {
     CAPTURE(id);
@@ -569,6 +601,52 @@ TEST_CASE("a stage's Journey line and title: read as a pair, a stage of its own,
   CHECK(has(errors_of(kIndex, wordy.c_str()), "stages[1].journey_title: is longer than 5 words"));
 }
 
+TEST_CASE("a stage's own seed lines: kept by the later stages key by key, a stage of its own, never in a prompt") {
+  // P21 §3: a greeting written once cannot serve a stage of grief. The base keeps the persona's [seed]; `later` sets its
+  // own `greet`, which `after` keeps; `last` sets its own `beckon` alone and keeps `later`'s greeting.
+  const std::string seeded = std::string(kWren) +
+                             "[stages.seed]\ngreet = [\"Oh. You.\", \"Leave me be.\", \"Not now.\"]\n"
+                             "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                             "[[stages]]\nid = \"last\"\nwhen = \"runes >= 4\"\n"
+                             "[stages.seed]\nbeckon = [\"Over here.\", \"A word.\", \"Wait.\"]\n"
+                             "[seed]\ngreet = [\"Well met.\", \"Hello.\", \"Good day.\"]\n"
+                             "beckon = [\"Come here.\", \"Stay a moment.\", \"Listen.\"]\n";
+  const auto files = pack_of(kIndex, seeded.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  using Lines = std::vector<std::string>;
+  CHECK(p.seed_at(0, "greet") == Lines{"Well met.", "Hello.", "Good day."});
+  CHECK(p.seed_at(1, "greet") == Lines{"Oh. You.", "Leave me be.", "Not now."});
+  CHECK(p.seed_at(2, "greet") == Lines{"Oh. You.", "Leave me be.", "Not now."});  // kept
+  CHECK(p.seed_at(3, "greet") == Lines{"Oh. You.", "Leave me be.", "Not now."});  // kept past a beckon of its own
+  CHECK(p.seed_at(1, "beckon") == Lines{"Come here.", "Stay a moment.", "Listen."});  // key by key
+  CHECK(p.seed_at(3, "beckon") == Lines{"Over here.", "A word.", "Wait."});
+  CHECK(p.seed_at(9, "beckon") == Lines{"Over here.", "A word.", "Wait."});  // past the last: the last
+  CHECK(p.seed_at(1, "idle").empty());
+  CHECK_FALSE(p.stages[2].shows);
+  CHECK(p.stages[3].shows);  // its lines alone make it a stage of its own: never active on an Unknown `when`
+  const nlohmann::json r = p.resolved(3);
+  CHECK_FALSE(r["stage"].contains("seed"));
+  CHECK(r.dump().find("Over here") == std::string::npos);
+  CHECK(r.dump().find("Leave me be") == std::string::npos);
+  // Without a persona [seed], a stage's lines still serve, and the stages before them have none.
+  const std::string alone = std::string(kWren) + "[stages.seed]\ngreet = [\"Oh. You.\", \"Leave me be.\", \"Not now.\"]\n";
+  const auto files2 = pack_of(kIndex, alone.c_str());
+  auto pack2 = load_content(files2);
+  REQUIRE(pack2.has_value());
+  CHECK(pack2->personas.at(0).seed_at(0, "greet").empty());
+  CHECK(pack2->personas.at(0).seed_at(1, "greet").size() == 3);
+  // The base stage's seed is the persona's [seed]; a stage's lines are held as the persona's are: three, 20 words.
+  const std::string base = with(kWren, "forbid = [\"where the boats went\"]\n",
+                                "forbid = [\"where the boats went\"]\n[stages.seed]\ngreet = [\"A.\", \"B.\", \"C.\"]\n");
+  CHECK(has(errors_of(kIndex, base.c_str()), "stages[0].seed: the base stage's seed is the persona's [seed]"));
+  const std::string two = std::string(kWren) + "[stages.seed]\ngreet = [\"Oh. You.\", \"Not now.\"]\n";
+  CHECK(has(errors_of(kIndex, two.c_str()), "stages[1].seed.greet"));
+  const std::string other = std::string(kWren) + "[stages.seed]\nidle = [\"A.\", \"B.\", \"C.\"]\n";
+  CHECK(has(errors_of(kIndex, other.c_str()), "stages[1].seed"));
+}
+
 TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its line on the fell step (K72)") {
   const std::string pair = "state = \"asleep\"\njourney = \"A line.\"\njourney_title = \"A title\"";
   const auto load = [](const std::string& text) {
@@ -656,6 +734,15 @@ TEST_CASE("errors name the file, the line and the key, and never quote a value")
     CHECK(has(errors_of(kIndex, bad.c_str()), "voice.openers: must hold 0 to 4 entries"));
     const std::string two = with(kWren, "openers = [\"So,\", \"Well,\"]", "openers = [\"Now then\"]");
     CHECK(has(errors_of(kIndex, two.c_str()), "voice.openers[0]: must be one word"));
+  }
+  SUBCASE("sixteen stages at most (NPC §3.2; WHY§1230)") {
+    std::string more = kWren;
+    for (int i = 0; i < 14; ++i) more += "[[stages]]\nid = \"s" + std::to_string(i) + "\"\nwhen = \"runes >= 2\"\n";
+    const auto files = pack_of(kIndex, more.c_str());
+    const auto sixteen = load_content(files);
+    CHECK(sixteen.has_value());
+    more += "[[stages]]\nid = \"s14\"\nwhen = \"runes >= 2\"\n";
+    CHECK(has(errors_of(kIndex, more.c_str()), "stages: must hold 1 to 16 entries"));
   }
   SUBCASE("a value of the wrong type, and one outside its closed set") {
     const std::string bad = with(kWren, "pronouns = \"she\"", "pronouns = 3");

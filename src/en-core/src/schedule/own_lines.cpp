@@ -78,17 +78,9 @@ void OwnLines::fall_back(const Directory& personas, Pacer& pacer, Mono now, std:
   Line& l = *line_;
   l.request = 0;
   const auto key = seed_key(l.motive);
+  // The stage's own lines when it has them (P21 §3), else the persona's [seed].
   std::vector<std::string> seeds;
-  if (key && l.persona < personas.size()) {
-    const nlohmann::json& rec = personas.persona(l.persona).record;
-    if (const auto s = rec.find("seed"); s != rec.end() && s->is_object()) {
-      if (const auto lines = s->find(*key); lines != s->end() && lines->is_array()) {
-        for (const auto& x : *lines) {
-          if (x.is_string() && !x.get<std::string>().empty()) seeds.push_back(x.get<std::string>());
-        }
-      }
-    }
-  }
+  if (key && l.persona < personas.size()) seeds = personas.persona(l.persona).seed_at(l.stage_at, *key);
   if (seeds.empty()) {
     // Autonomy has no seed, nor a persona without one: silence, and the slot stays spent (NPC §7.8).
     pacer.ended(l.reservation);
@@ -230,6 +222,7 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
   l.key = key;
   l.pace_key = pace_key;
   l.stage = stage;
+  l.stage_at = in.host.stage ? in.host.stage(a.persona) : 0;
   l.reservation = *res;
   l.epoch = w.epoch;
   l.sent_at = w.now.mono;

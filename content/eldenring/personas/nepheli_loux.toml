@@ -117,6 +117,9 @@ where = "in the lower hall of the Roundtable Hold"
 mood = "heartsick, withdrawn"
 journey_title = "In the lower hall"
 journey = "She sat in the lower hall of the Hold with the heart gone out of her, and said the killing at the village had been done at her father's direction."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Tarnished.", "Tarnished. I am poor company today.", "Not now, Tarnished. I have no heart for talk."]
+beckon = ["Tarnished. A word.", "Tarnished.", "A moment, Tarnished."]
 
 [[stages]]
 id = "restored"
@@ -128,6 +131,9 @@ where = "on your own road, away from the Hold"
 mood = "resolute, quietly proud"
 journey_title = "The king's ashes"
 journey = "Given the ashes of a king of the storm's hawks, she found her courage again and left the Hold to make her own way."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["You. Tarnished.", "Keep your blade ready.", "So you made it this far."]
+beckon = ["You. A word.", "Over here.", "Tarnished. Listen."]
 
 [[stages]]
 id = "lord_of_castle"
@@ -138,3 +144,5 @@ where = "in the storm castle's throne room"
 mood = "steady, proud"
 journey_title = "Lord of the castle"
 journey = "She sat in the storm castle's throne room as its new lord."
+[stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Tarnished. Be welcome in my hall.", "You. It does me good to see you.", "Come, Tarnished. This castle is open to you."]

@@ -203,6 +203,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
 OwnHost Core::own_host() const {
   OwnHost h;
   h.beckon = [this](std::size_t persona) { return beckon_of(persona); };
+  h.stage = [this](std::size_t persona) { return persona_stage(persona); };
   h.spoke = [this](std::size_t persona, std::string_view key) { return spoke_of(persona, key); };
   h.prompt = [this](std::size_t persona, proto::ChrHandle, const UnaskedTask& task) {
     return own_prompt(persona, task);

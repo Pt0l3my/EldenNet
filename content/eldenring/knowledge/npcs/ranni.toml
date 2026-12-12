@@ -1,0 +1,79 @@
+# Ranni's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §26, which replaces §18's table under the 80-word
+# cap, and §28), in our own words. The lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every
+# line was read on Lore's sheet P26-the-witch-the-guide-and-the-voice.
+schema = 1
+npc    = "ranni"
+drafted = "assisted"
+review  = "P26-the-witch-the-guide-and-the-voice"
+
+# ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
+
+# The bell (level 2): from `in_tower` until `gone_ahead`, and only if the bell was taken at the church.
+[[segment]]
+id      = "bell"
+block   = "self"
+when    = ["since('in_tower') && !since('gone_ahead') && flag('ranni.bell_given')"]
+spoiler = 2
+text    = "The witch who gave this Tarnished a bell at the ruined church was you."
+
+# The errand (level 3): while she sends them away; what she says of it there, in the name the road of the dead uses.
+[[segment]]
+id      = "errand"
+block   = "self"
+when    = ["during('sent_away')"]
+spoiler = 3
+lexicon = ["Night", "Black", "Knives"]
+text    = "This Tarnished came to you seeking death's brand. You owned your part in the Night of the Black Knives, and you told them the brand lies on the body you cast off, not on you."
+
+# The Night, kept (level 3): once owned to this Tarnished, owned for good, so that she cannot deny it later.
+[[segment]]
+id      = "night_kept"
+block   = "self"
+when    = ["since('in_service') && flag('ranni.sent_away')"]
+spoiler = 3
+lexicon = ["Night", "Black", "Knives"]
+text    = "You owned to this Tarnished your part in the Night of the Black Knives."
+
+# The service (level 2): until the treasure is brought.
+[[segment]]
+id      = "service"
+block   = "self"
+when    = ["since('in_service') && !since('gone_ahead')"]
+spoiler = 2
+lexicon = ["Iji", "Seluvis"]
+text    = "You have taken this Tarnished into your service, beside your three: Blaidd the half-wolf, Iji the smith and Seluvis the preceptor."
+
+# The task (level 2): the same; what the treasure is for is in no line.
+[[segment]]
+id      = "task"
+block   = "self"
+when    = ["since('in_service') && !since('gone_ahead')"]
+spoiler = 2
+text    = "This Tarnished's task is to find the treasure of a hidden city under the earth. You have not said what it is for."
+
+# The body (level 3): from the climb until she tells her past; not that she knows of the climb.
+[[segment]]
+id      = "body"
+block   = "self"
+when    = ["since('body_seen') && flag('ranni.body_seen') && !flag('ranni.past_told')"]
+spoiler = 3
+text    = "You gave this Tarnished the means to climb the tower over the lake. Your first body lies dead at its top, and bore death's brand."
+
+# Her past (level 3): keyed on the talk itself, which may come after the shadow falls.
+[[segment]]
+id      = "past"
+block   = "self"
+when    = ["since('doll') && flag('ranni.past_told')"]
+spoiler = 3
+lexicon = ["Two", "Fingers", "Rune", "Death"]
+text    = "You told this Tarnished your past: Two Fingers of your own meant you to be god after the queen, and you refused them; you killed your first body with a stolen piece of the Rune of Death. The Fingers have been your enemies since; the shadows are theirs."
+
+# The wolf (level 3): the second talk, never a talk early; it does not call him a shadow.
+[[segment]]
+id      = "wolf"
+block   = "self"
+when    = ["since('doll') && flag('ranni.wolf_told')"]
+spoiler = 3
+lexicon = ["Fingers"]
+text    = "The Fingers made Blaidd to serve you as they meant; they failed, for he has been yours."

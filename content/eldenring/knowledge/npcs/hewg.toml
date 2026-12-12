@@ -1,0 +1,43 @@
+# Hewg's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §16), in our own words. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet
+# P25-batches-sixteen-and-seventeen.
+schema = 1
+npc    = "hewg"
+drafted = "assisted"
+review  = "P25-batches-sixteen-and-seventeen"
+
+# ---- Block 3, his own road (tracks.md §16): each opened by a stage of his persona's track ----
+
+# His charge (level 1): the one thing he keeps back, open from `task_named` for good (§16's second reading).
+[[segment]]
+id      = "charge"
+block   = "self"
+when    = ["since('task_named')"]
+spoiler = 1
+lexicon = ["Queen", "Marika"]
+text    = "You have a charge from Queen Marika: to forge a weapon that can kill a god. It is your life's aim."
+
+# His promise (level 1): holds until his memory goes.
+[[segment]]
+id      = "promise"
+block   = "self"
+when    = ["during('task_named')", "during('unbound')"]
+spoiler = 1
+text    = "This Tarnished has brought down a great foe, and you will smith for them as long as they pursue the end you work for."
+
+# Unbound (level 3): not that he was warned; that comes through the Tarnished (§16's second reading).
+[[segment]]
+id      = "unbound"
+block   = "self"
+when    = ["during('unbound')"]
+spoiler = 3
+text    = "The Erdtree burns, and the hall with it. You know you are no longer bound here, and what staying means. You have no wish for freedom: you mean to end your days at your forge."
+
+# Forgetting (level 3): only what he himself notices.
+[[segment]]
+id      = "forgetting"
+block   = "self"
+when    = ["since('forgetting')"]
+spoiler = 3
+text    = "The hall has changed, and you do not understand how, nor why a girl in the hall grieves. You no longer know who this Tarnished is. You suspect your memory is failing you. You go on smithing."

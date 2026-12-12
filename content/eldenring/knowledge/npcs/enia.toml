@@ -1,0 +1,44 @@
+# Enia's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §16), in our own words. The lore she holds is
+# derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet
+# P25-batches-sixteen-and-seventeen.
+schema = 1
+npc    = "enia"
+drafted = "assisted"
+review  = "P25-batches-sixteen-and-seventeen"
+
+# ---- Block 3, her own road (tracks.md §16): each opened by a stage of her persona's track ----
+
+# Two runes (level 2): her reading, said as a reading.
+[[segment]]
+id      = "second_rune"
+block   = "self"
+when    = ["during('second_rune')"]
+spoiler = 2
+lexicon = ["Fingers", "Lord"]
+text    = "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek the queen."
+
+# The burning raised (level 3): said only if the Tarnished raises it; the stage is its floor (WHY§1219).
+[[segment]]
+id      = "burning_raised"
+block   = "self"
+when    = ["during('refused')"]
+spoiler = 3
+text    = "If this Tarnished speaks of burning the Erdtree's thorns, you are appalled: to you nothing is more forbidden, though you grant that what is forbidden need not be so for ever."
+
+# The way asked (level 3): said only if the Tarnished asks it; the stage is its floor (WHY§1219).
+[[segment]]
+id      = "way_asked"
+block   = "self"
+when    = ["during('refused')"]
+spoiler = 3
+text    = "If this Tarnished asks how the thorns could be burnt, you know: only the flame of the giants' forge on the highest peak can do it, and that flame must be fed with a life, given by one to whom the flame has shown itself."
+
+# The reader waits (level 3).
+[[segment]]
+id      = "waiting"
+block   = "self"
+when    = ["during('waiting')"]
+spoiler = 3
+lexicon = ["Fingers"]
+text    = "The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends."

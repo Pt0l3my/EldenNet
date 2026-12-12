@@ -322,6 +322,51 @@ TEST_CASE("KN7: at most four always units open at a state, and the open self uni
     CHECK_MESSAGE(finds(found, {"KN7 error", "the open self units pass 80 words at after_godrick"}), joined(found));
     CHECK_FALSE(finds(found, {"the open self units pass 80 words at fresh"}));
   }
+  SUBCASE("words are counted by spaces, as block 3's cut counts them in play (WHY§1243)") {
+    // 62 and 18 words by spaces: 80, the cap; the speech lint's count, which splits at a hyphen, would make it 110.
+    const auto lint_at = [](std::size_t doubts) {
+      return lint_with({{kWarden, "You have kept the toll at the bridge since before its gate was mended.",
+                         "You keep " + repeated("the toll-gate", 30) + "."},
+                        {kWarden, "With the castle masterless, you no longer know whom the toll is for.",
+                         "You doubt " + repeated("the toll", doubts) + "."}});
+    };
+    const std::vector<std::string> at_cap = lint_at(8);
+    CHECK_FALSE_MESSAGE(finds(at_cap, {"the open self units pass 80 words"}), joined(at_cap));
+    const std::vector<std::string> past = lint_at(9);  // 82
+    CHECK_MESSAGE(finds(past, {"KN7 error", "the open self units pass 80 words at after_godrick"}), joined(past));
+  }
+  // By stage (WHY§1242): two stages of the CI persona on flags no fixture state sets, as a stage on a step of no id.
+  const std::string stake = "personas/test_stake.toml";
+  const std::string stake_file = "knowledge/npcs/test_stake.toml";
+  const std::string castle = "id = \"castle_news\"\nwhen = \"world('castle_fallen')\"\n";
+  const std::string more = "\n[[stages]]\nid = \"oath\"\nwhen = \"flag('melina.accord')\"\n"
+                           "road = \"You have sworn an oath by the castle road.\"\n\n[[stages]]\nid = \"sworn\"\n"
+                           "when = \"flag('melina.hold_shown')\"\nroad = \"You keep the oath by the castle road.\"\n";
+  const std::string fear = "text    = \"You fear the one you wait for died when the castle fell, and you have said so to no one.\"\n";
+  // The two stages, and the segments given after `fear`.
+  const auto staged = [&](const std::string& segments) {
+    return lint_with({{stake, castle, castle + more}, {stake_file, fear, fear + segments}});
+  };
+  const auto segment = [](std::string_view id, std::string_view when, const std::string& text) {
+    return "\n[[segment]]\nid    = \"" + std::string(id) + "\"\nblock = \"self\"\nwhen  = [\"" + std::string(when) + "\"]\ntext  = \"" + text +
+           "\"\n";
+  };
+  SUBCASE("by stage: a stage no fixture state reaches is walked") {
+    const std::vector<std::string> found =
+        staged(segment("vow", "during('oath')", "You keep " + repeated("the oath", 20) + ".") +
+               segment("doubt", "during('oath')", "You doubt " + repeated("the oath", 20) + "."));
+    CHECK_MESSAGE(finds(found, {"KN7 error", "the open self units pass 80 words at stage oath (from "}), joined(found));
+    CHECK_FALSE(finds(found, {"KN7 error knowledge/npcs/test_stake.toml:0: the open self units pass 80 words at after"}));
+    CHECK_FALSE(finds(found, {"at stage sworn"}));
+  }
+  SUBCASE("by stage: a flag of a stage that may be passed by is tried both ways (Lore's e155)") {
+    // At `sworn`, holding the oath's flag closes `unsworn`; one who came to `sworn` past the oath has both lines.
+    const std::vector<std::string> found =
+        staged(segment("kept", "since('sworn')", "You keep " + repeated("the oath", 22) + ".") +
+               segment("unsworn", "since('oath') && !flag('melina.accord')", "You doubt " + repeated("the oath", 19) + "."));
+    CHECK_MESSAGE(finds(found, {"KN7 error", "the open self units pass 80 words at stage sworn (from "}), joined(found));
+    CHECK_FALSE(finds(found, {"at stage oath"}));
+  }
 }
 
 TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal; no banned word") {

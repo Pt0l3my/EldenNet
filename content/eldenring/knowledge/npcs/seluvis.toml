@@ -1,0 +1,33 @@
+# Seluvis's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §22 and §29), in our own words. The lore he holds
+# is derived from his persona's `[belongs]` (proposal 0009).
+schema = 1
+npc    = "seluvis"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, his own road (tracks.md §29): told matter, each opened by a stage of his persona's track ----
+
+# The letter (level 2): on a flag of its own, with no stage of the track.
+[[segment]]
+id      = "letter"
+block   = "self"
+when    = ["since('in_his_tower') && flag('seluvis.letter_given')"]
+spoiler = 2
+text    = "Asked about the hidden city, an errand left to this Tarnished and the half-wolf, you sent them with a letter to Sellen, a sorceress in Limgrave who is in your debt and whom you had already set to the question."
+
+# The scheme (level 3): set only when interest is shown; where the starlight lies is not his to say.
+[[segment]]
+id      = "scheme"
+block   = "self"
+when    = ["during('scheme')"]
+spoiler = 3
+text    = "You have let this Tarnished into a scheme to trick your lady herself: a draught that would make a puppet even of a demigod. You have asked them to find you a rare starlight of amber colour for it."
+
+# The second draught (level 3; rule 6): that it is to be given to her opens here alone.
+[[segment]]
+id      = "draught_made"
+block   = "self"
+when    = ["since('draught_made')"]
+spoiler = 3
+text    = "This Tarnished brought you the starlight, and you made of it a draught meant for your mistress: drunk, it would make her your puppet. You have given it to this Tarnished to give her."

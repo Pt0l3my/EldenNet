@@ -450,6 +450,10 @@ struct TopicAlias {
   std::vector<std::string> says;  // the words or phrases that stand for it
   std::string topic;
   std::size_t line = 0;           // its table's line in the file, for the lint (KN11)
+  // Both split by topic_words once, when the file is loaded, since every turn matches them: `says_words` holds one
+  // entry per `says`. An alias built by hand leaves them empty and is split at each match.
+  std::vector<std::string> topic_words{};
+  std::vector<std::vector<std::string>> says_words{};
 };
 inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
 inline constexpr std::string_view kPublicLexiconPath = "lexicon/public.toml";
@@ -508,6 +512,18 @@ class Knowledge {
   // world stages it names itself.
   [[nodiscard]] std::vector<std::size_t> flags_read(const Criteria& c, std::size_t i) const;
   [[nodiscard]] std::vector<std::size_t> stages_read(const Criteria& c, std::size_t i) const;
+  // The flags one criterion names itself in flag(), under `!` or not, and none that a world stage, a region's gate or
+  // another stage reads for it (KN7's walk by stage, WHY§1242).
+  [[nodiscard]] std::vector<std::size_t> flags_named(const Criteria& c, std::size_t i) const;
+  // Of those, the ones under an odd number of `!`: holding such a flag can close what its absence leaves open.
+  [[nodiscard]] std::vector<std::size_t> flags_negated(const Criteria& c, std::size_t i) const;
+  // A persona's stages in file order, each with the flags its own `when` names as flags_named() takes them; empty for a
+  // character, which has no stage track.
+  struct StageFlags {
+    std::string id;
+    std::vector<std::size_t> flags;  // catalogue flags, sorted
+  };
+  [[nodiscard]] std::vector<StageFlags> stage_flags(std::size_t subject) const;
   // Whether one criterion reads region() itself (O198: the library's place entries may, for their own region).
   [[nodiscard]] bool reads_region(const Criteria& c, std::size_t i) const;
   // What one criterion asks for certain, whatever else holds (O207's floors): the most Great Runes, the flags that
@@ -565,8 +581,12 @@ class Knowledge {
   // order that holds is given (O172), and with none the part is silent; a stand-in (`over`) hides the library unit it
   // stands for while its own text is open (O180). Nothing here filters a reply: what is not open is not in the prompt.
   // `recall` is what the NPC remembers of the Tarnished, for the memory terms of its own segments (proposal 0008).
+  // `which` SelfAndAlways links only for the `self` segments and the `always` known ones, for KN7's walk by stage
+  // (WHY§1242), which counts no other: the other segments' own texts are given still, their links not.
+  enum class Units : std::uint8_t { All, SelfAndAlways };
   [[nodiscard]] std::vector<OpenUnit> open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
-                                                 std::span<const Seen> seen = {}, const Recall& recall = {}) const;
+                                                 std::span<const Seen> seen = {}, const Recall& recall = {},
+                                                 Units which = Units::All) const;
 
   // Block 7's knowledge lines for a turn (MEM §5.4, §5.5; proposal 0010 §2.2): at most four `always` units, by
   // priority and then the file's order; then the pick, among the open `topic` units and the offered items that have
@@ -675,6 +695,9 @@ class Knowledge {
 [[nodiscard]] std::vector<std::string> topic_words(std::string_view text);
 [[nodiscard]] bool topic_in(std::string_view term, std::span<const std::string> words,
                             std::span<const TopicAlias> aliases = {});
+// The same, for a term already split by topic_words.
+[[nodiscard]] bool topic_words_in(std::span<const std::string> term, std::span<const std::string> words,
+                                  std::span<const TopicAlias> aliases = {});
 // Whether two words or phrases are one to that matching (`mage` and `mages` are): KN11 reads the aliases by it.
 [[nodiscard]] bool same_topic(std::string_view a, std::string_view b);
 

@@ -2,8 +2,8 @@
 // The GraceUI release EldenNet is built against (part 12; GraceUI D74, D83, D88): the ABI major it speaks and the
 // oldest GraceUI it works with, which eldennet.dll names in `connect` and the launcher checks before it starts the game
 // (ARCH §4.3). graceui-sys's headers are vendored from GraceUI (third_party/graceui-sys) at the same commit, or at the
-// one before where it changed them only for what EldenNet does not take (0.2.137's, ABI 1.17, at the pin, unchanged
-// since 0.2.136; graceui_test.h, the fake game's alone, at the pin).
+// one before where it changed them only for what EldenNet does not take (0.2.139's, ABI 1.19, at the pin; graceui_test.h,
+// the fake game's alone, at the pin).
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -77,13 +77,16 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // data of a newer minor (D264), the floor moving to it; and at 0.2.136 (main 1d1c1be) for the pictures' capture (ABI
 // 1.17): the headers are 0.2.136's from here, so EldenNet connects at ABI 1.17 and asks a capture behind
 // has_cap("pictures"), taking no pictures from an older GraceUI, so the floor does not move for it; and at 0.2.137 (main 36d9117) for a step's picture in the
-// graph (D370, D371, protocol 1.31), the floor moving to it, its quotation block (D372) not taken; GraceUI's desktop
+// graph (D370, D371, protocol 1.31), the floor moving to it, its quotation block (D372) not taken; and at 0.2.139 (main
+// 6f77718) for 1.18's capture bytes (D373) and 1.19's pointer (D374: a holder's pointer start, set_input_wants and
+// set_pointer_shape, cap "pointer"), which the chat box takes when it is built (S13.2.h), behind their has_cap, so the
+// floor does not move for them and EldenNet connects at ABI 1.19 (no protocol change); GraceUI's desktop
 // of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 137};
-inline constexpr std::string_view kCommit = "36d9117";  // GraceUI's main (D169 to D372), GraceUI 0.2.137
+inline constexpr std::string_view kCommit = "6f77718";  // GraceUI's main (D169 to D374), GraceUI 0.2.139
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

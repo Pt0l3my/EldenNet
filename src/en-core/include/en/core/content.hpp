@@ -241,6 +241,9 @@ struct Persona {
   [[nodiscard]] Conscious state_at(std::size_t active) const noexcept;
   [[nodiscard]] Approach approach_at(std::size_t active) const noexcept;
   [[nodiscard]] ChatMode chat_at(std::size_t active) const noexcept;
+  // The fallback lines of `key` (`greet` or `beckon`) at stage `active` (NPC §5.9; P21 §3): the latest stage up to it
+  // that sets its own `seed.<key>`, else the persona's [seed]; empty when neither does. Never rendered in a prompt.
+  [[nodiscard]] std::vector<std::string> seed_at(std::size_t active, std::string_view key) const;
   // The stage's index whose `forbid` topics the eval asks about (NPC §12.1): its own list, never rendered.
   [[nodiscard]] std::vector<std::string> forbid_at(std::size_t active) const;
 };

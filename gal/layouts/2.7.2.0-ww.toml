@@ -592,6 +592,9 @@ status = "lead"
 [class.character_parts.fields]
 vitals = { off = 0x0, ty = "ptr", group = "world", status = "confirmed" }
 motion = { off = 0x68, ty = "ptr", group = "world", status = "confirmed" }
+# A LEAD of rounds 31 and 32 (Lodestar's 172, 173; WHY§1262, WHY§1265): the tenth part, as the tape numbers the
+# parts, which names whom the character speaks to (the class `speech`, below).
+speech = { off = 0x50, ty = "ptr", group = "world" }
 
 [class.vitals]
 copy_size = 0x160
@@ -741,3 +744,49 @@ right = { off = 0x10, ty = "ptr", group = "flags", status = "confirmed" }
 key = { off = 0x20, ty = "u32", group = "flags", status = "confirmed" }
 mode = { off = 0x28, ty = "u32", group = "flags", status = "confirmed" }
 value = { off = 0x30, ty = "u64", group = "flags", status = "confirmed" }
+
+# LEADS of rounds 31 and 32 (Lodestar's 172 to 174; K155, K158; WHY§1262, WHY§1265, WHY§1266): the game's talk
+# record and the offer to talk, each held in two rounds, the second time by two readers in one run (the tape, and
+# the watch through one pointer), with subtitles on and off. Nothing is confirmed before EldenNet's own reader reads
+# them through this file as a second reader (the next round). The labels are Lodestar's, taken in K158.
+[class.talk_world]
+copy_size = 0x48
+status = "lead"
+[class.talk_world.fields]
+record = { off = 0x40, ty = "ptr", group = "ui" }
+
+# What talk_world.record leads to. speaker: the speaker's handle for the talk's length, else all ones; last_speaker:
+# who spoke last, from a talk's end to the next start; line: the number of the line while it is spoken, else all
+# ones (the same NPC saying the same in two talks gave the same numbers, one more at each new line); fade: one to
+# nothing in about a second after a talk.
+[class.talk_record]
+copy_size = 0
+status = "lead"
+[class.talk_record.fields]
+speaker = { off = 0x4C0, ty = "handle", far = true, group = "ui" }
+last_speaker = { off = 0x4C8, ty = "handle", far = true, group = "ui" }
+line = { off = 0x4D0, ty = "u32", far = true, group = "ui" }
+fade = { off = 0x4E0, ty = "f32", far = true, group = "ui" }
+
+# The offer to talk. offer_kind: LIKELY the kind of act offered (a talk's, and another at a body a quest leaves), all
+# ones when none; offer_shown: one while the offer is on screen, else nothing; at_hand: the character the offer is
+# with, else nothing.
+[class.speech_a]
+copy_size = 0x60
+status = "lead"
+[class.speech_a.fields]
+offer_kind = { off = 0x2C, ty = "u32", group = "ui" }
+offer_shown = { off = 0x5C, ty = "f32", group = "ui" }
+
+[class.speech_b]
+copy_size = 0x150
+status = "lead"
+[class.speech_b.fields]
+at_hand = { off = 0x148, ty = "ptr", group = "ui" }
+
+# A character's tenth part (character_parts.speech). spoken_to: the player's handle through a talk, else all ones.
+[class.speech]
+copy_size = 0x30
+status = "lead"
+[class.speech.fields]
+spoken_to = { off = 0x28, ty = "handle", group = "world" }

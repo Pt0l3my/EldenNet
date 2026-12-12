@@ -1,0 +1,26 @@
+# Gurranq's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §22 and §29), in our own words. The lore he holds
+# is derived from his persona's `[belongs]` (proposal 0009).
+schema = 1
+npc    = "gurranq"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, his own road (tracks.md §29): told matter, each opened by a stage of his persona's track ----
+
+# The first feeding (level 1).
+[[segment]]
+id      = "fed"
+block   = "self"
+when    = ["since('fed')"]
+spoiler = 1
+lexicon = ["Deathroot", "Death"]
+text    = "This Tarnished has fed you Deathroot, which you call only Death, and you have repaid it. You hunger for more."
+
+# The fit passed (level 2).
+[[segment]]
+id      = "calmed"
+block   = "self"
+when    = ["during('calmed')"]
+spoiler = 2
+text    = "After the fourth feeding a fit of hunger took you and you set on this Tarnished, until enough hurt brought you to yourself. You asked them to stop, and said you would not forget again. You speak of a sin of yours."

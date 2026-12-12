@@ -917,6 +917,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
               errors.add(f->path, line_of(*as->get(i)), at_index("alias", i) + ": each of says and the topic holds a word");
               continue;
             }
+            // Split once here: the selection matches every alias on each turn (TopicAlias).
+            a.topic_words = topic_words(a.topic);
+            for (const std::string& w : a.says) a.says_words.push_back(topic_words(w));
             k.aliases_.push_back(std::move(a));
           }
         }
@@ -2122,6 +2125,65 @@ std::vector<std::size_t> Knowledge::flags_read(const Criteria& c, std::size_t i)
   return std::vector<std::size_t>(out.begin(), out.end());
 }
 
+namespace {
+
+// The flags a program names itself, sorted; with `negated`, only those under an odd number of `!`. Postfix, as the
+// evaluator runs it: each operand carries its flags and whether each stands negated.
+std::vector<std::size_t> named_in(const std::vector<KnowledgeOp>& prog, bool negated = false) {
+  std::vector<std::vector<std::pair<std::size_t, bool>>> st;
+  std::set<std::size_t> out;
+  for (const KnowledgeOp& op : prog) {
+    switch (op.code) {
+      case KnowledgeOp::Code::Flag:
+        st.push_back({{op.a, false}});
+        break;
+      case KnowledgeOp::Code::Not:
+        if (!st.empty()) {
+          for (auto& f : st.back()) f.second = !f.second;
+        }
+        break;
+      case KnowledgeOp::Code::And:
+      case KnowledgeOp::Code::Or:
+        if (st.size() >= 2) {
+          auto b = std::move(st.back());
+          st.pop_back();
+          st.back().insert(st.back().end(), b.begin(), b.end());
+        }
+        break;
+      default:
+        st.emplace_back();
+        break;
+    }
+  }
+  for (const auto& operand : st) {
+    for (const auto& [f, under_not] : operand) {
+      if (!negated || under_not) out.insert(f);
+    }
+  }
+  return std::vector<std::size_t>(out.begin(), out.end());
+}
+
+}  // namespace
+
+std::vector<std::size_t> Knowledge::flags_named(const Criteria& c, std::size_t i) const {
+  if (i >= c.programs.size() || c.programs[i] >= programs_.size()) return {};
+  return named_in(programs_[c.programs[i]]);
+}
+
+std::vector<std::size_t> Knowledge::flags_negated(const Criteria& c, std::size_t i) const {
+  if (i >= c.programs.size() || c.programs[i] >= programs_.size()) return {};
+  return named_in(programs_[c.programs[i]], true);
+}
+
+std::vector<Knowledge::StageFlags> Knowledge::stage_flags(std::size_t subject) const {
+  std::vector<StageFlags> out;
+  if (subject >= personas_.size()) return out;
+  for (const KnowledgePersona::StageInfo& s : personas_[subject].stages) {
+    out.push_back(StageFlags{s.id, s.when < programs_.size() ? named_in(programs_[s.when]) : std::vector<std::size_t>{}});
+  }
+  return out;
+}
+
 std::vector<std::size_t> Knowledge::stages_read(const Criteria& c, std::size_t i) const {
   std::set<std::size_t> out;
   if (i < c.programs.size() && c.programs[i] < programs_.size()) {
@@ -2352,7 +2414,7 @@ void append(std::vector<std::string>& to, const std::vector<std::string>& from) 
 }  // namespace
 
 std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
-                                            std::span<const Seen> seen, const Recall& recall) const {
+                                            std::span<const Seen> seen, const Recall& recall, Units which) const {
   std::vector<OpenUnit> out;
   const KnowledgePersona* who = subject_at(subject);
   const NpcKnowledge* file = who != nullptr ? files_.npc(who->id) : nullptr;
@@ -2453,8 +2515,9 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       keys.push_back(own_key);
     }
     // What it links: the library's criteria and its own both hold (0006 §4.3).
+    const bool counted = seg.block == UnitBlock::Self || (seg.block == UnitBlock::Known && seg.mode == UnitMode::Always);
     for (const LinkedUnit& l : file->linked) {
-      if (l.segment != si) continue;
+      if (l.segment != si || (which == Units::SelfAndAlways && !counted)) continue;
       const LoreEntry& entry = files_.entries[l.entry];
       const KnPart& part = entry.parts[l.lore_part];
       std::vector<ChainLevel> above = {top};

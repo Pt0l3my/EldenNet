@@ -260,7 +260,7 @@ TEST_CASE("GraceUI's pre-flight: a graceui.toml written by GraceUI's own manifes
   REQUIRE(m);
   CHECK(m->version == std::array<std::uint16_t, 3>{0, 2, 137});  // GraceUI 36d9117's manifest.py, at EldenNet's floor
   CHECK(m->abi_major == 1);
-  CHECK(m->abi_minor == 17);  // the GraceUI's own minor, the one EldenNet's headers connect at (D74)
+  CHECK(m->abi_minor == 17);  // the floor's own minor (D74); the headers, at the pin, connect at 1.19
   REQUIRE(m->files.size() == 3);
   CHECK(m->files[0].name == "LICENSE.txt");
   CHECK(m->files[1].name == "NOTICE.txt");

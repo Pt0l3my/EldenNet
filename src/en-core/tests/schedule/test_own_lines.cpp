@@ -42,6 +42,7 @@ struct Road {
   bool native_talk = false;
   StageHold hold = StageHold::None;
   std::optional<Beckon> beckon;
+  std::size_t stage = 0;  // the persona's active stage, as the core answers it
   std::map<std::string, PlayMs> spoke;
   std::vector<proto::LlmRequest> requests;
   std::vector<proto::RequestId> cancels;
@@ -64,7 +65,11 @@ struct Road {
         {"seed",
          {{"greet", {"Well met, traveller.", "The lamp is lit.", "Mind the road."}},
           {"beckon", {"A word, traveller.", "Come here a moment.", "Stay a breath."}}}},
-        {"subjects", {"the oil a lamp drinks", "roads and who walks them"}}};
+        {"subjects", {"the oil a lamp drinks", "roads and who walks them"}},
+        {"stages",
+         {{{"id", "base"}},
+          {{"id", "bereft"}, {"seed", {{"greet", {"Oh. It is you.", "The lamp is out.", "Not today."}}}}},
+          {{"id", "after"}}}}};
     pack.personas.push_back(std::move(p));
     personas = Directory::build(std::move(pack), Realm::Eval, predicates);
     barks.set_content(&triggers, &personas);
@@ -118,6 +123,7 @@ struct Road {
   OwnHost host() {
     OwnHost h;
     h.beckon = [this](std::size_t) { return beckon; };
+    h.stage = [this](std::size_t) { return stage; };
     h.spoke = [this](std::size_t, std::string_view key) -> std::optional<PlayMs> {
       const auto it = spoke.find(std::string(key));
       if (it == spoke.end()) return std::nullopt;
@@ -285,6 +291,30 @@ TEST_CASE("own lines: quest business before a greeting, under its stage's key, i
   REQUIRE(r.said.size() == 1);
   CHECK(r.said[0].key == "stage_talk:base");
   CHECK(r.said[0].motive == augur::Motive::StageTalk);
+}
+
+TEST_CASE("own lines: a stage's own greeting is the fallback from that stage on; its beckon still the persona's") {
+  // P21 §3: `bereft` sets its own `greet`, which `after` keeps; neither sets `beckon`.
+  Road r;
+  r.stage = 2;
+  r.dist = 15.0f;
+  r.at(1000);  // below L3: the seed at once
+  r.dist = 7.0f;
+  r.at(1100, {r.came_near()});
+  REQUIRE(r.page);
+  CHECK(r.page->text == "Oh. It is you.");
+  r.ack_page();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].seed);
+  Road b;
+  b.stage = 2;
+  b.beckon = Beckon{"after", "you would like a word about the oil"};
+  b.dist = 15.0f;
+  b.at(1000);
+  b.dist = 7.0f;
+  b.at(1100, {b.came_near()});
+  REQUIRE(b.page);
+  CHECK(b.page->text == "A word, traveller.");
 }
 
 TEST_CASE("own lines: a prepared line lives 30 s; unshown, ring entry asks nothing more until a line shows") {

@@ -1,0 +1,34 @@
+# Tanith's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §22 and §29), in our own words. The lore she holds
+# is derived from her persona's `[belongs]` (proposal 0009).
+schema = 1
+npc    = "tanith"
+drafted = "assisted"
+review  = "pending"
+
+# ---- Block 3, her own road (tracks.md §29): told matter, each opened by a stage of her persona's track ----
+
+# The letters (level 2): from the first letter's talk until her lord falls.
+[[segment]]
+id      = "letters"
+block   = "self"
+when    = ["since('joined') && flag('tanith.first_letter') && !since('lord_fallen')"]
+spoiler = 2
+text    = "You set the house's champions to hunt their own kind, other Tarnished, each named in a letter, and you reward the work yourself."
+
+# Her lord named (level 2).
+[[segment]]
+id      = "lord_told"
+block   = "self"
+when    = ["since('lord_told')"]
+spoiler = 2
+lexicon = ["Rykard", "Erdtree"]
+text    = "You have told this Tarnished who truly rules the house, your lord Rykard: he scorned to contend with others for the little grace the Erdtree deals out, and raised the house against it, heresy or no. One who keeps to the house's path will one day be brought before him."
+
+# With her lord (level 3).
+[[segment]]
+id      = "at_the_body"
+block   = "self"
+when    = ["since('at_the_body')"]
+spoiler = 3
+text    = "You are where your lord fell, with what is left of him, and you eat of it: you mean to take him into yourself. Nothing will move you from him."

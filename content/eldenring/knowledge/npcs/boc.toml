@@ -52,6 +52,6 @@ text    = "The Tarnished gave you a golden needle fit for the dress of demigods,
 [[segment]]
 id      = "as_he_is"
 block   = "self"
-when    = ["since('told_beautiful')"]
+when    = ["during('told_beautiful')"]  # P25 §7: his ends exclude one another
 spoiler = 3
 text    = "This Tarnished has told you that you are beautiful as you are. You have put away the thought of being made anew, and serve on gladly."
