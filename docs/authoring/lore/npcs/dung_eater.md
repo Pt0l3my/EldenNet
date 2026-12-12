@@ -90,7 +90,7 @@ deflections = [
 ]
 subjects = ["the curse he reveres, named and never explained",
             "his contempt for those the curse has not touched",
-            "the peace of the Hold, and his own long want of quiet"]
+            "the Hold's peace, and his own long want of quiet"]
 stirs = ["a stranger at his door",
          "talk of curses",
          "a question about himself"]
@@ -178,3 +178,7 @@ Later (2026-12-12): his later stages are read against his page in `tracks.md` §
 for him and adds to the list above: stage seeds for `key_given` and `asks_curses` (the first meeting's greets
 are dismissals), and at `asks_curses` the address form, the first two deflections, `subjects`' "never explained"
 and `claims`' threat. The body in its cell takes no generated speech, and he has no companion lines.
+
+Later (2026-12-12, the Engine session's K160): the third subject stood a word and three characters over its cap
+(10 words, 50 characters) and was found by the loader, not by Lore. It now reads as the Engine session shortened
+it. From here a field draft is counted against every cap of NPC §3.1 by script before it is sent.
