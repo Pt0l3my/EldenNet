@@ -1297,6 +1297,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1272 | 2026-12-12 | A talk scenario's snapshots carried no place, so nothing gated on regions reached could reach a prompt | FACT | `#eval` `#knowledge` |
 | 1273 | 2026-12-12 | A since line, and a stage's seeds, are asked of each later stage on two counts | METHOD | `#lore` `#method` `#tracks` |
 | 1274 | 2026-12-12 | Sheet P28 applied: the six mid-game tracks reviewed, two own lines become roads, one since line split | DECIDED | `#lore` `#tracks` `#personas` |
+| 1275 | 2026-12-12 | The chat box's history: committed lines only, a reply once its pages end, each with its listener and game time, the earlier sessions' read at open | DECIDED | `#chat` `#core` `#store` |
+| 1276 | 2026-12-12 | The names at the box's foot are the audience a line of the Tarnished's to the partner would have | DECIDED | `#chat` `#augur` |
+| 1277 | 2026-12-12 | The box drawn in rows: a fourth face for its names, scrolled by page, row and End, the lower third lifted above it | DECIDED | `#chat` `#overlay` `#graceui` |
+| 1278 | 2026-12-12 | A test that counts glyphs by their place on the atlas needs each fake face's whole span apart | METHOD | `#tests` `#overlay` |
 
 ## Entries
 
@@ -10509,6 +10513,9 @@ docs/ops/probes/2026-11-22-l3.md, S10.1.k
 - A display event's change of Plain text is counted and logged (`plain_text on=… faces=… effect=next_launch`), and
   nothing is read or registered for it (GraceUI's invariant 11). At connect the DLL logs one `faces` line naming the
   files chosen, with no path.
+- Later (2026-12-12, WHY§1277): four faces either way. The chat box's names (speaker, listener and the names in
+  hearing) take Noto Sans SemiBold 17 px in both types, as proposal 0012 §3.2 asks, so the serif's type now reads
+  that one Noto Sans file too; still within EldenNet's eight.
 
 ### 683. Plain text's roles: SemiBold for the name line alone, the Tarnished's lines by colour
 
@@ -10526,6 +10533,8 @@ docs/ops/probes/2026-11-22-l3.md, S10.1.k
   the shared atlas grows with Plain text on.
 - No word tells the player that a change waits for the next launch: O134 chose the next launch knowingly, and the
   change is in the log.
+- Later (2026-12-12, WHY§1277): the name line is no longer SemiBold's one role. The chat box's names take it too, at
+  their own 17 px, in both types (proposal 0012 §3.2).
 
 ### 684. The space check reads stdout again, and Home's and AI's text holds at 0.2.62
 
@@ -17959,3 +17968,69 @@ WHY§1173, Lore's e118.1
 - Two lines for the player wait, each on a flag with no stage (the first letter's talk; the preceptor's letter).
   The beast's calmed stage sets no greets: it inherits the first feeding's. Untried, and left open by the sheet:
   whether the preceptor's scheme can open without the cellar's talk, which would want a road of its own.
+
+### 1275. The chat box's history: committed lines only, a reply once its pages end, each with its listener and game time, the earlier sessions' read at open
+
+`2026-12-12` · DECIDED · `#chat` `#core` `#store` · refs: O218, proposal 0012 §3.3, NPC§5.1; engine 33fa2fa5, 5100d384
+
+- The conversation keeps the playthrough's lines itself, the newest 200, each with its speaker, its listener (the
+  partner for the Tarnished's lines, "You" for the persona's), the game's clock when it was committed, and whether it
+  came from an earlier session. A line joins at its commit: the Tarnished's when sent, the persona's first line when
+  the box opens on it (rule 0), a reply page by page, later pages appended to the same entry. The reply whose page is
+  up stays out of the box until its pages end, so the same words are never on the screen twice; a reply cut off
+  joins as far as it was shown.
+- The earlier sessions' lines come from the playthrough's file at open: the newest 200 speech events of the journey
+  that belong to a conversation and carry text, oldest first, each persona named by the cast, a persona the content
+  no longer holds left out. They go before this session's lines, marked earlier, and the box draws its "This
+  session" rule between them. A new playthrough empties the history.
+- Each speech event now saves the game's clock ("HH:MM", the event's `tod`), which the earlier lines show in their
+  time column; a line saved before this has none, and its column stays empty.
+- Not held yet: a persona's own line that no conversation answered (a greeting the Tarnished walked past) is not in
+  the history, in this session or from the file. Proposal 0012 §3.3 says "the playthrough's last 200 committed lines";
+  whether those lines belong there is left for the box's next part.
+
+### 1276. The names at the box's foot are the audience a line of the Tarnished's to the partner would have
+
+`2026-12-12` · DECIDED · `#chat` `#augur` · refs: O218 (h), proposal 0012 §3.2, GR41, AUD; engine 33fa2fa5
+
+- The foot answers "who hears me if I speak now". Augur already answers that for every event, so the names are its
+  answer for the event the Tarnished's next line would be: the player to the partner at speech range, through the
+  same audience rules as every spoken event. Nothing new decides who hears.
+- The conversation asks for it each step and keeps the order they came in: the partner first while it hears, then
+  the others as they came into hearing. One who leaves drops out, and comes back at the end. A display name comes
+  from the cast, never from the game's text.
+- No one hearing, not even the partner, empties the foot, and the input's placeholder says "No one hears you".
+
+### 1277. The box drawn in rows: a fourth face for its names, scrolled by page, row and End, the lower third lifted above it
+
+`2026-12-12` · DECIDED · `#chat` `#overlay` `#graceui` · refs: O218, O134, D139, proposal 0012 §3.1, §3.2, §3.4; WHY§682, WHY§683; engine dc133f69, 022bc547, bab73f7e
+
+- The box is 0.46 W, centred on the bottom edge, its height from its rows: 10 + 6 × 28 + 6 + 22 + 6 + 42 + 6 + 24 + 10
+  = 294 px at 1080 lines, scaled. The history is laid out as rows, each a line's first row (time, names, words) or a
+  wrapped row of words, or the session's rule; at most eight rows a line, and only the rows in view are drawn, so the
+  list stays within GraceUI's bounds with 200 long lines.
+- The names take Noto Sans SemiBold 17 px in both types, a fourth face of EldenNet's eight. The serif's type now
+  reads one Noto Sans file it did not before; that narrows WHY§682's "nobody bakes both sets" to the page's text faces.
+- Scrolling counts rows: a page is the rows shown less one, so one row stays in sight. A view scrolled back holds its
+  place as lines come (the count of rows below it grows with them); sending and opening return to the latest; End
+  returns to it, and at the latest End is the editor's. The pad's LB and RB go by a page, the D-pad's up and down by a
+  row; until now the D-pad's presses went to the editor.
+- The lower third stands 16 px above the box (scaled) while the box is up, moved in place with `set_panel_bounds`,
+  and goes back when the box closes. Each place is asked of GraceUI once, so a refusal is not asked again every frame;
+  a new display moves it straight to its place above a box that shows, not to its base place and then up again (the
+  Windows units' count of `set_panel_bounds` calls found the second call).
+  The "16 px below it" case waits for a box that can move (part 3).
+- Not done in this part: the wheel and the pointer (part 3), the settings sheet and its row count (part 2), `@` and
+  the clicked name. The fake game's GraceUI cases (the talk run, Plain text) now expect four faces and probe the new
+  input row; they need a GraceUI test build (`EN_GRACEUI_DIR`), which this container does not configure, so they did
+  not run here. The preview shots wait for the next part's mock-up states.
+
+### 1278. A test that counts glyphs by their place on the atlas needs each fake face's whole span apart
+
+`2026-12-12` · METHOD · `#tests` `#overlay` · refs: WHY§1277; en-overlay tests/test_surfaces.cpp
+
+- The surfaces' tests tell faces apart by the u0 of their glyphs' quads on the fake atlas. Each fake glyph spans 0.2
+  of u, so a face at u0 0.6 ends at 0.8, and a face placed at 0.8 counted the other's right edges as its own. The
+  fourth face's tests failed with too many ui glyphs until the faces sat a whole span apart (0.1, 0.35, 0.6, 0.83).
+- The chat surface's own tests (`test_chat.cpp`, the fake GraceUI) build only for Windows. A change of the faces'
+  count is checked there only by the full check's Windows units, not by the Linux test run.

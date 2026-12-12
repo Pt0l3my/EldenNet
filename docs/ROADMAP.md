@@ -4082,7 +4082,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     on 1.5.1 as it stands, with the captures inlined in jobpack/1 under its 2 MB cap; no new version is built.
     Later (2026-12-07, WHY§1148 to §1151): M2's re-measure ran without V1, which waits for the owner's captures; the
     blocks' place goes to O181's review with the arms of the cue's place and the proved claim.
-- p The chat box as the conversation's history, with the pointer, moved and resized (proposal 0012) [next]
+- p The chat box as the conversation's history, with the pointer, moved and resized (proposal 0012) [active]
   - needs: S14.3.g
   - refs: O218, O113, O97, O134, NPC§5.1, NPC§10.1, PAGES§4.5, docs/proposals/0012-chat-box.md, GraceUI:D350
   - gives: the box (O218, decided 2026-12-11) becomes the conversation's history: the playthrough's last 200 committed
@@ -4097,6 +4097,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     and the names in hearing, with the store's read; the settings and their sheet; `@` and the clicked name; the pointer, Ctrl's
     look around, the drag, the corners and Reset (these on GraceUI's ABI 1.19). Tests: preview shots of the ten
     mock-ups' states, fake-game cases for every key, click and drag, and the contrast check (proposal 0012 §6).
+    Later (2026-12-12, WHY§1275 to §1278): the first part is built (engine 33fa2fa5 to bab73f7e): the history
+    of committed lines with each one's listener and game time, the earlier sessions' lines read from the playthrough's
+    file at open, the names in hearing at the foot from Augur's audience, the box drawn in rows at 0.46 W with its
+    names in a fourth face, PgUp, PgDn, End and the pad's shoulders and D-pad scrolling it, and the lower third lifted
+    16 px above it. Still to do: the settings and their sheet, `@` and the clicked name, the pointer and the wheel, the
+    drag and Reset, the preview shots and fake-game cases; and whether a persona's own line that no conversation
+    answered belongs in the history (WHY§1275).
 
 ### S14.2 The roster's first batch
 
