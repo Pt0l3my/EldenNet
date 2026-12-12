@@ -185,7 +185,7 @@ TEST_CASE("every event kind round-trips with its version, and holds exactly one 
   CHECK(json(event_of(UiEvent::Choose{4, ChoiceAnswer::Keep}))["choose"]["answer"] == "keep");
   round_trip(UiEvent{});
   for (const CloseReason r : {CloseReason::Escape, CloseReason::FocusLost, CloseReason::InputLost, CloseReason::Refused,
-                              CloseReason::NotNow, CloseReason::Fault, CloseReason::Shut}) {
+                              CloseReason::NotNow, CloseReason::Fault, CloseReason::Shut, CloseReason::OpenPage}) {
     round_trip(event_of(UiEvent::Close{r, "d", ""}));
   }
 
@@ -243,7 +243,7 @@ TEST_CASE("malformed forms are refused, naming the path and the problem") {
   CHECK(refusal<UiEvent>(json{{"version", 1}, {"open_chat", {{"via", "mouse"}}}}) ==
         "UiEvent.open_chat.via: must be one of talk_key, pad_chord");
   CHECK(refusal<UiEvent>(json{{"version", 1}, {"close", {{"reason", "bored"}}}}) ==
-        "UiEvent.close.reason: must be one of escape, focus_lost, input_lost, refused, not_now, fault, shut");
+        "UiEvent.close.reason: must be one of escape, focus_lost, input_lost, refused, not_now, fault, shut, open_page");
   CHECK(refusal<UiEvent>(json{{"version", 1}, {"page_shown", {{"t_ms", 1.5}}}}) ==
         "UiEvent.page_shown.t_ms: must be a whole number of 0 or more");
   CHECK(refusal<UiEvent>(json{{"version", 1}, {"submit", {{"text", 5}}}}) == "UiEvent.submit.text: must be a string");
@@ -267,4 +267,5 @@ TEST_CASE("names") {
   CHECK(std::string(to_string(ToastLevel::Warning)) == "warning");
   CHECK(std::string(to_string(OpenVia::PadChord)) == "pad_chord");
   CHECK(std::string(to_string(CloseReason::InputLost)) == "input_lost");
+  CHECK(std::string(to_string(CloseReason::OpenPage)) == "open_page");
 }

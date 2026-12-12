@@ -253,6 +253,7 @@ enum class CloseReason : std::uint8_t {
   NotNow,     // request_input answered not_now: `detail` is its reason; the box never opened
   Fault,      // the overlay's guard tripped (ffi_guard released input first)
   Shut,       // the model closed the box (danger, an ending): the overlay's answer, carrying its draft
+  OpenPage,   // the box handed its input to GraceUI's menu on its settings' page (proposal 0012 §3.6; open_page, D375)
 };
 
 struct UiEvent {
@@ -348,7 +349,7 @@ const char* to_string(HistoryLine::Who v);  // tarnished, npc
 const char* to_string(HintVerb v);     // speak, answer, next
 const char* to_string(ToastLevel v);   // info, warning, error
 const char* to_string(OpenVia v);      // talk_key, pad_chord
-const char* to_string(CloseReason v);  // escape, focus_lost, input_lost, refused, not_now, fault, shut
+const char* to_string(CloseReason v);  // escape, focus_lost, input_lost, refused, not_now, fault, shut, open_page
 const char* to_string(ChoiceTone v);   // save, memory, undone, stage, note
 const char* to_string(ChoiceAnswer v);  // forget, keep, new_character
 const char* to_string(BarkSurface v);   // label, feed

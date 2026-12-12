@@ -4244,6 +4244,58 @@ case("launcher-eldennet-graceui-chatbox-kept", LGAME + ["--dll", "{eldennetdll}"
      what="The chat box's snaps and kept place through GraceUI's test build: no snap 100 px from home, the centre "
           "line's snap 4 px from it, a drag past the right edge stopping at it, and the next session opening the box "
           "where the first left it")
+# The sheet's link to the box's settings (proposal 0012 §3.6), through GraceUI's test build of 0.2.140 (open_page, D375):
+# B opens the box and a draft is typed; the gear opens the sheet, and its last line, clicked, opens GraceUI's menu on
+# Settings › Interface, the box's holder ending on GRACEUI_CLOSED_OPEN_PAGE and the box closing with its draft kept;
+# Esc goes up to the menu's rail and Esc again closes it (GraceUI's DESIGN §5.3); B opens the box again, the draft back in
+# its line, and Esc closes it.
+LINK_KEYS = "1500:b,1880:escape,1920:escape,2000:b,2100:escape"
+LINK_TYPED = "1560:Half a thought"
+LINK_POINTER = "1600:hit:gear:0,1640:down,1644:up,1700:hit:sheet_link:0,1740:down,1744:up"
+LINK_REPORTS = "1530,1690,1820,1900,1960,2060,2160"
+
+
+def check_chatbox_link(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    grace = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
+    steps = pointer_steps(r)
+    print("pointer steps: %s" % [(f, e.get("what"), e.get("hit"), e.get("found"), e.get("ok")) for f, e in
+                                 sorted(steps.items())])
+    print("grace: %s" % [(f, g.get("holder"), g.get("menu_open"), g.get("menu_page")) for f, g in sorted(grace.items())])
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    for frame in ("1600", "1700"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    caps = grace.get("1530", {}).get("caps", "")
+    need("open-page" in caps.split("_"), "EldenNet does not name open-page among its caps: %s" % caps, failures)
+    # The link answered at once, granted; GraceUI's menu open on the page; the box closed by it with its draft.
+    failures += any_line(r, "ELDENNET", "chat", what="open_page", status=0, answer=0)
+    closes = [(e.get("reason"), e.get("draft")) for e in r.events("ELDENNET", "chat") if e.get("what") == "close"]
+    typed = str(len("Half a thought"))
+    need(closes == [("open_page", typed), ("escape", typed)], "the box's closes: %s" % closes, failures)
+    failures += want_grace(r, 1690, holder=2, cursor=1)
+    menu = grace.get("1820", {})
+    need(menu.get("menu_open") == "1" and "settings.interface" in (menu.get("menu_page") or ""),
+         "GraceUI's menu after the link: %s" % menu, failures)
+    failures += want_grace(r, 1900, menu_open=1) + want_grace(r, 1960, holder=0, menu_open=0)
+    failures += want_grace(r, 2060, holder=2) + want_grace(r, 2160, holder=0)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    need("thought" not in text.split(), "the log holds chat text", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-link", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", LINK_KEYS, "--type-at", LINK_TYPED, "--cursor-once", "--pointer",
+          LINK_POINTER, "--hits-file", "{hits}", "--grace-report", LINK_REPORTS, frames=2220),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox_link,
+     what="The chat box's sheet's link through GraceUI's test build: GraceUI's menu opened on Settings › Interface, "
+          "the box closed by it with its draft kept, and the draft back in the box when it opens again")
 # The chat box among several characters (proposal 0012 §3.3 to §3.5), through GraceUI's test build: the crowd's overrides
 # (tests/scenarios/crowd: the test persona and three more of the tests' own, invented, bound to the fake game's rows at
 # 4, 7 and 10 m, in hearing with --one-block, and 19 m, beyond it) and three scripted replies. B opens the box on the

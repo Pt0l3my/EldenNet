@@ -475,7 +475,7 @@ inline constexpr float kSheetStepPx = 22.0f;  // a stepper's − and + buttons
 // the text size by one size); Times turns over and Place and size goes home, whichever the direction.
 [[nodiscard]] BoxStyle sheet_step(const BoxStyle& style, std::size_t row, int dir) noexcept;
 struct SheetView {
-  std::size_t focus = 0;              // the row the keys and the pad move
+  std::size_t focus = 0;              // the row the keys and the pad move (kSheetRows: the link, where it is one)
   bool focus_shown = false;           // its ring, once a key or the pad has moved it
   HitKind hover_kind = HitKind::None;  // what the pointer is over, tinted
   std::size_t hover_index = 0;

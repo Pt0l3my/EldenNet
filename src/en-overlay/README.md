@@ -9,12 +9,13 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 6f77718, GraceUI
-0.2.139, ABI 1.19, protocol 1.31, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at a74e672, GraceUI
+0.2.140, ABI 1.20, protocol 1.31, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
 page keys, D306, desktop of windows, G46, and capture bytes, D373, it does not use; its log, D323, its set_panel_bounds,
-D350 (one set of panels for the session, moved in place at each display), its pictures, D369, and its pointer, D374
-(the box's mouse, proposal 0012 §3.7), it calls behind their has_cap;
-built and tested against GraceUI 0.2.139, 6f77718; its floor,
+D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
+(the box's mouse, proposal 0012 §3.7), and its open_page, D375 (the box's sheet opening its settings' page, §3.6), it
+calls behind their has_cap;
+built and tested against GraceUI 0.2.140, a74e672; its floor,
 0.2.137, for a step's picture in the Journey graph (D370, D371, protocol 1.31: a node's `image`, which an older
 registration refuses), with 0.2.135's Journey chains (D368, protocol 1.30: chains, their rows and a private detail
 family for the steps' details), with 0.2.133's journey graph (D361 to D365: its parts, its icons and a
@@ -59,7 +60,7 @@ On T1, after WaitWindow (ARCH §3.2's Connect, and ConnectB on the banner path):
    (0.2.137, `en/proto/graceui_pin.hpp`) and the caps it uses: `notices world-state hotkeys hotkey-bindings log` (the
    view's and the Mark's hotkeys are read again with `describe_hotkey` when the player rebinds them on GraceUI's
    Hotkeys page, D210), with the view `panels textures`, with the space `pages`, and with the surfaces `faces input
-   holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer`. A notice's text past 512 bytes is
+   holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page`. A notice's text past 512 bytes is
    cut on a character's start. The answers: `connected`; `notices_only` (inactive for the anti-cheat, with a handle: the banner
    through `notice` alone, D88); or a failed connect, `absent`, `too_old`, `duplicate_id`, `inactive` (the overlay
    could not start or turned itself off), `refused` or `not_yet`, which leave EldenNet headless (ARCH §10.3's "Overlay

@@ -118,12 +118,17 @@ struct Session {
   // `kept_talk`: a talk key the player chose in an earlier session, which GraceUI keeps (0: none, the default).
   // `bounds`: GraceUI moves a panel in place (0.2.126's "panel-bounds", D350); false, a GraceUI before it.
   // `pointer`: GraceUI 0.2.139's pointer (D374: the holder's pointer start, set_input_wants and set_pointer_shape).
-  explicit Session(std::uint32_t kept_talk = 0, bool bounds = true, bool pointer = false) {
+  // `open_page`: GraceUI 0.2.140's open_page (D375: a page of EldenNet's opened in GraceUI's menu), with the pointer.
+  explicit Session(std::uint32_t kept_talk = 0, bool bounds = true, bool pointer = false, bool open_page = false) {
     if (kept_talk != 0) g.kept_keys["talk"] = kept_talk;
     if (!bounds) g.caps.erase(std::remove(g.caps.begin(), g.caps.end(), std::string("panel-bounds")), g.caps.end());
-    if (pointer) {
+    if (pointer || open_page) {
       g.caps.emplace_back("pointer");
       g.version = GRACEUI_VERSION_PACK(0, 2, 139);
+    }
+    if (open_page) {
+      g.caps.emplace_back("open-page");
+      g.version = GRACEUI_VERSION_PACK(0, 2, 140);
     }
     o = connect(g, options(), r);
     g.warm_up();
@@ -149,7 +154,7 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures faces input holder-events "
-                      "display pad-chords wake hotkey-by plain-text panel-bounds pointer");
+                      "display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
@@ -2068,4 +2073,112 @@ TEST_CASE("chat: the pad's Y opens the sheet, the D-pad walks and steps it, A to
   CHECK(draft_at_close(s).empty());  // the second the box's
   CHECK_FALSE(s.o->surfaces()->sheet_open());
   CHECK_FALSE(sheet_of(s).shown);
+}
+
+namespace {
+
+// The sheet's link clicked as the player would, and what the polls after it gave (the holder's end comes in its mail).
+std::vector<proto::UiEvent> click_link(Session& s) {
+  const std::optional<surfaces::Hit> h = s.o->surfaces()->sheet_hits().find(surfaces::HitKind::SheetLink, 0);
+  REQUIRE(h.has_value());
+  const auto [hx, hy] = middle(*h);
+  const surfaces::BoxRect sheet = on_screen(sheet_of(s).desc);
+  const surfaces::BoxRect box = on_screen(box_desc(s));
+  const float x = sheet.left + hx - box.left;
+  const float y = sheet.top + hy - box.top;
+  s.g.pointer(x, y);
+  s.g.click(x, y);
+  std::vector<proto::UiEvent> ev = s.poll();
+  for (proto::UiEvent& e : s.poll()) ev.push_back(std::move(e));
+  return ev;
+}
+
+}  // namespace
+
+TEST_CASE("chat: the sheet's last line opens its settings' page in GraceUI's menu; the box closes, its draft kept (§3.6)") {
+  Session s(0, true, true, true);  // GraceUI 0.2.140: open_page (D375)
+  s.open();
+  s.g.type("half a line");
+  (void)s.poll();
+  REQUIRE(redraw(s, open_box()).empty());
+  click(s, hit(s, surfaces::HitKind::Gear));
+  (void)s.poll();
+  REQUIRE(s.o->surfaces()->sheet_open());
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(s.o->surfaces()->sheet_hits().count == 11);  // the steps, the rows and the link
+  // Not now (danger, loading, the game's menu): nothing changes, the sheet open and the box holding.
+  s.g.open_page_answer = GRACEUI_INPUT_NOT_NOW;
+  CHECK_FALSE(find<proto::UiEvent::Close>(click_link(s)).has_value());
+  auto opened = s.o->surfaces()->take_opened_page();
+  REQUIRE(opened);
+  CHECK(opened->status == GRACEUI_OK);
+  CHECK(opened->answer.answer == GRACEUI_INPUT_NOT_NOW);
+  CHECK(opened->answer.why == GRACEUI_NOT_NOW_DANGER);
+  CHECK(s.o->surfaces()->sheet_open());
+  CHECK(s.g.holding);
+  CHECK(s.g.menu_pages.empty());
+  // Refused, naming another holder: the same.
+  s.g.open_page_answer = GRACEUI_INPUT_REFUSED;
+  s.g.holder_name = "another-mod";
+  CHECK_FALSE(find<proto::UiEvent::Close>(click_link(s)).has_value());
+  opened = s.o->surfaces()->take_opened_page();
+  REQUIRE(opened);
+  CHECK(opened->answer.answer == GRACEUI_INPUT_REFUSED);
+  CHECK(opened->answer.holder_kind == GRACEUI_HOLDER_PANEL);
+  CHECK(s.g.holding);
+  // Granted: GraceUI's menu on Settings › Interface, the box's holder ended with GRACEUI_CLOSED_OPEN_PAGE, and the box
+  // closed as the menu key closes it, its draft going back to the core.
+  s.g.open_page_answer = GRACEUI_INPUT_GRANTED;
+  const auto closed = find<proto::UiEvent::Close>(click_link(s));
+  REQUIRE(closed);
+  CHECK(closed->reason == proto::CloseReason::OpenPage);
+  CHECK(closed->draft == "half a line");
+  CHECK(s.g.menu_pages == std::vector<std::string>{"settings.interface"});
+  CHECK(s.g.open_page_calls == 3);
+  CHECK_FALSE(s.g.holding);
+  CHECK_FALSE(s.o->surfaces()->sheet_open());
+  opened = s.o->surfaces()->take_opened_page();
+  REQUIRE(opened);
+  CHECK(opened->answer.answer == GRACEUI_INPUT_GRANTED);
+  CHECK_FALSE(s.o->surfaces()->take_opened_page().has_value());  // once
+}
+
+TEST_CASE("chat: with open_page the keys and the pad walk on to the sheet's link and open it; before it, words alone") {
+  {
+    Session s(0, true, true, true);
+    s.open();
+    REQUIRE(redraw(s, open_box()).empty());
+    pad_press(s, 0x8000);  // Y
+    for (int i = 0; i < 6; ++i) pad_press(s, 0x0002);  // down past Place and size
+    CHECK(s.o->surfaces()->sheet_focus() == surfaces::kSheetRows);
+    REQUIRE(redraw(s, open_box()).empty());  // its ring drawn
+    pad_press(s, 0x0008);                    // a step on the link does nothing
+    CHECK(s.g.open_page_calls == 0);
+    CHECK_FALSE(s.o->surfaces()->take_placed().has_value());
+    pad_press(s, 0x0002);  // round to Width
+    CHECK(s.o->surfaces()->sheet_focus() == 0);
+    pad_press(s, 0x0001);  // up again: the link
+    CHECK(s.o->surfaces()->sheet_focus() == surfaces::kSheetRows);
+    s.g.key(0x0D, true);  // Enter, as A
+    s.g.key(0x0D, false);
+    std::vector<proto::UiEvent> ev = s.poll();
+    for (proto::UiEvent& e : s.poll()) ev.push_back(std::move(e));
+    const auto closed = find<proto::UiEvent::Close>(ev);
+    REQUIRE(closed);
+    CHECK(closed->reason == proto::CloseReason::OpenPage);
+    CHECK(s.g.menu_pages == std::vector<std::string>{"settings.interface"});
+  }
+  {
+    Session s(0, true, true, false);  // GraceUI 0.2.139: no open_page
+    s.open();
+    REQUIRE(redraw(s, open_box()).empty());
+    pad_press(s, 0x8000);
+    REQUIRE(redraw(s, open_box()).empty());
+    CHECK(s.o->surfaces()->sheet_hits().count == 10);
+    CHECK_FALSE(s.o->surfaces()->sheet_hits().find(surfaces::HitKind::SheetLink, 0).has_value());
+    for (int i = 0; i < 6; ++i) pad_press(s, 0x0002);  // six rows: round to Width
+    CHECK(s.o->surfaces()->sheet_focus() == 0);
+    CHECK(s.g.open_page_calls == 0);
+    CHECK(s.g.holding);
+  }
 }

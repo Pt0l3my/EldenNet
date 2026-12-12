@@ -1470,6 +1470,10 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
   const float hx1 = p.text(f.ui, px, x0, hy, home, v.link ? (tinted(HitKind::SheetLink, 0) ? kHoverGold : kNameGold)
                                                           : kMuted);
   if (v.link) hit.add(HitKind::SheetLink, 0, x0, ly0, hx1, h - pad);
+  // The keys' and the pad's ring on the link, the row after the last (kSheetRows), where it is one.
+  if (v.link && v.focus_shown && v.focus == kSheetRows) {
+    p.round_edge(x0 - 4.0f * s, ly0 + 4.0f * s, hx1 + 4.0f * s, h - pad, radius, hair, kNameGold);
+  }
 }
 
 void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkHint& hint, std::string_view key) {
@@ -1681,6 +1685,7 @@ InputMap::Mapped InputMap::map(const GraceUiEvent& e, std::uint64_t now) noexcep
         case GRACEUI_CLOSED_RELEASED: break;  // the box's own release, or its panel hidden by it
         case GRACEUI_CLOSED_FOCUS_LOST: m.reason = proto::CloseReason::FocusLost; break;
         case GRACEUI_CLOSED_FAULT: m.reason = proto::CloseReason::Fault; break;
+        case GRACEUI_CLOSED_OPEN_PAGE: m.reason = proto::CloseReason::OpenPage; break;  // the sheet's link (D375)
         default: m.reason = proto::CloseReason::InputLost; break;  // the menu key, danger, loading, no render, the exit
       }
       return m;

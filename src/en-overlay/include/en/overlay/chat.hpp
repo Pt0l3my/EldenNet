@@ -198,6 +198,13 @@ class Surfaces {
   // Proposal 0012 §3.9: the place and size the player left the box at (a drag let go, or Reset), once, for the DLL to
   // keep in settings.toml and give back through style().
   [[nodiscard]] std::optional<surfaces::BoxStyle> take_placed() noexcept;
+  // §3.6: the sheet's link asked GraceUI to open the box's settings' page (open_page, ABI 1.20, D375): its status and
+  // answer, once, for the DLL's log.
+  struct OpenedPage {
+    GraceUiStatus status = GRACEUI_OK;
+    GraceUiInputAnswer answer{};
+  };
+  [[nodiscard]] std::optional<OpenedPage> take_opened_page() noexcept;
   [[nodiscard]] const surfaces::BoxStyle& style() const noexcept { return style_; }
   // The own-initiative lines' counts, and what each line came to at its first frame since the last take (no text).
   [[nodiscard]] const barks::Stage::Counts& bark_counts() const noexcept { return stage_.counts(); }
@@ -257,6 +264,7 @@ class Surfaces {
   bool take_sheet(const GraceUiEvent& e);
   void sheet_pointer(const GraceUiEvent& e, float sx, float sy);
   void sheet_do(surfaces::HitKind kind, std::size_t row);
+  void open_settings_page();
   void show_sheet(std::uint64_t now);
   void submit_line(std::vector<proto::UiEvent>& out);
   [[nodiscard]] bool due(const Panel& p, std::uint64_t now) const noexcept;
@@ -333,6 +341,10 @@ class Surfaces {
   // pointer's shape; the press waiting for its release; the thumb's drag (where it started and the view then); the
   // wheel's part of a row; and the edit at which "+N more" opened the `@` list with every name in hearing.
   bool pointer_cap_ = false;
+  // §3.6: GraceUI opens a page of EldenNet's in its menu (has_cap("open-page"), ABI 1.20, D375): the sheet's last line
+  // is a link, a stop of the keys' and the pad's after its rows; the last such call's answer, for the DLL's log.
+  bool open_page_cap_ = false;
+  std::optional<OpenedPage> opened_page_;
   bool mouse_asked_ = false;
   bool mouse_ = false;
   std::uint32_t ctrl_held_ = 0;

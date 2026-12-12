@@ -99,6 +99,7 @@ const char* to_string(CloseReason v) {
     case CloseReason::NotNow: return "not_now";
     case CloseReason::Fault: return "fault";
     case CloseReason::Shut: return "shut";
+    case CloseReason::OpenPage: return "open_page";
   }
   return "escape";
 }
@@ -191,7 +192,7 @@ constexpr std::array kToastLevels = {ToastLevel::Info, ToastLevel::Warning, Toas
 constexpr std::array kOpenVias = {OpenVia::TalkKey, OpenVia::PadChord};
 constexpr std::array kCloseReasons = {CloseReason::Escape,  CloseReason::FocusLost, CloseReason::InputLost,
                                       CloseReason::Refused, CloseReason::NotNow,    CloseReason::Fault,
-                                      CloseReason::Shut};
+                                      CloseReason::Shut,    CloseReason::OpenPage};
 constexpr std::array kChoiceTones = {ChoiceTone::Save, ChoiceTone::Memory, ChoiceTone::Undone, ChoiceTone::Stage,
                                      ChoiceTone::Note};
 constexpr std::array kChoiceAnswersAll = {ChoiceAnswer::Forget, ChoiceAnswer::Keep, ChoiceAnswer::NewCharacter};

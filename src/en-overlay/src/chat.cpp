@@ -299,6 +299,9 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   // §3.7); without them the box takes the keyboard and the pad alone, as before.
   s->pointer_cap_ = api.has_cap(GRACEUI_CAP_POINTER) && GRACEUI_API1_COVERS(t, set_input_wants) &&
                     GRACEUI_API1_COVERS(t, set_pointer_shape);
+  // ABI 1.20 (D375): the sheet's last line opens the box's settings' page in GraceUI's menu (§3.6); without it the line
+  // is plain words.
+  s->open_page_cap_ = api.has_cap(GRACEUI_CAP_OPEN_PAGE) && GRACEUI_API1_COVERS(t, open_page);
   if (answer.display_width != 0 && answer.display_height != 0 && answer.ui_scale_default > 0) {
     s->display_.width = static_cast<float>(answer.display_width);
     s->display_.height = static_cast<float>(answer.display_height);
@@ -594,6 +597,12 @@ std::optional<surfaces::BoxStyle> Surfaces::take_placed() noexcept {
   std::optional<surfaces::BoxStyle> p = placed_;
   placed_.reset();
   return p;
+}
+
+std::optional<Surfaces::OpenedPage> Surfaces::take_opened_page() noexcept {
+  std::optional<OpenedPage> o = opened_page_;
+  opened_page_.reset();
+  return o;
 }
 
 namespace {
@@ -929,7 +938,10 @@ void Surfaces::close_sheet() noexcept {
 
 void Surfaces::sheet_do(surfaces::HitKind kind, std::size_t row) {
   using K = surfaces::HitKind;
-  if (kind == K::SheetLink) return;  // plain words until GraceUI can open one of its pages for EldenNet (K183)
+  if (kind == K::SheetLink) {
+    open_settings_page();
+    return;
+  }
   if (row >= surfaces::kSheetRows) return;
   if (row == 5 && kind != K::SheetRow) return;  // Reset only by its button, Enter or A: never by a step
   const int dir = kind == K::SheetDown ? -1 : 1;
@@ -938,6 +950,19 @@ void Surfaces::sheet_do(surfaces::HitKind kind, std::size_t row) {
   style_ = next;
   placed_ = style_;  // kept as a drag's (§3.9): the DLL writes chat.* at the next tick
   ++sheet_moves_;
+}
+
+// §3.6: the sheet's last line opens the box's settings' one home, Settings › Interface, in GraceUI's menu (open_page,
+// ABI 1.20, D375). Granted, GraceUI hands the box's input to the menu in one step, and the holder's end,
+// GRACEUI_CLOSED_OPEN_PAGE, closes the box as the menu key does, its draft kept; refused or not now, nothing changes and
+// the sheet stays open. Its status and answer go to the DLL's log.
+void Surfaces::open_settings_page() {
+  if (!open_page_cap_ || !holding_) return;
+  static constexpr std::string_view kPage = "settings.interface";
+  OpenedPage o;
+  o.answer.size = sizeof o.answer;
+  o.status = api_.table()->open_page(me_, kPage.data(), kPage.size(), &o.answer);
+  opened_page_ = o;
 }
 
 bool Surfaces::take_sheet(const GraceUiEvent& e) {
@@ -949,7 +974,7 @@ bool Surfaces::take_sheet(const GraceUiEvent& e) {
   }
   // Open, it takes every key, character and pad button: nothing reaches the line or the history behind it.
   const auto move = [&](int by) {
-    const std::size_t n = surfaces::kSheetRows;
+    const std::size_t n = surfaces::kSheetRows + (open_page_cap_ ? 1 : 0);  // the link a stop after the rows
     sheet_focus_ = by > 0 ? (sheet_focus_ + 1) % n : (sheet_focus_ + n - 1) % n;
     sheet_keys_ = true;
     ++sheet_moves_;
@@ -962,7 +987,11 @@ bool Surfaces::take_sheet(const GraceUiEvent& e) {
   const auto activate = [&]() {
     sheet_keys_ = true;
     ++sheet_moves_;
-    if (sheet_focus_ >= 4) sheet_do(surfaces::HitKind::SheetRow, sheet_focus_);
+    if (sheet_focus_ == surfaces::kSheetRows) {
+      sheet_do(surfaces::HitKind::SheetLink, 0);
+    } else if (sheet_focus_ >= 4) {
+      sheet_do(surfaces::HitKind::SheetRow, sheet_focus_);
+    }
   };
   if (e.kind == GRACEUI_EVENT_KEY) {
     if (e.pressed == 0) return true;
@@ -1024,7 +1053,7 @@ void Surfaces::sheet_pointer(const GraceUiEvent& e, float sx, float sy) {
   const std::optional<surfaces::Hit> pressed = sheet_press_;
   sheet_press_.reset();
   if (!pressed || over.kind == K::None || pressed->kind != over.kind || pressed->index != over.index) return;
-  sheet_focus_ = over.index;
+  sheet_focus_ = over.kind == K::SheetLink ? surfaces::kSheetRows : over.index;
   sheet_do(over.kind, over.index);
 }
 
@@ -1048,6 +1077,7 @@ void Surfaces::show_sheet(std::uint64_t now) {
   v.focus_shown = sheet_keys_;
   v.hover_kind = mouse_ ? sheet_over_ : surfaces::HitKind::None;
   v.hover_index = sheet_over_index_;
+  v.link = open_page_cap_;
   surfaces::paint_sheet(sheet_.painter, faces_, display_, made_style_, v, &sheet_painted_);
   sheet_drawn_ = sheet_moves_;
   if (submit(sheet_, now, true)) {

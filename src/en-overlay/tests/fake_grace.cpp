@@ -604,6 +604,34 @@ GraceUiStatus set_pointer_shape(GraceUiConsumer me, uint32_t shape) {
   return GRACEUI_OK;
 }
 
+// ABI 1.20 (D375): GraceUI's menu opened on one of the mod's pages in game, answered at once as request_input is; a
+// holder of the mod's handed to the menu in one step, its end GRACEUI_CLOSED_OPEN_PAGE; refused or not now, nothing done.
+GraceUiStatus open_page(GraceUiConsumer me, const char* page, uint64_t page_length, GraceUiInputAnswer* answer) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "open-page") == g.caps.end()) return GRACEUI_NOT_YET;
+  ++g.open_page_calls;
+  std::uint32_t answer_size = 0;
+  if (page == nullptr || page_length == 0 || page_length > 64 || !can_write(answer, kInputAnswer10, answer_size)) {
+    return GRACEUI_REFUSED;
+  }
+  const std::string id(page, static_cast<std::size_t>(page_length));
+  if (std::find(g.game_pages.begin(), g.game_pages.end(), id) == g.game_pages.end()) return GRACEUI_REFUSED;
+  GraceUiInputAnswer out{};
+  out.answer = g.open_page_answer;
+  if (out.answer == GRACEUI_INPUT_REFUSED) {
+    out.holder_kind = g.holder_name == "graceui" ? GRACEUI_HOLDER_MENU : GRACEUI_HOLDER_PANEL;
+    std::snprintf(out.holder, sizeof out.holder, "%s", g.holder_name.c_str());
+  } else if (out.answer == GRACEUI_INPUT_NOT_NOW) {
+    out.why = g.not_now_why;
+  } else {
+    g.menu_pages.push_back(id);
+    end_holder(g, GRACEUI_CLOSED_OPEN_PAGE);  // nothing if it holds nothing
+  }
+  write_out(answer, answer_size, out);
+  return GRACEUI_OK;
+}
+
 GraceUiStatus release_input(GraceUiConsumer me) {
   Grace& g = *g_fake;
   if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
@@ -936,6 +964,7 @@ Grace::Grace() {
   table.forget_pictures = &forget_pictures;
   table.set_input_wants = &set_input_wants;
   table.set_pointer_shape = &set_pointer_shape;
+  table.open_page = &open_page;
   tables().clear();
 }
 

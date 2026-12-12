@@ -630,6 +630,19 @@ TEST_CASE("the draft is kept 60 s for its target") {
   CHECK(r.last.ui.chat.draft.empty());
 }
 
+TEST_CASE("the sheet's link to its settings' page closes the box as the menu key does: draft kept, no ending") {
+  // Proposal 0012 §3.6, WHY§1300: GraceUI's open_page hands the box's input to its menu.
+  Rig r;
+  r.open_box();
+  r.close(proto::CloseReason::OpenPage, "half a line");
+  CHECK_FALSE(r.conv.box_open());
+  CHECK(r.conv.state() != ConvState::Closed);
+  CHECK(r.ended.empty());
+  r.open();
+  CHECK(r.conv.box_open());
+  CHECK(r.last.ui.chat.draft == "half a line");
+}
+
 TEST_CASE("a box GraceUI refuses at its opening keeps the draft for the next, within the first 60 s") {
   // WHY§586: GraceUI's danger close keeps the draft; the talk key during that danger, which the core does not count,
   // reopens the box, GraceUI answers not now (the close carries no draft: the box never held input), and the

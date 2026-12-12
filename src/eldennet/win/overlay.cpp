@@ -877,6 +877,14 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       log(Line("chat").word("what", "sheet").num("open", g_sheet_open ? 1 : 0)
               .num("focus", g_sheet_open ? sf->sheet_focus() : 0), LogLevel::Debug);
     }
+    // §3.6: the sheet's link asked GraceUI to open the box's settings' page (open_page, D375): its status, answer
+    // (0 granted, 1 refused, 2 not now), why not now and the holder's kind when refused; never its words.
+    if (en::overlay::Surfaces* sf = o.surfaces()) {
+      if (const auto op = sf->take_opened_page()) {
+        log(Line("chat").word("what", "open_page").num("status", op->status).num("answer", op->answer.answer)
+                .num("why", op->answer.why).num("holder_kind", op->answer.holder_kind), LogLevel::Debug);
+      }
+    }
 #if EN_PROBE
     if (const en::overlay::Surfaces* sf = o.surfaces()) write_hits(*sf);
 #endif

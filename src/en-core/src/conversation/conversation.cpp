@@ -1460,6 +1460,7 @@ struct Conversation::Impl {
       case proto::CloseReason::FocusLost:
       case proto::CloseReason::InputLost:
       case proto::CloseReason::Shut:
+      case proto::CloseReason::OpenPage:  // the player went to the box's settings' page (proposal 0012 §3.6)
         return;  // the box is closed and its draft kept; the reply paces on
     }
   }
