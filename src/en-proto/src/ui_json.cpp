@@ -241,8 +241,9 @@ void read(const json& j, const At& at, HistoryLine& out) {
 void read(const json& j, const At& at, ChatBox& out) {
   out = ChatBox{};
   Fields(j, at)("view", out.view)("conv", out.conv)("state", out.state)("partner", out.partner)(
-      "heard_by", out.heard_by)("history", out.history)("draft", out.draft)("max_chars", out.max_chars)(
-      "max_bytes", out.max_bytes)
+      "heard_by", out.heard_by)("heard_keys", out.heard_keys)("history", out.history)("draft", out.draft)(
+      "max_chars", out.max_chars)("max_bytes", out.max_bytes)("returned", out.returned)(
+      "returned_text", out.returned_text)("returned_note", out.returned_note)
       .done();
 }
 
@@ -298,7 +299,7 @@ void read(const json& j, const At& at, UiEvent::OpenChat& out) {
 
 void read(const json& j, const At& at, UiEvent::Submit& out) {
   out = UiEvent::Submit{};
-  Fields(j, at)("text", out.text).done();
+  Fields(j, at)("text", out.text)("to", out.to).done();
 }
 
 void read(const json& j, const At& at, UiEvent::PageShown& out) {
@@ -413,10 +414,14 @@ json write(const ChatBox& v) {
           {"state", to_string(v.state)},
           {"partner", v.partner},
           {"heard_by", v.heard_by},
+          {"heard_keys", v.heard_keys},
           {"history", std::move(history)},
           {"draft", v.draft},
           {"max_chars", v.max_chars},
-          {"max_bytes", v.max_bytes}};
+          {"max_bytes", v.max_bytes},
+          {"returned", v.returned},
+          {"returned_text", v.returned_text},
+          {"returned_note", v.returned_note}};
 }
 
 json write(const TalkHint& v) { return {{"verb", to_string(v.verb)}, {"name", v.name}, {"target", v.target.raw}}; }
@@ -458,7 +463,11 @@ json write(const UiModel& v) {
 }
 
 json write(const UiEvent::OpenChat& v) { return {{"via", to_string(v.via)}}; }
-json write(const UiEvent::Submit& v) { return {{"text", v.text}}; }
+json write(const UiEvent::Submit& v) {
+  json j = {{"text", v.text}};
+  if (!v.to.empty()) j["to"] = v.to;  // a line with no `@` reads as before
+  return j;
+}
 json write(const UiEvent::PageShown& v) { return {{"page", write(v.page)}, {"t_ms", v.t_ms}}; }
 json write(const UiEvent::Close& v) {
   return {{"reason", to_string(v.reason)}, {"draft", v.draft}, {"detail", v.detail}};

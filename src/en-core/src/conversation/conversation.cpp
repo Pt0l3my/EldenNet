@@ -190,6 +190,7 @@ struct Active {
   EndReason end_reason = EndReason::Closed;
   bool esc_closed = false;  // Esc closed the box while a reply paces: end when it is done (NPC §5.7)
   std::optional<proto::ChrHandle> retarget;  // open on this one once ended
+  std::optional<std::string> retarget_line;  // proposal 0012 §3.5: the line `@` addressed to it, sent at its opening
   // Memory (MEM §12.6, §12.7, §12.13): the since-line, fixed at the first framed turn; each reply's cued item; what
   // the persona was shown (world items by id, "just now" lines by text) for the memory job; whether a frame was there.
   bool since_done = false;
@@ -259,6 +260,9 @@ struct Conversation::Impl {
   Mono best_since = 0;
 
   std::optional<Active> conv;
+  // Proposal 0012 §3.5: the last line given back to the box, its addressee no longer hearing, by serial.
+  std::uint32_t returned = 0;
+  std::string returned_text, returned_note;
   std::vector<Grace> grace;
   // Proposal 0012 §3.3: the playthrough's history, every conversation's committed lines, oldest first, the newest 200;
   // a playthrough's start empties it. A reply's line is kept from its first page; the box leaves it out while a page
@@ -819,10 +823,21 @@ struct Conversation::Impl {
 
   // ---- A line ----
 
-  void on_submit(const std::string& typed) {
+  void on_submit(const std::string& typed, const std::string& to) {
     if (!conv || !conv->box_open || conv->ending) return;
     std::string line = clean_line(typed);
     if (line.empty()) return;
+    if (!to.empty() && to != conv->persona_id) {
+      // Proposal 0012 §3.5: a line `@` addressed to another who hears: the box moves to them after the page up, and the
+      // line is theirs (retarget, NPC §5.7). One who no longer hears gets nothing: the line goes back to the input.
+      const Candidate* c = hearer(to);
+      if (c == nullptr || !would_open(*c)) return give_back(to, line);
+      keep_draft(conv->persona_id, {});
+      conv->retarget = snap()->chars[c->chr].handle;
+      conv->retarget_line = std::move(line);
+      end(EndReason::Retarget, false);
+      return;
+    }
     keep_draft(conv->persona_id, {});  // the box held input: its own text, not the store's copy, is the draft now
     if (conv->reply) {
       if (conv->reply->acked == 0) {
@@ -832,6 +847,29 @@ struct Conversation::Impl {
       cut_off();
     }
     dispatch(std::move(line));
+  }
+
+  // The candidate for the persona `id` among those who hear the Tarnished now (proposal 0012 §3.2), if any.
+  [[nodiscard]] const Candidate* hearer(const std::string& id) const {
+    if (!conv || cast() == nullptr) return nullptr;
+    for (const std::size_t p : conv->hearing) {
+      if (cast()->persona(p).id != id) continue;
+      for (const Candidate& c : candidates) {
+        if (c.binding.persona == p) return &c;
+      }
+    }
+    return nullptr;
+  }
+
+  // §3.5: the line back in the input as "@Name line", with the note that they cannot hear the Tarnished now.
+  void give_back(const std::string& id, const std::string& line) {
+    std::string name;
+    if (const auto p = cast() != nullptr ? cast()->find(id) : std::nullopt) {
+      name = cast()->persona(*p).display_name_fallback;
+    }
+    ++returned;
+    returned_text = name.empty() ? line : "@" + name + " " + line;
+    returned_note = (name.empty() ? std::string("They") : name) + " cannot hear you now.";
   }
 
   void cancel_request(ReplyRun& r) {
@@ -1493,9 +1531,21 @@ struct Conversation::Impl {
     out->ended = why;
     shut_for = std::make_pair(conv->persona_id, now);
     const std::optional<proto::ChrHandle> next = conv->retarget;
+    std::optional<std::string> line = std::move(conv->retarget_line);
+    const std::string was = conv->persona_id;
     conv.reset();
     if (next) {
-      if (const Candidate* c2 = candidate_of(*next); c2 != nullptr && would_open(*c2)) open(*c2);
+      if (const Candidate* c2 = candidate_of(*next); c2 != nullptr && would_open(*c2)) {
+        open(*c2);
+        if (line) {
+          // §3.5: the `@` line, the new conversation's first; the line was sent, so no draft comes back with the box.
+          keep_draft(conv->persona_id, {});
+          conv->box_draft.clear();
+          dispatch(std::move(*line));
+        }
+      } else if (line) {
+        keep_draft(was, *line);  // gone before the page up ended: the line kept as the old box's draft
+      }
     }
   }
 
@@ -1762,10 +1812,19 @@ struct Conversation::Impl {
     box.state = st;
     box.partner = conv->name;
     // §3.2: the names in hearing, the partner first, then in the order they came.
-    if (conv->partner_hears) box.heard_by.push_back(conv->name);
-    if (cast() != nullptr) {
-      for (const std::size_t p : conv->hearing) box.heard_by.push_back(cast()->persona(p).display_name_fallback);
+    if (conv->partner_hears) {
+      box.heard_by.push_back(conv->name);
+      box.heard_keys.push_back(conv->persona_id);
     }
+    if (cast() != nullptr) {
+      for (const std::size_t p : conv->hearing) {
+        box.heard_by.push_back(cast()->persona(p).display_name_fallback);
+        box.heard_keys.push_back(cast()->persona(p).id);
+      }
+    }
+    box.returned = returned;
+    box.returned_text = returned_text;
+    box.returned_note = returned_note;
     // §3.3: committed lines only, and a reply's once its pages end.
     const auto up = [&](const Said& h) {
       if (h.reply == 0 || h.conv != conv->id) return false;
@@ -1847,7 +1906,7 @@ struct Conversation::Impl {
             if constexpr (std::is_same_v<E, proto::UiEvent::OpenChat>) {
               on_open_chat();
             } else if constexpr (std::is_same_v<E, proto::UiEvent::Submit>) {
-              on_submit(ev.text);
+              on_submit(ev.text, ev.to);
             } else if constexpr (std::is_same_v<E, proto::UiEvent::PageShown>) {
               on_page_shown(ev);
             } else if constexpr (std::is_same_v<E, proto::UiEvent::Close>) {

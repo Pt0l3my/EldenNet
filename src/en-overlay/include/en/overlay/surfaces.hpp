@@ -325,6 +325,27 @@ struct HistoryView {
   void page(int dir) noexcept { by(dir * static_cast<long>(shown > 1 ? shown - 1 : 1)); }
   void latest() noexcept { back = 0; }
 };
+// Proposal 0012 §3.5: the `@` list above the input, and the note in the hints row's place.
+inline constexpr std::size_t kOffersMax = 5;
+struct Addressing {
+  std::vector<std::string_view> offers;  // the names in hearing that match the letters typed, five at most
+  std::size_t chosen = 0;                // the one Tab or Enter completes, highlighted
+  std::string_view note;                 // "Mirel the Weaver cannot hear you now.", until the line changes
+};
+// The `@` list for the line `text`, its caret at `cursor`: with '@' first and the caret past it, each of `names`
+// (their indices, in their order, five at most) one of whose words starts with the letters between the two, case
+// aside; none once the line starts with a whole name of `names`.
+[[nodiscard]] std::vector<std::size_t> offers_for(std::string_view text, std::size_t cursor,
+                                                  const std::vector<std::string>& names);
+// A line that starts with '@' and a whole name of `names` (the longest, case aside), which ends at the line's end, a
+// space or one of `, : ; . ! ?`: that name's index, and the rest of the line without that one mark and the spaces after
+// it ("@Old Tam, a word" is "a word" to Old Tam). A letter, digit or apostrophe after it is not its end. Otherwise no
+// index, and the line as it is.
+struct Addressed {
+  std::optional<std::size_t> who;
+  std::string_view rest;
+};
+[[nodiscard]] Addressed addressed(std::string_view text, const std::vector<std::string>& names);
 // The box (proposal 0012 §3.1 to §3.4): its ground, the history's rows (each its time on the game's clock, "Speaker ›
 // Listener" and the words, wrapped under the name; a waiting line greyed, "(waiting)"; the earlier sessions' lines
 // above a "This session" hairline; the top faded and a thumb while older rows lie above; "Latest ▾" while scrolled
@@ -332,10 +353,11 @@ struct HistoryView {
 // one hears you"), selection and caret, scrolled so the caret shows (`scroll` is the box's, kept between frames), and
 // the names in hearing at its foot, the partner first ("+N more" past the row's room). Answers the caret's rectangle,
 // for the IME (set_caret). With the view Strip, the history's rows alone: no hints, input, caret or names. `style` gives
-// its size, its rows, its text's size, its ground's opacity and whether the times show (§3.6).
+// its size, its rows, its text's size, its ground's opacity and whether the times show (§3.6). `addressing` gives the
+// `@` list, drawn over the rows above the input, and the note, drawn in the hints row's left (§3.5).
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
-                HistoryView& view);
+                HistoryView& view, const Addressing& addressing = {});
 
 // The hint, "[B] Speak — Kalé", "[B] Answer — Kalé" or "Speak to Kalé next", its key boxed (`key`, the words GraceUI's
 // describe_hotkey gives; empty, no key), under the marker's diamond.

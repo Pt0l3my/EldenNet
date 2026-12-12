@@ -1301,3 +1301,121 @@ TEST_CASE("chat: what the box has not taken when its holder ends is discarded, a
   CHECK(closed->draft.empty());
   CHECK(s.g.mail_discarded == 3);
 }
+
+namespace {
+
+proto::UiModel heard_box() {
+  proto::UiModel m = open_box();
+  m.chat.heard_by = {"Lantern-Keeper", "Wren", "Weylin"};  // invented
+  m.chat.heard_keys = {"lantern_keeper", "wren", "weylin"};
+  return m;
+}
+
+void tap(fake::Grace& g, std::uint32_t vk) {
+  g.key(vk, true);
+  g.key(vk, false);
+}
+
+}  // namespace
+
+TEST_CASE("chat: `@` lists who hears; Down and Tab complete a name, and the line goes to them without it (§3.5)") {
+  Session s;
+  s.open();
+  CHECK(s.show(heard_box()).empty());
+  s.g.type("@w");
+  (void)s.poll();
+  REQUIRE(s.show(heard_box()).empty());
+  surfaces::Addressing a = s.o->surfaces()->addressing();
+  REQUIRE(a.offers.size() == 2);
+  CHECK(a.offers[0] == "Wren");
+  CHECK(a.offers[1] == "Weylin");
+  CHECK(a.chosen == 0);
+  tap(s.g, 0x28);  // Down
+  (void)s.poll();
+  CHECK(s.o->surfaces()->addressing().chosen == 1);
+  tap(s.g, 0x28);  // round to the first
+  tap(s.g, 0x26);  // and Up back to the second
+  (void)s.poll();
+  CHECK(s.o->surfaces()->addressing().chosen == 1);
+  tap(s.g, 0x09);  // Tab completes "@Weylin "
+  CHECK(find<proto::UiEvent::Skip>(s.poll()) == std::nullopt);
+  CHECK(s.o->surfaces()->addressing().offers.empty());
+  s.g.type("a word");
+  s.g.key(0x0D, true);
+  const auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == "a word");
+  CHECK(sent->to == "weylin");
+  // Enter completes too, and a name alone sends nothing.
+  s.g.type("@wr");
+  (void)s.poll();
+  tap(s.g, 0x0D);
+  CHECK(find<proto::UiEvent::Submit>(s.poll()) == std::nullopt);
+  tap(s.g, 0x0D);
+  CHECK(find<proto::UiEvent::Submit>(s.poll()) == std::nullopt);
+  // The completed name waits in the input.
+  s.g.key(0x1B, true);
+  const auto closed = find<proto::UiEvent::Close>(s.poll());
+  REQUIRE(closed);
+  CHECK(closed->draft == "@Wren ");
+}
+
+TEST_CASE("chat: Esc puts the `@` list away first; a name that no longer hears keeps the line, with its note") {
+  Session s;
+  s.open();
+  proto::UiModel m = heard_box();
+  m.chat.history.push_back(proto::HistoryLine{proto::HistoryLine::Who::Npc, "Old Tam", "Ho."});  // invented
+  CHECK(s.show(m).empty());
+  s.g.type("@w");
+  (void)s.poll();
+  REQUIRE_FALSE(s.o->surfaces()->addressing().offers.empty());
+  tap(s.g, 0x1B);
+  CHECK(find<proto::UiEvent::Close>(s.poll()) == std::nullopt);
+  CHECK(s.g.holding);
+  CHECK(s.o->surfaces()->addressing().offers.empty());
+  s.g.type("e");  // the line changed: the list again, "@we" now Weylin's alone
+  (void)s.poll();
+  REQUIRE(s.o->surfaces()->addressing().offers.size() == 1);
+  CHECK(s.o->surfaces()->addressing().offers[0] == "Weylin");
+  // Old Tam spoke earlier but no longer hears: the line stays, with the note, until it changes.
+  for (int i = 0; i < 3; ++i) tap(s.g, 0x08);  // Backspace
+  s.g.type("@Old Tam are you there?");
+  (void)s.poll();
+  s.g.key(0x0D, true);
+  CHECK(find<proto::UiEvent::Submit>(s.poll()) == std::nullopt);
+  CHECK(s.o->surfaces()->addressing().note == "Old Tam cannot hear you now.");
+  CHECK(s.g.holding);
+  CHECK(s.show(m).empty());
+  s.g.type("!");
+  (void)s.poll();
+  CHECK(s.o->surfaces()->addressing().note.empty());
+  // A plain line: as typed, to the rules' pick.
+  for (int i = 0; i < 24; ++i) tap(s.g, 0x08);
+  s.g.type("Who goes there?");
+  s.g.key(0x0D, true);
+  const auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == "Who goes there?");
+  CHECK(sent->to.empty());
+}
+
+TEST_CASE("chat: a line the core gives back is put in the input with its note; one given back before the open is not") {
+  Session s;
+  proto::UiModel m = heard_box();
+  m.chat.returned = 4;  // given back in an earlier opening
+  m.chat.returned_text = "@Wren an old line";
+  m.chat.returned_note = "Wren cannot hear you now.";
+  s.g.press("talk");
+  REQUIRE(find<proto::UiEvent::OpenChat>(s.poll()).has_value());
+  REQUIRE(s.show(m).empty());
+  CHECK(s.o->surfaces()->addressing().note.empty());
+  m.chat.returned = 5;
+  m.chat.returned_text = "@Wren mend it?";
+  CHECK(s.show(m).empty());
+  CHECK(s.o->surfaces()->addressing().note == "Wren cannot hear you now.");
+  CHECK(s.show(m).empty());  // the same serial again: taken once
+  s.g.key(0x1B, true);
+  const auto closed = find<proto::UiEvent::Close>(s.poll());
+  REQUIRE(closed);
+  CHECK(closed->draft == "@Wren mend it?");
+}

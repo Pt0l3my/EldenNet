@@ -1110,3 +1110,95 @@ TEST_CASE("surfaces: the box's settings: its width, rows, text size, ground and 
   HistoryView dv;
   CHECK(top_alpha(paint(dark, dv)) == static_cast<std::uint32_t>(0.89f * 255.0f + 0.5f));
 }
+
+TEST_CASE("surfaces: `@` (proposal 0012 §3.5): the list's names by any word's start, five at most; a whole name read") {
+  const std::vector<std::string> names = {"Lantern-Keeper", "Mirel the Weaver", "Old Tam", "Wren", "Weylin",
+                                          "Ash", "Wick"};
+  using V = std::vector<std::size_t>;
+  CHECK(offers_for("@", 1, names) == V{0, 1, 2, 3, 4});  // '@' alone: the first five
+  CHECK(offers_for("@w", 2, names) == V{1, 3, 4, 6});     // "Weaver" and three first names, case aside
+  CHECK(offers_for("@we", 3, names) == V{1, 4});
+  CHECK(offers_for("@tam", 4, names) == V{2});
+  CHECK(offers_for("@the w", 6, names) == V{1});  // a later word, and on past its space
+  CHECK(offers_for("@zz", 3, names).empty());
+  CHECK(offers_for("w", 1, names).empty());        // no '@' first
+  CHECK(offers_for("@w", 0, names).empty());       // the caret before the '@'
+  CHECK(offers_for("@Wren ", 6, names).empty());   // a whole name: nothing left to complete
+  CHECK(offers_for("@wren", 5, names).empty());
+
+  Addressed a = addressed("@Mirel the Weaver will you mend it?", names);
+  REQUIRE(a.who);
+  CHECK(*a.who == 1);
+  CHECK(a.rest == "will you mend it?");
+  a = addressed("@wren   hello", names);  // case aside; the spaces after the name dropped
+  REQUIRE(a.who);
+  CHECK(*a.who == 3);
+  CHECK(a.rest == "hello");
+  a = addressed("@Wren", names);
+  REQUIRE(a.who);
+  CHECK(a.rest.empty());
+  CHECK_FALSE(addressed("@Wrenna hello", names).who);  // a name runs to a space or the end
+  CHECK_FALSE(addressed("Wren hello", names).who);
+  a = addressed("@Mi hello", names);
+  CHECK_FALSE(a.who);
+  CHECK(a.rest == "@Mi hello");
+  // The longest of two that both fit.
+  const std::vector<std::string> two = {"Old", "Old Tam"};
+  a = addressed("@Old Tam, a word", two);
+  REQUIRE(a.who);
+  CHECK(*a.who == 1);
+  CHECK(a.rest == "a word");  // the comma that closed the call dropped with the spaces
+  a = addressed("@Wren: look!", names);
+  REQUIRE(a.who);
+  CHECK(*a.who == 3);
+  CHECK(a.rest == "look!");
+  CHECK_FALSE(addressed("@Wren's hat", names).who);  // an apostrophe goes on with the word
+  CHECK_FALSE(addressed("@Wren2 hello", names).who);
+  CHECK(offers_for("@Wren,", 6, names).empty());  // a whole name, closed by its comma
+}
+
+TEST_CASE("surfaces: the box draws the `@` list over its rows, the chosen one on gold, and the note in the hints row") {
+  using Who = proto::HistoryLine::Who;
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  box.partner = "Lantern-Keeper";
+  box.heard_by = {"Lantern-Keeper", "Wren"};
+  box.history.push_back(said(Who::Npc, "Lantern-Keeper", "Hm."));
+  const std::string line = "@w";
+  const auto paint = [&](const Addressing& a, const BoxStyle& st = {}) {
+    const GraceUiPanelDesc panel = box_panel(kHd, st);
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    float scroll = 0;
+    HistoryView view;
+    EditView edit{line, line.size(), line.size(), line.size()};
+    (void)paint_box(p, f, kHd, st, box, edit, nullptr, 0, scroll, view, a);
+    std::string why;
+    CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
+    return p;
+  };
+  const Painter plain = paint(Addressing{});
+  Addressing a;
+  a.offers = {"Wren", "Weylin"};
+  a.chosen = 1;
+  const Painter listed = paint(a);
+  // The two names in the label face (SemiBold), over the rows.
+  CHECK(quads_of(listed, 0.6f) - quads_of(plain, 0.6f) == 4 + 6);
+  // The note: its words in the ui's face, beside the keys.
+  Addressing noted;
+  noted.note = "Wren cannot hear you now.";
+  const Painter with_note = paint(noted);
+  CHECK(quads_of(with_note, 0.83f) - quads_of(plain, 0.83f) == 21);  // the note's glyphs, its spaces drawn as none
+  // Two rows of history leave room for three names, over the rows and the hints row: the list's window slides so the
+  // chosen one, the fifth, stays in view.
+  BoxStyle low;
+  low.rows = 2;
+  Addressing five;
+  five.offers = {"Ab", "Cde", "Fghi", "Jklmn", "Opqrst"};
+  five.chosen = 4;
+  const Painter tight = paint(five, low);
+  const Painter tight_plain = paint(Addressing{}, low);
+  CHECK(quads_of(tight, 0.6f) - quads_of(tight_plain, 0.6f) == 4 + 5 + 6);  // the third to the fifth
+}

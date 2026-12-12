@@ -534,7 +534,7 @@ void log_ui(const en::proto::UiEvent& e) {
   if (const auto* o = std::get_if<p::UiEvent::OpenChat>(&e.event)) {
     log(Line("chat").word("what", "open_key").word("via", p::to_string(o->via)));
   } else if (const auto* m = std::get_if<p::UiEvent::Submit>(&e.event)) {
-    log(Line("chat").word("what", "submit").num("chars", m->text.size()));
+    log(Line("chat").word("what", "submit").num("chars", m->text.size()).word("to", m->to.empty() ? "pick" : "named"));
   } else if (const auto* sh = std::get_if<p::UiEvent::PageShown>(&e.event)) {
     log(Line("chat").word("what", "page_shown").num("conv", sh->page.conv).num("reply", sh->page.reply)
             .num("index", sh->page.index).num("t_ms", sh->t_ms));

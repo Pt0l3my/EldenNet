@@ -642,9 +642,65 @@ constexpr char32_t kArrow = U'›';
 
 }  // namespace
 
+namespace {
+
+char folded(char c) noexcept { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 0x20) : c; }
+
+// What may follow a whole name after '@': a space, or a mark that closes a call ("@Old Tam, a word").
+bool ends_name(char c) noexcept { return c == ' ' || std::string_view(",:;.!?").find(c) != std::string_view::npos; }
+
+// `a` starts with `b`, ASCII letters' case aside.
+bool starts_folded(std::string_view a, std::string_view b) noexcept {
+  if (b.size() > a.size()) return false;
+  for (std::size_t i = 0; i < b.size(); ++i) {
+    if (folded(a[i]) != folded(b[i])) return false;
+  }
+  return true;
+}
+
+}  // namespace
+
+Addressed addressed(std::string_view text, const std::vector<std::string>& names) {
+  Addressed out{std::nullopt, text};
+  if (text.empty() || text[0] != '@') return out;
+  const std::string_view after = text.substr(1);
+  std::size_t best = 0;
+  for (std::size_t i = 0; i < names.size(); ++i) {
+    const std::string& n = names[i];
+    if (n.empty() || n.size() < best || !starts_folded(after, n)) continue;
+    if (after.size() > n.size() && !ends_name(after[n.size()])) continue;
+    if (out.who && n.size() == best) continue;  // the first of two the same length
+    out.who = i;
+    best = n.size();
+  }
+  if (out.who) {
+    std::string_view rest = after.substr(best);
+    if (!rest.empty() && rest.front() != ' ') rest.remove_prefix(1);  // the one mark that ended the name
+    while (!rest.empty() && rest.front() == ' ') rest.remove_prefix(1);
+    out.rest = rest;
+  }
+  return out;
+}
+
+std::vector<std::size_t> offers_for(std::string_view text, std::size_t cursor, const std::vector<std::string>& names) {
+  std::vector<std::size_t> out;
+  if (text.empty() || text[0] != '@' || cursor == 0 || cursor > text.size()) return out;
+  if (addressed(text, names).who) return out;  // a whole name already: nothing left to complete
+  const std::string_view typed = text.substr(1, cursor - 1);
+  for (std::size_t i = 0; i < names.size() && out.size() < kOffersMax; ++i) {
+    const std::string_view n = names[i];
+    bool match = starts_folded(n, typed);
+    for (std::size_t sp = n.find(' '); !match && sp != std::string_view::npos; sp = n.find(' ', sp + 1)) {
+      match = starts_folded(n.substr(sp + 1), typed);
+    }
+    if (match) out.push_back(i);
+  }
+  return out;
+}
+
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
-                HistoryView& view) {
+                HistoryView& view, const Addressing& addressing) {
   using Who = proto::HistoryLine::Who;
   const BoxStyle st = clamped(style);
   const float s = d.content_scale;
@@ -837,6 +893,12 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
       x = p.text(f.ui, px, x, y, k, kHintInk) + gap;
       x = p.text(f.ui, px, x, y, a, kMuted) + 16.0f * s;
     }
+    // §3.5's note on the left, clipped short of the keys.
+    if (!addressing.note.empty()) {
+      p.clip(x0, hints_top, std::max(x0, right - width), hints_top + kHintsRowPx * u);
+      p.text(f.ui, px, x0, y, u32(addressing.note), kNameGold);
+      p.clip_all();
+    }
   }
 
   // ---- The input: a hairline above it, the text with its selection and caret, scrolled so the caret shows; the
@@ -883,6 +945,33 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   const float cx = std::floor(tx + caret_at);
   p.rect(cx, ty + 1.0f * s, cx + std::max(1.0f, std::round(2.0f * s)), ty + lh(px) - 1.0f * s, kCaret);
   p.clip_all();
+
+  // ---- §3.5's `@` list: over the rows, its foot on the input's hairline, as many of its names as the room above
+  // holds; the chosen one on the selection's gold.
+  if (!addressing.offers.empty()) {
+    const float ox0 = x0;
+    const float lpx = kLabelPx * u;
+    float widest = 0;
+    for (const std::string_view n : addressing.offers) widest = std::max(widest, measure(names, lpx, name_of(n)));
+    const float ox1 = std::min(right, ox0 + widest + 24.0f * s);
+    const float oy1 = input_top - 2.0f * s;
+    const std::size_t fit = static_cast<std::size_t>(std::max(0.0f, (oy1 - rows_top - 4.0f * s) / row_h));
+    const std::size_t n = std::min({addressing.offers.size(), fit, kOffersMax});
+    if (n > 0) {
+      const float oy0 = oy1 - static_cast<float>(n) * row_h - 4.0f * s;
+      p.round_rect(ox0, oy0, ox1, oy1, radius, faded(kBoxShade, 0.96f));
+      p.round_edge(ox0, oy0, ox1, oy1, radius, hair, kBoxRule);
+      // The chosen one kept in view: the list's window slides to it.
+      const std::size_t chosen = std::min(addressing.chosen, addressing.offers.size() - 1);
+      const std::size_t first = chosen >= n ? chosen - n + 1 : 0;
+      for (std::size_t i = 0; i < n; ++i) {
+        const float ry = oy0 + 2.0f * s + static_cast<float>(i) * row_h;
+        if (first + i == chosen) p.rect(ox0 + hair, ry, ox1 - hair, ry + row_h, kSelection);
+        p.text(names, lpx, ox0 + 12.0f * s, ry + (row_h - lh(lpx)) * 0.5f, name_of(addressing.offers[first + i]),
+               first + i == chosen ? kTextInk : kNameGold);
+      }
+    }
+  }
 
   // ---- The names in hearing at the foot: the partner first, in SemiBold, then in the order they came; "+N more"
   // where the row has no room; none when no one hears.

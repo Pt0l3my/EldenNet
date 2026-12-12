@@ -362,22 +362,14 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
         return true;
       }
       if (!holding_ || grant != box_grant_) return true;  // a holder EldenNet let go: its `released` end
+      if (take_offers(e)) return true;  // the `@` list's keys while it shows (proposal 0012 §3.5)
       const surfaces::InputMap::Mapped m = input_.map(e, now);
       if (m.swallowed) ++counts_.swallowed;
       using A = surfaces::InputMap::Action;
       switch (m.action) {
         case A::None: break;
         case A::Edit: editor_.feed(e, now); break;
-        case A::Submit: {
-          const std::string line = editor_.text();
-          if (!line.empty()) {
-            out.emplace_back(proto::UiEvent::Submit{line});
-            editor_.clear();
-            if (history_.back != 0) ++history_moves_;
-            history_.latest();  // sending always returns to the latest (proposal 0012 §3.4)
-          }
-          break;
-        }
+        case A::Submit: submit_line(out); break;
         case A::Scroll: {
           using S = surfaces::InputMap::Scroll;
           const std::size_t was = history_.back;
@@ -417,6 +409,104 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
     default:
       return false;
   }
+}
+
+// ---- Proposal 0012 §3.5: `@` and the addressee ----
+
+namespace {
+constexpr std::uint32_t kVkUp = 0x26;
+constexpr std::uint32_t kVkDown = 0x28;
+constexpr std::uint32_t kVkTabKey = 0x09;
+constexpr std::uint32_t kVkReturnKey = 0x0D;
+constexpr std::uint32_t kVkEscapeKey = 0x1B;
+constexpr std::uint32_t kPadDpadUp = 0x0001;
+constexpr std::uint32_t kPadDpadDown = 0x0002;
+constexpr std::uint32_t kPadButtonA = 0x1000;
+}  // namespace
+
+std::vector<std::size_t> Surfaces::offers() const {
+  if (!holding_) return {};
+  const std::uint32_t at = editor_.edits();
+  if (dismissed_at_ && *dismissed_at_ == at) return {};  // Esc put it away until the line changes
+  const surfaces::EditView v = editor_.view();
+  return surfaces::offers_for(v.text, v.cursor, heard_names_);
+}
+
+surfaces::Addressing Surfaces::addressing() const {
+  surfaces::Addressing a;
+  const std::vector<std::size_t> list = offers();
+  for (const std::size_t i : list) a.offers.emplace_back(heard_names_[i]);
+  a.chosen = chosen_at_ == editor_.edits() && !list.empty() ? std::min(chosen_, list.size() - 1) : 0;
+  if (!note_.empty() && note_at_ == editor_.edits()) a.note = note_;
+  return a;
+}
+
+bool Surfaces::take_offers(const GraceUiEvent& e) {
+  const std::vector<std::size_t> list = offers();
+  if (list.empty()) return false;
+  const std::uint32_t at = editor_.edits();
+  if (chosen_at_ != at) {
+    chosen_ = 0;  // the line changed: the list's first again
+    chosen_at_ = at;
+  }
+  const auto move = [&](int by) {
+    const std::size_t n = list.size();
+    const std::size_t was = std::min(chosen_, n - 1);
+    chosen_ = by > 0 ? (was + 1) % n : (was + n - 1) % n;  // round the list
+    ++address_moves_;
+  };
+  if (e.kind == GRACEUI_EVENT_KEY) {
+    if (e.pressed == 0) return e.key == kVkUp || e.key == kVkDown || e.key == kVkTabKey || e.key == kVkReturnKey ||
+                               e.key == kVkEscapeKey;  // their releases, the list's too
+    if (e.key == kVkUp) return move(-1), true;
+    if (e.key == kVkDown) return move(1), true;
+    if (e.repeat != 0) return e.key == kVkTabKey || e.key == kVkReturnKey || e.key == kVkEscapeKey;
+    if (e.key == kVkTabKey || e.key == kVkReturnKey) return complete(list), true;
+    if (e.key == kVkEscapeKey) {
+      dismissed_at_ = at;  // the list first, the box at the next Esc
+      ++address_moves_;
+      return true;
+    }
+    return false;
+  }
+  if (e.kind == GRACEUI_EVENT_PAD) {
+    if (e.button == kPadDpadUp) return e.pressed != 0 ? (move(-1), true) : true;
+    if (e.button == kPadDpadDown) return e.pressed != 0 ? (move(1), true) : true;
+    if (e.button == kPadButtonA) return e.pressed != 0 ? (complete(list), true) : true;
+  }
+  return false;
+}
+
+void Surfaces::complete(const std::vector<std::size_t>& list) {
+  const std::size_t pick = list[std::min(chosen_, list.size() - 1)];
+  const surfaces::EditView v = editor_.view();
+  std::string_view rest = v.text.substr(std::min(v.cursor, v.text.size()));
+  while (!rest.empty() && rest.front() == ' ') rest.remove_prefix(1);
+  std::string line = "@" + heard_names_[pick] + " ";
+  line += rest;
+  editor_.set(line, max_chars_, max_bytes_);  // "@Mirel the Weaver ", the caret at its end
+  chosen_ = 0;
+  ++address_moves_;
+}
+
+void Surfaces::submit_line(std::vector<proto::UiEvent>& out) {
+  const std::string line = editor_.text();
+  if (line.empty()) return;
+  const surfaces::Addressed to = surfaces::addressed(line, heard_names_);
+  if (to.who) {
+    if (to.rest.empty()) return;  // a name alone says nothing
+    out.emplace_back(proto::UiEvent::Submit{std::string(to.rest), heard_keys_[*to.who]});
+  } else if (const surfaces::Addressed gone = surfaces::addressed(line, known_names_); gone.who) {
+    note_ = known_names_[*gone.who] + " cannot hear you now.";  // the line stays in the input
+    note_at_ = editor_.edits();
+    ++address_moves_;
+    return;
+  } else {
+    out.emplace_back(proto::UiEvent::Submit{line});  // no name the box knows: the line as typed, the rules' pick
+  }
+  editor_.clear();
+  if (history_.back != 0) ++history_moves_;
+  history_.latest();  // sending always returns to the latest (proposal 0012 §3.4)
 }
 
 void Surfaces::release(std::vector<proto::UiEvent>* out, std::optional<proto::CloseReason> reason) {
@@ -837,11 +927,39 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     last_box_.reset();
   } else {
     bool opening = false;
+    // §3.5: who hears, by name and id, and every name the box has shown; read again only when the model changed, not
+    // on every frame.
+    if (!last_box_ || *last_box_ != box) {
+      heard_names_ = box.heard_by;
+      heard_keys_ = box.heard_keys;
+      heard_keys_.resize(heard_names_.size());
+      const auto know = [&](const std::string& n) {
+        if (!n.empty() && std::find(known_names_.begin(), known_names_.end(), n) == known_names_.end()) {
+          known_names_.push_back(n);
+        }
+      };
+      for (const std::string& n : box.heard_by) know(n);
+      know(box.partner);
+      for (const proto::HistoryLine& l : box.history) {
+        know(l.speaker);
+        know(l.listener);
+      }
+    }
+    max_chars_ = box.max_chars;
+    max_bytes_ = box.max_bytes;
     if (box.view == proto::BoxView::Open) {
       opening = !holding_ && !asked_;
       if (holding_ && box.conv != box_conv_) {
         editor_.set(box.draft, box.max_chars, box.max_bytes);  // another conversation in the same box
         box_conv_ = box.conv;
+      }
+      if (holding_ && box.returned != returned_) {
+        // A line the core gave back, its addressee gone (§3.5): in the input again, with its note.
+        returned_ = box.returned;
+        editor_.set(box.returned_text, box.max_chars, box.max_bytes);
+        note_ = box.returned_note;
+        note_at_ = editor_.edits();
+        ++address_moves_;
       }
     } else {
       release(&out, proto::CloseReason::Shut);  // the strip alone holds no input
@@ -850,6 +968,9 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     if (opening) {
       editor_.set(box.draft, box.max_chars, box.max_bytes);
       box_conv_ = box.conv;
+      returned_ = box.returned;  // what was given back before this opening is not taken again
+      note_.clear();
+      dismissed_at_.reset();
       scroll_ = 0;
       history_.latest();
       // The talk key's own character is swallowed if it follows the open (NPC §5.1); the chord types nothing.
@@ -857,15 +978,17 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     }
     const auto strip_frame = strip_.frame(now);
     const bool changed = opening || !last_box_ || *last_box_ != box || editor_.edits() != box_edits_ ||
-                         strip_.moving(now) || !box_.shown || history_moves_ != history_drawn_;
+                         strip_.moving(now) || !box_.shown || history_moves_ != history_drawn_ ||
+                         address_moves_ != address_drawn_;
     if (changed && (opening || due(box_, now))) {
       box_.painter.reset(box_.desc.width, box_.desc.height, white_, 0.5f, 0.5f);
       const surfaces::EditView edit = box.view == proto::BoxView::Open ? editor_.view() : surfaces::EditView{};
       const float strip_alpha = strip_frame.empty() ? 0.0f : strip_frame.back().alpha;
-      caret_ =
-          surfaces::paint_box(box_.painter, faces_, display_, made_style_, box, edit, strip_page, strip_alpha, scroll_,
-                              history_);
+      caret_ = surfaces::paint_box(box_.painter, faces_, display_, made_style_, box, edit, strip_page, strip_alpha,
+                                   scroll_, history_,
+                                   box.view == proto::BoxView::Open ? addressing() : surfaces::Addressing{});
       history_drawn_ = history_moves_;
+      address_drawn_ = address_moves_;
       if (submit(box_, now, opening)) {
         last_box_ = box;
         box_edits_ = editor_.edits();

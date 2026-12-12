@@ -117,12 +117,20 @@ struct ChatBox {
   ConvState state = ConvState::Closed;
   std::string partner;                // the header's target, as the game shows the name ("Speak to …", O97)
   std::vector<std::string> heard_by;  // the personas in the speech audience ("… heard by: …", NPC §5.1)
+  // Proposal 0012 §3.5: each name in `heard_by`, in its order, as its persona's id: the `@` list's and a sent line's
+  // addressee.
+  std::vector<std::string> heard_keys;
   std::vector<HistoryLine> history;
   // The text the input holds when the box opens (a kept draft, NPC §5.4): the overlay takes it each time the view
   // becomes Open or the conversation changes, and keeps its own text from then on.
   std::string draft;
   std::uint16_t max_chars = kLineMaxChars;  // the input's limits (NPC §8.5)
   std::uint16_t max_bytes = kLineMaxBytes;
+  // Proposal 0012 §3.5: a line the core gave back, its addressee no longer hearing: the overlay puts `text` in the
+  // input and shows `note` once for each new `serial` (0: none yet).
+  std::uint32_t returned = 0;
+  std::string returned_text;
+  std::string returned_note;
 
   bool operator==(const ChatBox&) const = default;
 };
@@ -260,6 +268,10 @@ struct UiEvent {
   // (kLineMaxChars, kLineMaxBytes) before it commits it.
   struct Submit {
     std::string text;
+    // Proposal 0012 §3.5: the persona the line was addressed to with `@` (its id, one of the box's `heard_keys`); none,
+    // the rules' pick (O97). `text` holds the line without the `@Name` that named it. Its `{}` lets `Submit{text}` name
+    // no addressee without a missing-initializer warning (clang-cl builds with /WX).
+    std::string to{};
 
     friend bool operator==(const Submit&, const Submit&) = default;
   };

@@ -168,6 +168,9 @@ class Surfaces {
   [[nodiscard]] const Counts& counts() const noexcept { return counts_; }
   // The box's history as the player scrolled it (proposal 0012 §3.4), for the tests.
   [[nodiscard]] const surfaces::HistoryView& history() const noexcept { return history_; }
+  // Proposal 0012 §3.5, for the tests: the `@` list as it would be drawn now (its names and the chosen one), and the
+  // note in the hints row.
+  [[nodiscard]] surfaces::Addressing addressing() const;
   // The box's settings (proposal 0012 §3.6), taken within their bounds: a change moves and redraws the box at the next
   // show, while it is open too (set_panel_bounds, ABI 1.15); before 1.15, at the next display.
   void style(const surfaces::BoxStyle& s) noexcept { style_ = surfaces::clamped(s); }
@@ -204,6 +207,12 @@ class Surfaces {
   void take_choice(const GraceUiEvent& e, std::vector<proto::UiEvent>& out);
   void release_choice();
   void caret(const surfaces::Caret& c);
+  // Proposal 0012 §3.5: the `@` list's names for the line as it stands (none while dismissed), and its keys: true when
+  // the list took the event.
+  [[nodiscard]] std::vector<std::size_t> offers() const;
+  bool take_offers(const GraceUiEvent& e);
+  void complete(const std::vector<std::size_t>& offers);
+  void submit_line(std::vector<proto::UiEvent>& out);
   [[nodiscard]] bool due(const Panel& p, std::uint64_t now) const noexcept;
 
   graceui::Api api_;
@@ -256,6 +265,22 @@ class Surfaces {
   surfaces::HistoryView history_;  // the box's history as the player scrolled it (proposal 0012 §3.4)
   std::uint64_t history_moves_ = 0;  // each scroll: the box is drawn again
   std::uint64_t history_drawn_ = 0;
+  // Proposal 0012 §3.5: the names in hearing as the model last gave them, with their personas' ids, and every name the
+  // box has shown (for "… cannot hear you now."); the input's limits; the `@` list's chosen row, the edit it was
+  // chosen at and the one it was dismissed at; the note and the edit it was given at; the last line the core gave back.
+  std::vector<std::string> heard_names_;
+  std::vector<std::string> heard_keys_;
+  std::vector<std::string> known_names_;
+  std::size_t max_chars_ = proto::kLineMaxChars;
+  std::size_t max_bytes_ = proto::kLineMaxBytes;
+  std::size_t chosen_ = 0;
+  std::uint32_t chosen_at_ = 0;
+  std::optional<std::uint32_t> dismissed_at_;
+  std::string note_;
+  std::uint32_t note_at_ = 0;
+  std::uint32_t returned_ = 0;
+  std::uint64_t address_moves_ = 0;  // each move of the list's choice, or a note: the box is drawn again
+  std::uint64_t address_drawn_ = 0;
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

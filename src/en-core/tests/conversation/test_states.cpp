@@ -689,6 +689,62 @@ TEST_CASE("Retarget: the talk key on another conversable persona ends this one a
   CHECK(r.of(Commit::Kind::Started).size() == 2);
 }
 
+TEST_CASE("`@` (proposal 0012 §3.5): a line for another who hears moves the box to them, the line theirs") {
+  Rig r;
+  r.add(character(kWren, 4100, 6.0f, 40.0f));
+  r.hears = std::vector<std::string>{"wren", "lantern_keeper"};
+  r.open_box();
+  CHECK(r.last.ui.chat.heard_by == std::vector<std::string>{"Lantern-Keeper", "Wren"});
+  CHECK(r.last.ui.chat.heard_keys == std::vector<std::string>{"lantern_keeper", "wren"});
+  r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", "wren"}});
+  CHECK(r.ended == std::vector<EndReason>{EndReason::Retarget});
+  CHECK(r.conv.partner() == "wren");
+  CHECK(r.conv.box_open());
+  CHECK(r.last.ui.chat.partner == "Wren");
+  CHECK(r.last.ui.chat.draft.empty());
+  const auto said = r.of(Commit::Kind::PlayerSaid);
+  REQUIRE(said.size() == 1);
+  CHECK(said[0].persona == "wren");
+  CHECK(said[0].text == "Will you mend my net?");
+  CHECK(r.requests.size() == 1);
+  // The history: "You › Wren".
+  const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+  REQUIRE_FALSE(h.empty());
+  CHECK(h.back().who == proto::HistoryLine::Who::Tarnished);
+  CHECK(h.back().listener == "Wren");
+  CHECK(h.back().text == "Will you mend my net?");
+  CHECK(r.last.ui.chat.returned == 0);
+}
+
+TEST_CASE("`@` the partner is a line as any other; `@` one who does not hear gives the line back with a note") {
+  Rig r;
+  r.add(character(kWren, 4100, 6.0f, 40.0f));
+  r.hears = std::vector<std::string>{"lantern_keeper"};
+  r.open_box();
+  r.ui(proto::UiEvent{proto::UiEvent::Submit{"Still burning?", "lantern_keeper"}});
+  CHECK(r.ended.empty());
+  REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
+  CHECK(r.of(Commit::Kind::PlayerSaid)[0].persona == "lantern_keeper");
+  r.delta("It is.");
+  r.finish();
+  r.wait(6000);
+  // Wren is near but out of hearing: nothing is sent or ended, and the line comes back as typed, with its note.
+  const std::size_t sent = r.requests.size();
+  r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", "wren"}});
+  CHECK(r.ended.empty());
+  CHECK(r.conv.partner() == "lantern_keeper");
+  CHECK(r.requests.size() == sent);
+  CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
+  CHECK(r.last.ui.chat.returned == 1);
+  CHECK(r.last.ui.chat.returned_text == "@Wren Will you mend my net?");
+  CHECK(r.last.ui.chat.returned_note == "Wren cannot hear you now.");
+  // A persona the content does not know: the line alone, and "They".
+  r.ui(proto::UiEvent{proto::UiEvent::Submit{"Hello?", "nobody_known"}});
+  CHECK(r.last.ui.chat.returned == 2);
+  CHECK(r.last.ui.chat.returned_text == "Hello?");
+  CHECK(r.last.ui.chat.returned_note == "They cannot hear you now.");
+}
+
 TEST_CASE("on an end the input epoch moves and own-initiative lines stay quiet for 3 s") {
   Rig r;
   const auto e0 = r.conv.epoch();
