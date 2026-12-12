@@ -116,9 +116,14 @@ struct Session {
   std::uint64_t now = 10'000;
   // `kept_talk`: a talk key the player chose in an earlier session, which GraceUI keeps (0: none, the default).
   // `bounds`: GraceUI moves a panel in place (0.2.126's "panel-bounds", D350); false, a GraceUI before it.
-  explicit Session(std::uint32_t kept_talk = 0, bool bounds = true) {
+  // `pointer`: GraceUI 0.2.139's pointer (D374: the holder's pointer start, set_input_wants and set_pointer_shape).
+  explicit Session(std::uint32_t kept_talk = 0, bool bounds = true, bool pointer = false) {
     if (kept_talk != 0) g.kept_keys["talk"] = kept_talk;
     if (!bounds) g.caps.erase(std::remove(g.caps.begin(), g.caps.end(), std::string("panel-bounds")), g.caps.end());
+    if (pointer) {
+      g.caps.emplace_back("pointer");
+      g.version = GRACEUI_VERSION_PACK(0, 2, 139);
+    }
     o = connect(g, options(), r);
     g.warm_up();
     (void)o->step(status(), nullptr, nullptr, now);
@@ -143,7 +148,7 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures faces input holder-events "
-                      "display pad-chords wake hotkey-by plain-text panel-bounds");
+                      "display pad-chords wake hotkey-by plain-text panel-bounds pointer");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
@@ -1418,4 +1423,268 @@ TEST_CASE("chat: a line the core gives back is put in the input with its note; o
   const auto closed = find<proto::UiEvent::Close>(s.poll());
   REQUIRE(closed);
   CHECK(closed->draft == "@Wren mend it?");
+}
+
+// ---- Proposal 0012 §3.7, §3.8 (part 3a): the pointer and its clicks ----
+
+namespace {
+
+constexpr std::uint32_t kKeysPad = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD;
+constexpr std::uint32_t kKeysMousePad = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_MOUSE | GRACEUI_WANT_PAD;
+
+// The box drawn again: a panel is submitted at most every 100 ms, and what the pointer can click is what was submitted.
+std::vector<proto::UiEvent> redraw(Session& s, const proto::UiModel& m) {
+  s.now += 120;
+  return s.show(m);
+}
+
+std::pair<float, float> middle(const surfaces::Hit& h) { return {(h.x0 + h.x1) * 0.5f, (h.y0 + h.y1) * 0.5f}; }
+
+surfaces::Hit hit(Session& s, surfaces::HitKind kind, std::optional<std::size_t> index = std::nullopt) {
+  const std::optional<surfaces::Hit> h = s.o->surfaces()->hits().find(kind, index);
+  REQUIRE(h.has_value());
+  return *h;
+}
+
+void click(Session& s, const surfaces::Hit& h) {
+  const auto [x, y] = middle(h);
+  s.g.pointer(x, y);
+  s.g.click(x, y);
+}
+
+proto::UiModel long_box(int lines = 20) {
+  proto::UiModel m = open_box();
+  for (int i = 0; i < lines; ++i) {
+    m.chat.history.push_back(proto::HistoryLine{proto::HistoryLine::Who::Npc, "Lantern-Keeper", "Hm."});
+  }
+  return m;
+}
+
+std::string draft_at_close(Session& s) {
+  s.g.key(0x1B, true);
+  s.g.key(0x1B, false);
+  const auto closed = find<proto::UiEvent::Close>(s.poll());
+  REQUIRE(closed);
+  return closed->draft;
+}
+
+}  // namespace
+
+TEST_CASE("chat: opened by the talk key, the box takes the mouse, its pointer at the input row's right end (§3.7)") {
+  Session s(0, true, true);
+  s.open();
+  CHECK(s.g.holder_wants == kKeysMousePad);
+  CHECK(s.o->surfaces()->mouse());
+  REQUIRE(s.g.pointer_at.has_value());
+  const surfaces::Hit input = hit(s, surfaces::HitKind::Input);
+  const auto [px, py] = *s.g.pointer_at;
+  CHECK(px > (input.x0 + input.x1) * 0.5f);  // at the right end, by the gear's place, never the screen's centre
+  CHECK(px < input.x1);
+  CHECK(py > input.y0);
+  CHECK(py < input.y1);
+  CHECK(s.g.pointer_shape == GRACEUI_POINTER_ARROW);
+}
+
+TEST_CASE("chat: opened by the pad chord, or with a GraceUI before the pointer, the box takes no mouse, as before") {
+  {
+    Session s(0, true, true);
+    s.g.press("talk", 1, GRACEUI_HOTKEY_BY_CHORD);
+    REQUIRE(find<proto::UiEvent::OpenChat>(s.poll()));
+    REQUIRE(s.show(open_box()).empty());
+    REQUIRE(s.g.holding);
+    CHECK(s.g.holder_wants == kKeysPad);
+    CHECK_FALSE(s.g.pointer_at.has_value());
+    CHECK_FALSE(s.o->surfaces()->mouse());
+  }
+  {
+    Session s;  // 0.2.126: no "pointer"
+    s.open();
+    CHECK(s.g.holder_wants == kKeysPad);
+    CHECK_FALSE(s.g.pointer_at.has_value());
+    CHECK_FALSE(s.o->surfaces()->mouse());
+    s.g.key(0x11, true);  // Ctrl changes nothing without the mouse
+    (void)s.poll();
+    CHECK(s.g.wants_changes == 0);
+  }
+}
+
+TEST_CASE("chat: the beam over the input, the arrow elsewhere; the wheel, the track, the thumb and Latest (§3.4)") {
+  Session s(0, true, true);
+  s.open();
+  const proto::UiModel m = long_box();
+  REQUIRE(redraw(s, m).empty());
+  const auto& view = s.o->surfaces()->history();
+  REQUIRE(view.total == 20);
+  const std::size_t most = view.total - view.shown;
+  const surfaces::Hit input = hit(s, surfaces::HitKind::Input);
+  const auto [ix, iy] = middle(input);
+  s.g.pointer(ix, iy);
+  (void)s.poll();
+  CHECK(s.g.pointer_shape == GRACEUI_POINTER_TEXT);
+  s.g.pointer(ix, input.y0 - 40.0f);  // over the rows
+  (void)s.poll();
+  CHECK(s.g.pointer_shape == GRACEUI_POINTER_ARROW);
+  // The wheel: three rows a notch over the box, earlier away from the player; nothing outside the box.
+  s.g.wheel(ix, iy, 1.0f);
+  (void)s.poll();
+  CHECK(view.back == 3);
+  s.g.wheel(-50.0f, iy, 1.0f);
+  (void)s.poll();
+  CHECK(view.back == 3);
+  s.g.wheel(ix, iy, -1.0f);
+  (void)s.poll();
+  CHECK(view.back == 0);
+  // A click on the track above the thumb: a page back.
+  REQUIRE(redraw(s, m).empty());
+  const surfaces::Hit track = hit(s, surfaces::HitKind::Track);
+  const surfaces::Hit thumb = hit(s, surfaces::HitKind::Thumb);
+  REQUIRE(thumb.y0 > track.y0 + 4.0f);
+  s.g.click((track.x0 + track.x1) * 0.5f, track.y0 + 2.0f);
+  (void)s.poll();
+  CHECK(view.back == view.shown - 1);
+  // "Latest ▾" back to the latest.
+  REQUIRE(redraw(s, m).empty());
+  click(s, hit(s, surfaces::HitKind::Latest));
+  (void)s.poll();
+  CHECK(view.back == 0);
+  // The thumb dragged to the top: the oldest rows; the view follows the pointer until the button is let go.
+  REQUIRE(redraw(s, m).empty());
+  const surfaces::Hit at_bottom = hit(s, surfaces::HitKind::Thumb);
+  const float travel = s.o->surfaces()->hits().thumb_travel;
+  const auto [tx, ty] = middle(at_bottom);
+  s.g.button(tx, ty, true);
+  s.g.pointer(tx + 300.0f, ty - travel * 0.5f);  // off the track: still the drag
+  (void)s.poll();
+  CHECK(view.back > 0);
+  CHECK(view.back < most);
+  s.g.pointer(tx, ty - travel - 50.0f);
+  (void)s.poll();
+  CHECK(view.back == most);
+  s.g.button(tx, ty - travel - 50.0f, false);
+  s.g.pointer(tx, ty);  // let go: the view stays
+  (void)s.poll();
+  CHECK(view.back == most);
+  // The hint Earlier: a page back as PgUp.
+  REQUIRE(redraw(s, m).empty());
+  click(s, hit(s, surfaces::HitKind::Latest));
+  (void)s.poll();
+  REQUIRE(view.back == 0);
+  REQUIRE(redraw(s, m).empty());
+  click(s, hit(s, surfaces::HitKind::Hint, 2));
+  (void)s.poll();
+  CHECK(view.back == view.shown - 1);
+}
+
+TEST_CASE("chat: a clicked name in hearing replies to them, replacing the line's address; the foot's too (§3.8)") {
+  Session s(0, true, true);
+  s.open();
+  proto::UiModel m = heard_box();
+  m.chat.history.push_back(proto::HistoryLine{proto::HistoryLine::Who::Npc, "Wren", "Well met."});
+  m.chat.history.push_back(proto::HistoryLine{proto::HistoryLine::Who::Npc, "Old Tam", "Ho."});  // no longer hears
+  REQUIRE(redraw(s, m).empty());
+  CHECK_FALSE(s.o->surfaces()->hits().find(surfaces::HitKind::Speaker, 1).has_value());
+  s.g.type("hello");
+  (void)s.poll();
+  click(s, hit(s, surfaces::HitKind::Speaker, 0));
+  (void)s.poll();
+  REQUIRE(redraw(s, m).empty());
+  // The foot's third name replaces Wren's address; the line is kept and goes to Weylin without it.
+  click(s, hit(s, surfaces::HitKind::Foot, 2));
+  (void)s.poll();
+  s.g.key(0x0D, true);
+  auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == "hello");
+  CHECK(sent->to == "weylin");
+  // A name clicked over letters typed after '@' takes their place.
+  s.g.key(0x0D, false);
+  s.g.type("@wr there");
+  (void)s.poll();
+  REQUIRE(redraw(s, m).empty());
+  click(s, hit(s, surfaces::HitKind::Foot, 0));
+  (void)s.poll();
+  CHECK(draft_at_close(s) == "@Lantern-Keeper there");
+}
+
+TEST_CASE("chat: \"+N more\" lists every name in hearing; a row of the list completes it; a hint does its key's deed") {
+  Session s(0, true, true);
+  s.open();
+  proto::UiModel m = open_box();
+  m.chat.heard_by.clear();
+  m.chat.heard_keys.clear();
+  for (int i = 0; i < 9; ++i) {
+    m.chat.heard_by.push_back("Somebody Long-Named " + std::to_string(i));  // invented
+    m.chat.heard_keys.push_back("somebody_" + std::to_string(i));
+  }
+  m.chat.partner = m.chat.heard_by[0];
+  REQUIRE(redraw(s, m).empty());
+  s.g.type("a word");
+  (void)s.poll();
+  REQUIRE(redraw(s, m).empty());
+  click(s, hit(s, surfaces::HitKind::FootMore));
+  (void)s.poll();
+  CHECK(s.o->surfaces()->addressing().offers.size() == 9);  // every one, not five
+  REQUIRE(redraw(s, m).empty());
+  click(s, hit(s, surfaces::HitKind::Offer, 1));
+  (void)s.poll();
+  CHECK(s.o->surfaces()->addressing().offers.empty());
+  // The hint Send sends as Enter: to the name completed, the line kept after it.
+  REQUIRE(redraw(s, m).empty());
+  click(s, hit(s, surfaces::HitKind::Hint, 0));
+  const auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == "a word");
+  CHECK(sent->to == "somebody_1");
+  // A press on one thing and its release on another clicks nothing; a right-click does nothing yet (§5).
+  s.g.type("kept");
+  (void)s.poll();
+  REQUIRE(redraw(s, m).empty());
+  const auto [fx, fy] = middle(hit(s, surfaces::HitKind::Foot, 0));
+  const auto [hx, hy] = middle(hit(s, surfaces::HitKind::Hint, 1));
+  s.g.button(fx, fy, true);
+  s.g.button(hx, hy, false);
+  s.g.button(hx, hy, true, GRACEUI_BUTTON_RIGHT);
+  s.g.button(hx, hy, false, GRACEUI_BUTTON_RIGHT);
+  CHECK(find<proto::UiEvent::Close>(s.poll()) == std::nullopt);
+  CHECK(s.g.holding);
+  // The hint Close closes as Esc, the draft kept.
+  click(s, hit(s, surfaces::HitKind::Hint, 1));
+  const auto closed = find<proto::UiEvent::Close>(s.poll());
+  REQUIRE(closed);
+  CHECK(closed->reason == proto::CloseReason::Escape);
+  CHECK(closed->draft == "kept");
+  CHECK_FALSE(s.g.holding);
+}
+
+TEST_CASE("chat: the caret where the input is clicked; with Ctrl held the mouse is the game's, the keys the box's") {
+  Session s(0, true, true);
+  s.open();
+  s.g.type("hello");
+  (void)s.poll();
+  REQUIRE(redraw(s, open_box()).empty());
+  const surfaces::Hit input = hit(s, surfaces::HitKind::Input);
+  const float text_x = s.o->surfaces()->hits().text_x;
+  s.g.click(text_x + 0.5f, (input.y0 + input.y1) * 0.5f);  // before the first letter
+  s.g.type("X");
+  (void)s.poll();
+  // Ctrl: the mouse to the game (no pointer events come), the keyboard kept (Ctrl's own key edits nothing).
+  s.g.key(0x11, true);
+  (void)s.poll();
+  CHECK(s.g.holder_wants == kKeysPad);
+  CHECK(s.g.wants_changes == 1);
+  CHECK_FALSE(s.o->surfaces()->mouse());
+  s.g.key(0x11, true, true);  // its repeat changes nothing
+  (void)s.poll();
+  CHECK(s.g.wants_changes == 1);
+  s.g.key(0x23, true);  // End, with Ctrl held: the caret to the line's end
+  s.g.key(0x23, false);
+  s.g.key(0x11, false);
+  (void)s.poll();
+  CHECK(s.g.holder_wants == kKeysMousePad);
+  CHECK(s.g.wants_changes == 2);
+  CHECK(s.o->surfaces()->mouse());
+  s.g.type("Y");
+  (void)s.poll();
+  CHECK(draft_at_close(s) == "XhelloY");
+  CHECK_FALSE(s.o->surfaces()->mouse());
 }

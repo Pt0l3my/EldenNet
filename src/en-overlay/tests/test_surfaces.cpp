@@ -1202,3 +1202,103 @@ TEST_CASE("surfaces: the box draws the `@` list over its rows, the chosen one on
   const Painter tight_plain = paint(Addressing{}, low);
   CHECK(quads_of(tight, 0.6f) - quads_of(tight_plain, 0.6f) == 4 + 5 + 6);  // the third to the fifth
 }
+
+TEST_CASE("surfaces: what the pointer can click in the box (proposal 0012 §3.8), and where a click puts the caret") {
+  using Who = proto::HistoryLine::Who;
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  const GraceUiPanelDesc panel = box_panel(kHd);
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  box.partner = "A";
+  box.heard_by = {"A", "B"};
+  for (int i = 0; i < 14; ++i) box.history.push_back(said(Who::Npc, "Old", "ooo"));
+  proto::HistoryLine mine(Who::Tarnished, "", "hi");  // "You › A": the listener alone can be clicked
+  mine.to = Who::Npc;
+  mine.listener = "A";
+  box.history.push_back(mine);
+  proto::HistoryLine old(Who::Npc, "Old", "x");  // "Old › A": Old no longer hears the player
+  old.to = Who::Npc;
+  old.listener = "A";
+  box.history.push_back(old);
+  for (int i = 0; i < 4; ++i) box.history.push_back(said(Who::Npc, "A", "n"));
+  const std::string line = "hello";
+  float scroll = 0;
+  HistoryView view;
+  const auto paint = [&](HitMap& hits, const Addressing& a = {}) {
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    const EditView edit{line, line.size(), line.size(), line.size()};
+    (void)paint_box(p, f, kHd, BoxStyle{}, box, edit, nullptr, 0, scroll, view, a, &hits);
+  };
+  const auto count = [](const HitMap& h, HitKind k) {
+    std::size_t n = 0;
+    for (std::size_t i = 0; i < h.count; ++i) n += h.hits[i].kind == k ? 1 : 0;
+    return n;
+  };
+  HitMap hits;
+  paint(hits);
+  REQUIRE(view.shown == 6);
+  // The rows shown, lines 14 to 19: the listener of 14 and 15, the speaker of 16 to 19; not "You", not Old.
+  CHECK(count(hits, HitKind::Speaker) == 4);
+  CHECK(count(hits, HitKind::Listener) == 2);
+  CHECK(hits.find(HitKind::Listener, 14));
+  CHECK(hits.find(HitKind::Listener, 15));
+  CHECK_FALSE(hits.find(HitKind::Speaker, 15));
+  for (std::size_t i = 16; i < 20; ++i) CHECK(hits.find(HitKind::Speaker, i));
+  // The foot's two names, no "+N more"; the three hints; the thumb over its track; no "Latest" at the latest.
+  CHECK(hits.find(HitKind::Foot, 0));
+  CHECK(hits.find(HitKind::Foot, 1));
+  CHECK(count(hits, HitKind::FootMore) == 0);
+  CHECK(count(hits, HitKind::Hint) == 3);
+  CHECK(count(hits, HitKind::Latest) == 0);
+  const std::optional<Hit> track = hits.find(HitKind::Track);
+  const std::optional<Hit> thumb = hits.find(HitKind::Thumb);
+  REQUIRE(track);
+  REQUIRE(thumb);
+  CHECK(hits.thumb_travel > 0);
+  CHECK(hits.at((thumb->x0 + thumb->x1) * 0.5f, (thumb->y0 + thumb->y1) * 0.5f).kind == HitKind::Thumb);
+  CHECK(hits.at((track->x0 + track->x1) * 0.5f, track->y0 + 1.0f).kind == HitKind::Track);  // above the thumb
+  // The input, and where its text starts; nothing outside the panel.
+  const std::optional<Hit> input = hits.find(HitKind::Input);
+  REQUIRE(input);
+  CHECK(hits.text_x > input->x0);
+  CHECK(hits.text_px > 0);
+  CHECK(hits.at((input->x0 + input->x1) * 0.5f, (input->y0 + input->y1) * 0.5f).kind == HitKind::Input);
+  CHECK(hits.at(-1.0f, -1.0f).kind == HitKind::None);
+  // Scrolled back: "Latest ▾"; a paint starts its map again.
+  view.page(1);
+  HitMap back;
+  paint(back);
+  CHECK(count(back, HitKind::Latest) == 1);
+  CHECK(count(back, HitKind::Speaker) == 0);  // lines 9 to 14: Old's and "You › A"
+  CHECK(count(back, HitKind::Listener) == 1);
+  paint(back);
+  CHECK(count(back, HitKind::Latest) == 1);
+  view.latest();
+  // The `@` list's rows lie over the history's and win there.
+  Addressing a;
+  a.offers = {"A", "B"};
+  HitMap listed;
+  paint(listed, a);
+  const std::optional<Hit> second = listed.find(HitKind::Offer, 1);
+  REQUIRE(second);
+  CHECK(listed.at((second->x0 + second->x1) * 0.5f, (second->y0 + second->y1) * 0.5f).kind == HitKind::Offer);
+  // Many names: "+N more" where the row's room ends, by the first name it stands for.
+  box.heard_by.clear();
+  for (int i = 0; i < 12; ++i) box.heard_by.push_back("Somebody Long-Named " + std::to_string(i));
+  HitMap crowded;
+  paint(crowded);
+  const std::optional<Hit> more = crowded.find(HitKind::FootMore);
+  REQUIRE(more);
+  CHECK(count(crowded, HitKind::Foot) == more->index);
+  // The caret: before the text, after it, between letters by the nearest edge, never inside a character.
+  const float px = hits.text_px;
+  CHECK(caret_index(f.text, px, "hello", -5.0f) == 0);
+  CHECK(caret_index(f.text, px, "hello", 1e6f) == 5);
+  CHECK(caret_index(f.text, px, "hello", measure(f.text, px, U"he") + 0.4f) == 2);
+  const std::string accented = "h\xC3\xA9llo";  // é takes two bytes
+  for (float x = 0; x < measure(f.text, px, U"héllo") + 4.0f; x += 0.5f) {
+    CHECK(caret_index(f.text, px, accented, x) != 2);
+  }
+}

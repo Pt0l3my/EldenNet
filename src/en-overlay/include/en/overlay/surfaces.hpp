@@ -346,6 +346,38 @@ struct Addressed {
   std::string_view rest;
 };
 [[nodiscard]] Addressed addressed(std::string_view text, const std::vector<std::string>& names);
+// Proposal 0012 §3.8: what the pointer can click in the open box, as paint_box drew it, in the panel's own pixels. A
+// row's name by its line in `box.history` (its speaker or its listener, and only one who hears the player now, §3.5),
+// a name at the foot by its index in `box.heard_by`, "+N more", a hint by its place (0 Send, 1 Close, 2 Earlier),
+// "Latest ▾", the thumb and its track, a row of the `@` list by its index in `addressing.offers`, and the input, with
+// where its text starts and its size, for caret_index. Fixed in size: a paint allocates nothing for it.
+enum class HitKind : std::uint8_t { None, Speaker, Listener, Foot, FootMore, Hint, Latest, Thumb, Track, Offer, Input };
+struct Hit {
+  HitKind kind = HitKind::None;
+  std::size_t index = 0;
+  float x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+};
+inline constexpr std::size_t kHitsMax = 96;
+struct HitMap {
+  std::array<Hit, kHitsMax> hits{};
+  std::size_t count = 0;
+  float text_x = 0;   // the input's text's left edge, scrolled
+  float text_px = 0;  // the input's text size
+  float thumb_travel = 0;  // how far the thumb moves from the history's oldest row to its latest, for its drag
+  void clear() noexcept {
+    count = 0;
+    text_x = text_px = thumb_travel = 0;
+  }
+  void add(HitKind kind, std::size_t index, float x0, float y0, float x1, float y1) noexcept;
+  // What lies under (x, y): the one added last first, so the `@` list wins over the rows under it.
+  [[nodiscard]] Hit at(float x, float y) const noexcept;
+  // The first of `kind` (and `index`, if given), for the tests and the pointer's start.
+  [[nodiscard]] std::optional<Hit> find(HitKind kind, std::optional<std::size_t> index = std::nullopt) const noexcept;
+};
+// The byte offset in `text` (at a character's start) whose caret lies nearest to `x`, measured from the text's left
+// edge in `face` at `px`: where a click in the input puts the caret.
+[[nodiscard]] std::size_t caret_index(const Face& face, float px, std::string_view text, float x);
+
 // The box (proposal 0012 §3.1 to §3.4): its ground, the history's rows (each its time on the game's clock, "Speaker ›
 // Listener" and the words, wrapped under the name; a waiting line greyed, "(waiting)"; the earlier sessions' lines
 // above a "This session" hairline; the top faded and a thumb while older rows lie above; "Latest ▾" while scrolled
@@ -354,10 +386,11 @@ struct Addressed {
 // the names in hearing at its foot, the partner first ("+N more" past the row's room). Answers the caret's rectangle,
 // for the IME (set_caret). With the view Strip, the history's rows alone: no hints, input, caret or names. `style` gives
 // its size, its rows, its text's size, its ground's opacity and whether the times show (§3.6). `addressing` gives the
-// `@` list, drawn over the rows above the input, and the note, drawn in the hints row's left (§3.5).
+// `@` list, drawn over the rows above the input, and the note, drawn in the hints row's left (§3.5). `hits`, if given,
+// gets what the pointer can click (§3.8).
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
-                HistoryView& view, const Addressing& addressing = {});
+                HistoryView& view, const Addressing& addressing = {}, HitMap* hits = nullptr);
 
 // The hint, "[B] Speak — Kalé", "[B] Answer — Kalé" or "Speak to Kalé next", its key boxed (`key`, the words GraceUI's
 // describe_hotkey gives; empty, no key), under the marker's diamond.

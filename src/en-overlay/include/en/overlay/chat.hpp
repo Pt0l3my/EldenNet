@@ -11,9 +11,10 @@
 //   behind has_cap("pad-chords"), §47) and skip (Tab), by their stable action ids and players' names (§48, §49).
 // - On T6, each event poll gives it: the talk hotkey opens (OpenChat, by the key or the pad chord as GraceUI's
 //   hotkey_by says, D243), Tab skips the page up; while the box holds input, GraceUI's holder events (D176): keys,
-//   characters and the pad to the box's own Dear ImGui context, Enter sends, Esc and the pad's B close, and the
-//   holder's end closes with its reason; the display's event (D180), whose Plain text is noted and changes no face
-//   until the next launch (D268); a hotkey changed (D210), whose words the hint takes from describe_hotkey.
+//   characters and the pad to the box's own Dear ImGui context, Enter sends, Esc and the pad's B close, the pointer's
+//   clicks when the box took the mouse (proposal 0012 §3.7, §3.8; D374), and the holder's end closes with its reason;
+//   the display's event (D180), whose Plain text is noted and changes no face until the next launch (D268); a hotkey
+//   changed (D210), whose words the hint takes from describe_hotkey.
 // - On T6, after the core's step (`show`): the newest model drawn, each panel submitted at most every 100 ms; the box's
 //   input asked for when the model opens it (request_input with the holder's events, the box's own panel shown first),
 //   refused and not now answered as Close; the box closed by the model answered as Close{Shut} with its draft; the
@@ -71,6 +72,9 @@ class Editor {
   void set(std::string_view text, std::size_t max_chars, std::size_t max_bytes);
   void feed(const GraceUiEvent& e, std::uint64_t now);
   void clear() { set({}, max_chars_, max_bytes_); }
+  // The caret at byte `at` (a character's start, past the end taken as the end), no selection: a click in the input
+  // (proposal 0012 §3.8).
+  void place(std::size_t at);
   [[nodiscard]] std::string text() const;
   [[nodiscard]] surfaces::EditView view() const noexcept;
   [[nodiscard]] std::uint32_t edits() const noexcept { return edits_; }  // rises with each change of text or caret
@@ -171,6 +175,10 @@ class Surfaces {
   // Proposal 0012 §3.5, for the tests: the `@` list as it would be drawn now (its names and the chosen one), and the
   // note in the hints row.
   [[nodiscard]] surfaces::Addressing addressing() const;
+  // Proposal 0012 §3.7, §3.8, for the tests: whether the box's holder takes the mouse now (opened by the talk key,
+  // with GraceUI's pointer; not while Ctrl is held), and what its pointer can click, as the box was last drawn.
+  [[nodiscard]] bool mouse() const noexcept { return holding_ && mouse_; }
+  [[nodiscard]] const surfaces::HitMap& hits() const noexcept { return hits_; }
   // The box's settings (proposal 0012 §3.6), taken within their bounds: a change moves and redraws the box at the next
   // show, while it is open too (set_panel_bounds, ABI 1.15); before 1.15, at the next display.
   void style(const surfaces::BoxStyle& s) noexcept { style_ = surfaces::clamped(s); }
@@ -212,6 +220,15 @@ class Surfaces {
   [[nodiscard]] std::vector<std::size_t> offers() const;
   bool take_offers(const GraceUiEvent& e);
   void complete(const std::vector<std::size_t>& offers);
+  // Proposal 0012 §3.7, §3.8: the holder's pointer events (its shape, the wheel, the thumb's drag, a click: a left
+  // press and its release on the same thing), Ctrl's keys (the mouse to the game while held), a click's deed, a
+  // name in hearing put at the line's start, and the pointer's state forgotten when the holder ends.
+  void take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& out);
+  void take_ctrl(const GraceUiEvent& e);
+  void click(const surfaces::Hit& h, std::vector<proto::UiEvent>& out);
+  void address(std::size_t who);
+  void shape(std::uint32_t s);
+  void forget_pointer() noexcept;
   void submit_line(std::vector<proto::UiEvent>& out);
   [[nodiscard]] bool due(const Panel& p, std::uint64_t now) const noexcept;
 
@@ -281,6 +298,23 @@ class Surfaces {
   std::uint32_t returned_ = 0;
   std::uint64_t address_moves_ = 0;  // each move of the list's choice, or a note: the box is drawn again
   std::uint64_t address_drawn_ = 0;
+  // Proposal 0012 §3.7, §3.8: GraceUI's pointer (has_cap("pointer"), ABI 1.19, D374); the box's holder took the mouse
+  // at its opening, and has it now (Ctrl held gives it to the game); Ctrl's keys held, as a mask (VK_CONTROL,
+  // VK_LCONTROL, VK_RCONTROL); what the pointer can click as the box was last submitted (painted_ until then); the
+  // pointer's shape; the press waiting for its release; the thumb's drag (where it started and the view then); the
+  // wheel's part of a row; and the edit at which "+N more" opened the `@` list with every name in hearing.
+  bool pointer_cap_ = false;
+  bool mouse_asked_ = false;
+  bool mouse_ = false;
+  std::uint32_t ctrl_held_ = 0;
+  surfaces::HitMap hits_;
+  surfaces::HitMap painted_;
+  std::uint32_t shape_ = GRACEUI_POINTER_ARROW;
+  std::optional<surfaces::Hit> press_;
+  std::optional<float> drag_y_;
+  std::size_t drag_back_ = 0;
+  float wheel_rows_ = 0;
+  std::optional<std::uint32_t> everyone_at_;
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

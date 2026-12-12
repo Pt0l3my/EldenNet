@@ -626,6 +626,7 @@ struct BoxRow {
   std::uint32_t colour = kTextInk;
   float words_x = 0;
   bool rule = false;
+  std::size_t line = SIZE_MAX;  // the history line a first row shows (§3.8's names), none for the strip and the rule
 };
 
 std::u32string clock_text(const proto::Clock& c) {
@@ -698,9 +699,46 @@ std::vector<std::size_t> offers_for(std::string_view text, std::size_t cursor, c
   return out;
 }
 
+void HitMap::add(HitKind kind, std::size_t index, float x0, float y0, float x1, float y1) noexcept {
+  if (count >= hits.size() || x1 <= x0 || y1 <= y0) return;
+  hits[count++] = Hit{kind, index, x0, y0, x1, y1};
+}
+
+Hit HitMap::at(float x, float y) const noexcept {
+  for (std::size_t i = count; i-- > 0;) {
+    const Hit& h = hits[i];
+    if (x >= h.x0 && x < h.x1 && y >= h.y0 && y < h.y1) return h;
+  }
+  return Hit{};
+}
+
+std::optional<Hit> HitMap::find(HitKind kind, std::optional<std::size_t> index) const noexcept {
+  for (std::size_t i = 0; i < count; ++i) {
+    if (hits[i].kind == kind && (!index || hits[i].index == *index)) return hits[i];
+  }
+  return std::nullopt;
+}
+
+std::size_t caret_index(const Face& face, float px, std::string_view text, float x) {
+  std::size_t best = 0;
+  float best_d = std::abs(x);
+  for (std::size_t b = 1; b <= text.size(); ++b) {
+    if (b < text.size() && (static_cast<unsigned char>(text[b]) & 0xC0) == 0x80) continue;  // inside a character
+    const float d = std::abs(measure(face, px, u32(text.substr(0, b)), 0.0f) - x);
+    if (d < best_d) {
+      best_d = d;
+      best = b;
+    }
+  }
+  return best;
+}
+
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
-                HistoryView& view, const Addressing& addressing) {
+                HistoryView& view, const Addressing& addressing, HitMap* hits) {
+  HitMap none;
+  HitMap& hit = hits != nullptr ? *hits : none;
+  hit.clear();
   using Who = proto::HistoryLine::Who;
   const BoxStyle st = clamped(style);
   const float s = d.content_scale;
@@ -740,8 +778,9 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   std::vector<BoxRow> rows;
   const auto add_line = [&](const std::u32string& time, std::u32string speaker, std::uint32_t speaker_colour,
                             std::u32string listener, std::uint32_t listener_colour, const std::u32string& words,
-                            const Face& face, std::uint32_t colour) {
+                            const Face& face, std::uint32_t colour, std::size_t line) {
     BoxRow first;
+    first.line = line;
     first.time = time;
     first.speaker = std::move(speaker);
     first.speaker_colour = speaker_colour;
@@ -787,7 +826,8 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     rows.push_back(std::move(r));
     rule_done = true;
   };
-  for (const proto::HistoryLine& l : box.history) {
+  for (std::size_t li = 0; li < box.history.size(); ++li) {
+    const proto::HistoryLine& l = box.history[li];
     if (l.earlier) earlier_seen = true;
     if (!l.earlier && earlier_seen && !rule_done) rule();
     const bool npc = l.who == Who::Npc;
@@ -804,7 +844,7 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     const float a = l.waiting ? 0.6f : 1.0f;
     add_line(l.time && st.times ? clock_text(*l.time) : std::u32string(), npc ? name_of(l.speaker) : std::u32string(U"You"),
              faded(npc ? kNameGold : kYouName, a), std::move(listener), faded(listener_colour, a), words,
-             npc ? f.text : f.tarnished(), faded(npc ? kTextInk : kYouWords, a));
+             npc ? f.text : f.tarnished(), faded(npc ? kTextInk : kYouWords, a), li);
   }
   if (earlier_seen && !rule_done) rule();
   if (strip_page != nullptr && strip_page->surface == proto::Surface::HistoryStrip) {
@@ -815,7 +855,7 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
       t += kEllipsis;
     }
     add_line({}, name_of(strip_page->speaker), faded(kNameGold, strip_alpha), U"You", faded(kYouName, strip_alpha), t,
-             f.text, faded(kTextInk, strip_alpha));
+             f.text, faded(kTextInk, strip_alpha), SIZE_MAX);
   }
   // §3.4: the view scrolled back stays where it is as rows come; a page is the rows shown less one.
   const std::size_t room = std::max<std::size_t>(1, static_cast<std::size_t>((rows_bottom - rows_top) / row_h + 0.01f));
@@ -849,10 +889,24 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     }
     if (!r.speaker.empty()) {
       const float ly = y + (row_h - lh(label_px)) * 0.5f;
+      const float hy0 = std::max(y, rows_top);
+      const float hy1 = std::min(y + row_h, rows_bottom);
+      // A name can be clicked only if it is an NPC's who hears the player now (§3.5): "You" and the others cannot.
+      const proto::HistoryLine* line = r.line < box.history.size() ? &box.history[r.line] : nullptr;
+      const auto hears = [&](const std::string& n) {
+        return std::find(box.heard_by.begin(), box.heard_by.end(), n) != box.heard_by.end();
+      };
       float x = p.text(names, label_px, text_x, ly, r.speaker, faded(r.speaker_colour, a));
+      if (line != nullptr && line->who == Who::Npc && hears(line->speaker)) {
+        hit.add(HitKind::Speaker, r.line, text_x, hy0, x, hy1);
+      }
       if (!r.listener.empty()) {
         x = p.text(f.ui, label_px, x + 5.0f * s, ly, std::u32string(1, kArrow), faded(kMuted, a));
-        (void)p.text(names, label_px, x + 5.0f * s, ly, r.listener, faded(r.listener_colour, a));
+        const float lx = x + 5.0f * s;
+        x = p.text(names, label_px, lx, ly, r.listener, faded(r.listener_colour, a));
+        if (line != nullptr && line->to == Who::Npc && hears(line->listener)) {
+          hit.add(HitKind::Listener, r.line, lx, hy0, x, hy1);
+        }
       }
     }
     if (!r.words.empty() && r.face != nullptr) {
@@ -867,6 +921,9 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     const float at = static_cast<float>(first) / static_cast<float>(total - room);
     const float ty = rows_top + at * (track - th);
     p.rect(w - pad - 3.0f * s, ty, w - pad, ty + th, kThumb);
+    hit.add(HitKind::Track, 0, w - pad - 9.0f * s, rows_top, w, rows_bottom);  // wider than drawn, for the hand
+    hit.add(HitKind::Thumb, 0, w - pad - 9.0f * s, ty, w, ty + th);
+    hit.thumb_travel = track - th;
   }
   if (view.back > 0) {
     const std::u32string mark = U"Latest ▾";
@@ -876,6 +933,7 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     p.round_rect(mx - 6.0f * s, my - 2.0f * s, right, my + lh(kBoxHintPx * u) + 2.0f * s, radius,
                  faded(kBoxShade, 0.9f));
     p.text(f.ui, kBoxHintPx * u, mx, my, mark, kNameGold);
+    hit.add(HitKind::Latest, 0, mx - 6.0f * s, my - 2.0f * s, right, my + lh(kBoxHintPx * u) + 2.0f * s);
   }
   if (!input) return Caret{};
 
@@ -889,9 +947,12 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     for (const auto& [k, a] : keys) width += measure(f.ui, px, k) + gap + measure(f.ui, px, a) + 16.0f * s;
     float x = right - width + 16.0f * s;
     const float y = hints_top + (kHintsRowPx * u - lh(px)) * 0.5f;
-    for (const auto& [k, a] : keys) {
-      x = p.text(f.ui, px, x, y, k, kHintInk) + gap;
-      x = p.text(f.ui, px, x, y, a, kMuted) + 16.0f * s;
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+      const float kx = x;
+      x = p.text(f.ui, px, x, y, keys[i].first, kHintInk) + gap;
+      x = p.text(f.ui, px, x, y, keys[i].second, kMuted);
+      hit.add(HitKind::Hint, i, kx - 4.0f * s, hints_top, x + 4.0f * s, hints_top + kHintsRowPx * u);
+      x += 16.0f * s;
     }
     // §3.5's note on the left, clipped short of the keys.
     if (!addressing.note.empty()) {
@@ -921,6 +982,9 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   scroll = std::clamp(scroll, 0.0f, std::max(0.0f, total_w - room_x + 2.0f * s));
   const float tx = fx0 + inner - scroll;
   const float ty = fy0 + (fy1 - fy0 - lh(px)) * 0.5f;
+  hit.add(HitKind::Input, 0, fx0, fy0, fx1, fy1);
+  hit.text_x = tx;
+  hit.text_px = px;
   p.clip(fx0 + 1.0f, fy0, fx1 - 1.0f, fy1);
   const std::size_t a = std::min({edit.select_start, edit.select_end, edit.text.size()});
   const std::size_t b = std::min(std::max(edit.select_start, edit.select_end), edit.text.size());
@@ -969,6 +1033,7 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
         if (first + i == chosen) p.rect(ox0 + hair, ry, ox1 - hair, ry + row_h, kSelection);
         p.text(names, lpx, ox0 + 12.0f * s, ry + (row_h - lh(lpx)) * 0.5f, name_of(addressing.offers[first + i]),
                first + i == chosen ? kTextInk : kNameGold);
+        hit.add(HitKind::Offer, first + i, ox0, ry, ox1, ry + row_h);
       }
     }
   }
@@ -995,12 +1060,16 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
       if (i != 0 && x + dot_w + nw + after > right) {  // no room for this one and the count after it
         if (x + more_w <= right || i == 0) {
           x = p.text(f.ui, fpx, x, y, dot, kMuted);
-          (void)p.text(f.ui, fpx, x, y, more, kNameGold);
+          const float mx = x;
+          x = p.text(f.ui, fpx, x, y, more, kNameGold);
+          hit.add(HitKind::FootMore, i, mx, names_top, x, names_top + kNamesRowPx * u);
         }
         break;
       }
       if (i != 0) x = p.text(f.ui, fpx, x, y, dot, kMuted);
+      const float nx = x;
       x = p.text(face, fpx, x, y, n, kNameGold);
+      hit.add(HitKind::Foot, i, nx, names_top, x, names_top + kNamesRowPx * u);
     }
   }
   return Caret{cx, ty, lh(px)};

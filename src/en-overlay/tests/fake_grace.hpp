@@ -119,6 +119,13 @@ struct Grace {
   bool holding = false;
   std::uint64_t holder_panel = 0;
   std::uint32_t holder_kind = 0;     // GRACEUI_HOLDER_PANEL or _MODAL, while holding
+  // ABI 1.19 (D374): what the holder takes now (request_input's wants, then set_input_wants'), where its pointer
+  // started (GRACEUI_INPUT_POINTER_AT), how often its wants changed, and the pointer's shape (each holder starts with
+  // the arrow).
+  std::uint32_t holder_wants = 0;
+  std::optional<std::pair<float, float>> pointer_at;
+  std::uint32_t wants_changes = 0;
+  std::uint32_t pointer_shape = GRACEUI_POINTER_ARROW;
   std::uint32_t generation = 0;      // holders granted so far: the holder's, while it holds
   bool holder_events = false;        // it asked for its events (GRACEUI_INPUT_EVENTS)
   std::uint32_t grants = 0;          // requests granted (the same holder granted again counted again)
@@ -188,6 +195,12 @@ struct Grace {
   void key(std::uint32_t vk, bool down, bool repeat = false);
   void type(const std::string& utf8);
   void pad(std::uint32_t button, bool down);
+  // The holder's pointer (ABI 1.19), only while it takes the mouse: a move to (x, y) in its panel's pixels, the left
+  // button pressed or released there, the wheel's notches away from the player.
+  void pointer(float x, float y);
+  void button(float x, float y, bool down, std::uint32_t which = GRACEUI_BUTTON_LEFT);
+  void click(float x, float y) { button(x, y, true); button(x, y, false); }
+  void wheel(float x, float y, float notches);
   void end_input(std::uint32_t why);
   // The player rebinds a hotkey on GraceUI's Hotkeys page (D210): its key, and the change's event.
   void rebind(const std::string& action, std::uint32_t key);
