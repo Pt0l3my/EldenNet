@@ -4114,6 +4114,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     with the drag). Width is a whole percentage, 20 to 70, over a floor of 360 px; the text size scales the whole box. A
     change applies while the box is open, moved in place with its draft kept. The gear's sheet moves to the pointer
     part, which brings its clicks.
+    Later (2026-12-12, WHY§1286): `@` is built (engine 6a743189): the list of names in hearing over the rows, Up and
+    Down to choose, Tab or Enter to complete, Esc to put it away; a line to another who hears moves the box to them
+    with the line as their conversation's first, and a line to one who no longer hears stays in the input with its
+    note. The clicked name joins it with the pointer part.
 
 ### S14.2 The roster's first batch
 

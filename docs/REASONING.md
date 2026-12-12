@@ -1308,6 +1308,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1283 | 2026-12-12 | The chat box's settings as built: width as a whole percentage over a 360 px floor, the text size scaling every size in the box, applied while it is open | DECIDED | `#chat` `#ui` `#settings` |
 | 1284 | 2026-12-12 | The editor case turns off every shipped persona but the pilot, so its list of Named NPCs stays one row long | METHOD | `#tests` `#graceui` |
 | 1285 | 2026-12-12 | A test looped over an element of a returned temporary: the plain runs passed, and both heap checks caught the read after free | METHOD | `#tests` `#cpp` |
+| 1286 | 2026-12-12 | `@` in the chat box: the keys' choices the proposal left open, and a line that names one who no longer hears | DECIDED | `#chat` `#ui` `#conversation` |
+| 1287 | 2026-12-12 | The chat box's overlay cases build only in the Windows trees, so a Linux run of the overlay tests says nothing of them | METHOD | `#tests` `#chat` |
 
 ## Entries
 
@@ -18120,6 +18122,10 @@ en-gal src/layout.cpp
   A core test checks that the shipped content with all but the pilot turned off loads with no error and no warning.
 - Rejected: walking down to the pilot's row. Its place depends on every persona's name and would move with each one
   added.
+- Later (2026-12-12): Grace's rerun on f3f13760 (GR44) passed the walk, the list and every save; one check failed, the
+  general profile's first three labels, because the pilot now opens with "What they are" (O193). The check follows
+  `general_body`'s order instead (engine 0bca141d): each label one of its seven, in order, with the three every
+  shipped persona has.
 
 ### 1285. A test looped over an element of a returned temporary: the plain runs passed, and both heap checks caught the read after free
 
@@ -18134,3 +18140,38 @@ en-gal src/layout.cpp
   container itself is extended and safe).
 - The heap step's line counts doctest's summary as well as heap messages, so it caught this as one failed case with
   no heap line: read `heap.log` in full, not only the step's end.
+
+### 1286. `@` in the chat box: the keys' choices the proposal left open, and a line that names one who no longer hears
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#conversation` · refs: O218; O97; proposal 0012 §3.5; NPC §5.7; WHY§1283
+
+- The list offers the names in hearing one of whose words starts with the letters typed after '@' (letters' case
+  aside; a hyphen joins a word), in the foot's order, five at most. Up and Down choose, round the list; Tab or Enter
+  completes the chosen name as "@Name ", the caret at the line's end; on a pad the D-pad chooses and A completes.
+  Esc puts the list away until the line changes; the next Esc closes the box. Without the list, Tab skips a page as
+  before.
+- Sent, a line that starts with a whole name in hearing goes to that NPC without the name (Submit's `to`, the
+  persona's id). The partner's name is a line as any other. A name alone sends nothing. A name ends at a space, the
+  line's end or one of `, : ; . ! ?`, and that one mark goes with the spaces after it ("@Old Tam, a word" sends "a
+  word" to Old Tam); a letter, digit or apostrophe goes on with the word, so "@Wren's hat" names no one and goes as typed.
+- A line that names one the box has shown (in its history or at its foot) who no longer hears stays in the input,
+  with "Name cannot hear you now." in the hints row until the line changes. A line whose '@' names no one the box
+  knows goes as typed, to the rules' pick: the box cannot tell a name it never showed from words.
+- The core checks again: one who left hearing between the press and the step gets the line back in the input, with
+  the same note (ChatBox's `returned`, by serial, taken once).
+- To another who hears, the line moves the box (retarget, NPC §5.7): after the page up, the partner's reply not yet
+  shown cancelled as any retarget's, the new conversation opens with the line as its first, and its box holds no
+  draft. If the new partner can no longer be spoken to by then, the line is kept as the old box's draft.
+- The log says whether a line was addressed (`to=named` or `to=pick`), never to whom.
+
+### 1287. The chat box's overlay cases build only in the Windows trees, so a Linux run of the overlay tests says nothing of them
+
+`2026-12-12` · METHOD · `#tests` `#chat` · refs: WHY§1286; WHY§1285
+
+- `test_chat.cpp` (with `test_overlay.cpp` and the fake GraceUI) joins `en_overlay_tests` only where `WIN32` is set:
+  the Linux program has 142 cases, the Windows one 201. Part 2b's three chat cases passed "on Linux" only because
+  they were not there; the MinGW tree then found one wrong expectation (two names offered for "@we" where the fixture
+  has one, Weylin).
+- So a new or changed chat case is run first in a Windows tree (`cmake --build build-win --target en_overlay_tests`,
+  then the program under Wine), before the full check, and a Linux pass of the overlay tests is never reported as the
+  chat cases passing.

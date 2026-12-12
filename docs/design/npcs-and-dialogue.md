@@ -1772,6 +1772,7 @@ leaves the box as it is, and GraceUI closes the keyboard whenever the holder end
 | 120 s without a player line (the timer pauses while `Held`) | End | `idle` |
 | Talk key on a different conversable persona | End after the current page, then open the new one | `retarget` |
 | *2026-11-21, O97:* the addressee decision picks another profiled NPC for the player's line (§5.1, §9.2) | End after the current page; the line opens a conversation with the pick at once, in the same box (`opened_by = Player`), as its first player line | `retarget` |
+| *2026-12-12, O218 (proposal 0012 §3.5; WHY§1286):* the player sends a line `@` addressed to another profiled NPC who hears | End after the current page; the line, without the name, opens a conversation with them at once, in the same box, as its first player line, and the box holds no draft. One who no longer hears is not spoken to: the line goes back to the input with "… cannot hear you now." | `retarget` |
 | A required group trips (`flags`, `ui`, `params`) | End at once, with the group's toast | `degraded` |
 | Core or overlay fault | End at once; input released | `fault` |
 
