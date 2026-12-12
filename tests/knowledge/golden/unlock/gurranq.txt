@@ -145,24 +145,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
-    Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
-    Deathroot.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s2 text lore.powers.death.deathroot#spread
     Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
-+ known topic fact s2 text lore.powers.death.sealed
-    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-+ known topic rumour s2 text lore.peoples.clergy.godskins
-    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -187,11 +180,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
-+ known topic rumour s3 text lore.places.depths.roots#prince
-    Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
-    prince.
-+ known topic rumour s2 text lore.powers.death.sealed#stolen
-    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 
 == gurranq @ after_morgott
 = as @ fresh
@@ -213,24 +201,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
-    Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
-    Deathroot.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s2 text lore.powers.death.deathroot#spread
     Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
-+ known topic fact s2 text lore.powers.death.sealed
-    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-+ known topic rumour s2 text lore.peoples.clergy.godskins
-    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -251,8 +232,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s2 text lore.powers.death.sealed#stolen
-    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 
 == gurranq @ after_radahn
 = as @ fresh
@@ -274,24 +253,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
-    Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
-    Deathroot.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s2 text lore.powers.death.deathroot#spread
     Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
-+ known topic fact s2 text lore.powers.death.sealed
-    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-+ known topic rumour s2 text lore.peoples.clergy.godskins
-    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -312,8 +284,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s2 text lore.powers.death.sealed#stolen
-    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 
 == gurranq @ after_rykard
 = as @ fresh
@@ -341,15 +311,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s2 text lore.powers.death.deathroot#spread
     Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
-+ known topic fact s2 text lore.powers.death.sealed
-    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-+ known topic rumour s2 text lore.peoples.clergy.godskins
-    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -368,8 +334,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s2 text lore.powers.death.sealed#stolen
-    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 
 == gurranq @ ashen
 = as @ fresh
@@ -391,17 +355,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
-    Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
-    Deathroot.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s2 text lore.powers.death.deathroot#spread
     Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
-+ known topic fact s2 text lore.powers.death.sealed
-    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
@@ -409,11 +368,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-+ known topic rumour s2 text lore.peoples.clergy.godskins
-    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
-+ known topic rumour s3 text lore.peoples.clergy.godskins#queen
-    The apostles of the black flame followed a queen of their own. A servant of Marika's beat her, and when Death was
-    sealed away the black flame lost its power to kill gods.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -438,11 +392,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
-+ known topic rumour s3 text lore.places.depths.roots#prince
-    Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
-    prince.
-+ known topic rumour s2 text lore.powers.death.sealed#stolen
-    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 
 == gurranq @ capital_reached
 = as @ fresh
@@ -470,15 +419,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s2 text lore.powers.death.deathroot#spread
     Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
-+ known topic fact s2 text lore.powers.death.sealed
-    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-+ known topic rumour s2 text lore.peoples.clergy.godskins
-    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -497,8 +442,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s2 text lore.powers.death.sealed#stolen
-    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 
 == gurranq @ erdtree_burned
 = as @ fresh
@@ -520,17 +463,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
-+ known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
-    Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
-    Deathroot.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s2 text lore.powers.death.deathroot#spread
     Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
-+ known topic fact s2 text lore.powers.death.sealed
-    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
@@ -538,11 +476,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-+ known topic rumour s2 text lore.peoples.clergy.godskins
-    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
-+ known topic rumour s3 text lore.peoples.clergy.godskins#queen
-    The apostles of the black flame followed a queen of their own. A servant of Marika's beat her, and when Death was
-    sealed away the black flame lost its power to kill gods.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -567,11 +500,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
-+ known topic rumour s3 text lore.places.depths.roots#prince
-    Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
-    prince.
-+ known topic rumour s2 text lore.powers.death.sealed#stolen
-    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 
 == gurranq @ lake_no_rune
 = as @ fresh

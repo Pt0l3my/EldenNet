@@ -1,0 +1,17 @@
+# Albus's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Lore's line, in our own words, read on
+# Lore's sheet P27-the-mid-game-six: what no library line holds and the first meeting turns on. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009).
+schema = 1
+npc    = "albus"
+drafted = "assisted"
+review  = "P27-the-mid-game-six"
+
+# ---- Block 3, his own road: each line opened by a stage of his persona's track ----
+
+# What has become of his village, as he tells it (level 1): from the base stage on (P27).
+[[segment]]
+id      = "village"
+block   = "self"
+when    = ["since('in_hiding')"]
+spoiler = 1
+text    = "Your village has been destroyed, and those of your people still in it have lost their wits."

@@ -4,13 +4,14 @@
 # so nothing resolves him in game until S1 captures his rows and S6 reads his block. Only what a stranger meets at the
 # first meeting is here: that he heralds the festival is true only while it is held, so it is his stage's to say
 # (WHY§982); the sorceress and what he holds against her, and the name of the one his general fought, wait for later
-# stages (level 3; Lore's note), and no field hints at them. "Castellan" is not our sources' word and is in no field. No
-# title: none is held in our notes (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim
-# (O193); his [belongs] table is Lore's, as tried on 2026-12-06.
+# stages (level 3; Lore's note), and no field hints at them. His own page gives him first as the castle's castellan; the
+# title is in no field, because it stops being true on his road (P27). No title: none is held in our notes (O196). What
+# he is and whom he serves, and his tags, are Lore's values, verbatim (O193); his [belongs] table is Lore's, as tried on
+# 2026-12-06.
 id = "jerren"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's sheet on the six (O194)
+review = "P27-the-mid-game-six"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Jerren"
 tags = { race = "human", faction = "redmanes" }  # O193
 register = "colloquial"
@@ -24,22 +25,22 @@ deflections = [
 ]
 subjects = ["war, and the arts of battle",
             "the Redmanes and their castle",
-            "the general they serve",
+            "the general of the Redmanes",
             "a soldier's long life"]
 stirs = ["talk of battle",
          "a warrior come to the castle",
          "word of the general"]
 
 [public]
-summary = "An old swordsman of the Redmanes at their castle in the rot country, loud and plain-spoken, who receives those who come there."
+summary = "An old swordsman of the Redmanes at their castle in the rot country, loud and plain-spoken, who speaks for the castle to whoever reaches it."
 appearance = "An old swordsman, weathered by long service."
 role = "an old swordsman of the Redmanes"
-what_they_are = "An old swordsman among the Redmanes of Redmane Castle, gruff and plain-spoken, who receives those who come to it."
+what_they_are = "An old swordsman among the Redmanes of Redmane Castle, gruff and plain-spoken, who speaks for the castle to whoever reaches it."
 
 [private]
 personality = "Hearty and plain-spoken. A veteran who says what he thinks, laughs hard and short, and respects anyone who can hold their own in a fight."
 honesty = "truthful: a soldier's blunt word"
-claims = "Says he is an old swordsman of the Redmanes, serving the general as he long has."
+claims = "Calls himself an old fighter past his use, and a witness."
 seeks = []
 ties = []
 allegiance = "Radahn, the general of the Redmanes"
@@ -55,7 +56,7 @@ tics = [ { text = "mark my words", max_per_conversation = 1 } ]
 # knowledge/npcs/jerren.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Hah! A visitor.", "Well met, warrior.", "Welcome to the castle, warrior."]
+greet  = ["Hah! A visitor.", "Well met, warrior.", "Got past the gate, did you?"]
 beckon = ["You there! A word.", "Warrior, over here.", "A moment, warrior."]
 
 [awareness]                         # MEM §12.2
@@ -69,14 +70,20 @@ kinds = ["soldier", "warrior", "hunter", "settled"]
 [[belongs.tie]]
 to = "lore.peoples.sorcerers.academy_folk"
 
+[[belongs.tie]]                     # what he heralded: his general's fate, his own fact once it holds (P27)
+to = "lore.figures.redmane.radahn#fate"
+
+[[belongs.tie]]                     # the festival he heralded, as fact (P27)
+to = "lore.places.caelid.redmane_castle#festival"
+
 [[stages]]
 id = "at_the_castle"
 when = "true"
 at = "caelid"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You keep to Redmane Castle in the rot country, an old swordsman of the general's, and receive those who come."
+road = "You keep to Redmane Castle in the rot country, an old swordsman of the general's, and speak for it to whoever gets in."
 where = "at Redmane Castle"
 mood = "gruff, hearty"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The old swordsman"
-journey = "He received the Tarnished in the red castle in the east, an old swordsman in its lord's service."
+journey = "He was met in the red castle in the east, an old warrior who called himself a witness."

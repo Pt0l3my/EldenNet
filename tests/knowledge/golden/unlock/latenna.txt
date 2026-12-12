@@ -7,6 +7,8 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == latenna @ fresh
+self - - s1 text wolf_taken
+    A Tarnished took your wolf from you, and you expect no better of the next one.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -189,6 +191,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == latenna @ after_mohg
 = as @ fresh
@@ -235,8 +244,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
@@ -263,6 +270,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -275,6 +284,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == latenna @ after_morgott
 = as @ fresh
@@ -321,8 +337,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
@@ -349,6 +363,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -358,6 +374,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == latenna @ after_radahn
 = as @ fresh
@@ -404,8 +427,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
@@ -432,6 +453,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -441,6 +464,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == latenna @ after_rykard
 = as @ fresh
@@ -487,8 +517,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
@@ -515,6 +543,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -524,6 +554,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == latenna @ ashen
 = as @ fresh
@@ -570,8 +607,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
@@ -600,6 +635,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -612,6 +649,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == latenna @ capital_reached
 = as @ fresh
@@ -658,8 +702,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
@@ -686,6 +728,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -695,6 +739,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == latenna @ erdtree_burned
 = as @ fresh
@@ -741,8 +792,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
@@ -771,6 +820,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -783,6 +834,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == latenna @ lake_no_rune
 = as @ fresh
@@ -872,8 +930,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
@@ -897,6 +953,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -906,3 +964,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.

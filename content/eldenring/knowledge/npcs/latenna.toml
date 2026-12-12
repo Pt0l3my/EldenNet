@@ -1,0 +1,17 @@
+# Latenna's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio. Lore's line, in our own words, read
+# on Lore's sheet P27-the-mid-game-six: what no library line holds and the first meeting turns on. The lore she holds is
+# derived from her persona's `[belongs]` (proposal 0009).
+schema = 1
+npc    = "latenna"
+drafted = "assisted"
+review  = "P27-the-mid-game-six"
+
+# ---- Block 3, her own road: each line opened by a stage of her persona's track ----
+
+# What was done to her (level 1), which the first meeting turns on: at the base stage only (P27).
+[[segment]]
+id      = "wolf_taken"
+block   = "self"
+when    = ["during('in_the_shack')"]
+spoiler = 1
+text    = "A Tarnished took your wolf from you, and you expect no better of the next one."

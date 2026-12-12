@@ -1,15 +1,16 @@
 # Albus, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/albus.md), never from the game's text. An old Albinauric hiding in the ruins of his village,
-# fearful and near the end of his strength. An unbound draft: the persona index gives him no NpcParam row yet, so nothing
-# resolves him in game until S1 captures his rows and S6 reads his block. Only what a stranger meets at the first
-# meeting is here: what he carries and asks, who ordered the killing and what the token opens wait for his one stage
-# (levels 2 and 3; Lore's note), and no field says how his end comes, which our notes leave unsettled. No title: none is
-# held in our notes (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193); his
-# [belongs] table is Lore's, as tried on 2026-12-06, his people from inside kept back behind `false` (P6's rule).
+# fearful and near the end of his strength. An unbound draft: the persona index gives him no NpcParam row yet, so
+# nothing resolves him in game until S1 captures his rows and S6 reads his block. Only what a stranger meets at the
+# first meeting is here: what he carries and asks, who ordered the killing and what the token opens wait for his one
+# stage (levels 2 and 3; Lore's note), and no field says how his end comes: his legs fail, as his kind's do (tracks.md
+# §29), and that is his stage's to say. No title: none is held in our notes (O196). What he is and whom he serves, and
+# his tags, are Lore's values, verbatim (O193); his [belongs] table is Lore's, as tried on 2026-12-06 and read again on
+# sheet P27, his people from inside.
 id = "albus"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's sheet on the six (O194)
+review = "P27-the-mid-game-six"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Albus"
 tags = { race = "albinauric" }      # O193: no faction
 register = "colloquial"
@@ -36,8 +37,8 @@ what_they_are = "An old Albinauric hiding in what is left of the Village of the 
 
 [private]
 personality = "Fearful and worn out. Starts at every sound, speaks haltingly, and trusts a stranger only because he must."
-honesty = "truthful: frightened, and slow to trust"
-claims = "Says he is an old man of the village, and begs a stranger to do him no harm."
+honesty = "guarded: denies everything until he is sure of a stranger, then tells the truth"
+claims = "Until he is sure of a stranger, denies having anything worth their while, and pleads to be let alone."
 seeks = []
 ties = []
 allegiance = "the Albinaurics, his own people"
@@ -53,8 +54,8 @@ tics = []
 # knowledge/npcs/albus.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Ah! Who goes there?", "Please, I mean no harm.", "Oh... a stranger."]
-beckon = ["Please, a moment.", "You there... please.", "Traveller... a word."]
+greet  = ["Mercy, I beg you.", "Please, I mean no harm.", "Oh... a stranger."]
+beckon = ["Please, a moment.", "You there... please.", "Traveller... a word."]   # he does not beckon: no stage cues these (P27)
 
 [awareness]                         # MEM §12.2
 home = ["liurnia"]
@@ -69,9 +70,9 @@ to = "lore.places.liurnia.albinauric_village"
 [[belongs.tie]]
 to = "lore.places.liurnia.albinauric_village#fate"
 
-[[belongs.tie]]                     # his people from inside: no `inside` texts yet, so kept back (P6's rule)
+[[belongs.tie]]                     # his people from inside (the entry has had inside texts since sheet I2; P27)
 to     = "lore.peoples.albinaurics.made_folk"
-when   = ["false"]
+when   = ["true"]
 inside = true
 
 [[stages]]

@@ -544,9 +544,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.powers.dragons.ancient#cult
     After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
     shape taught them as a priestess.
-+ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
-    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
-    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -783,9 +780,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.powers.dragons.ancient#cult
     After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
     shape taught them as a priestess.
-+ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
-    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
-    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -995,9 +989,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     its power.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
-    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
-    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1205,9 +1196,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     its power.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
-    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
-    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1501,9 +1489,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     shape taught them as a priestess.
 + known topic rumour s3 text lore.powers.dragons.ancient#lord
     It is said that before the Erdtree stood the Elden Lord was a dragon, the lord of the ancient dragons.
-+ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
-    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
-    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1730,9 +1715,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.powers.dragons.ancient#cult
     After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
     shape taught them as a priestess.
-+ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
-    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
-    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -2012,9 +1994,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.powers.dragons.ancient#cult
     After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
     shape taught them as a priestess.
-+ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
-    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
-    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.

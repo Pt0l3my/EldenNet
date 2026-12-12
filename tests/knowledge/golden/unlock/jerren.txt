@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == jerren @ fresh
+self - - s1 text before_festival
+    The castle's gate is shut and no festival is on. The castle keeps a festival of war for your general's last battle,
+    when the heavens are right for it; until then you send a Tarnished on their way.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

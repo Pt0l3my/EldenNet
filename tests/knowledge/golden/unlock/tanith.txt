@@ -108,12 +108,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
 + known topic fact s1 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 
@@ -124,19 +118,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
 + known topic fact s1 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-+ known topic fact s2 v0 lore.places.volcano_manor.house#lord
-    The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 
@@ -147,19 +133,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
 + known topic fact s1 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-+ known topic fact s2 v0 lore.places.volcano_manor.house#lord
-    The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 
@@ -170,12 +148,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
 + known topic fact s1 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 
@@ -186,19 +158,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
 + known topic fact s1 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-+ known topic fact s2 v1 lore.places.volcano_manor.house#lord
-    Rykard, the demigod who was lord of Volcano Manor, is dead.
 
 == tanith @ ashen
 = as @ fresh
@@ -207,19 +171,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
 + known topic fact s1 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-+ known topic fact s2 v1 lore.places.volcano_manor.house#lord
-    Rykard, the demigod who was lord of Volcano Manor, is dead.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 
@@ -230,12 +186,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
 + known topic fact s1 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
@@ -248,19 +198,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
 + known topic fact s1 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-+ known topic fact s2 v0 lore.places.volcano_manor.house#lord
-    The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 
@@ -274,11 +216,5 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
-    Manor.
-+ known topic fact s1 text lore.peoples.recusants.hunters_of_kin#letters
-    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
-    done.
 + known topic fact s1 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.

@@ -215,6 +215,24 @@ npc_params = []                           # an unbound draft, as shipped (S14.1.
 enabled = true
 
 [[persona]]
+id = "latenna"
+file = "personas/latenna.toml"
+npc_params = []                           # an unbound draft (sheet P27 gives her a knowledge file)
+enabled = true
+
+[[persona]]
+id = "albus"
+file = "personas/albus.toml"
+npc_params = []                           # an unbound draft (sheet P27 gives him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "jerren"
+file = "personas/jerren.toml"
+npc_params = []                           # an unbound draft (sheet P27 gives him a knowledge file)
+enabled = true
+
+[[persona]]
 id = "lantern_keeper"
 file = "personas/lantern_keeper.toml"
 npc_params = [ { param = 81100, form = "default", expect_name_id = 0, verified = true } ]

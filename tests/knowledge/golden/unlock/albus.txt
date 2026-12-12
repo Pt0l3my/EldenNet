@@ -7,6 +7,8 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == albus @ fresh
+self - - s1 text village
+    Your village has been destroyed, and those of your people still in it have lost their wits.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -75,6 +77,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == albus @ after_mohg
 = as @ fresh
@@ -82,6 +91,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic fact s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == albus @ after_morgott
 = as @ fresh
@@ -89,6 +105,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic fact s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == albus @ after_radahn
 = as @ fresh
@@ -96,6 +119,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic fact s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == albus @ after_rykard
 = as @ fresh
@@ -103,6 +133,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic fact s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == albus @ ashen
 = as @ fresh
@@ -112,6 +149,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == albus @ capital_reached
 = as @ fresh
@@ -119,6 +163,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic fact s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == albus @ erdtree_burned
 = as @ fresh
@@ -128,6 +179,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
 
 == albus @ lake_no_rune
 = as @ fresh
@@ -140,3 +198,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic fact s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk
+    You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
+    legs.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts none of your people as living rightly.
++ known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.

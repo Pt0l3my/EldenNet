@@ -56,18 +56,18 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 6);
-  // The two fixtures', between the thirty-five shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // The two fixtures', between the thirty-eight shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
   // pilot's, the Lantern-Keeper's, and Hyetta's, Thops', Rya's, Diallos', Boggart's, Gowry's, Millicent's, the jars'
-  // child's and the royal house's smith's since S14.1.c's third to eighth batches, and the voice's in the hunter's body
-  // since the tenth).
+  // child's and the royal house's smith's since S14.1.c's third to eighth batches, the voice's in the hunter's body
+  // since the tenth, and the archer's, the elder's and the old swordsman's since sheet P27).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
-  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d", "diallos",
-                                          "edgar", "enia", "fia", "gideon_ofnir", "gostoc", "gowry", "hewg", "hyetta",
-                                          "iji", "irina", "jar_bairn", "kale", "kenneth_haight", "lantern_keeper",
-                                          "melina", "millicent", "nepheli_loux", "patches", "ranni", "roderika", "rogier",
-                                          "rya", "sellen", "shabriri", "test_stake", "test_tollwarden", "thops", "varre",
-                                          "yura"});
+  CHECK(names == std::vector<std::string>{"albus", "alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d",
+                                          "diallos", "edgar", "enia", "fia", "gideon_ofnir", "gostoc", "gowry", "hewg",
+                                          "hyetta", "iji", "irina", "jar_bairn", "jerren", "kale", "kenneth_haight",
+                                          "lantern_keeper", "latenna", "melina", "millicent", "nepheli_loux", "patches",
+                                          "ranni", "roderika", "rogier", "rya", "sellen", "shabriri", "test_stake",
+                                          "test_tollwarden", "thops", "varre", "yura"});
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");

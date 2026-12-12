@@ -1,0 +1,17 @@
+# Jerren's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Lore's line, in our own words, read on
+# Lore's sheet P27-the-mid-game-six: what no library line holds and the first meeting turns on. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009).
+schema = 1
+npc    = "jerren"
+drafted = "assisted"
+review  = "P27-the-mid-game-six"
+
+# ---- Block 3, his own road: each line opened by a stage of his persona's track ----
+
+# Before the festival (level 1; tracks.md §29): at the base stage only (P27).
+[[segment]]
+id      = "before_festival"
+block   = "self"
+when    = ["during('at_the_castle')"]
+spoiler = 1
+text    = "The castle's gate is shut and no festival is on. The castle keeps a festival of war for your general's last battle, when the heavens are right for it; until then you send a Tarnished on their way."
