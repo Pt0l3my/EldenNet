@@ -2252,7 +2252,7 @@ def check_graceui_plain(r):
     version, _ = graceui_version(r)
     failures += check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main",
                                                      "graceui": version, "view": "ready"}),
-                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 3, "italic": 0, "fonts": 1}),
+                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 4, "italic": 0, "fonts": 1}),
                             ("ELDENNET", "faces", {"type": "plain", "plain_cap": 1, "files": 2,
                                                    "text": "NotoSans-Regular", "name": "NotoSans-SemiBold",
                                                    "tarnished": "NotoSans-Regular", "ui": "NotoSans-Regular"}),
@@ -2812,7 +2812,9 @@ TALK_REPORTS = "1440,1530,1680,1760,1800,1840,1880,1920,2460"
 # The glyphs are anti-aliased (GraceUI's EB Garamond at 15 px): the probes take a pixel within 72 of the ink in each
 # channel, which the fake game's ground (16, 40, 32) and the box's are far from.
 TALK_PAGE_PROBE = "144,362,816,432,232,226,208,72"
-TALK_BOX_PROBE = "288,443,672,524,232,226,208,72"
+# The box's input row (proposal 0012 §3.1: 0.46 W, attached to the bottom edge, 147 px tall at this scale; its input
+# from 106 to 127 px below its top): the typed line's ink, or the placeholder's muted words, which are within 72 too.
+TALK_BOX_PROBE = "262,499,698,521,232,226,208,72"
 TALK_SETTINGS = 'schema = 2\ndebug = { panel = false, record_sessions = false, log_level = "debug" }\n'
 TALK_RUNS = {}
 
@@ -2848,11 +2850,11 @@ def check_talk(r):
     failures = []
     version, _ = graceui_version(r)
     # GraceUI's own faces as EldenNet's: EB Garamond and Noto Sans and, where GraceUI's folder has it (0.2.36, D241),
-    # EB Garamond Italic for the Tarnished's lines.
+    # EB Garamond Italic for the Tarnished's lines; Noto Sans SemiBold for the box's names (proposal 0012 §3.2).
     italic = tuple(int(n) for n in version.split(".")) >= (0, 2, 36)
     # Plain text off (GraceUI's default): the serif's type (O134), its faces named in the log.
     failures += check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main", "graceui": version}),
-                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 3 if italic else 2,
+                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 4 if italic else 3,
                                                       "italic": int(italic), "talk": "bound", "chord": "asked",
                                                       "wake": 1}),
                             ("ELDENNET", "faces", {"type": "serif", "text": "EBGaramond-Regular",
@@ -2878,9 +2880,9 @@ def check_talk(r):
     # The line typed and sent, the talk key's own character never in it; the request to the model and its reply.
     failures += want(r, "ELDENNET", "chat", which="first", what="submit", chars=str(len(TALK_TYPED)))
     failures += want_grace(r, 1680, holder=2, probe=0)
-    # The typed line's ink in the box: more than the caret's alone (at 1530 the line is empty).
+    # The typed line in the box's input row, in place of the placeholder that stood there at 1530 (the line empty).
     before = next((e for e in r.events("FAKEGAME", "grace") if e.get("frame") == "1530"), {})
-    failures += want_grace(r, 1680, probe2=lambda v: int(v) > int(before.get("probe2", "0") or 0))
+    failures += want_grace(r, 1680, probe2=lambda v: int(v) > 0 and v != before.get("probe2"))
     failures += any_line(r, "ELDENNET", "commit", kind="player_said", chars=len(TALK_TYPED))
     need(counts.get("open_chats", 0) >= 1 and counts.get("scripted", 0) == 1,
          "the model server answered %s" % counts, failures)
