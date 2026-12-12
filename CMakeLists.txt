@@ -126,7 +126,10 @@ target_include_directories(en_third_party SYSTEM INTERFACE
 # setting for all: toml++'s internal reader interface has a virtual function only without exceptions, under the same
 # name either way, so two settings in one program are two different vtables the linker merges into one (it crashed
 # eldennet-engine's probe-exe, the first program to link en-gal and en-llm, in GCC's build).
-target_compile_definitions(en_third_party INTERFACE TOML_EXCEPTIONS=0)
+# Its floats written by std::to_chars, the shortest form that reads back the same (0.4495, not 0.44950000000000001 in
+# settings.toml's chat.x): toml++ 3.4.0 turns it off for every GCC and Clang by a note of 2020, but GCC 13's library,
+# MinGW's and the MSVC library clang-cl uses all have it.
+target_compile_definitions(en_third_party INTERFACE TOML_EXCEPTIONS=0 TOML_FLOAT_CHARCONV=1)
 
 if(MSVC)
   add_compile_options(/W4 /permissive- /utf-8)
