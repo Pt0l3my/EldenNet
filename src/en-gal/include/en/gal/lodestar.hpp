@@ -854,7 +854,28 @@ struct WorldClose {
   std::uint32_t at_hand = 0;     //   and with a distance below zero: the game's own for the character at hand
   std::uint32_t nearest_cm = 0;  // the least distance the near list gave for it (0xFFFFFFFF: none but at hand)
 };
+// One line of a talk as EldenNet's own reader read the game's talk record through the layout (the thirty-third
+// round; Engine's K155, K159): the record's line number with the speaker beside it, and which character that is
+// by the near list's numbers, where it was near.
+struct WorldLine {
+  std::uint32_t line = 0;      // the record's line number
+  std::uint64_t speaker = 0;   // the record's speaker's handle
+  std::uint32_t entity = 0;    // that character's entity id, where the near list held the handle (0: none)
+  std::uint32_t param = 0;     //   and its kind's number (0: the handle was in no near list while the line stood)
+  std::uint32_t looks = 0;     // frames that read this line with this speaker
+  std::uint32_t first_span = 0;  // the span of the first of them
+  std::uint32_t last_span = 0;   // the span of the last
+  std::uint32_t came = 0;      // times the pair came after another (a pair that came back counts again)
+  bool last_same = false;      // the record's last speaker was this speaker in every frame of it
+};
 struct WorldRead {
+  static constexpr std::size_t kLines = 96;  // rows of `lines`: the different pairs of line and speaker
+  // The game's talk record through the layout: frames that asked for it, that reached the record, and whose first
+  // copy the game refused; by span, the frames that reached it; the pairs, in the order they first came; and the
+  // frames whose pair found no row.
+  std::uint64_t talk_asked = 0, talk_way = 0, talk_failed = 0, talk_more = 0;
+  std::vector<std::uint32_t> talk_way_by;
+  std::vector<WorldLine> lines;
   static constexpr std::size_t kSpans = 16;  // before the first mark, then after each of fifteen
   static constexpr std::size_t kClose = 4;   // rows of `close_by` a span
   // By span, kClose rows each: the first different characters seen within three metres in it, one by one; and

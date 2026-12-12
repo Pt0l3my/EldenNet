@@ -96,6 +96,9 @@ constexpr std::size_t kFlagHopsDeeper = 4;      // objects one step more, from e
 constexpr std::size_t kFlagHopsDeeperAll = 32;  // and of those in all
 constexpr std::uint64_t kBackendEveryUs = 10'000'000;  // EldenNet's own reader on the flags: every ten seconds
 constexpr std::uint64_t kWorldEveryUs = 1'000'000;     // and on the world's leads: once a second
+// In the reader's plan (the thirty-third round) the world's frame comes ten times a second, so that a short line
+// of a talk is not missed between two of them.
+constexpr std::uint64_t kWorldTalkEveryUs = 100'000;
 // The survey's open candidates of the eighteenth round (a character's object; our own numbers, leads): two places
 // for the type, the block a character is in now and two places for the map it belongs to, and the dead bit with its
 // two rivals (the byte times 8, plus the bit).
@@ -213,6 +216,7 @@ constexpr std::uint32_t kTapeLastSpan = 15;
 // spot is its tenth. The body (15): four marks (by the body, its stand's end, by the living NPC, that stand's end).
 constexpr std::uint32_t kLinesMarks = 13, kLinesSpot = 10;
 constexpr std::uint32_t kBodyMarks = 4;
+constexpr std::uint32_t kReaderMarks = 8;
 // The span that begins with the stand where a spirit can be called: from it on, what stands behind the characters
 // manager's stretch (the list and the summoned) is read at every look, not in its turn.
 constexpr std::uint32_t kTapeHotSpan = 12;
@@ -733,7 +737,8 @@ class Body final : public en::gal::TaskBody {
           }
           flag_version_.store(snapshot_.flags->watch_version, std::memory_order_release);
         }
-      } else if (frame.qpc_now_us - world_at_us_ >= kWorldEveryUs) {
+      } else if (frame.qpc_now_us - world_at_us_ >=
+                 (world_talk_.load(std::memory_order_acquire) != 0 ? kWorldTalkEveryUs : kWorldEveryUs)) {
         // EldenNet's own reader on the world's leads (WHY§567 to §569): the game's state's slot, the main player
         // with its health and position, and the near list, through the build's layout, once a second.
         // In the survey's plan every other frame also reads the near list's characters' other fields, through the
@@ -742,6 +747,7 @@ class Body final : public en::gal::TaskBody {
         world_fields_now_ = world_fields_.load(std::memory_order_acquire) && !world_fields_now_;
         backend->set_summons(world_summons_.load(std::memory_order_acquire));
         backend->set_walk(world_walk_.load(std::memory_order_acquire));
+        backend->set_talk_static(world_talk_.load(std::memory_order_acquire));
         world_frame(backend->world_alone(gt, world_fields_now_));
 
       }
@@ -827,6 +833,10 @@ class Body final : public en::gal::TaskBody {
   // Whether the world reader's frames also read the list's characters' other fields (the survey's plan).
   void set_world_fields(bool on) noexcept { world_fields_.store(on, std::memory_order_release); }
   void set_world_close(bool on) noexcept { world_close_.store(on, std::memory_order_release); }
+  // The address of the talk's static, from the layout's own item (the thirty-third round; Engine's K159): with it
+  // the backend reads the game's talk record through the layout's rows, and the world's frame comes ten times a
+  // second. Nothing (0): the backend reads nothing of the talk.
+  void set_world_talk(std::uint64_t address) noexcept { world_talk_.store(address, std::memory_order_release); }
   // The summoned spirits' list through the layout: read only in the plan that asks for it.
   void set_world_summons(bool on) noexcept { world_summons_.store(on, std::memory_order_release); }
   // How many of the near list's elements the backend walks (the narrow tape's plan asks for all it may).
@@ -1042,6 +1052,44 @@ class Body final : public en::gal::TaskBody {
           if (!s.ones[i].head) now.handles[now.listed++] = s.ones[i].handle;
         }
         tape->summons(now);
+      }
+    }
+    // The game's talk record as the backend read it through the layout (the thirty-third round): each pair of line
+    // number and speaker has a row, in the order the pairs first came, and the speaker's own numbers come from
+    // the near list where it holds that handle.
+    if (a.talk.asked) {
+      ++w.talk_asked;
+      w.talk_failed += a.talk.failed ? 1 : 0;
+      if (a.talk.way && a.talk.speaker && a.talk.line) {
+        ++w.talk_way;
+        ++w.talk_way_by[span];
+        std::uint32_t at = 0xFFFF'FFFFu;
+        for (std::uint32_t i = 0; i < w.lines.size() && at == 0xFFFF'FFFFu; ++i) {
+          lodestar::WorldLine& l = w.lines[i];
+          if (l.looks == 0) {
+            l.line = *a.talk.line;
+            l.speaker = *a.talk.speaker;
+            l.first_span = static_cast<std::uint32_t>(span);
+            l.last_same = true;
+          }
+          if (l.line == *a.talk.line && l.speaker == *a.talk.speaker) at = i;
+        }
+        if (at == 0xFFFF'FFFFu) {
+          ++w.talk_more;
+        } else {
+          lodestar::WorldLine& l = w.lines[at];
+          ++l.looks;
+          l.last_span = static_cast<std::uint32_t>(span);
+          l.came += at != world_line_at_ ? 1 : 0;
+          if (!a.talk.last_speaker || *a.talk.last_speaker != l.speaker) l.last_same = false;
+          for (std::uint32_t i = 0; i < a.near_one_n; ++i) {
+            const auto& one = a.near_ones[i];
+            if (one.handle != l.speaker) continue;
+            if (one.entity != 0) l.entity = one.entity;
+            if (one.param != 0) l.param = one.param;
+          }
+        }
+        world_line_at_ = at;
       }
     }
     // The near characters' types, in a frame that read their fields: each value's sightings by span; and the ones
@@ -1315,6 +1363,12 @@ class Body final : public en::gal::TaskBody {
     std::copy(w.chr_on_screen_by.begin(), w.chr_on_screen_by.end(), world_shared_.chr_on_screen_by.begin());
     std::copy(w.close_by.begin(), w.close_by.end(), world_shared_.close_by.begin());
     std::copy(w.close_more_by.begin(), w.close_more_by.end(), world_shared_.close_more_by.begin());
+    world_shared_.talk_asked = w.talk_asked;
+    world_shared_.talk_way = w.talk_way;
+    world_shared_.talk_failed = w.talk_failed;
+    world_shared_.talk_more = w.talk_more;
+    std::copy(w.talk_way_by.begin(), w.talk_way_by.end(), world_shared_.talk_way_by.begin());
+    std::copy(w.lines.begin(), w.lines.end(), world_shared_.lines.begin());
     world_shared_.chr_block = w.chr_block;
     world_shared_.chr_block_self = w.chr_block_self;
     world_shared_.chr_type_main = w.chr_type_main;
@@ -1404,6 +1458,8 @@ class Body final : public en::gal::TaskBody {
     w.chr_on_screen_by.assign(lodestar::WorldRead::kSpans, 0);
     w.close_by.assign(lodestar::WorldRead::kSpans * lodestar::WorldRead::kClose, lodestar::WorldClose{});
     w.close_more_by.assign(lodestar::WorldRead::kSpans, 0);
+    w.talk_way_by.assign(lodestar::WorldRead::kSpans, 0);
+    w.lines.assign(lodestar::WorldRead::kLines, lodestar::WorldLine{});
     for (const auto by : {&lodestar::WorldRead::self_frames_by, &lodestar::WorldRead::self_dead_by,
                           &lodestar::WorldRead::self_block_changes_by, &lodestar::WorldRead::calls_by,
                           &lodestar::WorldRead::player_by, &lodestar::WorldRead::hp_zero_by,
@@ -1422,6 +1478,8 @@ class Body final : public en::gal::TaskBody {
   std::uint64_t world_at_us_ = 0;
   std::atomic<bool> world_fields_{false};
   std::atomic<bool> world_close_{false};  // the characters within three metres are told one by one
+  std::atomic<std::uint64_t> world_talk_{0};  // the talk's static, where the backend is to read the talk record
+  std::uint32_t world_line_at_ = 0xFFFF'FFFFu;  // the row of the pair the frame before read (none)
   std::atomic<bool> world_summons_{false};
   std::atomic<std::uint32_t> world_walk_{en::gal::kWalkEntries};
   std::atomic<bool> parked_{false}, parked_seen_{false};
@@ -2216,7 +2274,7 @@ class Round {
     if (narrow_plan()) {
       narrow_roots(o, player, root);
       o.first_span = 0;
-      o.last_span = body_plan() ? kBodyMarks : lines_plan() ? kLinesMarks : kTapeLastSpan;
+      o.last_span = body_plan() ? kBodyMarks : reader_plan() ? kReaderMarks : lines_plan() ? kLinesMarks : kTapeLastSpan;
       o.hold_us = kTapeHoldUs;
       o.every_us = kNarrowEveryUs;
       o.look_us = kNarrowLookUs;
@@ -2347,6 +2405,12 @@ class Round {
     const en::gal::ItemEntry* talk_item = lead("talk_world", 0x4000, 1, 512, false);
     // The thirty-second round's: the talk record behind one pointer of it, at every look, its fields named so that
     // neither rule takes a reading of them away.
+    // The thirty-third round's: the same static's address, from the layout's own item, for the backend's reading of
+    // the talk record through the layout's rows (Engine's K159).
+    if (reader_plan()) {
+      if (talk_item != nullptr) body_->set_world_talk(base + talk_item->rva);
+      log(Line("read").word("stage", "talk_static").flag("placed", talk_item != nullptr));
+    }
     if (lines_plan() && talk_item != nullptr) {
       o.roots.push_back({Tape::kBehind, talk_item->id, static_cast<std::uint32_t>(talk_item->rva), 0, kTalkRecordVia,
                          0x800, 0, 0, hot});
@@ -3039,8 +3103,15 @@ class Round {
         say(mark, by(taped.looks_by, mark - 1) != 0);
       }
       // The lines (plan 14): the talks' eight marks as the narrow tape's, then the spirits' three spans and the end.
+      // The reader (plan 16): each later mark ends a span, good when the tape took looks in it and, where the span
+      // was a talk's (the marks that end one are 3, 5 and 7), the backend reached the talk record through the layout.
+      for (std::uint32_t mark = 2; reader_plan() && mark <= kReaderMarks && m >= mark; ++mark) {
+        const bool talk = mark == 3 || mark == 5 || mark == 7;
+        say(mark, by(taped.looks_by, mark - 1) != 0 && (!talk || by(f.talk_way_by, mark - 1) != 0));
+      }
+      const bool tasks_short = body_plan() || reader_plan();
       const std::uint32_t spot = lines_plan() ? kLinesSpot : 12;
-      for (std::uint32_t mark = 2; !body_plan() && mark < spot; ++mark) {
+      for (std::uint32_t mark = 2; !tasks_short && mark < spot; ++mark) {
         if (m < mark + 1) break;
         if (narrow_plan()) {
           // The narrow tape (the thirtieth round) has no follow and no talk's watch: a span is good when the tape
@@ -3051,7 +3122,7 @@ class Round {
         const bool talk = ((kVoiceQuiet >> mark) & 1u) == 0;
         say(mark, talk ? by(follow.looks_by, mark) != 0 && by(told.looks_by, mark) != 0 : by(follow.quiet_by, mark) != 0);
       }
-      if (!body_plan()) {
+      if (!tasks_short) {
         if (m >= spot + 1) say(spot, by(summons.list_by, spot) != 0);
         if (m >= spot + 2) say(spot + 1, by(summons.list_by, spot + 1) != 0);
         if (m >= spot + 3) {
@@ -4060,6 +4131,7 @@ class Round {
         f.close_by.clear();
         f.close_more_by.clear();
       }
+      f.talk_way_by.resize(spans);
       for (const auto by : {&lodestar::WorldRead::self_frames_by, &lodestar::WorldRead::self_dead_by,
                             &lodestar::WorldRead::self_block_changes_by, &lodestar::WorldRead::calls_by,
                             &lodestar::WorldRead::player_by, &lodestar::WorldRead::hp_zero_by,
@@ -4515,7 +4587,10 @@ class Round {
   // The thirty-second round's two plans: the next tape with the talk record in it and its fields watched (14), and
   // the same reading over two short tasks by a body the game left (15; a run of its own, on another character).
   [[nodiscard]] bool body_plan() const noexcept { return plan_ == w::kPlanBody; }
-  [[nodiscard]] bool lines_plan() const noexcept { return plan_ == w::kPlanLines || body_plan(); }
+  // The thirty-third round's plan (16): plan 14's reading, with the talk record read by the backend through the
+  // layout beside it, over three talks.
+  [[nodiscard]] bool reader_plan() const noexcept { return plan_ == w::kPlanReader; }
+  [[nodiscard]] bool lines_plan() const noexcept { return plan_ == w::kPlanLines || body_plan() || reader_plan(); }
   [[nodiscard]] bool speaker_plan() const noexcept { return plan_ == w::kPlanSpeaker || lines_plan(); }
   [[nodiscard]] bool narrow_plan() const noexcept { return plan_ == w::kPlanNarrow || speaker_plan(); }
   [[nodiscard]] bool tape_plan() const noexcept { return plan_ == w::kPlanTape || narrow_plan(); }

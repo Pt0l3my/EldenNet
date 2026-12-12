@@ -969,6 +969,12 @@ constexpr auto kKeys = std::to_array<Key>({
     AO("close_by"), U("handle_word"), U("area_word"), U("entity_id"), U("kind_number"), U("close_looks"),
     U("dead_looks"), U("on_screen_looks"), U("at_hand_looks"), U("nearest_cm"), B("has_distance"),
     AU("close_more_by"),
+    // The thirty-third round: the game's talk record as EldenNet's own reader read it through the layout. Counts of
+    // frames, and each pair of line number and speaker in the order it first came, with the speaker's handle in two
+    // halves and, where the near list held that handle, its entity id and its kind's number.
+    U("talk_asked"), U("talk_way"), U("talk_failed"), U("talk_more"), AU("talk_way_by"),
+    AO("talk_lines"), U("line_number"), U("speaker_word"), U("speaker_area"), U("line_looks"), U("first_mark"),
+    U("last_mark"), U("came"), B("last_same"),
     // A character's other fields through the layout: counts only.
     U("fields_bound"), U("fields_frames"), U("chr_self"), U("chr_object"), U("chr_handle"), U("chr_param"),
     U("chr_kin"), U("chr_entity"), U("chr_dead"), U("chr_on_screen"), U("handles_shared"), U("objects_most"),
@@ -1087,7 +1093,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 33, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 34, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2098,6 +2104,30 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       }
       w.end_array();
       numbers(w, "close_more_by", f.close_more_by);
+    }
+    if (f.talk_asked != 0) {
+      w.number("talk_asked", f.talk_asked);
+      w.number("talk_way", f.talk_way);
+      w.number("talk_failed", f.talk_failed);
+      w.number("talk_more", f.talk_more);
+      numbers(w, "talk_way_by", f.talk_way_by);
+      w.begin_array("talk_lines");
+      for (const WorldLine& l : f.lines) {
+        if (l.looks == 0) continue;
+        w.begin_object();
+        w.number("line_number", l.line);
+        w.number("speaker_word", l.speaker & 0xFFFF'FFFFu);
+        w.number("speaker_area", l.speaker >> 32);
+        w.number("entity_id", l.entity);
+        w.number("kind_number", l.param);
+        w.number("line_looks", l.looks);
+        w.number("first_mark", l.first_span);
+        w.number("last_mark", l.last_span);
+        w.number("came", l.came);
+        w.boolean("last_same", l.last_same);
+        w.end_object();
+      }
+      w.end_array();
     }
     w.number("fields_bound", f.fields_bound);
     w.number("fields_frames", f.fields_frames);

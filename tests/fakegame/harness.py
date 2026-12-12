@@ -4906,7 +4906,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 33, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 34, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -5470,7 +5470,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 33,
+    need(d["report"] == "lodestar" and d["schema"] == 34,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -5597,7 +5597,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 33,
+    need(d["report"] == "lodestar" and d["schema"] == 34,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -5735,7 +5735,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 33,
+    need(d["report"] == "lodestar" and d["schema"] == 34,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -5869,7 +5869,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 33,
+    need(d["report"] == "lodestar" and d["schema"] == 34,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -6020,7 +6020,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 33,
+    need(d["report"] == "lodestar" and d["schema"] == 34,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -6159,7 +6159,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 33,
+    need(d["report"] == "lodestar" and d["schema"] == 34,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -6344,7 +6344,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 33,
+    need(d["report"] == "lodestar" and d["schema"] == 34,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -6511,7 +6511,7 @@ def check_read_sets(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 33,
+    need(d["report"] == "lodestar" and d["schema"] == 34,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
     # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
@@ -6677,7 +6677,7 @@ def check_read_talk(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 33,
+    need(d["report"] == "lodestar" and d["schema"] == 34,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     zero = [0] * 16
     # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
@@ -6895,7 +6895,7 @@ def check_read_voice(result, plan=10):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 33,
+    need(d["report"] == "lodestar" and d["schema"] == 34,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
               if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -7241,7 +7241,14 @@ READ_SHAPES = {
     13: {"tasks": 26, "marks": 15, "leads": 3, "spot": 12, "short": False},
     14: {"tasks": 22, "marks": 13, "leads": 4, "spot": 10, "short": False},
     15: {"tasks": 6, "marks": 4, "leads": 4, "spot": None, "short": True},
+    16: {"tasks": 13, "marks": 8, "leads": 4, "spot": None, "short": True, "talks": 3},
 }
+
+
+def shape_talks(plan):
+    """The talks a plan's case plays: four in a whole round, one in a short run, or what the shape says."""
+    shape = READ_SHAPES[plan]
+    return shape.get("talks", 1 if shape["short"] else 4)
 
 
 def check_read_narrow(result, plan=12):
@@ -7281,7 +7288,7 @@ def check_read_narrow(result, plan=12):
         d = json.load(f)
     with open(path, "rb") as f:
         data = f.read()
-    need(d["report"] == "lodestar" and d["schema"] == 33,
+    need(d["report"] == "lodestar" and d["schema"] == 34,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states",
                           "talk", "follow") if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -7384,8 +7391,8 @@ def check_read_narrow(result, plan=12):
                 ended = record[2]
         need(len(desk) == 1 and kinds == [0, 1, 2, 3, 4, 5, 6, 7] and len(hot) >= 10,
              "the tape's roots: the desk %s, kinds %s, %d read at every look" % (desk, kinds, len(hot)), failures)
-        need(child is not None and len(talk_at) == (1 if short else 4) and
-             len(partners) == (1 if short else 2) and partners <= entities,
+        need(child is not None and len(talk_at) == shape_talks(plan) and
+             len(partners) == min(shape_talks(plan), 2) and partners <= entities,
              "the talk's own object: target %s at %d places, who %s (near %d ids)" % (
                  child, len(talk_at), sorted(partners), len(entities)), failures)
         need(near_most >= 30 and distances >= near_most and flagged >= 1,
@@ -7468,7 +7475,7 @@ def check_read_speaker(result, plan=13):
     short = READ_SHAPES[plan]["short"]
     # The hand's changes: plan 13 has four talks and two prompts without a talk, with two characters in turn; plan
     # 14 the four talks alone; the body's run one talk. The first talk's prompt may come before the tape's first look.
-    changes = {13: (5, 6), 14: (3, 4), 15: (0, 1)}[plan]
+    changes = {13: (5, 6), 14: (3, 4), 15: (0, 1), 16: (2, 3)}[plan]
     events = result.events("ELDENNET", "read")
     folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
     report, path = os.path.join(folder, "lodestar-found.json"), os.path.join(folder, "lodestar-tape.bin")
@@ -7520,7 +7527,7 @@ def check_read_speaker(result, plan=13):
                 minus |= {n[1] for n in record[1] if n[4] < 0}
         need(len(hand) == 1 and len(slots) == 4 and len(hand_parts) == 32,
              "the hand's roots: %s, the near slots %s, the hand's parts %d" % (hand, slots, len(hand_parts)), failures)
-        need(len(at_hand) == (1 if short else 2) and at_hand == minus and minus <= seated,
+        need(len(at_hand) == min(shape_talks(plan), 2) and at_hand == minus and minus <= seated,
              "the character at hand stood at %d places; %d characters read a distance of -1, %d of them seated" % (
                  len(at_hand), len(minus), len(minus & seated)), failures)
     except tool.TapeError as e:
@@ -7576,7 +7583,7 @@ def check_read_lines(result, plan=14):
     which the pointer led nowhere; and the characters within three metres are told one by one by span."""
     failures = check_read_speaker(result, plan=plan)
     short = READ_SHAPES[plan]["short"]
-    talks = 1 if short else 4
+    talks = shape_talks(plan)
     folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
     report, path = os.path.join(folder, "lodestar-found.json"), os.path.join(folder, "lodestar-tape.bin")
     if not os.path.exists(report) or not os.path.exists(path):
@@ -7601,7 +7608,7 @@ def check_read_lines(result, plan=14):
              failures)
         # Who speaks: nobody (all ones), then a character, twice a talk; the record is first read during a talk.
         need(who.get("changed_looks") == 2 * talks - 1 and 0xFFFFFFFF in who.get("values_told", []) and
-             len(who.get("values_told", [])) == (2 if short else 3) and
+             len(who.get("values_told", [])) == 1 + min(talks, 2) and
              len(who.get("change_ms", [])) == who.get("changed_looks"),
              "who speaks: %s" % {k: who.get(k) for k in ("changed_looks", "values_seen", "change_ms")}, failures)
         # The line's number: up by one with each of a talk's two lines, and by nothing else.
@@ -7629,8 +7636,8 @@ def check_read_lines(result, plan=14):
     # The character at hand reads a distance of -1 in the fake game's list, as in the game's: it has a row in
     # every span of a talk, counted as at hand, with a handle that the tape's near list holds too.
     at_hand = [c for c in close or [] if c.get("at_hand_looks", 0) >= 1]
-    need(len({c.get("mark") for c in at_hand}) >= (2 if short else 8) and
-         len({(c.get("handle_word"), c.get("area_word")) for c in at_hand}) == (1 if short else 2) and
+    need(len({c.get("mark") for c in at_hand}) >= 2 * talks and
+         len({(c.get("handle_word"), c.get("area_word")) for c in at_hand}) == min(talks, 2) and
          all(c.get("entity_id") and c.get("kind_number") for c in at_hand),
          "the character at hand among them: %s" % [(c.get("mark"), c.get("at_hand_looks")) for c in at_hand],
          failures)
@@ -7700,6 +7707,74 @@ case("launcher-eldennet-read-body", LBASE + ["--no-steam-check", "--game", "{gam
      check=check_read_body,
      what="the body's run beside the thirty-second round: plan 14's reading over two stands of fifteen seconds, "
           "four marks, the tape and the watch as in the lines")
+
+
+def read_reader_gal(gal):
+    """The reader's gal/: the voice's, with the talk's static's object and the talk record behind it bound as the
+    game's layout binds them (leads), at the fake game's places."""
+    read_voice_gal(gal)
+    layout = os.path.join(gal, "layouts", "fakegame.toml")
+    with open(layout, "a") as f:
+        f.write('\n[class.talk_world]\ncopy_size = 0x48\nstatus = "lead"\n[class.talk_world.fields]\n'
+                'record = { off = 0x40, ty = "ptr", group = "ui" }\n'
+                '\n[class.talk_record]\ncopy_size = 0\nstatus = "lead"\n[class.talk_record.fields]\n'
+                'speaker = { off = 0x4C0, ty = "handle", far = true, group = "ui" }\n'
+                'last_speaker = { off = 0x4C8, ty = "handle", far = true, group = "ui" }\n'
+                'line = { off = 0x4D0, ty = "u32", far = true, group = "ui" }\n'
+                'fade = { off = 0x4E0, ty = "f32", far = true, group = "ui" }\n')
+
+
+def check_read_reader(result):
+    """The reader (--read-plan 16; the thirty-third read-only round): plan 14's reading over three talks, eight
+    marks, and beside it EldenNet's own reader reads the game's talk record through the layout: ten times a second,
+    each pair of line number and speaker told with the speaker's entity id and kind's number from the near list."""
+    failures = check_read_lines(result, plan=16)
+    failures += any_line(result, "ELDENNET", "read", stage="talk_static", placed=1)
+    report = os.path.join(result.paths["appdata"], "EldenNet", "probe", "lodestar-found.json")
+    if not os.path.exists(report):
+        return failures
+    with open(report) as f:
+        world = json.load(f).get("world") or {}
+    lines = world.get("talk_lines") or []
+    by = world.get("talk_way_by") or []
+    none = 0xFFFFFFFF
+    spoken = [l for l in lines if (l["speaker_word"], l["speaker_area"]) != (none, none)]
+    need(world.get("talk_asked", 0) >= 400 and world.get("talk_failed") == 0 and world.get("talk_more") == 0 and
+         0 < world.get("talk_way", 0) <= world["talk_asked"] and len(by) == 9 and sum(by) == world["talk_way"] and
+         all(by[k] >= 30 for k in (2, 4, 6)),
+         "the reader's frames: asked %s, with a way %s (by span %s), refused %s, without a row %s" % (
+             world.get("talk_asked"), world.get("talk_way"), by, world.get("talk_failed"), world.get("talk_more")),
+         failures)
+    # Three talks of two lines each: the numbers 7001 to 7006, each with a speaker the near list knew, the two
+    # characters in turn; a pair comes once; the last speaker is another while the first line of a later talk runs.
+    numbers = sorted({l["line_number"] for l in spoken})
+    kinds = [l["kind_number"] for l in sorted(spoken, key=lambda l: l["line_number"]) if l["line_number"] > 7000]
+    need(numbers[-6:] == list(range(7001, 7007)) and all(l["kind_number"] and l["line_looks"] >= 1 and
+                                                         l["first_mark"] <= l["last_mark"] <= 8 for l in spoken) and
+         len(set(kinds)) == 2 and all(l["came"] == 1 for l in spoken),
+         "the lines the reader read: %s" % [(l["line_number"], l["kind_number"], l["line_looks"], l["first_mark"],
+                                               l["came"]) for l in lines], failures)
+    print("    the reader: %s frames asked, %s with a way; %d pairs of line and speaker, %d with a speaker" % (
+        world.get("talk_asked"), world.get("talk_way"), len(lines), len(spoken)))
+    return failures
+
+
+case("launcher-eldennet-read-reader", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                               "--read", "--read-plan", "16", "--read-pace-s", "8"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
+          "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79", "--talk-lines",
+          "--talk-who", "0,1,0", "--talk-mutes", "3", "--voice", "--tape", "--tape-page", "--prompt",
+          "--talk-record",
+          "--retitle-at-s", "100", "--retitle-for-s", "100", "--close-window-at", "7200", frames=7320),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=400,
+     # The eight marks come at about 5.6, 21.8, 29.9, 46.1, 54.2, 70.4, 78.5 and 86.6 of the fake game's seconds of
+     # the world; three talks, each from some four seconds before its first mark to just after its second, the
+     # third without subtitles.
+     prepare=install_eldennet(None, probe=True, gal_change=read_reader_gal, then=lines_leads),
+     check=check_read_reader,
+     what="the thirty-third round: the reader: plan 14's reading over three talks, and EldenNet's own reader "
+          "reading the game's talk record through the layout's rows, the static's address from the layout's own "
+          "item: each pair of line number and speaker told with the speaker's entity id and kind's number")
 
 
 def report_in_the_way(paths):
