@@ -4196,8 +4196,13 @@ def check_graceui_editor(r):
     # Named NPCs: the shipped pilot's row, its general profile (first-meeting fields alone, SP1), its document at 0.
     rows = d.get("list", {}).get("rows", [])
     need(any(row.get("id") == "persona.kale" and row.get("name") for row in rows), "the list: %s" % rows, failures)
+    # The labels in general_body's order (characters.cpp), a field the profile lacks left out: none but these, in this
+    # order, and the three every shipped persona has. A field the pilot gains (its "What they are", O193) moves none.
     labels = [i.get("label") for i in d.get("general", {}).get("items", [])]
-    need(labels[:3] == ["Who they appear to be", "What they do", "What they like to talk about"],
+    order = ["Title", "What they are", "Who they appear to be", "What they do", "What they like to talk about",
+             "How they speak", "News"]
+    three = ["Who they appear to be", "What they do", "What they like to talk about"]
+    need(labels == [x for x in order if x in labels] and all(x in labels for x in three),
          "the general profile: %s" % labels, failures)
     doc0 = d.get("doc0", {})
     need(doc0.get("rev") == 0 and doc0.get("state", {}).get("word") == "Not written yet" and
