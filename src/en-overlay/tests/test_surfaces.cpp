@@ -1302,3 +1302,125 @@ TEST_CASE("surfaces: what the pointer can click in the box (proposal 0012 §3.8)
     CHECK(caret_index(f.text, px, accented, x) != 2);
   }
 }
+
+TEST_CASE("surfaces: the box's place (proposal 0012 §3.9): its edges, the centre line, fractions, and where it snaps") {
+  const BoxStyle home;
+  const BoxRect at_first = box_rect(kHd, home);
+  CHECK(at_first.width == 883);  // 0.46 of 1920, as before
+  CHECK(at_first.left == std::floor((1920 - 883) / 2.0f));
+  CHECK(at_first.top + at_first.height == 1080);
+  CHECK(box_panel(kHd, home).x == 0);  // the bottom anchor's offsets: none at first
+  CHECK(box_panel(kHd, home).y == 0);
+  CHECK(at_home(home));
+  // Attached to the top-left corner: flush there, at any size of screen; the offsets from the bottom anchor follow.
+  BoxStyle corner = home;
+  corner.attach_x = AttachX::Left;
+  corner.attach_y = AttachY::Top;
+  CHECK_FALSE(at_home(corner));
+  const BoxRect tl = box_rect(kHd, corner);
+  CHECK(tl.left == 0);
+  CHECK(tl.top == 0);
+  const GraceUiPanelDesc tl_panel = box_panel(kHd, corner);
+  CHECK(tl_panel.x == -std::floor((1920 - 883) / 2.0f));
+  CHECK(tl_panel.y == 1080 - tl.height);
+  const Display small{1280, 720, 720.0f / 1080.0f, 1.0f};
+  BoxStyle right = home;
+  right.attach_x = AttachX::Right;
+  const BoxRect br = box_rect(small, right);
+  CHECK(br.left + br.width == 1280);
+  CHECK(br.top + br.height == 720);
+  // Free: by its centre's fractions, kept inside the screen.
+  BoxStyle free = home;
+  free.attach_x = AttachX::Free;
+  free.attach_y = AttachY::Free;
+  free.x = 0.25f;
+  free.y = 0.3f;
+  const BoxRect fr = box_rect(kHd, free);
+  CHECK(fr.left + fr.width * 0.5f == doctest::Approx(480).epsilon(0.002));
+  CHECK(fr.top + fr.height * 0.5f == doctest::Approx(324).epsilon(0.002));
+  free.x = 0.0f;
+  CHECK(box_rect(kHd, free).left == 0);
+  // Left by the player: an edge within 16 px of the screen's attached and flush, the centre within 16 px of the
+  // centre line centred, anything else free; never past an edge.
+  BoxRect moved = at_first;
+  moved.left = 10;
+  moved.top = 300;
+  const BoxStyle near_left = place_of(kHd, home, moved);
+  CHECK(near_left.attach_x == AttachX::Left);
+  CHECK(near_left.attach_y == AttachY::Free);
+  CHECK(box_rect(kHd, near_left).left == 0);
+  CHECK(box_rect(kHd, near_left).top == doctest::Approx(300).epsilon(0.005));
+  moved.left = at_first.left + 12;
+  moved.top = at_first.top - 10;
+  const BoxStyle near_home = place_of(kHd, home, moved);
+  CHECK(near_home.attach_x == AttachX::Centre);
+  CHECK(near_home.attach_y == AttachY::Bottom);
+  CHECK(at_home(near_home));
+  moved.left = 700;
+  CHECK(place_of(kHd, home, moved).attach_x == AttachX::Free);
+  moved.left = -50;
+  moved.top = 2000;
+  const BoxStyle past = place_of(kHd, home, moved);
+  CHECK(past.attach_x == AttachX::Left);
+  CHECK(past.attach_y == AttachY::Bottom);
+  CHECK(at_home(homed(past)));
+  // The rows whose height is nearest, within their range.
+  CHECK(rows_for(kHd, box_height(9), TextSize::Medium) == 9);
+  CHECK(rows_for(kHd, box_height(9) + 10.0f, TextSize::Medium) == 9);
+  CHECK(rows_for(kHd, 0, TextSize::Medium) == 2);
+  CHECK(rows_for(kHd, 1e5f, TextSize::Medium) == 16);
+  // The lower third: a box in the top-left corner leaves it where it is; at home it goes above the box.
+  const GraceUiPanelDesc page = page_panel(kHd);
+  CHECK(page_clear_of(kHd, page, tl_panel).y == page.y);
+  CHECK(page_clear_of(kHd, page, box_panel(kHd, home)).y > page.y);
+  // Reset's word at the input row's right end, only while the box is away from home.
+  proto::ChatBox box;
+  box.view = proto::BoxView::Open;
+  box.partner = "A";
+  box.heard_by = {"A"};
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  float scroll = 0;
+  HistoryView view;
+  for (const bool away : {false, true}) {
+    const BoxStyle st = away ? corner : home;
+    const GraceUiPanelDesc panel = box_panel(kHd, st);
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    HitMap hits;
+    (void)paint_box(p, f, kHd, st, box, EditView{}, nullptr, 0, scroll, view, Addressing{}, &hits);
+    CHECK(hits.find(HitKind::Reset).has_value() == away);
+    const std::optional<Hit> input = hits.find(HitKind::Input);
+    REQUIRE(input);
+    CHECK(hits.row_x1 == panel.width - 10.0f);  // the pointer starts at the gear's place, Reset or not
+    if (away) {
+      // A 32 px button, the gear's place after it, the input ending before it.
+      const Hit reset = *hits.find(HitKind::Reset);
+      CHECK(reset.x1 - reset.x0 == 32.0f);
+      CHECK(reset.y1 - reset.y0 == 32.0f);
+      CHECK(reset.x1 == hits.row_x1 - 32.0f - kBoxButtonGapPx);
+      CHECK(input->x1 == reset.x0 - kBoxButtonGapPx);
+      CHECK(reset.y0 >= input->y0);
+      CHECK(reset.y1 <= input->y1);
+    } else {
+      CHECK(input->x1 == hits.row_x1);
+    }
+  }
+  // The corners' marks while the pointer is over the box: eight bars more, the one under it in the hover gold.
+  const GraceUiPanelDesc panel = box_panel(kHd, home);
+  const auto quads = [&](const BoxHover& hover) {
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    (void)paint_box(p, f, kHd, home, box, EditView{}, nullptr, 0, scroll, view, Addressing{}, nullptr, hover);
+    std::size_t gold = 0;
+    for (const GraceUiDrawVert& v : p.vertices()) gold += v.colour == kHoverGold ? 1 : 0;
+    return std::pair{p.vertices().size(), gold};
+  };
+  const auto [plain, plain_gold] = quads(BoxHover{});
+  const auto [over, over_gold] = quads(BoxHover{true, std::nullopt});
+  const auto [at_corner, corner_gold] = quads(BoxHover{true, std::uint8_t{3}});
+  CHECK(over == plain + 8 * 4);
+  CHECK(at_corner == over);
+  CHECK(over_gold == plain_gold);
+  CHECK(corner_gold == plain_gold + 2 * 4);
+}

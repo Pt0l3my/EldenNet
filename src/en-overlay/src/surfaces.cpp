@@ -97,6 +97,10 @@ BoxStyle clamped(BoxStyle s) noexcept {
   s.rows = std::clamp(s.rows, kBoxRowsRange.lo, kBoxRowsRange.hi);
   s.opacity_pct = std::clamp(s.opacity_pct, kBoxOpacityPct.lo, kBoxOpacityPct.hi);
   if (s.text != TextSize::Small && s.text != TextSize::Large) s.text = TextSize::Medium;
+  s.x = std::isfinite(s.x) ? std::clamp(s.x, 0.0f, 1.0f) : 0.5f;
+  s.y = std::isfinite(s.y) ? std::clamp(s.y, 0.0f, 1.0f) : 0.5f;
+  if (s.attach_x > AttachX::Right) s.attach_x = AttachX::Centre;
+  if (s.attach_y > AttachY::Bottom) s.attach_y = AttachY::Bottom;
   return s;
 }
 
@@ -113,13 +117,100 @@ GraceUiPanelDesc box_panel(const Display& d, const BoxStyle& style) noexcept {
   const float least = std::min(kBoxMinWidthPx * d.content_scale, d.width);
   p.width = std::max(1.0f, std::floor(std::max(std::min(share, 0.70f * d.width), least)));
   p.height = std::max(1.0f, std::ceil(box_height(st.rows, text_scale(st.text)) * d.content_scale));
-  p.x = 0;
-  p.y = 0;
+  // §3.9: its place as the bottom anchor's offsets, rightwards from centred and upwards from the bottom edge (0, 0 at
+  // first).
+  const BoxRect r = box_rect(d, st);
+  p.x = r.left - std::floor((d.width - p.width) * 0.5f);
+  p.y = std::max(0.0f, d.height - p.height - r.top);
   return p;
 }
 
+BoxRect box_rect(const Display& d, const BoxStyle& style) noexcept {
+  const BoxStyle st = clamped(style);
+  BoxRect r;
+  const float share = static_cast<float>(st.width_pct) / 100.0f * d.width;
+  const float least = std::min(kBoxMinWidthPx * d.content_scale, d.width);
+  r.width = std::max(1.0f, std::floor(std::max(std::min(share, 0.70f * d.width), least)));
+  r.height = std::max(1.0f, std::ceil(box_height(st.rows, text_scale(st.text)) * d.content_scale));
+  const float room_x = std::max(0.0f, d.width - r.width);
+  const float room_y = std::max(0.0f, d.height - r.height);
+  switch (st.attach_x) {
+    case AttachX::Left: r.left = 0; break;
+    case AttachX::Right: r.left = room_x; break;
+    case AttachX::Centre: r.left = std::floor(room_x * 0.5f); break;
+    case AttachX::Free: r.left = std::clamp(std::round(st.x * d.width - r.width * 0.5f), 0.0f, room_x); break;
+  }
+  switch (st.attach_y) {
+    case AttachY::Top: r.top = 0; break;
+    case AttachY::Bottom: r.top = room_y; break;
+    case AttachY::Free: r.top = std::clamp(std::round(st.y * d.height - r.height * 0.5f), 0.0f, room_y); break;
+  }
+  return r;
+}
+
+BoxStyle place_of(const Display& d, BoxStyle style, BoxRect r) noexcept {
+  const float snap = kSnapPx * d.content_scale;
+  const float room_x = std::max(0.0f, d.width - r.width);
+  const float room_y = std::max(0.0f, d.height - r.height);
+  r.left = std::clamp(r.left, 0.0f, room_x);
+  r.top = std::clamp(r.top, 0.0f, room_y);
+  if (r.left <= snap) {
+    style.attach_x = AttachX::Left;
+  } else if (room_x - r.left <= snap) {
+    style.attach_x = AttachX::Right;
+  } else if (std::abs(r.left + r.width * 0.5f - d.width * 0.5f) <= snap) {
+    style.attach_x = AttachX::Centre;
+  } else {
+    style.attach_x = AttachX::Free;
+  }
+  if (r.top <= snap) {
+    style.attach_y = AttachY::Top;
+  } else if (room_y - r.top <= snap) {
+    style.attach_y = AttachY::Bottom;
+  } else {
+    style.attach_y = AttachY::Free;
+  }
+  style.x = d.width > 0 ? std::clamp((r.left + r.width * 0.5f) / d.width, 0.0f, 1.0f) : 0.5f;
+  style.y = d.height > 0 ? std::clamp((r.top + r.height * 0.5f) / d.height, 0.0f, 1.0f) : 0.5f;
+  return style;
+}
+
+std::uint32_t rows_for(const Display& d, float height, TextSize t) noexcept {
+  std::uint32_t best = kBoxRowsRange.lo;
+  float best_d = -1.0f;
+  for (std::uint32_t n = kBoxRowsRange.lo; n <= kBoxRowsRange.hi; ++n) {
+    const float diff = std::abs(box_height(n, text_scale(t)) * d.content_scale - height);
+    if (best_d < 0 || diff < best_d) {
+      best_d = diff;
+      best = n;
+    }
+  }
+  return best;
+}
+
+BoxStyle homed(BoxStyle style) noexcept {
+  const BoxStyle home;
+  style.width_pct = home.width_pct;
+  style.rows = home.rows;
+  style.x = home.x;
+  style.y = home.y;
+  style.attach_x = home.attach_x;
+  style.attach_y = home.attach_y;
+  return style;
+}
+
+bool at_home(const BoxStyle& style) noexcept {
+  const BoxStyle st = clamped(style);
+  return st.width_pct == BoxStyle{}.width_pct && st.rows == BoxStyle{}.rows && st.attach_x == AttachX::Centre &&
+         st.attach_y == AttachY::Bottom;
+}
+
 GraceUiPanelDesc page_clear_of(const Display& d, GraceUiPanelDesc page, const GraceUiPanelDesc& box) noexcept {
-  if (page.anchor != GRACEUI_ANCHOR_BOTTOM || box.anchor != GRACEUI_ANCHOR_BOTTOM || page.x != box.x) return page;
+  if (page.anchor != GRACEUI_ANCHOR_BOTTOM || box.anchor != GRACEUI_ANCHOR_BOTTOM) return page;
+  // Across: each centred, then moved by its offset (§3.9); apart, the page stays where it is.
+  const float page_left = std::floor((d.width - page.width) * 0.5f) + page.x;
+  const float box_left = std::floor((d.width - box.width) * 0.5f) + box.x;
+  if (page_left >= box_left + box.width || page_left + page.width <= box_left) return page;
   if (page.y >= box.y + box.height || page.y + page.height <= box.y) return page;  // clear of it already
   const float gap = std::round(16.0f * d.content_scale);
   if (box.y + box.height + gap + page.height <= d.height) {
@@ -735,7 +826,7 @@ std::size_t caret_index(const Face& face, float px, std::string_view text, float
 
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
-                HistoryView& view, const Addressing& addressing, HitMap* hits) {
+                HistoryView& view, const Addressing& addressing, HitMap* hits, const BoxHover& hover) {
   HitMap none;
   HitMap& hit = hits != nullptr ? *hits : none;
   hit.clear();
@@ -971,7 +1062,36 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   p.rect(fx0, fy0, fx1, fy0 + hair, kBoxRule);
   const float px = kInputPx * u;
   const float inner = 6.0f * s;
-  const float room_x = std::max(1.0f, fx1 - fx0 - 2 * inner);
+  // The input row's buttons (§3.3), each 32 px with a 1 px gold edge at its right end: the gear's place at the end
+  // (part 3c), and §3.9's Reset before it while the box is away from its first place or size: a frame with a bar at
+  // its foot and an arrow down to it. The text's room ends before the first.
+  hit.row_x1 = fx1;
+  float text_x1 = fx1;
+  if (input && !at_home(st)) {
+    const float bw = std::round(kBoxButtonPx * u);
+    const float gap_b = std::round(kBoxButtonGapPx * s);
+    const float bx1 = fx1 - bw - gap_b;
+    const float bx0 = bx1 - bw;
+    const float by0 = std::round(fy0 + (fy1 - fy0 - bw) * 0.5f);
+    const float by1 = by0 + bw;
+    p.edge(bx0, by0, bx1, by1, hair, kNameGold);
+    // The mark, 16 units on a side: the frame, the bar at its foot, the arrow's stem and its head in three steps.
+    const float q = std::max(1.0f, std::round(u));
+    const float mx = std::round((bx0 + bx1) * 0.5f - 8.0f * q);
+    const float my = std::round((by0 + by1) * 0.5f - 8.0f * q);
+    const auto at = [&](float a0, float b0, float a1, float b1) {
+      p.rect(mx + a0 * q, my + b0 * q, mx + a1 * q, my + b1 * q, kNameGold);
+    };
+    p.edge(mx, my, mx + 16.0f * q, my + 16.0f * q, q, kNameGold);
+    at(3, 11, 13, 13);
+    at(7, 3, 9, 7);
+    at(5, 7, 11, 8);
+    at(6, 8, 10, 9);
+    at(7, 9, 9, 10);
+    hit.add(HitKind::Reset, 0, bx0, by0, bx1, by1);
+    text_x1 = bx0 - gap_b;
+  }
+  const float room_x = std::max(1.0f, text_x1 - fx0 - 2 * inner);
   const std::size_t cursor = std::min(edit.cursor, edit.text.size());
   // The caret stands a pixel clear of the glyph before it (the preview shots showed it touching the last letter).
   const float gap = cursor > 0 ? hair : 0.0f;
@@ -982,10 +1102,10 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   scroll = std::clamp(scroll, 0.0f, std::max(0.0f, total_w - room_x + 2.0f * s));
   const float tx = fx0 + inner - scroll;
   const float ty = fy0 + (fy1 - fy0 - lh(px)) * 0.5f;
-  hit.add(HitKind::Input, 0, fx0, fy0, fx1, fy1);
+  hit.add(HitKind::Input, 0, fx0, fy0, text_x1, fy1);
   hit.text_x = tx;
   hit.text_px = px;
-  p.clip(fx0 + 1.0f, fy0, fx1 - 1.0f, fy1);
+  p.clip(fx0 + 1.0f, fy0, text_x1 - 1.0f, fy1);
   const std::size_t a = std::min({edit.select_start, edit.select_end, edit.text.size()});
   const std::size_t b = std::min(std::max(edit.select_start, edit.select_end), edit.text.size());
   if (b > a) {
@@ -1070,6 +1190,23 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
       const float nx = x;
       x = p.text(face, fpx, x, y, n, kNameGold);
       hit.add(HitKind::Foot, i, nx, names_top, x, names_top + kNamesRowPx * u);
+    }
+  }
+  // §3.9: the corners' marks while the pointer is over the open box, inside the gold edge.
+  if (input && hover.over) {
+    const float in = std::round(2.0f * s);
+    const float arm = std::round(kCornerMarkPx * s);
+    const float t = std::max(1.0f, std::round(2.0f * s));
+    for (std::uint8_t c = 0; c < 4; ++c) {
+      const bool r = (c & 1u) != 0;
+      const bool b = (c & 2u) != 0;
+      const std::uint32_t colour = hover.corner == c ? kHoverGold : faded(kNameGold, 0.55f);
+      const float ax0 = r ? w - in - arm : in;
+      const float ay0 = b ? h - in - t : in;
+      p.rect(ax0, ay0, ax0 + arm, ay0 + t, colour);
+      const float vx0 = r ? w - in - t : in;
+      const float vy0 = b ? h - in - arm : in;
+      p.rect(vx0, vy0, vx0 + t, vy0 + arm, colour);
     }
   }
   return Caret{cx, ty, lh(px)};

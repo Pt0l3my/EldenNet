@@ -154,7 +154,8 @@ void read_journey(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
-// chat (proposal 0012 §3.6): the chat box's width, rows, text size, ground and times, within their bounds.
+// chat (proposal 0012 §3.6, §3.9): the chat box's width, rows, text size, ground and times, within their bounds, and
+// where the player left it.
 void read_chat(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string key(k.str());
@@ -169,6 +170,14 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
       if (const auto n = r.count(v, where, kChatOpacity)) s.chat.opacity = *n;
     } else if (key == "times") {
       if (const auto b = r.boolean(v, where)) s.chat.times = *b;
+    } else if (key == "x") {
+      if (const auto n = r.number(v, where, kChatFraction)) s.chat.x = *n;
+    } else if (key == "y") {
+      if (const auto n = r.number(v, where, kChatFraction)) s.chat.y = *n;
+    } else if (key == "attach_x") {
+      if (const auto w = r.word(v, where, kChatAttachX)) s.chat.attach_x = static_cast<std::uint8_t>(*w);
+    } else if (key == "attach_y") {
+      if (const auto w = r.word(v, where, kChatAttachY)) s.chat.attach_y = static_cast<std::uint8_t>(*w);
     } else {
       r.problem(where, "is not a key of settings.toml");
     }

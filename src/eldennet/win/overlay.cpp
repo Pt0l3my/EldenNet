@@ -206,6 +206,10 @@ en::overlay::surfaces::BoxStyle box_style(const en::shell::ChatBoxSettings& c) n
   b.text = static_cast<en::overlay::surfaces::TextSize>(c.text_size);
   b.opacity_pct = c.opacity;
   b.times = c.times;
+  b.x = c.x;  // where the player left it (§3.9)
+  b.y = c.y;
+  b.attach_x = static_cast<en::overlay::surfaces::AttachX>(c.attach_x);
+  b.attach_y = static_cast<en::overlay::surfaces::AttachY>(c.attach_y);
   return en::overlay::surfaces::clamped(b);
 }
 
@@ -426,6 +430,64 @@ bool chat_edit(en::shell::ChatBoxSettings& c, const en::shell::SettingsEdit& e) 
   return false;
 }
 
+// Proposal 0012 §3.9: the chat box's place, kept as the pages' settings are (D14: written once they have been quiet
+// for 300 ms): where the player left it, or its first place for Reset place and size. Its width and rows go to the page
+// too; the box takes all of it back through style() at the next tick.
+void keep_place(SpaceState& st, std::uint64_t now) {
+  const en::shell::ChatBoxSettings& c = st.chat;
+  const auto number = [&](const char* key, double v) {
+    en::shell::SettingsEdit e;
+    e.key = key;
+    e.is_number = true;
+    e.number = v;
+    st.edits[key] = std::move(e);
+  };
+  const auto word = [&](const char* key, std::string_view v) {
+    en::shell::SettingsEdit e;
+    e.key = key;
+    e.is_text = true;
+    e.text = std::string(v);
+    st.edits[key] = std::move(e);
+  };
+  number("chat.x", std::round(static_cast<double>(c.x) * 10000.0) / 10000.0);
+  number("chat.y", std::round(static_cast<double>(c.y) * 10000.0) / 10000.0);
+  word("chat.attach_x", en::shell::kChatAttachX[c.attach_x % en::shell::kChatAttachX.size()]);
+  word("chat.attach_y", en::shell::kChatAttachY[c.attach_y % en::shell::kChatAttachY.size()]);
+  st.changed_ms = now;
+  st.unwritten = true;
+}
+
+void placed(SpaceState& st, const en::overlay::surfaces::BoxStyle& b, std::uint64_t now) {
+  en::shell::ChatBoxSettings& c = st.chat;
+  c.width = b.width_pct;
+  c.rows = b.rows;
+  c.x = b.x;
+  c.y = b.y;
+  c.attach_x = static_cast<std::uint8_t>(b.attach_x);
+  c.attach_y = static_cast<std::uint8_t>(b.attach_y);
+  st.space.set_value("chat.width", c.width);
+  st.space.set_value("chat.rows", c.rows);
+  for (const char* key : {"chat.width", "chat.rows"}) {
+    en::shell::SettingsEdit e;
+    e.key = key;
+    e.is_number = true;
+    e.number = key[5] == 'w' ? c.width : c.rows;
+    st.edits[key] = std::move(e);
+  }
+  keep_place(st, now);
+  log(Line("setting").word("key", "chat.place").word("effect", "now"));
+}
+
+// The session's edits to settings.toml, once they have been quiet for 300 ms (D14).
+void flush_settings(SpaceState& st, std::uint64_t now) {
+  if (st.unwritten && now - st.changed_ms >= 300) {
+    std::vector<en::shell::SettingsEdit> all;
+    for (const auto& [key, e] : st.edits) all.push_back(e);
+    post_settings_write(std::move(all));
+    st.unwritten = false;
+  }
+}
+
 void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
   for (en::overlay::Space::Change& c : st.space.take_changes()) {
     if (c.key == "ai.preset" || c.key.rfind("slots.", 0) == 0) {
@@ -467,6 +529,17 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
         if (e.text == kLevels[i]) set_log_level(static_cast<LogLevel>(i));
       }
     }
+    // Reset place and size (§3.9): the box's place back to its first, beside its width and rows.
+    if (c.key == en::overlay::kChatPlace) {
+      const en::shell::ChatBoxSettings home;
+      st.chat.x = home.x;
+      st.chat.y = home.y;
+      st.chat.attach_x = home.attach_x;
+      st.chat.attach_y = home.attach_y;
+      keep_place(st, now);
+      log(Line("setting").word("key", c.key).word("effect", "now"));
+      continue;
+    }
     // The chat box's settings (proposal 0012 §3.6): the surfaces take them at the next tick, the box open or not. The
     // space checked each against its description; anything else is neither applied nor written.
     if (c.key.rfind("chat.", 0) == 0) {
@@ -495,12 +568,7 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
     st.changed_ms = now;
     st.unwritten = true;
   }
-  if (st.unwritten && now - st.changed_ms >= 300) {
-    std::vector<en::shell::SettingsEdit> all;
-    for (const auto& [key, e] : st.edits) all.push_back(e);
-    post_settings_write(std::move(all));
-    st.unwritten = false;
-  }
+  flush_settings(st, now);
 }
 
 // GraceUI's own font files, from the folder of the graceui.dll that answers EldenNet (Game\GraceUI\fonts\): the
@@ -737,6 +805,12 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       log_ui(e);
       ui.push_back(std::move(e));
     }
+    // Where the player left the chat box (§3.9), kept as the pages' settings are, and settings.toml written once
+    // quiet, with the pages or without them.
+    if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && space != nullptr) {
+      if (const auto b = sf->take_placed()) placed(*space, *b, now);
+    }
+    if (space != nullptr) flush_settings(*space, now);
     if (pages) {
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {
         Line l("page");

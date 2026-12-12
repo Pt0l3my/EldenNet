@@ -49,6 +49,13 @@ struct ChatBoxSettings {
   std::uint8_t text_size = 1;  // chat.text_size: 0 small, 1 medium, 2 large
   std::uint32_t opacity = 80;  // chat.opacity: per cent, the ground's
   bool times = true;           // chat.times: each line's time
+  // Where the player left the box (proposal 0012 §3.9): its centre's fractions of the screen, used on a free axis, and
+  // the edge or centre line it is attached to on each axis (kChatAttachX's and kChatAttachY's indices, BoxStyle's
+  // AttachX and AttachY). Kept, not shown on the page; Reset place and size puts them back.
+  float x = 0.5f;               // chat.x
+  float y = 0.5f;               // chat.y
+  std::uint8_t attach_x = 2;    // chat.attach_x: centre
+  std::uint8_t attach_y = 2;    // chat.attach_y: bottom
 
   friend bool operator==(const ChatBoxSettings&, const ChatBoxSettings&) = default;
 };
@@ -56,6 +63,9 @@ inline constexpr core::WholeBounds kChatWidth{20, 70};
 inline constexpr core::WholeBounds kChatRows{2, 16};
 inline constexpr core::WholeBounds kChatOpacity{60, 95};
 inline constexpr std::array<std::string_view, 3> kChatTextSizes = {"small", "medium", "large"};
+inline constexpr std::array<std::string_view, 4> kChatAttachX = {"free", "left", "centre", "right"};
+inline constexpr std::array<std::string_view, 3> kChatAttachY = {"free", "top", "bottom"};
+inline constexpr core::Bounds kChatFraction{0.0f, 1.0f};
 
 struct Settings {
   bool enabled = true;            // false: Off (T1 exits at once)

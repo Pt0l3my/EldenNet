@@ -2974,20 +2974,27 @@ TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset
   CHECK(error_of({{"key", "chat.text_size"}, {"value", "large"}}) == "none");
   CHECK(error_of({{"key", "chat.times"}, {"value", false}}) == "none");
   CHECK(s.take_changes().size() == 4);
-  // Reset place and size: the width and rows back to their defaults, as two changes; the text size and times kept.
+  // Reset place and size: the width and rows back to their defaults, as two changes, and the place home for the DLL
+  // (§3.9: settings.toml's alone, no row); the text size and times kept.
   json r = frame(s.command(cmd(json::object(), "chat.reset"), f));
   CHECK(r["ok"] == true);
   auto changes = s.take_changes();
-  REQUIRE(changes.size() == 2);
+  REQUIRE(changes.size() == 3);
   CHECK(changes[0].key == "chat.width");
   CHECK(changes[0].value == 46);
   CHECK(changes[1].key == "chat.rows");
   CHECK(changes[1].value == 6);
+  CHECK(changes[2].key == "chat.place");
+  CHECK(changes[2].value == "home");
+  CHECK_FALSE(s.values().contains("chat.place"));
   CHECK(s.values()["chat.text_size"] == "large");
   CHECK(s.values()["chat.times"] == false);
-  // Again, nothing to change; and while settings.toml is refused, not now, in words.
+  // Again: the size is home already, and the place, which the page does not know, goes home again; and while
+  // settings.toml is refused, not now, in words.
   CHECK(frame(s.command(cmd(json::object(), "chat.reset"), f))["ok"] == true);
-  CHECK(s.take_changes().empty());
+  changes = s.take_changes();
+  REQUIRE(changes.size() == 1);
+  CHECK(changes[0].key == "chat.place");
   SpaceFacts refused = f;
   refused.settings_refused = true;
   r = frame(s.command(cmd(json::object(), "chat.reset"), refused));

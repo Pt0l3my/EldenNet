@@ -1538,8 +1538,9 @@ TEST_CASE("chat: the beam over the input, the arrow elsewhere; the wheel, the tr
   REQUIRE(redraw(s, m).empty());
   const surfaces::Hit track = hit(s, surfaces::HitKind::Track);
   const surfaces::Hit thumb = hit(s, surfaces::HitKind::Thumb);
-  REQUIRE(thumb.y0 > track.y0 + 4.0f);
-  s.g.click((track.x0 + track.x1) * 0.5f, track.y0 + 2.0f);
+  const float above = (track.y0 + thumb.y0) * 0.5f;  // between the track's top and the thumb, clear of the corner
+  REQUIRE(above > surfaces::kCornerPx + 2.0f);
+  s.g.click((track.x0 + track.x1) * 0.5f, above);
   (void)s.poll();
   CHECK(view.back == view.shown - 1);
   // "Latest ▾" back to the latest.
@@ -1687,4 +1688,143 @@ TEST_CASE("chat: the caret where the input is clicked; with Ctrl held the mouse 
   (void)s.poll();
   CHECK(draft_at_close(s) == "XhelloY");
   CHECK_FALSE(s.o->surfaces()->mouse());
+}
+
+// ---- Proposal 0012 §3.9 (part 3b): moved, resized, attached, kept and reset ----
+
+namespace {
+
+const GraceUiPanelDesc& box_desc(Session& s) {
+  REQUIRE(s.g.holding);
+  return s.g.panels.at(s.g.holder_panel).desc;
+}
+
+}  // namespace
+
+TEST_CASE("chat: the box moved by a drag on its ground: its bounds alone, kept where it is let go (§3.9)") {
+  Session s(0, true, true);
+  s.open();
+  REQUIRE(redraw(s, open_box()).empty());
+  const GraceUiPanelDesc first = box_desc(s);
+  CHECK(first.x == 0);
+  CHECK(first.y == 0);
+  CHECK_FALSE(s.o->surfaces()->hits().find(surfaces::HitKind::Reset).has_value());
+  const std::uint64_t lists = s.g.panels.at(s.g.holder_panel).lists;
+  // A press on the ground (above the rows, away from the corners), then a move up and to the left.
+  const float gx = first.width * 0.5f;
+  const float gy = 4.0f;
+  s.g.pointer(gx, gy);
+  s.g.button(gx, gy, true);
+  s.g.pointer(gx - 300.0f, gy - 200.0f);
+  (void)s.poll();
+  CHECK(s.g.pointer_shape == GRACEUI_POINTER_MOVE);
+  // The DLL's settings, given again while the player drags, do not undo it.
+  s.o->surfaces()->style(surfaces::BoxStyle{});
+  REQUIRE(redraw(s, open_box()).empty());
+  const GraceUiPanelDesc moved = box_desc(s);
+  CHECK(moved.x == doctest::Approx(-300));
+  CHECK(moved.y == doctest::Approx(200));
+  CHECK(moved.width == first.width);
+  CHECK(moved.height == first.height);
+  // Away from home it is drawn once more, for Reset; moved again while away, its bounds alone change.
+  CHECK(s.g.panels.at(s.g.holder_panel).lists == lists + 1);
+  CHECK(s.o->surfaces()->hits().find(surfaces::HitKind::Reset).has_value());
+  s.g.pointer(gx + 100.0f, gy);  // in the moved panel's pixels: 200 left of the press and 200 up, in all
+  (void)s.poll();
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(box_desc(s).x == doctest::Approx(-200));
+  CHECK(box_desc(s).y == doctest::Approx(200));
+  CHECK(s.g.panels.at(s.g.holder_panel).lists == lists + 1);
+  CHECK_FALSE(s.o->surfaces()->take_placed().has_value());  // not before it is let go
+  s.g.button(gx + 100.0f, gy, false);
+  (void)s.poll();
+  const auto kept = s.o->surfaces()->take_placed();
+  REQUIRE(kept);
+  CHECK(kept->attach_x == surfaces::AttachX::Free);
+  CHECK(kept->attach_y == surfaces::AttachY::Free);
+  CHECK(kept->width_pct == 46);
+  CHECK(kept->rows == 6);
+  CHECK_FALSE(s.o->surfaces()->take_placed().has_value());  // once
+  // Dragged near the left edge: attached there, flush; never past it.
+  const float left_now = std::floor((1920.0f - first.width) * 0.5f) + box_desc(s).x;
+  s.g.button(gx, gy, true);
+  s.g.pointer(gx - left_now + 9.0f, gy);
+  s.g.button(gx - left_now + 9.0f, gy, false);
+  (void)s.poll();
+  const auto at_left = s.o->surfaces()->take_placed();
+  REQUIRE(at_left);
+  CHECK(at_left->attach_x == surfaces::AttachX::Left);
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(box_desc(s).x == -std::floor((1920.0f - first.width) * 0.5f));
+  s.g.button(gx, gy, true);
+  s.g.pointer(gx - 500.0f, gy + 900.0f);  // past the left edge and the bottom
+  s.g.button(gx - 500.0f, gy + 900.0f, false);
+  (void)s.poll();
+  const auto corner = s.o->surfaces()->take_placed();
+  REQUIRE(corner);
+  CHECK(corner->attach_x == surfaces::AttachX::Left);
+  CHECK(corner->attach_y == surfaces::AttachY::Bottom);
+}
+
+TEST_CASE("chat: the box resized from a corner, the opposite one staying; Reset puts it back (§3.9)") {
+  Session s(0, true, true);
+  s.open();
+  REQUIRE(redraw(s, open_box()).empty());
+  const GraceUiPanelDesc first = box_desc(s);
+  const float right = std::floor((1920.0f - first.width) * 0.5f) + first.width;
+  s.g.pointer(3.0f, 3.0f);  // the top-left corner
+  (void)s.poll();
+  CHECK(s.g.pointer_shape == GRACEUI_POINTER_RESIZE_NWSE);
+  CHECK_FALSE(s.o->surfaces()->hits().find(surfaces::HitKind::Reset).has_value());
+  const std::uint64_t lists = s.g.panels.at(s.g.holder_panel).lists;
+  s.g.button(3.0f, 3.0f, true);
+  s.g.pointer(3.0f - 200.0f, 3.0f - 3 * 28.0f);  // wider by about a tenth of the screen, three rows higher
+  (void)s.poll();
+  REQUIRE(redraw(s, open_box()).empty());
+  const GraceUiPanelDesc grown = box_desc(s);
+  CHECK(grown.width > first.width + 150.0f);
+  CHECK(grown.height == doctest::Approx(first.height + 3 * 28.0f));
+  CHECK(std::floor((1920.0f - grown.width) * 0.5f) + grown.x + grown.width == doctest::Approx(right).epsilon(0.002));
+  CHECK(grown.y == 0);  // still on the bottom edge
+  CHECK(s.g.panels.at(s.g.holder_panel).lists > lists);  // a new size, a new list
+  s.g.button(-197.0f, -81.0f, false);
+  (void)s.poll();
+  const auto kept = s.o->surfaces()->take_placed();
+  REQUIRE(kept);
+  CHECK(kept->rows == 9);
+  CHECK(kept->width_pct == 56);
+  CHECK(kept->attach_y == surfaces::AttachY::Bottom);
+  // Away from home: Reset shows at the input row's right end, and a click on it brings the box back.
+  REQUIRE(redraw(s, open_box()).empty());
+  click(s, hit(s, surfaces::HitKind::Reset));
+  (void)s.poll();
+  const auto home = s.o->surfaces()->take_placed();
+  REQUIRE(home);
+  CHECK(surfaces::at_home(*home));
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(box_desc(s).width == first.width);
+  CHECK(box_desc(s).height == first.height);
+  CHECK(box_desc(s).x == 0);
+  CHECK_FALSE(s.o->surfaces()->hits().find(surfaces::HitKind::Reset).has_value());
+}
+
+TEST_CASE("chat: a drag the holder's end or Ctrl cuts short is kept where it was") {
+  Session s(0, true, true);
+  s.open();
+  REQUIRE(redraw(s, open_box()).empty());
+  const float gx = box_desc(s).width * 0.5f;
+  s.g.button(gx, 4.0f, true);
+  s.g.pointer(gx + 120.0f, 4.0f - 150.0f);
+  s.g.key(0x11, true);  // Ctrl: the mouse to the game, the drag ended
+  (void)s.poll();
+  const auto kept = s.o->surfaces()->take_placed();
+  REQUIRE(kept);
+  CHECK(kept->attach_y == surfaces::AttachY::Free);
+  s.g.key(0x11, false);
+  (void)s.poll();  // the mouse taken back
+  s.g.button(gx, 4.0f, true);
+  s.g.pointer(gx - 80.0f, 4.0f);
+  (void)s.poll();
+  CHECK(draft_at_close(s).empty());  // Esc ends the holder mid-drag
+  CHECK(s.o->surfaces()->take_placed().has_value());
 }

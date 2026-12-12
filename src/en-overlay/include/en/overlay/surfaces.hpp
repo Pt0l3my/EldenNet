@@ -71,12 +71,22 @@ inline constexpr float kSessionPx = 13.0f;  // "THIS SESSION"
 inline constexpr float kBoxHintPx = 14.0f;  // the hints row
 // The box's settings (proposal 0012 §3.6; PAGES §4.5's chat.*, settings.toml's [chat]), applied while it is open.
 enum class TextSize : std::uint8_t { Small, Medium, Large };
+// Proposal 0012 §3.9: the edge of the screen the box is attached to on each axis, or its centre line (across), or none
+// (free: placed by its centre's fraction of the screen), so that an attached box stays on its edge at another size.
+enum class AttachX : std::uint8_t { Free, Left, Centre, Right };
+enum class AttachY : std::uint8_t { Free, Top, Bottom };
 struct BoxStyle {
   std::uint32_t width_pct = 46;      // chat.width: of the screen's width (kBoxWidthPct), never under kBoxMinWidthPx
   std::uint32_t rows = 6;            // chat.rows: the history's rows (kBoxRowsRange)
   TextSize text = TextSize::Medium;  // chat.text_size: the words at 18, 20 or 24 px, the box's other sizes following
   std::uint32_t opacity_pct = 80;    // chat.opacity: the ground (kBoxOpacityPct); 80 is 0.74 at the top to 0.86 below
   bool times = true;                 // chat.times: each line's time on the game's clock
+  // Proposal 0012 §3.9, where the player left it (chat.x, chat.y, chat.attach_x, chat.attach_y; kept, not shown): its
+  // centre's fractions of the screen, used on a free axis; at first centred on the bottom edge.
+  float x = 0.5f;
+  float y = 0.5f;
+  AttachX attach_x = AttachX::Centre;
+  AttachY attach_y = AttachY::Bottom;
 
   friend bool operator==(const BoxStyle&, const BoxStyle&) = default;
 };
@@ -141,9 +151,31 @@ struct Display {
 [[nodiscard]] GraceUiPanelDesc box_panel(const Display& d, const BoxStyle& style = {}) noexcept;
 [[nodiscard]] GraceUiPanelDesc hint_panel(const Display& d) noexcept;  // the hint and its marker, hud layer
 // The lower third clear of the box (proposal 0012 §3.1): where it is unless the box would cover it, then 16 px above
-// the box, or 16 px below it where there is no room above. Both centred on the bottom edge; any other anchor, as given.
+// the box, or 16 px below it where there is no room above. Both on the bottom anchor (the box moved anywhere by its
+// offsets, §3.9); any other anchor, as given.
 [[nodiscard]] GraceUiPanelDesc page_clear_of(const Display& d, GraceUiPanelDesc page,
                                              const GraceUiPanelDesc& box) noexcept;
+// Proposal 0012 §3.9: the box on the screen, in the display's pixels from its top-left corner. box_rect places
+// `style`'s size by its place: an attached edge flush, the centre line centred, a free axis by its centre's fraction,
+// never past an edge. place_of answers the place of a box at `r` (moved or resized by the player): an edge within
+// 16 px (scaled) of the screen's is attached and flush, the centre within 16 px of the screen's centre line is centred,
+// and the box is kept inside the screen; `style`'s other settings kept. rows_for answers the rows (within their range)
+// whose box at text scale `t` is nearest `height` px at the display's scale. at_home: the box's first place and size
+// (46 %, 6 rows, centred on the bottom edge), where Reset puts it.
+struct BoxRect {
+  float left = 0;
+  float top = 0;
+  float width = 0;
+  float height = 0;
+  friend bool operator==(const BoxRect&, const BoxRect&) = default;
+};
+inline constexpr float kSnapPx = 16.0f;
+inline constexpr float kCornerPx = 14.0f;
+[[nodiscard]] BoxRect box_rect(const Display& d, const BoxStyle& style) noexcept;
+[[nodiscard]] BoxStyle place_of(const Display& d, BoxStyle style, BoxRect r) noexcept;
+[[nodiscard]] std::uint32_t rows_for(const Display& d, float height, TextSize t) noexcept;
+[[nodiscard]] bool at_home(const BoxStyle& style) noexcept;
+[[nodiscard]] BoxStyle homed(BoxStyle style) noexcept;  // `style` with the first place and size
 
 // ---- Faces: a glyph table, read-only (GraceUI's, valid while its generation is current) ----
 
@@ -346,12 +378,27 @@ struct Addressed {
   std::string_view rest;
 };
 [[nodiscard]] Addressed addressed(std::string_view text, const std::vector<std::string>& names);
+// Proposal 0012 §3.3, §3.9: while the pointer is over the open box, its four corners show short gold marks, the one
+// under the pointer (a corner's bits: 1 its right side, 2 its bottom) brighter.
+struct BoxHover {
+  bool over = false;
+  std::optional<std::uint8_t> corner;
+  friend bool operator==(const BoxHover&, const BoxHover&) = default;
+};
+inline constexpr float kBoxButtonPx = 32.0f;     // the input row's buttons (§3.3): the gear, and Reset before it
+inline constexpr float kBoxButtonGapPx = 6.0f;   // between them, and between the input and the first
+inline constexpr float kCornerMarkPx = 10.0f;    // a corner mark's arms
+inline constexpr std::uint32_t kHoverGold = rgba(0xE6, 0xCF, 0x94, 0xFF);  // what the pointer is over (§3.3)
+
 // Proposal 0012 §3.8: what the pointer can click in the open box, as paint_box drew it, in the panel's own pixels. A
 // row's name by its line in `box.history` (its speaker or its listener, and only one who hears the player now, §3.5),
 // a name at the foot by its index in `box.heard_by`, "+N more", a hint by its place (0 Send, 1 Close, 2 Earlier),
 // "Latest ▾", the thumb and its track, a row of the `@` list by its index in `addressing.offers`, and the input, with
-// where its text starts and its size, for caret_index. Fixed in size: a paint allocates nothing for it.
-enum class HitKind : std::uint8_t { None, Speaker, Listener, Foot, FootMore, Hint, Latest, Thumb, Track, Offer, Input };
+// where its text starts and its size, for caret_index; and §3.9's Reset while the box is away from its first place or
+// size. Fixed in size: a paint allocates nothing for it.
+enum class HitKind : std::uint8_t {
+  None, Speaker, Listener, Foot, FootMore, Hint, Latest, Thumb, Track, Offer, Input, Reset
+};
 struct Hit {
   HitKind kind = HitKind::None;
   std::size_t index = 0;
@@ -364,9 +411,10 @@ struct HitMap {
   float text_x = 0;   // the input's text's left edge, scrolled
   float text_px = 0;  // the input's text size
   float thumb_travel = 0;  // how far the thumb moves from the history's oldest row to its latest, for its drag
+  float row_x1 = 0;        // the input row's right end, where the gear stands: the pointer's start (§3.7)
   void clear() noexcept {
     count = 0;
-    text_x = text_px = thumb_travel = 0;
+    text_x = text_px = thumb_travel = row_x1 = 0;
   }
   void add(HitKind kind, std::size_t index, float x0, float y0, float x1, float y1) noexcept;
   // What lies under (x, y): the one added last first, so the `@` list wins over the rows under it.
@@ -390,7 +438,8 @@ struct HitMap {
 // gets what the pointer can click (§3.8).
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
-                HistoryView& view, const Addressing& addressing = {}, HitMap* hits = nullptr);
+                HistoryView& view, const Addressing& addressing = {}, HitMap* hits = nullptr,
+                const BoxHover& hover = {});
 
 // The hint, "[B] Speak — Kalé", "[B] Answer — Kalé" or "Speak to Kalé next", its key boxed (`key`, the words GraceUI's
 // describe_hotkey gives; empty, no key), under the marker's diamond.

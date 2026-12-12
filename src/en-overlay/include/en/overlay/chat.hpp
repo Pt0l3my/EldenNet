@@ -181,7 +181,12 @@ class Surfaces {
   [[nodiscard]] const surfaces::HitMap& hits() const noexcept { return hits_; }
   // The box's settings (proposal 0012 §3.6), taken within their bounds: a change moves and redraws the box at the next
   // show, while it is open too (set_panel_bounds, ABI 1.15); before 1.15, at the next display.
-  void style(const surfaces::BoxStyle& s) noexcept { style_ = surfaces::clamped(s); }
+  // While the player drags the box, or before the DLL took where they left it, its place and size stay the box's own
+  // (§3.9); the other settings are taken at once.
+  void style(const surfaces::BoxStyle& s) noexcept;
+  // Proposal 0012 §3.9: the place and size the player left the box at (a drag let go, or Reset), once, for the DLL to
+  // keep in settings.toml and give back through style().
+  [[nodiscard]] std::optional<surfaces::BoxStyle> take_placed() noexcept;
   [[nodiscard]] const surfaces::BoxStyle& style() const noexcept { return style_; }
   // The own-initiative lines' counts, and what each line came to at its first frame since the last take (no text).
   [[nodiscard]] const barks::Stage::Counts& bark_counts() const noexcept { return stage_.counts(); }
@@ -229,6 +234,11 @@ class Surfaces {
   void address(std::size_t who);
   void shape(std::uint32_t s);
   void forget_pointer() noexcept;
+  // §3.9: the box's panel on the screen as GraceUI was last told; the drag let go (where it is kept); a corner under
+  // (x, y) in the panel's pixels (bit 1 the right, bit 2 the bottom), or none.
+  [[nodiscard]] surfaces::BoxRect box_on_screen() const noexcept;
+  void let_go() noexcept;
+  [[nodiscard]] std::optional<std::uint8_t> corner_at(float x, float y) const noexcept;
   void submit_line(std::vector<proto::UiEvent>& out);
   [[nodiscard]] bool due(const Panel& p, std::uint64_t now) const noexcept;
 
@@ -315,6 +325,19 @@ class Surfaces {
   std::size_t drag_back_ = 0;
   float wheel_rows_ = 0;
   std::optional<std::uint32_t> everyone_at_;
+  // §3.9: the box moved or resized by the pointer: which, from which corner, the press on the screen and the box then;
+  // and where it was left, for take_placed.
+  enum class Drag : std::uint8_t { None, Move, Resize };
+  Drag drag_ = Drag::None;
+  std::uint8_t corner_ = 0;
+  float from_x_ = 0;
+  float from_y_ = 0;
+  surfaces::BoxRect from_rect_{};
+  std::optional<surfaces::BoxStyle> placed_;
+  // §3.9's corner marks: whether the pointer is over the box and which corner; each change draws the box again.
+  surfaces::BoxHover hover_;
+  std::uint64_t hover_moves_ = 0;
+  std::uint64_t hover_drawn_ = 0;
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

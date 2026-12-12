@@ -2282,6 +2282,7 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       for (const std::string_view key : kChatResetKeys) {
         if (const Setting* row = find(key); row != nullptr && !row->locked) change(*row, row->fallback);
       }
+      changes_.push_back(Change{std::string(kChatPlace), json("home"), {}});  // its place, the DLL's (§3.9)
       notes_.back().result = "ok";
       return answer(id, "", "");
     }

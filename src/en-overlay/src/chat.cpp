@@ -567,7 +567,55 @@ void Surfaces::shape(std::uint32_t s) {
   (void)api_.table()->set_pointer_shape(me_, s);
 }
 
+void Surfaces::style(const surfaces::BoxStyle& s) noexcept {
+  surfaces::BoxStyle next = surfaces::clamped(s);
+  if (drag_ != Drag::None || placed_) {  // the player's place and size, until the DLL has taken them
+    next.width_pct = style_.width_pct;
+    next.rows = style_.rows;
+    next.x = style_.x;
+    next.y = style_.y;
+    next.attach_x = style_.attach_x;
+    next.attach_y = style_.attach_y;
+  }
+  style_ = next;
+}
+
+std::optional<surfaces::BoxStyle> Surfaces::take_placed() noexcept {
+  std::optional<surfaces::BoxStyle> p = placed_;
+  placed_.reset();
+  return p;
+}
+
+surfaces::BoxRect Surfaces::box_on_screen() const noexcept {
+  surfaces::BoxRect r;
+  r.width = box_.desc.width;
+  r.height = box_.desc.height;
+  r.left = std::floor((display_.width - r.width) * 0.5f) + box_.desc.x;  // the bottom anchor's offsets (§3.9)
+  r.top = display_.height - r.height - box_.desc.y;
+  return r;
+}
+
+std::optional<std::uint8_t> Surfaces::corner_at(float x, float y) const noexcept {
+  const float c = surfaces::kCornerPx * display_.content_scale;
+  const float w = box_.desc.width;
+  const float h = box_.desc.height;
+  if (x < 0 || y < 0 || x >= w || y >= h) return std::nullopt;
+  const bool left = x < c;
+  const bool right = x >= w - c;
+  const bool top = y < c;
+  const bool bottom = y >= h - c;
+  if ((!left && !right) || (!top && !bottom)) return std::nullopt;
+  return static_cast<std::uint8_t>((right ? 1u : 0u) | (bottom ? 2u : 0u));
+}
+
+void Surfaces::let_go() noexcept {
+  if (drag_ == Drag::None) return;
+  drag_ = Drag::None;
+  placed_ = style_;  // kept where it was left, the holder's end or Ctrl included
+}
+
 void Surfaces::forget_pointer() noexcept {
+  let_go();
   mouse_asked_ = false;
   mouse_ = false;
   ctrl_held_ = 0;
@@ -576,6 +624,10 @@ void Surfaces::forget_pointer() noexcept {
   drag_y_.reset();
   wheel_rows_ = 0;
   everyone_at_.reset();
+  if (hover_ != surfaces::BoxHover{}) {
+    hover_ = {};
+    ++hover_moves_;
+  }
 }
 
 void Surfaces::take_ctrl(const GraceUiEvent& e) {
@@ -593,6 +645,11 @@ void Surfaces::take_ctrl(const GraceUiEvent& e) {
   mouse_ = !held;
   press_.reset();  // a press seen before goes with the mouse: its release, if it comes, clicks nothing
   drag_y_.reset();
+  let_go();  // a move or a resize ends where it is
+  if (held && hover_ != surfaces::BoxHover{}) {  // the pointer hidden, the corners' marks with it
+    hover_ = {};
+    ++hover_moves_;
+  }
 }
 
 void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& out) {
@@ -616,10 +673,55 @@ void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& 
     }
     return;
   }
+  // §3.9: the box moved or resized, the pointer on the screen, from the press; let go, it stays (take_placed).
+  const surfaces::BoxRect at = box_on_screen();
+  const float sx = at.left + e.x;
+  const float sy = at.top + e.y;
+  if (drag_ != Drag::None) {
+    if (e.button_event != 0) {
+      if (e.button == GRACEUI_BUTTON_LEFT && e.pressed == 0) let_go();
+      return;
+    }
+    if (drag_ == Drag::Move) {
+      surfaces::BoxRect r = at;
+      r.left = from_rect_.left + sx - from_x_;
+      r.top = from_rect_.top + sy - from_y_;
+      style_ = surfaces::place_of(display_, style_, r);
+      return;
+    }
+    // From a corner, the opposite one staying: the width follows the pointer within its bounds, the rows the nearest
+    // whole number.
+    const bool right = (corner_ & 1u) != 0;
+    const bool bottom = (corner_ & 2u) != 0;
+    const float want_w = right ? sx - from_rect_.left : from_rect_.left + from_rect_.width - sx;
+    const float want_h = bottom ? sy - from_rect_.top : from_rect_.top + from_rect_.height - sy;
+    surfaces::BoxStyle next = style_;
+    const float pct = display_.width > 0 ? std::max(0.0f, want_w) / display_.width * 100.0f : 46.0f;
+    next.width_pct = std::clamp(static_cast<std::uint32_t>(std::lround(pct)), surfaces::kBoxWidthPct.lo,
+                                surfaces::kBoxWidthPct.hi);
+    next.rows = surfaces::rows_for(display_, want_h, next.text);
+    const surfaces::BoxRect size = surfaces::box_rect(display_, next);
+    surfaces::BoxRect r;
+    r.width = size.width;
+    r.height = size.height;
+    r.left = right ? from_rect_.left : from_rect_.left + from_rect_.width - r.width;
+    r.top = bottom ? from_rect_.top : from_rect_.top + from_rect_.height - r.height;
+    style_ = surfaces::place_of(display_, next, r);
+    return;
+  }
   const surfaces::Hit over = hits_.at(e.x, e.y);
-  shape(over.kind == K::Input ? GRACEUI_POINTER_TEXT : GRACEUI_POINTER_ARROW);
+  const std::optional<std::uint8_t> corner = corner_at(e.x, e.y);
+  if (corner) {
+    shape(*corner == 0 || *corner == 3 ? GRACEUI_POINTER_RESIZE_NWSE : GRACEUI_POINTER_RESIZE_NESW);
+  } else {
+    shape(over.kind == K::Input ? GRACEUI_POINTER_TEXT : GRACEUI_POINTER_ARROW);
+  }
   const bool on_box = e.x >= 0 && e.y >= 0 && e.x < static_cast<float>(box_.desc.width) &&
                       e.y < static_cast<float>(box_.desc.height);
+  if (const surfaces::BoxHover now{on_box, corner}; now != hover_) {
+    hover_ = now;
+    ++hover_moves_;
+  }
   if (e.wheel_y != 0 && on_box) {
     wheel_rows_ += e.wheel_y * kWheelRows;
     const long rows = static_cast<long>(wheel_rows_);  // whole rows; a part waits for the next notch's
@@ -630,6 +732,18 @@ void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& 
   }
   if (e.button_event == 0 || e.button != GRACEUI_BUTTON_LEFT) return;  // a move or the wheel; a right-click: §5
   if (e.pressed != 0) {
+    const auto begin = [&](Drag d) {
+      drag_ = d;
+      from_x_ = sx;
+      from_y_ = sy;
+      from_rect_ = at;
+      press_.reset();
+    };
+    if (corner) {  // a corner first, before the names and the thumb near it (§3.9)
+      corner_ = *corner;
+      begin(Drag::Resize);
+      return;
+    }
     press_ = over;
     switch (over.kind) {
       case K::Input:  // the caret where it is clicked (§3.8)
@@ -646,6 +760,12 @@ void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& 
         moved(was);
         break;
       }
+      case K::None:  // anywhere else on the box: a move (§3.9)
+        if (on_box) {
+          begin(Drag::Move);
+          shape(GRACEUI_POINTER_MOVE);
+        }
+        break;
       default:
         break;
     }
@@ -711,6 +831,10 @@ void Surfaces::click(const surfaces::Hit& h, std::vector<proto::UiEvent>& out) {
       complete(list);
       return;
     }
+    case K::Reset:  // the first place and size (§3.9), kept as a drag's
+      style_ = surfaces::homed(style_);
+      placed_ = style_;
+      return;
     default:
       return;  // the input, the thumb and its track: theirs was done at the press
   }
@@ -940,6 +1064,22 @@ bool Surfaces::panels(std::uint64_t) {
   // The box's settings changed (proposal 0012 §3.6): moved in place where GraceUI can; before ABI 1.15, they wait for
   // the next display's new set.
   if (page_.id != 0 && display_ == made_for_ && (style_ == made_style_ || !bounds_cap_)) return true;
+  if (page_.id != 0 && bounds_cap_ && display_ == made_for_) {
+    // §3.9: moved alone, its size the same: its bounds, and no new list (the lower third follows in show).
+    const GraceUiPanelDesc box_at = surfaces::box_panel(display_, style_);
+    if (box_at.width == box_.desc.width && box_at.height == box_.desc.height &&
+        surfaces::homed(style_) == surfaces::homed(made_style_)) {
+      if (api_.set_panel_bounds(me_, box_.id, box_at) == GRACEUI_OK) {
+        box_.desc = box_at;
+      } else {
+        ++counts_.refused;
+      }
+      // Leaving home or coming back shows or hides Reset: drawn again at the next show.
+      if (surfaces::at_home(style_) != surfaces::at_home(made_style_)) last_box_.reset();
+      made_style_ = style_;
+      return true;
+    }
+  }
   if (page_.id != 0 && bounds_cap_) {
     // One set for the session (D350): each moved in place, the box even while it holds input; the lower third straight
     // to its place above the box while the box shows (proposal 0012 §3.1), so it is not moved twice.
@@ -1197,15 +1337,17 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     const auto strip_frame = strip_.frame(now);
     const bool changed = opening || !last_box_ || *last_box_ != box || editor_.edits() != box_edits_ ||
                          strip_.moving(now) || !box_.shown || history_moves_ != history_drawn_ ||
-                         address_moves_ != address_drawn_;
+                         address_moves_ != address_drawn_ || hover_moves_ != hover_drawn_;
     if (changed && (opening || due(box_, now))) {
       box_.painter.reset(box_.desc.width, box_.desc.height, white_, 0.5f, 0.5f);
       const surfaces::EditView edit = box.view == proto::BoxView::Open ? editor_.view() : surfaces::EditView{};
       const float strip_alpha = strip_frame.empty() ? 0.0f : strip_frame.back().alpha;
       caret_ = surfaces::paint_box(box_.painter, faces_, display_, made_style_, box, edit, strip_page, strip_alpha,
                                    scroll_, history_,
-                                   box.view == proto::BoxView::Open ? addressing() : surfaces::Addressing{}, &painted_);
+                                   box.view == proto::BoxView::Open ? addressing() : surfaces::Addressing{}, &painted_,
+                                   box.view == proto::BoxView::Open && mouse_ ? hover_ : surfaces::BoxHover{});
       history_drawn_ = history_moves_;
+      hover_drawn_ = hover_moves_;
       address_drawn_ = address_moves_;
       if (submit(box_, now, opening)) {
         last_box_ = box;
@@ -1240,7 +1382,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
           const float w = static_cast<float>(box_.desc.width);
           const float h = static_cast<float>(box_.desc.height);
           const std::optional<surfaces::Hit> in = hits_.find(surfaces::HitKind::Input);
-          const float x = in ? in->x1 - 16.0f * display_.content_scale : w * 0.5f;
+          const float x = in ? hits_.row_x1 - 16.0f * display_.content_scale : w * 0.5f;  // the gear's place
           const float y = in ? (in->y0 + in->y1) * 0.5f : h * 0.5f;
           req.pointer_x = std::clamp(x, 0.0f, std::max(0.0f, w - 1.0f));
           req.pointer_y = std::clamp(y, 0.0f, std::max(0.0f, h - 1.0f));
