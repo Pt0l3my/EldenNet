@@ -4118,6 +4118,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Down to choose, Tab or Enter to complete, Esc to put it away; a line to another who hears moves the box to them
     with the line as their conversation's first, and a line to one who no longer hears stays in the input with its
     note. The clicked name joins it with the pointer part.
+    Later (2026-12-12, WHY§1288): the pointer is built (engine 8f2c37aa): opened by the talk key the box takes the
+    mouse, its pointer at the input row's right end; Ctrl gives it to the camera; the beam over the input; the wheel,
+    the thumb and its track; a click on a name in hearing, "+N more", a hint, "Latest", a row of the `@` list or the
+    input. Still to do: the drag, the corners, the edges and the kept place, Reset and the gear's sheet; the preview
+    shots and fake-game cases.
 
 ### S14.2 The roster's first batch
 

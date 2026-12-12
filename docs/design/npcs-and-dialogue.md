@@ -1653,6 +1653,9 @@ the keyboard and the pad alone and shows no pointer. The box is moved by draggin
 the screen's edges, never goes past them, and opens again where it was left; a reset button ("Reset Chatbox position
 to default") and a gear's sheet of its settings sit at the input row's right end. These need GraceUI's ABI 1.19 (the
 pointer's start, the mouse dropped and taken back within a hold, the pointer's shape).
+*2026-12-12, as built (WHY§1288):* a click is a left press and its release on the same thing; only names of NPCs who
+hear the player now can be clicked, and one clicked replaces the address the line starts with; "+N more" lists every
+name in hearing; the wheel scrolls three rows a notch. The drag, the corners, Reset and the gear come next.
 
 ### 5.2 Target order with arming (DESIGN §8.1)
 

@@ -1310,6 +1310,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1285 | 2026-12-12 | A test looped over an element of a returned temporary: the plain runs passed, and both heap checks caught the read after free | METHOD | `#tests` `#cpp` |
 | 1286 | 2026-12-12 | `@` in the chat box: the keys' choices the proposal left open, and a line that names one who no longer hears | DECIDED | `#chat` `#ui` `#conversation` |
 | 1287 | 2026-12-12 | The chat box's overlay cases build only in the Windows trees, so a Linux run of the overlay tests says nothing of them | METHOD | `#tests` `#chat` |
+| 1288 | 2026-12-12 | The chat box's pointer as built: a click is a press and its release on the same thing, and the choices proposal 0012 left open | DECIDED | `#chat` `#ui` `#graceui` |
 
 ## Entries
 
@@ -18175,3 +18176,33 @@ en-gal src/layout.cpp
 - So a new or changed chat case is run first in a Windows tree (`cmake --build build-win --target en_overlay_tests`,
   then the program under Wine), before the full check, and a Linux pass of the overlay tests is never reported as the
   chat cases passing.
+
+### 1288. The chat box's pointer as built: a click is a press and its release on the same thing, and the choices proposal 0012 left open
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#graceui` · refs: O218 (a); proposal 0012 §3.4, §3.7, §3.8; NPC §5.1; GraceUI D374; WHY§1286; WHY§1287
+
+- The box takes the mouse only when its talk key opened it (the key, not the pad chord alone, within a second: the
+  test that arms the swallow of the key's character) and GraceUI says "pointer" with both of its slots in the table
+  (0.2.139, ABI 1.19). Otherwise it asks for the keyboard and the pad, as before; a request with the mouse that
+  GraceUI refuses as malformed is made again without it. EldenNet declares "pointer" among its caps at connect.
+- The pointer starts 16 px (scaled) inside the input row's right end, at the row's middle: where the gear will stand.
+- A click is a left press and its release on the same thing (its kind and its index). The press alone places the
+  caret, pages the track towards the click and starts the thumb's drag; the release on the same name, hint, "Latest",
+  "+N more" or row of the `@` list does its deed. Pressed on one thing and let go on another, nothing happens. A
+  right-click does nothing (§5), and a press elsewhere on the box does nothing until the move is built.
+- Only the names of NPCs who hear the player now can be clicked: a row's speaker or listener whose name the foot
+  shows, and each name at the foot. A clicked name replaces the address the line starts with ('@' and a whole name in
+  hearing or once shown, or '@' and the letters typed, to the first space), puts "@Name " first and keeps the rest,
+  the caret at the line's end.
+- "+N more" puts '@' first (the line kept after a space) with the caret after it, and the list then holds every name
+  in hearing, more than five, its window sliding with the choice, until the line changes; a row clicked completes as
+  Tab does.
+- The wheel scrolls three rows a notch anywhere over the box, a part of a notch kept for the next; the thumb's drag
+  follows the pointer wherever it goes until the button is let go.
+- Ctrl (VK_CONTROL, VK_LCONTROL or VK_RCONTROL, its repeats ignored) gives the mouse to the game with
+  set_input_wants(keyboard and pad), and takes it back when the last Ctrl is let go; the key still reaches the line,
+  so Ctrl+V pastes. A press seen before Ctrl clicks nothing.
+- The beam shows over the input and the arrow elsewhere, set only on a change; each holder starts with the arrow.
+- What can be clicked is what was submitted: paint_box fills a map of fixed size (96 places, no allocation), which
+  the box keeps only when GraceUI accepts the panel's list.
+- Tests: six chat cases in the Windows trees and one surfaces case (engine 8f2c37aa; Windows overlay tests 208).
