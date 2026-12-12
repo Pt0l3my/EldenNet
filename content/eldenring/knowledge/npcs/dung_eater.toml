@@ -1,0 +1,17 @@
+# The Dung Eater's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Lore's line, in our own
+# words (his note's first-meeting section, e167): one line of his own at the base stage only, at level 2. His later
+# lines are his track's (tracks.md §30). The lore he holds is derived from his persona's `[belongs]` (proposal 0009).
+schema = 1
+npc    = "dung_eater"
+drafted = "assisted"
+review  = "pending"                # until Lore's sheet on his first meeting
+
+# ---- Block 3, his own road: at the base stage only ----
+
+# What the curse is to him (level 2), which the first meeting turns on.
+[[segment]]
+id      = "curse"
+block   = "self"
+when    = ["during('in_the_hold')"]
+spoiler = 2
+text    = "You hold that there is a curse the whole world shrinks from, and you revere it as a blessing. You weigh each comer by whether they have known it. This one has not, and is nothing to you."

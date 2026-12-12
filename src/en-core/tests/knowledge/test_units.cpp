@@ -56,17 +56,18 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 6);
-  // The two fixtures', between the forty-one shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // The two fixtures', between the forty-two shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
   // pilot's, the Lantern-Keeper's, and Hyetta's, Thops', Rya's, Diallos', Boggart's, Gowry's, Millicent's, the jars'
   // child's and the royal house's smith's since S14.1.c's third to eighth batches, the voice's in the hunter's body
   // since the tenth, the archer's, the elder's and the old swordsman's since sheet P27, and the preceptor's, the
-  // beast priest's and the lady of the manor's since the six's tracks, tracks.md §29).
+  // beast priest's and the lady of the manor's since the six's tracks, tracks.md §29, and the prisoner's since his
+  // first meeting, Lore's e167).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
   CHECK(names == std::vector<std::string>{"albus", "alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d",
-                                          "diallos", "edgar", "enia", "fia", "gideon_ofnir", "gostoc", "gowry", "gurranq",
-                                          "hewg", "hyetta", "iji", "irina", "jar_bairn", "jerren", "kale",
-                                          "kenneth_haight", "lantern_keeper", "latenna", "melina", "millicent",
+                                          "diallos", "dung_eater", "edgar", "enia", "fia", "gideon_ofnir", "gostoc",
+                                          "gowry", "gurranq", "hewg", "hyetta", "iji", "irina", "jar_bairn", "jerren",
+                                          "kale", "kenneth_haight", "lantern_keeper", "latenna", "melina", "millicent",
                                           "nepheli_loux", "patches", "ranni", "roderika", "rogier", "rya", "sellen",
                                           "seluvis", "shabriri", "tanith", "test_stake", "test_tollwarden", "thops",
                                           "varre", "yura"});
@@ -382,19 +383,20 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
-  // Forty-two files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
+  // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch
   // the voice's in the hunter's body, a file of its own (WHY§1234); and since S14.1.b's mid-game drafts, six from
-  // their personas alone (Seluvis, Latenna, Albus, Jerren, Gurranq and Tanith; WHY§1253, WHY§1254).
+  // their personas alone (Seluvis, Latenna, Albus, Jerren, Gurranq and Tanith; WHY§1253, WHY§1254); and the
+  // prisoner's, from his first meeting (Lore's e167).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : k->knowledge_files().npcs) names.push_back(n.npc);
   CHECK(names == std::vector<std::string>{"albus", "alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d",
-                                          "diallos", "edgar", "enia", "fia", "gideon_ofnir", "gostoc", "gowry",
-                                          "gurranq", "hewg", "hyetta", "iji", "irina", "jar_bairn", "jerren", "kale",
-                                          "kenneth_haight", "lantern_keeper", "latenna", "melina", "millicent", "miriel",
-                                          "nepheli_loux", "patches", "ranni", "roderika", "rogier", "rya", "sellen",
-                                          "seluvis", "shabriri", "tanith", "thops", "varre", "yura"});
+                                          "diallos", "dung_eater", "edgar", "enia", "fia", "gideon_ofnir", "gostoc",
+                                          "gowry", "gurranq", "hewg", "hyetta", "iji", "irina", "jar_bairn", "jerren",
+                                          "kale", "kenneth_haight", "lantern_keeper", "latenna", "melina", "millicent",
+                                          "miriel", "nepheli_loux", "patches", "ranni", "roderika", "rogier", "rya",
+                                          "sellen", "seluvis", "shabriri", "tanith", "thops", "varre", "yura"});
   const auto file = [&](std::string_view npc) -> const NpcKnowledge& {
     const auto& all = k->knowledge_files().npcs;
     const auto it = std::find_if(all.begin(), all.end(), [&](const NpcKnowledge& n) { return n.npc == npc; });

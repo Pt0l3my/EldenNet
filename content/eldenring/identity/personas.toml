@@ -318,3 +318,9 @@ file = "personas/tanith.toml"
 talk_code = 300                           # metadata only; never used to resolve; her block has two label sets (ER07)
 npc_params = []
 enabled = true
+
+[[persona]]
+id = "dung_eater"
+file = "personas/dung_eater.toml"
+npc_params = []                           # an unbound draft until S1 captures his rows
+enabled = true

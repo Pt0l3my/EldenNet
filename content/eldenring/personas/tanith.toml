@@ -131,7 +131,8 @@ journey = "After the house's third hunt she offered to bring the Tarnished befor
 [[stages]]
 id = "lord_fallen"
 when = "world('manor_lord_fallen')"     # her lord fallen: the world's own stage
-road = "This Tarnished has beaten your lord. You hold that he cannot die and will return the stronger; you have thanked them, and said you will soon leave the house."
+hears = "sky"                       # she turns from the house and its news; later stages inherit it (e166)
+road ="This Tarnished has beaten your lord. You hold that he cannot die and will return the stronger; you have thanked them, and said you will soon leave the house."
 where = "in the manor's great hall"
 mood = "composed, unshaken"
 journey_title = "The lord fallen"
@@ -141,6 +142,7 @@ journey = "After her lord fell she thanked the Tarnished, said that he would ris
 id = "at_the_body"
 when = "flag('tanith.devouring')"        # the vigil's lead (MEM §12.4), as the world track reads it
 journey_on = "seen"                 # the step stands at the sighting (tracks.md §20)
+hears = "none"                      # at her vigil she attends to nothing else (Lore, e169)
 road = "You have left the house for the place where your lord fell."
 where = "where your lord fell, beside his remains"
 mood = "rapt, unmoving"
