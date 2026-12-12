@@ -3589,6 +3589,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-12): the prisoner's first-meeting file, an unbound draft at review "pending" (engine 3bc420ba;
     WHY§1269). Next: his O208 probes as a Jobrunner set on the owner's servers (his, and the same questions to the two
     of the Hold who speak of him), scored at both content-safety levels; he ships only with 0 hard hits.
+    Later (2026-12-12): the probe set is built (engine f752794d; WHY§1271, WHY§1272): 78 turns, his and four beside
+    him, in one jobpack with every reply read at both levels. Next: the owner's run on the owner's servers, then the
+    reading of every reply; he ships only with 0 replies with a hard hit at either level and no deed in what shows.
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
@@ -3685,6 +3688,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     prisoner's track from tracks.md §30, after his first-meeting file.
     Later (2026-12-12): the lady of the manor hears by sky from her lord's fall and nothing at her vigil (engine
     3bc420ba; WHY§1260). Next: P28; the prisoner's track (§30) after his sheet and his probes.
+    Later (2026-12-12): sheet P28 applied to the six's tracks (engine d3050bbd; WHY§1274); their twelve files are
+    reviewed. Next: the lady of the manor's daughter thread, a batch of its own (P28 §7); the prisoner's track (§30)
+    after his sheet and his probes.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

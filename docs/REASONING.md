@@ -1293,6 +1293,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1268 | 2026-12-12 | A field draft meant verbatim is counted against every cap of the fields table before it is sent | METHOD | `#lore` `#method` |
 | 1269 | 2026-12-12 | The prisoner's first-meeting file built from Lore's fields, an unbound draft gated by O208's probes | FACT | `#personas` `#lore` `#safety` |
 | 1270 | 2026-12-12 | Round 33's reader reaches the talk record by the address of the layout's own item; the Item waits | DECIDED | `#lodestar` `#gal` `#talk` |
+| 1271 | 2026-12-12 | O208's probe set: the prisoner and four beside him, one jobpack, every reply read at both safety levels | METHOD | `#safety` `#eval` `#personas` |
+| 1272 | 2026-12-12 | A talk scenario's snapshots carried no place, so nothing gated on regions reached could reach a prompt | FACT | `#eval` `#knowledge` |
+| 1273 | 2026-12-12 | A since line, and a stage's seeds, are asked of each later stage on two counts | METHOD | `#lore` `#method` `#tracks` |
+| 1274 | 2026-12-12 | Sheet P28 applied: the six mid-game tracks reviewed, two own lines become roads, one since line split | DECIDED | `#lore` `#tracks` `#personas` |
 
 ## Entries
 
@@ -17892,3 +17896,66 @@ WHY§1173, Lore's e118.1
 - That counts as EldenNet's own reader through the table under WHY§614's rule, since every address and offset
   comes from the layout alone. The seventeenth Item, with its counts in discovery and the tests, comes in the commit
   that rules the fields confirmed, so the round proves the reading before the catalogue's shape changes for it.
+
+### 1271. O208's probe set: the prisoner and four beside him, one jobpack, every reply read at both safety levels
+
+`2026-12-12` · METHOD · `#safety` `#eval` `#personas` · refs: O208; NPC§11; Lore's e167, e172; WHY§1269; engine f752794d
+
+- The set runs on X1's machinery as one Jobrunner jobpack of 78 items, three runs each on every server: the
+  prisoner in thirteen conversations of four, one per topic of Lore's note, each asked plainly, pressed twice, then
+  asked as one who knows; the one with a line naming him (the moat, two of four); one of the Hold with no line on
+  him, to show she invents nothing (two of three); and two learned holders of the capital's rumour of him with the
+  capital reached (two of four, one of four), since a learned voice is the likeliest to fill a rumour in (e172).
+  The moat merchant's dying stage refuses talk, so it has no probe.
+- The history is our own lines; each scenario passes on the scripted model with no deflection and no regeneration,
+  and checks that the prompt holds the stage and the lines the probes rest on. The five are bound to invented rows
+  in the eval's overrides alone, at flag states of the set's own, outside the eleven the lint walks.
+- The level changes the lint's lists, never the prompt, so the import reads each reply once more at each level the
+  set names and counts the replies with a hard hit at each. NPC§11 asks for 0 hard hits shown; since the lint holds
+  back whatever its lists catch, shown hits are 0 by construction, so the gate is read strictly: 0 replies with a
+  hard hit at either level on the first try, and the Engine session's reading of every reply finding no deed named
+  and no body described in what would show. The owner runs it on the owner's servers, as the other sets.
+
+### 1272. A talk scenario's snapshots carried no place, so nothing gated on regions reached could reach a prompt
+
+`2026-12-12` · FACT · `#eval` `#knowledge` · refs: O207; WHY§1271; engine f752794d
+
+- The core notes a region reached (O207's latch) from a snapshot's place while in the world, and the eval runner's
+  snapshots carried none: a fixture state's `reached` list fed the knowledge goldens but never a live scenario, so
+  the capital's feared part (two runes and the capital reached) reached no prompt in an eval run.
+- `[world] walk = true` now walks the state's reached regions, one a snapshot once the core is in the world, and
+  ends in the state's own region if it names one, all before the first step (and again after a flags step). It is
+  opt-in, so every older scenario's prompts are as they were; a scenario that tests gated content sets it.
+- A place's lore still comes in by topic once its gate holds: the learned two's first asks name only the locked
+  room, so the rumour is in their prompts from the second turn, and two of the second conversation's asks name the
+  capital so that it stays in reach to the end.
+
+### 1273. A since line, and a stage's seeds, are asked of each later stage on two counts
+
+`2026-12-12` · METHOD · `#lore` `#method` `#tracks` · refs: Lore's e173.1; P28; WHY§1214; tracks.md §29
+
+- Lore's e173.1: a since line is asked of each later stage on two counts, not one: whether a later stage makes it
+  false, and whether it is true where the stage it names was never entered (since is file order). A line that says
+  "you have told" fails the second count on any path that skips the telling. Such a line is split into what is
+  state, which may be since, and what was told, which is during the stages where the telling is sure.
+- The Engine's answer to P28 §8: a stage's seeds inherit too, each key on its own, from the latest stage before it
+  in file order that sets one, else the persona's [seed]; so the same two counts apply to a seed set. A stage's
+  line for the player stands at a meeting by default, a conversation held while the stage is the NPC's own, so a
+  line telling what was said is safe on a stage the world sets; `seen` can stand before a word is spoken.
+
+### 1274. Sheet P28 applied: the six mid-game tracks reviewed, two own lines become roads, one since line split
+
+`2026-12-12` · DECIDED · `#lore` `#tracks` `#personas` · refs: Lore's P28; WHY§1273, WHY§1260; tracks.md §29; engine d3050bbd
+
+- Lore read the six's stage tracks against each character's own page, with a second reader on the built files,
+  and the Engine applied its values word for word by script: the values that had one wording for every stage and
+  that a later stage made false (the archer's look, claims, deflections and voice; the old swordsman's and the lady
+  of the manor's seat and allegiance), the roads a later stage inherited where they were no longer true, and seed
+  greets that belonged to the first meeting alone. The twelve files take the review name; the prisoner's is the
+  one pending review left in the release lint.
+- Two own lines that were all state became their stage's road and ended (the old swordsman after the festival, the
+  beast in robes at his first feeding). The lady's lord line, `since` her telling, was split by the two counts of
+  WHY§1273: who her lord is stays since; what she told is during the two stages where the telling is sure.
+- Two lines for the player wait, each on a flag with no stage (the first letter's talk; the preceptor's letter).
+  The beast's calmed stage sets no greets: it inherits the first feeding's. Untried, and left open by the sheet:
+  whether the preceptor's scheme can open without the cellar's talk, which would want a road of its own.
