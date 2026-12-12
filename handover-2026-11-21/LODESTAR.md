@@ -98,6 +98,14 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The body's two runs, reviewed** (2026-12-12; the record's "The body's two runs"; plan 15 twice). Both
+   tapes passed the check at once (16,009,168 and 15,266,122 bytes, K130). **A quest's body is a character of
+   its own**: another entity id (one above the NPC's) and another NPC param id, dead bit clear, full health,
+   with an act of another kind offered at it; the NPC herself is no longer near. So the dead mark does not tell
+   such a death: the body's ids, the kind of act offered, or the quest's flags do (the answer for K73 and K76,
+   sent in 174). The living run gave a third NPC for the talk record (eight lines). Both uploads are deleted
+   (O111). **Next**: the round with EldenNet's own reader on the talk record (K155), built once Engine has
+   named the rows' labels.
    **The thirty-second round's run, reviewed** (2026-12-11; the record's "The thirty-second round in game";
    the owner's upload of plan 14). Thirteen marks of thirteen; the checker passed the tape at the first run
    (the writer's order of K115 held); 5,082 looks at 20.8 a second; plan 14's tape is 32,786,737 bytes (K130).
