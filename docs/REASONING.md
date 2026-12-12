@@ -1290,6 +1290,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1265 | 2026-12-12 | The talk record and the offer to talk go into the layout as leads, under Lodestar's labels | DECIDED | `#lodestar` `#layouts` `#talk` |
 | 1266 | 2026-12-12 | A body a quest leaves is a character of its own: the dead mark does not tell a quest's death | FACT | `#lodestar` `#world` `#quest` |
 | 1267 | 2026-12-12 | Under a bound of no deed described, a clause is also read for what its reason implies | METHOD | `#lore` `#spoilers` `#safety` |
+| 1268 | 2026-12-12 | A field draft meant verbatim is counted against every cap of the fields table before it is sent | METHOD | `#lore` `#method` |
 
 ## Entries
 
@@ -17840,6 +17841,8 @@ WHY§1173, Lore's e118.1
   of another kind offered at it; the living NPC is no longer near. The dead mark does not tell a quest's death.
 - So a found-dead step can read the body's own ids where the NPC's stood (a pair of ids per quest, as content), the
   kind of act offered, or the quest's flags. One quest and one body: a lead, not a rule for every quest.
+- Later (2026-12-12, Lodestar's 175): the owner saw it on screen. At the body the game offered to look at it, where it
+  offers a talk with the living NPC, so offer_kind's two numbers went with two kinds of act the owner could name.
 
 ### 1267. Under a bound of no deed described, a clause is also read for what its reason implies
 
@@ -17849,3 +17852,11 @@ WHY§1173, Lore's e118.1
   you" described nothing, yet told a model that others came before. Under such a bound a second reader is asked of
   each clause not only whether it describes, but whether it implies there is something to describe; the reason is
   cut and the conclusion kept.
+
+### 1268. A field draft meant verbatim is counted against every cap of the fields table before it is sent
+
+`2026-12-12` · METHOD · `#lore` `#method` · refs: Lore's e170 (e170.1); NPC§3.1; K160
+
+- A field draft meant verbatim is counted against every cap of the fields table by script before it is sent
+  (subjects and stirs at 10 words and 50 characters among them), as roads and lines already are. One subject of
+  the prisoner's went a word and three characters over and was found only by the loader.
