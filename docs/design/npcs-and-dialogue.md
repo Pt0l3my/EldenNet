@@ -2997,8 +2997,9 @@ across openings and sessions (as fractions of the screen and the edges it is att
 first (360 px to 0.70 W) and its height follows its rows (6 at first, 2 to 16): 10 px, the rows at 28 px, 6 px, the
 keys' hints (22 px), 6 px, the input row (42 px), 6 px, the names in hearing (24 px, Noto Sans 15 px gold, the partner
 in SemiBold, a middle dot `#ADA799` between names, a hovered name `#E6CF94` and underlined; O218 (h)), 10 px: 294 px
-with 6 rows. The ground is `#0B0A08` in a gradient from α 0.74 to 0.86 at the
-default opacity, with the edge `#C8B27A` α 0.35. A history row is a 52 px column for the game's time (Noto Sans 14 px
+with 6 rows. The ground is `#0B0A08` in a gradient from α 0.80 at the top to 0.86 at the input at the
+default opacity, its lightest point the opacity itself (so that every text colour reads 4.5:1 over a white frame;
+WHY§1297), with the edge `#C8B27A` α 0.35. A history row is a 52 px column for the game's time (Noto Sans 14 px
 `#ADA799`), the speaker's and the listener's names, "Speaker › Listener" (Noto Sans SemiBold 17 px: gold for an NPC,
 `#9DB4C7` for "You"; the "›" (U+203A) in Noto Sans Regular `#ADA799` with 5 px each side, O218 (g)) and the words (EB Garamond 20 px
 on 28 px rows; the Tarnished's in italic `#B4AE9F`); EldenNet's own notes are italic `#ADA799` with no name. It holds

@@ -336,13 +336,39 @@ your line. On a test backdrop, not the game.
 - image: preview-lower-third.webp
 - alt: An invented character's answer under their name in the lower third, and the box below it, on a test backdrop
 
-The answer comes in the lower third, under the speaker's name, and the box keeps the exchange: your lines in italic,
-theirs upright. On a test backdrop, not the game.
+The answer comes in the lower third, under the speaker's name, and the box keeps the exchange, each line with its time,
+its speaker and whom it was said to: your lines in italic, theirs upright once their page has shown. On a test
+backdrop, not the game.
+
+### Several who hear you
+
+- image: preview-chat-completion.webp
+- alt: The chat box with an at sign typed and a list of three invented names over its rows, on a test backdrop
+
+The names of everyone who hears you stand at the box's foot. Type `@` and pick one, and your next line is theirs: they
+answer, and the box turns to them. On a test backdrop, not the game.
+
+### Answering one by name
+
+- image: preview-chat-name-hover.webp
+- alt: The pointer over an invented character's name in the box's history, with the tooltip "Reply to Moss-Weaver"
+
+The box takes the mouse while it is open. A name in the history or at the foot brightens under the pointer, and a click
+on it addresses your next line to them. On a test backdrop, not the game.
+
+### The box's settings
+
+- image: preview-chat-sheet.webp
+- alt: A small sheet above the chat box with its width, rows, text size, ground opacity, times and a reset button
+
+The gear opens the box's settings beside it: its width, its rows, its text size, how dark its ground is, the times,
+and a button to put it back in its place. Drag the box to move it, or pull a corner to resize it. On a test backdrop,
+not the game.
 
 ### Who you can speak to
 
 - image: preview-hint.webp
-- alt: A small gold marker over the line "T Speak" and an invented character's name, on a test backdrop
+- alt: A small gold marker over the line "B Speak" and an invented character's name, on a test backdrop
 
 A small marker and one line show whom you can speak to, and with which key. On a test backdrop, not the game.
 

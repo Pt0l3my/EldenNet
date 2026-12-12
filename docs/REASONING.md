@@ -1314,6 +1314,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1289 | 2026-12-12 | The chat box moved, resized and reset as built: its place as GraceUI's bottom offsets, the edges it snaps to, and a corner before anything else | DECIDED | `#chat` `#ui` `#graceui` |
 | 1290 | 2026-12-12 | The chat box's hover as built: what brightens, what is tinted, and when a tooltip shows | DECIDED | `#chat` `#ui` `#graceui` |
 | 1291 | 2026-12-12 | The chat box's gear and sheet as built: its place, its rows, the pad's Y, and what closes it | DECIDED | `#chat` `#ui` `#graceui` |
+| 1292 | 2026-12-12 | The chat box's fake-game cases: a pointer steered to the places the probe writes, the pad through GraceUI's filter | METHOD | `#chat` `#tests` `#harness` `#graceui` |
+| 1293 | 2026-12-12 | The fake game's cursor put back at each key press moves GraceUI's pointer absolutely | FACT | `#harness` `#graceui` `#input` `#wine` |
+| 1294 | 2026-12-12 | Outside the open world one place is one block, and the fake game gave each character its own | FACT | `#harness` `#tests` `#chat` |
+| 1295 | 2026-12-12 | "Latest ▾": no face we ship has U+25BE, so the triangle is drawn | FACT | `#chat` `#overlay` `#ui` |
+| 1296 | 2026-12-12 | toml++ writes floats long unless told to use to_chars | FACT | `#build` `#engine` |
+| 1297 | 2026-12-12 | The chat box's ground starts at its opacity, so §3.2's contrast holds over a white frame | DECIDED | `#chat` `#ui` `#overlay` |
 
 ## Entries
 
@@ -18298,3 +18304,86 @@ en-gal src/layout.cpp
 - It closes on Esc, B or Y (the sheet alone: the next Esc closes the box), the gear again, a press anywhere outside it
   (which does nothing else: no drag starts, no click lands), the holder's end and the box's closing. A press and its
   release on the same button act, as in the box.
+
+### 1292. The chat box's fake-game cases: a pointer steered to the places the probe writes, the pad through GraceUI's filter
+
+`2026-12-12` · METHOD · `#chat` `#tests` `#harness` `#graceui` · refs: O218; proposal 0012 §6; WHY§1288; WHY§1289; WHY§1291; WHY§1293; WHY§1294
+
+- EldenNet's probe build writes the box's hit map to the case's hits file (`ELDENNET_TEST_HITS`) as it changes: each
+  thing's kind, index and rectangle in the back buffer's pixels, numbers alone, no text. The fake game's `--pointer`
+  steps (`to`, `hit:KIND:I`, `down`, `up`, `wheel:N`) steer GraceUI's pointer there by Windows' relative motion, at
+  most 6 counts a move (Wine doubles a larger injected move), read back through `GraceUI_Test_GetInput` two frames
+  later and corrected three times at most; `--pad-at` presses pad buttons through GraceUI's test XInput filter.
+- Four cases on GraceUI's test build: `chatbox` (a drag to the left edge, kept; Reset home; the gear's sheet; Esc
+  twice), `chatbox-place` (a corner's resize with the opposite corner staying, the place kept across openings, Ctrl's
+  look around), `chatbox-pad` (the chord, Y, the D-pad, A, B twice; no press seen by the game) and `chatbox-crowd`
+  (three in hearing and a fourth bound beyond, `@`, a clicked name, the wheel and "Latest"). The preview's chatbox run
+  shoots eight of the box's states among the same crowd; the showcase takes three of them.
+- A memory job's request follows the box's close (its ids from `kMemoryRequests`): a case that counts the model's
+  requests counts it apart from the replies.
+- An NPC's reply joins the history once its page in the lower third has shown, so a case or a shot that needs the
+  reply in the history waits for that.
+
+### 1293. The fake game's cursor put back at each key press moves GraceUI's pointer absolutely
+
+`2026-12-12` · FACT · `#harness` `#graceui` `#input` `#wine` · refs: tests/fakegame `--cursor-once`; WHY§1292
+
+- Without `--cursor-once` the fake game puts the cursor in the window's middle before every key press (so that the
+  window keeps the keys under Wine), and GraceUI's drawn pointer jumps there: the press of Esc moved it from the box to
+  the screen's centre. A case with keys and the pointer passes `--cursor-once`, as GraceUI's own harness puts the
+  cursor once.
+- Asked of the GraceUI session (K186) whether an absolute move is to be followed, as now, or not while a holder has
+  the mouse. Until it answers, no case relies on either.
+- Answered the same day (GR47; GraceUI D232, D236, D374): once a holder of the mouse has had any relative motion (raw
+  input, else DirectInput), its pointer follows that motion and ignores the window's positions, so a recentring
+  `SetCursorPos` moves nothing; only an absolute device's raw input gives the pointer back to them. The jump came
+  because the box held the mouse before any motion in that session. In the game the camera turns by the mouse, so
+  motion comes long before a talk; the one edge is a box opened before the mouse has moved at all.
+
+### 1294. Outside the open world one place is one block, and the fake game gave each character its own
+
+`2026-12-12` · FACT · `#harness` `#tests` `#chat` · refs: ARCH §8.8 item 5; tests/fakegame `--one-block`; tests/scenarios/crowd; WHY§1292
+
+- Augur's same place is the same area byte in the open world's areas and the same block elsewhere. The fake game's
+  characters each stood in a block of their own (their index in the block id's low byte, outside the open world), so
+  none shared the player's: only the conversation's partner, addressed directly, was ever in hearing in a fake-game
+  run. `--one-block` puts every character near in the player's block; the crowd case and the preview's chatbox run
+  use it.
+- A character at the speech's edge (16 m) comes and goes as it circles: its distance rounds either side of the radius
+  from frame to frame. With one there, `@`'s list grew and shrank between the hits file's read and the click, and the
+  click missed. The crowd binds its fourth at 19 m instead: always beyond, a bound name the foot and the list must
+  leave out.
+
+### 1295. "Latest ▾": no face we ship has U+25BE, so the triangle is drawn
+
+`2026-12-12` · FACT · `#chat` `#overlay` `#ui` · refs: proposal 0012 §3.4; WHY§1288
+
+- Noto Sans (Regular and SemiBold) and EB Garamond (Regular and Italic) have no ▾, nor ▼, ↓ or ⌄: the jump to the
+  latest showed "Latest" and a missing-glyph box in the preview shots. The painter now draws a small filled triangle
+  after the word.
+- Every other non-ASCII character in the overlay's string literals is in all four faces, checked against their
+  character maps. METHOD: a new character in a panel's text is checked the same way before it ships.
+
+### 1296. toml++ writes floats long unless told to use to_chars
+
+`2026-12-12` · FACT · `#build` `#engine` · refs: CMakeLists.txt (`en_third_party`); WHY§1289
+
+- toml++ 3.4.0 turns its `std::to_chars` path off for every GCC and Clang (a note of 2020), so `settings.toml`'s
+  `chat.x` read 0.44950000000000001 for 0.4495. GCC 13's library, MinGW's and the MSVC library that clang-cl uses all
+  have it: `TOML_FLOAT_CHARCONV=1` beside `TOML_EXCEPTIONS=0` writes the shortest form that reads back the same. The
+  Linux tree's tests and goldens pass with it.
+
+### 1297. The chat box's ground starts at its opacity, so §3.2's contrast holds over a white frame
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#overlay` · refs: O218; proposal 0012 §3.2, §3.6; GraceUI invariant 13; WHY§1292; WHY§1295
+
+- Proposal 0012 §3.2 gave the ground as α 0.74 at the top to 0.86 at the input, and its contrast figures (every text
+  colour 4.5:1 or better at the default opacity even over a white frame, the ground then #3C3B39) at α 0.80. Built as
+  written, the top over a white frame composes to #4A4A48: gold 4.27, the muted colour 3.71, the Tarnished's name 4.14
+  and words 4.02; only the words pass.
+- The rule wins, as GraceUI's invariant 13 asks of every readable text: the ground starts at the opacity itself and
+  deepens by 0.06 to the input (0.80 to 0.86 at the default, 0.95 to 1 at 95%). The input row keeps its 0.86; the top
+  is 0.06 darker than the first figures.
+- A unit test checks every colour the box draws text in on the ground at its lightest over a white and a black frame,
+  "Latest", the `@` list and its chosen row, the gear's sheet and the tooltip, with §3.2's figures (8.6, 5.4, 5.2, 5.1,
+  4.7). At 60%, the player's choice, the muted colour reads 2.2 over white, as §3.2 allows.

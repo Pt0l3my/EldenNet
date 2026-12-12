@@ -4133,6 +4133,17 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     after 400 ms; the gear, or the pad's Y, opens a sheet above the box's right end with the five settings and Reset,
     each step applied at once and written to the page's own keys. Still to do: the sheet's last line as a link once
     GraceUI can open one of its pages for EldenNet; the preview shots and fake-game cases.
+    Later (2026-12-12, WHY§1292 to §1297): the first fake-game cases and preview shots are in: the fake game steers
+    GraceUI's pointer to the places the probe build writes and presses the pad through GraceUI's filter; four cases
+    (a drag to an edge and Reset, a corner's resize and the place kept across openings with Ctrl's look around, the
+    sheet by the pad alone, and three characters in hearing with `@`, a clicked name, the wheel and "Latest"); eight
+    preview shots of the box among them, three of them and the three earlier ones in the showcase, the old talk key
+    gone. "Latest"'s triangle is drawn, since no face we ship has the glyph. The contrast check of §3.2 is a unit
+    test, and the ground now starts at its opacity (0.80 at the top), since the first figures' 0.74 failed it over a
+    white frame. Still to do: the cases and shots that wait on other parts (the listener's dots with S13.2.h) or remain
+    ("+N more" in a narrow box, one leaving the foot, no one in hearing, the centre line, no drag past an edge, the
+    place kept across sessions, the keys' and the pad's scrolling, Plain text); the sheet's last line as a link, on
+    GraceUI's `open-page` (0.2.140, ABI 1.20) once it is merged.
 
 ### S14.2 The roster's first batch
 

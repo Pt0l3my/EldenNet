@@ -119,6 +119,10 @@ Sizes are pixels at 1080p and scale 1.0, as NPC §10.1's are.
 - **Contrast:** every text colour reads 4.5:1 or better on the ground at the default opacity, even over a white frame
   (the ground then composes to #3C3B39): the words 8.6, gold 5.4, the Tarnished's name 5.2 and words 5.1, the muted
   colour 4.7. A lower opacity than the default is the player's choice, down to 60%.
+  *Later (2026-12-12, WHY§1297):* the ground's α 0.74 at the top contradicted this rule: over a white frame it
+  composes to #4A4A48, where gold reads 4.3 and the muted colour 3.7. The rule wins: the ground starts at the
+  opacity itself, α 0.80 at the top to 0.86 at the input at the default, so its lightest point is the #3C3B39 above;
+  a unit test checks every text colour on it.
 - **Plain text** (O134): every line in Noto Sans, the italic shown by colour alone, as now.
 - **Motion:** fades only (NPC §10.1). A new row fades in over 120 ms; scrolling moves by whole rows, with no slide.
 
@@ -185,7 +189,7 @@ walks it.
 | Width | 360 px to 70% of the screen, also by dragging a corner | 46% |
 | History rows | 2 to 16, also by dragging a corner | 6 |
 | Text size | Small (18 px), Medium (20 px), Large (24 px), names and times following | Medium |
-| Ground opacity | 60% to 95% | 80% (the gradient 0.74 to 0.86) |
+| Ground opacity | 60% to 95% | 80% (the gradient 0.74 to 0.86; 0.80 to 0.86 since WHY§1297, §3.2) |
 | Times | On, off | On |
 | Place and size | A Reset button: centred on the bottom edge, 46% and 6 rows | |
 
