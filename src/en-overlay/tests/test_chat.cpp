@@ -10,6 +10,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <cmath>
 #include <iterator>
 #include <memory>
 #include <optional>
@@ -1477,9 +1478,13 @@ TEST_CASE("chat: opened by the talk key, the box takes the mouse, its pointer at
   CHECK(s.o->surfaces()->mouse());
   REQUIRE(s.g.pointer_at.has_value());
   const surfaces::Hit input = hit(s, surfaces::HitKind::Input);
+  const surfaces::Hit gear = hit(s, surfaces::HitKind::Gear);
   const auto [px, py] = *s.g.pointer_at;
-  CHECK(px > (input.x0 + input.x1) * 0.5f);  // at the right end, by the gear's place, never the screen's centre
-  CHECK(px < input.x1);
+  CHECK(px > input.x1);  // at the right end, on the gear (§3.6), never the screen's centre
+  CHECK(px > gear.x0);
+  CHECK(px < gear.x1);
+  CHECK(py > gear.y0);
+  CHECK(py < gear.y1);
   CHECK(py > input.y0);
   CHECK(py < input.y1);
   CHECK(s.g.pointer_shape == GRACEUI_POINTER_ARROW);
@@ -1873,4 +1878,194 @@ TEST_CASE("chat: the hover: a name brightens at once, its tooltip after 400 ms, 
   s.g.key(0x11, true);
   (void)s.poll();
   CHECK_FALSE(s.o->surfaces()->hover().over);
+}
+
+namespace {
+
+// A panel's rectangle on the screen, from GraceUI's bottom anchor and its offsets (§3.9).
+surfaces::BoxRect on_screen(const GraceUiPanelDesc& d) {
+  surfaces::BoxRect r;
+  r.width = d.width;
+  r.height = d.height;
+  r.left = std::floor((1920.0f - d.width) * 0.5f) + d.x;
+  r.top = 1080.0f - d.height - d.y;
+  return r;
+}
+
+const fake::Panel& sheet_of(Session& s) {
+  const std::uint64_t id = s.o->surfaces()->sheet_panel();
+  REQUIRE(id != 0);
+  return s.g.panels.at(id);
+}
+
+// A click on the sheet's `kind` (row `row`), in the box panel's pixels, where the box's holder gets the pointer.
+void click_sheet(Session& s, surfaces::HitKind kind, std::size_t row) {
+  const std::optional<surfaces::Hit> h = s.o->surfaces()->sheet_hits().find(kind, row);
+  REQUIRE(h.has_value());
+  const auto [hx, hy] = middle(*h);
+  const surfaces::BoxRect sheet = on_screen(sheet_of(s).desc);
+  const surfaces::BoxRect box = on_screen(box_desc(s));
+  const float x = sheet.left + hx - box.left;
+  const float y = sheet.top + hy - box.top;
+  s.g.pointer(x, y);
+  s.g.click(x, y);
+  (void)s.poll();
+}
+
+void pad_press(Session& s, std::uint32_t button) {
+  s.g.pad(button, true);
+  s.g.pad(button, false);
+  (void)s.poll();
+}
+
+}  // namespace
+
+TEST_CASE("chat: the gear opens its sheet above the box's right end; each step applies at once and is kept (§3.6)") {
+  Session s(0, true, true);
+  s.open();
+  REQUIRE(redraw(s, open_box()).empty());
+  const GraceUiPanelDesc first = box_desc(s);
+  const std::size_t panels = s.g.panels.size();
+  CHECK(s.o->surfaces()->sheet_panel() == 0);  // no panel for it until it opens
+  click(s, hit(s, surfaces::HitKind::Gear));
+  CHECK(s.poll().empty());
+  CHECK(s.o->surfaces()->sheet_open());
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(s.g.panels.size() == panels + 1);
+  CHECK(sheet_of(s).shown);
+  CHECK(s.g.holder_panel != s.o->surfaces()->sheet_panel());  // the box keeps the input
+  CHECK(s.o->surfaces()->sheet_hits().count == 10);
+  const surfaces::BoxRect box = on_screen(first);
+  surfaces::BoxRect sheet = on_screen(sheet_of(s).desc);
+  CHECK(sheet.left + sheet.width == box.left + box.width);
+  CHECK(sheet.top + sheet.height == box.top - 6.0f);
+  // + on Width: the box at once 47% wide, the sheet still at its right end, and the step kept as a drag's.
+  click_sheet(s, surfaces::HitKind::SheetUp, 0);
+  const auto wider = s.o->surfaces()->take_placed();
+  REQUIRE(wider);
+  CHECK(wider->width_pct == 47);
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(box_desc(s).width > first.width);
+  sheet = on_screen(sheet_of(s).desc);
+  const surfaces::BoxRect box2 = on_screen(box_desc(s));
+  CHECK(sheet.left + sheet.width == box2.left + box2.width);
+  CHECK(s.o->surfaces()->sheet_open());  // a step leaves it open
+  // − on Opacity, and the DLL's settings given again before it took the step do not undo it.
+  click_sheet(s, surfaces::HitKind::SheetDown, 3);
+  s.o->surfaces()->style(*wider);  // as the DLL gives back what it kept: 80% still
+  CHECK(s.o->surfaces()->style().opacity_pct == 75);
+  const auto fainter = s.o->surfaces()->take_placed();
+  REQUIRE(fainter);
+  CHECK(fainter->opacity_pct == 75);
+  CHECK(fainter->width_pct == 47);
+  // Times off; Reset brings the place and size back and leaves the rest.
+  REQUIRE(redraw(s, open_box()).empty());
+  click_sheet(s, surfaces::HitKind::SheetRow, 4);
+  const auto no_times = s.o->surfaces()->take_placed();
+  REQUIRE(no_times);
+  CHECK_FALSE(no_times->times);
+  REQUIRE(redraw(s, open_box()).empty());
+  click_sheet(s, surfaces::HitKind::SheetRow, 5);
+  const auto home = s.o->surfaces()->take_placed();
+  REQUIRE(home);
+  CHECK(surfaces::at_home(*home));
+  CHECK(home->opacity_pct == 75);
+  CHECK_FALSE(home->times);
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(box_desc(s).width == first.width);
+  // Typed keys go nowhere while it is open: Esc closes the sheet, not the box, and the line is as it was.
+  s.g.type("ab");
+  s.g.key(0x1B, true);
+  s.g.key(0x1B, false);
+  CHECK(s.poll().empty());
+  CHECK_FALSE(s.o->surfaces()->sheet_open());
+  CHECK(s.g.holding);
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK_FALSE(sheet_of(s).shown);
+  CHECK(draft_at_close(s).empty());
+}
+
+TEST_CASE("chat: the pad's Y opens the sheet, the D-pad walks and steps it, A toggles, B closes; a press outside it") {
+  Session s(0, true, true);
+  s.open();
+  REQUIRE(redraw(s, open_box()).empty());
+  pad_press(s, 0x8000);  // Y
+  CHECK(s.o->surfaces()->sheet_open());
+  CHECK(s.o->surfaces()->sheet_focus() == 0);
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(sheet_of(s).shown);
+  // Down to Times, A turns it off; up to Opacity, left a step down; the row walk goes round.
+  for (int i = 0; i < 4; ++i) pad_press(s, 0x0002);
+  CHECK(s.o->surfaces()->sheet_focus() == 4);
+  pad_press(s, 0x1000);  // A
+  auto kept = s.o->surfaces()->take_placed();
+  REQUIRE(kept);
+  CHECK_FALSE(kept->times);
+  pad_press(s, 0x0001);
+  pad_press(s, 0x0004);  // left
+  kept = s.o->surfaces()->take_placed();
+  REQUIRE(kept);
+  CHECK(kept->opacity_pct == 75);
+  pad_press(s, 0x0008);  // right: back to 80
+  kept = s.o->surfaces()->take_placed();
+  REQUIRE(kept);
+  CHECK(kept->opacity_pct == 80);
+  for (int i = 0; i < 3; ++i) pad_press(s, 0x0001);
+  CHECK(s.o->surfaces()->sheet_focus() == 0);
+  pad_press(s, 0x0001);
+  CHECK(s.o->surfaces()->sheet_focus() == 5);
+  pad_press(s, 0x0004);  // a step on Reset does nothing; at home, A does nothing either
+  pad_press(s, 0x1000);
+  CHECK_FALSE(s.o->surfaces()->take_placed().has_value());
+  // The arrows and Enter as the D-pad and A.
+  s.g.key(0x28, true);
+  s.g.key(0x28, false);
+  s.g.key(0x27, true);  // right on Width
+  s.g.key(0x27, false);
+  (void)s.poll();
+  CHECK(s.o->surfaces()->sheet_focus() == 0);
+  kept = s.o->surfaces()->take_placed();
+  REQUIRE(kept);
+  CHECK(kept->width_pct == 47);
+  // B closes the sheet and keeps the box; Y opens it again, and Y closes it.
+  pad_press(s, 0x2000);
+  CHECK_FALSE(s.o->surfaces()->sheet_open());
+  CHECK(s.g.holding);
+  pad_press(s, 0x8000);
+  CHECK(s.o->surfaces()->sheet_open());
+  pad_press(s, 0x8000);
+  CHECK_FALSE(s.o->surfaces()->sheet_open());
+  // A press outside it, on the box's ground, closes it and starts no drag; the gear again closes it too.
+  REQUIRE(redraw(s, open_box()).empty());
+  click(s, hit(s, surfaces::HitKind::Gear));
+  (void)s.poll();
+  CHECK(s.o->surfaces()->sheet_open());
+  const GraceUiPanelDesc before = box_desc(s);
+  const float gx = before.width * 0.5f;
+  s.g.pointer(gx, 4.0f);
+  s.g.button(gx, 4.0f, true);
+  s.g.pointer(gx - 200.0f, 4.0f - 100.0f);
+  s.g.button(gx - 200.0f, 4.0f - 100.0f, false);
+  (void)s.poll();
+  CHECK_FALSE(s.o->surfaces()->sheet_open());
+  CHECK_FALSE(s.o->surfaces()->take_placed().has_value());
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(box_desc(s).x == before.x);
+  CHECK(box_desc(s).y == before.y);
+  click(s, hit(s, surfaces::HitKind::Gear));
+  (void)s.poll();
+  CHECK(s.o->surfaces()->sheet_open());
+  click(s, hit(s, surfaces::HitKind::Gear));
+  (void)s.poll();
+  CHECK_FALSE(s.o->surfaces()->sheet_open());
+  // The holder's end closes it with the box.
+  pad_press(s, 0x8000);
+  REQUIRE(redraw(s, open_box()).empty());
+  CHECK(sheet_of(s).shown);
+  s.g.key(0x1B, true);  // the first Esc the sheet's
+  s.g.key(0x1B, false);
+  CHECK(s.poll().empty());
+  CHECK(draft_at_close(s).empty());  // the second the box's
+  CHECK_FALSE(s.o->surfaces()->sheet_open());
+  CHECK_FALSE(sheet_of(s).shown);
 }

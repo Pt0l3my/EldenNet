@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "en/overlay/surfaces.hpp"
@@ -1393,18 +1394,24 @@ TEST_CASE("surfaces: the box's place (proposal 0012 §3.9): its edges, the centr
     CHECK(hits.find(HitKind::Reset).has_value() == away);
     const std::optional<Hit> input = hits.find(HitKind::Input);
     REQUIRE(input);
-    CHECK(hits.row_x1 == panel.width - 10.0f);  // the pointer starts at the gear's place, Reset or not
+    CHECK(hits.row_x1 == panel.width - 10.0f);  // the pointer starts at the gear, Reset or not
+    // The gear (§3.6): a 32 px button at the row's end, home or away.
+    const std::optional<Hit> gear = hits.find(HitKind::Gear);
+    REQUIRE(gear);
+    CHECK(gear->x1 == hits.row_x1);
+    CHECK(gear->x1 - gear->x0 == 32.0f);
+    CHECK(gear->y1 - gear->y0 == 32.0f);
     if (away) {
-      // A 32 px button, the gear's place after it, the input ending before it.
+      // A 32 px button before the gear, the input ending before it.
       const Hit reset = *hits.find(HitKind::Reset);
       CHECK(reset.x1 - reset.x0 == 32.0f);
       CHECK(reset.y1 - reset.y0 == 32.0f);
-      CHECK(reset.x1 == hits.row_x1 - 32.0f - kBoxButtonGapPx);
+      CHECK(reset.x1 == gear->x0 - kBoxButtonGapPx);
       CHECK(input->x1 == reset.x0 - kBoxButtonGapPx);
       CHECK(reset.y0 >= input->y0);
       CHECK(reset.y1 <= input->y1);
     } else {
-      CHECK(input->x1 == hits.row_x1);
+      CHECK(input->x1 == gear->x0 - kBoxButtonGapPx);
     }
   }
   // The corners' marks while the pointer is over the box: eight bars more, the one under it in the hover gold.
@@ -1491,4 +1498,118 @@ TEST_CASE("surfaces: the hover (proposal 0012 §3.3): a name brightens and is un
   CHECK(reset.tint == 4);
   CHECK(reset.tip_ground > 0);
   CHECK(reset.glyphs >= plain.glyphs + 25);  // "Reset Chatbox position to default"
+  // The gear (§3.6), home or away: tinted, and its tooltip.
+  const Drawn gear = draw(home, BoxHover{true, std::nullopt, HitKind::Gear, 0, true, 860.0f, 200.0f});
+  CHECK(gear.tint == 4);
+  CHECK(gear.tip_ground > 0);
+  CHECK(gear.glyphs >= plain.glyphs + 15);  // "Chat box settings"
+}
+
+TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its steps and bounds, its hits") {
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  const BoxStyle home;
+  // Its place: above the box's right end, 6 px clear, 300 px wide at Medium; below the box when there is no room above.
+  const BoxRect box = box_rect(kHd, home);
+  const BoxRect r = sheet_rect(kHd, home);
+  CHECK(r.width == 300.0f);
+  CHECK(r.height == 20.0f + 6 * kSheetRowPx + kSheetLinkPx);
+  CHECK(r.left + r.width == box.left + box.width);
+  CHECK(r.top + r.height == box.top - 6.0f);
+  BoxStyle high = home;
+  high.attach_y = AttachY::Top;
+  high.y = 0;
+  const BoxRect hb = box_rect(kHd, high);
+  const BoxRect hr = sheet_rect(kHd, high);
+  REQUIRE(hb.top < hr.height);
+  CHECK(hr.top == hb.top + hb.height + 6.0f);
+  BoxStyle large = home;
+  large.text = TextSize::Large;
+  CHECK(sheet_rect(kHd, large).width == 360.0f);
+  // Its panel: the bottom anchor's offsets for that rectangle.
+  const GraceUiPanelDesc panel = bottom_panel(kHd, r);
+  CHECK(panel.anchor == GRACEUI_ANCHOR_BOTTOM);
+  CHECK(panel.width == r.width);
+  CHECK(panel.height == r.height);
+  CHECK(std::floor((kHd.width - panel.width) * 0.5f) + panel.x == r.left);
+  CHECK(kHd.height - panel.height - panel.y == r.top);
+  CHECK((panel.flags & GRACEUI_PANEL_TAKES_INPUT) == 0);  // the box's holder has the input
+  // Its steps, each within the setting's bounds: width and rows by 1, the text by a size, opacity by 5, Times toggled,
+  // Reset the first place and size.
+  BoxStyle st = home;
+  CHECK(sheet_step(st, 0, 1).width_pct == 47);
+  CHECK(sheet_step(st, 1, -1).rows == 5);
+  CHECK(sheet_step(st, 2, 1).text == TextSize::Large);
+  CHECK(sheet_step(st, 2, -1).text == TextSize::Small);
+  CHECK(sheet_step(st, 3, -1).opacity_pct == 75);
+  CHECK(sheet_step(st, 4, 1).times == !st.times);
+  CHECK(sheet_step(st, 4, -1).times == !st.times);
+  CHECK(sheet_step(st, 6, 1) == st);
+  st.width_pct = kBoxWidthPct.hi;
+  st.rows = kBoxRowsRange.lo;
+  st.text = TextSize::Large;
+  st.opacity_pct = kBoxOpacityPct.hi;
+  CHECK(sheet_step(st, 0, 1).width_pct == kBoxWidthPct.hi);
+  CHECK(sheet_step(st, 1, -1).rows == kBoxRowsRange.lo);
+  CHECK(sheet_step(st, 2, 1).text == TextSize::Large);
+  CHECK(sheet_step(st, 3, 1).opacity_pct == kBoxOpacityPct.hi);
+  st.attach_y = AttachY::Top;
+  CHECK(sheet_step(st, 5, 1) == homed(st));
+  CHECK(at_home(sheet_step(st, 5, 1)));
+  // Its hits: − and + for the four steppers, a button each for Times and Reset, the link only where GraceUI can open
+  // the page; all within the panel.
+  const auto paint = [&](const BoxStyle& s, const SheetView& v, HitMap& hits) {
+    const BoxRect sr = sheet_rect(kHd, s);
+    Painter p;
+    p.reset(sr.width, sr.height, kWhite, 0.5f, 0.5f);
+    paint_sheet(p, f, kHd, s, v, &hits);
+    std::size_t dimmed = 0, tint = 0;
+    for (const GraceUiDrawVert& vx : p.vertices()) {
+      dimmed += vx.colour == faded(kNameGold, 0.4f) ? 1 : 0;
+      tint += vx.colour == faded(kNameGold, kHoverTint) ? 1 : 0;
+    }
+    return std::tuple{p.vertices().size(), dimmed, tint, sr};
+  };
+  HitMap hits;
+  const auto [plain_v, plain_dim, plain_tint, sr] = paint(home, SheetView{}, hits);
+  CHECK(hits.count == 10);
+  for (std::size_t i = 0; i < 4; ++i) {
+    CHECK(hits.find(HitKind::SheetDown, i).has_value());
+    CHECK(hits.find(HitKind::SheetUp, i).has_value());
+  }
+  CHECK(hits.find(HitKind::SheetRow, 4).has_value());
+  CHECK(hits.find(HitKind::SheetRow, 5).has_value());
+  CHECK_FALSE(hits.find(HitKind::SheetLink).has_value());
+  for (std::size_t i = 0; i < hits.count; ++i) {
+    const Hit& h = hits.hits[i];
+    CHECK(h.x0 >= 0);
+    CHECK(h.y0 >= 0);
+    CHECK(h.x1 <= sr.width);
+    CHECK(h.y1 <= sr.height);
+    if (h.kind == HitKind::SheetDown || h.kind == HitKind::SheetUp) CHECK(h.x1 - h.x0 == kSheetStepPx);
+  }
+  // Each row's hits lie in its row, top to bottom.
+  CHECK(hits.find(HitKind::SheetUp, 0)->y1 <= hits.find(HitKind::SheetUp, 1)->y0);
+  CHECK(hits.find(HitKind::SheetRow, 4)->y1 <= hits.find(HitKind::SheetRow, 5)->y0);
+  CHECK(plain_dim == 0);  // the defaults are at no bound
+  CHECK(plain_tint == 0);
+  // At its bounds a step's button is dimmed; the pointer over one tints it; the ring where the keys moved the focus.
+  HitMap at_bounds;
+  const auto [bv, bound_dim, bt, bsr] = paint(st, SheetView{}, at_bounds);
+  CHECK(bound_dim > 0);
+  HitMap tinted_hits;
+  SheetView over;
+  over.hover_kind = HitKind::SheetUp;
+  over.hover_index = 2;
+  CHECK(std::get<2>(paint(home, over, tinted_hits)) == 4);
+  SheetView ring;
+  ring.focus = 3;
+  ring.focus_shown = true;
+  HitMap ring_hits;
+  CHECK(std::get<0>(paint(home, ring, ring_hits)) > plain_v);
+  SheetView link;
+  link.link = true;
+  HitMap link_hits;
+  (void)paint(home, link, link_hits);
+  CHECK(link_hits.find(HitKind::SheetLink).has_value());
 }

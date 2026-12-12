@@ -382,8 +382,8 @@ inline constexpr float kBoxButtonPx = 32.0f;     // the input row's buttons (§3
 inline constexpr float kBoxButtonGapPx = 6.0f;   // between them, and between the input and the first
 inline constexpr float kCornerMarkPx = 10.0f;    // a corner mark's arms
 inline constexpr std::uint32_t kHoverGold = rgba(0xE6, 0xCF, 0x94, 0xFF);  // what the pointer is over (§3.3)
-inline constexpr float kHoverTint = 0.12f;
-inline constexpr float kUnderlineAt = 0.86f;  // a hovered name's underline, down its line's height  // a button under the pointer: gold at this alpha over it (§3.3)
+inline constexpr float kHoverTint = 0.12f;    // a button under the pointer: gold at this alpha over it (§3.3)
+inline constexpr float kUnderlineAt = 0.86f;  // a hovered name's underline, down its line's height
 // A tooltip, as GraceUI draws its own (its DESIGN §3.6): ground.4, an `edge` border, ui.sm, one soft shadow; after
 // 400 ms of hover on the same thing.
 inline constexpr std::uint32_t kTipGround = rgba(0x2F, 0x2A, 0x21, 0xFF);
@@ -399,7 +399,9 @@ inline constexpr std::uint64_t kTipMs = 400;
 // where its text starts and its size, for caret_index; and §3.9's Reset while the box is away from its first place or
 // size. Fixed in size: a paint allocates nothing for it.
 enum class HitKind : std::uint8_t {
-  None, Speaker, Listener, Foot, FootMore, Hint, Latest, Thumb, Track, Offer, Input, Reset
+  None, Speaker, Listener, Foot, FootMore, Hint, Latest, Thumb, Track, Offer, Input, Reset,
+  // §3.6: the gear, and on its sheet a row's step down and up (by its row), a row itself and the last line's link.
+  Gear, SheetDown, SheetUp, SheetRow, SheetLink
 };
 struct Hit {
   HitKind kind = HitKind::None;
@@ -439,8 +441,38 @@ struct BoxHover {
 };
 // Whether a hover over `kind` gets a tooltip: a name ("Reply to …") and Reset.
 [[nodiscard]] constexpr bool has_tip(HitKind kind) noexcept {
-  return kind == HitKind::Speaker || kind == HitKind::Listener || kind == HitKind::Foot || kind == HitKind::Reset;
+  return kind == HitKind::Speaker || kind == HitKind::Listener || kind == HitKind::Foot || kind == HitKind::Reset ||
+         kind == HitKind::Gear;
 }
+
+// ---- Proposal 0012 §3.6: the gear's sheet, the box's settings as shortcuts ----
+// Its rows, in order: Width, History rows, Text size, Ground opacity, Times, and Place and size (Reset); then a line
+// naming their one home, Settings › Interface › Chat box (a link where GraceUI can open a page; plain words before).
+inline constexpr std::size_t kSheetRows = 6;
+inline constexpr float kSheetWidthPx = 300.0f;
+inline constexpr float kSheetRowPx = 34.0f;
+inline constexpr float kSheetLinkPx = 30.0f;
+inline constexpr float kSheetStepPx = 22.0f;  // a stepper's − and + buttons
+// Where the sheet stands: above the box's right end, its right edge on the box's and 6 px clear of it; below the box
+// when there is no room above; always inside the screen. Its sizes follow the box's text size.
+[[nodiscard]] BoxRect sheet_rect(const Display& d, const BoxStyle& style) noexcept;
+// A rectangle on the screen as a panel on the bottom anchor (the box's, §3.9), drawn on the panels' layer.
+[[nodiscard]] GraceUiPanelDesc bottom_panel(const Display& d, const BoxRect& r) noexcept;
+// A row's step, `dir` -1 or +1, within the setting's bounds and its page's step (width and rows by 1, opacity by 5,
+// the text size by one size); Times turns over and Place and size goes home, whichever the direction.
+[[nodiscard]] BoxStyle sheet_step(const BoxStyle& style, std::size_t row, int dir) noexcept;
+struct SheetView {
+  std::size_t focus = 0;              // the row the keys and the pad move
+  bool focus_shown = false;           // its ring, once a key or the pad has moved it
+  HitKind hover_kind = HitKind::None;  // what the pointer is over, tinted
+  std::size_t hover_index = 0;
+  bool link = false;                  // the last line a link (GraceUI's open-page), else plain words
+};
+// The sheet: its ground and edge as the box's, each row's label on the left and its value on the right, a stepper's
+// − and + around it (dimmed at its bound), Times as On or Off, Place and size as a Reset button; the ring on the
+// focused row; then the line naming its home. `hits` gets the steps, the rows and the link.
+void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const SheetView& v,
+                 HitMap* hits = nullptr);
 
 // The byte offset in `text` (at a character's start) whose caret lies nearest to `x`, measured from the text's left
 // edge in `face` at `px`: where a click in the input puts the caret.

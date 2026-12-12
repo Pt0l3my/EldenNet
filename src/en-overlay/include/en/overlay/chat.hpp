@@ -180,6 +180,12 @@ class Surfaces {
   [[nodiscard]] bool mouse() const noexcept { return holding_ && mouse_; }
   [[nodiscard]] const surfaces::HitMap& hits() const noexcept { return hits_; }
   [[nodiscard]] const surfaces::BoxHover& hover() const noexcept { return hover_; }  // what the pointer is over (§3.3)
+  // §3.6's sheet, for the tests: whether it is open, its focused row, its panel (0 before its first opening), and what
+  // its pointer can click as last drawn.
+  [[nodiscard]] bool sheet_open() const noexcept { return sheet_open_; }
+  [[nodiscard]] std::size_t sheet_focus() const noexcept { return sheet_focus_; }
+  [[nodiscard]] std::uint64_t sheet_panel() const noexcept { return sheet_.id; }
+  [[nodiscard]] const surfaces::HitMap& sheet_hits() const noexcept { return sheet_hits_; }
   // The box's settings (proposal 0012 §3.6), taken within their bounds: a change moves and redraws the box at the next
   // show, while it is open too (set_panel_bounds, ABI 1.15); before 1.15, at the next display.
   // While the player drags the box, or before the DLL took where they left it, its place and size stay the box's own
@@ -240,6 +246,15 @@ class Surfaces {
   [[nodiscard]] surfaces::BoxRect box_on_screen() const noexcept;
   void let_go() noexcept;
   [[nodiscard]] std::optional<std::uint8_t> corner_at(float x, float y) const noexcept;
+  // §3.6's sheet: opened by the gear or the pad's Y, closed by Esc, B, Y, the gear again, a press outside it, the
+  // holder's end or the box's closing; its keys and pad while open (true when it took the event); the pointer on it, on
+  // the screen; a step or a button's deed; and its panel drawn, shown and kept beside the box at each show.
+  void open_sheet(bool by_keys);
+  void close_sheet() noexcept;
+  bool take_sheet(const GraceUiEvent& e);
+  void sheet_pointer(const GraceUiEvent& e, float sx, float sy);
+  void sheet_do(surfaces::HitKind kind, std::size_t row);
+  void show_sheet(std::uint64_t now);
   void submit_line(std::vector<proto::UiEvent>& out);
   [[nodiscard]] bool due(const Panel& p, std::uint64_t now) const noexcept;
 
@@ -341,6 +356,21 @@ class Surfaces {
   std::uint64_t hover_drawn_ = 0;
   std::uint64_t hover_since_ = 0;  // when the pointer came onto what it is over (§3.3's tooltip, after kTipMs)
   float pointer_x_ = 0, pointer_y_ = 0;  // where it last was, in the box panel's pixels
+  // §3.6's sheet: its panel (made at its first opening), whether it is open, the row the keys and the pad move and
+  // whether they have (its ring), what the pointer is over on it and its press, what it can click as last submitted
+  // (sheet_painted_ until then), and its moves since it was last drawn; the style it was last laid out for.
+  Panel sheet_;
+  bool sheet_open_ = false;
+  std::size_t sheet_focus_ = 0;
+  bool sheet_keys_ = false;
+  surfaces::HitKind sheet_over_ = surfaces::HitKind::None;
+  std::size_t sheet_over_index_ = 0;
+  std::optional<surfaces::Hit> sheet_press_;
+  surfaces::HitMap sheet_hits_;
+  surfaces::HitMap sheet_painted_;
+  std::uint64_t sheet_moves_ = 0;
+  std::uint64_t sheet_drawn_ = 0;
+  std::optional<surfaces::BoxStyle> sheet_style_;
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

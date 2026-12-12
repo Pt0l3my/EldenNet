@@ -389,6 +389,7 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
         return true;
       }
       if (e.kind == GRACEUI_EVENT_KEY) take_ctrl(e);  // Ctrl held: the mouse to the game, the key still the line's
+      if (take_sheet(e)) return true;   // the gear's sheet while it is open, and the pad's Y (proposal 0012 §3.6)
       if (take_offers(e)) return true;  // the `@` list's keys while it shows (proposal 0012 §3.5)
       const surfaces::InputMap::Mapped m = input_.map(e, now);
       if (m.swallowed) ++counts_.swallowed;
@@ -429,6 +430,7 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
           holding_ = false;
           caret_ = {};
           forget_pointer();
+          close_sheet();
           if (m.reason) out.push_back(close_event(*m.reason, editor_.text()));
           break;
       }
@@ -572,6 +574,11 @@ void Surfaces::shape(std::uint32_t s) {
 
 void Surfaces::style(const surfaces::BoxStyle& s) noexcept {
   surfaces::BoxStyle next = surfaces::clamped(s);
+  if (placed_) {  // the player's place, size and the sheet's steps (§3.6), until the DLL has taken them
+    next.text = style_.text;
+    next.opacity_pct = style_.opacity_pct;
+    next.times = style_.times;
+  }
   if (drag_ != Drag::None || placed_) {  // the player's place and size, until the DLL has taken them
     next.width_pct = style_.width_pct;
     next.rows = style_.rows;
@@ -653,6 +660,7 @@ void Surfaces::take_ctrl(const GraceUiEvent& e) {
     hover_ = {};
     ++hover_moves_;
   }
+  if (sheet_open_) ++sheet_moves_;  // the sheet's tint goes with the pointer, and comes back with it
 }
 
 void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& out, std::uint64_t now) {
@@ -661,6 +669,13 @@ void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& 
   const auto moved = [&](std::size_t was) {
     if (history_.back != was) ++history_moves_;
   };
+  const surfaces::BoxRect at = box_on_screen();
+  const float sx = at.left + e.x;
+  const float sy = at.top + e.y;
+  if (sheet_open_) {  // §3.6: the sheet's, wherever the pointer is (a press outside it closes it)
+    sheet_pointer(e, sx, sy);
+    return;
+  }
   if (drag_y_) {
     // The thumb's drag (§3.4): the view follows the pointer, wherever it goes, until the button is let go.
     if (e.button_event != 0 && e.button == GRACEUI_BUTTON_LEFT && e.pressed == 0) {
@@ -677,9 +692,6 @@ void Surfaces::take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& 
     return;
   }
   // §3.9: the box moved or resized, the pointer on the screen, from the press; let go, it stays (take_placed).
-  const surfaces::BoxRect at = box_on_screen();
-  const float sx = at.left + e.x;
-  const float sy = at.top + e.y;
   if (drag_ != Drag::None) {
     if (e.button_event != 0) {
       if (e.button == GRACEUI_BUTTON_LEFT && e.pressed == 0) let_go();
@@ -851,8 +863,189 @@ void Surfaces::click(const surfaces::Hit& h, std::vector<proto::UiEvent>& out) {
       style_ = surfaces::homed(style_);
       placed_ = style_;
       return;
+    case K::Gear:  // the settings' sheet (§3.6)
+      open_sheet(false);
+      return;
     default:
       return;  // the input, the thumb and its track: theirs was done at the press
+  }
+}
+
+// ---- Proposal 0012 §3.6: the gear's sheet ----
+
+namespace {
+constexpr std::uint32_t kVkLeftKey = 0x25;
+constexpr std::uint32_t kVkRightKey = 0x27;
+constexpr std::uint32_t kVkSpaceKey = 0x20;
+constexpr std::uint32_t kPadDpadLeft = 0x0004;
+constexpr std::uint32_t kPadDpadRight = 0x0008;
+constexpr std::uint32_t kPadButtonB = 0x2000;
+constexpr std::uint32_t kPadButtonY = 0x8000;  // free in the box (A, B, the D-pad, LB and RB are its own): the sheet
+}  // namespace
+
+void Surfaces::open_sheet(bool by_keys) {
+  if (sheet_open_ || !display_.known()) return;
+  if (sheet_.id == 0) {
+    // A panel of the set, made at the first opening (a session that never opens the sheet makes no panel for it).
+    Panel p;
+    p.desc = surfaces::bottom_panel(display_, surfaces::sheet_rect(display_, style_));
+    if (api_.create_panel(me_, p.desc, p.id) != GRACEUI_OK) {
+      ++counts_.refused;
+      return;
+    }
+    sheet_ = std::move(p);
+  }
+  sheet_open_ = true;
+  sheet_focus_ = 0;
+  sheet_keys_ = by_keys;
+  sheet_over_ = surfaces::HitKind::None;
+  sheet_press_.reset();
+  sheet_style_.reset();  // drawn at the next show
+  ++sheet_moves_;
+  // What the box's pointer was doing ends here: a press waiting, the thumb's drag, a move, the hover and its tooltip.
+  press_.reset();
+  drag_y_.reset();
+  let_go();
+  shape(GRACEUI_POINTER_ARROW);
+  if (hover_ != surfaces::BoxHover{}) {
+    hover_ = {};
+    ++hover_moves_;
+  }
+}
+
+void Surfaces::close_sheet() noexcept {
+  if (!sheet_open_) return;
+  sheet_open_ = false;
+  sheet_press_.reset();
+  sheet_over_ = surfaces::HitKind::None;
+  hide(sheet_);
+}
+
+void Surfaces::sheet_do(surfaces::HitKind kind, std::size_t row) {
+  using K = surfaces::HitKind;
+  if (kind == K::SheetLink) return;  // plain words until GraceUI can open one of its pages for EldenNet (K183)
+  if (row >= surfaces::kSheetRows) return;
+  if (row == 5 && kind != K::SheetRow) return;  // Reset only by its button, Enter or A: never by a step
+  const int dir = kind == K::SheetDown ? -1 : 1;
+  const surfaces::BoxStyle next = surfaces::sheet_step(style_, row, dir);
+  if (next == style_) return;  // at its bound
+  style_ = next;
+  placed_ = style_;  // kept as a drag's (§3.9): the DLL writes chat.* at the next tick
+  ++sheet_moves_;
+}
+
+bool Surfaces::take_sheet(const GraceUiEvent& e) {
+  if (!sheet_open_) {
+    // The pad's Y opens it; its release goes with it.
+    if (e.kind != GRACEUI_EVENT_PAD || e.button != kPadButtonY) return false;
+    if (e.pressed != 0) open_sheet(true);
+    return true;
+  }
+  // Open, it takes every key, character and pad button: nothing reaches the line or the history behind it.
+  const auto move = [&](int by) {
+    const std::size_t n = surfaces::kSheetRows;
+    sheet_focus_ = by > 0 ? (sheet_focus_ + 1) % n : (sheet_focus_ + n - 1) % n;
+    sheet_keys_ = true;
+    ++sheet_moves_;
+  };
+  const auto step = [&](int dir) {
+    sheet_keys_ = true;
+    ++sheet_moves_;
+    if (sheet_focus_ < 5) sheet_do(dir < 0 ? surfaces::HitKind::SheetDown : surfaces::HitKind::SheetUp, sheet_focus_);
+  };
+  const auto activate = [&]() {
+    sheet_keys_ = true;
+    ++sheet_moves_;
+    if (sheet_focus_ >= 4) sheet_do(surfaces::HitKind::SheetRow, sheet_focus_);
+  };
+  if (e.kind == GRACEUI_EVENT_KEY) {
+    if (e.pressed == 0) return true;
+    switch (e.key) {
+      case kVkUp: move(-1); break;
+      case kVkDown: move(1); break;
+      case kVkLeftKey: step(-1); break;
+      case kVkRightKey: step(1); break;
+      case kVkReturnKey:
+      case kVkSpaceKey:
+        if (e.repeat == 0) activate();
+        break;
+      case kVkEscapeKey:
+        if (e.repeat == 0) close_sheet();
+        break;
+      default: break;
+    }
+    return true;
+  }
+  if (e.kind == GRACEUI_EVENT_PAD) {
+    if (e.pressed == 0) return true;
+    switch (e.button) {
+      case kPadDpadUp: move(-1); break;
+      case kPadDpadDown: move(1); break;
+      case kPadDpadLeft: step(-1); break;
+      case kPadDpadRight: step(1); break;
+      case kPadButtonA: activate(); break;
+      case kPadButtonB:
+      case kPadButtonY: close_sheet(); break;
+      default: break;
+    }
+    return true;
+  }
+  return e.kind == GRACEUI_EVENT_CHARACTER;
+}
+
+void Surfaces::sheet_pointer(const GraceUiEvent& e, float sx, float sy) {
+  using K = surfaces::HitKind;
+  shape(GRACEUI_POINTER_ARROW);
+  const float x = sx - (std::floor((display_.width - sheet_.desc.width) * 0.5f) + sheet_.desc.x);
+  const float y = sy - (display_.height - sheet_.desc.height - sheet_.desc.y);
+  const bool on = x >= 0 && y >= 0 && x < sheet_.desc.width && y < sheet_.desc.height;
+  const surfaces::Hit over = on ? sheet_hits_.at(x, y) : surfaces::Hit{};
+  if (over.kind != sheet_over_ || over.index != sheet_over_index_) {
+    sheet_over_ = over.kind;
+    sheet_over_index_ = over.index;
+    ++sheet_moves_;
+  }
+  if (e.button_event == 0 || e.button != GRACEUI_BUTTON_LEFT) return;  // a move, the wheel or another button
+  if (e.pressed != 0) {
+    if (!on) {
+      close_sheet();  // a press outside it, the gear's included, closes it and does nothing else
+      return;
+    }
+    sheet_press_ = over;
+    return;
+  }
+  const std::optional<surfaces::Hit> pressed = sheet_press_;
+  sheet_press_.reset();
+  if (!pressed || over.kind == K::None || pressed->kind != over.kind || pressed->index != over.index) return;
+  sheet_focus_ = over.index;
+  sheet_do(over.kind, over.index);
+}
+
+void Surfaces::show_sheet(std::uint64_t now) {
+  if (!sheet_open_ || sheet_.id == 0) return;
+  // Beside the box wherever it is: moved in place (D350) when the box moved or its size or text did.
+  const GraceUiPanelDesc want = surfaces::bottom_panel(display_, surfaces::sheet_rect(display_, made_style_));
+  if (want.x != sheet_.desc.x || want.y != sheet_.desc.y || want.width != sheet_.desc.width ||
+      want.height != sheet_.desc.height) {
+    if (!bounds_cap_ || !resize(sheet_, want)) {
+      close_sheet();  // a GraceUI that cannot move it: closed, opened again where the box is now
+      return;
+    }
+  }
+  const bool changed = !sheet_.shown || sheet_.resized || sheet_moves_ != sheet_drawn_ || !sheet_style_ ||
+                       *sheet_style_ != made_style_;
+  if (!changed || !due(sheet_, now)) return;
+  sheet_.painter.reset(sheet_.desc.width, sheet_.desc.height, white_, 0.5f, 0.5f);
+  surfaces::SheetView v;
+  v.focus = sheet_focus_;
+  v.focus_shown = sheet_keys_;
+  v.hover_kind = mouse_ ? sheet_over_ : surfaces::HitKind::None;
+  v.hover_index = sheet_over_index_;
+  surfaces::paint_sheet(sheet_.painter, faces_, display_, made_style_, v, &sheet_painted_);
+  sheet_drawn_ = sheet_moves_;
+  if (submit(sheet_, now, true)) {
+    sheet_style_ = made_style_;
+    sheet_hits_ = sheet_painted_;
   }
 }
 
@@ -870,6 +1063,7 @@ void Surfaces::release(std::vector<proto::UiEvent>* out, std::optional<proto::Cl
   holding_ = false;
   caret_ = {};
   forget_pointer();
+  close_sheet();
   if (out != nullptr && reason) out->push_back(close_event(*reason, editor_.text()));
 }
 
@@ -880,6 +1074,7 @@ void Surfaces::fault() noexcept {
   choice_holding_ = false;
   faulted_ = true;
   forget_pointer();
+  close_sheet();
 }
 
 void Surfaces::lost(std::vector<proto::UiEvent>& out) {
@@ -891,6 +1086,7 @@ void Surfaces::lost(std::vector<proto::UiEvent>& out) {
   choice_holding_ = false;
   caret_ = {};
   forget_pointer();
+  close_sheet();
   grants_count_ = 0;  // no end of theirs will come
 }
 
@@ -1386,6 +1582,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
         caret(caret_);
       }
     }
+    show_sheet(now);  // §3.6: the gear's sheet beside the box, while it is open
     if (opening) {
       asked_ = true;
       if (!box_.shown) {

@@ -457,23 +457,40 @@ void keep_place(SpaceState& st, std::uint64_t now) {
   st.unwritten = true;
 }
 
+// §3.6: the gear's sheet sets the same keys as their page (their one home), and they are kept as the pages' edits are.
 void placed(SpaceState& st, const en::overlay::surfaces::BoxStyle& b, std::uint64_t now) {
   en::shell::ChatBoxSettings& c = st.chat;
   c.width = b.width_pct;
   c.rows = b.rows;
+  c.text_size = static_cast<std::uint8_t>(static_cast<std::uint32_t>(b.text) % en::shell::kChatTextSizes.size());
+  c.opacity = b.opacity_pct;
+  c.times = b.times;
   c.x = b.x;
   c.y = b.y;
   c.attach_x = static_cast<std::uint8_t>(b.attach_x);
   c.attach_y = static_cast<std::uint8_t>(b.attach_y);
+  const std::string size(en::shell::kChatTextSizes[c.text_size]);
   st.space.set_value("chat.width", c.width);
   st.space.set_value("chat.rows", c.rows);
-  for (const char* key : {"chat.width", "chat.rows"}) {
+  st.space.set_value("chat.text_size", size);
+  st.space.set_value("chat.opacity", c.opacity);
+  st.space.set_value("chat.times", c.times);
+  for (const char* key : {"chat.width", "chat.rows", "chat.opacity"}) {
     en::shell::SettingsEdit e;
     e.key = key;
     e.is_number = true;
-    e.number = key[5] == 'w' ? c.width : c.rows;
+    e.number = key[5] == 'w' ? c.width : key[5] == 'r' ? c.rows : c.opacity;
     st.edits[key] = std::move(e);
   }
+  en::shell::SettingsEdit text;
+  text.key = "chat.text_size";
+  text.is_text = true;
+  text.text = size;
+  st.edits[text.key] = std::move(text);
+  en::shell::SettingsEdit times;
+  times.key = "chat.times";
+  times.flag = c.times;
+  st.edits[times.key] = std::move(times);
   keep_place(st, now);
   log(Line("setting").word("key", "chat.place").word("effect", "now"));
 }

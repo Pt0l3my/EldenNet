@@ -1079,6 +1079,25 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   // its foot and an arrow down to it. The text's room ends before the first.
   hit.row_x1 = fx1;
   float text_x1 = fx1;
+  if (input) {
+    // The gear (§3.6): a disc with eight teeth and a hole, of a round rectangle, rectangles and diamonds.
+    const float bw = std::round(kBoxButtonPx * u);
+    const float gx0 = fx1 - bw;
+    const float gy0 = std::round(fy0 + (fy1 - fy0 - bw) * 0.5f);
+    p.edge(gx0, gy0, fx1, gy0 + bw, hair, kNameGold);
+    const float q = std::max(1.0f, std::round(u));
+    const float cx = std::round((gx0 + fx1) * 0.5f);
+    const float cy = std::round(gy0 + bw * 0.5f);
+    p.rect(cx - 1.5f * q, cy - 7.0f * q, cx + 1.5f * q, cy + 7.0f * q, kNameGold);
+    p.rect(cx - 7.0f * q, cy - 1.5f * q, cx + 7.0f * q, cy + 1.5f * q, kNameGold);
+    for (const float dx : {-3.8f, 3.8f}) {
+      for (const float dy : {-3.8f, 3.8f}) p.diamond(cx + dx * q, cy + dy * q, 2.1f * q, kNameGold);
+    }
+    p.round_rect(cx - 5.0f * q, cy - 5.0f * q, cx + 5.0f * q, cy + 5.0f * q, 5.0f * q, kNameGold);
+    p.round_rect(cx - 2.0f * q, cy - 2.0f * q, cx + 2.0f * q, cy + 2.0f * q, 2.0f * q, faded(kBoxShade, 0.9f));
+    hit.add(HitKind::Gear, 0, gx0, gy0, fx1, gy0 + bw);
+    text_x1 = gx0 - std::round(kBoxButtonGapPx * s);
+  }
   if (input && !at_home(st)) {
     const float bw = std::round(kBoxButtonPx * u);
     const float gap_b = std::round(kBoxButtonGapPx * s);
@@ -1215,7 +1234,7 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   p.clip_all();
   if (input && hover.over &&
       (hover.kind == HitKind::Hint || hover.kind == HitKind::Latest || hover.kind == HitKind::Reset ||
-       hover.kind == HitKind::Offer)) {
+       hover.kind == HitKind::Offer || hover.kind == HitKind::Gear)) {
     if (const std::optional<Hit> b = hit.find(hover.kind, hover.index)) {
       p.rect(b->x0, b->y0, b->x1, b->y1, faded(kNameGold, kHoverTint));
     }
@@ -1243,6 +1262,8 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     std::u32string tip;
     if (hover.kind == HitKind::Reset) {
       tip = U"Reset Chatbox position to default";
+    } else if (hover.kind == HitKind::Gear) {
+      tip = U"Chat box settings";
     } else if (!tip_name.empty()) {
       tip = U"Reply to " + tip_name;
     }
@@ -1262,6 +1283,154 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     }
   }
   return Caret{cx, ty, lh(px)};
+}
+
+BoxRect sheet_rect(const Display& d, const BoxStyle& style) noexcept {
+  const BoxStyle st = clamped(style);
+  const float s = d.content_scale;
+  const float u = s * text_scale(st.text);
+  const BoxRect box = box_rect(d, st);
+  BoxRect r;
+  r.width = std::min(d.width, std::round(kSheetWidthPx * u));
+  const float rows_h = (static_cast<float>(kSheetRows) * kSheetRowPx + kSheetLinkPx) * u;
+  r.height = std::min(d.height, std::round(20.0f * s + rows_h));
+  const float gap = std::round(6.0f * s);
+  r.left = std::clamp(box.left + box.width - r.width, 0.0f, std::max(0.0f, d.width - r.width));
+  r.top = box.top - gap - r.height;
+  if (r.top < 0) r.top = box.top + box.height + gap;  // no room above: below the box
+  r.top = std::clamp(r.top, 0.0f, std::max(0.0f, d.height - r.height));
+  return r;
+}
+
+GraceUiPanelDesc bottom_panel(const Display& d, const BoxRect& r) noexcept {
+  GraceUiPanelDesc p{};
+  p.size = sizeof p;
+  p.layer = GRACEUI_LAYER_PANEL;
+  p.anchor = GRACEUI_ANCHOR_BOTTOM;
+  p.width = std::max(1.0f, r.width);
+  p.height = std::max(1.0f, r.height);
+  p.x = r.left - std::floor((d.width - p.width) * 0.5f);
+  p.y = std::max(0.0f, d.height - p.height - r.top);
+  return p;
+}
+
+BoxStyle sheet_step(const BoxStyle& style, std::size_t row, int dir) noexcept {
+  BoxStyle st = clamped(style);
+  const int step = dir < 0 ? -1 : 1;
+  const auto moved = [&](std::uint32_t v, WholeRange r, std::uint32_t by) {
+    const long next = static_cast<long>(v) + step * static_cast<long>(by);
+    return static_cast<std::uint32_t>(std::clamp(next, static_cast<long>(r.lo), static_cast<long>(r.hi)));
+  };
+  switch (row) {
+    case 0: st.width_pct = moved(st.width_pct, kBoxWidthPct, 1); break;
+    case 1: st.rows = moved(st.rows, kBoxRowsRange, 1); break;
+    case 2: st.text = static_cast<TextSize>(moved(static_cast<std::uint32_t>(st.text), WholeRange{0, 2}, 1)); break;
+    case 3: st.opacity_pct = moved(st.opacity_pct, kBoxOpacityPct, 5); break;
+    case 4: st.times = !st.times; break;
+    case 5: st = homed(st); break;
+    default: break;
+  }
+  return st;
+}
+
+void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const SheetView& v,
+                 HitMap* hits) {
+  HitMap none;
+  HitMap& hit = hits != nullptr ? *hits : none;
+  hit.clear();
+  const BoxStyle st = clamped(style);
+  const float s = d.content_scale;
+  const float u = s * text_scale(st.text);
+  const BoxRect r = sheet_rect(d, st);
+  const float w = r.width;
+  const float h = r.height;
+  const float pad = std::round(10.0f * s);
+  const float radius = std::round(kCardRadius * s);
+  const float hair = std::max(1.0f, std::round(s));
+  p.round_rect(0, 0, w, h, radius, faded(kBoxShade, 0.94f));
+  p.round_edge(0, 0, w, h, radius, hair, kBoxRule);
+  const float px = kBoxHintPx * u;
+  const float row_h = std::round(kSheetRowPx * u);
+  const float bw = std::round(kSheetStepPx * u);
+  const float x0 = pad;
+  const float x1 = w - pad;
+  const auto tinted = [&](HitKind k, std::size_t i) { return v.hover_kind == k && v.hover_index == i; };
+  const auto button = [&](float bx0, float by0, float bx1, float by1, bool live, HitKind k, std::size_t i) {
+    if (live && tinted(k, i)) p.rect(bx0, by0, bx1, by1, faded(kNameGold, kHoverTint));
+    p.edge(bx0, by0, bx1, by1, hair, live ? kNameGold : faded(kNameGold, 0.4f));
+    hit.add(k, i, bx0, by0, bx1, by1);
+  };
+  static constexpr std::array<std::u32string_view, kSheetRows> kLabels = {
+      U"Width", U"History rows", U"Text size", U"Ground opacity", U"Times", U"Place and size"};
+  for (std::size_t i = 0; i < kSheetRows; ++i) {
+    const float ry0 = pad + static_cast<float>(i) * row_h;
+    const float ry1 = ry0 + row_h;
+    const float ty = ry0 + (row_h - lh(px)) * 0.5f;
+    if (v.focus_shown && v.focus == i) p.round_edge(x0 - 4.0f * s, ry0 + 1.0f * s, x1 + 4.0f * s, ry1 - 1.0f * s,
+                                                    radius, hair, kNameGold);
+    p.text(f.ui, px, x0, ty, kLabels[i], kHintInk);
+    const float by0 = std::round(ry0 + (row_h - bw) * 0.5f);
+    const float by1 = by0 + bw;
+    if (i <= 3) {
+      // A stepper: − the value +, the value's room the widest it can be.
+      std::u32string value;
+      bool low = false;
+      bool high = false;
+      if (i == 0) {
+        value = u32(std::to_string(st.width_pct)) + U"%";
+        low = st.width_pct <= kBoxWidthPct.lo;
+        high = st.width_pct >= kBoxWidthPct.hi;
+      } else if (i == 1) {
+        value = u32(std::to_string(st.rows));
+        low = st.rows <= kBoxRowsRange.lo;
+        high = st.rows >= kBoxRowsRange.hi;
+      } else if (i == 2) {
+        value = st.text == TextSize::Small ? U"Small" : st.text == TextSize::Large ? U"Large" : U"Medium";
+        low = st.text == TextSize::Small;
+        high = st.text == TextSize::Large;
+      } else {
+        value = u32(std::to_string(st.opacity_pct)) + U"%";
+        low = st.opacity_pct <= kBoxOpacityPct.lo;
+        high = st.opacity_pct >= kBoxOpacityPct.hi;
+      }
+      const float room = measure(f.ui, px, U"Medium") + 12.0f * s;
+      const float plus0 = x1 - bw;
+      const float minus1 = plus0 - room;
+      const float minus0 = minus1 - bw;
+      button(minus0, by0, minus1, by1, !low, HitKind::SheetDown, i);
+      button(plus0, by0, x1, by1, !high, HitKind::SheetUp, i);
+      // The signs, of rectangles: a bar, and a bar crossed.
+      const float t = std::max(1.0f, std::round(1.5f * s));
+      const float arm = std::round(bw * 0.25f);
+      const auto sign = [&](float bx0, bool cross, bool live) {
+        const float cx = std::round(bx0 + bw * 0.5f);
+        const float cy = std::round(by0 + bw * 0.5f);
+        const std::uint32_t c = live ? kNameGold : faded(kNameGold, 0.4f);
+        p.rect(cx - arm, cy - std::floor(t * 0.5f), cx + arm, cy - std::floor(t * 0.5f) + t, c);
+        if (cross) p.rect(cx - std::floor(t * 0.5f), cy - arm, cx - std::floor(t * 0.5f) + t, cy + arm, c);
+      };
+      sign(minus0, false, !low);
+      sign(plus0, true, !high);
+      const float vw = measure(f.ui, px, value);
+      p.text(f.ui, px, minus1 + (room - vw) * 0.5f, ty, value, kYouWords);
+    } else {
+      // Times as On or Off, Place and size as Reset: a button of its words, the whole row's hit.
+      const std::u32string_view words = i == 4 ? (st.times ? U"On" : U"Off") : U"Reset";
+      const float bw_words = measure(f.ui, px, i == 4 ? U"Off" : U"Reset") + 20.0f * s;
+      const float bx0 = x1 - bw_words;
+      button(bx0, by0, x1, by1, true, HitKind::SheetRow, i);
+      const float ww = measure(f.ui, px, words);
+      p.text(f.ui, px, bx0 + (bw_words - ww) * 0.5f, ty, words, kNameGold);
+    }
+  }
+  // The one home of these settings (PAGES): a link where GraceUI can open the page, else plain words.
+  const float ly0 = pad + static_cast<float>(kSheetRows) * row_h;
+  p.rect(x0, ly0 + 2.0f * s, x1, ly0 + 2.0f * s + hair, kBoxRule);
+  const std::u32string_view home = U"Kept in Settings › Interface › Chat box";
+  const float hy = ly0 + (std::round(kSheetLinkPx * u) - lh(px)) * 0.5f + 2.0f * s;
+  const float hx1 = p.text(f.ui, px, x0, hy, home, v.link ? (tinted(HitKind::SheetLink, 0) ? kHoverGold : kNameGold)
+                                                          : kMuted);
+  if (v.link) hit.add(HitKind::SheetLink, 0, x0, ly0, hx1, h - pad);
 }
 
 void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkHint& hint, std::string_view key) {
