@@ -1,10 +1,10 @@
-# Albus's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Lore's line, in our own words, read on
-# Lore's sheet P27-the-mid-game-six: what no library line holds and the first meeting turns on. The lore he holds is
-# derived from his persona's `[belongs]` (proposal 0009).
+# Albus's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Lore's lines, in our own words: the
+# first meeting's, which no library line holds, read on Lore's sheet P27-the-mid-game-six; the track's from tracks.md
+# §29, drafted ahead of the track's sheet. The lore he holds is derived from his persona's `[belongs]` (proposal 0009).
 schema = 1
 npc    = "albus"
 drafted = "assisted"
-review  = "P27-the-mid-game-six"
+review  = "pending"                # Lore's sheet on the six's tracks (tracks.md §29)
 
 # ---- Block 3, his own road: each line opened by a stage of his persona's track ----
 
@@ -15,3 +15,11 @@ block   = "self"
 when    = ["since('in_hiding')"]
 spoiler = 1
 text    = "Your village has been destroyed, and those of your people still in it have lost their wits."
+
+# Half a token (level 2): the cause of his end is his own word.
+[[segment]]
+id      = "token_given"
+block   = "self"
+when    = ["during('token_given')"]
+spoiler = 2
+text    = "You have given this Tarnished your half of the secret token, the key to the haven your people seek. You asked that it be kept from those who destroyed your village, and given to Latenna, a young woman of your people, if they meet her. Your legs are giving out, as with all your kind, and you will die of it soon."

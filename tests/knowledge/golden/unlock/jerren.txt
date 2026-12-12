@@ -326,7 +326,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jerren @ after_mohg
 = as @ fresh
+- self - - s1 text before_festival
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s2 text after_festival
+    Your general has had his last battle and is dead, and the festival is over. You sit in his castle, free of your duty
+    to it, with a matter of long standing to take up.
++ news - fact s2 text general
+    The red general who held the eastern wastes has fallen at last.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -335,12 +341,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic fact s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
-+ known topic rumour s2 text lore.figures.redmane.radahn#fate
++ known topic fact s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -373,7 +379,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
-+ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
++ known topic fact s2 text lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
@@ -490,7 +496,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jerren @ after_morgott
 = as @ fresh
+- self - - s1 text before_festival
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s2 text after_festival
+    Your general has had his last battle and is dead, and the festival is over. You sit in his castle, free of your duty
+    to it, with a matter of long standing to take up.
++ news - fact s2 text general
+    The red general who held the eastern wastes has fallen at last.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -499,12 +511,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic fact s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
-+ known topic rumour s2 text lore.figures.redmane.radahn#fate
++ known topic fact s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -537,7 +549,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
-+ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
++ known topic fact s2 text lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
@@ -651,7 +663,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jerren @ after_radahn
 = as @ fresh
+- self - - s1 text before_festival
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s2 text after_festival
+    Your general has had his last battle and is dead, and the festival is over. You sit in his castle, free of your duty
+    to it, with a matter of long standing to take up.
++ news - fact s2 text general
+    The red general who held the eastern wastes has fallen at last.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
@@ -660,12 +678,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic fact s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
-+ known topic rumour s2 text lore.figures.redmane.radahn#fate
++ known topic fact s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -698,7 +716,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
-+ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
++ known topic fact s2 text lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
@@ -947,7 +965,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jerren @ ashen
 = as @ fresh
+- self - - s1 text before_festival
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s2 text after_festival
+    Your general has had his last battle and is dead, and the festival is over. You sit in his castle, free of your duty
+    to it, with a matter of long standing to take up.
++ news - fact s2 text general
+    The red general who held the eastern wastes has fallen at last.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -956,12 +980,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic fact s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
-+ known topic rumour s2 text lore.figures.redmane.radahn#fate
++ known topic fact s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -994,7 +1018,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
-+ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
++ known topic fact s2 text lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
@@ -1264,7 +1288,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jerren @ erdtree_burned
 = as @ fresh
+- self - - s1 text before_festival
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s2 text after_festival
+    Your general has had his last battle and is dead, and the festival is over. You sit in his castle, free of your duty
+    to it, with a matter of long standing to take up.
++ news - fact s2 text general
+    The red general who held the eastern wastes has fallen at last.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1273,12 +1303,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic fact s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
-+ known topic rumour s2 text lore.figures.redmane.radahn#fate
++ known topic fact s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -1311,7 +1341,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
-+ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
++ known topic fact s2 text lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.

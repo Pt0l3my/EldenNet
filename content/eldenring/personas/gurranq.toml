@@ -11,7 +11,7 @@
 id = "gurranq"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P27-the-mid-game-six"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+review = "pending"                  # Lore's sheet on the six's tracks (tracks.md §29); P27 read the first meeting
 display_name_fallback = "Gurranq"
 tags = {}                           # O193: no race tag until S1's rows bear it out; no faction
 register = "broken"
@@ -104,3 +104,49 @@ mood = "restless, hungry"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The beast in robes"
 journey = "A great beast in a cleric's robes kept a far sanctum, and answered the Tarnished with growls alone."
+
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20, §22 and §29). No research gives his steps
+# a number yet, so his aliases are at id 0 and never read in game (O209).
+# His other name and office are in no line of his, at any stage (level 3, the name held back): he asks only to
+# be fed, and names it by the short word. In his fit he is the enemy, and at his leaving he says it and is gone in
+# the same talk, so neither has a line of his own; the fit's step stands when he is seen in it, and enough hurt,
+# from any hand, ends it (tracks.md §20, §22, §29).
+
+[[stages]]
+id = "fed"
+when = "flag('gurranq.fed')"                 # no lead yet (id 0; tracks.md §29): the first Deathroot given
+where = "in the sanctum at the far end of the heights"
+mood = "ravenous, eager"
+journey_title = "The first feeding"
+journey = "Fed Deathroot, he spoke at last: he repaid it, and asked for more."
+[stages.seed]                       # P27 §6: this stage's own fallback lines, kept by the later stages
+greet  = ["Tarnished... thou hast come.", "Hrr... hast thou brought it?", "Hast thou more?"]
+
+[[stages]]
+id = "fit"
+when = "flag('gurranq.fit')"                 # no lead yet (id 0; tracks.md §29): his fit after the fourth
+chat = "refuse"                     # a fight, not a meeting: no talk reaches it
+journey_on = "seen"                 # the step stands when he is seen in it (tracks.md §20)
+where = "in the sanctum, in a fit of hunger"
+mood = "frenzied"
+journey_title = "The fit"
+journey = "After the fourth Deathroot a fit of hunger took him, and he turned on the Tarnished."
+
+[[stages]]
+id = "calmed"
+when = "flag('gurranq.calmed')"              # no lead yet (id 0; tracks.md §29): his fit after the fourth has passed
+where = "in the sanctum at the far end of the heights"
+mood = "subdued, hungry"
+journey_title = "The fit passed"
+journey = "Beaten back, he came to himself, and was ready to take Deathroot as before."
+
+[[stages]]
+id = "leaving"
+when = "flag('gurranq.leaving')"             # no lead yet (id 0; tracks.md §29): the ninth given; he is gone
+chat = "refuse"                     # he says it and is gone in the same talk
+journey_on = "event"                # no meeting reaches it: the step stands at its change
+road = "You have gone from the sanctum: nothing was left for you to do there."
+where = "gone from the sanctum"
+mood = "restless, ravenous"
+journey_title = "The ninth"
+journey = "Fed for the ninth time, he said his hunger was no less and that nothing was left for him to do there, bade farewell, and was gone from the sanctum."

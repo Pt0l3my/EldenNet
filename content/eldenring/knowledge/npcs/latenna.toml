@@ -1,10 +1,10 @@
-# Latenna's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio. Lore's line, in our own words, read
-# on Lore's sheet P27-the-mid-game-six: what no library line holds and the first meeting turns on. The lore she holds is
-# derived from her persona's `[belongs]` (proposal 0009).
+# Latenna's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio. Lore's lines, in our own words: the
+# first meeting's, which no library line holds, read on Lore's sheet P27-the-mid-game-six; the track's from tracks.md
+# §29, drafted ahead of the track's sheet. The lore she holds is derived from her persona's `[belongs]` (proposal 0009).
 schema = 1
 npc    = "latenna"
 drafted = "assisted"
-review  = "P27-the-mid-game-six"
+review  = "pending"                # Lore's sheet on the six's tracks (tracks.md §29)
 
 # ---- Block 3, her own road: each line opened by a stage of her persona's track ----
 
@@ -15,3 +15,35 @@ block   = "self"
 when    = ["during('in_the_shack')"]
 spoiler = 1
 text    = "A Tarnished took your wolf from you, and you expect no better of the next one."
+
+# The token (level 2).
+[[segment]]
+id      = "trusting"
+block   = "self"
+when    = ["since('trusting')"]
+spoiler = 2
+text    = "This Tarnished showed you half of the secret token, given into their keeping by an elder of your people, and you trust them for it. You have taken leave of your wolf."
+
+[[segment]]
+id      = "trusting_bound"
+block   = "self"
+when    = ["since('trusting')"]
+spoiler = 2
+text    = "Without your wolf you stay rooted wherever you are called up."
+
+# The other half (level 3): told at the shack, until the errand is done.
+[[segment]]
+id      = "other_half"
+block   = "self"
+when    = ["since('trusting') && !since('errand_done')"]
+spoiler = 3
+lexicon = ["Mountaintops", "Giants"]
+text    = "You have told this Tarnished where the other half of the token is said to lie: in a castle on the Mountaintops of the Giants, beyond the forbidden lands."
+
+# The errand done (level 3).
+[[segment]]
+id      = "errand_done"
+block   = "self"
+when    = ["since('errand_done')"]
+spoiler = 3
+text    = "In the hidden snowfield you gave a great sister of your people the droplet you carried, to renew your people. Your errand is done. You fight on beside this Tarnished, and would lie by your wolf afterwards."

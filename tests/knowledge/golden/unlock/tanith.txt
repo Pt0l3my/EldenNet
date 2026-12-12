@@ -154,6 +154,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith @ after_rykard
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s2 text lord_told
+    You have told this Tarnished who truly rules the house, your lord Rykard: he scorned to contend with others for the
+    little grace the Erdtree deals out, and raised the house against it, heresy or no. One who keeps to the house's path
+    will one day be brought before him.
++ self - - s3 text at_the_body
+    You are where your lord fell, with what is left of him, and you eat of it: you mean to take him into yourself.
+    Nothing will move you from him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -167,6 +174,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith @ ashen
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s2 text lord_told
+    You have told this Tarnished who truly rules the house, your lord Rykard: he scorned to contend with others for the
+    little grace the Erdtree deals out, and raised the house against it, heresy or no. One who keeps to the house's path
+    will one day be brought before him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood

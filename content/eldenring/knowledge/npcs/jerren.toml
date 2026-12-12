@@ -1,10 +1,10 @@
-# Jerren's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Lore's line, in our own words, read on
-# Lore's sheet P27-the-mid-game-six: what no library line holds and the first meeting turns on. The lore he holds is
-# derived from his persona's `[belongs]` (proposal 0009).
+# Jerren's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Lore's lines, in our own words: the
+# first meeting's, which no library line holds, read on Lore's sheet P27-the-mid-game-six; the track's from tracks.md
+# §29, drafted ahead of the track's sheet. The lore he holds is derived from his persona's `[belongs]` (proposal 0009).
 schema = 1
 npc    = "jerren"
 drafted = "assisted"
-review  = "P27-the-mid-game-six"
+review  = "pending"                # Lore's sheet on the six's tracks (tracks.md §29)
 
 # ---- Block 3, his own road: each line opened by a stage of his persona's track ----
 
@@ -15,3 +15,47 @@ block   = "self"
 when    = ["during('at_the_castle')"]
 spoiler = 1
 text    = "The castle's gate is shut and no festival is on. The castle keeps a festival of war for your general's last battle, when the heavens are right for it; until then you send a Tarnished on their way."
+
+# The herald (level 2).
+[[segment]]
+id      = "herald"
+block   = "self"
+when    = ["during('herald')"]
+spoiler = 2
+text    = "The festival is on, and you are its herald. You tell the fighters who have gathered what has become of your general: Malenia's rot ate his mind, and he wanders the shore, feeding on the dead. The festival is a festival of war, held to give him his last battle."
+
+# After the festival (level 2; rule 6): only that old business waits.
+[[segment]]
+id      = "after_festival"
+block   = "self"
+when    = ["during('after_festival')"]
+spoiler = 2
+text    = "Your general has had his last battle and is dead, and the festival is over. You sit in his castle, free of your duty to it, with a matter of long standing to take up."
+
+# Over the body (level 2; rule 6): his hunt shows here alone.
+[[segment]]
+id      = "at_the_body"
+block   = "self"
+when    = ["during('at_the_body')"]
+spoiler = 2
+text    = "You are a hunter of witches, and you stand over the dead body of the sorceress Sellen, in a cellar on the Weeping Peninsula. You do not believe she is finished: you found the body empty, and expect her to appear again in another."
+
+# The hunt done (level 2).
+[[segment]]
+id      = "hunt_done"
+block   = "self"
+when    = ["during('hunt_done')"]
+spoiler = 2
+text    = "This Tarnished fought beside you against the sorceress Sellen at the academy's great library, and she is dead: an old promise of yours is kept. You stand at the library's door, and you are in their debt."
+
+# ---- Block 5b, his own stakes (NPC §3.6) ----
+
+# His general's fall, as his own from the festival's end: the library's lines on it rest on this news, so his ties to
+# the general's fate and the festival read as fact once it holds (sheet P27, item 4).
+[[segment]]
+id      = "general"
+block   = "news"
+by      = "own"
+when    = ["since('after_festival')"]
+news    = "w:general_fallen"
+spoiler = 2

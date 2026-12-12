@@ -233,6 +233,24 @@ npc_params = []                           # an unbound draft (sheet P27 gives hi
 enabled = true
 
 [[persona]]
+id = "seluvis"
+file = "personas/seluvis.toml"
+npc_params = []                           # an unbound draft (the six's tracks, tracks.md §29, give him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "gurranq"
+file = "personas/gurranq.toml"
+npc_params = []                           # an unbound draft (the six's tracks, tracks.md §29, give him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "tanith"
+file = "personas/tanith.toml"
+npc_params = []                           # an unbound draft (the six's tracks, tracks.md §29, give her a knowledge file)
+enabled = true
+
+[[persona]]
 id = "lantern_keeper"
 file = "personas/lantern_keeper.toml"
 npc_params = [ { param = 81100, form = "default", expect_name_id = 0, verified = true } ]

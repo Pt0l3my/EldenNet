@@ -11,7 +11,7 @@
 id = "tanith"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P27-the-mid-game-six"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+review = "pending"                  # Lore's sheet on the six's tracks (tracks.md §29); P27 read the first meeting
 display_name_fallback = "Tanith"
 tags = { race = "human", faction = "volcano_manor" }  # O193: the Manor's household
 register = "formal"
@@ -65,20 +65,23 @@ news = "close"                      # O30: she keeps to her hall; code only, nev
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, 2026-12-06)
 kinds = ["noble", "settled"]
 
-[[belongs.tie]]                     # the house's hunts: shut until the first letter's talk (P27)
-to     = "lore.peoples.recusants.hunters_of_kin"
-when   = ["false"]
-inside = true
+[[belongs.tie]]                     # the house's hunts: open from the first letter's talk (P27)
+to      = "lore.peoples.recusants.hunters_of_kin"
+when    = ["since('joined') && flag('tanith.first_letter')"]
+inside  = true
+spoiler = 2
 
 [[belongs.tie]]                     # the same
-to     = "lore.peoples.recusants.hunters_of_kin#letters"
-when   = ["false"]
-inside = true
+to      = "lore.peoples.recusants.hunters_of_kin#letters"
+when    = ["since('joined') && flag('tanith.first_letter')"]
+inside  = true
+spoiler = 2
 
-[[belongs.tie]]                     # her lord: his name hers to tell, and the library's line on his fall never hers (P27)
-to     = "lore.places.volcano_manor.house#lord"
-when   = ["false"]
-inside = true
+[[belongs.tie]]                     # her lord: hers to tell from `lord_told`, and the library's line on his fall never hers (P27)
+to      = "lore.places.volcano_manor.house#lord"
+when    = ["during('lord_told') || during('audience_offered')"]
+inside  = true
+spoiler = 2
 
 [[stages]]
 id = "in_the_hall"
@@ -91,3 +94,55 @@ mood = "gracious, serene"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The Manor's lady"
 journey = "She received the Tarnished in the hall of the Volcano Manor, its lady, and offered them a place in the house."
+
+# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20, §22 and §29). No research gives her steps
+# a number yet, so her aliases are at id 0 and never read in game (O209).
+# What her lord has become, and what lies behind the house's false wall, are in no line before this Tarnished is
+# taken to the one or finds the other (rule 5). After his fall she holds that he cannot die (tracks.md §29), so
+# no line of hers calls him dead. Her lord's fall is the world's own stage. Her vigil reads the alias the
+# manor's world track already reads (`tanith.devouring`, a lead), so one flag says it.
+
+[[stages]]
+id = "joined"
+when = "flag('tanith.joined')"               # no lead yet (id 0; tracks.md §29): the Tarnished has taken a place in the house
+road = "This Tarnished has taken a place in your house."
+where = "in the manor's great hall"
+mood = "gracious, fervent"
+journey_title = "The letters"
+journey = "With the Tarnished in the house, she set them to hunt other Tarnished named in letters, for pay from her own hand."
+
+[[stages]]
+id = "lord_told"
+when = "flag('tanith.lord_told')"            # no lead yet (id 0; tracks.md §29): after the second hunt
+where = "in the manor's great hall"
+mood = "gracious, fervent"
+journey_title = "Her lord"
+journey = "After the second hunt she told the Tarnished who truly ruled the house, the lord Rykard, and of his rising against the Erdtree."
+
+[[stages]]
+id = "audience_offered"
+when = "flag('tanith.audience_offered')"     # no lead yet (id 0; tracks.md §29): the house's three hunts done
+road = "This Tarnished has done the three hunts you set them. You have offered to bring them before your lord."
+where = "in the manor's great hall"
+mood = "gracious, intent"
+journey_title = "The audience"
+journey = "After the house's third hunt she offered to bring the Tarnished before her lord."
+
+[[stages]]
+id = "lord_fallen"
+when = "world('manor_lord_fallen')"     # her lord fallen: the world's own stage
+road = "This Tarnished has beaten your lord. You hold that he cannot die and will return the stronger; you have thanked them, and said you will soon leave the house."
+where = "in the manor's great hall"
+mood = "composed, unshaken"
+journey_title = "The lord fallen"
+journey = "After her lord fell she thanked the Tarnished, said that he would rise again, and that she would soon leave the Manor."
+
+[[stages]]
+id = "at_the_body"
+when = "flag('tanith.devouring')"        # the vigil's lead (MEM §12.4), as the world track reads it
+journey_on = "seen"                 # the step stands at the sighting (tracks.md §20)
+road = "You have left the house for the place where your lord fell."
+where = "where your lord fell, beside his remains"
+mood = "rapt, unmoving"
+journey_title = "With her lord"
+journey = "She was found where her lord had fallen, eating what was left of him."

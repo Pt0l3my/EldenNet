@@ -2001,3 +2001,223 @@ src = ["tracks.md §20"]
 verified = false
 spoiler = 3
 note = "The guide, given to the giants' fire."
+
+[[flag]]
+alias = "seluvis.potion_given"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The preceptor's potion handed over, for a warrior of the Hold to drink."
+
+[[flag]]
+alias = "seluvis.pupil"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The preceptor told the potion was drunk, and teaching sorcery."
+
+[[flag]]
+alias = "seluvis.cellar_owned"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The preceptor asked about his hidden cellar, and owning it."
+
+[[flag]]
+alias = "seluvis.letter_given"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The preceptor's letter to the sorceress given, asked about the hidden city."
+
+[[flag]]
+alias = "seluvis.scheme"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 3
+note = "The preceptor's scheme told, interest shown: a draught to make a puppet of a demigod."
+
+[[flag]]
+alias = "seluvis.draught_made"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 3
+note = "The preceptor's second draught made of the star and handed over."
+
+[[flag]]
+alias = "latenna.trusting"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The archer joined as a spirit, shown half of the token."
+
+[[flag]]
+alias = "latenna.on_the_mountaintops"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 3
+note = "The archer's voice on the giants' mountaintops."
+
+[[flag]]
+alias = "latenna.in_the_snowfield"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 3
+note = "The archer's voice on reaching the hidden snowfield."
+
+[[flag]]
+alias = "latenna.errand_done"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 3
+note = "The archer's errand done in the hidden snowfield."
+
+[[flag]]
+alias = "albus.token_given"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The elder's half of the token handed over."
+
+[[flag]]
+alias = "jerren.herald"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The old swordsman heralding the festival."
+
+[[flag]]
+alias = "jerren.at_the_body"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The old swordsman over a sorceress's body on the peninsula."
+
+[[flag]]
+alias = "jerren.hunt_done"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The old swordsman's hunt at the academy's library done."
+
+[[flag]]
+alias = "gurranq.fed"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 1
+note = "The beast priest fed his first Deathroot."
+
+[[flag]]
+alias = "gurranq.fit"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The beast priest in his fit of hunger, after the fourth Deathroot."
+
+[[flag]]
+alias = "gurranq.calmed"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The beast priest come to himself after his fit."
+
+[[flag]]
+alias = "gurranq.leaving"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The beast priest gone from his sanctum after the ninth Deathroot."
+
+[[flag]]
+alias = "tanith.joined"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The Tarnished taken into the manor's house."
+
+[[flag]]
+alias = "tanith.first_letter"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The manor's first letter read and spoken of."
+
+[[flag]]
+alias = "tanith.lord_told"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 2
+note = "The manor's lady naming her lord and his cause, after the second hunt."
+
+[[flag]]
+alias = "tanith.audience_offered"
+id = 0                                 # no lead (tracks.md §22, §29)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §22, §29"]
+verified = false
+spoiler = 3
+note = "The manor's lady offering an audience with her lord, the three hunts done."

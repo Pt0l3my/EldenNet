@@ -11,7 +11,7 @@
 id = "latenna"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P27-the-mid-game-six"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+review = "pending"                  # Lore's sheet on the six's tracks (tracks.md §29); P27 read the first meeting
 display_name_fallback = "Latenna"
 tags = { race = "albinauric" }      # O193: no faction
 register = "colloquial"
@@ -81,3 +81,47 @@ mood = "bitter, grieving"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The archer"
 journey = "An archer of the albinaurics, she sat before a shack by the lake beside her dead wolf, and would have nothing to do with a stranger."
+
+# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20, §22 and §29). No research gives her steps
+# a number yet, so her aliases are at id 0 and never read in game (O209).
+# `trusting` is set on her joining, not on the showing of the token; from then on she travels as a spirit, and
+# her two later steps are her voice, heard where she is carried (tracks.md §29). Never joining is left without a
+# line, and her death before she is met is held with the bodies, untried.
+
+[[stages]]
+id = "trusting"
+when = "flag('latenna.trusting')"            # no lead yet (id 0; tracks.md §29): she has joined, shown half of the token
+road = "You travel with this Tarnished as a spirit, called up where they call you, towards the far northern land you set out from, where you must return."
+where = "called up as a spirit beside this Tarnished"
+mood = "grateful, quiet"
+journey_title = "The token"
+journey = "Shown half of the secret token, she begged pardon for her hostility; promised her passage north, she said where the other half was kept, took leave of her wolf, and came with the Tarnished as a spirit."
+
+[[stages]]
+id = "on_the_mountaintops"
+when = "flag('latenna.on_the_mountaintops')" # no lead yet (id 0; tracks.md §29): her voice on the Mountaintops
+at = "mountaintops"
+journey_on = "event"                # her voice, not a talk: the step stands at its change
+where = "called up as a spirit on the Mountaintops of the Giants"
+mood = "hopeful, intent"
+journey_title = "The other half"
+journey = "On the Mountaintops of the Giants her voice told the Tarnished that the castle holding the other half lay close by, to the north."
+
+[[stages]]
+id = "in_the_snowfield"
+when = "flag('latenna.in_the_snowfield')"    # no lead yet (id 0; tracks.md §29): her voice on reaching the snowfield
+at = "snowfield"
+journey_on = "event"                # her voice, as on the Mountaintops
+where = "called up as a spirit in the hidden snowfield"
+mood = "moved, quiet"
+journey_title = "The land she left"
+journey = "On reaching the hidden snowfield her voice said that this was the land she and her wolf had set out from."
+
+[[stages]]
+id = "errand_done"
+when = "flag('latenna.errand_done')"         # no lead yet (id 0; tracks.md §29): what she carried passed on in the hidden snowfield
+at = "snowfield"
+where = "called up as a spirit beside this Tarnished"
+mood = "content, at peace"
+journey_title = "The errand done"
+journey = "Called up before a great woman of her people in the hidden snowfield, she passed on what she had carried, and her errand was done."
