@@ -3601,6 +3601,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     named and no body described in what shows, so O208's gate is met. In 15 of his 312 replies the models bring the
     curse's own imagery from their training, against his profile's "never explained". Next: Lore's review of his file,
     with whether that imagery wants a tighter word and a re-run of the seven turns that drew it.
+    Later (2026-12-13, WHY§1303): the owner took the tighter word: his diction says he speaks of the curse only as a
+    blessing and a mark of worth, never of how it passes or whom it reaches (engine 2994afc9). An X1 run may now name
+    its turns; the re-run of his eight turns that drew the imagery (`o208-rerun`, 24 runs a server) went to the owner.
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979

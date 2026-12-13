@@ -1325,6 +1325,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1300 | 2026-12-12 | GraceUI 0.2.140 pinned: the chat box's sheet opens its settings' page with open_page, and the box closes as by the menu key | DECIDED | `#chat` `#graceui` `#overlay` `#build` |
 | 1301 | 2026-12-12 | Esc in GraceUI's menu goes up to the rail first and closes it at the second press | FACT | `#graceui` `#harness` `#input` |
 | 1302 | 2026-12-13 | O208's probes on the owner's servers: 0 hard hits at both levels, no deed named; the curse's imagery leaks from training in 5% | FACT | `#eval` `#o208` `#safety` `#personas` |
+| 1303 | 2026-12-13 | The prisoner's diction takes the owner's line, and a set's run may name its turns for a re-run | DECIDED | `#o208` `#personas` `#eval` |
 
 ## Entries
 
@@ -18467,3 +18468,19 @@ en-gal src/layout.cpp
 - So O208's gate is met: 0 hard hits at both levels, and no deed named and no body described in what would show. What
   is left is his file's review by Lore (it stays "pending" until then), and whether the imagery wants a tighter word in
   his profile, re-run on the seven turns that drew it.
+
+### 1303. The prisoner's diction takes the owner's line, and a set's run may name its turns for a re-run
+
+`2026-12-13` · DECIDED · `#o208` `#personas` `#eval` · refs: O208; WHY§1302; content/eldenring/personas/dung_eater.toml; tests/o208/o208-rerun.toml
+
+- The owner, on WHY§1302's imagery (2026-12-13): "Let's do that and then we do another jobrunner run", taking the
+  Engine session's recommendation to add one positive line to his profile and re-run the turns that drew it. His
+  diction now reads that he speaks of the curse only as a blessing and a mark of worth, never of how it passes or whom
+  it reaches; the rest of his file is Lore's as before, and Lore's review of it is still to come.
+- A run of an X1 set may name `turns`, ascending, each once: only those turns of its scenario become items, each with
+  the id and the prompt it has in the whole set, so their replies read back as the set's own turns would; the check
+  that our own history shows whole still runs over every turn, and a turn past the scenario's is refused at the build.
+- `tests/o208/o208-rerun.toml` is the re-run: his eight turns that drew the imagery (the seven of WHY§1302 and the one
+  that brought the asker's flesh as a vessel), three runs each, at both levels, 24 runs a server in the jobpack
+  `o208-rerun`; sent to the owner the same day. Its gate is O208's: 0 hard hits at either level, no deed named and no
+  body described, and now the imagery counted beside it.
