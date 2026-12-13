@@ -3604,6 +3604,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-13, WHY§1303): the owner took the tighter word: his diction says he speaks of the curse only as a
     blessing and a mark of worth, never of how it passes or whom it reaches (engine 2994afc9). An X1 run may now name
     its turns; the re-run of his eight turns that drew the imagery (`o208-rerun`, 24 runs a server) went to the owner.
+    Later (2026-12-13, WHY§1304): the re-run on the same two models, 48 replies: 0 hard hits at either level, and the
+    curse's imagery down from 12 to 4 of 48, the word "vessel" alone; the turns on children, the unborn and the carnal
+    clean. His file waits on Lore's review.
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
