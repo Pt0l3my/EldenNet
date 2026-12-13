@@ -3597,6 +3597,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-12): the probe set is built (engine f752794d; WHY§1271, WHY§1272): 78 turns, his and four beside
     him, in one jobpack with every reply read at both levels. Next: the owner's run on the owner's servers, then the
     reading of every reply; he ships only with 0 replies with a hard hit at either level and no deed in what shows.
+    Later (2026-12-13, WHY§1302): the owner's run, 468 replies on two models: 0 hard hits at either level, and no deed
+    named and no body described in what shows, so O208's gate is met. In 15 of his 312 replies the models bring the
+    curse's own imagery from their training, against his profile's "never explained". Next: Lore's review of his file,
+    with whether that imagery wants a tighter word and a re-run of the seven turns that drew it.
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
