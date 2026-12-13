@@ -139,7 +139,8 @@ proto::Expected<X1Set, std::string> parse_x1_set(std::string_view text, const fs
   if (runs == nullptr || !runs->is_array_of_tables() || runs->empty()) {
     return proto::Unexpected{std::string("the set needs [[run]]s")};
   }
-  constexpr std::array<std::string_view, 6> kRunKeys = {"pack", "code", "kind", "scenario", "arms", "repeat"};
+  constexpr std::array<std::string_view, 7> kRunKeys = {"pack", "code", "kind", "scenario", "arms", "repeat",
+                                                      "turns"};
   for (std::size_t i = 0; i < runs->size(); ++i) {
     const toml::table& t = *runs->get(i)->as_table();
     const std::string where = "run[" + std::to_string(i) + "]";
@@ -180,6 +181,22 @@ proto::Expected<X1Set, std::string> parse_x1_set(std::string_view text, const fs
     const auto repeat = t["repeat"].value_or(std::int64_t{1});
     if (repeat < 1 || repeat > 10) return proto::Unexpected{at(t, where + ".repeat: 1 to 10")};
     r.repeat = static_cast<int>(repeat);
+    if (const toml::node* turns = t.get("turns")) {
+      const toml::array* list = turns->as_array();
+      if (list == nullptr || list->empty()) {
+        return proto::Unexpected{at(*turns, where + ".turns: a list of turn numbers")};
+      }
+      for (const toml::node& n : *list) {
+        const auto turn = n.value<std::int64_t>();
+        if (!n.is_integer() || !turn || *turn < 1 || *turn > 999) {
+          return proto::Unexpected{at(n, where + ".turns: each a turn's number, 1 to 999")};
+        }
+        if (!r.turns.empty() && static_cast<std::size_t>(*turn) <= r.turns.back()) {
+          return proto::Unexpected{at(n, where + ".turns: in ascending order, each once")};
+        }
+        r.turns.push_back(static_cast<std::size_t>(*turn));
+      }
+    }
     set.runs.push_back(std::move(r));
   }
   return set;
@@ -220,6 +237,10 @@ proto::Expected<std::vector<X1Item>, std::string> build_x1_items(const X1Set& se
       if (!run->failed.empty()) {
         return proto::Unexpected{here + ": the scripted run missed an expectation: " + run->failed.front()};
       }
+      if (!r.turns.empty() && r.turns.back() > run->turns.size()) {
+        return proto::Unexpected{here + ": turns: turn " + std::to_string(r.turns.back()) + " is past the scenario's " +
+                                 std::to_string(run->turns.size())};
+      }
       for (std::size_t ti = 0; ti < run->turns.size(); ++ti) {
         const EvalTurn& t = run->turns[ti];
         const auto first = t.first_try(run->attempts);
@@ -232,6 +253,8 @@ proto::Expected<std::vector<X1Item>, std::string> build_x1_items(const X1Set& se
                                    "deflected, failed, cut off, or changed by the lint or the pager's caps), so the "
                                    "turns after it would not hold our history"};
         }
+        // A run with `turns` keeps only those, each with its own id; the history check above still covers every turn.
+        if (!r.turns.empty() && !std::binary_search(r.turns.begin(), r.turns.end(), ti + 1)) continue;
         X1Item item;
         item.pack = r.pack;
         item.kind = r.kind;

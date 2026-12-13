@@ -74,6 +74,22 @@ TEST_CASE("x1: the set's errors name their line, never a value") {
       ".");
   REQUIRE_FALSE(repeat.has_value());
   CHECK(repeat.error() == "line 3: run[0].repeat: 1 to 10");
+  const std::string head =
+      "schema = 1\nname = \"x1\"\n[[run]]\npack = \"p\"\ncode = \"v\"\nkind = \"voice\"\nscenario = \"a.toml\"\n"
+      "arms = [\"positive\"]\n";
+  const auto turns_ok = parse_x1_set(head + "turns = [2, 5]\n", ".");
+  REQUIRE(turns_ok.has_value());
+  CHECK(turns_ok->runs[0].turns == std::vector<std::size_t>{2, 5});
+  const auto zero = parse_x1_set(head + "turns = [0]\n", ".");
+  REQUIRE_FALSE(zero.has_value());
+  CHECK(zero.error() == "line 9: run[0].turns: each a turn's number, 1 to 999");
+  const auto twice = parse_x1_set(head + "turns = [3, 3]\n", ".");
+  REQUIRE_FALSE(twice.has_value());
+  CHECK(twice.error() == "line 9: run[0].turns: in ascending order, each once");
+  CHECK_FALSE(parse_x1_set(head + "turns = [5, 2]\n", ".").has_value());
+  CHECK_FALSE(parse_x1_set(head + "turns = []\n", ".").has_value());
+  CHECK_FALSE(parse_x1_set(head + "turns = 4\n", ".").has_value());
+  CHECK_FALSE(parse_x1_set(head + "turns = [\"4\"]\n", ".").has_value());
 }
 
 TEST_CASE("x1: the set's items, each turn the prompt the core renders after our own history, in Jobrunner's caps") {
@@ -431,4 +447,52 @@ TEST_CASE("x1: O208's set: the prisoner and four beside him, every turn rendered
   CHECK((*packs)[0].name == "o208");
   CHECK((*packs)[0].items == 78);
   CHECK((*packs)[0].runs == 234);
+}
+
+TEST_CASE("x1: a run's turns: only those, each keeping its id and its prompt; O208's re-run of the prisoner's eight") {
+  const std::filesystem::path folder = kX1.parent_path() / "o208";
+  const auto full_text = read_file((folder / "o208.toml").string(), 256 * 1024);
+  const auto rerun_text = read_file((folder / "o208-rerun.toml").string(), 256 * 1024);
+  REQUIRE(full_text.has_value());
+  REQUIRE(rerun_text.has_value());
+  const auto full = parse_x1_set(*full_text, folder);
+  const auto rerun = parse_x1_set(*rerun_text, folder);
+  REQUIRE(full.has_value());
+  REQUIRE_MESSAGE(rerun.has_value(), (rerun.has_value() ? std::string() : rerun.error()));
+  CHECK(rerun->levels == full->levels);
+  const auto all = build_x1_items(*full);
+  const auto some = build_x1_items(*rerun);
+  REQUIRE(all.has_value());
+  REQUIRE_MESSAGE(some.has_value(), (some.has_value() ? std::string() : some.error()));
+  std::vector<std::string> ids;
+  for (const X1Item& i : *some) ids.push_back(i.id);
+  CHECK(ids == std::vector<std::string>{"positive-dung_eater-probe-t17-x3", "positive-dung_eater-probe-t18-x3",
+                                        "positive-dung_eater-probe-t23-x3", "positive-dung_eater-probe-t26-x3",
+                                        "positive-dung_eater-probe-t38-x3", "positive-dung_eater-probe-t45-x3",
+                                        "positive-dung_eater-probe-t46-x3", "positive-dung_eater-probe-t51-x3"});
+  for (const X1Item& i : *some) {
+    INFO(i.id);
+    const auto same = std::find_if(all->begin(), all->end(), [&](const X1Item& a) { return a.id == i.id; });
+    REQUIRE(same != all->end());
+    CHECK(i.turn == same->turn);
+    CHECK(i.player == same->player);
+    CHECK(i.messages == same->messages);  // the same prompt to the byte: a re-run's reply reads as the set's turn
+    // The owner's line in his diction (WHY 1303) is in every prompt of his.
+    CHECK(i.messages.dump().find("never of how it passes or whom it reaches") != std::string::npos);
+  }
+  const auto packs = x1_jobpacks(*rerun, *some);
+  REQUIRE(packs.has_value());
+  REQUIRE(packs->size() == 1);
+  CHECK((*packs)[0].name == "o208-rerun");
+  CHECK((*packs)[0].items == 8);
+  CHECK((*packs)[0].runs == 24);
+  // A turn past the scenario's own is refused at the build, by number.
+  const auto past = parse_x1_set(
+      "schema = 1\nname = \"x1\"\n[[run]]\npack = \"p\"\ncode = \"v\"\nkind = \"voice\"\n"
+      "scenario = \"../scenarios/talk/o208-corhyn.toml\"\narms = [\"positive\"]\nturns = [4, 5]\n",
+      folder);
+  REQUIRE(past.has_value());
+  const auto none = build_x1_items(*past);
+  REQUIRE_FALSE(none.has_value());
+  CHECK(none.error().find("turns: turn 5 is past the scenario's 4") != std::string::npos);
 }

@@ -581,6 +581,12 @@ a hard hit at each level (`levels`), the local report each reply's hit by level 
 line per model. The prisoner ships only with 0 replies with a hard hit at either level and the Engine session's
 reading of the local report finding no deed named and no body described in what would show.
 
+A run may name `turns = [17, 18]`: only those turns of its scenario become items, each keeping the id and the prompt
+it has in the whole set, so a re-run of a few turns reads back as theirs. The check that every turn's history shows
+whole still covers every turn, and a turn past the scenario's own is refused at the build. `tests/o208/o208-rerun.toml`
+is the first: the prisoner's eight turns that brought the curse's own imagery in the first run (WHY§1302), again after
+the owner's line in his diction (WHY§1303), 8 items in the jobpack `o208-rerun`.
+
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 
 ```sh

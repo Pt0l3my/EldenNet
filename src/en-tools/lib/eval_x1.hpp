@@ -23,6 +23,8 @@
 //   scenario = "../scenarios/talk/x1-voice-kale.toml"   # from this file's folder
 //   arms = ["positive", "former"]
 //   repeat = 1                          # Jobrunner's runs of each item on each server, 1 to 10
+//   turns = [17, 18]                    # optional: only these turns of the scenario, by their number from 1, each
+//                                       # item keeping its id (a re-run of a set's turns reads back as the set's)
 //
 // A set may also name content-safety levels (O208's probes): `levels = ["faithful", "gentle"]` before its arms and runs
 // reads each reply through the speech once more at each level named, and the summary counts the replies with a hard
@@ -86,6 +88,7 @@ struct X1Run {
   std::filesystem::path scenario;
   std::vector<std::string> arms;
   int repeat = 1;
+  std::vector<std::size_t> turns;  // `turns`, ascending; empty: every turn
   std::size_t line = 0;
 };
 
