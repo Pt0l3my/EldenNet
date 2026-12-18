@@ -18542,6 +18542,7 @@ en-gal src/layout.cpp
 - The reader's frames ran at about nine a second, on average about 9 KiB and 61 copies a frame, 55 KiB at the most,
   and took under two hundredths of the session's time on the reader's own thread, the longest about five times the
   average. Nothing in the numbers asks for split rates; the owner's word on stutter is still to come.
+- Later (2026-12-18): the owner saw no stutter in round 33 ("No stutter"), so the reader's rates stay as they are.
 
 ### 1309. The talk record's four fields are confirmed; round 34 makes the talk Augur's own events
 
