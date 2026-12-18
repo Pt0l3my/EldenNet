@@ -9557,7 +9557,9 @@ def check_gal(r, kind, own=False):
     if not (disc and status and world and stores):
         return ["no GALTEST discovery, status, world or stores line"]
     need(r.last("GALTEST", "gate") and r.last("GALTEST", "gate").get("key") == "3.14.15.0-ww", "gate", failures)
-    need(disc["ready"] == "1" and disc["items"] == "16/16" and disc["passes"] == "1", "discovery %s" % disc, failures)
+    # Sixteen of the catalogue's seventeen items: the seventeenth, the talks' static, is optional and placed by a
+    # build's table alone (WHY§1309), and the fake game's layout places none.
+    need(disc["ready"] == "1" and disc["items"] == "16/17" and disc["passes"] == "1", "discovery %s" % disc, failures)
     need(disc["getter_calls"] == "0" and disc["rtti_missing"] == "0" and int(disc["fd4_names"]) >= 11,
          "discovery's names and RTTI %s" % disc, failures)
     need(all(g.endswith(":none") for g in disc["groups"].split(",") if not g.startswith("status:")),
