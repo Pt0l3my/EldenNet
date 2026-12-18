@@ -29,9 +29,11 @@ that were met in a place they did not name, in twelve characters. This sheet cha
 - **The seven new leads** are in the flag catalogue, none with a number yet: `d.way_marked`, `d.comrade`,
   `gostoc.caught`, `rya.woken`, `corhyn.draught_offered`, `corhyn.in_ash`, `corhyn.lost`. Until research
   numbers them their stages do not open in game (O209).
-- **The build,** run by Lore at e980440d, the Engine session's next head, which holds this build, the guard
-  (O219) and Lore's own two jar texts (sheet I1) merged: no warnings; 56 of 56 tests pass; the release lint
-  shows no error, no warning and 19 reports. The value and ground checks above give the same at that head.
+- **The build,** run by Lore at 08d99b62, the Engine session's head at which this sheet's name and the two
+  subjects of §3 went in, on top of the guard (O219) and Lore's own two jar texts (sheet I1): no warnings; 56
+  of 56 tests pass; the release lint shows no error, no warning and 19 reports. The value and ground checks
+  above give the same at that head, and the names stand on the nine persona files and four knowledge files of
+  §2.
 
 ## 2. Whose review this is
 
