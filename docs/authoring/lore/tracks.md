@@ -2491,3 +2491,183 @@ Lines for the player, which wait: a talk with a flag and no stage has no place o
 With the letters in a road, her open own lines are the lord's two (32 and 22 words, sheet P28): 54 at
 `lord_told` and `audience_offered`, 32 at `lord_fallen`, none before. One daughter's line is open at a time,
 at most 26 words, so no stage passes 80.
+
+## 32. Met in a place the stage does not name: the sweep of all the tracks
+
+A stage's `road`, `where` and `at` are told to the character as true now, and the stage that holds is the last
+in file order whose `when` is true. D showed the fault (2026-12-18): his first stage places him beside the
+village, but he can be met in the Hold while that stage still holds. The second reader then read all 43 built
+tracks against each character's wiki page for the same thing (batch 28), and Lore checked each finding on the
+page before taking it. Method rule (o): for every stage, list the places the character can be met while it
+holds, and read `road`, `where` and `at` in each.
+
+Three kinds of fault came out, and three questions for the Engine session (e179): a value of `at` for one who
+is met wherever the Tarnished is; whether a body that is spoken to is the persona's at all; and whether talk
+can open at a new place before the game's own first talk there has set the stage.
+
+### Two places under one step
+
+**D.** By his page he is on the road by the village; at the village's edge once its boatman has fallen; and in
+the Hold, if he was never spoken to in Limgrave or once the Tarnished has gone far enough. Deathroot can be
+shown to him in either place; the offer that follows can be refused; taken, he marks the way, again in either
+place; and once the Tarnished has met the one who takes Deathroot he counts them a fellow hunter and teaches
+them (the page names the Hold for that, but its account of what moves him there is for a D never spoken to in
+Limgrave, so both places stay open). So place and step are two axes, the showing and the taking are two steps,
+and one step was missing.
+
+| Stage | Field | Value |
+|---|---|---|
+| `by_the_village` | `road` | "You are a hunter of the dead of the Golden Order: you hunt those who live in death, and warn the living to keep well clear of them." |
+| `by_the_village` | `where` | "by a ruined village on the grassland, or seated in the Roundtable Hold" |
+| `hold` | `road` | "This Tarnished has shown you Deathroot they cut, and you have offered to send them to the one who takes it. You have business of your own now." |
+| `hold` | `where` | "by the ruined village still, or seated in the Roundtable Hold" |
+| `hold` | `journey_title`, `journey` | "Deathroot shown"; "Shown Deathroot, he offered to send the Tarnished to the one who takes it." |
+| `way_marked` (new) | `when` | `flag('d.way_marked')`, a new lead: the offer taken |
+| `way_marked` | `where`, `mood` | as at `hold`; no road of its own |
+| `way_marked` | `journey_title`, `journey` | "The way marked"; "He marked on the Tarnished's map a hidden gate that leads to the one who takes Deathroot." |
+| own line `deathroot` | `when` | `flag('d.way_marked')`, not `since('hold')`: he marks the way only if the offer is taken, and the sanctum can be found without him |
+| `comrade` (new) | `when` | `flag('d.comrade')`, a new lead: his first talk after the Tarnished has met the one at the sanctum |
+| `comrade` | `where`, `mood` | "seated in the Roundtable Hold, or still out by the ruined village"; "earnest, approving" |
+| `comrade` | `road` | "This Tarnished has met the one who takes Deathroot. You count them a fellow hunter now, and teach them the Order's prayers." |
+| `comrade` | `journey_title`, `journey` | "Fellow hunters"; "After the Tarnished had met the beast at the far sanctum, he named them a fellow hunter and gave them something of his Order's for the work." |
+
+"Those who live in death" is the world's name for them and stays, as his built summary has it. `at` at all
+four: the ground of the meeting, if the Engine session gives such a value; else as built.
+
+**Iji.** Once the Tarnished serves his lady, a sending of him stands in her tower with her other two, and he
+is spoken to there. `in_service`, `where`: "at the anvil by the road to Caria Manor, or as a sending in your
+lady's tower".
+
+**Yura.** After his talk at the ruin north of the river gully he goes back to his camp by the lake.
+`after_gully`, `where`: "under a ruin north of the river gully, or back at your camp by the lake". And two
+stages inherit the grassland as their ground: `at_gate` takes `at = "liurnia"`, `dying` takes `at = "altus"`.
+
+**Gostoc.** If the Tarnished took his side way in, he follows them, and can be come upon at one of three
+spots inside the castle; he passes it off with a small gift, and trades from then on. That can fall before the
+dark room, so `trading`'s road ("as if the dark room had never been") cannot serve it. A stage of its own,
+between `at_the_gate` and `trading`:
+
+| Field | Value |
+|---|---|
+| `id`, `when` | `caught`; `flag('gostoc.caught')`, a new lead |
+| `road` | "This Tarnished has come on you inside the castle, where you were following them. You passed it off with a small gift, and you trade with them now." |
+| `where` | "inside the castle" |
+| `mood` | "fawning, shifty" |
+| `journey_title`, `journey` | "On the trail"; "Come upon inside the castle, where he had been following the Tarnished, he made them a small gift and hurried them on." |
+
+`trading`, `where`: "inside the castle" (the page does not say where he trades from once caught). If the key is
+taken before he is come upon, `trading` already holds and `caught` never does; its line for the player then
+never stands, which is right only if the journey can do without it.
+
+### A place with no stage, or the wrong one
+
+**Millicent.** After the fight with her sisters she is not in the prayer room: she sits by a pool of rot near
+where the fight was. `after_sisters`, `where`: "sitting by a pool of rot in the city about the Haligtree's
+trunk".
+
+**Rya.** Given the draught she only sleeps, in the room in the depths; she wakes, back where she first was in
+the house, once its lord is dead and the house has emptied. The page holds no drawing room. With every hunt
+done the draught can be had only after the lord's fall, so the waking cannot hang on that fall: it takes a lead
+of its own. The draught and the waking are two stages:
+
+| Stage | Field | Value |
+|---|---|---|
+| `asleep` (new, before `forgotten`) | `when` | `flag('rya.forgotten')`: the draught given |
+| `asleep` | `chat` | `refuse` |
+| `asleep` | `road` | "You drank what this Tarnished gave you, and you sleep." |
+| `asleep` | `journey_title`, `journey`, `journey_on` | "The draught"; "She drank the draught the Tarnished gave her, and slept."; `event` |
+| `forgotten` | `when` | `flag('rya.woken')`, a new lead: her return to her room, not her first talk there |
+| `forgotten` | `road` | "You drank what this Tarnished gave you, and slept. You have woken in your old room in an emptied house, your mind at rest, and wait for your mistress." |
+| `forgotten` | `where` | "in your old room at the Volcano Manor, the house emptied" |
+| `forgotten` | `journey_title`, `journey` | "The waking"; "She woke in the emptied house after the draught, her mind at rest, and said she would wait for her mistress." |
+| own line `forgotten` | `text` | "You drank what this Tarnished gave you, and slept. You have woken in a house that has emptied, and your mind is at rest." |
+
+She does not know why the house is empty, and no value says. Her own line `true_shape` is still open at
+`forgotten`; whether she remembers that talk the page does not show (untried).
+
+Her leaving, if she is neither killed nor given the draught (she says the Tarnished will not do it, and is gone
+at the next visit, with a letter left behind), has no stage; it is held with the bodies and things found (§20).
+
+**Corhyn.** His road does not end with the first talk on the bridge in the snow. What follows the falling city
+turns on whether the Tarnished offered him the draught there (he laughs it off, and the Tarnished keeps it).
+Never offered it, he is in the ashen capital, sitting below the height where he once stood, sure that his
+master was mad, and laughing at the burning tree. Offered it, he is still on the bridge, calling for his master,
+and speaks to no one else.
+
+| Stage | Field | Value |
+|---|---|---|
+| own line (new), `self`, level 3 | `when`, `text` | `during('snow') && flag('corhyn.draught_offered')`; "This Tarnished has offered you a draught that makes one forget. You laughed, and said you only wished it were so easy." |
+| `in_the_ash` (new) | `when`, `at` | `flag('corhyn.in_ash')`, a new lead; `leyndell` |
+| `in_the_ash` | `road` | "You sit in the capital's ashes, sure your master was mad and meant a creed of his own to take the Golden Order's place. You laugh as the Erdtree burns." |
+| `in_the_ash` | `where`, `mood` | "sitting in the ashes of the capital, below the height where you once stood"; "bitter, laughing" |
+| `in_the_ash` | `journey_title`, `journey` | "In the ashes"; "In the ashen capital he said that his master had been mad, an enemy of the Golden Order after all, and laughed as the Erdtree burned." |
+| `lost` (new, last) | `when`, `at`, `chat` | `flag('corhyn.lost')`, a new lead: the falling city done and the draught offered; `mountaintops`; `refuse` |
+| `lost` | `road` | "This Tarnished offered you a draught to forget your doubts. You are still on the bridge in the snow, calling for your master, and you answer no one." |
+| `lost` | `where` | "on the bridge in the snow" |
+| `lost` | `journey_title`, `journey`, `journey_on` | "The lost scribe"; "On the bridge in the snow he called for his master, and gave the Tarnished no answer."; `seen` |
+
+A line for the player that waits, with no stage: "Offered a draught to make him forget his doubts, he laughed,
+and said he only wished it were so easy."
+
+**Boc.** If he is neither given the means to be made anew nor told he is beautiful, his page moves him to
+stand outside the academy's library and ends his road there. It does not say what he is then or whether he
+speaks, so nothing is written: untried.
+
+**Nepheli.** `restored` said more than its step. Given the ashes in the Hold's lower hall, she says only that
+they bring her first hawk back to mind, and thanks the Tarnished. That she has broken with her father, and
+holds to her old oath, she tells in the storm castle's throne room, after the capital's king has fallen. The
+built road, own line and line for the player all had her courage back and the Hold left behind at the ashes.
+By the earlier read (P13, question a) she is gone at the next load and found nowhere until the throne room, so
+the one place she can be spoken to at this stage is where she was given them, and the stage now names it.
+
+| Stage | Field | Value |
+|---|---|---|
+| `restored` | `at`, `where`, `mood` | `roundtable`; "in the lower hall of the Roundtable Hold"; "quiet, moved" |
+| `restored` | `road` | "This Tarnished gave you the ashes of a king of the storm's hawks, which brought your first hawk back to mind. You thanked them for it." |
+| `restored` | `journey` | "Given the ashes of a king of the storm's hawks, she said they brought her first hawk back to mind, and thanked the Tarnished." |
+| `restored` | `[stages.seed]` `greet` | "Tarnished." / "My thanks, again." / "Stay a while, if you like." |
+| `lord_of_castle` | `[stages.seed]` `greet` | "You. Tarnished." / "Keep your blade ready." / "So you made it this far." (the three it inherits today, which were written for one gone from the Hold) |
+| own line `restored` | ends | it was state, and the road now carries what is true of it |
+| own line `parted` (new), `self`, level 3 | `when`, `text` | `during('lord_of_castle')`; "You have broken with your father and told him so, holding to the oath you swore long ago as a warrior. You have thanked this Tarnished for their help." |
+
+### The ground of the meeting
+
+These are met wherever the Tarnished rests, calls or comes, so no one region is right for `at`:
+
+| Character | Stages | `at` as built |
+|---|---|---|
+| Melina | `accord`, `hold_shown`, `plateau_told` | inherit `limgrave` |
+| Boc | `attendant`, `gold_needle`, `told_beautiful` | `liurnia` |
+| Latenna | `trusting` | inherits `liurnia` |
+| D | all four | `limgrave`, then `roundtable` |
+| Sellen | `true_body` (a sending in one cellar, her body in another) | inherits `limgrave` |
+
+If the Engine session gives `at` a value for the ground of the meeting, these take it. If it does not, they
+stay as built and the cost is what `at` is read for (e179, Q1).
+
+### Bodies
+
+The prisoner's body in its cell and its chair, and Sellen's chained body, which her page says can be spoken to
+before her quest reaches it, are in other places than their persona's stage says. Lore writes nothing for
+them: whether such a body is the persona at all is the binding's matter (e179, Q2).
+
+### Recorded, not acted on
+
+- **Jerren.** His page is unclear whether he is still in the castle or already at the peninsula ruins once the
+  general has fallen, before he is found over the body. `after_festival` stands (P28).
+- **Blaidd and Alexander** can come to the festival with every earlier meeting skipped. Their festival stages
+  open on flags of their own, which are leads: taken at their arrival, the stages hold.
+- **For alpha, a rule for the flags that move a character:** such a flag is taken at the arrival in the new
+  place, not at the talk that announces the move. Corhyn's `left_hold` is the case in point: he says he is
+  going, and moves only after a rest.
+- **The first exchange in a new place.** Many stage flags are set by the game's own first talk there. Whether
+  a free conversation can open before it is e179's Q3.
+
+### The reads
+
+The sweep was the second reader's (batch 28); every finding was checked on its page before it was taken. The
+values were read by the second reader against the pages twice (batches 30, 30b). The first read moved Corhyn's
+second end back to the bridge in the snow, cut Nepheli's `restored` back to what she says at the ashes, split
+D's showing from the taking of his offer, and took out phrases that kept too near D's and Corhyn's own talk.
+Aliases new here are leads without a number: `d.way_marked`, `d.comrade`, `gostoc.caught`, `rya.woken`,
+`corhyn.draught_offered`, `corhyn.in_ash`, `corhyn.lost`.

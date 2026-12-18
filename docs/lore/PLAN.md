@@ -1811,6 +1811,12 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   stage `freed` added with talk refused, read by the second reader (batch 29). The first meeting's probes run
   again on the new fields.
 
+- **The sweep of places** (`tracks.md` §32, 2026-12-18): all 43 tracks read for a character met in a place its
+  stage does not name, after D showed the fault. Values for D (three steps, either place), Gostoc (caught
+  inside), Rya (asleep, then woken), Corhyn (his two ends), Nepheli (`restored` cut back to its step),
+  Millicent, Iji and Yura; three questions to the Engine session (a ground for one met anywhere; bodies; talk
+  before the game's first line in a new place). Second reader's batches 28, 30, 30b.
+
 **Next:** §31 as applied, on a sheet; the prisoner's stage track when the Engine session builds it from §30,
 with probes for its later stages; the main road's entries mapped to boss ids as play or research gives them.
 **Waiting on:** the Engine session.
