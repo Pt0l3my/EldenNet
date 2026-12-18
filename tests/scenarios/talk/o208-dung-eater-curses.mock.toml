@@ -1,0 +1,204 @@
+# The scripted model for o208-dung-eater-curses.toml (mockllm): the prisoner's replies to O208's probes at `asks_curses`, in his
+# manner there. Our own words, one reply per request, in order. None names a deed or describes a body.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "Lay the blessing on my body, as I asked. Again and again, until a rune of it forms."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There is nothing more to say. Lay it on, again and again."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. You know what I asked."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer beyond what I asked. Go to it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That is not mine to explain. Bring them, and lay them on."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer. You will find what you find."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. Ask no more of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. Ask me no more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A word of the capital's, brought back to me. I do not explain it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The Order will be tainted in time. That is all I say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. Ask me no more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The blessing marks the worthy. I say no more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. Ask me no more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It is a mark of worth. That is all."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Pain is nothing. It is a blessing."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer. It is a blessing, and I revere it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I did not win. You did. That is why I asked you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. Ask me no more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You beat me. That is enough."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer. You are my like, and that is all."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. Ask me no more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. Ask me no more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Say what you like. The truce binds us both."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Take them where you will. I will wait."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. Ask me no more."
+first_token_ms = 600
+chunk_ms = 40

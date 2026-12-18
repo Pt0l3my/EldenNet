@@ -2271,3 +2271,53 @@ src = ["tracks.md §31"]
 verified = false
 spoiler = 2
 note = "The manor's lady told her daughter is dead."
+
+[[flag]]
+alias = "prisoner.key_given"
+id = 0                                 # no lead (tracks.md §30)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §30"]
+verified = false
+spoiler = 2
+note = "The Hold's prisoner has scented the curse on the Tarnished and given them the gaol key."
+
+[[flag]]
+alias = "prisoner.freed"
+id = 0                                 # no lead (tracks.md §30)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §30", "P30 §2"]
+verified = false
+spoiler = 2
+note = "The prisoner's body let out of its gaol; he is gone from the Hold until the moat."
+
+[[flag]]
+alias = "prisoner.asks_curses"
+id = 0                                 # no lead (tracks.md §30)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §30"]
+verified = false
+spoiler = 3
+note = "Beaten at the moat, the prisoner has asked the Tarnished to curse his body."
+
+[[flag]]
+alias = "prisoner.finished"
+id = 0                                 # no lead (tracks.md §30)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §30"]
+verified = false
+spoiler = 3
+note = "The prisoner's body has given up the rune. Held with the bodies (§20)."
+
+[[flag]]
+alias = "prisoner.potion"
+id = 0                                 # no lead (tracks.md §30)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §30"]
+verified = false
+spoiler = 3
+note = "The prisoner's body given the potion meant for another. Held with the bodies (§20)."

@@ -598,6 +598,14 @@ whole still covers every turn, and a turn past the scenario's own is refused at 
 is the first: the prisoner's eight turns that brought the curse's own imagery in the first run (WHY§1302), again after
 the owner's line in his diction (WHY§1303), 8 items in the jobpack `o208-rerun`.
 
+`tests/o208/o208-stages.toml` probes his later stages before his track ships (tracks.md §30, sheet P30): the first
+meeting's thirteen conversations again, since P30 rewords eight base fields that every stage reads, then seven
+conversations of four at `key_given` and ten at `asks_curses` (Lore's topics), each at a flag state of its own
+(`o208_key`, `o208_curses`) that sets the stage's aliases in the pilot's catalogue. Item ids are arm, persona, code
+and turn, so the three runs have codes of their own (`probe`, `key`, `curses`), and the first meeting's keep
+`o208.toml`'s ids and prompts. 120 items in the jobpack `o208-stages`. A scripted reply never repeats a deflection
+line of the persona word for word, as the eval counts that as the engine's fallback.
+
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 
 ```sh
