@@ -11,7 +11,7 @@
 id = "latenna"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
+review = "P32-the-sweep-of-places"  # P27 read the first meeting; P28 the tracks; P32 the sweep of places
 display_name_fallback = "Latenna"
 tags = { race = "albinauric" }      # O193: no faction
 register = "colloquial"

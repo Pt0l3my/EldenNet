@@ -152,6 +152,26 @@ TEST_CASE("Boc, an unbound draft (S14.1.b): his persona loads with the shipped c
   CHECK_FALSE(r.contains("display_name_fallback"));
 }
 
+TEST_CASE("NPC §3.1: every shipped persona holds 3 to 8 subjects and 2 to 6 stirs (Lore's P32 §3)") {
+  const auto files = builtin_content();
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  std::size_t shipped = 0;
+  for (const Persona& p : pack->personas) {
+    const PersonaRow* row = pack->row(p.id);
+    REQUIRE(row != nullptr);
+    if (row->test_only) continue;
+    ++shipped;
+    CAPTURE(p.id);
+    const auto size = [&](const char* key) { return p.record.contains(key) ? p.record[key].size() : std::size_t{0}; };
+    CHECK(size("subjects") >= 3);
+    CHECK(size("subjects") <= 8);
+    CHECK(size("stirs") >= 2);
+    CHECK(size("stirs") <= 6);
+  }
+  CHECK(shipped >= 40);
+}
+
 TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags on every persona") {
   const auto files = builtin_content();
   auto pack = load_content(files);

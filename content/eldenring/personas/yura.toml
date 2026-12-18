@@ -12,7 +12,7 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P3-castle-and-headland read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage against
 # this track ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
-review = "P25-batches-sixteen-and-seventeen"
+review = "P32-the-sweep-of-places"
 display_name_fallback = "Yura"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
