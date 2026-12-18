@@ -291,6 +291,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Golden Order counts none of your people as living rightly.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
++ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
+    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == latenna @ after_morgott
 = as @ fresh
@@ -381,6 +383,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Golden Order counts none of your people as living rightly.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
++ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
+    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == latenna @ after_radahn
 = as @ fresh
@@ -471,6 +475,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Golden Order counts none of your people as living rightly.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
++ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
+    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == latenna @ after_rykard
 = as @ fresh
@@ -561,6 +567,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Golden Order counts none of your people as living rightly.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
++ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
+    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == latenna @ ashen
 = as @ fresh
@@ -656,6 +664,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Golden Order counts none of your people as living rightly.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
++ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
+    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == latenna @ capital_reached
 = as @ fresh
@@ -746,6 +756,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Golden Order counts none of your people as living rightly.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
++ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
+    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == latenna @ erdtree_burned
 = as @ fresh
@@ -841,6 +853,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Golden Order counts none of your people as living rightly.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
++ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
+    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == latenna @ lake_no_rune
 = as @ fresh
