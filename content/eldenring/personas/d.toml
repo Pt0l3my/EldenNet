@@ -82,25 +82,43 @@ spoiler = 1
 [[stages]]
 id = "by_the_village"
 when = "true"
-at = "limgrave"
+at = "here"                         # met by the village or in the Hold (§32)
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You keep watch beside a ruined village on the grassland, a hunter of the dead of the Golden Order, and warn travellers of what haunts it."
-where = "beside a ruined village"
+road = "You are a hunter of the dead of the Golden Order: you hunt those who live in death, and warn the living to keep well clear of them."
+where = "by a ruined village on the grassland, or seated in the Roundtable Hold"
 mood = "earnest, watchful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The hunter of the dead"           # true of a first meeting on the road or in the Hold (P12)
 journey = "He named himself a hunter of the dead, sworn to the Golden Order, whose quarry was those who live in death."
 
-# His track (S14.1.c's second batch; NPC §3.6, docs/authoring/lore/tracks.md §10 and §20). His one later step has no
-# number yet (id 0, never read in game: O209). His death in the Hold waits for Lodestar's research into whether the
-# engine can perceive a body found (tracks.md §20); he has no later line.
+# His track (S14.1.c's second batch; NPC §3.6, docs/authoring/lore/tracks.md §10, §20 and §32). His later steps have
+# no number yet (id 0, never read in game: O209). He can be met by the village or in the Hold at every step, so his
+# stages stand where the Tarnished meets him (at = "here"); the showing of the root and the taking of his offer are
+# two steps (§32). His death in the Hold waits for Lodestar's research into whether the engine can perceive a body
+# found (tracks.md §20); he has no later line.
 
 [[stages]]
 id = "hold"
 when = "flag('d.deathroot_shown')"  # no lead yet (id 0; tracks.md §10)
-at = "roundtable"
-road = "You sit in the Roundtable Hold between hunts, a hunter of the dead of the Golden Order."
-where = "seated in the Roundtable Hold"
+road = "This Tarnished has shown you Deathroot they cut, and you have offered to send them to the one who takes it. You have business of your own now."
+where = "by the ruined village still, or seated in the Roundtable Hold"
 mood = "earnest, rigid"
-journey_title = "The far sanctum"
-journey = "Shown Deathroot, he pointed the Tarnished the way to the one who takes it, at a far sanctum."
+journey_title = "Deathroot shown"
+journey = "Shown Deathroot, he offered to send the Tarnished to the one who takes it."
+
+[[stages]]
+id = "way_marked"
+when = "flag('d.way_marked')"       # no lead yet (id 0; tracks.md §32): his offer taken
+where = "by the ruined village still, or seated in the Roundtable Hold"
+mood = "earnest, rigid"
+journey_title = "The way marked"
+journey = "He marked on the Tarnished's map a hidden gate that leads to the one who takes Deathroot."
+
+[[stages]]
+id = "comrade"
+when = "flag('d.comrade')"          # no lead yet (id 0; §32): his first talk after the sanctum
+road = "This Tarnished has met the one who takes Deathroot. You count them a fellow hunter now, and teach them the Order's prayers."
+where = "seated in the Roundtable Hold, or still out by the ruined village"
+mood = "earnest, approving"
+journey_title = "Fellow hunters"
+journey = "After the Tarnished had met the beast at the far sanctum, he named them a fellow hunter and gave them something of his Order's for the work."

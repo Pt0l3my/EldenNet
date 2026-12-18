@@ -266,7 +266,8 @@ struct KnowledgePersona {
     std::string id;
     std::size_t when = 0;  // its program
     bool shows = false;    // NPC §3.2: it unlocks or shows something of its own
-    std::string at;        // inherited
+    std::string at;        // inherited: a region key, "here" (NPC §3.1) or none
+    std::string named;     // the last region key this stage or an earlier one gives: "here"'s fallback
     std::string hears;     // inherited: all | sky | none
     std::string road;      // inherited
     std::string heard;     // its line for other personas' ties (never inherits)

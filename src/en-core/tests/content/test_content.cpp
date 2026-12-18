@@ -201,7 +201,7 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
                                                   "trials", "last_trial", "knighted", "maze_fight", "maze_beaten"});
   // The road of the dead (tracks.md §10, with §21's `named` and `counsel`).
   CHECK(ids("rogier") == std::vector<std::string>{"in_the_chapel", "hold", "mark_sought", "named", "counsel", "sleeping"});
-  CHECK(ids("d") == std::vector<std::string>{"by_the_village", "hold"});
+  CHECK(ids("d") == std::vector<std::string>{"by_the_village", "hold", "way_marked", "comrade"});
   CHECK(ids("fia") == std::vector<std::string>{"at_the_hold", "clue", "dagger_given", "farewell", "at_the_roots", "asleep"});
   // The Hold's four (tracks.md §11).
   CHECK(ids("roderika") == std::vector<std::string>{"in_the_shack", "hold_idle", "tuner", "tree_burning", "failing_hold"});
@@ -209,9 +209,10 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
                                                          "lord_of_castle"});
   CHECK(ids("gideon_ofnir") == std::vector<std::string>{"at_the_hold", "first_rune", "ambush_excused", "daughter_cast_out",
                                                          "capital_reached", "hall_lost", "bars_the_way"});
-  CHECK(ids("corhyn") == std::vector<std::string>{"at_the_hold", "seeking", "found", "capital", "riddle_answered", "snow"});
+  CHECK(ids("corhyn") == std::vector<std::string>{"at_the_hold", "seeking", "found", "capital", "riddle_answered", "snow",
+                                                   "in_the_ash", "lost"});
   // The castle and the headland, and the blind traveller (tracks.md §12).
-  CHECK(ids("gostoc") == std::vector<std::string>{"at_the_gate", "trading", "lord_dead", "new_court"});
+  CHECK(ids("gostoc") == std::vector<std::string>{"at_the_gate", "caught", "trading", "lord_dead", "new_court"});
   CHECK(ids("kenneth_haight") == std::vector<std::string>{"atop_the_ruin", "fort_retaken", "at_fort", "new_court"});
   CHECK(ids("irina") == std::vector<std::string>{"by_the_road", "letter_taken"});
   CHECK(ids("edgar") == std::vector<std::string>{"at_his_post", "letter_read", "released", "bereaved"});
@@ -223,7 +224,7 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
   CHECK(ids("thops") == std::vector<std::string>{"in_the_church", "key_given"});
   // The Manor's people (tracks.md §14).
   CHECK(ids("rya") == std::vector<std::string>{"on_the_lake", "invited", "on_plateau", "at_home", "hidden_way",
-                                                "true_shape", "asks_death", "forgotten"});
+                                                "true_shape", "asks_death", "asleep", "forgotten"});
   CHECK(ids("diallos") == std::vector<std::string>{"at_the_hold", "found_her", "learned", "joined", "jar_keeper",
                                                     "dying"});
   CHECK(ids("bernahl") == std::vector<std::string>{"in_the_shack", "at_manor", "hunt_offered", "hunt_done",

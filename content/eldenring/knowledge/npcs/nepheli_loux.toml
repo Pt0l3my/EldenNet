@@ -34,15 +34,6 @@ spoiler = 2
 lexicon = ["Roundtable", "Hold"]
 text    = "You sit in the lower hall of the Roundtable Hold with the heart gone out of you. You have learnt that the killing at the albinaurics' village was done at your father's direction."
 
-# Her courage back (level 2).
-[[segment]]
-id      = "restored"
-block   = "self"
-when    = ["since('restored')"]
-spoiler = 2
-lexicon = ["Hold"]
-text    = "This Tarnished brought you the ashes of a king of the storm's hawks, and your courage came back with them. You have left the Hold to make your own way."
-
 # The castle's seat (level 3).
 [[segment]]
 id      = "lord"
@@ -50,3 +41,11 @@ block   = "self"
 when    = ["during('lord_of_castle')"]
 spoiler = 3
 text    = "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord."
+
+# Parted from her father (level 3; §32): what she tells in the throne room, after the capital's king has fallen.
+[[segment]]
+id      = "parted"
+block   = "self"
+when    = ["during('lord_of_castle')"]
+spoiler = 3
+text    = "You have broken with your father and told him so, holding to the oath you swore long ago as a warrior. You have thanked this Tarnished for their help."

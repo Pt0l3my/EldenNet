@@ -123,7 +123,7 @@ journey = "He lay beaten at the mouth of the sea cave, where he had gone back fo
 [[stages]]
 id = "attendant"
 when = "flag('boc.attendant')"      # +7, a label (ER07 §4.6)
-at = "liurnia"                      # his first stop, where the Tarnished comes down to the lake (tracks.md §8)
+at = "here"                         # at whichever grace the Tarnished rests (§32)
 state = "awake"
 road = "You serve the Tarnished as a seamster now, keeping beside the places where they stop to rest."
 where = "beside a place of grace where the Tarnished rests"

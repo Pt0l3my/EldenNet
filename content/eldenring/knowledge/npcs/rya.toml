@@ -59,10 +59,10 @@ when    = ["during('asks_death')"]
 spoiler = 2
 text    = "This Tarnished brought you what lay on the temple's altar, and from it you have learnt how you were born. You cannot bear it, and you want this Tarnished to end your life."
 
-# The draught (level 2): her waking line does not tell her there was a grief.
+# The waking (level 2; §32): her line does not tell her there was a grief, nor why the house is empty.
 [[segment]]
 id      = "forgotten"
 block   = "self"
 when    = ["during('forgotten')"]
 spoiler = 2
-text    = "You drank what this Tarnished gave you, and slept. You have woken in the drawing room of a house that has emptied, and your mind is at rest."
+text    = "You drank what this Tarnished gave you, and slept. You have woken in a house that has emptied, and your mind is at rest."

@@ -111,6 +111,7 @@ journey = "Told that one of her old masters had been found on the volcano, she s
 [[stages]]
 id = "true_body"
 when = "flag('sellen.at_body') && world('general_fallen')"  # no lead yet (id 0); opens with the general's fall (F12)
+at = "here"                         # a sending in one cellar, her body in another (§32)
 road = "You have told this Tarnished that the teacher in the grassland cellar is only a sending of yours, and asked them to come to your true body."
 where = "as a sending in the grassland cellar, and in chains in a cellar on the Weeping Peninsula"
 mood = "urgent, guarded"
