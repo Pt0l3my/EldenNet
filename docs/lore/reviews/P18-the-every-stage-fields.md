@@ -145,3 +145,23 @@ the trap again after it has been sprung.
 When a track lands, the fields read at every stage are read again against every new stage, in the same sheet as
 the batch (the method note of e132.1). The drafts for the characters of `tracks.md` §15 to §18 will be read that
 way from the start.
+
+## Later, 2026-12-18: the summary is read at every stage by one decision
+
+`public.summary` was left out of this sheet on purpose: it is what a first meeting shows, reviewed at the
+opening state (PL11). Since the player's addressee decision was built (NPC §9.2, S13.2.h) it is also the one
+thing that call is given for each character within hearing, at whatever stage they are, to say whom a line
+with no name in it is meant for. Lore read all 43 summaries for that use. None shows the call anything it
+should not see: each is first-meeting text. Most go stale in place only ("met in a cave", "standing on top of
+a ruin") and still say who the character is. Two mislead by what they leave out, where others stand near:
+
+| Persona, stages | The summary says | What a line may turn on there |
+|---|---|---|
+| Roderika, `tuner`, `tree_burning`, `failing_hold` | a noblewoman grieving alone in a shack | she is the Hold's spirit tuner and stands beside the smith, who is the other one asked for work |
+| Nepheli, `lord_of_castle` | a warrior who means to bring down the castle's lord | she is the castle's lord, with the nobleman who says the land is owed to his house behind her seat |
+
+Lesser, the same kind: Bernahl from `at_manor` (a recusant of the house, where the summary has a shack and a
+teacher), Diallos at `jar_keeper` (keeper of the jars, where it has the Hold), Kenneth and Gostoc at
+`new_court`. In each the call's rule, the one the Tarnished is speaking with, is what a wrong pick falls back
+to, and a name in the line always decides it. No value is changed here: a summary that held at every stage
+would no longer be the first meeting's, and a public line for a stage is a field that does not exist.
