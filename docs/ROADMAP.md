@@ -3757,6 +3757,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-18, WHY§1325): Lore's P32 read §32 as built with no difference; its review names and two
     personas' third subject are in (engine 08d99b62), and a test holds every shipped persona to 3 to 8 subjects and 2
     to 6 stirs. Next: the owner's run of `o208-stages`.
+    Later (2026-12-18, WHY§1327): the inside listing showed the made folk's haven held back from both made-folk
+    personas, a part with an audience of its own under a tie to the whole; each now takes a tie of its own to the part
+    (engine 8a7236d5), and the eight still held back are meant so.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

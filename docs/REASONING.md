@@ -1349,6 +1349,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1324 | 2026-12-18 | A text from inside is read again whenever a persona comes to hold it, not only when it is written | METHOD | `#lore` `#ties` `#review` |
 | 1325 | 2026-12-18 | Lore's sheet P32 reads §32 as built; a shipped persona's 3 to 8 subjects are held by a test over the shipped content | DECIDED | `#lore` `#review` `#personas` |
 | 1326 | 2026-12-18 | S13.2.h stands at its slot and client: the core sends no decision yet, and no owner decision is open for it | FACT | `#decisions` `#conversation` `#chatbox` |
+| 1327 | 2026-12-18 | A tie from inside to a whole entry never gives a part with an audience of its own: such a part needs its own tie | FACT | `#lore` `#inside` `#ties` |
 
 ## Entries
 
@@ -18782,6 +18783,9 @@ en-gal src/layout.cpp
   holds it back and no path gives it (a part with an audience of its own, under a tie to the whole), "held back, never
   given". On the shipped content: 63 ties, 33 texts from inside, 47 units as they stand, 10 held back, 8 listed under
   another tie.
+- Later (2026-12-18): read as the reader gives them, the text holdings Lore counted as 34 in e185 are 32 (her e187
+  point 3; sheet I1 says so). Two of the ten held back were a fault, not a choice (WHY§1327); after the mend the shipped
+  content reads 65 ties, 35 texts from inside, 47 as they stand, 8 held back (all meant so) and 10 under another tie.
 
 ### 1325. Lore's sheet P32 reads §32 as built; a shipped persona's 3 to 8 subjects are held by a test over the shipped content
 
@@ -18807,3 +18811,14 @@ en-gal src/layout.cpp
 - The design is whole for the addressee: O97 decided it and O164 accepted every reading marked for the owner's review
   in NPC §9.2, so the listener's dots wait on the Engine session's build, not on the owner (asked by the owner the same
   day, after the GraceUI session read K190 as waiting on a decision).
+
+### 1327. A tie from inside to a whole entry never gives a part with an audience of its own: such a part needs its own tie
+
+`2026-12-18` · FACT · `#lore` `#inside` `#ties` · refs: Lore's e187 (e187.1, point 2); sheet I2; WHY§1324; engine 8a7236d5
+
+- A tie from inside to a whole entry gives the entry's parts that have no audience of their own, and holds back every
+  part that has one, on every other path too: such a part needs a tie of its own, or it is never told.
+- Found for the made folk's haven, a part with an inside text written for the two made-folk personas (sheet I2) and
+  listed "held back, never given" for both once the listing read the reader's own paths (WHY§1324). The mend is the
+  smith's form: one more tie on each persona, to the part, with the part's own `when` and `spoiler` (B23, O207),
+  `inside = true` (engine 8a7236d5). The other eight held back are meant so.
