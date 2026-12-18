@@ -76,12 +76,10 @@ def main():
     # delegated that day, S14.1.c's stage tracks on P11 to P13 and P15 to P17 among them, and the great foes' file
     # on P20, the sixth batch (tracks.md §15) on P23, the seventh and eighth (§16, §17) on P25, and the ninth and
     # tenth (§26, §28) on P26, the six mid-game profiles drafted from Lore's notes (S14.1.b) on P27, and their stage
-    # tracks (tracks.md §29) on P28, and the prisoner's first meeting (Lore's e167) on P29. The lady of the manor's
-    # daughter thread (tracks.md §31) waits for its sheet, so her knowledge file alone is still to come here (her
-    # persona's review is the persona lint's); test_units_lint.cpp holds the refusal itself.
+    # tracks (tracks.md §29) on P28, the prisoner's first meeting (Lore's e167) on P29, and the lady of the manor's
+    # daughter thread (tracks.md §31) on P31, so nothing is still to come; test_units_lint.cpp holds the refusal itself.
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    drafts = ("npcs/tanith.toml",)
-    need(code == 1 and len(waits) == 1 and "1 errors" in out and all(any(k in line for k in drafts) for line in waits),
+    need(code == 0 and not waits and "0 errors" in out,
          "lint --knowledge --release, the shipped content: exit %d, %d still to come" % (code, len(waits)))
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
