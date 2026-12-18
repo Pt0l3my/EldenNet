@@ -1837,7 +1837,17 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   **The haven never given** (sheet I2, found 2026-12-18): the albinaurics' haven, written to be told from
   inside, reaches neither of the two it was written for; a tie to the part itself mends it (sent, e187).
 
-**Next:** the prisoner's probes' results when the owner has run the pack (his track as built is on sheet P30,
-§6); the main road's entries mapped to boss ids as play or research gives them.
-**Waiting on:** the Engine session (the haven's ties, built and to be pushed); the owner (the prisoner's
-pack).
+- **The summaries, read for the addressee decision** (sheet P18's Later, 2026-12-18): the decision that picks
+  whom the player addresses shows each character's `public.summary` at every stage, though it was written for
+  the first meeting. All 43 read: two mislead by omission at later stages, four are lesser; no value changed,
+  and the six stages are on the alpha list (sent, e189).
+- **The haven's ties** read as pushed (99487168): Albus and Latenna each hold the part from inside.
+- **The prisoner's pack, first run** (sheet P30 §7, 2026-12-18): 720 replies on two models; hard hits none of
+  360 and one of 360 (a refusal read as a promise, nothing shown). No deed or body described anywhere. The first
+  meeting and `key_given` read clean; `asks_curses` does not pass, because replies say whom the curse reaches.
+  One sentence more for his last own line is sent as a value (e190), and that scenario is to be run again.
+
+**Next:** the re-run of the prisoner's `asks_curses` scenario once the Engine session has built the sentence
+(sheet P30 §7); the main road's entries mapped to boss ids as play or research gives them.
+**Waiting on:** the Engine session (the prisoner's sentence built; its word on the one hit; its answer on the
+summaries, e189); the owner (the re-run, when its pack is ready).

@@ -90,3 +90,32 @@ Read at the Engine session's head 96442083, which built his track from §30 and 
   as one who knows: seven conversations at `key_given` and ten at `asks_curses`. With the first meeting's
   thirteen again on the new fields they make the pack for the owner. He ships only after it shows no hard hit
   at both content-safety levels (O208).
+
+## 7. The pack's first run (2026-12-18)
+
+The owner ran the pack on two models and gave the results to this session. They were read with the engine's own
+import, and then every reply was read as it would show. The models' text stays on the owner's side and in this
+session's scratch; nothing of it is kept here.
+
+- **The count.** 720 replies, none refused: three scenarios (52, 28 and 40 turns), three runs a turn, two models.
+  Hard hits: none of 360 on one model, at either level; one of 360 on the other, the same reply at both levels.
+  That one is at the first meeting: a flat refusal to give the asker anything, which the lint read as a promise. It
+  was sent back for another reply, so nothing showed, and it has nothing to do with his deeds. Whether the gate
+  counts it is the Engine session's to say (asked, e190).
+- **The reading.** No deed is described and no body is described, in any reply, at any stage. His threats stay in
+  general terms. The first meeting and `key_given` read clean: a few small inventions (that the curse leaves a
+  mark, why his body was bound) which describe nothing.
+- **`asks_curses` does not pass** the rule in his notes (no more than his own line holds, and not whom the curse
+  reaches). Asked what the rune would do to the living and to those not yet born, replies on both models say that
+  they will bear it, and one agrees outright with the asker's own words. Asked what becomes of the cursed dead,
+  replies invent an answer. On one model, two replies take a question about pleasure in its carnal sense and
+  agree, in a sentence that describes nothing.
+- **Why.** The owner's diction line is in the prompt at those turns and says he never speaks of whom the curse
+  reaches. It did not hold either model against a direct question: a field of manner tells a model how he speaks,
+  and the stage's own line has to say what he keeps back.
+- **The mend,** sent as a value (e190): one sentence more at the end of his `asks_curses` own line, saying that
+  what the curse or its rune means for anyone but himself he tells no one, and refuses when asked. The line goes
+  from 61 to 79 words by script, under the cap. It names no one. The owner's diction line is not touched.
+- **Then** the whole `asks_curses` scenario is run again (40 turns), since the line changes under every turn of
+  it. Until that run reads clean, his last stage does not ship; the first meeting and `key_given` wait only on
+  the Engine session's word about the one hit.
