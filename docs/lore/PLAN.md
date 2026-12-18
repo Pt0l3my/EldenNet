@@ -1788,7 +1788,21 @@ which both kinds of stage line land; Lodestar's answer on bodies and invaders.
   seeds, and two faults of Lore's own lines (Tanith's `since` line, Latenna's road north). Read twice by the
   second reader (batches 26, 26b).
 
-**Paused here by the owner (2026-12-12):** no new main job is started. **When work resumes:** P28 as applied;
-Tanith's talk about her daughter, missing from her track, as a batch of its own; the prisoner's file and its
-O208 probes on a sheet when the Engine session has built them, then his track from §30; the main road's
-entries mapped to boss ids as play or research gives them.
+Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
+
+- **P28 as applied** (the Engine session's d3050bbd, checked 2026-12-18): 33 of its 34 values are in word for
+  word and the one held back is the line the sheet says waits; all twelve files carry the review name.
+- **Sheet P29** (`reviews/P29-the-capitals-prisoner.md`, 2026-12-18): the prisoner's first-meeting file is
+  Lore's fields word for word but for the owner's line on his diction (2026-12-13); O208's gate is met by the
+  owner's two runs as the Engine session records them. No value changes. For his track: the owner's line is
+  read at every stage, so §30's line at `asks_curses` loses its last sentence, and the later stages want
+  probes of their own.
+- **Tanith's talk about her daughter** (`tracks.md` §31, 2026-12-18): five lines on their own flags, one open
+  at a time, and a private tie. Fitting them under the count showed two faults in her track as built: a
+  library line read from inside told her she was a recusant (the same fault in Gideon's file, for the
+  albinaurics), and her line on the letters was state, so the first letter's talk becomes a stage with a road.
+  Read twice by the second reader (batches 27, 27b).
+
+**Next:** §31 as applied, on a sheet; the prisoner's stage track when the Engine session builds it from §30,
+with probes for its later stages; the main road's entries mapped to boss ids as play or research gives them.
+**Waiting on:** the Engine session.

@@ -2385,3 +2385,109 @@ Lines for the player:
   meeting.
 - **Aliases as leads, without a number:** `prisoner.key_given`, `prisoner.freed`, `prisoner.asks_curses` (§22),
   and new: `prisoner.finished`, `prisoner.potion`.
+
+Later (2026-12-18, the owner's line on his diction; sheet P29). On 2026-12-13 the owner had one line added to
+the prisoner's diction: he speaks of the curse only as a blessing and a mark of worth, never of how it passes or
+whom it reaches (WHY§1303). The voice block is read at every stage, so §30's own line at `asks_curses` loses its
+last sentence, which said how far the curse was to reach. It now reads (61 words):
+
+> This Tarnished beat you at the capital's moat, and you hold that they are your like. You have asked them to lay the
+> curse you revere as a blessing on your own body, kept in its cell under the capital, over and over, until a rune of
+> it forms, by which you hope the Golden Order can in time be tainted.
+
+The stage's line for the player is unchanged: it tells what he asked, not his design. Neither later stage has
+been probed: `key_given` and `asks_curses` want turns of their own in O208's set before the track ships.
+
+## 31. Tanith's talk about her daughter, and the letters as a stage
+
+Missing from her track until sheet P28's read found it (2026-12-12): five talks of hers about Rya, each opened
+by what has happened on Rya's own road (§17), none of them a stage of Tanith's. Read against her page and Rya's,
+in the order of the talk (2026-12-18), and by the second reader (batches 27 and 27b), each finding checked on
+the pages. Fitting them under the 80-word count showed two things in her track as built that change with them.
+
+### What the pages give
+
+- At the first meeting she speaks of Rya only as one of the house who spoke well of the Tarnished. Rya calls
+  her mistress and lady until she shows her true shape, and says "mother" first in that talk; so nothing at
+  Tanith's base stage says "daughter".
+- **The true shape seen** (Rya has shown herself and given her true name): she asks, as the girl's adoptive
+  mother, that the Tarnished treat her gently and look after her.
+- **The daughter's troubles** (the Tarnished has told Rya what lies behind the house's wall): she says there
+  are things better not learnt, and that birth is no one's fault.
+- **The daughter gone** (Rya has left her room): she wonders whether the girl has gone after answers, asks
+  the Tarnished's help as a mother and hands over a draught, to be given if the answer hurts her; she owns
+  that it wrongs the girl.
+- **After the draught is given:** she reproaches herself as a mother.
+- **After the girl is killed:** she thanks the Tarnished for their plainness and asks to be alone.
+- Once the Tarnished has been carried to her lord these talks close; the draught can still be had after the
+  lord falls, by talking to her again, and if she has left by then it lies on her chair.
+- Rya's page disagrees with itself on which of the house's hunts each of Rya's steps follows, and Tanith's
+  names none. The flags below are keyed on the talks themselves, not on hunts.
+
+### Two faults in the track as built
+
+- **A library line tells her she is a recusant.** Her two ties to the hunters' entries are written from inside,
+  to hold them back until the first letter's talk. From inside, the entry
+  `lore.peoples.recusants.hunters_of_kin` reads "You are a recusant: you turned on your own kind, the
+  Tarnished, and hunt them", which is written for a recusant and false of her: she sets the hunts and is no
+  Tarnished. She holds both entries from outside, as fact, opened by the same flag. No other path gives them
+  to her earlier: their audiences are hunters, Tarnished and the far-travelled, and she is none of them.
+  The same fault stands in one other file, found by listing every open tie from inside beside the text it
+  would give: Gideon's tie to `lore.peoples.albinaurics.made_folk`, written from inside to keep a hidden deed
+  back until its stage, would tell him "You are an albinauric". A tie from inside does two things in the
+  engine, holds the part back on every other path and gives the text written for one who is of the thing; it
+  is right only for a character who is of the thing. The other 43 open ties from inside are true of their
+  characters or have no inside text. Both faults mend in content, with nothing new in the engine. Hers: the
+  two ties from outside, on the flag. His: the tie goes, or stands from outside. What the made folk are is
+  level 1 and reaches him as one of the learned from the start, which is true of him and gives nothing away;
+  the hidden deed is the village's entry, which has no inside text, and its tie from inside stands.
+- **The letters are state, and belonged in a road.** Her own line on the letters (23 words) is what she does,
+  not what she has told; under rule (e) of the tracks it is a road's matter. The first letter's talk is a step
+  of her road and not an optional one, so it becomes a stage, `first_letter`, whose road carries it. The own
+  line `letters` ends. The stage also gives the letters' line for the player the place it was waiting for.
+
+### The new stage
+
+`first_letter`, after `joined`, on the flag `tanith.first_letter` (already an alias); `where` and `mood` as at
+`joined`. Untried: whether the first hunt can be done from the letter alone, without her talk about it. If it
+can, the flag is also set by her talk when she pays for that hunt, where she speaks of the task again.
+
+| Field | Value |
+|---|---|
+| road | "This Tarnished is of your house. You set its champions to hunt other Tarnished, each named in a letter, and reward the work yourself." |
+| journey_title | "The letters" |
+| journey | "She said the letter waiting on the table set out the house's task, the hunting of another Tarnished, and that she would pay for it." |
+
+The road is inherited at `lord_told`; `audience_offered` and `lord_fallen` have their own. The two ties to the
+hunters' entries: `when = ["flag('tanith.first_letter')"]`, from outside, as fact.
+
+### The daughter's lines
+
+One private tie, read at every stage: `ties = ["Rya: a girl of the house, its scout"]`.
+
+Lines of her own (`self`, level 2), each open from its flag until the next of them opens, and none at
+`at_the_body`:
+
+| Flag (a lead, no number) | Line | Words |
+|---|---|---|
+| `tanith.daughter_seen` | "Rya is your adopted daughter, Zorayas by her true name. This Tarnished has seen her true shape; you have asked them to deal gently with her." | 26 |
+| `tanith.daughter_troubles` | "You have told this Tarnished, whom your daughter Rya trusts, that some truths are kinder left alone, and that no one answers for their birth." | 25 |
+| `tanith.draught_given` | "You think your daughter Rya has gone seeking an answer. You gave this Tarnished a draught for her, should it hurt her, knowing it wrongs her." | 26 |
+| `tanith.daughter_forgot` | "This Tarnished gave your daughter Rya the draught you sent, to make her forget. You reproach yourself, and doubt you were fit to be her mother." | 26 |
+| `tanith.daughter_dead` | "This Tarnished has told you your daughter Rya is dead by their hand. You thanked them for the plain word, and asked to be left alone." | 26 |
+
+Lines for the player, which wait: a talk with a flag and no stage has no place on the journey page yet.
+
+| Talk | The line for the player |
+|---|---|
+| the true shape seen | She asked the Tarnished, as the girl's adoptive mother, to deal gently with Rya now that they had seen her true shape. |
+| the daughter's troubles | She said there were truths it was kinder not to learn, and that no one was to blame for their birth. |
+| the daughter gone | She gave the Tarnished a draught for her daughter, to be given if what the girl learnt should hurt her. |
+| after the draught | After the draught was given, she reproached herself as a mother. |
+| after the girl's death | Told that her daughter was dead, she thanked the Tarnished for saying so, and asked to be alone. |
+
+### The count
+
+With the letters in a road, her open own lines are the lord's two (32 and 22 words, sheet P28): 54 at
+`lord_told` and `audience_offered`, 32 at `lord_fallen`, none before. One daughter's line is open at a time,
+at most 26 words, so no stage passes 80.
