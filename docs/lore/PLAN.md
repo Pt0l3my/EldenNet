@@ -1827,6 +1827,8 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   whose ground sits on a region's border, to hold against the game's place map before the guard relies on it;
   the wiki's region boxes are not sure ground there. The checks for §32's build are ready (55 values, and each
   stage's ground, place, talk and order by script).
+- **The texts from inside, read against each holder** (sheet I1, mended 2026-12-18): 26 texts held 34 times by
+  nine characters; two of the jars' texts were untrue of the jar child and now speak of the kind (feat/lore).
 
 **Next:** the prisoner's probes' results when the owner has run the pack (his track as built is on sheet P30,
 §6); §32 as applied, on a sheet; the main road's entries mapped to boss ids as play or research gives them.
