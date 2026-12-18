@@ -271,7 +271,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic fact s0 text lore.peoples.jars.living_jars
-    You are a living jar: a great vessel of clay that walks and fights.
+    You are a living jar: one of the clay vessels that walk and fight.
 known topic fact s0 text lore.peoples.jars.living_jars#warriors
     Your kind seeks out battle, and honours great warriors.
 
@@ -340,7 +340,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == alexander @ after_mohg
 = as @ fresh
@@ -424,7 +424,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == alexander @ after_morgott
 = as @ fresh
@@ -508,7 +508,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == alexander @ after_radahn
 = as @ fresh
@@ -596,7 +596,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 + known topic fact s1 text lore.peoples.jars.living_jars#poachers
     Poachers break your kind open for what you carry within.
 + known topic fact s1 text lore.places.caelid.rot_country
@@ -680,7 +680,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == alexander @ ashen
 = as @ fresh
@@ -766,7 +766,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == alexander @ capital_reached
 = as @ fresh
@@ -841,7 +841,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == alexander @ erdtree_burned
 = as @ fresh
@@ -927,7 +927,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == alexander @ lake_no_rune
 = as @ fresh
@@ -997,4 +997,4 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.

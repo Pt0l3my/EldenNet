@@ -16,7 +16,7 @@ content = "base"
 drafted = "assisted"
 review  = "I1-the-first-inside-texts"
 text    = "Living jars are great clay vessels that walk and fight, and some of them talk."
-inside  = "You are a living jar: a great vessel of clay that walks and fights."
+inside  = "You are a living jar: one of the clay vessels that walk and fight."
 
   [[entry.part]]
   id      = "warriors"
@@ -30,7 +30,7 @@ inside  = "You are a living jar: a great vessel of clay that walks and fights."
   spoiler = 1
   topics  = ["filled", "remains", "innards", "inside a jar", "inside the jar", "what a jar holds"]
   text    = "A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each."
-  inside  = "You carry the remains of fallen warriors within you, and are the stronger for each."
+  inside  = "A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each."
 
   [[entry.part]]
   id      = "poachers"
