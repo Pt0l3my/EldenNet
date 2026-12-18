@@ -29,9 +29,9 @@ that were met in a place they did not name, in twelve characters. This sheet cha
 - **The seven new leads** are in the flag catalogue, none with a number yet: `d.way_marked`, `d.comrade`,
   `gostoc.caught`, `rya.woken`, `corhyn.draught_offered`, `corhyn.in_ash`, `corhyn.lost`. Until research
   numbers them their stages do not open in game (O209).
-- **The build.** Not run by Lore at this head: Lore's branch carries a commit of its own (the jars' two texts,
-  sheet I1) that the Engine session has merged but not yet pushed, so the branch cannot be brought forward
-  yet. To be filled in below when it can.
+- **The build,** run by Lore at e980440d, the Engine session's next head, which holds this build, the guard
+  (O219) and Lore's own two jar texts (sheet I1) merged: no warnings; 56 of 56 tests pass; the release lint
+  shows no error, no warning and 19 reports. The value and ground checks above give the same at that head.
 
 ## 2. Whose review this is
 

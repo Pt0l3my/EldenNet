@@ -82,7 +82,8 @@ The rule above is "true of each who holds it, at every stage". When the jars' te
 Alexander held them from inside. The jar child of the hidden village has held them since his track was built,
 and two were untrue of him: he is a small jar, and nothing shows that he carries any warrior's remains before
 the end of his road. Found by reading every text given from inside as a sentence said to each character who
-holds it (method rule n), over the engine's own listing: 26 texts, held 34 times by nine characters. Both now
+holds it (method rule n), over the engine's own listing: 26 texts, listed 34 times for nine characters (32 as
+the reader gives them: the albinaurics' haven is listed for two who are never given it, sheet I2). Both now
 speak of the kind:
 
 | Part | Was | Is |
@@ -91,6 +92,6 @@ speak of the kind:
 | `#filled` (1) | You carry the remains of fallen warriors within you, and are the stronger for each. | A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each. |
 
 The same facts and levels; the texts told to others are untouched. Alexander's own lines carry what is his
-alone. Every other holding was read the same way and stands: the albinaurics' four (held by the old man in the
-pot and by the archer), the recusant's two, the demi-human's four, the misbegotten's two, the troll's four, the
+alone. Every other holding was read the same way and stands: the albinaurics' four (listed for the old man in the
+pot and for the archer), the recusant's two, the demi-human's four, the misbegotten's two, the troll's four, the
 jars' other two (held by both jars), and the road traders' six.
