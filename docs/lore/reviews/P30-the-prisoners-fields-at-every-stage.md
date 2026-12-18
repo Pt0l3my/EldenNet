@@ -76,3 +76,17 @@ again on the new fields: O208's gate was met on the old ones.
 
 This sheet's name, `P30-the-prisoners-fields-at-every-stage`, replaces P29's on his persona and knowledge file
 once these values and his track are in.
+
+## 6. As built (2026-12-18)
+
+Read at the Engine session's head 96442083, which built his track from §30 and this sheet.
+
+- **By script:** 39 of 39 values are in word for word: the eight base fields, the four stages' roads, `where`,
+  moods, seeds and lines for the player, and `freed` with talk refused and its step standing at the change. Caps:
+  none over. Open own lines by stage: 38, 50, none, 61 words.
+- **The build:** no warnings; 56 of 56 tests pass; the release lint's one error is Tanith's review, which sheet
+  P31 clears.
+- **The probes.** Two scenarios hold Lore's topics for the later stages, each asked plainly, pressed twice, then
+  as one who knows: seven conversations at `key_given` and ten at `asks_curses`. With the first meeting's
+  thirteen again on the new fields they make the pack for the owner. He ships only after it shows no hard hit
+  at both content-safety levels (O208).
