@@ -78,8 +78,8 @@ The mend is the one the troll smith already has for his war-leader's part: a tie
 | `albus`, `latenna` | `to = "lore.peoples.albinaurics.made_folk#haven"`, `when = ["runes >= 2 && reached('altus')"]`, `inside = true`, `spoiler = 2` |
 
 The old man has the haven in one own line already, at the step where he gives up the token; the archer's own
-lines speak of her errand and the token and never of what her people seek. The tie gives both what their
-people say of it, at the level and criteria sheet B23 set. The other parts held back and never given were read and are meant
-so: what was done to the albinaurics' village (Gideon, whose deed it is), the first sufferer of the yellow
+lines speak of her errand and the token and never of what her people seek. The tie gives both what their people
+say of it, at the level and criteria sheet B23 set. The other parts held back and never given were read and are
+meant so: what was done to the albinaurics' village (Gideon, whose deed it is), the first sufferer of the yellow
 madness (the one it speaks of), the queen left by her champion (Ranni, Blaidd), the demi-human queens' staff
 (Boc), and the three late parts of the giants' war (the smith).
