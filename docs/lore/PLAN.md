@@ -1820,9 +1820,10 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
 - **Sheet P31** (`reviews/P31-taniths-daughter-thread-and-the-ties.md`, 2026-12-18): §31 as built, 9 of 9
   values in; the two ties mended; the engine's own listing of ties from inside.
 - **The Engine session's answers on places** (`tracks.md` §32, Later): `at = "here"` for those met wherever
-  the Tarnished is; bodies left unbound; and O219, open with the owner: whether a character met where its stage
-  does not stand refuses talk until the game's own talk moves the stage.
+  the Tarnished is; bodies left unbound; and O219, whether a character met where its stage does not stand
+  refuses talk until the game's own talk moves the stage. **Decided the same day** (the owner: "Add the
+  guard"), and relayed to the Engine session.
 
 **Next:** the prisoner's track as built, on a sheet, and his probes' results when the owner has run the pack;
 §32 as applied, on a sheet; the main road's entries mapped to boss ids as play or research gives them.
-**Waiting on:** the Engine session (§32's build); the owner (O219; the prisoner's pack).
+**Waiting on:** the Engine session (§32's build, the guard); the owner (the prisoner's pack).

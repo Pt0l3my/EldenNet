@@ -2707,3 +2707,9 @@ Later (2026-12-18, as built; the Engine session's K195).
   with no home to the last region an earlier stage names. Until the game's place map exists that gives Melina's
   `own_choice` the capital and her `forsaken` the mountaintops; only the news she has heard turns on it.
 - The seven new leads carry spoiler levels 1 (D's two, Gostoc's), 2 (Rya's) and 3 (Corhyn's three).
+
+Later (2026-12-18, O219 decided). The owner's words: "Add the guard". A character whose stage's ground is not
+where the Tarnished stands refuses talk until the game's own talk moves its stage, together with flags for the
+arrival where research finds them. So a wrong `at` on any character who moves is now a refusal the player
+sees: rule (o) reads `at` in every place a stage can hold, and a stage that can hold in two regions takes
+`"here"` or a `where` true in both.
