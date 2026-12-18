@@ -1833,8 +1833,11 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   line waits for a stage), every stage's ground right by script; a third subject each for Rya and Roderika,
   whose lists sheet P18 had left one short. The guard (O219) is built: an unknown region talks, and a border
   place will count for both regions once the place map exists.
+- **P32's build line filled** at the Engine session's e980440d (no warnings, 56 of 56, release lint clean).
+  **The haven never given** (sheet I2, found 2026-12-18): the albinaurics' haven, written to be told from
+  inside, reaches neither of the two it was written for; a tie to the part itself mends it (sent, e187).
 
 **Next:** the prisoner's probes' results when the owner has run the pack (his track as built is on sheet P30,
-§6); P32's build line when the branch can be brought forward; the main road's entries mapped to boss ids as
-play or research gives them.
-**Waiting on:** the Engine session (its push of the guard and of the merge); the owner (the prisoner's pack).
+§6); the main road's entries mapped to boss ids as play or research gives them.
+**Waiting on:** the Engine session (P32's names, the two subjects and the haven's ties, to be pushed); the
+owner (the prisoner's pack).
