@@ -501,7 +501,7 @@ are shown directly, never prompted.
 | `stages.mood` | string | ≤ 8 words | knowledge | |
 | `stages.gist` | prose | ≤ 60 words | knowledge | **Our own paraphrase** of what has passed between this NPC and the Tarnished in vanilla up to this stage, naming only real vanilla acts |
 | `stages.road` | prose | ≤ 30 words | knowledge (block 5b) | Where the persona's own affairs stand: our own paraphrase of vanilla, like `gist`. Required on the base stage; inherits |
-| `stages.at` | RegionKey or `here` | — | — | Where the persona is at this stage. Required on the base stage; inherits. `here` is the ground of the meeting, for one met wherever the Tarnished is (a guide at grace, a spirit called up, one met in either of two places): the Tarnished's region, or while that is unknown the persona's home, or for one with no home the last region an earlier stage gives (2026-12-18; MEM §12.5). It decides only which world news is heard near, the sky over the stage and the local-talk cue; no prompt names it |
+| `stages.at` | RegionKey or `here` | — | — | Where the persona is at this stage. Required on the base stage; inherits. `here` is the ground of the meeting, for one met wherever the Tarnished is (a guide at grace, a spirit called up, one met in either of two places): the Tarnished's region, or while that is unknown the persona's home, or for one with no home the last region an earlier stage gives (2026-12-18; MEM §12.5). It decides which world news is heard near, the sky over the stage, the local-talk cue and, while the Tarnished's region is known, whether the persona talks there (O219's guard, §5.3); no prompt names it |
 | `stages.hears` | `all \| sky \| none` | default `all` | — | Inherits |
 | *(a stage's news)* | — | — | — | The world stages a stage implies the persona knows are `news` segments with `by = "own"`, opened by `since('<stage>')`, in the knowledge file (MEM §12.2). `stages.knows` is refused at load |
 | `stages.awaits` | `w:` id | — | lint | Needs a bridging stage (W10) |
@@ -1636,6 +1636,7 @@ twenty-second read round and the game's key tables confirm it; the hint and the 
 - **Pressing the key with no valid target**, or a target that fails a check, never produces generated speech:
   - a mute candidate with `hint = nothing_to_say`, or whose `dialogue` allowance is off (§1.4) → "They have nothing to say to you." (2 s);
   - stage `refuse` → "(Kalé will not speak with you)";
+  - a stage that stands in another region than the Tarnished's (O219's guard, §5.3) → "They have nothing to say to you." (2 s), one line of the interface's for every character;
   - asleep or senseless (§3.2) → "(Kalé is asleep.)" / "(Boc does not stir.)";
   - unsafe → "Not now: danger is near.";
   - nothing in range → no response.
@@ -1690,7 +1691,7 @@ Mute candidates (a persona at a `mute` stage, a resolved mute with `hint = nothi
 ### 5.3 Conversable predicate
 
 ```cpp
-enum class NotConversable { Dead, Asleep, Muted, Stage, Hostile, RecentlyAttacked, NativeTalk, Busy, Unavailable };
+enum class NotConversable { Dead, Asleep, Muted, Stage, Hostile, RecentlyAttacked, NativeTalk, Busy, Unavailable, Away };
 
 // std::nullopt when the persona may talk; otherwise the first check that fails, in this order.
 std::optional<NotConversable> conversable(const PersonaView& p, const WorldModel& w, Ms now) {
@@ -1701,6 +1702,7 @@ std::optional<NotConversable> conversable(const PersonaView& p, const WorldModel
     if (!p.resolved.may_speak || !p.row_ok || w.pack == PackState::Failed) return Muted;
     if (!p.allow.dialogue) return Muted;                                   // the resolved allowance (§1.4)
     if (p.stage.chat != Chat::Allowed) return Stage;                       // §5.1's hint names the stage's `chat`
+    if (w.region && p.stage.at != "here" && p.stage.at != *w.region) return Away;  // O219; `at` inherits
     if (teams::is_hostile(p.chr.team)) return Hostile;
     if (p.state_bits_set({1, 2, 3}, VerifiedOnly)) return Hostile;         // ER04 §4.5
     if (now - p.last_attacked_by_player < 30'000) return RecentlyAttacked;
@@ -1712,6 +1714,13 @@ std::optional<NotConversable> conversable(const PersonaView& p, const WorldModel
 ```
 
 `caps.conversation` requires the `session`, `world`, `player`, `flags`, `ui`, `place` and `params` groups. Without `flags`, named chat is off and barks stay on (DESIGN §4.4).
+
+*2026-12-18, O219 (WHY§1322, WHY§1323):* `Away` is the talk guard. While the Tarnished's region is known (the flag
+state's, O198) and is not the region the active stage gives (`at`, inherited; never `here`), the persona does not
+talk: the talk key shows §5.1's hint line, and its own lines are held as a refusing stage's are. An unknown region
+never refuses, so in game the guard waits on the place map (S2); a conversation already open is not cut by it. When
+the place map is built, a place on a region's border may count for both regions, and the guard takes `at` in either;
+the stages near a border that tracks §32 lists are held against the map then.
 
 ### 5.4 Safe-context predicate and danger
 

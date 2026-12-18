@@ -5055,3 +5055,8 @@ O86 wants every prompt true at the player's state. With the guard on, a stage wh
 nor one whose `where` names two places in the region its `at` gives; one met in two regions takes `here`. And a wrong
 `at` anywhere becomes a refusal the player sees, so every moving character's `at` must be right before it ships; §32
 fixed those its sweep found (WHY§1318).
+
+*Note (2026-12-18).* **Decided: (a), as recommended, together with the arrival flags.** **Owner's words** (asked by the
+Lore session, relayed in its e183): "Add the guard". A character whose stage gives a region the Tarnished is known not
+to stand in does not talk until its stage catches up, and the talk key shows the hint line; `here` is never refused.
+The guard waits on the place map (S2) for its region in game. (WHY§1322.)

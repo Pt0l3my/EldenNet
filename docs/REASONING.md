@@ -1344,6 +1344,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1319 | 2026-12-18 | `at = "here"` is built: the Tarnished's region, else the home, else the last region an earlier stage gives | FACT | `#stages` `#places` `#knowledge` |
 | 1320 | 2026-12-18 | Lodestar's confirming commit is merged: the talk record's four fields confirmed and the seventeenth Item | FACT | `#gal` `#lodestar` `#talk` |
 | 1321 | 2026-12-18 | Round 34's plan (the talk as Augur's own events, in the probe build) is ruled with one condition on the recording | DECIDED | `#lodestar` `#augur` `#talk` |
+| 1322 | 2026-12-18 | O219 is decided and built: a stage in another region than the Tarnished's known one does not talk | DECIDED | `#stages` `#places` `#targeting` |
+| 1323 | 2026-12-18 | At a region's border, a place of the place map may count for both regions; the border stages wait for the map | DECIDED | `#places` `#stages` `#lore` |
+| 1324 | 2026-12-18 | A text from inside is read again whenever a persona comes to hold it, not only when it is written | METHOD | `#lore` `#ties` `#review` |
 
 ## Entries
 
@@ -18722,6 +18725,8 @@ en-gal src/layout.cpp
   the build's table alone. The roles now hold 17 items, 39 classes and 110 fields (ARCH§6.1).
 - Wider than before, as Lodestar said: a probe build reads the record in every plan whose table places the static
   (three guarded copies a frame at most); a release build reads nothing of it while the classes are leads.
+- Lodestar's 97882eab, the gal cases expecting sixteen of the seventeen items, is merged after it (engine 1e737245);
+  the seventeen gal cases pass on the clang-cl build. Pushed with §32 at 1e737245.
 
 ### 1321. Round 34's plan (the talk as Augur's own events, in the probe build) is ruled with one condition on the recording
 
@@ -18734,3 +18739,44 @@ en-gal src/layout.cpp
 - The condition: the recording's schema stays 1 only if the reader of the last release skips keys it does not know,
   shown by a test that reads a new recording with the old rules; otherwise it becomes 2, the reader taking both.
 
+### 1322. O219 is decided and built: a stage in another region than the Tarnished's known one does not talk
+
+`2026-12-18` · DECIDED · `#stages` `#places` `#targeting` · refs: O219; Lore's e183, e184; NPC§5.3; WHY§1317; engine ab15db9b
+
+- The owner's answer, asked by the Lore session and relayed in its e183: "Add the guard", (a) with the arrival flags.
+- Built: a stage's `at` is kept on the persona's stages, inherited as the knowledge reader inherits it. While the
+  Tarnished's region is known and is not the active stage's `at` (never for `here`), `conversable()` answers `Away`,
+  after the stage's own refusal and before hostility; the talk key shows the hint line for 2 s, and the core holds the
+  persona's own lines as it holds a refusing stage's.
+- An unknown region talks (Lore's e184 2(b)): refusing then would silence every moved character until the place map,
+  which is not what the guard is for. A conversation already open is not cut when the region changes under it.
+- The hint is the interface's one line, "They have nothing to say to you.", for every character (Lore's question 3):
+  it reports a state, as a mute stage's does, and is no character's speech, so it needs no line per character.
+- In game the guard does nothing yet: the flag state's region stays unknown until the place map (S2).
+
+### 1323. At a region's border, a place of the place map may count for both regions; the border stages wait for the map
+
+`2026-12-18` · DECIDED · `#places` `#stages` `#lore` · refs: Lore's e184 (1, 2(a), e184.1); tracks §32; WHY§1214, WHY§1322
+
+- The wiki's region boxes are not reliable at region borders (two of seventeen place pages read disagree with the
+  character's own page or the lie of the land), so no stage's `at` near a border is taken as verified from the wiki:
+  thirteen stages of nine characters are listed in tracks §32 to be held against the game's place map (S2).
+- Of the two ways Lore offered, taking a region and the wider one it lies in as one ground would have the guard miss
+  three of the moves that matter once §32 is in (five of the 57 moves between regions in the built tracks fall inside
+  such a pair). The finer way is taken: when the place map is built, a place on a border may count for both regions,
+  and the guard takes `at` in either, strict everywhere else. regions.toml names no wider region and needs none.
+
+### 1324. A text from inside is read again whenever a persona comes to hold it, not only when it is written
+
+`2026-12-18` · METHOD · `#lore` `#ties` `#review` · refs: Lore's e185 (e185.1, point 3); sheet I1; WHY§1311; engine 9ab7967e, e980440d
+
+- A text from inside is written true of those who hold it on the day; a character who comes to hold it later is read
+  against it then. Rule (n) runs again whenever a persona gains a tie from inside, not only when a text is written.
+- Found so: two of the living jars' texts, written when only one jar held them, told the second, a small one, that it
+  is a great vessel. Lore made both true of both jars (feat/lore ef4945d0, merged at 9ab7967e); the other 32 holdings
+  of the 26 texts stand.
+- The listing Lore read it in now follows the reader's own paths (engine e980440d; Lore's e185 point 3): a part is
+  listed only under the tie that gives it, and a unit with no inside text is "given as it stands" or, where the tie
+  holds it back and no path gives it (a part with an audience of its own, under a tie to the whole), "held back, never
+  given". On the shipped content: 63 ties, 33 texts from inside, 47 units as they stand, 10 held back, 8 listed under
+  another tie.

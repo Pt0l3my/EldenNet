@@ -3742,6 +3742,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     wherever the Tarnished is (their region, else the home, else the last region the track named) and seven new
     aliases as leads. The bodies stay unbound. Next: the owner's run of `o208-stages`; the owner's answer on O219;
     Lore's sheet on §31.
+    Later (2026-12-18, WHY§1320, WHY§1322 to WHY§1324): §32 pushed with Lodestar's two commits (engine 1e737245).
+    O219 decided by the owner, the guard with the arrival flags, and built (ab15db9b): a stage in another region than
+    the Tarnished's known one does not talk, and the talk key shows the hint line. It waits on the place map (S2),
+    where a place on a border may count for both regions and the thirteen border stages of §32 are checked. Tanith's
+    files take P31's review name, so the release lint has no error; Lore's two jar texts merged (9ab7967e), and the
+    inside listing reads the reader's paths (e980440d); all pushed at e980440d. Next: the owner's run of
+    `o208-stages`; Lore's sheet on §32 (P32).
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
