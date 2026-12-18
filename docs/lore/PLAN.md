@@ -1806,6 +1806,11 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
 - **Probes for the prisoner's later stages** (his note, 2026-12-18): seven topics at `key_given` and ten at
   `asks_curses`, in the first set's shape, for O208's set before his track ships.
 
+- **Sheet P30** (`reviews/P30-the-prisoners-fields-at-every-stage.md`, 2026-12-18): the Engine session asked
+  for his base fields as values before it builds his track. Eight fields reworded to hold at every stage, a
+  stage `freed` added with talk refused, read by the second reader (batch 29). The first meeting's probes run
+  again on the new fields.
+
 **Next:** §31 as applied, on a sheet; the prisoner's stage track when the Engine session builds it from §30,
 with probes for its later stages; the main road's entries mapped to boss ids as play or research gives them.
 **Waiting on:** the Engine session.

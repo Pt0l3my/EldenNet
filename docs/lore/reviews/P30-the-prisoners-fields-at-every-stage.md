@@ -1,0 +1,78 @@
+# Review sheet: the prisoner's fields at every stage (P30)
+
+A record, not a request: Lore wrote and reviewed these itself, as the owner delegated on 2026-12-04 (O194).
+Nothing is changed in a persona or knowledge file by Lore: the Engine session applies it.
+
+The Engine session asked for this before it builds his track (K191). A persona's base fields are read at every
+stage and cannot be set by stage, so each must be true at the first meeting, at `key_given` and at
+`asks_curses` (`tracks.md` §30). Eight were not. Read against his file at 2994afc9, his wiki page and §30; read
+by the second reader (batch 29), each finding checked before it was taken; every value counted against the
+caps of NPC §3.1 by script (none over). O208 bounds every value: no deed described, no body described, nothing
+whose reason implies what he did.
+
+## 1. Base fields that change
+
+| Field | Value | Why |
+|---|---|---|
+| `address_forms` | "Tarnished" | "stranger" is false once he has called this Tarnished his like |
+| `deflections` | "You will get no answer." / "I will not answer." / "Enough. Ask no more." | the first two told the asker they were unfit to hear, which is false at `asks_curses`; the new three refuse as flatly and grant nothing to tell |
+| `subjects`, first | "the curse he reveres, never explained" | "named" goes: what he calls it as a blessing is the diction's; "never explained" stays |
+| `subjects`, third | "the Hold's truce, which binds him too" | his want of quiet is the first stage's and stays in its road |
+| `public.what_they_are` | "A hateful presence in a room of the Roundtable Hold, a red shade, who scorns nearly everyone who comes near." | "curses whoever comes near" is false of this Tarnished at the later stages |
+| `private.honesty` | "guarded: says what he wants done and no more of himself, and nothing because he is asked" | "answers no question about himself" is false once he has named himself and said what he wants; the new line does not hand him a choice of what to tell |
+| `private.claims` | "Weighs a comer first by whether they have known the curse, and says that only the Hold's truce keeps those he scorns from harm at his hands." | "only by" is false after the key (he still threatens one who carries it); "anyone" took in this Tarnished at `asks_curses`; "truce" as the roads have it |
+| `voice.cadence` | "Slow and low, in short statements, each one final." | "flat" is at odds with `asks_curses`, exultant and fervent |
+| `voice.deflection` | "Refuses flatly and says no more; a word of his own quoted back at him he does not explain." | "unworthy of an answer" is false at `asks_curses` |
+
+Unchanged, and read at all three talking stages: `summary` (the first meeting's by design), `appearance`,
+`role`, `personality`, `allegiance`, `stirs`, the second subject, the base greets (the first stage's; the later
+stages set their own), `reply_words_max`, and `voice.diction`, which is the owner's and stands as written.
+
+## 2. The stages
+
+Roads, `where`, moods, own lines, lines for the player and stage seeds for `key_given` and `asks_curses` are
+§30's, with the own line at `asks_curses` as its Later line gives it (61 words). One stage is added between
+them, for the time from his body's release until he asks for the curses:
+
+| Field | Value |
+|---|---|
+| `id` | `freed` |
+| `when` | `flag('prisoner.freed')` (a lead, no number) |
+| `chat` | `refuse` |
+| `road` | "This Tarnished has let your body out of its gaol. You left word at the Hold calling them to the capital's outer moat." (23 words) |
+| `journey_title`, `journey` | "The cell"; "The Tarnished found his body in a cell under the capital and let him out." |
+
+- **Why a road, when he refuses talk.** Without one the stage inherits `key_given`'s, which has him still
+  waiting to be freed. The new road is true before the moat and after it.
+- **Why talk is refused.** Until the moat he is gone from the Hold and only his message stands there. Beaten,
+  he is back in his room, and the first thing said is the game's own talk, the asking, which opens
+  `asks_curses`. Nothing of ours is said in between.
+- **The line for the player** stands when the stage becomes current (`journey_on = "event"`): nothing sure is
+  met at that moment that resolves to this persona.
+- `where` is left unset at `freed`. `at` inherits the Hold, which is wrong while he is away and right once he
+  is back; with talk refused nothing reads it.
+
+Roads by script: 30, 28, 23 and 30 words.
+
+## 3. Held, and why
+
+- **The body in its cell and in its chair.** It is spoken to under `key_given` (to let it out) and under
+  `asks_curses` (as each curse is laid on it), and both stages' roads and `where` say a red shade in the Hold.
+  §30 already rules that the body takes no generated speech. How a stage tells the two places apart is the same
+  question as D's (a character in two places under one step), and goes to the Engine session with the sweep of
+  all the tracks for that fault.
+- **Recorded from the second reader, not taken.** The clipped greets of §30 ("You. Good.") beside "grave,
+  old-fashioned words": the base greets are as clipped, and passed. The diction's "never of whom it reaches"
+  beside the second subject and `claims`, which sort people by whether the curse has touched them: the built
+  file has the same, and passed the probes.
+
+## 4. For the probes
+
+Eight base fields change, so the first meeting's prompt changes too. The pack for the owner that probes
+`key_given` and `asks_curses` (his note, "Probes for his later stages") should run the first meeting's turns
+again on the new fields: O208's gate was met on the old ones.
+
+## 5. The review
+
+This sheet's name, `P30-the-prisoners-fields-at-every-stage`, replaces P29's on his persona and knowledge file
+once these values and his track are in.
