@@ -244,7 +244,7 @@ TEST_CASE("the talk record is a talk signal beside the popup and the talk camera
   s = snap(1750);
   r.step(s);
   REQUIRE(r.of<NativeTalkStarted>().size() == 1);
-  const auto& started = std::get<NativeTalkStarted>(r.of<NativeTalkStarted>()[0].kind);
+  const NativeTalkStarted started = std::get<NativeTalkStarted>(r.of<NativeTalkStarted>()[0].kind);
   CHECK(started.signals.record);
   CHECK_FALSE(started.signals.popup);
   CHECK_FALSE(started.signals.talk_cam);
