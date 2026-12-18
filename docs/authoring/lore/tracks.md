@@ -2713,3 +2713,40 @@ where the Tarnished stands refuses talk until the game's own talk moves its stag
 arrival where research finds them. So a wrong `at` on any character who moves is now a refusal the player
 sees: rule (o) reads `at` in every place a stage can hold, and a stage that can hold in two regions takes
 `"here"` or a `where` true in both.
+
+Later (2026-12-18, the guard and the borders). With the guard, a stage's ground is compared with the region
+the Tarnished stands in, and that region comes from the game's place map, which does not exist yet (S2). Lore
+read the ground of the stages near a border against the wiki's pages for their places (seventeen places; the
+rest of the tracks were not re-read for this). The wiki's own region boxes are not sure ground at a border:
+two of them are in doubt against the character's own page or the lie of the land. So this is a list of stages
+to hold against the place map when it exists, not a ruling on any value:
+
+| Character, stage | `at` as built | The place, by the wiki |
+|---|---|---|
+| Alexander, `stuck` | `limgrave` | the north of Stormhill, above the lake |
+| Alexander, `tunnel` | `caelid` | a tunnel on the border of Limgrave and Caelid, listed under Caelid; he is by its rear door, the Limgrave side |
+| Blaidd, `after_darriwil`, `imprisoned` | `limgrave` | the gaol's own page says Stormhill, though it lies in the grassland's south (in doubt) |
+| Boggart, `at_moat` | `leyndell` | the capital's outer moat, in the outskirts, which the wiki counts under the Altus Plateau |
+| Yura, `at_gate` | `liurnia` (this section) | a break in the bridge north of the academy's main gate; his page says Liurnia in one place and the academy in another |
+| Yura, `dying` | `altus` (this section) | his page says the Altus Plateau; the church's own page says Mt Gelmir (in doubt) |
+| Hyetta, `at_the_door`, `maiden` | `depths` | far beneath the capital, one hidden wall from the deep roots; the wiki names no region |
+| Corhyn, `in_the_ash` | `leyndell` | the ashen capital, a place of its own on the wiki, under the Altus Plateau |
+| Tanith, `at_the_body` | `volcano_manor` | the hall where her lord fell, reached from the manor |
+| Varre, `maze_beaten` | `underground` | the blood lord's palace; the wiki names no region |
+| Patches, `wounded` | `altus` | a castle in the plateau's north, on the way to the burning mountain |
+
+Read and in agreement: the two shacks on the storm-hill (Roderika's, Bernahl's), the sanctum on the heights,
+the church above the sealed town, Kenneth's ruin and his fort, the castles of the headland and of the general,
+the church in the lake country's north where Hyetta waits, and Ranni's last stage (the small doll does speak
+at the top of her tower once the quest is done).
+
+Two things follow, both for the Engine session to weigh. A region and the wider region it lies in (the
+storm-hill and the grassland, the academy and the lake country, the heights and the rotted east, the manor
+and the burning mountain, the capital and its plateau, the hidden snowfield and the mountaintops) meet at
+borders that neither the wiki nor, perhaps, the game's place names draw sharply. A guard that takes each such
+pair as one ground would not refuse wrongly there, at a counted cost: of the 57 moves between regions in the
+built tracks, three that matter fall inside a pair (Corhyn from the plateau into the capital, Sellen from the
+hidden cellar to the library, Patches from the cliff to the manor), and the guard would miss them. The finer
+way is the place map's: a place on a border counts for both regions. And where the Tarnished's region is not
+known, a guard that lets talk through costs an old road told in a new place, which is what happens today; one
+that refuses costs a silent character.
