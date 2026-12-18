@@ -208,6 +208,59 @@ TEST_CASE("late, a miss or a key never offered: the header's target answers, and
   }
 }
 
+TEST_CASE("each decision call is noted for the Requests page and its end kept for its row, late or not, once") {
+  // ARCH §11.8: one row per call, in the record and in the playthrough's `decisions` table.
+  const auto noted = [](const Rig& r, proto::RequestId id) {
+    return std::count_if(r.notes.begin(), r.notes.end(), [&](const CallNote& n) {
+      return n.what == CallNote::What::Decision && n.request == id && n.slot == "decisions" && n.speaker.empty() &&
+             n.text.empty();
+    });
+  };
+  SUBCASE("picked in time") {
+    Rig r;
+    two(r);
+    r.say("Is the ford safe tonight, Wren?");
+    const proto::RequestId id = r.decision()->id;
+    CHECK(noted(r, id) == 1);
+    CHECK(r.decided.empty());
+    r.picked("B");
+    REQUIRE(r.decided.size() == 1);
+    CHECK(r.decided[0].key == "B");
+    r.picked("B");  // the same end again: no second row
+    CHECK(r.decided.size() == 1);
+  }
+  SUBCASE("late: cancelled at the deadline, its end still kept") {
+    Rig r;
+    two(r);
+    r.say("Still burning?");
+    const proto::RequestId id = r.decision()->id;
+    r.wait(1600);
+    CHECK(std::find(r.cancels.begin(), r.cancels.end(), id) != r.cancels.end());
+    CHECK(r.decided.empty());
+    r.picked("A");
+    REQUIRE(r.decided.size() == 1);
+  }
+  SUBCASE("ended while picking: the call's end is kept after the box closed") {
+    Rig r;
+    two(r);
+    r.say("Still burning?");
+    r.close(proto::CloseReason::Escape);
+    REQUIRE(r.conv.state() == ConvState::Closed);
+    r.picked("A");
+    CHECK(r.decided.size() == 1);
+  }
+  SUBCASE("a chat request's end is never a decision's") {
+    Rig r;
+    two(r);
+    r.ui(proto::UiEvent{proto::UiEvent::Submit{"Still burning?", "lantern_keeper"}});
+    CHECK(r.decision() == nullptr);
+    r.finish();
+    CHECK(r.decided.empty());
+    CHECK(std::none_of(r.notes.begin(), r.notes.end(),
+                       [](const CallNote& n) { return n.what == CallNote::What::Decision; }));
+  }
+}
+
 TEST_CASE("a line sent while the pick runs waits, unnamed, and is picked for when it goes; closing keeps the line") {
   SUBCASE("queued behind the pick") {
     Rig r;

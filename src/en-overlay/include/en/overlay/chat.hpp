@@ -320,6 +320,13 @@ class Surfaces {
   surfaces::HistoryView history_;  // the box's history as the player scrolled it (proposal 0012 §3.4)
   std::uint64_t history_moves_ = 0;  // each scroll: the box is drawn again
   std::uint64_t picking_since_ = std::numeric_limits<std::uint64_t>::max() / 2;  // a picking line first shown (O218 (g))
+  // The pick's fade (O218 (g)): the picking line's text and how many lines with those words the box held before it,
+  // until when its line may come back with its listener, and when that listener's fade began.
+  static constexpr std::uint64_t kPickedWaitMs = 10000;
+  std::string picked_text_;
+  std::size_t picked_before_ = 0;
+  std::uint64_t picked_wait_ = std::numeric_limits<std::uint64_t>::max() / 2;
+  std::uint64_t picked_at_ = std::numeric_limits<std::uint64_t>::max() / 2;
   std::uint64_t history_drawn_ = 0;
   // Proposal 0012 §3.5: the names in hearing as the model last gave them, with their personas' ids, and every name the
   // box has shown (for "… cannot hear you now."); the input's limits; the `@` list's chosen row, the edit it was

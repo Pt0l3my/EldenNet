@@ -88,7 +88,10 @@ barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHY�
   Forget trims; Keep starts a `keep` epoch at the save's play time (MEM §9.3); a new character archives the file and
   makes a new one. **Forget** (MEM §9.5) takes a backup first (the undo), removes one NPC's rows in the journey
   (another's overheard rows stay) or the whole journey's (its epochs stay), records the act without content, and
-  empties the WAL (a TRUNCATE checkpoint) so the forgotten rows do not linger in it.
+  empties the WAL (a TRUNCATE checkpoint) so the forgotten rows do not linger in it. **PutDecision** (ARCH §11.8)
+  writes a decision call's one row in `decisions`: its option keys as a JSON array, the pick one of them, `chat`,
+  `system_one` or `rules`, never a text; a row with no options or more than 12, a task, subject or key that is no word,
+  or another backend is not written. A journey's Forget takes its rows, a rollback those timed after the cut.
 - **The breaker** (`Breaker`, MEM §8.6): three failed transactions within 60 s of monotonic time, or one Corrupt,
   NotADb or IoErr, trip the store for that file for the session: the request answers `Tripped` with the cause, the file
   is closed (set aside if corrupt, for the next session to restore its newest backup), and its Open answers `Tripped`

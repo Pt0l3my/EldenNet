@@ -289,7 +289,11 @@ the conversation part B's (above); the core holds both.
   first page counted from the line sent; another's, still in hearing, ends the conversation with `retarget` and opens
   one with the pick, the line its first. While it runs the box shows the line as a picking row
   (`HistoryLine::picking`); a line sent meanwhile waits, to go through its own pick after the partner's reply, or to
-  come back as the new box's draft after a retarget; Esc cancels the call and keeps the line as the draft.
+  come back as the new box's draft after a retarget; Esc cancels the call and keeps the line as the draft. Each call
+  is noted for AI › Requests (`CallNote::Decision`: a `decision` row of its own), and its end, in time or after the
+  conversation cancelled it, goes out in `ConversationOutput::decided`; the core writes it as the call's one row in
+  the playthrough's `decisions` table (`StorePath::decision`, `db::PutDecision`; ARCH §11.8): the labels, the pick,
+  its probability where logprobs gave one, `chat` or `rules`, the latency and the prompt's hash, never a name.
 - **The stream.** Each Delta goes to `feed()`, which gives a sentence out one delta after its boundary; Ended's
   `finish()` gives the last. Each sentence goes through the lint, in order: `Pass` into the pager; `Drop` (a
   duplicate, or one the opener rule emptied) left out; `Regenerate` (a hard hit in the first sentence of a first try)
@@ -394,7 +398,9 @@ the conversation part B's (above); the core holds both.
   (fallback model when the answer came from another model than the request's first attempt, the first failure's class
   kept), then waiting, then the end's class (timed out, refused, failed; stopped or answered with nothing shown is not
   shown; the self-test, a model list and a draft answered). A page committed after the end turns not shown to shown;
-  a deflection (`CallNote::Withheld`) keeps its row not shown, with no text. The usage counts every call of the
+  a deflection (`CallNote::Withheld`) keeps its row not shown, with no text. A decision call (`CallNote::Decision`) is
+  a row of its own, `decision`, ended by its pick: answered, or the class of the failure the rules stood in for
+  (stopped is not shown); a pick carries no tokens, cost or first token, and it went out if its Started came. The usage counts every call of the
   session: tokens and costs where reported (D18), failures as the rows stand now, own-initiative calls in the last
   hour, and the client's own count of the hour against `budget.requests_per_hour` (`hour`). PV4: the only text a row
   holds is the displayed pages, cut at 2,048 bytes; nothing is read from a request or a result's text or message, and

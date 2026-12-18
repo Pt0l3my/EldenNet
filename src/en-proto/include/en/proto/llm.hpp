@@ -365,8 +365,8 @@ struct NetHealth {
   // The dialogue slot has a model it can use now: a configured provider whose keys resolved, neither cooling nor
   // disabled, and a pair that is not cooling.
   bool dialogue = false;
-  // The decisions slot is set up in its own right (not the dialogue slot it falls back to) and has a model it can use
-  // now, as `dialogue` reads its own (ARCH §11.8). Without it a decision is the rules' at once, with no call: the
+  // The decisions slot has a model it can use now, as `dialogue` reads its own: the slot's own models, or bark_live's
+  // where it names none (DESIGN §11.2; ARCH §11.8). Without it a decision is the rules' at once, with no call: the
   // player's addressee is then the header's target, with no dots (NPC §9.2, §5.1).
   bool decisions = false;
   // The decisions slot's first-token bound, as its first usable model's provider is cloud or local (1.5 s and 3 s by

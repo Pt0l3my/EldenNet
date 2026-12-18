@@ -891,6 +891,11 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   for (const Commit& c : co.commits) log_.apply(c);  // in the same step (NPC §8.7 item 5), and to the store below
   store_.write(out.events, directory_, content_loaded_ ? &known_ : nullptr, at);
   speech_events(co.commits, at, out);
+  // ARCH §11.8: each decision call's one row, at the play time it ended.
+  if (!co.decided.empty()) {
+    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+    for (const proto::DecisionPick& p : co.decided) store_.decision(p, pt);
+  }
   store_.pump(at, out.db);
   out.ui = std::move(co.ui);
   choice_model(at, out);
@@ -905,7 +910,9 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   // a request dropped here takes its note with it.
   if (!out.ai_allowed || state_.ai_paused) {
     out.requests.clear();
-    std::erase_if(out.calls, [](const CallNote& n) { return n.what == CallNote::What::Sent; });
+    std::erase_if(out.calls, [](const CallNote& n) {
+      return n.what == CallNote::What::Sent || n.what == CallNote::What::Decision;
+    });
   }
 }
 

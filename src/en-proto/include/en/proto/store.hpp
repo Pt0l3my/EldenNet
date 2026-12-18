@@ -272,6 +272,22 @@ struct PutPicture {
   EventId event = 0;
   std::uint32_t width = 0, height = 0;
 };
+// A decision call's one row (ARCH §11.8; MEM §8.7), in `decisions`: the task, its subject (a persona's id, never a
+// name), the option keys, the pick, its probability where logprobs gave one, who decided (`chat`, `system_one` or
+// `rules`), the latency and the prompt's hash; never the prompt's text. A row with no task, no options, more than 12,
+// or a key or backend the store does not know is never written.
+struct PutDecision {
+  std::uint16_t journey = 1;
+  Pt pt = 0;
+  std::string task;
+  std::optional<std::string> subject;
+  std::vector<std::string> options;
+  std::string chosen;
+  std::optional<double> confidence;
+  std::string backend;  // chat, system_one or rules
+  std::int64_t latency_ms = 0;
+  std::string prompt_hash;
+};
 struct Checkpoint {};  // a passive checkpoint: at rest and on loading screens (MEM §8.5)
 
 // Queries.
@@ -307,7 +323,8 @@ struct DbRequest {
   using Op = std::variant<db::Open, db::Resolve, db::Close, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
-                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutPicture>;
+                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutPicture,
+                          db::PutDecision>;
   std::uint64_t seq = 0;
   Op op;
   // Speech (a PlayerSaid, or an NpcSaid page) takes the speech reserve of the spill ring (MEM §8.6).

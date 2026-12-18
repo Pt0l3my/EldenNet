@@ -370,11 +370,18 @@ inline constexpr std::uint8_t kPickingDots = 4;
   return static_cast<std::uint8_t>(n < kPickingDots ? n : kPickingDots);
 }
 
+// At the pick, the name takes the dots' place, fading in over 120 ms (a pick known before the dots shows at once).
+inline constexpr std::uint64_t kPickFadeMs = 120;
+
 struct HistoryView {
   std::size_t back = 0;
   std::size_t total = 0;
   std::size_t shown = kBoxRows;
   std::uint8_t dots = kPickingDots;  // a picking line's dots shown now, of four (their room is kept from the start)
+  // The line (its index in the history) whose picked listener fades in, and how far it has come (1: whole); none
+  // while no pick fades.
+  std::size_t fade_line = SIZE_MAX;
+  float fade = 1.0f;
   // PgUp and PgDn by a page, the pad's D-pad by a row (positive: earlier), End to the latest.
   void by(long rows) noexcept;
   void page(int dir) noexcept { by(dir * static_cast<long>(shown > 1 ? shown - 1 : 1)); }

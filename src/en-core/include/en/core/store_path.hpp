@@ -34,6 +34,7 @@
 #include "en/core/knowledge.hpp"
 #include "en/core/memory.hpp"
 #include "en/core/toasts.hpp"
+#include "en/proto/llm.hpp"
 #include "en/proto/store.hpp"
 
 namespace en::core {
@@ -104,6 +105,10 @@ class StorePath {
   // which the store keeps only for an event of that journey it holds. False, and nothing sent, unless the file is open
   // on that journey.
   bool picture(std::uint16_t journey, proto::EventId event, std::uint32_t width, std::uint32_t height);
+  // A decision call's one row (ARCH §11.8; db::PutDecision) for the open journey, at play time `pt`: who decided
+  // reads `chat` for the model, `rules` for the rules (`system_one` with the System One style, O159). False, and
+  // nothing sent, unless the file is open.
+  bool decision(const proto::DecisionPick& pick, proto::Pt pt);
   // Speaking up's two inputs the file keeps (MEM §12.14; WHY§847). The session's first flag frame of a journey, noted
   // whenever the core sees one: written when the file, open on that journey, has none (or over it with `replace`, a
   // JourneyChanged's); noted while the file is opening, it goes out once the open answers. An open forgets a frame

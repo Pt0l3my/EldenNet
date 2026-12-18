@@ -293,6 +293,23 @@ bool StorePath::picture(std::uint16_t journey, proto::EventId event, std::uint32
   return true;
 }
 
+bool StorePath::decision(const proto::DecisionPick& pick, proto::Pt pt) {
+  if (mode_ != Mode::Open) return false;
+  db::PutDecision d;
+  d.journey = journey_;
+  d.pt = pt;
+  d.task = pick.task;
+  d.subject = pick.subject;
+  d.options = pick.option_keys;
+  d.chosen = pick.key;
+  d.confidence = pick.probability();
+  d.backend = pick.by == proto::DecidedBy::Model ? "chat" : "rules";
+  d.latency_ms = pick.latency.count();
+  d.prompt_hash = pick.prompt_hash;
+  send(std::move(d), false);
+  return true;
+}
+
 bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt) {
   if (mode_ != Mode::Open || journey != journey_) return false;
   send(db::Forget{journey, persona, at_pt}, true);  // at once: a forget's backup and its rows go before later writes

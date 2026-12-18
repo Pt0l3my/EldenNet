@@ -215,8 +215,9 @@ struct ConversationInput {
 // the reply each is for and its speaker as the Tarnished sees them (the speaker card's name, SP3); and a reply whose
 // answer a check withheld (the lint's deflection: the persona's own line shows in its place, so the model's did not).
 struct CallNote {
-  // RecallLine (O181): the reply's Recall line, which the sanitizer dropped, for the reply's trace alone.
-  enum class What : std::uint8_t { Sent, Withheld, RecallLine };
+  // RecallLine (O181): the reply's Recall line, which the sanitizer dropped, for the reply's trace alone. Decision: a
+  // decision call sent (ARCH §11.8), a row of its own on the Requests page, ended by its pick.
+  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision };
   What what = What::Sent;
   proto::RequestId request = 0;  // Sent and RecallLine: the request
   proto::ConvId conv = 0;
@@ -232,6 +233,9 @@ struct ConversationOutput {
   proto::UiModel ui;                        // what the surfaces show after the step
   std::vector<proto::LlmRequest> requests;  // to submit, in order (C9)
   std::vector<CallNote> calls;              // for the model calls' record, in order
+  // The decision calls that ended on this step, each the pick en-llm made or fell back to (ARCH §11.8): one row each in
+  // the playthrough's `decisions` table. A call cancelled after its pick was taken still ends here.
+  std::vector<proto::DecisionPick> decided;
   std::vector<proto::RequestId> cancels;    // to cancel (a cut-off, a regeneration, an ending)
   std::vector<Commit> commits;              // for the event log, in order, in this step
   std::optional<EndReason> ended;           // the conversation ended on this step

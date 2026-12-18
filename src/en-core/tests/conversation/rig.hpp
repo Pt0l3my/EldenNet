@@ -158,6 +158,8 @@ class Rig {
     }
     for (const auto& r : last.requests) requests.push_back(r);
     for (const auto id : last.cancels) cancels.push_back(id);
+    for (const CallNote& n : last.calls) notes.push_back(n);
+    for (const proto::DecisionPick& p : last.decided) decided.push_back(p);
     if (last.ended) ended.push_back(*last.ended);
     for (const proto::Toast& t : last.ui.toasts) {
       if (std::find(toasts.begin(), toasts.end(), t.text) == toasts.end()) toasts.push_back(t.text);
@@ -264,6 +266,8 @@ class Rig {
   std::vector<Commit> commits;
   std::vector<proto::LlmRequest> requests;
   std::vector<proto::RequestId> cancels;
+  std::vector<CallNote> notes;                  // for the model calls' record
+  std::vector<proto::DecisionPick> decided;     // each decision call's end, for its row (ARCH §11.8)
   std::vector<EndReason> ended;
   std::vector<std::string> toasts;  // every text that has been up
 

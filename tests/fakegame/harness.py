@@ -4440,6 +4440,14 @@ def check_chatbox_pick(r):
     failures += any_line(r, "ELDENNET", "commit", kind="player_said", conv=2, chars=len(PICK_TYPED.split(":", 1)[1]))
     started = [e.get("conv") for e in r.events("ELDENNET", "commit") if e.get("kind") == "started"]
     need(started == ["1", "2"], "the conversations started: %s" % started, failures)
+    # ARCH §11.8: the call's one row in the playthrough file, the model's pick, by labels alone (never a name or text).
+    files = store_files(r, PREFIX_ACCOUNT)
+    need(len(files) == 1, "playthrough files: %s" % files, failures)
+    if len(files) == 1:
+        rows = store_query(files[0], "SELECT journey, task, subject, options, chosen, backend, latency_ms >= 2000, "
+                                     "length(prompt_hash) FROM decisions")
+        need(rows == [(1, "player_addressee", None, '["A","B"]', "B", "chat", 1, 16)], "the decisions rows: %s" % rows,
+             failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
     for words in ("Good evening", "Evening. "):
         need(words.split()[-1] not in text.split(), "the log holds chat text: %s" % words, failures)
@@ -4454,7 +4462,8 @@ case("launcher-eldennet-graceui-chatbox-pick", LGAME + ["--dll", "{eldennetdll}"
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_pick), check=check_chatbox_pick,
      what="The player's addressee among the crowd through GraceUI's test build: a line two may answer waits for the "
           "decision with the listener's dots, the server picks the farther one, and the box retargets with the line "
-          "to it; labels, never names, in the call; no chat text in the log")
+          "to it; labels, never names, in the call, and its one row in the playthrough's decisions table; no chat "
+          "text in the log")
 # The box's foot and its scrolling (proposal 0012 §3.3, §3.4), through GraceUI's test build, among the crowd closer in
 # (--near-ring: the four bound at 2, 4, 6 and 12 m, a generic one at 10 m) in a narrow box at the large text size:
 # the partner and "+N more" at the foot, the others behind it; three lines and their replies, then PgUp scrolls back

@@ -255,6 +255,9 @@ struct Conversation::Impl {
 
   const SpeechParts& parts;
   proto::RequestId next_request = kConversationRequests;
+  // The decision calls sent and not ended yet (ARCH §11.8), for their rows; the oldest go first if a gate dropped some.
+  static constexpr std::size_t kDecisionCallsKept = 16;
+  std::deque<proto::RequestId> decision_calls;
   proto::ConvId next_conv = 1;
   std::uint64_t epoch = 0;
   std::optional<Mono> quiet_until;
@@ -1167,6 +1170,10 @@ struct Conversation::Impl {
     p.deadline = now + std::max<Mono>(w.decisions_bound_ms, 1);
     p.rule = a.target;
     out->requests.push_back(proto::LlmRequest::decision(p.request, addressee_call(a, w.decision_prompts)));
+    out->calls.push_back(
+        CallNote{CallNote::What::Decision, p.request, conv->id, 0, std::string(proto::kDecisions), {}, {}});
+    decision_calls.push_back(p.request);
+    if (decision_calls.size() > kDecisionCallsKept) decision_calls.pop_front();
     conv->picking = std::move(p);
     conv->idle_from = now;
     return true;
@@ -1255,6 +1262,13 @@ struct Conversation::Impl {
   // ---- The model's events ----
 
   void on_llm(const proto::LlmEvent& e) {
+    // ARCH §11.8: every decision call's end, its pick taken or not (a late one was cancelled), for its row.
+    if (e.kind == proto::EventKind::Ended && e.pick) {
+      if (const auto it = std::find(decision_calls.begin(), decision_calls.end(), e.id); it != decision_calls.end()) {
+        decision_calls.erase(it);
+        out->decided.push_back(*e.pick);
+      }
+    }
     if (conv && conv->picking && e.id == conv->picking->request) {
       if (e.kind == proto::EventKind::Ended) picked(e.pick ? e.pick->key : conv->picking->rule);
       return;

@@ -1592,16 +1592,62 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       ++hover_moves_;
     }
     // NPC §5.1, O218 (g): a line whose listener is being picked fills its dots from when the box first showed it.
-    const bool picking = std::any_of(box.history.begin(), box.history.end(),
-                                     [](const proto::HistoryLine& l) { return l.picking; });
-    if (!picking) {
+    const auto picking_line = std::find_if(box.history.begin(), box.history.end(),
+                                           [](const proto::HistoryLine& l) { return l.picking; });
+    const bool picking = picking_line != box.history.end();
+    // The Tarnished's lines sent with the pick's words, the newest last: the pick's own comes back as one more.
+    const auto said_so = [&](std::size_t& newest) {
+      std::size_t n = 0;
+      for (std::size_t i = 0; i < box.history.size(); ++i) {
+        const proto::HistoryLine& l = box.history[i];
+        if (l.who == proto::HistoryLine::Who::Tarnished && !l.picking && !l.waiting && l.text == picked_text_) {
+          ++n;
+          newest = i;
+        }
+      }
+      return n;
+    };
+    if (picking) {
+      if (picking_since_ == kNever) picking_since_ = now;
+      if (picked_text_ != picking_line->text) picked_text_ = picking_line->text;  // once a pick, not each frame
+      std::size_t newest = SIZE_MAX;
+      picked_before_ = said_so(newest);
+      picked_at_ = kNever;
+      picked_wait_ = kNever;
+    } else if (picking_since_ != kNever) {
+      // The pick ended. Once its dots showed, the name the line comes back with fades into their place; one known
+      // before them shows at once. A pick that moves the box brings the line back in the new conversation, after a
+      // page still up.
+      picked_wait_ = now >= picking_since_ + 150 ? now + kPickedWaitMs : kNever;
       picking_since_ = kNever;
-    } else if (picking_since_ == kNever) {
-      picking_since_ = now;
     }
     if (const std::uint8_t dots = picking ? surfaces::picking_dots(now - picking_since_) : surfaces::kPickingDots;
         dots != history_.dots) {
       history_.dots = dots;
+      ++history_moves_;
+    }
+    std::size_t fade_line = SIZE_MAX;
+    float fade = 1.0f;
+    if (!picking && (picked_wait_ != kNever || picked_at_ != kNever)) {
+      std::size_t found = SIZE_MAX;
+      if (said_so(found) <= picked_before_) found = SIZE_MAX;  // not back yet: an older line with the same words
+      if (found != SIZE_MAX && box.history[found].to == proto::HistoryLine::Who::Npc) {
+        if (picked_at_ == kNever) picked_at_ = now;
+        picked_wait_ = kNever;
+        if (now < picked_at_ + surfaces::kPickFadeMs) {
+          fade_line = found;
+          fade = static_cast<float>(now - picked_at_) / static_cast<float>(surfaces::kPickFadeMs);
+        } else {
+          picked_at_ = kNever;  // whole: done
+        }
+      } else if (found != SIZE_MAX || picked_at_ != kNever || now >= picked_wait_) {
+        picked_wait_ = kNever;  // back with no one ("You" alone), gone while it faded, or never back: nothing fades
+        picked_at_ = kNever;
+      }
+    }
+    if (fade_line != history_.fade_line || fade != history_.fade) {
+      history_.fade_line = fade_line;
+      history_.fade = fade;
       ++history_moves_;
     }
     const auto strip_frame = strip_.frame(now);

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -1682,6 +1683,51 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   HitMap link_hits;
   (void)paint(home, link, link_hits);
   CHECK(link_hits.find(HitKind::SheetLink).has_value());
+}
+
+TEST_CASE("surfaces: the picked listener fades in: its name alone at the fade's alpha, the rest of the row whole") {
+  // NPC §5.1, O218 (g); proposal 0012 §3.5: at the pick, the name takes the dots' place, fading in over 120 ms.
+  using Who = proto::HistoryLine::Who;
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  const GraceUiPanelDesc panel = box_panel(kHd);
+  proto::ChatBox box;
+  box.view = proto::BoxView::Strip;
+  proto::HistoryLine you = said(Who::Tarnished, "", "Good evening.");
+  you.to = Who::Npc;
+  you.listener = "Moss-Weaver";
+  box.history = {said(Who::Tarnished, "", "Earlier."), you};
+  box.history[0].to = Who::Npc;
+  box.history[0].listener = "Moss-Weaver";
+  float scroll = 0;
+  // The names face's quads (u 0.6) by alpha: whole, or the fade's.
+  const auto alphas = [](const Painter& p) {
+    std::map<std::uint32_t, std::size_t> out;
+    for (const GraceUiDrawVert& v : p.vertices()) {
+      if (std::abs(v.u - 0.6f) < 1e-6f) ++out[v.colour >> 24];
+    }
+    for (auto& [a, n] : out) n /= 2;
+    return out;
+  };
+  const std::size_t name = std::string("Moss-Weaver").size(), you_quads = std::string("You").size();
+  for (const float fade : {0.0f, 0.5f, 1.0f}) {
+    CAPTURE(fade);
+    HistoryView view;
+    view.fade_line = 1;
+    view.fade = fade;
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    (void)paint_box(p, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
+    const auto a = alphas(p);
+    const auto faded_a = static_cast<std::uint32_t>(std::lround(fade * 255.0f));
+    if (fade < 1.0f) {
+      CHECK(a.at(255) == 2 * you_quads + name);  // both "You"s and the earlier line's listener
+      CHECK((a.contains(faded_a) ? a.at(faded_a) : 0) == (fade > 0.0f ? name : 0));  // the picked one's; none at 0
+      CHECK(a.size() == (fade > 0.0f ? 2u : 1u));
+    } else {
+      CHECK(a.at(255) == 2 * (you_quads + name));
+    }
+  }
 }
 
 TEST_CASE("surfaces: a line whose listener is being picked: \"You ›\" and its dots, filled once, four at most") {

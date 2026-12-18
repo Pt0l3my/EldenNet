@@ -468,6 +468,44 @@ Result<void> put_picture(Playthrough& pt, const proto::db::PutPicture& p) {
   return s->run();
 }
 
+// A decision call's one row (ARCH §11.8; MEM §8.7): its keys as a JSON array, the pick one of them; never a text.
+Result<void> put_decision(Playthrough& pt, const proto::db::PutDecision& d) {
+  const auto word = [](const std::string& s, std::size_t max) {
+    return !s.empty() && s.size() <= max && std::all_of(s.begin(), s.end(), [](char c) {
+      return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-' ||
+             c == ':' || c == '.';
+    });
+  };
+  if (!word(d.task, 64) || d.options.empty() || d.options.size() > 12) return {};
+  if (d.backend != "chat" && d.backend != "system_one" && d.backend != "rules") return {};
+  if (d.subject && !word(*d.subject, 128)) return {};
+  std::string options = "[";
+  for (const std::string& k : d.options) {
+    if (!word(k, 32)) return {};
+    options += (options.size() > 1 ? ",\"" : "\"") + k + "\"";
+  }
+  options += "]";
+  if (std::find(d.options.begin(), d.options.end(), d.chosen) == d.options.end()) return {};
+  auto s = Stmt::prepare(pt.db,
+                         "INSERT INTO decisions (journey, t_play_ms, task, subject, options, chosen, confidence, "
+                         "backend, latency_ms, prompt_hash) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)");
+  if (!s) return Unexpected{s.error()};
+  s->bind(1, std::int64_t{d.journey}).bind(2, std::int64_t{d.pt}).bind(3, std::string_view(d.task));
+  s->bind(4, d.subject).bind(5, std::string_view(options)).bind(6, std::string_view(d.chosen));
+  if (d.confidence && *d.confidence >= 0.0 && *d.confidence <= 1.0) {
+    s->bind(7, *d.confidence);
+  } else {
+    s->bind_null(7);
+  }
+  s->bind(8, std::string_view(d.backend)).bind(9, std::max<std::int64_t>(d.latency_ms, 0));
+  if (word(d.prompt_hash, 32)) {
+    s->bind(10, std::string_view(d.prompt_hash));
+  } else {
+    s->bind_null(10);
+  }
+  return s->run();
+}
+
 Result<void> put_facts(Playthrough& pt, const proto::db::PutFacts& f) {
   // The journey's fold replaces the facts the events give; a fact no event gives (a claim's proof, `verified:*`, MEM
   // §3.6 step 7) is not in the fold and stays, as the trim left it.

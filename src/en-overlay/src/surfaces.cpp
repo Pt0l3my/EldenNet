@@ -955,8 +955,9 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
       listener = name_of(l.listener);
     }
     const float a = l.waiting ? 0.6f : 1.0f;
+    const float listener_a = li == view.fade_line ? a * std::clamp(view.fade, 0.0f, 1.0f) : a;  // O218 (g): the pick
     add_line(l.time && st.times ? clock_text(*l.time) : std::u32string(), npc ? name_of(l.speaker) : std::u32string(U"You"),
-             faded(npc ? kNameGold : kYouName, a), std::move(listener), faded(listener_colour, a), words,
+             faded(npc ? kNameGold : kYouName, a), std::move(listener), faded(listener_colour, listener_a), words,
              npc ? f.text : f.tarnished(), faded(npc ? kTextInk : kYouWords, a), li, listener_shown);
   }
   if (earlier_seen && !rule_done) rule();

@@ -50,6 +50,8 @@ struct Playthrough {
 [[nodiscard]] Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r);
 // A picture taken for a moment (S14.3.e): written only for an event of that journey and a size within 1 to 512.
 [[nodiscard]] Result<void> put_picture(Playthrough& pt, const proto::db::PutPicture& p);
+// A decision call's row (ARCH §11.8): written only when it is whole (db::PutDecision's rules).
+[[nodiscard]] Result<void> put_decision(Playthrough& pt, const proto::db::PutDecision& d);
 
 // ---- Queries ----
 

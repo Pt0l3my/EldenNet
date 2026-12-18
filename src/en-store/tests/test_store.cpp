@@ -977,6 +977,89 @@ TEST_CASE("store: the journey's pictures: one a moment of the journey, counted, 
   CHECK(page(db::PageQuery{db::PageQuery::What::Graph, 1}).pictured.empty());
 }
 
+TEST_CASE("store: a decision call's row: whole ones written, keys as an array, never a text; gone with its journey") {
+  // ARCH §11.8, MEM §8.7: the task, its subject, the option keys, the pick, its probability, who decided, the latency
+  // and the prompt's hash.
+  Rig rig;
+  rig.open_at(kHour);
+  const auto decision = [](std::uint16_t journey, std::vector<std::string> options, std::string chosen,
+                           std::string backend) {
+    db::PutDecision d;
+    d.journey = journey;
+    d.pt = kHour + kMin;
+    d.task = "addressee";
+    d.options = std::move(options);
+    d.chosen = std::move(chosen);
+    d.backend = std::move(backend);
+    d.latency_ms = 640;
+    d.prompt_hash = "00ff00ff00ff00ff";
+    return d;
+  };
+  db::PutDecision model = decision(1, {"A", "B", "C"}, "B", "chat");
+  model.confidence = 0.82;
+  rig.ok(rig.send(model));
+  rig.ok(rig.send(decision(1, {"A", "B"}, "A", "rules")));
+  db::PutDecision subject = decision(2, {"yes", "no"}, "no", "chat");
+  subject.subject = "kale";
+  rig.ok(rig.send(subject));
+  rig.ok(rig.send(decision(1, {}, "A", "chat")));                         // no options: never written
+  rig.ok(rig.send(decision(1, {"A", "B"}, "C", "chat")));                 // a pick the call did not offer
+  rig.ok(rig.send(decision(1, {"A", "B"}, "A", "oracle")));               // a backend the store does not know
+  rig.ok(rig.send(decision(1, {"A", "B\"], [\"C"}, "A", "chat")));        // a key that is no word
+  rig.ok(rig.send(decision(1, std::vector<std::string>(13, "A"), "A", "chat")));  // past the 12 options
+  db::PutDecision texty = decision(1, {"A", "B"}, "A", "chat");
+  texty.subject = "the Tarnished's line";  // a text, never written
+  rig.ok(rig.send(texty));
+  struct Row {
+    std::int64_t journey, pt;
+    std::string task;
+    std::optional<std::string> subject;
+    std::string options, chosen;
+    std::optional<double> confidence;
+    std::string backend;
+    std::int64_t latency;
+    std::optional<std::string> hash;
+  };
+  const auto rows = [&] {
+    std::vector<Row> out;
+    auto s = Stmt::prepare(rig.store.playthrough()->db,
+                           "SELECT journey, t_play_ms, task, subject, options, chosen, confidence, backend, "
+                           "latency_ms, prompt_hash FROM decisions ORDER BY id");
+    REQUIRE(s.has_value());
+    while (s->step().value_or(false)) {
+      out.push_back(Row{s->i64(0), s->i64(1), s->text(2), s->opt_text(3), s->text(4), s->text(5),
+                        s->null(6) ? std::nullopt : std::optional<double>(s->f64(6)), s->text(7), s->i64(8),
+                        s->opt_text(9)});
+    }
+    return out;
+  };
+  {
+    const std::vector<Row> r = rows();
+    REQUIRE(r.size() == 3);
+    CHECK(r[0].journey == 1);
+    CHECK(r[0].pt == kHour + kMin);
+    CHECK(r[0].task == "addressee");
+    CHECK_FALSE(r[0].subject.has_value());
+    CHECK(r[0].options == R"(["A","B","C"])");
+    CHECK(r[0].chosen == "B");
+    REQUIRE(r[0].confidence.has_value());
+    CHECK(*r[0].confidence == doctest::Approx(0.82));
+    CHECK(r[0].backend == "chat");
+    CHECK(r[0].latency == 640);
+    CHECK(r[0].hash == std::optional<std::string>("00ff00ff00ff00ff"));
+    CHECK(r[1].backend == "rules");
+    CHECK_FALSE(r[1].confidence.has_value());
+    CHECK(r[2].journey == 2);
+    CHECK(r[2].subject == std::optional<std::string>("kale"));
+    CHECK(r[2].options == R"(["yes","no"])");
+  }
+  // The journey forgotten: its rows go; another journey's stay.
+  rig.ok(rig.send(db::Forget{1, "", kHour + 20 * kMin}));
+  const std::vector<Row> left = rows();
+  REQUIRE(left.size() == 1);
+  CHECK(left[0].journey == 2);
+}
+
 // MEM §9.6's oracle, at the store: a file trimmed at a cut holds exactly what a replay of the same requests up to the
 // cut holds, row for row, in `events` (every column) and `event_audience`, by both paths: the silent trim (a gap of at
 // most 5 min) and Forget after the choice (an older save); and in `conversations`, every one started before the cut,

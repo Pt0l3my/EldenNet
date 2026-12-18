@@ -76,7 +76,8 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
   first token, the total, tokens in and out and a cost where reported, the attempts, the outcome, the error class and
   HTTP status, and the displayed text once shown) newest first, 20 kept or 200 in developer mode, and `CallUsage`;
   PAGES' words for the purposes and outcomes and ours for the error classes (`words`, `error_words`), the check on a
-  model id a row may show (`shown_model`, PV5), and Pause AI's reason and refusals in words. Plain data that en-core
+  model id a row may show (`shown_model`, PV5), and Pause AI's reason and refusals in words. `model list`,
+  `profile draft` and `decision` (a decision call's, ARCH §11.8) are our purposes beside PAGES' six. Plain data that en-core
   builds and en-overlay's space publishes: never a prompt, an unshown answer, a key, a base URL or a server's message.
   `Usage` carries `cost` (-1: not reported) since the record came. A row also holds System › Traces' two times, its
   queue and a line's first page shown, which AI › Requests does not show.
@@ -98,8 +99,9 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
   form and in en-llm's data URLs. Decoding refuses anything but the one canonical spelling.
 - **The store's messages** (`store.hpp`; ARCH §1.3's C8, MEM §8.6): `DbRequest` (a sequence number and one of
   `Open`, `Resolve`, `Close`, `Append`, `AppendPage`, `ConvOpen`, `ConvClose`, `UpsertJob`, `CommitJournal`,
-  `CommitLived`, `PutFacts`, `Forget`, `Checkpoint` and the queries `Bundle`, `JobInput`, `LivedInput`,
-  `EventsForFold`) and `DbResult` (the same number and one of `Done`, `Opened`, `Resolved`, `JobSaved`, `Failed`,
+  `CommitLived`, `PutFacts`, `Forget`, `PutFirstFrame`, `PutReached`, `PutPicture`, `PutDecision` (a decision call's
+  one row, ARCH §11.8: keys, pick and who decided, never a text), `Checkpoint` and the queries `Bundle`, `JobInput`,
+  `LivedInput`, `EventsForFold`, `PageQuery`) and `DbResult` (the same number and one of `Done`, `Opened`, `Resolved`, `JobSaved`, `Failed`,
   `Tripped` and the queries' rows), with the rows they carry: `StoredEvent` with its frozen `AudienceRow`s, `FactRow`,
   `ConversationRow`, `JournalVersion`, `LivedVersion`, `MemoryJob` and `PlaythroughKey` (the fingerprint and the
   name's hash, never the name); `Opened` with its `Rollback` (Clean, Trimmed or Choice) and, for the choice's panel

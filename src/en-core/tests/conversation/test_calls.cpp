@@ -144,7 +144,7 @@ TEST_CASE("each purpose and outcome has PAGES' words, and each its own name") {
     names.insert(proto::to_string(static_cast<CallPurpose>(i)));
   }
   CHECK(words == std::set<std::string>{"reply", "own-initiative line", "call-out reply", "prepared-line batch",
-                                       "memory work", "self-test", "model list", "profile draft"});
+                                       "memory work", "self-test", "model list", "profile draft", "decision"});
   CHECK(names.size() == proto::kCallPurposes);
   words.clear();
   names.clear();
@@ -328,6 +328,56 @@ TEST_CASE("an NPC's own lines: one row each, an own-initiative line's, never joi
   }
   CHECK(calls.requests(calls.view().rows[0].id) == std::vector<proto::RequestId>{22});  // newest first
   CHECK(calls.view().usage.own_initiative_hour == 2);
+}
+
+TEST_CASE("a decision call: a row of its own from the core's note, ended by its pick; one not noted is no row") {
+  // ARCH §11.8: the addressee decision (NPC §9.2) is a call like any other on AI › Requests, as "decision".
+  CallRecord calls;
+  const auto pick = [](proto::RequestId id, proto::DecidedBy by, ErrorClass error, std::string provider) {
+    proto::DecisionPick p;
+    p.key = "B";
+    p.by = by;
+    p.error = error;
+    p.latency = std::chrono::milliseconds(700);
+    p.provider = provider;
+    p.model = provider.empty() ? "" : "invented-model-a";
+    p.task = "addressee";
+    p.option_keys = {"A", "B"};
+    proto::LlmEvent e;
+    e.kind = proto::EventKind::Ended;
+    e.id = id;
+    e.pick = std::move(p);
+    return e;
+  };
+  Outputs out;
+  out.calls.push_back(CallNote{CallNote::What::Decision, 21, 3, 0, "decisions", {}, {}});
+  out.calls.push_back(CallNote{CallNote::What::Decision, 22, 3, 0, "decisions", {}, {}});
+  record_step(calls, out, 1000);
+  calls.event(started(21, "invented-cloud", "invented-model-a"), 1050);
+  calls.event(pick(21, proto::DecidedBy::Model, ErrorClass::None, "invented-cloud"), 1600);
+  calls.event(pick(22, proto::DecidedBy::Rules, ErrorClass::Cancelled, ""), 4000);  // late: the conversation stopped it
+  calls.event(pick(23, proto::DecidedBy::Model, ErrorClass::None, "invented-cloud"), 4100);  // never noted
+  const auto& rows = calls.view().rows;
+  REQUIRE(rows.size() == 2);
+  const proto::CallRow& late = rows[0];  // newest first: sent at the same time, the later row's id is higher
+  const proto::CallRow& answered = rows[1];
+  CHECK(late.id > answered.id);
+  CHECK(answered.purpose == CallPurpose::Decision);
+  CHECK(answered.slot == "decisions");
+  CHECK(answered.speaker.empty());
+  CHECK(answered.provider == "invented-cloud");
+  CHECK(answered.model == "invented-model-a");
+  CHECK(answered.outcome == CallOutcome::Answered);
+  CHECK(answered.attempts == 1);
+  CHECK(answered.total_ms == 700);  // the pick's latency, which the 600 ms since its note does not reach
+  CHECK(answered.first_token_ms == -1);
+  CHECK(answered.text.empty());
+  CHECK(late.purpose == CallPurpose::Decision);
+  CHECK(late.outcome == CallOutcome::NotShown);
+  CHECK(late.error == ErrorClass::Cancelled);
+  CHECK(late.attempts == 0);  // no Started came: it never left
+  CHECK(late.total_ms == 3000);
+  CHECK(calls.view().usage.failures == 0);
 }
 
 TEST_CASE("the self-test, the model lists and a profile draft: answered, each by its purpose") {
