@@ -128,6 +128,8 @@ class Rig {
     w.log = &log;
     w.answer = answer;
     if (flags) w.flags = &*flags;
+    w.decisions = decisions;
+    w.decisions_bound_ms = decisions_bound_ms;
     if (hears) {
       w.hearing = [this](std::size_t) {
         std::vector<std::size_t> out;
@@ -203,6 +205,23 @@ class Rig {
     return step(nullptr, &e);
   }
   const ConversationOutput& delta(const std::string& text) { return llm(proto::EventKind::Delta, text); }
+  // The newest decision call (NPC §9.2's addressee), and its end with the pick of `key`.
+  [[nodiscard]] const proto::LlmRequest* decision() const {
+    for (auto it = requests.rbegin(); it != requests.rend(); ++it) {
+      if (it->kind() == proto::RequestKind::Decision) return &*it;
+    }
+    return nullptr;
+  }
+  const ConversationOutput& picked(const std::string& key) {
+    proto::LlmEvent e;
+    e.kind = proto::EventKind::Ended;
+    e.id = decision() != nullptr ? decision()->id : 0;
+    proto::DecisionPick p;
+    p.key = key;
+    p.by = proto::DecidedBy::Model;
+    e.pick = p;
+    return step(nullptr, &e);
+  }
   const ConversationOutput& finish(proto::ErrorClass error = proto::ErrorClass::None) {
     return llm(proto::EventKind::Ended, "", error);
   }
@@ -236,6 +255,8 @@ class Rig {
   std::optional<FlagState> flags;  // the flag state, where a case reads the Tarnished's region (O219)
   std::optional<ConversationWorld::Answer> answer;  // target rule 0's line, while it may be answered
   std::optional<std::vector<std::string>> hears;     // who hears the Tarnished (Augur's in_hearing), by persona id
+  bool decisions = false;           // the `decisions` slot usable (NPC §9.2's addressee)
+  Mono decisions_bound_ms = 1500;   // its first-token bound, cloud's
   bool auto_ack = true;  // the fake surface acknowledges each speech page on the step it appears
   std::optional<proto::PageId> acked;
 

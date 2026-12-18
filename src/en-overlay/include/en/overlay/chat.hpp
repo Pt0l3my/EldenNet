@@ -34,6 +34,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -318,6 +319,7 @@ class Surfaces {
   float page_asked_y_ = -1.0f;  // the lower third's place last asked of GraceUI (proposal 0012 §3.1)
   surfaces::HistoryView history_;  // the box's history as the player scrolled it (proposal 0012 §3.4)
   std::uint64_t history_moves_ = 0;  // each scroll: the box is drawn again
+  std::uint64_t picking_since_ = std::numeric_limits<std::uint64_t>::max() / 2;  // a picking line first shown (O218 (g))
   std::uint64_t history_drawn_ = 0;
   // Proposal 0012 §3.5: the names in hearing as the model last gave them, with their personas' ids, and every name the
   // box has shown (for "… cannot hear you now."); the input's limits; the `@` list's chosen row, the edit it was

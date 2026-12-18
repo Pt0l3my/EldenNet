@@ -343,7 +343,9 @@ void read(const json& j, const At& at, LlmEvent& out) {
 
 void read(const json& j, const At& at, NetHealth& out) {
   out = NetHealth{};
-  Fields(j, at)("dialogue", out.dialogue).done();
+  Fields(j, at)("dialogue", out.dialogue)("decisions", out.decisions)("decisions_first_token_ms",
+                                                                      out.decisions_first_token_ms)
+      .done();
 }
 
 }  // namespace detail
@@ -516,7 +518,9 @@ json write(const LlmEvent& v) {
           {"models", write(v.models)}};
 }
 
-json write(const NetHealth& v) { return {{"dialogue", v.dialogue}}; }
+json write(const NetHealth& v) {
+  return {{"dialogue", v.dialogue}, {"decisions", v.decisions}, {"decisions_first_token_ms", v.decisions_first_token_ms}};
+}
 
 }  // namespace
 

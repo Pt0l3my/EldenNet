@@ -277,6 +277,19 @@ the conversation part B's (above); the core holds both.
   regeneration's reminder and the tally; block 5b's `tied` and `land` come from the knowledge's view (below), and block 9 has the "you, now" line. `dialogue_request()`
   makes the request (the dialogue slot, the two stop sequences), and `Outputs::requests` carries it. A render that
   fails sends nothing: the "…" page and its toast.
+- **The addressee** (S13.2.h; NPC §9.2, O97). A line sent with no `@` name first goes to `pick()`. When the
+  `decisions` slot has a model (`NetHealth::decisions`, with its first-token bound; bark_live's, and so dialogue's, where it
+  names none) and another profiled
+  hearer that would open a conversation stands within 8 m (`T::kReachM`), the line waits for a decision call
+  (`addressee.hpp`: task `player_addressee`, template `prompts/decisions/20_addressee.j2`). The options are the partner
+  and the 11 nearest others, labelled A, B and on by distance, each with its `public.summary` at its stage (personas
+  hold no `brief`); the line names them by label, each whole name replaced, longest first, case and accents aside; the
+  partner's last line goes with them. The rule and the fallback is the partner: at the bound, counted from the line
+  sent, on a failed call or on a key never offered, the partner answers. The partner's pick answers as before, its
+  first page counted from the line sent; another's, still in hearing, ends the conversation with `retarget` and opens
+  one with the pick, the line its first. While it runs the box shows the line as a picking row
+  (`HistoryLine::picking`); a line sent meanwhile waits, to go through its own pick after the partner's reply, or to
+  come back as the new box's draft after a retarget; Esc cancels the call and keeps the line as the draft.
 - **The stream.** Each Delta goes to `feed()`, which gives a sentence out one delta after its boundary; Ended's
   `finish()` gives the last. Each sentence goes through the lint, in order: `Pass` into the pager; `Drop` (a
   duplicate, or one the opener rule emptied) left out; `Regenerate` (a hard hit in the first sentence of a first try)

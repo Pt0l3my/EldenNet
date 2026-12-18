@@ -730,6 +730,7 @@ struct BoxRow {
   float words_x = 0;
   bool rule = false;
   std::size_t line = SIZE_MAX;  // the history line a first row shows (§3.8's names), none for the strip and the rule
+  std::size_t listener_shown = SIZE_MAX;  // of the listener's characters, those drawn: the picking dots (O218 (g))
 };
 
 std::u32string clock_text(const proto::Clock& c) {
@@ -884,9 +885,10 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
   std::vector<BoxRow> rows;
   const auto add_line = [&](const std::u32string& time, std::u32string speaker, std::uint32_t speaker_colour,
                             std::u32string listener, std::uint32_t listener_colour, const std::u32string& words,
-                            const Face& face, std::uint32_t colour, std::size_t line) {
+                            const Face& face, std::uint32_t colour, std::size_t line, std::size_t listener_shown) {
     BoxRow first;
     first.line = line;
+    first.listener_shown = listener_shown;
     first.time = time;
     first.speaker = std::move(speaker);
     first.speaker_colour = speaker_colour;
@@ -941,7 +943,12 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     if (l.waiting) words += U" (waiting)";
     std::u32string listener;
     std::uint32_t listener_colour = kNameGold;
-    if (l.to == Who::Tarnished) {
+    std::size_t listener_shown = SIZE_MAX;
+    if (l.picking) {  // O218 (g): "You › " and the dots in the listener's place, the four's room kept from the start
+      listener = std::u32string(kPickingDots, U'.');
+      listener_colour = kMuted;
+      listener_shown = view.dots;
+    } else if (l.to == Who::Tarnished) {
       listener = U"You";
       listener_colour = kYouName;
     } else if (l.to == Who::Npc) {
@@ -950,7 +957,7 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     const float a = l.waiting ? 0.6f : 1.0f;
     add_line(l.time && st.times ? clock_text(*l.time) : std::u32string(), npc ? name_of(l.speaker) : std::u32string(U"You"),
              faded(npc ? kNameGold : kYouName, a), std::move(listener), faded(listener_colour, a), words,
-             npc ? f.text : f.tarnished(), faded(npc ? kTextInk : kYouWords, a), li);
+             npc ? f.text : f.tarnished(), faded(npc ? kTextInk : kYouWords, a), li, listener_shown);
   }
   if (earlier_seen && !rule_done) rule();
   if (strip_page != nullptr && strip_page->surface == proto::Surface::HistoryStrip) {
@@ -961,7 +968,7 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
       t += kEllipsis;
     }
     add_line({}, name_of(strip_page->speaker), faded(kNameGold, strip_alpha), U"You", faded(kYouName, strip_alpha), t,
-             f.text, faded(kTextInk, strip_alpha), SIZE_MAX);
+             f.text, faded(kTextInk, strip_alpha), SIZE_MAX, SIZE_MAX);
   }
   // §3.4: the view scrolled back stays where it is as rows come; a page is the rows shown less one.
   const std::size_t room = std::max<std::size_t>(1, static_cast<std::size_t>((rows_bottom - rows_top) / row_h + 0.01f));
@@ -1016,7 +1023,8 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
         const float lx = x + 5.0f * s;
         const bool listener_can = line != nullptr && line->to == Who::Npc && hears(line->listener);
         const bool listener_hot = listener_can && hot(HitKind::Listener, r.line);
-        x = p.text(names, label_px, lx, ly, r.listener, faded(listener_hot ? kHoverGold : r.listener_colour, a));
+        const std::u32string drawn = r.listener.substr(0, r.listener_shown);
+        x = drawn.empty() ? lx : p.text(names, label_px, lx, ly, drawn, faded(listener_hot ? kHoverGold : r.listener_colour, a));
         if (listener_can) hit.add(HitKind::Listener, r.line, lx, hy0, x, hy1);
         if (listener_hot) {
           p.rect(lx, ly + lh(label_px) * kUnderlineAt, x, ly + lh(label_px) * kUnderlineAt + hair, kHoverGold);

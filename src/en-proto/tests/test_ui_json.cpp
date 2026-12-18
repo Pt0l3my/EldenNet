@@ -148,6 +148,13 @@ TEST_CASE("the model's parts round-trip, every field away from its default") {
   CHECK(json(sample_box())["history"][1]["to"] == "npc");
   CHECK(json(sample_box())["history"][1]["time"] == json{{"h", 7}, {"m", 40}});
   CHECK(json(sample_box())["history"][0]["earlier"] == true);
+  CHECK(json(sample_box())["history"][0]["picking"] == false);
+  {
+    ChatBox picking = sample_box();
+    picking.history.back().picking = true;  // NPC §5.1, O218 (g): the line whose listener is being picked
+    CHECK(json(picking)["history"][3]["picking"] == true);
+    CHECK(json(picking).get<ChatBox>() == picking);
+  }
 }
 
 TEST_CASE("a whole model round-trips with its version; an empty one is the default") {

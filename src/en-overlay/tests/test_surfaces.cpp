@@ -1683,3 +1683,38 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   (void)paint(home, link, link_hits);
   CHECK(link_hits.find(HitKind::SheetLink).has_value());
 }
+
+TEST_CASE("surfaces: a line whose listener is being picked: \"You ›\" and its dots, filled once, four at most") {
+  // NPC §5.1, O218 (g); proposal 0012 §3.5: none before 150 ms, then one and one more every 300 ms, held at four.
+  CHECK(picking_dots(0) == 0);
+  CHECK(picking_dots(149) == 0);
+  CHECK(picking_dots(150) == 1);
+  CHECK(picking_dots(449) == 1);
+  CHECK(picking_dots(450) == 2);
+  CHECK(picking_dots(750) == 3);
+  CHECK(picking_dots(1050) == 4);
+  CHECK(picking_dots(60000) == kPickingDots);
+  using Who = proto::HistoryLine::Who;
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  const GraceUiPanelDesc panel = box_panel(kHd);
+  proto::ChatBox box;
+  box.view = proto::BoxView::Strip;
+  proto::HistoryLine you = said(Who::Tarnished, "", "Good evening.");
+  you.to = Who::Npc;
+  you.picking = true;
+  box.history = {you};
+  float scroll = 0;
+  for (const std::uint8_t dots : {std::uint8_t{0}, std::uint8_t{2}, std::uint8_t{4}}) {
+    CAPTURE(int{dots});
+    HistoryView view;
+    view.dots = dots;
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    (void)paint_box(p, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
+    // "You", then the arrow from the start, then the dots shown so far in the listener's place; the words as ever.
+    CHECK(quads_of(p, 0.6f) == std::string("You").size() + dots);
+    CHECK(quads_of(p, 0.83f) == 1);
+    CHECK(quads_of(p, 0.35f) == std::string("Goodevening.").size());
+  }
+}

@@ -360,10 +360,21 @@ struct Caret {
 // The box's history as the player scrolls it (proposal 0012 §3.4), kept between frames: how many rows back from the
 // latest, and the rows it held and showed at the last paint (a new row keeps a view scrolled back still; a page is the
 // rows shown less one).
+// NPC §5.1, O218 (g) (proposal 0012 §3.5): the dots in the listener's place of a line whose listener is being picked,
+// `ms` after the box first showed it: none before 150 ms (a pick known by then shows its name at once), then one, and
+// one more every 300 ms, four at most, filled once and held (no looping, GraceUI's invariant 14).
+inline constexpr std::uint8_t kPickingDots = 4;
+[[nodiscard]] constexpr std::uint8_t picking_dots(std::uint64_t ms) noexcept {
+  if (ms < 150) return 0;
+  const std::uint64_t n = 1 + (ms - 150) / 300;
+  return static_cast<std::uint8_t>(n < kPickingDots ? n : kPickingDots);
+}
+
 struct HistoryView {
   std::size_t back = 0;
   std::size_t total = 0;
   std::size_t shown = kBoxRows;
+  std::uint8_t dots = kPickingDots;  // a picking line's dots shown now, of four (their room is kept from the start)
   // PgUp and PgDn by a page, the pad's D-pad by a row (positive: earlier), End to the latest.
   void by(long rows) noexcept;
   void page(int dir) noexcept { by(dir * static_cast<long>(shown > 1 ? shown - 1 : 1)); }

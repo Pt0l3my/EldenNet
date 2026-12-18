@@ -1591,6 +1591,19 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       hover_.tip_y = pointer_y_;
       ++hover_moves_;
     }
+    // NPC §5.1, O218 (g): a line whose listener is being picked fills its dots from when the box first showed it.
+    const bool picking = std::any_of(box.history.begin(), box.history.end(),
+                                     [](const proto::HistoryLine& l) { return l.picking; });
+    if (!picking) {
+      picking_since_ = kNever;
+    } else if (picking_since_ == kNever) {
+      picking_since_ = now;
+    }
+    if (const std::uint8_t dots = picking ? surfaces::picking_dots(now - picking_since_) : surfaces::kPickingDots;
+        dots != history_.dots) {
+      history_.dots = dots;
+      ++history_moves_;
+    }
     const auto strip_frame = strip_.frame(now);
     const bool changed = opening || !last_box_ || *last_box_ != box || editor_.edits() != box_edits_ ||
                          strip_.moving(now) || !box_.shown || history_moves_ != history_drawn_ ||

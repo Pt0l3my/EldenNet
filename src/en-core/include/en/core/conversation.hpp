@@ -195,6 +195,13 @@ struct ConversationWorld {
   // Proposal 0012 §3.2: who hears the Tarnished speak to `partner` now (Augur's in_hearing), as personas of `cast`,
   // the partner first when it hears. Unset, the box's foot names the partner alone.
   std::function<std::vector<std::size_t>(std::size_t partner)> hearing;
+  // NPC §9.2, the player's addressee (O97): the `decisions` slot is set up and usable now (proto::NetHealth), and its
+  // first-token bound, the pick's deadline from dispatch. Unusable: the header's target answers at once, no call.
+  bool decisions = false;
+  Mono decisions_bound_ms = 0;
+  // The pack's prompts/decisions/ (template 20_addressee.j2, ours). Without the template the call takes the decision
+  // client's built-in layout.
+  std::span<const ContentFile> decision_prompts;
 };
 
 struct ConversationInput {

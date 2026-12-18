@@ -378,10 +378,12 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
     builtin_->prompt.current = std::move(speech->prompt);
   }
   memory_prompts_.clear();
+  decision_prompts_.clear();
   for (const ContentFile& f : pack->others) {
     if (f.path.rfind("prompts/memory/", 0) == 0 || f.path.rfind("prompts/lived/", 0) == 0) {
       memory_prompts_.push_back(f);
     }
+    if (f.path.rfind("prompts/decisions/", 0) == 0) decision_prompts_.push_back(f);
   }
   directory_ = Directory::build(std::move(*pack), realm, predicates_);
   identity_ = std::move(*identity);
@@ -876,6 +878,10 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     for (const augur::PersonaId p : augur_.in_hearing(persona_ref(augur_, partner), view_)) out.push_back(p.index);
     return out;
   };
+  // NPC §9.2: the player's addressee, decided on the `decisions` slot while it is usable.
+  w.decisions = net_.decisions && net_.decisions_first_token_ms > 0;
+  w.decisions_bound_ms = net_.decisions_first_token_ms;
+  w.decision_prompts = decision_prompts_;
   // Target rule 0 (NPC §5.9): an own line the Tarnished may answer, within its 10 s.
   if (const auto& a = barks_.own().answer(); a && at < a->until) {
     w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};

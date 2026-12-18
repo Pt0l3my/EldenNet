@@ -68,7 +68,9 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
   page it skips). A model holds no model text that is not on display. The caps the surfaces keep (the line's 240 chars
   and 720 bytes, a page's 116 chars and 180 bytes, a name's 48 bytes and a toast's 160) are constants beside them.
 - **The model client's health** (`llm.hpp`'s `NetHealth`): whether the dialogue slot has a model it can use now, as
-  the shell reads it from en-llm's handle, for the core's ladder (ARCH §6.8); it names no provider, model or key.
+  the shell reads it from en-llm's handle, for the core's ladder (ARCH §6.8), and whether the `decisions` slot has one
+  (its own, or bark_live's where it names none, DESIGN §11.2), with that model's first-token bound (1.5 s cloud, 3 s local) for the player's addressee
+  (S13.2.h); it names no provider, model or key. An older recording with no `decisions` reads as none.
 - **The model calls' record and Pause AI** (`calls.hpp`; PAGES §4.6.1, §4.6.2; D15, D18): `CallsView`, the rows
   (`CallRow`: when it was sent, the slot, the purpose, the speaker as shown, the provider and model that answered, the
   first token, the total, tokens in and out and a cost where reported, the attempts, the outcome, the error class and
