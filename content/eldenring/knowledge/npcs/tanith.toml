@@ -1,5 +1,5 @@
 # Tanith's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
-# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §22 and §29), in our own words. The lore she holds
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §22, §29 and §31), in our own words. The lore she holds
 # is derived from her persona's `[belongs]` (proposal 0009).
 schema = 1
 npc    = "tanith"
@@ -7,14 +7,6 @@ drafted = "assisted"
 review  = "P28-the-mid-game-six-tracks"
 
 # ---- Block 3, her own road (tracks.md §29): told matter, each opened by a stage of her persona's track ----
-
-# The letters (level 2): from the first letter's talk until her lord falls.
-[[segment]]
-id      = "letters"
-block   = "self"
-when    = ["since('joined') && flag('tanith.first_letter') && !since('lord_fallen')"]
-spoiler = 2
-text    = "You set the house's champions to hunt their own kind, other Tarnished, each named in a letter, and you reward the work yourself."
 
 # Her lord (level 2): who he is, which is state, from `lord_told` on (P28 §7).
 [[segment]]
@@ -32,6 +24,51 @@ block   = "self"
 when    = ["during('lord_told') || during('audience_offered')"]
 spoiler = 2
 text    = "You have told this Tarnished so, and that one who keeps to the house's path will one day be brought before him."
+
+# ---- Her daughter (tracks.md §31): each opened by a talk of hers on the daughter's own road, keyed on the talk ----
+# Each also waits for `joined` (O207, KN12: a line at level 2 opens on a stage reached): the daughter is met in the
+# house's own rooms, which only one taken into the house can reach.
+
+# Her daughter, the true shape seen (level 2): until the next of these opens, and never at her vigil.
+[[segment]]
+id      = "daughter_seen"
+block   = "self"
+when    = ["since('joined') && flag('tanith.daughter_seen') && !flag('tanith.daughter_troubles') && !flag('tanith.draught_given') && !flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+spoiler = 2
+lexicon = ["Zorayas"]
+text    = "Rya is your adopted daughter, Zorayas by her true name. This Tarnished has seen her true shape; you have asked them to deal gently with her."
+
+# Her daughter's troubles (level 2): until the next of these opens, and never at her vigil.
+[[segment]]
+id      = "daughter_troubles"
+block   = "self"
+when    = ["since('joined') && flag('tanith.daughter_troubles') && !flag('tanith.draught_given') && !flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+spoiler = 2
+text    = "You have told this Tarnished, whom your daughter Rya trusts, that some truths are kinder left alone, and that no one answers for their birth."
+
+# The draught (level 2): until the next of these opens, and never at her vigil.
+[[segment]]
+id      = "draught_given"
+block   = "self"
+when    = ["since('joined') && flag('tanith.draught_given') && !flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+spoiler = 2
+text    = "You think your daughter Rya has gone seeking an answer. You gave this Tarnished a draught for her, should it hurt her, knowing it wrongs her."
+
+# The draught given (level 2): until the next of these opens, and never at her vigil.
+[[segment]]
+id      = "daughter_forgot"
+block   = "self"
+when    = ["since('joined') && flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+spoiler = 2
+text    = "This Tarnished gave your daughter Rya the draught you sent, to make her forget. You reproach yourself, and doubt you were fit to be her mother."
+
+# Her daughter dead (level 2): until the next of these opens, and never at her vigil.
+[[segment]]
+id      = "daughter_dead"
+block   = "self"
+when    = ["since('joined') && flag('tanith.daughter_dead') && !since('at_the_body')"]
+spoiler = 2
+text    = "This Tarnished has told you your daughter Rya is dead by their hand. You thanked them for the plain word, and asked to be left alone."
 
 # With her lord (level 3).
 [[segment]]

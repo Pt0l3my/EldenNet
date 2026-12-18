@@ -13,7 +13,7 @@
 id = "dung_eater"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # until Lore's sheet on his first meeting; then his O208 probes
+review = "P29-the-capitals-prisoner"
 display_name_fallback = "Dung Eater"
 tags = {}                               # race as the game scan gives it; no faction
 register = "formal"

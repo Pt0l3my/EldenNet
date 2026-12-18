@@ -2221,3 +2221,53 @@ src = ["tracks.md §22, §29"]
 verified = false
 spoiler = 3
 note = "The manor's lady offering an audience with her lord, the three hunts done."
+
+[[flag]]
+alias = "tanith.daughter_seen"
+id = 0                                 # no lead (tracks.md §31)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §31"]
+verified = false
+spoiler = 2
+note = "The manor's lady asking gentleness for her daughter, the daughter's true shape seen."
+
+[[flag]]
+alias = "tanith.daughter_troubles"
+id = 0                                 # no lead (tracks.md §31)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §31"]
+verified = false
+spoiler = 2
+note = "The manor's lady saying some truths are kinder left alone, the daughter told what lies behind the wall."
+
+[[flag]]
+alias = "tanith.draught_given"
+id = 0                                 # no lead (tracks.md §31)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §31"]
+verified = false
+spoiler = 2
+note = "The manor's lady handing over a draught for her daughter."
+
+[[flag]]
+alias = "tanith.daughter_forgot"
+id = 0                                 # no lead (tracks.md §31)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §31"]
+verified = false
+spoiler = 2
+note = "The draught given to the manor's daughter."
+
+[[flag]]
+alias = "tanith.daughter_dead"
+id = 0                                 # no lead (tracks.md §31)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §31"]
+verified = false
+spoiler = 2
+note = "The manor's lady told her daughter is dead."

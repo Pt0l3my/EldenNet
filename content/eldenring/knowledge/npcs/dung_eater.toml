@@ -4,7 +4,7 @@
 schema = 1
 npc    = "dung_eater"
 drafted = "assisted"
-review  = "pending"                # until Lore's sheet on his first meeting
+review  = "P29-the-capitals-prisoner"
 
 # ---- Block 3, his own road: at the base stage only ----
 

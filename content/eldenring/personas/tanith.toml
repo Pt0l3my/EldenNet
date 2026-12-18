@@ -41,7 +41,7 @@ personality = "Gracious and serene, and wholly sure of her house's cause. Speaks
 honesty = "guarded: gracious, and says of the house's work only what a guest has earned"
 claims = "Says the house stands against the Erdtree and the Fingers, and welcomes those who would fight beside it."
 seeks = []
-ties = []
+ties = ["Rya: a girl of the house, its scout"]   # §31: "daughter" is not said before the true shape
 allegiance = "Volcano Manor's cause against the Erdtree"
 
 [voice]
@@ -65,16 +65,16 @@ news = "close"                      # O30: she keeps to her hall; code only, nev
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, 2026-12-06)
 kinds = ["noble", "settled"]
 
-[[belongs.tie]]                     # the house's hunts: open from the first letter's talk (P27)
+[[belongs.tie]]                     # the house's hunts, from outside, as fact, from the first letter's talk (§31): from inside it told her she was one (e175)
 to      = "lore.peoples.recusants.hunters_of_kin"
-when    = ["since('joined') && flag('tanith.first_letter')"]
-inside  = true
+when    = ["flag('tanith.first_letter')"]
+inside  = false
 spoiler = 2
 
 [[belongs.tie]]                     # the same
 to      = "lore.peoples.recusants.hunters_of_kin#letters"
-when    = ["since('joined') && flag('tanith.first_letter')"]
-inside  = true
+when    = ["flag('tanith.first_letter')"]
+inside  = false
 spoiler = 2
 
 [[belongs.tie]]                     # her lord: hers to tell from `lord_told`, and the library's line on his fall never hers (P27)
@@ -95,7 +95,7 @@ gist = "Whether you have met this Tarnished before is set out below, in what you
 journey_title = "The Manor's lady"
 journey = "She received the Tarnished in the hall of the Volcano Manor, its lady, and offered them a place in the house."
 
-# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20, §22 and §29). No research gives her steps
+# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20, §22, §29 and §31). No research gives her steps
 # a number yet, so her aliases are at id 0 and never read in game (O209).
 # What her lord has become, and what lies behind the house's false wall, are in no line before this Tarnished is
 # taken to the one or finds the other (rule 5). After his fall she holds that he cannot die (tracks.md §29), so
@@ -110,6 +110,17 @@ where = "in the manor's great hall"
 mood = "gracious, fervent"
 journey_title = "A place in the house"
 journey = "She took the Tarnished into her house, and gave them the key to its drawing room."
+
+# The letters are state, so a road's (§31): the first letter's talk is a step of hers. Untried: whether the first
+# hunt can be done from the letter alone; if it can, her talk when she pays for it sets the flag too.
+[[stages]]
+id = "first_letter"
+when = "flag('tanith.first_letter')"         # no lead yet (id 0; tracks.md §31): the first letter's talk
+road = "This Tarnished is of your house. You set its champions to hunt other Tarnished, each named in a letter, and reward the work yourself."
+where = "in the manor's great hall"
+mood = "gracious, fervent"
+journey_title = "The letters"
+journey = "She said the letter waiting on the table set out the house's task, the hunting of another Tarnished, and that she would pay for it."
 
 [[stages]]
 id = "lord_told"
