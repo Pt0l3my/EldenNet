@@ -93,7 +93,10 @@ struct ConversationTimes {
 };
 
 // Why a persona may not talk now (NPC §5.3), the first check that fails, in this order.
-enum class NotConversable : std::uint8_t { Dead, Asleep, Muted, Stage, Hostile, RecentlyAttacked, NativeTalk, Busy, Unavailable };
+enum class NotConversable : std::uint8_t {
+  Dead, Asleep, Muted, Stage, Hostile, RecentlyAttacked, NativeTalk, Busy, Unavailable,
+  Away,  // O219: its stage stands in another region than the Tarnished's
+};
 // Why the context is not safe (NPC §5.4), the first check that fails, in this order.
 enum class Unsafe : std::uint8_t { NotActive, Player, Boss, Combat, Hostiles, Menu };
 
@@ -118,6 +121,7 @@ struct Surroundings {
   bool caps_conversation = false;  // session, world, player, flags, ui, place and params all read
   bool degraded = false;     // flags, ui or params tripped
   bool camera = false;       // the camera group reads: the cone rule
+  std::string region;        // the Tarnished's region key as the flag state reads it (O198); empty while unknown
 };
 
 [[nodiscard]] std::optional<Unsafe> safe_context(const Surroundings& w) noexcept;

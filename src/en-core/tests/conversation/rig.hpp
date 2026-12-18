@@ -127,6 +127,7 @@ class Rig {
     w.hostile_teams = hostile_;
     w.log = &log;
     w.answer = answer;
+    if (flags) w.flags = &*flags;
     if (hears) {
       w.hearing = [this](std::size_t) {
         std::vector<std::size_t> out;
@@ -232,6 +233,7 @@ class Rig {
   Mono now = 0;
   bool in_world = true, loading = false, dormant = false, speech = true, combat = false, died = false;
   PredicateFacts facts;
+  std::optional<FlagState> flags;  // the flag state, where a case reads the Tarnished's region (O219)
   std::optional<ConversationWorld::Answer> answer;  // target rule 0's line, while it may be answered
   std::optional<std::vector<std::string>> hears;     // who hears the Tarnished (Augur's in_hearing), by persona id
   bool auto_ack = true;  // the fake surface acknowledges each speech page on the step it appears

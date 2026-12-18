@@ -4,7 +4,7 @@
 schema = 1
 npc    = "tanith"
 drafted = "assisted"
-review  = "pending"                # P28 read the tracks; §31 waits for its sheet
+review  = "P31-taniths-daughter-thread-and-the-ties"  # P28 read the tracks, P31 §31
 
 # ---- Block 3, her own road (tracks.md §29): told matter, each opened by a stage of her persona's track ----
 

@@ -117,7 +117,77 @@ TEST_CASE("conversable: the stage's chat and state") {
   CHECK(conversable(p, safe(), 0) == NotConversable::Stage);
 }
 
+TEST_CASE("conversable: O219, a stage that stands in another region than the Tarnished's") {
+  // Wren's base stands at limgrave; "away" stands at caelid; "drift" names no at and inherits it; "met" is at "here".
+  const std::string record = std::string(kWrenRecord) +
+                             "[[stages]]\nid = \"away\"\nwhen = \"runes_held >= 1\"\nat = \"caelid\"\n"
+                             "[[stages]]\nid = \"drift\"\nwhen = \"runes_held >= 2\"\n"
+                             "[[stages]]\nid = \"met\"\nwhen = \"runes_held >= 3\"\nat = \"here\"\n"
+                             "[[stages]]\nid = \"sulk\"\nwhen = \"runes_held >= 4\"\nat = \"caelid\"\nchat = \"refuse\"\n";
+  auto pack = load_content(rig_content(record));
+  REQUIRE(pack.has_value());
+  const Persona& wren = *pack->persona("wren");
+  REQUIRE(wren.stages.size() == 5);
+  CHECK(wren.stages[2].at == "caelid");  // inherited
+  proto::Chr c = character(kWren, 4100, 2.0f);
+  PartnerFacts p;
+  p.persona = &wren;
+  p.chr = &c;
+  auto in = [](const char* region) {
+    Surroundings w = safe();
+    w.region = region;
+    return w;
+  };
+  // The base at limgrave: talks in limgrave and while the region is unknown, not in caelid.
+  p.stage = 0;
+  CHECK_FALSE(conversable(p, in("limgrave"), 0).has_value());
+  CHECK_FALSE(conversable(p, in(""), 0).has_value());
+  CHECK(conversable(p, in("caelid"), 0) == NotConversable::Away);
+  // The stage at caelid, and the one that inherits it.
+  for (const std::size_t s : {std::size_t{1}, std::size_t{2}}) {
+    p.stage = s;
+    CHECK_FALSE(conversable(p, in("caelid"), 0).has_value());
+    CHECK(conversable(p, in("limgrave"), 0) == NotConversable::Away);
+    CHECK_FALSE(conversable(p, in(""), 0).has_value());
+  }
+  // "here" stands wherever the Tarnished is.
+  p.stage = 3;
+  CHECK_FALSE(conversable(p, in("caelid"), 0).has_value());
+  CHECK_FALSE(conversable(p, in("limgrave"), 0).has_value());
+  // A refusing stage refuses as the stage first.
+  p.stage = 4;
+  CHECK(conversable(p, in("limgrave"), 0) == NotConversable::Stage);
+  CHECK(to_string(NotConversable::Away) == std::string_view("away"));
+  // An empty `at` is never away (the loader asks the first stage for one, so only code can make it).
+  Persona bare = wren;
+  for (PersonaStage& st : bare.stages) st.at.clear();
+  CHECK_FALSE(bare.away_at(0, "caelid"));
+  CHECK_FALSE(bare.away_at(2, "limgrave"));
+}
+
 TEST_CASE("the refusals at the talk key give their toasts, or none") {
+  SUBCASE("O219: a stage in another region gives the hint line") {
+    Rig r;
+    r.flags = FlagState{};
+    r.flags->region = "caelid";
+    r.remove(kKeeper);
+    r.add(character(kWren, 4100, 2.0f));
+    r.wait(3250);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);
+    CHECK(r.toasted("They have nothing to say to you."));
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("O219: the same stage in its own region opens") {
+    Rig r;
+    r.flags = FlagState{};
+    r.flags->region = "limgrave";
+    r.remove(kKeeper);
+    r.add(character(kWren, 4100, 2.0f));
+    r.wait(3250);
+    r.open();
+    CHECK(r.conv.state() != proto::ConvState::Closed);
+  }
   SUBCASE("a refusing stage") {
     Rig r(std::string(kWrenRecord) + "[[stages]]\nid = \"sulk\"\nwhen = \"runes_held >= 1\"\nchat = \"refuse\"\n");
     r.facts.runes_held = 5;

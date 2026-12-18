@@ -314,6 +314,7 @@ struct Conversation::Impl {
     w.native = s.ui.hud == proto::HudState::PopupMenu || s.ui.talk_cam || s.ui.popup_talk_id.has_value();
     w.hidden = s.ui.hud == proto::HudState::HideAll || s.ui.hud == proto::HudState::Unknown || s.ui.banner.has_value();
     w.caps_conversation = true;
+    if (const FlagState* fs = in->world.flags; fs != nullptr && fs->region) w.region = *fs->region;  // O219's guard
     for (const proto::Group g : {proto::Group::Session, proto::Group::World, proto::Group::Player, proto::Group::Flags,
                                  proto::Group::Ui, proto::Group::Place, proto::Group::Params}) {
       w.caps_conversation = w.caps_conversation && group_ok(s, g);
@@ -757,6 +758,7 @@ struct Conversation::Impl {
         }
         return;
       case NotConversable::Muted:
+      case NotConversable::Away:  // O219: the hint line, until the game's own talk there moves the stage
         toast(ToastClass::Status, proto::ToastLevel::Info, kNothingToSay, 2000);
         return;
       case NotConversable::Asleep:
