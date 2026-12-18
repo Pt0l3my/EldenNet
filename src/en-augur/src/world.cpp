@@ -102,7 +102,8 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
                   trackers_.end());
   // The persona a native talk is with: the nearest present, living persona within 3 m while a talk signal is up.
   talk_with_.reset();
-  const bool talk = s.ui.popup_talk_id.has_value() || s.ui.talk_cam || s.ui.hud == proto::HudState::PopupMenu;
+  const bool talk = s.ui.popup_talk_id.has_value() || s.ui.talk_cam || s.ui.talk_speaker.has_value() ||
+                    s.ui.hud == proto::HudState::PopupMenu;
   if (talk) {
     float best = kTalkWithM;
     for (const Tracker& tr : trackers_) {
@@ -174,10 +175,11 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
   const bool was_active = world_.has_snapshot && world_.boss.active;
   world_.has_snapshot = true;
   world_.t = t;
+  world_.line_speaker_before = world_.ui.talk_speaker;
   world_.ui = s.ui;
   world_.boss = s.boss;
   world_.place = s.place;
-  const bool talk = s.ui.popup_talk_id.has_value() || s.ui.talk_cam;
+  const bool talk = s.ui.popup_talk_id.has_value() || s.ui.talk_cam || s.ui.talk_speaker.has_value();
   if (talk && !world_.native_talk_since) {
     world_.native_talk_since = t;
     world_.native_talk_started = t;
@@ -508,11 +510,13 @@ Value WorldModel::sample_world(SignalId id) const noexcept {
     case SignalId::TalkCam:
       return Value::of(world_.ui.talk_cam);
     case SignalId::NativeTalk:
-      return Value::of(world_.ui.popup_talk_id.has_value() || world_.ui.talk_cam);
+      return Value::of(world_.ui.popup_talk_id.has_value() || world_.ui.talk_cam || world_.ui.talk_speaker.has_value());
     case SignalId::BossActive:
       return Value::of(world_.boss.active);
     case SignalId::AwayDue:
       return Value::some(static_cast<double>(away_due_));
+    case SignalId::NativeLine:
+      return Value::of_optional(world_.ui.talk_line);
     default:
       return Value{};
   }

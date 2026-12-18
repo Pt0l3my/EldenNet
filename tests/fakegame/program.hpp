@@ -143,6 +143,12 @@ struct Options {
   // character that speaks while a talk is held (all ones otherwise), at 0x4C8 the last speaker's once a talk has
   // ended, at 0x4D0 a number that goes up by one with each line spoken, at 0x4E0 a fraction that fades.
   bool talk_record = false;
+  // The talk as events (the thirty-fourth round), with prompt and talk_record. offer: the lobby warden's object
+  // holds the offer to talk (at 0x2C the kind of act, 3 while a talk is offered and all ones otherwise; at 0x5C a
+  // fraction, one while the offer is on screen and nothing otherwise); the third and the fourth near character
+  // each have a part of their own at the parts' 0x50, whose word at 0x28 is the main player's handle while that
+  // character speaks and all ones otherwise; and the record's line number reads all ones while no line is spoken.
+  bool offer = false;
   std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the

@@ -15,7 +15,7 @@ namespace en::augur {
 
 namespace {
 
-constexpr std::array<PayloadInfo, 33> kPayloads = {{
+constexpr std::array<PayloadInfo, 34> kPayloads = {{
     {PayloadId::Place, "place", "PlaceEntered", {"place_id", ""}},
     {PayloadId::BossStart, "boss_start", "BossFightStarted", {"fight_id", ""}},
     {PayloadId::BossOutcome, "boss_outcome", "BossFightEnded", {"fight_id", ""}},
@@ -49,6 +49,7 @@ constexpr std::array<PayloadInfo, 33> kPayloads = {{
     {PayloadId::IdleNear, "idle_near", "IdleNear", {"", ""}},
     {PayloadId::CameNear, "came_near", "CameNear", {"", ""}},
     {PayloadId::AutonomyTick, "autonomy_tick", "AutonomyTick", {"", ""}},
+    {PayloadId::NativeLine, "native_line", "NativeLineHeard", {"", ""}},
 }};
 
 constexpr std::string_view kPriorityKey = "priority";
@@ -726,7 +727,8 @@ std::string_view waits_for(std::size_t kind) noexcept {
   if (k == "PlayerSaid" || k == "NpcSaid" || k == "CalloutSent" || k == "CalloutReplied" ||
       k == "ConversationStarted" || k == "ConversationEnded")
     return "the Pipeline source: conversations and the call-out (v0.2 on)";
-  if (k == "NativeLineHeard") return "S3's scripted-line detector (v0.2 on)";
+  if (k == "NativeLineHeard")
+    return "its rule, which only the probe build loads so far: a release build takes it with its own item (v0.2 on)";
   if (k == "NpcThought" || k == "DecisionMade") return "nothing: a reserved seam, never emitted in v1";
   return "";
 }

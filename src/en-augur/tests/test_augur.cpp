@@ -4,6 +4,7 @@
 
 #include <string>
 
+#include "en/augur/probe_rules.hpp"
 #include "helpers.hpp"
 
 namespace en::augur {
@@ -227,6 +228,81 @@ TEST_CASE("MountChanged, NativeTalk, JourneyChanged") {
   CHECK(std::get<NativeTalkEnded>(r.of<NativeTalkEnded>()[0].kind).held_ms == 1000);
   REQUIRE(r.of<JourneyChanged>().size() == 1);
   CHECK(*r.of<JourneyChanged>()[0].key == "journey:1");
+}
+
+TEST_CASE("the talk record is a talk signal beside the popup and the talk camera") {
+  Rig r;
+  proto::WorldSnapshot s = snap(0);
+  r.step(s);
+  s = snap(250);
+  s.ui.talk_speaker = ChrHandle{0x777};
+  s.ui.talk_line = 41001;
+  r.step(s);
+  s = snap(500);
+  s.ui.talk_speaker = ChrHandle{0x777};  // between two lines: the speaker stays, the line is none
+  r.step(s);
+  s = snap(1750);
+  r.step(s);
+  REQUIRE(r.of<NativeTalkStarted>().size() == 1);
+  const auto& started = std::get<NativeTalkStarted>(r.of<NativeTalkStarted>()[0].kind);
+  CHECK(started.signals.record);
+  CHECK_FALSE(started.signals.popup);
+  CHECK_FALSE(started.signals.talk_cam);
+  REQUIRE(r.of<NativeTalkEnded>().size() == 1);
+  CHECK(std::get<NativeTalkEnded>(r.of<NativeTalkEnded>()[0].kind).held_ms == 1500);
+  // No shipped rule emits the lines: the probe build's rule does.
+  CHECK(r.of<NativeLineHeard>().empty());
+}
+
+TEST_CASE("NativeLineHeard: a change of the talk record's line ends the line before and starts the new one") {
+  const RuleFile probe{std::string(kProbeRuleFile), std::string(kProbeRules), false};
+  std::vector<RuleFile> files = test::shipped_files();
+  files.push_back(probe);
+  static const test::TestCompiler compiler;
+  const auto set = RuleSet::load(files, compiler);
+  REQUIRE(set.has_value());
+  Rig r(*set);
+  const std::uint64_t smith = 0x777, other = 0x888;
+  const auto at = [&](Mono t, std::optional<std::uint64_t> speaker, std::optional<std::uint32_t> line) {
+    proto::WorldSnapshot s = snap(t);
+    (void)s.chars.try_push_back(chr(smith, {2, 0, 0}));
+    (void)s.chars.try_push_back(chr(other, {4, 0, 0}));
+    if (speaker) s.ui.talk_speaker = ChrHandle{*speaker};
+    s.ui.talk_line = line;
+    return r.step(s);
+  };
+  at(0, std::nullopt, std::nullopt);
+  CHECK(at(100, smith, 41001).size() == 2);            // the talk starts, and its first line
+  CHECK(at(200, smith, 41001).empty());                // the same line
+  CHECK(at(300, smith, 41002).size() == 2);            // straight to the next: one ends, one starts
+  CHECK(at(400, smith, std::nullopt).size() == 1);     // a pause between lines
+  CHECK(at(500, smith, 41003).size() == 1);
+  CHECK(at(600, std::nullopt, std::nullopt).size() == 2);  // the last line ends, and the talk
+  CHECK(at(700, other, 52000).size() == 2);            // another speaker's talk
+  CHECK(at(800, std::nullopt, std::nullopt).size() == 2);
+  const auto heard = r.of<NativeLineHeard>();
+  REQUIRE(heard.size() == 8);
+  const auto line = [&](std::size_t i) { return std::get<NativeLineHeard>(heard[i].kind); };
+  const std::array<std::pair<LinePhase, std::uint32_t>, 8> want = {{
+      {LinePhase::Started, 41001}, {LinePhase::Ended, 41001}, {LinePhase::Started, 41002}, {LinePhase::Ended, 41002},
+      {LinePhase::Started, 41003}, {LinePhase::Ended, 41003}, {LinePhase::Started, 52000}, {LinePhase::Ended, 52000}}};
+  for (std::size_t i = 0; i < want.size(); ++i) {
+    INFO(i);
+    CHECK(line(i).phase == want[i].first);
+    REQUIRE(line(i).talk_id.has_value());
+    CHECK(*line(i).talk_id == want[i].second);
+    REQUIRE(line(i).speaker.has_value());
+    CHECK(line(i).speaker->handle == ChrHandle{i < 6 ? smith : other});
+    CHECK(heard[i].event_class == Class::T);
+  }
+  // A line's start interrupts as a native talk's does; its end interrupts nothing.
+  CHECK(any(heard[0].interrupts & InterruptSet::OwnLinesWithin20m));
+  CHECK(heard[1].interrupts == InterruptSet::None);
+  CHECK(r.of<NativeTalkStarted>().size() == 2);
+  CHECK(r.of<NativeTalkEnded>().size() == 2);
+  // The golden form names the phase and the line.
+  CHECK(r.golden().find("\"phase\":\"Started\"") != std::string::npos);
+  CHECK(r.golden().find("\"talk_id\":41003") != std::string::npos);
 }
 
 TEST_CASE("CritLanded, AllyDied's witnesses on its side within 20 m, and no witness, no event") {

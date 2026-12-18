@@ -46,7 +46,10 @@ inline constexpr std::uint32_t kVersion = 3;  // 2: probe_plan appended; 3: prob
 // 12 and 13: the tape narrowed to the leads, then with the character at hand held through the talks. 14: the
 // lines (four talks, two with the subtitles off, and the spirits; the tape with the game's talk record in it and its
 // fields watched). 15: the body (a run of its own on another character: two short tasks, by a body the game left
-// and beside a living NPC; plan 14's reading).
+// and beside a living NPC; plan 14's reading). 16: the reader (three talks, the last with the subtitles off;
+// plan 14's reading, and EldenNet's own reader reading the talk record through the layout). 17: the events (the
+// reader's three talks, the subtitles left alone; Augur stepped on the reader's thread over each of its frames, and
+// the leads beside the talk record read through the layout).
 // The DLL takes a number it does not know for a refusal of the round, never for plan 0.
 inline constexpr std::uint32_t kPlanRounds = 0;
 inline constexpr std::uint32_t kPlanSurvey = 1;
@@ -65,7 +68,8 @@ inline constexpr std::uint32_t kPlanSpeaker = 13;
 inline constexpr std::uint32_t kPlanLines = 14;
 inline constexpr std::uint32_t kPlanBody = 15;
 inline constexpr std::uint32_t kPlanReader = 16;
-inline constexpr std::uint32_t kPlanCount = 17;
+inline constexpr std::uint32_t kPlanEvents = 17;
+inline constexpr std::uint32_t kPlanCount = 18;
 // What the round says of a task that ended with a mark (Block::probe_gathered, the owner's wish of 2026-11-24: "a
 // per task feedback that what was needed did gather"): two bits a mark, the first mark's the lowest.
 inline constexpr std::uint32_t kGatherUntold = 0;  // the round has not said (or cannot tell)

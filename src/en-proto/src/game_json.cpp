@@ -211,7 +211,7 @@ void read(const json& j, const At& at, Life& out) {
 void read(const json& j, const At& at, Ui& out) {
   out = Ui{};
   Fields(j, at)("hud", out.hud)("banner", out.banner)("popup_talk_id", out.popup_talk_id)("talk_cam", out.talk_cam)(
-      "subtitles_on", out.subtitles_on)
+      "subtitles_on", out.subtitles_on)("talk_speaker", out.talk_speaker)("talk_line", out.talk_line)
       .done();
 }
 
@@ -549,7 +549,9 @@ void to_json(json& j, const Ui& v) {
        {"banner", or_null(v.banner)},
        {"popup_talk_id", or_null(v.popup_talk_id)},
        {"talk_cam", v.talk_cam},
-       {"subtitles_on", v.subtitles_on}};
+       {"subtitles_on", v.subtitles_on},
+       {"talk_speaker", or_null(v.talk_speaker)},
+       {"talk_line", or_null(v.talk_line)}};
 }
 void from_json(const json& j, Ui& v) { detail::read_root(j, "Ui", v); }
 

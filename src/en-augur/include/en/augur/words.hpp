@@ -24,6 +24,7 @@ using proto::to_string;
 [[nodiscard]] const char* to_string(EngageVia v) noexcept;      // "Hit", "LockClosing", "Near", "LockOnly"
 [[nodiscard]] const char* to_string(AttackVia v) noexcept;      // "HpDrop", "HostilityBit"
 [[nodiscard]] const char* to_string(DisengageWhy v) noexcept;   // "Timeout", "Distance"
+[[nodiscard]] const char* to_string(LinePhase v) noexcept;      // "Started", "Ended"
 [[nodiscard]] const char* to_string(LadderLevel v) noexcept;    // "Starting", "L1", ..., "L4"
 [[nodiscard]] const char* to_string(Motive v) noexcept;         // "reply", then the catalogue's ids, "autonomy"
 [[nodiscard]] const char* to_string(DetectorKind v) noexcept;   // "rising_edge", ..., "fact": rule files' words
@@ -39,7 +40,8 @@ struct Reason {
 
 // The event's reason, by its kind:
 // - PlaceEntered "place" and the place's id; BossFightStarted "bars" and their count; BossFightEnded its outcome;
-// - NativeTalkStarted the first signal up ("popup", "talk_cam", "popup_menu"); NativeTalkEnded "held_ms" and its ms;
+// - NativeTalkStarted the first signal up ("popup", "talk_cam", "popup_menu", "record"); NativeTalkEnded "held_ms"
+//   and its ms; NativeLineHeard its phase;
 // - PlayerDied "in_boss", "killed" (a killer named) or "died"; MountChanged "mounted" or "dismounted";
 // - Struck "unseen", "hard" or "hit"; Engaged its start condition; Disengaged "fled" or its why;
 // - AllyDied "witnesses" and their count; PlaythroughReady "slot" and the slot; JourneyChanged "ng" and the level;

@@ -39,6 +39,9 @@ enum : std::size_t {
   kSummons,
   kTalkWorld,
   kTalkRecord,
+  kSpeechA,
+  kSpeechB,
+  kSpeech,
   kCount
 };
 

@@ -868,7 +868,63 @@ struct WorldLine {
   std::uint32_t came = 0;      // times the pair came after another (a pair that came back counts again)
   bool last_same = false;      // the record's last speaker was this speaker in every frame of it
 };
+// The thirty-fourth round, "the talk as events" (Engine's K192, K196): what Augur, stepped on the reader's own
+// thread over a snapshot made from each of the reader's frames, told of the talks; and what the frames read of the
+// leads beside the talk record. Fixed rows, so that a copy of it allocates nothing.
+// One event of Augur's, against the tester's presses.
+struct WorldEvent {
+  static constexpr std::uint32_t kTalkStarted = 1, kTalkEnded = 2, kLineStarted = 3, kLineEnded = 4;
+  std::uint32_t kind = 0;           // one of the four above (0: the row is empty)
+  std::uint32_t span = 0;           // the marks passed when it came
+  std::uint32_t since_mark_ms = 0;  // the time since that mark (before the first: since the reader's first frame)
+  std::uint32_t line = 0;           // a line's: its id, the record's line number
+  std::uint64_t speaker = 0;        // a line's: the speaker's handle (0: the event named no one)
+  std::uint32_t entity = 0;         //   that character's entity id, where a near list held the handle (0: none)
+  std::uint32_t param = 0;          //   and its kind's number
+  bool record = false;              // a talk's start: the talk record was among its signals
+  std::uint32_t held_ms = 0;        // a talk's end: how long Augur says it held
+};
+struct WorldEvents {
+  static constexpr std::size_t kRows = 96;   // the events kept, in the order they came
+  static constexpr std::size_t kSpans = 16;  // as WorldRead's: before the first mark, then after each of fifteen
+  static constexpr std::size_t kSeen = 32;   // rows of `kinds` and of `hands`
+  bool on = false;               // the plan asked for it
+  std::uint32_t rules = 0;       // the rules of the set Augur holds (0: the set was refused, and nothing is told)
+  bool line_rule = false;        // the probe's own rule for a line is among them
+  std::uint64_t steps = 0;       // Augur's steps: one for each frame of the reader's
+  std::uint64_t augur_us = 0, augur_most_us = 0;  // their time by the reader thread's clock, summed and the longest
+  std::uint64_t refused = 0;     // fires whose payload Augur refused
+  std::uint64_t others = 0;      // events of any other kind than the four (counted, not kept)
+  std::uint64_t more = 0;        // events of the four that found no row
+  std::uint32_t n = 0;           // rows of `rows` in use
+  std::array<WorldEvent, kRows> rows{};
+  // The leads beside the talk record, by span. The record's fraction that fades after a talk: frames that read
+  // it, that read one or more, and that read a part between nothing and one.
+  std::array<std::uint32_t, kSpans> fade_read_by{}, fade_full_by{}, fade_part_by{};
+  // Whom the speaker speaks to (its speech part's handle): frames that read it, in which it was the main
+  // player's, and in which it named someone else.
+  std::array<std::uint32_t, kSpans> spoken_read_by{}, spoken_self_by{}, spoken_other_by{};
+  // The offer to talk: frames that tried it and whose copy the game refused; by span, the frames that read its
+  // first object's two fields, in which the fraction beside the kind was above nothing (the offer on screen), in
+  // which a character stood behind the second object's pointer, and in which that character's speech part named
+  // someone.
+  std::uint64_t offer_asked = 0, offer_failed = 0;
+  std::array<std::uint32_t, kSpans> offer_read_by{}, offer_shown_by{}, at_hand_by{}, at_hand_spoken_by{};
+  // Each different kind of act the offer named in a span, as read, with its frames and how many of them had the
+  // offer on screen; and each different character at hand in a span, by its handle and the near list's numbers.
+  struct Kind {
+    std::uint32_t value = 0, span = 0, frames = 0, shown = 0;
+  };
+  struct Hand {
+    std::uint64_t handle = 0;
+    std::uint32_t entity = 0, param = 0, span = 0, frames = 0;
+  };
+  std::array<Kind, kSeen> kinds{};
+  std::array<Hand, kSeen> hands{};
+  std::uint32_t kinds_more = 0, hands_more = 0;  // frames whose kind, or whose character, found no row
+};
 struct WorldRead {
+  WorldEvents events;
   static constexpr std::size_t kLines = 96;  // rows of `lines`: the different pairs of line and speaker
   // The game's talk record through the layout: frames that asked for it, that reached the record, and whose first
   // copy the game refused; by span, the frames that reached it; the pairs, in the order they first came; and the
