@@ -1573,6 +1573,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     events (NativeTalkStarted and NativeTalkEnded with the record as a signal, NativeLineHeard with the line's id, in
     the probe build), held against the owner's presses, with the offer's rows, spoken_to and fade read through the
     layout; S7.11.d waits for the devkit's first check.
+    Later (2026-12-18, Lodestar's 183; WHY§1320, WHY§1321): the confirming commit (feat/lodestar 632d3378) is merged
+    into feat/vision (engine 3ee55233): the four fields confirmed in the layout, the talk's static the seventeenth
+    Item. Round 34's plan is ruled (K196), the recording's schema kept at 1 only if the last release's reader skips
+    the two new keys. Next: round 34's package (plan 17) for the owner.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -3734,6 +3738,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     `at`, which waits on a value for the ground of the meeting (WHY§1316), and the bodies, which are the binding's.
     Chat can open at a new place before the game's own talk moves the stage (WHY§1317). Next: the owner's run of
     `o208-stages`; §32 as one batch, with `at = "here"`; the owner's answer on the talk guard (O219).
+    Later (2026-12-18, WHY§1318, WHY§1319): §32 built (engine 94b73075), with `at = "here"` for the stages met
+    wherever the Tarnished is (their region, else the home, else the last region the track named) and seven new
+    aliases as leads. The bodies stay unbound. Next: the owner's run of `o208-stages`; the owner's answer on O219;
+    Lore's sheet on §31.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

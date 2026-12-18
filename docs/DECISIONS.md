@@ -5049,3 +5049,9 @@ arrival flags.
 fault the player sees and cannot fix, while the refusal lasts only until the game's own first line there, which most
 players hear first anyway. Its cost is a wrong `at` turning into a refusal, which Lore's sweep and `at = "here"` close.
 **Status.** Open; nothing waits on it: §32's values are built either way.
+
+*Note (2026-12-18, the Lore session, e181):* Lore recommends (a) as well: a refusal is better than wrong words, and
+O86 wants every prompt true at the player's state. With the guard on, a stage whose `at` is `here` is never refused,
+nor one whose `where` names two places in the region its `at` gives; one met in two regions takes `here`. And a wrong
+`at` anywhere becomes a refusal the player sees, so every moving character's `at` must be right before it ships; §32
+fixed those its sweep found (WHY§1318).

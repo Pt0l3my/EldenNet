@@ -501,7 +501,7 @@ are shown directly, never prompted.
 | `stages.mood` | string | ≤ 8 words | knowledge | |
 | `stages.gist` | prose | ≤ 60 words | knowledge | **Our own paraphrase** of what has passed between this NPC and the Tarnished in vanilla up to this stage, naming only real vanilla acts |
 | `stages.road` | prose | ≤ 30 words | knowledge (block 5b) | Where the persona's own affairs stand: our own paraphrase of vanilla, like `gist`. Required on the base stage; inherits |
-| `stages.at` | RegionKey | — | — | Where the persona is at this stage. Required on the base stage; inherits |
+| `stages.at` | RegionKey or `here` | — | — | Where the persona is at this stage. Required on the base stage; inherits. `here` is the ground of the meeting, for one met wherever the Tarnished is (a guide at grace, a spirit called up, one met in either of two places): the Tarnished's region, or while that is unknown the persona's home, or for one with no home the last region an earlier stage gives (2026-12-18; MEM §12.5). It decides only which world news is heard near, the sky over the stage and the local-talk cue; no prompt names it |
 | `stages.hears` | `all \| sky \| none` | default `all` | — | Inherits |
 | *(a stage's news)* | — | — | — | The world stages a stage implies the persona knows are `news` segments with `by = "own"`, opened by `since('<stage>')`, in the knowledge file (MEM §12.2). `stages.knows` is refused at load |
 | `stages.awaits` | `w:` id | — | lint | Needs a bridging stage (W10) |

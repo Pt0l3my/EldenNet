@@ -1340,6 +1340,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1315 | 2026-12-18 | A new probe set meets three things of the eval: built-in content, ids by code, and fallback lines | METHOD | `#eval` `#o208` `#tools` |
 | 1316 | 2026-12-18 | A stage's `at` is read in three places only, all in the knowledge reader | FACT | `#stages` `#places` `#knowledge` |
 | 1317 | 2026-12-18 | Free conversation can open at a new place before the game's own talk there moves the stage | FACT | `#stages` `#places` `#targeting` |
+| 1318 | 2026-12-18 | Lore's sweep of places a stage does not name (tracks.md §32) is built as one batch | DECIDED | `#tracks` `#stages` `#lore` |
+| 1319 | 2026-12-18 | `at = "here"` is built: the Tarnished's region, else the home, else the last region an earlier stage gives | FACT | `#stages` `#places` `#knowledge` |
+| 1320 | 2026-12-18 | Lodestar's confirming commit is merged: the talk record's four fields confirmed and the seventeenth Item | FACT | `#gal` `#lodestar` `#talk` |
+| 1321 | 2026-12-18 | Round 34's plan (the talk as Augur's own events, in the probe build) is ruled with one condition on the recording | DECIDED | `#lodestar` `#augur` `#talk` |
 
 ## Entries
 
@@ -18666,6 +18670,8 @@ en-gal src/layout.cpp
   `at = "here"`, the Tarnished's region as region() reads it, the persona's home while that is unknown.
 - A body spoken to in another place while the character's stage says a red shade or a captive elsewhere is an entity
   of its own, so the answer is the binding's, not the stages': its row is left unbound and the cards are kept off it.
+- Later (2026-12-18): built with a second fallback, for a persona with no home: the last region an earlier stage gives
+  (WHY§1319).
 
 ### 1317. Free conversation can open at a new place before the game's own talk there moves the stage
 
@@ -18679,3 +18685,52 @@ en-gal src/layout.cpp
   for the presence (Lore's e180.4 takes this half), and an engine guard that refuses talk while the Tarnished's region
   is known and is not the stage's `at`. Players would see the refusal, so the guard would go to the owner as an
   O entry.
+
+### 1318. Lore's sweep of places a stage does not name (tracks.md §32) is built as one batch
+
+`2026-12-18` · DECIDED · `#tracks` `#stages` `#lore` · refs: Lore's e180, e181; K194, K195; tracks.md §32; engine 94b73075
+
+- Every value of §32 is built: the hunter of the dead's four steps (the root shown and his offer taken are two, with
+  the fellow hunter after the sanctum; his line opens on the way marked), the gatekeeper come upon in the castle, the
+  girl from the lake's draught and waking as two stages (asleep refuses talk), the cleric's two ends after the falling
+  city (the ashes, or the bridge where he answers no one) with a line for the draught offered, the warrior's stage at
+  the ashes named for the lower hall with her parting from her father a line of the throne room, three places mended,
+  and `at = "here"` on the stages Lore listed. Seven new aliases are leads without a number (id 0).
+- One row was not applied: the warrior's castle stage keeps its own greetings (P24), so it inherits none from the stage
+  before, and Lore's row giving it the three it was thought to inherit changes nothing; put back to Lore (K195), with
+  the spoiler levels chosen for the seven aliases (1, 1, 1, 2, 3, 3, 3).
+- The release lint holds 19 reports, one more than before: the cleric's new line waits on a flag with no number.
+
+### 1319. `at = "here"` is built: the Tarnished's region, else the home, else the last region an earlier stage gives
+
+`2026-12-18` · FACT · `#stages` `#places` `#knowledge` · refs: WHY§1316; K194; NPC§3.1; MEM§12.5; MEM§12.13; engine 94b73075
+
+- A stage's ground is computed per call from its `at`: a region key stands for itself; `here` is the Tarnished's region
+  while the snapshot gives one, else the persona's home, else, for one with no home, the last region key an earlier
+  stage gives. The hearing set (home and ground), the sky and the local-talk cue all read the ground; the build takes
+  `here` as a value of its own and still refuses a region that does not exist (a unit test holds each case).
+- The third fallback is for the guide, who has no home: with only the home, her stages at `here` would have lost the
+  grassland's sky and news they hold today, because the game build gives no region until the place map (S2) maps
+  blocks to keys. Until then `here` reads the home, or the region the track last named, in game.
+
+### 1320. Lodestar's confirming commit is merged: the talk record's four fields confirmed and the seventeenth Item
+
+`2026-12-18` · FACT · `#gal` `#lodestar` `#talk` · refs: Lodestar's 183; K192; WHY§1306, WHY§1307, WHY§1309; ARCH§6.1; engine 3ee55233
+
+- feat/lodestar 632d3378 is merged into feat/vision with every commit of round 33 before it: the record's speaker,
+  last speaker and line and its static are confirmed in the layout, and the static is the seventeenth Item, placed by
+  the build's table alone. The roles now hold 17 items, 39 classes and 110 fields (ARCH§6.1).
+- Wider than before, as Lodestar said: a probe build reads the record in every plan whose table places the static
+  (three guarded copies a frame at most); a release build reads nothing of it while the classes are leads.
+
+### 1321. Round 34's plan (the talk as Augur's own events, in the probe build) is ruled with one condition on the recording
+
+`2026-12-18` · DECIDED · `#lodestar` `#augur` `#talk` · refs: Lodestar's 183 (b); K196; WHY§1309
+
+- All seven parts go ahead as Lodestar wrote them: the snapshot's two optional fields for the record's speaker and
+  line, one reader for snapshot and frame, Augur's signal and the line's event by the probe build's own rule (the
+  shipped rules' hash unchanged), an Augur of the probe's own on the reader's thread in plan 17 only, the offer's rows
+  as leads, and round 33's tape and watch as witnesses.
+- The condition: the recording's schema stays 1 only if the reader of the last release skips keys it does not know,
+  shown by a test that reads a new recording with the old rules; otherwise it becomes 2, the reader taking both.
+

@@ -973,6 +973,8 @@ hold); `legacy`, `overworld` and the region are left to the core, from the block
 the view matrix's third row as forward; and `player_set_len` counts the non-null entries until S1 gives the `chr_type`
 values to filter by.
 
+*Later (2026-12-18):* 17 items, 39 classes and 110 fields, the seventeenth item the talk's static (WHY§1306, §1307).
+
 **Group labels.** The boss bars belong to `ui`. The lifecycle subset is `WorldChrMan.main_player` (in `world`) plus the screen state and load counter (in `ui`). The `boss_fight_active` cross-check is in `player`. That keeps exactly the eleven breaker groups of DESIGN §4.3 (DESIGN §4.1 now uses the same labels). `status` is optional, off until S8 passes; its trip turns off status awareness and the runtime sleep signal only (DESIGN O40).
 
 *Since 2026-11-22 (Lodestar's fourth read-only round; WHY§354, §355, §359).* Two rows above are not as 2.7.2.0 has
@@ -1271,7 +1273,7 @@ npc_param_ids  = []
 ```
 
 - **Our labels, the game's names as values** (decided 2026-11-16, WHY§164). The code reads classes and fields by labels
-  of our own (`roles.hpp`: 16 items, 35 classes, 97 fields); the game's class names appear only as `rtti` values, its
+  of our own (`roles.hpp`: 17 items, 39 classes, 110 fields since the talk record's, 2026-12-18); the game's class names appear only as `rtti` values, its
   runtime class names only as `singleton` values, and its text tables only in `[fmg]`, so the code holds no name of the
   game's. `register_abi` is a table of registers, not a variant's name, because the derivation reports registers, and a
   variant in code would need a table of the game's argument orders in code (WHY§123).

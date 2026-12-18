@@ -2051,15 +2051,18 @@ known(P, X) -> (Certainty, Path) or none:          # X holds (§12.3); otherwise
      for t in P.ties with t.item covers X, t.certainty set, active(t, X):  paths += (t.certainty, Tie)
   if X is a world stage:
      if X.reach = everywhere:
-        if H ∈ {all, sky} and sky(s.at):            paths += (fact, Sky)
+        if H ∈ {all, sky} and sky(ground(P, s)):    paths += (fact, Sky)
         elif H = all and X.spoiler ≤ 1:             paths += (rumour, Word)   # no sky over P: word of the road
      if X.reach = region and H = all:
         if hearing(P, s) ∩ X.regions ≠ ∅:           paths += (X.near, Near)
         elif X.spoiler ≤ 1:                         paths += (rumour, Word)   # spoiler ≥ 2 never spreads loose
   return best(paths)        # fact > rumour > belief; ties broken Own > Kept > Tie > Sky > Near > Word
 
-hearing(P, s) = P.awareness.home ∪ { s.at }
-sky(r)        = the Sky column of regions.toml for RegionKey r (NPC §9.5); s.at is the inherited `at`
+hearing(P, s) = P.awareness.home ∪ ground(P, s)
+ground(P, s)  = { s.at } for a RegionKey (s.at is the inherited `at`); for `here`, { the Tarnished's region } while it
+                is known, else P.awareness.home, else (no home) the last RegionKey an earlier stage gives
+                (2026-12-18); ∅ where no stage sets `at`
+sky(G)        = the Sky column of regions.toml (NPC §9.5) holds for some RegionKey in G
 active(t, X)  = eval(t.when, Unlock) = T  and  (max(t.spoiler, X.spoiler) ≤ 1  or  every flag atom of t.when, expanded through stage() and world(), is verified and valid (§7.4))  and  (t.basis = flag  or  t.evidence ≠ [])   # an absent t.spoiler counts as 0
 t.item covers X: t.item = X, or t.item = q:<track> and X = q:<track>.<active step> at or after t.from
 own(P)        = the items of P's `news` segments with by = "own" whose criteria hold (§12.2), each read as a tie's `when` is in active()
@@ -2226,7 +2229,7 @@ context as they were shown (§4.3, block 6c).
 
 ### 12.10 Lints
 
-**Per persona:** `[awareness]` (`home`, `skip`, `news`, `sleep_leads`), and in its knowledge file ≤ 6 ties, of which ≤ 3 carry their own lines, and an own stake where a stage implies news; per stage, `road` (required on the base stage; inherits), `at` (base; inherits), `hears` where not `all`, `awaits` plus a bridging stage where a road waits on news, and `heard` with `short` only where another persona ties the track. **Once:** `world/stages.toml` (9 entries) and `world/tracks.toml` (Tanith, 2 steps; plus the festival's and Ranni's tracks if S6 finds them, §12.12 item 10).
+**Per persona:** `[awareness]` (`home`, `skip`, `news`, `sleep_leads`), and in its knowledge file ≤ 6 ties, of which ≤ 3 carry their own lines, and an own stake where a stage implies news; per stage, `road` (required on the base stage; inherits), `at` (base; inherits; a RegionKey or `here`), `hears` where not `all`, `awaits` plus a bridging stage where a road waits on news, and `heard` with `short` only where another persona ties the track. **Once:** `world/stages.toml` (9 entries) and `world/tracks.toml` (Tanith, 2 steps; plus the festival's and Ranni's tracks if S6 finds them, §12.12 item 10).
 
 **Lints** (CI, `eldennet-engine lint`):
 
@@ -2424,7 +2427,7 @@ cue(P, conv) -> Cue or none:
             keepsake with check_key slew:b rendered in this prompt's block 8          -> (X, Told)
   3. Local: if T = eager and pt_now − P.world_seen_pt ≤ 6 h of play:
             the first X in New whose best path is Near
-            -> (X, LocalHere) if s.at ∈ X.regions, else (X, LocalHome)
+            -> (X, LocalHere) if ground(P, s) ∩ X.regions ≠ ∅ (§12.5), else (X, LocalHome)
   otherwise none
 ```
 
