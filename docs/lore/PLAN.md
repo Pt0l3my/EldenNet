@@ -1803,6 +1803,9 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   albinaurics), and her line on the letters was state, so the first letter's talk becomes a stage with a road.
   Read twice by the second reader (batches 27, 27b).
 
+- **Probes for the prisoner's later stages** (his note, 2026-12-18): seven topics at `key_given` and ten at
+  `asks_curses`, in the first set's shape, for O208's set before his track ships.
+
 **Next:** §31 as applied, on a sheet; the prisoner's stage track when the Engine session builds it from §30,
 with probes for its later stages; the main road's entries mapped to boss ids as play or research gives them.
 **Waiting on:** the Engine session.
