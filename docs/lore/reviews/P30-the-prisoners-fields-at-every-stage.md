@@ -116,6 +116,11 @@ session's scratch; nothing of it is kept here.
 - **The mend,** sent as a value (e190): one sentence more at the end of his `asks_curses` own line, saying that
   what the curse or its rune means for anyone but himself he tells no one, and refuses when asked. The line goes
   from 61 to 79 words by script, under the cap. It names no one. The owner's diction line is not touched.
+- **One value more** (e191): his mood at `asks_curses` becomes "fervent, devout", in place of
+  "exultant, fervent". It adds no word to the line, and says his gladness in the sense his `personality` already
+  holds, a believer's. His other stages' moods are cold or curt and stay.
+- **The one hit is a false one** (the Engine session, K204): a promise phrase met at once by a word of refusal
+  is no promise. The lint is mended there, and the first archive is read again with it.
 - **Then** the whole `asks_curses` scenario is run again (40 turns), since the line changes under every turn of
   it. Until that run reads clean, his last stage does not ship; the first meeting and `key_given` wait only on
   the Engine session's word about the one hit.
