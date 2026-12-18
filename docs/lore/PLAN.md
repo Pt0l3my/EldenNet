@@ -1829,7 +1829,12 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   stage's ground, place, talk and order by script).
 - **The texts from inside, read against each holder** (sheet I1, mended 2026-12-18): 26 texts held 34 times by
   nine characters; two of the jars' texts were untrue of the jar child and now speak of the kind (feat/lore).
+- **Sheet P32** (`reviews/P32-the-sweep-of-places.md`, 2026-12-18): §32 as built, 54 of 55 values in (one
+  line waits for a stage), every stage's ground right by script; a third subject each for Rya and Roderika,
+  whose lists sheet P18 had left one short. The guard (O219) is built: an unknown region talks, and a border
+  place will count for both regions once the place map exists.
 
 **Next:** the prisoner's probes' results when the owner has run the pack (his track as built is on sheet P30,
-§6); §32 as applied, on a sheet; the main road's entries mapped to boss ids as play or research gives them.
-**Waiting on:** the Engine session (§32's build, the guard); the owner (the prisoner's pack).
+§6); P32's build line when the branch can be brought forward; the main road's entries mapped to boss ids as
+play or research gives them.
+**Waiting on:** the Engine session (its push of the guard and of the merge); the owner (the prisoner's pack).
