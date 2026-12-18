@@ -2698,3 +2698,12 @@ Later (2026-12-18, the Engine session's answers, K194).
   used together: a flag for the presence in the new place, where research finds one (the rule for alpha above);
   and a guard in the engine, by which a character whose stage's ground is not where the Tarnished stands
   refuses talk until its stage catches up. The guard is something players see, so it is the owner's to decide.
+
+Later (2026-12-18, as built; the Engine session's K195).
+
+- **One row withdrawn.** The row that set `lord_of_castle`'s greets to "the three it inherits today" was wrong:
+  that stage has had greets of its own since P24 and inherits none. It stays as built.
+- **`"here"` as built** falls back, while the Tarnished's region is unknown, to the persona's home, and for one
+  with no home to the last region an earlier stage names. Until the game's place map exists that gives Melina's
+  `own_choice` the capital and her `forsaken` the mountaintops; only the news she has heard turns on it.
+- The seven new leads carry spoiler levels 1 (D's two, Gostoc's), 2 (Rya's) and 3 (Corhyn's three).
