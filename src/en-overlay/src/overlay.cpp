@@ -91,13 +91,14 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // The caps EldenNet uses (D138): notices for the banner and the badge, world-state as a provider, hotkeys for F11 and
   // the Mark with their bindings read again when the player changes them (D210), for the view panels and textures (its
   // atlas), pages for its space (D169), and for the conversation's surfaces their faces, the input with its holder's
-  // events, the display, the pad chord, the wait handle, what pressed a hotkey, Plain text and panels moved in place
-  // (D176, D180, D204, D212, D243, D268, D350); GraceUI's log for a few lines of its own (D323).
+  // events, the display, the pad chord, the wait handle, what pressed a hotkey, Plain text, panels moved in place, the
+  // box's pointer and its sheet's link to its settings' page (D176, D180, D204, D212, D243, D268, D350, D374, D375);
+  // GraceUI's log for a few lines of its own (D323).
   std::string caps = "notices world-state hotkeys hotkey-bindings log";
   if (options.view || options.surfaces) caps += " panels textures";
   if (options.space_views != 0) caps += " pages";
   if (options.surfaces) {
-    caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds";
+    caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page";
   }
   graceui::Mod mod;
   mod.id = kId;

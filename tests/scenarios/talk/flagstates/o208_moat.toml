@@ -1,0 +1,19 @@
+# A flag state of O208's probes alone (tests/o208/o208.toml): found from the talk scenarios' folder before the
+# fixture states (prompt_fixture's find_flag_state), and outside the eleven that the knowledge lint and goldens
+# walk. Invented test data, our own: catalogue aliases and their values, every one verified in the pilot's
+# catalogue; an alias not listed reads false. No flag id and no text of the game.
+# The capital reached, its king not yet fallen, and Boggart moved to its outer moat.
+schema = 1
+state = "o208_moat"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "altus", "leyndell"]
+
+[flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
+"boss.godrick" = true
+"boss.rennala" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"boggart.prawn_seller" = true
+"boggart.at_moat" = true

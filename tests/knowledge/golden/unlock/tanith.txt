@@ -154,9 +154,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith @ after_rykard
 = as @ fresh
 + self - - s2 text lord_told
-    You have told this Tarnished who truly rules the house, your lord Rykard: he scorned to contend with others for the
-    little grace the Erdtree deals out, and raised the house against it, heresy or no. One who keeps to the house's path
-    will one day be brought before him.
+    Your lord is Rykard, who truly rules the house: he scorned to contend with others for the little grace the Erdtree
+    deals out, and raised the house against it, heresy or no.
 + self - - s3 text at_the_body
     You are where your lord fell, with what is left of him, and you eat of it: you mean to take him into yourself.
     Nothing will move you from him.
@@ -171,9 +170,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith @ ashen
 = as @ fresh
 + self - - s2 text lord_told
-    You have told this Tarnished who truly rules the house, your lord Rykard: he scorned to contend with others for the
-    little grace the Erdtree deals out, and raised the house against it, heresy or no. One who keeps to the house's path
-    will one day be brought before him.
+    Your lord is Rykard, who truly rules the house: he scorned to contend with others for the little grace the Erdtree
+    deals out, and raised the house against it, heresy or no.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s2 text lore.places.gelmir.mountain#war

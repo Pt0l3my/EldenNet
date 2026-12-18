@@ -11,7 +11,7 @@
 id = "jerren"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's sheet on the six's tracks (tracks.md §29); P27 read the first meeting
+review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
 display_name_fallback = "Jerren"
 tags = { race = "human", faction = "redmanes" }  # O193
 register = "colloquial"
@@ -28,14 +28,14 @@ subjects = ["war, and the arts of battle",
             "the general of the Redmanes",
             "a soldier's long life"]
 stirs = ["talk of battle",
-         "a warrior come to the castle",
+         "a warrior come before him",
          "word of the general"]
 
 [public]
 summary = "An old swordsman of the Redmanes at their castle in the rot country, loud and plain-spoken, who speaks for the castle to whoever reaches it."
 appearance = "An old swordsman, weathered by long service."
 role = "an old swordsman of the Redmanes"
-what_they_are = "An old swordsman among the Redmanes of Redmane Castle, gruff and plain-spoken, who speaks for the castle to whoever reaches it."
+what_they_are = "An old swordsman, gruff and plain-spoken, long in the service of the Redmanes' general."
 
 [private]
 personality = "Hearty and plain-spoken. A veteran who says what he thinks, laughs hard and short, and respects anyone who can hold their own in a fight."
@@ -43,7 +43,7 @@ honesty = "truthful: a soldier's blunt word"
 claims = "Calls himself an old fighter past his use, and a witness."
 seeks = []
 ties = []
-allegiance = "Radahn, the general of the Redmanes"
+allegiance = "Radahn, the general of the Redmanes, for as long as the general lives"
 
 [voice]
 cadence = "Loud and plain, in a soldier's short bursts, with a hard laugh now and then."
@@ -107,10 +107,13 @@ greet  = ["Come for the festival, have you?", "Well met, warrior.", "Hah! Anothe
 [[stages]]
 id = "after_festival"
 when = "world('general_fallen')"         # the general fallen: the world's own stage
+road = "Your general has had his last battle and is dead. You sit in his castle, free of your duty to it, with a matter of long standing to take up."
 where = "at Redmane Castle"
 mood = "sombre, proud"
 journey_title = "After the festival"
 journey = "After the general fell he sat in the castle, the festival over."
+[stages.seed]                       # P28 §5: he can be met first after the general has fallen; kept by the later stages
+greet  = ["Well met, warrior.", "Hah! There's a fighter.", "Good to see you standing."]
 
 [[stages]]
 id = "at_the_body"

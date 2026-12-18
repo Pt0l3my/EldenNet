@@ -51,8 +51,10 @@ struct Session {
   Outputs feed(CoreInput in) {
     Outputs o = core.step(std::move(in), t);
     events.insert(events.end(), o.events.begin(), o.events.end());
+    heard_by = o.ui.chat.heard_by;
     return o;
   }
+  std::vector<std::string> heard_by;  // the chat box's names in hearing at the last step
   void world(int snapshots) {
     for (int i = 0; i < snapshots; ++i) {
       t += 250;
@@ -105,6 +107,7 @@ struct Session {
     return v;
   }
   std::optional<std::size_t> index_of(std::string_view id) const { return core.directory().find(id); }
+  std::string name_of(std::string_view id) const { return core.directory().persona(*index_of(id)).display_name_fallback; }
   // Who perceived the event, by profile id, as the store will keep it.
   std::map<std::string, proto::How> heard(const augur::Event& e) const {
     std::map<std::string, proto::How> m;
@@ -216,4 +219,27 @@ TEST_CASE("audiences: a card beside the talk is classified as its card and never
   const Resolved r = s.core.identity().resolve_now(npc(0x700, 43110100, {3, 0, 0}), {}, "");
   REQUIRE(std::holds_alternative<Target::Card>(r.target.v));
   CHECK(s.core.identity().cards().cards[std::get<Target::Card>(r.target.v).index].id == "godrick_soldier");
+}
+
+TEST_CASE("audiences: the chat box names who hears the Tarnished, the partner first, then in the order they came") {
+  Session s;
+  REQUIRE(s.core.load_content(s.content, Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  REQUIRE(s.core.state().phase == Phase::InWorld);
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  const std::string keeper = s.name_of("lantern_keeper");
+  const std::string kale = s.name_of("kale");
+  const std::string third = s.name_of("roderika");
+  CHECK(s.heard_by == std::vector<std::string>{keeper, kale});  // the pilot 12 m off overhears
+  // A third comes within hearing, nearer than the pilot: named last, as the order never follows distance.
+  s.extra.push_back(npc(0x700, 81402, {5, 0, 0}));
+  s.world(4);
+  CHECK(s.heard_by == std::vector<std::string>{keeper, kale, third});
+  // The pilot walks out of hearing: the others keep their order.
+  s.kale_at = {30, 0, 0};
+  s.world(4);
+  CHECK(s.heard_by == std::vector<std::string>{keeper, third});
 }

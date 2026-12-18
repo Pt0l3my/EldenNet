@@ -8,7 +8,8 @@
 # fields leave out on purpose (Lore's note): every deed, what he wants, a body elsewhere, why the capital feared
 # him, and his name's meaning and the name itself, which he does not give at the Hold. No title (O196). Every value
 # is Lore's, verbatim, but the engine's: the review fields, his news, the standard gist, the tie from inside and
-# his third subject, shortened to its cap.
+# his third subject, shortened to its cap; and the owner's: his diction after the semicolon (2026-12-13), since the
+# models brought the curse's own imagery from their training in his first probes (WHY§1302, WHY§1303).
 id = "dung_eater"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -47,7 +48,7 @@ allegiance = "none: no lord and no house"
 
 [voice]
 cadence = "Slow and low, in short, flat statements, each one final."
-diction = "Grave, old-fashioned words; he speaks of the curse as others speak of a blessing."
+diction = "Grave, old-fashioned words; he speaks of the curse only as a blessing and a mark of worth, never of how it passes or whom it reaches."
 deflection = "Dismisses the asker as unworthy of an answer; a word of his own quoted back at him he does not explain."
 openers = []
 tics = []

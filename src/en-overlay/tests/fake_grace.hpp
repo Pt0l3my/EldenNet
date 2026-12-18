@@ -1,7 +1,8 @@
 #pragma once
-// A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.19's table, as graceui.h declares it at
-// GraceUI 6f77718 (0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
-// capture's bytes, D373, and 0.2.139's 1.19, a holder's pointer, D374, left empty: EldenNet calls neither yet), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
+// A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.20's table, as graceui.h declares it at
+// GraceUI a74e672 (0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
+// capture's bytes, D373, left empty: EldenNet calls none yet; 0.2.139's 1.19, a holder's pointer, D374, behind its cap
+// "pointer"; 0.2.140's 1.20, open_page, D375, behind its cap "open-page"), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
 // space has no file command, nor 1.8's on_present, D259, which EldenNet does not opt in to: set_on_present is counted
 // and refused; 1.10's pad_keyboard, D276, 1.11's set_hotkey_enabled, D280, and 0.2.83's 1.12, a map's tiles, D298,
@@ -119,6 +120,20 @@ struct Grace {
   bool holding = false;
   std::uint64_t holder_panel = 0;
   std::uint32_t holder_kind = 0;     // GRACEUI_HOLDER_PANEL or _MODAL, while holding
+  // ABI 1.19 (D374): what the holder takes now (request_input's wants, then set_input_wants'), where its pointer
+  // started (GRACEUI_INPUT_POINTER_AT), how often its wants changed, and the pointer's shape (each holder starts with
+  // the arrow).
+  std::uint32_t holder_wants = 0;
+  std::optional<std::pair<float, float>> pointer_at;
+  std::uint32_t wants_changes = 0;
+  std::uint32_t pointer_shape = GRACEUI_POINTER_ARROW;
+  // ABI 1.20 (D375): open_page's calls, the pages it opened GraceUI's menu on, the pages of the mod's it knows in game
+  // (any other refused), and its answer: granted (the menu open on the page, a holder of the mod's ended with
+  // GRACEUI_CLOSED_OPEN_PAGE), or refused naming `holder_name`, or not now for `not_now_why`, as `open_page_answer`.
+  std::uint32_t open_page_calls = 0;
+  std::vector<std::string> menu_pages;
+  std::vector<std::string> game_pages = {"settings.interface", "settings.developer"};
+  std::uint32_t open_page_answer = GRACEUI_INPUT_GRANTED;
   std::uint32_t generation = 0;      // holders granted so far: the holder's, while it holds
   bool holder_events = false;        // it asked for its events (GRACEUI_INPUT_EVENTS)
   std::uint32_t grants = 0;          // requests granted (the same holder granted again counted again)
@@ -188,6 +203,12 @@ struct Grace {
   void key(std::uint32_t vk, bool down, bool repeat = false);
   void type(const std::string& utf8);
   void pad(std::uint32_t button, bool down);
+  // The holder's pointer (ABI 1.19), only while it takes the mouse: a move to (x, y) in its panel's pixels, the left
+  // button pressed or released there, the wheel's notches away from the player.
+  void pointer(float x, float y);
+  void button(float x, float y, bool down, std::uint32_t which = GRACEUI_BUTTON_LEFT);
+  void click(float x, float y) { button(x, y, true); button(x, y, false); }
+  void wheel(float x, float y, float notches);
   void end_input(std::uint32_t why);
   // The player rebinds a hotkey on GraceUI's Hotkeys page (D210): its key, and the change's event.
   void rebind(const std::string& action, std::uint32_t key);

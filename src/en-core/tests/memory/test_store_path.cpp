@@ -128,8 +128,10 @@ struct Session {
       place.region = proto::RegionKey::from(region).value();
       w.place = place;
     }
+    w.clock = clock;
     return w;
   }
+  std::optional<proto::Clock> clock;  // the game's, in every snapshot
   void world(int snapshots) {
     for (int i = 0; i < snapshots; ++i) {
       t += 250;
@@ -276,6 +278,41 @@ TEST_CASE("store path: a turn's keys reach its reply's NpcSaid through the core 
   REQUIRE(d.has_value());
   // The knowledge model's keys for the turn's situation: here the region the two stand in. The speaker is no key.
   CHECK(one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'") == "[\"region:limgrave\"]");
+}
+
+TEST_CASE("store path: the next session's chat box opens on the file's lines, above its own (proposal 0012 §3.3)") {
+  using Who = proto::HistoryLine::Who;
+  TempDir dir;
+  {
+    Session s(dir.path() / "saves");
+    s.clock = proto::Clock{6, 5};
+    s.boot();
+    s.world(30);
+    REQUIRE(s.core.state().gate_open);
+    s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+    const std::vector<proto::HistoryLine>& now = s.last.ui.chat.history;
+    REQUIRE(now.size() == 2);
+    CHECK_FALSE(now[0].earlier);
+    s.leave();
+  }
+  Session s(dir.path() / "saves", 700000);
+  s.boot();
+  s.world(30);
+  REQUIRE(s.core.state().gate_open);
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  const std::vector<proto::HistoryLine>& h = s.last.ui.chat.history;
+  REQUIRE(h.size() == 2);
+  CHECK(h[0].who == Who::Tarnished);
+  CHECK(h[0].text == "Is the lamp yours?");
+  CHECK(h[0].to == std::optional<Who>{Who::Npc});
+  CHECK(h[0].listener == "Lantern-Keeper");
+  CHECK(h[0].time == std::optional<proto::Clock>{proto::Clock{6, 5}});
+  CHECK(h[0].earlier);
+  CHECK(h[1].who == Who::Npc);
+  CHECK(h[1].speaker == "Lantern-Keeper");
+  CHECK(h[1].text == "Hm. It keeps me as I keep it.");
+  CHECK(h[1].to == std::optional<Who>{Who::Tarnished});
+  CHECK(h[1].earlier);
 }
 
 TEST_CASE("store path: a knowledge line the talk touches is chosen from the Tarnished's line, and recorded as shown") {
@@ -434,7 +471,9 @@ TEST_CASE("store path: a reply's NpcSaid carries its turn's keys (O202; MEM §2.
   REQUIRE(keeper.has_value());
   const augur::ActorRef partner{augur::ActorRef::Kind::Persona, proto::ChrHandle{}, static_cast<std::uint32_t>(*keeper),
                                 0};
-  const auto said = [&](std::vector<std::string> keys, proto::ReplyId reply) {
+  std::string tod;  // the last Append's
+  const auto said = [&](std::vector<std::string> keys, proto::ReplyId reply,
+                        std::optional<proto::Clock> clock = std::nullopt) {
     Commit c;
     c.kind = Commit::Kind::NpcSaid;
     c.conv = 1;
@@ -455,10 +494,13 @@ TEST_CASE("store path: a reply's NpcSaid carries its turn's keys (O202; MEM §2.
     ev.object = augur::ActorRef::player();
     ev.t_play_ms = 611000;
     out.clear();
-    p.commit(c, &ev, cast, nullptr, 611000);
+    p.commit(c, &ev, cast, nullptr, 611000, clock);
     p.pump(300, out);
     for (const proto::DbRequest& r : out) {
-      if (const auto* a = std::get_if<db::Append>(&r.op)) return json::parse(a->event.payload);
+      if (const auto* a = std::get_if<db::Append>(&r.op)) {
+        tod = a->event.tod;
+        return json::parse(a->event.payload);
+      }
     }
     return json();
   };
@@ -468,6 +510,52 @@ TEST_CASE("store path: a reply's NpcSaid carries its turn's keys (O202; MEM §2.
   const json without = said({}, 2);
   REQUIRE(without.is_object());
   CHECK_FALSE(without.contains("keys"));
+  CHECK(tod.empty());  // no clock read: no tod
+  // Proposal 0012 §3.2: the line's game time, as the chat box's history shows it.
+  (void)said({}, 3, proto::Clock{6, 5});
+  CHECK(tod == "06:05");
+}
+
+TEST_CASE("store path: the open's lines reach the core once the timeline is settled, never with a choice waiting") {
+  // Proposal 0012 §3.3: the chat box's history from the file.
+  db::Opened o;
+  proto::StoredEvent line;
+  line.kind = "PlayerSaid";
+  line.text = "Is the lamp yours?";
+  o.recent_lines = {line};
+  {
+    StorePath p;
+    p.attach(kAccount);
+    p.open(the_key(), 600000, 1, 0);
+    std::vector<proto::DbRequest> out;
+    p.pump(0, out);
+    const StorePath::Effect e = p.on_result(proto::DbResult{out[0].seq, o});
+    REQUIRE(e.recent_lines.has_value());
+    REQUIRE(e.recent_lines->size() == 1);
+    CHECK((*e.recent_lines)[0].text == std::optional<std::string>{"Is the lamp yours?"});
+  }
+  {
+    StorePath p;
+    p.attach(kAccount);
+    p.open(the_key(), 600000, 1, 0);
+    std::vector<proto::DbRequest> out;
+    p.pump(0, out);
+    db::Opened asks = o;
+    asks.rollback.kind = db::Rollback::Kind::Choice;
+    const StorePath::Effect e = p.on_result(proto::DbResult{out[0].seq, asks});
+    CHECK(p.mode() == StorePath::Mode::Choice);
+    CHECK_FALSE(e.recent_lines.has_value());
+  }
+}
+
+TEST_CASE("store path: a line's tod is HH:MM on the game's clock, and only that reads back") {
+  CHECK(tod_text(proto::Clock{0, 0}) == "00:00");
+  CHECK(tod_text(proto::Clock{23, 59}) == "23:59");
+  CHECK(tod_clock("06:05") == std::optional<proto::Clock>{proto::Clock{6, 5}});
+  CHECK(tod_clock("23:59") == std::optional<proto::Clock>{proto::Clock{23, 59}});
+  for (const char* bad : {"", "6:05", "24:00", "12:60", "12-30", "ab:cd", "12:300"}) {
+    CHECK_FALSE(tod_clock(bad).has_value());
+  }
 }
 
 TEST_CASE("store path: a lock at open is retried three times, then the world goes on with memory off and a toast") {

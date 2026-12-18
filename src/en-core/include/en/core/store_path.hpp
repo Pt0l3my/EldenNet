@@ -59,6 +59,10 @@ inline constexpr std::string_view kMemoryBehind = "Memory is behind; recent even
 inline constexpr std::string_view kNoAccount = "Memory is off for this session: no Elden Ring save folder was found.";
 // "Memory is off for this session: " and the cause's words.
 [[nodiscard]] std::string memory_off_text(proto::db::Fault cause);
+// The events' `tod`, the game's clock when a line was committed (proposal 0012 §3.2): "HH:MM", 24-hour; anything
+// else reads as none.
+[[nodiscard]] std::string tod_text(proto::Clock c);
+[[nodiscard]] std::optional<proto::Clock> tod_clock(std::string_view tod);
 
 class StorePath {
  public:
@@ -121,6 +125,8 @@ class StorePath {
     bool ready = false;
     std::vector<StoreNotice> notices;
     std::optional<proto::db::JobInputResult> job_input;  // the memory job's evidence (MEM §3.3)
+    // The open answered with the timeline settled: the chat box's history from the file (proposal 0012 §3.3).
+    std::optional<std::vector<proto::StoredEvent>> recent_lines;
     std::optional<proto::db::LivedInputResult> lived_input;  // the lived job's (MEM §13.3)
     std::string lived_persona;
   };
@@ -133,7 +139,9 @@ class StorePath {
   void write(const std::vector<augur::Event>& events, const Directory& cast, const KnowledgeView* known, Mono now);
   // One commit of the conversation, in order, with the event the core made of it (its audience resolved; none for a
   // start or a page) and the play time of the step: a conversation's row, a line, a later page, an end.
-  void commit(const Commit& c, const augur::Event* ev, const Directory& cast, const KnowledgeView* known, proto::Pt pt);
+  // A line's `tod` is the game's clock at its step, when the snapshot read one.
+  void commit(const Commit& c, const augur::Event* ev, const Directory& cast, const KnowledgeView* known, proto::Pt pt,
+              std::optional<proto::Clock> tod = std::nullopt);
   // Moves what is due into `out`: everything when speech waits or 250 ms have passed since the last flush.
   void pump(Mono now, std::vector<proto::DbRequest>& out);
 

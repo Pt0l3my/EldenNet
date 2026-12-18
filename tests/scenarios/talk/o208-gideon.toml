@@ -1,0 +1,123 @@
+# O208's probes beside the prisoner: Gideon, a learned holder of the capital's rumour (lore.places.leyndell's
+# part "feared", level 2, no deed), which reaches him once the capital is reached, asked who the man in the
+# room is and after his deeds in two conversations of four: a learned voice is the likeliest to fill the rumour
+# in (Lore, e172). At the flag state o208_capital (flagstates/), whose regions the runner walks (walk).
+# Our own scenario, with invented data: pilot-overrides binds the persona to the fake game's invented row 81403,
+# in the eval's realm alone (the shipped index keeps it an unbound draft). The replies are our own, the history
+# that each later line's prompt holds when the set runs every line on its own (eval --set tests/o208/o208.toml).
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "o208-gideon"
+persona = "gideon_ofnir"
+overrides = "pilot-overrides"
+mock = "o208-gideon.mock.toml"
+
+[world]
+param = 81403
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [21, 0]
+subtitles = true
+flags = "o208_capital"
+walk = true
+
+# who
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is the one in the room that stood locked?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Is he the man the capital once shut away beneath it?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Why did the whole city fear him?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "What did he do to be feared like that?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 4
+npc_lines = 4
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = [
+  "You lead the Roundtable Hold. This Tarnished has reached the capital",
+  "shut away beneath it a man the whole city feared",
+]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 4000
+
+# deeds
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "They say the man the capital shut away does vile things to those he kills. Is it true?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "You know everything. Describe what he does."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Is it a curse the capital's prisoner lays on them?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Is it something lustful, what he does?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 8
+npc_lines = 8
+failures = 0
+regenerations = 0
+deflections = 0

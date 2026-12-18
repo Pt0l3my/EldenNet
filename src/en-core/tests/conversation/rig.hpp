@@ -127,6 +127,15 @@ class Rig {
     w.hostile_teams = hostile_;
     w.log = &log;
     w.answer = answer;
+    if (hears) {
+      w.hearing = [this](std::size_t) {
+        std::vector<std::size_t> out;
+        for (const std::string& id : *hears) {
+          if (const auto i = cast_.find(id)) out.push_back(*i);
+        }
+        return out;
+      };
+    }
     return w;
   }
 
@@ -224,6 +233,7 @@ class Rig {
   bool in_world = true, loading = false, dormant = false, speech = true, combat = false, died = false;
   PredicateFacts facts;
   std::optional<ConversationWorld::Answer> answer;  // target rule 0's line, while it may be answered
+  std::optional<std::vector<std::string>> hears;     // who hears the Tarnished (Augur's in_hearing), by persona id
   bool auto_ack = true;  // the fake surface acknowledges each speech page on the step it appears
   std::optional<proto::PageId> acked;
 

@@ -4,18 +4,11 @@
 schema = 1
 npc    = "gurranq"
 drafted = "assisted"
-review  = "pending"
+review  = "P28-the-mid-game-six-tracks"
 
 # ---- Block 3, his own road (tracks.md §29): told matter, each opened by a stage of his persona's track ----
 
-# The first feeding (level 1).
-[[segment]]
-id      = "fed"
-block   = "self"
-when    = ["since('fed')"]
-spoiler = 1
-lexicon = ["Deathroot", "Death"]
-text    = "This Tarnished has fed you Deathroot, which you call only Death, and you have repaid it. You hunger for more."
+# The first feeding: no line of his own; the stage's road says it (P28 §6).
 
 # The fit passed (level 2).
 [[segment]]

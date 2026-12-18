@@ -85,6 +85,7 @@
       "name": "Settings",
       "icon": "gear",
       "pages": [
+        "settings.interface",
         "settings.developer"
       ],
       "foot": true
@@ -503,6 +504,51 @@
               "kind": "shortcuts",
               "keys": [
                 "debug.log_level"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "settings.interface",
+      "category": "settings",
+      "name": "Interface",
+      "description": "How EldenNet's chat box looks in game: its size, its text and its ground.",
+      "help": {
+        "purpose": "Set how the chat box looks in game: how wide it is, how many rows of the conversation it shows, the size of its text, how dark its ground is, and whether each line shows its time.",
+        "steps": [
+          "Choose how wide the chat box is, as a share of the screen, and how many rows of the conversation it shows.",
+          "Choose the size of its text and how dark its ground is; turn Times off to leave the time out of each line.",
+          "Each change takes effect at once, also while the box is open.",
+          "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six rows."
+        ]
+      },
+      "related": [
+        "characters.named"
+      ],
+      "increment": "0.2",
+      "actions": [
+        {
+          "id": "reset",
+          "label": "Reset place and size",
+          "command": "chat.reset",
+          "tone": "secondary"
+        }
+      ],
+      "sections": [
+        {
+          "id": "chat",
+          "title": "Chat box",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "chat.width",
+                "chat.rows",
+                "chat.text_size",
+                "chat.opacity",
+                "chat.times"
               ]
             }
           ]
@@ -2239,7 +2285,8 @@
     "ai.pause",
     "recording.set",
     "memory.forget_npc",
-    "memory.forget_journey"
+    "memory.forget_journey",
+    "chat.reset"
   ],
   "slow_commands": [
     "profile.draft"

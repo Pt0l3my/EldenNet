@@ -61,7 +61,8 @@ enabled = true
 [[persona]]
 id = "roderika"
 file = "personas/roderika.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for O208's probes (tests/o208/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81402, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
@@ -169,7 +170,8 @@ enabled = true
 [[persona]]
 id = "boggart"
 file = "personas/boggart.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.c's sixth batch gives him a knowledge file)
+# Bound to an invented row for O208's probes (tests/o208/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81401, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
@@ -205,13 +207,15 @@ enabled = true
 [[persona]]
 id = "gideon_ofnir"
 file = "personas/gideon_ofnir.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for O208's probes (tests/o208/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81403, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "corhyn"
 file = "personas/corhyn.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for O208's probes (tests/o208/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81404, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
@@ -253,7 +257,8 @@ enabled = true
 [[persona]]
 id = "dung_eater"
 file = "personas/dung_eater.toml"
-npc_params = []                           # an unbound draft (his first meeting, Lore's e167, gives him a knowledge file)
+# Bound to an invented row for O208's probes (tests/o208/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81400, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]

@@ -277,7 +277,7 @@ void Core::own_said(const OwnSaid& s, Outputs& out) {
   c.scope = s.key;
   c.at = at;
   const proto::Pt pt = pl != nullptr ? static_cast<proto::Pt>(pl->play_time_ms) : 0;
-  store_.commit(c, &ev, directory_, content_loaded_ ? &known_ : nullptr, pt);
+  store_.commit(c, &ev, directory_, content_loaded_ ? &known_ : nullptr, pt, last_ ? last_->clock : std::nullopt);
   speak_seen_[p.id].spoke[s.key] = pt;
   augur::EventBatch batch;
   batch.push_back(std::move(ev));

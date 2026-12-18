@@ -4,7 +4,7 @@
 schema = 1
 npc    = "tanith"
 drafted = "assisted"
-review  = "pending"
+review  = "P28-the-mid-game-six-tracks"
 
 # ---- Block 3, her own road (tracks.md §29): told matter, each opened by a stage of her persona's track ----
 
@@ -16,14 +16,22 @@ when    = ["since('joined') && flag('tanith.first_letter') && !since('lord_falle
 spoiler = 2
 text    = "You set the house's champions to hunt their own kind, other Tarnished, each named in a letter, and you reward the work yourself."
 
-# Her lord named (level 2).
+# Her lord (level 2): who he is, which is state, from `lord_told` on (P28 §7).
 [[segment]]
 id      = "lord_told"
 block   = "self"
 when    = ["since('lord_told')"]
 spoiler = 2
 lexicon = ["Rykard", "Erdtree"]
-text    = "You have told this Tarnished who truly rules the house, your lord Rykard: he scorned to contend with others for the little grace the Erdtree deals out, and raised the house against it, heresy or no. One who keeps to the house's path will one day be brought before him."
+text    = "Your lord is Rykard, who truly rules the house: he scorned to contend with others for the little grace the Erdtree deals out, and raised the house against it, heresy or no."
+
+# What she has told of him (level 2): while it holds, at `lord_told` and `audience_offered` alone (P28 §7).
+[[segment]]
+id      = "lord_said"
+block   = "self"
+when    = ["during('lord_told') || during('audience_offered')"]
+spoiler = 2
+text    = "You have told this Tarnished so, and that one who keeps to the house's path will one day be brought before him."
 
 # With her lord (level 3).
 [[segment]]

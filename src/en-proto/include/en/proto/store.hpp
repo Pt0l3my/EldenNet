@@ -404,6 +404,9 @@ struct Opened {
   std::optional<FirstFrame> first_frame;    // the current journey's, as kept (PutFirstFrame)
   std::vector<ForgotRow> forgotten;         // the current journey's, the latest per persona, in persona order
   std::vector<std::string> reached;         // the current journey's regions stood in, sorted (PutReached)
+  // The chat box's history (proposal 0012 §3.3): the current journey's newest 200 conversation lines, oldest first,
+  // without audiences; once the timeline is settled (none while a Choice waits).
+  std::vector<StoredEvent> recent_lines;
   std::vector<RowId> closed_conversations;  // closed by crash recovery (MEM §3.8)
   std::vector<MemoryJob> open_jobs;         // queued, running (now queued again), deferred or parked
 };

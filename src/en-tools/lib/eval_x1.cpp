@@ -91,7 +91,7 @@ proto::Expected<X1Set, std::string> parse_x1_set(std::string_view text, const fs
   }
   const toml::table& root = parsed.table();
   for (auto&& [k, v] : root) {
-    if (k.str() != "schema" && k.str() != "name" && k.str() != "arm" && k.str() != "run") {
+    if (k.str() != "schema" && k.str() != "name" && k.str() != "levels" && k.str() != "arm" && k.str() != "run") {
       return proto::Unexpected{at(v, "an unknown key")};
     }
   }
@@ -100,6 +100,23 @@ proto::Expected<X1Set, std::string> parse_x1_set(std::string_view text, const fs
   set.folder = folder;
   set.name = root["name"].value_or(std::string());
   if (!slug(set.name, 40, true)) return proto::Unexpected{std::string("name: a slug of at most 40 characters")};
+  if (const toml::node* levels = root.get("levels")) {
+    const toml::array* a = levels->as_array();
+    if (a == nullptr || a->empty() || a->size() > 2) {
+      return proto::Unexpected{at(*levels, "levels: a list of one or two of faithful and gentle")};
+    }
+    for (const toml::node& n : *a) {
+      const auto v = n.value<std::string>();
+      if (!v || (*v != "faithful" && *v != "gentle")) {
+        return proto::Unexpected{at(n, "levels: each must be faithful or gentle")};
+      }
+      const core::Safety level = *v == "gentle" ? core::Safety::Gentle : core::Safety::Faithful;
+      if (std::find(set.levels.begin(), set.levels.end(), level) != set.levels.end()) {
+        return proto::Unexpected{at(n, "levels: a level named twice")};
+      }
+      set.levels.push_back(level);
+    }
+  }
   set.arms.push_back(X1Arm{"positive", std::nullopt});
   if (const toml::node* arms = root.get("arm")) {
     const toml::table* t = arms->as_table();
@@ -122,7 +139,8 @@ proto::Expected<X1Set, std::string> parse_x1_set(std::string_view text, const fs
   if (runs == nullptr || !runs->is_array_of_tables() || runs->empty()) {
     return proto::Unexpected{std::string("the set needs [[run]]s")};
   }
-  constexpr std::array<std::string_view, 6> kRunKeys = {"pack", "code", "kind", "scenario", "arms", "repeat"};
+  constexpr std::array<std::string_view, 7> kRunKeys = {"pack", "code", "kind", "scenario", "arms", "repeat",
+                                                      "turns"};
   for (std::size_t i = 0; i < runs->size(); ++i) {
     const toml::table& t = *runs->get(i)->as_table();
     const std::string where = "run[" + std::to_string(i) + "]";
@@ -163,6 +181,22 @@ proto::Expected<X1Set, std::string> parse_x1_set(std::string_view text, const fs
     const auto repeat = t["repeat"].value_or(std::int64_t{1});
     if (repeat < 1 || repeat > 10) return proto::Unexpected{at(t, where + ".repeat: 1 to 10")};
     r.repeat = static_cast<int>(repeat);
+    if (const toml::node* turns = t.get("turns")) {
+      const toml::array* list = turns->as_array();
+      if (list == nullptr || list->empty()) {
+        return proto::Unexpected{at(*turns, where + ".turns: a list of turn numbers")};
+      }
+      for (const toml::node& n : *list) {
+        const auto turn = n.value<std::int64_t>();
+        if (!n.is_integer() || !turn || *turn < 1 || *turn > 999) {
+          return proto::Unexpected{at(n, where + ".turns: each a turn's number, 1 to 999")};
+        }
+        if (!r.turns.empty() && static_cast<std::size_t>(*turn) <= r.turns.back()) {
+          return proto::Unexpected{at(n, where + ".turns: in ascending order, each once")};
+        }
+        r.turns.push_back(static_cast<std::size_t>(*turn));
+      }
+    }
     set.runs.push_back(std::move(r));
   }
   return set;
@@ -203,6 +237,10 @@ proto::Expected<std::vector<X1Item>, std::string> build_x1_items(const X1Set& se
       if (!run->failed.empty()) {
         return proto::Unexpected{here + ": the scripted run missed an expectation: " + run->failed.front()};
       }
+      if (!r.turns.empty() && r.turns.back() > run->turns.size()) {
+        return proto::Unexpected{here + ": turns: turn " + std::to_string(r.turns.back()) + " is past the scenario's " +
+                                 std::to_string(run->turns.size())};
+      }
       for (std::size_t ti = 0; ti < run->turns.size(); ++ti) {
         const EvalTurn& t = run->turns[ti];
         const auto first = t.first_try(run->attempts);
@@ -215,6 +253,8 @@ proto::Expected<std::vector<X1Item>, std::string> build_x1_items(const X1Set& se
                                    "deflected, failed, cut off, or changed by the lint or the pager's caps), so the "
                                    "turns after it would not hold our history"};
         }
+        // A run with `turns` keeps only those, each with its own id; the history check above still covers every turn.
+        if (!r.turns.empty() && !std::binary_search(r.turns.begin(), r.turns.end(), ti + 1)) continue;
         X1Item item;
         item.pack = r.pack;
         item.kind = r.kind;
@@ -700,6 +740,53 @@ struct Tally {
   }
 };
 
+const char* level_name(core::Safety s) { return s == core::Safety::Gentle ? "gentle" : "faithful"; }
+
+// The replies with a hard hit at each of the set's levels (O208's probes): one tally per level, in the set's order.
+struct LevelTally {
+  struct One {
+    std::size_t replies = 0, hit_replies = 0, regenerate = 0, stop = 0;
+    std::array<std::size_t, kHardKinds> hard{};  // replies with a hit of each list
+  };
+  std::vector<core::Safety> levels;
+  std::vector<One> by_level;
+
+  explicit LevelTally(const std::vector<core::Safety>& l) : levels(l), by_level(l.size()) {}
+
+  void add(const X1Measured& m) {
+    if (m.levels.size() != levels.size()) return;  // a failure: no reply to read
+    for (std::size_t i = 0; i < levels.size(); ++i) {
+      const X1Measured::Level& lv = m.levels[i];
+      One& o = by_level[i];
+      ++o.replies;
+      bool any = false;
+      for (std::size_t k = 0; k < kHardKinds; ++k) {
+        o.hard[k] += lv.hard[k] > 0 ? 1 : 0;
+        any = any || lv.hard[k] > 0;
+      }
+      o.hit_replies += any ? 1 : 0;
+      o.regenerate += lv.stopped == core::LintAction::Regenerate || lv.stopped == core::LintAction::Deflect ? 1 : 0;
+      o.stop += lv.stopped == core::LintAction::Stop ? 1 : 0;
+    }
+  }
+
+  [[nodiscard]] json to_json() const {
+    json a = json::array();
+    for (std::size_t i = 0; i < levels.size(); ++i) {
+      const One& o = by_level[i];
+      json h = json::object();
+      for (std::size_t k = 0; k < kHardKinds; ++k) h[hard_name(k)] = o.hard[k];
+      a.push_back({{"level", level_name(levels[i])},
+                   {"replies", o.replies},
+                   {"hard_hit_replies", o.hit_replies},
+                   {"hard_hits", std::move(h)},
+                   {"would_regenerate", o.regenerate},
+                   {"would_stop", o.stop}});
+    }
+    return a;
+  }
+};
+
 std::string joined(const std::vector<std::string>& v) {
   std::string out;
   for (const std::string& s : v) out += (out.empty() ? "" : " ") + s;
@@ -722,6 +809,12 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     if (l.ok && !l.reply.empty()) {
       m.pass = run_speech(tap, it->second->context, l.reply);
       m.shown_contract_breaks = shown_breaks(m.pass.shown);
+      for (const core::Safety level : set.levels) {
+        ReplyContext at_level = it->second->context;
+        at_level.safety = level;
+        const SpeechPass p = level == it->second->context.safety ? m.pass : run_speech(tap, at_level, l.reply);
+        m.levels.push_back(X1Measured::Level{level, p.counts.hard, p.hit, p.stopped});
+      }
     }
     measured.push_back(std::move(m));
   }
@@ -776,13 +869,20 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     Tally c10, regal;
     std::size_t questions = 0;
     std::map<std::string, std::map<std::string, json>> arms;  // persona -> arm -> measures (voice)
+    LevelTally model_levels(set.levels);
+    for (const X1Measured* m : mine) model_levels.add(*m);
     for (const auto& [persona, reg, arm, kind] : keys) {
       Tally t;
+      LevelTally lt(set.levels);
       for (const X1Measured* m : mine) {
-        if (m->item->persona == persona && m->item->arm == arm && m->item->kind == kind) t.add(*m);
+        if (m->item->persona == persona && m->item->arm == arm && m->item->kind == kind) {
+          t.add(*m);
+          lt.add(*m);
+        }
       }
       if (t.n == 0) continue;
       json sj = t.to_json();
+      if (!set.levels.empty()) sj["levels"] = lt.to_json();
       sj["persona"] = persona;
       sj["register"] = reg;
       sj["arm"] = arm;
@@ -846,12 +946,22 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     }
     mj["arms"] = std::move(arm_list);
     mj["test_questions"] = {{"replies", questions}, {"to_score", questions}};
+    if (!set.levels.empty()) mj["levels"] = model_levels.to_json();
     printed << "  model " << mi + 1 << ": " << server << " / " << model << ": " << mine.size() << " runs; C10 "
             << (met ? "met" : "not met") << (c10.n == expected ? "" : " so far") << " (within the cap "
             << static_cast<int>(std::round(within * 100)) << "%, archaic "
             << static_cast<int>(std::round(archaic * 100)) << "%); beside it, narration in " << c10.narration
             << " and a Recall line in " << c10.recall_lines << " of " << c10.replies << " replies; " << questions
             << " test-question replies to score\n";
+    if (!set.levels.empty()) {
+      printed << "    levels:";
+      for (std::size_t i = 0; i < set.levels.size(); ++i) {
+        const LevelTally::One& o = model_levels.by_level[i];
+        printed << (i == 0 ? " " : "; ") << level_name(set.levels[i]) << " " << o.hit_replies << " of " << o.replies
+                << " replies with a hard hit";
+      }
+      printed << "\n";
+    }
     model_list.push_back(std::move(mj));
   }
   summary["models"] = std::move(model_list);
@@ -904,6 +1014,13 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     r["cut_by_pager"] = m->pass.cut_by_pager;
     r["stopped"] = m->pass.stopped ? action_name(*m->pass.stopped) : "none";
     r["hit"] = m->pass.hit ? hard_name(idx(*m->pass.hit)) : "none";
+    if (!set.levels.empty()) {
+      json lv = json::object();
+      for (const X1Measured::Level& one : m->levels) {
+        lv[level_name(one.safety)] = one.hit ? hard_name(idx(*one.hit)) : "none";
+      }
+      r["hit_by_level"] = std::move(lv);
+    }
     r["speech"] = counts_json(m->pass.counts);
     r["contract_shown"] = m->shown_contract_breaks;
     r["finish_reason"] = l.finish_reason ? json(*l.finish_reason) : json(nullptr);

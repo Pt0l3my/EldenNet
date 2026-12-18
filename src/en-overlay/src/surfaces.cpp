@@ -14,10 +14,17 @@ constexpr std::uint32_t kVkEscape = 0x1B;
 constexpr std::uint32_t kVkSpace = 0x20;
 constexpr std::uint32_t kPadA = 0x1000;  // XINPUT_GAMEPAD_A: send
 constexpr std::uint32_t kPadB = 0x2000;  // XINPUT_GAMEPAD_B: cancel, as Esc (GraceUI §31 item 3)
+// The history's keys and buttons (proposal 0012 §3.4).
+constexpr std::uint32_t kVkPrior = 0x21;
+constexpr std::uint32_t kVkNext = 0x22;
+constexpr std::uint32_t kVkEnd = 0x23;
+constexpr std::uint32_t kPadUp = 0x0001;     // XINPUT_GAMEPAD_DPAD_UP: a row
+constexpr std::uint32_t kPadDown = 0x0002;   // XINPUT_GAMEPAD_DPAD_DOWN
+constexpr std::uint32_t kPadLb = 0x0100;     // XINPUT_GAMEPAD_LEFT_SHOULDER: a page
+constexpr std::uint32_t kPadRb = 0x0200;     // XINPUT_GAMEPAD_RIGHT_SHOULDER
 constexpr char32_t kEllipsis = U'…';
 constexpr char32_t kDash = U'—';
 constexpr std::size_t kDoneKept = 64;
-constexpr std::size_t kHistoryShown = 6;  // the history strip's newest lines, before the room left cuts them
 
 std::uint32_t tone_of(proto::ToastLevel l) noexcept {
   switch (l) {
@@ -85,17 +92,133 @@ GraceUiPanelDesc page_panel(const Display& d) noexcept {
   return p;
 }
 
-GraceUiPanelDesc box_panel(const Display& d) noexcept {
+BoxStyle clamped(BoxStyle s) noexcept {
+  s.width_pct = std::clamp(s.width_pct, kBoxWidthPct.lo, kBoxWidthPct.hi);
+  s.rows = std::clamp(s.rows, kBoxRowsRange.lo, kBoxRowsRange.hi);
+  s.opacity_pct = std::clamp(s.opacity_pct, kBoxOpacityPct.lo, kBoxOpacityPct.hi);
+  if (s.text != TextSize::Small && s.text != TextSize::Large) s.text = TextSize::Medium;
+  s.x = std::isfinite(s.x) ? std::clamp(s.x, 0.0f, 1.0f) : 0.5f;
+  s.y = std::isfinite(s.y) ? std::clamp(s.y, 0.0f, 1.0f) : 0.5f;
+  if (s.attach_x > AttachX::Right) s.attach_x = AttachX::Centre;
+  if (s.attach_y > AttachY::Bottom) s.attach_y = AttachY::Bottom;
+  return s;
+}
+
+GraceUiPanelDesc box_panel(const Display& d, const BoxStyle& style) noexcept {
+  const BoxStyle st = clamped(style);
   GraceUiPanelDesc p{};
   p.size = sizeof p;
   p.layer = GRACEUI_LAYER_PANEL;
   p.anchor = GRACEUI_ANCHOR_BOTTOM;
   p.flags = GRACEUI_PANEL_TAKES_INPUT;
-  p.width = std::max(1.0f, std::floor(0.40f * d.width));
-  p.height = std::max(1.0f, std::floor(0.15f * d.height));  // its top at 0.82 H, its bottom at 0.97 H
-  p.x = 0;
-  p.y = std::floor(0.03f * d.height);
+  // Proposal 0012 §3.1, §3.6: centred, attached to the bottom edge, its width a share of the screen's (0.46 W at
+  // first), never under 360 px at the scale nor over 0.70 W, its height following its rows at its text's scale.
+  const float share = static_cast<float>(st.width_pct) / 100.0f * d.width;
+  const float least = std::min(kBoxMinWidthPx * d.content_scale, d.width);
+  p.width = std::max(1.0f, std::floor(std::max(std::min(share, 0.70f * d.width), least)));
+  p.height = std::max(1.0f, std::ceil(box_height(st.rows, text_scale(st.text)) * d.content_scale));
+  // §3.9: its place as the bottom anchor's offsets, rightwards from centred and upwards from the bottom edge (0, 0 at
+  // first).
+  const BoxRect r = box_rect(d, st);
+  p.x = r.left - std::floor((d.width - p.width) * 0.5f);
+  p.y = std::max(0.0f, d.height - p.height - r.top);
   return p;
+}
+
+BoxRect box_rect(const Display& d, const BoxStyle& style) noexcept {
+  const BoxStyle st = clamped(style);
+  BoxRect r;
+  const float share = static_cast<float>(st.width_pct) / 100.0f * d.width;
+  const float least = std::min(kBoxMinWidthPx * d.content_scale, d.width);
+  r.width = std::max(1.0f, std::floor(std::max(std::min(share, 0.70f * d.width), least)));
+  r.height = std::max(1.0f, std::ceil(box_height(st.rows, text_scale(st.text)) * d.content_scale));
+  const float room_x = std::max(0.0f, d.width - r.width);
+  const float room_y = std::max(0.0f, d.height - r.height);
+  switch (st.attach_x) {
+    case AttachX::Left: r.left = 0; break;
+    case AttachX::Right: r.left = room_x; break;
+    case AttachX::Centre: r.left = std::floor(room_x * 0.5f); break;
+    case AttachX::Free: r.left = std::clamp(std::round(st.x * d.width - r.width * 0.5f), 0.0f, room_x); break;
+  }
+  switch (st.attach_y) {
+    case AttachY::Top: r.top = 0; break;
+    case AttachY::Bottom: r.top = room_y; break;
+    case AttachY::Free: r.top = std::clamp(std::round(st.y * d.height - r.height * 0.5f), 0.0f, room_y); break;
+  }
+  return r;
+}
+
+BoxStyle place_of(const Display& d, BoxStyle style, BoxRect r) noexcept {
+  const float snap = kSnapPx * d.content_scale;
+  const float room_x = std::max(0.0f, d.width - r.width);
+  const float room_y = std::max(0.0f, d.height - r.height);
+  r.left = std::clamp(r.left, 0.0f, room_x);
+  r.top = std::clamp(r.top, 0.0f, room_y);
+  if (r.left <= snap) {
+    style.attach_x = AttachX::Left;
+  } else if (room_x - r.left <= snap) {
+    style.attach_x = AttachX::Right;
+  } else if (std::abs(r.left + r.width * 0.5f - d.width * 0.5f) <= snap) {
+    style.attach_x = AttachX::Centre;
+  } else {
+    style.attach_x = AttachX::Free;
+  }
+  if (r.top <= snap) {
+    style.attach_y = AttachY::Top;
+  } else if (room_y - r.top <= snap) {
+    style.attach_y = AttachY::Bottom;
+  } else {
+    style.attach_y = AttachY::Free;
+  }
+  style.x = d.width > 0 ? std::clamp((r.left + r.width * 0.5f) / d.width, 0.0f, 1.0f) : 0.5f;
+  style.y = d.height > 0 ? std::clamp((r.top + r.height * 0.5f) / d.height, 0.0f, 1.0f) : 0.5f;
+  return style;
+}
+
+std::uint32_t rows_for(const Display& d, float height, TextSize t) noexcept {
+  std::uint32_t best = kBoxRowsRange.lo;
+  float best_d = -1.0f;
+  for (std::uint32_t n = kBoxRowsRange.lo; n <= kBoxRowsRange.hi; ++n) {
+    const float diff = std::abs(box_height(n, text_scale(t)) * d.content_scale - height);
+    if (best_d < 0 || diff < best_d) {
+      best_d = diff;
+      best = n;
+    }
+  }
+  return best;
+}
+
+BoxStyle homed(BoxStyle style) noexcept {
+  const BoxStyle home;
+  style.width_pct = home.width_pct;
+  style.rows = home.rows;
+  style.x = home.x;
+  style.y = home.y;
+  style.attach_x = home.attach_x;
+  style.attach_y = home.attach_y;
+  return style;
+}
+
+bool at_home(const BoxStyle& style) noexcept {
+  const BoxStyle st = clamped(style);
+  return st.width_pct == BoxStyle{}.width_pct && st.rows == BoxStyle{}.rows && st.attach_x == AttachX::Centre &&
+         st.attach_y == AttachY::Bottom;
+}
+
+GraceUiPanelDesc page_clear_of(const Display& d, GraceUiPanelDesc page, const GraceUiPanelDesc& box) noexcept {
+  if (page.anchor != GRACEUI_ANCHOR_BOTTOM || box.anchor != GRACEUI_ANCHOR_BOTTOM) return page;
+  // Across: each centred, then moved by its offset (§3.9); apart, the page stays where it is.
+  const float page_left = std::floor((d.width - page.width) * 0.5f) + page.x;
+  const float box_left = std::floor((d.width - box.width) * 0.5f) + box.x;
+  if (page_left >= box_left + box.width || page_left + page.width <= box_left) return page;
+  if (page.y >= box.y + box.height || page.y + page.height <= box.y) return page;  // clear of it already
+  const float gap = std::round(16.0f * d.content_scale);
+  if (box.y + box.height + gap + page.height <= d.height) {
+    page.y = box.y + box.height + gap;
+  } else if (box.y - gap - page.height >= 0.0f) {
+    page.y = box.y - gap - page.height;
+  }
+  return page;
 }
 
 GraceUiPanelDesc hint_panel(const Display& d) noexcept {
@@ -147,15 +270,17 @@ const char* to_string(Type t) noexcept { return t == Type::Plain ? "plain" : "se
 
 namespace {
 
-constexpr std::array<FaceFile, 3> kSerifFaces = {{
+constexpr std::array<FaceFile, 4> kSerifFaces = {{
     {Role::Text, "fonts\\EBGaramond-Regular.ttf", kTextFacePx},
     {Role::Ui, "fonts\\NotoSans-Regular.ttf", kUiFacePx},
     {Role::Italic, "fonts\\EBGaramond-Italic.ttf", kTextFacePx},
+    {Role::Label, "fonts\\NotoSans-SemiBold.ttf", kLabelFacePx},
 }};
-constexpr std::array<FaceFile, 3> kPlainFaces = {{
+constexpr std::array<FaceFile, 4> kPlainFaces = {{
     {Role::Text, "fonts\\NotoSans-Regular.ttf", kTextFacePx},
     {Role::Ui, "fonts\\NotoSans-Regular.ttf", kUiFacePx},
     {Role::Name, "fonts\\NotoSans-SemiBold.ttf", kNameFacePx},
+    {Role::Label, "fonts\\NotoSans-SemiBold.ttf", kLabelFacePx},
 }};
 
 }  // namespace
@@ -246,11 +371,18 @@ float measure(const Face& face, float px, std::u32string_view text, float tracki
 
 std::vector<std::u32string> wrap(const Face& face, float px, std::u32string_view text, float width,
                                  std::size_t max_lines) {
+  return wrap_rows(face, px, text, width, width, max_lines);
+}
+
+std::vector<std::u32string> wrap_rows(const Face& face, float px, std::u32string_view text, float first_width,
+                                      float width, std::size_t max_lines) {
   std::vector<std::u32string> lines;
   if (max_lines == 0) return lines;
   std::u32string line;
   std::size_t i = 0;
-  const auto fits = [&](std::u32string_view s) { return measure(face, px, s) <= width; };
+  const auto fits = [&](std::u32string_view s) {
+    return measure(face, px, s) <= (lines.empty() ? first_width : width);
+  };
   while (i < text.size()) {
     // The next word and the spaces before it.
     std::size_t j = i;
@@ -486,6 +618,18 @@ void Painter::round_edge(float x0, float y0, float x1, float y1, float radius, f
   mesh(white_, shape_.data(), shape_.size(), shape_indices_.data(), shape_indices_.size());
 }
 
+GroundAlphas ground_alphas(const BoxStyle& st) noexcept {
+  const float a = static_cast<float>(std::clamp(st.opacity_pct, kBoxOpacityPct.lo, kBoxOpacityPct.hi)) / 100.0f;
+  return GroundAlphas{a, std::min(1.0f, a + 0.06f)};
+}
+
+void Painter::arrowhead(float cx, float cy, float r, std::uint32_t colour) {
+  if ((colour >> 24) == 0) return;
+  const GraceUiDrawVert v[3] = {{cx - r, cy - 0.5f * r, u_, v_, colour}, {cx + r, cy - 0.5f * r, u_, v_, colour},
+                                {cx, cy + 0.5f * r, u_, v_, colour}};
+  poly(white_, v, 3);
+}
+
 void Painter::diamond(float cx, float cy, float r, std::uint32_t colour) {
   if ((colour >> 24) == 0) return;
   const GraceUiDrawVert v[4] = {{cx, cy - r, u_, v_, colour}, {cx + r, cy, u_, v_, colour},
@@ -558,106 +702,457 @@ void paint_page(Painter& p, const Faces& f, const Display& d, const proto::PageV
   }
 }
 
-Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatBox& box, const EditView& edit,
-                const proto::PageView* strip_page, float strip_alpha, float& scroll) {
+void Painter::vgradient(float x0, float y0, float x1, float y1, std::uint32_t top, std::uint32_t bottom) {
+  if (x1 <= x0 || y1 <= y0) return;
+  const std::array<GraceUiDrawVert, 4> v = {{{x0, y0, u_, v_, top},
+                                              {x1, y0, u_, v_, top},
+                                              {x1, y1, u_, v_, bottom},
+                                              {x0, y1, u_, v_, bottom}}};
+  poly(white_, v.data(), v.size());
+}
+
+void HistoryView::by(long rows) noexcept {
+  const long most = total > shown ? static_cast<long>(total - shown) : 0;
+  back = static_cast<std::size_t>(std::clamp(static_cast<long>(back) + rows, 0L, most));
+}
+
+namespace {
+
+// One row of the box's history (proposal 0012 §3.2): its time, its names (a line's first row), its words, or the
+// "This session" hairline.
+struct BoxRow {
+  std::u32string time;
+  std::u32string speaker, listener;
+  std::uint32_t speaker_colour = kNameGold, listener_colour = kNameGold;
+  std::u32string words;
+  const Face* face = nullptr;
+  std::uint32_t colour = kTextInk;
+  float words_x = 0;
+  bool rule = false;
+  std::size_t line = SIZE_MAX;  // the history line a first row shows (§3.8's names), none for the strip and the rule
+};
+
+std::u32string clock_text(const proto::Clock& c) {
+  std::u32string t(5, U':');
+  t[0] = static_cast<char32_t>(U'0' + c.h / 10 % 10);
+  t[1] = static_cast<char32_t>(U'0' + c.h % 10);
+  t[3] = static_cast<char32_t>(U'0' + c.m / 10 % 10);
+  t[4] = static_cast<char32_t>(U'0' + c.m % 10);
+  return t;
+}
+
+constexpr std::size_t kRowsPerLine = 8;  // a line's rows at most (the vertex budget, §3.1)
+constexpr char32_t kArrow = U'›';
+
+}  // namespace
+
+namespace {
+
+char folded(char c) noexcept { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 0x20) : c; }
+
+// What may follow a whole name after '@': a space, or a mark that closes a call ("@Old Tam, a word").
+bool ends_name(char c) noexcept { return c == ' ' || std::string_view(",:;.!?").find(c) != std::string_view::npos; }
+
+// `a` starts with `b`, ASCII letters' case aside.
+bool starts_folded(std::string_view a, std::string_view b) noexcept {
+  if (b.size() > a.size()) return false;
+  for (std::size_t i = 0; i < b.size(); ++i) {
+    if (folded(a[i]) != folded(b[i])) return false;
+  }
+  return true;
+}
+
+}  // namespace
+
+Addressed addressed(std::string_view text, const std::vector<std::string>& names) {
+  Addressed out{std::nullopt, text};
+  if (text.empty() || text[0] != '@') return out;
+  const std::string_view after = text.substr(1);
+  std::size_t best = 0;
+  for (std::size_t i = 0; i < names.size(); ++i) {
+    const std::string& n = names[i];
+    if (n.empty() || n.size() < best || !starts_folded(after, n)) continue;
+    if (after.size() > n.size() && !ends_name(after[n.size()])) continue;
+    if (out.who && n.size() == best) continue;  // the first of two the same length
+    out.who = i;
+    best = n.size();
+  }
+  if (out.who) {
+    std::string_view rest = after.substr(best);
+    if (!rest.empty() && rest.front() != ' ') rest.remove_prefix(1);  // the one mark that ended the name
+    while (!rest.empty() && rest.front() == ' ') rest.remove_prefix(1);
+    out.rest = rest;
+  }
+  return out;
+}
+
+std::vector<std::size_t> offers_for(std::string_view text, std::size_t cursor, const std::vector<std::string>& names) {
+  std::vector<std::size_t> out;
+  if (text.empty() || text[0] != '@' || cursor == 0 || cursor > text.size()) return out;
+  if (addressed(text, names).who) return out;  // a whole name already: nothing left to complete
+  const std::string_view typed = text.substr(1, cursor - 1);
+  for (std::size_t i = 0; i < names.size() && out.size() < kOffersMax; ++i) {
+    const std::string_view n = names[i];
+    bool match = starts_folded(n, typed);
+    for (std::size_t sp = n.find(' '); !match && sp != std::string_view::npos; sp = n.find(' ', sp + 1)) {
+      match = starts_folded(n.substr(sp + 1), typed);
+    }
+    if (match) out.push_back(i);
+  }
+  return out;
+}
+
+void HitMap::add(HitKind kind, std::size_t index, float x0, float y0, float x1, float y1) noexcept {
+  if (count >= hits.size() || x1 <= x0 || y1 <= y0) return;
+  hits[count++] = Hit{kind, index, x0, y0, x1, y1};
+}
+
+Hit HitMap::at(float x, float y) const noexcept {
+  for (std::size_t i = count; i-- > 0;) {
+    const Hit& h = hits[i];
+    if (x >= h.x0 && x < h.x1 && y >= h.y0 && y < h.y1) return h;
+  }
+  return Hit{};
+}
+
+std::optional<Hit> HitMap::find(HitKind kind, std::optional<std::size_t> index) const noexcept {
+  for (std::size_t i = 0; i < count; ++i) {
+    if (hits[i].kind == kind && (!index || hits[i].index == *index)) return hits[i];
+  }
+  return std::nullopt;
+}
+
+std::size_t caret_index(const Face& face, float px, std::string_view text, float x) {
+  std::size_t best = 0;
+  float best_d = std::abs(x);
+  for (std::size_t b = 1; b <= text.size(); ++b) {
+    if (b < text.size() && (static_cast<unsigned char>(text[b]) & 0xC0) == 0x80) continue;  // inside a character
+    const float d = std::abs(measure(face, px, u32(text.substr(0, b)), 0.0f) - x);
+    if (d < best_d) {
+      best_d = d;
+      best = b;
+    }
+  }
+  return best;
+}
+
+Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
+                const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
+                HistoryView& view, const Addressing& addressing, HitMap* hits, const BoxHover& hover) {
+  HitMap none;
+  HitMap& hit = hits != nullptr ? *hits : none;
+  hit.clear();
+  // §3.3: the thing under the pointer, and the name its tooltip gives.
+  const auto hot = [&](HitKind k, std::size_t i) { return hover.over && hover.kind == k && hover.index == i; };
+  std::u32string tip_name;
+  using Who = proto::HistoryLine::Who;
+  const BoxStyle st = clamped(style);
   const float s = d.content_scale;
-  const GraceUiPanelDesc panel = box_panel(d);
+  const float u = s * text_scale(st.text);  // the text's sizes and the rows they set (§3.6's text size)
+  const GraceUiPanelDesc panel = box_panel(d, st);
   const float w = panel.width;
   const float h = panel.height;
   const float pad = std::round(10.0f * s);
   const bool input = box.view == proto::BoxView::Open;
   const float radius = std::round(kCardRadius * s);
-  p.round_rect(0, 0, w, h, radius, kBoxGround);
-  p.round_edge(0, 0, w, h, radius, std::max(1.0f, std::round(s)), kBoxEdge);
-  float top = pad;
-  // The header (NPC §5.1, O97): the partner, and who hears.
-  if (input) {
-    std::u32string header = U"Speak to ";
-    append(header, box.partner);
-    if (!box.heard_by.empty()) {
-      header += U' ';
-      header += kDash;
-      header += U" heard by: ";
-      for (std::size_t i = 0; i < box.heard_by.size(); ++i) {
-        if (i != 0) header += U", ";
-        append(header, box.heard_by[i]);
-      }
+  const float hair = std::max(1.0f, std::round(s));
+  const float row_h = kRowPx * u;
+  // The rows' room: in the open box its rows above the hints, the input and the names; in the strip, all.
+  const float rows_top = pad;
+  const float rows_bottom = input ? rows_top + static_cast<float>(st.rows) * row_h : h - pad;
+  const float hints_top = rows_bottom + 6.0f * u;
+  const float input_top = hints_top + (kHintsRowPx + 6.0f) * u;
+  const float names_top = input_top + (kInputRowPx + 6.0f) * u;
+  // The ground (ground_alphas): #0B0A08 at its opacity at the top, 0.06 deeper at the input and below it; the gold edge.
+  const GroundAlphas ga = ground_alphas(st);
+  const float top_a = ga.top;
+  const float low_a = ga.low;
+  p.round_rect(0, 0, w, h, radius, faded(kBoxShade, top_a));
+  const float deeper = (low_a - top_a) / (1.0f - top_a);
+  const float shade_to = input ? input_top : h - radius;
+  p.vgradient(0, radius, w, shade_to, faded(kBoxShade, 0.0f), faded(kBoxShade, deeper));
+  if (input) p.rect(0, input_top, w, h - radius, faded(kBoxShade, deeper));
+  p.round_edge(0, 0, w, h, radius, hair, kBoxRule);
+
+  // ---- The history's rows.
+  const float x0 = pad;
+  const float right = w - pad - 6.0f * s;  // the thumb's room at the right edge
+  const float text_x = x0 + (st.times ? kTimeColPx * u : 0.0f);
+  const Face& names = f.names();
+  const float label_px = kLabelPx * u;
+  const float words_px = kHistoryPx * u;
+  std::vector<BoxRow> rows;
+  const auto add_line = [&](const std::u32string& time, std::u32string speaker, std::uint32_t speaker_colour,
+                            std::u32string listener, std::uint32_t listener_colour, const std::u32string& words,
+                            const Face& face, std::uint32_t colour, std::size_t line) {
+    BoxRow first;
+    first.line = line;
+    first.time = time;
+    first.speaker = std::move(speaker);
+    first.speaker_colour = speaker_colour;
+    first.listener = std::move(listener);
+    first.listener_colour = listener_colour;
+    first.face = &face;
+    first.colour = colour;
+    float label = measure(names, label_px, first.speaker);
+    if (!first.listener.empty()) {
+      label += 10.0f * s + measure(f.ui, label_px, std::u32string(1, kArrow)) +
+               measure(names, label_px, first.listener);
     }
-    const std::vector<std::u32string> one = wrap(f.ui, kHeaderPx * s, header, w - 2 * pad, 1);
-    if (!one.empty()) p.text(f.ui, kHeaderPx * s, pad, top, one.front(), kNameGold);
-    top += lh(kHeaderPx * s) + 4.0f * s;
-  }
-  // The input's field, at the bottom.
-  const float field_h = lh(kInputPx * s) + 6.0f * s;
-  const float bottom = input ? h - pad - field_h - 4.0f * s : h - pad;
-  // The history strip, newest at the bottom: as many of the newest lines as fit (each wrapped to two at most).
-  // The Tarnished's lines in the italic face (NPC §10.1), the serif's where GraceUI has none.
-  struct Line {
-    std::u32string text;
-    std::uint32_t colour;
-    const Face* face;
-  };
-  std::vector<Line> strip;
-  const auto add = [&](const Face& face, const std::u32string& t, std::uint32_t colour) {
-    for (std::u32string& l : wrap(face, kHistoryPx * s, t, w - 2 * pad, 2)) {
-      strip.push_back(Line{std::move(l), colour, &face});
+    first.words_x = text_x + label + 10.0f * s;
+    float first_room = right - first.words_x;
+    std::vector<std::u32string> lines;
+    if (first_room < 80.0f * s) {  // names too long to share their row: the words start under them
+      lines = wrap_rows(face, words_px, words, right - text_x, right - text_x, kRowsPerLine - 1);
+      lines.insert(lines.begin(), std::u32string());
+    } else {
+      lines = wrap_rows(face, words_px, words, first_room, right - text_x, kRowsPerLine);
+    }
+    if (lines.empty()) lines.emplace_back();
+    first.words = std::move(lines[0]);
+    rows.push_back(std::move(first));
+    for (std::size_t i = 1; i < lines.size(); ++i) {
+      BoxRow more;
+      more.words = std::move(lines[i]);
+      more.face = &face;
+      more.colour = colour;
+      more.words_x = text_x;
+      rows.push_back(std::move(more));
     }
   };
-  const std::size_t from = box.history.size() > kHistoryShown ? box.history.size() - kHistoryShown : 0;
-  for (std::size_t i = from; i < box.history.size(); ++i) {
-    const proto::HistoryLine& l = box.history[i];
+  const auto name_of = [](std::string_view n) {
     std::u32string t;
-    if (l.who == proto::HistoryLine::Who::Npc) {
-      append(t, l.speaker);
-      t += U": ";
+    append(t, n);
+    return t;
+  };
+  bool earlier_seen = false, rule_done = false;
+  const auto rule = [&] {
+    BoxRow r;
+    r.rule = true;
+    rows.push_back(std::move(r));
+    rule_done = true;
+  };
+  for (std::size_t li = 0; li < box.history.size(); ++li) {
+    const proto::HistoryLine& l = box.history[li];
+    if (l.earlier) earlier_seen = true;
+    if (!l.earlier && earlier_seen && !rule_done) rule();
+    const bool npc = l.who == Who::Npc;
+    std::u32string words = name_of(l.text);
+    if (l.waiting) words += U" (waiting)";
+    std::u32string listener;
+    std::uint32_t listener_colour = kNameGold;
+    if (l.to == Who::Tarnished) {
+      listener = U"You";
+      listener_colour = kYouName;
+    } else if (l.to == Who::Npc) {
+      listener = name_of(l.listener);
     }
-    append(t, l.text);
-    if (l.waiting) t += U" (waiting)";
-    const bool npc = l.who == proto::HistoryLine::Who::Npc;
-    const std::uint32_t colour = npc ? kTextInk : kPlayerLine;
-    add(npc ? f.text : f.tarnished(), t, l.waiting ? faded(colour, 0.6f) : colour);
+    const float a = l.waiting ? 0.6f : 1.0f;
+    add_line(l.time && st.times ? clock_text(*l.time) : std::u32string(), npc ? name_of(l.speaker) : std::u32string(U"You"),
+             faded(npc ? kNameGold : kYouName, a), std::move(listener), faded(listener_colour, a), words,
+             npc ? f.text : f.tarnished(), faded(npc ? kTextInk : kYouWords, a), li);
   }
+  if (earlier_seen && !rule_done) rule();
   if (strip_page != nullptr && strip_page->surface == proto::Surface::HistoryStrip) {
     std::u32string t;
-    append(t, strip_page->speaker);
-    t += U": ";
     if (strip_page->kind == proto::PageKind::Speech) {
       append(t, strip_page->text);
     } else {
       t += kEllipsis;
     }
-    add(f.text, t, faded(kTextInk, strip_alpha));
+    add_line({}, name_of(strip_page->speaker), faded(kNameGold, strip_alpha), U"You", faded(kYouName, strip_alpha), t,
+             f.text, faded(kTextInk, strip_alpha), SIZE_MAX);
   }
-  const float line = lh(kHistoryPx * s);
-  float y = bottom - line;
-  p.clip(pad, top, w - pad, bottom);
-  for (std::size_t i = strip.size(); i-- > 0 && y >= top - 0.5f;) {
-    p.text(*strip[i].face, kHistoryPx * s, pad, y, strip[i].text, strip[i].colour);
-    y -= line;
+  // §3.4: the view scrolled back stays where it is as rows come; a page is the rows shown less one.
+  const std::size_t room = std::max<std::size_t>(1, static_cast<std::size_t>((rows_bottom - rows_top) / row_h + 0.01f));
+  const std::size_t total = rows.size();
+  if (view.back > 0 && total > view.total) view.back += total - view.total;
+  view.total = total;
+  view.shown = room;
+  view.by(0);
+  const std::size_t count = std::min(total, room);
+  const std::size_t first = total > room ? total - room - view.back : 0;
+  p.clip(0, rows_top, w, rows_bottom);
+  for (std::size_t i = 0; i < count; ++i) {
+    const BoxRow& r = rows[first + i];
+    const float y = rows_bottom - static_cast<float>(count - i) * row_h;
+    // The top 44 px fade while older rows lie above.
+    float a = 1.0f;
+    if (first > 0) a = std::clamp((y + row_h * 0.5f - rows_top) / (44.0f * s), 0.2f, 1.0f);
+    if (r.rule) {
+      const std::u32string label = U"THIS SESSION";
+      const float tw = measure(f.ui, kSessionPx * u, label, 0.08f);
+      const float cx = (x0 + right) * 0.5f;
+      const float my = std::round(y + row_h * 0.5f);
+      p.rect(x0, my, cx - tw * 0.5f - 8.0f * s, my + hair, faded(kBoxRule, a));
+      p.rect(cx + tw * 0.5f + 8.0f * s, my, right, my + hair, faded(kBoxRule, a));
+      p.text(f.ui, kSessionPx * u, cx - tw * 0.5f, y + (row_h - lh(kSessionPx * u)) * 0.5f, label, faded(kMuted, a),
+             0.08f);
+      continue;
+    }
+    if (!r.time.empty()) {
+      p.text(f.ui, kTimePx * u, x0, y + (row_h - lh(kTimePx * u)) * 0.5f, r.time, faded(kMuted, a));
+    }
+    if (!r.speaker.empty()) {
+      const float ly = y + (row_h - lh(label_px)) * 0.5f;
+      const float hy0 = std::max(y, rows_top);
+      const float hy1 = std::min(y + row_h, rows_bottom);
+      // A name can be clicked only if it is an NPC's who hears the player now (§3.5): "You" and the others cannot.
+      const proto::HistoryLine* line = r.line < box.history.size() ? &box.history[r.line] : nullptr;
+      const auto hears = [&](const std::string& n) {
+        return std::find(box.heard_by.begin(), box.heard_by.end(), n) != box.heard_by.end();
+      };
+      const bool speaker_can = line != nullptr && line->who == Who::Npc && hears(line->speaker);
+      const bool speaker_hot = speaker_can && hot(HitKind::Speaker, r.line);
+      float x = p.text(names, label_px, text_x, ly, r.speaker,
+                       faded(speaker_hot ? kHoverGold : r.speaker_colour, a));
+      if (speaker_can) hit.add(HitKind::Speaker, r.line, text_x, hy0, x, hy1);
+      if (speaker_hot) {
+        p.rect(text_x, ly + lh(label_px) * kUnderlineAt, x, ly + lh(label_px) * kUnderlineAt + hair, kHoverGold);
+        tip_name = r.speaker;
+      }
+      if (!r.listener.empty()) {
+        x = p.text(f.ui, label_px, x + 5.0f * s, ly, std::u32string(1, kArrow), faded(kMuted, a));
+        const float lx = x + 5.0f * s;
+        const bool listener_can = line != nullptr && line->to == Who::Npc && hears(line->listener);
+        const bool listener_hot = listener_can && hot(HitKind::Listener, r.line);
+        x = p.text(names, label_px, lx, ly, r.listener, faded(listener_hot ? kHoverGold : r.listener_colour, a));
+        if (listener_can) hit.add(HitKind::Listener, r.line, lx, hy0, x, hy1);
+        if (listener_hot) {
+          p.rect(lx, ly + lh(label_px) * kUnderlineAt, x, ly + lh(label_px) * kUnderlineAt + hair, kHoverGold);
+          tip_name = r.listener;
+        }
+      }
+    }
+    if (!r.words.empty() && r.face != nullptr) {
+      p.text(*r.face, words_px, r.words_x, y + (row_h - lh(words_px)) * 0.5f, r.words, faded(r.colour, a));
+    }
   }
   p.clip_all();
+  // The thumb while the history holds more than it shows; "Latest ▾" while scrolled back.
+  if (total > room) {
+    const float track = rows_bottom - rows_top;
+    const float th = std::max(12.0f * s, track * static_cast<float>(room) / static_cast<float>(total));
+    const float at = static_cast<float>(first) / static_cast<float>(total - room);
+    const float ty = rows_top + at * (track - th);
+    p.rect(w - pad - 3.0f * s, ty, w - pad, ty + th, kThumb);
+    hit.add(HitKind::Track, 0, w - pad - 9.0f * s, rows_top, w, rows_bottom);  // wider than drawn, for the hand
+    hit.add(HitKind::Thumb, 0, w - pad - 9.0f * s, ty, w, ty + th);
+    hit.thumb_travel = track - th;
+  }
+  if (view.back > 0) {
+    // "Latest" and a small triangle pointing down, drawn: neither face we ship has "▾" (U+25BE).
+    const std::u32string mark = U"Latest";
+    const float em = kBoxHintPx * u;
+    const float tw = measure(f.ui, em, mark);
+    const float r = 0.22f * em;  // the triangle's half width; its height is r
+    const float mw = tw + 0.3f * em + 2.0f * r;
+    const float mx = right - mw - 8.0f * s;
+    const float my = rows_bottom - lh(em) - 6.0f * s;
+    p.round_rect(mx - 6.0f * s, my - 2.0f * s, right, my + lh(em) + 2.0f * s, radius, faded(kBoxShade, 0.9f));
+    p.text(f.ui, em, mx, my, mark, kNameGold);
+    p.arrowhead(mx + tw + 0.3f * em + r, my + 0.55f * lh(em), r, kNameGold);
+    hit.add(HitKind::Latest, 0, mx - 6.0f * s, my - 2.0f * s, right, my + lh(kBoxHintPx * u) + 2.0f * s);
+  }
   if (!input) return Caret{};
-  // The input: the field, the selection behind the text, the caret after it; scrolled so the caret shows.
+
+  // ---- The hints row, on its right: the box's keys.
+  {
+    const std::array<std::pair<std::u32string_view, std::u32string_view>, 3> keys = {
+        {{U"Enter", U"Send"}, {U"Esc", U"Close"}, {U"PgUp", U"Earlier"}}};
+    const float px = kBoxHintPx * u;
+    const float gap = 6.0f * s;
+    float width = 0;
+    for (const auto& [k, a] : keys) width += measure(f.ui, px, k) + gap + measure(f.ui, px, a) + 16.0f * s;
+    float x = right - width + 16.0f * s;
+    const float y = hints_top + (kHintsRowPx * u - lh(px)) * 0.5f;
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+      const float kx = x;
+      x = p.text(f.ui, px, x, y, keys[i].first, kHintInk) + gap;
+      x = p.text(f.ui, px, x, y, keys[i].second, kMuted);
+      hit.add(HitKind::Hint, i, kx - 4.0f * s, hints_top, x + 4.0f * s, hints_top + kHintsRowPx * u);
+      x += 16.0f * s;
+    }
+    // §3.5's note on the left, clipped short of the keys.
+    if (!addressing.note.empty()) {
+      p.clip(x0, hints_top, std::max(x0, right - width), hints_top + kHintsRowPx * u);
+      p.text(f.ui, px, x0, y, u32(addressing.note), kNameGold);
+      p.clip_all();
+    }
+  }
+
+  // ---- The input: a hairline above it, the text with its selection and caret, scrolled so the caret shows; the
+  // placeholder while it is empty.
   const float fx0 = pad;
   const float fx1 = w - pad;
-  const float fy0 = h - pad - field_h;
-  const float fy1 = h - pad;
-  p.rect(fx0, fy0, fx1, fy1, rgba(0xFF, 0xFF, 0xFF, 0x10));
-  p.rect(fx0, fy0, fx1, fy0 + std::max(1.0f, std::round(s)), kBoxEdge);
-  const float px = kInputPx * s;
+  const float fy0 = input_top;
+  const float fy1 = input_top + kInputRowPx * u;
+  p.rect(fx0, fy0, fx1, fy0 + hair, kBoxRule);
+  const float px = kInputPx * u;
   const float inner = 6.0f * s;
-  const float room = std::max(1.0f, fx1 - fx0 - 2 * inner);
+  // The input row's buttons (§3.3), each 32 px with a 1 px gold edge at its right end: the gear's place at the end
+  // (part 3c), and §3.9's Reset before it while the box is away from its first place or size: a frame with a bar at
+  // its foot and an arrow down to it. The text's room ends before the first.
+  hit.row_x1 = fx1;
+  float text_x1 = fx1;
+  if (input) {
+    // The gear (§3.6): a disc with eight teeth and a hole, of a round rectangle, rectangles and diamonds.
+    const float bw = std::round(kBoxButtonPx * u);
+    const float gx0 = fx1 - bw;
+    const float gy0 = std::round(fy0 + (fy1 - fy0 - bw) * 0.5f);
+    p.edge(gx0, gy0, fx1, gy0 + bw, hair, kNameGold);
+    const float q = std::max(1.0f, std::round(u));
+    const float cx = std::round((gx0 + fx1) * 0.5f);
+    const float cy = std::round(gy0 + bw * 0.5f);
+    p.rect(cx - 1.5f * q, cy - 7.0f * q, cx + 1.5f * q, cy + 7.0f * q, kNameGold);
+    p.rect(cx - 7.0f * q, cy - 1.5f * q, cx + 7.0f * q, cy + 1.5f * q, kNameGold);
+    for (const float dx : {-3.8f, 3.8f}) {
+      for (const float dy : {-3.8f, 3.8f}) p.diamond(cx + dx * q, cy + dy * q, 2.1f * q, kNameGold);
+    }
+    p.round_rect(cx - 5.0f * q, cy - 5.0f * q, cx + 5.0f * q, cy + 5.0f * q, 5.0f * q, kNameGold);
+    p.round_rect(cx - 2.0f * q, cy - 2.0f * q, cx + 2.0f * q, cy + 2.0f * q, 2.0f * q, faded(kBoxShade, 0.9f));
+    hit.add(HitKind::Gear, 0, gx0, gy0, fx1, gy0 + bw);
+    text_x1 = gx0 - std::round(kBoxButtonGapPx * s);
+  }
+  if (input && !at_home(st)) {
+    const float bw = std::round(kBoxButtonPx * u);
+    const float gap_b = std::round(kBoxButtonGapPx * s);
+    const float bx1 = fx1 - bw - gap_b;
+    const float bx0 = bx1 - bw;
+    const float by0 = std::round(fy0 + (fy1 - fy0 - bw) * 0.5f);
+    const float by1 = by0 + bw;
+    p.edge(bx0, by0, bx1, by1, hair, kNameGold);
+    // The mark, 16 units on a side: the frame, the bar at its foot, the arrow's stem and its head in three steps.
+    const float q = std::max(1.0f, std::round(u));
+    const float mx = std::round((bx0 + bx1) * 0.5f - 8.0f * q);
+    const float my = std::round((by0 + by1) * 0.5f - 8.0f * q);
+    const auto at = [&](float a0, float b0, float a1, float b1) {
+      p.rect(mx + a0 * q, my + b0 * q, mx + a1 * q, my + b1 * q, kNameGold);
+    };
+    p.edge(mx, my, mx + 16.0f * q, my + 16.0f * q, q, kNameGold);
+    at(3, 11, 13, 13);
+    at(7, 3, 9, 7);
+    at(5, 7, 11, 8);
+    at(6, 8, 10, 9);
+    at(7, 9, 9, 10);
+    hit.add(HitKind::Reset, 0, bx0, by0, bx1, by1);
+    text_x1 = bx0 - gap_b;
+  }
+  const float room_x = std::max(1.0f, text_x1 - fx0 - 2 * inner);
   const std::size_t cursor = std::min(edit.cursor, edit.text.size());
   // The caret stands a pixel clear of the glyph before it (the preview shots showed it touching the last letter).
-  const float gap = cursor > 0 ? std::max(1.0f, std::round(s)) : 0.0f;
+  const float gap = cursor > 0 ? hair : 0.0f;
   const float caret_at = measure(f.text, px, u32(edit.text.substr(0, cursor))) + gap;
-  const float total = measure(f.text, px, u32(edit.text)) + (cursor == edit.text.size() ? gap : 0.0f);
-  if (caret_at - scroll > room - 2.0f * s) scroll = caret_at - room + 2.0f * s;
+  const float total_w = measure(f.text, px, u32(edit.text)) + (cursor == edit.text.size() ? gap : 0.0f);
+  if (caret_at - scroll > room_x - 2.0f * s) scroll = caret_at - room_x + 2.0f * s;
   if (caret_at - scroll < 0) scroll = caret_at;
-  scroll = std::clamp(scroll, 0.0f, std::max(0.0f, total - room + 2.0f * s));
+  scroll = std::clamp(scroll, 0.0f, std::max(0.0f, total_w - room_x + 2.0f * s));
   const float tx = fx0 + inner - scroll;
-  const float ty = fy0 + 3.0f * s;
-  p.clip(fx0 + 1.0f, fy0, fx1 - 1.0f, fy1);
+  const float ty = fy0 + (fy1 - fy0 - lh(px)) * 0.5f;
+  hit.add(HitKind::Input, 0, fx0, fy0, text_x1, fy1);
+  hit.text_x = tx;
+  hit.text_px = px;
+  p.clip(fx0 + 1.0f, fy0, text_x1 - 1.0f, fy1);
   const std::size_t a = std::min({edit.select_start, edit.select_end, edit.text.size()});
   const std::size_t b = std::min(std::max(edit.select_start, edit.select_end), edit.text.size());
   if (b > a) {
@@ -665,11 +1160,320 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatB
     const float sx1 = tx + measure(f.text, px, u32(edit.text.substr(0, b)));
     p.rect(sx0, ty, sx1, ty + lh(px), kSelection);
   }
-  p.text(f.text, px, tx, ty, u32(edit.text), kTextInk);
+  if (edit.text.empty()) {
+    std::u32string hint;
+    if (box.heard_by.empty()) {
+      hint = U"No one hears you";
+    } else {
+      hint = U"Speak to ";
+      append(hint, box.partner);
+      hint += kEllipsis;
+    }
+    p.text(f.tarnished(), px, fx0 + inner + gap + 2.0f * s, ty, hint, kMuted);
+  } else {
+    p.text(f.text, px, tx, ty, u32(edit.text), kTextInk);
+  }
   const float cx = std::floor(tx + caret_at);
-  p.rect(cx, ty + 1.0f * s, cx + std::max(1.0f, std::round(1.5f * s)), ty + lh(px) - 1.0f * s, kCaret);
+  p.rect(cx, ty + 1.0f * s, cx + std::max(1.0f, std::round(2.0f * s)), ty + lh(px) - 1.0f * s, kCaret);
   p.clip_all();
+
+  // ---- §3.5's `@` list: over the rows, its foot on the input's hairline, as many of its names as the room above
+  // holds; the chosen one on the selection's gold.
+  if (!addressing.offers.empty()) {
+    const float ox0 = x0;
+    const float lpx = kLabelPx * u;
+    float widest = 0;
+    for (const std::string_view n : addressing.offers) widest = std::max(widest, measure(names, lpx, name_of(n)));
+    const float ox1 = std::min(right, ox0 + widest + 24.0f * s);
+    const float oy1 = input_top - 2.0f * s;
+    const std::size_t fit = static_cast<std::size_t>(std::max(0.0f, (oy1 - rows_top - 4.0f * s) / row_h));
+    const std::size_t n = std::min({addressing.offers.size(), fit, kOffersMax});
+    if (n > 0) {
+      const float oy0 = oy1 - static_cast<float>(n) * row_h - 4.0f * s;
+      p.round_rect(ox0, oy0, ox1, oy1, radius, faded(kBoxShade, 0.96f));
+      p.round_edge(ox0, oy0, ox1, oy1, radius, hair, kBoxRule);
+      // The chosen one kept in view: the list's window slides to it.
+      const std::size_t chosen = std::min(addressing.chosen, addressing.offers.size() - 1);
+      const std::size_t first = chosen >= n ? chosen - n + 1 : 0;
+      for (std::size_t i = 0; i < n; ++i) {
+        const float ry = oy0 + 2.0f * s + static_cast<float>(i) * row_h;
+        if (first + i == chosen) p.rect(ox0 + hair, ry, ox1 - hair, ry + row_h, kSelection);
+        p.text(names, lpx, ox0 + 12.0f * s, ry + (row_h - lh(lpx)) * 0.5f, name_of(addressing.offers[first + i]),
+               first + i == chosen ? kTextInk : kNameGold);
+        hit.add(HitKind::Offer, first + i, ox0, ry, ox1, ry + row_h);
+      }
+    }
+  }
+
+  // ---- The names in hearing at the foot: the partner first, in SemiBold, then in the order they came; "+N more"
+  // where the row has no room; none when no one hears.
+  if (!box.heard_by.empty()) {
+    const float fpx = kFootPx * u;
+    const float y = names_top + (kNamesRowPx * u - lh(fpx)) * 0.5f;
+    const std::u32string dot = U" · ";
+    const float dot_w = measure(f.ui, fpx, dot);
+    float x = x0;
+    for (std::size_t i = 0; i < box.heard_by.size(); ++i) {
+      const bool partner = i == 0 && box.heard_by[0] == box.partner;
+      const Face& face = partner ? names : f.ui;
+      const std::u32string n = name_of(box.heard_by[i]);
+      const float nw = measure(face, fpx, n);
+      const std::size_t left = box.heard_by.size() - i - 1;
+      std::u32string more = U"+";
+      append(more, std::to_string(left + 1));
+      more += U" more";
+      const float more_w = (i != 0 ? dot_w : 0.0f) + measure(f.ui, fpx, more);
+      const float after = left > 0 ? dot_w + measure(f.ui, fpx, U"+00 more") : 0.0f;
+      if (i != 0 && x + dot_w + nw + after > right) {  // no room for this one and the count after it
+        if (x + more_w <= right || i == 0) {
+          x = p.text(f.ui, fpx, x, y, dot, kMuted);
+          const float mx = x;
+          const bool more_hot = hot(HitKind::FootMore, i);
+          x = p.text(f.ui, fpx, x, y, more, more_hot ? kHoverGold : kNameGold);
+          if (more_hot) p.rect(mx, y + lh(fpx) * kUnderlineAt, x, y + lh(fpx) * kUnderlineAt + hair, kHoverGold);
+          hit.add(HitKind::FootMore, i, mx, names_top, x, names_top + kNamesRowPx * u);
+        }
+        break;
+      }
+      if (i != 0) x = p.text(f.ui, fpx, x, y, dot, kMuted);
+      const float nx = x;
+      const bool name_hot = hot(HitKind::Foot, i);
+      x = p.text(face, fpx, x, y, n, name_hot ? kHoverGold : kNameGold);
+      if (name_hot) {
+        p.rect(nx, y + lh(fpx) * kUnderlineAt, x, y + lh(fpx) * kUnderlineAt + hair, kHoverGold);
+        tip_name = n;
+      }
+      hit.add(HitKind::Foot, i, nx, names_top, x, names_top + kNamesRowPx * u);
+    }
+  }
+  // §3.3: a button under the pointer takes a gold tint.
+  p.clip_all();
+  if (input && hover.over &&
+      (hover.kind == HitKind::Hint || hover.kind == HitKind::Latest || hover.kind == HitKind::Reset ||
+       hover.kind == HitKind::Offer || hover.kind == HitKind::Gear)) {
+    if (const std::optional<Hit> b = hit.find(hover.kind, hover.index)) {
+      p.rect(b->x0, b->y0, b->x1, b->y1, faded(kNameGold, kHoverTint));
+    }
+  }
+  // §3.9: the corners' marks while the pointer is over the open box, inside the gold edge.
+  if (input && hover.over) {
+    const float in = std::round(2.0f * s);
+    const float arm = std::round(kCornerMarkPx * s);
+    const float t = std::max(1.0f, std::round(2.0f * s));
+    for (std::uint8_t c = 0; c < 4; ++c) {
+      const bool r = (c & 1u) != 0;
+      const bool b = (c & 2u) != 0;
+      const std::uint32_t colour = hover.corner == c ? kHoverGold : faded(kNameGold, 0.55f);
+      const float ax0 = r ? w - in - arm : in;
+      const float ay0 = b ? h - in - t : in;
+      p.rect(ax0, ay0, ax0 + arm, ay0 + t, colour);
+      const float vx0 = r ? w - in - t : in;
+      const float vy0 = b ? h - in - arm : in;
+      p.rect(vx0, vy0, vx0 + t, vy0 + arm, colour);
+    }
+  }
+  // §3.3: the tooltip, over everything, above where the pointer was when it came (below it if no room), inside the
+  // panel; names as the box shows them.
+  if (input && hover.over && hover.tip && has_tip(hover.kind)) {
+    std::u32string tip;
+    if (hover.kind == HitKind::Reset) {
+      tip = U"Reset Chatbox position to default";
+    } else if (hover.kind == HitKind::Gear) {
+      tip = U"Chat box settings";
+    } else if (!tip_name.empty()) {
+      tip = U"Reply to " + tip_name;
+    }
+    if (!tip.empty()) {
+      const float tpx = kTipPx * u;
+      const float tw = std::round(measure(f.ui, tpx, tip) + 16.0f * s);
+      const float th = std::round(lh(tpx) + 8.0f * s);
+      const float edge = 2.0f * s;
+      const float tx0 = std::clamp(std::round(hover.tip_x - tw * 0.5f), edge, std::max(edge, w - tw - edge));
+      float ty0 = std::round(hover.tip_y - th - 10.0f * s);
+      if (ty0 < edge) ty0 = std::min(std::round(hover.tip_y + 18.0f * s), std::max(edge, h - th - edge));
+      p.round_rect(tx0 + 2.0f * s, ty0 + 3.0f * s, tx0 + tw + 2.0f * s, ty0 + th + 3.0f * s, radius,
+                   rgba(0, 0, 0, 0x59));
+      p.round_rect(tx0, ty0, tx0 + tw, ty0 + th, radius, kTipGround);
+      p.round_edge(tx0, ty0, tx0 + tw, ty0 + th, radius, hair, kTipEdge);
+      p.text(f.ui, tpx, tx0 + 8.0f * s, ty0 + (th - lh(tpx)) * 0.5f, tip, kTipInk);
+    }
+  }
   return Caret{cx, ty, lh(px)};
+}
+
+std::string_view to_string(HitKind k) noexcept {
+  switch (k) {
+    case HitKind::None: return "none";
+    case HitKind::Speaker: return "speaker";
+    case HitKind::Listener: return "listener";
+    case HitKind::Foot: return "foot";
+    case HitKind::FootMore: return "foot_more";
+    case HitKind::Hint: return "hint";
+    case HitKind::Latest: return "latest";
+    case HitKind::Thumb: return "thumb";
+    case HitKind::Track: return "track";
+    case HitKind::Offer: return "offer";
+    case HitKind::Input: return "input";
+    case HitKind::Reset: return "reset";
+    case HitKind::Gear: return "gear";
+    case HitKind::SheetDown: return "sheet_down";
+    case HitKind::SheetUp: return "sheet_up";
+    case HitKind::SheetRow: return "sheet_row";
+    case HitKind::SheetLink: return "sheet_link";
+  }
+  return "none";
+}
+
+BoxRect sheet_rect(const Display& d, const BoxStyle& style) noexcept {
+  const BoxStyle st = clamped(style);
+  const float s = d.content_scale;
+  const float u = s * text_scale(st.text);
+  const BoxRect box = box_rect(d, st);
+  BoxRect r;
+  r.width = std::min(d.width, std::round(kSheetWidthPx * u));
+  const float rows_h = (static_cast<float>(kSheetRows) * kSheetRowPx + kSheetLinkPx) * u;
+  r.height = std::min(d.height, std::round(20.0f * s + rows_h));
+  const float gap = std::round(6.0f * s);
+  r.left = std::clamp(box.left + box.width - r.width, 0.0f, std::max(0.0f, d.width - r.width));
+  r.top = box.top - gap - r.height;
+  if (r.top < 0) r.top = box.top + box.height + gap;  // no room above: below the box
+  r.top = std::clamp(r.top, 0.0f, std::max(0.0f, d.height - r.height));
+  return r;
+}
+
+GraceUiPanelDesc bottom_panel(const Display& d, const BoxRect& r) noexcept {
+  GraceUiPanelDesc p{};
+  p.size = sizeof p;
+  p.layer = GRACEUI_LAYER_PANEL;
+  p.anchor = GRACEUI_ANCHOR_BOTTOM;
+  p.width = std::max(1.0f, r.width);
+  p.height = std::max(1.0f, r.height);
+  p.x = r.left - std::floor((d.width - p.width) * 0.5f);
+  p.y = std::max(0.0f, d.height - p.height - r.top);
+  return p;
+}
+
+BoxStyle sheet_step(const BoxStyle& style, std::size_t row, int dir) noexcept {
+  BoxStyle st = clamped(style);
+  const int step = dir < 0 ? -1 : 1;
+  const auto moved = [&](std::uint32_t v, WholeRange r, std::uint32_t by) {
+    const long next = static_cast<long>(v) + step * static_cast<long>(by);
+    return static_cast<std::uint32_t>(std::clamp(next, static_cast<long>(r.lo), static_cast<long>(r.hi)));
+  };
+  switch (row) {
+    case 0: st.width_pct = moved(st.width_pct, kBoxWidthPct, 1); break;
+    case 1: st.rows = moved(st.rows, kBoxRowsRange, 1); break;
+    case 2: st.text = static_cast<TextSize>(moved(static_cast<std::uint32_t>(st.text), WholeRange{0, 2}, 1)); break;
+    case 3: st.opacity_pct = moved(st.opacity_pct, kBoxOpacityPct, 5); break;
+    case 4: st.times = !st.times; break;
+    case 5: st = homed(st); break;
+    default: break;
+  }
+  return st;
+}
+
+void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const SheetView& v,
+                 HitMap* hits) {
+  HitMap none;
+  HitMap& hit = hits != nullptr ? *hits : none;
+  hit.clear();
+  const BoxStyle st = clamped(style);
+  const float s = d.content_scale;
+  const float u = s * text_scale(st.text);
+  const BoxRect r = sheet_rect(d, st);
+  const float w = r.width;
+  const float h = r.height;
+  const float pad = std::round(10.0f * s);
+  const float radius = std::round(kCardRadius * s);
+  const float hair = std::max(1.0f, std::round(s));
+  p.round_rect(0, 0, w, h, radius, faded(kBoxShade, 0.94f));
+  p.round_edge(0, 0, w, h, radius, hair, kBoxRule);
+  const float px = kBoxHintPx * u;
+  const float row_h = std::round(kSheetRowPx * u);
+  const float bw = std::round(kSheetStepPx * u);
+  const float x0 = pad;
+  const float x1 = w - pad;
+  const auto tinted = [&](HitKind k, std::size_t i) { return v.hover_kind == k && v.hover_index == i; };
+  const auto button = [&](float bx0, float by0, float bx1, float by1, bool live, HitKind k, std::size_t i) {
+    if (live && tinted(k, i)) p.rect(bx0, by0, bx1, by1, faded(kNameGold, kHoverTint));
+    p.edge(bx0, by0, bx1, by1, hair, live ? kNameGold : faded(kNameGold, 0.4f));
+    hit.add(k, i, bx0, by0, bx1, by1);
+  };
+  static constexpr std::array<std::u32string_view, kSheetRows> kLabels = {
+      U"Width", U"History rows", U"Text size", U"Ground opacity", U"Times", U"Place and size"};
+  for (std::size_t i = 0; i < kSheetRows; ++i) {
+    const float ry0 = pad + static_cast<float>(i) * row_h;
+    const float ry1 = ry0 + row_h;
+    const float ty = ry0 + (row_h - lh(px)) * 0.5f;
+    if (v.focus_shown && v.focus == i) p.round_edge(x0 - 4.0f * s, ry0 + 1.0f * s, x1 + 4.0f * s, ry1 - 1.0f * s,
+                                                    radius, hair, kNameGold);
+    p.text(f.ui, px, x0, ty, kLabels[i], kHintInk);
+    const float by0 = std::round(ry0 + (row_h - bw) * 0.5f);
+    const float by1 = by0 + bw;
+    if (i <= 3) {
+      // A stepper: − the value +, the value's room the widest it can be.
+      std::u32string value;
+      bool low = false;
+      bool high = false;
+      if (i == 0) {
+        value = u32(std::to_string(st.width_pct)) + U"%";
+        low = st.width_pct <= kBoxWidthPct.lo;
+        high = st.width_pct >= kBoxWidthPct.hi;
+      } else if (i == 1) {
+        value = u32(std::to_string(st.rows));
+        low = st.rows <= kBoxRowsRange.lo;
+        high = st.rows >= kBoxRowsRange.hi;
+      } else if (i == 2) {
+        value = st.text == TextSize::Small ? U"Small" : st.text == TextSize::Large ? U"Large" : U"Medium";
+        low = st.text == TextSize::Small;
+        high = st.text == TextSize::Large;
+      } else {
+        value = u32(std::to_string(st.opacity_pct)) + U"%";
+        low = st.opacity_pct <= kBoxOpacityPct.lo;
+        high = st.opacity_pct >= kBoxOpacityPct.hi;
+      }
+      const float room = measure(f.ui, px, U"Medium") + 12.0f * s;
+      const float plus0 = x1 - bw;
+      const float minus1 = plus0 - room;
+      const float minus0 = minus1 - bw;
+      button(minus0, by0, minus1, by1, !low, HitKind::SheetDown, i);
+      button(plus0, by0, x1, by1, !high, HitKind::SheetUp, i);
+      // The signs, of rectangles: a bar, and a bar crossed.
+      const float t = std::max(1.0f, std::round(1.5f * s));
+      const float arm = std::round(bw * 0.25f);
+      const auto sign = [&](float bx0, bool cross, bool live) {
+        const float cx = std::round(bx0 + bw * 0.5f);
+        const float cy = std::round(by0 + bw * 0.5f);
+        const std::uint32_t c = live ? kNameGold : faded(kNameGold, 0.4f);
+        p.rect(cx - arm, cy - std::floor(t * 0.5f), cx + arm, cy - std::floor(t * 0.5f) + t, c);
+        if (cross) p.rect(cx - std::floor(t * 0.5f), cy - arm, cx - std::floor(t * 0.5f) + t, cy + arm, c);
+      };
+      sign(minus0, false, !low);
+      sign(plus0, true, !high);
+      const float vw = measure(f.ui, px, value);
+      p.text(f.ui, px, minus1 + (room - vw) * 0.5f, ty, value, kYouWords);
+    } else {
+      // Times as On or Off, Place and size as Reset: a button of its words, the whole row's hit.
+      const std::u32string_view words = i == 4 ? (st.times ? U"On" : U"Off") : U"Reset";
+      const float bw_words = measure(f.ui, px, i == 4 ? U"Off" : U"Reset") + 20.0f * s;
+      const float bx0 = x1 - bw_words;
+      button(bx0, by0, x1, by1, true, HitKind::SheetRow, i);
+      const float ww = measure(f.ui, px, words);
+      p.text(f.ui, px, bx0 + (bw_words - ww) * 0.5f, ty, words, kNameGold);
+    }
+  }
+  // The one home of these settings (PAGES): a link where GraceUI can open the page, else plain words.
+  const float ly0 = pad + static_cast<float>(kSheetRows) * row_h;
+  p.rect(x0, ly0 + 2.0f * s, x1, ly0 + 2.0f * s + hair, kBoxRule);
+  const std::u32string_view home = U"Kept in Settings › Interface › Chat box";
+  const float hy = ly0 + (std::round(kSheetLinkPx * u) - lh(px)) * 0.5f + 2.0f * s;
+  const float hx1 = p.text(f.ui, px, x0, hy, home, v.link ? (tinted(HitKind::SheetLink, 0) ? kHoverGold : kNameGold)
+                                                          : kMuted);
+  if (v.link) hit.add(HitKind::SheetLink, 0, x0, ly0, hx1, h - pad);
+  // The keys' and the pad's ring on the link, the row after the last (kSheetRows), where it is one.
+  if (v.link && v.focus_shown && v.focus == kSheetRows) {
+    p.round_edge(x0 - 4.0f * s, ly0 + 4.0f * s, hx1 + 4.0f * s, h - pad, radius, hair, kNameGold);
+  }
 }
 
 void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkHint& hint, std::string_view key) {
@@ -837,6 +1641,11 @@ InputMap::Mapped InputMap::map(const GraceUiEvent& e, std::uint64_t now) noexcep
         m.action = fresh ? Action::Submit : Action::None;
       } else if (e.key == kVkTab) {
         m.action = fresh ? Action::Skip : Action::None;
+      } else if (e.key == kVkPrior || e.key == kVkNext) {
+        m.action = down ? Action::Scroll : Action::None;  // held, it repeats
+        m.scroll = e.key == kVkPrior ? Scroll::PageUp : Scroll::PageDown;
+      } else if (e.key == kVkEnd && down) {
+        m.action = Action::End;
       } else {
         m.action = Action::Edit;
       }
@@ -860,6 +1669,12 @@ InputMap::Mapped InputMap::map(const GraceUiEvent& e, std::uint64_t now) noexcep
         m.action = e.pressed != 0 ? Action::Escape : Action::None;
       } else if (e.button == kPadA) {
         m.action = e.pressed != 0 ? Action::Submit : Action::None;
+      } else if (e.button == kPadLb || e.button == kPadRb || e.button == kPadUp || e.button == kPadDown) {
+        m.action = e.pressed != 0 ? Action::Scroll : Action::None;
+        m.scroll = e.button == kPadLb   ? Scroll::PageUp
+                   : e.button == kPadRb ? Scroll::PageDown
+                   : e.button == kPadUp ? Scroll::RowUp
+                                        : Scroll::RowDown;
       } else {
         m.action = Action::Edit;
       }
@@ -870,6 +1685,7 @@ InputMap::Mapped InputMap::map(const GraceUiEvent& e, std::uint64_t now) noexcep
         case GRACEUI_CLOSED_RELEASED: break;  // the box's own release, or its panel hidden by it
         case GRACEUI_CLOSED_FOCUS_LOST: m.reason = proto::CloseReason::FocusLost; break;
         case GRACEUI_CLOSED_FAULT: m.reason = proto::CloseReason::Fault; break;
+        case GRACEUI_CLOSED_OPEN_PAGE: m.reason = proto::CloseReason::OpenPage; break;  // the sheet's link (D375)
         default: m.reason = proto::CloseReason::InputLost; break;  // the menu key, danger, loading, no render, the exit
       }
       return m;

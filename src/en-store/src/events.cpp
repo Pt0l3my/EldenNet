@@ -370,6 +370,23 @@ Result<std::vector<StoredEvent>> lines_of(const Db& db, proto::RowId conv) {
   return out;
 }
 
+Result<std::vector<StoredEvent>> recent_lines(const Db& db, std::uint16_t journey, std::size_t n) {
+  auto s = Stmt::prepare(db, "SELECT " + std::string(kColumns) +
+                                 " FROM events e WHERE e.journey = ?1 AND e.conv_id IS NOT NULL AND e.text IS NOT NULL "
+                                 "AND e.kind IN ('PlayerSaid', 'NpcSaid') ORDER BY e.id DESC LIMIT ?2");
+  if (!s) return Unexpected{s.error()};
+  s->bind(1, std::int64_t{journey}).bind(2, static_cast<std::int64_t>(n));
+  std::vector<StoredEvent> out;
+  for (;;) {
+    auto r = s->step();
+    if (!r) return Unexpected{r.error()};
+    if (!*r) break;
+    out.push_back(read_event(*s));
+  }
+  std::reverse(out.begin(), out.end());
+  return out;
+}
+
 Result<std::vector<StoredEvent>> moments_of(const Db& db, std::uint16_t journey, std::size_t n) {
   auto s = Stmt::prepare(db, "SELECT " + std::string(kColumns) +
                                  " FROM events e WHERE e.journey = ?1 AND (e.kind IN ('ConversationEnded', "

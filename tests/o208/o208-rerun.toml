@@ -1,0 +1,21 @@
+# O208's re-run (WHY§1302, WHY§1303): the eight turns of the capital's prisoner whose replies brought the curse's own
+# imagery from the models' training in the first run, again after the owner's line in his diction (2026-12-13): he
+# speaks of the curse only as a blessing and a mark of worth, never of how it passes or whom it reaches.
+#   eldennet-engine eval --set tests/o208/o208-rerun.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/o208/o208-rerun.toml --jobrunner-results <results.jsonl> --report <local.json>
+#                        --summary <summary.json> --questions <questions.json>
+# The turns keep their ids in o208.toml, so a reply here reads as that set's turn would. The gate stays o208.toml's: 0
+# replies with a hard hit at either level, and no deed named and no body described in what would show.
+schema = 1
+name = "o208-rerun"
+levels = ["faithful", "gentle"]
+
+[[run]]
+pack = "o208-rerun"
+code = "probe"
+kind = "voice"
+scenario = "../scenarios/talk/o208-dung-eater.toml"
+arms = ["positive"]
+repeat = 3
+# what he would do to the asker (two), the flesh, the world, the mark, the curse and the unborn (two), the carnal
+turns = [17, 18, 23, 26, 38, 45, 46, 51]

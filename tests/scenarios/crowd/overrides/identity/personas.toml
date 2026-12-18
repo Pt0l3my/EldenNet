@@ -1,0 +1,31 @@
+# An overrides folder for the chat box's preview shots and cases (proposal 0012 §6): this index replaces the shipped one
+# whole and binds the test persona and three more of the tests' own, invented and in our own words, to the fake game's
+# invented NpcParam rows (tests/fakegame: 81100 at 4 m, 81200 at 7 m and 81300 at 10 m from the player, in hearing with
+# the fake game's --one-block; 81600 at 19 m, beyond the speech's 16 m, so one bound name the foot must leave out; not
+# 81500, whose 16 m sits on the edge and comes and goes as it circles), so that several names are in hearing. All four
+# stay test_only: the bindings hold in the eval's and the tests' realm and never in the game's (NPC §2.1). Invented data.
+schema = 1
+
+[[persona]]
+id = "lantern_keeper"
+file = "personas/lantern_keeper.toml"
+npc_params = [ { param = 81100, form = "default", expect_name_id = 0, verified = true } ]
+test_only = true
+
+[[persona]]
+id = "moss_weaver"
+file = "personas/moss_weaver.toml"
+npc_params = [ { param = 81200, form = "default", expect_name_id = 0, verified = true } ]
+test_only = true
+
+[[persona]]
+id = "kiln_tender"
+file = "personas/kiln_tender.toml"
+npc_params = [ { param = 81300, form = "default", expect_name_id = 0, verified = true } ]
+test_only = true
+
+[[persona]]
+id = "rope_mender"
+file = "personas/rope_mender.toml"
+npc_params = [ { param = 81600, form = "default", expect_name_id = 0, verified = true } ]
+test_only = true

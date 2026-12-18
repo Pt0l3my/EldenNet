@@ -40,7 +40,8 @@ name = "EldenNet"
 settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
             "providers.key", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
-            "report.build", "report.part", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey"]
+            "report.build", "report.part", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
+            "chat.reset"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
 slow_commands = ["profile.draft"]
 # From this PC alone, never a paired device (G9, D221; S11.4.e): a provider of one's own with its address, a provider's
@@ -456,7 +457,7 @@ pages = ["tools.report", "tools.workshop"]
 id = "settings"
 name = "Settings"
 icon = "gear"
-pages = ["settings.developer"]
+pages = ["settings.interface", "settings.developer"]
 foot = true
 
 [[category]]
@@ -533,6 +534,78 @@ home = "characters.journey"
 effect = "now"
 availability = "live"
 sensitive = true
+
+# The chat box (proposal 0012 §3.6; PAGES §4.5; O218): its width, history rows, text size, ground and times,
+# settings.toml's `[chat]`, their bounds the box's own (en-overlay's surfaces.hpp). Their effect is at once: the box takes
+# them at the next frame, while it is open too (GraceUI's set_panel_bounds, ABI 1.15). Width and rows will also be set
+# by dragging the box's corner, and its place by dragging the box (§3.9); the page's Reset puts both back.
+
+[[setting]]
+key = "chat.width"
+type = "integer"
+default = 46
+min = 20
+max = 70
+step = 1
+unit = "%"
+label = "Width"
+help = "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Changes at once."
+synonyms = ["chat", "box", "width", "wide", "size"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "chat.rows"
+type = "integer"
+default = 6
+min = 2
+max = 16
+step = 1
+label = "History rows"
+help = "How many rows of the conversation the chat box shows above the line you type. Older rows are a scroll away. Changes at once."
+synonyms = ["chat", "box", "history", "rows", "lines", "height"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "chat.text_size"
+type = "choice"
+default = "medium"
+choices = [{ value = "small", label = "Small" }, { value = "medium", label = "Medium" }, { value = "large", label = "Large" }]
+label = "Text size"
+help = "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Changes at once."
+synonyms = ["chat", "box", "text", "font", "size", "larger", "smaller"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "chat.opacity"
+type = "integer"
+default = 80
+min = 60
+max = 95
+step = 5
+unit = "%"
+label = "Ground opacity"
+help = "How dark the ground behind the chat box's words is: the higher, the less of the game shows through. Changes at once."
+synonyms = ["chat", "box", "opacity", "transparency", "background", "dark"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "chat.times"
+type = "bool"
+default = true
+label = "Times"
+help = "Shows the time of day in the game beside each line in the chat box. Changes at once."
+synonyms = ["chat", "box", "time", "clock", "timestamps"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
 
 # The AI pages' settings: the preset in use, providers.toml's `preset`, and each job's provider, model and fallback, its
 # `[slots.<slot>]` (PAGES §4.5's row per slot, home AI › Models, on the job's card): pickers (GraceUI D193), a
@@ -1029,6 +1102,31 @@ search = { columns = ["line"], label = "Find in the log" }
 id = "detail"
 title = "Log detail"
 blocks = [{ kind = "shortcuts", keys = ["debug.log_level"] }]
+
+# Settings › Interface (PAGES §4.5's chat.*; O218): the chat box's settings, their one home, and Reset, which puts the
+# box back at the bottom centre at its first width and rows (proposal 0012 §3.6, §3.9). The box's gear sheet (with the
+# pointer, a later part) holds shortcuts to these rows, never a second home.
+
+[[page]]
+id = "settings.interface"
+category = "settings"
+name = "Interface"
+description = "How EldenNet's chat box looks in game: its size, its text and its ground."
+increment = "0.2"
+related = ["characters.named"]
+help.purpose = "Set how the chat box looks in game: how wide it is, how many rows of the conversation it shows, the size of its text, how dark its ground is, and whether each line shows its time."
+help.steps = ["Choose how wide the chat box is, as a share of the screen, and how many rows of the conversation it shows.", "Choose the size of its text and how dark its ground is; turn Times off to leave the time out of each line.", "Each change takes effect at once, also while the box is open.", "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six rows."]
+
+[[page.actions]]
+id = "reset"
+label = "Reset place and size"
+command = "chat.reset"
+tone = "secondary"
+
+[[page.sections]]
+id = "chat"
+title = "Chat box"
+blocks = [{ kind = "settings", keys = ["chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"] }]
 
 [[page]]
 id = "settings.developer"

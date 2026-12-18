@@ -11,7 +11,7 @@
 id = "gurranq"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's sheet on the six's tracks (tracks.md §29); P27 read the first meeting
+review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
 display_name_fallback = "Gurranq"
 tags = {}                           # O193: no race tag until S1's rows bear it out; no faction
 register = "broken"
@@ -23,7 +23,9 @@ deflections = [
   "Words... are not what I hunger for.",
   "Enough. Leave it.",
 ]
-subjects = ["his hunger, and what feeds it"]
+subjects = ["his hunger, and what feeds it",
+            "the sanctum he keeps",
+            "repayment for what he is brought"]
 stirs = ["the scent of Deathroot",
          "a visitor in the sanctum"]
 
@@ -115,6 +117,7 @@ journey = "A great beast in a cleric's robes kept a far sanctum, and answered th
 [[stages]]
 id = "fed"
 when = "flag('gurranq.fed')"                 # no lead yet (id 0; tracks.md §29): the first Deathroot given
+road = "You keep the sanctum at the far end of the heights, hungry for Deathroot, which you call only Death. This Tarnished feeds you, and you repay each feeding."
 where = "in the sanctum at the far end of the heights"
 mood = "ravenous, eager"
 journey_title = "The first feeding"

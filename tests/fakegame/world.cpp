@@ -323,7 +323,7 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.handle = make_handle(index, generation);
   a.a.npc_param_id = index == 0 ? 0 : 81000 + 100 * index;
   a.a.chr_type = index == 0 ? 0 : 2 + static_cast<std::int32_t>(index % 2);
-  a.a.block_id = 0x0A1B0000u | index;
+  a.a.block_id = 0x0A1B0000u | (options().one_block ? 0u : index);  // --one-block: the player's (program.hpp)
   a.a.team = static_cast<std::uint8_t>(index == 0 ? 1 : 10 + index % 3);
   if (index != 0 && index == options().foe_actor) a.a.team = 6;  // --foe-actor: a hostile team (program.hpp)
   a.a.flags = static_cast<std::uint8_t>(1u << FG::kActorOnScreenBit);
@@ -383,8 +383,9 @@ void spawn() {
     if (hp == 0) npc->a.flags = static_cast<std::uint8_t>(npc->a.flags | (1u << FG::kActorDeadBit));
     w.npcs.push_back(npc);
     w.parts.push_back(parts);
-    w.motion.push_back(NpcMotion{4.0f + 3.0f * static_cast<float>(i), 0.7f * static_cast<float>(i),
-                                 0.3f + 0.05f * static_cast<float>(i)});
+    const float ring = options().near_ring ? 2.0f + 2.0f * static_cast<float>(i)   // --near-ring (program.hpp)
+                                           : 4.0f + 3.0f * static_cast<float>(i);
+    w.motion.push_back(NpcMotion{ring, 0.7f * static_cast<float>(i), 0.3f + 0.05f * static_cast<float>(i)});
   }
   auto* roster = get<FG::ActorRosterImp>(fg_get_roster);
   roster->f.main_player = w.player;
@@ -741,8 +742,13 @@ void FG::ClockTask::run(const FrameInfo* frame) {
       foe->a.last_hit_by = w.player->a.handle;
       fakegame::status("foe_hit frame=%llu actor=%u", static_cast<unsigned long long>(frame->frame), o.foe_actor);
     }
-    // --block-at-s: the player crosses into another block.
+    // --block-at-s, --block-at-frame: the player crosses into another block.
     if (w.player != nullptr && crossed(fakegame::options().block_at_s)) w.player->a.block_id = 0x0A1C0000u;
+    if (w.player != nullptr && fakegame::options().block_at_frame != 0 &&
+        frame->frame == fakegame::options().block_at_frame) {
+      w.player->a.block_id = 0x0A1C0000u;
+      fakegame::status("block_crossed frame=%llu", static_cast<unsigned long long>(frame->frame));
+    }
     // The tour's world (--menu-from-s and the rest; program.hpp).
     {
       const fakegame::Options& t = fakegame::options();

@@ -423,6 +423,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
       return e;
     }
     choice_.reset();
+    e.recent_lines = o->recent_lines;
     // The journey's facts, refolded before any write goes out (WHY§689).
     fold_seq_ = ++seq_;
     queued_.push_back(proto::DbRequest{fold_seq_, db::EventsForFold{journey_}});
@@ -791,8 +792,26 @@ void StorePath::write(const std::vector<augur::Event>& events, const Directory& 
   }
 }
 
+std::string tod_text(proto::Clock c) {
+  std::string s(5, ':');
+  s[0] = static_cast<char>('0' + c.h / 10 % 10);
+  s[1] = static_cast<char>('0' + c.h % 10);
+  s[3] = static_cast<char>('0' + c.m / 10 % 10);
+  s[4] = static_cast<char>('0' + c.m % 10);
+  return s;
+}
+
+std::optional<proto::Clock> tod_clock(std::string_view tod) {
+  const auto digit = [&](std::size_t i) { return tod[i] >= '0' && tod[i] <= '9'; };
+  if (tod.size() != 5 || tod[2] != ':' || !digit(0) || !digit(1) || !digit(3) || !digit(4)) return std::nullopt;
+  const int h = (tod[0] - '0') * 10 + (tod[1] - '0');
+  const int m = (tod[3] - '0') * 10 + (tod[4] - '0');
+  if (h > 23 || m > 59) return std::nullopt;
+  return proto::Clock{static_cast<std::uint8_t>(h), static_cast<std::uint8_t>(m)};
+}
+
 void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory& cast, const KnowledgeView* known,
-                       proto::Pt pt) {
+                       proto::Pt pt, std::optional<proto::Clock> tod) {
   if (mode_ == Mode::Off || mode_ == Mode::Down) return;
   Op op;
   op.conv = c.conv;
@@ -831,6 +850,7 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
   op.kind = Op::Kind::Event;
   op.event = stored(*ev, cast, known);
   op.event.text = c.kind == Commit::Kind::Ended ? std::nullopt : std::optional<std::string>(c.text);
+  if (tod && c.kind != Commit::Kind::Ended) op.event.tod = tod_text(*tod);
   if (c.kind == Commit::Kind::NpcSaid) {
     op.event.t_play_end_ms = op.event.t_play_ms;
     json p = json::parse(op.event.payload, nullptr, false);

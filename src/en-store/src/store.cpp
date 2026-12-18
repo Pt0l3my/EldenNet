@@ -23,6 +23,8 @@ Overloaded(F...) -> Overloaded<F...>;
 
 proto::DbResult failed(std::uint64_t seq, Fault f) { return proto::DbResult{seq, db::Failed{f}}; }
 
+constexpr std::size_t kRecentLines = 200;  // the chat box's history from the file (proposal 0012 §3.3)
+
 // A transaction that fails leaves the file as it was, so the open file's counters in RAM go back with it: else a run
 // of appends retried one by one would find the counter ahead and never write it (MEM §8.6: never decreases, always
 // persisted).
@@ -304,6 +306,9 @@ Result<db::Opened> StoreCore::finish_open(db::Opened opened) {
   auto stood = reached(pt_->db, pt_->journey);
   if (!stood) return Unexpected{stood.error()};
   opened.reached = std::move(*stood);
+  auto lines = events::recent_lines(pt_->db, pt_->journey, kRecentLines);
+  if (!lines) return Unexpected{lines.error()};
+  opened.recent_lines = std::move(*lines);
   opened.next_event_id = pt_->next_event_id;
   opened.next_conv_id = pt_->next_conv_id;
   opened.journey = pt_->journey;

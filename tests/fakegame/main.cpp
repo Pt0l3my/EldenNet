@@ -145,7 +145,9 @@ bool parse_keys(const std::wstring& list, std::vector<Options::KeyPress>& out) {
                                     {L"up", VK_UP, 0x48},      {L"down", VK_DOWN, 0x50}, {L"left", VK_LEFT, 0x4B},
                                     {L"right", VK_RIGHT, 0x4D}, {L"return", VK_RETURN, 0x1C},
                                     {L"escape", VK_ESCAPE, 0x01}, {L"t", 0x54, 0x14}, {L"v", 0x56, 0x2F},
-                                    {L"b", 0x42, 0x30},           {L"tab", VK_TAB, 0x0F},   {L"f11", VK_F11, 0x57}};
+                                    {L"b", 0x42, 0x30},           {L"tab", VK_TAB, 0x0F},   {L"f11", VK_F11, 0x57},
+                                    {L"end", VK_END, 0x4F},       {L"back", VK_BACK, 0x0E}, {L"space", VK_SPACE, 0x39},
+                                    {L"ctrl_down", VK_CONTROL, 0x1D}, {L"ctrl_up", VK_CONTROL, 0x1D}};
   std::size_t at = 0;
   while (at < list.size()) {
     const std::size_t end = std::min(list.find(L',', at), list.size());
@@ -162,10 +164,101 @@ bool parse_keys(const std::wstring& list, std::vector<Options::KeyPress>& out) {
       if (name == n.name) {
         k.vk = n.vk;
         k.scan = n.scan;
+        k.hold = name == L"ctrl_down" ? 1 : name == L"ctrl_up" ? 2 : 0;
       }
     }
     if (k.vk == 0) return false;
     out.push_back(k);
+    at = end + 1;
+  }
+  return !out.empty();
+}
+
+// --pointer's list, "F:STEP,F:STEP" (Options::PointerStep).
+bool parse_pointer(const std::wstring& list, std::vector<Options::PointerStep>& out) {
+  std::size_t at = 0;
+  while (at < list.size()) {
+    const std::size_t end = std::min(list.find(L',', at), list.size());
+    std::vector<std::wstring> parts;
+    std::size_t from = at;
+    while (from <= end) {
+      const std::size_t colon = std::min(list.find(L':', from), end);
+      parts.push_back(list.substr(from, colon - from));
+      from = colon + 1;
+    }
+    if (parts.size() < 2 || parts[0].empty()) return false;
+    Options::PointerStep st;
+    for (const wchar_t c : parts[0]) {
+      if (c < L'0' || c > L'9') return false;
+      st.frame = st.frame * 10 + static_cast<std::uint64_t>(c - L'0');
+    }
+    const auto number = [](const std::wstring& t, float& v) {
+      if (t.empty() || t.size() > 12) return false;
+      wchar_t* stop = nullptr;
+      v = std::wcstof(t.c_str(), &stop);
+      return stop != nullptr && *stop == L'\0';
+    };
+    const std::wstring& what = parts[1];
+    bool ok = true;
+    if (what == L"to" && parts.size() == 4) {
+      st.kind = Options::PointerStep::Kind::To;
+      ok = number(parts[2], st.x) && number(parts[3], st.y);
+    } else if (what == L"hit" && (parts.size() == 4 || parts.size() == 6 || parts.size() == 8)) {
+      st.kind = Options::PointerStep::Kind::Hit;
+      for (const wchar_t c : parts[2]) {
+        ok = ok && ((c >= L'a' && c <= L'z') || c == L'_');
+        st.hit.push_back(static_cast<char>(c));
+      }
+      float index = 0;
+      ok = ok && !st.hit.empty() && number(parts[3], index) && index >= 0 && index < 96;
+      st.index = static_cast<std::uint32_t>(index);
+      if (ok && parts.size() >= 6) ok = number(parts[4], st.fx) && number(parts[5], st.fy);
+      if (ok && parts.size() == 8) ok = number(parts[6], st.x) && number(parts[7], st.y);
+    } else if (what == L"down" && parts.size() == 2) {
+      st.kind = Options::PointerStep::Kind::Down;
+    } else if (what == L"up" && parts.size() == 2) {
+      st.kind = Options::PointerStep::Kind::Up;
+    } else if (what == L"wheel" && parts.size() == 3) {
+      st.kind = Options::PointerStep::Kind::Wheel;
+      float n = 0;
+      ok = number(parts[2], n) && n >= -10 && n <= 10 && n != 0;
+      st.notches = static_cast<int>(n);
+    } else {
+      ok = false;
+    }
+    if (!ok) return false;
+    out.push_back(std::move(st));
+    at = end + 1;
+  }
+  return !out.empty();
+}
+
+// --pad-at's list, "F:BUTTON,F:BUTTON": XInput's buttons by our short names.
+bool parse_pad(const std::wstring& list, std::vector<Options::PadPress>& out) {
+  struct Named {
+    const wchar_t* name;
+    std::uint32_t button;
+  };
+  static constexpr Named kButtons[] = {{L"up", 0x0001},   {L"down", 0x0002}, {L"left", 0x0004}, {L"right", 0x0008},
+                                       {L"lb", 0x0100},   {L"rb", 0x0200},   {L"a", 0x1000},    {L"b", 0x2000},
+                                       {L"x", 0x4000},    {L"y", 0x8000}};
+  std::size_t at = 0;
+  while (at < list.size()) {
+    const std::size_t end = std::min(list.find(L',', at), list.size());
+    const std::wstring item = list.substr(at, end - at);
+    const std::size_t colon = item.find(L':');
+    if (colon == std::wstring::npos || colon == 0) return false;
+    Options::PadPress pr;
+    for (std::size_t i = 0; i < colon; ++i) {
+      if (item[i] < L'0' || item[i] > L'9') return false;
+      pr.frame = pr.frame * 10 + static_cast<std::uint64_t>(item[i] - L'0');
+    }
+    const std::wstring name = item.substr(colon + 1);
+    for (const Named& n : kButtons) {
+      if (name == n.name) pr.button = n.button;
+    }
+    if (pr.button == 0) return false;
+    out.push_back(pr);
     at = end + 1;
   }
   return !out.empty();
@@ -423,7 +516,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     }
     else if (n == L"--calm") o.calm = true;
     else if (n == L"--type-at") {
-      // F:TEXT,F:TEXT: invented words of the tests' own, of letters, digits, spaces and . ? ! ' only.
+      // F:TEXT,F:TEXT: invented words of the tests' own, of letters, digits, spaces and . ? ! ' @ only.
       std::wstring list;
       ok = p.value(list);
       std::size_t at = 0;
@@ -440,7 +533,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
         t.text = ok ? item.substr(colon + 1) : std::wstring();
         for (const wchar_t c : t.text) {
           ok = ok && ((c >= L'a' && c <= L'z') || (c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9') || c == L' ' ||
-                      c == L'.' || c == L'?' || c == L'!' || c == L'\'');
+                      c == L'.' || c == L'?' || c == L'!' || c == L'\'' || c == L'@');
         }
         if (ok) o.type_at.push_back(std::move(t));
         at = end + 1;
@@ -494,6 +587,18 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--shot-at") ok = p.numbers(o.shot_at);
     else if (n == L"--shot-dir") ok = p.value(o.shot_dir);
     else if (n == L"--cursor-once") o.cursor_once = true;
+    else if (n == L"--one-block") o.one_block = true;
+    else if (n == L"--near-ring") o.near_ring = true;
+    else if (n == L"--block-at-frame") ok = p.number(o.block_at_frame);
+    else if (n == L"--pointer") {
+      std::wstring list;
+      ok = p.value(list) && parse_pointer(list, o.pointer);
+    }
+    else if (n == L"--hits-file") ok = p.value(o.hits_file);
+    else if (n == L"--pad-at") {
+      std::wstring list;
+      ok = p.value(list) && parse_pad(list, o.pad_at);
+    }
     else if (n == L"--exit-code") ok = p.number(o.exit_code);
     else if (n == L"--describe") o.describe = true;
     else if (n == L"--verbose") o.verbose = true;
@@ -594,7 +699,7 @@ void print_usage() {
       "  --d3d12  --press-f11-at F,F...  --grace-report F,F...  --grace-probe x0,y0,x1,y1,r,g,b[,tol] (up to 3 times)",
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
-      "  --foe-actor I  --hit-foe-at F  --no-camera",
+      "  --foe-actor I  --hit-foe-at F  --no-camera  --one-block  --near-ring  --block-at-frame F",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --cursor-once",
       "  --describe  --verbose"};
   for (const char* line : kUsage) status("usage %s", line);
@@ -692,8 +797,10 @@ int run(HINSTANCE instance) {
       if (at == frame && window != nullptr) press_key_into(window, VK_F11, 0x57);
     }
     for (const Options::KeyPress& k : o.press_keys) {
-      if (k.frame == frame && window != nullptr) press_key_into(window, k.vk, k.scan);
+      if (k.frame == frame && window != nullptr) press_key_into(window, k.vk, k.scan, k.hold);
     }
+    if (!o.pointer.empty() && window != nullptr) pointer_frame(frame, window);
+    if (!o.pad_at.empty()) pad_frame(frame);
     for (const Options::Typed& t : o.type_at) {
       if (t.frame == frame && window != nullptr) type_into(window, t.text);
     }

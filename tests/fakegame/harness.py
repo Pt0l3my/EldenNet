@@ -1721,24 +1721,26 @@ def check_graceui_events(r):
 
 # EldenNet's pages (S11.4.a; GraceUI D169, D171), at the title screen (in the world the fake game's player reads as in
 # danger, which keeps GraceUI's menu shut, invariant 9): F5 opens GraceUI's menu on EldenNet's Home; Page Down past AI's
-# five pages, Characters › Playthrough and Named NPCs (S7.2.b, S12.2.a) and History's two pages (S12.2.b, greyed at the
-# title: "Load a character to see this.") to System › Status, then Performance and Traces (PAGES §4.6.7), and
-# once more to Logs, drawn in game since GraceUI 0.2.50 (D257: its rows, as the browser's are, and its filter bar),
-# where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes before its rows,
-# and the first focus is the body's first control), and three ↓ (the bar's search, Log detail's section) reach Log
-# detail's shortcut row; Enter on it opens its home, Settings › Developer, with the row focused; → there
-# changes it (a command to EldenNet, answered); Page Up to Tools › Bug report (PAGES §4.6.8), the category before
-# Settings; then Page Down three times, back to Settings › Developer and on to Docs and Content packs at the rail's foot
-# (PAGES §4.6.9); F5 closes the menu. While it runs, a browser of the tests' own (tests/pages/browser.py) joins
-# GraceUI's server on loopback, at the port the fake game's report gives, reads EldenNet's topics (Content packs', Docs'
-# and Bug report's among them; the logs stream let go once read, so that the menu meets Logs with no rows held), sends
-# commands, and gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no
-# file. The overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past
-# the four levels the DLL reads, which it leaves out.
+# five pages, Characters › Journey, Playthrough and Named NPCs (S14.3, S7.2.b, S12.2.a) and History's two pages
+# (S12.2.b, greyed at the title: "Load a character to see this.") to System › Status, then Performance and Traces (PAGES
+# §4.6.7), and once more to Logs, drawn in game since GraceUI 0.2.50 (D257: its rows, as the browser's are, and its
+# filter bar), where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes
+# before its rows, and the first focus is the body's first control), and three ↓ (the bar's search, Log detail's
+# section) reach Log detail's shortcut row; Enter on it opens its home, Settings › Developer, with the row focused; →
+# there changes it (a command to EldenNet, answered); Page Up twice, past Settings › Interface (the chat box's settings,
+# proposal 0012 §3.6), to Tools › Bug report (PAGES §4.6.8), the category before Settings; then Page Down four times,
+# past Interface back to Settings › Developer and on to Docs and Content packs at the rail's foot (PAGES §4.6.9); F5
+# closes the menu. While it runs, a browser of the tests' own (tests/pages/browser.py) joins GraceUI's server on
+# loopback, at the port the fake game's report gives, reads EldenNet's topics (Content packs', Docs' and Bug report's
+# among them; the logs stream let go once read, so that the menu meets Logs with no rows held), sends commands, and
+# gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no file. The
+# overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past the four
+# levels the DLL reads, which it leaves out.
 PAGES_KEYS = ("600:f5,700:next,725:next,750:next,775:next,800:next,825:next,850:next,875:next,900:next,925:next,"
-              "990:next,"
+              "940:next,990:next,"
               "1050:next,1140:next,1160:down,"
-              "1180:down,1200:down,1260:return,1380:right,1500:prior,1620:next,1680:next,1800:next,1920:f5")
+              "1180:down,1200:down,1260:return,1380:right,1500:prior,"
+              "1525:prior,1600:next,1625:next,1680:next,1800:next,1920:f5")
 PAGES_REPORTS = "360,660,960,1020,1080,1230,1320,1440,1560,1650,1740,1860,1980"
 PAGES_FRAMES = 2100
 # What happened, in words of the case's own (invented), with a line break and a fragment no page shows.
@@ -1750,6 +1752,38 @@ PAGES_DEEP = "drafts/old/a/b/c"  # the fifth level of folders, which the DLL doe
 # What the menu draws on Logs in game (GraceUI 0.2.6's MenuShows): a row the DLL writes at every start, and the search
 # of the tail's filter bar (D257).
 PAGES_SHOWS = "init state=ready|Find in the log"
+
+
+def source_path(*parts):
+    """A file of the source tree the harness was built from."""
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", *parts)
+
+
+def shipped_cast():
+    """The shipped cast in the game's realm, as Content packs counts it (PAGES §4.6.9; content/view.cpp): the rows of
+    identity/personas.toml that are not test_only (the Lantern-Keeper is)."""
+    with open(source_path("content", "eldenring", "identity", "personas.toml"), "rb") as f:
+        return sum(1 for row in tomllib.load(f).get("persona", []) if not row.get("test_only"))
+
+
+def shipped_but(keep):
+    """The shipped cast's ids but `keep`, for a disable.toml that leaves a case's list of Named NPCs one row long."""
+    with open(source_path("content", "eldenring", "identity", "personas.toml"), "rb") as f:
+        return [row["id"] for row in tomllib.load(f).get("persona", []) if not row.get("test_only") and row["id"] != keep]
+
+
+def pages_minor():
+    """The protocol minor EldenNet's page data names: pages.json's, which tools/pages/build.py writes beside
+    space_data.cpp from the same source."""
+    with open(source_path("src", "en-overlay", "pages", "pages.json"), encoding="utf-8") as f:
+        return json.load(f)["minor"]
+
+
+def kind_names():
+    """The event kinds' names by the variant's index (en-augur's kKindNames), as Workshop's kinds topic lists them."""
+    with open(source_path("src", "en-augur", "include", "en", "augur", "events.hpp"), encoding="utf-8") as f:
+        m = re.search(r"kKindNames = \{(.*?)\};", f.read(), re.S)
+    return re.findall(r'"([A-Za-z]+)"', m.group(1)) if m else []
 
 
 def install_pages(paths):
@@ -1869,12 +1903,12 @@ def check_graceui_pages(r):
          "a page's reset unconfirmed: %s" % d.get("reset_unconfirmed"), failures)
     need(body("settings_after").get("values", {}).get("debug.record_sessions") is False,
          "the settings after the change: %s" % body("settings_after").get("values"), failures)
-    # Content packs (PAGES §4.6.9): the shipped content's cast in the game's realm (the pilot alone), knowledge and
-    # rules as included; the overrides by their paths relative to the folder (PV5), disable.toml loaded and the folder
-    # nested too deep left out; the test persona turned off by id; the start's load.
+    # Content packs (PAGES §4.6.9): the shipped content's cast in the game's realm (all but the test persona),
+    # knowledge and rules as included; the overrides by their paths relative to the folder (PV5), disable.toml loaded
+    # and the folder nested too deep left out; the test persona turned off by id; the start's load.
     content = body("content")
     shipped = {i.get("label"): i.get("value") for i in content.get("shipped", {}).get("items", [])}
-    need(shipped.get("Version") == "0.1.0" and shipped.get("Personas") == "1" and
+    need(shipped.get("Version") == "0.1.0" and shipped.get("Personas") == str(shipped_cast()) and
          shipped.get("Knowledge") == "Included" and shipped.get("Event rules") == "Included" and "Cards" not in shipped,
          "Content packs' shipped content: %s" % shipped, failures)
     files = {row.get("file"): row for row in content.get("overrides", {}).get("rows", [])}
@@ -2014,15 +2048,15 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down 14 times to Tools › Bug report, where Tools' rail holds no Workshop, once more to Settings › Developer,
-# whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the menu has closed, the
-# browser turns Developer views off: each watched Workshop state topic is published empty, the events stream cleared
-# by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is off. The page and its
-# topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor case's paired device
-# checks that the device sees none of it. The gate drawn before the page and the ribbon at
-# its top are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
-# Fourteen Page Downs from Home to Tools › Bug report: AI's five, Characters' two, History's two and System's four.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 30 * i) for i in range(14)) + ",1200:next,1320:f5"
+# Page Down 15 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
+# to Settings › Developer, whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the
+# menu has closed, the browser turns Developer views off: each watched Workshop state topic is published empty, the
+# events stream cleared by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is
+# off. The page and its topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor
+# case's paired device checks that the device sees none of it. The gate drawn before the page and the ribbon at its top
+# are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
+# Fifteen Page Downs from Home to Tools › Bug report: AI's five, Characters' three, History's two and System's four.
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 30 * i) for i in range(15)) + ",1200:next,1230:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -2110,7 +2144,7 @@ def check_workshop(r):
                                                                  "ribbon")},
          failures)
     tools = next((c for c in pages.get("categories", []) if c.get("id") == "tools"), {})
-    need(tools.get("pages") == ["tools.report", "tools.workshop"] and pages.get("minor") == 22,
+    need(tools.get("pages") == ["tools.report", "tools.workshop"] and pages.get("minor") == pages_minor(),
          "Tools' pages: %s (minor %s)" % (tools.get("pages"), pages.get("minor")), failures)
     action = (page.get("actions") or [{}])[0]
     need(action.get("command") == "recording.set" and action.get("label") == "Record this session" and
@@ -2137,7 +2171,8 @@ def check_workshop(r):
          any(f.get("alias") == "boss.godrick" for f in flags), "the world view's flags: %s" % flags[:3], failures)
     kinds = (d.get("kinds") or {}).get("kinds", {}).get("rows", [])
     rules = (d.get("kinds") or {}).get("rules", {}).get("rows", [])
-    need(len(kinds) == 50 and rules and all(r.get("where", "").count(":") == 1 for r in rules) and
+    need([k.get("name") for k in kinds] == kind_names() and rules and
+         all(r.get("where", "").count(":") == 1 for r in rules) and
          any(k.get("name") == "Struck" and "frac_total" in k.get("fields", "") for k in kinds),
          "the kinds (%d) and rules (%d)" % (len(kinds), len(rules)), failures)
     need((d.get("workshop.exchange") or {}) == {}, "an exchange with no call: %s" % d.get("workshop.exchange"),
@@ -2216,6 +2251,11 @@ PLAIN_SETTINGS = 'schema = 2\ndebug = { panel = true, record_sessions = false, l
 def install_plain(paths):
     """GraceUI's folder, with Plain text kept on in its own settings."""
     install_graceui(paths)
+    keep_plain_text(paths)
+
+
+def keep_plain_text(paths):
+    """Plain text kept on in GraceUI's own settings, its folder already installed."""
     user = os.path.join(paths["gamedir"], "GraceUI", "user")
     os.makedirs(user, exist_ok=True)
     with open(os.path.join(user, "settings.json"), "w", encoding="utf-8") as f:
@@ -2252,7 +2292,7 @@ def check_graceui_plain(r):
     version, _ = graceui_version(r)
     failures += check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main",
                                                      "graceui": version, "view": "ready"}),
-                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 3, "italic": 0, "fonts": 1}),
+                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 4, "italic": 0, "fonts": 1}),
                             ("ELDENNET", "faces", {"type": "plain", "plain_cap": 1, "files": 2,
                                                    "text": "NotoSans-Regular", "name": "NotoSans-SemiBold",
                                                    "tarnished": "NotoSans-Regular", "ui": "NotoSans-Regular"}),
@@ -2567,8 +2607,9 @@ def check_graceui_ai(r):
         ("dialogue", "Conversation"), ("bark_live", "Quick lines"), ("bark_pool", "Prepared lines"),
         ("memory", "Memory"), ("selftest", "Self-test"))], "the Models page's cards: %s" % cards, failures)
     # The page data's minor: the floor's, protocol 1.22's (GraceUI D277: the rail's icons).
-    need(body("pages").get("minor") == 22 and [s.get("id") for s in models.get("sections", [])][:2] == ["now", "preset"]
-         and len(models.get("sections", [])) == 7, "the Models page's sections: %s (minor %s)" %
+    need(body("pages").get("minor") == pages_minor() and
+         [s.get("id") for s in models.get("sections", [])][:2] == ["now", "preset"] and
+         len(models.get("sections", [])) == 7, "the Models page's sections: %s (minor %s)" %
          ([s.get("id") for s in models.get("sections", [])], body("pages").get("minor")), failures)
     need(body("first_status").get("sentence", "").startswith("No provider yet"),
          "the first lead: %s" % body("first_status"), failures)
@@ -2812,7 +2853,9 @@ TALK_REPORTS = "1440,1530,1680,1760,1800,1840,1880,1920,2460"
 # The glyphs are anti-aliased (GraceUI's EB Garamond at 15 px): the probes take a pixel within 72 of the ink in each
 # channel, which the fake game's ground (16, 40, 32) and the box's are far from.
 TALK_PAGE_PROBE = "144,362,816,432,232,226,208,72"
-TALK_BOX_PROBE = "288,443,672,524,232,226,208,72"
+# The box's input row (proposal 0012 §3.1: 0.46 W, attached to the bottom edge, 147 px tall at this scale; its input
+# from 106 to 127 px below its top): the typed line's ink, or the placeholder's muted words, which are within 72 too.
+TALK_BOX_PROBE = "262,499,698,521,232,226,208,72"
 TALK_SETTINGS = 'schema = 2\ndebug = { panel = false, record_sessions = false, log_level = "debug" }\n'
 TALK_RUNS = {}
 
@@ -2848,11 +2891,11 @@ def check_talk(r):
     failures = []
     version, _ = graceui_version(r)
     # GraceUI's own faces as EldenNet's: EB Garamond and Noto Sans and, where GraceUI's folder has it (0.2.36, D241),
-    # EB Garamond Italic for the Tarnished's lines.
+    # EB Garamond Italic for the Tarnished's lines; Noto Sans SemiBold for the box's names (proposal 0012 §3.2).
     italic = tuple(int(n) for n in version.split(".")) >= (0, 2, 36)
     # Plain text off (GraceUI's default): the serif's type (O134), its faces named in the log.
     failures += check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main", "graceui": version}),
-                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 3 if italic else 2,
+                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 4 if italic else 3,
                                                       "italic": int(italic), "talk": "bound", "chord": "asked",
                                                       "wake": 1}),
                             ("ELDENNET", "faces", {"type": "serif", "text": "EBGaramond-Regular",
@@ -2878,9 +2921,9 @@ def check_talk(r):
     # The line typed and sent, the talk key's own character never in it; the request to the model and its reply.
     failures += want(r, "ELDENNET", "chat", which="first", what="submit", chars=str(len(TALK_TYPED)))
     failures += want_grace(r, 1680, holder=2, probe=0)
-    # The typed line's ink in the box: more than the caret's alone (at 1530 the line is empty).
+    # The typed line in the box's input row, in place of the placeholder that stood there at 1530 (the line empty).
     before = next((e for e in r.events("FAKEGAME", "grace") if e.get("frame") == "1530"), {})
-    failures += want_grace(r, 1680, probe2=lambda v: int(v) > int(before.get("probe2", "0") or 0))
+    failures += want_grace(r, 1680, probe2=lambda v: int(v) > 0 and v != before.get("probe2"))
     failures += any_line(r, "ELDENNET", "commit", kind="player_said", chars=len(TALK_TYPED))
     need(counts.get("open_chats", 0) >= 1 and counts.get("scripted", 0) == 1,
          "the model server answered %s" % counts, failures)
@@ -3047,8 +3090,8 @@ def check_graceui_pause(r):
                                  "state": {"topic": "status", "field": "ai_paused"}, "home": "home"}],
          "the quick switches: %s" % pages.get("quick"), failures)
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
-         ["home", "system.performance", "system.traces", "ai.requests", "ai.payloads", "characters.playthrough",
-          "history.conversations", "history.memories", "tools.workshop"],
+         ["home", "system.performance", "system.traces", "ai.requests", "ai.payloads", "characters.journey",
+          "characters.playthrough", "history.conversations", "history.memories", "tools.workshop"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
     items = lambda b: {i.get("label"): i.get("value") for i in (b or {}).get("items", [])}
@@ -3969,6 +4012,499 @@ case("launcher-eldennet-graceui-talk-danger", LGAME + ["--dll", "{eldennetdll}",
           "provider, GraceUI ends the box's holder at once (danger), the draft kept through a talk key GraceUI answers "
           "not now during it, and given back when the box opens again once the danger is over; nothing typed reaches "
           "the game")
+# The chat box's pointer (proposal 0012 §3.6 to §3.9) through GraceUI's real test build: the fake game steers GraceUI's
+# pointer by relative mouse moves, as a player's mouse would (--pointer), to the places EldenNet's probe build writes
+# to the case's hits file (ELDENNET_TEST_HITS: the box's rectangle and each thing it can click, in the back buffer's
+# pixels, numbers alone), and checks where GraceUI's pointer went. B opens the box; the pointer into the input, then onto
+# the box's ground; a press there, a move 300 px to the left and the release: the box moved, against the left edge (its
+# place kept, written to settings.toml); Reset, which shows only while the box is away, puts it home; the gear opens its
+# sheet, whose width's + makes the box a step wider; Esc closes the sheet alone, Esc again the box. The holder's pointer
+# drawn throughout, where the last move left it (--cursor-once: no press moves it), and no mouse input or key the game's
+# while the box held input.
+CHATBOX_KEYS = "1500:b,2060:escape,2120:escape"
+CHATBOX_POINTER = ("1560:hit:input:0,1600:hit:box:0:0.3:0.04,1640:down,1650:hit:box:0:0.3:0.04:-300:0,1700:up,"
+                   "1730:hit:box:0,1760:hit:reset:0,1800:down,1804:up,1860:hit:gear:0,1900:down,1904:up,1960:hit:sheet_up:0,"
+                   "2000:down,2004:up")
+CHATBOX_REPORTS = "1440,1530,1630,1690,1750,1850,1950,2050,2090,2180"
+
+
+def install_chatbox(paths):
+    install_talk(paths)
+    paths["hits"] = os.path.join(paths["case"], "hits.txt")
+
+
+def chat_hits(r):
+    """The hits file as the probe build last wrote it: {kind: [(index, x0, y0, x1, y1)]}, with "box" and "sheet"."""
+    out = {}
+    try:
+        with open(r.paths["hits"], encoding="utf-8") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) == 5 and parts[0] in ("box", "sheet"):
+                    out.setdefault(parts[0], []).append(tuple([0] + [int(v) for v in parts[1:]]))
+                elif len(parts) == 6:
+                    out.setdefault(parts[0], []).append(tuple(int(v) for v in parts[1:]))
+                elif len(parts) == 2:
+                    out[parts[0]] = int(parts[1])
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def pointer_steps(r):
+    return {e.get("frame"): e for e in r.events("FAKEGAME", "pointer")}
+
+
+def check_chatbox(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    grace = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
+    steps = pointer_steps(r)
+    print("pointer steps: %s" % [(f, e.get("what"), e.get("hit"), e.get("x"), e.get("y"), e.get("at_x"),
+                                  e.get("at_y"), e.get("tries"), e.get("ok")) for f, e in sorted(steps.items())])
+    print("hits at the end: %s" % chat_hits(r))
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    need([e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"], "no box opened", failures)
+    failures += want_grace(r, 1440, holder=0) + want_grace(r, 1530, holder=2, cursor=1)
+    # Each move ended where it was aimed, within 1.5 px, as GraceUI's pointer reads it.
+    for frame in ("1560", "1600", "1650", "1730", "1760", "1860", "1960"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    # The drag: the box from its home (centred) to the left edge, as wide and at the same height; then Reset, shown
+    # while it is away, and on it.
+    rect = lambda f: [int(v) for v in steps.get(f, {}).get("rect", "0,0,0,0").split(",")]
+    home, moved, reset = rect("1600"), rect("1730"), rect("1760")
+    need(home[0] > 0 and moved[0] == 0 and moved[2] - moved[0] == home[2] - home[0] and moved[1] == home[1],
+         "the box at home %s, after the drag %s" % (home, moved), failures)
+    need(moved[0] <= reset[0] and reset[2] <= moved[2], "Reset %s outside the moved box %s" % (reset, moved), failures)
+    places = [e for e in r.events("ELDENNET", "setting") if e.get("key") == "chat.place"]
+    need(len(places) == 3, "chat.place kept %d times, wanted 3 (the move, Reset, the sheet's step)" % len(places),
+         failures)
+    # The gear's sheet opened by the pointer (its focus on the first row), its width's + on it; open at 2050, closed by
+    # Esc at 2060 with the box still holding and the pointer where it was; Esc again closes the box.
+    sheet = [(e.get("open"), e.get("focus")) for e in r.events("ELDENNET", "chat") if e.get("what") == "sheet"]
+    need(sheet == [("1", "0"), ("0", "0")], "the sheet's lines: %s" % sheet, failures)
+    sheet_up = rect("1960")
+    need(sheet_up[1] < home[1], "the sheet's + at %s, not above the box %s" % (sheet_up, home), failures)
+    failures += want_grace(r, 2050, holder=2, cursor=1, shown=2) + want_grace(r, 2090, holder=2, cursor=1, shown=1)
+    at = lambda f: (grace.get(str(f), {}).get("pointer_x"), grace.get(str(f), {}).get("pointer_y"))
+    need(at(2090) == at(2050), "the pointer moved from %s to %s across Esc" % (at(2050), at(2090)), failures)
+    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
+    failures += want_grace(r, 2180, holder=0)
+    held = [grace.get(str(f), {}) for f in (1530, 1630, 1690, 1750, 1850, 1950, 2050, 2090)]
+    need(all(g.get("passed_mouse") == held[0].get("passed_mouse") for g in held),
+         "mouse input reached the game while the box held: %s" % [g.get("passed_mouse") for g in held], failures)
+    need(grace.get("2090", {}).get("game_keys") == grace.get("1530", {}).get("game_keys"),
+         "keys reached the game while the box held", failures)
+    # settings.toml: home again after Reset, a step wider from the sheet.
+    path = os.path.join(r.paths["appdata"], "EldenNet", "config", "settings.toml")
+    try:
+        with open(path, "rb") as f:
+            chat = tomllib.load(f).get("chat", {})
+    except (OSError, tomllib.TOMLDecodeError):
+        chat = {}
+    need(chat.get("width") == 47, "settings.toml's chat after the sheet: %s" % chat, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", CHATBOX_KEYS, "--cursor-once", "--pointer", CHATBOX_POINTER,
+          "--hits-file", "{hits}", "--grace-report", CHATBOX_REPORTS, frames=2220),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox,
+     what="The chat box's pointer through GraceUI's test build, steered by relative mouse moves to the places the "
+          "probe build writes: the box dragged to the left edge and kept, Reset putting it home, the gear's sheet "
+          "making it a step wider, Esc closing the sheet alone, then the box; no mouse input or key the game's")
+# The box's size and kept place, and Ctrl's look around (proposal 0012 §3.7, §3.9), through GraceUI's test build: B
+# opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
+# whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the
+# pointer and gives the mouse to the game, the box keeping the keyboard; let go, the pointer is back where it was.
+CHATPLACE_KEYS = "1500:b,1740:escape,1800:b,1900:ctrl_down,1960:ctrl_up,2020:escape"
+CHATPLACE_POINTER = "1560:hit:box:0:0:0:3:3,1600:down,1610:hit:box:0:0:0:-97:-57,1660:up,1700:hit:box:0,1860:hit:box:0"
+CHATPLACE_REPORTS = "1440,1530,1690,1770,1830,1890,1930,1990,2060"
+
+
+def check_chatbox_place(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    grace = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
+    steps = pointer_steps(r)
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    for frame in ("1560", "1610", "1700", "1860"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    rect = lambda f: [int(v) for v in steps.get(f, {}).get("rect", "0,0,0,0").split(",")]
+    home, sized, again = rect("1560"), rect("1700"), rect("1860")
+    # The corner's drag: the right and bottom edges stay, the box wider and taller.
+    need(sized[2] == home[2] and sized[3] == home[3] and sized[0] < home[0] and sized[1] < home[1],
+         "the box at home %s, after the corner's drag %s" % (home, sized), failures)
+    # Closed and opened again: where it was left.
+    need(again == sized, "the box opened again at %s, left at %s" % (again, sized), failures)
+    failures += want_grace(r, 1770, holder=0) + want_grace(r, 1830, holder=2, cursor=1)
+    places = [e for e in r.events("ELDENNET", "setting") if e.get("key") == "chat.place"]
+    need(len(places) == 1, "chat.place kept %d times, wanted 1 (the resize)" % len(places), failures)
+    # Ctrl: the pointer hidden while it is held, the box still holding the keyboard; back where it was when let go.
+    failures += want_grace(r, 1930, holder=2, cursor=0) + want_grace(r, 1990, holder=2, cursor=1)
+    at = lambda f: (grace.get(str(f), {}).get("pointer_x"), grace.get(str(f), {}).get("pointer_y"))
+    need(at(1990) == at(1890), "the pointer at %s after Ctrl, at %s before" % (at(1990), at(1890)), failures)
+    need(grace.get("1990", {}).get("game_keys") == grace.get("1830", {}).get("game_keys"),
+         "keys reached the game while the box held", failures)
+    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
+    failures += want_grace(r, 2060, holder=0)
+    path = os.path.join(r.paths["appdata"], "EldenNet", "config", "settings.toml")
+    try:
+        with open(path, "rb") as f:
+            chat = tomllib.load(f).get("chat", {})
+    except (OSError, tomllib.TOMLDecodeError):
+        chat = {}
+    need(chat.get("width", 0) > 46 and chat.get("rows", 0) > 6, "settings.toml's chat after the resize: %s" % chat,
+         failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-place", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", CHATPLACE_KEYS, "--cursor-once", "--pointer", CHATPLACE_POINTER,
+          "--hits-file", "{hits}", "--grace-report", CHATPLACE_REPORTS, frames=2100),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox_place,
+     what="The chat box's size and kept place through GraceUI's test build: a corner's drag resizing it with the "
+          "opposite corner staying, the box opened again where it was left, and Ctrl hiding the pointer while held "
+          "and giving it back where it was")
+# The box's snaps and its place across sessions (proposal 0012 §3.9), through GraceUI's test build, on the 960 by 540
+# back buffer (content scale 0.5, so a snap of 8 px): B opens the box at home, centred; dragged 100 px left it stays
+# where it was let go; dragged 96 px back, its centre 4 px from the screen's, it snaps home to the centre line; dragged
+# 400 px right, it stops at the right edge with the pointer past its grab point, never beyond the screen. The next
+# session opens it where the first left it.
+KEPT_KEYS = "1500:b,2100:escape"
+KEPT_POINTER = ("1560:hit:box:0:0.3:0.04,1600:down,1610:hit:box:0:0.3:0.04:-100:0,1660:up,1700:hit:box:0,"
+                "1740:hit:box:0:0.3:0.04,1780:down,1790:hit:box:0:0.3:0.04:96:0,1840:up,1880:hit:box:0,"
+                "1920:hit:box:0:0.3:0.04,1960:down,1970:hit:box:0:0.3:0.04:400:0,2020:up,2060:hit:box:0")
+KEPT_REPORTS = "1440,1530,2140"
+KEPT_AGAIN_KEYS = "1500:b,1620:escape"
+KEPT_AGAIN_POINTER = "1560:hit:box:0"
+
+
+def check_chatbox_kept(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    first, second = r.runs[0], r.runs[-1]
+    steps, again = pointer_steps(first), pointer_steps(second)
+    print("pointer steps: %s; again %s" % ([(f, e.get("what"), e.get("rect"), e.get("ok")) for f, e in
+                                            sorted(steps.items())], [(f, e.get("rect"), e.get("ok")) for f, e in
+                                                                     sorted(again.items())]))
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(first)
+    failures += check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                            ("LAUNCHER", "end", {"kind": "clean"}))(second)
+    for frame in ("1560", "1610", "1700", "1740", "1790", "1880", "1920", "1970", "2060"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    need(again.get("1560", {}).get("ok") == "1", "the second session's step: %s" % again.get("1560"), failures)
+    rect = lambda s, f: [int(v) for v in s.get(f, {}).get("rect", "0,0,0,0").split(",")]
+    home, left, centred, edge = rect(steps, "1560"), rect(steps, "1700"), rect(steps, "1880"), rect(steps, "2060")
+    width = home[2] - home[0]
+    # 100 px left of home: no snap (its centre 100 px off the screen's, its edge far from the screen's).
+    need(abs(left[0] - (home[0] - 100)) <= 2 and left[2] - left[0] == width and left[1] == home[1],
+         "the box at home %s, 100 px left %s" % (home, left), failures)
+    # 96 px back, 4 px short of home: on the centre line.
+    need(abs(centred[0] - home[0]) <= 1 and centred[2] - centred[0] == width, "the box at home %s, near the centre "
+         "line %s" % (home, centred), failures)
+    # 400 px right: at the right edge, never past it.
+    need(edge[2] == 960 and edge[2] - edge[0] == width and edge[1] == home[1],
+         "the box dragged past the right edge: %s" % edge, failures)
+    places = [e for e in first.events("ELDENNET", "setting") if e.get("key") == "chat.place"]
+    need(len(places) == 3, "chat.place kept %d times, wanted 3 (the three drags)" % len(places), failures)
+    # The next session: where the first left it.
+    need(rect(again, "1560") == edge, "the box opened in the second session at %s, left at %s" %
+         (rect(again, "1560"), edge), failures)
+    for run in r.runs:
+        failures += any_line(run, "ELDENNET", "chat", what="close", reason="escape")
+        failures += en_log_is_clean(run)
+    return failures
+
+
+case("launcher-eldennet-graceui-chatbox-kept", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", KEPT_KEYS, "--cursor-once", "--pointer", KEPT_POINTER,
+          "--hits-file", "{hits}", "--grace-report", KEPT_REPORTS, frames=2200),
+     again=[LGAME + ["--dll", "{eldennetdll}", "--console"] +
+            game("--d3d12", "--calm", "--press-keys", KEPT_AGAIN_KEYS, "--cursor-once", "--pointer",
+                 KEPT_AGAIN_POINTER, "--hits-file", "{hits}", frames=1700)],
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=300,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox_kept,
+     what="The chat box's snaps and kept place through GraceUI's test build: no snap 100 px from home, the centre "
+          "line's snap 4 px from it, a drag past the right edge stopping at it, and the next session opening the box "
+          "where the first left it")
+# The sheet's link to the box's settings (proposal 0012 §3.6), through GraceUI's test build of 0.2.140 (open_page, D375):
+# B opens the box and a draft is typed; the gear opens the sheet, and its last line, clicked, opens GraceUI's menu on
+# Settings › Interface, the box's holder ending on GRACEUI_CLOSED_OPEN_PAGE and the box closing with its draft kept;
+# Esc goes up to the menu's rail and Esc again closes it (GraceUI's DESIGN §5.3); B opens the box again, the draft back in
+# its line, and Esc closes it.
+LINK_KEYS = "1500:b,1880:escape,1920:escape,2000:b,2100:escape"
+LINK_TYPED = "1560:Half a thought"
+LINK_POINTER = "1600:hit:gear:0,1640:down,1644:up,1700:hit:sheet_link:0,1740:down,1744:up"
+LINK_REPORTS = "1530,1690,1820,1900,1960,2060,2160"
+
+
+def check_chatbox_link(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    grace = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
+    steps = pointer_steps(r)
+    print("pointer steps: %s" % [(f, e.get("what"), e.get("hit"), e.get("found"), e.get("ok")) for f, e in
+                                 sorted(steps.items())])
+    print("grace: %s" % [(f, g.get("holder"), g.get("menu_open"), g.get("menu_page")) for f, g in sorted(grace.items())])
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    for frame in ("1600", "1700"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    caps = grace.get("1530", {}).get("caps", "")
+    need("open-page" in caps.split("_"), "EldenNet does not name open-page among its caps: %s" % caps, failures)
+    # The link answered at once, granted; GraceUI's menu open on the page; the box closed by it with its draft.
+    failures += any_line(r, "ELDENNET", "chat", what="open_page", status=0, answer=0)
+    closes = [(e.get("reason"), e.get("draft")) for e in r.events("ELDENNET", "chat") if e.get("what") == "close"]
+    typed = str(len("Half a thought"))
+    need(closes == [("open_page", typed), ("escape", typed)], "the box's closes: %s" % closes, failures)
+    failures += want_grace(r, 1690, holder=2, cursor=1)
+    menu = grace.get("1820", {})
+    need(menu.get("menu_open") == "1" and "settings.interface" in (menu.get("menu_page") or ""),
+         "GraceUI's menu after the link: %s" % menu, failures)
+    failures += want_grace(r, 1900, menu_open=1) + want_grace(r, 1960, holder=0, menu_open=0)
+    failures += want_grace(r, 2060, holder=2) + want_grace(r, 2160, holder=0)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    need("thought" not in text.split(), "the log holds chat text", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-link", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", LINK_KEYS, "--type-at", LINK_TYPED, "--cursor-once", "--pointer",
+          LINK_POINTER, "--hits-file", "{hits}", "--grace-report", LINK_REPORTS, frames=2220),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_chatbox), check=check_chatbox_link,
+     what="The chat box's sheet's link through GraceUI's test build: GraceUI's menu opened on Settings › Interface, "
+          "the box closed by it with its draft kept, and the draft back in the box when it opens again")
+# The chat box among several characters (proposal 0012 §3.3 to §3.5), through GraceUI's test build: the crowd's overrides
+# (tests/scenarios/crowd: the test persona and three more of the tests' own, invented, bound to the fake game's rows at
+# 4, 7 and 10 m, in hearing with --one-block, and 19 m, beyond it) and three scripted replies. B opens the box on the
+# nearest, the Lantern-Keeper; a line and its
+# reply; `@` shows the names in hearing, one clicked and a line sent to it: that character answers, and the box moves to
+# it (the foot's first name another); a third line to the new partner; the wheel over the history scrolls back, and the
+# jump to the latest shows; Esc. Invented words throughout, none of them in the log.
+# Long enough that the history holds more rows than the box shows, so that the wheel has somewhere to go.
+CROWD_REPLIES = [["Evening. ", "The lamp is lit, and the road beyond it is quiet tonight. ",
+                  "Sit if you like; the bench by the wall is dry, and the kettle will be warm before long."],
+                 ["Mm. ", "Moss holds better than you would think. I weave it tight, ",
+                  "and it keeps the cold off longer than wool does, if you let it dry first. ",
+                  "Bring me a basket of it from the north bank one day and I will show you how."],
+                 ["Safe roads, ", "traveller. Mind the bridge past the mill; its boards are loose at the far end."]]
+CROWD_BITS = ("Soft-spoken and careful", "Cheerful and blunt", "Restless and wry")  # the three's personalities
+CROWD_KEYS = "1500:b,1620:return,2100:return,2500:return,2940:escape"
+CROWD_TYPED = "1560:Good evening,1900:@,2040:Fine work,2440:Farewell"
+CROWD_POINTER = ("1540:hit:foot:0,1580:hit:foot:2,1600:hit:foot:3,1940:hit:offer:3,1960:hit:offer:1,2000:down,"
+                 "2004:up,2400:hit:foot:0,2800:hit:box:0:0.5:0.3,2840:wheel:3,2880:hit:latest:0,2900:down,2904:up,"
+                 "2930:hit:latest:0")
+CROWD_REPORTS = "1440,1530,1880,2380,2780,2920,3000"
+
+
+def install_crowd(paths):
+    """GraceUI's folder; the fake model server with three scripted replies; providers.toml as the talk cases'; the
+    crowd's overrides; the hits file's path."""
+    install_graceui(paths)
+    server = fake_models.FakeModels("fk-invented-" + os.urandom(12).hex(), [], open_prefix="/own/",
+                                    open_models=["invented-lantern-a"], scripted=CROWD_REPLIES)
+    TALK_RUNS[paths["case"]] = server
+    cfg = os.path.join(paths["appdata"], "EldenNet", "config")
+    with open(os.path.join(cfg, "providers.toml"), "w") as f:
+        f.write('schema = 1\npreset = "custom"\n\n[[provider]]\nid = "lantern-box"\nflavor = "openai"\n'
+                'kind = "local"\nbase_url = "http://127.0.0.1:%d/own/v1"\n\n'
+                '[slots.dialogue]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n' % server.port)
+    here = os.path.dirname(os.path.abspath(__file__))
+    shutil.copytree(os.path.join(here, "..", "scenarios", "crowd", "overrides"),
+                    os.path.join(paths["appdata"], "EldenNet", "overrides"))
+    paths["hits"] = os.path.join(paths["case"], "hits.txt")
+
+
+def check_chatbox_crowd(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
+    prompts = server.prompts_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    steps = pointer_steps(r)
+    print("pointer steps: %s" % [(f, e.get("what"), e.get("hit"), e.get("found"), e.get("rect"), e.get("ok"))
+                                 for f, e in sorted(steps.items())])
+    print("hits at the end: %s" % chat_hits(r))
+    print("model: %s; prompts: %s" % (counts, [[b for b in (TALK_PROMPT_BIT,) + CROWD_BITS if b in p]
+                                               for p in prompts]))
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    submits = [e.get("to") for e in r.events("ELDENNET", "chat") if e.get("what") == "submit"]
+    need(submits == ["pick", "named", "pick"], "the lines sent: %s" % submits, failures)
+    # Who answered: the partner first, then the one named, then the new partner; after them, the memory job at the
+    # close (its ids from kMemoryRequests), which no personality is given to.
+    said = [[b for b in (TALK_PROMPT_BIT,) + CROWD_BITS if b in p] for p in prompts]
+    need(len(said) == 4 and not said[3], "the requests after the three replies: %s" % said[3:], failures)
+    said = said[:3]
+    need(len(said) == 3 and said[0] == [TALK_PROMPT_BIT] and len(said[1]) == 1 and said[1][0] in CROWD_BITS and
+         said[2] == said[1], "who was asked: %s" % said, failures)
+    for frame in ("1540", "1580", "1960", "2400", "2800", "2880"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    # Three in hearing, at the foot and in `@`'s list: not the fourth bound (19 m, beyond the speech's 16); and the
+    # jump to the latest clicked puts the view at the latest, its mark gone.
+    for frame in ("1600", "1940", "2930"):
+        e = steps.get(frame, {})
+        need(e.get("found") == "0", "the pointer's step at %s found its target: %s" % (frame, e), failures)
+    rect = lambda f: [int(v) for v in steps.get(f, {}).get("rect", "0,0,0,0").split(",")]
+    before, after = rect("1540"), rect("2400")
+    need(before[2] - before[0] != after[2] - after[0], "the foot's first name as wide before (%s) as after (%s) the "
+         "move to the addressee" % (before, after), failures)
+    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for words in ("Good evening", "Fine work", "Farewell", "Moss holds"):
+        need(words.split()[-1] not in text.split(), "the log holds chat text: %s" % words, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-crowd", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--one-block", "--press-keys", CROWD_KEYS, "--type-at", CROWD_TYPED, "--cursor-once",
+          "--pointer", CROWD_POINTER, "--hits-file", "{hits}", "--grace-report", CROWD_REPORTS, frames=3040),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=300,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_crowd), check=check_chatbox_crowd,
+     what="The chat box among four characters through GraceUI's test build: the names in hearing at its foot, `@` "
+          "listing them, a name clicked and a line sent to it answered by that character with the box moved to it, "
+          "the wheel scrolling the history back; no chat text in the log")
+# The box's foot and its scrolling (proposal 0012 §3.3, §3.4), through GraceUI's test build, among the crowd closer in
+# (--near-ring: the four bound at 2, 4, 6 and 12 m, a generic one at 10 m) in a narrow box at the large text size:
+# the partner and "+N more" at the foot, the others behind it; three lines and their replies, then PgUp scrolls back
+# and "Latest" shows, End brings the latest back, the pad's LB scrolls back and RB twice forward again (each press
+# held six frames through GraceUI's XInput filter, none seen by the game); at frame 3200 the player crosses into
+# another block: the others leave the foot, and the partner stays, as the one spoken to hears wherever the player
+# stands (MEM §1.1). "+N more" is hit at the place of the first name it stands for (here the fourth). All of it under
+# GraceUI's Plain text, kept on in its settings: every line in Noto Sans, the italic by colour alone (O134).
+FOOT_SETTINGS = TALK_SETTINGS + 'chat = { width = 20, text_size = "large" }\n'
+FOOT_KEYS = "1500:b,1620:return,2040:return,2440:return,2860:prior,2920:end"
+FOOT_TYPED = "1560:Good evening,1980:Fine work,2380:Farewell"
+FOOT_POINTER = ("1540:hit:foot:0,1580:hit:foot_more:3,1600:hit:foot:3,2880:hit:latest:0,2940:hit:latest:0,"
+                "3000:hit:latest:0,3090:hit:latest:0,3300:hit:foot:1")
+FOOT_PRESSES = "2980:lb,3040:rb,3060:rb"
+FOOT_REPORTS = "1530,2850,3390"
+
+
+def check_chatbox_foot(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    steps = pointer_steps(r)
+    print("pointer steps: %s" % [(f, e.get("what"), e.get("hit"), e.get("found"), e.get("rect"), e.get("ok"))
+                                 for f, e in sorted(steps.items())])
+    print("hits at the end: %s" % chat_hits(r))
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4}),
+                           ("ELDENNET", "faces", {"type": "plain", "plain_cap": 1, "text": "NotoSans-Regular",
+                                                  "name": "NotoSans-SemiBold", "ui": "NotoSans-Regular"}),
+                           ("FAKEGAME", "block_crossed", {"frame": 3200}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    submits = [e.get("to") for e in r.events("ELDENNET", "chat") if e.get("what") == "submit"]
+    need(submits == ["pick", "pick", "pick"], "the lines sent: %s" % submits, failures)
+    # The partner and "+N more" at the foot, a hidden name not; scrolled back by PgUp and LB, at the latest after End
+    # and RB twice; the partner alone at the foot once the player has crossed into another block.
+    for frame in ("1540", "1580", "2880", "3000"):
+        e = steps.get(frame, {})
+        need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
+    for frame in ("1600", "2940", "3090", "3300"):
+        e = steps.get(frame, {})
+        need(e.get("found") == "0", "the pointer's step at %s found its target: %s" % (frame, e), failures)
+    hits = chat_hits(r)
+    need("box" in hits and [h[0] for h in hits.get("foot", [])] == [0] and not hits.get("foot_more"),
+         "the hits at the end, the box open and the partner alone in hearing: %s" % hits, failures)
+    pads = {e.get("frame"): e for e in r.events("FAKEGAME", "pad")}
+    for frame in ("2980", "3040", "3060"):
+        e = pads.get(frame, {})
+        need(e.get("found") == "1" and e.get("seen") == "0", "the pad's press at %s: %s" % (frame, e), failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for words in ("Good evening", "Fine work", "Farewell"):
+        need(words.split()[-1] not in text.split(), "the log holds chat text: %s" % words, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-foot", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--one-block", "--near-ring", "--block-at-frame", "3200", "--press-keys", FOOT_KEYS,
+          "--type-at", FOOT_TYPED, "--cursor-once", "--pointer", FOOT_POINTER, "--hits-file", "{hits}", "--pad-at",
+          FOOT_PRESSES, "--grace-report", FOOT_REPORTS, frames=3400),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=300,
+     prepare=install_eldennet(FOOT_SETTINGS, probe=True, then=lambda p: (install_crowd(p), keep_plain_text(p))),
+     check=check_chatbox_foot,
+     what="The chat box's foot and scrolling among four characters close in, through GraceUI's test build: \"+N more\" "
+          "in a narrow box under GraceUI's Plain text, PgUp and End, the pad's LB and RB, and the partner alone at the "
+          "foot once the player has crossed into another block; no chat text in the log")
+# The gear's sheet by the pad alone (proposal 0012 §3.6), through GraceUI's test build: the talk chord opens the box (no
+# key, no mouse); Y (free in the box) opens the sheet, its focus on the first row; three D-pad downs to the ground's
+# opacity, Left a step down (80 to 75); down again to the times, A turns them off; B closes the sheet alone, B again the
+# box. Each press held six frames through GraceUI's XInput filter (--pad-at) and none of them seen by the game.
+CHATPAD_PRESSES = "1620:y,1660:down,1700:down,1740:down,1780:left,1820:down,1860:a,1900:b,1960:b"
+CHATPAD_REPORTS = "1440,1600,1890,1940,2020"
+
+
+def check_chatbox_pad(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound", "chord": "asked"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("FAKEGAME", "pad_chord", {"frame": 1500, "view_seen": 0}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    need([e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"], "no box opened", failures)
+    pads = {e.get("frame"): e for e in r.events("FAKEGAME", "pad")}
+    for frame in CHATPAD_PRESSES.split(","):
+        e = pads.get(frame.split(":")[0], {})
+        need(e.get("found") == "1" and e.get("reads") == "6" and e.get("seen") == "0",
+             "the pad's press at %s: %s" % (frame, e), failures)
+    # Y opened the sheet by the pad, B closed it with the box still holding, B again closed the box.
+    sheet = [(e.get("open"), e.get("focus")) for e in r.events("ELDENNET", "chat") if e.get("what") == "sheet"]
+    need(sheet == [("1", "0"), ("0", "0")], "the sheet's lines: %s" % sheet, failures)
+    failures += want_grace(r, 1440, holder=0) + want_grace(r, 1600, holder=2)
+    failures += want_grace(r, 1890, holder=2, shown=2) + want_grace(r, 1940, holder=2, shown=1)
+    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
+    failures += want_grace(r, 2020, holder=0)
+    places = [e for e in r.events("ELDENNET", "setting") if e.get("key") == "chat.place"]
+    need(len(places) == 2, "chat.place kept %d times, wanted 2 (the opacity's step, the times)" % len(places), failures)
+    path = os.path.join(r.paths["appdata"], "EldenNet", "config", "settings.toml")
+    try:
+        with open(path, "rb") as f:
+            chat = tomllib.load(f).get("chat", {})
+    except (OSError, tomllib.TOMLDecodeError):
+        chat = {}
+    need(chat.get("opacity") == 75 and chat.get("times") is False and chat.get("width") == 46,
+         "settings.toml's chat after the pad: %s" % chat, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-pad", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--pad-chord-at", "1500", "--pad-at", CHATPAD_PRESSES, "--grace-report",
+          CHATPAD_REPORTS, frames=2040),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_chatbox_pad,
+     what="The chat box's gear sheet by the pad alone through GraceUI's test build: the chord opens the box, Y the "
+          "sheet, the D-pad walks and steps its rows, A turns the times off, B closes the sheet and then the box; no "
+          "press seen by the game, the settings kept in settings.toml")
 case("launcher-eldennet-realm-release", LGAME + ["--dll", "{eldennetdll}", "--console"] + game(frames=600),
      program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",),
      env=dict(EN_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_PAUSE="on"), timeout=120,
@@ -3991,19 +4527,21 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
           "nowhere in the menu")
 # The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.126 with its listener at home on
 # 127.0.0.2 alone (the fake game's --grace-lan, GraceUI loaded first with the launcher's --also, Other devices on in its
-# own settings). A browser of the tests' own on this PC reads Characters › Named NPCs (the shipped pilot's row, its
-# general profile and the editor's document at revision 0), checks notes holding a banned word (a warning), saves them
-# (the answer names the same row, D218; the document comes back at revision 1, and the player's layer is a file of its
-# own in the overrides folder), is refused a stale save (conflict) and a reply length out of range (its message), and
-# asks for a draft, which a local model server of the tests' own answers with a scripted JSON draft (its proposals come
-# back; the sentence naming someone the notes do not is left out). In game, F5's menu opens Named NPCs, goes into the
-# editor, types into the notes' field and saves (the document at revision 2, the file holding the typed words), then
-# opens GraceUI's Browser view page and pairs a device; that device, on 127.0.0.2, is refused EldenNet's sensitive
-# commands and settings ("Only on the PC the game runs on.") but may read the pages and check a profile; Tools › Workshop
-# is not in its page data and its watch of a Workshop topic is refused (pc_only, GraceUI 0.2.57's D264), while this PC's
-# page data holds the page. No player's text, notes or draft in the log.
-# The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's five pages and Playthrough to
-# Named NPCs, its
+# own settings), with every shipped persona but the pilot turned off by a disable.toml of the case's own (Named NPCs
+# lists by name, and the walk below is for a list of one row). A browser of the tests' own on this PC reads Characters ›
+# Named NPCs (the shipped pilot's row, its general profile and the editor's document at revision 0), checks notes
+# holding a banned word (a warning), saves them (the answer names the same row, D218; the document comes back at
+# revision 1, and the player's layer is a file of its own in the overrides folder), is refused a stale save (conflict)
+# and a reply length out of range (its message), and asks for a draft, which a local model server of the tests' own
+# answers with a scripted JSON draft (its proposals come back; the sentence naming someone the notes do not is left
+# out). In game, F5's menu opens Named NPCs, goes into the editor, types into the notes' field and saves (the document
+# at revision 2, the file holding the typed words), then opens GraceUI's Browser view page and pairs a device; that
+# device, on 127.0.0.2, is refused EldenNet's sensitive commands and settings ("Only on the PC the game runs on.") but
+# may read the pages and check a profile; Tools › Workshop is not in its page data and its watch of a Workshop topic is
+# refused (pc_only, GraceUI 0.2.57's D264), while this PC's page data holds the page. No player's text, notes or draft
+# in the log.
+# The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's five pages, Journey and
+# Playthrough to Named NPCs, its
 # list's row (the pilot's) chosen; → into the detail, on the Profile tab; nine ↓ past the General profile and Your notes
 # sections and the editor's Save, Check, Restore, Reset, notes and Draft to the notes' field; Enter edits it, the typing
 # goes in at its end, Enter ends it; six ↑ back to Save, Enter saves. Then Page Down past History's two pages to
@@ -4012,8 +4550,8 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # a ↓ a row of the rail), Enter, two Page Down to Browser view, → into the page, on its first control (Browser view's
 # switch, since GraceUI 0.2.55's D262, never its header action), three ↓ to Pair a device, Enter: the sheet shows the
 # code.
-EDITOR_KEYS = ("600:f5,700:next,740:next,780:next,820:next,860:next,900:next,940:next,1020:right,1080:down,1110:down,"
-               "1140:down,"
+EDITOR_KEYS = ("600:f5,700:next,730:next,760:next,790:next,820:next,850:next,880:next,910:next,1020:right,"
+               "1080:down,1110:down,1140:down,"
                "1170:down,1200:down,1230:down,1260:down,1290:down,1320:down,1440:return,1800:return,1920:up,1950:up,"
                "1980:up,2010:up,2040:up,2070:up,2160:return,2340:next,2370:next,2400:next,"
                "2460:left,2520:down,2550:down,2580:down,"
@@ -4047,6 +4585,11 @@ def install_editor(paths):
                 'kind = "local"\nbase_url = "http://127.0.0.1:%d/own/v1"\n\n'
                 '[slots.dialogue]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n' % server.port)
     paths["text_editor_shows"] = "Named NPCs|Your notes on how they speak|" + EDITOR_TYPED[:24]
+    # Every shipped persona but the pilot turned off: Named NPCs lists by name, and the walk's keys are a list of one row.
+    folder = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "disable.toml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("personas = [%s]\n" % ", ".join('"%s"' % i for i in shipped_but("kale")))
 
 
 def pairing_code(paths, deadline):
@@ -4089,6 +4632,12 @@ def browse_editor(paths, out):
         out["stale"] = view.command("eldennet", "profile.save", {"target": "persona.kale", "rev": 0, "doc": doc})
         long_doc = dict(doc, reply_words_max=70)
         out["range"] = view.command("eldennet", "profile.save", {"target": "persona.kale", "rev": 1, "doc": long_doc})
+        # A draft waits for the document to offer it (draft_help, its provider named): until EldenNet may call a model
+        # (the gate's hold, ARCH §5.1), the document has draft_blocked instead, and a draft asked for is refused.
+        try:
+            out["offered"] = view.wait("eldennet", "profiles/persona.kale", lambda b: "draft_help" in b, timeout=60)
+        except browser.BrowserError as e:
+            out["offered"] = {"error": str(e)}
         out["draft"] = view.command("eldennet", "profile.draft",
                                     {"target": "persona.kale", "notes": "a merchant who hums road songs and haggles"},
                                     timeout=95)
@@ -4145,14 +4694,22 @@ def check_graceui_editor(r):
     # Named NPCs: the shipped pilot's row, its general profile (first-meeting fields alone, SP1), its document at 0.
     rows = d.get("list", {}).get("rows", [])
     need(any(row.get("id") == "persona.kale" and row.get("name") for row in rows), "the list: %s" % rows, failures)
+    # The labels in general_body's order (characters.cpp), a field the profile lacks left out: none but these, in this
+    # order, and the three every shipped persona has. A field the pilot gains (its "What they are", O193) moves none.
     labels = [i.get("label") for i in d.get("general", {}).get("items", [])]
-    need(labels[:3] == ["Who they appear to be", "What they do", "What they like to talk about"],
+    order = ["Title", "What they are", "Who they appear to be", "What they do", "What they like to talk about",
+             "How they speak", "News"]
+    three = ["Who they appear to be", "What they do", "What they like to talk about"]
+    need(labels == [x for x in order if x in labels] and all(x in labels for x in three),
          "the general profile: %s" % labels, failures)
     doc0 = d.get("doc0", {})
     need(doc0.get("rev") == 0 and doc0.get("state", {}).get("word") == "Not written yet" and
          [f.get("id") for f in doc0.get("fields", [])] == ["instructions", "subjects", "register", "reply_words_max"] and
-         field(doc0, "instructions").get("value") is None and "lantern-box" in doc0.get("draft_help", ""),
+         field(doc0, "instructions").get("value") is None,
          "the document at 0: %s" % json.dumps(doc0)[:300], failures)
+    # The draft offered, with its provider named, once EldenNet may call a model (the gate's hold, ARCH §5.1).
+    need("lantern-box" in d.get("offered", {}).get("draft_help", ""), "the draft offered: %s" %
+         json.dumps(d.get("offered", {}))[:400], failures)
     # The check: a banned word and block 4 past its cap, warnings; the save, its row; the document at 1.
     warned = [(m.get("field"), m.get("level")) for m in body("check").get("messages", [])]
     need(d.get("check", {}).get("ok") is True and warned == [("instructions", "warning")] * 2,

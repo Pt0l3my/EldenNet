@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -94,10 +95,18 @@ enum class BoxView : std::uint8_t {
 // A line of the history strip, oldest first.
 struct HistoryLine {
   enum class Who : std::uint8_t { Tarnished, Npc };
+  HistoryLine() = default;
+  HistoryLine(Who w, std::string s, std::string t, bool wait = false)
+      : who(w), speaker(std::move(s)), text(std::move(t)), waiting(wait) {}
   Who who = Who::Tarnished;
   std::string speaker;   // an NPC line's speaker, as the game shows the name; empty for the Tarnished
   std::string text;      // committed text (NPC §8.7 item 6), or the player's queued line
   bool waiting = false;  // the queued line, greyed with "(waiting)" until it is dispatched (NPC §6.3)
+  // Proposal 0012 §3.2: the one the line was for, who answers it ("Speaker › Listener"); none shows the speaker alone.
+  std::optional<Who> to;
+  std::string listener;          // an NPC listener's name, as the game shows it; empty for the Tarnished
+  std::optional<Clock> time;     // the game's clock when the line was committed; none before the first snapshot's
+  bool earlier = false;          // an earlier session's line (the store's), above the "This session" hairline
 
   bool operator==(const HistoryLine&) const = default;
 };
@@ -108,12 +117,20 @@ struct ChatBox {
   ConvState state = ConvState::Closed;
   std::string partner;                // the header's target, as the game shows the name ("Speak to …", O97)
   std::vector<std::string> heard_by;  // the personas in the speech audience ("… heard by: …", NPC §5.1)
+  // Proposal 0012 §3.5: each name in `heard_by`, in its order, as its persona's id: the `@` list's and a sent line's
+  // addressee.
+  std::vector<std::string> heard_keys;
   std::vector<HistoryLine> history;
   // The text the input holds when the box opens (a kept draft, NPC §5.4): the overlay takes it each time the view
   // becomes Open or the conversation changes, and keeps its own text from then on.
   std::string draft;
   std::uint16_t max_chars = kLineMaxChars;  // the input's limits (NPC §8.5)
   std::uint16_t max_bytes = kLineMaxBytes;
+  // Proposal 0012 §3.5: a line the core gave back, its addressee no longer hearing: the overlay puts `text` in the
+  // input and shows `note` once for each new `serial` (0: none yet).
+  std::uint32_t returned = 0;
+  std::string returned_text;
+  std::string returned_note;
 
   bool operator==(const ChatBox&) const = default;
 };
@@ -236,6 +253,7 @@ enum class CloseReason : std::uint8_t {
   NotNow,     // request_input answered not_now: `detail` is its reason; the box never opened
   Fault,      // the overlay's guard tripped (ffi_guard released input first)
   Shut,       // the model closed the box (danger, an ending): the overlay's answer, carrying its draft
+  OpenPage,   // the box handed its input to GraceUI's menu on its settings' page (proposal 0012 §3.6; open_page, D375)
 };
 
 struct UiEvent {
@@ -251,6 +269,10 @@ struct UiEvent {
   // (kLineMaxChars, kLineMaxBytes) before it commits it.
   struct Submit {
     std::string text;
+    // Proposal 0012 §3.5: the persona the line was addressed to with `@` (its id, one of the box's `heard_keys`); none,
+    // the rules' pick (O97). `text` holds the line without the `@Name` that named it. Its `{}` lets `Submit{text}` name
+    // no addressee without a missing-initializer warning (clang-cl builds with /WX).
+    std::string to{};
 
     friend bool operator==(const Submit&, const Submit&) = default;
   };
@@ -327,7 +349,7 @@ const char* to_string(HistoryLine::Who v);  // tarnished, npc
 const char* to_string(HintVerb v);     // speak, answer, next
 const char* to_string(ToastLevel v);   // info, warning, error
 const char* to_string(OpenVia v);      // talk_key, pad_chord
-const char* to_string(CloseReason v);  // escape, focus_lost, input_lost, refused, not_now, fault, shut
+const char* to_string(CloseReason v);  // escape, focus_lost, input_lost, refused, not_now, fault, shut, open_page
 const char* to_string(ChoiceTone v);   // save, memory, undone, stage, note
 const char* to_string(ChoiceAnswer v);  // forget, keep, new_character
 const char* to_string(BarkSurface v);   // label, feed

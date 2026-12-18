@@ -9,11 +9,13 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 6f77718, GraceUI
-0.2.139, ABI 1.19, protocol 1.31, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
-page keys, D306, desktop of windows, G46, capture bytes, D373, and pointer, D374, it does not use; its log, D323, its set_panel_bounds, D350 (one set of
-panels for the session, moved in place at each display), and its pictures, D369, it calls behind their has_cap;
-built and tested against GraceUI 0.2.139, 6f77718; its floor,
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at a74e672, GraceUI
+0.2.140, ABI 1.20, protocol 1.31, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+page keys, D306, desktop of windows, G46, and capture bytes, D373, it does not use; its log, D323, its set_panel_bounds,
+D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
+(the box's mouse, proposal 0012 §3.7), and its open_page, D375 (the box's sheet opening its settings' page, §3.6), it
+calls behind their has_cap;
+built and tested against GraceUI 0.2.140, a74e672; its floor,
 0.2.137, for a step's picture in the Journey graph (D370, D371, protocol 1.31: a node's `image`, which an older
 registration refuses), with 0.2.135's Journey chains (D368, protocol 1.30: chains, their rows and a private detail
 family for the steps' details), with 0.2.133's journey graph (D361 to D365: its parts, its icons and a
@@ -58,8 +60,8 @@ On T1, after WaitWindow (ARCH §3.2's Connect, and ConnectB on the banner path):
    (0.2.137, `en/proto/graceui_pin.hpp`) and the caps it uses: `notices world-state hotkeys hotkey-bindings log` (the
    view's and the Mark's hotkeys are read again with `describe_hotkey` when the player rebinds them on GraceUI's
    Hotkeys page, D210), with the view `panels textures`, with the space `pages`, and with the surfaces `faces input
-   holder-events display pad-chords wake hotkey-by plain-text panel-bounds`. A notice's text past 512 bytes is cut on
-   a character's start. The answers: `connected`; `notices_only` (inactive for the anti-cheat, with a handle: the banner
+   holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page`. A notice's text past 512 bytes is
+   cut on a character's start. The answers: `connected`; `notices_only` (inactive for the anti-cheat, with a handle: the banner
    through `notice` alone, D88); or a failed connect, `absent`, `too_old`, `duplicate_id`, `inactive` (the overlay
    could not start or turned itself off), `refused` or `not_yet`, which leave EldenNet headless (ARCH §10.3's "Overlay
    failed to install"): the DLL logs one line.
@@ -113,26 +115,35 @@ The view takes no input (D142): F11 shows it and hides it.
   corners (GraceUI's own radii from its token file, a card's 4 px and a control's 2 px, scaled: a fan of points a
   corner and a half-pixel fringe each side fading to nothing, as Dear ImGui's anti-aliased shapes; the sides cover the
   pixels a square rectangle does). The lower third (a name line in gold, upper case, +0.08 em, and two wrapped lines,
-  with a shadow; the card's "…"; no ground, as NPC §10.1 has it), the box (its header "Speak to … — heard by: …", the
-  history strip's newest lines, the Tarnished's in the italic where GraceUI has it and upright otherwise, a
-  waiting line greyed, the input with its selection and caret, scrolled so the caret shows, or the strip alone), and
+  with a shadow; the card's "…"; no ground, as NPC §10.1 has it), the box (proposal 0012 part 1: 0.46 W, attached to
+  the bottom edge, 6 rows of 28 px; each line's game time in its column, its speaker and listener in Noto Sans
+  SemiBold, "You" in blue, its words wrapped under them, the Tarnished's in the italic where GraceUI has it and upright
+  otherwise, a waiting line greyed; a "THIS SESSION" rule after the earlier sessions' lines; the top's fade, a thumb
+  and "Latest ▾" while scrolled back; the hints row; the input with its selection and caret, scrolled so the caret
+  shows, or the placeholder, "Speak to …" or "No one hears you"; the names in hearing at the foot, the partner first in
+  SemiBold, "+N more" where the row runs out; or the strip alone; the lower third lifted 16 px above it while it is
+  up), and
   the hint ("[B] Speak — …", B the talk key's default since O153, its key boxed in the words describe_hotkey gives,
   under the marker's diamond, at (0.50 W, 0.68 H): no render feed yet). The fades are stepped at T6's pace (120 ms in, a
   120 ms cross-fade, 350 ms out), and a Speech page's first submitted frame, never transparent, is the one PageShown
   names (WHY§364 (3)). Toasts are GraceUI notices under EldenNet's keys 3 and 4, each id posted once and let go when the
   model no longer lists it; a toast GraceUI answered full frees its key and is posted again while listed (WHY§900).
-  The box's input mapping: Enter and the pad's A send, Esc and the pad's B close, Tab skips, the rest to the editor; the holder's end by its reason; the opening key's own character within 100 ms
-  swallowed (NPC §5.1).
+  The box's input mapping: Enter and the pad's A send, Esc and the pad's B close, Tab skips, PgUp and PgDn (held, they
+  repeat) and the pad's LB and RB scroll the history by a page (the rows less one), the D-pad's up and down by a row,
+  End returns to the latest (at the latest, the editor's End), the rest to the editor; sending and opening return to
+  the latest, and lines that come leave a scrolled view where it is; the holder's end by its reason; the opening key's
+  own character within 100 ms swallowed (NPC §5.1).
 - **Through GraceUI, on T6** (`chat.hpp`, Windows): at connect, in the registration window, the white texture and
   GRACEUI_FACE_SCALED faces of the type GraceUI's Plain text asks for at connect (O134; ABI 1.9's `plain_text` behind
   `has_cap("plain-text")`, GraceUI 0.2.61's D268, so an older GraceUI gets the serif), the DLL reading from GraceUI's
   folder only the files that type names (`surfaces.hpp`'s `faces_of`; too late after warm-up: then GraceUI's notices'
   face): the serif's, GraceUI's own EB Garamond (30 px) and Noto Sans (18 px), and its EB Garamond Italic (30 px)
-  where the folder has it (GraceUI 0.2.36, D241; three of the eight faces EldenNet may register, D139, graceui.h's
-  GRACEUI_FACES_ELDENNET since 0.2.39; none below it, and the Tarnished's lines are drawn upright); or Plain text's,
-  Noto Sans Regular for the text (30 px) and for the header and the hint (18 px), and Noto Sans SemiBold (20 px) for
-  the page's name line, as GraceUI's menu takes SemiBold for its titles (D267), the Tarnished's lines told by their
-  colour alone (no sans italic ships); a change of Plain text in the session is noted, and waits for the next launch
+  where the folder has it (GraceUI 0.2.36, D241; none below it, and the Tarnished's lines are drawn upright); or Plain
+  text's, Noto Sans Regular for the text (30 px) and for the hints and the hint (18 px), and Noto Sans SemiBold (20 px)
+  for the page's name line, as GraceUI's menu takes SemiBold for its titles (D267), the Tarnished's lines told by their
+  colour alone (no sans italic ships); in both, Noto Sans SemiBold (17 px) for the box's names (proposal 0012 §3.2):
+  four of the eight faces EldenNet may register (D139, graceui.h's GRACEUI_FACES_ELDENNET since 0.2.39); a change of
+  Plain text in the session is noted, and waits for the next launch
   (no face registered after warm-up, GraceUI's invariant 11); the F11 view keeps its own face. The hotkeys `talk`
   (T, with the pad chord D-pad Up then View behind `has_cap("pad-chords")`) and `skip-page` (Tab), named "Talk" and
   "Skip the page";
@@ -146,8 +157,11 @@ The view takes no input (D142): F11 shows it and hides it.
   old holder's end before the next one's events), not to whatever holds now; GraceUI gone or inactive while a holder
   holds tells the core the box or the choice closed (InputLost), once. `Overlay::show(model, now)`,
   after the core's step: each panel submitted at most every 100 ms (the box's first frame at once), shown once it holds
-  a list; the box's own panel shown, then `request_input` with GRACEUI_INPUT_EVENTS for the keyboard and the pad (never
-  the mouse, O113); granted, the holder's events go to the box's own headless Dear ImGui (the line's text, caret and
+  a list; the box's own panel shown, then `request_input` with GRACEUI_INPUT_EVENTS for the keyboard and the pad, and
+  the mouse too when the talk key opened it and GraceUI has the pointer (proposal 0012 §3.7, O218 (a)): the pointer
+  starts at the input row's right end, Ctrl held gives the mouse to the game (set_input_wants), the beam shows over the
+  input, the wheel scrolls three rows a notch, and a click (a left press and its release on the same thing) does §3.8's
+  deed; granted, the holder's events go to the box's own headless Dear ImGui (the line's text, caret and
   selection; NPC §8.5's 240 characters), the caret set for the IME; refused and not now answered as Close with the
   holder's id or the reason; the model closing the box answered as Close{Shut} with the draft; a fault releases input
   first.

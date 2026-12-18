@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -627,7 +628,7 @@ void shot(std::uint64_t frame) {
          written ? 1 : 0, width, height, static_cast<unsigned>(g_p.format));
 }
 
-void press_key_into(HWND window, unsigned vk, unsigned scan) {
+void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold) {
   // The cursor in the window, the window in front and holding the focus; under Wine the focus events are let pass
   // before a key is injected, since they bring Wine's key state into line with the X server's (GraceUI's harness found
   // the same).
@@ -657,6 +658,18 @@ void press_key_into(HWND window, unsigned vk, unsigned scan) {
   in[0].ki.wScan = static_cast<WORD>(scan);
   in[1] = in[0];
   in[1].ki.dwFlags = KEYEVENTF_KEYUP;
+  if (hold != 0) {
+    // Ctrl held across frames (the chat box's mouse given to the camera while it is): its press or its release alone.
+    const UINT sent = SendInput(1, &in[hold == 1 ? 0 : 1], sizeof(INPUT));
+    Sleep(25);
+    while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+      TranslateMessage(&msg);
+      DispatchMessageW(&msg);
+    }
+    status("pressed key=0x%02X hold=%s sent=%u focus=%d", vk, hold == 1 ? "down" : "up", sent,
+           GetFocus() == window ? 1 : 0);
+    return;
+  }
   const UINT down = SendInput(1, &in[0], sizeof(INPUT));
   // When the key went down, on the clock EldenNet's log uses (QPC in milliseconds, en-proto's watch::mono_ms), for
   // the talk key's latency to the chat box's first frame (NPC §5.1).
@@ -747,6 +760,9 @@ void grace_report(std::uint64_t frame) {
   GraceUiTestState st{};
   st.size = sizeof st;
   get_state(&st);
+  // Its input: besides the holder, `cursor` (the holder's pointer drawn on the last frame, D178), where it was
+  // (`pointer_x`, `pointer_y`, in the back buffer's pixels, D374) and `passed_mouse` (mouse input that reached the game
+  // while a holder took the mouse, D175).
   GraceUiTestInput input{};
   input.size = sizeof input;
   get_input(&input);
@@ -867,7 +883,8 @@ void grace_report(std::uint64_t frame) {
   status("grace frame=%llu found=1 host=%u notice_only=%u consumers=%u eldennet=%d caps=%s notices=%u banner=%s "
          "banner_tone=%u badge=%s panels=%u shown=%u submitted=%llu refused=%llu panel_frames=%llu textures=%u "
          "world=0x%X providers=%u window_filter=%u presents=%llu holder=%u holder_kind=%u closes=%u close_reason=%u"
-         " game_keys=%u game_chars=%u faces=%u faces_baked=%u uploads=%u atlas=%u%s%s%s%s%s%s",
+         " game_keys=%u game_chars=%u faces=%u faces_baked=%u uploads=%u atlas=%u cursor=%u pointer_x=%d pointer_y=%d"
+         " passed_mouse=%u%s%s%s%s%s%s",
          static_cast<unsigned long long>(frame), st.host, st.notice_only, st.consumers, owner != 0 ? 1 : 0,
          caps.c_str(), st.notices, banner.c_str(), banner_tone, badge.c_str(), st.panels, st.panels_shown,
          static_cast<unsigned long long>(st.lists_submitted), static_cast<unsigned long long>(st.lists_refused),
@@ -875,7 +892,8 @@ void grace_report(std::uint64_t frame) {
          input.window_filter, static_cast<unsigned long long>(st.presents),
          input.holder_owner == 0 ? 0u : input.holder_owner == owner ? 2u : 1u, input.holder_kind, input.closes,
          input.last_close_reason, game_keys(), game_chars(), st.faces, st.faces_baked, st.texture_uploads,
-         st.atlas_generation, menu_part, server_part, shows_part, pages_part, pairing_part, tail);
+         st.atlas_generation, input.imgui_draws_cursor, input.imgui_mouse_x, input.imgui_mouse_y, input.passed_mouse,
+         menu_part, server_part, shows_part, pages_part, pairing_part, tail);
 }
 
 void grace_copy(std::uint64_t frame) {
@@ -951,6 +969,223 @@ void pad_chord_frame(std::uint64_t frame) {
            static_cast<unsigned long long>(g_chord.frame), static_cast<unsigned long long>(frame), g_chord.reads,
            g_chord.view_reads, g_chord.up_seen, g_chord.view_seen, g_chord.packets, elapsed * 1000.0);
     g_chord.on = false;
+  }
+}
+
+// --- The chat box's pointer and pad (--pointer, --hits-file, --pad-at; EldenNet's proposal 0012) ---------------------
+
+namespace {
+
+using GetInputFn = uint32_t (*)(GraceUiTestInput*);
+
+// GraceUI's pointer as its last frame left it, in the back buffer's pixels, or false without a test build or while it
+// draws no pointer (no holder takes the mouse, or Ctrl gave it to the game: Dear ImGui's position is then -FLT_MAX).
+bool grace_pointer(float& x, float& y) {
+  const auto get_input = export_of<GetInputFn>(reported_copy(), "GraceUI_Test_GetInput");
+  if (get_input == nullptr) return false;
+  GraceUiTestInput in{};
+  in.size = sizeof in;
+  if (get_input(&in) == 0 || in.imgui_draws_cursor == 0) return false;
+  x = static_cast<float>(in.imgui_mouse_x);
+  y = static_cast<float>(in.imgui_mouse_y);
+  return true;
+}
+
+void pump_now() {
+  MSG msg;
+  while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+    TranslateMessage(&msg);
+    DispatchMessageW(&msg);
+  }
+}
+
+void inject_mouse(LONG dx, LONG dy, DWORD flags, DWORD data = 0) {
+  INPUT in{};
+  in.type = INPUT_MOUSE;
+  in.mi.dx = dx;
+  in.mi.dy = dy;
+  in.mi.mouseData = data;
+  in.mi.dwFlags = flags;
+  SendInput(1, &in, sizeof in);
+  Sleep(15);  // Wine hands injected input over from a thread of its own
+  pump_now();
+}
+
+// What EldenNet's probe build last wrote to --hits-file: a point of the kind's rectangle (put in `rect`), or false.
+bool hit_point(const Options::PointerStep& st, float& x, float& y, long (&rect)[4]) {
+  const std::wstring& file = options().hits_file;
+  if (file.empty()) return false;
+  HANDLE f = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+                         OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (f == INVALID_HANDLE_VALUE) return false;
+  char buf[8192];
+  DWORD got = 0;
+  const BOOL read = ReadFile(f, buf, sizeof buf - 1, &got, nullptr);
+  CloseHandle(f);
+  if (!read) return false;
+  buf[got] = '\0';
+  // Lines "KIND INDEX X0 Y0 X1 Y1", and "box X0 Y0 X1 Y1", "sheet X0 Y0 X1 Y1" (index 0).
+  const char* line = buf;
+  while (*line != '\0') {
+    char kind[32] = {};
+    std::size_t k = 0;
+    const char* c = line;
+    while ((*c >= 'a' && *c <= 'z') || *c == '_') {
+      if (k + 1 < sizeof kind) kind[k++] = *c;
+      ++c;
+    }
+    long v[5] = {0, 0, 0, 0, 0};
+    int n = k > 0 ? 1 : 0;
+    for (long& x : v) {
+      if (*c != ' ') break;
+      char* stop = nullptr;
+      x = std::strtol(c + 1, &stop, 10);
+      if (stop == c + 1) break;
+      c = stop;
+      ++n;
+    }
+    const bool rect_line = std::strcmp(kind, "box") == 0 || std::strcmp(kind, "sheet") == 0;
+    long x0 = 0, y0 = 0, x1 = 0, y1 = 0, index = 0;
+    bool ok = false;
+    if (rect_line && n >= 5) {
+      x0 = v[0], y0 = v[1], x1 = v[2], y1 = v[3];
+      ok = true;
+    } else if (!rect_line && n == 6) {
+      index = v[0], x0 = v[1], y0 = v[2], x1 = v[3], y1 = v[4];
+      ok = true;
+    }
+    if (ok && st.hit == kind && static_cast<std::uint32_t>(index) == st.index) {
+      rect[0] = x0, rect[1] = y0, rect[2] = x1, rect[3] = y1;
+      x = static_cast<float>(x0) + (static_cast<float>(x1 - x0)) * st.fx + st.x;
+      y = static_cast<float>(y0) + (static_cast<float>(y1 - y0)) * st.fy + st.y;
+      return true;
+    }
+    const char* next = std::strchr(line, '\n');
+    if (next == nullptr) break;
+    line = next + 1;
+  }
+  return false;
+}
+
+struct PointerRun {
+  bool moving = false;
+  std::size_t step = 0;           // the step being steered, by its place in --pointer
+  float x = 0, y = 0;             // its target
+  std::uint64_t check_at = 0;     // the frame its pointer is read again
+  std::uint32_t tries = 0;
+  long rect[4] = {0, 0, 0, 0};    // a hit's rectangle, as the hits file had it
+};
+PointerRun g_pointer;
+
+// One move towards (x, y): relative counts at the window's ratio to the swap chain, at most 6 a step.
+void move_towards(HWND window, float from_x, float from_y, float x, float y) {
+  RECT client{};
+  GetClientRect(window, &client);
+  const float sx = static_cast<float>(client.right - client.left) / static_cast<float>(options().swap_width);
+  const float sy = static_cast<float>(client.bottom - client.top) / static_cast<float>(options().swap_height);
+  long dx = std::lround((x - from_x) * sx);
+  long dy = std::lround((y - from_y) * sy);
+  while (dx != 0 || dy != 0) {
+    const long ix = std::clamp(dx, -6L, 6L);
+    const long iy = std::clamp(dy, -6L, 6L);
+    inject_mouse(ix, iy, MOUSEEVENTF_MOVE);
+    dx -= ix;
+    dy -= iy;
+  }
+}
+
+constexpr std::uint32_t kPadHoldFrames = 6;
+struct PadRun {
+  PadReadFn pad_read = nullptr;
+  bool looked = false;
+  std::uint32_t buttons = 0;       // held now
+  std::uint32_t frames_left = 0;
+  std::uint64_t frame = 0;         // its press's frame
+  std::uint32_t seen = 0;          // reads in which the game saw it (GraceUI masks it while a holder takes the pad)
+  bool release_due = false;
+};
+PadRun g_pad;
+
+}  // namespace
+
+void pointer_frame(std::uint64_t frame, HWND window) {
+  const Options& o = options();
+  // A move under way: read where GraceUI's pointer is, and correct it, or say where it ended.
+  if (g_pointer.moving && frame >= g_pointer.check_at) {
+    const Options::PointerStep& st = o.pointer[g_pointer.step];
+    float px = 0, py = 0;
+    const bool read = grace_pointer(px, py);
+    const bool there = read && std::fabs(px - g_pointer.x) <= 1.5f && std::fabs(py - g_pointer.y) <= 1.5f;
+    if (!there && read && g_pointer.tries < 3) {
+      ++g_pointer.tries;
+      move_towards(window, px, py, g_pointer.x, g_pointer.y);
+      g_pointer.check_at = frame + 2;
+    } else {
+      status("pointer frame=%llu what=%s hit=%s index=%u x=%.0f y=%.0f at_x=%.0f at_y=%.0f tries=%u ok=%d"
+             " rect=%ld,%ld,%ld,%ld",
+             static_cast<unsigned long long>(st.frame), st.kind == Options::PointerStep::Kind::Hit ? "hit" : "to",
+             st.hit.empty() ? "-" : st.hit.c_str(), st.index, g_pointer.x, g_pointer.y, px, py, g_pointer.tries,
+             there ? 1 : 0, g_pointer.rect[0], g_pointer.rect[1], g_pointer.rect[2], g_pointer.rect[3]);
+      g_pointer.moving = false;
+    }
+  }
+  for (std::size_t i = 0; i < o.pointer.size(); ++i) {
+    const Options::PointerStep& st = o.pointer[i];
+    if (st.frame != frame) continue;
+    if (GetForegroundWindow() != window) SetForegroundWindow(window);
+    if (GetFocus() != window) SetFocus(window);
+    using K = Options::PointerStep::Kind;
+    if (st.kind == K::To || st.kind == K::Hit) {
+      float x = st.x, y = st.y;
+      float px = 0, py = 0;
+      long rect[4] = {0, 0, 0, 0};
+      const bool aimed = st.kind == K::To || hit_point(st, x, y, rect);
+      if (!aimed || !grace_pointer(px, py)) {
+        status("pointer frame=%llu what=%s hit=%s index=%u found=%d ok=0", static_cast<unsigned long long>(frame),
+               st.kind == K::Hit ? "hit" : "to", st.hit.empty() ? "-" : st.hit.c_str(), st.index, aimed ? 1 : 0);
+        continue;
+      }
+      g_pointer = PointerRun{true, i, x, y, frame + 2, 0, {rect[0], rect[1], rect[2], rect[3]}};
+      move_towards(window, px, py, x, y);
+    } else if (st.kind == K::Down || st.kind == K::Up) {
+      inject_mouse(0, 0, st.kind == K::Down ? MOUSEEVENTF_LEFTDOWN : MOUSEEVENTF_LEFTUP);
+      status("pointer frame=%llu what=%s ok=1", static_cast<unsigned long long>(frame),
+             st.kind == K::Down ? "down" : "up");
+    } else {
+      inject_mouse(0, 0, MOUSEEVENTF_WHEEL, static_cast<DWORD>(st.notches * WHEEL_DELTA));
+      status("pointer frame=%llu what=wheel notches=%d ok=1", static_cast<unsigned long long>(frame), st.notches);
+    }
+  }
+}
+
+void pad_frame(std::uint64_t frame) {
+  const Options& o = options();
+  for (const Options::PadPress& pr : o.pad_at) {
+    if (pr.frame != frame) continue;
+    if (!g_pad.looked || g_pad.pad_read == nullptr) {
+      g_pad.pad_read = export_of<PadReadFn>(reported_copy(), "GraceUI_Test_PadRead");
+      g_pad.looked = true;
+    }
+    if (g_pad.pad_read == nullptr) {
+      status("pad frame=%llu button=0x%04X found=0", static_cast<unsigned long long>(frame), pr.button);
+      continue;
+    }
+    g_pad.buttons = pr.button;
+    g_pad.frames_left = kPadHoldFrames;
+    g_pad.frame = frame;
+    g_pad.seen = 0;
+  }
+  if (g_pad.pad_read == nullptr) return;
+  if (g_pad.frames_left > 0) {
+    std::uint32_t packet = kPadPacket;
+    g_pad.seen += (g_pad.pad_read(0, g_pad.buttons, &packet) & g_pad.buttons) != 0 ? 1u : 0u;
+    if (--g_pad.frames_left == 0) g_pad.release_due = true;
+  } else if (g_pad.release_due) {
+    std::uint32_t packet = kPadPacket;
+    (void)g_pad.pad_read(0, 0, &packet);
+    g_pad.release_due = false;
+    status("pad frame=%llu button=0x%04X reads=%u seen=%u found=1", static_cast<unsigned long long>(g_pad.frame),
+           g_pad.buttons, kPadHoldFrames, g_pad.seen);
   }
 }
 

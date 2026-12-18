@@ -2273,6 +2273,19 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
                                : error == "confirm_required" ? "Confirm to forget."
                                                              : std::string_view());
     }
+    if (name == kChatReset) {
+      if (facts.settings_refused) {
+        notes_.back().result = "not_now";
+        return answer(id, "not_now",
+                      "Your settings file has a problem: correct it first. System › Logs names the setting.");
+      }
+      for (const std::string_view key : kChatResetKeys) {
+        if (const Setting* row = find(key); row != nullptr && !row->locked) change(*row, row->fallback);
+      }
+      changes_.push_back(Change{std::string(kChatPlace), json("home"), {}});  // its place, the DLL's (§3.9)
+      notes_.back().result = "ok";
+      return answer(id, "", "");
+    }
     if (name == kPauseCommand) {
       // Pause AI for this session (D15): {"on": bool}, for the DLL to hand to the core; its state follows on `status`.
       const auto on = args.is_object() ? args.find("on") : args.end();

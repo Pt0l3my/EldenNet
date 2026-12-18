@@ -85,6 +85,127 @@ TEST_CASE("Open to Awaiting to Streaming to Paging to Open: a reply's pages, eac
   CHECK(box.history[1].text == "Hm. The road runs east. Mind the dark.");
 }
 
+TEST_CASE("The history (proposal 0012 §3.2, §3.3): a reply joins when its pages end; each line its listener and time") {
+  using Who = proto::HistoryLine::Who;
+  Rig r;
+  r.open_box();
+  r.say("Where does it go?");
+  {
+    const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+    REQUIRE(h.size() == 1);
+    CHECK(h[0].who == Who::Tarnished);
+    CHECK(h[0].to == std::optional<Who>{Who::Npc});
+    CHECK(h[0].listener == "Lantern-Keeper");
+    CHECK(h[0].time == std::optional<proto::Clock>{proto::Clock{18, 30}});
+    CHECK_FALSE(h[0].earlier);
+  }
+  r.delta("Hm. The road runs east. Mind");
+  REQUIRE(r.of(Commit::Kind::NpcSaid).size() == 1);  // its first page committed, still up
+  CHECK(r.last.ui.chat.history.size() == 1);
+  r.delta(" the dark.");
+  r.finish();
+  r.wait(4000);
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->last);
+  CHECK(r.last.ui.chat.history.size() == 1);  // its last page up
+  r.wait(2000);
+  REQUIRE(r.conv.state() == ConvState::Open);
+  const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+  REQUIRE(h.size() == 2);
+  CHECK(h[1].who == Who::Npc);
+  CHECK(h[1].speaker == "Lantern-Keeper");
+  CHECK(h[1].to == std::optional<Who>{Who::Tarnished});
+  CHECK(h[1].listener.empty());
+  CHECK(h[1].text == "Hm. The road runs east. Mind the dark.");
+  CHECK(h[1].time == std::optional<proto::Clock>{proto::Clock{18, 30}});
+}
+
+TEST_CASE("The history's earlier sessions (proposal 0012 §3.3): the file's lines above this session's, the newest kept") {
+  using Who = proto::HistoryLine::Who;
+  Rig r;
+  proto::HistoryLine asked{Who::Tarnished, "", "Is the lamp yours?"};
+  asked.to = Who::Npc;
+  asked.listener = "Lantern-Keeper";
+  asked.time = proto::Clock{6, 5};
+  r.conv.seed_history({asked, proto::HistoryLine{Who::Npc, "Lantern-Keeper", "It keeps me as I keep it."}});
+  r.open_box();
+  r.say("Still?");
+  {
+    const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+    REQUIRE(h.size() == 3);
+    CHECK(h[0] == [&] {
+      proto::HistoryLine e = asked;
+      e.earlier = true;
+      return e;
+    }());
+    CHECK(h[1].earlier);
+    CHECK(h[2].text == "Still?");
+    CHECK_FALSE(h[2].earlier);
+  }
+  // A second seed replaces the first's lines; with 200 in all, the oldest earlier ones go first.
+  std::vector<proto::HistoryLine> many;
+  for (int i = 0; i < 250; ++i) many.emplace_back(Who::Npc, "Lantern-Keeper", "Earlier " + std::to_string(i) + ".");
+  r.conv.seed_history(many);
+  r.wait(250);
+  const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+  REQUIRE(h.size() == 200);
+  CHECK(h[0].text == "Earlier 51.");
+  CHECK(h[198].text == "Earlier 249.");
+  CHECK(h[199].text == "Still?");
+}
+
+TEST_CASE("The names in hearing (proposal 0012 §3.2): the partner first, whoever is nearer; none when no one hears") {
+  Rig r;
+  r.hears = std::vector<std::string>{"wren", "lantern_keeper"};  // Augur's order: nearest first
+  r.open_box();
+  CHECK(r.last.ui.chat.heard_by == std::vector<std::string>{"Lantern-Keeper", "Wren"});
+  r.hears = std::vector<std::string>{"lantern_keeper"};
+  r.wait(250);
+  CHECK(r.last.ui.chat.heard_by == std::vector<std::string>{"Lantern-Keeper"});
+  r.hears = std::vector<std::string>{};
+  r.wait(250);
+  CHECK(r.last.ui.chat.heard_by.empty());
+}
+
+TEST_CASE("The history is the playthrough's: a later conversation opens on the earlier lines, 200 at most") {
+  Rig r;
+  r.open_box();
+  r.snap.clock = proto::Clock{6, 5};
+  r.say("Hello.");
+  r.delta("Hm.");
+  r.finish();
+  r.wait(2500);
+  REQUIRE(r.conv.state() == ConvState::Open);
+  r.close(proto::CloseReason::Escape);
+  REQUIRE(r.conv.state() == ConvState::Closed);
+  r.open_box();
+  {
+    const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+    REQUIRE(h.size() == 2);
+    CHECK(h[0].text == "Hello.");
+    CHECK(h[0].time == std::optional<proto::Clock>{proto::Clock{6, 5}});
+    CHECK(h[1].text == "Hm.");
+  }
+  // The newest 200: each line sent is one, its reply another.
+  for (int i = 0; i < 100; ++i) {
+    r.say("Line " + std::to_string(i) + ".");
+    r.delta("Hm.");
+    r.finish();
+    r.wait(2500);
+  }
+  {
+    const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+    REQUIRE(h.size() == 200);
+    CHECK(h[0].text == "Line 0.");
+    CHECK(h[198].text == "Line 99.");
+  }
+  // A playthrough's start empties it.
+  r.close(proto::CloseReason::Escape);
+  r.conv.start_playthrough();
+  r.open_box();
+  CHECK(r.last.ui.chat.history.empty());
+}
+
 TEST_CASE("Awaiting: a line waits in the one queued slot, a later one replaces it, and it goes at the last page") {
   Rig r;
   r.open_box();
@@ -509,6 +630,19 @@ TEST_CASE("the draft is kept 60 s for its target") {
   CHECK(r.last.ui.chat.draft.empty());
 }
 
+TEST_CASE("the sheet's link to its settings' page closes the box as the menu key does: draft kept, no ending") {
+  // Proposal 0012 §3.6, WHY§1300: GraceUI's open_page hands the box's input to its menu.
+  Rig r;
+  r.open_box();
+  r.close(proto::CloseReason::OpenPage, "half a line");
+  CHECK_FALSE(r.conv.box_open());
+  CHECK(r.conv.state() != ConvState::Closed);
+  CHECK(r.ended.empty());
+  r.open();
+  CHECK(r.conv.box_open());
+  CHECK(r.last.ui.chat.draft == "half a line");
+}
+
 TEST_CASE("a box GraceUI refuses at its opening keeps the draft for the next, within the first 60 s") {
   // WHY§586: GraceUI's danger close keeps the draft; the talk key during that danger, which the core does not count,
   // reopens the box, GraceUI answers not now (the close carries no draft: the box never held input), and the
@@ -566,6 +700,62 @@ TEST_CASE("Retarget: the talk key on another conversable persona ends this one a
   CHECK(r.conv.partner() == "wren");
   CHECK(r.conv.box_open());
   CHECK(r.of(Commit::Kind::Started).size() == 2);
+}
+
+TEST_CASE("`@` (proposal 0012 §3.5): a line for another who hears moves the box to them, the line theirs") {
+  Rig r;
+  r.add(character(kWren, 4100, 6.0f, 40.0f));
+  r.hears = std::vector<std::string>{"wren", "lantern_keeper"};
+  r.open_box();
+  CHECK(r.last.ui.chat.heard_by == std::vector<std::string>{"Lantern-Keeper", "Wren"});
+  CHECK(r.last.ui.chat.heard_keys == std::vector<std::string>{"lantern_keeper", "wren"});
+  r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", "wren"}});
+  CHECK(r.ended == std::vector<EndReason>{EndReason::Retarget});
+  CHECK(r.conv.partner() == "wren");
+  CHECK(r.conv.box_open());
+  CHECK(r.last.ui.chat.partner == "Wren");
+  CHECK(r.last.ui.chat.draft.empty());
+  const auto said = r.of(Commit::Kind::PlayerSaid);
+  REQUIRE(said.size() == 1);
+  CHECK(said[0].persona == "wren");
+  CHECK(said[0].text == "Will you mend my net?");
+  CHECK(r.requests.size() == 1);
+  // The history: "You › Wren".
+  const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+  REQUIRE_FALSE(h.empty());
+  CHECK(h.back().who == proto::HistoryLine::Who::Tarnished);
+  CHECK(h.back().listener == "Wren");
+  CHECK(h.back().text == "Will you mend my net?");
+  CHECK(r.last.ui.chat.returned == 0);
+}
+
+TEST_CASE("`@` the partner is a line as any other; `@` one who does not hear gives the line back with a note") {
+  Rig r;
+  r.add(character(kWren, 4100, 6.0f, 40.0f));
+  r.hears = std::vector<std::string>{"lantern_keeper"};
+  r.open_box();
+  r.ui(proto::UiEvent{proto::UiEvent::Submit{"Still burning?", "lantern_keeper"}});
+  CHECK(r.ended.empty());
+  REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
+  CHECK(r.of(Commit::Kind::PlayerSaid)[0].persona == "lantern_keeper");
+  r.delta("It is.");
+  r.finish();
+  r.wait(6000);
+  // Wren is near but out of hearing: nothing is sent or ended, and the line comes back as typed, with its note.
+  const std::size_t sent = r.requests.size();
+  r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", "wren"}});
+  CHECK(r.ended.empty());
+  CHECK(r.conv.partner() == "lantern_keeper");
+  CHECK(r.requests.size() == sent);
+  CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
+  CHECK(r.last.ui.chat.returned == 1);
+  CHECK(r.last.ui.chat.returned_text == "@Wren Will you mend my net?");
+  CHECK(r.last.ui.chat.returned_note == "Wren cannot hear you now.");
+  // A persona the content does not know: the line alone, and "They".
+  r.ui(proto::UiEvent{proto::UiEvent::Submit{"Hello?", "nobody_known"}});
+  CHECK(r.last.ui.chat.returned == 2);
+  CHECK(r.last.ui.chat.returned_text == "Hello?");
+  CHECK(r.last.ui.chat.returned_note == "They cannot hear you now.");
 }
 
 TEST_CASE("on an end the input epoch moves and own-initiative lines stay quiet for 3 s") {
