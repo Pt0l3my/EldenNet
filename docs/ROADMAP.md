@@ -3733,7 +3733,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     set for the owner. Lore's sweep is in (tracks.md §32): its values wait on nothing but a batch, save the travellers'
     `at`, which waits on a value for the ground of the meeting (WHY§1316), and the bodies, which are the binding's.
     Chat can open at a new place before the game's own talk moves the stage (WHY§1317). Next: the owner's run of
-    `o208-stages`; §32 as one batch; the talk guard as an O entry if Lore wants it.
+    `o208-stages`; §32 as one batch, with `at = "here"`; the owner's answer on the talk guard (O219).
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

@@ -5027,3 +5027,25 @@ each asks of EldenNet in detail.
 
 GraceUI's own, changing nothing in EldenNet: G3, G12 (GraceUI's copy of O53, recorded here in full), G30, and G40 to
 G42 (raised through EldenNet's session or spike package).
+
+## O219
+
+**A character met where its stage does not stand: refuse talk until the game's own talk moves the stage?** ·
+*Open since 2026-12-18 (asked by the Engine session, with the Lore session's sweep of the tracks, tracks.md §32)*
+
+**Question.** A character's stage moves on a flag, and many such flags are set by the game's own first talk at the
+character's new place. EldenNet's talk key opens a free conversation with a character in reach whether or not that
+talk has run (target rules 3 to 5, NPC §5.2), so until it runs, the old stage's road and `where` are told to the model
+as true in the new place: a character who has moved says it is still where it was (WHY§1317). Lore's sweep fixes what
+content can (a flag for the arrival rather than the talk, where research finds one; `at = "here"` for those met
+wherever the Tarnished is, WHY§1316), but not every move has such a flag.
+**Options:** (a) **a guard**: while the Tarnished's region is known and is not the region the character's stage gives
+(`at`, unless `at = "here"`), the character does not talk, and the talk key shows the hint line "They have nothing to
+say to you." until its stage catches up; the game's own talk is untouched, and as soon as it sets the flag, free talk
+opens with the right road. A move inside one region is not caught, and stays the content's to fix; (b) **no guard**:
+the old stage is told in the new place until the game's talk sets the flag, and content keys what stages it can to
+arrival flags.
+**Recommended:** (a), together with the arrival flags. A character who says it is somewhere it plainly is not is a
+fault the player sees and cannot fix, while the refusal lasts only until the game's own first line there, which most
+players hear first anyway. Its cost is a wrong `at` turning into a refusal, which Lore's sweep and `at = "here"` close.
+**Status.** Open; nothing waits on it: §32's values are built either way.
