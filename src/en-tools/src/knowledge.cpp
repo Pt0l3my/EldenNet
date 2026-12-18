@@ -3,6 +3,7 @@
 // deriver's paths (proposal 0009 §2.3), over a content folder and the fixture flag states.
 //
 //   eldennet-engine explain --knowledge <content folder> --npc ID [--unit lore.<...>[#part]] [layers]
+//   eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]
 //   eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
 //   eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]...
 //                                           [--per-npc] [layers]
@@ -13,6 +14,10 @@
 // object; `prompt = true` on the first for the event that prompted the line). Invented talk, in our own words.
 //
 // --npc ID: the golden covers these NPCs only (every NPC with a knowledge file when none is given).
+//
+// --inside: every tie from inside of a [belongs], each unit it opens beside the text written for one who is of the
+// thing that the character is then given in the outside account's place, or "no inside text" (Lore's e175.2: each is
+// read as a sentence said to that character). With --npc, those NPCs only. Unlike the lint, it prints the texts.
 //
 // Layers, for test content (each may be given more than once, read in order):
 //   --overrides DIR     a folder laid over the content as the player's overrides are (a test catalogue, the fixtures)
@@ -72,6 +77,7 @@ struct Args {
   std::vector<std::string> npcs;
   std::string unit;      // explain: a library reference
   bool explain = false;
+  bool inside = false;   // explain --inside: every tie from inside, beside the text it gives
   bool release = false;
   bool update = false;
   bool per_npc = false;  // golden update: write one file per character and an index (the form is kept afterwards)
@@ -215,6 +221,8 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
       a.npcs.emplace_back(argv[++i]);
     } else if (s == "--unit" && more && explain && a.unit.empty()) {
       a.unit = argv[++i];
+    } else if (s == "--inside" && explain) {
+      a.inside = true;
     } else if (s == "--release" && !golden) {
       a.release = true;
     } else if (s == "--per-npc" && golden) {
@@ -225,7 +233,10 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
       return std::nullopt;
     }
   }
-  if (explain) return !a.content.empty() && a.npcs.size() == 1 && a.states.empty() ? std::optional(a) : std::nullopt;
+  if (explain) {
+    const bool ok = a.inside ? a.unit.empty() : a.npcs.size() == 1;
+    return ok && !a.content.empty() && a.states.empty() ? std::optional(a) : std::nullopt;
+  }
   if (a.content.empty() || a.states.empty() || (golden && a.golden.empty())) return std::nullopt;
   if (a.pick != !a.cases.empty() || (a.pick && (!a.npcs.empty() || a.per_npc))) return std::nullopt;
   return a;
@@ -406,17 +417,55 @@ int run_lint_knowledge(int argc, char** argv) {
 }
 
 // eldennet-engine explain: why a character holds a line of the library, or why not (proposal 0009 §2.3).
+// explain --inside (Lore's e175.1, e175.2): a tie from inside holds its units back on every other path and gives the
+// character the text written for one who is of the thing, so each such text is listed under the character it is said
+// to, with the tie's key and its criteria as written.
+int explain_inside(const Args& args, const World& world) {
+  const core::KnowledgeFiles& files = world.knowledge.knowledge_files();
+  std::size_t ties = 0, texts = 0, none = 0;
+  for (const core::NpcKnowledge& n : files.npcs) {
+    if (!n.belongs.given) continue;
+    if (!args.npcs.empty() && std::find(args.npcs.begin(), args.npcs.end(), n.npc) == args.npcs.end()) continue;
+    for (const core::Belonging& m : n.belongs.ties) {
+      const core::LoreEntry* e = m.inside ? files.entry(m.to) : nullptr;
+      if (e == nullptr) continue;
+      ++ties;
+      std::string when;
+      for (const std::string& c : m.when.source) when += (when.empty() ? "" : " | ") + c;
+      for (const core::KnPart& p : e->parts) {
+        if (!m.part.empty() && p.id != m.part) continue;
+        const std::string head = n.npc + "  " + e->id + "#" + p.id + "  " + m.at + ", when " + (when.empty() ? "true" : when);
+        bool any = false;
+        for (const core::KnVersion& v : p.versions) {
+          if (v.inside.empty()) continue;
+          any = true;
+          ++texts;
+          std::printf("%s:\n    %s\n", head.c_str(), v.inside.c_str());
+        }
+        if (!any) {
+          ++none;
+          std::printf("%s: no inside text\n", head.c_str());
+        }
+      }
+    }
+  }
+  std::printf("explain: %zu ties from inside, %zu texts given from inside, %zu units with none\n", ties, texts, none);
+  return 0;
+}
+
 int run_explain(int argc, char** argv) {
   const auto args = parse(argc, argv, false, true);
   if (!args) {
     std::fputs("usage: eldennet-engine explain --knowledge <content folder> --npc ID [--unit lore.<...>[#part]]\n"
-               "                               [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n",
+               "                               [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n"
+               "       eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]\n",
                stderr);
     return 2;
   }
   int code = 0;
   const auto world = build(*args, code);
   if (!world) return code;
+  if (args->inside) return explain_inside(*args, *world);
   const core::KnowledgeFiles& files = world->knowledge.knowledge_files();
   const core::NpcKnowledge* n = files.npc(args->npcs[0]);
   if (n == nullptr) {

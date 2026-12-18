@@ -76,10 +76,12 @@ def main():
     # delegated that day, S14.1.c's stage tracks on P11 to P13 and P15 to P17 among them, and the great foes' file
     # on P20, the sixth batch (tracks.md §15) on P23, the seventh and eighth (§16, §17) on P25, and the ninth and
     # tenth (§26, §28) on P26, the six mid-game profiles drafted from Lore's notes (S14.1.b) on P27, and their stage
-    # tracks (tracks.md §29) on P28, and the prisoner's first meeting (Lore's e167) on P29. None is still to come;
-    # test_units_lint.cpp holds the refusal itself.
+    # tracks (tracks.md §29) on P28, and the prisoner's first meeting (Lore's e167) on P29. The lady of the manor's
+    # daughter thread (tracks.md §31) waits for its sheet, so her knowledge file alone is still to come here (her
+    # persona's review is the persona lint's); test_units_lint.cpp holds the refusal itself.
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    need(code == 0 and not waits and "0 errors" in out,
+    drafts = ("npcs/tanith.toml",)
+    need(code == 1 and len(waits) == 1 and "1 errors" in out and all(any(k in line for k in drafts) for line in waits),
          "lint --knowledge --release, the shipped content: exit %d, %d still to come" % (code, len(waits)))
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
@@ -216,6 +218,18 @@ def main():
     need(code == 2 and "names no entry" in err, "explain with an unknown unit: exit %d" % code)
     code, out, err = run(a.engine, "explain", "--knowledge", content, "--npc", "nobody")
     need(code == 2, "explain with an unknown npc: exit %d" % code)
+    # explain --inside (Lore's e175.2): every tie from inside beside the text it gives the character, for the review. The
+    # two that told a character it was what it is not (e175.1) stand from outside now, so neither is listed.
+    code, out, err = run(a.engine, "explain", "--knowledge", content, "--inside")
+    need(code == 0 and "explain: " in out and " ties from inside, " in out
+         and "bernahl  lore.peoples.recusants.hunters_of_kin#base  belongs.tie[0], when since('at_manor'):\n    You are a" in out
+         and "tanith  lore.peoples.recusants" not in out and "gideon_ofnir  lore.peoples.albinaurics.made_folk" not in out,
+         "explain --inside, the shipped content: exit %d (%s)" % (code, err.strip()))
+    code, out, err = run(a.engine, "explain", "--knowledge", content, "--inside", "--npc", "albus")
+    rows = [line for line in out.splitlines() if not line.startswith("    ") and not line.startswith("explain: ")]
+    need(code == 0 and rows and all(line.startswith("albus  ") for line in rows), "explain --inside --npc: exit %d" % code)
+    code, out, err = run(a.engine, "explain", "--knowledge", content, "--inside", "--unit", "lore.peoples.albinaurics.made_folk")
+    need(code == 2 and "usage:" in err, "explain --inside with a unit: exit %d" % code)
 
     # The pick golden (proposal 0010, 3 rule 5): the shipped content's fixture turns agree; a changed turn shows as a
     # diff under its case; an update rewrites it; the cases file is read strictly.

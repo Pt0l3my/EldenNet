@@ -11,7 +11,7 @@
 id = "tanith"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
+review = "pending"                  # P27 read the first meeting, P28 the tracks; §31 waits for its sheet
 display_name_fallback = "Tanith"
 tags = { race = "human", faction = "volcano_manor" }  # O193: the Manor's household
 register = "formal"

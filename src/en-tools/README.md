@@ -383,6 +383,17 @@ and `home`) until the content has its index of characters.
   its favour, so a reviewer sees the most familiarity can add at each state.
   Exit codes: 0 it agrees or was written, 1 it differs, 2 usage or an input that cannot be read.
 
+**explain --inside** lists, for the review, every tie from inside of a `[belongs]` (Lore's e175): each unit it opens,
+under the character, the tie's key and its criteria as written, with the text written for one who is of the thing
+that the character is given in the outside account's place, or "no inside text", then a line of counts. A tie from
+inside both holds its units back on every other path and gives that text, so each is read as a sentence said to that
+character; two once told a character it was what it was not. `--npc ID` keeps it to those NPCs. Unlike the lint, it
+prints the texts.
+
+```
+eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]
+```
+
 The lint also reports what the build accepted and says so (KN1): a tie to the track of a persona the player has
 turned off is inert (a report), and a knowledge file, or an entry's `about`, for an NPC the content's index does not
 hold is left unread (a warning: an index laid over the shipped one does this, and so does a slip in an id).
