@@ -1347,6 +1347,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1322 | 2026-12-18 | O219 is decided and built: a stage in another region than the Tarnished's known one does not talk | DECIDED | `#stages` `#places` `#targeting` |
 | 1323 | 2026-12-18 | At a region's border, a place of the place map may count for both regions; the border stages wait for the map | DECIDED | `#places` `#stages` `#lore` |
 | 1324 | 2026-12-18 | A text from inside is read again whenever a persona comes to hold it, not only when it is written | METHOD | `#lore` `#ties` `#review` |
+| 1325 | 2026-12-18 | Lore's sheet P32 reads §32 as built; a shipped persona's 3 to 8 subjects are held by a test over the shipped content | DECIDED | `#lore` `#review` `#personas` |
+| 1326 | 2026-12-18 | S13.2.h stands at its slot and client: the core sends no decision yet, and no owner decision is open for it | FACT | `#decisions` `#conversation` `#chatbox` |
 
 ## Entries
 
@@ -18780,3 +18782,28 @@ en-gal src/layout.cpp
   holds it back and no path gives it (a part with an audience of its own, under a tie to the whole), "held back, never
   given". On the shipped content: 63 ties, 33 texts from inside, 47 units as they stand, 10 held back, 8 listed under
   another tie.
+
+### 1325. Lore's sheet P32 reads §32 as built; a shipped persona's 3 to 8 subjects are held by a test over the shipped content
+
+`2026-12-18` · DECIDED · `#lore` `#review` `#personas` · refs: Lore's e186; sheet P32; NPC§3.1; WHY§1318; engine 08d99b62
+
+- Lore read §32 at engine 1e737245: 54 of its 55 values word for word (the one not in, a waiting line for the player
+  with no stage, stays in §32), and every stage's resolved `at`, `where`, `chat` and order for the twelve characters,
+  53 stages, with no difference. P32's review name goes on the persona and knowledge files of four and the persona
+  files of five more; the three that took only `at = "here"` keep theirs.
+- Two shipped personas held two subjects where NPC §3.1 asks three to eight, since sheet P18 cut them; each takes one
+  more of Lore's, true at every stage. The count is held by a test over the shipped content (3 to 8 subjects and 2 to 6
+  stirs on every shipped persona), not by the loader: the test fixtures' personas load as shipped content and carry
+  none, and a rule of the shipped roster is the content's to keep. All 42 hold.
+
+### 1326. S13.2.h stands at its slot and client: the core sends no decision yet, and no owner decision is open for it
+
+`2026-12-18` · FACT · `#decisions` `#conversation` `#chatbox` · refs: S13.2.h; O97; O164; O159; NPC§9.2; NPC§5.1; ARCH§11.8
+
+- Built: the `decisions` slot (its first-token bound 1.5 s cloud, 3 s local), the decision client with its rules'
+  fallback, the `decide` tool and the store's `decisions` table. Not built: a decision call from the core (it sends
+  none), the addressee task, its template, the box's picking state, the next-speaker decision and the System One style.
+- The player's line goes to the header's target at once today; only `@` and the talk key on another retarget it.
+- The design is whole for the addressee: O97 decided it and O164 accepted every reading marked for the owner's review
+  in NPC §9.2, so the listener's dots wait on the Engine session's build, not on the owner (asked by the owner the same
+  day, after the GraceUI session read K190 as waiting on a decision).

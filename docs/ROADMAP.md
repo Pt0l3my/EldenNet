@@ -3429,6 +3429,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     together; a decision picks whom the player's line addresses when two or more may answer it; and a provider may take
     the System One protocol for the decisions job, tested against Ollama locally and against OpenRouter with the
     owner's key. Folded into the design the same day (S10.1.j).
+    Later (2026-12-18, WHY§1326): what stands of it: the `decisions` slot, the decision client with its rules'
+    fallback, the `decide` tool and the store's table; the core sends no decision yet. Left, in this order: the
+    player's addressee (NPC §9.2), with the box's picking state for the listener's dots (NPC §5.1, O218 (g)); then the
+    next-speaker decision; then the System One style (O159: built here against a stand-in server, the live checks the
+    owner's). No decision of the owner's is open for it (O97, O164); the Engine session builds it.
 - i Stance, unseen attackers and the concealed Tarnished, as spikes S7 and S8 verify their reads
   - refs: DESIGN§6.5, WHY§98
   - gives: stance and unseen strikes are built offline (WHY§752); concealment and the in-game reads are left
@@ -3749,6 +3754,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     files take P31's review name, so the release lint has no error; Lore's two jar texts merged (9ab7967e), and the
     inside listing reads the reader's paths (e980440d); all pushed at e980440d. Next: the owner's run of
     `o208-stages`; Lore's sheet on §32 (P32).
+    Later (2026-12-18, WHY§1325): Lore's P32 read §32 as built with no difference; its review names and two
+    personas' third subject are in (engine 08d99b62), and a test holds every shipped persona to 3 to 8 subjects and 2
+    to 6 stirs. Next: the owner's run of `o208-stages`.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
