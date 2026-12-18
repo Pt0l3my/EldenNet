@@ -769,14 +769,21 @@ class Body final : public en::gal::TaskBody {
         // The thirty-fourth round: Augur's own step over a snapshot of this frame, on this thread, before the
         // frame is published. It allocates, here and nowhere else: the present thread never runs it. Its time is
         // told beside the frame's.
+        // The marks are read once for this frame, so that the events and the frame's own counts fall in the same
+        // span; a mark that came since this step began is first seen here.
+        const std::uint32_t frame_marks = world_marks_.load(std::memory_order_acquire);
+        if (frame_marks != events_marks_seen_) {
+          events_marks_seen_ = frame_marks;
+          events_mark_ms_ = frame.qpc_now_us / 1000;
+        }
         if (en::shell::TalkEvents* events = events_.load(std::memory_order_acquire)) {
           const std::uint64_t events_began = quiet_.now_us();
-          events->frame(alone, frame.qpc_now_us / 1000, events_marks_seen_, events_mark_ms_, world_local_.events);
+          events->frame(alone, frame.qpc_now_us / 1000, frame_marks, events_mark_ms_, world_local_.events);
           const std::uint64_t events_took = quiet_.now_us() - events_began;
           world_local_.events.augur_us += events_took;
           world_local_.events.augur_most_us = std::max(world_local_.events.augur_most_us, events_took);
         }
-        world_frame(alone);
+        world_frame(alone, frame_marks);
       }
     }
     // This step's time at work, by our own clock, added to the thread's sum.
@@ -944,10 +951,9 @@ class Body final : public en::gal::TaskBody {
 
   // One frame of the world reader, counted by the marks so far. Nothing is allocated here: the lists were sized
   // when the body was made. The position stays on this thread: only whether it moved is kept.
-  void world_frame(const en::gal::ErBackend::WorldAlone& a) {
+  void world_frame(const en::gal::ErBackend::WorldAlone& a, std::uint32_t marks) {
     lodestar::WorldRead& w = world_local_;
-    const std::size_t span =
-        std::min<std::size_t>(world_marks_.load(std::memory_order_acquire), lodestar::WorldRead::kSpans - 1);
+    const std::size_t span = std::min<std::size_t>(marks, lodestar::WorldRead::kSpans - 1);
     w.lacks = a.lacks;
     ++w.calls;
     ++w.calls_by[span];
