@@ -1836,7 +1836,6 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
 - **P32's build line filled** at the Engine session's 08d99b62 (no warnings, 56 of 56, release lint clean).
   **The haven never given** (sheet I2, found 2026-12-18): the albinaurics' haven, written to be told from
   inside, reaches neither of the two it was written for; a tie to the part itself mends it (sent, e187).
-
 - **The summaries, read for the addressee decision** (sheet P18's Later, 2026-12-18): the decision that picks
   whom the player addresses shows each character's `public.summary` at every stage, though it was written for
   the first meeting. All 43 read: two mislead by omission at later stages, four are lesser; no value changed,
