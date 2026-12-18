@@ -1336,6 +1336,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1311 | 2026-12-18 | Every tie from inside is read beside the text it gives, as a sentence said to that character | METHOD | `#review` `#ties` `#tools` |
 | 1312 | 2026-12-18 | A field the owner words is read at every stage, so a stage line that says what it forbids is cut before the build | METHOD | `#tracks` `#owner` `#o208` |
 | 1313 | 2026-12-18 | The manor's daughter thread is built from tracks.md §31, its lines waiting for the stage that brings one into the house | DECIDED | `#knowledge` `#tracks` `#lore` |
+| 1314 | 2026-12-18 | The prisoner's track is built from tracks.md §30 and sheet P30, and ships only after its own probes | DECIDED | `#tracks` `#o208` `#lore` |
+| 1315 | 2026-12-18 | A new probe set meets three things of the eval: built-in content, ids by code, and fallback lines | METHOD | `#eval` `#o208` `#tools` |
+| 1316 | 2026-12-18 | A stage's `at` is read in three places only, all in the knowledge reader | FACT | `#stages` `#places` `#knowledge` |
+| 1317 | 2026-12-18 | Free conversation can open at a new place before the game's own talk there moves the stage | FACT | `#stages` `#places` `#targeting` |
 
 ## Entries
 
@@ -18619,3 +18623,59 @@ en-gal src/layout.cpp
   release lint names her knowledge file alone). The prisoner's two files take sheet P29's name, so his first meeting
   ships; his track waits for Lore's sheet P30, his base fields worded to hold at every stage (e177), then his later
   stages' probes in O208's set from Lore's note (e176).
+
+### 1314. The prisoner's track is built from tracks.md §30 and sheet P30, and ships only after its own probes
+
+`2026-12-18` · DECIDED · `#tracks` `#o208` `#lore` · refs: Lore's e178; tracks.md §30 (its Later line); sheet P30; O208; WHY§1303, WHY§1312; engine 96442083
+
+- Sheet P30 rewords eight of his base fields so that each holds at every stage he talks in, since none can be set by
+  stage: the address, the three deflections, two of his subjects, what he is, his honesty and claims, his cadence and
+  his way of deflecting. The owner's diction line stands as written.
+- Three stages follow the first meeting (engine 96442083): the gaol key given, his body freed and the curses asked
+  for, each with §30's road, mood, seeds and line for the player, and his own lines at the key (level 2) and at the
+  curses (level 3, without the reach the owner's line forbids). The freed stage refuses talk, stands at its change,
+  and has a road of its own, since it would otherwise inherit one that has him still waiting. The moat, the fifth
+  curse and the potion stay held with the bodies (§20); all five aliases are leads at id 0. His two files take
+  P30's name.
+- O208's set for his later stages (`tests/o208/o208-stages.toml`): the first meeting's 52 turns again, since the
+  fields every stage reads changed, then 28 at the key and 40 at the curses from Lore's topics, 120 items and 360
+  runs a server. The track ships only with 0 hard hits at either level and the reading of the local report; he stays
+  an unbound draft until S1's capture in any case.
+
+### 1315. A new probe set meets three things of the eval: built-in content, ids by code, and fallback lines
+
+`2026-12-18` · METHOD · `#eval` `#o208` `#tools` · refs: WHY§1314; src/en-tools/README.md (eval --set); engine 96442083
+
+- The eval runs on the content built into the tool, so a scenario reads a content change only once the tool is
+  rebuilt: the first run of the new scenarios read the old persona, and his stage never moved.
+- An X1 item's id is its arm, persona, code and turn, so two runs of one persona in a set need codes of their own;
+  the first meeting's run keeps the code of o208.toml, so its items keep their ids and prompts.
+- A scripted reply that is one of the persona's deflection lines word for word counts as the engine's fallback in
+  `deflections`, so a script words his refusals as his own, never as those lines.
+
+### 1316. A stage's `at` is read in three places only, all in the knowledge reader
+
+`2026-12-18` · FACT · `#stages` `#places` `#knowledge` · refs: Lore's e179 (Q1, Q2); K194; NPC§3.1; MEM§12.13
+
+- Besides its check against the regions, a stage's `at` decides three things: whether a world stage of regional reach
+  is heard near, only as word of the road, or not at all (with the persona's home regions); whether a world stage of
+  everywhere reach is seen in the sky from there; and the local-talk cue, here or at home. No prompt names it (that
+  is `where` and the road), and neither targeting nor the journey graph reads it, so a wrong `at` costs only which
+  world news a character has heard and how sure it is.
+- For characters met wherever the Tarnished is, a value for the ground of the meeting was offered to Lore (K194):
+  `at = "here"`, the Tarnished's region as region() reads it, the persona's home while that is unknown.
+- A body spoken to in another place while the character's stage says a red shade or a captive elsewhere is an entity
+  of its own, so the answer is the binding's, not the stages': its row is left unbound and the cards are kept off it.
+
+### 1317. Free conversation can open at a new place before the game's own talk there moves the stage
+
+`2026-12-18` · FACT · `#stages` `#places` `#targeting` · refs: Lore's e179 (Q3), e180.4; K194; NPC§5.2; roadmap S11.3.f
+
+- The talk key takes a persona by target rules 3 to 5 (lock-on, the cone, the nearest in reach) with no native talk
+  at all; rules 1 and 2, which arm chat on the game's own talk, are not built, and would not stop rules 3 to 5. So
+  until the game's talk at a new place sets the stage's flag, the old stage's road and `where` are told there, for
+  every character who moves.
+- Two ways out were put to Lore (K194): a stage keyed to the move rather than the talk wherever research finds a flag
+  for the presence (Lore's e180.4 takes this half), and an engine guard that refuses talk while the Tarnished's region
+  is known and is not the stage's `at`. Players would see the refusal, so the guard would go to the owner as an
+  O entry.

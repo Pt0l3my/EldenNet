@@ -3619,6 +3619,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     standing; his two files take its name (engine 572f19b7), so the release lint no longer names him. The last of
     the eight is the silent scholar (seen fields only). His track (tracks.md §30) waits for Lore's sheet P30, his base
     fields worded to hold at every stage, then his later stages' turns in O208's set, from Lore's note (e176).
+    Later (2026-12-18, WHY§1314, WHY§1315): sheet P30 applied and his track built (engine 96442083): eight base fields
+    that hold at every stage, the key, his body freed and the curses asked for, the moat, the rune and the potion
+    held with the bodies. The set `o208-stages` (his first meeting again, then the key and the curses: 120 items, 360
+    runs a server) goes to the owner, and the track ships only after it.
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
@@ -3725,6 +3729,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     --inside` lists every such tie beside its text for the review. Her two files wait at "pending" for Lore's sheet
     on §31. Next: that sheet; Lore's sweep of every track for a character met in a second place while one stage
     holds (e177); the prisoner's track after P30.
+    Later (2026-12-18, WHY§1314 to WHY§1317): the prisoner's track from §30 and P30 (engine 96442083), with its probe
+    set for the owner. Lore's sweep is in (tracks.md §32): its values wait on nothing but a batch, save the travellers'
+    `at`, which waits on a value for the ground of the meeting (WHY§1316), and the bodies, which are the binding's.
+    Chat can open at a new place before the game's own talk moves the stage (WHY§1317). Next: the owner's run of
+    `o208-stages`; §32 as one batch; the talk guard as an O entry if Lore wants it.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
