@@ -127,6 +127,14 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    devkit's check of the line's numbers on the owner's PC; the two body runs' review and the answer for K73
    and K76. The round's upload is kept until Engine has the review, then deleted (O111).
 
+   **The thirty-third round's run, reviewed** (2026-12-18; the record's "The thirty-third round in game"). The
+   tape passed its check at the first run; all eight marks; a clean end. EldenNet's own reader reached the talk
+   record through the layout's rows in every frame from the first mark on, and reader, watch and tape hold the
+   same eight lines with the same speakers; every line has its speaker's entity id and NPC param id; the talk
+   without subtitles reads as the others. A line's number is an id (round numbers per conversation, then by
+   one), all ones outside a talk. Proposed to Engine: the four fields confirmed, and the seventeenth Item. The
+   upload is deleted (O111). **Next**: Engine's ruling on the fields and on the next round.
+
    **The thirty-third round, built and with the owner** (2026-12-12; package 0.1.0-lodestar.43, built at engine
    7e3a0140 on the merge of Engine's 3bc420ba; plan 16 "the reader" by `read.cmd`; report schema 34, tape schema 2;
    the record's "What was changed for the thirty-third round"; Engine's K155, K158, K159, K163, K169). EldenNet's
