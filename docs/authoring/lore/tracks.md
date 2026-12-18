@@ -2671,3 +2671,30 @@ second end back to the bridge in the snow, cut Nepheli's `restored` back to what
 D's showing from the taking of his offer, and took out phrases that kept too near D's and Corhyn's own talk.
 Aliases new here are leads without a number: `d.way_marked`, `d.comrade`, `gostoc.caught`, `rya.woken`,
 `corhyn.draught_offered`, `corhyn.in_ash`, `corhyn.lost`.
+
+Later (2026-12-18, the Engine session's answers, K194).
+
+- **The ground of the meeting is to be a value of `at`: `"here"`.** It takes the Tarnished's region, and the
+  persona's home while that is unknown. Nothing in a prompt names `at`: it decides only which world news the
+  persona has heard, how surely, and the cue for local talk. These stages take it, their roads and `where`
+  already free of place or true in each:
+
+  | Character | Stages that take `at = "here"` |
+  |---|---|
+  | Melina | `accord`, `hold_shown`, `plateau_told`, `own_choice`, `forsaken` (each "beside this Tarnished, at grace") |
+  | Boc | `attendant`, `gold_needle`, `told_beautiful` |
+  | Latenna | `trusting`, `on_the_mountaintops`, `in_the_snowfield`, `errand_done` |
+  | D | `by_the_village`, `hold`, `way_marked`, `comrade` |
+  | Sellen | `true_body` |
+
+  Latenna is called up wherever the Tarnished calls her, also after she has reached the north, so two `where`
+  values that name a place go too: at `on_the_mountaintops` and `in_the_snowfield`, `where` is "called up as a
+  spirit beside this Tarnished", as at her other two spirit stages. Her roads there say what has happened, not
+  where she stands, and hold.
+- **Bodies are the binding's matter,** the Engine session's and Lodestar's: the prisoner's body and Sellen's
+  chained body are left unbound, and nothing is written for them.
+- **Talk can open in a new place before the game's own first line there.** So until that line sets the flag, the
+  old stage's road and `where` are told in the new place, for every character who moves. Two ways out, to be
+  used together: a flag for the presence in the new place, where research finds one (the rule for alpha above);
+  and a guard in the engine, by which a character whose stage's ground is not where the Tarnished stands
+  refuses talk until its stage catches up. The guard is something players see, so it is the owner's to decide.
