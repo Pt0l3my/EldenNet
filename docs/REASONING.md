@@ -1350,6 +1350,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1325 | 2026-12-18 | Lore's sheet P32 reads §32 as built; a shipped persona's 3 to 8 subjects are held by a test over the shipped content | DECIDED | `#lore` `#review` `#personas` |
 | 1326 | 2026-12-18 | S13.2.h stands at its slot and client: the core sends no decision yet, and no owner decision is open for it | FACT | `#decisions` `#conversation` `#chatbox` |
 | 1327 | 2026-12-18 | A tie from inside to a whole entry never gives a part with an audience of its own: such a part needs its own tie | FACT | `#lore` `#inside` `#ties` |
+| 1328 | 2026-12-18 | The player's addressee as built: who is offered, what each option says, and what a line sent meanwhile does | DECIDED | `#decisions` `#conversation` `#chatbox` |
 
 ## Entries
 
@@ -18822,3 +18823,29 @@ en-gal src/layout.cpp
   listed "held back, never given" for both once the listing read the reader's own paths (WHY§1324). The mend is the
   smith's form: one more tie on each persona, to the part, with the part's own `when` and `spoiler` (B23, O207),
   `inside = true` (engine 8a7236d5). The other eight held back are meant so.
+
+### 1328. The player's addressee as built: who is offered, what each option says, and what a line sent meanwhile does
+
+`2026-12-18` · DECIDED · `#decisions` `#conversation` `#chatbox` · refs: S13.2.h; O97; O164; NPC§9.2; NPC§5.1; proposal 0012 §3.5; WHY§1326; engine 99487168
+
+- A line sent with no `@` name waits for a decision when the `decisions` slot has a model it can use (its own, or
+  bark_live's, and so dialogue's, where it names none, DESIGN §11.2) and another profiled hearer that would open a
+  conversation stands within 8 m. So the call is on wherever the box works; the shell's health carries the slot's
+  first-token bound for its provider's kind. The options are the partner and the 11 nearest others, labelled A, B and on by
+  distance, the partner among them; the call names which label is the partner.
+- Each option carries its `public.summary` at its stage, or "(no summary)": NPC §9.2 asks for a `brief` too, and no
+  persona has one (the field exists in no schema), so the summary stands alone until one is added.
+- The bound is the slot's first-token bound, counted from the line sent; the reply's first page and its 20 s are
+  counted from the line sent too, so the pick's time is inside them. A key never offered, a failed call and the bound
+  all give the partner. The hourly bound needs nothing of the core's: the client refuses a decision past it, which
+  ends in the rule.
+- While the pick runs the line shows as the box's picking row with the listener's dots (none before 150 ms, then one
+  more each 300 ms to four, their room kept). A line sent meanwhile waits with no listener: after the partner's pick it
+  goes once the reply allows, through its own pick; after another's it comes back as the new box's draft, unsent, since
+  it was meant for a conversation that has ended. Esc while picking cancels the call and keeps the line as the draft.
+- Tests: the fake model server keeps a decision call (one that asks for logprobs, or carries the decision schema) apart
+  from its scripted replies, answering it from the case's own list or with an empty answer, which the client reads as
+  none, so its rule picks. The crowd's cases thus send a call before each line with no name and keep their checks;
+  `-chatbox-pick` has the server answer B, the one at 7 m, after 2 s, and its preview shots show two dots, then four.
+- Not built here: the call's row on the Requests page and in the decisions table (a decision's end is not recorded by
+  the calls' record yet), and the picked name's 120 ms fade-in; then the next-speaker decision and the System One style.

@@ -348,6 +348,15 @@ backdrop, not the game.
 The names of everyone who hears you stand at the box's foot. Type `@` and pick one, and your next line is theirs: they
 answer, and the box turns to them. On a test backdrop, not the game.
 
+### When more than one may answer
+
+- image: preview-chat-picking.webp
+- alt: The chat box with a line just sent and four small dots where its listener's name will go, on a test backdrop
+
+Send a line without naming anyone while another character stands close enough to answer, and the model works out whom
+you meant. Dots wait where the listener's name will go; then that character answers, and if it is not the one you were
+speaking with, the box turns to them, your line with it. On a test backdrop, not the game.
+
 ### Answering one by name
 
 - image: preview-chat-name-hover.webp

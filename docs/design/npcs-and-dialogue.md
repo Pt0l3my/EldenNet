@@ -2590,6 +2590,12 @@ call.
 - **Cost:** at most one call per line the player sends that two or more may answer, and none in a call-out (ARCH
   §11.8's requests per hour).
 
+*2026-12-18, built (S13.2.h, WHY§1328):* no persona carries a `brief`, so each option gives its `public.summary` at its
+stage alone; the options are labelled by distance, the header's target among them. The `decisions` slot borrows
+`bark_live`'s model where it names none (DESIGN §11.2), so the call runs wherever the box does, and its fallback is the
+failed or late call. While it runs, the box shows the line in a picking row with the listener's dots (§5.1); a line
+sent meanwhile waits, and comes back as the new box's draft if the pick moves the box.
+
 ### 9.3 Squads
 
 A squad is the hostiles of one side (the same card, or the same live team for non-card NPCs) that became engaged within 10 s and within 20 m of each other (ARCH §8.7). Augur's world model groups them by union-find at engagement time. The squad ID is the smallest member handle. A squad dissolves when every member is dead or disengaged, and on rest, death or loading. `engaged` has a 20 s cooldown per squad. After any member speaks, the squad's next combat line, the speaker's own included, waits `pacing.group_gap_s` (8 s).

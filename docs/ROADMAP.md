@@ -3434,6 +3434,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     player's addressee (NPC §9.2), with the box's picking state for the listener's dots (NPC §5.1, O218 (g)); then the
     next-speaker decision; then the System One style (O159: built here against a stand-in server, the live checks the
     owner's). No decision of the owner's is open for it (O97, O164); the Engine session builds it.
+    Later (2026-12-18, WHY§1328): the player's addressee is built (engine 99487168): the decision call with its template
+    `prompts/decisions/20_addressee.j2`, the box's picking row with the listener's dots, a fake-game case
+    (`-chatbox-pick`) and three preview shots. The call is on wherever the box works, since the slot borrows
+    bark_live's model where it names none (DESIGN §11.2). Left: the call's row on the Requests page and in the decisions
+    table, and the picked name's 120 ms fade-in; then the next-speaker decision; then the System One style (O159).
 - i Stance, unseen attackers and the concealed Tarnished, as spikes S7 and S8 verify their reads
   - refs: DESIGN§6.5, WHY§98
   - gives: stance and unseen strikes are built offline (WHY§752); concealment and the in-game reads are left
@@ -4215,6 +4220,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     in GraceUI's menu and closes the box as the menu key does, its draft kept. "No one in hearing" cannot be reached
     while the partner is present, since the one spoken to always hears (WHY§1298). Still to do: the listener's dots,
     with S13.2.h.
+    Later (2026-12-18, WHY§1328): the listener's dots are in, with S13.2.h (engine 99487168): none before 150 ms, then one
+    more every 300 ms to four, their room kept; the `-chatbox-pick` case and its preview shots show them.
 
 ### S14.2 The roster's first batch
 
