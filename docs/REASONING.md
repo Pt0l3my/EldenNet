@@ -1332,6 +1332,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1307 | 2026-12-18 | The talk record's last speaker is set at a talk's end and cleared at the next one's start | LIKELY | `#lodestar` `#talk` |
 | 1308 | 2026-12-18 | The reader's whole frame, about nine a second, costs under two hundredths of the session's time on its own thread | FACT | `#lodestar` `#reader` |
 | 1309 | 2026-12-18 | The talk record's four fields are confirmed; round 34 makes the talk Augur's own events | DECIDED | `#lodestar` `#gal` `#talk` `#augur` |
+| 1310 | 2026-12-18 | A tie from inside holds its part back on every other path and gives the text written for one who is of the thing | FACT | `#knowledge` `#ties` `#lore` |
+| 1311 | 2026-12-18 | Every tie from inside is read beside the text it gives, as a sentence said to that character | METHOD | `#review` `#ties` `#tools` |
+| 1312 | 2026-12-18 | A field the owner words is read at every stage, so a stage line that says what it forbids is cut before the build | METHOD | `#tracks` `#owner` `#o208` |
+| 1313 | 2026-12-18 | The manor's daughter thread is built from tracks.md §31, its lines waiting for the stage that brings one into the house | DECIDED | `#knowledge` `#tracks` `#lore` |
 
 ## Entries
 
@@ -18566,3 +18570,52 @@ en-gal src/layout.cpp
   offer's rows, spoken_to and fade are read through the layout beside them, so that each can be confirmed or dropped.
 - S7.11.d does not come first: it is the devkit's first version, which waits for the devkit's first check
   (S7.11.c) on the owner's PC; the line's id against the player's own text comes with it.
+
+### 1310. A tie from inside holds its part back on every other path and gives the text written for one who is of the thing
+
+`2026-12-18` · FACT · `#knowledge` `#ties` `#lore` · refs: Lore's e175.1; tracks.md §31; en-core knowledge.cpp (the involvement from inside); P27, P28; engine 572f19b7
+
+- A tie with `inside = true` does two things: it holds its units back on every other path, and it gives the
+  character the library's `inside` text in the outside account's place, written in the second person for one who is
+  of the thing. Used only to hold a part back, it told the lady of the manor she was one of the house's hunters of
+  their own kind, and would have told the Hold's leader he was one of the made folk.
+- Both now stand from outside (engine 572f19b7): hers on the first letter's flag, his at the stage of his hidden deed,
+  where before it he hears what the made folk are as rumour among the learned (the unlock golden's only change). A
+  tie from inside is right only for a character who is of the thing.
+
+### 1311. Every tie from inside is read beside the text it gives, as a sentence said to that character
+
+`2026-12-18` · METHOD · `#review` `#ties` `#tools` · refs: Lore's e175.2, e177; WHY§1310; engine fcbdfe07
+
+- Lore listed every open tie from inside beside the `inside` text it renders and read each as a sentence said to that
+  character: 46 listed on 2026-12-18, 3 false.
+- Since engine fcbdfe07 the list is the tool's own: `eldennet-engine explain --knowledge <folder> --inside` prints each
+  unit such a tie opens, under the character, with the tie's key, its criteria as written and the text it gives, or
+  "no inside text". On the shipped content after the fix: 63 ties from inside (those whose criteria never open and
+  those whose units have no inside text among them), 38 texts given. It is explain's and not the lint's, because a
+  lint finding prints no value of a file.
+
+### 1312. A field the owner words is read at every stage, so a stage line that says what it forbids is cut before the build
+
+`2026-12-18` · METHOD · `#tracks` `#owner` `#o208` · refs: Lore's e175.3; WHY§1214, WHY§1303; tracks.md §30 (its Later line); sheet P29
+
+- The voice block is read at every stage (WHY§1214). The owner's line in the prisoner's diction (WHY§1303) forbids how
+  the curse passes and whom it reaches, so the last sentence of his own line at his later stage, which said how far
+  the curse was to run, is cut in tracks.md §30 before his track is built (61 words now).
+
+### 1313. The manor's daughter thread is built from tracks.md §31, its lines waiting for the stage that brings one into the house
+
+`2026-12-18` · DECIDED · `#knowledge` `#tracks` `#lore` · refs: Lore's e175, e177; tracks.md §31; KN12, O207; sheet P29; engine 572f19b7, fcbdfe07
+
+- Built as §31 gives it (engine 572f19b7): the letters become a stage of the lady of the manor's after she takes the
+  Tarnished in, on its alias, with its road and journey line, and her own letters line ends; a private tie names the
+  house's scout without saying "daughter"; five daughter lines at level 2, each open on its alias until a later one
+  opens and never at her vigil, on five new aliases at id 0 (invented ids in the pilot's catalogue). The five lines
+  for the player wait in §31: the journey takes no step on a flag without a stage.
+- KN12 (O207) refused the five as written: a line at level 2 opens on a stage reached, a place reached or a floor, and
+  a flag alone is none of them. Each also waits for the stage at which she takes the Tarnished in, since the daughter
+  is met in the house's own rooms, which only one taken into the house can reach.
+- Her two files are back at review "pending" until Lore's sheet on §31 as built, as every track commit has done (the
+  release lint names her knowledge file alone). The prisoner's two files take sheet P29's name, so his first meeting
+  ships; his track waits for Lore's sheet P30, his base fields worded to hold at every stage (e177), then his later
+  stages' probes in O208's set from Lore's note (e176).

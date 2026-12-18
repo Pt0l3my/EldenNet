@@ -3615,6 +3615,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-13, WHY§1304): the re-run on the same two models, 48 replies: 0 hard hits at either level, and the
     curse's imagery down from 12 to 4 of 48, the word "vessel" alone; the turns on children, the unborn and the carnal
     clean. His file waits on Lore's review.
+    Later (2026-12-18, WHY§1312, WHY§1313): Lore's sheet P29 reviews his first meeting as built, the owner's line
+    standing; his two files take its name (engine 572f19b7), so the release lint no longer names him. The last of
+    the eight is the silent scholar (seen fields only). His track (tracks.md §30) waits for Lore's sheet P30, his base
+    fields worded to hold at every stage, then his later stages' turns in O208's set, from Lore's note (e176).
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
@@ -3714,6 +3718,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-12): sheet P28 applied to the six's tracks (engine d3050bbd; WHY§1274); their twelve files are
     reviewed. Next: the lady of the manor's daughter thread, a batch of its own (P28 §7); the prisoner's track (§30)
     after his sheet and his probes.
+    Later (2026-12-18, WHY§1310 to WHY§1313): the lady of the manor's daughter thread from tracks.md §31 (engine
+    572f19b7, fcbdfe07): her letters a stage of their own, five daughter lines on aliases at id 0, each waiting for the
+    stage that brings one into the house (KN12). Her ties to the hunters' entries and the Hold's leader's to the made
+    folk stand from outside, since a tie from inside gives the text written for one who is of the thing; `explain
+    --inside` lists every such tie beside its text for the review. Her two files wait at "pending" for Lore's sheet
+    on §31. Next: that sheet; Lore's sweep of every track for a character met in a second place while one stage
+    holds (e177); the prisoner's track after P30.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
