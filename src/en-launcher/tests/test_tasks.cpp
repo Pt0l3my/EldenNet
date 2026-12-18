@@ -872,3 +872,27 @@ TEST_CASE("tasks: the body (plan 15): two stands of fifteen seconds, each ended 
   CHECK(tasks[3].button == "I stand beside a living NPC");
   CHECK(tasks[3].detail.find("do not talk") != std::string::npos);
 }
+
+TEST_CASE("tasks: the reader (plan 16): three talks, the third with subtitles off, eight marks, nothing after") {
+  const std::vector<Task> tasks = read_tasks(16);
+  REQUIRE(tasks.size() == 13);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  int marks = 0, begins = 0;
+  for (std::size_t i = 0; i < tasks.size(); ++i) {
+    if (tasks[i].mark) ++marks;
+    if (tasks[i].kind == TaskKind::Do && tasks[i].title.find("alk") != std::string::npos &&
+        tasks[i].title.find("Go to") == std::string::npos) {
+      // A talk's begin is followed by its end, with no timed task between.
+      ++begins;
+      REQUIRE(i + 1 < tasks.size());
+      CHECK(tasks[i + 1].kind == TaskKind::Do);
+      CHECK(tasks[i + 1].mark);
+    }
+  }
+  CHECK(marks == 8);
+  CHECK(tasks[9].title.find("Subtitles off") != std::string::npos);
+  CHECK(tasks[11].kind == TaskKind::Wait);
+  CHECK(tasks[11].mark);
+  CHECK(begins >= 2);
+}

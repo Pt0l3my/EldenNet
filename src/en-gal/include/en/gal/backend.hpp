@@ -202,6 +202,18 @@ class ErBackend final : public proto::GameBackend {
     // The state of the subtitle of a talk's line and of an event's (the twenty-eighth round), each byte as read
     // where the layout binds it: leads, states of the game's own.
     std::optional<std::uint32_t> subtitle_talk, subtitle_event;
+    // The game's talk record through the layout (confirmed by the thirty-third round, WHY§1309), read where the
+    // build's table places the talks' static (Item::TalkWorld) and the layout binds the pointer and the record's
+    // fields. `asked`: the
+    // read was tried; `way`: the static held an object and its pointer led to a record that was copied. Then the
+    // speaker's and the last speaker's handles and the line's number, each as read (all ones where the game holds
+    // none).
+    struct TalkRead {
+      bool asked = false, way = false, failed = false;
+      std::optional<std::uint64_t> speaker, last_speaker;
+      std::optional<std::uint32_t> line;
+    };
+    TalkRead talk;
     // The player's summoned spirits through the layout (the twenty-eighth round), where it binds the manager's
     // pointer to their list: the two counts beside it as read; whether the list's object was copied; and of the
     // character at its start and of each slot that holds one (kOnes in all at most), its handle, its type and

@@ -411,17 +411,14 @@ def find(a):
     return pack(files, "EldenNet-Find", a.out, label)
 
 
-# The read round's plan this package's read.cmd names (the launcher's --read-plan; watch.hpp's kPlan*): 14, the
-# lines (the thirty-second round: four talks, two of them without subtitles, and the spirits; the speaker's tape
-# with the game's talk record in it and its fields watched). And the plan body.cmd names: 15, the body's run (a
-# run of its own on another character: two stands of fifteen seconds, plan 14's reading).
-READ_PLAN = 14
-BODY_PLAN = 15
+# The read round's plan this package's read.cmd names (the launcher's --read-plan; watch.hpp's kPlan*): 16, the
+# reader (the thirty-third round: three talks, one of them without subtitles; plan 14's tape and watch, and
+# EldenNet's own reader reading the game's talk record through the layout).
+READ_PLAN = 16
 
 
 def read_cmd(label, plan=READ_PLAN, what="the read-only round"):
-    """read.cmd (and body.cmd, with the body's plan): from the package's own folder, the launcher with --read and
-    the run's plan, then a pause so that its console stays readable. It names nothing outside the package's folder."""
+    """read.cmd: from the package's own folder, the launcher with --read and the run's plan, then a pause so that its console stays readable. It names nothing outside the package's folder."""
     return crlf("\n".join([
         "@echo off",
         "rem EldenNet's package %s: %s. README-READ.txt has the steps." % (label, what),
@@ -471,17 +468,13 @@ def read(a):
         launcher_checks(name, data, label)
         files.append((name, data))
     files.append(("read.cmd", read_cmd(label)))
-    files.append(("body.cmd", read_cmd(label, BODY_PLAN, "the body's run beside the read-only round")))
     files += gal_files()
     with open(os.path.join(HERE, "README-READ.txt.in"), encoding="utf-8") as f:
         title = "EldenNet, the read-only round (package %s)" % label
         readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", disclosure()))
-    for plan in (READ_PLAN, BODY_PLAN):
-        if "--read --read-plan %d)" % plan not in readme:
-            fail("README-READ.txt.in does not name a start file's plan (--read --read-plan %d)" % plan)
-    if "body.cmd" not in readme:
-        fail("README-READ.txt.in does not name body.cmd")
+    if "--read --read-plan %d)" % READ_PLAN not in readme:
+        fail("README-READ.txt.in does not name the start file's plan (--read --read-plan %d)" % READ_PLAN)
     if re.search(r"@[A-Z]+@", readme):
         fail("README-READ.txt has a placeholder left")
     files.append(("README-READ.txt", crlf(readme)))

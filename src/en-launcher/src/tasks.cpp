@@ -988,6 +988,49 @@ std::vector<Task> lines_tasks() {
   };
 }
 
+// The thirty-third read-only round (plan 16, "the reader"): the thirty-second round's hold with three talks, the
+// third with the subtitles off, and nothing after. EldenNet's own reader reads the game's talk record through the
+// build's table while the tape and the watch read it their ways (Engine's K155). Eight marks: the stand by the
+// smith, each talk's begin and end, and the last stand's end.
+std::vector<Task> reader_tasks() {
+  using K = TaskKind;
+  const char* const stand = "Where the talk ended, hands off the controls, no menu open, until the time is up.";
+  const char* const finish =
+      "Let every line play to its end: skip nothing. If a list of choices opens, close it without choosing. When "
+      "the list is closed and you can move again, press Pause.";
+  const char* const hear =
+      "Let him say all he has to say. If a list of choices opens, close it without choosing. When the list is "
+      "closed and you can move again, press Pause.";
+  return {
+      {K::Round, "Wait at the title screen",
+       "EldenNet is reading the game. Do not load a save yet: this row turns grey when it is time.", 0, false, ""},
+      {K::Do, "Go to the smith in the Roundtable Hold",
+       "Load your usual character, subtitles on, and walk up to the smith, close enough to talk, but do not talk "
+       "yet. Once about a minute has passed since the load, press Pause.",
+       0, true, "I stand by the smith"},
+      {K::Wait, "Stand still", "Hands off the keyboard and the mouse until the time is up.", 8, false, ""},
+      {K::Do, "Talk to the smith", "Start talking to him. The moment he starts speaking, press Pause.", 0, true,
+       "He is speaking"},
+      {K::Do, "Let him finish", finish, 0, true, "List closed, I can move"},
+      {K::Wait, "Stand still", stand, 8, false, ""},
+      {K::Do, "Talk to the second NPC",
+       "Walk to the other NPC and start talking. The moment they start speaking, press Pause.", 0, true,
+       "They are speaking"},
+      {K::Do, "Let them finish", finish, 0, true, "List closed, I can move"},
+      {K::Wait, "Stand still", stand, 8, false, ""},
+      {K::Do, "Subtitles off, then the smith",
+       "Turn the subtitles off in the game's settings and close every menu. Walk back to the smith and talk to "
+       "him. The moment you hear him speak, press Pause.",
+       0, true, "I hear him speak"},
+      {K::Do, "Let him finish", hear, 0, true, "List closed, I can move"},
+      {K::Wait, "Stand still", stand, 8, true, ""},
+      {K::End, "Quit the game",
+       "Turn the subtitles back on if you like, then quit as you usually do. Whatever happened on the way, send "
+       "the files: the round's own line below says what it gathered.",
+       0, false, ""},
+  };
+}
+
 // The body's run (plan 15), a run of its own beside the thirty-second round, on another character: fifteen seconds
 // by a body the game left where a quest's character died, then fifteen beside a living NPC. Plan 14's reading.
 // Four marks: by the body, that stand's end, by the living NPC, that stand's end.
@@ -1031,6 +1074,7 @@ std::vector<Task> read_tasks(std::uint32_t plan) {
   if (plan == 13) return speaker_tasks();
   if (plan == 14) return lines_tasks();
   if (plan == 15) return body_tasks();
+  if (plan == 16) return reader_tasks();
   // The fourteenth read-only round. First the save's slot, by the two numbers it must read: the last character of
   // the tester's list is loaded, then the usual one (the owner agreed, 2026-11-23, and the owner's save file gave
   // their slots). Then, with the usual character, the parts watch's phases: standing, walking, standing, one hit,

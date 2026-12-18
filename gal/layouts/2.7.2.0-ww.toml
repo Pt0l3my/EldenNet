@@ -442,6 +442,8 @@ status = "lead"
 # found offline in 2.7.2.0's type information by a keyword of our own (talk, sound, lip), and is a lead until the
 # game confirms what it holds. Nothing of EldenNet reads them but the round's own tape. found_by: the class of the
 # object each holds, read offline and told here only by that keyword; no round has checked one yet, so no checks.
+# talk_world is, since round 33, an item of EldenNet's own catalogue (roles' Item::TalkWorld): the backend reads the
+# talk record behind it (WHY§1309). The other three are still read by nothing but the tape.
 [item.talk_world]
 id = 1016
 kind = "static"
@@ -745,27 +747,30 @@ key = { off = 0x20, ty = "u32", group = "flags", status = "confirmed" }
 mode = { off = 0x28, ty = "u32", group = "flags", status = "confirmed" }
 value = { off = 0x30, ty = "u64", group = "flags", status = "confirmed" }
 
-# LEADS of rounds 31 and 32 (Lodestar's 172 to 174; K155, K158; WHY§1262, WHY§1265, WHY§1266): the game's talk
-# record and the offer to talk, each held in two rounds, the second time by two readers in one run (the tape, and
-# the watch through one pointer), with subtitles on and off. Nothing is confirmed before EldenNet's own reader reads
-# them through this file as a second reader (the next round). The labels are Lodestar's, taken in K158.
+# The game's talk record and the offer to talk, of rounds 31 and 32 (Lodestar's 172 to 174; K155, K158; WHY§1262,
+# WHY§1265, WHY§1266); the labels are Lodestar's, taken in K158. CONFIRMED by round 33 (Lodestar's 182; K192;
+# WHY§1305, WHY§1309) under WHY§614's rule: talk_world.record and talk_record's speaker, last_speaker and line were
+# read by EldenNet's own reader through this file, by the watch and by the tape in one run, in three talks, one
+# without subtitles, and agreed. Their classes stay leads like every other here (WHY§615). fade and the offer's rows
+# below stay leads: no reader of ours has read them through this file yet (round 34).
 [class.talk_world]
 copy_size = 0x48
 status = "lead"
 [class.talk_world.fields]
-record = { off = 0x40, ty = "ptr", group = "ui" }
+record = { off = 0x40, ty = "ptr", group = "ui", status = "confirmed" }
 
-# What talk_world.record leads to. speaker: the speaker's handle for the talk's length, else all ones; last_speaker:
-# who spoke last, from a talk's end to the next start; line: the number of the line while it is spoken, else all
-# ones (the same NPC saying the same in two talks gave the same numbers, one more at each new line); fade: one to
-# nothing in about a second after a talk.
+# What talk_world.record leads to. speaker: the speaker's handle for the talk's length, else all ones. last_speaker:
+# set at a talk's end to who spoke, cleared (all ones) at the next talk's start; never the speaker of the line before
+# within a talk (WHY§1307). line: an id of the line while it is spoken, else all ones; not a count: within one
+# conversation the ids go by one from a round number, and the same character's other conversation starts from
+# another round number of the same family (WHY§1306). fade: one to nothing in about a second after a talk.
 [class.talk_record]
 copy_size = 0
 status = "lead"
 [class.talk_record.fields]
-speaker = { off = 0x4C0, ty = "handle", far = true, group = "ui" }
-last_speaker = { off = 0x4C8, ty = "handle", far = true, group = "ui" }
-line = { off = 0x4D0, ty = "u32", far = true, group = "ui" }
+speaker = { off = 0x4C0, ty = "handle", far = true, group = "ui", status = "confirmed" }
+last_speaker = { off = 0x4C8, ty = "handle", far = true, group = "ui", status = "confirmed" }
+line = { off = 0x4D0, ty = "u32", far = true, group = "ui", status = "confirmed" }
 fade = { off = 0x4E0, ty = "f32", far = true, group = "ui" }
 
 # The offer to talk. offer_kind: LIKELY the kind of act offered (a talk's, and another at a body a quest leaves), all

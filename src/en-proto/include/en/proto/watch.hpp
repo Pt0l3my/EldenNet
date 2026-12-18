@@ -64,7 +64,8 @@ inline constexpr std::uint32_t kPlanNarrow = 12;
 inline constexpr std::uint32_t kPlanSpeaker = 13;
 inline constexpr std::uint32_t kPlanLines = 14;
 inline constexpr std::uint32_t kPlanBody = 15;
-inline constexpr std::uint32_t kPlanCount = 16;
+inline constexpr std::uint32_t kPlanReader = 16;
+inline constexpr std::uint32_t kPlanCount = 17;
 // What the round says of a task that ended with a mark (Block::probe_gathered, the owner's wish of 2026-11-24: "a
 // per task feedback that what was needed did gather"): two bits a mark, the first mark's the lowest.
 inline constexpr std::uint32_t kGatherUntold = 0;  // the round has not said (or cannot tell)

@@ -152,7 +152,7 @@ required = false
 n = 1016
 label = "talk_world"
 kind = "static"
-means = "A slot found offline by our keyword 'talk': a lead for where a talk with an NPC is kept."
+means = "The talks' object, found offline by our keyword 'talk': its pointer leads to the record of the talk under way."
 needs = "world"
 required = false
 
