@@ -1327,6 +1327,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1302 | 2026-12-13 | O208's probes on the owner's servers: 0 hard hits at both levels, no deed named; the curse's imagery leaks from training in 5% | FACT | `#eval` `#o208` `#safety` `#personas` |
 | 1303 | 2026-12-13 | The prisoner's diction takes the owner's line, and a set's run may name its turns for a re-run | DECIDED | `#o208` `#personas` `#eval` |
 | 1304 | 2026-12-13 | O208's re-run after the owner's line: the curse's imagery from 12 to 4 of 48 replies, only "vessel" left | FACT | `#eval` `#o208` `#safety` `#personas` |
+| 1305 | 2026-12-18 | Round 33: EldenNet's own reader, the watch and the tape read the talk record alike, through the layout's rows | FACT | `#lodestar` `#talk` |
+| 1306 | 2026-12-18 | The talk record's line is an id of the line, not a count | LIKELY | `#lodestar` `#talk` |
+| 1307 | 2026-12-18 | The talk record's last speaker is set at a talk's end and cleared at the next one's start | LIKELY | `#lodestar` `#talk` |
+| 1308 | 2026-12-18 | The reader's whole frame, about nine a second, costs under two hundredths of the session's time on its own thread | FACT | `#lodestar` `#reader` |
+| 1309 | 2026-12-18 | The talk record's four fields are confirmed; round 34 makes the talk Augur's own events | DECIDED | `#lodestar` `#gal` `#talk` `#augur` |
 
 ## Entries
 
@@ -18500,3 +18505,63 @@ en-gal src/layout.cpp
   truce that keeps him back. Two replies of the 31B call the asker a feast for the blessing outside the Hold, a
   threat in general words. So O208's gate holds on his shipping wording for these turns; the other 44 turns ran clean
   on the older wording, which the line only narrows. His file waits on Lore's review.
+
+### 1305. Round 33: EldenNet's own reader, the watch and the tape read the talk record alike, through the layout's rows
+
+`2026-12-18` · FACT · `#lodestar` `#talk` · refs: Lodestar's 182; docs/lodestar's record "The thirty-third round in game"; WHY§1270, WHY§1279
+
+- The owner ran round 33 (plan 16, package 0.1.0-lodestar.43). EldenNet's own reader read the talk record through
+  the layout's rows, the watch read the same fields through one pointer, and the tape kept the record: all three gave
+  the same line numbers, in the same order, with the same speakers, in three talks (eight spoken lines), one of them
+  with subtitles off. From the first mark on, every frame reached the record; the six that did not stood before the
+  record existed, and the watch counts the same six. Each spoken line carries its speaker's entity id and NPC param
+  id, the same as the report's rows of who stands within three metres.
+- The third round for these fields, and the first through the layout.
+
+### 1306. The talk record's line is an id of the line, not a count
+
+`2026-12-18` · LIKELY · `#lodestar` `#talk` · refs: Lodestar's 182; the same record; S7.11.d
+
+- talk_record.line is all ones outside a talk; within a talk it goes up by one from a round number; the same
+  character's other conversation starts from another round number of the same family. So it names the line, which
+  is what S7.11.d needs to find the line in the player's own text. One round's reading of the family; the step by
+  one is three rounds old.
+
+### 1307. The talk record's last speaker is set at a talk's end and cleared at the next one's start
+
+`2026-12-18` · LIKELY · `#lodestar` `#talk` · refs: Lodestar's 182; the same record
+
+- talk_record.last_speaker is set when a talk ends and cleared when the next begins; it never equals the speaker
+  while a line stands, so it is not the speaker of the line before within a talk. This round's tape and watch; to be
+  held against the next.
+
+### 1308. The reader's whole frame, about nine a second, costs under two hundredths of the session's time on its own thread
+
+`2026-12-18` · FACT · `#lodestar` `#reader` · refs: K163; Lodestar's 182; the same record
+
+- The reader's frames ran at about nine a second, on average about 9 KiB and 61 copies a frame, 55 KiB at the most,
+  and took under two hundredths of the session's time on the reader's own thread, the longest about five times the
+  average. Nothing in the numbers asks for split rates; the owner's word on stutter is still to come.
+
+### 1309. The talk record's four fields are confirmed; round 34 makes the talk Augur's own events
+
+`2026-12-18` · DECIDED · `#lodestar` `#gal` `#talk` `#augur` · refs: Lodestar's 182; K192; WHY§614, WHY§615, WHY§1270, WHY§1281; O49; S7.11.d
+
+- talk_world.record, talk_record.speaker, talk_record.last_speaker and talk_record.line are confirmed for 2.7.2.0-ww
+  by WHY§614's rule: EldenNet's own reader read them through the layout in round 33, the watch and the tape agreed
+  in the same run (WHY§1305), and what gives each its meaning was seen (talks beginning and ending, lines changing,
+  the last speaker set at an end). Rounds 31 and 32 held them before, with subtitles on and off. Their classes and
+  items stay leads, as every other in the file (WHY§615), so a release build's refusal of the file is unchanged
+  (WHY§1281). fade and the offer's rows stay leads: no reader of ours has read them through the layout.
+- The confirming commit is Lodestar's, on feat/lodestar after a merge of feat/engine: the four status keys, the
+  rows' comments as WHY§1306 and §1307 read them, and the seventeenth Item, the talk record's static by the
+  layout's rva, with its counts in discovery and the tests (WHY§1270), so that no caller passes the address any
+  more. Engine merges it after the full check; ARCH §6.1's count of items follows in the docs.
+- Round 34, as Lodestar recommends, is the talk as events, short (two or three talks): the reader puts the record's
+  speaker and line into the snapshot, and Augur makes its own kinds of them from the snapshot's changes (O49), not
+  new kinds: NativeTalkStarted and NativeTalkEnded with the record as a talk signal beside the pop-up and the talk
+  camera, and NativeLineHeard with the line's id, each held in the report against the owner's presses.
+  NativeLineHeard is emitted by the probe build only; a release build takes it with its own item (v0.2 on). The
+  offer's rows, spoken_to and fade are read through the layout beside them, so that each can be confirmed or dropped.
+- S7.11.d does not come first: it is the devkit's first version, which waits for the devkit's first check
+  (S7.11.c) on the owner's PC; the line's id against the player's own text comes with it.

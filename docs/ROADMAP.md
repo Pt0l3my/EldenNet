@@ -1565,6 +1565,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     layout's rows (leads), the static's address from the layout's own item; the report (schema 34) tells each pair of
     line number and speaker with the speaker's entity id and NPC param id, and the reader's frames' own cost; three
     talks, one without subtitles; the tape and the watch as second and third readers. Awaits the owner's run.
+    Round 33 (plan 16, the reader): run 2026-12-18, reviewed (Lodestar's 182; WHY§1305 to WHY§1308). EldenNet's own
+    reader read the talk record through the layout's rows in every frame; reader, watch and tape agree on every line
+    and speaker; each line has its speaker's entity id and NPC param id; subtitles make no difference. A line's number
+    is an id of the line. Ruled (K192; WHY§1309): the four fields confirmed by WHY§614's rule, in a commit of
+    Lodestar's with the seventeenth Item; fade and the offer's rows stay leads. Next: round 34, the talk as Augur's own
+    events (NativeTalkStarted and NativeTalkEnded with the record as a signal, NativeLineHeard with the line's id, in
+    the probe build), held against the owner's presses, with the offer's rows, spoken_to and fade read through the
+    layout; S7.11.d waits for the devkit's first check.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
