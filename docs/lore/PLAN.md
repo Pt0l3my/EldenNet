@@ -1823,7 +1823,11 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   the Tarnished is; bodies left unbound; and O219, whether a character met where its stage does not stand
   refuses talk until the game's own talk moves the stage. **Decided the same day** (the owner: "Add the
   guard"), and relayed to the Engine session.
+- **The stages at a border** (`tracks.md` §32, last Later; 2026-12-18): thirteen stages of nine characters
+  whose ground sits on a region's border, to hold against the game's place map before the guard relies on it;
+  the wiki's region boxes are not sure ground there. The checks for §32's build are ready (55 values, and each
+  stage's ground, place, talk and order by script).
 
-**Next:** the prisoner's track as built, on a sheet, and his probes' results when the owner has run the pack;
-§32 as applied, on a sheet; the main road's entries mapped to boss ids as play or research gives them.
+**Next:** the prisoner's probes' results when the owner has run the pack (his track as built is on sheet P30,
+§6); §32 as applied, on a sheet; the main road's entries mapped to boss ids as play or research gives them.
 **Waiting on:** the Engine session (§32's build, the guard); the owner (the prisoner's pack).
