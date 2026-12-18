@@ -30,6 +30,7 @@ constexpr std::array<ItemInfo, kItemCount> kItems = {{
     {"camera", ItemKind::Singleton, false, 1013},
     {"param_store", ItemKind::Singleton, false, 1014},
     {"messages", ItemKind::Singleton, false, 1015},
+    {"talk_world", ItemKind::Static, false, 1016},
 }};
 
 constexpr std::array<std::string_view, kClsCount> kClasses = {
@@ -162,7 +163,7 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::SummonSlot, "chr", Kind::Ptr, kWorld, true},
     // The game's talk record (the thirty-first and thirty-second rounds' leads; Engine's K155, K158, K159): in the
     // object of the layout's lead item talk_world a pointer to the record, and in the record who speaks, who spoke
-    // last and the line's number. Read only where the caller gives the static's address (set_talk_static).
+    // last and the line's number. Read where the build's table places the talks' static (Item::TalkWorld).
     {Cls::TalkWorld, "record", Kind::Ptr, kUi, true},
     {Cls::TalkRecord, "speaker", Kind::Int, kUi, true},
     {Cls::TalkRecord, "last_speaker", Kind::Int, kUi, true},
@@ -248,6 +249,7 @@ std::optional<Cls> class_of(Item item) noexcept {
     case Item::Camera: return Cls::Camera;
     case Item::ParamStore: return Cls::ParamStore;
     case Item::Messages: return Cls::Messages;
+    case Item::TalkWorld: return Cls::TalkWorld;
   }
   return std::nullopt;
 }

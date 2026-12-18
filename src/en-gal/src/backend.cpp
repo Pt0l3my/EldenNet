@@ -1096,18 +1096,19 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
       }
     }
   }
-  // The game's talk record (the thirty-third round), only where the caller gave the static's address
-  // (set_talk_static) and the layout binds the pointer and at least one of the record's fields. Three guarded
+  // The game's talk record (confirmed by the thirty-third round, WHY§1309), where the build's table places the
+  // talks' static (Item::TalkWorld) and the layout binds the pointer and at least one of the record's fields. Three guarded
   // copies at the most: the static's word, its object's first bytes, the record's far fields. A word that is
   // nothing, unaligned or unreadable ends the look there with no value and no second try; nothing here is the
   // group's fault: a lead is read or it is not.
+  const std::optional<std::uint64_t> talk_static = d_.address(Item::TalkWorld);
   if (const FieldLayout* rec_ptr = b_.field(Fld::TalkRecordPtr);
-      talk_static_ != 0 && rec_ptr != nullptr && b_.size_of(Cls::TalkWorld) != 0 && b_.size_of(Cls::TalkRecord) != 0 &&
+      talk_static.has_value() && rec_ptr != nullptr && b_.size_of(Cls::TalkWorld) != 0 && b_.size_of(Cls::TalkRecord) != 0 &&
       (b_.field(Fld::TalkSpeaker) != nullptr || b_.field(Fld::TalkLastSpeaker) != nullptr ||
        b_.field(Fld::TalkLine) != nullptr)) {
     done.talk.asked = true;
     const auto plausible = [](std::uint64_t at) { return at >= 0x10000 && at % 8 == 0 && at < 0x0000'8000'0000'0000ull; };
-    const auto owner_at = reader_.copy<std::uint64_t>(gt, Group::Ui, talk_static_);
+    const auto owner_at = reader_.copy<std::uint64_t>(gt, Group::Ui, *talk_static);
     if (!owner_at) {
       done.talk.failed = true;
     } else if (plausible(*owner_at)) {

@@ -738,7 +738,7 @@ class Body final : public en::gal::TaskBody {
           flag_version_.store(snapshot_.flags->watch_version, std::memory_order_release);
         }
       } else if (frame.qpc_now_us - world_at_us_ >=
-                 (world_talk_.load(std::memory_order_acquire) != 0 ? kWorldTalkEveryUs : kWorldEveryUs)) {
+                 (world_fast_.load(std::memory_order_acquire) ? kWorldTalkEveryUs : kWorldEveryUs)) {
         // EldenNet's own reader on the world's leads (WHY§567 to §569): the game's state's slot, the main player
         // with its health and position, and the near list, through the build's layout, once a second.
         // In the survey's plan every other frame also reads the near list's characters' other fields, through the
@@ -747,7 +747,6 @@ class Body final : public en::gal::TaskBody {
         world_fields_now_ = world_fields_.load(std::memory_order_acquire) && !world_fields_now_;
         backend->set_summons(world_summons_.load(std::memory_order_acquire));
         backend->set_walk(world_walk_.load(std::memory_order_acquire));
-        backend->set_talk_static(world_talk_.load(std::memory_order_acquire));
         // The frame's own cost (Engine's K163): its time by this thread's clock, and the bytes and copies of its reads.
         const std::uint64_t frame_began = quiet_.now_us();
         const en::gal::ErBackend::WorldAlone alone = backend->world_alone(gt, world_fields_now_);
@@ -842,10 +841,9 @@ class Body final : public en::gal::TaskBody {
   // Whether the world reader's frames also read the list's characters' other fields (the survey's plan).
   void set_world_fields(bool on) noexcept { world_fields_.store(on, std::memory_order_release); }
   void set_world_close(bool on) noexcept { world_close_.store(on, std::memory_order_release); }
-  // The address of the talk's static, from the layout's own item (the thirty-third round; Engine's K159): with it
-  // the backend reads the game's talk record through the layout's rows, and the world's frame comes ten times a
-  // second. Nothing (0): the backend reads nothing of the talk.
-  void set_world_talk(std::uint64_t address) noexcept { world_talk_.store(address, std::memory_order_release); }
+  // The world's frame ten times a second (the thirty-third round on), so that a short line of a talk is not
+  // missed between two frames.
+  void set_world_fast(bool on) noexcept { world_fast_.store(on, std::memory_order_release); }
   // The summoned spirits' list through the layout: read only in the plan that asks for it.
   void set_world_summons(bool on) noexcept { world_summons_.store(on, std::memory_order_release); }
   // How many of the near list's elements the backend walks (the narrow tape's plan asks for all it may).
@@ -1492,7 +1490,7 @@ class Body final : public en::gal::TaskBody {
   std::uint64_t world_at_us_ = 0;
   std::atomic<bool> world_fields_{false};
   std::atomic<bool> world_close_{false};  // the characters within three metres are told one by one
-  std::atomic<std::uint64_t> world_talk_{0};  // the talk's static, where the backend is to read the talk record
+  std::atomic<bool> world_fast_{false};  // the world's frame comes ten times a second (the talk's rounds)
   std::uint32_t world_line_at_ = 0xFFFF'FFFFu;  // the row of the pair the frame before read (none)
   std::atomic<bool> world_summons_{false};
   std::atomic<std::uint32_t> world_walk_{en::gal::kWalkEntries};
@@ -2419,11 +2417,11 @@ class Round {
     const en::gal::ItemEntry* talk_item = lead("talk_world", 0x4000, 1, 512, false);
     // The thirty-second round's: the talk record behind one pointer of it, at every look, its fields named so that
     // neither rule takes a reading of them away.
-    // The thirty-third round's: the same static's address, from the layout's own item, for the backend's reading of
-    // the talk record through the layout's rows (Engine's K159).
+    // The thirty-third round on: the talk record is the backend's own reading, by the catalogue's item
+    // (Item::TalkWorld, placed by the build's table); the round only asks for the world's frame ten times a second.
     if (reader_plan()) {
-      if (talk_item != nullptr) body_->set_world_talk(base + talk_item->rva);
-      log(Line("read").word("stage", "talk_static").flag("placed", talk_item != nullptr));
+      body_->set_world_fast(true);
+      log(Line("read").word("stage", "talk_static").flag("placed", discovery_->address(roles::Item::TalkWorld).has_value()));
     }
     if (lines_plan() && talk_item != nullptr) {
       o.roots.push_back({Tape::kBehind, talk_item->id, static_cast<std::uint32_t>(talk_item->rva), 0, kTalkRecordVia,

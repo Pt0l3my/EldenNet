@@ -1218,8 +1218,8 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
   CHECK(bent.pos.has_value());
 }
 
-TEST_CASE("backend: the game's talk record is read through the layout only where the caller gives the static, and "
-          "has no value where its way leads nowhere") {
+TEST_CASE("backend: the game's talk record is read through the layout only where the build places the talks' "
+          "static, and has no value where its way leads nowhere") {
   FakeWorld w;
   w.world();
   std::string layout = w.layout;
@@ -1234,29 +1234,39 @@ TEST_CASE("backend: the game's talk record is read through the layout only where
   DiscoveryOptions options;
   options.frame = FrameProvider::OwnThread;
   options.partial = true;
-  const auto d = discover(*w.sys, *gated, w.patterns, layout, options);
+  // The talks' static is an item of the catalogue with no pattern: a build's table places it, or, as here, a slot.
+  DiscoveryOptions placed = options;
+  placed.static_slots.emplace_back("talk_world", static_cast<std::uint32_t>(w.at("st_talk_world") - w.base));
+  const auto d = discover(*w.sys, *gated, w.patterns, layout, placed);
   if (!d.has_value()) {
     for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
   }
   REQUIRE(d.has_value());
+  REQUIRE(d->address(roles::Item::TalkWorld).has_value());
   ErBackend backend(*w.sys, *d);
   const auto gt = en::proto::GameThread::issue();
   (void)backend.first_tick(gt, false);
   using WA = ErBackend::WorldAlone;
-  // A static of the fake game's own, its owner object and the record behind the owner's pointer.
-  const std::uint64_t slot = w.mem.alloc(0x10), owner = w.mem.alloc(0x100), record = w.mem.alloc(0x600);
+  // The static, its owner object and the record behind the owner's pointer.
+  const std::uint64_t slot = w.at("st_talk_world"), owner = w.mem.alloc(0x100), record = w.mem.alloc(0x600);
   w.mem.put<std::uint64_t>(slot, owner);
   w.mem.put<std::uint64_t>(owner + 0x40, record);
   w.mem.put<std::uint64_t>(record + 0x4C0, 0x0B0A00001040001Cull);
   w.mem.put<std::uint64_t>(record + 0x4C8, ~0ull);
   w.mem.put<std::uint32_t>(record + 0x4D0, 7001);
-  // Not given: nothing is read for it, as many copies as on a layout without the rows.
-  const std::uint64_t before = backend.reader().total_copies();
-  const WA plain = backend.world_alone(gt);
-  const std::uint64_t plain_reads = backend.reader().total_copies() - before;
-  CHECK_FALSE(plain.talk.asked);
-  CHECK_FALSE(plain.talk.way);
+  // Not placed: nothing is read for it, as many copies as on a layout without the rows.
+  std::uint64_t plain_reads = 0;
   {
+    const auto unplaced = discover(*w.sys, *gated, w.patterns, layout, options);
+    REQUIRE(unplaced.has_value());
+    CHECK_FALSE(unplaced->address(roles::Item::TalkWorld).has_value());
+    ErBackend plain(*w.sys, *unplaced);
+    (void)plain.first_tick(gt, false);
+    const std::uint64_t before = plain.reader().total_copies();
+    const WA read = plain.world_alone(gt);
+    plain_reads = plain.reader().total_copies() - before;
+    CHECK_FALSE(read.talk.asked);
+    CHECK_FALSE(read.talk.way);
     const auto bare = discover(*w.sys, *gated, w.patterns, w.layout, options);
     REQUIRE(bare.has_value());
     ErBackend without(*w.sys, *bare);
@@ -1264,15 +1274,17 @@ TEST_CASE("backend: the game's talk record is read through the layout only where
     const std::uint64_t b = without.reader().total_copies();
     (void)without.world_alone(gt);
     CHECK(without.reader().total_copies() - b == plain_reads);
-    // Given, on a layout without the rows: still nothing.
-    without.set_talk_static(slot);
-    const std::uint64_t b2 = without.reader().total_copies();
-    const WA none = without.world_alone(gt);
-    CHECK(without.reader().total_copies() - b2 == plain_reads);
+    // Placed, on a layout without the rows: still nothing.
+    const auto rowless = discover(*w.sys, *gated, w.patterns, w.layout, placed);
+    REQUIRE(rowless.has_value());
+    ErBackend bound_to_none(*w.sys, *rowless);
+    (void)bound_to_none.first_tick(gt, false);
+    const std::uint64_t b2 = bound_to_none.reader().total_copies();
+    const WA none = bound_to_none.world_alone(gt);
+    CHECK(bound_to_none.reader().total_copies() - b2 == plain_reads);
     CHECK_FALSE(none.talk.asked);
   }
-  // Given: the three values, by five copies more at the most (the static, the owner, the three far fields).
-  backend.set_talk_static(slot);
+  // Placed: the three values, by five copies more at the most (the static, the owner, the three far fields).
   const std::uint64_t b3 = backend.reader().total_copies();
   const WA read = backend.world_alone(gt);
   const std::uint64_t more = backend.reader().total_copies() - b3 - plain_reads;
@@ -1310,8 +1322,5 @@ TEST_CASE("backend: the game's talk record is read through the layout only where
   CHECK(title.talk.asked);
   CHECK_FALSE(title.talk.way);
   CHECK_FALSE(title.talk.failed);
-  // Turned off again: as before.
-  backend.set_talk_static(0);
-  CHECK_FALSE(backend.world_alone(gt).talk.asked);
 }
 
