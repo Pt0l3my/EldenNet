@@ -223,6 +223,12 @@ def main():
          and "bernahl  lore.peoples.recusants.hunters_of_kin#base  belongs.tie[0], when since('at_manor'):\n    You are a" in out
          and "tanith  lore.peoples.recusants" not in out and "gideon_ofnir  lore.peoples.albinaurics.made_folk" not in out,
          "explain --inside, the shipped content: exit %d (%s)" % (code, err.strip()))
+    # Lore's e185: a part is listed only under the tie that gives it, and the two kinds of unit with no inside text
+    # have a word each.
+    heads = [line.split(":")[0] for line in out.splitlines() if line and not line.startswith("    ") and not line.startswith("explain: ")]
+    units = [" ".join(h.split()[:2]) for h in heads]
+    need("no inside text" not in out and " listed under another tie" in out and " held back and never given" in out
+         and len(units) == len(set(units)), "explain --inside: a unit listed twice, or the old word")
     code, out, err = run(a.engine, "explain", "--knowledge", content, "--inside", "--npc", "albus")
     rows = [line for line in out.splitlines() if not line.startswith("    ") and not line.startswith("explain: ")]
     need(code == 0 and rows and all(line.startswith("albus  ") for line in rows), "explain --inside --npc: exit %d" % code)

@@ -385,7 +385,9 @@ and `home`) until the content has its index of characters.
 
 **explain --inside** lists, for the review, every tie from inside of a `[belongs]` (Lore's e175): each unit it opens,
 under the character, the tie's key and its criteria as written, with the text written for one who is of the thing
-that the character is given in the outside account's place, or "no inside text", then a line of counts. A tie from
+that the character is given in the outside account's place, or "given as it stands" where the unit has none; a part
+another tie gives is listed only under that tie, and one the tie holds back that no path gives is "held back, never
+given" (Lore's e185); then a line of counts. A tie from
 inside both holds its units back on every other path and gives that text, so each is read as a sentence said to that
 character; two once told a character it was what it was not. `--npc ID` keeps it to those NPCs. Unlike the lint, it
 prints the texts.

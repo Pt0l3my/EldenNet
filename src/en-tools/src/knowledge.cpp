@@ -16,8 +16,10 @@
 // --npc ID: the golden covers these NPCs only (every NPC with a knowledge file when none is given).
 //
 // --inside: every tie from inside of a [belongs], each unit it opens beside the text written for one who is of the
-// thing that the character is then given in the outside account's place, or "no inside text" (Lore's e175.2: each is
-// read as a sentence said to that character). With --npc, those NPCs only. Unlike the lint, it prints the texts.
+// thing that the character is then given in the outside account's place, or "given as it stands" where the unit has
+// no such text (Lore's e175.2: each is read as a sentence said to that character). A part another tie gives (its own
+// tie) is listed only under that tie, and one the tie holds back but no path gives is "held back, never given"
+// (Lore's e185). With --npc, those NPCs only. Unlike the lint, it prints the texts.
 //
 // Layers, for test content (each may be given more than once, read in order):
 //   --overrides DIR     a folder laid over the content as the player's overrides are (a test catalogue, the fixtures)
@@ -422,19 +424,37 @@ int run_lint_knowledge(int argc, char** argv) {
 // to, with the tie's key and its criteria as written.
 int explain_inside(const Args& args, const World& world) {
   const core::KnowledgeFiles& files = world.knowledge.knowledge_files();
-  std::size_t ties = 0, texts = 0, none = 0;
+  std::size_t ties = 0, texts = 0, as_stands = 0, held = 0, elsewhere = 0;
   for (const core::NpcKnowledge& n : files.npcs) {
     if (!n.belongs.given) continue;
     if (!args.npcs.empty() && std::find(args.npcs.begin(), args.npcs.end(), n.npc) == args.npcs.end()) continue;
     for (const core::Belonging& m : n.belongs.ties) {
       const core::LoreEntry* e = m.inside ? files.entry(m.to) : nullptr;
       if (e == nullptr) continue;
+      const auto ei = static_cast<std::size_t>(e - files.entries.data());
       ++ties;
       std::string when;
       for (const std::string& c : m.when.source) when += (when.empty() ? "" : " | ") + c;
-      for (const core::KnPart& p : e->parts) {
+      for (std::size_t pi = 0; pi < e->parts.size(); ++pi) {
+        const core::KnPart& p = e->parts[pi];
         if (!m.part.empty() && p.id != m.part) continue;
+        // The reader's own paths say which tie gives the part: a path opened by this tie (its key; an always-open path
+        // where the tie has no criteria), by another, or none (a part with an audience of its own is given only by a
+        // tie to that part, so a tie to the whole holds it back and gives it nothing).
+        const auto of_part = [&](const core::DerivedPath& d) { return d.entry == ei && d.lore_part == pi; };
+        const bool mine = std::any_of(n.paths.begin(), n.paths.end(), [&](const core::DerivedPath& d) {
+          return of_part(d) && (m.when.given ? d.gate == m.at : d.gate.empty());
+        });
         const std::string head = n.npc + "  " + e->id + "#" + p.id + "  " + m.at + ", when " + (when.empty() ? "true" : when);
+        if (!mine) {
+          if (std::any_of(n.paths.begin(), n.paths.end(), of_part)) {
+            ++elsewhere;  // listed under the tie that gives it
+          } else {
+            ++held;
+            std::printf("%s: held back, never given\n", head.c_str());
+          }
+          continue;
+        }
         bool any = false;
         for (const core::KnVersion& v : p.versions) {
           if (v.inside.empty()) continue;
@@ -443,13 +463,15 @@ int explain_inside(const Args& args, const World& world) {
           std::printf("%s:\n    %s\n", head.c_str(), v.inside.c_str());
         }
         if (!any) {
-          ++none;
-          std::printf("%s: no inside text\n", head.c_str());
+          ++as_stands;
+          std::printf("%s: given as it stands\n", head.c_str());
         }
       }
     }
   }
-  std::printf("explain: %zu ties from inside, %zu texts given from inside, %zu units with none\n", ties, texts, none);
+  std::printf("explain: %zu ties from inside, %zu texts given from inside, %zu units given as they stand, %zu held back and "
+              "never given, %zu listed under another tie\n",
+              ties, texts, as_stands, held, elsewhere);
   return 0;
 }
 
@@ -536,7 +558,7 @@ int run_explain(int argc, char** argv) {
           return m.inside && m.to == e.id && (m.part.empty() || m.part == e.parts[pi].id);
         });
         const std::string why = e.about == n->npc      ? std::string("the entry tells of this character")
-                                : inside != be.ties.end() ? "held back by " + inside->at + ", an involvement from inside that has not opened it"
+                                : inside != be.ties.end() ? "held back by " + inside->at + ", an involvement from inside, and never given"
                                                           : "it meets none of the audience: " + joined(audience);
         std::printf("-       %s  not held: %s%s\n", name(ei, pi).c_str(), why.c_str(),
                     e.category == "places" && audience.empty() ? " (nor is the region its ground, been, heard or a neighbour)" : "");
