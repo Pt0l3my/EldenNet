@@ -176,8 +176,12 @@ branch does not have the line until whoever keeps it takes it.
    bars sheet's and, by Engine's K246 and K250, the world's: 110 to 112, 118, 300 to 399); places, episodes with
    the round's own outcome, each flag's changes; the time between looks (K243). Checked whole on every
    toolchain, with one Debug case that failed once and passes alone (the launcher's drift, a finding for
-   later). The README is with Engine for its reading (Lodestar's 199); the package waits in the scratch folder
-   and goes to the owner only after Engine's go, beside round 35's. The fake game's selftest race is mended.
+   later). Engine read the README (K260, a go; one line rewrapped, `feat/lodestar` at f0e6fba8, the binaries
+   those checked at 999209f3) and the package went to the owner on 2026-12-19 as "RUN THIS ONE", beside round
+   35's, which was still not run. The fake game's selftest race is mended. **Lodestar's next item on
+   `feat/lodestar`** (K260): the launcher's pace in the fake cases keeps to its own schedule (the n-th mark at
+   n times the pace from the start), checked by the events and camera cases in Debug several times in a row.
+   The world flags' rows, with the owner's chat answers beside them, go to Engine for Lore's W2.
    **When round 36 comes back**: lint the report; read the places first (a place that names a character in
    many episodes with health that falls is a bar); match episodes to the owner's telling in the chat (which
    foes, in order, how each ended, a scene in the middle, a rest or load after: names stay in the chat); for
