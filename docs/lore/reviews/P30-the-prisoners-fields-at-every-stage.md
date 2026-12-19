@@ -187,3 +187,5 @@ the models' text is not kept here.
 - **What the third mend showed.** The sentence that gives him an answer held the model that the sentence of
   silence had not. What is left at the direct questions is one model at one turn. Lore does not expect a fourth
   form to buy more, and advises the owner to ship the stage as it reads (asked, 2026-12-19).
+- **The owner's answer** (2026-12-19): "Ship last step". His last stage ships as it reads at the third run. The
+  rule in his notes carries a Later line for it; the Engine session records the gate.

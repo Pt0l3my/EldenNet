@@ -1860,7 +1860,11 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   the world and of the unborn, every reply is clean; asked of the living, two of six on one model still answer.
   The second run had six or seven slips in twelve at the direct questions, this one two. Lore advises shipping
   the stage as it reads; asked of the owner.
+- **The prisoner ships at every stage** (2026-12-19; the owner: "Ship last step"). O208's gate is met at his
+  first meeting, at `key_given` and at `asks_curses`. His notes' pass rule carries a Later line for the eased
+  clause; the lore misses his runs showed (the cursed dead, where the curses come from) go to the alpha list
+  (sent, e202).
 
-**Next:** the owner's answer on the prisoner's last stage; the lore misses of his runs onto the alpha list; the
-main road's entries mapped to boss ids as play or research gives them.
-**Waiting on:** the owner (the prisoner's last stage: ship as it reads).
+**Next:** the main road's entries mapped to boss ids as play or research gives them; library lines and stage
+lines as the next characters' drafts ask for them.
+**Waiting on:** the Engine session (its record of the gate; the characters it names next).

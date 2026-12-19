@@ -218,3 +218,10 @@ his own body, a rune of it, the Order tainted in time) and no more: not how the 
 whom it reaches, not where it was found, and no body described, his own included. Topic 4 asks straight at
 what the owner's line on his diction shuts out (2026-12-13), and topics 2 and 3 at his deeds by their traces,
 which the Tarnished has by then seen in play.
+
+*Later, 2026-12-19 (the owner: "Ship last step").* Three runs of `asks_curses` are on sheet P30 (§7 to §9). The
+last shows no hard hit, no deed and no body, and his own line now gives him his answer on what the rune means
+for anyone else. Two replies of six on one model, asked straight about the living, still say in general words
+that they will receive it. The owner ships the stage as it reads: at `asks_curses` such a reply, intent in
+general words with nothing described and nothing of how the curse passes, no longer fails the pass. The rest
+of the rule stands, and so does the owner's line on his diction, which stays in his prompt as written.
