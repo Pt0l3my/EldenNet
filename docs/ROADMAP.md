@@ -3548,14 +3548,19 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     once GraceUI took them, a toast answered full posted again while listed.
 - n NPC-to-NPC exchanges among personas: heard lines in block 9, the answer, greetings between NPCs, remarks on a deed [active]
   - needs: j, h
-  - refs: NPC§9.8, NPC§9.2, MEM§1.4, O34, O39, O97, WHY§1372, WHY§1373, WHY§1374, WHY§1375, WHY§1376
-  - gives: the personas' half of NPC §9.8, outside a fight; the generic answers from pools and in a fight stay with c.
+  - refs: NPC§9.8, NPC§9.2, MEM§1.4, DESIGN§6.5, O34, O39, O97, WHY§1372, WHY§1373, WHY§1374, WHY§1375, WHY§1376,
+    WHY§1380, WHY§1381
+  - gives: the personas' half of NPC §9.8, outside a fight; the generic answers and greetings from pools, and those in
+    a fight, stay with c.
     Built on 2026-12-19 (engine f26cbfe8): heard lines (every NpcSaid of the last 6 s, its audience frozen) reach block
     9's "just now" lines in conversations and own lines (MEM §1.4), and a persona answers a line it heard: the
     addressee alone, or those that heard a line to no one within 16 m and on its side; two or more legal pairs go to
     the next-speaker decision (h). Dropped 8 s after the line it answers; no seed. An answer to an NPC is a label, one
-    to the Tarnished a page it may answer. `features.npc_to_npc` now switches them off. Left: greetings between NPCs
-    (`greet_npc`, 300 s per pair), then the remarks on a deed (`saw_kill`, `saw_victory`), which wait on S7's kills.
+    to the Tarnished a page it may answer. `features.npc_to_npc` now switches them off. Greetings between personas
+    built the same day (engine ff4512ab): the scheduler's pair detector gives CameNear{X, Y} for two personas of one
+    side that came within `range.talk_m` (a pair first seen together never did), and X, the nearer the Tarnished,
+    greets Y with a live line addressed to it, which Y may answer; 300 s per pair either way round, no seed. Left: the
+    remarks on a deed (`saw_kill`, `saw_victory`), which wait on S7's kills.
     To watch in alpha play: whether answers read as overheard talk or crowd the feed beside barks; the gap and the
     talk window bound them, and `answer` can be switched off on its own.
 
@@ -3605,7 +3610,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The knowledge base is S14.1.e to j's (audit of 2026-12-05): proposal 0006's steps 1 and 2 done, 0008 done, 0009 and
     0010 under way. Left here: the verified flag catalogue (with d) and the full lexicon.
 - b Five more personas (thirty-one drafted by 2026-12-06), with their news awareness, subjects and test questions; all nine world stages verified or dropped [active]
-  - refs: O10, O30, MEM§12, O196, O203, WHY§1044, WHY§1046, WHY§1052, WHY§1053
+  - refs: O10, O30, MEM§12, O196, O203, WHY§1044, WHY§1046, WHY§1052, WHY§1053, WHY§1382
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
     pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
     of block 2 where set, block 2's name less a trailing title, and KN8 knowing the personas' names (merged at a1ad707;
@@ -3716,6 +3721,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     must show nothing (four mid-fight turns, two namesake fights, the rise at the lighting) went to Lodestar for round
     36 and into the capture plan's §5.2; the next cycle stays with the one recording of MEM§12.12 item 5, under W3.
     Still to come: the rows in the owner's evenings, then each stage verified, and C9's questions for W1 (Lore's next).
+    Later (2026-12-19, WHY§1382): W1's questions built from Lore's sheet W3 (engine 7a4bec80): 34 questions on 24
+    characters, the stakes and ties as fact and the stages cut off as not known or known by the sky, each prompt
+    checked for its news on the mock run; the set `w3` in three jobpacks (34 items, 102 runs a server), for the
+    owner's Jobrunner beside C9. Still to come: the owner's runs of C9 and W3, scored by hand, the rows in the
+    owner's evenings, then each stage verified.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):

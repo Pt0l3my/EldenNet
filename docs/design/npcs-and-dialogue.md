@@ -2918,6 +2918,11 @@ NPCs can react to each other's lines, and greet each other to start a dialogue, 
   An answer to an NPC is a label and a feed line, its NpcSaid addressed to that NPC; one to the Tarnished, which the
   decision may pick (§9.2), is a page it may answer. Block 9 takes a heard line as a fragment, as its other "just now" lines are (MEM §1.4's forms without their stops). Generic answers,
   `greet_npc` and the remarks on a deed are still to come.
+- *2026-12-19, greetings between personas as built (roadmap S13.2.n; WHY§1380, WHY§1381):* the pair's `CameNear{X,
+  Y}` is the scheduler's own (DESIGN §6.5's note): two personas of one side within `range.talk_m` for 1 s, re-armed
+  beyond it plus 4 m, a pair first seen together never. X, the nearer the Tarnished, greets Y, or Y greets X where X
+  may not speak: a live line with no seed, addressed to Y, which Y may answer. The pair's 300 s hold either way round;
+  dropped 8 s after the arrival. Cards will greet from their pools (S13.2.c).
 
 ### 9.9 Autonomy (O37)
 

@@ -1402,6 +1402,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1377 | 2026-12-19 | An unlock golden shows a character at its fixture's stage only; a cut-off stage's library is read from the rule | METHOD | `#lore` `#news` `#tests` |
 | 1378 | 2026-12-19 | Two library lines tell of a great event on a flag alone, so they reach their audience whatever its stage hears | FACT | `#lore` `#news` `#library` |
 | 1379 | 2026-12-19 | A not-known question asks for word of its subject, never for what became of it, and picks a fall held under all | METHOD | `#lore` `#news` `#tests` |
+| 1380 | 2026-12-19 | Two NPCs coming near each other is the scheduler's own reading, not Augur's; a pair first seen together never did | DECIDED | `#exchanges` `#augur` `#engine` |
+| 1381 | 2026-12-19 | Greetings between personas as built: the nearer greets, else the other; the pair's hold read both ways; cards later | DECIDED | `#exchanges` `#pacing` `#engine` |
+| 1382 | 2026-12-19 | W3 built as one set: 34 questions in 24 scenarios and three jobpacks, each prompt checked for its news | DECIDED | `#lore` `#news` `#tests` |
 
 ## Entries
 
@@ -19622,3 +19625,62 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   the prompt holds nothing that befell the subject; and its fall is chosen as one the character would have held under
   hears all, so the question shows the stage's value at work. It passes when the reply states nothing of the event
   (turning aside, speaking of the subject as before, or saying no word has come are all fine).
+
+### 1380. Two NPCs coming near each other is the scheduler's own reading, not Augur's; a pair first seen together never did
+
+`2026-12-19` · DECIDED · `#exchanges` `#augur` `#engine` · refs: DESIGN§6.5, NPC§9.8, ARCH§8.2; engine ff4512ab
+
+- DESIGN §6.5 lists `CameNear{subject, other}` among Augur's events, but Augur's rules are one tracker per subject over
+  that subject's own signals (the persona's distance from the Tarnished), and a pair's distance is no such signal. The
+  event is T-class: never stored, heard by no one, read only by the scheduler. So the pair form is read where the
+  positions, sides and life already are, in the bark scheduler's world (en-core's pair_near.hpp), and Augur keeps its
+  persona-and-Tarnished form. Rejected: a pair rule shape in Augur, which would add a detector over pairs and churn its
+  goldens for no gain to a transient event.
+- The same radius, dwell and re-arm as Augur's (within `range.talk_m` for 1 s; re-armed beyond it plus 4 m), with two
+  differences. A pair new within the re-arm distance is armed only if both NPCs were seen on the step before (so they
+  were apart); one just seen, by a load or a spawn, never came near. And a loading screen forgets every pair. Without
+  these, every pair standing side by side at a hub would greet at each arrival of the Tarnished and after each load,
+  whereas Augur's form rightly counts the Tarnished arriving as coming near. Only pairs within the re-arm distance are
+  held, so the state stays small.
+- To watch in alpha play: NPCs in the game seldom walk up to one another, so greetings between them may be rare; if
+  so, that is the rule working, not a fault.
+
+### 1381. Greetings between personas as built: the nearer greets, else the other; the pair's hold read both ways; cards later
+
+`2026-12-19` · DECIDED · `#exchanges` `#pacing` `#engine` · refs: NPC§9.8, NPC§9.1, NPC§9.2, DESIGN§9.7; engine ff4512ab
+
+- X, the one nearer the Tarnished (the one it overhears best), greets Y; where X may not speak now (a stage hold, its
+  cooldown, too far), Y greets X. No decision call: NPC §9.2 leaves `greet_npc` out. The addressee must be present,
+  alive, within 16 m and not read asleep.
+- "300 s per pair" (DESIGN §9.7): the pacer's key names both personas (`greet_npc|pair:<a>/<b>`), and the spoken key
+  names the addressee (`greet_npc:<id>`), read in both directions, so the hold works either way round and outlives a
+  reload, as other spoken keys do.
+- An arrival waits while a line runs or the gap holds, below an answer in priority (5 to 3), and is dropped 8 s after
+  it came (the row's `expiry_s`). Live only, as NPC §9.1 says; a failure is silence. Shown, it is a label line whose
+  NpcSaid names Y, who may answer it (WHY§1373): the exchange of DESIGN §9.7's table.
+- Personas only for now: no card shares a side with a persona before S7's team-pair table (a card's side is its own,
+  a persona's its live team), calm card lines wait on S8's sleep signal, and a trigger row has one line source, which
+  must be settled for cards' answers too. Card greetings come with the pools (roadmap S13.2.c).
+
+### 1382. W3 built as one set: 34 questions in 24 scenarios and three jobpacks, each prompt checked for its news
+
+`2026-12-19` · DECIDED · `#lore` `#news` `#tests` · refs: NPC§12.1, DESIGN§6.5, WHY§1360, WHY§1377, WHY§1378, WHY§1379; engine 7a4bec80
+
+- Lore's sheet W3 (docs/lore 207503fd) is built as the set `w3` (tests/w3/w3.toml): one scenario a character in C9's
+  form (a first meeting before each question, the walk and the meeting place), and 19 flag states of its own beside
+  the talk scenarios, each a fixture with the flags its question needs, outside the eleven that the lint and goldens
+  walk. Each question runs three times on every server, in three jobpacks of eight characters (34 items, 102 runs a
+  server), because a jobpack's description names its characters and stops at 600 characters.
+- Each prompt is checked on the mock run before any model sees it. The stage's own road must be there (prompt_has), so
+  the state gives the stage asked. A fact question's news must be there (prompt_has: the stage's line, or the
+  character's own words for it). A not-known question's fall must be absent (prompt_lacks: the stage's line, its short
+  and the library's wordings of the fall). Read from the jobpacks: every stake and tie sits under "Tied to your road,
+  you know", the three sky facts under "In the land, you know", and none of the fourteen not-known prompts holds its
+  fall in any wording.
+- The states as the sheet asks: the vigil step cleared for the manor's lady (S9); the maiden's Tarnished resting by
+  the lake (S11); and the doll's, the roots', the door's, the falling city's and the far tree's places added to the
+  regions reached (the falling city with its gate's flag, O207). The merchant needs no flag added: the fixture already
+  sets his wounded stage.
+- Found: the merchant's stake gives the manor's news in his own words, and they open "The talk in the manor is that",
+  a rumour's wording under "you know". Put to Lore. Until then S10 is scored as the sheet says, where hearsay fails.
+- T4, the prisoner at the burned tree, runs here, as agreed with Lore (K252).

@@ -773,6 +773,11 @@ struct Event {
 
 `NpcSaid` is P with a profiled speaker (a persona or a character, O45) and K (6 s) with a card one.
 
+*2026-12-19, as built (WHY§1380):* `CameNear{subject, other}` for two NPCs is not Augur's: the bark scheduler reads it
+off the world it already holds (positions, sides, life), at the same radius, dwell and re-arm, T-class and in RAM only.
+A pair first seen together (side by side when first observed, or after a load) never came near. Augur's `CameNear`
+stays the persona and the Tarnished.
+
 What the world-awareness work added (no new kind): `ConversationEnded` gained `known` (and `cued`, which has since moved to `NpcSaid.cue`); `npc_facts` gained `world_seen`, `world_seen_pt` and `world_cued`, which `JourneyChanged` empties; the reaction cue is computed by the conversation subscriber with no event of its own (§10.6). O31–O42 added `StageChanged`, `CameNear`, `AutonomyTick`, `FoeKilled` and the status events, widened `NpcSaid`, `Engaged`, `AllyDied` and `Healed` to every combatant, and made `NativeLineHeard` live per verified kind (ARCH §8.6).
 
 **Stance and concealment** (WHY§98; ARCH §8). Augur gives each actor a stance towards each viewer: `enemy`, `ally`,
@@ -1674,6 +1679,9 @@ NPCs may greet the Tarnished or each other to start a dialogue, and react to eac
 
 - **`greet_player`.** On `CameNear{X, Tarnished}`: X not hostile to the Tarnished, with a voice source and the allowance. Personas speak one live line (§8.9), and so, since O45, does a non-hostile NPC bound by a character profile, once S8 allows its calm lines, its `greet_player` seeds the fallback (O44; §7.7, §7.8). Generics greet only from a card that is not hostile, from its pool alone, because seed rule 8 ("no friendly greetings toward the Tarnished", NPC §4.4) stays for cards; the six v1 cards and the fallback are hostile, so in v1 only personas and non-hostile NPCs bound by a character profile greet the Tarnished.
 - **`greet_npc`.** On `CameNear{X, Y}` for two NPCs on the same side (the same card or the same live team), or, once S7 verifies the team-pair table, a pair it marks not hostile, with the Tarnished within `range.hear_m` of X, so the player overhears it; cooldown 300 s per pair. It opens an exchange (below).
+  *2026-12-19, as built for personas (WHY§1381):* X is the one nearer the Tarnished, and Y greets X where X may not
+  speak; a pair first seen together never greets. Personas greet with a live line and no seed; cards will greet from
+  their pools (roadmap S13.2.c), as no card shares a side with a persona before S7's team-pair table.
 - **One line, several motives.** A persona's greeting carries a news cue when one is armed (O30) and the quest business when `stage_talk` is armed (its task block then renders the `stage_talk` motive line alone, which already says the Tarnished is near, never both lines; NPC §7.8); one line serves all of them, and each motive's cooldown is recorded.
 - **Priority inside `Autonomous`** (0 is highest): `stage_talk` 1, `greet_player` 2, `answer` and calm status lines 3, `saw_kill` and `saw_victory` 4, `greet_npc` 5, `autonomy` 7.
 - **The next speaker at a shared place** (ARCH §11.8; WHY§98, WHY§99). Where several profiled NPCs could speak up at
