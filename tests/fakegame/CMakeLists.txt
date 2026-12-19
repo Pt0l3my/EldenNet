@@ -109,14 +109,17 @@ foreach(_en_case IN LISTS _en_cases)
     COMMAND ${Python3_EXECUTABLE} -I ${_en_harness} run ${_en_case} --toolchain ${_en_toolchain}
       --exe $<TARGET_FILE:fakegame> --vehprobe $<TARGET_FILE:vehprobe> ${_en_set}
       --work ${CMAKE_CURRENT_BINARY_DIR}/harness ${_en_runner_args})
+  # Twice a case's four minutes: the harness runs a case once more when it failed with EldenNet's gate closed on a gap
+  # (S14.1.r), and each try is bounded by the case's own timeout.
   set_tests_properties(fakegame.${_en_case} PROPERTIES
-    FIXTURES_REQUIRED en_wine_prefix RESOURCE_LOCK en_wine TIMEOUT 240)
+    FIXTURES_REQUIRED en_wine_prefix RESOURCE_LOCK en_wine TIMEOUT 480)
 endforeach()
-# The states twice and the menus are some thirty tasks at eight seconds each: longer than the rest's four minutes.
+# The states twice and the menus are some thirty tasks at eight seconds each: longer than the rest's four minutes (and
+# twice that, for the rerun).
 foreach(_en_long IN ITEMS launcher-eldennet-read-twice launcher-eldennet-read-menus launcher-eldennet-read-camera
     launcher-eldennet-read-sets launcher-eldennet-read-talk launcher-eldennet-read-voice
     launcher-eldennet-read-tape launcher-eldennet-read-narrow launcher-eldennet-read-speaker)
   if(TEST fakegame.${_en_long})
-    set_tests_properties(fakegame.${_en_long} PROPERTIES TIMEOUT 480)
+    set_tests_properties(fakegame.${_en_long} PROPERTIES TIMEOUT 960)
   endif()
 endforeach()
