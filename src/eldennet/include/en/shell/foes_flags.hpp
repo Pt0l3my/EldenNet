@@ -6,14 +6,18 @@
 // boss bar are in use. EVERY ONE IS A LEAD: a number our research holds from outside the game (O48), which nothing
 // of EldenNet relies on. This list exists so that a round can watch them change in the owner's own game, which is
 // what verifies them or drops them. It is compiled into the probe build alone.
+// After the sheet's come the world's flags (Engine's K246 and K250): the story flags our notes take for the world's
+// stages (110 to 112, 118) and the whole range 300 to 399, in which 310 to 312 lie. Leads like the rest: watched so
+// that a rise beside a foe's fall, or its absence, verifies a world stage or shows its right neighbour.
 // The labels are the sheet's own entry names (ours), kept here for the reader of this file; the report writes the
 // flag's number and its kind.
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
 namespace en::shell {
 
-enum class FoeFlagKind : std::uint8_t { Defeated = 0, Encountered = 1, Global = 2, BarInUse = 3 };
+enum class FoeFlagKind : std::uint8_t { Defeated = 0, Encountered = 1, Global = 2, BarInUse = 3, World = 4 };
 
 struct FoeFlag {
   std::uint32_t id;
@@ -25,7 +29,7 @@ inline constexpr FoeFlagKind D = FoeFlagKind::Defeated, E = FoeFlagKind::Encount
 }  // namespace foe_flag
 
 // D: the map's own defeated flag; E: its encountered flag; G: the global flag of the sheet's group for the foe.
-inline constexpr FoeFlag kFoeFlags[] = {
+inline constexpr FoeFlag kBarSheetFlags[] = {
     {10000850u, foe_flag::D}, {10000851u, foe_flag::E}, {9100u, foe_flag::G},  // bridge_omen
     {10000800u, foe_flag::D}, {10000801u, foe_flag::E}, {9101u, foe_flag::G},  // storm_lord
     {14000800u, foe_flag::D}, {14000801u, foe_flag::E}, {9118u, foe_flag::G},  // academy_queen
@@ -71,6 +75,24 @@ inline constexpr FoeFlag kFoeFlags[] = {
     {1042550800u, foe_flag::D},  // windmill_one
     {9290u, FoeFlagKind::BarInUse}, {9291u, FoeFlagKind::BarInUse},  // the first and the second bar (LIKELY)
 };
-inline constexpr std::size_t kFoeFlagCount = sizeof(kFoeFlags) / sizeof(kFoeFlags[0]);
+inline constexpr std::size_t kBarSheetFlagCount = sizeof(kBarSheetFlags) / sizeof(kBarSheetFlags[0]);
+
+// The world's flags: 110, 111, 112, 118, and 300 to 399.
+inline constexpr std::uint32_t kWorldFlagsSingle[] = {110u, 111u, 112u, 118u};
+inline constexpr std::uint32_t kWorldFlagsFrom = 300u, kWorldFlagsTo = 399u;
+inline constexpr std::size_t kWorldFlagCount =
+    sizeof(kWorldFlagsSingle) / sizeof(kWorldFlagsSingle[0]) + (kWorldFlagsTo - kWorldFlagsFrom + 1);
+
+inline constexpr std::size_t kFoeFlagCount = kBarSheetFlagCount + kWorldFlagCount;
+
+// The watch's whole list, in the order the report tells it: the sheet's, then the world's.
+inline constexpr std::array<FoeFlag, kFoeFlagCount> kFoeFlags = [] {
+  std::array<FoeFlag, kFoeFlagCount> all{};
+  std::size_t n = 0;
+  for (const FoeFlag& f : kBarSheetFlags) all[n++] = f;
+  for (const std::uint32_t id : kWorldFlagsSingle) all[n++] = FoeFlag{id, FoeFlagKind::World};
+  for (std::uint32_t id = kWorldFlagsFrom; id <= kWorldFlagsTo; ++id) all[n++] = FoeFlag{id, FoeFlagKind::World};
+  return all;
+}();
 
 }  // namespace en::shell

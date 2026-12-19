@@ -255,13 +255,38 @@ TEST_CASE("the foes watch: the flags' first answers and their changes") {
   CHECK_FALSE(out->flag_first[0]);
   CHECK(out->flag_now[0]);
   CHECK(out->flag_first[2]);
-  // A flag that keeps turning past the cap is counted.
-  for (std::uint32_t i = 0; i < WorldFoes::kChanges + 4; ++i) {
-    const std::array<std::uint8_t, 4> turn{static_cast<std::uint8_t>(i % 2 == 0 ? 1 : 3), 3, 3, 1};
+  CHECK(out->flag_changes[0] == 1);
+  CHECK(out->flag_changes[2] == 1);
+  CHECK(out->flag_changes[1] == 0);
+  // A flag that keeps turning keeps its own share of the rows and no more: the rest is counted, with the flag,
+  // and another flag's one change still has its row.
+  for (std::uint32_t i = 0; i < 100; ++i) {
+    const std::array<std::uint8_t, 4> turn{static_cast<std::uint8_t>(i % 2 == 0 ? 1 : 3), 3, 3, 0};
     watch.flags(turn, s, 3000 + i, *out);
   }
-  CHECK(out->change_n == WorldFoes::kChanges);
-  CHECK(out->changes_dropped == 6);
+  CHECK(out->flag_changes[0] == 101);
+  CHECK(out->change_n == WorldFoes::kChangesAFlag + 1);
+  CHECK(out->changes_dropped == 101 - WorldFoes::kChangesAFlag);
+  const std::array<std::uint8_t, 4> other{3, 1, 3, 0};
+  watch.flags(other, s, 4000, *out);
+  REQUIRE(out->change_n == WorldFoes::kChangesAFlag + 2);
+  CHECK(out->changes[out->change_n - 1].flag == 1);
+  CHECK_FALSE(out->changes[out->change_n - 1].set);
+  CHECK(out->flag_changes[1] == 1);
+}
+
+TEST_CASE("the foes watch: the time between two looks, and a stretch away counted apart") {
+  auto out = std::make_unique<WorldFoes>();
+  auto look = std::make_unique<FoesLook>();
+  FoesWatch watch;
+  for (const std::uint64_t ms : {1000u, 1200u, 1400u, 2000u, 3100u, 3300u, 60000u, 60200u}) {
+    watch.look(*look, self_of(500), ms, *out);
+  }
+  CHECK(out->looks == 8);
+  CHECK(out->gap_most_ms == 1100);
+  CHECK(out->gaps_half_s == 2);
+  CHECK(out->gaps_one_s == 1);
+  CHECK(out->gaps_away == 1);
 }
 
 }  // namespace

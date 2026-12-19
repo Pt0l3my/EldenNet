@@ -495,6 +495,11 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     foes->look_bytes = 93;
     foes->look_bytes_most = 94;
     foes->look_copies = 95;
+    foes->gap_most_ms = 96;
+    foes->gaps_half_s = 97;
+    foes->gaps_one_s = 98;
+    foes->gaps_away = 99;
+    foes->flag_changes[1] = 41;
     foes->words_text = 6;
     foes->words_name = 7;
     foes->words_account = 8;
@@ -503,7 +508,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     open.first_ms = 95000;
     open.last_ms = 95200;
     open.looks = 2;
-    foes->flags_asked = 3;
+    foes->flags_asked = 4;
     foes->flag_reads = 12;
     foes->flag_valid[0] = foes->flag_valid[1] = true;
     foes->flag_first[1] = true;
@@ -513,7 +518,8 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     with.foes = foes;
     with.foe_flags = {{10000800, en::gal::FoeFlagTold::kDefeated},
                       {9100, en::gal::FoeFlagTold::kGlobal},
-                      {9290, en::gal::FoeFlagTold::kBarInUse}};
+                      {9290, en::gal::FoeFlagTold::kBarInUse},
+                      {310, en::gal::FoeFlagTold::kWorld}};
     const auto told = lodestar::write_report(with);
     if (!told.has_value()) MESSAGE(report::describe(told.error()));
     REQUIRE(told.has_value());
@@ -530,7 +536,9 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
           "\"words_unguarded\": 5", "\"look_us\": 91", "\"look_most_us\": 92", "\"look_bytes\": 93",
           "\"look_bytes_most\": 94", "\"look_copies\": 95", "\"words_text\": 6", "\"name_hits\": 7", "\"account_hits\": 8",
           "\"flag\": 10000800",
-          "\"flag_kind\": \"bar_in_use\"", "\"answered\": false", "\"set_first\": true", "\"at_ms\": 93400",
+          "\"flag_kind\": \"bar_in_use\"", "\"flag_kind\": \"world\"", "\"changes_seen\": 41",
+          "\"gap_most_ms\": 96", "\"gaps_half_s\": 97", "\"gaps_one_s\": 98", "\"gaps_away\": 99",
+          "\"answered\": false", "\"set_first\": true", "\"at_ms\": 93400",
           "\"words_cut\": false"}) {
       CAPTURE(word);
       CHECK(told->find(word) != std::string::npos);
@@ -573,6 +581,8 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     }
     full->flags_asked = en::gal::WorldFoes::kFlags;
     full->flag_valid.set();
+    full->flag_changes.fill(0xFFFF'FFFFu);
+    full->gap_most_ms = full->gaps_half_s = full->gaps_one_s = full->gaps_away = 99'999'999'999ull;
     full->change_n = en::gal::WorldFoes::kChanges;
     for (auto& c : full->changes) c = {255, true, true, 99'999'999'999ull, 23, 59};
     with.foes = full;

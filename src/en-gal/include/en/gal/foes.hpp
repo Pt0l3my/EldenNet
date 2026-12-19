@@ -79,7 +79,7 @@ struct FoesLook {
 
 // A flag the round watches, for the report: the game's number and what Lore's sheet takes it for (a lead).
 struct FoeFlagTold {
-  enum Kind : std::uint8_t { kDefeated = 0, kEncountered = 1, kGlobal = 2, kBarInUse = 3 };
+  enum Kind : std::uint8_t { kDefeated = 0, kEncountered = 1, kGlobal = 2, kBarInUse = 3, kWorld = 4 };
   std::uint32_t id = 0;
   std::uint8_t kind = kDefeated;
 };
@@ -93,7 +93,10 @@ struct WorldFoes {
   static constexpr std::size_t kReserve = 256;
   static constexpr std::size_t kFirst = 8;
   static constexpr std::size_t kFlags = 256;
-  static constexpr std::size_t kChanges = 512;
+  static constexpr std::size_t kChanges = 2048;
+  // One flag keeps this many rows of the changes at most, so that a flag that turns all evening cannot use up
+  // the rows before another turns once; its changes are still counted (flag_changes).
+  static constexpr std::size_t kChangesAFlag = 32;
   static constexpr std::uint8_t kNoTime = 0xFF;
 
   enum Outcome : std::uint8_t { kOpen = 0, kFelled = 1, kDied = 2, kLeft = 3 };
@@ -163,6 +166,11 @@ struct WorldFoes {
   std::uint64_t look_us = 0, look_most_us = 0;
   std::uint64_t look_bytes = 0, look_bytes_most = 0;
   std::uint64_t look_copies = 0;
+  // The time between two looks: the longest, and how often it passed half a second and one second (a look is
+  // due every 200 ms; nothing else in a read round tells whether the reader fell behind). A time of more than
+  // kAwayMs is no lateness but a stretch out of the world (the title, a load): counted apart, not measured.
+  static constexpr std::uint64_t kAwayMs = 5000;
+  std::uint64_t gap_most_ms = 0, gaps_half_s = 0, gaps_one_s = 0, gaps_away = 0;
   std::array<Place, kPlaces> places{};
   std::uint32_t place_n = 0;
   std::uint64_t places_dropped = 0;  // hits at a place beyond kPlaces
@@ -175,6 +183,7 @@ struct WorldFoes {
   std::bitset<kFlags> flag_valid;    // answered at least once
   std::bitset<kFlags> flag_first;    // set at its first answer
   std::bitset<kFlags> flag_now;      // set at its last answer
+  std::array<std::uint32_t, kFlags> flag_changes{};  // each flag's changes in all, kept as rows or not
   std::array<Change, kChanges> changes{};
   std::uint32_t change_n = 0;
   std::uint64_t changes_dropped = 0;

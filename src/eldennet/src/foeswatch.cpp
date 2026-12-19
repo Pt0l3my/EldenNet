@@ -48,6 +48,16 @@ void hit_into(WorldFoes::Episode& e, const FoesLook::Hit& h, const FoesWatch::Se
 
 void FoesWatch::look(const FoesLook& l, const Self& self, std::uint64_t ms, WorldFoes& out) {
   out.on = true;
+  if (out.looks != 0 && ms >= out.last_ms) {
+    const std::uint64_t gap = ms - out.last_ms;
+    if (gap > WorldFoes::kAwayMs) {
+      ++out.gaps_away;
+    } else {
+      out.gap_most_ms = std::max(out.gap_most_ms, gap);
+      if (gap > 500) ++out.gaps_half_s;
+      if (gap > 1000) ++out.gaps_one_s;
+    }
+  }
   ++out.looks;
   out.last_ms = ms;
   for (std::size_t i = 0; i < open_n_; ++i) open_[i].seen = false;
@@ -185,7 +195,8 @@ void FoesWatch::flags(std::span<const std::uint8_t> states, const Self& self, st
       if (out.flag_now[i] == set) continue;
       out.flag_now[i] = set;
     }
-    if (out.change_n >= WorldFoes::kChanges) {
+    ++out.flag_changes[i];
+    if (out.flag_changes[i] > WorldFoes::kChangesAFlag || out.change_n >= WorldFoes::kChanges) {
       ++out.changes_dropped;
       continue;
     }

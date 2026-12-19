@@ -8519,9 +8519,15 @@ def check_read_events(result):
          "the leads' counts by span: %s" % {k: len(v) for k, v in ev.items() if k.endswith("_by")}, failures)
     if failures:
         return failures
-    need(by("fade_full_by")[2] >= 30 and by("fade_full_by")[2] == by("fade_read_by")[2] and
+    # (The marks are the launcher's, by its own clock: each timed task takes its eight seconds and one turn of the
+    # launcher's loop more, about 0.13 s in a Debug build, so the third mark may land up to a second after the first
+    # talk's end. Span 2 is then the talk and, at its end, the offer come back: every look of it has the full fade or
+    # the offer, and the offer in ten looks at the most.)
+    edge = by("offer_shown_by")[2]
+    need(by("fade_full_by")[2] >= 30 and by("fade_full_by")[2] + edge >= by("fade_read_by")[2] - 1 and edge <= 10 and
          by("fade_full_by")[0] == 0 and sum(by("fade_part_by")) == 0,
-         "the fade: read %s, at one %s" % (by("fade_read_by"), by("fade_full_by")), failures)
+         "the fade: read %s, at one %s, the offer %s" % (by("fade_read_by"), by("fade_full_by"), by("offer_shown_by")),
+         failures)
     need(by("spoken_read_by")[2] >= 10 and by("spoken_self_by") == by("spoken_read_by") and
          sum(by("spoken_other_by")) == 0,
          "whom the speaker speaks to: read %s, the main player %s, another %s" % (
@@ -8529,8 +8535,8 @@ def check_read_events(result):
     # (The reader looks while the fake game runs: a look that falls on a talk's first or last frame may read the
     # character at hand a frame before the offer, or its speech part a frame after: one look a talk at the most.)
     need(ev.get("offer_asked") == world.get("calls") and ev.get("offer_failed") == 0 and
-         by("offer_read_by") == calls and by("offer_shown_by")[1] >= 20 and by("offer_shown_by")[2] == 0 and
-         by("at_hand_by")[1] >= 20 and by("at_hand_by")[2] == 0 and sum(by("at_hand_spoken_by")) <= 3 and
+         by("offer_read_by") == calls and by("offer_shown_by")[1] >= 20 and by("offer_shown_by")[2] <= 10 and
+         by("at_hand_by")[1] >= 20 and by("at_hand_by")[2] <= 10 and sum(by("at_hand_spoken_by")) <= 3 and
          all(abs(a - b) <= 1 for a, b in zip(by("offer_shown_by"), by("at_hand_by"))),
          "the offer: asked %s of %s (refused %s), read %s of %s, shown %s, at hand %s, who speak to someone %s" % (
              ev.get("offer_asked"), world.get("calls"), ev.get("offer_failed"), by("offer_read_by"), calls,
@@ -8806,6 +8812,11 @@ def check_read_foes(result):
          0 < foes.get("look_us", 0) and foes.get("look_most_us", 0) >= foes.get("look_us", 0) // max(looks, 1),
          "a look's cost: %s" % {k: foes.get(k) for k in ("look_us", "look_most_us", "look_bytes", "look_bytes_most",
                                                          "look_copies")}, failures)
+    # The time between two looks: one is due every 200 ms; the run stays in the world, so none is a stretch away.
+    need(180 <= foes.get("gap_most_ms", 0) <= 5000 and foes.get("gaps_away") == 0 and
+         foes.get("gaps_one_s", -1) <= foes.get("gaps_half_s", -2) <= looks,
+         "the time between two looks: %s" % {k: foes.get(k) for k in ("gap_most_ms", "gaps_half_s", "gaps_one_s",
+                                                                      "gaps_away")}, failures)
     places, eps = foes.get("foe_places") or [], foes.get("foe_episodes") or []
     # Two places name the bar's character: the board's own first bar, and the block behind the board's word at
     # 0x1028, 0x48 in. Three episodes at each, the same three.
@@ -8854,14 +8865,19 @@ def check_read_foes(result):
                  9100 <= e["near_words"][18] <= 9102 for e in mine),
              "the words around the place: %s" % [(e.get("words_have"), e.get("words_out"), e.get("near_words"))
                                                  for e in mine], failures)
-    # The flags: the sheet's 104, of which the fake game has one group (the flags from 9000 to 9999, 9290 and 9291
-    # among them) and answers for no other; 9290 is set at the world's 25th second and cleared at its 45th, and the
-    # round tells both, twenty seconds apart.
+    # The flags: the sheet's 104 and the world's 104 (110 to 112, 118, 300 to 399). The fake game has the sheet's
+    # group of the flags from 9000 to 9999 (9290 and 9291 among them) and the group of the flags below 1000, where
+    # the world's lie, and answers for no other; 9290 is set at the world's 25th second and cleared at its 45th, and
+    # the round tells both, twenty seconds apart, and counts them with the flag.
     rows = {r["flag"]: r for r in foes.get("flag_rows") or []}
     answered = sorted(f for f, r in rows.items() if r.get("answered"))
-    need(foes.get("flags_asked") == 104 and len(rows) == 104 and foes.get("flag_reads", 0) >= 60 and
-         9290 in answered and 9291 in answered and answered == sorted(f for f in rows if f // 1000 == 9) and
+    world = sorted(f for f, r in rows.items() if r.get("flag_kind") == "world")
+    need(foes.get("flags_asked") == 208 and len(rows) == 208 and foes.get("flag_reads", 0) >= 60 and
+         9290 in answered and 9291 in answered and answered == sorted(f for f in rows if f // 1000 in (0, 9)) and
+         world == [110, 111, 112, 118] + list(range(300, 400)) and all(f in answered for f in world) and
          all(rows[f].get("flag_kind") == "bar_in_use" for f in (9290, 9291)) and
+         rows[9290].get("changes_seen") == 2 and
+         all(rows[f].get("changes_seen") == 0 for f in answered if f != 9290) and
          all(rows[f].get("set_first") is False and rows[f].get("set_now") is False for f in answered),
          "the flags: asked %s, read %s times, answered %s" % (
              foes.get("flags_asked"), foes.get("flag_reads"), [(f, rows[f].get("set_now")) for f in answered]),

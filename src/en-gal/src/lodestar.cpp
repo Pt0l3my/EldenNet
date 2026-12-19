@@ -865,7 +865,8 @@ constexpr std::array<std::string_view, 6> kTalkEventWords = {"none", "talk_start
 // (never Augur's), and what Lore's sheet takes a flag for.
 constexpr std::array<std::string_view, 3> kFoeNamedBy = {"handle", "address", "entity_id"};
 constexpr std::array<std::string_view, 4> kFoeOutcome = {"open", "felled", "died", "left"};
-constexpr std::array<std::string_view, 4> kFoeFlagKinds = {"defeated", "encountered", "global", "bar_in_use"};
+constexpr std::array<std::string_view, 5> kFoeFlagKinds = {"defeated", "encountered", "global", "bar_in_use",
+                                                           "world"};
 // The thirty-fifth round's leads for the menus by family, in the catalogue's order (roles.hpp, from
 // Fld::MenusLeadA), then the menus' open kinds: our own labels, which claim nothing.
 constexpr std::array<std::string_view, WorldMenuLeads::kLeads> kMenuLeadWords = {
@@ -1126,6 +1127,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("foes"), U("foe_looks"), U("foe_looks_read"), U("head_most"), U("children_most"), U("children_more_most"),
     U("self_hits"), U("hits_more"), U("words_unguarded"), U("words_text"), U("last_look_ms"), U("places_dropped"),
     U("look_us"), U("look_most_us"), U("look_bytes"), U("look_bytes_most"), U("look_copies"),
+    U("gap_most_ms"), U("gaps_half_s"), U("gaps_one_s"), U("gaps_away"),
     U("episodes_dropped"), AO("foe_places"),
     B("in_head"), U("behind"), U("at"), W("named_by", kFoeNamedBy), U("episodes_kept"), U("dropped"),
     AO("foe_episodes"), U("place"), U("gone_ms"), U("looks_found"), U("hp_first"), U("hp_last"), U("hp_least"),
@@ -1134,7 +1136,7 @@ constexpr auto kKeys = std::to_array<Key>({
     U("words_out"),
     U("words_still"), B("words_cut"), U("flags_asked"), U("flag_reads"), AO("flag_rows"),
     W("flag_kind", kFoeFlagKinds), B("answered"), B("set_first"), B("set_now"), AO("flag_changes"), U("at_ms"),
-    U("changes_dropped"), B("first_answer"),
+    U("changes_dropped"), B("first_answer"), U("changes_seen"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
@@ -2887,6 +2889,10 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("look_bytes", f.look_bytes);
     w.number("look_bytes_most", f.look_bytes_most);
     w.number("look_copies", f.look_copies);
+    w.number("gap_most_ms", f.gap_most_ms);
+    w.number("gaps_half_s", f.gaps_half_s);
+    w.number("gaps_one_s", f.gaps_one_s);
+    w.number("gaps_away", f.gaps_away);
     w.number("places_dropped", f.places_dropped);
     w.number("episodes_dropped", f.episodes_dropped);
     w.begin_array("foe_places");
@@ -2958,6 +2964,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       if (f.flag_valid[i]) {
         w.boolean("set_first", f.flag_first[i]);
         w.boolean("set_now", f.flag_now[i]);
+        w.number("changes_seen", f.flag_changes[i]);
       }
       w.end_object();
     }

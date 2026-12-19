@@ -17,25 +17,37 @@ The two do not depend on each other: run them in either order, each from its own
 
 WHAT THIS ROUND IS AFTER: THE GREAT FOES. When a great foe's health bar comes on screen, the game's HUD names
 that foe somewhere in its memory. EldenNet does not yet know where, and version 1 needs it: to know that a
-fight with a great foe has begun, against whom, and how it ended. The round is to settle three things:
+fight with a great foe has begun, against whom, and how it ended. The round is to settle four things:
   1. WHERE THE HUD NAMES THE FOE. Five times a second the round looks through the HUD's object, and through the
      objects it points to, for a number that names a character near you: the character's handle, its address
      or its entity number. Each spot where one is found is a "place" in the report.
   2. WHAT A FIGHT LOOKS LIKE FROM ITS FIRST MOMENT TO ITS LAST. Each stretch in which a place names one
      character is an "episode": when it began and ended, the foe's health over it, yours at its end, and the
      outcome as the round saw it (the foe was felled, you died, or the foe left the place while both lived).
-  3. WHICH OF THE GAME'S FLAGS MOVE WITH A FIGHT. Once a second the round reads 105 event flags by their
-     numbers (the one that is set in every playthrough, and 104 that our own notes take for the great foes'
-     flags: "defeated", "met", a few that are not tied to one foe, and two that seem to say a bar is in use)
+  3. WHICH OF THE GAME'S FLAGS MOVE WITH A FIGHT. Once a second the round reads 209 event flags by their
+     numbers (the one that is set in every playthrough; 104 that our own notes take for the great foes'
+     flags: "defeated", "met", a few that are not tied to one foe, and two that seem to say a bar is in use;
+     and 104 more that may tell how far the world has come: four single ones and the whole range 300 to 399)
      and writes each change with its time.
+  4. WHICH FLAG TELLS THAT THE WORLD HAS CHANGED. Some great foes' falls change the world for good (a star
+     falls, a tree burns). Our notes name a flag for each such change, and none of them is verified. A flag is
+     verified here when it stays unset through everything before its foe falls (your lost tries, a scene in
+     the middle of the fight, a foe of the same kind met elsewhere), rises once in the moments after the fall,
+     and is still set after your next rest and your next load. The flags beside it in the list are watched so
+     that, where our notes name the wrong one, the right one shows itself by rising at that moment.
+     YOU DO NOTHING SPECIAL FOR THIS. Play on as you would. Each evening you play can be one more run of this
+     same package: pack and send each run's files before you start the next.
 
 WHAT TO DO: play as you usually do. Fight any great foe you come to, and the more kinds of ending the better:
 one you beat, one that beats you, one you walk away from. Ordinary enemies, travelling, talking, menus and
 resting are all fine and all useful: they show what the places hold when no great foe is about. If you only have
 half an hour, half an hour is a full run.
 
-AFTERWARDS, in the chat: which great foes you fought, in order, and how each fight ended (won, died, left); and
-whether the game stuttered. Their names stay in the chat: nothing of them is written into a file.
+AFTERWARDS, in the chat: which great foes you fought, in order, and how each fight ended (won, died, left);
+whether a fight had a scene or a second part in the middle; whether you rested at a grace or loaded your save
+again after a win; anything you saw change in the world; and whether the game stuttered. Rough is fine: "the
+second one, two tries, then won, rested after". Their names stay in the chat: nothing of them is written
+into a file.
 
 WHAT IT READS THAT NO ROUND READ BEFORE, read-only, each a guarded copy like every other:
   - THE HUD'S OBJECT, far wider than before: up to its first 64 KiB (in copies of 4 KiB until one is refused;
@@ -65,7 +77,7 @@ WHAT IT READS THAT NO ROUND READ BEFORE, read-only, each a guarded copy like eve
     your account's number; the report counts how often each happened and marks which of the 32 numbers went.
     The spot's own number (a handle, an address or an entity number) is spared from the rule for text. Where
     your name cannot be read in a look, none of the 128 bytes is kept in that look.
-  - 105 EVENT FLAGS, once a second, where the rounds so far read a handful every ten seconds: for each, the
+  - 209 EVENT FLAGS, once a second, where the rounds so far read a handful every ten seconds: for each, the
     flags' own object, down the tree by the flag's group, and the one byte that holds the flag.
   - The characters near you, with their listed fields, in EVERY look of EldenNet's reader (five a second) rather
     than in every other: the look for the foes needs them from the same moment.
@@ -85,12 +97,16 @@ NEW IN THE REPORT, with their values, as you allowed on 6 December ("Yes, values
     are raw memory of the game: handles, small numbers, fractions and halves of addresses may be among them.
     Until now no report held your block's number or the clock's reading at a moment; this one does, per
     episode. It still never holds where you stand.
-  - THE FLAGS: for each of the 104, its number, what our notes take it for, whether the game gave an answer for
-    it, and whether it was set at the first answer and at the last; and EACH CHANGE (512 at most) with the
-    flag's number, set or cleared, the time, and the game's clock.
+  - THE FLAGS: for each of the 208, its number, what our notes take it for, whether the game gave an answer for
+    it, whether it was set at the first answer and at the last, and how many times it changed; and EACH CHANGE
+    (2,048 at most, and 32 of one flag at most, so that a flag that turns all evening cannot crowd out one that
+    turns once) with the flag's number, set or cleared, the time, and the game's clock.
   - Counts: the looks, those that read the HUD, the most bytes of it a look read, the most objects behind it,
     what a look had to leave unread, what did not fit the lists above, how often the text rule took something
-    out, and what the looks cost (their time all together and the longest, their bytes and copies).
+    out, what the looks cost (their time all together and the longest, their bytes and copies), and the time
+    between two looks: the longest, how often it passed half a second and one second, and how often the watch
+    was away (the title screen, a load). A read round takes none of EldenNet's snapshots, so there is no gate
+    in it for a slow look to close; these counts are how a long evening tells whether the reader fell behind.
 
 WHAT THIS ROUND DOES NOT DO, though the last ones did: NO TAPE (no lodestar-tape.bin is made), no presses of
 Pause, no watch of the managers' objects, no sweep and no tree near the event flags, no searches of any kind,
@@ -98,7 +114,7 @@ no Augur, no leads for the menus, no spirits, no watch of listed fields. So it c
 did, and its report cannot grow with the length of your evening: every list in it has a fixed most, and when a
 list is full the report says how much did not fit.
 
-THE REPORT IS WRITTEN EVERY TEN SECONDS (lodestar-found.json, 4 MiB at most; about 2.5 MiB with every list full),
+THE REPORT IS WRITTEN EVERY TEN SECONDS (lodestar-found.json, 4 MiB at most; about 2.7 MiB with every list full),
 so a crash or a power cut loses ten seconds at most. If it ever would not fit, the 32 numbers of each episode
 are left out, and the report says so.
 
@@ -248,9 +264,9 @@ What it does
     --read-plan 19), and the round writes one bit there: that it has left (below). Nothing else passes between
     the two.
   - EldenNet's own reader on the flags, from the same thread, once a second in this round: for the flag that is
-    set in every playthrough and for each of the 104 flags of our notes on the great foes, it reads the flags'
-    own object, goes down the tree by the flag's group (up to sixteen or so records of 64 bytes), and reads the
-    one byte that holds the flag. Where the game holds no block for a flag's group, the flag has no answer, and
+    set in every playthrough and for each of the 208 flags of our notes (the great foes' and the world's), it
+    reads the flags' own object, goes down the tree by the flag's group (up to sixteen or so records of 64
+    bytes), and reads the one byte that holds the flag. Where the game holds no block for a flag's group, the flag has no answer, and
     the report says so. Before that, once, it looks through the game's code as loaded for the places the table
     names and checks them (the same reading as the round's first pass).
   - EldenNet's own reader on your character, from the same thread, five times a second in this round (ten in the
