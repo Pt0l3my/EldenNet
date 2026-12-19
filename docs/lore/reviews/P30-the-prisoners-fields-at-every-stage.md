@@ -121,6 +121,12 @@ session's scratch; nothing of it is kept here.
   holds, a believer's. His other stages' moods are cold or curt and stay.
 - **The one hit is a false one** (the Engine session, K204): a promise phrase met at once by a word of refusal
   is no promise. The lint is mended there, and the first archive is read again with it.
+- **Built and read again** (the Engine session's 0920869e, 2026-12-19): the sentence, the mood and the lint's
+  mend are in; built here with no warnings, 56 of 56 tests, release lint clean. The first archive read with that
+  build: the first meeting and `key_given`, 240 replies a model, no hard hit on either model at either level.
+  The last step's replies no longer match its prompt and are set aside, as they should be.
+- **The second pack** is with the owner: the `asks_curses` scenario alone, 40 turns, 120 runs a server, its items
+  identical to the full set's at that head.
 - **Then** the whole `asks_curses` scenario is run again (40 turns), since the line changes under every turn of
   it. Until that run reads clean, his last stage does not ship; the first meeting and `key_given` wait only on
   the Engine session's word about the one hit.
