@@ -1372,6 +1372,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1347 | 2026-12-19 | The great foes' flags in the two datasets: a local defeated flag for 42 of 43 and a global for 34; three labels do not fit; two flags labelled as the boss bars in use | FACT | `#lore` `#foes` `#flags` `#research` |
 | 1348 | 2026-12-19 | A character with seen fields only has no stage, so each seen field must hold at every place it can be met | METHOD | `#lore` `#roster` `#seen-fields` |
 | 1349 | 2026-12-19 | The great foes' ids come from a Lodestar watch in the owner's game; DataPiler's part is done | DECIDED | `#foes` `#journey` `#lodestar` `#datapiler` |
+| 1350 | 2026-12-19 | The game's offer names the talk key's target, and a talk is over when the offer comes back | DECIDED | `#conversation` `#observer` `#lodestar` |
+| 1351 | 2026-12-19 | The peers' docs branches go into design/v1-proposal at each milestone, before its pull request | METHOD | `#process` `#lore` `#lodestar` `#github` |
 
 ## Entries
 
@@ -19216,3 +19218,32 @@ en-gal src/layout.cpp
 - (DECIDED, Engine) An entry takes a `name_id` only when its bar showed in the entry's region, and a kill flag only
   when it changed at a felled outcome. The four points of §1347 are checked against the same reports. Lodestar decides
   whether this rides in round 35 or becomes round 36.
+
+### 1350. The game's offer names the talk key's target, and a talk is over when the offer comes back
+
+`2026-12-19` · DECIDED · `#conversation` `#observer` `#lodestar` · refs: WHY§1339, WHY§1340, Lodestar's 191, K211, K231;
+NPC§5.2, NPC§5.8, DESIGN§8.7; engine 9000047b on a5cd60ce
+
+- (FACT) In 2.7.2.0 the layout places the talk record and the game's offer, but not the HUD state, the pop-up's talk id
+  or the talk camera. The conversation's native-talk signal therefore never fired in that build, while Augur's world
+  already counted the record's speaker as native talk.
+- (DECIDED, Engine) The conversation counts the talk record naming a speaker as native talk, as Augur's world does.
+  Where the build reads the offer (its showing has a value), the observer's 3 s start only once the offer has gone and
+  come back after the talk, or 5 s after the talk if it never comes back (the Tarnished walked off, or no one is at
+  hand). An offer that stayed up through the talk is no return. The box still fails closed on the HUD in a build that
+  places no HUD state.
+- (DECIDED, Engine) The talk key's target takes a new rule 3a, between the lock-on and the cone: the character the game's
+  own offer to act is with, while the offer is on screen or its showing was not read, if the identity resolves it to a
+  persona. The key then speaks to whom the game's own prompt is at. A dead character at hand, or one with no persona,
+  gives no pick of its own.
+
+### 1351. The peers' docs branches go into design/v1-proposal at each milestone, before its pull request
+
+`2026-12-19` · METHOD · `#process` `#lore` `#lodestar` `#github` · refs: WHY§1081, WHY§1089; Lore's e206, e208; K228
+
+- (FACT) docs/lore had not been merged into design/v1-proposal since 2026-12-07 (69 commits), nor docs/lodestar since
+  2026-12-06 (23 commits), so the milestone of 2026-12-19 took the engine content built from Lore's sheets into main but
+  not the sheets themselves. K228 told Lore otherwise, in error.
+- (METHOD, Engine) Both merged clean the same day, each swept first. From now on the Engine session merges every peer's
+  docs branch into design/v1-proposal before it opens a milestone's pull request, so main carries the documents the
+  engine's content cites.

@@ -1686,6 +1686,10 @@ the player sends (§5.1, §9.2).
 it showed (its `NpcSaid` with no conversation), so the conversation it opens only carries it, as the first Persona turn
 of block 6 and the first line of the history strip, and it still asks S3's observer, as every opening does.
 
+*2026-12-19, as built (WHY§1350):* between rules 3 and 4, **rule 3a**: the character the game's own offer to act is with
+(the snapshot's `ui.offer_at_hand`), while the offer is on screen or its showing was not read, if the identity resolves it
+to a persona. The talk key then speaks to whom the game's own prompt is at.
+
 Mute candidates (a persona at a `mute` stage, a resolved mute with `hint = nothing_to_say`, or a persona or card whose `dialogue` allowance is off, §1.4) take part in rules 3–6 only to produce the hint line; one whose allowance is off shows "They have nothing to say to you." (§5.1). While resting (flag 9000, verified) or in the Roundtable (SpEffect 9621), rule 5 accepts targets out to 8 m, the reach rule 4 already has (DESIGN §8.1).
 
 ### 5.3 Conversable predicate
@@ -1831,6 +1835,12 @@ closed or the reply is out, both are the game's again, and no press stops a repl
 | Generic lines | Suppressed within 15 m of any persona or any non-persona `named`, `merchant`, `summon:npc` or `invader` NPC | Suppressed if native talk or a scripted line ≤ 20 m, or an NPC of an unverified kind ≤ 20 m (DESIGN §9.4) |
 
 **Hold and resume:** unshown pages are held and the page timer pauses. They resume 1.5 s after `NativeTalkEnded`, or are dropped after 10 s of holding. Dropped text is never committed. Our lower third sits above the native subtitle band (§10.1). Resting in the grace menu reads as `PopupMenu`, so before S3, chat while seated at a grace is blocked (§14 item 1).
+
+*2026-12-19, as built (WHY§1340, WHY§1350):* before S3, native talk also counts the game's talk record naming a speaker
+(`ui.talk_speaker`), as Augur's world reads it. Where the build reads the game's offer, the 3 s free of native talk start
+only when the offer has gone and come back after the talk (the NPC's own menu follows the record's rest, and the offer
+returns once the player may act), or 5 s after the talk if it never comes back. A build that places no HUD state
+(2.7.2.0) still fails closed on `hud == Default`.
 
 ### 5.9 Speaking up (DESIGN §8.9)
 

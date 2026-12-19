@@ -1465,6 +1465,8 @@ On end: write `ConversationEnded` and update facts. Queue a memory job if there 
 - **Until S3 validates the observer** (fail closed):
   - chat needs `hud == Default`, 3 s free of `PopupMenu` and the talk camera, and 3 s since `PersonaApproached`;
   - barks are suppressed within 15 m of any persona or any non-persona `named`, `merchant`, `summon:npc` or `invader` NPC.
+  - *2026-12-19 (WHY§1340, WHY§1350):* native talk also counts the game's talk record naming a speaker, and where the build
+    reads the game's offer to talk, the 3 s start only once the offer comes back after the talk, or 5 s after it.
 - **Own-initiative lines** never play over native talk or a scripted line: none within 20 m of either, none from a persona before S3 validates the observer, and a native approach line plays first (§8.9). A reaction cue (§10.6) shapes a reply or a persona's greeting.
 
 ### 8.8 Guardrails

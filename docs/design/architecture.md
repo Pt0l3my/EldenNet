@@ -976,6 +976,9 @@ values to filter by.
 *Later (2026-12-18):* 17 items, 39 classes and 110 fields, the seventeenth item the talk's static (WHY§1306, §1307).
 *Later (2026-12-19):* 17 items, 42 classes and 116 fields, with round 34's leads beside the talk record (the fade,
 whom a speaker speaks to, the offer to talk), read through the layout and still leads (WHY§1334).
+*Later (2026-12-19, K211):* 19 items, 42 classes and 116 fields: the offer's two statics are optional items (`speech_a`,
+`speech_b`), placed by a build's table alone, as the talk's static is; the snapshot's `ui` carries the offer from them
+(`offer_kind`, `offer_shown`, `offer_at_hand`).
 
 **Group labels.** The boss bars belong to `ui`. The lifecycle subset is `WorldChrMan.main_player` (in `world`) plus the screen state and load counter (in `ui`). The `boss_fight_active` cross-check is in `player`. That keeps exactly the eleven breaker groups of DESIGN §4.3 (DESIGN §4.1 now uses the same labels). `status` is optional, off until S8 passes; its trip turns off status awareness and the runtime sleep signal only (DESIGN O40).
 
@@ -1275,7 +1278,7 @@ npc_param_ids  = []
 ```
 
 - **Our labels, the game's names as values** (decided 2026-11-16, WHY§164). The code reads classes and fields by labels
-  of our own (`roles.hpp`: 17 items, 42 classes, 116 fields since round 34's leads, 2026-12-19); the game's class names appear only as `rtti` values, its
+  of our own (`roles.hpp`: 19 items, 42 classes, 116 fields since K211's confirming commit, 2026-12-19); the game's class names appear only as `rtti` values, its
   runtime class names only as `singleton` values, and its text tables only in `[fmg]`, so the code holds no name of the
   game's. `register_abi` is a table of registers, not a variant's name, because the derivation reports registers, and a
   variant in code would need a table of the game's argument orders in code (WHY§123).

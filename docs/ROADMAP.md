@@ -1588,6 +1588,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     menu opened after each talk and the menus' kinds showed nothing for it, so the player is free again only at the
     offer's return (S11.1.b). Next: the confirming commit, then round 35, menus by family through the reader (an
     NPC's menu held open, a shop's page, the main menu, the map), with the talk told over at the offer's return.
+    Later (2026-12-19, Lodestar's 191; WHY§1350): the confirming commit (feat/lodestar a5cd60ce) is merged into
+    feat/vision: six fields confirmed, the offer's two statics the catalogue's eighteenth and nineteenth Items (19 items,
+    42 classes, 116 fields), the snapshot's offer in `ui`, and a line's end before its talk's in one step. Built on it
+    (engine 9000047b): the record's speaker counts as native talk in the conversation, as in Augur's world; the
+    observer's 3 s start when the offer comes back after a talk, or 5 s after; and the talk key's target takes the
+    character the game's offer is with, between the lock-on and the cone. Next: round 35 (plan 18, package 45), menus
+    by family, under way; then the foes watch as round 36 (S14.3.f, WHY§1349).
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -1732,6 +1739,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     follow, and the menus' kinds show nothing for it; the player is free again only when the offer to talk returns.
     The observer's free time is to start there, not at the record's rest, once round 35 has read the menu's own signs
     (a candidate for the HUD's state among them) through the reader.
+    Later (2026-12-19, engine 9000047b; WHY§1350): built ahead of round 35. The record's speaker counts as native talk,
+    and where the offer is read the 3 s start once it comes back after a talk, or 5 s after. The box still fails closed
+    on the HUD, which 2.7.2.0's table does not place: round 35's HUD candidate is what can open it in game.
 - c X1, voice in a bottle: candidate models against the prompt, offline, with its test questions [active]
   - refs: NPC§12.2, ARCH§12.3, O139, O140, O141, O142
   - gives: Status on 2026-11-27: next. It runs offline and needs nothing but a model to call; it chooses the
