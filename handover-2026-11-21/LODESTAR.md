@@ -141,8 +141,11 @@ branch does not have the line until whoever keeps it takes it.
    shown number and the character at hand change together and name the right NPC; the speaker's speech part
    names the main player for the talk's length. Proposed to Engine: six fields confirmed, and the order of a
    talk's end and its last line's end in one step to settle. The upload is kept until Engine has the review,
-   then deleted (O111). The owner's answers (2026-12-19): "No list no stutter"; the offer at the first stand is
-   answered by the tape and the reader. **Next**: Engine's ruling and the
+   then deleted (O111). The owner's answers (2026-12-19): no stutter; each NPC's own menu opened after its lines
+   and was closed. The menus' number has no bit for an NPC's menu (I had read its silence as "no list"); the
+   tape has candidates for it between the record's rest and the offer's return (flags in the menus' object, a
+   number in the HUD's object), leads for a later round. Augur's talk end comes when the lines end, before
+   that menu; the offer's return is when the player is free. **Next**: Engine's ruling and the
    next round's question.
 
    **The thirty-fourth round, built and with the owner** (2026-12-19; package 0.1.0-lodestar.44, built at
