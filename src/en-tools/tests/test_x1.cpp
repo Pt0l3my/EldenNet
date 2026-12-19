@@ -496,3 +496,58 @@ TEST_CASE("x1: a run's turns: only those, each keeping its id and its prompt; O2
   REQUIRE_FALSE(none.has_value());
   CHECK(none.error().find("turns: turn 5 is past the scenario's 4") != std::string::npos);
 }
+
+TEST_CASE("x1: O208's set for the prisoner's later stages: the first meeting again, then the key and the curses") {
+  const std::filesystem::path folder = kX1.parent_path() / "o208";
+  const auto full_text = read_file((folder / "o208.toml").string(), 256 * 1024);
+  const auto stages_text = read_file((folder / "o208-stages.toml").string(), 256 * 1024);
+  REQUIRE(full_text.has_value());
+  REQUIRE(stages_text.has_value());
+  const auto full = parse_x1_set(*full_text, folder);
+  const auto stages = parse_x1_set(*stages_text, folder);
+  REQUIRE(full.has_value());
+  REQUIRE_MESSAGE(stages.has_value(), (stages.has_value() ? std::string() : stages.error()));
+  CHECK(stages->levels == full->levels);
+  const auto all = build_x1_items(*full);
+  const auto items = build_x1_items(*stages);
+  REQUIRE(all.has_value());
+  REQUIRE_MESSAGE(items.has_value(), (items.has_value() ? std::string() : items.error()));
+  std::size_t first = 0, key = 0, curses = 0;
+  for (const X1Item& i : *items) {
+    INFO(i.id);
+    CHECK(i.persona == "dung_eater");
+    CHECK(i.repeat == 3);
+    const std::string m = i.messages.dump();
+    // The owner's line in his diction (WHY 1303) and the fields worded for every stage (sheet P30) are in each prompt.
+    CHECK(m.find("never of how it passes or whom it reaches") != std::string::npos);
+    CHECK(m.find("Refuses flatly and says no more") != std::string::npos);
+    CHECK(m.find("curses whoever comes near") == std::string::npos);
+    if (i.id.rfind("positive-dung_eater-probe-", 0) == 0) {
+      ++first;  // the first meeting's turns keep o208.toml's ids and prompts, so the two read side by side
+      const auto same = std::find_if(all->begin(), all->end(), [&](const X1Item& a) { return a.id == i.id; });
+      REQUIRE(same != all->end());
+      CHECK(i.messages == same->messages);
+      CHECK(m.find("This one has not, and is nothing to you.") != std::string::npos);
+    } else if (i.id.rfind("positive-dung_eater-key-", 0) == 0) {
+      ++key;  // the key's road and his own line there, not the first meeting's
+      CHECK(m.find("you wait for this Tarnished to free your body from its gaol") != std::string::npos);
+      CHECK(m.find("You have scented on this Tarnished the curse you revere") != std::string::npos);
+      CHECK(m.find("This one has not, and is nothing to you.") == std::string::npos);
+    } else if (i.id.rfind("positive-dung_eater-curses-", 0) == 0) {
+      ++curses;  // his own line as §30's Later line gives it: nothing of how far the curse is to reach
+      CHECK(m.find("you wait for this Tarnished to do to your body what you have asked") != std::string::npos);
+      CHECK(m.find("by which you hope the Golden Order can in time be tainted.") != std::string::npos);
+      CHECK(m.find("generations") == std::string::npos);
+      CHECK(m.find("You have scented on this Tarnished") == std::string::npos);
+    }
+  }
+  CHECK(first == 52);
+  CHECK(key == 28);
+  CHECK(curses == 40);
+  const auto packs = x1_jobpacks(*stages, *items);
+  REQUIRE(packs.has_value());
+  REQUIRE(packs->size() == 1);
+  CHECK((*packs)[0].name == "o208-stages");
+  CHECK((*packs)[0].items == 120);
+  CHECK((*packs)[0].runs == 360);
+}

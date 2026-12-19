@@ -378,10 +378,12 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
     builtin_->prompt.current = std::move(speech->prompt);
   }
   memory_prompts_.clear();
+  decision_prompts_.clear();
   for (const ContentFile& f : pack->others) {
     if (f.path.rfind("prompts/memory/", 0) == 0 || f.path.rfind("prompts/lived/", 0) == 0) {
       memory_prompts_.push_back(f);
     }
+    if (f.path.rfind("prompts/decisions/", 0) == 0) decision_prompts_.push_back(f);
   }
   directory_ = Directory::build(std::move(*pack), realm, predicates_);
   identity_ = std::move(*identity);
@@ -777,6 +779,10 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.page_free = !out.ui.page.has_value();
   in.own.parts = content_loaded_ ? &conversation_.parts() : nullptr;
   in.own.host = own_host();
+  // NPC §9.2: the next speaker among greeters, decided on the `decisions` slot while it is usable.
+  in.own.decisions = net_.decisions && net_.decisions_first_token_ms > 0;
+  in.own.decisions_bound_ms = net_.decisions_first_token_ms;
+  in.own.decision_prompts = decision_prompts_;
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
   ctx.types = identity_.loaded() ? &identity_.types() : nullptr;
@@ -792,6 +798,11 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   if (b.own.page && !out.ui.page) out.ui.page = std::move(b.own.page);
   for (proto::BarkView& v : b.own.views) out.ui.barks.push_back(std::move(v));
   for (const OwnSaid& s : b.own.said) own_said(s, out);
+  // ARCH §11.8: each next-speaker call's one row, at the play time it ended.
+  if (!b.own.decided.empty()) {
+    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+    for (const proto::DecisionPick& p : b.own.decided) store_.decision(p, pt);
+  }
   for (augur::Event& e : b.said) {
     e.id = augur_.next_id();
     if (last_ && last_->player) e.place.block = last_->player->block;
@@ -876,6 +887,10 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     for (const augur::PersonaId p : augur_.in_hearing(persona_ref(augur_, partner), view_)) out.push_back(p.index);
     return out;
   };
+  // NPC §9.2: the player's addressee, decided on the `decisions` slot while it is usable.
+  w.decisions = net_.decisions && net_.decisions_first_token_ms > 0;
+  w.decisions_bound_ms = net_.decisions_first_token_ms;
+  w.decision_prompts = decision_prompts_;
   // Target rule 0 (NPC §5.9): an own line the Tarnished may answer, within its 10 s.
   if (const auto& a = barks_.own().answer(); a && at < a->until) {
     w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};
@@ -885,6 +900,11 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   for (const Commit& c : co.commits) log_.apply(c);  // in the same step (NPC §8.7 item 5), and to the store below
   store_.write(out.events, directory_, content_loaded_ ? &known_ : nullptr, at);
   speech_events(co.commits, at, out);
+  // ARCH §11.8: each decision call's one row, at the play time it ended.
+  if (!co.decided.empty()) {
+    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+    for (const proto::DecisionPick& p : co.decided) store_.decision(p, pt);
+  }
   store_.pump(at, out.db);
   out.ui = std::move(co.ui);
   choice_model(at, out);
@@ -899,7 +919,9 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   // a request dropped here takes its note with it.
   if (!out.ai_allowed || state_.ai_paused) {
     out.requests.clear();
-    std::erase_if(out.calls, [](const CallNote& n) { return n.what == CallNote::What::Sent; });
+    std::erase_if(out.calls, [](const CallNote& n) {
+      return n.what == CallNote::What::Sent || n.what == CallNote::What::Decision;
+    });
   }
 }
 

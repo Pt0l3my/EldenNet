@@ -116,6 +116,7 @@ DecisionPick sample_pick() {
   p.key = "A";
   p.by = DecidedBy::Model;
   p.read = ReadAs::Schema;
+  p.via = DecisionVia::SystemOne;
   p.probabilities = {{"A", 0.75}, {"none", 0.25}};
   p.fallback = true;
   p.miss = true;
@@ -139,6 +140,7 @@ TEST_CASE("every enum's names travel both ways") {
   for (const DecisionKind v : {DecisionKind::Choice, DecisionKind::YesNo}) round_trip(v);
   for (const DecidedBy v : {DecidedBy::Model, DecidedBy::Rules}) round_trip(v);
   for (const ReadAs v : {ReadAs::Schema, ReadAs::Meaning, ReadAs::YesNo, ReadAs::Rules}) round_trip(v);
+  for (const DecisionVia v : {DecisionVia::Chat, DecisionVia::SystemOne}) round_trip(v);
   for (const RequestKind v : {RequestKind::Chat, RequestKind::Decision}) round_trip(v);
   for (const EventKind v : {EventKind::Started, EventKind::Delta, EventKind::Reset, EventKind::Ended,
                             EventKind::WarmUpEnded, EventKind::ModelsEnded}) {
@@ -147,6 +149,7 @@ TEST_CASE("every enum's names travel both ways") {
   CHECK(json(Purpose::OwnInitiative) == "own_initiative");
   CHECK(json(ErrorClass::GateClosed) == "GateClosed");
   CHECK(json(DecisionKind::YesNo) == "yes_no");
+  CHECK(json(DecisionVia::SystemOne) == "system_one");
 }
 
 TEST_CASE("messages, chat requests and their results round-trip, every field included") {
@@ -244,7 +247,10 @@ TEST_CASE("the handle's requests and events round-trip, with ids past 2^53") {
 TEST_CASE("the model client's health round-trips, and names no provider") {
   round_trip(NetHealth{});
   round_trip(NetHealth{true});
-  CHECK(json(NetHealth{true}) == json{{"dialogue", true}});
+  CHECK(json(NetHealth{true}) == json{{"dialogue", true}, {"decisions", false}, {"decisions_first_token_ms", 0}});
+  round_trip(NetHealth{true, true, 1500});
+  CHECK(json{{"dialogue", true}}.get<NetHealth>() == NetHealth{true});  // a recording from before S13.2.h reads
+  CHECK(refusal<NetHealth>(json{{"decisions", "yes"}}) == "NetHealth.decisions: must be true or false");
   CHECK(json::object().get<NetHealth>() == NetHealth{});
   CHECK(refusal<NetHealth>(json{{"dialogue", 1}}) == "NetHealth.dialogue: must be true or false");
   CHECK(refusal<NetHealth>(json{{"provider", "invented-cloud"}}) == "NetHealth: has an unknown field \"provider\"");

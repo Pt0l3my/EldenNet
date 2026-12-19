@@ -249,6 +249,13 @@ std::optional<LexiconError> read_banned(std::string_view text, Lexicon& lex) {
           if (auto e = read_entries(sv, file, name, lex.promise)) return e;
         } else if (name == "promise.wider") {
           if (auto e = read_entries(sv, file, name, lex.wider)) return e;
+        } else if (name == "promise.refusals") {
+          std::vector<LexiconEntry> words;
+          if (auto e = read_entries(sv, file, name, words)) return e;
+          for (const LexiconEntry& w : words) {
+            if (w.words.size() != 1 || w.prefix) return error(file, line_of(sv), name + " takes single words");
+            lex.refusals.push_back(w.words.front());
+          }
         } else if (name == "soft.archaic") {
           if (auto e = read_entries(sv, file, name, lex.archaic)) return e;
         } else if (name == "soft.interjections") {

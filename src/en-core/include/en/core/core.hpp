@@ -487,6 +487,7 @@ class Core {
   std::optional<Mono> calm_since_;
   proto::RequestId next_memory_id_ = kMemoryRequests;
   std::vector<ContentFile> memory_prompts_;  // the pack's prompts/memory/
+  std::vector<ContentFile> decision_prompts_;  // the pack's prompts/decisions/ (NPC §9.2's addressee)
   proto::NetHealth net_;
   bool optional_tripped_ = false;   // an optional group tripped: L3 at most (ARCH §6.8)
   std::unique_ptr<proto::WorldSnapshot> last_;  // the newest snapshot, for the conversation

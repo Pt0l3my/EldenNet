@@ -9,7 +9,11 @@ for a request whose Authorization is the key it was made with: anything else is 
 given, it is a server that takes no key instead (a local server's), listing `open_models` to any request and counted
 apart ("open_models", "open_chats"). `scripted`, if given, is the replies a conversation's chats get in turn (each a
 list of the pieces streamed, invented words of the tests' own), the default line once they are spent ("scripted"
-counts them); a request's `stop` sequences are counted ("stops"). It holds the key in memory alone and prints nothing;
+counts them); a request's `stop` sequences are counted ("stops"). A decision request (one that asks for `top_logprobs`, or
+whose `response_format` is the decision client's schema, named "answer") never takes a scripted reply or shows in
+`prompts_seen`: `decided`, if given, is the answers such requests get in turn, each a pair of the seconds before its
+first piece and its text; once they are spent each gets an empty answer, which the decision client reads as none, so
+its rule picks. They are counted as "decided", their messages kept apart (`decisions_seen`). It holds the key in memory alone and prints nothing;
 it counts what it answered (`counts`), and never keeps a request's text.
 
     server = fake_models.FakeModels(key, ["invented-model-a", "invented-model-b"],
@@ -27,7 +31,8 @@ import time
 
 
 class FakeModels:
-    def __init__(self, key, models, first_s=0.15, gap_s=0.03, open_prefix=None, open_models=(), scripted=()):
+    def __init__(self, key, models, first_s=0.15, gap_s=0.03, open_prefix=None, open_models=(), scripted=(),
+                 decided=()):
         self.key = key
         self.models = list(models)
         self.first_s = first_s
@@ -35,10 +40,12 @@ class FakeModels:
         self.open_prefix = open_prefix
         self.open_models = list(open_models)
         self.scripted = [list(r) for r in scripted]
+        self.decided = [(float(s), str(t)) for s, t in decided]
         self.prompts = []  # each chat request's messages, as JSON text, in order: for a case that reads its prompt
+        self.decision_prompts = []  # each decision request's messages, likewise
         self.lock = threading.Lock()
         self.counts = {"models": 0, "chats": 0, "json": 0, "refused": 0, "unknown": 0, "open_models": 0,
-                       "open_chats": 0, "scripted": 0, "stops": 0}
+                       "open_chats": 0, "scripted": 0, "stops": 0, "decided": 0}
         fake = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -97,13 +104,22 @@ class FakeModels:
                     self.answer(400, {"error": {"message": "invented: not JSON"}})
                     return
                 wants_json = "response_format" in body
+                fmt = body.get("response_format")
+                schema = fmt.get("json_schema") if isinstance(fmt, dict) else None
+                decision = "top_logprobs" in body or (isinstance(schema, dict) and schema.get("name") == "answer")
                 self.count("open_chats" if self.open() else "json" if wants_json else "chats")
                 with fake.lock:
-                    fake.prompts.append(json.dumps(body.get("messages", [])))
+                    (fake.decision_prompts if decision else fake.prompts).append(json.dumps(body.get("messages", [])))
                 if isinstance(body.get("stop"), list) and body["stop"]:
                     self.count("stops")
                 pieces = None
-                if not wants_json:
+                first_s = fake.first_s
+                if decision:
+                    with fake.lock:
+                        first_s, text = fake.decided.pop(0) if fake.decided else (fake.first_s, "")
+                        pieces = [text] if text else []
+                        fake.counts["decided"] += 1
+                if not wants_json and not decision:
                     with fake.lock:
                         if fake.scripted:
                             pieces = fake.scripted.pop(0)
@@ -116,7 +132,7 @@ class FakeModels:
                 self.send_header("Content-Type", "text/event-stream")
                 self.send_header("Transfer-Encoding", "chunked")
                 self.end_headers()
-                time.sleep(fake.first_s)
+                time.sleep(first_s)
                 for i, piece in enumerate(pieces):
                     if i:
                         time.sleep(fake.gap_s)
@@ -149,6 +165,10 @@ class FakeModels:
     def prompts_seen(self):
         with self.lock:
             return list(self.prompts)
+
+    def decisions_seen(self):
+        with self.lock:
+            return list(self.decision_prompts)
 
     def close(self):
         self.server.shutdown()

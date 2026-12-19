@@ -68,13 +68,16 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
   page it skips). A model holds no model text that is not on display. The caps the surfaces keep (the line's 240 chars
   and 720 bytes, a page's 116 chars and 180 bytes, a name's 48 bytes and a toast's 160) are constants beside them.
 - **The model client's health** (`llm.hpp`'s `NetHealth`): whether the dialogue slot has a model it can use now, as
-  the shell reads it from en-llm's handle, for the core's ladder (ARCH §6.8); it names no provider, model or key.
+  the shell reads it from en-llm's handle, for the core's ladder (ARCH §6.8), and whether the `decisions` slot has one
+  (its own, or bark_live's where it names none, DESIGN §11.2), with that model's first-token bound (1.5 s cloud, 3 s local) for the player's addressee
+  (S13.2.h); it names no provider, model or key. An older recording with no `decisions` reads as none.
 - **The model calls' record and Pause AI** (`calls.hpp`; PAGES §4.6.1, §4.6.2; D15, D18): `CallsView`, the rows
   (`CallRow`: when it was sent, the slot, the purpose, the speaker as shown, the provider and model that answered, the
   first token, the total, tokens in and out and a cost where reported, the attempts, the outcome, the error class and
   HTTP status, and the displayed text once shown) newest first, 20 kept or 200 in developer mode, and `CallUsage`;
   PAGES' words for the purposes and outcomes and ours for the error classes (`words`, `error_words`), the check on a
-  model id a row may show (`shown_model`, PV5), and Pause AI's reason and refusals in words. Plain data that en-core
+  model id a row may show (`shown_model`, PV5), and Pause AI's reason and refusals in words. `model list`,
+  `profile draft` and `decision` (a decision call's, ARCH §11.8) are our purposes beside PAGES' six. Plain data that en-core
   builds and en-overlay's space publishes: never a prompt, an unshown answer, a key, a base URL or a server's message.
   `Usage` carries `cost` (-1: not reported) since the record came. A row also holds System › Traces' two times, its
   queue and a line's first page shown, which AI › Requests does not show.
@@ -96,8 +99,9 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
   form and in en-llm's data URLs. Decoding refuses anything but the one canonical spelling.
 - **The store's messages** (`store.hpp`; ARCH §1.3's C8, MEM §8.6): `DbRequest` (a sequence number and one of
   `Open`, `Resolve`, `Close`, `Append`, `AppendPage`, `ConvOpen`, `ConvClose`, `UpsertJob`, `CommitJournal`,
-  `CommitLived`, `PutFacts`, `Forget`, `Checkpoint` and the queries `Bundle`, `JobInput`, `LivedInput`,
-  `EventsForFold`) and `DbResult` (the same number and one of `Done`, `Opened`, `Resolved`, `JobSaved`, `Failed`,
+  `CommitLived`, `PutFacts`, `Forget`, `PutFirstFrame`, `PutReached`, `PutPicture`, `PutDecision` (a decision call's
+  one row, ARCH §11.8: keys, pick and who decided, never a text), `Checkpoint` and the queries `Bundle`, `JobInput`,
+  `LivedInput`, `EventsForFold`, `PageQuery`) and `DbResult` (the same number and one of `Done`, `Opened`, `Resolved`, `JobSaved`, `Failed`,
   `Tripped` and the queries' rows), with the rows they carry: `StoredEvent` with its frozen `AudienceRow`s, `FactRow`,
   `ConversationRow`, `JournalVersion`, `LivedVersion`, `MemoryJob` and `PlaythroughKey` (the fingerprint and the
   name's hash, never the name); `Opened` with its `Rollback` (Clean, Trimmed or Choice) and, for the choice's panel

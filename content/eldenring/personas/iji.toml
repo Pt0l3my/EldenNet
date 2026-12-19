@@ -14,7 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P9-the-next-eight-field-by-field read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage
 # against this track ahead of it, P22-the-first-stage-and-the-first-meeting the first stage against the first meeting,
 # and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
-review = "P25-batches-sixteen-and-seventeen"
+review = "P32-the-sweep-of-places"
 display_name_fallback = "the smith"  # first known only as a smith (ER04 §7), as Corhyn (WHY§945): his name waits for S6's check (O196)
 tags = { race = "troll", faction = "carian" }  # O193
 register = "formal"
@@ -130,7 +130,7 @@ beckon = ["Tarnished, a moment, if you will.", "A word, Tarnished, before you go
 id = "in_service"
 when = "flag('iji.in_service')"     # no lead yet (id 0; tracks.md §17): the Tarnished serves his lady
 road = "This Tarnished has entered your lady's service, and you no longer hide from them that you are her war counsellor, one of her three."
-where = "at the anvil by the road to Caria Manor"
+where = "at the anvil by the road to Caria Manor, or as a sending in your lady's tower"
 mood = "courteous, open"
 journey_title = "The counsellor"
 journey = "Once the Tarnished had entered his lady's service, the troll smith at his anvil named himself her war counsellor."

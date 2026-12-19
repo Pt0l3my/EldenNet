@@ -415,12 +415,14 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // P16, the fifth (the Manor's three) on P17, the sixth (the lake's cook and the rot country's two) on P23, and the
   // seventh (the smith, the reader and the jars' child) and the eighth (the royal house's smith and the hunter) on
   // P25, and the ninth (the witch and the guide) and the tenth (the voice in the hunter's body) on P26: none waits.
+  // The sweep of places (tracks.md §32) changed four of them, read again on P32.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
                           "thops", "rya", "diallos", "bernahl", "boggart", "gowry", "millicent", "hewg", "enia",
                           "jar_bairn", "iji", "yura", "melina", "ranni", "shabriri"}) {
     const NpcKnowledge& n = file(npc);
     const std::string_view v(npc);
+    const bool swept = v == "d" || v == "nepheli_loux" || v == "corhyn" || v == "rya";
     const bool first = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
     const bool dead = v == "rogier" || v == "d" || v == "fia";
     const bool hold = v == "roderika" || v == "nepheli_loux" || v == "gideon_ofnir" || v == "corhyn";
@@ -430,7 +432,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool manor = v == "rya" || v == "diallos" || v == "bernahl";
     const bool rot = v == "boggart" || v == "gowry" || v == "millicent";
     const bool sixteen = v == "hewg" || v == "enia" || v == "jar_bairn" || v == "iji" || v == "yura";
-    CHECK_MESSAGE(n.review == (first     ? "P11-the-first-stage-tracks"
+    CHECK_MESSAGE(n.review == (swept     ? "P32-the-sweep-of-places"
+                               : first   ? "P11-the-first-stage-tracks"
                                : dead    ? "P12-the-road-of-the-dead"
                                : hold    ? "P13-the-holds-four"
                                : castle  ? "P15-the-castle-and-the-headland"

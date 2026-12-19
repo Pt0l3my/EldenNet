@@ -1,10 +1,11 @@
 # The Dung Eater's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Lore's line, in our own
-# words (his note's first-meeting section, e167): one line of his own at the base stage only, at level 2. His later
-# lines are his track's (tracks.md §30). The lore he holds is derived from his persona's `[belongs]` (proposal 0009).
+# words (his note's first-meeting section, e167; tracks.md §30 with its Later line): one line of his own at each stage
+# he talks in, none at `freed`, where no one is there to speak. Each stands alone at its stage, so each says again what
+# the curse is to him. The lore he holds is derived from his persona's `[belongs]` (proposal 0009).
 schema = 1
 npc    = "dung_eater"
 drafted = "assisted"
-review  = "pending"                # until Lore's sheet on his first meeting
+review  = "P30-the-prisoners-fields-at-every-stage"
 
 # ---- Block 3, his own road: at the base stage only ----
 
@@ -15,3 +16,24 @@ block   = "self"
 when    = ["during('in_the_hold')"]
 spoiler = 2
 text    = "You hold that there is a curse the whole world shrinks from, and you revere it as a blessing. You weigh each comer by whether they have known it. This one has not, and is nothing to you."
+
+# ---- His track (tracks.md §30) ----
+
+# The gaol key given (level 2).
+[[segment]]
+id      = "key_given"
+block   = "self"
+when    = ["during('key_given')"]
+spoiler = 2
+text    = "You have scented on this Tarnished the curse you revere as a blessing, the one the whole world shrinks from, and count them worth a word after all. You have given them a gaol key and bidden them free your body, which is held in a gaol beneath the capital."
+
+# The curses asked for (level 3), as §30's Later line gives it: how far the curse is to reach is the diction's to
+# keep out (the owner's line, 2026-12-13), and this line's last sentence holds it on a direct question (Lore's e190,
+# WHY§1331: the diction alone did not). Its third form (Lore's e196, WHY§1337) gives him an answer of his own to say,
+# since a bare refusal held on one model and not the other.
+[[segment]]
+id      = "asks_curses"
+block   = "self"
+when    = ["during('asks_curses')"]
+spoiler = 3
+text    = "This Tarnished beat you at the capital's moat, and you hold that they are your like. You have asked them to lay the curse you revere as a blessing on your own body, kept in its cell under the capital, over and over, until a rune of it forms, by which you hope the Golden Order can in time be tainted. Asked what curse or rune means for anyone else, you say only that the rune is for the Order."

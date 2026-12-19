@@ -32,6 +32,7 @@ constexpr std::array<std::string_view, 3> kReach = {"everywhere", "region", "lin
 constexpr std::array<std::string_view, 2> kNear = {"fact", "rumour"};
 constexpr std::array<std::string_view, 3> kCertaintyNames = {"fact", "rumour", "belief"};
 constexpr std::array<std::string_view, 6> kPathNames = {"own", "kept", "tie", "sky", "near", "word"};
+constexpr std::string_view kHere = "here";  // a stage's `at` for the ground of the meeting (NPC §3.1; K194)
 
 // ---- The files' schemas (MEM §6.1, §12.2; NPC §9.5) ----
 
@@ -1073,23 +1074,25 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     info.id = p.id;
     const nlohmann::json& rec = p.record;
     const auto rs = rec.find("stages");
-    std::string at, hears = "all", road;
+    std::string at, named, hears = "all", road;
     if (rs != rec.end() && rs->is_array()) {
       for (std::size_t i = 0; i < rs->size(); ++i) {
         const nlohmann::json& st = (*rs)[i];
         KnowledgePersona::StageInfo si;
         si.id = json_string(st, "id");
         if (st.contains("at")) at = json_string(st, "at");
+        if (st.contains("at") && at != kHere) named = at;
         if (st.contains("hears")) hears = json_string(st, "hears");
         if (st.contains("road")) road = json_string(st, "road");
         si.at = at;
+        si.named = named;
         si.hears = hears;
         si.road = road;
         si.heard = json_string(st, "heard");
         si.shows = i < p.stages.size() && p.stages[i].shows;
         const std::size_t ln = i < p.stages.size() ? p.stages[i].line : 0;
         const std::string sat = "stages[" + std::to_string(i) + "]";
-        if (!k.regions_.empty() && st.contains("at") && !b.region_index(at)) {
+        if (!k.regions_.empty() && st.contains("at") && at != kHere && !b.region_index(at)) {
           errors.add(p.file, ln, sat + ".at: names no region of regions.toml");
         }
         if (st.contains("awaits")) {
@@ -1849,6 +1852,20 @@ Tri Knowledge::eval(std::string_view expr, const FlagState& fs, const WorldView&
   return e.run(slot);
 }
 
+namespace {
+
+// A stage's ground, the regions its `at` stands for (NPC §3.1): a region of regions.toml; "here", the ground of the
+// meeting, which is the Tarnished's region, or while that is unknown the persona's home, or for one with no home the
+// last region an earlier stage gives (K194); or none.
+std::vector<std::string> ground_of(const KnowledgePersona& p, const KnowledgePersona::StageInfo& s, const FlagState& fs) {
+  if (s.at != kHere) return s.at.empty() ? std::vector<std::string>{} : std::vector<std::string>{s.at};
+  if (fs.region) return {*fs.region};
+  if (!p.home.empty()) return p.home;
+  return s.named.empty() ? std::vector<std::string>{} : std::vector<std::string>{s.named};
+}
+
+}  // namespace
+
 std::optional<std::size_t> Knowledge::step_of(std::string_view track, std::string_view step) const {
   for (const Track& t : tracks_) {
     if (t.id != track) continue;
@@ -1929,8 +1946,10 @@ std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagSta
   }
 
   const std::string& H = s.hears;
+  const std::vector<std::string> ground = ground_of(p, s, fs);
   std::set<std::string> hearing(p.home.begin(), p.home.end());
-  if (!s.at.empty()) hearing.insert(s.at);
+  hearing.insert(ground.begin(), ground.end());
+  const bool sky = std::any_of(ground.begin(), ground.end(), region_sky);
   for (const Item& it : items) {
     std::vector<std::pair<Certainty, Path>> paths;
     bool own = false;
@@ -1968,7 +1987,7 @@ std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagSta
     if (it.world != nullptr) {
       const WorldStage& w = *it.world;
       if (w.reach == Reach::Everywhere) {
-        if ((H == "all" || H == "sky") && region_sky(s.at)) {
+        if ((H == "all" || H == "sky") && sky) {
           paths.emplace_back(Certainty::Fact, Path::Sky);
         } else if (H == "all" && w.spoiler <= 1) {
           paths.emplace_back(Certainty::Rumour, Path::Word);  // no sky over it: word of the road
@@ -2706,11 +2725,13 @@ std::optional<Cue> Knowledge::cue(std::size_t persona, const FlagState& fs, cons
   if (news.temperament == "eager" && news.pt_now - *news.seen_pt <= 6 * 3600000) {  // 3. local talk
     const std::size_t stage = view.personas.size() > persona ? view.personas[persona] : 0;
     const KnowledgePersona& p = personas_[persona];
-    const std::string at = stage < p.stages.size() ? p.stages[stage].at : std::string();
+    const std::vector<std::string> ground = stage < p.stages.size() ? ground_of(p, p.stages[stage], fs) : std::vector<std::string>{};
     for (const KnownLine* l : k) {
       if (!is_new(l) || l->known.path != Path::Near) continue;
       const WorldStage* w = stage_of_item(stages_, l->known.item);
-      const bool here = w != nullptr && std::find(w->regions.begin(), w->regions.end(), at) != w->regions.end();
+      const bool here = w != nullptr && std::any_of(w->regions.begin(), w->regions.end(), [&](const std::string& r) {
+        return std::find(ground.begin(), ground.end(), r) != ground.end();
+      });
       return Cue{l->known.item, here ? CueWhy::LocalHere : CueWhy::LocalHome};
     }
   }

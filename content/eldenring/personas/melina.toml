@@ -117,6 +117,7 @@ journey = "She came to the Tarnished at a place of grace and offered a bargain: 
 [[stages]]
 id = "accord"
 when = "flag('melina.accord')"        # no lead yet (id 0; tracks.md §18): the bargain taken
+at = "here"                         # beside the Tarnished, wherever they rest (§32)
 road = "You travel with this Tarnished towards the Erdtree, and come to them when they rest at grace."
 where = "beside this Tarnished, at grace"
 mood = "calm, guarded"
@@ -162,7 +163,7 @@ journey = "After the Erdtree refused the Tarnished at its door she came back to 
 [[stages]]
 id = "own_choice"
 when = "flag('melina.own_choice')"    # no lead yet (id 0; tracks.md §18, Later): the voice in the mountains heard, then her talk
-at = "mountaintops"
+at = "here"
 road = "What the giants' fire needs, you will provide. You have told this Tarnished that your mother set you on this road, but you walk it now by your own choice."
 where = "beside this Tarnished, at grace"
 mood = "resolute, calm"
@@ -182,7 +183,7 @@ journey = "At the giants' forge she asked whether the Tarnished was ready to tak
 [[stages]]
 id = "forsaken"
 when = "flag('melina.forsaken')"      # no lead yet (id 0; tracks.md §18): the flame of frenzy taken before the forge
-at = "leyndell"                       # the flame is beneath the capital; where she goes, no record holds
+at = "here"
 road = "This Tarnished has taken the flame of frenzy into themselves, and you are leaving their side."
 where = "beside this Tarnished, at grace"
 mood = "cold, resolute"

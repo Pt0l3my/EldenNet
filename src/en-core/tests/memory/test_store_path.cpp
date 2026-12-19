@@ -452,6 +452,63 @@ TEST_CASE("store path: other writes are coalesced and go out within 250 ms; spee
   CHECK(std::holds_alternative<db::Bundle>(out[2].op));  // MEM §4.1: the persona's bundle, for the first turn
 }
 
+TEST_CASE("store path: a decision call's row goes for the open journey: its wire format for the model, rules for the rules") {
+  // ARCH §11.8; db::PutDecision. Nothing is sent before the file is open.
+  StorePath p;
+  proto::DecisionPick pick;
+  pick.key = "B";
+  pick.by = proto::DecidedBy::Model;
+  pick.probabilities = {{"A", 0.1}, {"B", 0.9}};
+  pick.latency = std::chrono::milliseconds(640);
+  pick.prompt_hash = "00ff00ff00ff00ff";
+  pick.task = "player_addressee";
+  pick.option_keys = {"A", "B"};
+  CHECK_FALSE(p.decision(pick, 610000));
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  std::vector<proto::DbRequest> out;
+  p.pump(0, out);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::Opened{}});
+  out.clear();
+  p.pump(0, out);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+  REQUIRE(p.mode() == StorePath::Mode::Open);
+  out.clear();
+  CHECK(p.decision(pick, 610000));
+  proto::DecisionPick rules = pick;
+  rules.by = proto::DecidedBy::Rules;
+  rules.key = "A";
+  rules.probabilities.clear();
+  CHECK(p.decision(rules, 611000));
+  proto::DecisionPick typed = pick;  // ARCH §11.8: System One's typed question answered it
+  typed.via = proto::DecisionVia::SystemOne;
+  CHECK(p.decision(typed, 612000));
+  proto::DecisionPick typed_ruled = rules;  // the rules' pick says rules, whatever went first
+  typed_ruled.via = proto::DecisionVia::SystemOne;
+  CHECK(p.decision(typed_ruled, 613000));
+  p.pump(250, out);
+  REQUIRE(out.size() == 4);
+  const auto& model = std::get<db::PutDecision>(out[0].op);
+  CHECK(model.journey == 1);
+  CHECK(model.pt == 610000);
+  CHECK(model.task == "player_addressee");
+  CHECK_FALSE(model.subject.has_value());
+  CHECK(model.options == std::vector<std::string>{"A", "B"});
+  CHECK(model.chosen == "B");
+  REQUIRE(model.confidence.has_value());
+  CHECK(*model.confidence == doctest::Approx(0.9));
+  CHECK(model.backend == "chat");
+  CHECK(model.latency_ms == 640);
+  CHECK(model.prompt_hash == "00ff00ff00ff00ff");
+  const auto& ruled = std::get<db::PutDecision>(out[1].op);
+  CHECK(ruled.backend == "rules");
+  CHECK(ruled.chosen == "A");
+  CHECK_FALSE(ruled.confidence.has_value());
+  CHECK(std::get<db::PutDecision>(out[2].op).backend == "system_one");
+  CHECK(std::get<db::PutDecision>(out[3].op).backend == "rules");
+  CHECK_FALSE(out[0].speech());
+}
+
 TEST_CASE("store path: a reply's NpcSaid carries its turn's keys (O202; MEM §2.3), and none when the turn had none") {
   StorePath p;
   p.attach(kAccount);

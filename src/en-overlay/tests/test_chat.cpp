@@ -2182,3 +2182,123 @@ TEST_CASE("chat: with open_page the keys and the pad walk on to the sheet's link
     CHECK(s.g.holding);
   }
 }
+
+TEST_CASE("chat: the pick's name fades in over 120 ms, a step ahead, once its dots showed; one known sooner at once") {
+  // NPC §5.1; proposal 0012 §3.5: at the pick, the name takes the dots' place, fading in over 120 ms.
+  using Who = proto::HistoryLine::Who;
+  const auto picking = [] {
+    proto::HistoryLine l{Who::Tarnished, "", "Good evening."};
+    l.picking = true;
+    return l;
+  };
+  const auto picked = [](std::string listener) {
+    proto::HistoryLine l{Who::Tarnished, "", "Good evening."};
+    l.to = Who::Npc;
+    l.listener = std::move(listener);
+    return l;
+  };
+  const auto opened = [](Session& s) {
+    s.g.press("talk");
+    (void)s.poll();
+    proto::UiModel m = open_box();
+    m.chat.history = {{Who::Npc, "Lantern-Keeper", "Hm.", false}};
+    REQUIRE(s.show(m).empty());
+    REQUIRE(s.g.holding);
+    return m;
+  };
+  SUBCASE("picked after the dots: the partner") {
+    Session s;
+    proto::UiModel m = opened(s);
+    const Surfaces& sf = *s.o->surfaces();
+    m.chat.history.push_back(picking());
+    (void)s.show(m);
+    s.now += 400;
+    (void)s.show(m);
+    CHECK(sf.history().dots == 1);
+    CHECK(sf.history().fade_line == SIZE_MAX);
+    m.chat.history.back() = picked("Lantern-Keeper");
+    s.now += 100;
+    (void)s.show(m);
+    // A step ahead (T6's pace): the first list after the pick is drawn until the next, 100 ms on.
+    CHECK(sf.history().fade_line == 1);
+    CHECK(sf.history().fade == doctest::Approx(100.0f / 120.0f));
+    s.now += 10;
+    (void)s.show(m);
+    CHECK(sf.history().fade == doctest::Approx(110.0f / 120.0f));
+    s.now += 10;
+    (void)s.show(m);
+    CHECK(sf.history().fade_line == SIZE_MAX);  // whole
+    CHECK(sf.history().fade == doctest::Approx(1.0f));
+    s.now += 100;
+    (void)s.show(m);
+    CHECK(sf.history().fade_line == SIZE_MAX);  // and only once
+  }
+  SUBCASE("picked within 150 ms: the name at once") {
+    Session s;
+    proto::UiModel m = opened(s);
+    const Surfaces& sf = *s.o->surfaces();
+    m.chat.history.push_back(picking());
+    (void)s.show(m);
+    s.now += 100;
+    m.chat.history.back() = picked("Lantern-Keeper");
+    (void)s.show(m);
+    CHECK(sf.history().fade_line == SIZE_MAX);
+  }
+  SUBCASE("another picked: the box moves, and the line comes back in its new conversation, then fades in") {
+    Session s;
+    proto::UiModel m = opened(s);
+    const Surfaces& sf = *s.o->surfaces();
+    m.chat.history.push_back(picking());
+    (void)s.show(m);
+    s.now += 500;
+    (void)s.show(m);
+    m.chat.history.pop_back();  // the first conversation ended; the next not open yet
+    s.now += 100;
+    (void)s.show(m);
+    CHECK(sf.history().fade_line == SIZE_MAX);
+    s.now += 900;
+    m.chat.conv = 2;
+    m.chat.partner = "Moss-Weaver";
+    m.chat.history.push_back(picked("Moss-Weaver"));
+    (void)s.show(m);
+    CHECK(sf.history().fade_line == 1);
+    CHECK(sf.history().fade == doctest::Approx(100.0f / 120.0f));
+  }
+  SUBCASE("the same words said before: the older line never fades while the box moves") {
+    Session s;
+    proto::UiModel m = opened(s);
+    const Surfaces& sf = *s.o->surfaces();
+    m.chat.history.push_back(picked("Lantern-Keeper"));  // said before, word for word
+    m.chat.history.push_back({Who::Npc, "Lantern-Keeper", "Evening.", false});
+    (void)s.show(m);
+    m.chat.history.push_back(picking());
+    (void)s.show(m);
+    s.now += 500;
+    (void)s.show(m);
+    m.chat.history.pop_back();
+    s.now += 100;
+    (void)s.show(m);
+    CHECK(sf.history().fade_line == SIZE_MAX);
+    s.now += 400;
+    m.chat.history.push_back(picked("Moss-Weaver"));
+    (void)s.show(m);
+    CHECK(sf.history().fade_line == 3);
+  }
+  SUBCASE("no one picked: \"You\" alone, nothing fades") {
+    Session s;
+    proto::UiModel m = opened(s);
+    const Surfaces& sf = *s.o->surfaces();
+    m.chat.history.push_back(picking());
+    (void)s.show(m);
+    s.now += 500;
+    (void)s.show(m);
+    m.chat.history.back().picking = false;
+    s.now += 100;
+    (void)s.show(m);
+    CHECK(sf.history().fade_line == SIZE_MAX);
+    m.chat.history.back() = picked("Lantern-Keeper");  // the same words, later: not the pick's
+    s.now += 100;
+    (void)s.show(m);
+    CHECK(sf.history().fade_line == SIZE_MAX);
+  }
+}

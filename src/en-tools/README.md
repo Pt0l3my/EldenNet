@@ -383,6 +383,19 @@ and `home`) until the content has its index of characters.
   its favour, so a reviewer sees the most familiarity can add at each state.
   Exit codes: 0 it agrees or was written, 1 it differs, 2 usage or an input that cannot be read.
 
+**explain --inside** lists, for the review, every tie from inside of a `[belongs]` (Lore's e175): each unit it opens,
+under the character, the tie's key and its criteria as written, with the text written for one who is of the thing
+that the character is given in the outside account's place, or "given as it stands" where the unit has none; a part
+another tie gives is listed only under that tie, and one the tie holds back that no path gives is "held back, never
+given" (Lore's e185); then a line of counts. A tie from
+inside both holds its units back on every other path and gives that text, so each is read as a sentence said to that
+character; two once told a character it was what it was not. `--npc ID` keeps it to those NPCs. Unlike the lint, it
+prints the texts.
+
+```
+eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]
+```
+
 The lint also reports what the build accepted and says so (KN1): a tie to the track of a persona the player has
 turned off is inert (a report), and a knowledge file, or an entry's `about`, for an NPC the content's index does not
 hold is left unread (a warning: an index laid over the shipped one does this, and so does a slip in an id).
@@ -586,6 +599,14 @@ it has in the whole set, so a re-run of a few turns reads back as theirs. The ch
 whole still covers every turn, and a turn past the scenario's own is refused at the build. `tests/o208/o208-rerun.toml`
 is the first: the prisoner's eight turns that brought the curse's own imagery in the first run (WHY§1302), again after
 the owner's line in his diction (WHY§1303), 8 items in the jobpack `o208-rerun`.
+
+`tests/o208/o208-stages.toml` probes his later stages before his track ships (tracks.md §30, sheet P30): the first
+meeting's thirteen conversations again, since P30 rewords eight base fields that every stage reads, then seven
+conversations of four at `key_given` and ten at `asks_curses` (Lore's topics), each at a flag state of its own
+(`o208_key`, `o208_curses`) that sets the stage's aliases in the pilot's catalogue. Item ids are arm, persona, code
+and turn, so the three runs have codes of their own (`probe`, `key`, `curses`), and the first meeting's keep
+`o208.toml`'s ids and prompts. 120 items in the jobpack `o208-stages`. A scripted reply never repeats a deflection
+line of the persona word for word, as the eval counts that as the engine's fallback.
 
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 

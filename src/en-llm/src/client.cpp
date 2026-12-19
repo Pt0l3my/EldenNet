@@ -184,6 +184,24 @@ struct Client::Impl {
     in_flight.erase(std::remove(in_flight.begin(), in_flight.end(), ticket), in_flight.end());
   }
 
+  // An attempt's outcome on its pair's health (ARCH §11.2): every attempt that ended by itself, chat or System One.
+  void apply_health(const std::string& p, const std::string& model, ErrorClass error, Millis cooldown) {
+    if (error == ErrorClass::None) {
+      health.record_success(p, model);
+    } else if (counts_in_health(error)) {
+      if (health.record_failure(p, model)) {
+        emit(LogLevel::Warn, "provider " + p + ", model " + model + ": three failures in a row, cooling for " +
+                                 ms_text(kPairCooldown));
+      }
+    } else if (error == ErrorClass::RateLimited) {
+      health.rate_limited(p, cooldown);
+      emit(LogLevel::Warn, "provider " + p + " is rate limited: cooling for " + ms_text(cooldown));
+    } else if (error == ErrorClass::Auth) {
+      health.auth_failed(p);
+      emit(LogLevel::Warn, "provider " + p + " rejected its key: disabled until the configuration changes");
+    }
+  }
+
   mutable std::mutex mutex;  // guards config, slot_in_flight, in_flight
   std::shared_ptr<const Config> config;
   std::shared_ptr<TransportFactory> transport;
@@ -203,7 +221,7 @@ namespace {
 class RequestRun {
  public:
   RequestRun(Client::Impl& client, const ChatRequest& request, StreamSink* sink, StreamSink* observer,
-             std::stop_token stop)
+             std::stop_token stop, const ChatFrom* from = nullptr)
       : c_(client),
         config_(client.snapshot()),
         request_(request),
@@ -215,7 +233,8 @@ class RequestRun {
         priority_(priority_of(slot_name_, request.purpose)),
         preemptible_(is_preemptible(slot_name_)),
         tried_(slot_->models.size(), false),
-        retries_left_(slot_->budget.retries) {
+        retries_left_(slot_->budget.retries),
+        from_(from) {
     max_tokens_ = std::min(request.max_tokens.value_or(slot_->budget.max_tokens), slot_->budget.max_tokens);
     temperature_ = request.temperature.value_or(slot_->budget.temperature);
     backup_allowed_ = slot_name_ == kDialogue && request.purpose == Purpose::Reply;
@@ -311,6 +330,9 @@ class RequestRun {
   bool preemptible_;
   std::vector<bool> tried_;
   int retries_left_;
+  // A System One call's chat retry (ARCH §11.8): the models after the one that took the typed question, once, within
+  // what was left of the slot's total time; null for every other request.
+  const ChatFrom* from_;
   int max_tokens_ = 0;
   double temperature_ = 0.0;
   bool backup_allowed_ = false;
@@ -339,7 +361,12 @@ ChatResult RequestRun::run() {
   holds_slot_ = true;
   transport_ = c_.transport ? c_.transport->open() : nullptr;
   if (!transport_) return early(ErrorClass::NoHealthyProvider, "this build has no HTTP transport");
-  Pick first = pick_model(false);
+  if (from_ != nullptr) {
+    if (from_->total_left.count() <= 0) return early(ErrorClass::TotalTimeout, "no time was left for the chat retry");
+    for (std::size_t i = 0; i <= from_->after_model && i < tried_.size(); ++i) tried_[i] = true;
+    fallback_used_ = true;  // the retry is the call's one fallback
+  }
+  Pick first = pick_model(from_ != nullptr);
   if (!first.index) return early(first.error, first.message);
   std::string why;
   if (const ErrorClass e = start(std::move(first), BodyMode::Full, false, why); e != ErrorClass::None) return early(e, why);
@@ -478,6 +505,10 @@ ErrorClass RequestRun::start(Pick pick, BodyMode mode, bool backup, std::string&
   const bool local = a.provider->kind == ProviderKind::Local;
   a.first_token_budget = local ? slot_->budget.first_token_local : slot_->budget.first_token;
   a.total_budget = slot_->budget.total;
+  if (from_ != nullptr) {
+    a.total_budget = std::min(a.total_budget, from_->total_left);
+    a.first_token_budget = std::min(a.first_token_budget, a.total_budget);
+  }
   a.sent_at = c_.clock->now();
   a.exchange = transport_->start(http);
   tried_[a.model_index] = true;
@@ -497,7 +528,8 @@ ErrorClass RequestRun::start(Pick pick, BodyMode mode, bool backup, std::string&
   if (observer_ != nullptr) {
     const bool pictured = std::any_of(request_.messages.begin(), request_.messages.end(),
                                       [](const Message& m) { return m.has_picture(); });
-    observer_->on_body(a.info, result_.attempts[a.info], pictured ? body_shown(body) : http.body);
+    const std::size_t place = a.info + (from_ != nullptr ? from_->attempts_before : 0);
+    observer_->on_body(place, result_.attempts[a.info], pictured ? body_shown(body) : http.body);
     observer_->on_attempt(result_.attempts[a.info]);
   }
   return ErrorClass::None;
@@ -781,23 +813,7 @@ void RequestRun::fail(Live& a, ErrorClass error, std::string message) {
   if (a.forwarded) done_ = result_from(&a, a.error, a.message);
 }
 
-void RequestRun::apply_health(Live& a) {
-  const std::string& p = a.provider->id;
-  if (a.error == ErrorClass::None) {
-    c_.health.record_success(p, a.model);
-  } else if (counts_in_health(a.error)) {
-    if (c_.health.record_failure(p, a.model)) {
-      c_.emit(LogLevel::Warn, "provider " + p + ", model " + a.model + ": three failures in a row, cooling for " +
-                                  ms_text(kPairCooldown));
-    }
-  } else if (a.error == ErrorClass::RateLimited) {
-    c_.health.rate_limited(p, a.cooldown);
-    c_.emit(LogLevel::Warn, "provider " + p + " is rate limited: cooling for " + ms_text(a.cooldown));
-  } else if (a.error == ErrorClass::Auth) {
-    c_.health.auth_failed(p);
-    c_.emit(LogLevel::Warn, "provider " + p + " rejected its key: disabled until the configuration changes");
-  }
-}
+void RequestRun::apply_health(Live& a) { c_.apply_health(a.provider->id, a.model, a.error, a.cooldown); }
 
 void RequestRun::complete(Live& a) {
   end(a, ErrorClass::None, "");
@@ -857,9 +873,152 @@ ChatResult Client::chat(const ChatRequest& request, StreamSink* sink, std::stop_
   return run_chat(request, sink, sink, std::move(stop));
 }
 
-ChatResult Client::run_chat(const ChatRequest& request, StreamSink* sink, StreamSink* observer, std::stop_token stop) {
-  RequestRun run(*impl_, request, sink, observer, std::move(stop));
+ChatResult Client::run_chat(const ChatRequest& request, StreamSink* sink, StreamSink* observer, std::stop_token stop,
+                            const ChatFrom* from) {
+  RequestRun run(*impl_, request, sink, observer, std::move(stop), from);
   return run.run();
+}
+
+// The typed question to the slot's first usable model, when that model's provider speaks System One (ARCH §11.8): one
+// JSON exchange, bound by the slot's first-token time since nothing streams, counted in health and the requests per
+// hour as a chat attempt is. What it came to goes back to decide(), whose chat retry and rules stand behind it.
+SystemOneTry Client::try_system_one(const DecisionCall& call, StreamSink* observer, std::stop_token stop) {
+  Impl& c = *impl_;
+  SystemOneTry t;
+  const std::shared_ptr<const Config> config = c.snapshot();
+  const SlotConfig& slot = config->slot(call.slot);
+  const ProviderConfig* provider = nullptr;
+  for (std::size_t i = 0; i < slot.models.size() && provider == nullptr; ++i) {  // as pick_model looks
+    const ModelRef& ref = slot.models[i];
+    const ProviderConfig* p = config->provider(ref.provider);
+    if (p == nullptr || !p->keys_resolved() || !c.health.pair_healthy(p->id, ref.model)) continue;
+    provider = p;
+    t.model_index = i;
+    t.model = ref.model;
+  }
+  if (provider == nullptr || provider->api_style != ApiStyle::SystemOne) return t;  // the call goes as chat
+  t.ran = true;
+  t.provider = provider->id;
+  const json body = build_system_one_body(call, t.model);
+  const HttpRequest http = build_system_one_request(*provider, body);
+  t.prompt_hash = hash_system_one(body);
+  const bool local = provider->kind == ProviderKind::Local;
+  const Millis bound = std::min(local ? slot.budget.first_token_local : slot.budget.first_token, slot.budget.total);
+  const TimePoint started = c.clock->now();
+  auto finish = [&](ErrorClass error, std::string message) {
+    t.error = error;
+    t.message = std::move(message);
+    t.latency = since(started, c.clock->now());
+    t.total_left = std::max(Millis(0), slot.budget.total - t.latency);
+    if (error != ErrorClass::None || !t.answer.key) {
+      c.emit(LogLevel::Debug, "slot " + slot.name + ": System One to " + t.provider + " / " + t.model + ": " +
+                                  (error == ErrorClass::None ? std::string("no key read") : std::string(to_string(error))) +
+                                  (t.message.empty() ? "" : " (" + t.message + ")"));
+    }
+    return t;
+  };
+
+  if (!c.gate_open.load()) return finish(ErrorClass::GateClosed, "the offline gate is closed: nothing is sent");
+  if (stop.stop_requested()) return finish(ErrorClass::Cancelled, "cancelled before it was sent");
+  if (!c.acquire_slot(slot.name, slot.budget.concurrency)) {
+    return finish(ErrorClass::Busy, "slot " + slot.name + " already runs " + std::to_string(slot.budget.concurrency) +
+                                        " request(s)");
+  }
+  struct Holds {
+    Impl& c;
+    const std::string& slot;
+    std::shared_ptr<InFlight> ticket;
+    ~Holds() {
+      c.release_provider(ticket);
+      c.release_slot(slot);
+    }
+  } holds{c, slot.name, nullptr};
+  std::unique_ptr<Transport> transport = c.transport ? c.transport->open() : nullptr;
+  if (!transport) return finish(ErrorClass::NoHealthyProvider, "this build has no HTTP transport");
+  holds.ticket = c.acquire_provider(*provider, priority_of(slot.name, Purpose::Decision), is_preemptible(slot.name));
+  if (!holds.ticket) return finish(ErrorClass::Busy, "provider " + provider->id + " is at its concurrency");
+  if (!c.budget.take(false)) {
+    return finish(ErrorClass::BudgetSpent, "the requests per hour are spent (" + std::to_string(c.budget.limit()) + ")");
+  }
+
+  AttemptInfo info;
+  info.provider = t.provider;
+  info.model = t.model;
+  c.emit(LogLevel::Debug, "slot " + slot.name + ": System One request to " + t.provider + " / " + t.model);
+  const TimePoint sent = c.clock->now();
+  info.sent_at = since(started, sent);
+  const int exchange = transport->start(http);
+  if (observer != nullptr) {
+    observer->on_body(0, info, http.body);
+    observer->on_attempt(info);
+  }
+
+  int status = 0;
+  std::vector<HttpHeader> headers;
+  std::string data;
+  bool ended = false;  // the transport's Done or Failed came
+  std::string failed;
+  ErrorClass error = ErrorClass::None;
+  std::string message;
+  std::vector<TransportEvent> events;
+  while (!ended && error == ErrorClass::None) {
+    const TimePoint now = c.clock->now();
+    if (stop.stop_requested()) {
+      error = ErrorClass::Cancelled;
+      message = "cancelled";
+    } else if (!c.gate_open.load()) {
+      error = ErrorClass::GateClosed;
+      message = "the offline gate closed";
+    } else if (holds.ticket->preempted.load()) {
+      error = ErrorClass::Preempted;
+      message = "a higher-priority request took the provider";
+    } else if (now >= sent + bound) {
+      error = ErrorClass::FirstTokenTimeout;
+      message = "no answer within " + ms_text(bound);
+    } else {
+      events.clear();
+      transport->wait(std::min(c.slice, std::chrono::ceil<Millis>(sent + bound - now)), events);
+      for (const TransportEvent& e : events) {
+        if (e.exchange != exchange || ended) continue;
+        if (e.kind == TransportEventKind::Head) {
+          status = e.status;
+          headers = e.headers;
+        } else if (e.kind == TransportEventKind::Data) {
+          if (data.size() + e.data.size() > kMaxResponse) {
+            error = ErrorClass::Server;
+            message = "the answer passed " + cap_text(kMaxResponse);  // ARCH §10.2
+            break;
+          }
+          data.append(e.data);
+        } else {
+          ended = true;
+          if (e.kind == TransportEventKind::Failed) failed = e.error.empty() ? std::string("no reason given") : e.error;
+        }
+      }
+    }
+  }
+  if (!ended) transport->cancel(exchange);
+
+  Millis cooldown{0};
+  if (error == ErrorClass::None) {
+    if (!failed.empty()) {
+      error = ErrorClass::Server;
+      message = "connection failed: " + failed;
+    } else if (status < 200 || status >= 300) {
+      error = status == 0 ? ErrorClass::Server : classify_http_status(status);
+      message = describe_error_body(std::string_view(data).substr(0, kMaxErrorBody), status);
+      if (error == ErrorClass::RateLimited) cooldown = rate_limit_cooldown(headers);
+    } else {
+      t.answer = read_system_one_answer(data, call);
+      if (t.answer.refused) error = ErrorClass::Refused;
+      message = t.answer.problem;
+    }
+  }
+  // Stopped from this side, the pair's health stays as it was; an answer without a key is still an answer.
+  if (error != ErrorClass::Cancelled && error != ErrorClass::GateClosed && error != ErrorClass::Preempted) {
+    c.apply_health(t.provider, t.model, error, cooldown);
+  }
+  return finish(error, std::move(message));
 }
 
 void Client::set_gate_open(bool open) { impl_->gate_open.store(open); }

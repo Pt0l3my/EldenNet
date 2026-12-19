@@ -15,7 +15,8 @@ std::optional<LineKind> line_of(CallPurpose p) noexcept {
     case CallPurpose::Memory:
     case CallPurpose::SelfTest:
     case CallPurpose::ModelList:
-    case CallPurpose::ProfileDraft: break;
+    case CallPurpose::ProfileDraft:
+    case CallPurpose::Decision: break;
   }
   return std::nullopt;
 }

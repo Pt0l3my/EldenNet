@@ -419,6 +419,11 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       s.chat = enum_of<ChatMode>(*v, kChat, ChatMode::Mute);
       s.own_chat = true;
     }
+    if (const auto v = st["at"].value<std::string>()) {
+      s.at = *v;
+    } else if (!p.stages.empty()) {
+      s.at = p.stages.back().at;
+    }
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
     // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
     // Unknown `when`.
@@ -573,6 +578,12 @@ Approach Persona::approach_at(std::size_t active) const noexcept {
 ChatMode Persona::chat_at(std::size_t active) const noexcept {
   if (stages.empty()) return ChatMode::Mute;
   return stages[std::min(active, stages.size() - 1)].chat;
+}
+
+bool Persona::away_at(std::size_t active, std::string_view region) const noexcept {
+  if (region.empty() || stages.empty()) return false;
+  const std::string& at = stages[std::min(active, stages.size() - 1)].at;
+  return !at.empty() && at != "here" && at != region;
 }
 
 std::vector<std::string> Persona::forbid_at(std::size_t active) const {

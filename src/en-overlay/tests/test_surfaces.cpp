@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -1682,4 +1683,132 @@ TEST_CASE("surfaces: the gear's sheet (proposal 0012 §3.6): its place, its step
   HitMap link_hits;
   (void)paint(home, link, link_hits);
   CHECK(link_hits.find(HitKind::SheetLink).has_value());
+}
+
+TEST_CASE("surfaces: the picked listener fades in: its name alone at the fade's alpha, the rest of the row whole") {
+  // NPC §5.1, O218 (g); proposal 0012 §3.5: at the pick, the name takes the dots' place, fading in over 120 ms.
+  using Who = proto::HistoryLine::Who;
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  const GraceUiPanelDesc panel = box_panel(kHd);
+  proto::ChatBox box;
+  box.view = proto::BoxView::Strip;
+  proto::HistoryLine you = said(Who::Tarnished, "", "Good evening.");
+  you.to = Who::Npc;
+  you.listener = "Moss-Weaver";
+  box.history = {said(Who::Tarnished, "", "Earlier."), you};
+  box.history[0].to = Who::Npc;
+  box.history[0].listener = "Moss-Weaver";
+  float scroll = 0;
+  // The names face's quads (u 0.6) by alpha: whole, or the fade's.
+  const auto alphas = [](const Painter& p) {
+    std::map<std::uint32_t, std::size_t> out;
+    for (const GraceUiDrawVert& v : p.vertices()) {
+      if (std::abs(v.u - 0.6f) < 1e-6f) ++out[v.colour >> 24];
+    }
+    for (auto& [a, n] : out) n /= 2;
+    return out;
+  };
+  const std::size_t name = std::string("Moss-Weaver").size(), you_quads = std::string("You").size();
+  for (const float fade : {0.0f, 0.5f, 1.0f}) {
+    CAPTURE(fade);
+    HistoryView view;
+    view.fade_line = 1;
+    view.fade = fade;
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    (void)paint_box(p, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
+    const auto a = alphas(p);
+    const auto faded_a = static_cast<std::uint32_t>(std::lround(fade * 255.0f));
+    if (fade < 1.0f) {
+      CHECK(a.at(255) == 2 * you_quads + name);  // both "You"s and the earlier line's listener
+      CHECK((a.contains(faded_a) ? a.at(faded_a) : 0) == (fade > 0.0f ? name : 0));  // the picked one's; none at 0
+      CHECK(a.size() == (fade > 0.0f ? 2u : 1u));
+    } else {
+      CHECK(a.at(255) == 2 * (you_quads + name));
+    }
+  }
+}
+
+TEST_CASE("surfaces: the picked line's words stand at the name's place while it fades in, never touching it") {
+  // O218 (g), GraceUI's GR60: the name is laid out whole from the first list, so the words move once, from the dots'
+  // place straight to their settled one past the name and its space, and only the name's alpha finishes; the settled
+  // wrap throughout.
+  using Who = proto::HistoryLine::Who;
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  const GraceUiPanelDesc panel = box_panel(kHd);
+  float scroll = 0;
+  // The left edge of the italic words (u 0.35) on the first row, and the rows they take (two edges a row).
+  const auto words = [&](const proto::HistoryLine& line, HistoryView view) {
+    proto::ChatBox box;
+    box.view = proto::BoxView::Strip;
+    box.history = {line};
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    (void)paint_box(p, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
+    std::map<float, float> left;  // a row's top by its leftmost x
+    for (const GraceUiDrawVert& v : p.vertices()) {
+      if (std::abs(v.u - 0.35f) > 1e-6f) continue;
+      const auto [it, fresh] = left.try_emplace(v.y, v.x);
+      if (!fresh) it->second = std::min(it->second, v.x);
+    }
+    REQUIRE_FALSE(left.empty());
+    return std::make_pair(left.begin()->second, left.size());
+  };
+  proto::HistoryLine line = said(Who::Tarnished, "", "Good evening.");
+  line.to = Who::Npc;
+  line.picking = true;
+  HistoryView dots;
+  dots.dots = kPickingDots;
+  const auto [at_dots, dot_rows] = words(line, dots);
+  line.picking = false;
+  line.listener = "Moss-Weaver";
+  const auto [settled, rows] = words(line, HistoryView{});
+  REQUIRE(settled > at_dots + 10.0f);  // the name is wider than the four dots
+  for (const float fade : {0.0f, 0.5f, 1.0f}) {
+    CAPTURE(fade);
+    HistoryView view;
+    view.fade_line = 0;
+    view.fade = fade;
+    const auto [x, n] = words(line, view);
+    CHECK(x == doctest::Approx(settled).epsilon(0.002));
+    CHECK(n == rows);
+  }
+  CHECK(dot_rows == rows);
+}
+
+TEST_CASE("surfaces: a line whose listener is being picked: \"You ›\" and its dots, filled once, four at most") {
+  // NPC §5.1, O218 (g); proposal 0012 §3.5: none before 150 ms, then one and one more every 300 ms, held at four.
+  CHECK(picking_dots(0) == 0);
+  CHECK(picking_dots(149) == 0);
+  CHECK(picking_dots(150) == 1);
+  CHECK(picking_dots(449) == 1);
+  CHECK(picking_dots(450) == 2);
+  CHECK(picking_dots(750) == 3);
+  CHECK(picking_dots(1050) == 4);
+  CHECK(picking_dots(60000) == kPickingDots);
+  using Who = proto::HistoryLine::Who;
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  const GraceUiPanelDesc panel = box_panel(kHd);
+  proto::ChatBox box;
+  box.view = proto::BoxView::Strip;
+  proto::HistoryLine you = said(Who::Tarnished, "", "Good evening.");
+  you.to = Who::Npc;
+  you.picking = true;
+  box.history = {you};
+  float scroll = 0;
+  for (const std::uint8_t dots : {std::uint8_t{0}, std::uint8_t{2}, std::uint8_t{4}}) {
+    CAPTURE(int{dots});
+    HistoryView view;
+    view.dots = dots;
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    (void)paint_box(p, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
+    // "You", then the arrow from the start, then the dots shown so far in the listener's place; the words as ever.
+    CHECK(quads_of(p, 0.6f) == std::string("You").size() + dots);
+    CHECK(quads_of(p, 0.83f) == 1);
+    CHECK(quads_of(p, 0.35f) == std::string("Goodevening.").size());
+  }
 }

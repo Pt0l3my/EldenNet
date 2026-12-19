@@ -3,6 +3,7 @@
 // deriver's paths (proposal 0009 §2.3), over a content folder and the fixture flag states.
 //
 //   eldennet-engine explain --knowledge <content folder> --npc ID [--unit lore.<...>[#part]] [layers]
+//   eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]
 //   eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
 //   eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]...
 //                                           [--per-npc] [layers]
@@ -13,6 +14,12 @@
 // object; `prompt = true` on the first for the event that prompted the line). Invented talk, in our own words.
 //
 // --npc ID: the golden covers these NPCs only (every NPC with a knowledge file when none is given).
+//
+// --inside: every tie from inside of a [belongs], each unit it opens beside the text written for one who is of the
+// thing that the character is then given in the outside account's place, or "given as it stands" where the unit has
+// no such text (Lore's e175.2: each is read as a sentence said to that character). A part another tie gives (its own
+// tie) is listed only under that tie, and one the tie holds back but no path gives is "held back, never given"
+// (Lore's e185). With --npc, those NPCs only. Unlike the lint, it prints the texts.
 //
 // Layers, for test content (each may be given more than once, read in order):
 //   --overrides DIR     a folder laid over the content as the player's overrides are (a test catalogue, the fixtures)
@@ -72,6 +79,7 @@ struct Args {
   std::vector<std::string> npcs;
   std::string unit;      // explain: a library reference
   bool explain = false;
+  bool inside = false;   // explain --inside: every tie from inside, beside the text it gives
   bool release = false;
   bool update = false;
   bool per_npc = false;  // golden update: write one file per character and an index (the form is kept afterwards)
@@ -215,6 +223,8 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
       a.npcs.emplace_back(argv[++i]);
     } else if (s == "--unit" && more && explain && a.unit.empty()) {
       a.unit = argv[++i];
+    } else if (s == "--inside" && explain) {
+      a.inside = true;
     } else if (s == "--release" && !golden) {
       a.release = true;
     } else if (s == "--per-npc" && golden) {
@@ -225,7 +235,10 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
       return std::nullopt;
     }
   }
-  if (explain) return !a.content.empty() && a.npcs.size() == 1 && a.states.empty() ? std::optional(a) : std::nullopt;
+  if (explain) {
+    const bool ok = a.inside ? a.unit.empty() : a.npcs.size() == 1;
+    return ok && !a.content.empty() && a.states.empty() ? std::optional(a) : std::nullopt;
+  }
   if (a.content.empty() || a.states.empty() || (golden && a.golden.empty())) return std::nullopt;
   if (a.pick != !a.cases.empty() || (a.pick && (!a.npcs.empty() || a.per_npc))) return std::nullopt;
   return a;
@@ -406,17 +419,75 @@ int run_lint_knowledge(int argc, char** argv) {
 }
 
 // eldennet-engine explain: why a character holds a line of the library, or why not (proposal 0009 §2.3).
+// explain --inside (Lore's e175.1, e175.2): a tie from inside holds its units back on every other path and gives the
+// character the text written for one who is of the thing, so each such text is listed under the character it is said
+// to, with the tie's key and its criteria as written.
+int explain_inside(const Args& args, const World& world) {
+  const core::KnowledgeFiles& files = world.knowledge.knowledge_files();
+  std::size_t ties = 0, texts = 0, as_stands = 0, held = 0, elsewhere = 0;
+  for (const core::NpcKnowledge& n : files.npcs) {
+    if (!n.belongs.given) continue;
+    if (!args.npcs.empty() && std::find(args.npcs.begin(), args.npcs.end(), n.npc) == args.npcs.end()) continue;
+    for (const core::Belonging& m : n.belongs.ties) {
+      const core::LoreEntry* e = m.inside ? files.entry(m.to) : nullptr;
+      if (e == nullptr) continue;
+      const auto ei = static_cast<std::size_t>(e - files.entries.data());
+      ++ties;
+      std::string when;
+      for (const std::string& c : m.when.source) when += (when.empty() ? "" : " | ") + c;
+      for (std::size_t pi = 0; pi < e->parts.size(); ++pi) {
+        const core::KnPart& p = e->parts[pi];
+        if (!m.part.empty() && p.id != m.part) continue;
+        // The reader's own paths say which tie gives the part: a path opened by this tie (its key; an always-open path
+        // where the tie has no criteria), by another, or none (a part with an audience of its own is given only by a
+        // tie to that part, so a tie to the whole holds it back and gives it nothing).
+        const auto of_part = [&](const core::DerivedPath& d) { return d.entry == ei && d.lore_part == pi; };
+        const bool mine = std::any_of(n.paths.begin(), n.paths.end(), [&](const core::DerivedPath& d) {
+          return of_part(d) && (m.when.given ? d.gate == m.at : d.gate.empty());
+        });
+        const std::string head = n.npc + "  " + e->id + "#" + p.id + "  " + m.at + ", when " + (when.empty() ? "true" : when);
+        if (!mine) {
+          if (std::any_of(n.paths.begin(), n.paths.end(), of_part)) {
+            ++elsewhere;  // listed under the tie that gives it
+          } else {
+            ++held;
+            std::printf("%s: held back, never given\n", head.c_str());
+          }
+          continue;
+        }
+        bool any = false;
+        for (const core::KnVersion& v : p.versions) {
+          if (v.inside.empty()) continue;
+          any = true;
+          ++texts;
+          std::printf("%s:\n    %s\n", head.c_str(), v.inside.c_str());
+        }
+        if (!any) {
+          ++as_stands;
+          std::printf("%s: given as it stands\n", head.c_str());
+        }
+      }
+    }
+  }
+  std::printf("explain: %zu ties from inside, %zu texts given from inside, %zu units given as they stand, %zu held back and "
+              "never given, %zu listed under another tie\n",
+              ties, texts, as_stands, held, elsewhere);
+  return 0;
+}
+
 int run_explain(int argc, char** argv) {
   const auto args = parse(argc, argv, false, true);
   if (!args) {
     std::fputs("usage: eldennet-engine explain --knowledge <content folder> --npc ID [--unit lore.<...>[#part]]\n"
-               "                               [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n",
+               "                               [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n"
+               "       eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]\n",
                stderr);
     return 2;
   }
   int code = 0;
   const auto world = build(*args, code);
   if (!world) return code;
+  if (args->inside) return explain_inside(*args, *world);
   const core::KnowledgeFiles& files = world->knowledge.knowledge_files();
   const core::NpcKnowledge* n = files.npc(args->npcs[0]);
   if (n == nullptr) {
@@ -487,7 +558,7 @@ int run_explain(int argc, char** argv) {
           return m.inside && m.to == e.id && (m.part.empty() || m.part == e.parts[pi].id);
         });
         const std::string why = e.about == n->npc      ? std::string("the entry tells of this character")
-                                : inside != be.ties.end() ? "held back by " + inside->at + ", an involvement from inside that has not opened it"
+                                : inside != be.ties.end() ? "held back by " + inside->at + ", an involvement from inside, and never given"
                                                           : "it meets none of the audience: " + joined(audience);
         std::printf("-       %s  not held: %s%s\n", name(ei, pi).c_str(), why.c_str(),
                     e.category == "places" && audience.empty() ? " (nor is the region its ground, been, heard or a neighbour)" : "");

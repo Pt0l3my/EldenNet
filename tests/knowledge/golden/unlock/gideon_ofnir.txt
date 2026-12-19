@@ -352,6 +352,13 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -495,6 +502,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -729,6 +745,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -942,6 +967,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -1123,6 +1157,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -1309,6 +1352,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -1572,6 +1624,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -1772,6 +1833,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -2017,6 +2087,13 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief

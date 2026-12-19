@@ -899,6 +899,26 @@ spoiler = 1
 note = "The hunter of the dead shown the root of death."
 
 [[flag]]
+alias = "d.way_marked"
+id = 0                                 # no lead (tracks.md §32)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §32"]
+verified = false
+spoiler = 1
+note = "The hunter of the dead's offer taken, the way marked."
+
+[[flag]]
+alias = "d.comrade"
+id = 0                                 # no lead (tracks.md §32)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §32"]
+verified = false
+spoiler = 1
+note = "The hunter of the dead counting the Tarnished a fellow hunter."
+
+[[flag]]
 alias = "fia.clue"
 id = 0                                 # no lead (tracks.md §10)
 kind = "state"
@@ -1083,6 +1103,36 @@ spoiler = 3
 note = "The cleric with the scholar in the snow."
 
 [[flag]]
+alias = "corhyn.draught_offered"
+id = 0                                 # no lead (tracks.md §32)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §32"]
+verified = false
+spoiler = 3
+note = "The cleric offered a draught to forget, on the bridge in the snow."
+
+[[flag]]
+alias = "corhyn.in_ash"
+id = 0                                 # no lead (tracks.md §32)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §32"]
+verified = false
+spoiler = 3
+note = "The cleric in the capital's ashes."
+
+[[flag]]
+alias = "corhyn.lost"
+id = 0                                 # no lead (tracks.md §32)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §32"]
+verified = false
+spoiler = 3
+note = "The cleric left on the bridge in the snow, answering no one."
+
+[[flag]]
 alias = "gostoc.key_taken"
 id = 0                                 # no lead (tracks.md §12)
 kind = "state"
@@ -1091,6 +1141,16 @@ src = ["tracks.md §12"]
 verified = false
 spoiler = 1
 note = "The gatekeeper once the key is taken from his dark room."
+
+[[flag]]
+alias = "gostoc.caught"
+id = 0                                 # no lead (tracks.md §32)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §32"]
+verified = false
+spoiler = 1
+note = "The gatekeeper come upon inside the castle, following the Tarnished."
 
 [[flag]]
 alias = "gostoc.in_court"
@@ -1360,7 +1420,17 @@ ng = "unknown"
 src = ["tracks.md §14"]
 verified = false
 spoiler = 2
-note = "The girl from the lake woken after the draught."
+note = "The girl from the lake given the draught, asleep."
+
+[[flag]]
+alias = "rya.woken"
+id = 0                                 # no lead (tracks.md §32)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §32"]
+verified = false
+spoiler = 2
+note = "The girl from the lake woken in the emptied house."
 
 [[flag]]
 alias = "diallos.at_body"
@@ -2221,3 +2291,103 @@ src = ["tracks.md §22, §29"]
 verified = false
 spoiler = 3
 note = "The manor's lady offering an audience with her lord, the three hunts done."
+
+[[flag]]
+alias = "tanith.daughter_seen"
+id = 0                                 # no lead (tracks.md §31)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §31"]
+verified = false
+spoiler = 2
+note = "The manor's lady asking gentleness for her daughter, the daughter's true shape seen."
+
+[[flag]]
+alias = "tanith.daughter_troubles"
+id = 0                                 # no lead (tracks.md §31)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §31"]
+verified = false
+spoiler = 2
+note = "The manor's lady saying some truths are kinder left alone, the daughter told what lies behind the wall."
+
+[[flag]]
+alias = "tanith.draught_given"
+id = 0                                 # no lead (tracks.md §31)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §31"]
+verified = false
+spoiler = 2
+note = "The manor's lady handing over a draught for her daughter."
+
+[[flag]]
+alias = "tanith.daughter_forgot"
+id = 0                                 # no lead (tracks.md §31)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §31"]
+verified = false
+spoiler = 2
+note = "The draught given to the manor's daughter."
+
+[[flag]]
+alias = "tanith.daughter_dead"
+id = 0                                 # no lead (tracks.md §31)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §31"]
+verified = false
+spoiler = 2
+note = "The manor's lady told her daughter is dead."
+
+[[flag]]
+alias = "prisoner.key_given"
+id = 0                                 # no lead (tracks.md §30)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §30"]
+verified = false
+spoiler = 2
+note = "The Hold's prisoner has scented the curse on the Tarnished and given them the gaol key."
+
+[[flag]]
+alias = "prisoner.freed"
+id = 0                                 # no lead (tracks.md §30)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §30", "P30 §2"]
+verified = false
+spoiler = 2
+note = "The prisoner's body let out of its gaol; he is gone from the Hold until the moat."
+
+[[flag]]
+alias = "prisoner.asks_curses"
+id = 0                                 # no lead (tracks.md §30)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §30"]
+verified = false
+spoiler = 3
+note = "Beaten at the moat, the prisoner has asked the Tarnished to curse his body."
+
+[[flag]]
+alias = "prisoner.finished"
+id = 0                                 # no lead (tracks.md §30)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §30"]
+verified = false
+spoiler = 3
+note = "The prisoner's body has given up the rune. Held with the bodies (§20)."
+
+[[flag]]
+alias = "prisoner.potion"
+id = 0                                 # no lead (tracks.md §30)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §30"]
+verified = false
+spoiler = 3
+note = "The prisoner's body given the potion meant for another. Held with the bodies (§20)."

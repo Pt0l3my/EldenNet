@@ -17,7 +17,7 @@ TEST_CASE("a line is a reply, an own-initiative line or a call-out reply; nothin
   CHECK(line_of(CallPurpose::OwnInitiative) == LineKind::OwnInitiative);
   CHECK(line_of(CallPurpose::CallOut) == LineKind::CallOut);
   for (const CallPurpose p : {CallPurpose::PreparedBatch, CallPurpose::Memory, CallPurpose::SelfTest,
-                              CallPurpose::ModelList, CallPurpose::ProfileDraft}) {
+                              CallPurpose::ModelList, CallPurpose::ProfileDraft, CallPurpose::Decision}) {
     CHECK_FALSE(line_of(p).has_value());
   }
 }

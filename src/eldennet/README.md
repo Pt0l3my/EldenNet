@@ -212,7 +212,8 @@ After each wake, once T1 has published the connection:
   out (a link, a folder nested too deep, past 256 files, or unreadable) by their paths relative to the folder (64
   named at most, the rest counted), which en-overlay's space publishes. Each step's
   requests go to en-llm's handle (made at the first that needs one), its cancels cancel them, and the handle's events
-  for the conversation's ids go back to the core; its health (the dialogue slot usable) is the core's NetHealth. After
+  for the conversation's ids go back to the core; its health (the dialogue slot usable, and the `decisions` slot's model, its own or the one it
+  borrows, with its first-token bound) is the core's NetHealth. After
   the step, `poll`'s events of the surfaces (the talk key, Tab, the box's typing) go to the core in the same wake and
   the newest UiModel is drawn (en-overlay's chat.hpp); what that raises (PageShown, Close) goes to the core at once.
   The log holds the conversation by kinds and numbers alone: `chat what=open_key|opened|submit|page_shown|close|skip`

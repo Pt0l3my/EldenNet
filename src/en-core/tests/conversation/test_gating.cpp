@@ -117,7 +117,77 @@ TEST_CASE("conversable: the stage's chat and state") {
   CHECK(conversable(p, safe(), 0) == NotConversable::Stage);
 }
 
+TEST_CASE("conversable: O219, a stage that stands in another region than the Tarnished's") {
+  // Wren's base stands at limgrave; "away" stands at caelid; "drift" names no at and inherits it; "met" is at "here".
+  const std::string record = std::string(kWrenRecord) +
+                             "[[stages]]\nid = \"away\"\nwhen = \"runes_held >= 1\"\nat = \"caelid\"\n"
+                             "[[stages]]\nid = \"drift\"\nwhen = \"runes_held >= 2\"\n"
+                             "[[stages]]\nid = \"met\"\nwhen = \"runes_held >= 3\"\nat = \"here\"\n"
+                             "[[stages]]\nid = \"sulk\"\nwhen = \"runes_held >= 4\"\nat = \"caelid\"\nchat = \"refuse\"\n";
+  auto pack = load_content(rig_content(record));
+  REQUIRE(pack.has_value());
+  const Persona& wren = *pack->persona("wren");
+  REQUIRE(wren.stages.size() == 5);
+  CHECK(wren.stages[2].at == "caelid");  // inherited
+  proto::Chr c = character(kWren, 4100, 2.0f);
+  PartnerFacts p;
+  p.persona = &wren;
+  p.chr = &c;
+  auto in = [](const char* region) {
+    Surroundings w = safe();
+    w.region = region;
+    return w;
+  };
+  // The base at limgrave: talks in limgrave and while the region is unknown, not in caelid.
+  p.stage = 0;
+  CHECK_FALSE(conversable(p, in("limgrave"), 0).has_value());
+  CHECK_FALSE(conversable(p, in(""), 0).has_value());
+  CHECK(conversable(p, in("caelid"), 0) == NotConversable::Away);
+  // The stage at caelid, and the one that inherits it.
+  for (const std::size_t s : {std::size_t{1}, std::size_t{2}}) {
+    p.stage = s;
+    CHECK_FALSE(conversable(p, in("caelid"), 0).has_value());
+    CHECK(conversable(p, in("limgrave"), 0) == NotConversable::Away);
+    CHECK_FALSE(conversable(p, in(""), 0).has_value());
+  }
+  // "here" stands wherever the Tarnished is.
+  p.stage = 3;
+  CHECK_FALSE(conversable(p, in("caelid"), 0).has_value());
+  CHECK_FALSE(conversable(p, in("limgrave"), 0).has_value());
+  // A refusing stage refuses as the stage first.
+  p.stage = 4;
+  CHECK(conversable(p, in("limgrave"), 0) == NotConversable::Stage);
+  CHECK(to_string(NotConversable::Away) == std::string_view("away"));
+  // An empty `at` is never away (the loader asks the first stage for one, so only code can make it).
+  Persona bare = wren;
+  for (PersonaStage& st : bare.stages) st.at.clear();
+  CHECK_FALSE(bare.away_at(0, "caelid"));
+  CHECK_FALSE(bare.away_at(2, "limgrave"));
+}
+
 TEST_CASE("the refusals at the talk key give their toasts, or none") {
+  SUBCASE("O219: a stage in another region gives the hint line") {
+    Rig r;
+    r.flags = FlagState{};
+    r.flags->region = "caelid";
+    r.remove(kKeeper);
+    r.add(character(kWren, 4100, 2.0f));
+    r.wait(3250);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);
+    CHECK(r.toasted("They have nothing to say to you."));
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("O219: the same stage in its own region opens") {
+    Rig r;
+    r.flags = FlagState{};
+    r.flags->region = "limgrave";
+    r.remove(kKeeper);
+    r.add(character(kWren, 4100, 2.0f));
+    r.wait(3250);
+    r.open();
+    CHECK(r.conv.state() != proto::ConvState::Closed);
+  }
   SUBCASE("a refusing stage") {
     Rig r(std::string(kWrenRecord) + "[[stages]]\nid = \"sulk\"\nwhen = \"runes_held >= 1\"\nchat = \"refuse\"\n");
     r.facts.runes_held = 5;
@@ -199,6 +269,116 @@ TEST_CASE("the fail-closed observer: the HUD at Default, 3 s free of native talk
     r.open();
     CHECK(r.conv.state() == proto::ConvState::Open);
   }
+}
+
+TEST_CASE("the observer and the game's talk record and offer: free 3 s after the offer returns, or 5 s after the talk") {
+  SUBCASE("the talk record naming a speaker is native talk, as Augur's world reads it") {
+    Rig r;
+    r.wait(3250);
+    r.snap.ui.talk_speaker = kKeeper;
+    r.wait(250);
+    r.snap.ui.talk_speaker.reset();
+    r.wait(2750);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);
+    r.wait(500);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+  const auto offer = [](Rig& r, bool on) {
+    r.snap.ui.offer_shown = on;
+    if (on) {
+      r.snap.ui.offer_kind = 3u;
+      r.snap.ui.offer_at_hand = kKeeper;
+    } else {
+      r.snap.ui.offer_kind.reset();
+      r.snap.ui.offer_at_hand.reset();
+    }
+  };
+  SUBCASE("where the offer is read, the 3 s start when it comes back, not at the record's rest") {
+    Rig r;
+    offer(r, true);
+    r.wait(3500);
+    r.snap.ui.talk_speaker = kKeeper;  // the talk: the offer goes
+    offer(r, false);
+    r.wait(1000);
+    r.snap.ui.talk_speaker.reset();  // the record rests; the NPC's menu, the offer still gone
+    r.wait(1750);
+    offer(r, true);  // the player may act again
+    r.wait(2750);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);  // 4.5 s after the rest, 2.75 s after the return
+    r.wait(500);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+  SUBCASE("an offer that stayed up through the talk is no return: the talk counts as over 5 s after it") {
+    Rig r;
+    offer(r, true);
+    r.wait(3500);
+    r.snap.ui.talk_speaker = kKeeper;
+    r.wait(1000);
+    r.snap.ui.talk_speaker.reset();
+    r.wait(7750);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);
+    r.wait(500);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+  SUBCASE("an offer that never comes back (no one at hand): over 5 s after the talk, then the 3 s") {
+    Rig r;
+    offer(r, true);
+    r.wait(3500);
+    r.snap.ui.talk_speaker = kKeeper;
+    offer(r, false);
+    r.snap.ui.offer_shown = false;  // still read, nothing on screen
+    r.wait(1000);
+    r.snap.ui.talk_speaker.reset();
+    r.wait(7750);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);
+    r.wait(500);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+  SUBCASE("where the offer is not read, the record's rest starts the 3 s as before") {
+    Rig r;
+    r.wait(3500);
+    r.snap.ui.talk_speaker = kKeeper;
+    r.wait(1000);
+    r.snap.ui.talk_speaker.reset();
+    r.wait(3250);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+}
+
+TEST_CASE("the target order: the game's offer after the lock-on and before the cone, while it is on screen") {
+  Rig r;
+  r.keeper(4.0f, 40.0f);                       // outside the cone, within 5 m
+  r.add(character(kWren, 4100, 7.0f, 10.0f));  // in the cone
+  r.wait(3500);
+  REQUIRE(r.last.ui.hint.has_value());
+  CHECK(r.last.ui.hint->target == kWren);
+  r.snap.ui.offer_kind = 3u;
+  r.snap.ui.offer_shown = true;
+  r.snap.ui.offer_at_hand = kKeeper;  // the game's prompt is at the keeper
+  r.wait(750);
+  CHECK(r.last.ui.hint->target == kKeeper);
+  r.snap.ui.offer_shown = false;  // read, and off screen: the rule stands aside
+  r.wait(750);
+  CHECK(r.last.ui.hint->target == kWren);
+  r.snap.ui.offer_shown.reset();  // its showing not read: the character at hand still counts
+  r.wait(750);
+  CHECK(r.last.ui.hint->target == kKeeper);
+  r.snap.player->locked_on = kWren;  // rule 3 before it
+  r.wait(750);
+  CHECK(r.last.ui.hint->target == kWren);
+  r.snap.player->locked_on.reset();
+  r.snap.ui.offer_at_hand = kWolf;  // a character no persona resolves to: no pick of its own
+  r.wait(750);
+  CHECK(r.last.ui.hint->target == kWren);
 }
 
 TEST_CASE("the target order: the lock-on, then the cone, then the nearest; a new best leads 500 ms in the hint") {

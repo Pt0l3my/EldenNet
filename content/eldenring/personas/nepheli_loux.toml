@@ -13,7 +13,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P3-castle-and-headland read the first meeting, and P13-the-holds-four the stage track (S14.1.c).
 # P18-the-every-stage-fields read the fields read at every stage against the track, and set their values (WHY§982).
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
-review = "P19-the-lines-shown-directly"
+review = "P32-the-sweep-of-places"
 display_name_fallback = "Nepheli Loux"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -124,15 +124,14 @@ beckon = ["Tarnished. A word.", "Tarnished.", "A moment, Tarnished."]
 [[stages]]
 id = "restored"
 when = "flag('nepheli.restored')"   # no lead yet (id 0; tracks.md §11)
-at = "stormveil"                    # gone from the Hold at once, found nowhere until the castle; a stage must name a
-                                    # region, so the one her road leads to (P13 a; K98)
-road = "You have left the Hold to make your own way, your courage come back to you."
-where = "on your own road, away from the Hold"
-mood = "resolute, quietly proud"
+at = "roundtable"                   # given them in the lower hall, the one place she is met (§32)
+road = "This Tarnished gave you the ashes of a king of the storm's hawks, which brought your first hawk back to mind. You thanked them for it."
+where = "in the lower hall of the Roundtable Hold"
+mood = "quiet, moved"
 journey_title = "The king's ashes"
-journey = "Given the ashes of a king of the storm's hawks, she found her courage again and left the Hold to make her own way."
+journey = "Given the ashes of a king of the storm's hawks, she said they brought her first hawk back to mind, and thanked the Tarnished."
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
-greet  = ["You. Tarnished.", "Keep your blade ready.", "So you made it this far."]
+greet  = ["Tarnished.", "My thanks, again.", "Stay a while, if you like."]
 beckon = ["You. A word.", "Over here.", "Tarnished. Listen."]
 
 [[stages]]

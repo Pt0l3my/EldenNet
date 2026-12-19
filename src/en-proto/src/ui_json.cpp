@@ -235,7 +235,7 @@ void read(const json& j, const At& at, PageView& out) {
 void read(const json& j, const At& at, HistoryLine& out) {
   out = HistoryLine{};
   Fields(j, at)("who", out.who)("speaker", out.speaker)("text", out.text)("waiting", out.waiting)("to", out.to)(
-      "listener", out.listener)("time", out.time)("earlier", out.earlier)
+      "listener", out.listener)("time", out.time)("earlier", out.earlier)("picking", out.picking)
       .done();
 }
 
@@ -404,7 +404,8 @@ json write(const HistoryLine& v) {
           {"to", v.to ? json(to_string(*v.to)) : json(nullptr)},
           {"listener", v.listener},
           {"time", v.time ? json(*v.time) : json(nullptr)},
-          {"earlier", v.earlier}};
+          {"earlier", v.earlier},
+          {"picking", v.picking}};
 }
 
 json write(const ChatBox& v) {

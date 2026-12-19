@@ -1,0 +1,46 @@
+#pragma once
+
+// The player's addressee (NPC §9.2; O97, O164): the decision call that picks whom a line the Tarnished sends with no
+// one named is for, when two or more profiled NPCs who hear it may answer it. Code gathers and labels the options and
+// puts the labels in place of the names; the model picks one; the header's target is the rule and the fallback.
+
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "en/core/content.hpp"
+#include "en/proto/llm.hpp"
+
+namespace en::core {
+
+inline constexpr std::string_view kAddresseeTask = "player_addressee";
+inline constexpr std::string_view kAddresseeTemplate = "prompts/decisions/20_addressee.j2";
+inline constexpr std::string_view kAddresseeQuestion = "Whom is the Tarnished speaking to?";
+inline constexpr std::size_t kAddresseeMaxOptions = 12;  // the header's target and the 11 nearest others
+
+// `text` with every name of `names` (each a name and the label that stands for it) replaced by its label: a whole word
+// or words, case and accents aside, the longest name first where two could match at one place (NPC §9.2).
+[[nodiscard]] std::string labelled(std::string_view text, std::span<const std::pair<std::string, std::string>> names);
+
+struct AddresseeOption {
+  std::string key;      // its neutral label: A, B, …
+  std::string name;     // as the header shows it; never sent, only replaced by the key in the quoted lines
+  std::string summary;  // its persona's `public.summary` at its stage
+};
+
+struct AddresseeInput {
+  std::string line;                    // the Tarnished's line, as sent
+  std::vector<AddresseeOption> options;  // 2 to 12, in the order of their labels
+  std::string target;                  // the header's target's key: the rule
+  std::optional<std::string> last;     // the last line shown to the Tarnished in this conversation, the target's
+};
+
+// The call: task "player_addressee", the line and the last line with names put to labels, each option's summary, the
+// target's key as the rule; its messages from the pack's template where `files` holds it (else the decision client's
+// built-in layout). A template that fails to render leaves the built-in layout too.
+[[nodiscard]] proto::DecisionCall addressee_call(const AddresseeInput& in, std::span<const ContentFile> files);
+
+}  // namespace en::core

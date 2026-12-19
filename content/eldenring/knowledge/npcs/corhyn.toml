@@ -5,7 +5,7 @@
 schema = 1
 npc    = "corhyn"
 drafted = "assisted"
-review  = "P13-the-holds-four"
+review  = "P32-the-sweep-of-places"
 
 # ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
 
@@ -53,3 +53,11 @@ when    = ["during('snow')"]
 spoiler = 3
 lexicon = ["Goldmask", "Mountaintops", "Giants", "Golden", "Order"]
 text    = "You have followed Goldmask to a bridge on the Mountaintops of the Giants. You fear he has come to doubt the Golden Order itself, and you cannot understand why he makes for the giants' forbidden peak."
+
+# The draught offered on the bridge (level 3; §32): he laughed it off, and the Tarnished kept it.
+[[segment]]
+id      = "draught_offered"
+block   = "self"
+when    = ["during('snow') && flag('corhyn.draught_offered')"]
+spoiler = 3
+text    = "This Tarnished has offered you a draught that makes one forget. You laughed, and said you only wished it were so easy."

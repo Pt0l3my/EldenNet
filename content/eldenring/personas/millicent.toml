@@ -15,7 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P9-the-next-eight-field-by-field read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage
 # against this track ahead of it, P22-the-first-stage-and-the-first-meeting the first stage against the first meeting,
 # and P23-the-fifteenth-batch the stage track (S14.1.c).
-review = "P23-the-fifteenth-batch"
+review = "P32-the-sweep-of-places"
 display_name_fallback = "Millicent"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -213,7 +213,7 @@ id = "after_sisters"
 when = "flag('millicent.sisters_beaten')"  # no lead yet (id 0; tracks.md §15): the Tarnished fought for her
 at = "haligtree"
 road = "Your four sisters came to kill you; this Tarnished stood with you. You mean to take out the needle and end as yourself, not as something the rot has changed."
-where = "in a prayer room in the city about the Haligtree's trunk"
+where = "sitting by a pool of rot in the city about the Haligtree's trunk"
 mood = "calm, resolved"
 journey_title = "The sisters"
 journey = "After the Tarnished stood with her against her four sisters, she said she would take the needle out herself, and end as herself."

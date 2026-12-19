@@ -27,12 +27,17 @@ namespace en::llm {
 enum class Flavor { OpenAI, Ollama, LlamaCpp, LmStudio, KoboldCpp };
 enum class ProviderKind { Cloud, Local };
 enum class JsonMode { None, JsonObject, JsonSchema };
+// How a provider takes a decision call (ARCH §11.1, §11.8; O96): over chat completions, or as System One's typed
+// question (POST base_url + "/systemone", which TypeSafe and OpenRouter serve). Decision calls alone read it: every
+// other request goes over chat completions whatever the style.
+enum class ApiStyle { Chat, SystemOne };
 // How a provider takes en-prompt's cache marks (NPC §7.1): explicit breakpoints (OpenRouter's cache_control on
 // content parts), llama.cpp's cache_prompt flag, or nothing but the order (providers that cache prefixes themselves).
 enum class CacheMarks { None, Breakpoints, CachePrompt };
 
 const char* to_string(Flavor f);
 const char* to_string(ProviderKind k);
+const char* to_string(ApiStyle s);  // "chat", "system_one"
 
 struct ProviderConfig {
   std::string id;
@@ -46,6 +51,7 @@ struct ProviderConfig {
   nlohmann::json extra_body = nlohmann::json::object();  // merged into every body; holds the reasoning switch
   int max_concurrency = 2;         // cloud 2, local 1 (impl)
   JsonMode json_mode = JsonMode::None;
+  ApiStyle api_style = ApiStyle::Chat;  // providers.toml's `api_style`: "chat" or "system_one"
   std::optional<std::string> quant_floor;  // where the provider filters upstreams by quantisation (OpenRouter)
   CacheMarks cache_marks = CacheMarks::None;
   bool logprobs = false;           // whether the provider returns logprobs (decision calls ask for the top 5)

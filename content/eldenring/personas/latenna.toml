@@ -11,7 +11,7 @@
 id = "latenna"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
+review = "P32-the-sweep-of-places"  # P27 read the first meeting; P28 the tracks; P32 the sweep of places
 display_name_fallback = "Latenna"
 tags = { race = "albinauric" }      # O193: no faction
 register = "colloquial"
@@ -70,6 +70,12 @@ to     = "lore.peoples.albinaurics.made_folk"
 when   = ["true"]
 inside = true
 
+[[belongs.tie]]                     # her people's haven, from inside, when its own line opens (the part's own criteria; sheet I2)
+to      = "lore.peoples.albinaurics.made_folk#haven"
+when    = ["runes >= 2 && reached('altus')"]
+inside  = true
+spoiler = 2
+
 [[stages]]
 id = "in_the_shack"
 when = "true"
@@ -91,6 +97,7 @@ journey = "An archer of the albinaurics, she sat before a shack by the lake besi
 [[stages]]
 id = "trusting"
 when = "flag('latenna.trusting')"            # no lead yet (id 0; tracks.md §29): she has joined, shown half of the token
+at = "here"                         # called up wherever the Tarnished calls her (§32)
 road = "You travel with this Tarnished as a spirit, called up where they call you, towards the far northern land you set out from, where you must return."
 where = "called up as a spirit beside this Tarnished"
 mood = "grateful, quiet"
@@ -102,9 +109,9 @@ greet  = ["I am here.", "You called.", "Onward, then."]
 [[stages]]
 id = "on_the_mountaintops"
 when = "flag('latenna.on_the_mountaintops')" # no lead yet (id 0; tracks.md §29): her voice on the Mountaintops
-at = "mountaintops"
+at = "here"
 journey_on = "event"                # her voice, not a talk: the step stands at its change
-where = "called up as a spirit on the Mountaintops of the Giants"
+where = "called up as a spirit beside this Tarnished"
 mood = "hopeful, intent"
 journey_title = "The other half"
 journey = "On the Mountaintops of the Giants her voice told the Tarnished that the castle holding the other half lay close by, to the north."
@@ -112,10 +119,10 @@ journey = "On the Mountaintops of the Giants her voice told the Tarnished that t
 [[stages]]
 id = "in_the_snowfield"
 when = "flag('latenna.in_the_snowfield')"    # no lead yet (id 0; tracks.md §29): her voice on reaching the snowfield
-at = "snowfield"
+at = "here"
 journey_on = "event"                # her voice, as on the Mountaintops
 road = "You have come back with this Tarnished, as a spirit, to the land you set out from. Your errand lies ahead."
-where = "called up as a spirit in the hidden snowfield"
+where = "called up as a spirit beside this Tarnished"
 mood = "moved, quiet"
 journey_title = "The land she left"
 journey = "On reaching the hidden snowfield her voice said that this was the land she and her wolf had set out from."
@@ -123,7 +130,7 @@ journey = "On reaching the hidden snowfield her voice said that this was the lan
 [[stages]]
 id = "errand_done"
 when = "flag('latenna.errand_done')"         # no lead yet (id 0; tracks.md §29): what she carried passed on in the hidden snowfield
-at = "snowfield"
+at = "here"
 road = "Your errand is done. You stay with this Tarnished as a spirit, called up where they call you."
 where = "called up as a spirit beside this Tarnished"
 mood = "content, at peace"

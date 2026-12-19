@@ -4319,18 +4319,21 @@ CROWD_POINTER = ("1540:hit:foot:0,1580:hit:foot:2,1600:hit:foot:3,1940:hit:offer
 CROWD_REPORTS = "1440,1530,1880,2380,2780,2920,3000"
 
 
-def install_crowd(paths):
+def install_crowd(paths, decided=()):
     """GraceUI's folder; the fake model server with three scripted replies; providers.toml as the talk cases'; the
-    crowd's overrides; the hits file's path."""
+    crowd's overrides; the hits file's path. With `decided` (the fake server's answers to decision calls), the
+    `decisions` slot names the provider's model (DESIGN §11.2 would lend it bark_live's, the same, without)."""
     install_graceui(paths)
     server = fake_models.FakeModels("fk-invented-" + os.urandom(12).hex(), [], open_prefix="/own/",
-                                    open_models=["invented-lantern-a"], scripted=CROWD_REPLIES)
+                                    open_models=["invented-lantern-a"], scripted=CROWD_REPLIES, decided=decided)
     TALK_RUNS[paths["case"]] = server
     cfg = os.path.join(paths["appdata"], "EldenNet", "config")
     with open(os.path.join(cfg, "providers.toml"), "w") as f:
         f.write('schema = 1\npreset = "custom"\n\n[[provider]]\nid = "lantern-box"\nflavor = "openai"\n'
                 'kind = "local"\nbase_url = "http://127.0.0.1:%d/own/v1"\n\n'
                 '[slots.dialogue]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n' % server.port)
+        if decided:
+            f.write('\n[slots.decisions]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n')
     here = os.path.dirname(os.path.abspath(__file__))
     shutil.copytree(os.path.join(here, "..", "scenarios", "crowd", "overrides"),
                     os.path.join(paths["appdata"], "EldenNet", "overrides"))
@@ -4389,6 +4392,78 @@ case("launcher-eldennet-graceui-chatbox-crowd", LGAME + ["--dll", "{eldennetdll}
      what="The chat box among four characters through GraceUI's test build: the names in hearing at its foot, `@` "
           "listing them, a name clicked and a line sent to it answered by that character with the box moved to it, "
           "the wheel scrolling the history back; no chat text in the log")
+# The player's addressee (S13.2.h; NPC §9.2, O97) among the crowd, through GraceUI's test build, with the `decisions`
+# slot on the fake server: B opens the box on the nearest (4 m); a line with no `@` name, which the one at 7 m may also
+# answer (the 10 m one is past the talk key's 8 m, the fourth out of hearing), waits for the decision, which the server
+# answers after 2 s with the 7 m one's label: the box shows the line as its picking row with the listener's dots
+# meanwhile, then retargets with the line to the pick, who answers it; Esc. The call offers two labels, A for the
+# partner, and never a name; nothing of either line in the log.
+PICK_KEYS = "1500:b,1620:return,2300:escape"
+PICK_TYPED = "1560:Good evening"
+PICK_DECIDED = [(2.0, "B")]
+PICK_REPORTS = "1440,1530,1660,1720,1900,2340"
+
+
+def install_pick(paths):
+    install_crowd(paths, decided=PICK_DECIDED)
+
+
+def check_chatbox_pick(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
+    prompts = server.prompts_seen() if server is not None else []
+    calls = server.decisions_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    print("model: %s; prompts: %s" % (counts, [[b for b in (TALK_PROMPT_BIT,) + CROWD_BITS if b in p]
+                                               for p in prompts]))
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    failures += any_line(r, "ELDENNET", "net", dialogue=1, decisions=1, decisions_ms=3000)
+    submits = [e.get("to") for e in r.events("ELDENNET", "chat") if e.get("what") == "submit"]
+    need(submits == ["pick"], "the lines sent: %s" % submits, failures)
+    need(counts.get("decided") == 1, "the decision calls answered: %s" % counts, failures)
+    # The call offers A and B alone and names no one; the reply's prompt is the one at 7 m's, never the partner's.
+    call = calls[0] if len(calls) == 1 else ""
+    need("Answer with one label: A, B." in call and TALK_PROMPT_BIT not in call and
+         not any(b in call for b in CROWD_BITS), "the decision's prompt: %s" % call[-200:], failures)
+    said = [[b for b in (TALK_PROMPT_BIT,) + CROWD_BITS if b in p] for p in prompts[:1]]
+    need(len(said) == 1 and len(said[0]) == 1 and said[0][0] in CROWD_BITS, "who answered: %s" % said, failures)
+    # One box throughout: its first conversation ends with `retarget`, the line uncommitted in it, and the second,
+    # the pick's, commits the line first; Esc closes the box.
+    closes = [e.get("reason") for e in r.events("ELDENNET", "chat") if e.get("what") == "close"]
+    opened = [e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
+    need(closes == ["escape"] and len(opened) == 1, "the box's closes %s and openings %d" % (closes, len(opened)),
+         failures)
+    failures += any_line(r, "ELDENNET", "commit", kind="ended", conv=1, reason="retarget", player_lines=0)
+    failures += any_line(r, "ELDENNET", "commit", kind="player_said", conv=2, chars=len(PICK_TYPED.split(":", 1)[1]))
+    started = [e.get("conv") for e in r.events("ELDENNET", "commit") if e.get("kind") == "started"]
+    need(started == ["1", "2"], "the conversations started: %s" % started, failures)
+    # ARCH §11.8: the call's one row in the playthrough file, the model's pick, by labels alone (never a name or text).
+    files = store_files(r, PREFIX_ACCOUNT)
+    need(len(files) == 1, "playthrough files: %s" % files, failures)
+    if len(files) == 1:
+        rows = store_query(files[0], "SELECT journey, task, subject, options, chosen, backend, latency_ms >= 2000, "
+                                     "length(prompt_hash) FROM decisions")
+        need(rows == [(1, "player_addressee", None, '["A","B"]', "B", "chat", 1, 16)], "the decisions rows: %s" % rows,
+             failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for words in ("Good evening", "Evening. "):
+        need(words.split()[-1] not in text.split(), "the log holds chat text: %s" % words, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-pick", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--one-block", "--press-keys", PICK_KEYS, "--type-at", PICK_TYPED,
+          "--grace-report", PICK_REPORTS, frames=2380),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_pick), check=check_chatbox_pick,
+     what="The player's addressee among the crowd through GraceUI's test build: a line two may answer waits for the "
+          "decision with the listener's dots, the server picks the farther one, and the box retargets with the line "
+          "to it; labels, never names, in the call, and its one row in the playthrough's decisions table; no chat "
+          "text in the log")
 # The box's foot and its scrolling (proposal 0012 §3.3, §3.4), through GraceUI's test build, among the crowd closer in
 # (--near-ring: the four bound at 2, 4, 6 and 12 m, a generic one at 10 m) in a narrow box at the large text size:
 # the partner and "+N more" at the foot, the others behind it; three lines and their replies, then PgUp scrolls back

@@ -15,7 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P9-the-next-eight-field-by-field read the first meeting, and P17-the-manors-people the stage track and the fields
 # read at every stage (S14.1.c).
 # P17-the-manors-people, then P19-the-lines-shown-directly (every line shown directly).
-review = "P19-the-lines-shown-directly"
+review = "P32-the-sweep-of-places"
 display_name_fallback = "Rya"
 tags = {}                           # O193: no race tag until S1's rows show her first form; no faction, for good
 register = "formal"
@@ -28,7 +28,8 @@ deflections = [
   "Forgive me, I cannot talk about that.",
 ]
 subjects = ["kindness, and how to repay it",
-            "the dangers a lone traveller meets"]
+            "the dangers a lone traveller meets",
+            "the brave, and what makes them so"]
 stirs = ["an offer of help",
          "a kind word"]
 
@@ -150,10 +151,19 @@ journey_title = "The altar"
 journey = "Given what lay on the temple's altar, she learnt from it how she was born, could not bear it, and asked the Tarnished to end her life."
 
 [[stages]]
-id = "forgotten"
-when = "flag('rya.forgotten')"       # no lead yet (id 0; tracks.md §14): she wakes after the draught
-road = "You drank what this Tarnished gave you, and slept. You have woken in the drawing room of an emptied house, your mind at rest."
-where = "in the drawing room of an emptied house"
-mood = "calm, gentle"
+id = "asleep"
+when = "flag('rya.forgotten')"      # no lead yet (id 0; tracks.md §32): the draught given
+chat = "refuse"
+journey_on = "event"
+road = "You drank what this Tarnished gave you, and you sleep."
 journey_title = "The draught"
-journey = "She woke in the drawing room of the emptied house after the draught the Tarnished gave her, with her mind at rest."
+journey = "She drank the draught the Tarnished gave her, and slept."
+
+[[stages]]
+id = "forgotten"
+when = "flag('rya.woken')"          # no lead yet (id 0; §32): back in her old room, not her first talk there
+road = "You drank what this Tarnished gave you, and slept. You have woken in your old room in an emptied house, your mind at rest, and wait for your mistress."
+where = "in your old room at the Volcano Manor, the house emptied"
+mood = "calm, gentle"
+journey_title = "The waking"
+journey = "She woke in the emptied house after the draught, her mind at rest, and said she would wait for her mistress."

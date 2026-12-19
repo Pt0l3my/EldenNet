@@ -7,8 +7,11 @@
 //   else the nearest within 5 m (8 m sheltered), among the characters the identity resolves to personas; the hint
 //   changes target only after the new best has led for 500 ms. The box opens when the target is conversable (§5.3),
 //   the context is safe (§5.4: L3 or above, a world, no danger) and the native-talk observer, which fails closed until
-//   S3 (DESIGN §8.7, §5.8), lets it: the HUD at Default, 3 s free of the pop-up and the talk camera, and 3 s since the
-//   persona came within reach. A refusal gives its toast, or nothing (§5.1).
+//   S3 (DESIGN §8.7, §5.8), lets it: the HUD at Default, 3 s free of native talk (the pop-up, the talk camera, or the
+//   game's talk record naming a speaker), and 3 s since the persona came within reach. Where the build reads the
+//   game's offer to talk, those 3 s start only once the offer has come back after the talk, or 5 s after the talk if
+//   it has not (WHY§1340). Before the cone, the character the game's own offer is with is the target (WHY§1350). A
+//   refusal gives its toast, or nothing (§5.1).
 // - **A line** (§6.1, §6.3): Submit commits PlayerSaid and sends one request, built by the prompt (prompt.hpp) and
 //   read back through the sanitizer, the lint and the pager (speech.hpp). Only one request is in flight. In Awaiting
 //   or Held, nothing of the reply shown yet, a line waits in the one queued slot (a later one replaces it) and goes
@@ -82,6 +85,7 @@ struct ConversationTimes {
   static constexpr Mono kQuietBarksMs = 3000;
   static constexpr Mono kHintLeadMs = 500;
   static constexpr Mono kObserverMs = 3000;        // free of native talk, and since the persona came within reach
+  static constexpr Mono kOfferWaitMs = 5000;       // after native talk, the longest wait for the game's offer to return
   static constexpr Mono kUnresolvedMs = 2000;
   static constexpr Mono kAttackedMs = 30000;
   static constexpr Mono kUnackedTailMs = 500;      // a page up when cut off, not yet acknowledged, waits this long
@@ -93,7 +97,10 @@ struct ConversationTimes {
 };
 
 // Why a persona may not talk now (NPC §5.3), the first check that fails, in this order.
-enum class NotConversable : std::uint8_t { Dead, Asleep, Muted, Stage, Hostile, RecentlyAttacked, NativeTalk, Busy, Unavailable };
+enum class NotConversable : std::uint8_t {
+  Dead, Asleep, Muted, Stage, Hostile, RecentlyAttacked, NativeTalk, Busy, Unavailable,
+  Away,  // O219: its stage stands in another region than the Tarnished's
+};
 // Why the context is not safe (NPC §5.4), the first check that fails, in this order.
 enum class Unsafe : std::uint8_t { NotActive, Player, Boss, Combat, Hostiles, Menu };
 
@@ -113,11 +120,12 @@ struct Surroundings {
   bool caps_combat = true;   // the combat group reads; without it no hostile within 25 m at all
   bool menu = false;         // the HUD not at Default
   bool banner = false;       // a game banner: it stops the box opening, never closes an open one (O108)
-  bool native = false;       // the pop-up's talk id, the talk camera, or the HUD at PopupMenu (the observer, before S3)
+  bool native = false;       // the pop-up's talk id, the talk camera, the HUD at PopupMenu, or the talk record's speaker
   bool hidden = false;       // the HUD hidden, or a banner: the overlay's pages are held
   bool caps_conversation = false;  // session, world, player, flags, ui, place and params all read
   bool degraded = false;     // flags, ui or params tripped
   bool camera = false;       // the camera group reads: the cone rule
+  std::string region;        // the Tarnished's region key as the flag state reads it (O198); empty while unknown
 };
 
 [[nodiscard]] std::optional<Unsafe> safe_context(const Surroundings& w) noexcept;
@@ -191,6 +199,13 @@ struct ConversationWorld {
   // Proposal 0012 §3.2: who hears the Tarnished speak to `partner` now (Augur's in_hearing), as personas of `cast`,
   // the partner first when it hears. Unset, the box's foot names the partner alone.
   std::function<std::vector<std::size_t>(std::size_t partner)> hearing;
+  // NPC §9.2, the player's addressee (O97): the `decisions` slot is set up and usable now (proto::NetHealth), and its
+  // first-token bound, the pick's deadline from dispatch. Unusable: the header's target answers at once, no call.
+  bool decisions = false;
+  Mono decisions_bound_ms = 0;
+  // The pack's prompts/decisions/ (template 20_addressee.j2, ours). Without the template the call takes the decision
+  // client's built-in layout.
+  std::span<const ContentFile> decision_prompts;
 };
 
 struct ConversationInput {
@@ -204,8 +219,9 @@ struct ConversationInput {
 // the reply each is for and its speaker as the Tarnished sees them (the speaker card's name, SP3); and a reply whose
 // answer a check withheld (the lint's deflection: the persona's own line shows in its place, so the model's did not).
 struct CallNote {
-  // RecallLine (O181): the reply's Recall line, which the sanitizer dropped, for the reply's trace alone.
-  enum class What : std::uint8_t { Sent, Withheld, RecallLine };
+  // RecallLine (O181): the reply's Recall line, which the sanitizer dropped, for the reply's trace alone. Decision: a
+  // decision call sent (ARCH §11.8), a row of its own on the Requests page, ended by its pick.
+  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision };
   What what = What::Sent;
   proto::RequestId request = 0;  // Sent and RecallLine: the request
   proto::ConvId conv = 0;
@@ -221,6 +237,9 @@ struct ConversationOutput {
   proto::UiModel ui;                        // what the surfaces show after the step
   std::vector<proto::LlmRequest> requests;  // to submit, in order (C9)
   std::vector<CallNote> calls;              // for the model calls' record, in order
+  // The decision calls that ended on this step, each the pick en-llm made or fell back to (ARCH §11.8): one row each in
+  // the playthrough's `decisions` table. A call cancelled after its pick was taken still ends here.
+  std::vector<proto::DecisionPick> decided;
   std::vector<proto::RequestId> cancels;    // to cancel (a cut-off, a regeneration, an ending)
   std::vector<Commit> commits;              // for the event log, in order, in this step
   std::optional<EndReason> ended;           // the conversation ended on this step
