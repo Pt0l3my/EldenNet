@@ -188,11 +188,17 @@ branch does not have the line until whoever keeps it takes it.
    each flag of the world's and each global flag, the rows of its changes beside the episodes' ends, and the
    neighbours that moved in the same moments (K250's rows that must show nothing are as weighty as the rises);
    the gap counts and the look's cost for Engine. Each evening can be one more run of the same package.
-   When round 35 comes back: read the
-   leads' rows by span against the five holds, compare with the tape's hot roots, and propose which lead tells
-   which family; `talk_free` gives the time from the record's rest to the offer's return. A lesson of the
-   checking: nothing is run in a build folder while a suite uses it (a re-run's prefix set-up failed two cases
-   in flight), and the fake game's selftest has a start-up race (told to Engine).
+   **Round 36 is on hold since the owner's word of 2026-12-19** ("Allow pictures, hold 36"): the owner asked
+   for a round that does not rest on their telling, and allowed pictures of the game's own window, taken by the
+   launcher from outside the game at the round's moments, to leave the PC in the upload to the scratch folder
+   alone. Package 46 is not to be run; package 47 (plan 19 with pictures) replaces it once Engine has ruled
+   (Lodestar's 201 and 202; no O-number yet when this was written). Nothing of it is built before the ruling.
+   **Round 35 came back** (2026-12-19; the record's "The thirty-fifth round in game"): the menus' number tells
+   the families by the reader; the thirty-fourth round's "no bit for an NPC's menu" was the tape's text rule
+   and is withdrawn; `menus.lead_d`, `menus.lead_e` and the HUD's lead are the leads worth keeping. Review
+   scripts lay the tape's listed runs over its fields before a field's nothing is read as the game's. A lesson
+   of that round's checking: nothing is run in a build folder while a suite uses it (a re-run's prefix set-up
+   failed two cases in flight).
 
    **The thirty-fourth round, built and with the owner** (2026-12-19; package 0.1.0-lodestar.44, built at
    engine d6fa97d9, head 8ddeefde; plan 17 "the talk as events" by `read.cmd`; report schema 35; the record's
