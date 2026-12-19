@@ -1853,7 +1853,10 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   model; with the first archive read again the whole set stands at none. No deed or body; the carnal reading is
   gone. Asked straight whom the curse reaches, one model still answers in general words. Whether the stage
   ships as it reads or is held for one more mend is asked of the owner.
+- **The prisoner's third mend** (sheet P30 §8, 2026-12-19): the owner's answer is "Try one more fix". The
+  sentence of what he withholds is replaced by one that gives him his answer (the rune is for the Order); sent
+  as a value (e196), 80 words by script.
 
-**Next:** the owner's answer on the prisoner's last stage, then either his notes' rule eased or a third mend
-and run; the main road's entries mapped to boss ids as play or research gives them.
-**Waiting on:** the owner (the prisoner's last stage: ship as it reads, or one more mend).
+**Next:** the third pack for the prisoner's last stage once the Engine session has built the sentence, and its
+results read; the main road's entries mapped to boss ids as play or research gives them.
+**Waiting on:** the Engine session (the third mend built); then the owner (the third run).

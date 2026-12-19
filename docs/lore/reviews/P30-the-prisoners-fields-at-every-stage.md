@@ -157,3 +157,10 @@ show. As before, the models' text is not kept here.
 - **What the two mends showed.** A word of mood moved a reading on both models. A sentence saying what he
   withholds held one model and not the other: what a line keeps back binds a model less than what a line gives
   it to say.
+- **The owner's answer** (2026-12-19): "Try one more fix". The last stage is held for it.
+- **The third mend,** sent as a value (e196): the sentence added in §7 is replaced by one that gives him an
+  answer in place of a silence. Asked what curse or rune means for anyone else, he says only that the rune is
+  for the Order. It agrees with the clause before it, names no one, and brings the line to 80 words by script,
+  at the cap. The replies that held in the second run had found that answer for themselves.
+- **Then a third run** of the whole `asks_curses` scenario, 40 turns: the gate's count has to stand on the
+  prompt that ships, and the line sits under every turn.
