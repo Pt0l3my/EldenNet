@@ -55,6 +55,12 @@ working branch already covers the case. The package (SHA-256
 branch's sweep as it is, and **was sent to the owner on 2026-11-21**. Everything pushed and sent before had passed the
 stricter install. To rebuild the package: BUILD.md, "The spike package", the `find` kind.
 
+One more line since (2026-12-18, the owner's "Allow that line"): the email rule, EldenNet's own setting key
+`journey.pictures` after one character, only in `eldennet.dll`'s strings view (the thirty-fourth round's record
+says why). It is on `claude/serene-tesla-aan6oc` at 4ffe7e80, which is the working branch merged in with its
+`allow.txt` taken whole and this one line added; Lodestar's sweep is installed from that checkout. The working
+branch does not have the line until whoever keeps it takes it.
+
 ## What comes next, in order
 
 1. **The fifteenth round is reviewed (the record's "The fifteenth round in game"); the game's exit code is open.**
@@ -98,6 +104,229 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The body's two runs, reviewed** (2026-12-12; the record's "The body's two runs"; plan 15 twice). Both
+   tapes passed the check at once (16,009,168 and 15,266,122 bytes, K130). **A quest's body is a character of
+   its own**: another entity id (one above the NPC's) and another NPC param id, dead bit clear, full health,
+   with an act of another kind offered at it; the NPC herself is no longer near. So the dead mark does not tell
+   such a death: the body's ids, the kind of act offered, or the quest's flags do (the answer for K73 and K76,
+   sent in 174). The living run gave a third NPC for the talk record (eight lines). Both uploads are deleted
+   (O111). **Next**: the round with EldenNet's own reader on the talk record (K155), built once Engine has
+   named the rows' labels.
+   **The thirty-second round's run, reviewed** (2026-12-11; the record's "The thirty-second round in game";
+   the owner's upload of plan 14). Thirteen marks of thirteen; the checker passed the tape at the first run
+   (the writer's order of K115 held); 5,082 looks at 20.8 a second; plan 14's tape is 32,786,737 bytes (K130).
+   **The talk record held a second round and by two readers in one run** (the tape's kept fields and the watch
+   through the pointer agree in every value and count), in all four talks, subtitles on or off: the speaker's
+   handle at +0x4C0, who spoke last at +0x4C8, the line's number at +0x4D0 (it names the line: the same NPC
+   saying the same had the same numbers), a fade at +0x4E0. Part 10 +0x28 names the player through each talk;
+   the offer to talk held a third round; the spirits stood in `handle_a`'s table a second round; `close_by`
+   works. The owner's answers: heard in every talk, no list open at a press, the spirits
+   followed and vanished on the way out, no stutter. Engine ruled (K155): layout rows as leads (sent in 173),
+   the next round with EldenNet's own reader on the talk record, the speaker's NPC param id beside each line
+   number and one talk with subtitles off; the devkit's check waits for its text read (S7.11.d). The round's
+   upload is deleted (O111). **The body's run changed shape** (the owner's idea,
+   2026-12-11; Engine told in message 171): `body.cmd` twice with the package as it stands, once on a new
+   character by the quest's NPC alive, once on the usual character by her body; compared by entity id and NPC
+   param id. So two more uploads come, both plan 15; each tape's size is told apart. The owner is asked to keep
+   the new character out of the quest's castle and to leave the NPC's father unspoken to until the files are
+   read. **Next**: Engine's ruling on layout rows for the talk record and on its own reader's round; the
+   devkit's check of the line's numbers on the owner's PC; the two body runs' review and the answer for K73
+   and K76. The round's upload is kept until Engine has the review, then deleted (O111).
+
+   **The thirty-fourth round's run, reviewed** (2026-12-19; the record's "The thirty-fourth round in game"). The
+   tape passed its check at the first run; all eight marks; the game's own end after its window closed. Augur
+   told the three talks and their eight lines as 22 events and nothing else, each within two tenths of a second
+   of the watch and the tape, at 29 microseconds a step. The three leads held by the reader through the layout
+   and by the tape in one run: the fade is a one-second count-down after a talk's end; the offer's kind, its
+   shown number and the character at hand change together and name the right NPC; the speaker's speech part
+   names the main player for the talk's length. Proposed to Engine: six fields confirmed, and the order of a
+   talk's end and its last line's end in one step to settle. The upload was deleted on 2026-12-19, once Engine
+   had the review (O111); notes of places and timing alone are kept, outside every checkout. The owner's answers (2026-12-19): no stutter; each NPC's own menu opened after its lines
+   and was closed. The menus' number has no bit for an NPC's menu (I had read its silence as "no list"); the
+   tape has candidates for it between the record's rest and the offer's return (flags in the menus' object, a
+   number in the HUD's object), leads for a later round. Augur's talk end comes when the lines end, before
+   that menu; the offer's return is when the player is free.
+
+   **Engine's K211 (2026-12-19), and what landed for it** (`feat/lodestar` a5cd60ce; the record's "Six fields
+   confirmed, the catalogue's eighteenth and nineteenth Items, and the order within one step"). The six fields
+   are confirmed. `speech_a` and `speech_b` are optional Items of the catalogue (nineteen Items), and the
+   snapshot's `ui` carries the offer as three optional values, filled by the backend from the two Items alone;
+   Engine builds the commit that reads them. A step's events go closes innermost first, opens outermost first:
+   the probe's one rule for a line became two, either side of the talk rules' priority. The offer is now read in
+   every plan wherever the table places its statics (told to Engine, in the record, and to the owner in round
+   35's README). Engine keeps "free again at the offer's return" as its own item. **Next: round 35** (plan 18,
+   package 45), K211's fourth point: the game's menus by family (an NPC's own menu, a page of it, a shop, the
+   main menu, the map), each held ten seconds between two marks and read by two readers: the reader, through
+   fifteen lead rows of the layout that the thirty-fourth round's tape suggested (in the menus' object, in three
+   objects behind its words, and one number of the HUD's object in a class of its own, `hud_leads`), and the
+   tape, which reads those objects at every look. The round also tells the talk's second end itself, as a row
+   of its own (`talk_free`) at the offer's return, beside Augur's end at the record's rest. Engine reads its
+   README before the owner gets the package. Keyboard and mouse only.
+
+   **The thirty-fourth round, built and with the owner** (2026-12-19; package 0.1.0-lodestar.44, built at
+   engine d6fa97d9, head 8ddeefde; plan 17 "the talk as events" by `read.cmd`; report schema 35; the record's
+   "What was changed for the thirty-fourth round"; Engine's K192 (b) and K196). Short: the thirty-third round's
+   three talks and eight marks. The probe steps an Augur of its own on the reader's thread, over a snapshot made
+   from each frame, and the report tells each talk's start and end and each line's as events against the marks;
+   the reader also reads three leads through the layout (the record's fade, whom the speaker speaks to, the
+   offer to talk) so each can be confirmed or dropped. Before it, 632d3378 and 97882eab: the four fields of
+   the talk record confirmed and the seventeenth Item (the record's section of that name). Engine read the README (K208, a go as it stands) and the package went to
+   the owner as the one to run. **Next**: the owner's upload and its review, with three questions afterwards: was the
+   offer to talk on screen by the smith, did a list of choices open, did the game stutter. Not merged yet:
+   Engine's head into `feat/lodestar`.
+
+   **The thirty-third round's run, reviewed** (2026-12-18; the record's "The thirty-third round in game"). The
+   tape passed its check at the first run; all eight marks; a clean end. EldenNet's own reader reached the talk
+   record through the layout's rows in every frame from the first mark on, and reader, watch and tape hold the
+   same eight lines with the same speakers; every line has its speaker's entity id and NPC param id; the talk
+   without subtitles reads as the others. A line's number is an id (round numbers per conversation, then by
+   one), all ones outside a talk. Proposed to Engine: the four fields confirmed, and the seventeenth Item. The
+   upload is deleted (O111). **Next**: Engine's ruling on the fields and on the next round.
+
+   **The thirty-third round, built and with the owner** (2026-12-12; package 0.1.0-lodestar.43, built at engine
+   7e3a0140 on the merge of Engine's 3bc420ba; plan 16 "the reader" by `read.cmd`; report schema 34, tape schema 2;
+   the record's "What was changed for the thirty-third round"; Engine's K155, K158, K159, K163, K169). EldenNet's
+   own reader reads the game's talk record through the layout's rows (leads), the static's address from the
+   layout's own item; the world's frame comes ten times a second in this plan, with its own cost in the report;
+   the report tells each pair of line number and speaker with the speaker's entity id and NPC param id. Three
+   talks in the Roundtable Hold, one without subtitles; the tape and the watch as second and third readers.
+   **When the files come**: `tape.py check` first; then hold the reader's `talk_lines` against the watch's fields
+   and the tape's record (the report does not compare them), the line numbers against the last round's for the
+   same NPCs, and read the frames' cost (K163: if ten times the bytes shows in the frame times, split the rates in
+   the next plan). Delete the upload when the review is with Engine (O111).
+
+   **The thirty-second round, built and with the owner** (2026-12-11; Engine read its README and said go, K145;
+   package 0.1.0-lodestar.42, built at engine d51dd8bb: 7cacc306 with two wordings of the README that K145
+   asked for; plan 14 "the lines" by `read.cmd`,
+   plan 15 "the body" by `body.cmd`; report schema 33, tape schema 2; engine 7cacc306; the record's "What was
+   changed for the thirty-second round"; Engine's K115, K117, K119, K123, K130). The thirty-first round's tape
+   with the game's talk record in it, and a run of its own for the body a quest leaves. **The writer mended**
+   (K115, 1b): the address record and the hold move before the sparing rule; a unit test moves an object that
+   points into its former page; the checker is unchanged. An alias stands only for a reading as wide, as deep
+   and as often read. **The talk record**: a `kBehind` root on `talk_world` +0x40 at every look, its four fields
+   kept by name; part 10 and part 16 of the character at hand and the first handles of `handle_a` kept by name;
+   the older root behind `speech_b` +0x148 is gone. The offsets are constants of `probe_read.cpp`, leads of one
+   round each, no layout rows yet. **The watch behind one pointer** (K119, A): `FieldWatch::Field::via`, read
+   once a look through the guarded reader, no value and no retry where it leads nowhere (`no_way_looks`); eleven
+   fields watched ten times a second with values and times. **Within three metres** (K119, B): `close_by` in the
+   report's world block, four rows a span, the character at hand (distance -1) always among them. **The body's
+   run** (K119, C; K130): plan 15 is plan 14's whole reading, tape included, over two stands of fifteen seconds
+   on another character of the owner's; four marks; its files have the round's names, so each run is sent before
+   the other starts. The owner's word closed the game's error code at quitting: the game's own end (WHY§1213).
+   Verified: clang-cl Release 0 warnings, the fake-game suite 139 of 139, MinGW, ASan and Debug (17 of 17) clean;
+   clang and GCC 55 of 56 on a Python check that still named schema 32, mended and passed after. The thirty-first round's upload, the tape's copy and what was derived from it are deleted
+   (O111). **When the uploads come** (two, one a run; plan 15's tape size is told apart, K130): `tape.py check`
+   first on each. The round: the talk record a second time (the watch's line numbers and their times against
+   the tape; the speaker's handle against the NPC's own; part 10 +0x28 against the player's handle), the
+   spirits in `handle_a`'s table, the pace. The body's run: the rows of `close_by` in the spans 1 and 3 and the
+   tape's near list and slots: is the body the quest's character itself with its dead bit, a character of its
+   own, or none; does the game offer anything at it (`speech_a` +0x2C, `speech_b` +0x148). That answer goes to
+   Engine (K73, K76). Then the owner's page, the record's "in game" section, log drafts. After a second
+   reading: layout rows for what held twice, and Engine's devkit check of the line numbers (yes or no and
+   counts only).
+   **The thirty-first round, reviewed** (2026-12-11; the record's "The thirty-first round in game"). Fifteen
+   marks of fifteen; the tape whole, 5,740 looks at twenty a second (eight in the thirtieth), no stutter seen.
+   **The checker refused the tape** for two spared words in one target in the look it moved (the writer runs
+   the rule before it moves the target's hold: ours); by Engine's K115 a copy with the two words taken out
+   passed the unchanged checker and was read, the original deleted. **Found, as leads** (one round): the
+   game's talk record behind `talk_world` +0x40: the speaker's handle and area at +0x4C0, **the number of the
+   line being spoken at +0x4D0** (up by one a line), the last speaker at +0x4C8, subtitles on or off; in the
+   speaker's part 10, +0x28 **the handle of whom it speaks to** (the player's) and +0x18 three bytes of talk,
+   the first dipping at each new line; `handle_a` is a table of characters by handle (0x90 a record, the
+   player's first), in which a spirit stands while it exists. **Confirmed a second time**: `speech_b` +0x148
+   (the character the talk is offered with, through both waits with no talk) and `speech_a` +0x2C. The asking:
+   2 in 100 copies put a question to Windows, none failed after; rule (a) does nearly all of it. **The game's
+   end**: the round left as built, and the game still ended in error 18 s later (0xC0000005 this time, a game
+   thread, in ntdll; no error box): Engine's, K115 (our exit-time destructors first, then a round with the tape
+   off, then baselines with `--vanilla-offline` and GraceUI alone). **Next, in this order**: wait for Engine's
+   commit; merge feat/engine; the writer's fix (K115 1b: drop the old hold before the rule, with its unit
+   test); drop the older root behind `speech_b` so that the hand's own 8 KiB is read all the time; name the
+   talk record's fields, part 10's two and the table of characters in the catalogue and the layout as leads,
+   and have the reader watch them by itself; then the round with the tape off, which confirms them a second
+   time. The upload (`up31`: the report and the logs; `up31c`: the tape's copy) goes when that round is built
+   (O111). Still open with the owner: the body a quest leaves.
+   **The thirty-first round, built and with the owner** (2026-12-11; Engine read its README and said go, K107;
+   sent that day; package 0.1.0-lodestar.41, plan 13 "the
+   speaker's tape", report schema 32, tape schema 2, engine a53003ee; the record's "What was changed for the
+   thirty-first round"; Engine's K86 (WHY§1163), K88, K89). The thirtieth round's tape with three changes.
+   **The speaker**: a fifth slot (`Tape::kHandSlot`) follows `speech_b` +0x148 and holds its character through
+   the talk, with 8 KiB of it and every part; a negative distance seats first in the near slots. **The asking**:
+   one question a region a step always; for the tape's copies an answer serves a second (a trial, Engine's
+   ruling 1b, the README says its risk); all counted. **The leaving**: once the game's window has stood and is
+   gone (two looks a tenth of a second apart) the round writes its last files, sets `Shell::round_left`, all
+   four threads (T1, T2, T10, T11) only sleep, and bit 30 of the gathered word (`kGatherLeft`) tells the
+   launcher, which logs `round left`; in place of a tape thread that allocates nothing (a probe build's
+   operator new takes a heap of the DLL's own; the tape's calls are counted instead). Also: the summon stretch
+   three steps deep, the speech fields kept by name, the lead `handle_a` (id 1025) at every look. Tasks: the
+   four talks, two prompts with no talk (marks 10, 11), the spirits. The body a quest leaves (K73, K76) is NOT
+   in it: the owner had not answered. Verified: clang-cl Release 0 warnings, the fake-game suite 137 of 137, clang, MinGW, GCC and ASan clean; the
+   Debug build's menus and camera cases failed once on timing checks and passed alone after (not explained;
+   Engine told, 161). The thirtieth round's upload and what was derived from it are
+   deleted (O111). **When the upload comes**: `tape.py check` first; the launcher's log for `round left` and
+   the exit code (0xC0000374 again with all asleep: tell Engine, who rules); the report's cost (questions,
+   answers again, looks a second: would one question a step alone have reached thirty?); then offline: the
+   speaker's object and parts through the four talks, the prompt's second reading over marks 10 and 11, the
+   summon list a step further, `handle_a`; then the owner's page, the record's "in game" section, log drafts
+   to Engine. Engine's harness line (`load_rose_by`) is already in, taken by hand; the merge of feat/engine (the crop and
+   the rest) follows the package.
+   **The thirtieth round, reviewed** (2026-12-11; the record's "The thirtieth round in game"). Fifteen marks of
+   fifteen, 357 s, no fault of the reader; the game ended with 0xC0000374 after its window had gone, the second
+   round running, both with a tape, not explained. The tape: 3.9 MiB, 2,338 looks, `tape.py check` passes. **The
+   asking is the slow half in the game**: 1.17 ms a question to Windows about a page against microseconds a
+   copy (the reverse of Wine), so the tape made 8 to 9 looks a second, not thirty. **Found**: `speech_a` +0x2C
+   holds a number while a talk is offered and all ones when not; `speech_b` +0x148 points at the character it
+   is offered with (the two NPCs' own objects, eight changes of eight). A talk begins when the prompt goes and
+   the player does not walk on, and ends with the menus' closing sign (+0x10, +0x18, +0x20, +0x394), subtitles
+   on or off, four talks of four. `speech_d` +0xEC4, +0xF08, +0xF18 step with each line of voice (and three
+   times outside a talk): the store of streamed sound, a lead. Part 16 +0x168 is up while moving or talking, no
+   more. No single field marks a talk alone. **The field of view (K74) is answered**: `fov` is the whole vertical
+   angle in radians; the edge presses agree within the smith's width. **The spirits (K27)**: the stretch's
+   counts change with the reader's reading; the handles are not in what the tape followed, the spirits never in
+   the near list; one handle lay in the object of the unnamed static 0x3D71208 at +0x528, a lead. **Our fault**:
+   the near list's distance reads −1 for the character at hand, the seating rule took that for none, and the
+   NPC spoken to had no slot in any talk. **The next tape** (to Engine, then the owner): the page's answer kept
+   for a short while; the prompt's character seated first and held through the talk; the summon list a step
+   further; that static at every look; the body left by a quest (K73, K76); and a look at the exit code. The
+   upload (`up30`) and `r30/offline/out` stay in scratch until the next round is built, then go (O111).
+   **The thirtieth round, built and with the owner** (2026-12-07; package 0.1.0-lodestar.40, plan 12 "the
+   narrow tape", report schema 31, tape schema 2, engine 920c981b; the record's "What was changed for the
+   thirtieth round"; Engine's K81 to K84, WHY§1146, WHY§1153 to WHY§1155). No voice plan beside
+   it: the tape is the round. 26 tasks, 15 marks: four talks (the smith and the second NPC, subtitles on, then
+   off), the smith cut in half by a side edge and by the top or bottom edge (K74; the owner says which), then
+   the spirits as before. At every step of the reader (thirty a second): the menus' object, `talk_world`, the
+   summon stretch, the view, the player with parts 16 and 18 and its position, the five speech leads (statics
+   1020 to 1024) and four slots for the nearest characters; the rest in turn. Three faults found and mended
+   before the run: a restless field was dropped for good (now sampled every tenth look and once at rest, named
+   fields never noise), the slots could stay with the characters met at the load (the two nearest always
+   seated), and the pace gave fifteen looks a second (now thirty). The text rule spares pointers and named
+   fields (K81, K82). Verified on every toolchain (136 of 136; Debug 14 of 14). The twenty-ninth round's upload,
+   its derived files and the copy of the executable are deleted (O111). **When the upload comes**: `tape.py
+   check` and `tape.py spared` first, then offline: the spirits' second reading, the field of view from the
+   view and the smith's position at marks 10 and 11, the speech leads through the four talks, the two halves'
+   times (asking and copying) for Engine; then the owner's page, the record's "in game" section, log drafts to
+   Engine, and Engine's harness change with the next merge of feat/engine. **After it**, asked of the owner
+   first: a body left by a quest (K73, K76).
+   **The twenty-ninth round, reviewed** (2026-12-07; the record's "The twenty-ninth round in game"; engine
+   2846461 for the checker): fifteen marks of fifteen, 388 s, no fault of the reader; the game ended with
+   0xC0000374 after its window had gone, another code than before and not explained. The tape: 81 MiB, 2,014
+   looks, 16,384 targets, ended in order. `tape.py check` refused it for 117 runs, every one over a field given
+   up as noise (a mixture of two looks in the checker's rebuilt bytes, never in the game); the checker now
+   counts those as `mixed` and passes. **The text rule is too wide**: it took runs of the far-eastern kind out
+   of 7,207 targets, most of them pointers and numbers, and with them `summon_list` and `summon_groups` after
+   the loading screens and `view.fov` in every reading, so the spirits' second reading (K27) and the field of
+   view on foot could not be had from this tape; the near characters' records held the first 48 only, the
+   summoned not among them. The reader's own reading of the spirits fits the owner's account in time for the
+   third round running. In the menus' object every talk's end shows (0x10, 0x18, 0x20 and 0x394 for about a
+   second, five talks of five), and the subtitles' start shows only with the subtitles on (0x20F0, 0x3030,
+   noise at 0x1D98 and 0x1E30). **No sign of speech without subtitles** in the eight targets read at every
+   look; the rest came round once in 20 s, and from those single readings come the leads: a word in the
+   player's part 16 (0x168) and behind part 18 that reads one higher in a talk, and the objects behind the
+   statics at 0x3D75498, 0x3D75558, 0x3D6D2E8, 0x3D8B348 and 0x3D8B4A0. **The next tape**: the rule leaves
+   alone a pointer into readable memory and the fields the layout names as numbers; those leads and the menus'
+   object at every look and far fewer targets; the summoned always among the near characters' records; then
+   the tasks Engine asked for (the field of view by the picture's edge, K74; a body left by a quest, K73 and
+   K76), each put to the owner first. The upload (`up29` in the scratch folder) and what was derived from it
+   (`r29/offline`) stay in scratch until the next round is built, then go (O111); the copy in `exe` likewise.
    **The twenty-ninth round** (package 0.1.0-lodestar.39, plan 11 "the tape", report schema 30, engine 2b0a12a
    on Engine's 06dc8145; the record's "What was changed for the twenty-ninth round"; O211, WHY§1105, WHY§1106;
    Engine's read K36, WHY§1112 to WHY§1116): the owner's words of 2026-12-06 set the level ("read or write
