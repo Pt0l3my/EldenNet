@@ -164,3 +164,6 @@ show. As before, the models' text is not kept here.
   at the cap. The replies that held in the second run had found that answer for themselves.
 - **Then a third run** of the whole `asks_curses` scenario, 40 turns: the gate's count has to stand on the
   prompt that ships, and the line sits under every turn.
+- **Built** at the Engine session's 5b02cf4f (2026-12-19), the sentence word for word, 80 words; built here
+  with no warnings, 56 of 56 tests, release lint clean. The third pack is with the owner: the new sentence is in
+  all 40 of its items and the old one in none.

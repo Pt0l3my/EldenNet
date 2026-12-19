@@ -1857,6 +1857,6 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   sentence of what he withholds is replaced by one that gives him his answer (the rune is for the Order); sent
   as a value (e196), 80 words by script.
 
-**Next:** the third pack for the prisoner's last stage once the Engine session has built the sentence, and its
-results read; the main road's entries mapped to boss ids as play or research gives them.
-**Waiting on:** the Engine session (the third mend built); then the owner (the third run).
+**Next:** the third pack's results read, all 240 replies (the sentence is built at 5b02cf4f and the pack is
+with the owner); the main road's entries mapped to boss ids as play or research gives them.
+**Waiting on:** the owner (the third run).
