@@ -3438,7 +3438,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - g The first roster captures in game, binding by binding [done]
   - needs: f
   - gives: merged into S14.2.c on 2026-11-29 by O163 (a), with f (audit of 2026-12-05).
-- h The decisions slot and the next-speaker decision, on the CI fixtures; the addressee decisions (O97) and the System One api style (O96)
+- h The decisions slot and the next-speaker decision, on the CI fixtures; the addressee decisions (O97) and the System One api style (O96) [waiting]
   - refs: DESIGN§9.7, DESIGN§11.2, ARCH§11.8, WHY§98, WHY§99, O96, O97, WHY§280, WHY§282, NPC§9.2, NPC§5.1, DESIGN§8.1
   - gives: widened on 2026-11-21 by the owner's O96 and O97: the next-speaker decision picks a speaker and an addressee
     together; a decision picks whom the player's line addresses when two or more may answer it; and a provider may take
@@ -3466,6 +3466,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     template `prompts/decisions/10_next_speaker.j2`: two or more personas that would greet the Tarnished at one step
     ask the call, silence offered and the nearest the rule; quest business and remarks keep the rules' order. The
     motives that answer a heard line or remark on a deed join it when they are built. Left: the System One style (O159).
+    Later (2026-12-19, WHY§1344, WHY§1345): the System One style is built (engine d86d6273) from TypeSafe's and
+    OpenRouter's references: a provider's `api_style = "system_one"` sends the call as one typed question to
+    `/systemone`, read as an enum of the keys and bound by the first-token time, with one chat retry on the slot's next
+    model and then the rules; tested on the fake transport. Waiting on the owner's live checks (O159): a `decide` run
+    against TypeSafe or OpenRouter with a System One provider first in the decisions slot, and Ollama's endpoint if
+    wanted. The motives that answer a heard line or remark on a deed join the next-speaker call when they are built.
 - i Stance, unseen attackers and the concealed Tarnished, as spikes S7 and S8 verify their reads
   - refs: DESIGN§6.5, WHY§98
   - gives: stance and unseen strikes are built offline (WHY§752); concealment and the in-game reads are left
@@ -4271,6 +4277,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-19, WHY§1342): the pick's fade and slide are built a step ahead, as every fade of the box's is
     (engine 2133cad1): the first list after the pick shows the name most of the way in, never the dots gone with nothing
     in their place (GraceUI's second review).
+    Later (2026-12-19, WHY§1346): the slide is ended (engine 7f1689ae): the words stand past the name from the first
+    list after the pick, since the name is laid out whole from then and sliding words touched it (GraceUI's GR60).
 
 ### S14.2 The roster's first batch
 
@@ -4484,6 +4492,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-11, WHY§1209): Lore's sheet P20 (docs/lore a3444fa) passed the foes' file with one change, applied
     (engine 387a6e5a): a region wherever a foe's name also stands on another fight, five entries. Owed to research: every
     bar id, then the bar-shown stage condition (K102).
+    Later (2026-12-19, WHY§1347): Lore's bars sheet (docs/lore c5739133) gives what each fight should show, and kill-flag
+    leads from the two datasets for 42 of the 43 (a global for 34; three whose labels do not fit), with four points in
+    the file's terms (a region for one entry, a pair's own bar, two foes parted by the world's stage, a fight left
+    alive). Every id stays a lead until the owner's game confirms it (O48): the ids and the flags are owed to a Lodestar
+    round or a DataPiler count-and-id job, planned next.
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
   - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217

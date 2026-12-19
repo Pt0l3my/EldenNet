@@ -1366,6 +1366,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1341 | 2026-12-19 | The next-speaker decision, built for greetings: options found with nothing reserved, quest business and remarks by the rules, stirs read from the record | DECIDED | `#engine` `#decisions` `#barks` |
 | 1342 | 2026-12-19 | The pick's fade showed a gap at the panels' 100 ms pace; built a step ahead as the box's other fades, not drawn per frame | METHOD | `#engine` `#chatbox` `#graceui` |
 | 1343 | 2026-12-19 | The prisoner's curses stage, third run: 0 hard hits in 240; a line that gives him his answer took the second model where silence did not | FACT | `#lore` `#o208` `#evals` |
+| 1344 | 2026-12-19 | System One's wire format, read from TypeSafe's and OpenRouter's references: one JSON request and answer at `/systemone`, typed questions, no stream | FACT | `#engine` `#llm` `#decisions` |
+| 1345 | 2026-12-19 | The System One style, built: the typed question first, bound by the first-token time; one chat retry on the next model; then the rules | DECIDED | `#engine` `#llm` `#decisions` |
+| 1346 | 2026-12-19 | The pick's slide ended: the name is laid out whole from the first list, so sliding words touched it; they now stand at their place at once | METHOD | `#engine` `#chatbox` `#graceui` |
+| 1347 | 2026-12-19 | The great foes' flags in the two datasets: a local defeated flag for 42 of 43 and a global for 34; three labels do not fit; two flags labelled as the boss bars in use | FACT | `#lore` `#foes` `#flags` `#research` |
 
 ## Entries
 
@@ -5842,6 +5846,8 @@ invariant 10, EldenNet ARCH (T3)
 - (METHOD) From web search results on 2026-11-21 (Spring AI's System One decision page, OpenRouter's Jev guide,
   LangChain's TypeSafe integration, AIMLAPI's model page); the pages themselves were not read. A client of ours would be
   written from TypeSafe's and OpenRouter's published references, never from SkyrimNet's (O84).
+- Later (2026-12-19): those references were read and the client built from them (WHY§1344, WHY§1345); the answer
+  does not stream. Ollama's endpoint was not read.
 
 ### 281. Row actions and row secrets are declared on a table's block in the page data, not in a topic's body, so registration can check them
 
@@ -19107,3 +19113,77 @@ en-gal src/layout.cpp
   ("Ship last step", relayed in Lore's e201): O208's gate is met at every stage of his (O208's note of 2026-12-19).
   As Lore records it (e202), the pass at that stage no longer fails a reply that says in general words of intent that
   others will receive the blessing, with nothing described and nothing of how the curse passes.
+
+### 1344. System One's wire format, read from TypeSafe's and OpenRouter's references: one JSON request and answer at `/systemone`, typed questions, no stream
+
+`2026-12-19` · FACT · `#engine` `#llm` `#decisions` · refs: WHY§280; O96; O159; ARCH§11.8
+
+- Read on 2026-12-19 from TypeSafe's API reference and concept pages and OpenRouter's System One page and decisions
+  schema (kept outside the repository, read as text): the call is `POST <base>/systemone` with a bearer key, JSON both
+  ways and nothing streamed. TypeSafe's base is its `/v1`, OpenRouter's its `/api/v1`, where a bare model id of
+  TypeSafe's maps to its `typesafe/` one.
+- The request is `{model, state, questions}`: `state` a string, an object or an array; `questions` an object of named
+  questions. A `choice` question has `instructions` and `criteria`, an object of 1 to 255 keys, each with its
+  description; a `noul` (yes or no) has `instructions` and optional criteria. A question's name of 1 to 64 characters
+  from letters, digits, `_` and `-` passes every provider's rule.
+- The answer is `{model, answers, usage}`, `usage` giving `input_tokens` and `output_tokens`. A `choice` answer gives
+  its `choice`, a `confidence` and `probabilities` by key (both optional on OpenRouter); a `noul` answer gives `noul`,
+  the probability of yes. OpenRouter may answer a question with `{type: "refusal"}`. Errors are 400 with `detail`, 422
+  with a list of `detail`, and on OpenRouter 502 for an upstream failure.
+- WHY§280's open point is settled: the answer does not stream, and the fields above are the client's (O84: nothing
+  from SkyrimNet's). Whether Ollama's endpoint matches was not read; it stays the owner's live check.
+
+### 1345. The System One style, built: the typed question first, bound by the first-token time; one chat retry on the next model; then the rules
+
+`2026-12-19` · DECIDED · `#engine` `#llm` `#decisions` · refs: ARCH§11.8; O96; O159; WHY§1344; S13.2.h; engine d86d6273
+
+- A provider may say `api_style = "system_one"`. When the decision slot's first usable model (healthy, with its key)
+  is on one, en-llm sends the call as one question named `pick`: a `choice` whose criteria are the option keys with the
+  lines code wrote, or a `noul` for a yes-or-no call; the call's records go as an object of name to text, a repeated
+  name taking " (2)" so none is lost. No template renders it, no reasoning switch or extra body goes with it, and the
+  prompt hash is taken over the state and the question, not the model.
+- Reading: a choice must be one of the call's keys (else a miss); a `noul` is yes above one half and no below it, and
+  exactly one half is a miss, since neither side won; the probabilities of the call's keys are recorded, most likely
+  first, and never cut on.
+- Since nothing streams, the slot's first-token time (1.5 s cloud, 3 s local) bounds the whole answer, as ARCH §11.8's
+  chain reads. Any failure, a refusal, a miss or a late answer sends one chat retry to the slot's models after that
+  one, within what is left of the slot's total time, its body told to AI › Payloads as the second attempt; then the
+  rules. A stopped call, a closed gate or a spent hour takes the rules at once, since a retry could not go either; a
+  retry that never went (no further model, the hour spent by the first step) leaves the typed question's outcome as
+  the call's.
+- Health and the hour count each step as chat attempts do: the same rules, moved into one place both use (three late
+  answers cool the pair, a rejected key disables the provider, and the next call then goes as chat from the start).
+  The pick's `via` says which wire answered, and the decisions table's backend reads `system_one`, `chat` or `rules`.
+- Tested on the fake transport; the live checks against TypeSafe or OpenRouter, and Ollama's endpoint, are the
+  owner's (O159).
+
+### 1346. The pick's slide ended: the name is laid out whole from the first list, so sliding words touched it; they now stand at their place at once
+
+`2026-12-19` · METHOD · `#engine` `#chatbox` `#graceui` · refs: GraceUI's GR60; WHY§1329; WHY§1342; NPC§10.1; engine 7f1689ae
+
+- GraceUI's frame-by-frame review of the pick built a step ahead (WHY§1342) found no gap, but in the one list between
+  the dots and the settled row the words, 84% of the way over, started where the name ended: the name is laid out at
+  its whole width from that list while only its alpha fades, so for about 100 ms the row read as one word.
+- The words now stand at their settled place, past the name and its space, from the first list after the pick: the
+  row moves once and only the name's alpha finishes. The slide of WHY§1329 is ended, not narrowed: with the name whole
+  from the start, a slide that never passes its edge has nowhere to go.
+
+### 1347. The great foes' flags in the two datasets: a local defeated flag for 42 of 43 and a global for 34; three labels do not fit; two flags labelled as the boss bars in use
+
+`2026-12-19` · FACT · `#lore` `#foes` `#flags` `#research` · refs: Lore's e206; docs/authoring/lore/foes-bars.md (docs/lore c5739133); ER07§1; ER07§3; O209; O216; O48; S14.3.f
+
+- (FACT, Lore's e206.1) The two datasets of ER07 §1, read again at the same commits, give a local defeated flag for 42
+  of the main road's 43 great foes and a global kill flag for 34; one entry (`earth_shadow`) has no group in the table.
+  For three globals (9117, 9111, 9182) the index's label does not fit the foe the table gives the flag to, so the label
+  alone is no identity. `within_erdtree` has one group, the second fight's; the first fight has no flag of its own. The
+  catalogue's twelve agree with the table on every id. The index also holds 9290 and 9291, labelled as the first and
+  second boss bar in use (LIKELY, by the label alone).
+- (LIKELY, Lore's sheet) Four points in foes.toml's terms: `temple_one` needs a region, since a pair's fight elsewhere
+  shows two bars under its foe's name and another's; `hooded_pair` takes the pair's own bar only; if the gold shade and
+  the first lord prove one bar id, the world's stage parts them (before the capital's ash and since it); and a foe
+  that leaves a fight alive (the witch's dragon at her first meeting) must not be marked felled when her first bar
+  goes, while the table gives one local id for both meetings.
+- (DECIDED, Engine) Every id stays a lead until the owner's game confirms it (O48): no bar id comes from research, and
+  a kill flag goes into S14.3.f only once a spike sees it change at the fall. 9290 and 9291 are weighed as a way to
+  know a bar is shown, by the same rule. The route (a Lodestar round or a DataPiler count-and-id job) is planned with
+  S14.3.f.

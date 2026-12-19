@@ -2970,13 +2970,19 @@ come with the decisions slot (roadmap S13.2.h); the row's `backend` records `sys
   renders it; the prompt's hash is taken over the typed question. The endpoint's fields, and whether its answer
   streams, are taken from TypeSafe's and OpenRouter's published references when S13.2.h builds the client (WHY§280: not
   yet read), never from SkyrimNet's (O84). The provider receives the state sent, as any cloud provider does, under the
-  same inputs rule (NPC §9.2).
+  same inputs rule (NPC §9.2). *2026-12-19, built (S13.2.h; WHY§1344, WHY§1345):* `POST base_url + "/systemone"`,
+  JSON both ways and nothing streamed: the model, the call's records as `state` (an object of name to text, a
+  repeated name taking " (2)"), and one question named `pick`, a `choice` whose `criteria` are the option keys with
+  their lines or a `noul` for `YesNo`. A `noul` reads yes above one half and no below it; exactly one half is a miss.
 - **The fallback chain** (*2026-11-21, O96*). A chat call takes the rules at once on a failure, a timeout or a miss.
   A System One call that fails on any class, is refused, misses or answers after the slot's first-token time (1.5 s,
   3 s local; §11.4) goes once more, as the same call in chat format (its `prompts/decisions/` template), to the slot's
   fallback model over chat completions, whatever that provider's style, within what is left of the slot's total time
   (or of the task's own deadline, below); if that fails, misses or runs late too, or the slot has no healthy fallback
-  model, the rules pick. Each step counts in health (§11.2).
+  model, the rules pick. Each step counts in health (§11.2). *2026-12-19, as built (WHY§1345):* since nothing streams,
+  the first-token time bounds the whole answer; the retry goes to the slot's models after the one that took the typed
+  question, as the second attempt of the call's; a stopped call, a closed gate or a spent hour takes the rules at once,
+  and a retry that never went leaves the typed question's outcome as the call's.
 - **Requests per hour** (§11.4). Every decision request counts towards `budget.requests_per_hour`, a System One call
   and its chat retry each. At the bound every task takes its rules, so a line the player sends still goes to the
   header's target and a reply is never held for a decision. In v1 the next-speaker decision sends at most one call per
