@@ -161,6 +161,50 @@ TEST_CASE("tasks: with a pace every wait is that long and the tester's tasks con
   CHECK(list.finished());
 }
 
+TEST_CASE("tasks: a pace keeps to its own schedule however late each turn of the loop comes") {
+  std::vector<Task> tasks;
+  for (int i = 0; i < 6; ++i) tasks.push_back({TaskKind::Wait, "wait", "", 30, true, ""});
+  tasks.push_back({TaskKind::End, "quit", "", 0, false, ""});
+  TaskList list(tasks);
+  list.set_pace(8);
+  list.start(1'000);
+  // Every turn comes 130 ms after the task was due: the n-th task still ends at n paces from the start, not at
+  // n paces and n lates.
+  for (std::uint64_t n = 1; n <= 6; ++n) {
+    const std::uint64_t due = 1'000 + n * 8'000;
+    CHECK_FALSE(list.tick(due - 1).changed);
+    const auto c = list.tick(due + 130);
+    CHECK(c.changed);
+    CHECK(c.mark);
+    CHECK(c.task == n - 1);
+  }
+  CHECK_FALSE(list.tick(900'000).changed);  // the last task waits for the watch's end
+}
+
+TEST_CASE("tasks: a pace whose turn comes more than half a pace late lets the schedule slip, with no burst") {
+  std::vector<Task> tasks;
+  for (int i = 0; i < 3; ++i) tasks.push_back({TaskKind::Wait, "wait", "", 30, true, ""});
+  tasks.push_back({TaskKind::End, "quit", "", 0, false, ""});
+  TaskList list(tasks);
+  list.set_pace(8);
+  list.start(0);
+  CHECK(list.tick(8'000 + 4'000).changed);        // half a pace late, to the millisecond: still on schedule
+  CHECK_FALSE(list.tick(15'999).changed);
+  CHECK(list.tick(16'000 + 20'000).changed);      // twenty seconds late: the third counts from now
+  CHECK_FALSE(list.tick(36'000 + 7'999).changed);
+  CHECK(list.tick(36'000 + 8'000).changed);
+}
+
+TEST_CASE("tasks: without a pace a wait's next task counts from when the wait was seen to end") {
+  TaskList list({{TaskKind::Wait, "one", "", 10, false, ""},
+                 {TaskKind::Wait, "two", "", 10, false, ""},
+                 {TaskKind::End, "quit", "", 0, false, ""}});
+  list.start(0);
+  CHECK(list.tick(10'400).changed);
+  CHECK_FALSE(list.tick(20'399).changed);
+  CHECK(list.tick(20'400).changed);
+}
+
 TEST_CASE("tasks: the survey's list (plan 1): one character, a stand, a look around, a kill; five marks") {
   const std::vector<Task> tasks = read_tasks(1);
   REQUIRE(tasks.size() == 7);

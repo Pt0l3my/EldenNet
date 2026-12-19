@@ -55,6 +55,8 @@ class TaskList {
   explicit TaskList(std::vector<Task> tasks);
 
   // The tests' pace: every Wait lasts `pace_s`, and a Do task confirms itself `pace_s` after it began. 0: none.
+  // Paced tasks keep to one schedule: each counts from when the one before was due, not from when `tick` saw it
+  // (unless `tick` came more than half a pace late: then the schedule slips, and no two tasks end together).
   void set_pace(std::uint32_t pace_s) noexcept { pace_s_ = pace_s; }
 
   void start(std::uint64_t now_ms) noexcept;         // the first task begins
