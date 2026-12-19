@@ -20,7 +20,7 @@ const en::core::SpeechPager pager;
 | Part | Header | What it does |
 |---|---|---|
 | `SpeechSanitizer` | `speech_sanitizer.hpp` | Steps 0 to 7 on a stream split anywhere; sentences given out once final; removals by reason and raw bytes, never their text; the trailer's intent; the Recall line (O181) for the reply's trace; `withdraw()` for en-llm's Reset |
-| `SpeechLint` | `speech_lint.hpp` | The hard lists (safety by fingerprint, promise, banned) and §8.4's action; the soft list; the tally between replies; `parse_lexicon`; `safety_fingerprint`; `DeflectionRing` |
+| `SpeechLint` | `speech_lint.hpp` | The hard lists (safety by fingerprint, promise, banned) and §8.4's action, a promise phrase met at once by a refusal's word (`[promise].refusals`) passing as a refusal; the soft list; the tally between replies; `parse_lexicon`; `safety_fingerprint`; `DeflectionRing` |
 | `SpeechPager` | `speech_pager.hpp` | §8.5's caps (`Take`), lazy sealing with page 1's 250 ms wait, the over-long split, a short sentence joining the next; `page_hold_ms`, `hold_ends` (Tab), `page_fits` |
 
 ## What the conversation must know

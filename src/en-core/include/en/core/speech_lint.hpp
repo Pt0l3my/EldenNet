@@ -21,7 +21,8 @@
 //     is a hard hit of its first sentence with no list (WHY§809): Regenerate on a first try, Deflect on the
 //     regeneration; it shows nothing of the model's for a reason of its own text, so it is not the provider's path.
 // Banned and promise entries match whole words, any case, accents ignored, in order; a last word ending in '*'
-// matches any word it begins. Pure (ARCH §2.3); the lint never keeps or reports the text that hit.
+// matches any word it begins. A promise phrase (hard or wider) followed at once by one of [promise].refusals is a
+// refusal, not a promise ("I will give you nothing", WHY§1331). Pure (ARCH §2.3); the lint never keeps or reports the text that hit.
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -77,6 +78,7 @@ struct Lexicon {
   std::vector<LexiconEntry> banned;        // hard: [hard]'s lists
   std::vector<LexiconEntry> promise;       // hard: [promise].hard
   std::vector<LexiconEntry> wider;         // soft: [promise].wider
+  std::vector<std::string> refusals;       // [promise].refusals: right after a promise phrase, it makes it a refusal
   std::vector<LexiconEntry> archaic;       // soft: [soft].archaic
   std::vector<std::string> interjections;  // soft: [soft].interjections, the global opener set
   std::vector<std::string> safety_always;  // fingerprints, sorted: both safety levels

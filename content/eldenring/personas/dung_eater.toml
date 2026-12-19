@@ -115,7 +115,7 @@ id = "asks_curses"
 when = "flag('prisoner.asks_curses')"        # no lead yet (id 0; tracks.md §30): beaten at the moat, back at the Hold
 road = "A red shade in a room of the Roundtable Hold, you wait for this Tarnished to do to your body what you have asked. The Hold's truce binds you too."
 where = "in a room of the Roundtable Hold"
-mood = "exultant, fervent"
+mood = "fervent, devout"
 journey_title = "The curses"
 journey = "Back at the Hold he called the Tarnished his like, and asked them to lay curses of his kind on his body in its cell, over and over, until a rune of the curse should form."
 [stages.seed]

@@ -12,7 +12,8 @@ EldenNet's own lists, in our own words, format 1:
 - `[hard]`: lists of words and phrases that block a sentence (game mechanics, meta and the interface, modern idiom,
   modern objects and the real world, assistant-speak). Any key under `[hard]` is a list of the banned kind.
 - `[promise]`: `hard`, the high-confidence promise patterns, which block a sentence; `wider`, the wider promise and
-  claim list, logged and counted by the eval.
+  claim list, logged and counted by the eval; `refusals`, single words that, right after a phrase of either list, make
+  it a refusal and not a promise ("I will give you nothing").
 - `[soft]`: `interjections`, the global opener set; `archaic`, the archaic forms logged in a register that has none.
 
 An entry matches whole words in order, in any case, with accents ignored and the text cut at anything but letters,

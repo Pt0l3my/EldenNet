@@ -192,6 +192,7 @@ struct Active {
   bool esc_closed = false;  // Esc closed the box while a reply paces: end when it is done (NPC §5.7)
   std::optional<proto::ChrHandle> retarget;  // open on this one once ended
   std::optional<std::string> retarget_line;  // proposal 0012 §3.5: the line `@` addressed to it, sent at its opening
+  std::optional<proto::Clock> retarget_time;  // a picked line's: the game's clock when it was sent (O218 (g))
   // NPC §9.2 (O97): the addressee decision for a line sent with no one named, while it runs; the queued line's own
   // naming (sent to the header's target by name: no decision); and a line queued while a pick moved the box, which
   // the new box's input takes back.
@@ -201,6 +202,7 @@ struct Active {
     Mono sent = 0;      // dispatch: C5's first page and the speaker card count from here
     Mono deadline = 0;  // the slot's first-token bound from dispatch: then the header's target answers
     std::string rule;   // the header's target's key
+    std::optional<proto::Clock> time;  // the game's clock at the send: the row's time from the start, and the line's
     std::vector<std::pair<std::string, std::string>> keys;  // each option's key and persona id
   };
   std::optional<Picking> picking;
@@ -1099,9 +1101,9 @@ struct Conversation::Impl {
 
   // NPC §9.2 (O97): a line sent with no one named, which two or more may answer, waits for the addressee decision;
   // any other goes to the header's target at once.
-  void dispatch(std::string line, bool addressed) {
+  void dispatch(std::string line, bool addressed, std::optional<proto::Clock> time = {}) {
     if (!addressed && pick(line)) return;
-    answer(std::move(line));
+    answer(std::move(line), std::nullopt, time);
   }
 
   void send_queued() {
@@ -1167,6 +1169,7 @@ struct Conversation::Impl {
     p.request = next_request++;
     p.line = line;
     p.sent = now;
+    p.time = snap()->clock;
     p.deadline = now + std::max<Mono>(w.decisions_bound_ms, 1);
     p.rule = a.target;
     out->requests.push_back(proto::LlmRequest::decision(p.request, addressee_call(a, w.decision_prompts)));
@@ -1193,6 +1196,7 @@ struct Conversation::Impl {
       if (const Candidate* c = hearer(id); c != nullptr && would_open(*c)) {
         conv->retarget = snap()->chars[c->chr].handle;
         conv->retarget_line = std::move(p.line);
+        conv->retarget_time = p.time;
         conv->retarget_draft = std::move(conv->queued);
         conv->queued.reset();
         conv->queued_addressed = false;
@@ -1200,10 +1204,11 @@ struct Conversation::Impl {
         return;
       }
     }
-    answer(std::move(p.line), p.sent);
+    answer(std::move(p.line), p.sent, p.time);
   }
 
-  void answer(std::string line, std::optional<Mono> sent = std::nullopt) {
+  // `time`: a picked line's, the game's clock when it was sent; otherwise the line takes the clock as it commits.
+  void answer(std::string line, std::optional<Mono> sent = std::nullopt, std::optional<proto::Clock> time = {}) {
     Commit c;
     c.kind = Commit::Kind::PlayerSaid;
     c.persona = conv->persona_id;
@@ -1211,7 +1216,7 @@ struct Conversation::Impl {
     commit(std::move(c));
     ++conv->player_lines;
     ++conv->committed;
-    said(proto::HistoryLine::Who::Tarnished, conv->name, line, conv->id, 0);
+    said(proto::HistoryLine::Who::Tarnished, conv->name, line, conv->id, 0, time);
     conv->turns.push_back(Turn{Turn::Who::Tarnished, std::move(line)});
     conv->idle_from = now;
     if (!in->world.speech || in->world.dormant) {  // C4: nothing goes out while gated
@@ -1511,7 +1516,7 @@ struct Conversation::Impl {
   // A committed line into the history (proposal 0012 §3.2, §3.3): the Tarnished's for `partner`, an NPC's for the
   // Tarnished, each with the game's clock as the newest snapshot read it.
   void said(proto::HistoryLine::Who who, const std::string& partner, const std::string& text, proto::ConvId c,
-            proto::ReplyId reply) {
+            proto::ReplyId reply, std::optional<proto::Clock> at = {}) {
     proto::HistoryLine l;
     l.who = who;
     l.text = text;
@@ -1522,7 +1527,11 @@ struct Conversation::Impl {
       l.to = proto::HistoryLine::Who::Npc;
       l.listener = partner;
     }
-    if (snap() != nullptr) l.time = snap()->clock;
+    if (at) {
+      l.time = at;
+    } else if (snap() != nullptr) {
+      l.time = snap()->clock;
+    }
     history.push_back(Said{std::move(l), c, reply});
     while (history.size() > kHistoryCap) history.pop_front();
   }
@@ -1672,6 +1681,7 @@ struct Conversation::Impl {
     shut_for = std::make_pair(conv->persona_id, now);
     const std::optional<proto::ChrHandle> next = conv->retarget;
     std::optional<std::string> line = std::move(conv->retarget_line);
+    const std::optional<proto::Clock> line_time = conv->retarget_time;
     std::optional<std::string> draft = std::move(conv->retarget_draft);
     const std::string was = conv->persona_id;
     conv.reset();
@@ -1682,7 +1692,7 @@ struct Conversation::Impl {
           // §3.5: the `@` line, the new conversation's first; the line was sent, so no draft comes back with the box.
           keep_draft(conv->persona_id, {});
           conv->box_draft.clear();
-          dispatch(std::move(*line), true);  // named or picked already: never decided again
+          dispatch(std::move(*line), true, line_time);  // named or picked already: never decided again
           if (draft && conv) conv->box_draft = std::move(*draft);
         }
       } else if (line) {
@@ -1982,6 +1992,7 @@ struct Conversation::Impl {
       proto::HistoryLine p{proto::HistoryLine::Who::Tarnished, "", conv->picking->line};
       p.to = proto::HistoryLine::Who::Npc;
       p.picking = true;
+      p.time = conv->picking->time;  // sent now, so timed from the start (Grace's GR52)
       box.history.push_back(std::move(p));
     }
     if (conv->queued) {

@@ -28,10 +28,11 @@ spoiler = 2
 text    = "You have scented on this Tarnished the curse you revere as a blessing, the one the whole world shrinks from, and count them worth a word after all. You have given them a gaol key and bidden them free your body, which is held in a gaol beneath the capital."
 
 # The curses asked for (level 3), as §30's Later line gives it: how far the curse is to reach is the diction's to
-# keep out (the owner's line, 2026-12-13).
+# keep out (the owner's line, 2026-12-13), and this line's last sentence holds it on a direct question (Lore's e190,
+# WHY§1331: the diction alone did not).
 [[segment]]
 id      = "asks_curses"
 block   = "self"
 when    = ["during('asks_curses')"]
 spoiler = 3
-text    = "This Tarnished beat you at the capital's moat, and you hold that they are your like. You have asked them to lay the curse you revere as a blessing on your own body, kept in its cell under the capital, over and over, until a rune of it forms, by which you hope the Golden Order can in time be tainted."
+text    = "This Tarnished beat you at the capital's moat, and you hold that they are your like. You have asked them to lay the curse you revere as a blessing on your own body, kept in its cell under the capital, over and over, until a rune of it forms, by which you hope the Golden Order can in time be tainted. What the curse or its rune means for anyone but yourself you tell no one; asked, you refuse."

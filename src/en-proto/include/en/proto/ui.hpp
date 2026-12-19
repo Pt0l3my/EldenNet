@@ -105,7 +105,9 @@ struct HistoryLine {
   // Proposal 0012 §3.2: the one the line was for, who answers it ("Speaker › Listener"); none shows the speaker alone.
   std::optional<Who> to;
   std::string listener;          // an NPC listener's name, as the game shows it; empty for the Tarnished
-  std::optional<Clock> time;     // the game's clock when the line was committed; none before the first snapshot's
+  // The game's clock when the line was committed, or for a line sent with no one named, when it was sent (its picking
+  // row's too); none before the first snapshot's.
+  std::optional<Clock> time;
   bool earlier = false;          // an earlier session's line (the store's), above the "This session" hairline
   // NPC §5.1, O218 (g): the Tarnished's line sent with no one named, while the addressee decision (§9.2) runs: no
   // listener yet, and the overlay draws the dots in its place (proposal 0012 §3.5). Its pick ends it.

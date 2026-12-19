@@ -60,6 +60,8 @@ wider = [
   "i will", "i'll be waiting", "meet me", "i'll find you", "i'll send word", "i have given", "i've marked",
   "i have something for you", "i've something for you",
 ]
+# A word that, right after a promise phrase of either list, makes it a refusal: "I will give you nothing" (WHY§1331).
+refusals = ["nothing", "naught", "nought", "none", "no", "not", "never"]
 
 [soft]
 # The global set of interjections (NPC §3.3's opener rule): one of these that the persona's openers lack is stripped.

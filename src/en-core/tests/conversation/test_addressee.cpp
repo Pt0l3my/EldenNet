@@ -171,6 +171,28 @@ TEST_CASE("another's pick moves the box to them with the line, as `@` does; only
   CHECK_FALSE(r.last.ui.chat.history.back().picking);
 }
 
+TEST_CASE("the picking row is timed at the send, and the picked line keeps that time, moved or not (Grace's GR52)") {
+  Rig r;
+  two(r);
+  r.snap.clock = proto::Clock{18, 30};
+  r.wait(250);
+  r.say("Is the ford safe tonight?");
+  REQUIRE(r.last.ui.chat.history.back().picking);
+  CHECK(r.last.ui.chat.history.back().time == proto::Clock{18, 30});
+  r.snap.clock = proto::Clock{18, 31};
+  r.wait(250);  // the clock moves while the pick runs
+  CHECK(r.last.ui.chat.history.back().time == proto::Clock{18, 30});
+  SUBCASE("the partner's pick") { r.picked("A"); }
+  SUBCASE("another's pick moves the line") {
+    r.picked("B");
+    CHECK(r.conv.partner() == "wren");
+  }
+  const proto::HistoryLine& line = r.last.ui.chat.history.back();
+  CHECK_FALSE(line.picking);
+  CHECK(line.text == "Is the ford safe tonight?");
+  CHECK(line.time == proto::Clock{18, 30});  // the send's, not the clock's at the pick
+}
+
 TEST_CASE("late, a miss or a key never offered: the header's target answers, and a late call is cancelled") {
   SUBCASE("the deadline") {
     Rig r;
