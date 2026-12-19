@@ -28,18 +28,27 @@
 //   0}), acknowledged by PageShown; an autonomy remark is a label and a feed line (BarkView), acknowledged by BarkShown.
 //   Shown, the line is committed (OwnSaid: the core's NpcSaid, P, with no conversation) and, if addressed, may be
 //   answered for 10 s (OwnAnswer; target rule 0). A line not drawn within 4 s of publishing is let go.
+// - **The next speaker** (NPC §9.2; O97): when one step's edges leave two or more personas whose greeting
+//   (`greet_player`) every gate and the pacing would admit now, and none with quest business (`stage_talk` keeps its
+//   priority, as §9.2's table leaves it out), a decision call on the `decisions` slot picks one of them, each a pair with
+//   the Tarnished under a label by distance, or silence; the nearest, the scheduler's own pick, is the rule and the
+//   fallback (no slot, a failed or late call, past its first-token bound). No line starts while it runs; the pick's
+//   request then goes as any, its checks made again; silence ends the moment with no line and no reservation. A new
+//   input epoch or a conversation ends the moment too. Autonomy and quest business go by the rules alone.
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
 #include <optional>
 #include <set>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "en/augur/events.hpp"
 #include "en/core/bark_world.hpp"
+#include "en/core/content.hpp"
 #include "en/core/conversation.hpp"  // SpeechParts, CallNote
 #include "en/core/identity.hpp"
 #include "en/core/prompt.hpp"
@@ -81,6 +90,11 @@ struct OwnIn {
   bool page_free = true;                 // the conversation shows no page
   const SpeechParts* parts = nullptr;    // the sanitizer, the lint and the pager; null: no live line
   OwnHost host;
+  // NPC §9.2: the next-speaker decision, while the `decisions` slot is usable; its bound the slot's first-token time;
+  // the pack's prompts/decisions/.
+  bool decisions = false;
+  Mono decisions_bound_ms = 0;
+  std::span<const ContentFile> decision_prompts;
 };
 
 // A line the Tarnished may answer for 10 s (NPC §5.9): the talk key opens a conversation with its speaker by target
@@ -119,6 +133,7 @@ struct OwnOut {
   std::vector<proto::BarkView> views;   // an autonomy remark's label and feed line
   std::vector<OwnSaid> said;
   std::vector<BarkNote> notes;  // trigger: the motive's id; why: "silence", "failed", "expired", "ring", ...
+  std::vector<proto::DecisionPick> decided;  // ARCH §11.8: each next-speaker call's end, for its row
 };
 
 class OwnLines {
@@ -133,6 +148,7 @@ class OwnLines {
   // The conversation took the answer (rule 0), or its window must close.
   void answered() noexcept { answer_.reset(); }
   [[nodiscard]] bool busy() const noexcept { return line_.has_value(); }
+  [[nodiscard]] bool deciding() const noexcept { return deciding_.has_value(); }
   [[nodiscard]] bool blocked(std::string_view pace_key) const { return blocked_.count(std::string(pace_key)) != 0; }
 
  private:
@@ -162,9 +178,34 @@ class OwnLines {
     bool in_ring = false;
     bool came = false;  // CameNear fired and has not re-armed
   };
+  // NPC §9.2: the next-speaker decision while it runs: its call, its bound, the epoch it was asked in, each option's
+  // speaker and motive by key, and the rule's key.
+  struct Deciding {
+    struct Option {
+      std::string key;
+      proto::ChrHandle speaker;
+      OwnMotive motive = OwnMotive::GreetPlayer;
+    };
+    proto::RequestId request = 0;
+    Mono deadline = 0;
+    std::uint64_t epoch = 0;
+    std::vector<Option> options;
+    std::string rule;
+  };
+  // What a request for motive m by persona a would be, its checks made without reserving: none where one fails.
+  struct Prepared {
+    const Trigger* trigger = nullptr;
+    std::string key, stage, beckon, pace_key;
+    PaceRequest pace;
+  };
   [[nodiscard]] bool to_tarnished(OwnMotive m) const noexcept { return m != OwnMotive::Autonomy; }
+  [[nodiscard]] std::optional<Prepared> prepare(const BarkActor& a, OwnMotive m, const BarkWorld& w,
+                                               const BarkContext& ctx, const OwnIn& in, const Triggers& triggers,
+                                               const Directory& personas, const Pacer& pacer) const;
   bool request(const BarkActor& a, OwnMotive m, const BarkWorld& w, const BarkContext& ctx, const OwnIn& in,
                const Triggers& triggers, const Directory& personas, Pacer& pacer, OwnOut& out);
+  void decide(const std::vector<std::pair<const BarkActor*, OwnMotive>>& picks, const BarkWorld& w, const OwnIn& in,
+              const Directory& personas, OwnOut& out);
   void finish(const OwnIn& in, const Directory& personas, Pacer& pacer, Mono now, OwnOut& out);
   void fall_back(const Directory& personas, Pacer& pacer, Mono now, std::string_view why, OwnOut& out);
   void discard(Pacer& pacer, Mono now, std::string why, OwnOut& out);
@@ -173,6 +214,8 @@ class OwnLines {
   [[nodiscard]] BarkNote note(BarkNote::What what, Mono at, std::string why = {}) const;
 
   std::optional<Line> line_;
+  std::optional<Deciding> deciding_;
+  std::vector<proto::RequestId> decision_calls_;  // sent and not ended yet, for their rows (the oldest go past 16)
   std::map<std::uint64_t, Track> tracks_;  // by handle
   std::set<std::string> blocked_;          // pacer keys after an unshown discard, until a line for them shows
   std::optional<OwnAnswer> answer_;

@@ -779,6 +779,10 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.page_free = !out.ui.page.has_value();
   in.own.parts = content_loaded_ ? &conversation_.parts() : nullptr;
   in.own.host = own_host();
+  // NPC §9.2: the next speaker among greeters, decided on the `decisions` slot while it is usable.
+  in.own.decisions = net_.decisions && net_.decisions_first_token_ms > 0;
+  in.own.decisions_bound_ms = net_.decisions_first_token_ms;
+  in.own.decision_prompts = decision_prompts_;
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
   ctx.types = identity_.loaded() ? &identity_.types() : nullptr;
@@ -794,6 +798,11 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   if (b.own.page && !out.ui.page) out.ui.page = std::move(b.own.page);
   for (proto::BarkView& v : b.own.views) out.ui.barks.push_back(std::move(v));
   for (const OwnSaid& s : b.own.said) own_said(s, out);
+  // ARCH §11.8: each next-speaker call's one row, at the play time it ended.
+  if (!b.own.decided.empty()) {
+    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+    for (const proto::DecisionPick& p : b.own.decided) store_.decision(p, pt);
+  }
   for (augur::Event& e : b.said) {
     e.id = augur_.next_id();
     if (last_ && last_->player) e.place.block = last_->player->block;

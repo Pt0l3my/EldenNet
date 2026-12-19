@@ -638,6 +638,16 @@ behind its in-game check, as the shipped checks record holds nothing.
   the `idle` trigger's gates hold it to `range.hear_m`, to the card's `ambient`, to no engaged hostile within 25 m and,
   as every calm line of a card, to S8's sleep signal for its kind read awake. The shipped record verifies none, so in
   game no idle remark plays; the seeds' `idle` lines serve it (the fallback card has none).
+- **The next speaker** (S13.2.h; NPC §9.2, O97; `next_speaker.hpp`, task `next_speaker`, template
+  `prompts/decisions/10_next_speaker.j2`). When two or more personas would greet the Tarnished at one step (each edge's
+  first motive that every check admits, nothing reserved yet), no quest business is among them, the speech level is L3
+  and the `decisions` slot has a model, the own lines ask a decision call instead of greeting the nearest. The options
+  are the greeters, at most 11, labelled A, B and on by distance, each a pair with the Tarnished, its `public.summary`
+  at its stage and what stirs it as quoted data, and silence (`none`); the moment is the motive's own line. The rule is
+  the nearest: at the bound, counted from the call, it greets as before. A pick runs the picked one's request through
+  the usual checks; silence, or a pick the checks no longer admit, is a `Dropped` note (`decided:silence`,
+  `decided:held`) and reserves nothing. A new epoch or an open conversation cancels it with no line. Each call is a
+  `CallNote::Decision`, and its end, in time or late, goes to the store's `decisions` table as the addressee's does.
 
 ## Tests
 
