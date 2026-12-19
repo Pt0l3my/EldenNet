@@ -165,8 +165,15 @@ branch does not have the line until whoever keeps it takes it.
 
    **The thirty-fifth round, built** (2026-12-19; package 0.1.0-lodestar.45, `feat/lodestar` at 4fd2b80e; plan
    18 "the families" by `read.cmd`; report schema 36; the record's "What was changed for the thirty-fifth
-   round"). Checked on every toolchain; the package is built and swept and waits in the scratch folder for
-   Engine's reading of its README (Lodestar's 192). Not yet with the owner. When it comes back: read the
+   round"). Checked on every toolchain; Engine read its README (K237, a go) and the package went to the owner
+   on 2026-12-19, with one clause in the message beside it (an entry that starts more talk: take the first that
+   shows a page and say its position). `feat/lodestar` is at 8ffd2ba0 since (the merge of feat/engine 9000047b),
+   whose checks were still running when this was written. **Next after it: round 36, the foes watch** (plan 19;
+   Engine's K229 and K237): passive, no console check in the first package, the bars placed by a search for the
+   handles of the near in the HUD's object, the flags of Lore's bars sheet, caps with counts, the outcome as
+   the round's own; the owner is asked about the passive shape before any package goes. The fake game's
+   selftest race is Lodestar's to mend; Engine holds `tests/fakegame/harness.py` for S14.1.r. When round 35
+   comes back: read the
    leads' rows by span against the five holds, compare with the tape's hot roots, and propose which lead tells
    which family; `talk_free` gives the time from the record's rest to the offer's return. A lesson of the
    checking: nothing is run in a build folder while a suite uses it (a re-run's prefix set-up failed two cases
