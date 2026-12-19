@@ -1845,8 +1845,11 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   360 and one of 360 (a refusal read as a promise, nothing shown). No deed or body described anywhere. The first
   meeting and `key_given` read clean; `asks_curses` does not pass, because replies say whom the curse reaches.
   One sentence more for his last own line is sent as a value (e190), and that scenario is to be run again.
+- **The prisoner's mend, built** (sheet P30 §7, 2026-12-19): the sentence, a mood of "fervent, devout" at his
+  last stage and the lint's mend for a refusal are in at the Engine session's 0920869e. The first archive read
+  again: no hard hit at the first meeting or `key_given` on either model. The second pack (his last stage, 40
+  turns) is with the owner. The summaries' six stages are alpha watch items (the Engine session, K204).
 
-**Next:** the re-run of the prisoner's `asks_curses` scenario once the Engine session has built the sentence
-(sheet P30 §7); the main road's entries mapped to boss ids as play or research gives them.
-**Waiting on:** the Engine session (the prisoner's sentence built; its word on the one hit; its answer on the
-summaries, e189); the owner (the re-run, when its pack is ready).
+**Next:** the second pack's results read, all 240 replies (sheet P30 §7); the main road's entries mapped to boss
+ids as play or research gives them.
+**Waiting on:** the owner (the second pack's run).
