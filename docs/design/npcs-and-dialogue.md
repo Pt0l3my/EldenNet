@@ -2737,6 +2737,10 @@ Cooldowns per type are in §9.1's catalogue. Values are play time (`t_play_ms`).
 9. no meta text (JSON fragments, "line", "bark");
 10. dedupe after normalisation against the key's lines and its seeds, and within the batch; near-duplicates (word-set Jaccard ≥ 0.8) are rejected;
 11. in a `vs:other` key, no line names or addresses the Tarnished. Combat seeds are written opponent-neutral (a lint), so a seed fits either opponent.
+- *Later (2026-12-19, WHY§1384):* built as part (a) of slice 9. Seeds and generated lines share one line checker;
+  step 7's buckets are `context_words.toml`'s `[bucket]`; step 4's sentence-initial clause waits for a word list whose
+  licence is checked; the player's name counts whole and by each word of four letters or more; "line" is meta text
+  only before a colon or a number.
 
 **Storage** (`pools.sqlite`, global; shared by playthroughs):
 

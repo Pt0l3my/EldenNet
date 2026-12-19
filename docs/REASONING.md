@@ -1405,6 +1405,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1380 | 2026-12-19 | Two NPCs coming near each other is the scheduler's own reading, not Augur's; a pair first seen together never did | DECIDED | `#exchanges` `#augur` `#engine` |
 | 1381 | 2026-12-19 | Greetings between personas as built: the nearer greets, else the other; the pair's hold read both ways; cards later | DECIDED | `#exchanges` `#pacing` `#engine` |
 | 1382 | 2026-12-19 | W3 built as one set: 34 questions in 24 scenarios and three jobpacks, each prompt checked for its news | DECIDED | `#lore` `#news` `#tests` |
+| 1383 | 2026-12-19 | A news line moved from tie to stake is reread for its wording: a stake states a fact | DECIDED | `#lore` `#news` `#stakes` |
+| 1384 | 2026-12-19 | Bark pools part (a): one line checker for seeds and generated lines, the batch's eleven steps, the job's prompt | DECIDED | `#barks` `#pools` `#lint` `#prompts` |
 
 ## Entries
 
@@ -19684,3 +19686,46 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
 - Found: the merchant's stake gives the manor's news in his own words, and they open "The talk in the manor is that",
   a rumour's wording under "you know". Put to Lore. Until then S10 is scored as the sheet says, where hearsay fails.
 - T4, the prisoner at the burned tree, runs here, as agreed with Lore (K252).
+
+### 1383. A news line moved from tie to stake is reread for its wording: a stake states a fact
+
+`2026-12-19` · DECIDED · `#lore` `#news` `#stakes` · refs: WHY§1382, NPC§12.1; Lore e225.1; engine 143f8eed
+
+- The merchant's stake in the manor lord's fall read as a tie had: it opened "the talk in the manor is", a rumour's
+  wording. A stake renders under "Tied to your road, you know", the heading for what a character knows for certain, and
+  hearsay wording there invites a hearsay reply. Lore's answer (e225): "The master of the manor has met his end inside
+  his own mountain." (13 words, no lexicon), read by its second reader with no finding; it tells no more than the
+  reviewed line did.
+- The rule for later batches: a news line that changes from tie to stake is reread for its wording. W3's S10 check
+  already looked for the clause both wordings share, so the scenario needed no change; the unlock golden took the line.
+- It also closes the watch item from Lore's e217 (the line read late, in his cave).
+
+### 1384. Bark pools part (a): one line checker for seeds and generated lines, the batch's eleven steps, the job's prompt
+
+`2026-12-19` · DECIDED · `#barks` `#pools` `#lint` `#prompts` · refs: NPC§9.5, NPC§4.4, P3§6.3, DESIGN§9.3, WHY§1381; engine 1c861b28
+
+- The seed lint's line checks (rules 1 to 8, without its per-key counts, hard lists and repeats) moved into one public
+  checker, `bark_lint.hpp`, which the seed lint and the pools' validation both call, so a seed and a generated line
+  answer to the same words. The seed lint's messages are unchanged, and every card test passes as before.
+- Validation follows NPC §9.5's eleven steps in order (`bark_pool.hpp`). Readings of ours where the design is short:
+  the sanitizer's cleaned text is what is checked and kept, and a line in which it finds model text (reasoning, a
+  trailer, a run-on, a Recall line) is meta text; meta text is JSON or markup characters, an enumerator or list marker
+  at the start, the words bark, json, npc or prompt, or "line" followed by a colon or a number, so that "Hold the line!"
+  passes; the player's name is refused whole and by each of its words of four letters or more, so a two-word name's
+  given name counts but a short word such as "the" does not; the quarter share of the Tarnished keeps the earlier
+  naming lines, at most a third as many as the lines that name no one; a `vs:other` key and `greet_npc` never name the
+  Tarnished, and only `greet_npc` may greet.
+- Rule 7 for keys with a context: `context_words.toml` gains `[bucket]`, the time and daylight words each time bucket
+  allows and the weather words each weather bucket allows, each an entry of the lists (a load lint). A key whose bucket
+  is `-` allows none of them, as the seeds; place words stay held to the card's exemptions until regions.toml carries
+  each region's phrase (S2), which the prompt will also show.
+- Step 4's second clause, a capital at a sentence's start being a common English word from a bundled list, is not built:
+  that list needs a source whose licence is checked first. Until then a sentence-initial capital is not checked, as in
+  the seeds, and the signature list (rule 5) is what would catch a coined name there once the owner fills it.
+- The prompt is ours, in two parts under `prompts/pool/`: the frame and the card's block (what it is, its side, its
+  home, what it knows, the variant's temper and how it yields, the register's preset and its names), the same for every
+  key of a card variant so that a provider may cache it; and the moment in words, the opponent or the buckets, the
+  key's last six lines and the task, asking for `{"lines": [...]}` (the reply's schema). The card's `never` list stays
+  out of every prompt (O36).
+- Next: part (b), the store (`pools.sqlite`, its two tables and the core's cache feeding serving); part (c), the job
+  and its scheduling, as the memory job runs; part (d), the page's row and "Prepare lines now".

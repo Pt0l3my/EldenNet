@@ -3429,6 +3429,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     slots; the first clang-cl build of v0.4's code fixed; the fake game's four barks cases (161 of 161 under Wine).
     Labels in game wait for S1's camera group, and every card line for S7 and S3's records. Next: slice 4, own lines
     of profiled NPCs (the pilot's half). Slice 4 built and merged on 2026-12-04 (S13.2.j).
+    Later (2026-12-19, WHY§1384): slice 9, the pools, part (a) built (engine 1c861b28): one line checker for seeds and
+    generated lines, the batch's eleven steps with `[bucket]` words for idle keys, the reply's form and the job's
+    prompt in our own words. Next: the store (b), the job and its scheduling (c), the page and "Prepare lines now" (d).
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
