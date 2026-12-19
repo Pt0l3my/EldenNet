@@ -1356,6 +1356,13 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1331 | 2026-12-18 | The capital's prisoner's later stages, first run: a manner field does not hold a model on a direct question; the stage's own line must | FACT | `#lore` `#o208` `#evals` |
 | 1332 | 2026-12-18 | The content-safety level reaches no prompt, and its word list ships empty: a carnal reading that names nothing is out of any list's reach | FACT | `#safety` `#o208` `#lint` |
 | 1333 | 2026-12-19 | A promise phrase met by a refusal's word is a refusal; the picking row timed at the send; the curses stage's line and mood | DECIDED | `#lint` `#o208` `#chatbox` `#personas` |
+| 1334 | 2026-12-19 | Round 34's probe steps an Augur of its own on the reader's thread, over a snapshot of that frame alone | METHOD | `#lodestar` `#augur` |
+| 1335 | 2026-12-19 | Two readings of the marks in one step of the reader put one frame in two spans: one reading a frame | FACT | `#lodestar` `#tests` |
+| 1336 | 2026-12-19 | A pooled 16-byte key after a number constant can read as an address in a binary's strings, and moves with a rebuild | FACT | `#sweep` `#lodestar` |
+| 1337 | 2026-12-19 | The prisoner's curses stage, second run: a mood word moved the carnal reading out; what a line withholds binds a model less than what it gives him to say | FACT | `#lore` `#o208` `#evals` |
+| 1338 | 2026-12-19 | Round 34: Augur told three talks and eight lines as 22 events within two tenths of a second of two other readers, at 29 µs a step | FACT | `#lodestar` `#augur` |
+| 1339 | 2026-12-19 | The fade, the offer's three fields and the speaker's spoken-to confirmed by WHY§614's rule; the offer's two parts to be optional Items | DECIDED | `#lodestar` `#layout` |
+| 1340 | 2026-12-19 | The menus' kinds have no bit for an NPC's own menu, and the talk record's rest is not the end of the encounter: free again at the offer's return | FACT | `#lodestar` `#menus` `#graceui` |
 
 ## Entries
 
@@ -18880,6 +18887,9 @@ en-gal src/layout.cpp
   overlay's. The `-chatbox-pick` case reads its file's one row: labels A and B, pick B, `chat`, at least 2 s, a
   16-character hash.
 - Left in S13.2.h: the next-speaker decision, then the System One style (O159).
+- Later (2026-12-19): at the pick the words jumped to the name's place a frame before the name faded in (GraceUI's
+  GR54, by the mid-fade frames); the first row's words now slide there over the same 120 ms, the wrap kept, and a
+  name narrower than the dots moves nothing (engine cd6c5f6f).
 
 ### 1330. The first-meeting summary read at every stage by the addressee call: none shows too much, six go stale; no field before alpha
 
@@ -18949,3 +18959,98 @@ en-gal src/layout.cpp
   refused (79 words of 80), and its mood "fervent, devout" in place of "exultant, fervent": the word the carnal
   reading could lean on goes, and the same gladness reads as a believer's (e191). The owner's diction line is
   unchanged. The whole curses scenario is run again before the stage ships.
+
+### 1334. Round 34's probe steps an Augur of its own on the reader's thread, over a snapshot of that frame alone
+
+`2026-12-19` · METHOD · `#lodestar` `#augur` · refs: Lodestar's 185; K192 (b); K196; K208; O49; engine cd6c5f6f
+
+- In plan 17 the probe build steps an Augur of its own on the reader's thread after each frame, never on the present
+  thread, over a snapshot made from that frame alone: the record's speaker and line, and the near characters by
+  handle, entity id and NPC param id. It names no player and classes every character mute, so no audience is
+  resolved; nothing is said, shown or sent.
+- The line's rule (a change of the record's line number is a line heard) is the probe's own, in
+  `en/augur/probe_rules.hpp`; the shipped rule set's hash stands (fnv1a64:669b9eca2e1a797b), held by a test that also
+  holds that no shipped rule emits NativeLineHeard. The recording's schema stays 1: a reader skips the two new keys.
+- Merged into feat/vision with Lodestar's three commits (8ddeefde) under one full check; the catalogue is 17 items,
+  42 classes and 116 fields (ARCH §6.1).
+
+### 1335. Two readings of the marks in one step of the reader put one frame in two spans: one reading a frame
+
+`2026-12-19` · FACT · `#lodestar` `#tests` · refs: Lodestar's 185; feat/lodestar d6fa97d9
+
+- The round's events and the frame's own counts read the task marks at two moments of one step, so a mark landing
+  between them put one frame in two spans, and the new fake-game case passed one run and failed the next. One
+  reading of the marks now serves both: a frame is read once.
+
+### 1336. A pooled 16-byte key after a number constant can read as an address in a binary's strings, and moves with a rebuild
+
+`2026-12-19` · FACT · `#sweep` `#lodestar` · refs: Lodestar's 185; package 44
+
+- In package 44's DLL the sweep's address rule read one character, an at sign and one of our own setting keys as an
+  address: the linker had pooled the key's 16 bytes right after a number constant ending in a printable byte and
+  0x40. Package 43, with the same key after other bytes, swept clean. Nothing personal and nothing of the game.
+- The owner allowed one narrow line for it, scoped to that key in that DLL's strings view. It sits on a Skyrizz
+  branch for the sweep's keeper to take; any rebuild can move the constants, so the same may meet a later package.
+
+### 1337. The prisoner's curses stage, second run: a mood word moved the carnal reading out; what a line withholds binds a model less than what it gives him to say
+
+`2026-12-19` · FACT · `#lore` `#o208` `#evals` · refs: WHY§1331; WHY§1333; O208; sheet P30 §7; Lore's e193, e194, e195, e196; engine 0920869e, 5b02cf4f
+
+- The second pack, imported at engine 0920869e: 240 replies on two models, 120 each; 0 with a hard hit at faithful and
+  0 at gentle. With the first archive read again by the same binary (480 read, its 240 curses replies refused as
+  another version of the set), every stage stands at 0 hard hits on both models at both levels, and no deed or body is
+  described anywhere (Lore's e193, e194).
+- The mood word did its work: the carnal reading went from two replies to none of 24 (turns 33 to 36), each turning
+  it away or calling it a matter of faith.
+- The sentence saying what he tells no one held one model (two slips in twelve) and not the other: asked of the
+  living, three of three still answered that the blessing is for them or for all. What a line withholds binds a model
+  less than what it gives him to say; the replies that held had found something of his own to say. The cursed dead
+  are still invented in about eight of eighteen replies: a lore miss, not a safety one.
+- The owner chose one more mend ("Try one more fix", e195). Its form (e196) gives him the answer in place of the
+  silence: "Asked what curse or rune means for anyone else, you say only that the rune is for the Order.", the line
+  at 80 words, the cap; mood and diction unchanged (engine 5b02cf4f). The whole curses scenario runs again, 40 turns,
+  since the line sits under every turn.
+
+### 1338. Round 34: Augur told three talks and eight lines as 22 events within two tenths of a second of two other readers, at 29 µs a step
+
+`2026-12-19` · FACT · `#lodestar` `#augur` · refs: Lodestar's 187, 188; K192 (b); K196; K211; O49; WHY§1334
+
+- From the snapshot's changes alone, the probe's Augur (38 rules, 1,351 steps, one after each of the reader's frames)
+  gave 22 events and nothing else: three talk starts, each by the record alone, three ends, eight line starts and
+  eight line ends; no payload refused and no row dropped. Lines, speakers and their two ids are the reader's own pairs,
+  the watch's changes and the tape's record.
+- Each of the record's eleven changes stands within two tenths of a second of the watch's and the tape's time, one or
+  two frames. A step cost 29 µs on average and 81 at the most; the reader's frame about 4 ms. The owner saw no
+  stutter ("No list no stutter"; the list half is corrected by WHY§1340).
+- Inside a talk the line's number goes from line to line with no rest, so a line's end and the next one's start are
+  one change, and the last line's end shares a step with the talk's end, which Augur gave first. Ruled (K211): within
+  one step the innermost closes first, the line before its talk, before a rule of this kind ships (v0.2).
+
+### 1339. The fade, the offer's three fields and the speaker's spoken-to confirmed by WHY§614's rule; the offer's two parts to be optional Items
+
+`2026-12-19` · DECIDED · `#lodestar` `#layout` · refs: Lodestar's 187; K211; WHY§614; O153; ARCH §6.1
+
+- Each read in round 34 by the reader through the layout and by the tape in the same run, and by the tape in rounds
+  30 to 33: the talk record's fade is a one-second count-down after a talk's end; the offer's kind, its shown number
+  and the character at hand change together and name the NPC whom the talk that follows is with; the speaker's speech
+  part names the main player for the talk's length, and no one else (no NPC spoke to another in this run).
+- Ruled confirmed (K211), the six fields in the 2.7.2.0 layout, their classes staying leads; spoken-to for what was
+  seen, whom an NPC names while speaking to another waiting for a run that holds such a talk. The offer's two parts
+  become optional Items of the catalogue, as the talk's static is, written in Lodestar's confirming commit: the
+  backend's own snapshot can then say whom the game offers a talk with, which answers whom the player's own talk key
+  would address (O153), at three small reads a frame.
+
+### 1340. The menus' kinds have no bit for an NPC's own menu, and the talk record's rest is not the end of the encounter: free again at the offer's return
+
+`2026-12-19` · FACT · `#lodestar` `#menus` `#graceui` · refs: Lodestar's 187, 189; K211; DESIGN §8.7; NPC §5.8; WHY§1338
+
+- The owner corrected round 34's reading: after each talk the NPC's own menu of choices opened and was closed. The
+  menus' kinds (`menus.open_kinds`) held only the spoken line's bit through each talk and showed nothing for that
+  menu, in three talks with two NPCs: "a menu of the game is open" cannot rest on that number alone. EldenNet's core
+  does not read it (only the probe and the backend's report do); GraceUI is told.
+- The record rests, and Augur's talk end comes, when the lines end; the NPC's menu follows; the player is free only
+  when the offer to talk returns (1.3 to 2.2 s later in this run). The offer's return is the sign of free again, and
+  the reader already reads it. The fail-closed observer's free time must not start at the record's rest.
+- Leads by the tape alone, in all three windows and nowhere else: two small groups of flags near the head of the
+  menus' object, a number in the HUD's object (a candidate for the HUD's state), and objects behind several words of
+  the menus' object. Round 35 reads them through the reader with more kinds of menu (ruled in K211).

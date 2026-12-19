@@ -1577,6 +1577,17 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     into feat/vision (engine 3ee55233): the four fields confirmed in the layout, the talk's static the seventeenth
     Item. Round 34's plan is ruled (K196), the recording's schema kept at 1 only if the last release's reader skips
     the two new keys. Next: round 34's package (plan 17) for the owner.
+    Later (2026-12-19, Lodestar's 185 and 186; WHY§1334 to WHY§1336): round 34 is built (feat/lodestar 8ddeefde) and
+    merged into feat/vision (engine cd6c5f6f): the record's speaker and line in the snapshot, Augur's talk and a
+    probe-only rule for a line heard, stepped on the reader's thread in plan 17 alone, the three leads read through
+    the layout, the report's events (schema 35). The README was read and passed (K208); package 44 went to the owner.
+    Run and reviewed the same day (Lodestar's 187 to 189; WHY§1338 to WHY§1340): Augur told three talks and eight
+    lines as 22 events within two tenths of a second of two other readers, at 29 µs a step, and the game did not
+    stutter. Ruled (K211): the six fields confirmed by WHY§614's rule; the offer's two parts become optional Items in
+    Lodestar's confirming commit; within one step a line closes before its talk. The owner's correction: an NPC's own
+    menu opened after each talk and the menus' kinds showed nothing for it, so the player is free again only at the
+    offer's return (S11.1.b). Next: the confirming commit, then round 35, menus by family through the reader (an
+    NPC's menu held open, a shop's page, the main menu, the map), with the talk told over at the offer's return.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -1717,6 +1728,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     S10.1.c's, which waits on S10.1.b.
     Since then (audit of 2026-12-05) Lodestar's rounds 26 to 28 look for S3's signals in the layout (a spoken line's
     bit, now `subtitle`, and who is spoken to), for the native talk (WHY§848, §917, §962, §1005).
+    Later (2026-12-19, Lodestar's 189; WHY§1340): the talk record rests when the lines end, but an NPC's own menu can
+    follow, and the menus' kinds show nothing for it; the player is free again only when the offer to talk returns.
+    The observer's free time is to start there, not at the record's rest, once round 35 has read the menu's own signs
+    (a candidate for the HUD's state among them) through the reader.
 - c X1, voice in a bottle: candidate models against the prompt, offline, with its test questions [active]
   - refs: NPC§12.2, ARCH§12.3, O139, O140, O141, O142
   - gives: Status on 2026-11-27: next. It runs offline and needs nothing but a model to call; it chooses the
@@ -4240,6 +4255,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     dots have shown; a pick known sooner shows at once.
     Later (2026-12-19, WHY§1333): the picking row shows the game's clock from the send, and the picked line keeps it
     (engine 0920869e).
+    Later (2026-12-19, WHY§1329): the first row's words slide from the dots' place to the name's as it fades in,
+    the wrap kept (engine cd6c5f6f), so the pick reads as one change (GraceUI's review).
 
 ### S14.2 The roster's first batch
 
