@@ -866,6 +866,41 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           }
         }
         if (talking) kind |= 0x40;
+        // --families: which family of menu is open (0: none), and the places of the desk, of three blocks behind
+        // its words and of the gauge board that tell it (program.hpp).
+        std::uint32_t family = 0;
+        for (std::size_t i = 0; i + 2 < t.families.size(); i += 3) {
+          if (w.world_s >= static_cast<float>(t.families[i + 1]) && w.world_s < static_cast<float>(t.families[i + 2])) {
+            family = t.families[i];
+          }
+        }
+        if (!t.families.empty()) {
+          const bool npc = family == 1 || family == 2, list = npc || family == 3, system = family == 4 || family == 5;
+          const auto put64 = [](void* object, std::size_t at, std::uint64_t value) {
+            std::memcpy(static_cast<char*>(object) + at, &value, sizeof value);
+          };
+          static char* blocks[3] = {nullptr, nullptr, nullptr};
+          for (char*& block : blocks) {
+            if (block == nullptr) block = static_cast<char*>(fakegame::alloc_block(0x100));
+          }
+          put(blocks[0], 0x58, family);
+          put(blocks[1], 0x48, list ? 7u : 0u);
+          put(blocks[1], 0x8C, npc ? 0xFFFF'FFFFu : 0u);
+          put(blocks[2], 0x60, family);
+          put(blocks[2], 0x64, system ? 1u : 0u);
+          if (auto* desk = static_cast<FG::MenuDeskImp*>(fg_get_menu())) {
+            put64(desk, 0x20, list ? 0u : 0x101u);
+            put64(desk, 0x38, family != 0 ? (std::uint64_t{5} << 32) | (std::uint64_t{1} << family) : 0u);
+            put(desk, 0x48, family);
+            put(desk, 0x4C, system ? 1u : 0u);
+            put64(desk, 0x58, reinterpret_cast<std::uint64_t>(blocks[0]));
+            put64(desk, 0x60, list ? reinterpret_cast<std::uint64_t>(blocks[1]) : 0u);
+            put(desk, 0x100, npc ? 0xFFFF'FFFFu : 0u);
+            put(desk, 0x104, family * 16);
+            put64(desk, 0x108, reinterpret_cast<std::uint64_t>(blocks[2]));
+          }
+          if (auto* gauges = static_cast<FG::GaugeBoardImp*>(fg_get_gauges())) put(gauges, 0x78, family != 0 ? 0u : 2u);
+        }
         if (t.prompt) {
           // --prompt: who a talk is offered with (before a talk, after it, and over --prompt-spans), in the gauge
           // board's word; nothing there during the talk, and the character stays the one at hand.
@@ -894,7 +929,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           // --offer: the offer itself, in the lobby warden's object: its kind and whether it is on screen.
           if (t.offer) {
             if (auto* lobby = static_cast<FG::LobbyWardenImp*>(fg_get_lobby())) {
-              const bool shown = at_hand != nullptr && !talking;
+              const bool shown = at_hand != nullptr && !talking && family == 0;
               lobby->offer_kind = shown ? 3u : 0xFFFF'FFFFu;
               lobby->offer_shown = shown ? 1.0f : 0.0f;
             }

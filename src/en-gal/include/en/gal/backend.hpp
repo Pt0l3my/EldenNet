@@ -236,6 +236,17 @@ class ErBackend final : public proto::GameBackend {
       std::optional<std::uint64_t> at_hand_handle, at_hand_spoken;
     };
     OfferRead offer;
+    // The leads for the game's menus by family (the thirty-fifth round), read only where the caller asks
+    // (set_menu_leads) and the layout binds a row: roles::kMenuLeadCount values in the catalogue's order from
+    // Fld::MenusLeadA, each as read (a pointer's as one where an object's address stands there, nothing where
+    // none does: no address is given), empty where its row is not bound or its object was not reached. `asked`:
+    // a read was tried; `failed`: an object asked for was not there or its copy was refused. Leads: the caller
+    // tells them in the round's report alone.
+    struct MenuLeads {
+      bool asked = false, failed = false;
+      std::array<std::optional<std::uint64_t>, roles::kMenuLeadCount> values{};
+    };
+    MenuLeads menu_leads;
     // The player's summoned spirits through the layout (the twenty-eighth round), where it binds the manager's
     // pointer to their list: the two counts beside it as read; whether the list's object was copied; and of the
     // character at its start and of each slot that holds one (kOnes in all at most), its handle, its type and
@@ -337,6 +348,9 @@ class ErBackend final : public proto::GameBackend {
   // The summoned spirits' list is read by world_alone only where the caller asks for it (a round's plan): the
   // layout binding its leads is not enough, so that a run that does not use them takes no reads for them.
   void set_summons(bool on) noexcept { summons_ = on; }
+  // The leads for the game's menus by family are read by world_alone only where the caller asks for them (the
+  // thirty-fifth round's plan), as the summoned are: a run that does not use them takes no reads for them.
+  void set_menu_leads(bool on) noexcept { menu_leads_ = on; }
   // How many of the near list's elements world_alone walks (kWalkEntries unless a round asks; kWalkMost at most).
   void set_walk(std::uint32_t entries) noexcept { walk_ = std::clamp<std::uint32_t>(entries, 1, kWalkMost); }
   [[nodiscard]] ReadMode last_mode() const noexcept { return mode_; }
@@ -445,6 +459,7 @@ class ErBackend final : public proto::GameBackend {
   bool throttled_ = false;
   bool flag_frame_due_ = false;
   bool summons_ = false;
+  bool menu_leads_ = false;
   std::uint32_t walk_ = kWalkEntries;
   ReadMode mode_ = ReadMode::Dormant;
   std::uint32_t phase_a_ticks_ = 0;

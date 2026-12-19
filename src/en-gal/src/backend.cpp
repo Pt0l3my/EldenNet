@@ -157,6 +157,12 @@ std::optional<ObjView> ErBackend::object(const GameThread& gt, Group g, Cls c, s
       std::fill_n(dst.begin() + f.far_at, f.size, std::byte{0});
       continue;
     }
+    if (!menu_leads_ && (&f == b_.field(Fld::MenusLeadE) || &f == b_.field(Fld::MenusLeadF) ||
+                         &f == b_.field(Fld::MenusChildC))) {
+      // Likewise the far leads of the menus by family (set_menu_leads).
+      std::fill_n(dst.begin() + f.far_at, f.size, std::byte{0});
+      continue;
+    }
     read = reader_.copy_into(gt, g, address + f.off, dst.subspan(f.far_at, f.size), 1).has_value();
   }
   if (!read) {
@@ -1214,6 +1220,72 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
         if (const auto n = menus->integer(b_.field(field)); n && *n >= 0 && *n <= 0xFF) {
           *into = static_cast<std::uint32_t>(*n);
         }
+      }
+    }
+  }
+  // The leads for the game's menus by family (the thirty-fifth round), only where the caller asked: fields of the
+  // menus' object and of the HUD's from the copies of this tick, and behind three words of the menus' object an
+  // object each, of which one or two fields. A word that is nothing, unaligned or unreadable ends that part with
+  // no value; nothing here is a group's fault.
+  if (menu_leads_) {
+    WorldAlone::MenuLeads& leads = done.menu_leads;
+    const auto at = [](Fld f) { return roles::index(f) - roles::index(Fld::MenusLeadA); };
+    const auto plausible = [](std::uint64_t a) { return a >= 0x10000 && a % 8 == 0 && a < 0x0000'8000'0000'0000ull; };
+    const auto take = [&](const ObjView& view, Fld f) {
+      if (const FieldLayout* row = b_.field(f)) leads.values[at(f)] = view.u64(row);
+    };
+    const bool menus_bound = d_.address(Item::Menus).has_value() && b_.size_of(Cls::Menus) != 0;
+    const bool hud_bound = d_.address(Item::Hud).has_value() && b_.size_of(Cls::HudLeads) != 0 &&
+                           b_.field(Fld::HudLeadA) != nullptr;
+    leads.asked = menus_bound || hud_bound;
+    std::array<std::uint64_t, 3> child_at{};
+    if (menus_bound) {
+      if (const auto menus = item_object(gt, Group::Ui, Item::Menus, false)) {
+        for (const Fld f : {Fld::MenusLeadA, Fld::MenusLeadB, Fld::MenusLeadC, Fld::MenusLeadD, Fld::MenusLeadE,
+                            Fld::MenusLeadF}) {
+          take(*menus, f);
+        }
+        const std::array<Fld, 3> children = {Fld::MenusChildA, Fld::MenusChildB, Fld::MenusChildC};
+        for (std::size_t k = 0; k < children.size(); ++k) {
+          const FieldLayout* row = b_.field(children[k]);
+          if (row == nullptr) continue;
+          const std::uint64_t word = menus->ptr(row).value_or(0);
+          child_at[k] = plausible(word) ? word : 0;
+          leads.values[at(children[k])] = child_at[k] != 0 ? 1 : 0;
+        }
+      } else {
+        leads.failed = true;
+      }
+    }
+    if (hud_bound) {
+      // The HUD's object by its static, read here at the lead's own class and size (a null instance is no fault:
+      // the title, a load).
+      const auto inst = reader_.copy<std::uint64_t>(gt, Group::Ui, *d_.address(Item::Hud));
+      if (!inst) {
+        leads.failed = true;
+      } else if (plausible(*inst)) {
+        if (const auto hud = object(gt, Group::Ui, Cls::HudLeads, *inst, kHudLeads, nullptr, false)) {
+          take(*hud, Fld::HudLeadA);
+        } else {
+          leads.failed = true;
+        }
+      }
+    }
+    struct Child {
+      Cls cls;
+      std::size_t slot;
+      std::array<Fld, 2> fields;
+      std::size_t n;
+    };
+    const std::array<Child, 3> kinds = {{{Cls::MenuChildA, kMenuChildA, {Fld::ChildALeadA, Fld::ChildALeadA}, 1},
+                                         {Cls::MenuChildB, kMenuChildB, {Fld::ChildBLeadA, Fld::ChildBLeadB}, 2},
+                                         {Cls::MenuChildC, kMenuChildC, {Fld::ChildCLeadA, Fld::ChildCLeadB}, 2}}};
+    for (std::size_t k = 0; k < kinds.size(); ++k) {
+      if (child_at[k] == 0 || b_.size_of(kinds[k].cls) == 0) continue;
+      if (const auto child = object(gt, Group::Ui, kinds[k].cls, child_at[k], kinds[k].slot, nullptr, false)) {
+        for (std::size_t i = 0; i < kinds[k].n; ++i) take(*child, kinds[k].fields[i]);
+      } else {
+        leads.failed = true;
       }
     }
   }

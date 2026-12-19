@@ -15,6 +15,7 @@ namespace {
 
 using gal::lodestar::WorldEvent;
 using gal::lodestar::WorldEvents;
+using gal::lodestar::WorldMenuLeads;
 using WorldAlone = gal::ErBackend::WorldAlone;
 
 // Every character is a mute one: the round has no content loaded, and tells who spoke by the game's own numbers.
@@ -47,6 +48,10 @@ struct TalkEvents::Impl {
   std::uint32_t rules = 0;
   bool line_rule = false;
   std::uint64_t hash = 0;
+  // The talk's second end (the thirty-fifth round): asked for; a talk has ended and the offer has not been on
+  // screen since; and when that talk ended, by the reader's clock.
+  bool tell_free = false, await_free = false;
+  std::uint64_t ended_ms = 0;
 
   // The near list's numbers of a handle, from the last frame that read the characters' fields.
   void numbers_of(std::uint64_t handle, std::uint32_t& entity, std::uint32_t& param) const noexcept {
@@ -90,6 +95,7 @@ TalkEvents::~TalkEvents() = default;
 std::uint32_t TalkEvents::rules() const noexcept { return impl_->rules; }
 bool TalkEvents::line_rule() const noexcept { return impl_->line_rule; }
 std::uint64_t TalkEvents::rules_hash() const noexcept { return impl_->hash; }
+void TalkEvents::tell_free(bool on) noexcept { impl_->tell_free = on; }
 const proto::WorldSnapshot& TalkEvents::snapshot() const noexcept { return impl_->snap; }
 
 void TalkEvents::frame(const WorldAlone& a, std::uint64_t now_ms, std::uint32_t span, std::uint64_t mark_ms,
@@ -116,6 +122,44 @@ void TalkEvents::frame(const WorldAlone& a, std::uint64_t now_ms, std::uint32_t 
     } else if (a.talk.spoken_to && names_someone(*a.talk.spoken_to)) {
       ++out.spoken_other_by[at];
     }
+  }
+  // ---- The leads for the menus by family (the thirty-fifth round), and the menus' open kinds beside them ----
+  if (a.menu_leads.asked) {
+    static_assert(WorldMenuLeads::kLeads == gal::roles::kMenuLeadCount + 1);
+    WorldMenuLeads& menus = out.menus;
+    menus.on = true;
+    ++menus.asked;
+    menus.failed += a.menu_leads.failed ? 1 : 0;
+    const std::uint64_t since64 = now_ms >= mark_ms ? now_ms - mark_ms : 0;
+    const auto since = static_cast<std::uint32_t>(std::min<std::uint64_t>(since64, 0xFFFF'FFFFu));
+    const auto tally = [&](std::size_t lead, std::uint64_t value) {
+      ++menus.read[lead];
+      WorldMenuLeads::Row* row = nullptr;
+      for (std::uint32_t i = 0; i < menus.n; ++i) {
+        WorldMenuLeads::Row& r = menus.rows[i];
+        if (r.lead == lead && r.span == at && r.value == value) {
+          row = &r;
+          break;
+        }
+      }
+      if (row == nullptr) {
+        if (menus.n >= menus.rows.size()) {
+          ++menus.more;
+          return;
+        }
+        row = &menus.rows[menus.n++];
+        row->lead = static_cast<std::uint8_t>(lead);
+        row->span = static_cast<std::uint8_t>(at);
+        row->value = value;
+        row->first_ms = since;
+      }
+      ++row->frames;
+      row->last_ms = since;
+    };
+    for (std::size_t i = 0; i < a.menu_leads.values.size(); ++i) {
+      if (a.menu_leads.values[i]) tally(i, *a.menu_leads.values[i]);
+    }
+    if (a.open_kinds) tally(WorldMenuLeads::kLeads - 1, *a.open_kinds);
   }
   if (a.offer.asked) {
     ++out.offer_asked;
@@ -204,9 +248,12 @@ void TalkEvents::frame(const WorldAlone& a, std::uint64_t now_ms, std::uint32_t 
     if (const auto* started = std::get_if<augur::NativeTalkStarted>(&ev.kind)) {
       row.kind = WorldEvent::kTalkStarted;
       row.record = started->signals.record;
+      m.await_free = false;  // another talk before the offer came back: the one before has no second end
     } else if (const auto* ended = std::get_if<augur::NativeTalkEnded>(&ev.kind)) {
       row.kind = WorldEvent::kTalkEnded;
       row.held_ms = ended->held_ms;
+      m.await_free = m.tell_free;
+      m.ended_ms = now_ms;
     } else if (const auto* line = std::get_if<augur::NativeLineHeard>(&ev.kind)) {
       row.kind = line->phase == augur::LinePhase::Started ? WorldEvent::kLineStarted : WorldEvent::kLineEnded;
       row.line = line->talk_id.value_or(0);
@@ -216,6 +263,18 @@ void TalkEvents::frame(const WorldAlone& a, std::uint64_t now_ms, std::uint32_t 
       continue;
     }
     m.keep(out, row);
+  }
+  // The talk's second end (the thirty-fifth round): the first frame after a talk's end, that frame included, in
+  // which the offer to talk is on screen again. The round's own telling, after Augur's events of the step.
+  if (m.await_free && a.offer.shown && std::isfinite(*a.offer.shown) && *a.offer.shown > 0.0f) {
+    WorldEvent row;
+    row.kind = WorldEvent::kTalkFree;
+    row.span = static_cast<std::uint32_t>(at);
+    const std::uint64_t since = now_ms >= mark_ms ? now_ms - mark_ms : 0;
+    row.since_mark_ms = static_cast<std::uint32_t>(std::min<std::uint64_t>(since, 0xFFFF'FFFFu));
+    row.held_ms = static_cast<std::uint32_t>(std::min<std::uint64_t>(now_ms - m.ended_ms, 0xFFFF'FFFFu));
+    m.keep(out, row);
+    m.await_free = false;
   }
 }
 

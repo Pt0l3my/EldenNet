@@ -218,6 +218,15 @@ constexpr std::uint32_t kTapeLastSpan = 15;
 constexpr std::uint32_t kLinesMarks = 13, kLinesSpot = 10;
 constexpr std::uint32_t kBodyMarks = 4;
 constexpr std::uint32_t kReaderMarks = 8;
+// The thirty-fifth round's plan (18, the families): fifteen marks. The one that ends the talk's span is the third;
+// the five holds (the NPC's menu, a page of it, the shop, the main menu, the map) end at these.
+constexpr std::uint32_t kFamiliesMarks = 15;
+constexpr std::uint32_t kFamiliesTalkEnd = 3;
+constexpr std::uint32_t kFamiliesHoldEnds[] = {4, 6, 9, 12, 14};
+// The objects behind six words of the menus' object moved with an NPC's menu in the thirty-fourth round's tape:
+// the tape reads the first 2 KiB of each at every look, as the second reader beside the layout's leads. Three of
+// the words are the layout's own rows (menus.child_a to child_c); these are the other three.
+constexpr std::uint32_t kFamiliesBehindMore[] = {0x708, 0x3C88, 0x3CA8};
 // The span that begins with the stand where a spirit can be called: from it on, what stands behind the characters
 // manager's stretch (the list and the summoned) is read at every look, not in its turn.
 constexpr std::uint32_t kTapeHotSpan = 12;
@@ -754,6 +763,7 @@ class Body final : public en::gal::TaskBody {
         world_at_us_ = frame.qpc_now_us;
         world_fields_now_ = world_fields_.load(std::memory_order_acquire) && !world_fields_now_;
         backend->set_summons(world_summons_.load(std::memory_order_acquire));
+        backend->set_menu_leads(world_menu_leads_.load(std::memory_order_acquire));
         backend->set_walk(world_walk_.load(std::memory_order_acquire));
         // The frame's own cost (Engine's K163): its time by this thread's clock, and the bytes and copies of its reads.
         const std::uint64_t frame_began = quiet_.now_us();
@@ -870,6 +880,8 @@ class Body final : public en::gal::TaskBody {
   void set_world_fast(bool on) noexcept { world_fast_.store(on, std::memory_order_release); }
   // The summoned spirits' list through the layout: read only in the plan that asks for it.
   void set_world_summons(bool on) noexcept { world_summons_.store(on, std::memory_order_release); }
+  // The leads for the menus by family, through the layout: read only in the plan that asks for them.
+  void set_world_menu_leads(bool on) noexcept { world_menu_leads_.store(on, std::memory_order_release); }
   // How many of the near list's elements the backend walks (the narrow tape's plan asks for all it may).
   void set_world_walk(std::uint32_t entries) noexcept { world_walk_.store(entries, std::memory_order_release); }
   // The thirty-fourth round's: the round's own Augur, which lives for the process and is stepped by this body's
@@ -1520,6 +1532,7 @@ class Body final : public en::gal::TaskBody {
   std::atomic<bool> world_fast_{false};  // the world's frame comes ten times a second (the talk's rounds)
   std::uint32_t world_line_at_ = 0xFFFF'FFFFu;  // the row of the pair the frame before read (none)
   std::atomic<bool> world_summons_{false};
+  std::atomic<bool> world_menu_leads_{false};
   std::atomic<std::uint32_t> world_walk_{en::gal::kWalkEntries};
   std::atomic<en::shell::TalkEvents*> events_{nullptr};
   bool events_began_ = false;             // this thread's: a step has run
@@ -2317,7 +2330,7 @@ class Round {
     if (narrow_plan()) {
       narrow_roots(o, player, root);
       o.first_span = 0;
-      o.last_span = body_plan() ? kBodyMarks : reader_plan() ? kReaderMarks : lines_plan() ? kLinesMarks : kTapeLastSpan;
+      o.last_span = body_plan() ? kBodyMarks : reader_plan() ? reader_marks() : lines_plan() ? kLinesMarks : kTapeLastSpan;
       o.hold_us = kTapeHoldUs;
       o.every_us = kNarrowEveryUs;
       o.look_us = kNarrowLookUs;
@@ -2426,8 +2439,26 @@ class Round {
       o.keep.push_back({static_cast<std::uint32_t>(at), f->off - from, std::max<std::uint32_t>(f->size, least)});
     };
     const auto hot_last = [&] { o.roots.back().hot = hot; };
+    std::uint32_t families_behind = 0;
     if (const auto menus = discovery_->address(roles::Item::Menus); menus && *menus >= base) {
       (void)root(roles::info(roles::Item::Menus).id, *menus - base, 0x4000, 1, 512);
+      // The thirty-fifth round: the objects behind six words of the menus' object, each at every look, so that
+      // the tape reads each family of menu beside the layout's leads. (The HUD's object: after the leads, below.)
+      std::uint32_t behind = 0;
+      std::vector<std::uint32_t> words;
+      for (const roles::Fld f : {roles::Fld::MenusChildA, roles::Fld::MenusChildB, roles::Fld::MenusChildC}) {
+        if (const en::gal::FieldLayout* row = field(f)) words.push_back(row->off);
+      }
+      for (const std::uint32_t word : kFamiliesBehindMore) {
+        if (std::find(words.begin(), words.end(), word) == words.end()) words.push_back(word);
+      }
+      for (const std::uint32_t word : words) {
+        if (!families_plan() || o.roots.size() >= Tape::kMaxRoots) break;
+        o.roots.push_back({Tape::kBehind, roles::info(roles::Item::Menus).id, static_cast<std::uint32_t>(*menus - base), 0,
+                           word, 0x800, 0, 0, hot});
+        ++behind;
+      }
+      families_behind = behind;
     }
     const en::gal::FieldLayout* motion = field(roles::Fld::PartsMotion);
     const std::uint32_t motion_part = motion != nullptr ? motion->off / 8 : 0xFFFF'FFFFu;
@@ -2464,6 +2495,18 @@ class Round {
       body_->set_events(events_);
       log(Line("read").word("stage", "events").num("rules", events_->rules()).flag("line_rule", events_->line_rule())
               .flag("offer_a", offer_a).flag("offer_b", offer_b));
+    }
+    // The thirty-fifth round: the leads for the menus by family, read by the backend through the layout at each of
+    // the reader's frames, and the talk's second end (the offer's return) told beside Augur's events.
+    if (families_plan()) {
+      body_->set_world_menu_leads(true);
+      events_->tell_free(true);
+      std::uint32_t bound = 0;
+      for (std::size_t i = 0; i < roles::kMenuLeadCount; ++i) {
+        const auto f = static_cast<roles::Fld>(static_cast<std::size_t>(roles::Fld::MenusLeadA) + i);
+        bound += discovery_->bound().field(f) != nullptr ? 1 : 0;
+      }
+      log(Line("read").word("stage", "families").num("leads_bound", bound).num("leads", roles::kMenuLeadCount));
     }
     if (lines_plan() && talk_item != nullptr) {
       o.roots.push_back({Tape::kBehind, talk_item->id, static_cast<std::uint32_t>(talk_item->rva), 0, kTalkRecordVia,
@@ -2540,6 +2583,27 @@ class Round {
       if (item != nullptr && behind != 0 && o.roots.size() < Tape::kMaxRoots) {
         o.roots.push_back({Tape::kBehind, item->id, static_cast<std::uint32_t>(item->rva), 0, behind, 0x800, 0, 0, hot});
       }
+    }
+    // The thirty-fifth round: the HUD's object at every look, its first 4 KiB. After the leads, so that a lead
+    // whose static is the HUD's own keeps its root (a root is one static's): that root is then read at every look
+    // instead, and stands for the HUD's.
+    if (families_plan()) {
+      bool hud_root = false;
+      if (const auto hud = discovery_->address(roles::Item::Hud); hud && *hud >= base) {
+        const auto rva = static_cast<std::uint32_t>(*hud - base);
+        if (root(roles::info(roles::Item::Hud).id, rva, 0x1000, 0, 0)) {
+          hot_last();
+          hud_root = true;
+        } else {
+          for (Tape::Root& r : o.roots) {
+            if (r.kind == Tape::kStatic && r.rva == rva) {
+              r.hot = hot;
+              hud_root = true;
+            }
+          }
+        }
+      }
+      log(Line("read").word("stage", "tape_families").num("behind", families_behind).flag("hud", hud_root));
     }
     // The thirty-first round's: the static whose object held a summoned character's handle while it stood (the
     // thirtieth round's tape, read in turn then), now at every look with what its pointers lead to.
@@ -3159,9 +3223,25 @@ class Round {
       // The lines (plan 14): the talks' eight marks as the narrow tape's, then the spirits' three spans and the end.
       // The reader (plan 16): each later mark ends a span, good when the tape took looks in it and, where the span
       // was a talk's (the marks that end one are 3, 5 and 7), the backend reached the talk record through the layout.
-      for (std::uint32_t mark = 2; reader_plan() && mark <= kReaderMarks && m >= mark; ++mark) {
+      for (std::uint32_t mark = 2; reader_plan() && !families_plan() && mark <= kReaderMarks && m >= mark; ++mark) {
         const bool talk = mark == 3 || mark == 5 || mark == 7;
         say(mark, by(taped.looks_by, mark - 1) != 0 && (!talk || by(f.talk_way_by, mark - 1) != 0));
+      }
+      // The families (plan 18): each later mark ends a span, good when the tape took looks in it; the talk's span
+      // also when the backend reached the talk record through the layout, and a hold's span also when the reader
+      // had the leads for the menus read in it.
+      const auto leads_in = [&](std::uint32_t span) {
+        const lodestar::WorldMenuLeads& menus = f.events.menus;
+        for (std::uint32_t i = 0; i < menus.n; ++i) {
+          if (menus.rows[i].span == span && menus.rows[i].lead + 1u < lodestar::WorldMenuLeads::kLeads) return true;
+        }
+        return false;
+      };
+      for (std::uint32_t mark = 2; families_plan() && mark <= kFamiliesMarks && m >= mark; ++mark) {
+        const bool hold = std::find(std::begin(kFamiliesHoldEnds), std::end(kFamiliesHoldEnds), mark) !=
+                          std::end(kFamiliesHoldEnds);
+        say(mark, by(taped.looks_by, mark - 1) != 0 && (mark != kFamiliesTalkEnd || by(f.talk_way_by, mark - 1) != 0) &&
+                      (!hold || leads_in(mark - 1)));
       }
       const bool tasks_short = body_plan() || reader_plan();
       const std::uint32_t spot = lines_plan() ? kLinesSpot : 12;
@@ -4646,7 +4726,12 @@ class Round {
   // layout beside it, over three talks.
   // The thirty-fourth round's plan (17): the reader's plan, with the round's own Augur stepped over each of the
   // reader's frames and the offer to talk read through the layout.
-  [[nodiscard]] bool events_plan() const noexcept { return plan_ == w::kPlanEvents; }
+  // The thirty-fifth round's plan (18): the events' plan, with the leads for the menus by family read through the
+  // layout, six objects behind the menus' object and the HUD's object on the tape at every look, and the talk's
+  // second end told at the offer's return.
+  [[nodiscard]] bool families_plan() const noexcept { return plan_ == w::kPlanFamilies; }
+  [[nodiscard]] std::uint32_t reader_marks() const noexcept { return families_plan() ? kFamiliesMarks : kReaderMarks; }
+  [[nodiscard]] bool events_plan() const noexcept { return plan_ == w::kPlanEvents || families_plan(); }
   [[nodiscard]] bool reader_plan() const noexcept { return plan_ == w::kPlanReader || events_plan(); }
   [[nodiscard]] bool lines_plan() const noexcept { return plan_ == w::kPlanLines || body_plan() || reader_plan(); }
   [[nodiscard]] bool speaker_plan() const noexcept { return plan_ == w::kPlanSpeaker || lines_plan(); }
