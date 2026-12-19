@@ -52,3 +52,17 @@ moment alone." How many is the Engine session's to set.
 The registers' presets and the cards' own fields were not read for this sheet. The findings were checked against
 the two templates, NPC §4.4, §7.5 and §9.5 and the key's code; they were not read by the second reader, since
 the sheet drafts no line that ships.
+
+## Later (2026-12-19): as built
+
+The Engine session built all six notes into the pool job at 840e5396 (K262, K263) and sent four rendered prompts
+of one shipped card: a combat key, a status key, an answer key and an idle key with an hour and a sky. Read
+against the notes, they hold: the status in §7.5's words, the foe's sentence in each moment with that opponent,
+the two sentences of the frame as proposed, and the share of lines for the hour and the sky.
+
+**An answer key's moment.** Until the answered key's lines serve, the moment gives the answered trigger in a
+phrase: "a comrade nearby has just shouted, as [phrase], and the speaker answers it." The Engine session's
+phrases stand, with its own mend of one (a comrade cut down becomes "one of their own was cut down", so that
+"comrade" is not said twice) and one change from this reading: an answer to a mutter at a post is not an answer
+to a shout. For that key the whole moment reads: "a comrade nearby has just muttered something at their post,
+and the speaker answers it."
