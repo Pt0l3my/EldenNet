@@ -2575,6 +2575,11 @@ never shipped or uploaded, is research within O111.
 
 **Follows from.** O111, O121, O122; WHY§630 to §632.
 
+*Note (2026-12-19).* The read round's limit is 4 MiB from round 36 on (`kMaxLargeReportBytes`), by the owner's own words
+above ("you can increase that size limit a lot probably") and the passive watch of O220, which has no time limit; every
+other kind keeps 256 KiB. The reason for a limit stands: values only beside the places found, each list capped with a
+count of what it dropped, never a bulk copy. (WHY§1366.)
+
 ## O127
 
 **AI › Requests, Home's Model calls card and Pause AI: their words and readings** · *2026-11-24 · Decided by the owner, as recommended*

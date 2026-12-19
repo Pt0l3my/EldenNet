@@ -1842,6 +1842,12 @@ only when the offer has gone and come back after the talk (the NPC's own menu fo
 returns once the player may act), or 5 s after the talk if it never comes back. A build that places no HUD state
 (2.7.2.0) still fails closed on `hud == Default`.
 
+*2026-12-19, as built (WHY§1359):* a gate closed on a lost snapshot alone (ARCH §5.1) holds the conversation instead of
+ending it as dormant. The live request is cancelled; a reply with a page up ends there, one with none shown is asked
+for again when the gate reopens; a pick of the addressee goes to the header's target then; a line typed meanwhile
+waits. Held past 10 s, or once another clause of the gate fails, it ends as dormant; a death, the chat turned off or a
+degraded group end it at once. Its timers move on by the time held.
+
 ### 5.9 Speaking up (DESIGN §8.9)
 
 A persona may start a line to the Tarnished itself: a greeting, quest business (MEM §12.14), a news cue riding on a greeting (MEM §12.13) or an autonomy line (§9.9). Every such line is admitted by the scheduler (§9.4) and is limited only by pacing and allowances (O31, O39). EldenNet stays read-only: the line draws the Tarnished in, and the stage moves only through the game's own talk; the line never claims to give, advance or settle anything (world-frame item 3, the hard promise lint).

@@ -1381,6 +1381,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1356 | 2026-12-19 | Round 35, the menus by family, is merged; its README went to the owner with one clause added in the message | FACT | `#lodestar` `#menus` `#readme` |
 | 1357 | 2026-12-19 | The fake game's harness runs a case once more when it failed with EldenNet's gate closed on a gap | DECIDED | `#fakegame` `#gate` `#harness` |
 | 1358 | 2026-12-19 | Round 36, the foes watch: passive (O220), no console check at first, the block and place ids and no region, caps with counts | DECIDED | `#lodestar` `#foes` `#regions` `#owner` |
+| 1359 | 2026-12-19 | A gate closed on a lost snapshot alone holds the talk for up to 10 s instead of ending it | DECIDED | `#engine` `#gate` `#conversation` |
+| 1360 | 2026-12-19 | Lore's sheet W1 on who knows what of the world's news, built; the merchant's stake held for Lore | FACT | `#lore` `#news` `#awareness` `#content` |
+| 1361 | 2026-12-19 | A home and a place decide three of the nine world stages only | METHOD | `#lore` `#news` `#awareness` |
+| 1362 | 2026-12-19 | A stage that refuses talk gets no `hears` | METHOD | `#lore` `#news` `#awareness` |
+| 1363 | 2026-12-19 | A tie to a track covers every step from its first on | FACT | `#lore` `#news` `#ties` |
+| 1364 | 2026-12-19 | The Hold has no sky: the burning tree reaches its people by a stage of their own or the Hold's line | FACT | `#lore` `#news` `#hold` |
+| 1365 | 2026-12-19 | A stage's own line that states a great fall as known needs a path to it | METHOD | `#lore` `#news` `#review` |
+| 1366 | 2026-12-19 | Round 36's report may reach 4 MiB; the look's text guard needs no question; gate gaps counted | DECIDED | `#lodestar` `#foes` `#privacy` `#owner` |
 
 ## Entries
 
@@ -19364,3 +19372,92 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   dropped. A bar's outcome is the round's own rule (felled, died, left), named as the round's, never as Augur's.
 - (FACT) The round reads for as long as the owner plays, a new kind of round, so Lodestar asked the owner once, with
   package 45's message (K27's rule). The owner's answer: "Allow passive watch" (O220). Lodestar builds it.
+
+### 1359. A gate closed on a lost snapshot alone holds the talk for up to 10 s instead of ending it
+
+`2026-12-19` · DECIDED · `#engine` `#gate` `#conversation` · refs: WHY§1352, ARCH§5.1, NPC§5.8, ROADMAP S14.1.q, GraceUI's GR61
+
+- (DECIDED, Engine) The gate still fails closed on a gap snapshot (ARCH §5.1, C4); only the conversation's answer
+  changes. The gate remembers a closure caused by a gap alone (`Gate::gap_alone()`: every other clause clean at the
+  closure and at each later gap) until it opens again or another clause fails. While it holds, the core tells the
+  conversation (`gap_hold`), which keeps the box, its draft and the Tarnished's line instead of ending as dormant.
+- (DECIDED) The live request is cancelled at once, as C4 requires. A reply with a page on screen ends there, as a line
+  cutting it off would (§6.3); one with none shown is asked for again, as a fresh request, when the gate reopens. A
+  pick of the addressee in flight is cancelled and the header's target answers at the reopening. A line typed while
+  held waits and goes then. The talk shows as held.
+- (DECIDED) Held past 10 s (`kGapEndMs`, past the gate's 5 s hold), or once any other clause of the gate fails, it
+  ends as dormant. A death, the chat turned off or a degraded group end it at once, as ever; the partner and danger
+  are judged at the reopening on that snapshot. The timers that ran while held (idle, walking away, the partner
+  missing, danger, native talk's end, a failure's pause, the reply's and the tail's) move on by the time held.
+- (FACT) Tested in en-core: the gate's memory (five cases), the hold (seven cases: no page, a page up, a typed line,
+  past 10 s, another clause, a death, the idle timer) and a pick cancelled by the gap (engine 4102db6e).
+
+### 1360. Lore's sheet W1 on who knows what of the world's news, built; the merchant's stake held for Lore
+
+`2026-12-19` · FACT · `#lore` `#news` `#awareness` `#content` · refs: Lore's e215, e216; K242, K244; MEM§12.5; ROADMAP S14.2.b
+
+- (FACT) Built from W1 (docs/lore 20195506) in engine 7153eebd: `hears` on eleven stages (eight `none`, three
+  `sky`), fifteen stakes of their own (`by = "own"`, spoiler 2, no text), the Hold's lord's three ties as fact
+  (the capital's king, the blood lord, the manor's lord), and the prisoner's tie to the burned tree as fact. Homes
+  unchanged. Lint and release lint clean; the unlock golden moves only as the sheet means (rumours lifted to facts).
+- (DECIDED, Engine) The prisoner's tie went in because no tested state reaches it: none of the O208 flag states sets
+  the burned tree, and he has no C9 set, so no prompt he was tested on changes.
+- (FACT) The merchant's stake (the manor's lord, own, from his wounded stage) is held back: the lint allows one news
+  segment per item in a file, and his file ties that item while he is at the manor. Together they are one segment from
+  his manor stage on, as a tie or as his own; put to Lore with a recommendation for his own (K244).
+- (DECIDED) The shipped-content test that held every own segment to a stage of its track named one exception, a world
+  tie held at every stage. It now allows the kind: a tie to a world stage whose `when` is `true`, which the world stage
+  itself gates. The stage `during()` for a stake (the Hold's smith) passes the lint.
+
+### 1361. A home and a place decide three of the nine world stages only
+
+`2026-12-19` · METHOD · `#lore` `#news` `#awareness` · refs: MEM§12.5; Lore's sheet W1; Lore's e215.1
+
+- (Lore, e215.1) A character's home and place decide three of the nine world stages only: the manor's lord, the
+  capital's king and the ashen capital. For the three early falls Near and Word give the same rumour, and the star and
+  the burning tree read the sky. So a home is judged for news against those three alone.
+
+### 1362. A stage that refuses talk gets no `hears`
+
+`2026-12-19` · METHOD · `#lore` `#news` `#awareness` · refs: Lore's sheet W1 §1; Lore's e215.2
+
+- (Lore, e215.2) A stage that refuses talk gets no `hears`: nothing renders there, and the value would be inherited by a
+  later stage that speaks. Cut off are only the dying, a mind that is going and a place no word reaches; where a first
+  stage refuses, the value goes on the first that speaks.
+
+### 1363. A tie to a track covers every step from its first on
+
+`2026-12-19` · FACT · `#lore` `#news` `#ties` · refs: MEM§12.2, MEM§12.5; Lore's sheet W1 §3; Lore's e215.3
+
+- (Lore, e215.3) A tie to a track covers every step from its first on, so a character who should know an early step
+  and never the last gets no tie when its own lines already hold the early step (the manor's three of the house and
+  the manor's track).
+
+### 1364. The Hold has no sky: the burning tree reaches its people by a stage of their own or the Hold's line
+
+`2026-12-19` · FACT · `#lore` `#news` `#hold` · refs: Lore's sheet W1 §5; Lore's e215.4; WHY§1360
+
+- (Lore, e215.4) The Hold has no sky, so the burning tree reaches its people by a stage of their own or by the
+  library's line on the Hold, which opens on the same flag and reaches `home:roundtable` and `kind:guided`. The prisoner
+  has neither, so he held nothing of it until his tie (WHY§1360).
+
+### 1365. A stage's own line that states a great fall as known needs a path to it
+
+`2026-12-19` · METHOD · `#lore` `#news` `#review` · refs: Lore's sheet W1 §2 and §5; Lore's e215.5
+
+- (Lore, e215.5) A stage's own line that states a great fall as known needs a path to it: the second reader's pass over
+  all 41 found one without (the castle's seeker at her later seat). A stage whose `when` reads a world stage only as
+  the game's condition gets no stake (the sorceress's true body, the dying of the house's son, the new court's two).
+
+### 1366. Round 36's report may reach 4 MiB; the look's text guard needs no question; gate gaps counted
+
+`2026-12-19` · DECIDED · `#lodestar` `#foes` `#privacy` `#owner` · refs: O126, O211, O220; Lodestar's 196, 197; K241, K243
+
+- (DECIDED, Engine) The read round's report limit goes from 1 MiB to 4 MiB (`kMaxLargeReportBytes`), past O126's
+  "1 MiB at most", by the owner's own words there and O220's watch, which has no time limit; O126 takes a dated note.
+  The reason for a limit stands: no bulk copy, values only beside the places found, each list capped with its count.
+- (DECIDED) The look's text guard (the tape's scrub over the words kept beside each hit, reading the main player's name
+  for that look alone, compared and dropped) needs no question to the owner: it reads only what the tape already reads
+  under O211, keeps nothing, and makes the report safer; with no name read, no word is kept.
+- (DECIDED) An episode is felled only on a zero that was read; a refused copy at the end is left. The round counts
+  EldenNet's gate closures on a gap, so a long evening shows whether the look's time stretched a snapshot's interval.

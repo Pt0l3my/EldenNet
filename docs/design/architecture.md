@@ -888,6 +888,9 @@ clean        = session_ok && anticheat_ok && (solo_world if in_world else at_tit
 - **Unknown values:** a field that cannot be read, a value out of the enum range, or a `gap` snapshot all count as not clean.
 - **The `at_title` clause** gives the wizard's self-test (DESIGN §11.5) a place to run, because at the title screen there is no `PlayerGameData` to read a role from. At the title the lifecycle is still Dormant for speech (§6.8), so the title clause only permits network calls for the wizard and the silent self-test.
 - **If `session` fails its self-test or trips,** `session_ok` is false for the rest of the session. AI stays off; that is L1 for the structural case (DESIGN §4.4).
+- *2026-12-19 (WHY§1359):* the gate still closes at once on a `gap` snapshot and reopens only after its 5,000 ms. It
+  remembers a closure caused by a gap alone (every other clause clean) until it opens or another clause fails, and
+  the conversation holds through it for up to 10 s instead of ending (NPC §5.8); nothing is sent while it is closed.
 
 ### 5.2 Effects of a false gate
 

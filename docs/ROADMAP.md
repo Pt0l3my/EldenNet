@@ -3691,6 +3691,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     jobpacks, one a sheet (240 items, 720 runs a server), for the owner's Jobrunner; the beast of the sanctum at
     C9's own states with his `fed` set, the prisoner's six counted through his O208 set. The eval now meets each
     character in the region its stage stands in. Still to come: news awareness and the world stages.
+    Later (2026-12-19, WHY§1360 to WHY§1365): news awareness built from Lore's sheet W1 (engine 7153eebd): who stops
+    hearing at eleven stages, fifteen stakes of their own, the Hold's lord's three ties and the prisoner's, homes
+    unchanged. Still to come: the merchant's stake (one segment with his tie, put to Lore) and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
@@ -4302,13 +4305,17 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-19, GraceUI's GR61): Grace's rerun at 7f1689ae shows the pick as asked. One run in five failed on a
     machine stall: a lost snapshot closed the gate and ended the talk (q holds it; the harness's rerun on a gap closure
     is r).
-- q A conversation held through a gate closure caused by a lost snapshot alone, not ended [planned]
+- q A conversation held through a gate closure caused by a lost snapshot alone, not ended [done]
   - needs: p
-  - refs: ARCH§5.1, NPC§5.8, WHY§1352
+  - refs: ARCH§5.1, NPC§5.8, WHY§1352, WHY§1359
   - gives: the gate still fails closed on a gap snapshot (ARCH §5.1, C4), and the live request is cancelled as it
     requires; the box, its draft and the line in flight stay, the pages held as for native talk; the line goes again
     once the gate reopens, and the talk ends only if the gate stays shut past a limit (about 10 s, past the gate's 5 s
     hold), or at once if any other clause is unclean.
+    Later (2026-12-19, WHY§1359): built (engine 4102db6e). The gate remembers a closure caused by a gap alone; the talk is
+    held, a reply with a page up ends there and one with none is asked for again at the reopening, a pick goes to the
+    header's target, a typed line waits; it ends as dormant past 10 s or when another clause fails, and at once on a
+    death, the chat turned off or a degraded group.
 - r The fake game's harness runs a case again, once, when EldenNet's log shows the gate closing on a gap [done]
   - refs: WHY§1352, WHY§1357
   - gives: a stall of the test machine (the reader late by one period under load, as in GraceUI's GR61) no longer
