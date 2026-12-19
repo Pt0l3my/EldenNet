@@ -411,11 +411,11 @@ def find(a):
     return pack(files, "EldenNet-Find", a.out, label)
 
 
-# The read round's plan this package's read.cmd names (the launcher's --read-plan; watch.hpp's kPlan*): 18, the
-# menus by family (the thirty-fifth round: one talk, then an NPC's own menu, a page of it, a shop, the main menu
-# and the map, each held between two marks; plan 17's reading, the leads for the menus read through the layout,
-# and the talk's second end told at the offer's return).
-READ_PLAN = 18
+# The read round's plan this package's read.cmd names (the launcher's --read-plan; watch.hpp's kPlan*): 19, the
+# foes watch (the thirty-sixth round: no tasks and no marks; the reader looks at the HUD's object five times a
+# second for where it names a character near by, and the round tells the episodes at those places and how the
+# flags of the great foes' sheet move, for as long as the tester plays).
+READ_PLAN = 19
 
 
 def read_cmd(label, plan=READ_PLAN, what="the read-only round"):

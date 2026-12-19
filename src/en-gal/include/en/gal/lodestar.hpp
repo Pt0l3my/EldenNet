@@ -37,6 +37,7 @@
 
 #include "en/gal/builds.hpp"
 #include "en/gal/derive.hpp"
+#include "en/gal/foes.hpp"
 #include "en/gal/ids.hpp"
 #include "en/gal/layout.hpp"
 #include "en/gal/pe.hpp"
@@ -1619,6 +1620,11 @@ struct Found {
   std::vector<KindTold> subtitle_talk, subtitle_event;  // the subtitles' two states, as kinds are told
   std::optional<CostFound> cost;
   std::vector<InvariantFound> invariants;
+  // The foes watch (the thirty-sixth round, en/gal/foes.hpp): the round's tally, the flags it watched in the
+  // tally's order, and whether the episodes' words were left out so that the report could be written.
+  std::shared_ptr<const WorldFoes> foes;
+  std::vector<FoeFlagTold> foe_flags;
+  bool foes_words_cut = false;
 };
 
 // Runs the offline recipes on an image read from its file. `builds` may be null (the build is then unknown). With

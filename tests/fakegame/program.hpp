@@ -170,6 +170,17 @@ struct Options {
                                        // twice (0x10 and 0x18 bytes in): a clock behind a static no lead names
   bool pass_time = false;              // the clock jumps twice in the world: five hours 14 s in, three hours 26 s in
   bool flag_set = false;               // a flag of the store's second block is set 30 s into the world
+  // The foes watch (the thirty-sixth round). bar_span: triples (from, to, character): the gauge board's first bar
+  // names that character near (0 the first) from the world's second `from` to its second `to`, and no one outside
+  // every span (without the option the bar names the last character at all times, as before). foe_flag: a flag's
+  // number, the world's second at which it is set and, where given, the one at which it is cleared again; the
+  // store then has a group for it (its number between 7 and 4321), which reads clear until then.
+  // wide_hud: the gauge board lies at the start of a block of 64 KiB, and that many words of the block, from
+  // 0x1000 on, point each to a block of 1 KiB of its own; the sixth of those names the first bar's character too,
+  // 0x48 in (a second place, one word behind the board).
+  std::vector<std::uint32_t> bar_span;
+  std::vector<std::uint32_t> foe_flag;
+  std::uint32_t wide_hud = 0;
   std::uint64_t title_frames = 30;
   std::uint64_t load_frames = 10;
   bool stay_title = false;

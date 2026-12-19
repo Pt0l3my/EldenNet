@@ -861,6 +861,11 @@ constexpr std::array<std::string_view, 6> kWordKinds = {"zero", "small", "vtable
 // Augur's kinds of the thirty-fourth round's rows (WorldEvent's kinds from 1), in our own words.
 constexpr std::array<std::string_view, 6> kTalkEventWords = {"none", "talk_started", "talk_ended", "line_started",
                                                              "line_ended", "talk_free"};
+// The thirty-sixth round's words: what a word named a character by, how an episode ended by the round's own rule
+// (never Augur's), and what Lore's sheet takes a flag for.
+constexpr std::array<std::string_view, 3> kFoeNamedBy = {"handle", "address", "entity_id"};
+constexpr std::array<std::string_view, 4> kFoeOutcome = {"open", "felled", "died", "left"};
+constexpr std::array<std::string_view, 4> kFoeFlagKinds = {"defeated", "encountered", "global", "bar_in_use"};
 // The thirty-fifth round's leads for the menus by family, in the catalogue's order (roles.hpp, from
 // Fld::MenusLeadA), then the menus' open kinds: our own labels, which claim nothing.
 constexpr std::array<std::string_view, WorldMenuLeads::kLeads> kMenuLeadWords = {
@@ -1115,10 +1120,25 @@ constexpr auto kKeys = std::to_array<Key>({
     // The thirty-first round: the asking counted apart, the tape's thread and operator new, and the leaving.
     U("questions"), U("again_step"), U("again_across"), U("failed_again"), U("tape_warm_looks"), U("tape_news"),
     U("tape_news_looks"), B("left"), U("left_ms"),
+    // The thirty-sixth round: the foes watch. The places where the HUD's object, or an object one word behind it,
+    // named a character near by; the episodes, each a place naming one character from one look to a later one,
+    // with the round's own outcome; and the watched flags, as first answered, as last, and each change between.
+    O("foes"), U("foe_looks"), U("foe_looks_read"), U("head_most"), U("children_most"), U("children_more_most"),
+    U("self_hits"), U("hits_more"), U("words_unguarded"), U("words_text"), U("last_look_ms"), U("places_dropped"),
+    U("look_us"), U("look_most_us"), U("look_bytes"), U("look_bytes_most"), U("look_copies"),
+    U("episodes_dropped"), AO("foe_places"),
+    B("in_head"), U("behind"), U("at"), W("named_by", kFoeNamedBy), U("episodes_kept"), U("dropped"),
+    AO("foe_episodes"), U("place"), U("gone_ms"), U("looks_found"), U("hp_first"), U("hp_last"), U("hp_least"),
+    U("hp_most"), U("hp_gone"), B("dead_seen"), U("self_hp_gone"), B("self_zero_seen"), U("block_id"), U("hour"),
+    U("minute"), U("hour_gone"), U("minute_gone"), W("outcome", kFoeOutcome), AU("near_words"), U("words_have"),
+    U("words_out"),
+    U("words_still"), B("words_cut"), U("flags_asked"), U("flag_reads"), AO("flag_rows"),
+    W("flag_kind", kFoeFlagKinds), B("answered"), B("set_first"), B("set_now"), AO("flag_changes"), U("at_ms"),
+    U("changes_dropped"), B("first_answer"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 36, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 37, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2844,6 +2864,121 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("tape_news_looks", found.cost->tape_news_looks);
     w.boolean("left", found.cost->left);
     w.number("left_ms", found.cost->left_ms);
+    w.end_object();
+  }
+  if (found.foes && found.foes->on) {
+    // The thirty-sixth round: the foes watch. What was not read is left out of a row, never written as nothing.
+    const WorldFoes& f = *found.foes;
+    w.begin_object("foes");
+    w.number("foe_looks", f.looks);
+    w.number("foe_looks_read", f.looks_read);
+    w.number("head_most", f.head_most);
+    w.number("children_most", f.children_most);
+    w.number("children_more_most", f.children_more_most);
+    w.number("self_hits", f.self_hits);
+    w.number("hits_more", f.hits_more);
+    w.number("words_unguarded", f.words_unguarded);
+    w.number("words_text", f.words_text);
+    w.number("name_hits", f.words_name);
+    w.number("account_hits", f.words_account);
+    w.number("last_look_ms", f.last_ms);
+    w.number("look_us", f.look_us);
+    w.number("look_most_us", f.look_most_us);
+    w.number("look_bytes", f.look_bytes);
+    w.number("look_bytes_most", f.look_bytes_most);
+    w.number("look_copies", f.look_copies);
+    w.number("places_dropped", f.places_dropped);
+    w.number("episodes_dropped", f.episodes_dropped);
+    w.begin_array("foe_places");
+    for (std::uint32_t i = 0; i < f.place_n && i < f.places.size(); ++i) {
+      const WorldFoes::Place& p = f.places[i];
+      w.begin_object();
+      w.boolean("in_head", p.behind < 0);
+      if (p.behind >= 0) w.number("behind", static_cast<std::uint64_t>(p.behind));
+      w.number("at", p.at);
+      w.word("named_by", kFoeNamedBy[p.kind < kFoeNamedBy.size() ? p.kind : 0]);
+      w.number("episodes_kept", p.episodes);
+      w.number("dropped", p.dropped);
+      w.end_object();
+    }
+    w.end_array();
+    w.boolean("words_cut", found.foes_words_cut);
+    w.begin_array("foe_episodes");
+    for (std::uint32_t i = 0; i < f.episode_n && i < f.episodes.size(); ++i) {
+      const WorldFoes::Episode& e = f.episodes[i];
+      w.begin_object();
+      w.number("place", e.place);
+      w.number("entity_id", e.entity);
+      w.number("kind_number", e.param);
+      w.number("first_ms", e.first_ms);
+      w.number("last_ms", e.last_ms);
+      if (e.outcome != WorldFoes::kOpen) w.number("gone_ms", e.gone_ms);
+      w.number("looks_found", e.looks);
+      if (e.hp_read) {
+        w.number("hp_first", e.hp_first);
+        w.number("hp_last", e.hp_last);
+        w.number("hp_least", e.hp_least);
+        w.number("hp_most", e.hp_max);
+      }
+      if (e.hp_gone_read) w.number("hp_gone", e.hp_gone);
+      if (e.dead_seen) w.boolean("dead_seen", true);
+      if (e.self_hp_read) w.number("self_hp_gone", e.self_hp_gone);
+      if (e.self_zero_seen) w.boolean("self_zero_seen", true);
+      if (e.block != 0) w.number("block_id", e.block);
+      if (e.hour != WorldFoes::kNoTime) {
+        w.number("hour", e.hour);
+        w.number("minute", e.minute);
+      }
+      if (e.hour_gone != WorldFoes::kNoTime) {
+        w.number("hour_gone", e.hour_gone);
+        w.number("minute_gone", e.minute_gone);
+      }
+      w.word("outcome", kFoeOutcome[e.outcome < kFoeOutcome.size() ? e.outcome : 0]);
+      if (!found.foes_words_cut) {
+        w.begin_array("near_words");
+        for (const std::uint32_t word : e.words) w.number(word);
+        w.end_array();
+        w.number("words_have", e.words_have);
+        w.number("words_still", e.words_still);
+        w.number("words_out", e.words_out);
+      }
+      w.end_object();
+    }
+    w.end_array();
+    w.number("flags_asked", f.flags_asked);
+    w.number("flag_reads", f.flag_reads);
+    const std::size_t flags = std::min<std::size_t>({found.foe_flags.size(), f.flags_asked, WorldFoes::kFlags});
+    w.begin_array("flag_rows");
+    for (std::size_t i = 0; i < flags; ++i) {
+      w.begin_object();
+      w.number("flag", found.foe_flags[i].id);
+      const std::uint8_t kind = found.foe_flags[i].kind;
+      w.word("flag_kind", kFoeFlagKinds[kind < kFoeFlagKinds.size() ? kind : 0]);
+      w.boolean("answered", f.flag_valid[i]);
+      if (f.flag_valid[i]) {
+        w.boolean("set_first", f.flag_first[i]);
+        w.boolean("set_now", f.flag_now[i]);
+      }
+      w.end_object();
+    }
+    w.end_array();
+    w.begin_array("flag_changes");
+    for (std::uint32_t i = 0; i < f.change_n && i < f.changes.size(); ++i) {
+      const WorldFoes::Change& c = f.changes[i];
+      if (c.flag >= flags) continue;
+      w.begin_object();
+      w.number("flag", found.foe_flags[c.flag].id);
+      w.boolean("set", c.set);
+      if (c.first_answer) w.boolean("first_answer", true);
+      w.number("at_ms", c.ms);
+      if (c.hour != WorldFoes::kNoTime) {
+        w.number("hour", c.hour);
+        w.number("minute", c.minute);
+      }
+      w.end_object();
+    }
+    w.end_array();
+    w.number("changes_dropped", f.changes_dropped);
     w.end_object();
   }
   w.begin_object("table");

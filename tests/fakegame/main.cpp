@@ -439,6 +439,10 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--retitle-for-s") ok = p.number(o.retitle_for_s);
     else if (n == L"--day-book") o.day_book = true;
     else if (n == L"--flag-set") o.flag_set = true;
+    else if (n == L"--bar-span") ok = p.numbers(o.bar_span) && o.bar_span.size() % 3 == 0;
+    else if (n == L"--wide-hud") ok = p.number(o.wide_hud) && o.wide_hud >= 6 && o.wide_hud <= 7680;
+    else if (n == L"--foe-flag") ok = p.numbers(o.foe_flag) && (o.foe_flag.size() == 2 || o.foe_flag.size() == 3) &&
+                                      o.foe_flag[0] / 1000 > 7 && o.foe_flag[0] / 1000 < 4321;
     else if (n == L"--title-frames") ok = p.number(o.title_frames);
     else if (n == L"--load-frames") ok = p.number(o.load_frames);
     else if (n == L"--stay-title") o.stay_title = true;
@@ -702,6 +706,7 @@ void print_usage() {
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
       "  --foe-actor I  --hit-foe-at F  --no-camera  --one-block  --near-ring  --block-at-frame F",
+      "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --cursor-once",
       "  --describe  --verbose"};
   for (const char* line : kUsage) status("usage %s", line);

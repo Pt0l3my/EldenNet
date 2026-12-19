@@ -202,7 +202,8 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
   const std::string plans = "--read-plan is 0 (the rounds up to the seventeenth), 1 (the survey), 2 (the sheet), 3 (the "
                             "stay), 4 (the tour), 5 (the states twice), 6 (the menus), 7 (the camera), 8 (the sets), "
                             "9 (the talk), 10 (the voice), 11 (the tape), 12 (the narrow tape), 13 (the "
-                            "speaker's tape), 14 (the lines), 15 (the body), 16 (the reader), 17 (the events) or 18 (the families)";
+                            "speaker's tape), 14 (the lines), 15 (the body), 16 (the reader), 17 (the events), 18 "
+                            "(the families) or 19 (the foes)";
   CHECK(parse_ok({"--read", "--read-plan", "12"}).read_plan == 12);
   CHECK(parse_ok({"--read", "--read-plan", "13"}).read_plan == 13);
   CHECK(parse_ok({"--read", "--read-plan", "14"}).read_plan == 14);
@@ -210,7 +211,8 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
   CHECK(parse_ok({"--read", "--read-plan", "16"}).read_plan == 16);
   CHECK(parse_ok({"--read", "--read-plan", "17"}).read_plan == 17);
   CHECK(parse_ok({"--read", "--read-plan", "18"}).read_plan == 18);
-  CHECK(parse_error({"--read", "--read-plan", "19"}) == plans);
+  CHECK(parse_ok({"--read", "--read-plan", "19"}).read_plan == 19);
+  CHECK(parse_error({"--read", "--read-plan", "20"}) == plans);
   CHECK(parse_error({"--read", "--read-plan", "x"}) == plans);
   CHECK(parse_error({"--read-plan", "1"}) == "--read-plan goes with --read");
   CHECK(usage_text().find("--read-plan") != std::string::npos);
@@ -257,6 +259,15 @@ TEST_CASE("texts: the read-only round's steps follow EldenNet's answer, T1's sta
   CHECK(read_text(ReadStep::LoadSave, 7, 11).rfind("Now load your save. 7 of 11 managers", 0) == 0);
   CHECK(read_text(ReadStep::Done, 11, 11).rfind("All 11 managers are named. If you have not loaded your save yet", 0) == 0);
   CHECK(read_text(ReadStep::ReportsClean).find("lodestar-table.toml") != std::string::npos);
+  // A round without tasks of the tester's (the foes watch) names no key and no panel's button.
+  for (const ReadStep s : {ReadStep::LoadSave, ReadStep::Done}) {
+    const std::string text = read_text(s, 7, 11, false);
+    CHECK(text.find("Pause") == std::string::npos);
+    CHECK(text.find("panel") == std::string::npos);
+    CHECK(text.find("press ") == std::string::npos);
+    CHECK(text.find("no tasks and no time limit") != std::string::npos);
+  }
+  CHECK(read_text(ReadStep::LoadSave, 7, 11, false).rfind("Now load your save. 7 of 11 managers", 0) == 0);
 }
 
 TEST_CASE("texts: the round's draft table is checked for what a table may hold") {

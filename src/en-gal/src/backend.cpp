@@ -1106,6 +1106,8 @@ ErBackend::WorldAlone::OfferRead ErBackend::offer_to_talk(const GameThread& gt, 
 
 ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) {
   WorldAlone done;
+  self_handle_seen_ = 0;
+  self_at_seen_ = 0;
   // What the layout binds, part by part: a part with a lead missing is not read at all.
   const FieldLayout* slot_field = b_.field(Fld::SaveSlot);
   const FieldLayout* main_field = b_.field(Fld::MainPlayer);
@@ -1366,6 +1368,8 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
         done.self_object = true;
         self_handle = chr->u64(handle_field).value_or(0);
         done.self_handle = self_handle != 0;
+        self_handle_seen_ = self_handle;
+        self_at_seen_ = main;
         done.self_param = chr->integer(param_field).value_or(0) != 0;
         done.self_dead = chr->bit(dead_field).value_or(false);
         self_team = chr->integer(team_field);

@@ -36,7 +36,9 @@ struct Key {
 inline constexpr std::size_t kMaxReportBytes = 256u << 10;       // a report, unless its kind says otherwise
 // The most any kind may say. The read round's report says it (the owner's word, 2026-11-24: "you can increase that
 // size limit a lot probably", after two runs whose report could not be written for the sheet scan's numbers).
-inline constexpr std::size_t kMaxLargeReportBytes = 1u << 20;
+// Four times as much since the thirty-sixth round, whose watch runs for as long as the tester plays (the owner's
+// word of 2026-12-06, O211: the limits five times higher, so that nothing has to be run again).
+inline constexpr std::size_t kMaxLargeReportBytes = 4u << 20;
 
 struct Vocabulary {
   std::string_view kind;  // the value of the report's "report" key

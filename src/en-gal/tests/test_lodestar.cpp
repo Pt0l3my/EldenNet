@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <memory>
 #include <ostream>
 #include <string>
 #include <string_view>
@@ -327,9 +328,9 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 36") != std::string::npos);
+  CHECK(text->find("\"schema\": 37") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
-  // The read round's report may be up to 1 MiB (the owner's word, 2026-11-24): with the sheet scan's numbers at
+  // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
   // written, and lints. (The twentieth round's two runs in the game lost their report to the smaller limit.)
   {
@@ -440,11 +441,154 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       CHECK(families->find(word) != std::string::npos);
     }
   }
+  // The thirty-sixth round's part (schema 37): the foes watch, written only where the round kept a tally. A row
+  // leaves out what was not read; the flags come by the game's numbers; and with every row filled and every number
+  // as long as it can be, the report is written and lints, with room for the rest of a round.
+  {
+    lodestar::Found with = r.found;
+    const auto none = lodestar::write_report(with);
+    REQUIRE(none.has_value());
+    CHECK(none->find("\"foes\"") == std::string::npos);
+    auto foes = std::make_shared<en::gal::WorldFoes>();
+    foes->on = true;
+    foes->looks = 40;
+    foes->looks_read = 38;
+    foes->head_most = 0x3000;
+    foes->children_most = 77;
+    foes->place_n = 2;
+    foes->places[0].behind = -1;
+    foes->places[0].at = 0x18;
+    foes->places[0].episodes = 1;
+    foes->places[1].behind = 0x240;
+    foes->places[1].at = 0x30;
+    foes->places[1].kind = en::gal::FoesLook::kEntity;
+    foes->places[1].episodes = 1;
+    foes->places[1].dropped = 3;
+    foes->episode_n = 2;
+    en::gal::WorldFoes::Episode& felled = foes->episodes[0];
+    felled.place = 0;
+    felled.entity = 14000800;
+    felled.param = 47100038;
+    felled.first_ms = 61000;
+    felled.last_ms = 93000;
+    felled.gone_ms = 93200;
+    felled.looks = 160;
+    felled.hp_read = true;
+    felled.hp_first = 2100;
+    felled.hp_max = 2100;
+    felled.hp_gone_read = true;
+    felled.self_hp_read = true;
+    felled.self_hp_gone = 412;
+    felled.block = 0x0A00'0000u;
+    felled.hour = 9;
+    felled.minute = 30;
+    felled.hour_gone = 9;
+    felled.minute_gone = 31;
+    felled.outcome = en::gal::WorldFoes::kFelled;
+    felled.words[17] = 904700000;
+    felled.words_have = 0xFFFF'FFFFu;
+    felled.words_still = 0x0002'0000u;
+    felled.words_out = 0x0000'0300u;
+    foes->words_unguarded = 5;
+    foes->look_us = 91;
+    foes->look_most_us = 92;
+    foes->look_bytes = 93;
+    foes->look_bytes_most = 94;
+    foes->look_copies = 95;
+    foes->words_text = 6;
+    foes->words_name = 7;
+    foes->words_account = 8;
+    en::gal::WorldFoes::Episode& open = foes->episodes[1];
+    open.place = 1;
+    open.first_ms = 95000;
+    open.last_ms = 95200;
+    open.looks = 2;
+    foes->flags_asked = 3;
+    foes->flag_reads = 12;
+    foes->flag_valid[0] = foes->flag_valid[1] = true;
+    foes->flag_first[1] = true;
+    foes->flag_now[0] = foes->flag_now[1] = true;
+    foes->changes[0] = {0, true, false, 93400, 9, 31};
+    foes->change_n = 1;
+    with.foes = foes;
+    with.foe_flags = {{10000800, en::gal::FoeFlagTold::kDefeated},
+                      {9100, en::gal::FoeFlagTold::kGlobal},
+                      {9290, en::gal::FoeFlagTold::kBarInUse}};
+    const auto told = lodestar::write_report(with);
+    if (!told.has_value()) MESSAGE(report::describe(told.error()));
+    REQUIRE(told.has_value());
+    const auto ok = report::lint(*told, known);
+    if (!ok.has_value()) {
+      for (const report::Problem& p : ok.error()) MESSAGE(report::describe(p));
+    }
+    CHECK(ok.has_value());
+    for (const std::string_view word :
+         {"\"foes\"", "\"foe_looks\": 40", "\"in_head\": true", "\"behind\": 576", "\"named_by\": \"entity_id\"",
+          "\"dropped\": 3", "\"entity_id\": 14000800", "\"gone_ms\": 93200", "\"hp_first\": 2100", "\"hp_gone\": 0",
+          "\"self_hp_gone\": 412", "\"block_id\": 167772160", "\"hour_gone\": 9", "\"outcome\": \"felled\"",
+          "\"outcome\": \"open\"", "904700000", "\"words_still\": 131072", "\"words_out\": 768",
+          "\"words_unguarded\": 5", "\"look_us\": 91", "\"look_most_us\": 92", "\"look_bytes\": 93",
+          "\"look_bytes_most\": 94", "\"look_copies\": 95", "\"words_text\": 6", "\"name_hits\": 7", "\"account_hits\": 8",
+          "\"flag\": 10000800",
+          "\"flag_kind\": \"bar_in_use\"", "\"answered\": false", "\"set_first\": true", "\"at_ms\": 93400",
+          "\"words_cut\": false"}) {
+      CAPTURE(word);
+      CHECK(told->find(word) != std::string::npos);
+    }
+    // The open episode read no health and no clock: none of those keys is written for it.
+    const std::size_t second = told->find("\"first_ms\": 95000");
+    REQUIRE(second != std::string::npos);
+    const std::string_view rest = std::string_view(*told).substr(second, told->find("\"outcome\"", second) - second);
+    CHECK(rest.find("hp_") == std::string_view::npos);
+    CHECK(rest.find("hour") == std::string_view::npos);
+    CHECK(rest.find("gone_ms") == std::string_view::npos);
+    // With the words left out, the report says so and holds none.
+    with.foes_words_cut = true;
+    const auto cut = lodestar::write_report(with);
+    REQUIRE(cut.has_value());
+    CHECK(cut->find("\"words_cut\": true") != std::string::npos);
+    CHECK(cut->find("near_words") == std::string::npos);
+    with.foes_words_cut = false;
+
+    // Every row filled, every number at its longest.
+    auto full = std::make_shared<en::gal::WorldFoes>();
+    full->on = true;
+    full->place_n = en::gal::WorldFoes::kPlaces;
+    for (auto& p : full->places) {
+      p.behind = 0xFFF8;
+      p.at = 0x3FC;
+      p.episodes = p.dropped = 0xFFFF'FFFFu;
+    }
+    full->episode_n = en::gal::WorldFoes::kEpisodes;
+    for (auto& e : full->episodes) {
+      e.place = 63;
+      e.entity = e.param = e.looks = e.hp_first = e.hp_last = e.hp_least = e.hp_max = e.hp_gone = 0xFFFF'FFFFu;
+      e.self_hp_gone = e.block = e.words_have = e.words_still = e.words_out = 0xFFFF'FFFFu;
+      e.first_ms = e.last_ms = e.gone_ms = 99'999'999'999ull;  // three years of milliseconds
+      e.hp_read = e.hp_gone_read = e.dead_seen = e.self_hp_read = e.self_zero_seen = true;
+      e.hour = e.hour_gone = 23;
+      e.minute = e.minute_gone = 59;
+      e.outcome = en::gal::WorldFoes::kFelled;
+      e.words.fill(0xFFFF'FFFFu);
+    }
+    full->flags_asked = en::gal::WorldFoes::kFlags;
+    full->flag_valid.set();
+    full->change_n = en::gal::WorldFoes::kChanges;
+    for (auto& c : full->changes) c = {255, true, true, 99'999'999'999ull, 23, 59};
+    with.foes = full;
+    with.foe_flags.assign(en::gal::WorldFoes::kFlags, {0xFFFF'FFFFu, en::gal::FoeFlagTold::kEncountered});
+    const auto most = lodestar::write_report(with);
+    if (!most.has_value()) MESSAGE(report::describe(most.error()));
+    REQUIRE(most.has_value());
+    MESSAGE("the foes watch at its fullest: " << most->size() << " bytes");
+    CHECK(most->size() + (600u << 10) < lodestar::vocabulary().max_bytes);
+    CHECK(report::lint(*most, known).has_value());
+  }
   // Schema 2's promise: no key can carry a pattern (bytes) or a fraction; what is left is whole numbers, booleans,
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 36);
+  CHECK(v.schema == 37);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

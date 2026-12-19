@@ -5538,7 +5538,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 36, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 37, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -6102,7 +6102,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 37,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -6229,7 +6229,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 37,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -6367,7 +6367,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 37,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -6501,7 +6501,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 37,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -6652,7 +6652,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 37,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -6791,7 +6791,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 37,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -6976,7 +6976,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 37,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -7143,7 +7143,7 @@ def check_read_sets(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 37,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
     # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
@@ -7309,7 +7309,7 @@ def check_read_talk(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 37,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     zero = [0] * 16
     # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
@@ -7527,7 +7527,7 @@ def check_read_voice(result, plan=10):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 37,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
               if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -7924,7 +7924,7 @@ def check_read_narrow(result, plan=12):
         d = json.load(f)
     with open(path, "rb") as f:
         data = f.read()
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 37,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states",
                           "talk", "follow") if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -8742,6 +8742,165 @@ case("launcher-eldennet-read-families", LBASE + ["--no-steam-check", "--game", "
           "main menu and the map held between marks; the leads for the menus read through the layout and told "
           "value by value and span by span, the objects behind the desk's words and the gauge board on the tape "
           "at every look, and the talk told over twice (the record's rest, the offer's return)")
+
+
+def check_read_foes(result):
+    """The foes watch (--read-plan 19; the thirty-sixth read-only round): no tasks of the tester's and no marks. The
+    reader looks at the HUD's object five times a second and notes where it names a character near by; the round
+    tells each stretch a place named one character as an episode, with the outcome it saw (felled, the main player
+    died, or the foe left), and how the flags of the great foes' sheet moved. The fake game's first bar names three
+    characters in turn (--bar-span): the first dies while it is named, the second is let go, and the main player
+    dies while the third is named; one flag of the sheet is set and cleared (--foe-flag); and the board is as wide
+    as a look reads, with more objects behind it than a look takes (--wide-hud), one of which names the bar's
+    character too."""
+    failures = any_line(result, "LAUNCHER", "tasks", count=2, plan=19)
+    failures += any_line(result, "ELDENNET", "read", stage="plan", plan=19, known=1)
+    failures += any_line(result, "ELDENNET", "read", stage="searches", foes=1)
+    failures += any_line(result, "ELDENNET", "read", stage="foes", places=2, episodes=6, changes=2, dropped=0)
+    failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1, tape_waiting=0)
+    events = result.events("ELDENNET", "read")
+    stages = {e.get("stage") for e in events}
+    need(not stages & {"phase_scan", "sets", "talk", "survey", "sheet", "seeks", "stay_ways", "tape", "voice",
+                       "watch_ways", "tree", "sweep", "events", "families"},
+         "parts of other plans were made: %s" % sorted(stages), failures)
+    need(not [e for e in events if "mark" in e and e.get("stage") != "gathered"],
+         "the round took a mark: %s" % [e for e in events if "mark" in e][:3], failures)
+    need(not [e for e in events if e.get("report") in ("refused", "lost", "foes_words_cut")],
+         "the report was refused or cut", failures)
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+    report = os.path.join(folder, "lodestar-found.json")
+    need(not os.path.exists(os.path.join(folder, "lodestar-tape.bin")), "the round made a tape", failures)
+    if not os.path.exists(report):
+        return failures + ["no report in the probe folder"]
+    code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
+    need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
+    with open(report) as f:
+        d = json.load(f)
+    need(d["report"] == "lodestar" and d["schema"] == 37,
+         "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
+    need(not [k for k in ("watch", "sweep", "tree", "tape", "phase_scan", "survey", "sheet", "lists_seek",
+                          "player_set", "camera_read", "ride_states", "talk", "follow", "field_watch") if k in d],
+         "the report holds parts of other plans: %s" % sorted(d), failures)
+    cost = d.get("cost") or {}
+    need(cost.get("left") is True and cost.get("session_s", 0) >= 90,
+         "the report's leaving: left %s after %s s" % (cost.get("left"), cost.get("session_s")), failures)
+    foes = d.get("foes")
+    need(isinstance(foes, dict), "the report has the foes watch: %s" % sorted(d), failures)
+    if not isinstance(foes, dict):
+        return failures
+    # The looks: five a second for the hundred seconds or so the round was ready, nearly all of them read. The fake
+    # game's board lies in a block of 64 KiB, which is read whole, and 1,100 of its words point to blocks of 1 KiB:
+    # 1,024 of them are read at each look, and 76 are left.
+    looks = foes.get("foe_looks", 0)
+    need(looks >= 350 and foes.get("foe_looks_read", 0) >= looks - 60 and
+         foes.get("head_most") == 0x10000 and foes.get("children_most") == 1024 and
+         foes.get("children_more_most") == 76 and foes.get("places_dropped") == 0 and
+         foes.get("episodes_dropped") == 0 and foes.get("hits_more") == 0 and foes.get("words_cut") is False and
+         foes.get("words_unguarded") == 0 and foes.get("name_hits") == 0 and foes.get("account_hits") == 0,
+         "the looks: %s" % {k: v for k, v in foes.items() if not isinstance(v, list)}, failures)
+    # What a look costs: the head and the 1,024 blocks behind it in 1,040 copies or a few more, a little over a
+    # megabyte, within the look's own budget (8,192 copies, 4 MiB).
+    whole = 0x10000 + 1024 * 0x400
+    need(whole <= foes.get("look_bytes_most", 0) <= whole + 0x4000 and
+         1040 * (looks - 60) <= foes.get("look_copies", 0) <= 1100 * looks and
+         0 < foes.get("look_us", 0) and foes.get("look_most_us", 0) >= foes.get("look_us", 0) // max(looks, 1),
+         "a look's cost: %s" % {k: foes.get(k) for k in ("look_us", "look_most_us", "look_bytes", "look_bytes_most",
+                                                         "look_copies")}, failures)
+    places, eps = foes.get("foe_places") or [], foes.get("foe_episodes") or []
+    # Two places name the bar's character: the board's own first bar, and the block behind the board's word at
+    # 0x1028, 0x48 in. Three episodes at each, the same three.
+    spots = sorted((p.get("behind", -1), p.get("at"), p.get("named_by"), p.get("episodes_kept"), p.get("dropped"))
+                   for p in places)
+    need(spots == [(-1, 0x10, "handle", 3, 0), (0x1028, 0x48, "handle", 3, 0)] and
+         all(p.get("in_head") is ("behind" not in p) for p in places), "the places: %s" % places, failures)
+    need(len(eps) == 6, "six episodes: %s" % [{k: v for k, v in e.items() if k != "near_words"} for e in eps],
+         failures)
+    for at in range(len(places) if len(eps) == 6 and len(places) == 2 else 0):
+        mine = [e for e in eps if e["place"] == at]
+        if len(mine) != 3:
+            failures.append("the episodes at place %d: %d" % (at, len(mine)))
+            continue
+        felled, left, died = mine
+        span = [e["last_ms"] - e["first_ms"] for e in mine]
+        need([e["outcome"] for e in mine] == ["felled", "left", "died"],
+             "the outcomes at place %d: %s" % (at, [e["outcome"] for e in mine]), failures)
+        # The first is named from the world's 20th second to its 40th and dies at the 30th: its health reads
+        # nothing at the end and its dead bit was seen. The second is named for ten seconds and keeps its health.
+        # The third is named from the 70th; the main player dies at the 74th and the world goes at the 77th.
+        need(18000 <= span[0] <= 21500 and felled.get("dead_seen") is True and felled.get("hp_last") == 0 and
+             felled.get("hp_least") == 0 and felled.get("hp_first", 0) > 0 and
+             felled.get("hp_most", 0) >= felled.get("hp_first", 0) and "self_zero_seen" not in felled,
+             "the felled one: %s over %s ms" % ({k: v for k, v in felled.items() if k != "near_words"}, span[0]),
+             failures)
+        need(8500 <= span[1] <= 11000 and "dead_seen" not in left and left.get("hp_first", 0) > 0 and
+             left.get("hp_last") == left.get("hp_first") and left.get("hp_gone") == left.get("hp_first") and
+             "self_zero_seen" not in left and left.get("self_hp_gone", 0) > 0,
+             "the one let go: %s over %s ms" % ({k: v for k, v in left.items() if k != "near_words"}, span[1]),
+             failures)
+        need(5000 <= span[2] <= 8000 and "dead_seen" not in died and died.get("self_zero_seen") is True and
+             died.get("hp_last", 0) > 0,
+             "the one that won: %s over %s ms" % ({k: v for k, v in died.items() if k != "near_words"}, span[2]),
+             failures)
+        need(28500 <= left["first_ms"] - felled["first_ms"] <= 31500 and
+             48500 <= died["first_ms"] - felled["first_ms"] <= 51500 and
+             all(e.get("gone_ms", 0) >= e["last_ms"] for e in mine),
+             "the episodes' times: %s" % [(e["first_ms"], e["last_ms"], e.get("gone_ms")) for e in mine], failures)
+        need(len({e["entity_id"] for e in mine}) == 3 and
+             all(e["looks_found"] >= s // 250 for e, s in zip(mine, span)),
+             "the three characters, look by look: %s" % [(e["entity_id"], e["looks_found"]) for e in mine], failures)
+        # The words round the spot, after the text rule, which took none out: the name's number stands two words
+        # after the handle's first.
+        need(all(len(e.get("near_words") or []) == 32 and e.get("words_have", 0) > 0 and e.get("words_out") == 0 and
+                 9100 <= e["near_words"][18] <= 9102 for e in mine),
+             "the words around the place: %s" % [(e.get("words_have"), e.get("words_out"), e.get("near_words"))
+                                                 for e in mine], failures)
+    # The flags: the sheet's 104, of which the fake game has one group (the flags from 9000 to 9999, 9290 and 9291
+    # among them) and answers for no other; 9290 is set at the world's 25th second and cleared at its 45th, and the
+    # round tells both, twenty seconds apart.
+    rows = {r["flag"]: r for r in foes.get("flag_rows") or []}
+    answered = sorted(f for f, r in rows.items() if r.get("answered"))
+    need(foes.get("flags_asked") == 104 and len(rows) == 104 and foes.get("flag_reads", 0) >= 60 and
+         9290 in answered and 9291 in answered and answered == sorted(f for f in rows if f // 1000 == 9) and
+         all(rows[f].get("flag_kind") == "bar_in_use" for f in (9290, 9291)) and
+         all(rows[f].get("set_first") is False and rows[f].get("set_now") is False for f in answered),
+         "the flags: asked %s, read %s times, answered %s" % (
+             foes.get("flags_asked"), foes.get("flag_reads"), [(f, rows[f].get("set_now")) for f in answered]),
+         failures)
+    changes = foes.get("flag_changes") or []
+    need([(c["flag"], c["set"]) for c in changes] == [(9290, True), (9290, False)] and
+         not [c for c in changes if c.get("first_answer")] and
+         18000 <= changes[1]["at_ms"] - changes[0]["at_ms"] <= 22000 and foes.get("changes_dropped") == 0,
+         "the flag's two changes: %s" % changes, failures)
+    if len(eps) == 6 and len(changes) == 2:
+        # The flag is set five seconds after the first bar names its character.
+        need(3500 <= changes[0]["at_ms"] - eps[0]["first_ms"] <= 6500,
+             "the flag against the first episode: %s and %s" % (changes[0]["at_ms"], eps[0]["first_ms"]), failures)
+    print("    the foes: %s looks (%s read), %d places, %d episodes, %d changes; a look %d us on average and %s at "
+          "most, %s bytes at most, %d copies on average; the reader busy %s ms of %s s; the report %d bytes" % (
+              looks, foes.get("foe_looks_read"), len(places), len(eps), len(changes),
+              foes.get("look_us", 0) // max(looks, 1), foes.get("look_most_us"), foes.get("look_bytes_most"),
+              foes.get("look_copies", 0) // max(looks, 1), cost.get("reader_busy_ms"), cost.get("session_s"),
+              os.path.getsize(report)))
+    failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
+    return failures + ready_no_call(result) + no_store(result) + en_log_is_clean(result)
+
+
+case("launcher-eldennet-read-foes", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                             "--read", "--read-plan", "19"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors", "8", "--wide-leads",
+          "--camera-follow", "--bar-span", "20,40,0,50,60,1,70,77,2", "--kill-at-s", "30", "--die-at-s", "74",
+          "--foe-flag", "9290,25,45", "--wide-hud", "1100", "--close-window-at", "6600", frames=6720),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
+     # No marks. The fake game's world begins twelve seconds in; its first bar names the first character from the
+     # world's 20th second to its 40th (it dies at the 30th), the second from the 50th to the 60th, and the third
+     # from the 70th, with the main player dying at the 74th and the world loading again at the 77th. The window
+     # closes at about the world's 97th second.
+     prepare=install_eldennet(None, probe=True, gal_change=read_families_gal, then=with_saves),
+     check=check_read_foes,
+     what="the thirty-sixth round: the foes watch: no tasks and no marks; the reader looks at the HUD's object five "
+          "times a second (64 KiB of it and 1,024 objects behind it), finds the two places that name a character "
+          "near by, and tells three episodes at each with their outcomes (felled, let go, the main player died), "
+          "and the set and the clearing of one flag of the great foes' sheet")
 
 
 def report_in_the_way(paths):

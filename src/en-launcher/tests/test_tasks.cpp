@@ -917,6 +917,18 @@ TEST_CASE("tasks: the families (plan 18): one talk, then each family of menu hel
   CHECK(tasks[4].button == "His menu is open");
 }
 
+TEST_CASE("tasks: the foes watch (plan 19): no task but the wait at the title and the end, and no mark") {
+  const std::vector<Task> tasks = read_tasks(19);
+  REQUIRE(tasks.size() == 2);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  for (const Task& t : tasks) {
+    CHECK_FALSE(t.mark);
+    CHECK(t.seconds == 0);
+  }
+  CHECK(tasks.back().detail.find("no time limit") != std::string::npos);
+}
+
 TEST_CASE("tasks: the reader (plan 16): three talks, the third with subtitles off, eight marks, nothing after") {
   const std::vector<Task> tasks = read_tasks(16);
   REQUIRE(tasks.size() == 13);
