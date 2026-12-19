@@ -1881,8 +1881,15 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   alone; a question is open, hands nothing over, and is answered by no field. The second reader read all five
   sheets in three passes; forty-odd faults were taken. One character cannot be asked with today's fixtures
   (the beast of the sanctum: his first stage refuses talk). The Engine session writes the topics into the
-  stages and builds the set.
+  stages and builds the set. Built at a02f8f5a: forty scenarios in five packs, the beast asked at the set's own
+  three states with his `fed` stage set, the capital's prisoner counted through O208's probes.
+- **Who knows what of the world's news** (sheet W1, 2026-12-19; MEM §12.5): for the 41, eleven stages to cut
+  off from talk (the dying, a mind that is going, the places no word reaches), sixteen stakes a stage itself
+  makes certain, three ties (the Hold's leader and the three falls no rumour brings there), and no home changed.
+  Where a character lives or stands decides three of the nine world stages only; a stage that refuses talk needs
+  no value; the manor's track gets no new tie, and the blood lord's knight none until the game shows its ground.
+  The second reader's thirteen findings were taken.
 
-**Next:** the roster bios' four questions each, when the roster exists; news awareness and the world stages,
-as the Engine session names them.
-**Waiting on:** the Engine session (its build of the test-question set; what it names next).
+**Next:** the roster bios' four questions each, when the roster exists; the world stages' own lines, if the
+Engine session names them.
+**Waiting on:** the Engine session (its build of sheet W1; what it names next).
