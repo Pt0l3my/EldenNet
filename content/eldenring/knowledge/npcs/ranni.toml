@@ -77,3 +77,21 @@ when    = ["since('doll') && flag('ranni.wolf_told')"]
 spoiler = 3
 lexicon = ["Fingers"]
 text    = "The Fingers made Blaidd to serve you as they meant; they failed, for he has been yours."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "general_own"
+block     = "news"
+by        = "own"
+when      = ["since('star_fallen')"]
+news      = "w:general_fallen"
+spoiler   = 2
+
+[[segment]]
+id        = "star_own"
+block     = "news"
+by        = "own"
+when      = ["since('star_fallen')"]
+news      = "w:star_fallen"
+spoiler   = 2

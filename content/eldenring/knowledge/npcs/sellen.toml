@@ -49,3 +49,13 @@ block   = "self"
 when    = ["since('ruined')"]
 spoiler = 3
 text    = "Your reaching went wrong. You are no longer a woman but a mass of sorcerers' heads grown together, at the side of the library. You can still teach."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "queen_own"
+block     = "news"
+by        = "own"
+when      = ["since('took_academy')"]
+news      = "w:queen_fallen"
+spoiler   = 2

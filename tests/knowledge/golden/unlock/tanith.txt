@@ -159,6 +159,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + self - - s3 text at_the_body
     You are where your lord fell, with what is left of him, and you eat of it: you mean to take him into yourself.
     Nothing will move you from him.
++ news - fact s2 text manor_lord_own
+    Inside the burning mountain, the one the manor served has been slain.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s2 text lore.places.gelmir.mountain#war
@@ -172,6 +174,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + self - - s2 text lord_told
     Your lord is Rykard, who truly rules the house: he scorned to contend with others for the little grace the Erdtree
     deals out, and raised the house against it, heresy or no.
++ news - fact s2 text manor_lord_own
+    Inside the burning mountain, the one the manor served has been slain.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s2 text lore.places.gelmir.mountain#war

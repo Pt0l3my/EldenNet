@@ -203,6 +203,7 @@ journey = "She was met on the Mountaintops of the Giants, bound further north to
 [[stages]]
 id = "at_the_tree"
 when = "flag('millicent.at_tree')"   # no lead yet (id 0; tracks.md §15)
+hears = "sky"                       # the hidden city in the far north: open sky, no word of the road; later stages inherit it (W1 §1)
 at = "haligtree"
 road = "You have reached the Haligtree, and wait in a prayer room in the city about its trunk."
 where = "in a prayer room in the city about the Haligtree's trunk"

@@ -203,6 +203,7 @@ journey = "The Tarnished entered his world on his lord's own ground, and he foug
 [[stages]]
 id = "maze_beaten"
 when = "flag('varre.maze_beaten')"  # +13
+hears = "none"                      # he lies dying in his lord's halls (W1 §1)
 road = "This Tarnished beat you on your lord's own ground. Your road with them has run its course."
 mood = "spent, bitter"
 journey_title = "The end"
