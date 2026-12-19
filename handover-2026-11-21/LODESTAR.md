@@ -163,6 +163,15 @@ branch does not have the line until whoever keeps it takes it.
    of its own (`talk_free`) at the offer's return, beside Augur's end at the record's rest. Engine reads its
    README before the owner gets the package. Keyboard and mouse only.
 
+   **The thirty-fifth round, built** (2026-12-19; package 0.1.0-lodestar.45, `feat/lodestar` at 4fd2b80e; plan
+   18 "the families" by `read.cmd`; report schema 36; the record's "What was changed for the thirty-fifth
+   round"). Checked on every toolchain; the package is built and swept and waits in the scratch folder for
+   Engine's reading of its README (Lodestar's 192). Not yet with the owner. When it comes back: read the
+   leads' rows by span against the five holds, compare with the tape's hot roots, and propose which lead tells
+   which family; `talk_free` gives the time from the record's rest to the offer's return. A lesson of the
+   checking: nothing is run in a build folder while a suite uses it (a re-run's prefix set-up failed two cases
+   in flight), and the fake game's selftest has a start-up race (told to Engine).
+
    **The thirty-fourth round, built and with the owner** (2026-12-19; package 0.1.0-lodestar.44, built at
    engine d6fa97d9, head 8ddeefde; plan 17 "the talk as events" by `read.cmd`; report schema 35; the record's
    "What was changed for the thirty-fourth round"; Engine's K192 (b) and K196). Short: the thirty-third round's
