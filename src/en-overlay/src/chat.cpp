@@ -1634,9 +1634,13 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       if (found != SIZE_MAX && box.history[found].to == proto::HistoryLine::Who::Npc) {
         if (picked_at_ == kNever) picked_at_ = now;
         picked_wait_ = kNever;
-        if (now < picked_at_ + surfaces::kPickFadeMs) {
+        // A step ahead, as every fade of the box's is (NPC §10.1, T6's pace): a list is drawn until the next, at
+        // most 100 ms on, so the first after the pick already shows the name most of the way in and the words most of
+        // the way over, never the dots gone with nothing in their place (GraceUI's GR57).
+        if (now + surfaces::kSubmitEveryMs < picked_at_ + surfaces::kPickFadeMs) {
           fade_line = found;
-          fade = static_cast<float>(now - picked_at_) / static_cast<float>(surfaces::kPickFadeMs);
+          fade = static_cast<float>(now - picked_at_ + surfaces::kSubmitEveryMs) /
+                 static_cast<float>(surfaces::kPickFadeMs);
         } else {
           picked_at_ = kNever;  // whole: done
         }

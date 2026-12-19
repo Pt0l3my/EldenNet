@@ -2183,7 +2183,7 @@ TEST_CASE("chat: with open_page the keys and the pad walk on to the sheet's link
   }
 }
 
-TEST_CASE("chat: the pick's name fades in over 120 ms once its dots showed; one known sooner shows at once") {
+TEST_CASE("chat: the pick's name fades in over 120 ms, a step ahead, once its dots showed; one known sooner at once") {
   // NPC §5.1; proposal 0012 §3.5: at the pick, the name takes the dots' place, fading in over 120 ms.
   using Who = proto::HistoryLine::Who;
   const auto picking = [] {
@@ -2219,13 +2219,13 @@ TEST_CASE("chat: the pick's name fades in over 120 ms once its dots showed; one 
     m.chat.history.back() = picked("Lantern-Keeper");
     s.now += 100;
     (void)s.show(m);
+    // A step ahead (T6's pace): the first list after the pick is drawn until the next, 100 ms on.
     CHECK(sf.history().fade_line == 1);
-    CHECK(sf.history().fade == doctest::Approx(0.0f));
-    s.now += 60;
+    CHECK(sf.history().fade == doctest::Approx(100.0f / 120.0f));
+    s.now += 10;
     (void)s.show(m);
-    CHECK(sf.history().fade_line == 1);
-    CHECK(sf.history().fade == doctest::Approx(0.5f));
-    s.now += 60;
+    CHECK(sf.history().fade == doctest::Approx(110.0f / 120.0f));
+    s.now += 10;
     (void)s.show(m);
     CHECK(sf.history().fade_line == SIZE_MAX);  // whole
     CHECK(sf.history().fade == doctest::Approx(1.0f));
@@ -2262,7 +2262,7 @@ TEST_CASE("chat: the pick's name fades in over 120 ms once its dots showed; one 
     m.chat.history.push_back(picked("Moss-Weaver"));
     (void)s.show(m);
     CHECK(sf.history().fade_line == 1);
-    CHECK(sf.history().fade == doctest::Approx(0.0f));
+    CHECK(sf.history().fade == doctest::Approx(100.0f / 120.0f));
   }
   SUBCASE("the same words said before: the older line never fades while the box moves") {
     Session s;
