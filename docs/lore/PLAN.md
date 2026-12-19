@@ -1872,6 +1872,17 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   defeated flag for 42 of the 43 and a global kill flag for 34, each row checked against the table by script;
   three globals rest on the table alone. No bar id can come from research: those are the owner's game's.
 
-**Next:** library lines and stage lines as the next characters' drafts ask for them, once the Engine session
-names them; the foes' leads into the catalogue are the Engine session's.
-**Waiting on:** the Engine session (the characters it names next; its read of the foes' sheet).
+- **The silent scholar's seen fields** (his note's Later line, 2026-12-19): drafted place-free, since he moves
+  and a character with seen fields only has no stage. They wait for the roster index (S14.2.b); nothing is
+  built from them now.
+- **The test questions for every shipped character** (sheets Q1 to Q5, 2026-12-19; C9, NPC §12.1): for each
+  of the 41 characters after the first two, one or two topics and six lines of the Tarnished's, two at each of
+  three fixture states, 246 in all. What a state opens is read from the unlock golden, not from the own lines
+  alone; a question is open, hands nothing over, and is answered by no field. The second reader read all five
+  sheets in three passes; forty-odd faults were taken. One character cannot be asked with today's fixtures
+  (the beast of the sanctum: his first stage refuses talk). The Engine session writes the topics into the
+  stages and builds the set.
+
+**Next:** the roster bios' four questions each, when the roster exists; news awareness and the world stages,
+as the Engine session names them.
+**Waiting on:** the Engine session (its build of the test-question set; what it names next).
