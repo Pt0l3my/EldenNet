@@ -2912,6 +2912,12 @@ NPCs can react to each other's lines, and greet each other to start a dialogue, 
 
   The rule that ends it: a heard line lives 6 s, shorter than the 20 s `answer` cooldown, and a line with an addressee (the Tarnished or an NPC) can be answered only by that addressee, so every participant answers at most once per 20 s and the chain dies when the next answerer is cooling down. The gap (2.5 s) and the talk window (4 per 60 s) bound the rate on top. No count and no chain depth exist.
 - **Setting:** `features.npc_to_npc` (default on) and the `npc_to_npc` allowance per type and slot (§1.4).
+- *2026-12-19, as built for personas (roadmap S13.2.n; WHY§1372 to WHY§1376):* heard lines are kept 6 s in the core
+  and read at the next step; a persona's answer is a live line on the dialogue slot with no seed, dropped 8 s after
+  the line it answers, and a heard line stays a moment while it lives, since the pacer's gap holds the first steps.
+  An answer to an NPC is a label and a feed line, its NpcSaid addressed to that NPC; one to the Tarnished, which the
+  decision may pick (§9.2), is a page it may answer. Block 9 takes a heard line as a fragment, as its other "just now" lines are (MEM §1.4's forms without their stops). Generic answers,
+  `greet_npc` and the remarks on a deed are still to come.
 
 ### 9.9 Autonomy (O37)
 

@@ -3487,6 +3487,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     model and then the rules; tested on the fake transport. Waiting on the owner's live checks (O159): a `decide` run
     against TypeSafe or OpenRouter with a System One provider first in the decisions slot, and Ollama's endpoint if
     wanted. The motives that answer a heard line or remark on a deed join the next-speaker call when they are built.
+    Later (2026-12-19, WHY§1373): a persona's answer to a heard line joins the call (engine f26cbfe8, S13.2.n), with
+    O97's pairs: the heard speaker, the Tarnished and another that heard the line; the heard speaker is listed apart,
+    as an addressee that may not speak. The remarks on a deed join it when they are built.
 - i Stance, unseen attackers and the concealed Tarnished, as spikes S7 and S8 verify their reads
   - refs: DESIGN§6.5, WHY§98
   - gives: stance and unseen strikes are built offline (WHY§752); concealment and the in-game reads are left
@@ -3543,6 +3546,18 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     overlay records the banner's reason and the badge whatever GraceUI answered, and chat posts each toast once.
     Built with l on 2026-12-05 (engine 8efe0f7; WHY§971): the banner's reason and the badge recorded only
     once GraceUI took them, a toast answered full posted again while listed.
+- n NPC-to-NPC exchanges among personas: heard lines in block 9, the answer, greetings between NPCs, remarks on a deed [active]
+  - needs: j, h
+  - refs: NPC§9.8, NPC§9.2, MEM§1.4, O34, O39, O97, WHY§1372, WHY§1373, WHY§1374, WHY§1375, WHY§1376
+  - gives: the personas' half of NPC §9.8, outside a fight; the generic answers from pools and in a fight stay with c.
+    Built on 2026-12-19 (engine f26cbfe8): heard lines (every NpcSaid of the last 6 s, its audience frozen) reach block
+    9's "just now" lines in conversations and own lines (MEM §1.4), and a persona answers a line it heard: the
+    addressee alone, or those that heard a line to no one within 16 m and on its side; two or more legal pairs go to
+    the next-speaker decision (h). Dropped 8 s after the line it answers; no seed. An answer to an NPC is a label, one
+    to the Tarnished a page it may answer. `features.npc_to_npc` now switches them off. Left: greetings between NPCs
+    (`greet_npc`, 300 s per pair), then the remarks on a deed (`saw_kill`, `saw_victory`), which wait on S7's kills.
+    To watch in alpha play: whether answers read as overheard talk or crowd the feed beside barks; the gap and the
+    talk window bound them, and `answer` can be switched off on its own.
 
 ### S13.3 GraceUI 0.4
 

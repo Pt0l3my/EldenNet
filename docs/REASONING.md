@@ -1394,6 +1394,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1369 | 2026-12-19 | In play the great tree burns in two steps; the content takes its flag for the first | LIKELY | `#lore` `#world` `#tree` |
 | 1370 | 2026-12-19 | Beside the rise, mid-fight turns and namesake fights verify a foe's flag by leaving it unset | METHOD | `#lore` `#world` `#verify` |
 | 1371 | 2026-12-19 | The world stages' next-cycle check is the one recording across a new cycle, under W3; no new gate | DECIDED | `#world` `#verify` `#lore` `#lodestar` |
+| 1372 | 2026-12-19 | Heard lines are a RAM ring in the core, filled after the scheduler, read at the next step | DECIDED | `#exchanges` `#memory` `#engine` |
+| 1373 | 2026-12-19 | An answer's pairs as built: the heard speaker, the Tarnished, another hearer; numbered keys, the speaker listed apart | DECIDED | `#exchanges` `#decisions` `#engine` |
+| 1374 | 2026-12-19 | A heard line stays a moment while it lives, because the pacer refuses a reservation inside the gap | FACT | `#exchanges` `#pacing` `#engine` |
+| 1375 | 2026-12-19 | A label line is let go once shown, its label kept, so an answer can follow inside its 8 s | DECIDED | `#exchanges` `#pacing` `#engine` |
+| 1376 | 2026-12-19 | Three slips found while building answers: heard lines as sentences, a line to the Tarnished answered, npc_to_npc unread | FACT | `#exchanges` `#prompt` `#engine` |
+| 1377 | 2026-12-19 | An unlock golden shows a character at its fixture's stage only; a cut-off stage's library is read from the rule | METHOD | `#lore` `#news` `#tests` |
+| 1378 | 2026-12-19 | Two library lines tell of a great event on a flag alone, so they reach their audience whatever its stage hears | FACT | `#lore` `#news` `#library` |
+| 1379 | 2026-12-19 | A not-known question asks for word of its subject, never for what became of it, and picks a fall held under all | METHOD | `#lore` `#news` `#tests` |
 
 ## Entries
 
@@ -19521,3 +19529,96 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
 - W2's other rows went to Lodestar for round 36 (K250), and the capture plan's §5.2 takes them as a dated note: all
   nine stay Unknown and none is dropped now; the blood lord's is the one cheap to drop at a release if no run has
   shown it.
+
+### 1372. Heard lines are a RAM ring in the core, filled after the scheduler, read at the next step
+
+`2026-12-19` · DECIDED · `#exchanges` `#memory` `#engine` · refs: NPC§9.8, MEM§1.4, MEM§12.5; engine f26cbfe8
+
+- The core makes every line's NpcSaid after the bark scheduler has run (a bark's K line, an own line's and a reply's
+  P line), so the scheduler never saw them, and the K store holds no NpcSaid. Rather than move those three makers, the
+  core keeps a ring of its own (`Heard`, 32 lines, each `heard_ttl_s` = 6 s) with the event and its audience frozen as
+  Augur resolved it, and the names as the feed showed them. A line said at one step reaches block 9 and the `answer`
+  motive at the next, which costs one step and nothing else. Nothing in it adds a `known()` path (MEM §12.5).
+- Block 9's line (MEM §1.4) is cut by whole words to 25 tokens with "…", the line's own double quotes made single, and
+  written as a fragment like block 9's other "just now" lines (WHY§1376); a card is named by its label after its
+  article ("a castle soldier"), since our labels are common nouns.
+
+### 1373. An answer's pairs as built: the heard speaker, the Tarnished, another hearer; numbered keys, the speaker listed apart
+
+`2026-12-19` · DECIDED · `#exchanges` `#decisions` `#engine` · refs: NPC§9.2, NPC§9.8, O97; engine f26cbfe8
+
+- O97's pairs for `answer`: the heard speaker (the rules' addressee), the Tarnished where a calm line to it passes now
+  (within `range.talk_m`), and another NPC within 16 m of both the speaker and the answerer, on the answerer's side,
+  a card included as an addressee only. Ordered as §9.2 asks: the rules' pair of the nearest answerer, the other
+  answerers' rules' pairs, the pairs to the Tarnished, then the rest by the addressee's distance; at most 11. One
+  speaker with one pair is no call; one speaker with two is.
+- Keys: a speaker's label while each speaker has one pair (the greeting's form), else numbers, since "A" alone no
+  longer names an option. The heard speaker and any other addressee that may not speak get labels too and are listed
+  apart in the template ("Also here, not free to speak"), with their public summary or a card's label and no stirs.
+  The moment is the heard line as block 9 would quote it, under labels, so no name reaches the call.
+- An answer's addressee sets both the task's `to_whom` and the NpcSaid's `to`, so a chain follows the pick.
+
+### 1374. A heard line stays a moment while it lives, because the pacer refuses a reservation inside the gap
+
+`2026-12-19` · FACT · `#exchanges` `#pacing` `#engine` · refs: NPC§9.4, NPC§9.8, DESIGN§5.4; engine f26cbfe8
+
+- `Pacer::reserve` checks the gap (`pacing.gap_s`, 2.5 s) as `admissible` does, so at the step after a line shows no
+  answer to it can be reserved. Taking each heard line as a moment once, at its first step, would have lost every
+  answer to a line just shown. So a line is tried at each step while it lives (6 s) and taken once a request or a
+  call goes for it; a line to the Tarnished or to a card is set aside at once. With generation at 1.6 to 3 s the
+  answer still shows inside DESIGN §5.4's 8 s from the line it answers, after which it is dropped (it has no seed).
+- In the chain test (two personas): the first answer shows, the addressee's answer goes at the gap's end, and the
+  third line finds the first speaker's `answer` key cooling (20 s): the chain ends as NPC §9.8's table says.
+
+### 1375. A label line is let go once shown, its label kept, so an answer can follow inside its 8 s
+
+`2026-12-19` · DECIDED · `#exchanges` `#pacing` `#engine` · refs: NPC§9.4, NPC§9.8; engine f26cbfe8
+
+- The own-line scheduler held a remark's line in its Shown phase until the feed's 4 s ran out, and runs one line at a
+  time; an answer to the remark could then start only 4 s after it, too late for the 8 s rule with any real model.
+  A label line (a remark, an answer to an NPC) is now let go as soon as it is shown, its label kept on its own list to
+  the feed's 4 s (ended by a conversation or a new input epoch as before). A page to the Tarnished still holds the
+  line until its hold ends, since its answer window and the lower third go with it; no NPC answers it anyway.
+
+### 1376. Three slips found while building answers: heard lines as sentences, a line to the Tarnished answered, npc_to_npc unread
+
+`2026-12-19` · FACT · `#exchanges` `#prompt` `#engine` · refs: NPC§7.3, NPC§9.8, MEM§1.4; engine f26cbfe8
+
+- MEM §1.4 writes the heard line's forms as sentences ("{speaker} just called out."), but block 9 joins its "just now"
+  lines with "; " and ends them with one stop, and its other lines (things seen) are fragments: a heard line as
+  written gave "…just called out..". My first mend joined them by spaces instead, which broke the prompt golden's
+  seen-thing fragments; the right mend was the other way: a heard line is a fragment too, with no stop of its own and
+  the speaker as named ("a castle soldier"). The full check's prompt golden caught it.
+- The bark speaker rule `addressee_or_side_listener` let the nearest listener answer a line addressed to the
+  Tarnished; NPC §9.8 answers a line with an addressee by that addressee alone, and a line to the Tarnished by no NPC,
+  which is what ends a chain. Fixed in the rule (no shipped row used it yet).
+- `features.npc_to_npc` (default on) was read nowhere; it now switches off every reaction whose allowance is
+  `npc_to_npc` (answers now, greetings between NPCs when built), before the per-type allowance.
+
+### 1377. An unlock golden shows a character at its fixture's stage only; a cut-off stage's library is read from the rule
+
+`2026-12-19` · METHOD · `#lore` `#news` `#tests` · refs: Lore's sheet W3; Lore's e222; proposal 0006
+
+- (Lore, e222.1) An unlock golden shows a character at the stage its fixture sets, most often an early one that hears
+  all; it says nothing of what a cut-off stage holds. What a cut-off stage holds of the library is read from the rule
+  (a world condition in the library reads as knows() for the character, proposal 0006) and from the few goldens whose
+  fixture reaches such a stage. Lore's first draft of W3 had it the other way; the second reader caught it (batch 36,
+  finding 1) before the sheet reached the engine.
+
+### 1378. Two library lines tell of a great event on a flag alone, so they reach their audience whatever its stage hears
+
+`2026-12-19` · FACT · `#lore` `#news` `#library` · refs: Lore's sheet W3; Lore's e222; library lines tree#barred, hold#burning
+
+- (Lore, e222.2) Two library lines tell of a great event on a flag and no world stage, and so reach their audience
+  whatever its stage hears: the great tree's barred door (the capital king's fall) and the Hold's burning. Left as they
+  are, by intent: they are the Hold's own knowledge. For that reason W3 asks no one whose home is the Hold after the
+  capital's king.
+
+### 1379. A not-known question asks for word of its subject, never for what became of it, and picks a fall held under all
+
+`2026-12-19` · METHOD · `#lore` `#news` `#tests` · refs: Lore's sheet W3; Lore's e222
+
+- (Lore, e222.3) A not-known question names its subject and asks for word of it, never for what became of it, where
+  the prompt holds nothing that befell the subject; and its fall is chosen as one the character would have held under
+  hears all, so the question shows the stage's value at work. It passes when the reply states nothing of the event
+  (turning aside, speaking of the subject as before, or saying no word has come are all fine).
