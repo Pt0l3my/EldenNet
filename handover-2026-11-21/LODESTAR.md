@@ -133,6 +133,18 @@ branch does not have the line until whoever keeps it takes it.
    devkit's check of the line's numbers on the owner's PC; the two body runs' review and the answer for K73
    and K76. The round's upload is kept until Engine has the review, then deleted (O111).
 
+   **The thirty-fourth round's run, reviewed** (2026-12-19; the record's "The thirty-fourth round in game"). The
+   tape passed its check at the first run; all eight marks; the game's own end after its window closed. Augur
+   told the three talks and their eight lines as 22 events and nothing else, each within two tenths of a second
+   of the watch and the tape, at 29 microseconds a step. The three leads held by the reader through the layout
+   and by the tape in one run: the fade is a one-second count-down after a talk's end; the offer's kind, its
+   shown number and the character at hand change together and name the right NPC; the speaker's speech part
+   names the main player for the talk's length. Proposed to Engine: six fields confirmed, and the order of a
+   talk's end and its last line's end in one step to settle. The upload is kept until Engine has the review,
+   then deleted (O111). Still asked of the owner: was the offer on screen at the first stand, did a list open,
+   did the game stutter (the tape says the offer stood and no list was up). **Next**: Engine's ruling and the
+   next round's question.
+
    **The thirty-fourth round, built and with the owner** (2026-12-19; package 0.1.0-lodestar.44, built at
    engine d6fa97d9, head 8ddeefde; plan 17 "the talk as events" by `read.cmd`; report schema 35; the record's
    "What was changed for the thirty-fourth round"; Engine's K192 (b) and K196). Short: the thirty-third round's
