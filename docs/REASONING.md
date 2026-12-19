@@ -1370,6 +1370,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1345 | 2026-12-19 | The System One style, built: the typed question first, bound by the first-token time; one chat retry on the next model; then the rules | DECIDED | `#engine` `#llm` `#decisions` |
 | 1346 | 2026-12-19 | The pick's slide ended: the name is laid out whole from the first list, so sliding words touched it; they now stand at their place at once | METHOD | `#engine` `#chatbox` `#graceui` |
 | 1347 | 2026-12-19 | The great foes' flags in the two datasets: a local defeated flag for 42 of 43 and a global for 34; three labels do not fit; two flags labelled as the boss bars in use | FACT | `#lore` `#foes` `#flags` `#research` |
+| 1348 | 2026-12-19 | A character with seen fields only has no stage, so each seen field must hold at every place it can be met | METHOD | `#lore` `#roster` `#seen-fields` |
+| 1349 | 2026-12-19 | The great foes' ids come from a Lodestar watch in the owner's game; DataPiler's part is done | DECIDED | `#foes` `#journey` `#lodestar` `#datapiler` |
 
 ## Entries
 
@@ -19187,3 +19189,30 @@ en-gal src/layout.cpp
   a kill flag goes into S14.3.f only once a spike sees it change at the fall. 9290 and 9291 are weighed as a way to
   know a bar is shown, by the same rule. The route (a Lodestar round or a DataPiler count-and-id job) is planned with
   S14.3.f.
+
+### 1348. A character with seen fields only has no stage, so each seen field must hold at every place it can be met
+
+`2026-12-19` · METHOD · `#lore` `#roster` `#seen-fields` · refs: Lore's e208, e209; DESIGN§7.8; NPC§4.5; S14.2.b
+
+- (METHOD, Lore's e208.1) A character known by seen fields alone has no stage, so every prompt reads each seen field as
+  true wherever the character is met. A first-meeting description that names a place is not used for a character who
+  moves; the silent scholar's draft fields were rewritten without a place for that reason.
+- (DECIDED, Engine) The draft stays in Lore's note as a lead for S14.2.b; nothing is built from it before the census.
+  Two points go to that build: once he is found dead, "nearby others" gives his dead tag or leaves him out, never the
+  standing brief alone; and his being a Tarnished is his follower's to tell, in no seen field.
+
+### 1349. The great foes' ids come from a Lodestar watch in the owner's game; DataPiler's part is done
+
+`2026-12-19` · DECIDED · `#foes` `#journey` `#lodestar` `#datapiler` · refs: WHY§1347, WHY§1048, S6.3.p, O48, DESIGN§16.1, S14.3.f; K229
+
+- (FACT) DataPiler's jobs en-0006 to en-0012 already gave the bar-name leads by map (S6.3.p, boss-leads.json).
+  DataPiler has no reader for the map event scripts, and neither has EldenNet's own engine.
+- (DECIDED, Engine) A new reader for the event scripts is not worth building when the game shows the bar itself.
+  So the ids come from a Lodestar watch while the owner plays as normal; a report can come back at any time, and each
+  one verifies the foes met so far. The watch records, as numbers only:
+  - each bar as it shows and goes: its slot, its `name_id`, its holder, the map, the region and the fight's outcome;
+  - every lead flag in Lore's bars sheet, plus 9290 and 9291, with the time each one changes;
+  - the read check of DESIGN's S2 Text row, as the id and the owner's same-or-not answer, never the name.
+- (DECIDED, Engine) An entry takes a `name_id` only when its bar showed in the entry's region, and a kill flag only
+  when it changed at a felled outcome. The four points of §1347 are checked against the same reports. Lodestar decides
+  whether this rides in round 35 or becomes round 36.

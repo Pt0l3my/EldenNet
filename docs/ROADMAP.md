@@ -4497,6 +4497,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the file's terms (a region for one entry, a pair's own bar, two foes parted by the world's stage, a fight left
     alive). Every id stays a lead until the owner's game confirms it (O48): the ids and the flags are owed to a Lodestar
     round or a DataPiler count-and-id job, planned next.
+    Later (2026-12-19, WHY§1349): planned as a Lodestar watch while the owner plays, with no new DataPiler job. Its jobs
+    en-0006 to en-0012 already gave the bar-name leads, and there is no reader for the map event scripts. The watch
+    records each bar's id, holder, map, region and outcome, and every lead flag's change, as numbers only. An entry takes
+    its id once its bar shows in its region, and a flag once it changes at a fall; asked of Lodestar for round 35 or 36.
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
   - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217
