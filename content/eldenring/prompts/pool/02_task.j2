@@ -1,0 +1,34 @@
+{# The bark pool job's task (NPC §9.5; P3 §6.3; S13.2.a slice 9): the key's trigger in words, its opponent or its
+   buckets, the key's latest lines, a retry's reminder, and the task. Ours. The region's own phrase joins once
+   regions.toml holds one (NPC §9.5, S2); until then an idle line names no place. #}
+[ user ]
+{% if opponent == "tarnished" %}{% set foe = "the Tarnished" %}{% else if opponent == "other" %}{% set foe = "a foe who is not the Tarnished" %}{% else %}{% set foe = "a foe" %}{% endif %}
+{% if trigger == "engaged" %}The moment: the speaker has just caught sight of {{ foe }} and is closing in to fight.
+{% else if trigger == "struck_hard" %}The moment: a heavy blow from {{ foe }} has just landed on the speaker.
+{% else if trigger == "low_hp" %}The moment: the speaker is badly hurt, and the fight with {{ foe }} goes on.
+{% else if trigger == "ally_fell" %}The moment: a comrade at the speaker's side has just been cut down; the fight with {{ foe }} goes on.
+{% else if trigger == "foe_fell" %}The moment: a foe of the speaker's side has just fallen.
+{% else if trigger == "player_fell" %}The moment: {{ foe }} has just fallen to the speaker's side.
+{% else if trigger == "foe_fled" %}The moment: {{ foe }} has just broken off and run.
+{% else if trigger == "foe_healed" %}The moment: {{ foe }} has just mended their wounds in the middle of the fight.
+{% else if trigger == "idle" %}The moment: nothing is happening; the speaker waits at their post, muttering to themselves or to a comrade nearby.
+{% else if trigger == "addressed" %}The moment: someone not of the speaker's side has just called out to them, and they answer in a word or two.
+{% else if trigger == "greet_npc" %}The moment: one of the speaker's own side has just come near, and the speaker greets them.
+{% else if trigger == "answer" %}The moment: a comrade nearby has just shouted something in the fight with {{ foe }}, and the speaker answers it.
+{% else if trigger == "status_self" %}The moment: the speaker has just been struck by {{ detail }}.
+{% else if trigger == "status_warn" %}The moment: the speaker sees a comrade struck by {{ detail }} and warns them.
+{% else if trigger == "status_plea" %}The moment: the speaker, struck by {{ detail }}, calls for help.
+{% else if trigger == "status_foe" %}The moment: the speaker sees {{ foe }} struck by {{ detail }}.
+{% else %}The moment: {{ trigger }}.
+{% endif %}{% if time != "-" %}The time of day: {{ time }}.
+{% endif %}{% if weather == "fair" %}The sky: fair.
+{% else if weather == "rain" %}The sky: rain is falling.
+{% else if weather == "snow" %}The sky: snow is falling.
+{% else if weather == "fog" %}The sky: thick fog.
+{% endif %}{% if opponent == "tarnished" and trigger != "greet_npc" %}A few lines may call that foe "Tarnished", at most one line in four; the rest name no one.
+{% else %}No line calls anyone "Tarnished".
+{% endif %}{% if not empty(recent) %}Lines already written for this moment, not to be repeated or echoed:
+{% for l in recent %}- {{ quote(l) }}
+{% endfor %}{% endif %}{% if not empty(reminder) %}{{ reminder }}
+{% endif %}
+Write {{ count }} different lines for this moment, each in the speaker's own voice. Answer with a JSON object and nothing else: {"lines": ["...", "..."]}

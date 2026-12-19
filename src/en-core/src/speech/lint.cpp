@@ -59,6 +59,28 @@ bool promised(const std::vector<std::string>& words, const std::vector<LexiconEn
   return false;
 }
 
+// The hard lists in NPC §8.4's order: the safety list (its `gentle` part at that level alone), the promise patterns
+// with their refusals, banned.toml's words.
+std::optional<HardList> hard_of(const Lexicon& lex, std::string_view text, const std::vector<std::string>& words,
+                                bool gentle) {
+  const std::vector<std::string> sw = safety_words(text);
+  for (std::size_t i = 0; i < sw.size(); ++i) {
+    std::string phrase(kSafetyDomain);
+    for (std::size_t k = 0; k < kSafetyPhraseWords && i + k < sw.size(); ++k) {
+      if (k > 0) phrase += ' ';
+      phrase += sw[i + k];
+      const std::string fp = speech::sha256_hex(phrase);
+      if (std::binary_search(lex.safety_always.begin(), lex.safety_always.end(), fp)) return HardList::Safety;
+      if (gentle && std::binary_search(lex.safety_gentle.begin(), lex.safety_gentle.end(), fp)) {
+        return HardList::Safety;
+      }
+    }
+  }
+  if (promised(words, lex.promise, lex.refusals)) return HardList::Promise;
+  if (any_of(words, lex.banned)) return HardList::Banned;
+  return std::nullopt;
+}
+
 LexiconEntry entry_of(std::string_view text) { return LexiconEntry{lint_words(text), false}; }
 
 bool punctuation(char c) { return c == '.' || c == ',' || c == '!' || c == '?' || c == ';' || c == ':' || c == '-'; }
@@ -217,22 +239,7 @@ class Reply final : public ReplyLint {
 
  private:
   std::optional<HardList> hard(std::string_view text, const std::vector<std::string>& words) const {
-    const std::vector<std::string> sw = safety_words(text);
-    for (std::size_t i = 0; i < sw.size(); ++i) {
-      std::string phrase(kSafetyDomain);
-      for (std::size_t k = 0; k < kSafetyPhraseWords && i + k < sw.size(); ++k) {
-        if (k > 0) phrase += ' ';
-        phrase += sw[i + k];
-        const std::string fp = speech::sha256_hex(phrase);
-        if (std::binary_search(lex_->safety_always.begin(), lex_->safety_always.end(), fp)) return HardList::Safety;
-        if (gentle_ && std::binary_search(lex_->safety_gentle.begin(), lex_->safety_gentle.end(), fp)) {
-          return HardList::Safety;
-        }
-      }
-    }
-    if (promised(words, lex_->promise, lex_->refusals)) return HardList::Promise;
-    if (any_of(words, lex_->banned)) return HardList::Banned;
-    return std::nullopt;
+    return hard_of(*lex_, text, words, gentle_);
   }
 
   // The reply's leading interjections (NPC §3.3's opener rule): at most one, from the persona's openers, not the last
@@ -369,6 +376,10 @@ class Reply final : public ReplyLint {
 
 bool lexicon_matches(const std::vector<std::string>& words, const std::vector<LexiconEntry>& list) {
   return any_of(words, list);
+}
+
+std::optional<HardList> hard_hit(const Lexicon& lexicon, std::string_view text, Safety safety) {
+  return hard_of(lexicon, text, lint_words(text), safety == Safety::Gentle);
 }
 
 SpeechLint::SpeechLint(Lexicon lexicon) : lexicon_(std::make_shared<const Lexicon>(std::move(lexicon))) {}

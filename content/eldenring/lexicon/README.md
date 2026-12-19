@@ -68,5 +68,7 @@ list against the shipped cards (`ctest -R en_core_tests` loads them) before ship
 
 Our own list of words that tie a line to a time of day, the daylight, the weather or a place (NPC §4.4 rule 7; §9.5
 validation step 7), format 1: `time`, `daylight`, `weather` and `place`, each a list of words or short phrases matched
-as banned.toml's entries are, and `[exempt]`, by card id, the constants of a card's `home` its seeds may hold (wind on a
-cliff path). Extend it when a validated batch shows a miss.
+as banned.toml's entries are; `[exempt]`, by card id, the constants of a card's `home` its seeds may hold (wind on a
+cliff path); and `[bucket]`, by a context bucket of NPC §9.5 (dawn, day, dusk, night; fair, rain, snow, fog), the
+time, daylight or weather words a generated line of a key in that bucket may hold, each an entry of the lists above.
+Extend it when a validated batch shows a miss.

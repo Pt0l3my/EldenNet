@@ -101,6 +101,10 @@ inline constexpr std::int64_t kLexiconFormat = 1;
 // Whether a list's entry stands in `words` (lint_words' form): whole words in order, a prefix entry's last word
 // matching any word it begins. The lint's own matching, for the cards' seed lints.
 [[nodiscard]] bool lexicon_matches(const std::vector<std::string>& words, const std::vector<LexiconEntry>& list);
+// The lint's hard lists alone, as it checks a sentence (NPC §8.4: the safety list, its `gentle` part at that level
+// alone, then the promise patterns with their refusals, then banned.toml's words): for lines no conversation lints, the
+// bark pools' (§9.5 validation step 3).
+[[nodiscard]] std::optional<HardList> hard_hit(const Lexicon& lexicon, std::string_view text, Safety safety);
 
 // ---- The lint ----
 

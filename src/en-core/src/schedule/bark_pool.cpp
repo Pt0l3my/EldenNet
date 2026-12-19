@@ -1,0 +1,389 @@
+// Bark pools, part (a): the key, the batch's validation, the reply and the prompt (bark_pool.hpp; NPC §9.5).
+#include "en/core/bark_pool.hpp"
+
+#include <algorithm>
+#include <map>
+#include <memory>
+#include <set>
+
+#include "en/prompt/environment.hpp"
+#include "en/prompt/messages.hpp"
+
+namespace en::core {
+
+namespace {
+
+using json = nlohmann::json;
+
+bool clean_part(std::string_view s) {
+  return !s.empty() && s.find('/') == std::string_view::npos && s.find('@') == std::string_view::npos;
+}
+
+// An idle ctx's three parts; none for any other.
+std::optional<std::array<std::string_view, 3>> buckets_of(std::string_view trigger, std::string_view ctx) {
+  if (trigger != "idle") return std::nullopt;
+  const std::size_t a = ctx.find(':');
+  if (a == std::string_view::npos) return std::nullopt;
+  const std::size_t b = ctx.find(':', a + 1);
+  if (b == std::string_view::npos || ctx.find(':', b + 1) != std::string_view::npos) return std::nullopt;
+  return std::array<std::string_view, 3>{ctx.substr(0, a), ctx.substr(a + 1, b - a - 1), ctx.substr(b + 1)};
+}
+
+// Step 1: the sanitizer's text, or why the line has none to keep.
+std::optional<PoolReject> sanitize(const Sanitizer& sanitizer, std::span<const std::string> names, std::string_view raw,
+                                   std::string& out) {
+  std::vector<Sentence> sentences;
+  auto stream = sanitizer.open(SanitizeContext{names});
+  const Flow flow = stream->feed(raw, sentences);
+  stream->finish(sentences);
+  if (flow != Flow::More || stream->intent() || stream->recall_line()) return PoolReject::Meta;
+  out.clear();
+  for (const Sentence& s : sentences) {
+    for (const Removal& r : s.removed) {
+      if (r.what == Removed::Reasoning || r.what == Removed::Trailer || r.what == Removed::RunOn ||
+          r.what == Removed::RecallLine || r.what == Removed::Narration) {
+        return PoolReject::Meta;
+      }
+    }
+    if (s.text.empty()) continue;
+    out += (out.empty() ? "" : " ") + s.text;
+  }
+  if (out.empty()) return PoolReject::Empty;
+  return std::nullopt;
+}
+
+bool digit(char c) { return c >= '0' && c <= '9'; }
+
+// Step 9: what a model writes about the task rather than a line of it.
+bool meta(std::string_view text) {
+  if (text.find_first_of("{}[]<>`\"=|#") != std::string_view::npos) return true;
+  std::size_t i = 0;
+  while (i < text.size() && digit(text[i])) ++i;
+  if (i > 0 && i < text.size() && (text[i] == '.' || text[i] == ')' || text[i] == ':')) return true;
+  if (text.size() >= 2 && (text[0] == '-' || text[0] == '*') && text[1] == ' ') return true;
+  const std::vector<std::string> words = lint_words(text);
+  for (const std::string& w : words) {
+    if (w == "bark" || w == "barks" || w == "json" || w == "npc" || w == "npcs" || w == "prompt") return true;
+  }
+  // "line" or "lines" followed by a colon or a number, in the text as written.
+  std::string lower;
+  for (const char c : text) lower += (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+  for (std::size_t at = lower.find("line"); at != std::string::npos; at = lower.find("line", at + 1)) {
+    if (at > 0 && lower[at - 1] >= 'a' && lower[at - 1] <= 'z') continue;
+    std::size_t end = at + 4;
+    if (end < lower.size() && lower[end] == 's') ++end;
+    if (end < lower.size() && lower[end] >= 'a' && lower[end] <= 'z') continue;
+    std::size_t k = end;
+    while (k < lower.size() && lower[k] == ' ') ++k;
+    if (k < lower.size() && (lower[k] == ':' || digit(lower[k]))) return true;
+  }
+  return false;
+}
+
+std::set<std::string> word_set(std::string_view text) {
+  const std::vector<std::string> w = lint_words(text);
+  return {w.begin(), w.end()};
+}
+
+double jaccard(const std::set<std::string>& a, const std::set<std::string>& b) {
+  if (a.empty() && b.empty()) return 1.0;
+  std::size_t both = 0;
+  for (const std::string& w : a) both += b.count(w);
+  const std::size_t either = a.size() + b.size() - both;
+  return either == 0 ? 0.0 : static_cast<double>(both) / static_cast<double>(either);
+}
+
+json strings(std::span<const std::string> v) {
+  json a = json::array();
+  for (const std::string& s : v) a.push_back(s);
+  return a;
+}
+
+}  // namespace
+
+// ---- The key ----
+
+std::string PoolKey::text() const { return card + "@" + card_hash + "/" + variant + "/" + trigger + "/" + ctx; }
+
+std::optional<PoolKey> PoolKey::parse(std::string_view text) {
+  std::array<std::string_view, 4> part;
+  std::size_t from = 0;
+  for (std::size_t i = 0; i < 4; ++i) {
+    const std::size_t slash = i < 3 ? text.find('/', from) : text.size();
+    if (slash == std::string_view::npos) return std::nullopt;
+    part[i] = text.substr(from, slash - from);
+    from = slash + 1;
+  }
+  const std::size_t at = part[0].find('@');
+  if (at == std::string_view::npos) return std::nullopt;
+  PoolKey k{std::string(part[0].substr(0, at)), std::string(part[0].substr(at + 1)), std::string(part[1]),
+            std::string(part[2]), std::string(part[3])};
+  if (!clean_part(k.card) || !clean_part(k.card_hash) || !clean_part(k.variant) || !clean_part(k.trigger) ||
+      !clean_part(k.ctx) || k.card.rfind("persona:", 0) == 0 || k.card.rfind("character:", 0) == 0) {
+    return std::nullopt;
+  }
+  return k;
+}
+
+std::string_view PoolKey::base() const noexcept {
+  const std::string_view t = trigger;
+  return t.substr(0, t.find(':'));
+}
+
+std::string_view PoolKey::detail() const noexcept {
+  const std::string_view t = trigger;
+  const std::size_t c = t.find(':');
+  return c == std::string_view::npos ? std::string_view() : t.substr(c + 1);
+}
+
+std::string_view PoolKey::region() const noexcept {
+  const auto b = buckets_of(trigger, ctx);
+  return b ? (*b)[0] : std::string_view("-");
+}
+std::string_view PoolKey::time() const noexcept {
+  const auto b = buckets_of(trigger, ctx);
+  return b ? (*b)[1] : std::string_view("-");
+}
+std::string_view PoolKey::weather() const noexcept {
+  const auto b = buckets_of(trigger, ctx);
+  return b ? (*b)[2] : std::string_view("-");
+}
+
+const char* to_string(PoolReject v) noexcept {
+  switch (v) {
+    case PoolReject::Empty: return "empty";
+    case PoolReject::Rule: return "rule";
+    case PoolReject::Hard: return "hard";
+    case PoolReject::PlayerName: return "player_name";
+    case PoolReject::TarnishedShare: return "tarnished_share";
+    case PoolReject::Meta: return "meta";
+    case PoolReject::Duplicate: return "duplicate";
+    case PoolReject::NearDuplicate: return "near_duplicate";
+  }
+  return "";
+}
+
+// ---- Validation ----
+
+PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> lines, const PoolChecks& checks) {
+  PoolBatch out;
+  if (checks.card == nullptr || checks.words == nullptr || checks.lexicon == nullptr || checks.sanitizer == nullptr) {
+    for (std::size_t i = 0; i < lines.size(); ++i) out.rejected.push_back(PoolRejection{i, PoolReject::Empty, std::nullopt, std::nullopt});
+    return out;
+  }
+  const Card& card = *checks.card;
+  const BarkLint lint(card, *checks.words);
+  BarkKey bk;
+  bk.trigger = key.base();
+  bk.names_tarnished_ok = !key.vs_other() && key.base() != "greet_npc";
+  const std::vector<LexiconEntry> none;  // a bucket the file lists no words for allows none
+  const auto bucket = [&](std::string_view name) -> const std::vector<LexiconEntry>* {
+    if (name == "-") return nullptr;
+    const auto it = checks.words->buckets.find(name);
+    return it == checks.words->buckets.end() ? &none : &it->second;
+  };
+  bk.time = bucket(key.time());
+  bk.weather = bucket(key.weather());
+
+  // The name whole, and each of its words of four letters or more ("Galen" of "Galen Ashmark"; not "the" of "The
+  // Hope", which would refuse nearly every line).
+  std::vector<LexiconEntry> names;
+  for (const std::string& n : checks.player_names) {
+    const std::vector<std::string> w = lint_words(n);
+    if (w.empty()) continue;
+    names.push_back(LexiconEntry{w, false});
+    for (const std::string& one : w) {
+      if (w.size() > 1 && one.size() >= 4) names.push_back(LexiconEntry{{one}, false});
+    }
+  }
+  // What a line must not repeat: the key's lines and its trigger's seeds, then the batch's accepted lines.
+  std::set<std::string> seen;
+  std::vector<std::set<std::string>> near;
+  const auto remember = [&](std::string_view text) {
+    seen.insert(normalised_line(text));
+    near.push_back(word_set(text));
+  };
+  for (const std::string& l : checks.key_lines) remember(l);
+  if (const auto it = card.seed.find(key.base()); it != card.seed.end()) {
+    for (const std::string& l : it->second) remember(l);
+  }
+  const std::vector<std::string> self = {card.label_fallback};
+
+  struct Kept {
+    std::size_t index;
+    std::string text;
+    bool tarnished;
+  };
+  std::vector<Kept> kept;
+  for (std::size_t i = 0; i < lines.size(); ++i) {
+    PoolRejection r{i, PoolReject::Rule, std::nullopt, std::nullopt};
+    std::string text;
+    if (const auto why = sanitize(*checks.sanitizer, self, lines[i], text)) {
+      r.why = *why;
+      out.rejected.push_back(r);
+      continue;
+    }
+    if (meta(text)) {
+      r.why = PoolReject::Meta;
+      out.rejected.push_back(r);
+      continue;
+    }
+    if (const std::vector<BarkRule> broken = lint.check(text, bk); !broken.empty()) {
+      r.rule = broken.front();
+      out.rejected.push_back(r);
+      continue;
+    }
+    if (const auto hit = hard_hit(*checks.lexicon, text, checks.safety)) {
+      r.why = PoolReject::Hard;
+      r.hard = hit;
+      out.rejected.push_back(r);
+      continue;
+    }
+    const std::vector<std::string> words = lint_words(text);
+    if (lexicon_matches(words, names)) {
+      r.why = PoolReject::PlayerName;
+      out.rejected.push_back(r);
+      continue;
+    }
+    if (seen.contains(normalised_line(text))) {
+      r.why = PoolReject::Duplicate;
+      out.rejected.push_back(r);
+      continue;
+    }
+    const std::set<std::string> ws(words.begin(), words.end());
+    if (std::any_of(near.begin(), near.end(), [&](const std::set<std::string>& o) { return jaccard(ws, o) >= 0.8; })) {
+      r.why = PoolReject::NearDuplicate;
+      out.rejected.push_back(r);
+      continue;
+    }
+    remember(text);
+    kept.push_back(Kept{i, std::move(text), BarkLint::names_tarnished(words)});
+  }
+  // Step 5's share: the lines that name the Tarnished stay while they are at most a quarter of what is kept, so at
+  // most a third as many as the lines that do not; the later ones go.
+  const auto plain = static_cast<std::size_t>(std::count_if(kept.begin(), kept.end(), [](const Kept& k) {
+    return !k.tarnished;
+  }));
+  std::size_t naming = 0;
+  for (Kept& k : kept) {
+    if (k.tarnished && ++naming > plain / 3) {
+      out.rejected.push_back(PoolRejection{k.index, PoolReject::TarnishedShare, std::nullopt, std::nullopt});
+      continue;
+    }
+    out.accepted.push_back(std::move(k.text));
+  }
+  std::sort(out.rejected.begin(), out.rejected.end(),
+            [](const PoolRejection& a, const PoolRejection& b) { return a.index < b.index; });
+  return out;
+}
+
+// ---- The reply ----
+
+json pool_schema() {
+  return {{"type", "object"},
+          {"properties",
+           {{"lines",
+             {{"type", "array"},
+              {"items", {{"type", "string"}}},
+              {"minItems", 1},
+              {"maxItems", static_cast<int>(kPoolBatchLines)}}}}},
+          {"required", json::array({"lines"})},
+          {"additionalProperties", false}};
+}
+
+std::optional<std::vector<std::string>> parse_pool_reply(std::string_view text) {
+  const auto take = [](const json& a) -> std::optional<std::vector<std::string>> {
+    if (!a.is_array()) return std::nullopt;
+    std::vector<std::string> out;
+    for (const json& v : a) {
+      if (v.is_string() && out.size() < 2 * kPoolBatchLines) out.push_back(v.get<std::string>());
+    }
+    return out;
+  };
+  json j = json::parse(text, nullptr, false);
+  if (j.is_array()) return take(j);
+  if (!j.is_object()) {
+    // The last balanced {...}, then the last balanced [...], when the reply holds more than the JSON.
+    j = json();
+    for (const auto& [open, close] : {std::pair{'{', '}'}, std::pair{'[', ']'}}) {
+      const std::size_t end = text.rfind(close);
+      if (end == std::string_view::npos) continue;
+      int level = 0;
+      for (std::size_t i = end + 1; i-- > 0;) {
+        if (text[i] == close) ++level;
+        if (text[i] == open && --level == 0) {
+          j = json::parse(text.substr(i, end - i + 1), nullptr, false);
+          break;
+        }
+      }
+      if (j.is_object() || j.is_array()) break;
+    }
+    if (j.is_array()) return take(j);
+    if (!j.is_object()) return std::nullopt;
+  }
+  const auto it = j.find("lines");
+  if (it == j.end()) return std::nullopt;
+  return take(*it);
+}
+
+// ---- The prompt ----
+
+proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::span<const ContentFile> files,
+                                                                       const PoolPromptInput& in) {
+  if (in.card == nullptr) return proto::Unexpected{std::string("the pool prompt has no card")};
+  const Card& c = *in.card;
+  std::map<std::string, std::string> mine;
+  for (const ContentFile& f : files) {
+    if (f.path.rfind(std::string(kPoolFolder) + "/", 0) == 0 || f.path.rfind("prompts/registers/", 0) == 0) {
+      mine[f.path] = f.text;
+    }
+  }
+  if (std::none_of(mine.begin(), mine.end(),
+                   [](const auto& kv) { return kv.first.rfind(std::string(kPoolFolder) + "/", 0) == 0; })) {
+    return proto::Unexpected{"the pack has no " + std::string(kPoolFolder)};
+  }
+  const CardVariant* v = in.variant < c.variants.size() ? &c.variants[in.variant] : nullptr;
+  const std::size_t from = in.recent.size() > kPoolRecentLines ? in.recent.size() - kPoolRecentLines : 0;
+  const std::string_view opponent = in.key.ctx == "vs:other"       ? "other"
+                                    : in.key.ctx == "vs:tarnished" ? "tarnished"
+                                                                   : "";
+  const json context = {
+      {"card",
+       {{"what_they_are", c.what_they_are},
+        {"allegiance", c.allegiance},
+        {"home", c.home},
+        {"knows", strings(c.knows)},
+        {"lexicon", strings(c.lexicon)},
+        {"words_max", c.bark_words_max}}},
+      {"variant",
+       {{"id", v != nullptr ? v->id : std::string()},
+        {"temperament", v != nullptr ? v->temperament : std::string()},
+        {"yields", v != nullptr ? v->yields : std::string()}}},
+      {"register", std::string(to_string(c.reg))},
+      {"trigger", std::string(in.key.base())},
+      {"detail", std::string(in.key.detail())},
+      {"opponent", std::string(opponent)},
+      {"time", std::string(in.key.time())},
+      {"weather", std::string(in.key.weather())},
+      {"recent", strings(in.recent.subspan(from))},
+      {"count", kPoolBatchLines},
+      {"reminder", std::string(in.reminder)}};
+  try {
+    const prompt::Environment env(std::make_shared<const prompt::MemorySource>(std::move(mine)));
+    std::vector<proto::Message> out;
+    for (const prompt::Message& m : env.render(kPoolFolder, context)) {
+      proto::Message msg;
+      msg.role = m.role == prompt::Role::system ? proto::Role::System
+                 : m.role == prompt::Role::user ? proto::Role::User
+                                                : proto::Role::Assistant;
+      for (const prompt::Part& pp : m.parts) msg.parts.push_back(proto::Part{pp.text, pp.cache});
+      proto::normalise(msg);
+      out.push_back(std::move(msg));
+    }
+    return out;
+  } catch (const std::exception& e) {
+    return proto::Unexpected{std::string("the pool prompt could not be made: ") + e.what()};
+  }
+}
+
+}  // namespace en::core

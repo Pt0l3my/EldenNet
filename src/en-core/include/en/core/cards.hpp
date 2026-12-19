@@ -120,12 +120,23 @@ struct HumanoidModel {
   friend bool operator==(const HumanoidModel&, const HumanoidModel&) = default;
 };
 
-// What the seed lints read beside the cards: banned.toml's hard lists, the context words and each card's exemptions,
-// and the signature list's fingerprints.
+// The lists of context_words.toml (rule 7, NPC §9.5 validation step 7).
+enum class ContextKind : std::uint8_t { Time, Daylight, Weather, Place };
+
+struct ContextWord {
+  LexiconEntry entry;
+  ContextKind kind = ContextKind::Place;
+};
+
+// What the seed lints and the pools' validation read beside the cards: the context words, each card's exemptions and
+// the buckets' words, and the signature list's fingerprints.
 struct SeedWords {
-  std::vector<LexiconEntry> context;                                     // time, daylight, weather and place words
+  std::vector<ContextWord> context;                                      // time, daylight, weather and place words
   std::map<std::string, std::vector<LexiconEntry>, std::less<>> exempt;  // by card id: constants of its `home`
-  std::vector<std::string> signature;                                    // sorted fingerprints (O161)
+  // [bucket]: by a context bucket of NPC §9.5 (dawn, day, dusk, night; fair, rain, snow, fog), the time, daylight or
+  // weather words a generated line of a key in that bucket may hold.
+  std::map<std::string, std::vector<LexiconEntry>, std::less<>> buckets;
+  std::vector<std::string> signature;  // sorted fingerprints (O161)
 };
 
 struct CardSet {
