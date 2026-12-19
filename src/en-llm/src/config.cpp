@@ -223,6 +223,8 @@ constexpr std::array<std::pair<std::string_view, ProviderKind>, 2> kKinds = {
     {{"cloud", ProviderKind::Cloud}, {"local", ProviderKind::Local}}};
 constexpr std::array<std::pair<std::string_view, JsonMode>, 3> kJsonModes = {
     {{"none", JsonMode::None}, {"json_object", JsonMode::JsonObject}, {"json_schema", JsonMode::JsonSchema}}};
+constexpr std::array<std::pair<std::string_view, ApiStyle>, 2> kApiStyles = {
+    {{"chat", ApiStyle::Chat}, {"system_one", ApiStyle::SystemOne}}};
 constexpr std::array<std::pair<std::string_view, CacheMarks>, 3> kCacheMarks = {
     {{"none", CacheMarks::None}, {"breakpoints", CacheMarks::Breakpoints}, {"cache_prompt", CacheMarks::CachePrompt}}};
 
@@ -231,7 +233,7 @@ ProviderConfig parse_provider(const toml::table& table, std::size_t index, const
   const Ctx ctx = file_ctx.sub("provider " + std::to_string(index + 1));
   check_keys(table,
              {"id", "flavor", "kind", "base_url", "key_ref", "headers", "extra_body", "max_concurrency", "json_mode",
-              "quant_floor", "cache_marks", "logprobs"},
+              "api_style", "quant_floor", "cache_marks", "logprobs"},
              ctx);
   ProviderConfig p;
   p.id = require_string(table, "id", ctx);
@@ -318,6 +320,7 @@ ProviderConfig parse_provider(const toml::table& table, std::size_t index, const
   p.max_concurrency = static_cast<int>(concurrency);
 
   p.json_mode = parse_choice(get_string(table, "json_mode", pctx).value_or("none"), kJsonModes, "json_mode", pctx);
+  p.api_style = parse_choice(get_string(table, "api_style", pctx).value_or("chat"), kApiStyles, "api_style", pctx);
 
   if (auto floor = get_string(table, "quant_floor", pctx)) {
     if (std::find(kQuantLevels.begin(), kQuantLevels.end(), *floor) == kQuantLevels.end()) {
@@ -628,6 +631,8 @@ const char* to_string(Flavor f) {
 }
 
 const char* to_string(ProviderKind k) { return k == ProviderKind::Cloud ? "cloud" : "local"; }
+
+const char* to_string(ApiStyle s) { return s == ApiStyle::SystemOne ? "system_one" : "chat"; }
 
 SlotBudget default_budget(std::string_view slot) {
   using std::chrono::milliseconds;

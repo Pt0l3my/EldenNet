@@ -19,6 +19,7 @@
 #include "en/llm/health.hpp"
 #include "en/llm/message.hpp"
 #include "en/llm/stream.hpp"
+#include "en/llm/system_one.hpp"
 #include "en/llm/transport.hpp"
 #include "en/proto/llm.hpp"
 
@@ -94,8 +95,14 @@ class Client {
   struct Impl;
 
  private:
-  // chat() and decide() both end here: `sink` receives the text, `observer` each attempt as it is sent.
-  ChatResult run_chat(const ChatRequest& request, StreamSink* sink, StreamSink* observer, std::stop_token stop);
+  // chat() and decide() both end here: `sink` receives the text, `observer` each attempt as it is sent. With `from`,
+  // a System One call's chat retry: only the slot's models after `from->after_model`, within `from->total_left`.
+  ChatResult run_chat(const ChatRequest& request, StreamSink* sink, StreamSink* observer, std::stop_token stop,
+                      const ChatFrom* from = nullptr);
+  // A decision call's typed question, when the slot's first usable model (as a chat request would pick it) is on a
+  // `system_one` provider (ARCH §11.8; O96): one exchange, the whole answer by the slot's first-token time, counted in
+  // the requests per hour and in health. `ran` false: that model is a chat provider's, and nothing was sent.
+  SystemOneTry try_system_one(const DecisionCall& call, StreamSink* observer, std::stop_token stop);
 
   std::unique_ptr<Impl> impl_;
 };

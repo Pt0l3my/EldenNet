@@ -116,6 +116,7 @@ DecisionPick sample_pick() {
   p.key = "A";
   p.by = DecidedBy::Model;
   p.read = ReadAs::Schema;
+  p.via = DecisionVia::SystemOne;
   p.probabilities = {{"A", 0.75}, {"none", 0.25}};
   p.fallback = true;
   p.miss = true;
@@ -139,6 +140,7 @@ TEST_CASE("every enum's names travel both ways") {
   for (const DecisionKind v : {DecisionKind::Choice, DecisionKind::YesNo}) round_trip(v);
   for (const DecidedBy v : {DecidedBy::Model, DecidedBy::Rules}) round_trip(v);
   for (const ReadAs v : {ReadAs::Schema, ReadAs::Meaning, ReadAs::YesNo, ReadAs::Rules}) round_trip(v);
+  for (const DecisionVia v : {DecisionVia::Chat, DecisionVia::SystemOne}) round_trip(v);
   for (const RequestKind v : {RequestKind::Chat, RequestKind::Decision}) round_trip(v);
   for (const EventKind v : {EventKind::Started, EventKind::Delta, EventKind::Reset, EventKind::Ended,
                             EventKind::WarmUpEnded, EventKind::ModelsEnded}) {
@@ -147,6 +149,7 @@ TEST_CASE("every enum's names travel both ways") {
   CHECK(json(Purpose::OwnInitiative) == "own_initiative");
   CHECK(json(ErrorClass::GateClosed) == "GateClosed");
   CHECK(json(DecisionKind::YesNo) == "yes_no");
+  CHECK(json(DecisionVia::SystemOne) == "system_one");
 }
 
 TEST_CASE("messages, chat requests and their results round-trip, every field included") {

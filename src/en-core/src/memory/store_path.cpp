@@ -303,7 +303,9 @@ bool StorePath::decision(const proto::DecisionPick& pick, proto::Pt pt) {
   d.options = pick.option_keys;
   d.chosen = pick.key;
   d.confidence = pick.probability();
-  d.backend = pick.by == proto::DecidedBy::Model ? "chat" : "rules";
+  d.backend = pick.by != proto::DecidedBy::Model             ? "rules"
+              : pick.via == proto::DecisionVia::SystemOne ? "system_one"
+                                                          : "chat";
   d.latency_ms = pick.latency.count();
   d.prompt_hash = pick.prompt_hash;
   send(std::move(d), false);

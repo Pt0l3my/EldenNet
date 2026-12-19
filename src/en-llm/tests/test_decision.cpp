@@ -365,3 +365,316 @@ TEST_CASE("pre-rendered messages are sent as they are, and the prompt hash follo
   b.question = "Who answers the second line?";
   CHECK(hash_messages(build_decision_messages(a)) != hash_messages(build_decision_messages(b)));
 }
+
+// ---- System One (ARCH §11.8; O96, O159): the typed question, its chat retry and the rules ----
+
+namespace {
+
+// The decisions slot's first model on a System One provider, its fallback on a chat provider with the JSON schema.
+constexpr const char* kTyped = R"(
+schema = 1
+
+[[provider]]
+id = "typed"
+kind = "cloud"
+base_url = "https://typed.example.invalid/v1"
+key_ref = "secrets:cloud"
+api_style = "system_one"
+
+[[provider]]
+id = "other"
+kind = "cloud"
+base_url = "https://other.example.invalid/v1"
+key_ref = "secrets:other"
+json_mode = "json_schema"
+extra_body = { reasoning_effort = "none" }
+
+[slots.dialogue]
+provider = "other"
+model = "model-b"
+
+[slots.decisions]
+provider = "typed"
+model = "typed-1"
+fallback = "model-b"
+fallback_provider = "other"
+)";
+
+// The same slot with no fallback model.
+constexpr const char* kTypedAlone = R"(
+schema = 1
+
+[[provider]]
+id = "typed"
+kind = "cloud"
+base_url = "https://typed.example.invalid/v1"
+key_ref = "secrets:cloud"
+api_style = "system_one"
+
+[slots.dialogue]
+model = "typed-1"
+
+[slots.decisions]
+model = "typed-1"
+)";
+
+// A 200 JSON body answering the question "pick".
+FakeScript typed_reply(const json& answer, Millis at = Millis(300)) {
+  const json body = {{"model", "typed-1-served"},
+                     {"answers", {{"pick", answer}}},
+                     {"usage", {{"input_tokens", 120}, {"output_tokens", 1}}}};
+  return {FakeStep{at, TransportEventKind::Head, 200, {{"content-type", "application/json"}}, "", ""},
+          FakeStep{at, TransportEventKind::Data, 200, {}, body.dump(), ""},
+          FakeStep{at, TransportEventKind::Done, 200, {}, "", ""}};
+}
+
+// The bodies a decision's observer is told of, with their places (AI › Payloads, O183).
+class BodyLog final : public StreamSink {
+ public:
+  struct Body {
+    std::size_t place = 0;
+    std::string provider;
+    std::string body;
+  };
+  void on_delta(std::string_view) override {}
+  void on_body(std::size_t attempt, const AttemptInfo& info, std::string_view body) override {
+    bodies.push_back(Body{attempt, info.provider, std::string(body)});
+  }
+  void on_attempt(const AttemptInfo&) override { ++attempts; }
+  std::vector<Body> bodies;
+  int attempts = 0;
+};
+
+}  // namespace
+
+TEST_CASE("System One: the typed question goes to /systemone, and its choice is read as an enum of the keys") {
+  Rig rig(kTyped);
+  rig.server->script("typed-1", typed_reply({{"type", "choice"},
+                                             {"choice", "B"},
+                                             {"confidence", 0.7},
+                                             {"probabilities", {{"A", 0.2}, {"B", 0.7}, {"none", 0.1}, {"elsewhere", 0.4}}}}));
+  BodyLog log;
+  const DecisionCall call = next_speaker();
+  const DecisionPick pick = rig.client->decide(call, &log, {});
+  CHECK(pick.key == "B");
+  CHECK(pick.by == DecidedBy::Model);
+  CHECK(pick.read == ReadAs::Schema);
+  CHECK(pick.via == DecisionVia::SystemOne);
+  CHECK_FALSE(pick.fallback);
+  CHECK_FALSE(pick.miss);
+  CHECK(pick.provider == "typed");
+  CHECK(pick.model == "typed-1");
+  CHECK(pick.latency == Millis(300));
+  REQUIRE(pick.probabilities.size() == 3);  // the call's keys only, most likely first: recorded, never a cut-off
+  CHECK(pick.probabilities[0].key == "B");
+  CHECK(pick.probabilities[2].key == "none");
+  REQUIRE(pick.probability().has_value());
+  CHECK(*pick.probability() == doctest::Approx(0.7));
+  CHECK(pick.prompt_hash == hash_system_one(build_system_one_body(call, "typed-1")));
+  CHECK(pick.prompt_hash != hash_messages(build_decision_messages(call)));
+  CHECK(pick.prompt_hash == hash_system_one(build_system_one_body(call, "typed-2")));  // the wording, not the model
+
+  REQUIRE(rig.server->requests().size() == 1);
+  const std::vector<Recorded> sent = rig.server->requests();
+  const Recorded& r = sent[0];
+  CHECK(r.url == "https://typed.example.invalid/v1/systemone");
+  CHECK(r.authorization == "Bearer invented-test-key");
+  CHECK(r.body.size() == 3);  // model, state and questions: no messages, no reasoning switch, no extra body
+  CHECK(r.body["model"] == "typed-1");
+  CHECK(r.body["state"] == json({{"heard_line", call.state[0].text}, {"place", "a shared hall"}}));
+  const json& q = r.body["questions"]["pick"];
+  CHECK(q["type"] == "choice");
+  CHECK(q["instructions"] == call.question);
+  CHECK(q["criteria"] == json({{"A", "a weary smith; stirs: iron, debts"},
+                               {"B", "a wandering scholar; stirs: old maps"},
+                               {"none", "silence"}}));
+  REQUIRE(log.bodies.size() == 1);
+  CHECK(log.bodies[0].place == 0);
+  CHECK(log.bodies[0].provider == "typed");
+  CHECK(json::parse(log.bodies[0].body) == r.body);
+  CHECK(log.attempts == 1);
+  CHECK(rig.client->requests_last_hour() == 1);
+}
+
+TEST_CASE("System One: a yes-or-no question goes as noul, read yes above one half and no below it") {
+  Rig rig(kTyped);
+  DecisionCall call = yes_no();
+  call.state.push_back({"memory", "The gate closed at nightfall."});  // a repeated name keeps both records
+  rig.server->script("typed-1", typed_reply({{"type", "noul"}, {"noul", 0.8}}));
+  const DecisionPick yes = rig.client->decide(call);
+  CHECK(yes.key == "yes");
+  CHECK(yes.via == DecisionVia::SystemOne);
+  REQUIRE(yes.probabilities.size() == 2);
+  CHECK(yes.probabilities[0].key == "yes");
+  CHECK(yes.probabilities[0].probability == doctest::Approx(0.8));
+  CHECK(yes.probabilities[1].probability == doctest::Approx(0.2));
+  const json body = rig.server->requests()[0].body;
+  CHECK(body["questions"]["pick"] == json({{"type", "noul"}, {"instructions", call.question}}));
+  CHECK(body["state"] == json({{"memory", "The bell rang twice at dusk."}, {"memory (2)", "The gate closed at nightfall."}}));
+
+  rig.server->script("typed-1", typed_reply({{"type", "noul"}, {"noul", 0.1}}));
+  CHECK(rig.client->decide(call).key == "no");
+}
+
+TEST_CASE("System One: a refusal, a miss, a late answer or a failure takes one chat retry on the slot's next model") {
+  struct Case {
+    const char* what;
+    FakeScript typed;
+    Millis typed_time;
+  };
+  const std::vector<Case> cases = {
+      {"refusal", typed_reply({{"type", "refusal"}}), Millis(300)},
+      {"a key not offered", typed_reply({{"type", "choice"}, {"choice", "C"}}), Millis(300)},
+      {"another question's type", typed_reply({{"type", "noul"}, {"noul", 0.9}}), Millis(300)},
+      {"no answer to the question", typed_reply(json::object()), Millis(300)},
+      {"late", hang(), Millis(1500)},  // the slot's first-token time: nothing streams, so the whole answer is bound
+      {"a server error", http_error(502, R"({"error": {"message": "upstream failed"}})"), Millis(50)},
+      {"a refused body", http_error(422, R"({"detail": [{"msg": "invented"}]})"), Millis(50)},
+      {"a lost connection", connection_failure(), Millis(20)},
+  };
+  for (const Case& c : cases) {
+    CAPTURE(c.what);
+    Rig rig(kTyped);
+    rig.server->script("typed-1", c.typed);
+    rig.server->script("model-b", sse_reply({R"({"answer": "B"})"}));
+    BodyLog log;
+    const DecisionCall call = next_speaker();
+    const DecisionPick pick = rig.client->decide(call, &log, {});
+    CHECK(pick.key == "B");
+    CHECK(pick.by == DecidedBy::Model);
+    CHECK(pick.via == DecisionVia::Chat);
+    CHECK(pick.read == ReadAs::Schema);
+    CHECK_FALSE(pick.fallback);
+    CHECK(pick.provider == "other");
+    CHECK(pick.model == "model-b");
+    CHECK(pick.prompt_hash == hash_messages(build_decision_messages(call)));  // the retry's wording went out
+    CHECK(pick.latency == c.typed_time + Millis(120));                       // both steps
+    REQUIRE(rig.server->requests().size() == 2);
+    CHECK(rig.server->requests()[0].url == "https://typed.example.invalid/v1/systemone");
+    CHECK(rig.server->requests()[1].url == "https://other.example.invalid/v1/chat/completions");
+    CHECK(rig.server->requests()[1].body.contains("messages"));
+    CHECK(rig.client->requests_last_hour() == 2);  // each step counts
+    REQUIRE(log.bodies.size() == 2);
+    CHECK(log.bodies[0].place == 0);
+    CHECK(log.bodies[1].place == 1);  // numbered after the typed question
+    CHECK(log.bodies[1].provider == "other");
+  }
+}
+
+TEST_CASE("System One: the retry has only the time left, and three late answers cool the pair as chat's would") {
+  Rig rig(kTyped);
+  // The typed question takes the whole first-token time; the retry's text then comes too late for the 3.5 s left.
+  rig.server->script("typed-1", hang());
+  rig.server->script("model-b", sse_reply({R"({"answer": "B"})"}, "stop", Millis(1400), Millis(2200)));
+  const DecisionPick late = rig.client->decide(next_speaker());
+  CHECK(late.by == DecidedBy::Rules);
+  CHECK(late.key == "A");
+  CHECK(late.error == ErrorClass::TotalTimeout);
+  CHECK(late.latency == Millis(5000));  // the slot's total time, end to end
+
+  for (int i = 0; i < 2; ++i) {
+    rig.server->script("typed-1", hang());
+    rig.server->script("model-b", sse_reply({R"({"answer": "B"})"}));
+    CHECK(rig.client->decide(next_speaker()).via == DecisionVia::Chat);
+  }
+  // Three first-token timeouts in a row: the typed pair cools, so the next call goes as chat from the start.
+  rig.server->script("model-b", sse_reply({R"({"answer": "none"})"}));
+  const DecisionPick cooled = rig.client->decide(next_speaker());
+  CHECK(cooled.key == "none");
+  CHECK(cooled.via == DecisionVia::Chat);
+  CHECK(cooled.latency == Millis(120));
+  CHECK(rig.server->requests().back().url == "https://other.example.invalid/v1/chat/completions");
+  CHECK(rig.log_count("three failures in a row") == 1);
+}
+
+TEST_CASE("System One: the rules pick when the retry fails or has no model, and at once when stopped or gated") {
+  {
+    Rig rig(kTyped);  // both steps fail: the retry's failure is the call's
+    rig.server->script("typed-1", http_error(503, "{}"));
+    rig.server->script("model-b", http_error(503, "{}"));
+    const DecisionPick pick = rig.client->decide(next_speaker());
+    CHECK(pick.key == "A");
+    CHECK(pick.by == DecidedBy::Rules);
+    CHECK(pick.via == DecisionVia::Chat);
+    CHECK(pick.fallback);
+    CHECK(pick.error == ErrorClass::Server);
+    CHECK(pick.provider == "other");
+    CHECK(rig.server->requests().size() == 2);
+  }
+  {
+    Rig rig(kTypedAlone);  // no next model: the typed question's outcome is the call's
+    rig.server->script("typed-1", typed_reply({{"type", "refusal"}}));
+    const DecisionPick refused = rig.client->decide(next_speaker());
+    CHECK(refused.by == DecidedBy::Rules);
+    CHECK(refused.error == ErrorClass::Refused);
+    CHECK_FALSE(refused.miss);
+    CHECK(refused.provider == "typed");
+    CHECK(refused.prompt_hash == hash_system_one(build_system_one_body(next_speaker(), "typed-1")));
+    rig.server->script("typed-1", typed_reply({{"type", "choice"}, {"choice", "elsewhere"}}));
+    const DecisionPick missed = rig.client->decide(next_speaker());
+    CHECK(missed.by == DecidedBy::Rules);
+    CHECK(missed.miss);
+    CHECK(missed.error == ErrorClass::None);
+    rig.server->script("typed-1", typed_reply({{"type", "noul"}, {"noul", 0.5}}));
+    const DecisionPick even = rig.client->decide(yes_no());
+    CHECK(even.key == "no");  // the rule's
+    CHECK(even.miss);
+    CHECK(rig.server->requests().size() == 3);
+  }
+  {
+    Rig rig(kTyped);
+    rig.client->set_gate_open(false);
+    const DecisionPick pick = rig.client->decide(next_speaker());
+    CHECK(pick.error == ErrorClass::GateClosed);
+    CHECK(pick.by == DecidedBy::Rules);
+    CHECK(rig.server->requests().empty());
+  }
+  {
+    Rig rig(kTyped);
+    std::stop_source stop;
+    stop.request_stop();
+    CHECK(rig.client->decide(next_speaker(), nullptr, stop.get_token()).error == ErrorClass::Cancelled);
+    CHECK(rig.server->requests().empty());
+  }
+  {
+    Rig rig(kTyped, kSecrets, "budget = { requests_per_hour = 60 }\n");
+    for (int i = 0; i < 60; ++i) {
+      rig.server->script("*", sse_reply({"ok."}));
+      rig.chat("dialogue", Purpose::Reply);
+    }
+    CHECK(rig.client->decide(next_speaker()).error == ErrorClass::BudgetSpent);
+    CHECK(rig.server->requests().size() == 60);
+  }
+  {
+    // One request left in the hour: the typed question takes it and the retry finds the budget spent.
+    Rig rig(kTyped, kSecrets, "budget = { requests_per_hour = 60 }\n");
+    for (int i = 0; i < 59; ++i) {
+      rig.server->script("*", sse_reply({"ok."}));
+      rig.chat("dialogue", Purpose::Reply);
+    }
+    rig.server->script("typed-1", typed_reply({{"type", "refusal"}}));
+    const DecisionPick pick = rig.client->decide(next_speaker());
+    CHECK(pick.by == DecidedBy::Rules);
+    CHECK(pick.error == ErrorClass::Refused);  // no retry went out
+    CHECK(rig.server->requests().size() == 60);
+  }
+  {
+    // A key the provider rejects disables it, as a chat attempt's would.
+    Rig rig(kTyped);
+    rig.server->script("typed-1", http_error(401, R"({"detail": "invented"})"));
+    rig.server->script("model-b", sse_reply({R"({"answer": "B"})"}));
+    CHECK(rig.client->decide(next_speaker()).via == DecisionVia::Chat);
+    CHECK(rig.log_count("rejected its key") == 1);
+    rig.server->script("model-b", sse_reply({R"({"answer": "B"})"}));
+    CHECK(rig.client->decide(next_speaker()).latency == Millis(120));  // straight to chat
+  }
+}
+
+TEST_CASE("System One: a chat provider's call goes as chat, whatever the provider behind it speaks") {
+  Rig rig(kTwoClouds);
+  rig.server->script("model-a", sse_reply({"Option B."}));
+  const DecisionPick pick = rig.client->decide(next_speaker());
+  CHECK(pick.key == "B");
+  CHECK(pick.via == DecisionVia::Chat);
+  CHECK(rig.server->requests()[0].url.find("/chat/completions") != std::string::npos);
+}

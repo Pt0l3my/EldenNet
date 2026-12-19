@@ -244,6 +244,9 @@ struct DecisionCall {
 
 enum class DecidedBy { Model, Rules };
 enum class ReadAs { Schema, Meaning, YesNo, Rules };
+// The wire format that answered (ARCH §11.8; O96): System One's typed question, or chat completions (a chat provider,
+// and a System One call's chat retry). A pick the rules made says Chat.
+enum class DecisionVia { Chat, SystemOne };
 
 struct KeyProbability {
   std::string key;
@@ -255,7 +258,8 @@ struct KeyProbability {
 struct DecisionPick {
   std::string key;
   DecidedBy by = DecidedBy::Rules;
-  ReadAs read = ReadAs::Rules;
+  ReadAs read = ReadAs::Rules;  // a System One answer reads as Schema: an enum of the keys (ARCH §11.8)
+  DecisionVia via = DecisionVia::Chat;
   std::vector<KeyProbability> probabilities;  // from the top-5 logprobs where offered; recorded, never a cut-off
   bool fallback = false;                      // the rules decided although a model call was wanted
   bool miss = false;                          // the model answered, but no option or more than one
@@ -384,6 +388,7 @@ const char* to_string(ErrorClass e);             // as the enum: None, FirstToke
 const char* to_string(DecisionKind kind);        // choice, yes_no
 const char* to_string(DecidedBy by);             // model, rules
 const char* to_string(ReadAs read);              // schema, meaning, yes_no, rules
+const char* to_string(DecisionVia via);          // chat, system_one
 const char* to_string(RequestKind kind);         // chat, decision
 const char* to_string(EventKind kind);           // as the enum: Started, Delta, …
 
@@ -407,6 +412,8 @@ void to_json(nlohmann::json& j, DecidedBy v);
 void from_json(const nlohmann::json& j, DecidedBy& v);
 void to_json(nlohmann::json& j, ReadAs v);
 void from_json(const nlohmann::json& j, ReadAs& v);
+void to_json(nlohmann::json& j, DecisionVia v);
+void from_json(const nlohmann::json& j, DecisionVia& v);
 void to_json(nlohmann::json& j, RequestKind v);
 void from_json(const nlohmann::json& j, RequestKind& v);
 void to_json(nlohmann::json& j, EventKind v);

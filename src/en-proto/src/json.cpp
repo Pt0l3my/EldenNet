@@ -117,6 +117,7 @@ void read(const json& j, const At& at, ErrorClass& out);
 void read(const json& j, const At& at, DecisionKind& out);
 void read(const json& j, const At& at, DecidedBy& out);
 void read(const json& j, const At& at, ReadAs& out);
+void read(const json& j, const At& at, DecisionVia& out);
 void read(const json& j, const At& at, RequestKind& out);
 void read(const json& j, const At& at, EventKind& out);
 void read(const json& j, const At& at, Part& out);
@@ -207,6 +208,7 @@ constexpr std::array kErrorClasses = {
 constexpr std::array kDecisionKinds = {DecisionKind::Choice, DecisionKind::YesNo};
 constexpr std::array kDecidedBy = {DecidedBy::Model, DecidedBy::Rules};
 constexpr std::array kReadAs = {ReadAs::Schema, ReadAs::Meaning, ReadAs::YesNo, ReadAs::Rules};
+constexpr std::array kDecisionVia = {DecisionVia::Chat, DecisionVia::SystemOne};
 constexpr std::array kRequestKinds = {RequestKind::Chat, RequestKind::Decision};
 constexpr std::array kEventKinds = {EventKind::Started, EventKind::Delta, EventKind::Reset, EventKind::Ended,
                                     EventKind::WarmUpEnded, EventKind::ModelsEnded};
@@ -217,6 +219,7 @@ void read(const json& j, const At& at, ErrorClass& out) { read_enum(j, at, kErro
 void read(const json& j, const At& at, DecisionKind& out) { read_enum(j, at, kDecisionKinds, out); }
 void read(const json& j, const At& at, DecidedBy& out) { read_enum(j, at, kDecidedBy, out); }
 void read(const json& j, const At& at, ReadAs& out) { read_enum(j, at, kReadAs, out); }
+void read(const json& j, const At& at, DecisionVia& out) { read_enum(j, at, kDecisionVia, out); }
 void read(const json& j, const At& at, RequestKind& out) { read_enum(j, at, kRequestKinds, out); }
 void read(const json& j, const At& at, EventKind& out) { read_enum(j, at, kEventKinds, out); }
 
@@ -302,7 +305,7 @@ void read(const json& j, const At& at, KeyProbability& out) {
 
 void read(const json& j, const At& at, DecisionPick& out) {
   out = DecisionPick{};
-  Fields(j, at)("key", out.key)("by", out.by)("read", out.read)("probabilities", out.probabilities)(
+  Fields(j, at)("key", out.key)("by", out.by)("read", out.read)("via", out.via)("probabilities", out.probabilities)(
       "fallback", out.fallback)("miss", out.miss)("error", out.error)("latency_ms", out.latency)(
       "prompt_hash", out.prompt_hash)("provider", out.provider)("model", out.model)("task", out.task)(
       "subject", out.subject)("option_keys", out.option_keys)
@@ -471,6 +474,7 @@ json write(const DecisionPick& v) {
   return {{"key", v.key},
           {"by", to_string(v.by)},
           {"read", to_string(v.read)},
+          {"via", to_string(v.via)},
           {"probabilities", list(v.probabilities)},
           {"fallback", v.fallback},
           {"miss", v.miss},
@@ -536,6 +540,8 @@ void to_json(json& j, DecidedBy v) { j = to_string(v); }
 void from_json(const json& j, DecidedBy& v) { detail::read_root(j, "DecidedBy", v); }
 void to_json(json& j, ReadAs v) { j = to_string(v); }
 void from_json(const json& j, ReadAs& v) { detail::read_root(j, "ReadAs", v); }
+void to_json(json& j, DecisionVia v) { j = to_string(v); }
+void from_json(const json& j, DecisionVia& v) { detail::read_root(j, "DecisionVia", v); }
 void to_json(json& j, RequestKind v) { j = to_string(v); }
 void from_json(const json& j, RequestKind& v) { detail::read_root(j, "RequestKind", v); }
 void to_json(json& j, EventKind v) { j = to_string(v); }

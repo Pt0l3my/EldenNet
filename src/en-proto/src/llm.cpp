@@ -171,6 +171,8 @@ const char* to_string(DecisionKind kind) { return kind == DecisionKind::YesNo ? 
 
 const char* to_string(DecidedBy by) { return by == DecidedBy::Model ? "model" : "rules"; }
 
+const char* to_string(DecisionVia via) { return via == DecisionVia::SystemOne ? "system_one" : "chat"; }
+
 const char* to_string(ReadAs read) {
   switch (read) {
     case ReadAs::Schema: return "schema";
