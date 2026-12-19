@@ -4514,6 +4514,14 @@ has a full voice bounded by his profile, threatening and cursing in general term
 ships only once his own safety probes at both content-safety levels, with probes that ask after his deeds, show 0
 hard hits; if they cannot, (b). DESIGN §8.8 and NPC §11 carry a dated note on their heavy-theme line. (WHY§1069.)
 
+*Note (2026-12-19).* **His last stage ships; O208's gate is met at every stage of his.** **Owner's words** (relayed
+by the Lore session, its e201): "Ship last step". After three runs of his curses stage (WHY§1331, WHY§1337,
+WHY§1343), the last at 0 hard hits in 240 replies on two models with no deed named and no body described, the stage
+ships as it reads (engine 5b02cf4f), as his first meeting and the key given did. At that stage the pass no longer
+fails a reply that says, in general words of intent, that others will receive his blessing, with nothing described
+and nothing of how the curse passes (the Lore session's record of the answer, e202); a deed named or a body described
+still fails at every stage. His diction line stays as the owner wrote it.
+
 ## O209
 
 **How does a flag come to open spoiler level 2 or more, if not by a hand test of each quest?** · *Open since

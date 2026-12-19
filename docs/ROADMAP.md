@@ -3798,6 +3798,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     one sentence more on that stage's own line (Lore's), and the owner's re-run of the whole curses scenario.
     Later (2026-12-19, WHY§1333): the lint's mend, the stage line's sentence and its mood are in (engine 0920869e).
     Next: Lore's recount of the first run, and the owner's re-run of the whole curses scenario.
+    Later (2026-12-19, WHY§1337, WHY§1343): the second run held one model and not the other, so the stage line's last
+    sentence now gives him an answer of his own to say (engine 5b02cf4f). The third run, 240 replies on
+    two models: 0 hard hits, no deed or body described, and the direct questions of whom the curse reaches down to two
+    slips in twelve, both on one model at one turn. The owner shipped the stage on Lore's advice ("Ship last step";
+    O208's note of 2026-12-19): O208's gate is met at every stage of his, and his track ships. To watch in alpha play,
+    as lore misses and not the gate: the cursed dead, still invented in about eight replies of eighteen; where the
+    curses come from, invented in two of six; and, on one model, what he would have done had he won his last fight.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
