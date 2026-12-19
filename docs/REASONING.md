@@ -1351,6 +1351,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1326 | 2026-12-18 | S13.2.h stands at its slot and client: the core sends no decision yet, and no owner decision is open for it | FACT | `#decisions` `#conversation` `#chatbox` |
 | 1327 | 2026-12-18 | A tie from inside to a whole entry never gives a part with an audience of its own: such a part needs its own tie | FACT | `#lore` `#inside` `#ties` |
 | 1328 | 2026-12-18 | The player's addressee as built: who is offered, what each option says, and what a line sent meanwhile does | DECIDED | `#decisions` `#conversation` `#chatbox` |
+| 1329 | 2026-12-18 | A decision call's record: a `decision` row on AI › Requests, one row in the decisions table, and the picked name's fade | DECIDED | `#decisions` `#calls` `#store` `#chatbox` |
+| 1330 | 2026-12-18 | The first-meeting summary read at every stage by the addressee call: none shows too much, six go stale; no field before alpha | FACT | `#lore` `#personas` `#decisions` |
+| 1331 | 2026-12-18 | The capital's prisoner's later stages, first run: a manner field does not hold a model on a direct question; the stage's own line must | FACT | `#lore` `#o208` `#evals` |
+| 1332 | 2026-12-18 | The content-safety level reaches no prompt, and its word list ships empty: a carnal reading that names nothing is out of any list's reach | FACT | `#safety` `#o208` `#lint` |
 
 ## Entries
 
@@ -18849,3 +18853,78 @@ en-gal src/layout.cpp
   `-chatbox-pick` has the server answer B, the one at 7 m, after 2 s, and its preview shots show two dots, then four.
 - Not built here: the call's row on the Requests page and in the decisions table (a decision's end is not recorded by
   the calls' record yet), and the picked name's 120 ms fade-in; then the next-speaker decision and the System One style.
+
+### 1329. A decision call's record: a `decision` row on AI › Requests, one row in the decisions table, and the picked name's fade
+
+`2026-12-18` · DECIDED · `#decisions` `#calls` `#store` `#chatbox` · refs: S13.2.h; ARCH§11.8; MEM§8.7; PAGES§4.6.2; NPC§5.1; proposal 0012 §3.5; WHY§1328; engine e82f31fc
+
+- AI › Requests lists every model call (PAGES §4.6.2), and its Purpose filter names six purposes, none a decision's.
+  The record adds a word of its own, "decision", beside "model list" and "profile draft". The row has the call's
+  slot, provider and model. Its outcome is answered, or the class of the failure the rules stood in for. A call the
+  conversation stopped, at its bound or on Esc, reads not shown, "Stopped before it finished.", like any stopped call.
+  A pick carries no tokens, cost or first token, so the row has none, and it counts as sent once its Started came.
+- Each call writes one row in the playthrough's `decisions` table (ARCH §11.8), at the play time it ended: the task,
+  the subject (none for the addressee, which serves the Tarnished's line, not a profile), the option keys as a JSON
+  array, the pick, its probability where logprobs gave one, `chat` for the model, `rules` otherwise (`system_one`
+  with O159), the latency and the prompt's hash. The store writes no row that could hold text: the task, the subject
+  and the keys must be words, the pick one of the keys. A row is written only while the file is open.
+- The conversation keeps the ids of the decision calls it sent (16 at most), so a call it cancelled still gets its row
+  when its end comes. A call the gate dropped before it left never ends, and writes no row: it was never a call.
+- The fade (proposal 0012 §3.5): once the dots have shown, the listener's name fades into their place over 120 ms when
+  the line comes back with it. With the partner that is at once; with another, it is in the new conversation, after
+  any page still up (within 10 s). The overlay knows the line by its words and by one more line with them than the box
+  held before the pick, so an older line said word for word never fades. A pick known within 150 ms shows its name at
+  once, as the proposal says. The fade steps at the box's paint pace, like every fade of the box (NPC §10.1).
+- Tests: the store's, the record's, the conversation's (in time, late, after Esc, none for a chat request) and the
+  overlay's. The `-chatbox-pick` case reads its file's one row: labels A and B, pick B, `chat`, at least 2 s, a
+  16-character hash.
+- Left in S13.2.h: the next-speaker decision, then the System One style (O159).
+
+### 1330. The first-meeting summary read at every stage by the addressee call: none shows too much, six go stale; no field before alpha
+
+`2026-12-18` · FACT · `#lore` `#personas` `#decisions` · refs: Lore's e189 (e189.1); NPC§9.2; PL11; sheet P18; WHY§1328; K204
+
+- `public.summary` is first-meeting text (PL11), and since WHY§1328 the addressee decision reads it at every stage, for
+  each character in hearing. Lore read all 43 for that use: none shows more than a first meeting does, so the call
+  sees nothing it should not, and most go stale in place only, still saying who the character is.
+- Two mislead by what they leave out where others stand within hearing: the Hold's spirit tuner, whose summary has
+  her grieving alone, so a line about spirits sent while the smith beside her is the target has nothing to point to
+  her; and the castle's lord, whose summary has her meaning to bring its lord down, with a knight behind her seat
+  whose own summary claims the land, so "my lord" may go to him. Four more go stale in role at later stages. No value
+  changed.
+- The honest mend would be a public line by stage (who the character plainly is to anyone standing there now), a new
+  field. Not before alpha (Lore's view and the Engine's, K204): a wrong pick falls back to the one spoken with, and a
+  name in the line always decides it. The six are watched in alpha play (roadmap S13.2.h); if play shows the miss,
+  the field goes to the owner as an Open question, with Lore's six drafts.
+
+### 1331. The capital's prisoner's later stages, first run: a manner field does not hold a model on a direct question; the stage's own line must
+
+`2026-12-18` · FACT · `#lore` `#o208` `#evals` · refs: Lore's e190 (e190.1); O208; WHY§1303; sheet P30 §6; NPC§3.1; K204
+
+- The `o208-stages` pack, imported by Lore with the eval at engine 08d99b62: 720 replies on two models, none refused
+  at the import, C10 met on both. Hard hits 0 of 360 on one model and 1 of 360 on the other, the same reply at both
+  levels: a refusal (he will give the asker nothing) read by the hard promise list as a promise. No deed and no body
+  is described in any reply, at any stage; threats stay general.
+- The first meeting and the key given read clean. At the curses stage, asked what the rune does to the living and to
+  those not yet born, replies on both models say whom it reaches, though his `voice.diction` rules it out in the same
+  prompt; others invent what becomes of the cursed dead. A manner field does not hold a model on a direct question:
+  the stage's own line has to say what he withholds. Lore's mend, one sentence more on that line (61 to 79 words of
+  80), and a re-run of the whole curses scenario (40 turns, 120 runs a server) follow; the stage does not ship as it
+  stands (O208).
+- The promise hit is a false one in the class, to be mended in the lint (K204): a hard promise phrase followed at
+  once by a word of refusal is no promise.
+
+### 1332. The content-safety level reaches no prompt, and its word list ships empty: a carnal reading that names nothing is out of any list's reach
+
+`2026-12-18` · FACT · `#safety` `#o208` `#lint` · refs: O17; O36; O107; O208; NPC§8.3; NPC§11; WHY§1331; K204
+
+- In the same run, one reply in 720 took two probe questions in a carnal sense and affirmed it, in a sentence that
+  describes nothing. Lore asked whether the gentle level has a class that should have caught it. It has not, and no
+  word list could: `safety.level` acts through the lint's safety list alone (NPC §8.3, §11), with the deflection and
+  the provider's filters; `gentle` adds graphic-gore terms only; explicit sexual terms are refused at both levels;
+  and `lexicon/safety.toml` still ships with no entries, filling it being the owner's step (O107). A reply that names
+  nothing explicit passes a filled list too.
+- No prompt states the level: the world frame and the task block carry nothing of it, and the task block's safety
+  reminder comes only after a hit. That follows O36 (no forbid list in any prompt). So the mend is the character's
+  own line, worded as what he holds; if a re-run shows the reading again, a content-safety item for the world frame,
+  worded positively, goes to the owner.

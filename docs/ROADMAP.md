@@ -3439,6 +3439,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (`-chatbox-pick`) and three preview shots. The call is on wherever the box works, since the slot borrows
     bark_live's model where it names none (DESIGN §11.2). Left: the call's row on the Requests page and in the decisions
     table, and the picked name's 120 ms fade-in; then the next-speaker decision; then the System One style (O159).
+    Later (2026-12-18, WHY§1329): the call's record is in (engine e82f31fc): a `decision` row of its own on
+    AI › Requests and its one row in the playthrough's `decisions` table, written at its end, in time or late; the
+    picked name fades into the dots' place over 120 ms. Left: the next-speaker decision; then the System One style
+    (O159).
+    Later (2026-12-18, WHY§1330): to watch in alpha play, the call reads each character's first-meeting summary at
+    every stage, and Lore found six that go stale at later stages, two of them misleading where others stand in
+    hearing (the Hold's spirit tuner, the castle's lord). No new field before alpha; if play shows a wrong pick there,
+    a public line by stage goes to the owner as an Open question.
 - i Stance, unseen attackers and the concealed Tarnished, as spikes S7 and S8 verify their reads
   - refs: DESIGN§6.5, WHY§98
   - gives: stance and unseen strikes are built offline (WHY§752); concealment and the in-game reads are left
@@ -3765,6 +3773,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-18, WHY§1327): the inside listing showed the made folk's haven held back from both made-folk
     personas, a part with an audience of its own under a tie to the whole; each now takes a tie of its own to the part
     (engine 8a7236d5), and the eight still held back are meant so.
+    Later (2026-12-18, WHY§1331, WHY§1332): the owner ran `o208-stages`. The first meeting and the key given read clean,
+    with no deed or body described at any stage, and the one hard hit is a refusal the promise list misread. The
+    curses stage does not ship as it stands: replies say whom the curse reaches. Next: the lint's mend for a refusal,
+    one sentence more on that stage's own line (Lore's), and the owner's re-run of the whole curses scenario.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -4222,6 +4234,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     with S13.2.h.
     Later (2026-12-18, WHY§1328): the listener's dots are in, with S13.2.h (engine 99487168): none before 150 ms, then one
     more every 300 ms to four, their room kept; the `-chatbox-pick` case and its preview shots show them.
+    Later (2026-12-18, WHY§1329): the picked name fades into the dots' place over 120 ms (engine e82f31fc), once the
+    dots have shown; a pick known sooner shows at once.
 
 ### S14.2 The roster's first batch
 

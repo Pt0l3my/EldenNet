@@ -459,6 +459,10 @@ dialog and Related card of GraceUI §4.2.4.
   batch) · sort. No free-text search. "Not shown" covers any answer that never reached the screen: silence, an
   answer withheld by a check, or one dropped unshown when its conversation closed (NPC §5.7); an own-initiative call
   that ends so still reserved its slot (EldenNet O37). Home › Model calls uses these purpose and outcome words.
+  *2026-12-18, as built (S13.2.h, WHY§1329):* the Purpose filter also offers the record's own words for calls of
+  EldenNet's own kinds: "model list", "profile draft" and "decision" (a decision call, ARCH §11.8, such as whom the
+  Tarnished's line addresses, O97). A decision's row is answered, or the class of the failure the rules stood in for;
+  one stopped before it ended reads not shown.
 - **Table.** Time, slot, purpose, speaker (as shown, SP3, or a type label), provider and model, first token, total,
   tokens, outcome; the row drawer shows the displayed text only if it was shown, and the error class in words.
 - **Data.** Reads `calls` (20 kept, 200 in developer mode), `usage`.
