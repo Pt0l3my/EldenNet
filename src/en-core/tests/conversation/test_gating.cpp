@@ -271,6 +271,116 @@ TEST_CASE("the fail-closed observer: the HUD at Default, 3 s free of native talk
   }
 }
 
+TEST_CASE("the observer and the game's talk record and offer: free 3 s after the offer returns, or 5 s after the talk") {
+  SUBCASE("the talk record naming a speaker is native talk, as Augur's world reads it") {
+    Rig r;
+    r.wait(3250);
+    r.snap.ui.talk_speaker = kKeeper;
+    r.wait(250);
+    r.snap.ui.talk_speaker.reset();
+    r.wait(2750);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);
+    r.wait(500);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+  const auto offer = [](Rig& r, bool on) {
+    r.snap.ui.offer_shown = on;
+    if (on) {
+      r.snap.ui.offer_kind = 3u;
+      r.snap.ui.offer_at_hand = kKeeper;
+    } else {
+      r.snap.ui.offer_kind.reset();
+      r.snap.ui.offer_at_hand.reset();
+    }
+  };
+  SUBCASE("where the offer is read, the 3 s start when it comes back, not at the record's rest") {
+    Rig r;
+    offer(r, true);
+    r.wait(3500);
+    r.snap.ui.talk_speaker = kKeeper;  // the talk: the offer goes
+    offer(r, false);
+    r.wait(1000);
+    r.snap.ui.talk_speaker.reset();  // the record rests; the NPC's menu, the offer still gone
+    r.wait(1750);
+    offer(r, true);  // the player may act again
+    r.wait(2750);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);  // 4.5 s after the rest, 2.75 s after the return
+    r.wait(500);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+  SUBCASE("an offer that stayed up through the talk is no return: the talk counts as over 5 s after it") {
+    Rig r;
+    offer(r, true);
+    r.wait(3500);
+    r.snap.ui.talk_speaker = kKeeper;
+    r.wait(1000);
+    r.snap.ui.talk_speaker.reset();
+    r.wait(7750);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);
+    r.wait(500);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+  SUBCASE("an offer that never comes back (no one at hand): over 5 s after the talk, then the 3 s") {
+    Rig r;
+    offer(r, true);
+    r.wait(3500);
+    r.snap.ui.talk_speaker = kKeeper;
+    offer(r, false);
+    r.snap.ui.offer_shown = false;  // still read, nothing on screen
+    r.wait(1000);
+    r.snap.ui.talk_speaker.reset();
+    r.wait(7750);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Closed);
+    r.wait(500);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+  SUBCASE("where the offer is not read, the record's rest starts the 3 s as before") {
+    Rig r;
+    r.wait(3500);
+    r.snap.ui.talk_speaker = kKeeper;
+    r.wait(1000);
+    r.snap.ui.talk_speaker.reset();
+    r.wait(3250);
+    r.open();
+    CHECK(r.conv.state() == proto::ConvState::Open);
+  }
+}
+
+TEST_CASE("the target order: the game's offer after the lock-on and before the cone, while it is on screen") {
+  Rig r;
+  r.keeper(4.0f, 40.0f);                       // outside the cone, within 5 m
+  r.add(character(kWren, 4100, 7.0f, 10.0f));  // in the cone
+  r.wait(3500);
+  REQUIRE(r.last.ui.hint.has_value());
+  CHECK(r.last.ui.hint->target == kWren);
+  r.snap.ui.offer_kind = 3u;
+  r.snap.ui.offer_shown = true;
+  r.snap.ui.offer_at_hand = kKeeper;  // the game's prompt is at the keeper
+  r.wait(750);
+  CHECK(r.last.ui.hint->target == kKeeper);
+  r.snap.ui.offer_shown = false;  // read, and off screen: the rule stands aside
+  r.wait(750);
+  CHECK(r.last.ui.hint->target == kWren);
+  r.snap.ui.offer_shown.reset();  // its showing not read: the character at hand still counts
+  r.wait(750);
+  CHECK(r.last.ui.hint->target == kKeeper);
+  r.snap.player->locked_on = kWren;  // rule 3 before it
+  r.wait(750);
+  CHECK(r.last.ui.hint->target == kWren);
+  r.snap.player->locked_on.reset();
+  r.snap.ui.offer_at_hand = kWolf;  // a character no persona resolves to: no pick of its own
+  r.wait(750);
+  CHECK(r.last.ui.hint->target == kWren);
+}
+
 TEST_CASE("the target order: the lock-on, then the cone, then the nearest; a new best leads 500 ms in the hint") {
   Rig r;
   r.keeper(4.0f, 40.0f);                       // outside the cone, within 5 m

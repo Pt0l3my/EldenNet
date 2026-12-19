@@ -271,6 +271,9 @@ struct Conversation::Impl {
   // What the snapshots showed.
   Surroundings around;
   std::optional<Mono> native_free_since;
+  std::optional<Mono> native_ended_at;  // the first step free of native talk while the offer is awaited
+  bool awaiting_offer = false;          // a native talk was seen where the build reads the offer
+  bool offer_gone = false;              // the offer was absent at some step since that talk began
   std::unordered_map<std::uint64_t, Mono> approached_at;
   std::unordered_map<std::uint64_t, Mono> attacked_at;
   std::optional<std::uint32_t> last_hp;
@@ -331,7 +334,8 @@ struct Conversation::Impl {
     w.camera = group_ok(s, proto::Group::Camera);
     w.menu = s.ui.hud != proto::HudState::Default;
     w.banner = s.ui.banner.has_value();
-    w.native = s.ui.hud == proto::HudState::PopupMenu || s.ui.talk_cam || s.ui.popup_talk_id.has_value();
+    w.native = s.ui.hud == proto::HudState::PopupMenu || s.ui.talk_cam || s.ui.popup_talk_id.has_value() ||
+               s.ui.talk_speaker.has_value();  // the game's talk record, as Augur's world reads it
     w.hidden = s.ui.hud == proto::HudState::HideAll || s.ui.hud == proto::HudState::Unknown || s.ui.banner.has_value();
     w.caps_conversation = true;
     if (const FlagState* fs = in->world.flags; fs != nullptr && fs->region) w.region = *fs->region;  // O219's guard
@@ -350,9 +354,28 @@ struct Conversation::Impl {
       if (engaged) w.engaged_hostile_m = std::min(w.engaged_hostile_m, c.dist_m);
     }
     around = w;
-    // The observer, failing closed (§5.8): free of native talk since when.
+    // The observer, failing closed (§5.8): free of native talk since when. Where the build reads the game's offer, a
+    // talk is over only when the offer comes back (WHY§1340): the record rests when the lines end, the NPC's own menu
+    // follows, and the offer returns once the player may act again (1.3 to 2.2 s after the rest in round 34). The
+    // offer must have been gone at some step since the talk began; if it has not come back within kOfferWaitMs (the
+    // Tarnished walked off, or no one is at hand), the talk counts as over then.
+    const bool offer_read = s.ui.offer_shown.has_value();
+    const bool offered = s.ui.offer_kind.has_value();
     if (w.native) {
       native_free_since.reset();
+      native_ended_at.reset();
+      if (!awaiting_offer) {
+        awaiting_offer = offer_read;
+        offer_gone = false;
+      }
+      offer_gone = offer_gone || !offered;
+    } else if (awaiting_offer) {
+      if (!native_ended_at) native_ended_at = now;
+      offer_gone = offer_gone || !offered;
+      if (!offer_read || (offer_gone && offered) || now - *native_ended_at >= T::kOfferWaitMs) {
+        awaiting_offer = false;
+        native_free_since = now;
+      }
     } else if (!native_free_since) {
       native_free_since = now;
     }
@@ -405,14 +428,23 @@ struct Conversation::Impl {
     return nullptr;
   }
 
-  // NPC §5.2, rules 3 to 5 (rule 0 is `answerable`, v0.4 slice 4; 1 and 2 wait for S3's observer; 6, the call-out,
-  // for v0.6).
+  // NPC §5.2, rules 3 to 5 with the game's offer between 3 and 4 (rule 0 is `answerable`, v0.4 slice 4; 1 and 2 wait
+  // for S3's observer; 6, the call-out, for v0.6).
   [[nodiscard]] std::optional<proto::ChrHandle> choose(const proto::WorldSnapshot& s) const {
     const auto eligible = [&](const Candidate& c) { return c.binding.form != "summon" && !s.chars[c.chr].dead; };
-    if (s.player && s.player->locked_on) {
+    const auto among = [&](proto::ChrHandle h) -> std::optional<proto::ChrHandle> {
       for (const Candidate& c : candidates) {
-        if (eligible(c) && s.chars[c.chr].handle == *s.player->locked_on) return s.chars[c.chr].handle;
+        if (eligible(c) && s.chars[c.chr].handle == h) return h;
       }
+      return std::nullopt;
+    };
+    if (s.player && s.player->locked_on) {
+      if (const auto h = among(*s.player->locked_on)) return h;
+    }
+    // Rule 3a (WHY§1350): the character the game's own offer to act is with, while the offer is on screen or its
+    // showing was not read: the talk key speaks to whom the game's prompt is at.
+    if (s.ui.offer_at_hand && s.ui.offer_shown.value_or(true)) {
+      if (const auto h = among(*s.ui.offer_at_hand)) return h;
     }
     if (around.camera) {
       std::optional<proto::ChrHandle> pick;

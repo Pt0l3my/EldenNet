@@ -7,8 +7,11 @@
 //   else the nearest within 5 m (8 m sheltered), among the characters the identity resolves to personas; the hint
 //   changes target only after the new best has led for 500 ms. The box opens when the target is conversable (§5.3),
 //   the context is safe (§5.4: L3 or above, a world, no danger) and the native-talk observer, which fails closed until
-//   S3 (DESIGN §8.7, §5.8), lets it: the HUD at Default, 3 s free of the pop-up and the talk camera, and 3 s since the
-//   persona came within reach. A refusal gives its toast, or nothing (§5.1).
+//   S3 (DESIGN §8.7, §5.8), lets it: the HUD at Default, 3 s free of native talk (the pop-up, the talk camera, or the
+//   game's talk record naming a speaker), and 3 s since the persona came within reach. Where the build reads the
+//   game's offer to talk, those 3 s start only once the offer has come back after the talk, or 5 s after the talk if
+//   it has not (WHY§1340). Before the cone, the character the game's own offer is with is the target (WHY§1350). A
+//   refusal gives its toast, or nothing (§5.1).
 // - **A line** (§6.1, §6.3): Submit commits PlayerSaid and sends one request, built by the prompt (prompt.hpp) and
 //   read back through the sanitizer, the lint and the pager (speech.hpp). Only one request is in flight. In Awaiting
 //   or Held, nothing of the reply shown yet, a line waits in the one queued slot (a later one replaces it) and goes
@@ -82,6 +85,7 @@ struct ConversationTimes {
   static constexpr Mono kQuietBarksMs = 3000;
   static constexpr Mono kHintLeadMs = 500;
   static constexpr Mono kObserverMs = 3000;        // free of native talk, and since the persona came within reach
+  static constexpr Mono kOfferWaitMs = 5000;       // after native talk, the longest wait for the game's offer to return
   static constexpr Mono kUnresolvedMs = 2000;
   static constexpr Mono kAttackedMs = 30000;
   static constexpr Mono kUnackedTailMs = 500;      // a page up when cut off, not yet acknowledged, waits this long
@@ -116,7 +120,7 @@ struct Surroundings {
   bool caps_combat = true;   // the combat group reads; without it no hostile within 25 m at all
   bool menu = false;         // the HUD not at Default
   bool banner = false;       // a game banner: it stops the box opening, never closes an open one (O108)
-  bool native = false;       // the pop-up's talk id, the talk camera, or the HUD at PopupMenu (the observer, before S3)
+  bool native = false;       // the pop-up's talk id, the talk camera, the HUD at PopupMenu, or the talk record's speaker
   bool hidden = false;       // the HUD hidden, or a banner: the overlay's pages are held
   bool caps_conversation = false;  // session, world, player, flags, ui, place and params all read
   bool degraded = false;     // flags, ui or params tripped

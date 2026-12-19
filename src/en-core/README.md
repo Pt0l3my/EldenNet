@@ -212,11 +212,13 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
   object the core steps after Augur on every input, with the newest snapshot, the lifecycle, the ladder and the
   Tarnished's engagements from Augur's events:
   - the talk key's target by rules 3 to 5 of §5.2 (rules 0 to 2 wait for own-initiative lines and S3, 6 for v0.6),
-    the hint's 500 ms lead; `conversable` (§5.3) and `safe_context` (§5.4: L3 or above, a world, not dormant, the
+    with the character the game's own offer is with between the lock-on and the cone, while the offer is on screen or
+    its showing was not read (WHY§1350); the hint's 500 ms lead; `conversable` (§5.3) and `safe_context` (§5.4: L3 or above, a world, not dormant, the
     Tarnished up and on foot, no boss, no combat, no hostile within 12 m or an engaged one within 25 m, both waived in
     the Roundtable, the HUD at Default with no banner); the talk observer failing closed (DESIGN §8.7, §5.8: the HUD at
-    Default, 3 s free of the pop-up's talk id, the talk camera and the HUD at PopupMenu, 3 s since the persona came
-    within 8 m); the refusals' toasts (§5.1);
+    Default, 3 s free of the pop-up's talk id, the talk camera, the HUD at PopupMenu and the talk record's speaker, 3 s
+    since the persona came within 8 m; where the build reads the offer, the 3 s start only when the offer comes back
+    after the talk, or 5 s after it if it does not, WHY§1340); the refusals' toasts (§5.1);
   - NPC §6.1's states (Closed, Open, Awaiting, Streaming, Paging, Held, Ending) and §6.2's timers: the card at 350 ms,
     20 s from the line to the "…" page, the cut-off's 2 s, the native hold's 1.5 s and 10 s and the hidden's 30 s, 12 m
     for 2 s, danger's 10 s, 120 s idle, 2 s unresolvable, the draft's 60 s, 3 s of quiet barks; queue-don't-cancel
