@@ -135,7 +135,7 @@ Plugins (1.1)
 | Behaviour | Conversation `behaviour.conversation` · Speaking up `behaviour.speaking` · Combat `behaviour.combat` · Awareness `behaviour.awareness` · Reactions `behaviour.reactions` · Pacing `behaviour.pacing` · Acts `behaviour.acts` (WIP: later) | 0.2 (file) to 0.6; Acts a statement from 0.6 |
 | System | Status `system.status` · Performance `system.performance` · Traces `system.traces` · Logs `system.logs` | 0.2 |
 | Tools | Event monitor `tools.monitor` · Bug report `tools.report` · Workshop `tools.workshop` (browser, `debug.panel`) | 0.4; 0.2; 0.2 |
-| Foot | Settings `settings` (groups `settings.general`, `settings.hotkeys`, `settings.menu`, `settings.browser`, `settings.developer`, and `settings.map` from 1.1; tab `settings.all`) · Docs `docs` · Content packs `content` · Plugins `plugins` (from 1.1, D104) | 0.2 (browser, partly read-only), 0.6 |
+| Foot | Settings `settings` (groups `settings.general`, `settings.interface` (O218), `settings.hotkeys`, `settings.menu`, `settings.browser`, `settings.developer`, and `settings.map` from 1.1; tab `settings.all`) · Docs `docs` · Content packs `content` · Plugins `plugins` (from 1.1, D104) | 0.2 (browser, partly read-only), 0.6 |
 
 Home and 30 pages in eight categories: Home and 24 pages work in v1, one arrives in 1.1 (Map, GraceUI §4.13), two in
 v1.5, two are later-version statements and Workshop is for developers; then three foot pages, and a fourth, Plugins,
@@ -211,8 +211,32 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `map.base`, `map.key_opens` (the game's map), `map.glow`, `map.flare_new`, `map.layers`, `map.lore_by_ai` (on) *new* (1.1, D95) | The map's settings: base map, the map key, glow, brighten new things once, the layers shown, Lore notes by AI | Settings › Map | Map | Now |
 | `augur.allow_custom_rules` | Your own event rules | Behaviour › Reactions (a locked "later version" row) | — | — |
 | `debug.panel`, `.record_sessions`, `.record_redact_text`, `.log_level` | Developer options | Settings › Developer | Logs (log level), Workshop (panel) | Now |
+| `chat.width` (46%), `chat.rows` (6), `chat.text_size` (medium), `chat.opacity` (80%), `chat.times` (on) *new* (O218) | The chat box's width (360 px to 70% of the screen), history rows (2 to 16), text size (small, medium, large), ground opacity (60% to 95%) and times | Settings › Interface (Chat box) | The chat box's gear sheet | Now (applied while the box is open) |
+| `chat.place` *new* (O218) | Where the chat box was left and its size, kept as fractions of the screen and the edges it is attached to; reset to the bottom centre | Settings › Interface (Chat box), as its Reset | The chat box (drag, its reset button, the sheet's Reset) | Now |
 
 The first proposal's `ui.menu.names` is dropped: names are plain only (D39).
+
+*2026-12-11, O218 (proposal 0012 §3.6, §3.9):* Settings gains an Interface tab whose Chat box section is the one home
+of the box's settings; the box's gear opens a sheet of shortcuts to them, which ends with a link to that section (as
+GraceUI's quick switches do, never a second home). Width and rows are also set by dragging the box's corner, and its
+place by dragging the box: both are written to the same keys. The place is the same for every playthrough.
+
+*2026-12-12, built (part 2a, WHY§1283):* Settings › Interface is a page of its own, `settings.interface`, before
+Developer; its Chat box section holds the five keys above, in `settings.toml`'s `[chat]` table. `chat.width` is a whole
+percentage, 20 to 70, with a floor of 360 px at the content scale, which keeps "360 px to 70%" on any screen. The text
+size scales everything in the box (Small 0.9, Medium 1, Large 1.2), its rows and height with it. The page's action
+"Reset place and size" (`chat.reset`) puts width and rows back and keeps the rest; `chat.place` and the gear's sheet
+come with the pointer part.
+
+*2026-12-12, built (part 3b, WHY§1289):* `chat.place` is four keys of `settings.toml`'s `[chat]` table: `x` and `y`,
+the box's centre as fractions of the screen (0 to 1), and `attach_x` (free, left, centre, right) and `attach_y` (free,
+top, bottom), the edge or centre line it is attached to. The DLL writes them when the player lets go of the box,
+with `chat.width` and `chat.rows` when a corner was dragged; no page shows them. "Reset place and size" and the box's
+Reset put them back (centred, on the bottom edge) with the width and rows.
+
+*2026-12-12, built (part 3d, WHY§1291):* the gear's sheet in the box is a set of shortcuts to these keys, never a second
+home: each step writes `chat.width`, `chat.rows`, `chat.text_size`, `chat.opacity` or `chat.times` as this page does,
+and its Reset writes the place's four keys with the width and rows. Its last line names this page.
 
 **A row per slot** (O88, whose "Settings › AI" is the AI page's Models). AI › Models shows one row for each job slot,
 with its provider, model and fallback: Conversation (`dialogue`), Quick lines (`bark_live`), Prepared lines
@@ -435,6 +459,10 @@ dialog and Related card of GraceUI §4.2.4.
   batch) · sort. No free-text search. "Not shown" covers any answer that never reached the screen: silence, an
   answer withheld by a check, or one dropped unshown when its conversation closed (NPC §5.7); an own-initiative call
   that ends so still reserved its slot (EldenNet O37). Home › Model calls uses these purpose and outcome words.
+  *2026-12-18, as built (S13.2.h, WHY§1329):* the Purpose filter also offers the record's own words for calls of
+  EldenNet's own kinds: "model list", "profile draft" and "decision" (a decision call, ARCH §11.8, such as whom the
+  Tarnished's line addresses, O97). A decision's row is answered, or the class of the failure the rules stood in for;
+  one stopped before it ended reads not shown.
 - **Table.** Time, slot, purpose, speaker (as shown, SP3, or a type label), provider and model, first token, total,
   tokens, outcome; the row drawer shows the displayed text only if it was shown, and the error class in words.
 - **Data.** Reads `calls` (20 kept, 200 in developer mode), `usage`.

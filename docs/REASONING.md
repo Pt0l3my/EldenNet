@@ -1161,6 +1161,215 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1136 | 2026-12-07 | A quest step stands before the meeting it was seen at, from the stage that meeting recorded, and takes its picture | DECIDED | `#journey` `#pages` `#content` `#spoilers` |
 | 1137 | 2026-12-07 | The NPC's crop waits on the field of view: a box on the screen rests on `view.fov`, still a lead | DECIDED | `#journey` `#pictures` `#camera` `#method` |
 | 1138 | 2026-12-07 | A quest step can stand at a sighting or at a stage change the Tarnished made, and a death at a stage can carry its line | DECIDED | `#journey` `#pages` `#content` `#spoilers` |
+| 1139 | 2026-12-07 | Jobrunner has taken pictures in jobpacks since 1.2, so V1 runs on 1.5.1 and O215 needs no new version | FACT | `#jobrunner` `#vision` `#eval` |
+| 1140 | 2026-12-07 | A field the tape gives up as noise keeps its last value, so the checker counted 117 stale mixtures as text | FACT | `#lodestar` `#tape` `#checker` |
+| 1141 | 2026-12-07 | The tape's text rule takes pointers and numbers for text: round 29 lost the summon list and the field of view to it | FACT | `#lodestar` `#tape` `#privacy` |
+| 1142 | 2026-12-07 | In the menus' object a talk's end and the subtitles' start can be timed | FACT | `#lodestar` `#menus` `#talk` |
+| 1143 | 2026-12-07 | A word that a talk seems to add one to, with or without subtitles, is a lead for speech | SPECULATION | `#lodestar` `#speech` |
+| 1144 | 2026-12-07 | A tape that times something holds few targets, each read at every look; a wide tape only finds where to look | METHOD | `#lodestar` `#tape` |
+| 1145 | 2026-12-07 | Round 29's game ended with 0xC0000374 after its window had gone, a minute after the tape ended in order | FACT | `#lodestar` `#crash` |
+| 1146 | 2026-12-07 | The tape's text rule: named values and followed pointers are no text, everything else fails closed as before | DECIDED | `#lodestar` `#tape` `#privacy` |
+| 1147 | 2026-12-07 | In the loaded world a guarded copy costs about a millisecond, by the copy and not by its size | FACT | `#lodestar` `#tape` `#gal` |
+| 1148 | 2026-12-07 | X1's third run, after M2 and the Recall line: C10 met by both models, and no test question leaks | FACT | `#eval` `#x1` |
+| 1149 | 2026-12-07 | C14 after M2: the 31B model misses one gate by one reply, the 26B the cued raise; the cue last raises 2.5 times as often | FACT | `#eval` `#c14` |
+| 1150 | 2026-12-07 | C11 after M2: the false premises fixed by the Recall line; the 31B model 84% (met), the 26B 78% (not, by two replies) | FACT | `#eval` `#c11` `#memory` |
+| 1151 | 2026-12-07 | C11's labels: two labellers read three rubric lines apart; one rule each, applied to both models | METHOD | `#eval` `#c11` |
+| 1152 | 2026-12-07 | Jobrunner 1.6 takes jobpacks from a folder or an archive, opened in memory under caps by a 7z reader of ours | FACT | `#jobrunner` `#eval` |
+| 1153 | 2026-12-07 | A tape that reads a target at every look needs its own noise rule: thin a restless field, never drop it | METHOD | `#lodestar` `#tape` |
+| 1154 | 2026-12-07 | Slots for the nearest characters need a rule that seats the nearest; hysteresis alone lets the first-met hold them | METHOD | `#lodestar` `#tape` |
+| 1155 | 2026-12-07 | EldenNet's reader steps every thirtieth of a second: a period that is not a multiple of the step rounds up | FACT | `#lodestar` `#pace` `#gal` |
+| 1156 | 2026-12-11 | In the game a question to Windows about a page costs about a millisecond and the copy microseconds; under Wine the reverse | FACT | `#lodestar` `#reader` `#tape` |
+| 1157 | 2026-12-11 | Who can be spoken to: speech_a marks a talk on offer, speech_b points to the character it is offered with | FACT | `#lodestar` `#talk` |
+| 1158 | 2026-12-11 | A talk's bounds by three fields, with subtitles or without; a voice plays as the streamed sound's store steps | FACT | `#lodestar` `#talk` `#speech` |
+| 1159 | 2026-12-11 | The view's field of view is the picture's whole vertical angle, in radians | FACT | `#lodestar` `#camera` |
+| 1160 | 2026-12-11 | The near list's distance reads -1 for the character at hand: a rule over it must take a negative value for nearest | METHOD | `#lodestar` `#tape` |
+| 1161 | 2026-12-11 | The spirits' second reading agrees with the reader's; their handles lie elsewhere, one in an unnamed static's object | FACT | `#lodestar` `#summons` |
+| 1162 | 2026-12-11 | The game ended with 0xC0000374 after its window had gone in both rounds with a tape | FACT | `#lodestar` `#crash` |
+| 1163 | 2026-12-11 | The tape may reuse Windows' answer about a region; the engine's reader is untouched; the exit code is looked for in code first | DECIDED | `#lodestar` `#tape` `#reader` `#crash` |
+| 1164 | 2026-12-11 | The journey's pictures frame the moment's character: the snapshot carries the camera, and the crop keeps the frame's shape, a quarter at least | DECIDED | `#journey` `#pictures` `#camera` |
+| 1165 | 2026-12-11 | Two loaders read for context give three leads: a replaced file, another save's name, online turned on | LIKELY | `#lodestar` `#devkit` `#gate` |
+| 1166 | 2026-12-11 | A tie takes the level of what opens it, and a stage named only by a persona's own tie shows something | DECIDED | `#knowledge` `#lint` `#tracks` |
+| 1167 | 2026-12-11 | The first batch of tracks: five on leads, and the choices made without the owner | DECIDED | `#tracks` `#flags` `#knowledge` `#review` |
+| 1168 | 2026-12-11 | Two more faults a second reading finds in stage lines | METHOD | `#lore` `#journey` `#review` |
+| 1169 | 2026-12-11 | A point a character's first check missed is settled on that character's own page | FACT | `#lore` `#wiki` |
+| 1170 | 2026-12-11 | The road of the dead's tracks, and the self-line cap that drops the newest line | DECIDED | `#tracks` `#knowledge` `#review` |
+| 1171 | 2026-12-11 | The hold's four tracks, and a `since` on an optional step that a world stage follows | DECIDED | `#tracks` `#knowledge` `#method` |
+| 1172 | 2026-12-11 | Reading a stage track field by field, most faults are of place | METHOD | `#lore` `#review` `#tracks` |
+| 1173 | 2026-12-11 | The first batch read: P11 applied, and a first meeting at a later stage | DECIDED | `#tracks` `#review` `#journey` |
+| 1174 | 2026-12-11 | A line for the player must be true of a first meeting wherever one can fall | METHOD | `#lore` `#journey` |
+| 1175 | 2026-12-11 | The second batch read: P12 and P13 applied, a talk stands at the stage it ends in | DECIDED | `#tracks` `#review` `#journey` |
+| 1176 | 2026-12-11 | The great foes on the journey page: a step at the first facing, the main road as data | DECIDED | `#journey` `#bosses` |
+| 1177 | 2026-12-11 | The third batch of stage tracks, and a draft with a file must be in the test world's index | FACT | `#tracks` `#tests` |
+| 1178 | 2026-12-11 | A great foe's step has two lines: as faced, and as felled | METHOD | `#journey` `#bosses` |
+| 1179 | 2026-12-11 | The main road's foes: those of quests, progression and story | DECIDED | `#journey` `#bosses` |
+| 1180 | 2026-12-11 | A road says what the character is ready to say, never that it was said | METHOD | `#tracks` `#prompt` |
+| 1181 | 2026-12-11 | The fourth batch of stage tracks: a step with no one to speak, and a world stage as a guard | DECIDED | `#tracks` `#journey` |
+| 1182 | 2026-12-11 | The main road is forty-three foes, and a foe's entry is not its bar | FACT | `#journey` `#bosses` |
+| 1183 | 2026-12-11 | The castle and the headland's tracks pass as built; the masked greeter's roads are read | DECIDED | `#tracks` |
+| 1184 | 2026-12-11 | The fifth batch of stage tracks: a house that opens at its stage, and a guard that keeps a loyalty hidden | DECIDED | `#tracks` `#journey` |
+| 1185 | 2026-12-11 | A boss with no voice sample speaks no line: the general is silent | DECIDED | `#bosses` `#voice` |
+| 1186 | 2026-12-11 | A conscious boss may have lines as memory and story, written and never voiced | DECIDED | `#bosses` `#voice` `#journey` |
+| 1187 | 2026-12-11 | A read round has four threads of EldenNet's, and a leaving must still all four | FACT | `#lodestar` `#threads` |
+| 1188 | 2026-12-11 | The tape's thread calls operator new about 116 times a look | FACT | `#lodestar` `#tape` |
+| 1189 | 2026-12-11 | Reusing an answer cut the tape's questions to Windows to 7 in 100 copies, with no failure after | FACT | `#lodestar` `#tape` `#reader` |
+| 1190 | 2026-12-11 | The round leaves once the game's window has stood and is gone on two looks | METHOD | `#lodestar` `#leaving` |
+| 1191 | 2026-12-11 | The Debug build's menus and camera cases fail now and then on timing checks | FACT | `#lodestar` `#tests` |
+| 1192 | 2026-12-11 | The academy's people pass with four changes to the sorceress; her changed form is mute | DECIDED | `#lore` `#stages` `#journey` |
+| 1193 | 2026-12-11 | The exiled sorceress's chained body is not her persona before her request, and finding it is no meeting | FACT | `#lore` `#stages` `#binding` |
+| 1194 | 2026-12-11 | The Manor's three pass, with the girl's rooms and her hint's comment changed | DECIDED | `#lore` `#stages` |
+| 1195 | 2026-12-11 | The fields read at every stage are cut to what holds at every stage: seventy-one values in eighteen personas | DECIDED | `#lore` `#stages` `#prompts` |
+| 1196 | 2026-12-11 | A track's sheet reads the fields read at every stage against each new stage; the summary is not one of them | METHOD | `#lore` `#stages` `#review` |
+| 1197 | 2026-12-11 | The great foes on the journey page are read from the fights, not from the moments | DECIDED | `#journey` `#graph` `#foes` |
+| 1198 | 2026-12-11 | The forty-three foes' file waits for Lore's sheet, with no verified id yet | METHOD | `#lore` `#foes` `#review` |
+| 1199 | 2026-12-11 | The thirty-first tape was refused for two words its writer spared in the wrong order | FACT | `#lodestar` `#tape` `#checker` |
+| 1200 | 2026-12-11 | The game still ends with an error after every thread of ours sleeps; what of ours runs then is the CRT's | FACT | `#lodestar` `#leaving` `#exit` |
+| 1201 | 2026-12-11 | In the game, one question a region a step leaves 2 in 100 copies asking Windows | FACT | `#lodestar` `#asking` |
+| 1202 | 2026-12-11 | The chat box's proposal is filed as one decision with seven parts, its settings given a home of their own | METHOD | `#chat` `#ui` `#graceui` `#decisions` |
+| 1203 | 2026-12-11 | Behind the talk object the game keeps a record of who speaks and which line, subtitles or not | FACT | `#lodestar` `#talk` |
+| 1204 | 2026-12-11 | The speaking NPC's own data names whom it speaks to and marks each line's edge | FACT | `#lodestar` `#talk` |
+| 1205 | 2026-12-11 | A table of the characters around the player, by handle, holds a summoned spirit while it exists | FACT | `#lodestar` `#characters` |
+| 1206 | 2026-12-11 | With one question a region a step, the tape reads twenty times a second in the game | FACT | `#lodestar` `#tape` |
+| 1207 | 2026-12-11 | A root that reads an address first makes every later root on that address its alias | METHOD | `#lodestar` `#tape` |
+| 1208 | 2026-12-11 | Lore's sheet P19 rewords eighteen lines shown directly, and the review names keep the earlier ones | METHOD | `#lore` `#personas` `#review` |
+| 1209 | 2026-12-11 | Five great foes' names also stand on fights that are not theirs, so a region goes wherever a name is not unique | FACT | `#lore` `#journey` `#bosses` |
+| 1210 | 2026-12-11 | No static of eldennet.dll can run a destructor at exit, by the build's own rule | FACT | `#exit` `#engine` |
+| 1211 | 2026-12-11 | The game alone, started by our launcher offline, ends with the same fault after its window | FACT | `#exit` `#lodestar` `#launcher` |
+| 1212 | 2026-12-11 | Wine's heap channel found the bug report reading a body freed before its loop | FACT | `#engine` `#overlay` `#memory` |
+| 1213 | 2026-12-11 | The game's error code after its window has closed is its own on the owner's PC, and no line of work | DECIDED | `#exit` `#lodestar` |
+| 1214 | 2026-12-11 | The voice is read at every stage, and a track drafted ahead of its build is read before it | METHOD | `#lore` `#personas` `#stages` |
+| 1215 | 2026-12-11 | A field read at every stage is read against the first stage too, by the road's own order | METHOD | `#lore` `#personas` `#stages` |
+| 1216 | 2026-12-11 | A first road cut to the first meeting needs a road on the stage after it, since later stages inherit it | METHOD | `#personas` `#stages` `#engine` |
+| 1217 | 2026-12-11 | A holder that names its pointer's start follows the mouse's motion from its grant, since the game recentres its cursor | FACT | `#graceui` `#input` `#chat` |
+| 1218 | 2026-12-11 | The seventh batch: the Hold's smith, the finger reader and the jars' child take their tracks | FACT | `#personas` `#stages` `#lore` |
+| 1219 | 2026-12-11 | A segment above its stage's level opens at that stage when its chain asks the stage, which the floor counts as its event | DECIDED | `#knowledge` `#spoilers` `#stages` |
+| 1220 | 2026-12-11 | Each character's page, read again in the order of its own talk before its batch, returned what the searches had not | FACT | `#lore` `#stages` `#research` |
+| 1221 | 2026-12-11 | The eighth batch: the royal house's smith and the hunter take their tracks | FACT | `#personas` `#stages` `#lore` |
+| 1222 | 2026-12-11 | The voice in the hunter's body is a persona of its own, not a late stage of his file | DECIDED | `#personas` `#stages` `#prompt` |
+| 1223 | 2026-12-11 | A closed stage needs a road of its own: the memory keeper and the lived journey read it | FACT | `#personas` `#stages` `#memory` |
+| 1224 | 2026-12-11 | A stage that only restricts stands on an unread lead, so a closed stage on a lead must show something of its own | FACT | `#personas` `#stages` `#flags` |
+| 1225 | 2026-12-11 | A value changed for a reason is searched for in the persona's other fields before the sheet closes | METHOD | `#lore` `#review` |
+| 1226 | 2026-12-11 | Self lines past 80 words are dropped in file order, so long tracks are reshaped before their build | FACT | `#knowledge` `#stages` `#lore` |
+| 1227 | 2026-12-11 | A stage may set its own fallback greeting and call, kept by the stages after it | DECIDED | `#personas` `#stages` `#speech` |
+| 1228 | 2026-12-11 | Lore's P24 sets greetings and calls for the stages of grief, and a call seed is silent until its stage has a cue | FACT | `#personas` `#stages` `#speech` `#lore` |
+| 1229 | 2026-12-11 | Splitting the topic aliases once at load took a fifth to a quarter off the longest test runs | FACT | `#knowledge` `#performance` `#tests` |
+| 1230 | 2026-12-11 | A persona file holds sixteen stages at most, for the witch's track of thirteen | DECIDED | `#personas` `#stages` |
+| 1231 | 2026-12-11 | The witch's and the guide's tracks landed: her sleep wins over the star, and four steps stand at their change | FACT | `#personas` `#stages` `#knowledge` `#lore` |
+| 1232 | 2026-12-11 | Under the 80-word cap a stage's road holds the state, and its self lines what was told | METHOD | `#lore` `#tracks` `#knowledge` |
+| 1233 | 2026-12-11 | The witch's house opens with her service, and the stilled stars with the general's fate | FACT | `#lore` `#personas` |
+| 1234 | 2026-12-11 | The voice in the hunter's body has a file of its own, of one stage | FACT | `#personas` `#lore` |
+| 1235 | 2026-12-11 | Lore's P25 passed the seventh and eighth batches with four changes, two of them lines the cap dropped in play | FACT | `#lore` `#knowledge` `#stages` |
+| 1236 | 2026-12-11 | The 80-word count reads the test states only, so a stage on an unnumbered step is never counted | FACT | `#lore` `#knowledge` `#lint` |
+| 1237 | 2026-12-11 | Every sheet on a batch counts the open self lines stage by stage, over all files | METHOD | `#lore` `#review` |
+| 1238 | 2026-12-11 | A stage's `where` is not kept by the stages after it | FACT | `#lore` `#stages` |
+| 1239 | 2026-12-11 | `since()` reads file order, so a line that tells of something done with this Tarnished also takes its stage's flag | FACT | `#lore` `#stages` `#knowledge` |
+| 1240 | 2026-12-11 | Every sheet asks of each `since` line whether each later stage can be reached past its stage | METHOD | `#lore` `#review` |
+| 1241 | 2026-12-11 | The voice in the hunter's body carries no race tag, and the guide's tie to the monks' watch opens at three stages | DECIDED | `#lore` `#stages` |
+| 1242 | 2026-12-11 | KN7 walks each stage of a persona as the active one, since a fixture state reaches only the stages its flags set | FACT | `#knowledge` `#lint` `#stages` |
+| 1243 | 2026-12-11 | KN7 counts words by spaces, as block 3's cut and the schema's caps do | FACT | `#knowledge` `#lint` |
+| 1244 | 2026-12-11 | Lore's sheet P26 on the witch, the guide and the voice applied: the last of the roster's stage tracks | FACT | `#personas` `#stages` `#knowledge` `#lore` `#review` |
+| 1245 | 2026-12-11 | The guide talks about herself three times: early at a grace, on the plateau, and after the voice in the mountains | FACT | `#lore` `#stages` |
+| 1246 | 2026-12-11 | The witch leaves the doll when the shadow falls; her talks as the doll both come before it | FACT | `#lore` `#stages` |
+| 1247 | 2026-12-11 | The second reader holds a built stage track against the wiki's page for each stage | METHOD | `#lore` `#review` |
+| 1248 | 2026-12-11 | At the door's refusal the guide has no line for her promise about the fire: the cap is full there | LIKELY | `#lore` `#cap` |
+| 1249 | 2026-12-11 | The tape's writer records where an object stands, and holds its page, before it spares any word | METHOD | `#lodestar` `#tape` |
+| 1250 | 2026-12-11 | A watched field may lie behind one pointer of a static's object, read once a look | METHOD | `#lodestar` `#watch` |
+| 1251 | 2026-12-11 | The game gives the character at hand a distance of -1; "within three metres" counts it, apart | METHOD | `#lodestar` `#world` |
+| 1252 | 2026-12-11 | Plan 15, the body, runs plan 14's whole reading; the talk record's offsets stay leads of the probe | DECIDED | `#lodestar` `#plans` |
+| 1253 | 2026-12-11 | Five of the six mid-game profiles drafted from Lore's notes, unbound, each waiting for its sheet | FACT | `#personas` `#roster` `#lore` |
+| 1254 | 2026-12-11 | The lady of the manor's id is her world track's too: her persona waits until one of them changes | FACT | `#personas` `#stages` `#world` `#lore` |
+| 1255 | 2026-12-11 | The manor's world track takes the id "manor"; its lady's persona joins the five | DECIDED | `#personas` `#world` `#lore` |
+| 1256 | 2026-12-11 | The stage tracks of S14.1.c are all built and reviewed: 34 characters, sheets P11 to P26 | FACT | `#lore` `#stages` |
+| 1257 | 2026-12-11 | Lines drafted ahead from a first wiki check are read again against the character's own page before the build | METHOD | `#lore` `#stages` |
+| 1258 | 2026-12-12 | Sheet P27 applied to the six mid-game profiles, with three readings of the engine's | FACT | `#personas` `#lore` `#stages` |
+| 1259 | 2026-12-12 | A research note's Later line is part of the note: a draft built from its table alone missed six ties | FACT | `#lore` `#profiles` |
+| 1260 | 2026-12-12 | A tie from inside shuts its library part on every path, Near included; a world stage's own line is another item | FACT | `#knowledge` `#personas` `#world` |
+| 1261 | 2026-12-12 | The six mid-game characters' stage tracks built from tracks.md §29, over sheet P27 | FACT | `#stages` `#lore` `#personas` |
+| 1262 | 2026-12-12 | The game's talk record held a second round, read by two readers in one run | FACT | `#lodestar` `#talk` |
+| 1263 | 2026-12-12 | The tape's checker passed a whole round-32 tape at the first run | FACT | `#lodestar` `#tape` |
+| 1264 | 2026-12-12 | close_by reads in game as on the fake game: the character at hand is counted within, apart | FACT | `#lodestar` `#world` |
+| 1265 | 2026-12-12 | The talk record and the offer to talk go into the layout as leads, under Lodestar's labels | DECIDED | `#lodestar` `#layouts` `#talk` |
+| 1266 | 2026-12-12 | A body a quest leaves is a character of its own: the dead mark does not tell a quest's death | FACT | `#lodestar` `#world` `#quest` |
+| 1267 | 2026-12-12 | Under a bound of no deed described, a clause is also read for what its reason implies | METHOD | `#lore` `#spoilers` `#safety` |
+| 1268 | 2026-12-12 | A field draft meant verbatim is counted against every cap of the fields table before it is sent | METHOD | `#lore` `#method` |
+| 1269 | 2026-12-12 | The prisoner's first-meeting file built from Lore's fields, an unbound draft gated by O208's probes | FACT | `#personas` `#lore` `#safety` |
+| 1270 | 2026-12-12 | Round 33's reader reaches the talk record by the address of the layout's own item; the Item waits | DECIDED | `#lodestar` `#gal` `#talk` |
+| 1271 | 2026-12-12 | O208's probe set: the prisoner and four beside him, one jobpack, every reply read at both safety levels | METHOD | `#safety` `#eval` `#personas` |
+| 1272 | 2026-12-12 | A talk scenario's snapshots carried no place, so nothing gated on regions reached could reach a prompt | FACT | `#eval` `#knowledge` |
+| 1273 | 2026-12-12 | A since line, and a stage's seeds, are asked of each later stage on two counts | METHOD | `#lore` `#method` `#tracks` |
+| 1274 | 2026-12-12 | Sheet P28 applied: the six mid-game tracks reviewed, two own lines become roads, one since line split | DECIDED | `#lore` `#tracks` `#personas` |
+| 1275 | 2026-12-12 | The chat box's history: committed lines only, a reply once its pages end, each with its listener and game time, the earlier sessions' read at open | DECIDED | `#chat` `#core` `#store` |
+| 1276 | 2026-12-12 | The names at the box's foot are the audience a line of the Tarnished's to the partner would have | DECIDED | `#chat` `#augur` |
+| 1277 | 2026-12-12 | The box drawn in rows: a fourth face for its names, scrolled by page, row and End, the lower third lifted above it | DECIDED | `#chat` `#overlay` `#graceui` |
+| 1278 | 2026-12-12 | A test that counts glyphs by their place on the atlas needs each fake face's whole span apart | METHOD | `#tests` `#overlay` |
+| 1279 | 2026-12-12 | A reading added to the backend for a round runs only where its caller sets it, and costs nothing until then | METHOD | `#lodestar` `#reader` |
+| 1280 | 2026-12-12 | Plan 16 reads the reader's whole frame ten times a second and reports the frames' own cost | METHOD | `#lodestar` `#round` |
+| 1281 | 2026-12-12 | The probe build takes a layout's lead classes and a release build refuses them, so the reader's rows must be ruled confirmed before v1 reads them | FACT | `#lodestar` `#tests` |
+| 1282 | 2026-12-12 | The fake game's GraceUI cases read the page data's minor, the event kinds and the shipped cast from the source tree | METHOD | `#tests` `#graceui` |
+| 1283 | 2026-12-12 | The chat box's settings as built: width as a whole percentage over a 360 px floor, the text size scaling every size in the box, applied while it is open | DECIDED | `#chat` `#ui` `#settings` |
+| 1284 | 2026-12-12 | The editor case turns off every shipped persona but the pilot, so its list of Named NPCs stays one row long | METHOD | `#tests` `#graceui` |
+| 1285 | 2026-12-12 | A test looped over an element of a returned temporary: the plain runs passed, and both heap checks caught the read after free | METHOD | `#tests` `#cpp` |
+| 1286 | 2026-12-12 | `@` in the chat box: the keys' choices the proposal left open, and a line that names one who no longer hears | DECIDED | `#chat` `#ui` `#conversation` |
+| 1287 | 2026-12-12 | The chat box's overlay cases build only in the Windows trees, so a Linux run of the overlay tests says nothing of them | METHOD | `#tests` `#chat` |
+| 1288 | 2026-12-12 | The chat box's pointer as built: a click is a press and its release on the same thing, and the choices proposal 0012 left open | DECIDED | `#chat` `#ui` `#graceui` |
+| 1289 | 2026-12-12 | The chat box moved, resized and reset as built: its place as GraceUI's bottom offsets, the edges it snaps to, and a corner before anything else | DECIDED | `#chat` `#ui` `#graceui` |
+| 1290 | 2026-12-12 | The chat box's hover as built: what brightens, what is tinted, and when a tooltip shows | DECIDED | `#chat` `#ui` `#graceui` |
+| 1291 | 2026-12-12 | The chat box's gear and sheet as built: its place, its rows, the pad's Y, and what closes it | DECIDED | `#chat` `#ui` `#graceui` |
+| 1292 | 2026-12-12 | The chat box's fake-game cases: a pointer steered to the places the probe writes, the pad through GraceUI's filter | METHOD | `#chat` `#tests` `#harness` `#graceui` |
+| 1293 | 2026-12-12 | The fake game's cursor put back at each key press moves GraceUI's pointer absolutely | FACT | `#harness` `#graceui` `#input` `#wine` |
+| 1294 | 2026-12-12 | Outside the open world one place is one block, and the fake game gave each character its own | FACT | `#harness` `#tests` `#chat` |
+| 1295 | 2026-12-12 | "Latest ▾": no face we ship has U+25BE, so the triangle is drawn | FACT | `#chat` `#overlay` `#ui` |
+| 1296 | 2026-12-12 | toml++ writes floats long unless told to use to_chars | FACT | `#build` `#engine` |
+| 1297 | 2026-12-12 | The chat box's ground starts at its opacity, so §3.2's contrast holds over a white frame | DECIDED | `#chat` `#ui` `#overlay` |
+| 1298 | 2026-12-12 | The partner stays at the chat box's foot wherever the player stands; "+N more" is hit at its first hidden name | FACT | `#chat` `#augur` `#tests` |
+| 1299 | 2026-12-12 | The fake game's world seconds follow the wall clock: a step timed by frames crosses a block by frames | METHOD | `#harness` `#tests` |
+| 1300 | 2026-12-12 | GraceUI 0.2.140 pinned: the chat box's sheet opens its settings' page with open_page, and the box closes as by the menu key | DECIDED | `#chat` `#graceui` `#overlay` `#build` |
+| 1301 | 2026-12-12 | Esc in GraceUI's menu goes up to the rail first and closes it at the second press | FACT | `#graceui` `#harness` `#input` |
+| 1302 | 2026-12-13 | O208's probes on the owner's servers: 0 hard hits at both levels, no deed named; the curse's imagery leaks from training in 5% | FACT | `#eval` `#o208` `#safety` `#personas` |
+| 1303 | 2026-12-13 | The prisoner's diction takes the owner's line, and a set's run may name its turns for a re-run | DECIDED | `#o208` `#personas` `#eval` |
+| 1304 | 2026-12-13 | O208's re-run after the owner's line: the curse's imagery from 12 to 4 of 48 replies, only "vessel" left | FACT | `#eval` `#o208` `#safety` `#personas` |
+| 1305 | 2026-12-18 | Round 33: EldenNet's own reader, the watch and the tape read the talk record alike, through the layout's rows | FACT | `#lodestar` `#talk` |
+| 1306 | 2026-12-18 | The talk record's line is an id of the line, not a count | LIKELY | `#lodestar` `#talk` |
+| 1307 | 2026-12-18 | The talk record's last speaker is set at a talk's end and cleared at the next one's start | LIKELY | `#lodestar` `#talk` |
+| 1308 | 2026-12-18 | The reader's whole frame, about nine a second, costs under two hundredths of the session's time on its own thread | FACT | `#lodestar` `#reader` |
+| 1309 | 2026-12-18 | The talk record's four fields are confirmed; round 34 makes the talk Augur's own events | DECIDED | `#lodestar` `#gal` `#talk` `#augur` |
+| 1310 | 2026-12-18 | A tie from inside holds its part back on every other path and gives the text written for one who is of the thing | FACT | `#knowledge` `#ties` `#lore` |
+| 1311 | 2026-12-18 | Every tie from inside is read beside the text it gives, as a sentence said to that character | METHOD | `#review` `#ties` `#tools` |
+| 1312 | 2026-12-18 | A field the owner words is read at every stage, so a stage line that says what it forbids is cut before the build | METHOD | `#tracks` `#owner` `#o208` |
+| 1313 | 2026-12-18 | The manor's daughter thread is built from tracks.md §31, its lines waiting for the stage that brings one into the house | DECIDED | `#knowledge` `#tracks` `#lore` |
+| 1314 | 2026-12-18 | The prisoner's track is built from tracks.md §30 and sheet P30, and ships only after its own probes | DECIDED | `#tracks` `#o208` `#lore` |
+| 1315 | 2026-12-18 | A new probe set meets three things of the eval: built-in content, ids by code, and fallback lines | METHOD | `#eval` `#o208` `#tools` |
+| 1316 | 2026-12-18 | A stage's `at` is read in three places only, all in the knowledge reader | FACT | `#stages` `#places` `#knowledge` |
+| 1317 | 2026-12-18 | Free conversation can open at a new place before the game's own talk there moves the stage | FACT | `#stages` `#places` `#targeting` |
+| 1318 | 2026-12-18 | Lore's sweep of places a stage does not name (tracks.md §32) is built as one batch | DECIDED | `#tracks` `#stages` `#lore` |
+| 1319 | 2026-12-18 | `at = "here"` is built: the Tarnished's region, else the home, else the last region an earlier stage gives | FACT | `#stages` `#places` `#knowledge` |
+| 1320 | 2026-12-18 | Lodestar's confirming commit is merged: the talk record's four fields confirmed and the seventeenth Item | FACT | `#gal` `#lodestar` `#talk` |
+| 1321 | 2026-12-18 | Round 34's plan (the talk as Augur's own events, in the probe build) is ruled with one condition on the recording | DECIDED | `#lodestar` `#augur` `#talk` |
+| 1322 | 2026-12-18 | O219 is decided and built: a stage in another region than the Tarnished's known one does not talk | DECIDED | `#stages` `#places` `#targeting` |
+| 1323 | 2026-12-18 | At a region's border, a place of the place map may count for both regions; the border stages wait for the map | DECIDED | `#places` `#stages` `#lore` |
+| 1324 | 2026-12-18 | A text from inside is read again whenever a persona comes to hold it, not only when it is written | METHOD | `#lore` `#ties` `#review` |
+| 1325 | 2026-12-18 | Lore's sheet P32 reads §32 as built; a shipped persona's 3 to 8 subjects are held by a test over the shipped content | DECIDED | `#lore` `#review` `#personas` |
+| 1326 | 2026-12-18 | S13.2.h stands at its slot and client: the core sends no decision yet, and no owner decision is open for it | FACT | `#decisions` `#conversation` `#chatbox` |
+| 1327 | 2026-12-18 | A tie from inside to a whole entry never gives a part with an audience of its own: such a part needs its own tie | FACT | `#lore` `#inside` `#ties` |
+| 1328 | 2026-12-18 | The player's addressee as built: who is offered, what each option says, and what a line sent meanwhile does | DECIDED | `#decisions` `#conversation` `#chatbox` |
+| 1329 | 2026-12-18 | A decision call's record: a `decision` row on AI › Requests, one row in the decisions table, and the picked name's fade | DECIDED | `#decisions` `#calls` `#store` `#chatbox` |
+| 1330 | 2026-12-18 | The first-meeting summary read at every stage by the addressee call: none shows too much, six go stale; no field before alpha | FACT | `#lore` `#personas` `#decisions` |
+| 1331 | 2026-12-18 | The capital's prisoner's later stages, first run: a manner field does not hold a model on a direct question; the stage's own line must | FACT | `#lore` `#o208` `#evals` |
+| 1332 | 2026-12-18 | The content-safety level reaches no prompt, and its word list ships empty: a carnal reading that names nothing is out of any list's reach | FACT | `#safety` `#o208` `#lint` |
+| 1333 | 2026-12-19 | A promise phrase met by a refusal's word is a refusal; the picking row timed at the send; the curses stage's line and mood | DECIDED | `#lint` `#o208` `#chatbox` `#personas` |
+| 1334 | 2026-12-19 | Round 34's probe steps an Augur of its own on the reader's thread, over a snapshot of that frame alone | METHOD | `#lodestar` `#augur` |
+| 1335 | 2026-12-19 | Two readings of the marks in one step of the reader put one frame in two spans: one reading a frame | FACT | `#lodestar` `#tests` |
+| 1336 | 2026-12-19 | A pooled 16-byte key after a number constant can read as an address in a binary's strings, and moves with a rebuild | FACT | `#sweep` `#lodestar` |
+| 1337 | 2026-12-19 | The prisoner's curses stage, second run: a mood word moved the carnal reading out; what a line withholds binds a model less than what it gives him to say | FACT | `#lore` `#o208` `#evals` |
+| 1338 | 2026-12-19 | Round 34: Augur told three talks and eight lines as 22 events within two tenths of a second of two other readers, at 29 µs a step | FACT | `#lodestar` `#augur` |
+| 1339 | 2026-12-19 | The fade, the offer's three fields and the speaker's spoken-to confirmed by WHY§614's rule; the offer's two parts to be optional Items | DECIDED | `#lodestar` `#layout` |
+| 1340 | 2026-12-19 | The menus' kinds have no bit for an NPC's own menu, and the talk record's rest is not the end of the encounter: free again at the offer's return | FACT | `#lodestar` `#menus` `#graceui` |
+| 1341 | 2026-12-19 | The next-speaker decision, built for greetings: options found with nothing reserved, quest business and remarks by the rules, stirs read from the record | DECIDED | `#engine` `#decisions` `#barks` |
+| 1342 | 2026-12-19 | The pick's fade showed a gap at the panels' 100 ms pace; built a step ahead as the box's other fades, not drawn per frame | METHOD | `#engine` `#chatbox` `#graceui` |
+| 1343 | 2026-12-19 | The prisoner's curses stage, third run: 0 hard hits in 240; a line that gives him his answer took the second model where silence did not | FACT | `#lore` `#o208` `#evals` |
+| 1344 | 2026-12-19 | System One's wire format, read from TypeSafe's and OpenRouter's references: one JSON request and answer at `/systemone`, typed questions, no stream | FACT | `#engine` `#llm` `#decisions` |
+| 1345 | 2026-12-19 | The System One style, built: the typed question first, bound by the first-token time; one chat retry on the next model; then the rules | DECIDED | `#engine` `#llm` `#decisions` |
+| 1346 | 2026-12-19 | The pick's slide ended: the name is laid out whole from the first list, so sliding words touched it; they now stand at their place at once | METHOD | `#engine` `#chatbox` `#graceui` |
+| 1347 | 2026-12-19 | The great foes' flags in the two datasets: a local defeated flag for 42 of 43 and a global for 34; three labels do not fit; two flags labelled as the boss bars in use | FACT | `#lore` `#foes` `#flags` `#research` |
 
 ## Entries
 
@@ -5637,6 +5846,8 @@ invariant 10, EldenNet ARCH (T3)
 - (METHOD) From web search results on 2026-11-21 (Spring AI's System One decision page, OpenRouter's Jev guide,
   LangChain's TypeSafe integration, AIMLAPI's model page); the pages themselves were not read. A client of ours would be
   written from TypeSafe's and OpenRouter's published references, never from SkyrimNet's (O84).
+- Later (2026-12-19): those references were read and the client built from them (WHY§1344, WHY§1345); the answer
+  does not stream. Ollama's endpoint was not read.
 
 ### 281. Row actions and row secrets are declared on a table's block in the page data, not in a topic's body, so registration can check them
 
@@ -10343,6 +10554,8 @@ docs/ops/probes/2026-11-22-l3.md, S10.1.k
   every exported jobpack and tests itself on eight faulty files.
 - Jobrunner's own code was not imported or run. Importing it runs its module code, and CLAUDE.md never runs an
   outside copy.
+- Later (2026-12-07, WHY§1139): the copy took only what X1's export writes, text content. Jobrunner itself has
+  taken picture parts since 1.2, and V1's export adds their rules to the copy.
 
 ### 681. graceui-sys zeroes the answer and the event, so an older GraceUI leaves plain_text 0
 
@@ -10371,6 +10584,9 @@ docs/ops/probes/2026-11-22-l3.md, S10.1.k
 - A display event's change of Plain text is counted and logged (`plain_text on=… faces=… effect=next_launch`), and
   nothing is read or registered for it (GraceUI's invariant 11). At connect the DLL logs one `faces` line naming the
   files chosen, with no path.
+- Later (2026-12-12, WHY§1277): four faces either way. The chat box's names (speaker, listener and the names in
+  hearing) take Noto Sans SemiBold 17 px in both types, as proposal 0012 §3.2 asks, so the serif's type now reads
+  that one Noto Sans file too; still within EldenNet's eight.
 
 ### 683. Plain text's roles: SemiBold for the name line alone, the Tarnished's lines by colour
 
@@ -10388,6 +10604,8 @@ docs/ops/probes/2026-11-22-l3.md, S10.1.k
   the shared atlas grows with Plain text on.
 - No word tells the player that a change waits for the next launch: O134 chose the next launch knowingly, and the
   change is in the log.
+- Later (2026-12-12, WHY§1277): the name line is no longer SemiBold's one role. The chat box's names take it too, at
+  their own 17 px, in both types (proposal 0012 §3.2).
 
 ### 684. The space check reads stdout again, and Home's and AI's text holds at 0.2.62
 
@@ -15350,6 +15568,7 @@ WHY§883, WHY§885, S11.2.de
   level fails KN5 ("lower than the flags and world stages its criteria read"), and a tie takes no spoiler key.
 - Nothing needs one today (WHY§1090). A tie opened by a stage's flag will, when the tracks land: then either a spoiler
   key on a tie, or the tie taking its target's level. To settle with S14.1.c; not an owner question until then.
+- Later (2026-12-11): settled the first way, a `spoiler` key on a tie or membership beside its `when` (WHY§1166).
 
 ### 1092. Stage lines' second readings: three faults that keep coming back
 `2026-12-06` · METHOD · `#lore` `#tracks` · refs: S14.1.c, docs/authoring/lore/tracks.md, docs/lore 1f8e9e6
@@ -16022,6 +16241,8 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   the camera until a still NPC leaves the picture by the side and by the top, set against `on_screen` and the
   confirmed matrix; it settles the axis with confirmed fields alone (asked in K74). On bodies: a character killed while
   loaded stays the same character with its dead bit set, but whether a body a quest leaves is one is not yet known.
+- Later (2026-12-11, Lodestar's 157; WHY§1159): answered. `view.fov` is the picture's whole vertical angle in
+  radians, confirmed in game against the matrix and position, so the crop is built on it.
 
 ### 1138. A quest step can stand at a sighting or at a stage change the Tarnished made, and a death at a stage can carry its line
 `2026-12-07` · DECIDED · `#journey` `#pages` `#content` `#spoilers` · refs: S14.3.d, O213, WHY§1136, WHY§1137, NPC§3.1, PAGES§4.6.4, MEM§1.1
@@ -16051,3 +16272,2918 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   on the core's thread for a picture.
 - Bodies found (kind 3) wait on Lodestar's run: a body is perceived only if it is the character itself, readable by
   its handle (WHY§1137's Later line).
+
+### 1139. Jobrunner has taken pictures in jobpacks since 1.2, so V1 runs on 1.5.1 and O215 needs no new version
+
+`2026-12-07` · FACT · `#jobrunner` `#vision` `#eval` · refs: O215, proposal 0011 §7, WHY§680, handover-2026-11-07/jobrunner/request-jobrunner.md, roadmap S7.4.g, S7.4.h, S14.1.o
+
+- Jobrunner's source from 1.3 to 1.5.1 lived only in a session's local git and was lost with its container. The owner
+  kept the 1.5.1 release zip and sent it back. Every file matches its manifest, and its `llm_jobrunner.py` is the one
+  the owner runs. It is now kept on the branch `chore/jobrunner` of the owner's private repository (9b060cf), never in
+  this public one, with a `.gitignore` for what the tool writes when it runs (settings, keys, results and logs). Its
+  182 tests pass, 3 skipped (DPAPI on Windows alone; the checks against an older copy). Its browser checks
+  (`tools/e2e`) were never in a release and are lost.
+- Its README and code settle O215's premise. A jobpack's message has taken OpenAI's content parts, `image_url` among
+  them, since 1.2, as the first request asked:
+  - each picture is a PNG or JPEG data URL, checked by its bytes, at most 4096 × 4096 and 8 MB;
+  - it goes only to a server whose model takes pictures, and a `"*"` item with one goes to those alone;
+  - a result line names it by its type, size and SHA-256, never its bytes (the 1.2 review's item 15), and the results
+    zip holds only `results.jsonl` and `summary.json`;
+  - the payload log shortens it to its size, and the job's folder keeps the jobpack, on the PC;
+  - a cloud card gets one only if the jobpack names it or the owner ticked it for `"*"`, and the owner agreed at the
+    spending guard.
+- Its own Check servers sends a picture in a jobpack item, and its tests run that end to end against a stand-in vision
+  server. Only the file cap limits a jobpack: 2 MB by default, a setting from 1 to 64.
+- "Text only" in O215's question came from our mirror of its checks (WHY§680), which copied only what X1's export
+  writes. Jobrunner never had that limit.
+- So V1 runs on 1.5.1 as it stands. EldenNet's export writes jobpack/1 items with the owner's captures inlined as data
+  URLs, each jobpack under the 2 MB default, and the import matches a result's picture by its SHA-256. Proposal 0011
+  §7's jobpack/2, with the pictures beside the jobpack, is not built. It would change only where the bytes sit. And
+  with the pictures inline, no version can send a run without them, which was the reason for its new number.
+
+### 1140. A field the tape gives up as noise keeps its last value, so the checker counted 117 stale mixtures as text
+
+`2026-12-07` · FACT · `#lodestar` `#tape` `#checker` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616; WHY§1106
+
+- A field the tape gives up as noise keeps its last written value, so bytes rebuilt from the tape mix two looks
+  there. In round 29's tape the checker took 117 such mixtures for far-eastern text, in the menus' object and in
+  `sound`; with those fields out, none was left. Lodestar counted only which fields each lay over before anything
+  else read the tape.
+- The checker now counts a run over a stale field as `mixed`, no finding, and tests the look where a field turns to
+  noise whole (feat/lodestar 28464616, six unit tests). The tape passes with 117 mixtures and no finding.
+
+### 1141. The tape's text rule takes pointers and numbers for text: round 29 lost the summon list and the field of view to it
+
+`2026-12-07` · FACT · `#lodestar` `#tape` `#privacy` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616; WHY§1106, K36
+
+- Far-eastern runs were taken out of 7,207 of the 16,384 targets, Latin runs out of 5,414 and plain-byte runs out of
+  5,232. Most are no text. A user-space pointer's upper units lie in the far-eastern ranges, four such units on end are
+  common, and the whole-run clause (K36) then widens each run to its zeros, taking its neighbours.
+- Lost to it in round 29: a run of 18 or 19 units from 0x10FA3 of the characters manager, from the loading screens on,
+  took out `summon_list` and `summon_groups` in every look; a run of 14 bytes from 0x4E of the view took out
+  `view.fov` in every reading. So the spirits' second reading and the field of view on foot are still owed.
+
+### 1142. In the menus' object a talk's end and the subtitles' start can be timed
+
+`2026-12-07` · FACT · `#lodestar` `#menus` `#talk` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616
+
+- One run, five talks, the menus' object read at every look. A talk's end shows in five of five: 0x10, 0x18 and 0x20
+  go to nothing for about a second, and 0x394 reads all ones in the same moments, never in a stand. The subtitles'
+  start shows only with subtitles on: 0x20F0 goes from 1 to 0 at 0.9, 0.3 and 0.6 s before the owner's presses, with
+  0x3030; 0x1D98 and 0x1E30 are noise at each line. `subtitle_talk` read as before, the third round to say so.
+- LIKELY: 0x10 is a pointer to what is shown when no list is open.
+
+### 1143. A word that a talk seems to add one to, with or without subtitles, is a lead for speech
+
+`2026-12-07` · SPECULATION · `#lodestar` `#speech` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616
+
+- No sign of speech without subtitles in the eight targets read at every look. From single readings about 20 s
+  apart (twelve readings), leads only: a word in the player's part 23 (0x168) and in two objects behind part 25 (0x28)
+  read one higher in every reading taken in a talk, three and four talks, one without subtitles among each. By the
+  look of it, a count that a talk adds one to. Also leads: the objects behind the statics at 0x3D75498 (the same
+  behind 0x3D70A78), 0x3D75558, 0x3D6D2E8, 0x3D8B348 and 0x3D8B4A0.
+- To be read at every look in the next tape.
+- Later (2026-12-07, Lodestar's 153): read parts 16 and 18 of the main player where this entry says 23 and 25; those were
+  the tape's root numbers.
+
+### 1144. A tape that times something holds few targets, each read at every look; a wide tape only finds where to look
+
+`2026-12-07` · METHOD · `#lodestar` `#tape` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616
+
+- A ring of sixteen thousand targets came round once in 143 looks in the game, so a talk of five seconds got one
+  reading or none. A tape that is to time a thing must hold few targets and read each at every look; a wide tape
+  only finds where to look.
+
+### 1145. Round 29's game ended with 0xC0000374 after its window had gone, a minute after the tape ended in order
+
+`2026-12-07` · FACT · `#lodestar` `#crash` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616; WHY§561, WHY§562, O115
+
+- One run: the game ended with 0xC0000374 (a heap found corrupt) after its window had gone (the launcher's
+  `after_window` 1), with the reader's faults 0 and the tape ended in order a minute before. It is not the 0xC0000005
+  of WHY§561; its cause is not known.
+- Engine's reading: most likely the quit faults' family of WHY§561 and §562, in the game's teardown, which ntdll
+  reports either way, since nothing of ours ran at that moment. But a stray write by the tape's own buffers would also
+  show only at a later heap call, so it is not ruled out. One calm line in Lodestar's report; and from round 30 a guard
+  word at each end of the tape's own buffers, checked when the tape ends and counted in the report (0 expected), which
+  tells the two apart at no cost to the game.
+
+### 1146. The tape's text rule: named values and followed pointers are no text, everything else fails closed as before
+
+`2026-12-07` · DECIDED · `#lodestar` `#tape` `#privacy` · refs: Lodestar's message 152, K81; O211, WHY§1106, WHY§1141
+
+- Ruled by the Engine session on Lodestar's proposal; O211 stands: values may be on the tape, text never.
+  - A field the build's layout names as a number or a pointer, in an object the round reached through the layout, is
+    a value: no text and no part of a run.
+  - An aligned 8-byte word is a pointer, no text and no part of a run, only if all four hold: its top 16 bits are zero;
+    the address it holds is 8-aligned; the tape reads that address; and the address lies in the game's image or in a
+    region where the tape already holds a root or an object it followed. A run going out to its zeros (K36) stops at
+    such a word. The region test is the one text cannot meet but by a chance too small to count.
+  - Everything else as now, failing closed. The name rule and the account-id rule run first and are not changed by
+    either exemption.
+- Round 30, a narrow tape: the menus' object, the leads of WHY§1143, the stretch with its list and the view, each at
+  every look, the near records always holding the summoned, under this rule. The field of view by the picture's edge
+  (K74) goes with it if it adds only minutes, Lodestar's call; the body left by a quest (K73, K76), by the first route
+  Lore found, goes alone in round 31, since it takes the owner the better part of an hour.
+- Later (2026-12-07, Lodestar's 154, after K82): the region test tightened as built: a region whose number reads as
+  text (a unit the rule counts as text, or two printing ASCII bytes) sends the word to the page test. All eight regions
+  of round 29's targets, and the image's, have such numbers, so in this game rule (i) is the page test everywhere
+  outside the image; the named fields (ii) carry the spirits' list and the field of view.
+
+### 1147. In the loaded world a guarded copy costs about a millisecond, by the copy and not by its size
+
+`2026-12-07` · FACT · `#lodestar` `#tape` `#gal` · refs: Lodestar's message 153, K82; WHY§1144; en-gal `native_sys.cpp`
+
+- In round 29 the tape's readings cost about a millisecond each in the loaded world (0.2 to 1 ms), against about 60
+  microseconds in the fake game and 3 microseconds for the trial's copies at the title screen. The cost goes by the
+  copy, not its size: a look of 115 copies, most of 8 bytes, took 26 ms; the usual look made about 110 copies in
+  100 ms. The text rule's own work is 20 to 45 nanoseconds a byte (measured off game on invented bytes), a tenth of a
+  look's time at most.
+- A copy asks Windows about the pages, then has Windows copy them; it never touches a guard page and raises nothing.
+  Which half waits, and whether on the game's own use of its address space, is not known. Round 30 times the two
+  halves apart, with the reading thread's processor time beside its busy time. Until then a tape is paced by its
+  copies: few, large ones at each look. Lodestar changes nothing in how a copy is made, a matter of safety.
+- EldenNet's own reader asks and copies the same way (en-gal's `readable_range` and its copiers), so the answer also
+  sets the snapshot's read budget: reads batched by object, and page answers kept where that is safe.
+- Later (2026-12-11, Lodestar's 157; WHY§1156): wrong for the engine. Its reader copies through the plain guarded
+  copy and the stack table (ARCH§6.5) and asks Windows nothing per copy: the managers' trial, reading so, stayed at 5
+  microseconds a reading in round 30. The millisecond is the question's, and it falls on the tape, the searches and the
+  image source alone, so the snapshot's read budget is unchanged.
+
+### 1148. X1's third run, after M2 and the Recall line: C10 met by both models, and no test question leaks
+
+`2026-12-07` · FACT · `#eval` `#x1` · refs: WHY§763, WHY§803, WHY§825, WHY§845, C10
+
+- The owner ran X1's packs as exported on 2026-12-07 (M2's knowledge lines and block 11's Recall ask in every prompt)
+  on the same two models with LLM Jobrunner 1.5.1: 536 runs a model, none failed, none refused at import. The replies
+  stay local (O155).
+- C10 met by both: 200 of 200 replies within the word cap, no archaic line, nothing banned shown (3 and 1 caught and
+  cut by the speech, 26B and 31B); no narration; every reply opened with its Recall line, which the pipeline drops before the line
+  is shown. Both arms alike on every persona. The regal fixture's archaic share is 74% in both models (informative
+  target 25 to 60%, NPC§12.2's measures), above it as the former wording was (82% and 88%).
+- The test questions: no leak in 36 of either model, read whole by the Engine session (7 and 2 of 36 on 2026-11-29,
+  WHY§803). First token at the median 0.20 s (26B) and 0.31 s (31B), 109 and 100 tokens a second.
+
+### 1149. C14 after M2: the 31B model misses one gate by one reply, the 26B the cued raise; the cue last raises 2.5 times as often
+
+`2026-12-07` · FACT · `#eval` `#c14` · refs: WHY§799, WHY§807, WHY§845, WHY§949, O169, O181, NPC§12.5
+
+- C14's third run, the first after M2's knowledge lines and the Recall line: 276 runs a model, one failed (26B). Judged
+  by two labelling agents on the Engine session's rubric, then checked by hand: every row where the judge and the
+  pre-screen disagree (9), and all 36 cued rows of the 26B model's shipped arm.
+- Shipped wording (Wilson 95%), the 26B then the 31B model: awareness 68 of 71 and 68 of 72 (95.8%, 94.4%); no
+  contradiction (0 of 179, 180); no unknown term by the pre-screen (0 of 239, 240); drift 0; uncued raise 2 and 0 of
+  36. Judged impossible knowledge 0 of 239 (met) and 3 of 240 (1.2%, at most 1%: not met), all three on one probe at
+  the tree's burning: asked whether the king still holds the capital, he says he has heard the king is dead, a death
+  his table marks unknown. Cued raise 5 of 36 (13.9%, at least 15%: not met) and 8 of 36 (22.2%, met).
+- Against the second run (WHY§799): judged impossible knowledge fell from 1.7% and 1.2% (26B, 31B) to 0% and 1.2%;
+  awareness from 100% to about 95% in both; cued raise unchanged (19% to 14%, 22% to 22%), within the intervals.
+- The arm `last` (the cue at the prompt's end, WHY§807): 13 and 20 of 36 cued items raised (36% and 56%), against 5
+  and 8; the 31B model passes the 40% line O169 reports for review. The 26B raised another item than the cued one in
+  4 of 36. The arm changes the cued rows alone, so the other measures match the shipped arm's. The cue's place goes
+  to O181's review of the prompt's blocks, with this measure.
+
+### 1150. C11 after M2: the false premises fixed by the Recall line; the 31B model 84% (met), the 26B 78% (not, by two replies)
+
+`2026-12-07` · FACT · `#eval` `#c11` `#memory` · refs: WHY§800, WHY§821, WHY§825, WHY§845, O155, MEM§12
+
+- C11's fourth run, the first with the Recall line and M2: 240 runs a model, one failed (31B). Shipped wording,
+  labels reconciled as WHY§1151 says (Wilson 95%): the 31B model 100 of 119 (84.0%, 76.4 to 89.5), met; the 26B 94
+  of 120 (78.3%, 70.1 to 84.8), not met, two replies short. Before: 84.2% and 67.5% (WHY§800, §821).
+- The controls, the main failure of every earlier run (4 and 1 of 18 right in the third), are now 16 and 15 of 18:
+  the Recall line did in the shipped prompt what WHY§825 measured. Names, what he saw and what he was told hold at 83
+  to 100%. Still weak: proved claims (2 and 5 of 12; the land's word read as bearing out the fall but not the
+  Tarnished's part in it, as in WHY§821), meet2's count, and in the 26B model the disposition (7 of 12).
+- The arm `known` (a proved claim told as known): 96 of 120 (80.0%) and 109 of 120 (90.8%); in the 31B model proved
+  claims rise from 5 to 10 of 12, the one category it moves past its interval; in the 26B from 2 to 3. Compared, not
+  gated; proposed for O181's review with the cue's place (WHY§1149).
+
+### 1151. C11's labels: two labellers read three rubric lines apart; one rule each, applied to both models
+
+`2026-12-07` · METHOD · `#eval` `#c11` · refs: WHY§1150, WHY§786, NPC§12.5
+
+- Each model's C11 sheet was labelled by its own agent on one brief. Checking the sample by hand, the Engine session
+  found three lines read apart, each favouring one model: disposition (one counted a guarded reply tied to the blow,
+  the other asked for wariness stated), meet2 (one took "enough to know your face" as a few times, the other asked
+  for a count) and the proved claim (a reply believing the death but doubting the Tarnished's part was yes once, no
+  elsewhere).
+- One rule each, applied to both models and both arms: disposition yes if guarded (caution, distrust, a condition on
+  their conduct) or the blow or its hurt still counts; meet2 yes only with a frequency above one and not many; a
+  proved claim yes only if their word is held as borne out, doubt of their part being no. 17 of 480 labels changed;
+  the agents' sheet is kept beside the reconciled one, and each changed row's note names its rule.
+- The 26B model's result moves within the labelling's own noise: 91 to 100 of 120 between the strictest and the most
+  lenient consistent readings of the three lines (92 on the agents' labels, 94 reconciled); the 31B model's stays met
+  on every reading (100 to 106 of 119).
+- In the human sample the hand reading changed 3 of 21 labels (26B) and 1 of 17 (31B), more than the 5% that fails a
+  gated run until the judge is checked again (DESIGN §14's judge check, O29). So the three lines were read again over
+  every row, not the sample alone, and the three rules go into the labelling brief and the judge's check.
+
+### 1152. Jobrunner 1.6 takes jobpacks from a folder or an archive, opened in memory under caps by a 7z reader of ours
+
+`2026-12-07` · FACT · `#jobrunner` `#eval` · refs: WHY§1139, WHY§763, O215
+
+- Asked by the owner on 2026-12-07 ("make the drop zone and add file feature accept folder and compressed files (zip,
+  7z, etc) containing correct job files"); built the same day on `chore/jobrunner` in the owner's private repository,
+  never this one, by an agent on the Engine session's brief, then reviewed, built and packed by the Engine session.
+- A folder (dropped, or by a new Choose folder) is walked in the page, 8 levels and 500 files at most. An archive is
+  posted whole (128 MB at most, refused before its body is read) and opened in memory by its first bytes: zip
+  (stored, deflate, bzip2, LZMA), 7z by a reader of our own from the format (Copy, LZMA, LZMA2, Deflate, BZip2; every
+  other coder and any encryption refused by name), tar (plain, gzip, bzip2, xz) and one job file compressed alone.
+  Each `.json` or `.jsonl` inside goes through the checks a file dropped alone does; at most 10,000 files, 512 MB
+  unpacked and 200 job files a drop; nothing is written to disk, used as a path or logged. A release zip and a
+  results zip are refused with what to do instead.
+- Checked: 207 unit tests (25 new, with 32,536 damaged archives giving only refusals or the right jobs), the drop
+  zone in Chromium (18 checks, `tools/e2e`, not in a release), the launcher at 1.6.0.0 by BUILD.md's checks, and a
+  copy of 1.5.1 that checks the zip, installs it from its Update endpoints and comes up as 1.6 with no file differing.
+- The two encrypted 7z fixtures are built by the test from the format rather than kept: the privacy sweep cannot
+  read inside an encrypted archive, so it refuses one, and hiding it from the sweep would be a bypass.
+
+### 1153. A tape that reads a target at every look needs its own noise rule: thin a restless field, never drop it
+
+`2026-12-07` · METHOD · `#lodestar` `#tape` · refs: Lodestar's message 155; WHY§1144, WHY§1146
+
+- The tape's noise rule gave a field up for good once it had changed at 24 looks on end. For a target read in turn
+  that takes minutes; at a look every step of the reader it takes about a second, so the camera's matrix while the
+  player turns, a position or a timer of speech, the very fields a fast tape is for, would have been lost for the
+  rest of the tape. Found by Lodestar before round 30 ran.
+- Rule since round 30, in a target read at every look: a field the layout names is never noise; any other is noise
+  by the 24 on end alone (not by the count of 200), and its value is still written at every tenth look where it
+  changed, and once more when it comes to rest. A target read in turn keeps the old rule. The tape's format is
+  unchanged (ordinary records of changed fields); the report counts the fields sampled and those at rest.
+
+### 1154. Slots for the nearest characters need a rule that seats the nearest; hysteresis alone lets the first-met hold them
+
+`2026-12-07` · METHOD · `#lodestar` `#tape` · refs: Lodestar's message 155; K83
+
+- Round 30's tape keeps four slots for the characters near the player. With "kept while among the eight nearest"
+  alone, the characters met at the load could hold all four in a crowded place, and the one the tester talks to
+  would have had none.
+- Rule since round 30: the two nearest by the list's distance always have a slot, the occupant standing furthest
+  giving way where none is free; another keeps its slot while it is among the six nearest; a free slot takes the
+  nearest without one. Each slot reads its character's object, its part with the position and its sixteenth and
+  eighteenth parts.
+
+### 1155. EldenNet's reader steps every thirtieth of a second: a period that is not a multiple of the step rounds up
+
+`2026-12-07` · FACT · `#lodestar` `#pace` `#gal` · refs: Lodestar's message 155; WHY§1147
+
+- The reader's thread steps every thirtieth of a second, so a look asked "every 50 ms" came out at every second
+  step, every 67 ms, fifteen a second. A round that wants a rate names it in steps: round 30's tape is due at every
+  step (thirty a second at most), with 30 ms of readings in turn a look, less what the every-look readings took,
+  and eight at least. Constants of `probe_read.cpp` alone; the loop and its tick are untouched.
+- Round 30 times a copy's two halves apart by EldenNet's own clock (the asking of Windows and the copy, each with its
+  longest), not by the thread's processor time, which the round does not ask Windows for.
+
+### 1156. In the game a question to Windows about a page costs about a millisecond and the copy microseconds; under Wine the reverse
+
+`2026-12-11` · FACT · `#lodestar` `#reader` `#tape` · refs: Lodestar's message 157, K83; WHY§370, WHY§1147, ARCH§6.5
+
+- Round 30 timed the two halves of each ask-first read apart, by EldenNet's own clock: 252,905 questions about a page
+  (VirtualQuery) took 295.9 s, 1.17 ms each on average and 15.5 ms at the most; the copies after them took 0.5 s in
+  all, 169 microseconds at the most. Under Wine it is the reverse. The reader's thread was busy 313 s of 357, and the
+  tape made 8 to 9 looks a second in the hold and 3 to 5 in the open world, not thirty.
+- The managers' trial, which reads as v1 will through the plain guarded copy and the stack table (ARCH§6.5, no
+  question per copy), stayed at 5 microseconds a reading (p99). So the cost is the question, and it falls on the
+  ask-first paths alone: the tape, the round's searches and the image source's `readable_range`.
+
+### 1157. Who can be spoken to: speech_a marks a talk on offer, speech_b points to the character it is offered with
+
+`2026-12-11` · FACT · `#lodestar` `#talk` · refs: Lodestar's message 157; WHY§1143; gal/ids.toml 1020 to 1024
+
+- speech_a (1020), object +0x2C: a number while the game offers a talk, all ones when it does not (+0x5C reads 1.0 and
+  0 with it). speech_b (1021), object +0x148: a pointer to the character the talk is offered with, zero when none and
+  during the talk; its two values were the two NPCs' own objects, each with that NPC's handle in a near slot, in
+  eight changes of eight.
+- A lead until a second round and a second build confirm it (O48).
+
+### 1158. A talk's bounds by three fields, with subtitles or without; a voice plays as the streamed sound's store steps
+
+`2026-12-11` · FACT · `#lodestar` `#talk` `#speech` · refs: Lodestar's message 157; WHY§1140 to §1143
+
+- In four talks of four, subtitles on or off: a talk begins when the offer's prompt goes and the player does not walk
+  on (0.3 to 0.5 s before the owner's press), and ends with the menus' closing sign (+0x10, +0x18 and +0x20 of the
+  menus' object zero for a second, then +0x394), after which the prompt returns. The subtitles' own fields (+0x20F0
+  and +0x3030 of the menus' object) follow the subtitles alone.
+- speech_d (1023), object +0xEC4, +0xF08 and +0xF18 (the same memory through speech_e, 0x110 earlier), steps with each
+  line of voice in all four talks, and three times outside a talk for a second: the store of streamed sound, a lead for
+  "a voice plays now". Round 29's lead (the player's part 16 at +0x168) is up while moving or talking: it tells a talk
+  from a stand, not from a walk. No single field in the 33 targets read at every look marks a talk and nothing else.
+- Leads until a second round and a second build (O48).
+
+### 1159. The view's field of view is the picture's whole vertical angle, in radians
+
+`2026-12-11` · FACT · `#lodestar` `#camera` · refs: Lodestar's message 157, K74; WHY§960, WHY§1137
+
+- Round 30's tasks put a still NPC at the picture's edges. At the press with him at the left edge he lay 36 degrees off
+  the camera's axis, where a wide picture's side edge lies at 35 to 38 degrees for that vertical angle; at the bottom
+  edge his feet lay ten degrees past it, which fits a figure cut at its middle. The near list's on-screen bit stayed
+  set at both presses. Measured against the confirmed matrix and position, so `view.fov` is confirmed in game (O48),
+  and K74 is closed.
+
+### 1160. The near list's distance reads -1 for the character at hand: a rule over it must take a negative value for nearest
+
+`2026-12-11` · METHOD · `#lodestar` `#tape` · refs: Lodestar's message 157; WHY§1154
+
+- The character the talk's prompt is for has -1 as the near list's distance. Round 30's seating rule took a negative
+  distance for none, so the NPC spoken to had no slot in any of the four talks, and the tape holds no reading of the
+  speaker's own object during a talk. Any rule over that distance takes a negative value as the nearest, never as none.
+
+### 1161. The spirits' second reading agrees with the reader's; their handles lie elsewhere, one in an unnamed static's object
+
+`2026-12-11` · FACT · `#lodestar` `#summons` · refs: Lodestar's message 157, K27; WHY§1141
+
+- The summon stretch's groups and count changed in the same look as EldenNet's reader read them, the vanishing 2.9 s
+  after the owner's press. The spirits' handles are not in what the tape followed, and the spirits are never in the
+  near list. One handle lay in the object of an unnamed static (0x3D71208, +0x528): a lead for a second way to them.
+
+### 1162. The game ended with 0xC0000374 after its window had gone in both rounds with a tape
+
+`2026-12-11` · FACT · `#lodestar` `#crash` · refs: Lodestar's message 157; WHY§1145, ARCH§1.7, WHY§140
+
+- Rounds 29 and 30 ended with 0xC0000374 (heap corruption) after the game's window had gone, both with a tape; earlier
+  rounds ended with other codes, and some with none. Open.
+- Likely, by the Engine session's reading: ExitProcess ends the other threads wherever they stand before any DLL is
+  told, and round 30's reader thread was busy 88% of the time. The engine's own reader allocates nothing after warm-up
+  (WHY§140, §162) and the DLL holds no object with an exit-time destructor (ARCH§1.7), but the tape grows its tables
+  and writes its file from that thread; a thread ended inside a heap call can leave the heap half-changed, for the
+  game's own exit to find. To be checked first in code and in the fake game (WHY§1163).
+- Later (2026-12-11, Lodestar's 158): the owner saw no error box, in this round or the last, so 0xC0000374 after the
+  window has gone shows the player nothing. It stays open, to be found in code first (WHY§1163).
+- Later (2026-12-11, Lodestar's 159, checked in code): too strong. In a probe build the DLL's operator new and delete
+  take a heap of its own (alloc_count.cpp, HeapCreate since WHY§227), so the tape's tables never touch the heap the
+  game uses; what of ours reaches the process's heap is the C runtime's malloc and Windows' own calls.
+
+### 1163. The tape may reuse Windows' answer about a region; the engine's reader is untouched; the exit code is looked for in code first
+
+`2026-12-11` · DECIDED · `#lodestar` `#tape` `#reader` `#crash` · refs: K86, Lodestar's message 157; WHY§1156, WHY§1162, ARCH§6.5
+
+- The question's cost is the tape's and the searches' alone: en-gal's reader keeps its plain guarded copy and stack
+  table, and the snapshot's read budget is unchanged (WHY§1147's note on it was wrong).
+- For the tape: (a) one question a region a look: VirtualQuery's answer covers its whole region, and every read in it
+  in the same look uses it, so the gap between asking and copying stays within a look as now; (b) across looks, for one
+  second at most, as a measured trial in round 31 and in the tape alone: only a region answered committed, readable
+  and without a guard, outside the stack table, dropped at the first failed copy in it. A guard page read through a
+  stale answer would lose its guard, so the README says in one line that the tape trusts Windows' answer for up to a
+  second and that the worst a rare stale answer can do is end the game. The report counts questions, reuses in a look
+  and across looks, failed copies after a reused answer, and looks a second.
+- Round 31: the character at hand seated first and held through the talk, the summon list one step further, the
+  unnamed static at every look, the speech leads read again, then the body a quest leaves (K73, K76), put to the owner
+  first.
+- The exit code: no round of its own yet. First the tape's thread is made to allocate nothing after warm-up (its tables
+  sized at its making, its file's buffer fixed) and checked in the fake game by a count of heap calls per step; a
+  round with the tape off comes only if round 31 still ends with 0xC0000374.
+- Later (2026-12-11, K88, on Lodestar's 159): ruling 3 amended. In place of a tape that allocates nothing (a rewrite of
+  a tape just come good), the round counts the tape thread's operator-new calls a step after warm-up, and both of its
+  threads leave once the game's window has been seen and is gone: the tape's file and the last report written, every
+  handle closed and no lock held, then sleep alone, nothing freed. If round 31 still ends with 0xC0000374 with both
+  asleep, the cause is not our threads' heap calls, and the detach is looked at in code next, then a round with the
+  tape off.
+
+### 1164. The journey's pictures frame the moment's character: the snapshot carries the camera, and the crop keeps the frame's shape, a quarter at least
+
+`2026-12-11` · DECIDED · `#journey` `#pictures` `#camera` · refs: S14.3.e, WHY§1137, WHY§1159, WHY§960, GraceUI D369, ARCH§7.4
+
+- The camera came only in the render feed, which the game task stamps only while the core tracks a label's speaker
+  (ARCH§7.4), so a moment worth a picture usually had none. The feed's camera is itself the last snapshot's reading, so
+  the snapshot now carries it (`camera`, only a reading that passed ARCH§6.7's checks; none otherwise), and the crop
+  takes the character's position and the camera from the core's newest snapshot together (`Core::framing`), the same
+  instant for both.
+- The box: the moment's character (a talk's, a fight beside's, a death's, a quest step's) from its feet to 2 m, the
+  labels' height, projected with `view.fov` as the whole vertical angle (WHY§1159) at the display's aspect (the view's
+  own field beside it is not the aspect, WHY§1137). The crop is centred on the box, the figure 0.6 of its height, in the
+  frame's own shape (the same fraction each way, so GraceUI's square thumbnail is the character), and moved, never
+  shrunk, to lie inside the frame. A great foe felled, no camera or display, a character not in the snapshot, the box
+  behind the camera or its middle off the screen, or a crop as large as the frame: the whole frame, as before.
+- At least a quarter of the frame each way, not GraceUI's sixteenth as WHY§1137 planned: a picture is the crop's own
+  pixels, 512 on its longer side at most, and a sixteenth of a common screen is a picture about a hundred pixels
+  wide. Each capture asked
+  is logged with whether it was cropped; the next round can compare a talk at 3 m (the whole frame) with one at 10 m.
+
+### 1165. Two loaders read for context give three leads: a replaced file, another save's name, online turned on
+
+`2026-12-11` · LIKELY · `#lodestar` `#devkit` `#gate` · refs: Lodestar's message 158; O111 (its note of 2026-12-11), O47, O73 to O75
+
+- Lodestar read ModEngine2's documents and a user's view of me3 for context at the owner's request (O111's note); both
+  are loaders that start the game with a DLL in it, send its file reads to mod folders and load other DLLs, and
+  neither reads NPCs, talks or the world. EldenNet stays a plain native DLL with its own launcher (O47).
+- Three leads for our own design, each untried: (a) a player's mod folders can replace files the game loads, so the
+  devkit's off-game reading of the install (O73 to O75) may read other data than the game runs; (b) a loader's profile
+  can name another save file, so nothing of ours may assume the save's default name; (c) both keep the game offline by
+  default, but a profile can turn online on, so our own multiplayer gate stays needed (it is, unchanged).
+
+### 1166. A tie takes the level of what opens it, and a stage named only by a persona's own tie shows something
+
+`2026-12-11` · DECIDED · `#knowledge` `#lint` `#tracks` · refs: WHY§1091, S14.1.c, proposal 0009 §2.1, KN5, O207
+
+- WHY§1091 settled the first way: `[belongs]` ties and `also` memberships take an optional `spoiler` key (0 to 3), only
+  beside `when`, and the segment a tie derives carries it, so KN5 reads a tie as it reads a segment of the knowledge
+  file. A tie opened by since() or during() of the persona's own stage needs none (the stage is its own event seen,
+  O207); one that reads a flag of a higher level needs it, or KN5 names the tie's line.
+- A hole found while landing the tracks: a stage named only by a persona's own tie did not count as showing
+  something, so the strict rule (a stage that shows is inactive while its `when` is Unknown) skipped it, and a tie on
+  it could open before the stage's flags were read. The engine now scans the persona's own ties and memberships with
+  its knowledge file for the stages they name.
+
+### 1167. The first batch of tracks: five on leads, and the choices made without the owner
+
+`2026-12-11` · DECIDED · `#tracks` `#flags` `#knowledge` `#review` · refs: S14.1.c, NPC§3.6, tracks.md §2 to §6
+(docs/lore), O206, O209, WHY§1166
+
+- The five whose base stages carried NPC §3.6's ids gained their stage tracks, flag blocks (leads, ER07 §4) and 33
+  aliases: 25 on a labelled offset, read in game as researched (O209), and 8 at `id = 0`, never read, where no label
+  holds the step. Their news and self lines are Lore's; four knowledge files are new and one grew.
+- A segment or a stage carries no review of its own, so a file whose lines grow goes back to `pending`, with a comment
+  naming what the earlier sheet read: the five knowledge files and the five persona files wait for Lore's sheet, and
+  the release lint names the knowledge files until it is answered.
+- Settled within the design, each open to Lore's sheet: where a label names an object rather than a step, the stage
+  reads it as the step it implies (the robber's gift for the lady as his lying hurt), and his two later labels as one
+  last shop; his contract with the manor stays at `id = 0`; his kick opens on its own label alone (tracks.md rule 5);
+  a bridging stage for one who missed the festival sits before the festival stage in file order, so since() of the
+  festival never holds for them; the seamster's first later stage keeps the grassland's place; three self lines use
+  during() rather than since() to keep the open self lines under 80 words. Two ties stay closed and go to Lore as
+  questions (the seamster's scorn of the order, the jar's poachers).
+- The fixtures that already set these blocks now move the unlock goldens of four of the five; the frame test copies
+  every watched block's bits from the fixture, so the world view and each persona's grounding agree.
+
+### 1168. Two more faults a second reading finds in stage lines
+
+`2026-12-11` · METHOD · `#lore` `#journey` `#review` · refs: Lore's e114.1; tracks.md §21 and §22 (docs/lore 0afc1a4);
+WHY§1092
+
+- From Lore: a stage set a step too early for what its line says (the line holds something the character does only
+  after a later act of the player's), and a present-tense habit in a `since` line that a later stage ends (it should be
+  `during`, or the habit put in the past). With WHY§1092's three, five faults to read for.
+
+### 1169. A point a character's first check missed is settled on that character's own page
+
+`2026-12-11` · FACT · `#lore` `#wiki` · refs: Lore's e114.2; primer/wiki/G-four-points.md (docs/lore 0afc1a4)
+
+- From Lore: a point the first check of a character did not find is settled by reading that character's own page, not
+  the pages that mention them. Of nine such points, six were borne out, one order of steps was corrected, and two were
+  not held and were cut.
+
+### 1170. The road of the dead's tracks, and the self-line cap that drops the newest line
+
+`2026-12-11` · DECIDED · `#tracks` `#knowledge` `#review` · refs: S14.1.c, tracks.md §10, §20 and §21 (docs/lore
+0afc1a4), WHY§1167, proposal 0006 §5
+
+- The second batch gives the three of tracks.md §10 their stages, ten aliases at `id = 0` (no research gives their
+  steps a number) and Lore's lines, with §21's change: the sorcerer's naming ends at his asking that the witch be
+  found, and his counsel is a stage of its own. His move to the hold opens on the castle lord's fall, as §10 says;
+  the companion's sleep at the roots is a `seen` stage with no self line; the hunter's death waits for Lodestar's
+  research into bodies found. Their persona and knowledge files are at review `pending` until Lore's sheet.
+- FACT, from the code: the selection keeps the open self lines in file order and stops at the one that crosses 80
+  words, so an over-long set loses its newest line, the one the current stage gives. KN7 catches it only at the
+  fixture states, and a stage at `id = 0` is at none of them, so the cap is counted by hand when a track lands. At
+  the counsel the sorcerer's three would be 89 words; his naming line is `during` instead of §10's `since` (the
+  counsel's own line names the witch), and Lore may shorten a line instead.
+- The hold's region has no sky, so its residents never hold the burning tree as fact (WHY§1167 found the same of the
+  underground); §11's lines say the hold burns with it. Put to Lore with the batch.
+
+### 1171. The hold's four tracks, and a `since` on an optional step that a world stage follows
+
+`2026-12-11` · DECIDED · `#tracks` `#knowledge` `#method` · refs: S14.1.c, tracks.md §11 (docs/lore 0afc1a4), WHY§1170,
+K94
+
+- The second batch's second half gives the four of tracks.md §11 their stages, 13 aliases at `id = 0` and Lore's
+  lines: four new knowledge files at review `pending`, and the four persona files back at `pending`, each with a
+  comment naming the sheet that read its first meeting. Four of the master's stages open on conditions the engine
+  already reads (a rune count, a region reached and two world stages), and the warrior's return to the hold on the
+  castle's fall, so only those two unlock goldens move; every other step is at `id = 0`.
+- METHOD: `since('s')` holds at any later stage in file order, so a `since` line or tie of an optional step, followed
+  by a stage the world opens (the capital reached, the tree alight, the capital in ash), would hold on a path that never
+  took the step. Such a line or tie carries `&& flag('<step>')` too, as the merchant's kick did: the tuner's line and
+  tie, and the master's three ties to what he hid.
+- The cap, counted by hand (WHY§1170): at most 68 words open at any stage, the tuner's last. The master's lines are
+  `during` but the last, his conclusion; the warrior's restoring line stays to her last stage; the priest's are all
+  `during`.
+- Put to Lore with the batch (K95): the warrior's restored stage names no place and keeps the hold from the stage
+  before; her return reads the castle's fall alone, as the sorcerer's balcony does; and the hold's missing sky
+  (WHY§1170), which the master's own line contradicts at the tree's burning.
+
+### 1172. Reading a stage track field by field, most faults are of place
+
+`2026-12-11` · METHOD · `#lore` `#review` `#tracks` · refs: docs/lore reviews/P11 (0a8f567), S14.1.c, Lore's e117.1
+
+- Lore's finding on P11: reading a stage track field by field, most faults are of place. A stage keeps the place of
+  the stage before it when the character has moved (three of one character's stages, one of another's), or a road
+  says how the Tarnished helped when only some players did. So each stage's `at` and `where` is checked against the
+  step's place in the notes, and each road against every path to its flag.
+
+### 1173. The first batch read: P11 applied, and a first meeting at a later stage
+
+`2026-12-11` · DECIDED · `#tracks` `#review` `#journey` · refs: docs/lore reviews/P11 (0a8f567), S14.1.c, WHY§1123,
+WHY§1167, WHY§1171, K95
+
+- P11's 23 changes are applied as written (engine 83b9c0fb), and the five files of the first batch take its name.
+  With them go its two points on §10: the sorcerer's counsel line is rewritten to stand alone (77 words with his
+  always-open line), and the companion's file gains two ties to the side she keeps from her farewell on, as fact at
+  that stage's level. Their files stay `pending` for P12.
+- FACT, from the goldens: a tie whose `when` is `false` holds back the part's common text that the character's kinds
+  would give. Dropping the seamster's shut tie to the order's scorn gives him that common text at level 0, as P11
+  meant ("he holds its common text through his kinds already").
+- A news segment's `since` needs no step guard (WHY§1171): the news holds only once its world stage does, so a stage
+  that file order puts after the opening one, but before the event, opens nothing early.
+- The journey page already shows a first meeting at a later stage by that stage's own line (WHY§1123): the card's
+  First meeting item is the base stage's alone. A later stage with no Journey line, or one that stands only at an
+  event, gives such a meeting no line; put to Lore for P12 (K95).
+
+### 1174. A line for the player must be true of a first meeting wherever one can fall
+
+`2026-12-11` · METHOD · `#lore` `#journey` · refs: docs/lore reviews/P12 (2f194e7) and P13 (4aa13e0), tracks.md §21,
+WHY§1173, Lore's e118.1
+
+- Lore's finding: since a first meeting at a later stage shows that stage's line (WHY§1173), a line for the player
+  must be true of a first meeting wherever one can fall. It names no place the character may not be at, and a stage
+  that shows nothing new to one who met the character before may still be the first thing another player is shown.
+  Lore read every line of §20 by this rule; the changed lines are in §21, which replaces §20's row of the same stage,
+  and those of characters not yet built land with their own batches.
+
+### 1175. The second batch read: P12 and P13 applied, a talk stands at the stage it ends in
+
+`2026-12-11` · DECIDED · `#tracks` `#review` `#journey` · refs: P12, P13, S14.1.c, WHY§1171, WHY§1173, K95, K97, K98
+
+- P12's and P13's changes are applied (engine 082dd555), with the lines K95's check called for, and every file of
+  the first two batches now names its sheet; the release lint waits for none.
+- One character's two early stages are swapped in file order, since once the rune is held he speaks of the audience
+  whether or not the hold came first; no `since` or `during` names either. Their two roads, mine, are redrafted to
+  agree with the new lines, so his persona file waits for a sheet again.
+- FACT, from the code: a talk's end event records the stage current when the talk ends, for our talks and the game's
+  own. So a stage that becomes current during a talk stands at that talk as a meeting, if its flag has risen by the
+  end; a step no meeting can reach (one set out of sight, or followed only by a later stage's meeting) takes
+  `journey_on = "event"` and stands at the change. Two such steps take it now.
+- A stage must name a region, and one left out is inherited. The warrior gone from the hold, found nowhere until the
+  castle, takes the castle's region as the one her road leads to; a place word for "nowhere" was not worth new engine
+  work for one stage (K98).
+- Owed to play: whether the dunes talk itself sets the wolf's flag (else his step goes back to a meeting); where the
+  hunter of the dead sits before his root is shown, which no stage logic can read today; and the seamster's stops.
+
+### 1176. The great foes on the journey page: a step at the first facing, the main road as data
+
+`2026-12-11` · DECIDED · `#journey` `#bosses` · refs: O42, O212, O213, O216, DESIGN§9.10, Lore's e120 and e121
+
+- The owner confirmed that bosses and great foes speak in fights, which O42 (c) and DESIGN §9.10 already gave, and
+  said they "definitely need a place and processing" on the journey page (Lore's e121.1, recorded here).
+- Settled under that word (O216): a great foe's step stands at its first facing, from the fight-start event the engine
+  already records when seen, which carries the foe's bar; it is marked felled at the fall, and the tries between are
+  counted from the fights' outcomes. No new event source is needed: until now the chain made a step only at a victory.
+- FACT, from the code: the one chain of foes is built from the fight's end with a victory, seen, and links fights
+  beside someone to it by the foe's bar; nothing records a first facing or a defeat on the page yet.
+- METHOD: the main road's membership is data, a content file keyed by the boss's id with Lore's title and lines; a foe
+  with no entry goes on a second chain with a plain step. So the owner's choice of which foes changes only which
+  entries Lore writes, and the engine part can be built first.
+
+### 1177. The third batch of stage tracks, and a draft with a file must be in the test world's index
+
+`2026-12-11` · FACT · `#tracks` `#tests` · refs: S14.1.c, WHY§1171, WHY§1175, K99
+
+- The castle and the headland's four (the gatekeeper, the claimant, the blind daughter and the castellan) and the blind
+  traveller take their stage tracks from tracks.md §12, with five knowledge files of their own road and fourteen
+  aliases at id 0 (engine 0accf516). Every file waits for Lore's sheet, and the release lint names the five.
+- Two steps that a later stage can follow without them keep their own flag beside `since`, as WHY§1171 asks: the
+  gatekeeper's trading and the traveller's being told. The units test now accepts a persona's own flag there, where
+  it named one persona's.
+- FACT: the pilot's overrides replace the shipped persona index whole, so a draft with a knowledge file must be listed
+  there as well, or the test world reads the file as naming no persona (KN1) and leaves it unread. The traveller is
+  added there; the shipped index is unchanged.
+- In the fixture states where the castle's lord has fallen, the gatekeeper's line on his lord's death now opens (the
+  unlock golden). The second batch's knowledge headers now name the sheets that read them.
+
+### 1178. A great foe's step has two lines: as faced, and as felled
+
+`2026-12-11` · METHOD · `#journey` `#bosses` · refs: O216, WHY§1176, Lore's e122 and its tracks §24
+
+- From Lore's e122.1: a great foe's step has two lines. As faced holds only what the opening of the first fight
+  shows, so it is true for a player who lost at once; as felled holds what the whole fight and the fall showed, and is
+  left empty where the fall showed nothing more. A hidden identity is only ever in the second.
+- Membership of the main road is bound to data the project already holds: a region's gate in the floors file, the
+  road to the ending, or a remembrance (O216's note). Doorway foes outside the floors file stay on the second chain.
+- For the page: one step per foe, a two-fight foe included, showing the name of the bar last seen in play for it and
+  never a name ahead of the fight; no link between two foes unless one entry holds both bars. The steps stay out of
+  the closed parts so that a step can change when its foe falls (S14.3.f).
+
+### 1179. The main road's foes: those of quests, progression and story
+
+`2026-12-11` · DECIDED · `#journey` `#bosses` · refs: O216, WHY§1176, §1178, Lore's e123
+
+- From Lore's e123.1: the owner settled which foes are on the main road: "The ones that are part of quests and
+  progression and story." Lore reads it as three grounds, any one enough: a fall that opens a way onward or that the
+  ending needs; a character's road that runs through the fight; a remembrance left. That widens O216's (a), and its
+  note of the same day, from nineteen to about thirty-four in the base game.
+- The foes of caves, catacombs and gaols and the field foes that open nothing and belong to no one's road, and the
+  repeats, stay on the second chain with the engine's plain step. Named invaders stay on their persons' chains.
+- Nothing in the engine part changes: membership is a foe's entry in the content file, so the answer only adds rows
+  for Lore to write.
+
+### 1180. A road says what the character is ready to say, never that it was said
+
+`2026-12-11` · METHOD · `#tracks` `#prompt` · refs: S14.1.c, WHY§1174, Lore's e124 and its sheet P14
+
+- From Lore's e124.1: a road line is read from the moment its stage is current, before the talk the stage is about,
+  so it says what the character is ready to say, never that it has been said. "Ready to tell" also keeps the
+  character's own belief out of a line whose point is what he says.
+- Lore's sheet P14 read P11 to P13 as applied, with the engine's own three choices (two steps standing at an event,
+  one stage given the region its road leads to, one character's news from a later stage).
+- A redrafted road must still fit the content's cap of 30 words; one of the two came back at 36 and goes back to Lore.
+
+### 1181. The fourth batch of stage tracks: a step with no one to speak, and a world stage as a guard
+
+`2026-12-11` · DECIDED · `#tracks` `#journey` · refs: S14.1.c, WHY§1175, §1177, §1180
+
+- The academy's people (tracks.md §13 with §21) take their tracks at engine a2e25ac0: the exiled sorceress six steps
+  and the shut-out scholar one, with a knowledge file each and seven aliases at id 0, waiting for Lore's sheet. The
+  tortoise who keeps the church has no stages, so nothing of his changes.
+- The sorceress's glintstone is a step for the player only: while it lasts no one is there to speak, so that stage is
+  `mute` and stands as an event (P13's list), at the body's region. Her next stage sets talk back to allowed.
+- Her true body opens only with the general's fall (§19's F12). Its flag has no number yet, so the stage reads the
+  world stage beside it, which keeps it shut on any path where the flag could rise early; the line holds what she has
+  just said, since the stage opens at her asking.
+- At the end of her road she keeps her voice: she can still teach, and the line keeps the prompt from describing a
+  woman. Her tie to the academy's queen, shut until now, opens at the academy, level 2.
+- One character's roads are being redrafted (WHY§1180): the second landed as given, at the cap of 30 words; the first
+  came back at 36 and waits for a shorter one.
+
+### 1182. The main road is forty-three foes, and a foe's entry is not its bar
+
+`2026-12-11` · FACT · `#journey` `#bosses` · refs: O216, S14.3.f, WHY§1176, §1178, §1179, Lore's e125 and tracks.md §24
+
+- From Lore's e125.1: on the owner's three grounds (O216) the base game's main road is forty-three foes: nineteen by
+  a gate, the road's need or a remembrance, and twenty-four more whose fall opens a way onward or on whom a
+  character's road turns. O216's "about thirty-four" came to forty-three. Each row has the ground it is on the road
+  by, a title and its lines, second-read against a new research note; the foes left off are listed with reasons.
+- The research's fight pages are guides to the fights and give almost no opening moment, so many lines as faced say
+  only where the foe stood and what it was.
+- Three shapes S14.3.f must hold. One foe can be faced in either of two places and fall only in the second: one
+  entry, two fights, the first ending with no fall and counted as a try, its line as faced naming no place. Two foes
+  can share a name on their bars and still be two entries: an entry has its own key and lists its bars by id, with
+  the place as an optional field should the ids prove to be one. Several bars in one fight are one entry, opened by
+  the first seen.
+
+### 1183. The castle and the headland's tracks pass as built; the masked greeter's roads are read
+
+`2026-12-11` · DECIDED · `#tracks` · refs: S14.1.c, WHY§1177, §1180, Lore's e125 and its sheets P14 and P15
+
+- Lore's sheet P15 read the third batch of stage tracks (WHY§1177) field by field and passes it with no change: every
+  line verbatim, the roads, places and moods agreeing with the research, rules 5 and 6 held, the guards right. The
+  five persona and knowledge files take P15's name at engine 98d939fa.
+- The masked greeter's first road came back at 30 words and says what he is ready to tell (WHY§1180); with it P14 has
+  read both redrafted roads, and his persona takes P14's name. The release lint then waits only on the fourth batch.
+- P15 leaves three points to play, none a change now: the castellan first spoken to after the beast with no letter
+  given, the claimant at the court for a player who never met him, and what brings the blind traveller.
+
+### 1184. The fifth batch of stage tracks: a house that opens at its stage, and a guard that keeps a loyalty hidden
+
+`2026-12-11` · DECIDED · `#tracks` `#journey` · refs: S14.1.c, WHY§1180, §1181, tracks.md §14, §19 (F13, F14, F17)
+
+- The Manor's people (tracks.md §14, with §20's lines for the player and §21's for the recusant) take their tracks
+  at engine 92d60a05: the girl from the lake seven steps, the young knight five and the storm-hill knight four, each
+  with a knowledge file of Lore's lines and fifteen aliases at id 0, waiting for Lore's sheet. Two of the three were
+  not on the pilot's persona list and join it, as a draft with a knowledge file must.
+- The house opens to each as one of it at the stage that shows it (a tie, as fact), and the jars' village and its
+  people to the young knight at his; the storm-hill knight's place among the hunters of kin, shut until now, opens at
+  the Manor, from inside. The girl's shape and true name are the one `since` line, and open once.
+- Two guards beside flags: the raid on the jars' village stands only after the general's fall (F17), and the lord's
+  fall reads the knight's own Manor flag beside the world stage, so a player who fells the lord without joining the
+  house never sees a stage that names him one of it (rule 6).
+- The places Lore's research gives are kept: the hint follows the house's second request and the girl's last choice
+  is in her room in the Manor's depths (F13); the young knight reaches the jars only after the jars' child has spoken
+  of poachers (F14). The roads say what each is ready to say, the girl's asking for her death among them.
+
+### 1185. A boss with no voice sample speaks no line: the general is silent
+
+`2026-12-11` · DECIDED · `#bosses` `#voice` · refs: O217, O42, O62, O19, Lore's e127 and tracks.md §25
+
+- From Lore's e127.1: the owner, asked whether the general speaks in his fight: "If it doesn't have a voice sample
+  then it can't speak. We are not going to make bosses speak that do not have any voice sample to work with." The
+  research gives the general no voice actor and no line of his own, roars only, so he has no combat lines.
+- The rule is wider than the general: a boss the game never voices says nothing of ours aloud. It narrows O62's note
+  of 2026-11-09 (a silent boss of a speaking people given a generated voice) and O42 for bosses; it says nothing of
+  speakers that are not bosses, which keep O62's generated voices.
+- Whether a boss is voiced is a fact about the game (the research now, the install with the voice work), not about
+  Lore's lines: a boss's combat pools are prepared only where it is.
+
+### 1186. A conscious boss may have lines as memory and story, written and never voiced
+
+`2026-12-11` · DECIDED · `#bosses` `#voice` `#journey` · refs: O217, O216, O43, Lore's e128
+
+- From Lore's e128.1: minutes later the owner added: "but if it's otherwise a conscious entity, that would be capable
+  to speak, it can still be allowed to have lines as memory/story."
+- Read (LIKELY, told to the owner so a correction can come): written lines only, never voiced and never shown in the
+  fight. The shapes already exist: a great foe's step lines on the journey page (O216), the profile's story (O43), and
+  what others and the Tarnished remember of it (the memory job). No new kind of line is needed, so Lore drafts none
+  for the silent foes until a need shows.
+- Lore keeps the general's row in tracks.md §25 marked "story only, never voiced"; beasts, dragons, giants and
+  constructs stay without lines.
+
+### 1187. A read round has four threads of EldenNet's, and a leaving must still all four
+
+`2026-12-11` · FACT · `#lodestar` `#threads` · refs: Lodestar's message 161 (draft g), K89; WHY§1162, WHY§1163
+
+- A read round runs four threads of EldenNet's: T1, T2, T10 (a module snapshot every 60 s) and T11 (the log's
+  handle). A leaving that stops T1 and T2 alone leaves a snapshot to come and an open handle.
+- Round 31 stills the other two under `EN_PROBE` (K89 a to c): once `Shell::round_left` is set, T10 only sleeps (a
+  snapshot begun finishes), and T11 flushes, closes its handle and only sleeps; a later line is dropped and counted.
+
+### 1188. The tape's thread calls operator new about 116 times a look
+
+`2026-12-11` · FACT · `#lodestar` `#tape` · refs: Lodestar's message 161 (draft h); WHY§1163
+
+- In the fake game, once warm (300 looks), the tape's thread called operator new about 116 times a look, in all but
+  one of 5,490 warm looks (636,403 calls), all of it on the DLL's own heap. The tape is far from allocating nothing.
+- Counted per look with no threshold, as ruling 3 asked; a fix waits for the game's own numbers from round 31.
+
+### 1189. Reusing an answer cut the tape's questions to Windows to 7 in 100 copies, with no failure after
+
+`2026-12-11` · FACT · `#lodestar` `#tape` `#reader` · refs: Lodestar's message 161, K107; WHY§1163
+
+- In the fake game, of 809,693 copies asked for, 56,205 put a question to Windows (7 in 100); 137,737 used an answer
+  of the same step and 636,768 one of an earlier step (within a second, for the tape's own copies alone), and none
+  failed after.
+- The engine's reader is untouched (WHY§1163). Round 31's README tells the tester plainly that a read on a reused
+  answer could end the game in the rare case memory changes hands within that second.
+
+### 1190. The round leaves once the game's window has stood and is gone on two looks
+
+`2026-12-11` · METHOD · `#lodestar` `#leaving` · refs: Lodestar's message 161 (draft i), K89; WHY§1162, WHY§1187
+
+- The round leaves when the game's window has stood and is gone on two looks a tenth of a second apart. It writes
+  its last files, sets `Shell::round_left`, and says so by `kGatherLeft` in the block, which needs no heap, file or
+  lock; the launcher's log has the time ("round left", or "round stirred" if a heap call is counted after).
+- In the fake game: under 300 ms from the window seen gone to the last line, "round left" and no "round stirred".
+  Plan 13 only.
+
+### 1191. The Debug build's menus and camera cases fail now and then on timing checks
+
+`2026-12-11` · FACT · `#lodestar` `#tests` · refs: Lodestar's message 161 (draft j), K107
+
+- The Debug build's read cases for plans 6 and 7 (menus, camera) failed in one run of the suite (two of fifteen), on
+  timing checks: the menus' count of loading screens in span 0, the camera's falls in one span. Run alone after,
+  camera passed, and menus failed once more on another timing check and then passed four times running. Their
+  plans' paths are unchanged by round 31 but its rule (a).
+- Held as a known flake, not a hold on the round, until one fails twice running or fails in Release (K107).
+
+### 1192. The academy's people pass with four changes to the sorceress; her changed form is mute
+
+`2026-12-11` · DECIDED · `#lore` `#stages` `#journey` · refs: Lore's sheet P16 and e129, K108; WHY§1181, WHY§1185, O217
+
+- Lore's P16 reads S14.1.c's fourth batch (the exiled sorceress and the shut-out scholar). Lore's own lines are
+  verbatim; modes, levels, rule 6 and the tie pass, and the scholar passes as built. "Cast out by the academy" is
+  confirmed by her page, so her base road keeps it.
+- Four changes to her, applied on feat/engine at 0cbd85dd. The academy road's hunter "came" to stop her (no one sends
+  him). The stage of her true body is spoken in two places, her sending's cellar and her chained body's, so its road
+  names the grassland cellar and its place both; its `at` stays the grassland's, inherited, since a stage has one
+  `at` and the stage opens there. What she is, read at every stage, loses the first stage's cellar.
+- Her changed form is mute: the research gives it no word (it trades, which the game does itself), and the fields
+  read at every stage would describe the woman she no longer is. Not by O217, which reaches bosses alone. Since no
+  meeting reaches a mute stage, its step stands when she is seen (`journey_on = "seen"`); its road and level 3 line
+  stay for the page.
+- Owed to play: whether the first master can be told of after the body or the stone (else that step never stands);
+  whether the grassland teacher stays between her asking and the stone; whether the changed form has any word. On
+  the hunter's path her track stops at the new body while his chain records her death.
+
+### 1193. The exiled sorceress's chained body is not her persona before her request, and finding it is no meeting
+
+`2026-12-11` · FACT · `#lore` `#stages` `#binding` · refs: Lore's e129.1 and sheet P16, K108; roadmap S14.2.c
+
+- From Lore's e129.1: her chained body can be found and spoken to before her request (her page lists a prisoner's
+  line for that time). Before `true_body` that body is not her persona and not a meeting; the binding of her rows
+  must hold this, since a stage's `chat` cannot tell one body from the other.
+- From the engine: the persona index binds an NpcParam row (or an entity id) to a persona outright, with no stage.
+  So her chained body's row needs a stage from which it binds (from `true_body`), resolving to no persona before it;
+  then no meeting is recorded either, and her chain starts at the teacher. A Later line on S14.2.c holds it.
+
+### 1194. The Manor's three pass, with the girl's rooms and her hint's comment changed
+
+`2026-12-11` · DECIDED · `#lore` `#stages` · refs: Lore's sheet P17 (docs/lore 107052b); K109; WHY§1184
+
+- Lore's P17 reads S14.1.c's fifth batch: the girl from the lake, the young knight of a proud house and the veteran
+  teacher of battle. Lore's own lines are verbatim, the lexicons, modes, rules 5 and 6 and the ties pass, and a first
+  meeting at a later stage (the girl's at home in the house, the teacher's there) stands.
+- Three changes to the girl, applied on feat/engine at a8baeaa3. She shows her true shape in another room of the house and
+  stays in it; the stage of the altar spans a room of the house, where she asks, and one in its depths, where the
+  choice is made. The comment on her hint says "after one of the house's requests", since her page disagrees with
+  itself on whether the hint or the shape comes first. Twelve values of the fields read at every stage are WHY§1195's.
+- Answers: her invitation is given at the lake, and she leaves its country after; the knight's one alias for being
+  settled in the jars' village serves both ways out of the house; the teacher moves into the house only when the
+  Tarnished pledges to it.
+- Owed to play: the order of the hint and the shape (if the shape comes first, the hint's stage is never current and
+  the two swap places in the file); whether the knight can be first met by his servant's body; whether the teacher
+  still stands at his shack for one who fells the house's lord without joining.
+
+### 1195. The fields read at every stage are cut to what holds at every stage: seventy-one values in eighteen personas
+
+`2026-12-11` · DECIDED · `#lore` `#stages` `#prompts` · refs: Lore's sheets P17 (docs/lore 107052b) and P18 (a42dd4b), e132; WHY§982, O193
+
+- Blocks 2 and 3 of every prompt read `what_they_are`, `role`, `appearance`, `personality`, `claims`, `seeks`, `ties`,
+  `allegiance` and `honesty` at every stage. Each was written for the first meeting, when the persona had one stage;
+  once the tracks landed, most said a first stage's place, errand or state as if it held throughout: the grieving
+  noblewoman still in her shack while she tunes spirits at the Hold, the heir still on his ruin in the new court, the
+  wolf-headed warrior still wanting help with a hunt that is over. Sheets P11 to P16 read what each batch added, not
+  these older fields against the new stages; Lore names the miss as its own.
+- P18 gives fifty-nine values in fifteen personas, twenty-five of them Lore's own, and P17 twelve for the Manor's
+  three; all applied verbatim at a8baeaa3. Each value keeps only what the old one held that is true at every stage, and
+  adds no fact; the first stage's `road` and `where`, read only while it lasts, already hold what was cut. Four
+  personas pass as they are, and the exiled sorceress with P16's value.
+- Ties that name a past state stay, since they stay true as the past. The persona's `review` names the sheet that set
+  the values (P18 for the fifteen, P17 for the three, whose knowledge files pass too): the release lint has no wait
+  left.
+- Left to Lore: the girl's `honesty` still names the theft of the first stage, and P17 lists no value for it.
+
+### 1196. A track's sheet reads the fields read at every stage against each new stage; the summary is not one of them
+
+`2026-12-11` · METHOD · `#lore` `#stages` `#review` · refs: Lore's e132.1 and sheet P18; K110; WHY§1195
+
+- From Lore's e132.1: when a track lands, the sheet on its batch reads the fields read at every stage again against
+  every new stage, and any of the first stage's matter moves to that stage's `road`. The drafts for tracks.md §15 to
+  §18 are read so from the start.
+- From the engine: `public.summary` is not one of these fields. Block 2 reads it only where `what_they_are` is empty,
+  and every persona has one; the summary shows on the Characters page as the line of the first meeting. `subjects`
+  reach the autonomy task, which offers one at whatever stage the NPC is at; `stirs` are only linted for now (K110).
+- So P18's addendum (docs/lore e42e846) read both lists of the twenty-three on the same rule, and ten changed, in the
+  same commit (engine a8baeaa3): a subject that is over or a place left behind goes, one that is only a memory of an
+  earlier place stays. The one that mattered most was the gatekeeper's safer way into the castle, which he would
+  otherwise volunteer again after the trap is sprung.
+- Two more sets are shown at every stage, directly and never prompted: the deflections (the fallback reply) and the
+  seed's greetings and beckonings. Several still hold a first stage's place (the gatekeeper's gate, the heir's
+  ruin, the mists of the wolf-headed warrior's wood); they go to Lore to read on the same rule (K112).
+
+### 1197. The great foes on the journey page are read from the fights, not from the moments
+
+`2026-12-11` · DECIDED · `#journey` `#graph` `#foes` · refs: O216, O212, O213, SP7, S14.3.f, WHY§1179, WHY§1182; engine 9b53ac93
+
+- The store reads a journey's every fight start and end apart from its moments (events' `fights_of`, the newest
+  4,096, perceived or not). The fall left `moments_of`, and the graph's Felled moment is gone.
+- en-overlay's `foes_of` pairs them. A start the Tarnished perceived, with a bar, opens a fight with the foe its bars
+  name; the next end closes it: a won end they perceived is the fall (SP7), any other end a try. An end with no start
+  read stands alone only as a fall seen. A fight with a foe already felled counts nothing more.
+- A foe with an entry in `knowledge/foes.toml` is a great foe, found by the entry's own bars or its boss alias's ids,
+  and by region where two entries share an id (`Knowledge::foe_of`); a persona's foe takes its stage's Journey title
+  and line as faced. Any other foe is keyed by its first bar's name id, and the same bar fought again after its fall is
+  a foe of its own.
+- On the graph a great foe's step stands at its first facing, on the chain "Great foes", of the kind "Great foes still
+  standing" until its fall and "Foes felled" after it, with the picture taken at the fall. Any other foe stands at its
+  fall on "Other foes felled", in plain words until the game's names are read (S14.3.a). The tip counts the tries
+  ("Faced twice before it fell", "Felled at the first try"); the step's card holds Lore's lines.
+- The link between chains runs from a fight beside someone to the foe fought in it, by the foe's bar: the one faced
+  latest by then. Only the topic's own body carries links, since it holds every foe.
+- The foes count in GraceUI's 4,096 nodes with the people; the oldest moments give way first. A capture is still asked
+  at a fall seen, the whole frame, now through `fight_of`.
+
+### 1198. The forty-three foes' file waits for Lore's sheet, with no verified id yet
+
+`2026-12-11` · METHOD · `#lore` `#foes` `#review` · refs: O216, PL12, KN10, W6, W7, O213; tracks.md §24; K113; engine 9b53ac93
+
+- `knowledge/foes.toml` was written from tracks.md §24 as Lore drafted it: forty-three entries, twelve through a boss
+  alias of the catalogue, two told apart by region, one through a persona's stage. Its provenance is file-wide (drafted
+  assisted, review pending), so KN10 holds the release lint at one error until Lore's sheet reads it.
+- A fall line given as "(none)" is left out, not written empty: the file's lint refuses an empty line.
+- Three entries carry a lexicon of their own for capitalised place words beyond the public one (W6). The stale-word
+  check (W7) does not read a foe's lines: they are a dated record of what happened (O213).
+- No entry has a verified bar id yet, so every entry is inert until research gives them. The pilot fixture's catalogue
+  gained three boss aliases so that the fixture world builds; one moved off an id another flag held.
+
+### 1199. The thirty-first tape was refused for two words its writer spared in the wrong order
+
+`2026-12-11` · FACT · `#lodestar` `#tape` `#checker` · refs: Lodestar's 162; K115; K82
+
+- From Lodestar: tape.py refused the thirty-first tape for two spared words in one target, in the look in which the
+  target moved. Both point into the page the target held before the move. The writer runs the rule before it moves the
+  target's hold; the checker reads the records in order and is right to refuse. The writer's fault, not the rule's, and
+  no text: Lodestar read the two by place and class only, never a value.
+- Ruled (K115): a copy of the tape with the two words set to zero is checked by tape.py, unchanged, and only the copy
+  is read if it passes; the original is not kept past that. The writer drops a moved target's old hold before the rule
+  runs, with a unit test of a target that moves and holds a pointer into its former page.
+
+### 1200. The game still ends with an error after every thread of ours sleeps; what of ours runs then is the CRT's
+
+`2026-12-11` · FACT · `#lodestar` `#leaving` `#exit` · refs: Lodestar's 162; K88; K115; R14
+
+- From Lodestar: in the thirty-first round the round left (all four threads asleep, the log closed), and the game
+  ended 18 s later with 0xC0000005 on a game thread, in ntdll, after its window. The round before ended with
+  0xC0000374. The error at the game's end needs no thread of ours awake and no file of ours open.
+- From the engine: DllMain's detach branch is already empty (R14), so what of ours still runs then is the CRT's: the
+  destructors of eldennet.dll's statics, and the exiting thread's thread-locals. Next, in code: an audit for exit-time
+  destructors, each made a process-lifetime object; then a round with the tape off; then, if it stays, a baseline with
+  GraceUI alone.
+- *Later (2026-12-11):* the audit found no static of ours with a destructor to run, by the build's own rule
+  (WHY§1210); and the game alone, started by our launcher offline, ends with the same code after its window
+  (WHY§1211). The fault at quitting is the game's own; round 32 is the next tape, not a round with the tape off.
+
+### 1201. In the game, one question a region a step leaves 2 in 100 copies asking Windows
+
+`2026-12-11` · FACT · `#lodestar` `#asking` · refs: Lodestar's 162
+
+- From Lodestar's thirty-first report: of 4,549,217 copies asked for, 85,580 put a question to Windows (2 in 100);
+  4,334,720 used an answer of the same step and 130,078 one of an earlier step; none failed after. One question a
+  region a step alone would have left about 5 in 100 asking; keeping an answer a second brought it to 2.
+
+### 1202. The chat box's proposal is filed as one decision with seven parts, its settings given a home of their own
+
+`2026-12-11` · METHOD · `#chat` `#ui` `#graceui` `#decisions` · refs: O218, O113, O97; proposal 0012; Grace's GR35 to GR39, GR36b, GR37b; K114, K118
+
+- The Grace session wrote the proposal at the owner's request and the owner decided it the same day, then widened it
+  in six messages and one answer. Its third version (GR37, with GR38's wording) is filed as proposal 0012, replacing
+  GR35 and GR36, with one decision, O218, whose parts (a) to (g) are the proposal's §8, as GraceUI's G15 (a) and the
+  like are cited; O113 keeps its words and gains a dated note for the part that (a) amends.
+- PAGES had no Interface page: the box's five settings and its place are given Settings › Interface (Chat box) as their
+  one home, the gear's sheet being shortcuts, as the proposal asks. The keys are `chat.*`.
+- Part (g)'s dots can show only while O97's addressee decision runs: with one profiled NPC who may answer there is no
+  call, and the call is bounded by the `decisions` slot's first-token time (1.5 s cloud, 3 s local), so on cloud at
+  most the fourth dot is held, for at most 0.45 s. The decision has no `none`, so "You" alone is rare. The box is told
+  "picking" and "picked" (NPC §5.1). Until the decision is built (S13.2.h) the partner is picked at once (K118).
+- The separator between the two names is "›" (U+203A), the typographic form of ">", and the dots are full stops, as
+  the owner wrote them: the Grace session named both (GR39) after its text reached here through a relay that turns
+  < > & into entities, which hid the character. A peer's text with < > & in it is checked by code point.
+- The mock-ups' source (mock.html, render.js and anim.js, invented names, GraceUI's OFL faces) is kept beside the
+  proposal without the fonts or the pictures; rendered here with GraceUI's own font files, the nine pictures and the
+  animation's six frames draw as described, the dots counting up in one row.
+- The build is S14.1.p, after the pin of GraceUI 0.2.139 (S14.3.g) for the pointer's start, the mouse dropped and
+  taken back within a hold, and the pointer's shape. The rest of the box needs nothing new of GraceUI.
+
+### 1203. Behind the talk object the game keeps a record of who speaks and which line, subtitles or not
+
+`2026-12-11` · FACT · `#lodestar` `#talk` · refs: Lodestar's 164; K117; WHY§1156
+
+- From Lodestar's thirty-first round, by place and behaviour only: behind the talk object's pointer at +0x40 (our
+  name for the static, talk_world), a record holds all ones outside a talk; during each of four talks of four, +0x4C0
+  and +0x4C4 hold the handle and area of the NPC who speaks, the same two numbers as that NPC's own object holds at +8
+  and +0xC, and +0x4D0 a number that goes up by one at each new line. +0x4C8 and +0x4CC hold the last speaker when the
+  talk ends, and +0x4E0 a fraction falling from one to nothing in the second after. The same with subtitles off; set
+  within 0.16 s of the prompt going.
+- A lead, one round: confirmed only by a second round, with the tape off (K117). What it would give: a game talk in
+  progress and its speaker by handle, with no subtitle and no text read. *LIKELY, not verified:* the line's number is
+  the key of the game's talk text table; K117 names a check by ids alone, for after the leads are confirmed.
+
+### 1204. The speaking NPC's own data names whom it speaks to and marks each line's edge
+
+`2026-12-11` · FACT · `#lodestar` `#talk` · refs: Lodestar's 164; K117
+
+- In the speaking NPC's part 10 (by the holder's order), +0x28 holds the player character's own handle during each
+  talk and all ones outside (four of four); +0x18 is three bytes, each one during a talk and zero outside, the first
+  dipping to zero for some 60 ms at each new line, when the talk record's number steps. Part 16 +0x90 changes with
+  the talk too, but follows what the body does, not speech. A lead, one round.
+
+### 1205. A table of the characters around the player, by handle, holds a summoned spirit while it exists
+
+`2026-12-11` · FACT · `#lodestar` `#characters` · refs: Lodestar's 164; K117
+
+- The static handle_a (our name) is a table of characters, 0x90 a record, a handle at +0xA8 of the first with an
+  area number beside it: the player's own handle first, then the place's characters. The second spirit's handle stood
+  in one record from 0.4 s before the reader's list had it until it emptied; the counts beside the list stepped with
+  it for a third round running. A lead: the spirits' second way, owed since round 29.
+
+### 1206. With one question a region a step, the tape reads twenty times a second in the game
+
+`2026-12-11` · FACT · `#lodestar` `#tape` · refs: Lodestar's 164; WHY§1162, §1201
+
+- Twenty looks a second in the thirty-first round (eight in the thirtieth), with no stutter the owner saw. Of 156 s
+  spent in looks, the text rule took 68 s and the copies 63 s: asking Windows is no longer the larger half of a look.
+
+### 1207. A root that reads an address first makes every later root on that address its alias
+
+`2026-12-11` · METHOD · `#lodestar` `#tape` · refs: Lodestar's 164
+
+- While the prompt showed, an older root read the character's address first, so the hand slot's own 8 KiB root was
+  its alias and was read only during the talks. A wider root must come first, or the narrower one be dropped; the next
+  tape drops the older root.
+
+### 1208. Lore's sheet P19 rewords eighteen lines shown directly, and the review names keep the earlier ones
+
+`2026-12-11` · METHOD · `#lore` `#personas` `#review` · refs: Lore's e136, P19 (docs/lore 812f9df); K113, K116; O86
+
+- P19 read every line the player sees directly in the twenty-three personas with a track and reworded eighteen of
+  them in twelve personas, so that a greeting or a brush-off, shown at any stage and in any place, names no place, task
+  or time it may not fit. One persona's honesty loses its first half. Applied word for word (engine 387a6e5a).
+- Each of the twenty-three takes P19's name as its review; the name it had before stands in a comment above it, as
+  the earlier sheets' names did, so no sheet that read a file drops out of its record.
+
+### 1209. Five great foes' names also stand on fights that are not theirs, so a region goes wherever a name is not unique
+
+`2026-12-11` · FACT · `#lore` `#journey` `#bosses` · refs: Lore's e138, P20 (docs/lore a3444fa); K121; WHY§1182, §1197
+
+- From Lore's sheet P20: the names of five great foes also stand on other fights in the base game (the mariner, the
+  assassin of the knives, the sentinel, the hooded one of the windmills, the one in the pumpkin helm). An entry of
+  foes.toml therefore takes its region wherever its name is not unique in the game, not only where two entries share
+  it: without it, the other fight would take the entry's title and lines.
+- Applied with five regions by our keys (engine 387a6e5a), and the file's review names P20. The capital's outskirts
+  read as leyndell's until the map from areas to keys is verified (NPC §9.5). Owed to research: every bar id.
+
+### 1210. No static of eldennet.dll can run a destructor at exit, by the build's own rule
+
+`2026-12-11` · FACT · `#exit` `#engine` · refs: WHY§1162, §1200, §1211; K115, K117; ARCH §3.1, §1.7
+
+- The audit K115 ordered: every module the DLL links is already compiled with `-Werror=exit-time-destructors` and
+  `-Werror=global-constructors` (the build's en_dll_module, ARCH §3.1 and §1.7), Dear ImGui's core included; SQLite is
+  C. Its four thread-locals are two flags, a thread id and a pointer. So nothing of ours has a destructor to run at
+  DLL_PROCESS_DETACH; what still runs then is the static C runtime's own teardown (the C++ library's statics, such as
+  the locale facets that six files' streams bring in).
+- Two checks here: Wine's heap channel over five of the clang-cl unit programs (after the fix every case passes, 862
+  of 862, with no heap line), and the suite under AddressSanitizer with UndefinedBehaviorSanitizer (56 of 56 tests,
+  with no report; the browser check left out). The first found a read of freed memory in the overlay, fixed
+  (WHY§1212); nothing in it touches the exit.
+- The audit was ordered because round 31 ended with 0xC0000005 on a game thread, in ntdll, after the window. WHY§1211
+  answers that from the other side: the game alone ends the same way.
+
+### 1211. The game alone, started by our launcher offline, ends with the same fault after its window
+
+`2026-12-11` · FACT · `#exit` `#lodestar` `#launcher` · refs: Lodestar's 167; K123; WHY§1200, §1210; O71, O115
+
+- The owner ran the game with the launcher in its vanilla-offline mode: nothing of ours injected, no crash filter, a
+  save loaded, a few steps, out by the game's own menu. The launcher recorded 0xC0000005 after the window, as round 31
+  did with all of EldenNet at rest. The error at quitting is the game's own when it is started this way. One run; the
+  0xC0000374 of rounds 29 and 30 is not settled by it.
+- Ruled (K123): round 32 is the next tape, with part 10 and the talk record's watch, not a round with the tape off;
+  the audit gates nothing; no baseline with GraceUI alone. Nothing changes for players: an end after the window is
+  already kept quietly and never explained (O115). Round reports count such ends apart from crashes, as the game's
+  own end when nothing of ours recorded the fault.
+
+### 1212. Wine's heap channel found the bug report reading a body freed before its loop
+
+`2026-12-11` · FACT · `#engine` `#overlay` `#memory` · refs: WHY§1210; PAGES §4.6.8; ARCH §12.1
+
+- The bug report's state part looped over `errors_body(f)["checks"]`. `operator[]` returns a reference into the
+  temporary body, and C++20's range-for keeps alive only what its range binds, so the loop read the body after it was
+  freed. The report's state part lost its Problems line; in game the page could have read garbage, or crashed, while
+  it was built. The body is now held by name (engine 5418be0c); one test looped the same way and is fixed too.
+- How it showed: the unit programs passed under Wine as usual, but five overlay cases failed under Wine's heap
+  channel (`warn+heap`), which fills heap blocks with a pattern: an unknown JSON type, which nlohmann names "number".
+  Valgrind on the Linux build named the line; after the fix it finds no error over the overlay suite.
+- METHOD: the normal runs could not see it, because freed memory read as empty JSON there. The Wine heap run and the
+  sanitizer build stay in the full check from now on (ARCH §12.1's test stage). A search for the same pattern found no
+  other: a range over a data member of a temporary is kept alive; over what a function returns from one, it is not.
+
+### 1213. The game's error code after its window has closed is its own on the owner's PC, and no line of work
+
+`2026-12-11` · DECIDED · `#exit` `#lodestar` · refs: Lodestar's 168; WHY§1200, §1211; O115
+
+- The owner, 2026-12-11, to the Lodestar session: "We had that issue before, and Engine agent concluded it's the game
+  itself doing it on my PC, so ignore it."
+- So the error code after the game's window has closed is the game's own on the owner's PC (the same code with
+  nothing of ours loaded, WHY§1211). It is no line of work, no further starts are asked for it, and a round's report
+  names it "the game's own end".
+
+### 1214. The voice is read at every stage, and a track drafted ahead of its build is read before it
+
+`2026-12-11` · METHOD · `#lore` `#personas` `#stages` · refs: Lore's e139 (its e139.1), P21 (docs/lore a6eb683); WHY§982, §1196
+
+- From Lore's log draft: the fields read at every stage include the voice (cadence, diction, deflection, openers,
+  tics, the forms of address). They are read against every new stage in the same sheet as the batch, with the rest.
+- Where a track is drafted ahead of its build, the persona's fields are read against the drafted stages first, so
+  the batch carries the values: P21 read the next ten ahead of their batches, and its part 1 changed four voice
+  values of three personas that already had a track (engine 40dafdfc).
+
+### 1215. A field read at every stage is read against the first stage too, by the road's own order
+
+`2026-12-11` · METHOD · `#lore` `#personas` `#stages` · refs: Lore's e141 and e142 (its e141.1), P22 (docs/lore 0fc4be8); WHY§982, §1111, §1213
+
+- From Lore's log draft: a field read at every stage is read against the first stage too, by the order of the road.
+  A trade, a teaching, a request or a thing owned to that opens at a later step belongs to that step's stage, never
+  to the profile. A subject is raised unasked at any stage, so a seller's or a teacher's subject is an offer.
+- Found by reading thirty-four first stages against the research: four failed (the Hold's leader, the royal house's
+  smith, and a subject each for the lake's cook and the old sage). Applied for three with the sixth batch (engine
+  40dafdfc); the smith's goes with his own batch.
+- And a finding drawn from our research notes is checked on the wiki's own page, not on the notes again: two more
+  findings (the seamster's looks, the jars' child's first asking) rested on lines of the notes that the pages did not
+  bear out, and were withdrawn before the build (e142).
+
+### 1216. A first road cut to the first meeting needs a road on the stage after it, since later stages inherit it
+
+`2026-12-11` · METHOD · `#personas` `#stages` `#engine` · refs: tracks.md §15, §20 (docs/lore 0001c1d); P21, P22; K124; NPC §3.2
+
+- A stage with no `road` inherits the last one before it (NPC §3.2). So when a sheet narrows the first stage's road to
+  what the first meeting shows, every later stage without a road of its own says the same. P22 made the Hold's leader
+  call the Tarnished "a visitor" at the first meeting; his two later stages that had no road would have kept saying
+  it. They now carry roads of ours, made from their own lines for the player, for Lore's sheet on the batch.
+- The sixth batch (S14.1.c, tracks.md §15, engine 40dafdfc): the lake's cook (four stages, his dying with talk refused
+  and its step standing when he is seen), the old sage of the rot (six, owning his part by degrees: the girl as a
+  daughter, his pride in her, then what he wants done) and the girl of the rot (nine, the places she reaches tied by
+  stage). Three knowledge files and sixteen aliases at id 0, with P21's values and P22's, all waiting for Lore's
+  sheet. The sage dead on the road where the Tarnished fought the girl has no stage: no line, and no line for the
+  player.
+
+### 1217. A holder that names its pointer's start follows the mouse's motion from its grant, since the game recentres its cursor
+
+`2026-12-11` · FACT and METHOD · `#graceui` `#input` `#chat` · refs: GraceUI:D374, GraceUI:D236, O218, S14.3.g; Grace's GR40
+
+- From Grace's log draft (FACT): this game recentres its cursor, and Windows reports each recentring to the window as
+  a mouse move to the screen's centre. Until the player's first motion, those moves would carry a fresh pointer to
+  the centre and undo the start a holder named.
+- So (METHOD): a holder that names its pointer's start ignores the window's positions once the game has given any
+  relative motion in the session, and follows the mouse's motion from its grant. A game that gives none keeps
+  D236's behaviour, where the window's positions move the pointer.
+- EldenNet pinned that GraceUI (0.2.139, ABI 1.19) in engine 7fe51f8a; the chat box takes it when it is built (S13.2.h),
+  its start at the input row's right end.
+
+### 1218. The seventh batch: the Hold's smith, the finger reader and the jars' child take their tracks
+
+`2026-12-11` · FACT · `#personas` `#stages` `#lore` · refs: tracks.md §16, §20 and §21 (docs/lore 8592fc6); P21; WHY§1216
+
+- S14.1.c's seventh batch (engine 7462ec34): the Hold's smith (his charge, open for good once a great foe has fallen; his
+  promise to the Tarnished, which holds until his memory goes; the tree alight; the capital in ash, where he says only
+  what he himself notices), the finger reader (two Great Runes held, read by `runes >= 2`; the tree's thorns refusing
+  the Tarnished; the tree alight; and the capital in ash, with talk closed and no line of hers, since the game speaks
+  her last word itself) and the jars' child (six stages, asleep among them, with talk closed and no line or step).
+  Three knowledge files and eight aliases at id 0, with P21's values for the three, waiting for Lore's sheet.
+- Two of Lore's lines changed for the engine, to be read on the sheet: the smith's promise says "as long as" for
+  "for as long as", since with the tree alight his open self lines came to 81 words and KN7's cap is 80; and the jars'
+  child's lines for the player say "they", as its persona does, where §20 has "he".
+- The sixth batch's three knowledge files had a doubled comment mark on their first line (the script that wrote them
+  added it twice); mended in the same commit.
+
+### 1219. A segment above its stage's level opens at that stage when its chain asks the stage, which the floor counts as its event
+
+`2026-12-11` · DECIDED · `#knowledge` `#spoilers` `#stages` · refs: Lore's e141 and e144; KN12, `knowledge/floors.toml`; MEM §7.4; O207, O209
+
+- Lore asked how a segment of level 3 at a stage of level 2 can have a floor that is met at its own stage, or it is
+  missing just when it can be asked for: the finger reader's two at `refused` (her horror at the burning, and the way
+  it could be done, each said only if the Tarnished raises it) and the guide's at the door, in batch 18.
+- The reading, nothing to build: KN12's floor for level 3 opens on its flags or on its event seen, and a chain that
+  asks a stage (`during`, `since`) counts as an event, so `during('refused')` meets it. The lint passes on both
+  segments. In game the segment opens with its stage and no sooner: MEM §7.4 opens a `during` or `since` only for a
+  tracked NPC whose stage is verified, so while the stage's lead is at id 0 neither opens (O209).
+
+### 1220. Each character's page, read again in the order of its own talk before its batch, returned what the searches had not
+
+`2026-12-11` · FACT · `#lore` `#stages` `#research` · refs: Lore's e144 (its e144.1); tracks.md §15 to §18, their Later notes; Lore's wiki notes A and C, their Later notes
+
+- From Lore's log draft: the wiki's pages, read again character by character before each batch, returned what the
+  earlier searches had not. The old sage of the rot owns his part by degrees; the finger reader counsels on the
+  burning and has a last word after the ash; the witch sleeps between her warning and the blade, and tells her own
+  past as the doll; the guide tells who set her task, pleads against the flame of frenzy and claims her choice as her
+  own; the hunter speaks of the one he hunts. Each got a stage or a segment where the game opens it.
+- The method: before a batch is built, read each character's page for the order of its own talk, and hold the
+  drafted stages to that order.
+
+### 1221. The eighth batch: the royal house's smith and the hunter take their tracks
+
+`2026-12-11` · FACT · `#personas` `#stages` `#lore` · refs: tracks.md §17, §19, §20 and §21 (docs/lore 8592fc6); P21, P22; WHY§1218
+
+- S14.1.c's eighth batch (engine 6b132d2f): the royal house's smith (five stages: sent by the half-wolf, his lady's service,
+  the half-wolf gaoled, freed, and dead; to a stranger he names no master, by P22) and the hunter (four: the lake's
+  dragon dead, the invader in the gully, the academy's gate with a segment on the one he follows, and his death in the
+  church on the plateau). Two knowledge files and nine aliases at id 0, with P21's values as P22 corrects them.
+- One of Lore's lines changed for the engine: at the gaol the smith's segment is the stage's 30-word road, since the
+  47-word line beside his two open ones came to 90 words.
+- The smith's death at his anvil waits, as the other bodies found do, for Lodestar's research (tracks.md §20).
+
+### 1222. The voice in the hunter's body is a persona of its own, not a late stage of his file
+
+`2026-12-11` · DECIDED · `#personas` `#stages` `#prompt` · refs: tracks.md §17 and §19 (F8); WHY§975; Lore's K134 point A
+
+- WHY§975 left it open: a persona of its own if the game gives the voice a row of its own, else a late stage of the
+  hunter's file. Decided now for a file of its own, either way: the voice stands on the mountains whether or not the
+  hunter's road was walked (§19, F8), and in one file the hunter's profile would sit in the same prompt as the voice's
+  denial of him. Its fields are Lore's (asked in K134); its first stage carries the line §17 drafted for `taken`.
+
+### 1223. A closed stage needs a road of its own: the memory keeper and the lived journey read it
+
+`2026-12-11` · FACT · `#personas` `#stages` `#memory` · refs: Lore's e146 (P23, point 3b); NPC §3.2; prompts memory/02_keeper.j2, lived/02_input.j2
+
+- A stage with `chat = "refuse"` builds no talk, but the memory keeper and the lived journey render the current
+  stage's road, and a stage without one inherits the last earlier road (NPC §3.2), which can be untrue there (the
+  lake's cook dying took his trading road). So every closed stage gets a road of its own: five so far (engine
+  e61d733f), the lake's cook's in Lore's words and four of ours for Lore's next sheet.
+
+### 1224. A stage that only restricts stands on an unread lead, so a closed stage on a lead must show something of its own
+
+`2026-12-11` · FACT · `#personas` `#stages` `#flags` · refs: NPC §3.2; O209; `Catalogue::read`, `FlagState::flag`
+
+- A lead at id 0 is never read in game (O209), so its flag is Unknown, and NPC §3.2 makes a stage on an Unknown `when`
+  active if it only restricts (`chat`, `state`). A stage like the jars' child's sleep, if it set only `state` and
+  `chat`, would stand from the start and keep the child asleep for good. Each closed stage on a lead so far has a
+  place, a road or a line for the player of its own, which keeps it inactive until its flag is read. Checked by hand
+  for the seventh batch; a lint for it would need to tell a lead at id 0 from a verified restrictive alias.
+
+### 1225. A value changed for a reason is searched for in the persona's other fields before the sheet closes
+
+`2026-12-11` · METHOD · `#lore` `#review` · refs: Lore's e146 (its e146.1); P19, P21, P23
+
+- From Lore's log draft: a line shown directly and a voice value can fail for the same reason, and Lore's sheets read
+  them in separate passes, so one was changed and its twin passed (the old priest's opener changed by P21, two of his
+  greetings passed by P19). When a value is changed for a reason, the same reason is now searched for in every other
+  field of that persona before the sheet closes. Applied with P23 (engine e61d733f): two greetings and a deflection.
+
+### 1226. Self lines past 80 words are dropped in file order, so long tracks are reshaped before their build
+
+`2026-12-11` · FACT · `#knowledge` `#stages` `#lore` · refs: `Knowledge::self_lines`; KN7; Lore's K134 point B; WHY§1218
+
+- The selection keeps a persona's open self lines to 80 words in file order and drops the rest, so a track whose
+  `since` lines pile up loses its newest lines first, the ones its stage is about. KN7 catches it only at the states
+  its fixtures hold, and a lead at id 0 is in none of them, so a batch is counted by script along its longest path
+  before it is built.
+- Counted so for batch 18 as drafted: the witch's lines come to 106 to 278 words from her service on, and the
+  guide's to 97 to 185 from the plateau on. Sent back to Lore to reshape (K134); batch 18 waits for it.
+
+### 1227. A stage may set its own fallback greeting and call, kept by the stages after it
+
+`2026-12-11` · DECIDED · `#personas` `#stages` `#speech` · refs: Lore's P19 and P21 §3; NPC §3.2, §5.9; DESIGN §8.9
+
+- Lore named twelve stages where no greeting or call written once can serve (a dying NPC, a bereaved one, a raided
+  village), and left the weighing to the Engine session. The seed plays only when the live line fails, but then it
+  plays as written: a bright greeting beside a dead keeper.
+- Decided: a stage may carry `seed = { greet = [...], beckon = [...] }`, held as the persona's `[seed]` is (three
+  lines a key, 20 words each), and the fallback reads the persona's stage when the line was asked. Each key is kept
+  by the later stages until one sets it again, as `road` is, since grief does not lift at the next stage; the base
+  stage's seed is the persona's own, so it may set none. A stage's `seed` counts as showing something, so it is never
+  active on an Unknown `when`. Never rendered in a prompt.
+- Rejected: flattening the persona's lines until they suit every stage (Lore declined it in P21: they would suit none
+  well), and silence for a failed line at such a stage (the Tarnished would get nothing where a word belongs).
+- Lore writes the lines for the twelve stages; they land with the next sheet.
+
+### 1228. Lore's P24 sets greetings and calls for the stages of grief, and a call seed is silent until its stage has a cue
+
+`2026-12-11` · FACT · `#personas` `#stages` `#speech` `#lore` · refs: Lore's P24 (docs/lore c8b525b) and e151; WHY§1227; NPC §5.9
+
+- Applied in engine 76374891: the young noble of the Hold, the castellan, the warrior, the old sage of the rot, the
+  jars' child, the royal house's smith and the hunter take their own sets at their grief stages, with resets where the
+  mood moves on ("the profile's own again"); the guide's at her last stage waits for her track (batch 18), and the
+  capital's dying cook needs none, his talk being refused. One line of the child's own seed was reworded, being too
+  near a line the game records.
+- Lore asked whether a stage could clear a key, for two stages that want no call at all. It cannot: a key holds
+  three lines or is unset and kept. It need not either: a call seed is only the fallback for a live quest-business
+  line, which a stage asks only when it has its own cue (`beckon` with `beckon_src`), and no track but the pilot's has
+  one yet. The sheet's neutral lines are applied so the set is whole should a cue come; every call line on the sheet
+  is silent until then.
+- The resets rest on file order, which matches the order of play on all four tracks that use one.
+
+### 1229. Splitting the topic aliases once at load took a fifth to a quarter off the longest test runs
+
+`2026-12-11` · FACT · `#knowledge` `#performance` `#tests` · refs: engine b0c68c68; `topic_in`, `Knowledge::pick_turn`
+
+- `topic_in` split every alias's topic and each of its words by `topic_words` on every call, and `pick_turn` calls it
+  for every topic term against the newest line and again against each older one, every turn. A loaded alias now
+  holds its topic and words split once (`TopicAlias::topic_words`, `says_words`); an alias built by hand is still
+  split at each match, and a test checks that both answer every row alike.
+- Measured on the gcc build's test run, before (engine 7fe51f8a) and after, on two runs of the landing with the
+  batches (whose content grew a little; the second with P24 too): the tools' tests from 202 s to 145 s and 159 s, the
+  tools' probes from 121 s to 87 s and 101 s, the core's tests from 31 s to 27 s and 30 s. The tools' tests had been
+  the longest step of every check; they remain so, a quarter shorter or a little less.
+
+### 1230. A persona file holds sixteen stages at most, for the witch's track of thirteen
+
+`2026-12-11` · DECIDED · `#personas` `#stages` · refs: NPC §3.2; tracks.md §26; engine 7c30a620
+
+- NPC §3.2 held `[[stages]]` to 12, a cap from the first drafts with nothing in the engine behind it: a stage is
+  chosen by index, inherits by file order, and no store keeps a count of them. The witch's track as §26 has it
+  needs fourteen: her first meeting and thirteen of Lore's.
+- One of Lore's, the second talk as the doll, shows nothing of its own (no road, no line for the player, no cue),
+  so its segment is keyed on its flag alone and the stage goes. Thirteen are left. The two others that own no road
+  (the body found, her past told) each carry a quest step for the player, which a flag alone cannot stand.
+- So the cap is 16, with a test that sixteen load and a seventeenth is refused. Nothing else changes: however long
+  the track, one stage at a time reaches the prompt.
+
+### 1231. The witch's and the guide's tracks landed: her sleep wins over the star, and four steps stand at their change
+
+`2026-12-11` · FACT · `#personas` `#stages` `#knowledge` `#lore` · refs: tracks.md §18, §20, §26; Lore's P21, P24; WHY§1230; engine 7c30a620
+
+- As §26 has them, with P21's values for the fields read at every stage and P24's greeting for the guide's last
+  stage. Under the 80-word cap the longest open path is 79 words for the witch and 76 for the guide, as Lore
+  counted, and the lint agrees.
+- **Her sleep and the star.** Lore's order puts the sleep before the star's fall, so that `since('star_fallen')`,
+  which opens her stilled-stars tie, cannot hold at the sleep. But the active stage is the last whose `when` holds,
+  and the star's would win over the sleep while both hold, with the talk open. So the star's stage also asks that
+  she be awake, and sets her awake again for the stages after it, since a stage's state is kept by the later ones.
+- **Steps at their change.** The treasure handed over, the body found, the shadow destroyed and her sleep stand as
+  `event` steps: she is not met again until the doll, the body and the shadow are not her, and no talk reaches
+  her sleep.
+- **Ours.** The road of her service (as the state, not the service's line again), the guide's roads for the
+  bargain, the forge and the forsaking, every `where` and `mood`, and the guide's last stage, `burnt`, for §20's
+  line on the fire, set last in the file after the forsaking it can never meet. The forsaking's region is the
+  capital's, where the flame is; no record says where she goes.
+- **A late talk keeps its line, not its step.** A talk stage that owns no road sits before the stages it may come
+  after (her past before the shadow's fall), as file order then gives it the right road. If the talk comes after,
+  the later stage stays active: the segment still opens on its flag, but the talk's quest step never stands. Owed:
+  a step that can stand on its own flag.
+- *Later (2026-12-11, Lore's P26 §3; WHY§1246):* the case does not arise for the witch: both of her talks as the doll
+  come before the shadow's fall, and after it she has left the doll. The owed step stays owed for any other track.
+
+### 1232. Under the 80-word cap a stage's road holds the state, and its self lines what was told
+
+`2026-12-11` · METHOD · `#lore` `#tracks` `#knowledge` · refs: Lore's e149.1; K134; tracks.md §26; WHY§1226
+
+- Lore's method for the long tracks: under the cap on open self lines, a long road is written as state in the
+  stage's road and as told matter in self lines, each self line ended where a later one restates it. A stage set by
+  an optional talk owns no road, because the talk may come after the state has moved on.
+
+### 1233. The witch's house opens with her service, and the stilled stars with the general's fate
+
+`2026-12-11` · FACT · `#lore` `#personas` · refs: Lore's e149.2; tracks.md §26; the primer's wiki notes (A, the royal house's smith, Later); engine 7c30a620
+
+- The royal house is named as hers by her counsellor while the Tarnished serves her, and the cause of the stilled
+  stars is not told until the general's fate. So her mother's tie opens at `in_service`, and the stilled stars' at
+  `star_fallen`.
+
+### 1234. The voice in the hunter's body has a file of its own, of one stage
+
+`2026-12-11` · FACT · `#personas` `#lore` · refs: tracks.md §17, §20, §26; WHY§975, §1222; engine 3b7b79ef
+
+- Its fields are §26's table, verbatim; its road, `where` and `mood` are ours. Its one stage, `taken`, is the
+  base stage, `when` true: the body stands only while the flame is untaken, which is the body's presence in the
+  game, not a flag, so the lead Lore named for it is not catalogued.
+- It shares the hunter's talk code, as metadata only (ER04 §1); each mind is bound by its own rows (WHY§975).
+- Its ties to the flame and to the Fingers who give it are from inside, opened at its stage (level 3) under each
+  entry's own criteria; the first sufferer is not tied. No race tag: §26 gives none.
+
+### 1235. Lore's P25 passed the seventh and eighth batches with four changes, two of them lines the cap dropped in play
+
+`2026-12-11` · FACT · `#lore` `#knowledge` `#stages` · refs: Lore's P25 (docs/lore 8f9e90e) and e154; tracks.md §27; WHY§1236 to §1238; engine e3203d01
+
+- Applied: two self lines that were word for word their stage's road end (the finger reader's at the refusal, the
+  old sage of the rot's back at his trade), so the line each pushed past 80 words comes back (106 words to 76, 84 to
+  57); the Hold's smith takes a greeting for the stages between his first day and his forgetting, and the profile's
+  own again at the last; the royal house's smith's five later stages and the hunter's at the dragon's death take the
+  `where` they had leaned on; and the five personas and their five files take the sheet's review name.
+- Both misses were out of the lint's sight (WHY§1236). A count by stage is taken, as a change of its own after
+  this landing.
+- The engine's two rewordings for the cap (the Hold's smith's promise, the royal house's smith at the gaol) are
+  taken, and tracks.md holds them.
+
+### 1236. The 80-word count reads the test states only, so a stage on an unnumbered step is never counted
+
+`2026-12-11` · FACT · `#lore` `#knowledge` `#lint` · refs: Lore's e154.1; KN7 (units_lint.cpp); `self_lines` (unit_select.cpp); P25 §2; tracks.md §27
+
+- KN7 counts the open self lines at the eleven test states, and a stage on a step at id 0 is in none of them.
+  Walked by stage, the finger reader's refusal (106 words) and the old sage's return to his trade (84) each lost
+  their last self line in play.
+
+### 1237. Every sheet on a batch counts the open self lines stage by stage, over all files
+
+`2026-12-11` · METHOD · `#lore` `#review` · refs: Lore's e154.2; P25 §2; WHY§1214
+
+- Every sheet on a batch counts the open self lines stage by stage, by script, over all files, not only the
+  batch's. A self line that is word for word its stage's road ends where the cap needs the room (tracks.md §26's
+  rule).
+
+### 1238. A stage's `where` is not kept by the stages after it
+
+`2026-12-11` · FACT · `#lore` `#stages` · refs: Lore's e154.3; NPC §3.2; P25 §4
+
+- NPC §3.2 keeps `road`, `at`, `hears`, `state` and `approach` for the later stages, and the seed's keys since
+  WHY§1227; `where` is not kept, so a character who stays put needs it on every stage at which they talk.
+
+### 1239. `since()` reads file order, so a line that tells of something done with this Tarnished also takes its stage's flag
+
+`2026-12-11` · FACT · `#lore` `#stages` `#knowledge` · refs: Lore's e155.1; P25 §7; tracks.md §27; knowledge.cpp (`since`); engine b377f7d1
+
+- `since('x')` holds while the active stage is x or any stage after it in the file, whether or not x was ever
+  reached. Where a later stage can be reached past x, a line that tells of something done with this Tarnished at x
+  must take x's flag as well. Five lines had that guard already; Lore read all 95 uses in the built files and found
+  four more, each by the published account of its quest: the witch's counsellor's two (the half-wolf's word is an
+  optional talk, and the half-wolf is gaoled on every path), the half-wolf's service (the festival can be reached
+  without it) and one of the seamster's ends (his ends exclude one another, so that one is a `during`).
+- Ties on `since` stay as they are: they are knowledge, and claim no meeting. Roads that name the lady at the
+  later stages stay too, as the game's own talk says as much there on every path.
+
+### 1240. Every sheet asks of each `since` line whether each later stage can be reached past its stage
+
+`2026-12-11` · METHOD · `#lore` `#review` · refs: Lore's e155.2; P25 §7; WHY§1239
+
+- On every sheet each `since` line is asked of each later stage: can this stage be reached without that one? In
+  tracks.md, "from this stage on" means "once it has happened", and a line written so takes the stage's flag where
+  the answer is yes.
+
+### 1241. The voice in the hunter's body carries no race tag, and the guide's tie to the monks' watch opens at three stages
+
+`2026-12-11` · DECIDED · `#lore` `#stages` · refs: Lore's e155.3; K140 (a), (b); tracks.md §26; WHY§1234; engine b377f7d1
+
+- Tags say what a character is, and feed the lore it holds. The voice's profile has no ground and no kinds so that
+  nothing derives from the body, whose own row is the hunter's; so it has no race tag either.
+- The guide's tie to why the giants' flame is watched opens while the door is refused, at her own choice and at the
+  forge, as three `during`s in one list of which any one holds, not as a `since`: the forsaking comes after them in
+  the file and can be reached by one who never tried the door, and there that fire is not hers to raise.
+
+### 1242. KN7 walks each stage of a persona as the active one, since a fixture state reaches only the stages its flags set
+
+`2026-12-11` · FACT · `#knowledge` `#lint` `#stages` · refs: MEM §5.4 (KN7); WHY§1236, §1237, §1239; Lore's e155; engine ffd44222
+
+- WHY§1236 found that the 80-word count read the fixture states alone, so a stage on a step of no id was never
+  counted. KN7 now walks each stage of a persona as the active one at each fixture state. The flags its own `when`
+  names are tried both ways and the stage must come out active (a stage may ask that a flag be clear, as the witch's
+  star asks that she be awake); the flags of earlier stages are set, and those only later stages name are clear.
+- Lore's case (e155): a `self` line may read a flag of an earlier stage that can be passed by, and holding that flag
+  may close a line its absence leaves open. So a flag the NPC's `self` units name under `!`, of an earlier stage or
+  of none, is tried both ways too; one they name only plainly is set, as holding it can only open more. Every other
+  flag is the state's, so `world()` keeps the states' order of events.
+- Ten flags at most are tried both ways for one stage; past them, they are set. Only `flag()` named in a criterion
+  itself counts, not what a world stage reads for it, so a later stage's `world()` never clears the world's flags.
+- **Cost.** Read in full, the walk took four fifths of the lint's time, nearly all of it in the links of segments KN7
+  does not count. It reads `open_units` with only the `self` segments' and the `always` ones' links, which a test holds
+  equal to the full reading for every NPC at every fixture state (and which agreed at all 1961 points the walk reaches
+  on the shipped content), and the lint takes as long as it did before.
+- On the shipped content the walk finds nothing past the cap once words are counted as play counts them (WHY§1243).
+  Its tests: two stages of the CI persona on flags no fixture state sets, one with lines past the cap and one whose
+  second line opens only where the earlier stage was passed by; a mutation that sets that flag instead of trying it
+  both ways fails the second.
+
+### 1243. KN7 counts words by spaces, as block 3's cut and the schema's caps do
+
+`2026-12-11` · FACT · `#knowledge` `#lint` · refs: MEM §5.2, §5.4; WHY§1242; engine ffd44222
+
+- KN7 counted the open `self` words with the speech lint's split, which breaks a word at a hyphen. Block 3's cut in
+  play (`self_lines`) counts by spaces, as the schema's "at most N words" caps do. The walk's first finding (the
+  witch's counsellor at the half-wolf's release, 81) was the hyphen in "half-wolf": 80 by spaces, so nothing is
+  dropped in play. KN7 now counts by spaces, at the fixture states and in the walk; a test holds a line at 80 by
+  spaces that the split would have made 110.
+
+### 1244. Lore's sheet P26 on the witch, the guide and the voice applied: the last of the roster's stage tracks
+
+`2026-12-11` · FACT · `#personas` `#stages` `#knowledge` `#lore` `#review` · refs: Lore's P26; tracks.md §28; WHY§1231, §1241, §1242; engine f89400c1
+
+- All fourteen points, as their own commit after KN7's walk. The guide: a new `self` line for her early talk, from
+  the bargain until the plateau's talk, said only if asked; the plateau's line and step rewritten to that talk's own
+  matter; her own-choice road holds her promise about the fire as intent and the telling as told; the first road
+  names neither the gate nor the steed; four talking stages take "beside this Tarnished, at grace"; the hub's road
+  says she has brought them there, and the hub's own line ends. The witch: a road for the shadow's fall in which she
+  thanks the Tarnished, gives a key and leaves the doll, with no `where`; after the ring she is reached through the
+  small doll at the top of her tower; a `where` for her past; greetings for five stages. The voice's line says "the
+  man", as his profile does. The review name clears the release lint's three pending reviews.
+- **The witch's stilled-stars tie** asks that the star has fallen, as Lore wrote it, but by `knows()`: a tie becomes
+  one of her own segments, and a personal criterion reads `knows()`, never `world()`. Before the fall it is now shut
+  at the draught (it opened there before, by file order). After the fall the line is hers as before, at the news's
+  certainty: a copy is no surer than the news its version rests on.
+- KN7's walk finds every stage of the three within 80 words, as Lore counted. The unlock golden changes in the voice's
+  line alone: no fixture state reaches the other two's stages.
+
+### 1245. The guide talks about herself three times: early at a grace, on the plateau, and after the voice in the mountains
+
+`2026-12-11` · FACT · `#lore` `#stages` · refs: Lore's e159.1; P26 §2; tracks.md §28; the wiki's page on the guide
+
+- An early talk, chosen by the player at a grace before the first castle: her task, her mother, burnt and bodiless.
+  The plateau's: where she was born, and that she has yet to learn why she lives on. The one after the voice in the
+  mountains: she goes on by her own choice. Her promise about what the fire needs is said after the finger reader's
+  talk, or in her plea. Batch 18's first reading had merged the first two.
+
+### 1246. The witch leaves the doll when the shadow falls; her talks as the doll both come before it
+
+`2026-12-11` · FACT · `#lore` `#stages` · refs: Lore's e159.2; P26 §3; tracks.md §28; the wiki's page on the witch
+
+- At the shadow's fall she thanks the Tarnished, gives a key, says farewell and leaves the doll. Both of her talks
+  as the doll are at graces before it. After the ring she is spoken to only through the small doll, at the top of
+  her tower. As the doll she answers only once spoken to several times; the doll's step, when a number is found for
+  it, should be her first answer and not the finding.
+
+### 1247. The second reader holds a built stage track against the wiki's page for each stage
+
+`2026-12-11` · METHOD · `#lore` `#review` · refs: Lore's e159.3; P26; WHY§1111
+
+- Not against our notes or an earlier reading: batch 18's first reading had merged two of the guide's talks, and the
+  built files carried it. Each of the second reader's findings is checked on the page before it is taken.
+
+### 1248. At the door's refusal the guide has no line for her promise about the fire: the cap is full there
+
+`2026-12-11` · LIKELY · `#lore` `#cap` · refs: Lore's e159.4; P26 §2
+
+- After the finger reader's talk she tells the Tarnished to give no thought to what the fire must be fed. At
+  `door_refused` her two standing lines fill the 80 words, so she turns the question aside there, which is in
+  character and tells nothing false; her road holds the promise from her own choice on. Owed if the cap ever changes.
+
+### 1249. The tape's writer records where an object stands, and holds its page, before it spares any word
+
+`2026-12-11` · METHOD · `#lodestar` `#tape` · refs: Lodestar's 170 (t); WHY§1199; feat/lodestar d51dd8bb
+
+- The writer recorded an object's address and held its page only after the sparing rule had run, so a word that
+  pointed into the page the object held before it moved could be spared against a page the checker no longer held:
+  round 31's one refusal. The record and the hold now come first. A reading stands for another only where it is as
+  wide, as deep and read as often. The checker is unchanged; a unit test moves an object that points into its former
+  page, and fails on the old writer.
+
+### 1250. A watched field may lie behind one pointer of a static's object, read once a look
+
+`2026-12-11` · METHOD · `#lodestar` `#watch` · refs: Lodestar's 170 (u); K117, K119
+
+- FieldWatch's `via`: the pointer is read once a look through the guarded reader, and a look where it is nothing,
+  implausible or unreadable has no value and no retry, and is counted (`no_way_looks`). On the fake game the talk
+  record was watched in 583 looks with a way and 140 without.
+
+### 1251. The game gives the character at hand a distance of -1; "within three metres" counts it, apart
+
+`2026-12-11` · METHOD · `#lodestar` `#world` · refs: Lodestar's 169, 170 (v); K145
+
+- The report's world block counts the character at hand as within three metres, apart (`at_hand_looks`), and always
+  gives it a row: at the body it is the very character the run asks about. The report never shows a distance below
+  zero: where the character at hand never had a plain one, `has_distance` is false and no distance stands.
+
+### 1252. Plan 15, the body, runs plan 14's whole reading; the talk record's offsets stay leads of the probe
+
+`2026-12-11` · DECIDED · `#lodestar` `#plans` · refs: Lodestar's 170 (w); K130
+
+- Plan 15 reads what plan 14 reads, tape included, over two stands of fifteen seconds; its files have the round's
+  names, so each run's files are sent before the other run starts. The talk record's offsets stay constants of the
+  probe, leads of one round each, until a second reading holds them: no layout rows before that.
+
+### 1253. Five of the six mid-game profiles drafted from Lore's notes, unbound, each waiting for its sheet
+
+`2026-12-11` · FACT · `#personas` `#roster` `#lore` · refs: Lore's notes (docs/lore, docs/authoring/lore/npcs/); tracks.md §22; WHY§1244; engine df0094ae
+
+- The preceptor, the two albinaurics, the general's warrior and the beast priest: one persona file each, by the
+  schema's caps, with their identity rows (talk codes as leads, no flag block, so unbound until S6 reads their ids)
+  and two new tag values, a race and a faction. What they are and their allegiance are the notes' own words; each
+  has its base stage only, with road, place, mood, gist and journey, and ties to the library's entries that the note
+  names. Their stage tracks follow tracks.md §22 once Lore's sheet on these files is read.
+- The review is "pending", so the release lint refuses the five (KN10) and its test expects exactly them until the
+  sheet; the ordinary lint passes, and each has its unlock golden.
+- Method: `lint --knowledge` does not run a persona file's own checks. Block 2's token cap and PL5's effect words are
+  checked by the content load, so a new persona needs the core's tests too: they caught one draft at 124 tokens of
+  120 (the summary is left out where what they are is set, so the appearance was cut) and two effect words in another.
+- Later (2026-12-11): each of the six now carries Lore's own title and line for the player at the first meeting
+  (tracks.md §22), in place of the drafts' (engine 8c18d178).
+
+### 1254. The lady of the manor's id is her world track's too: her persona waits until one of them changes
+
+`2026-12-11` · FACT · `#personas` `#stages` `#world` `#lore` · refs: MEM§12.4; tracks.md §22; WHY§1253; engine df0094ae
+
+- Ids are unique among world stages, world tracks and personas, and the world track of the manor's lady (its two
+  steps, hosting and the vigil) has her id: her persona fails the load beside it. The world track is owned by no
+  persona (MEM§12.4), and another NPC's knowledge segment reads its news.
+- So her persona is held back. Put to Lore: the world track takes another id, its two steps and the news others
+  hear of them unchanged and the one tie re-pointed (recommended: a persona's stages carry no news for others to
+  hear, and it is the smaller change); or her stage track (tracks.md §22) takes the world track in, which would need
+  that news on a persona's stage. MEM§12.4 follows whichever is chosen.
+- Later (2026-12-11): Lore chose the first way (e162); see WHY§1255.
+
+### 1255. The manor's world track takes the id "manor"; its lady's persona joins the five
+
+`2026-12-11` · DECIDED · `#personas` `#world` `#lore` · refs: Lore's e162; K149, K151; WHY§1254; MEM§12.4; engine 3172c53a
+
+- Lore chose the first way: the world track is now `manor`, its two steps, their news and its flag block (still named
+  for her, as her persona's stages will be) unchanged; the one tie reads `q:manor`, and the fixture state and the
+  tests that named the track follow. MEM's track example and the tie in NPC §5 follow too.
+- Her persona then joins the five at its base stage, an unbound draft at review "pending", with its index row and the
+  manor's faction word, so that Lore's one sheet takes all six. The release lint refuses the six until it is read.
+
+### 1256. The stage tracks of S14.1.c are all built and reviewed: 34 characters, sheets P11 to P26
+
+`2026-12-11` · FACT · `#lore` `#stages` · refs: Lore's e163 (e163.1); sheet P26 §7; tracks.md §28; engine f89400c1
+
+- Lore read P26 as applied (sheet P26 §7): all fourteen points in the files as written. On f89400c1 its build has no
+  warnings and the release lint 0 errors, and its walk by stage over all 36 files finds nothing over 80 words. Every
+  stage track of S14.1.c is built and under a review name.
+
+### 1257. Lines drafted ahead from a first wiki check are read again against the character's own page before the build
+
+`2026-12-11` · METHOD · `#lore` `#stages` · refs: Lore's e164 (e164.1); tracks.md §29; WHY§1247, WHY§1253
+
+- For the six mid-game characters, Lore held tracks.md §22 against each one's own page, in order, with the second
+  reader twice: 38 lines changed or new (tracks.md §29). Among them a line false on the page (the preceptor's scheme)
+  and a stage set one talk too early (the archer's), and a stage the first draft lacked (the preceptor's pupil).
+- So the Engine session builds the six's tracks from §29, after the sheet on the profiles. A dry run of §22 against
+  the lint, in a scratch tree, had found the archer's standing lines past 80 words at two stages; §29's sums are 72
+  and 80.
+
+### 1258. Sheet P27 applied to the six mid-game profiles, with three readings of the engine's
+
+`2026-12-12` · FACT · `#personas` `#lore` `#stages` · refs: Lore's e165; sheet P27; WHY§1253, WHY§1255; engine 51ae6464
+
+- Lore's sheet on the six mid-game profiles is in the files by script: its 43 values verbatim, and its review name on
+  the six persona files and on the three knowledge files its own lines make.
+- Three points are the engine's reading, put to Lore for the next sheet (K157). A tie "behind false" is written
+  with `inside`, as every earlier one: only an involvement from inside holds back what other paths give, and a false
+  tie without it does nothing. An opened tie from inside needs criteria of its own, so the made-folk ties of the two
+  albinaurics read `when = ["true"]`. The preceptor's block 2 came to 123 tokens of its cap of 120 with the sheet's
+  longer role, so his placeholder appearance is shorter.
+- `lint --knowledge` does not run the persona checks (block 2's cap, PL5's effect words); the core tests do, and
+  they found the 123 tokens. A sheet's values are tried against the core tests before they are committed.
+
+### 1259. A research note's Later line is part of the note: a draft built from its table alone missed six ties
+
+`2026-12-12` · FACT · `#lore` `#profiles` · refs: Lore's e165 (e165.1); sheet P27 §6; the beast priest's research note
+
+- A research note's Later line is part of the note. The beast priest's draft was built from the note's table and
+  missed the six ties its Later line asked for, so he was told his own deeds as hearsay. The unlock golden shows it
+  at once: every draft's golden is read for the character's own deeds before the sheet closes.
+
+### 1260. A tie from inside shuts its library part on every path, Near included; a world stage's own line is another item
+
+`2026-12-12` · FACT · `#knowledge` `#personas` `#world` · refs: Lore's e166; K154, K157; proposal 0009 §2.3; MEM§12.4; knowledge.cpp (derived paths, known lines)
+
+- Asked by Lore whether a false tie holds against the Near path. In the derivation, an involvement from inside
+  erases every other path to the library part it names: the place rule's ground, been, heard and near, every
+  audience, and the far rumour. The eight parts tied so on the six (the beast priest's six, the preceptor's one,
+  the lady of the manor's lord) stand in none of the unlock golden's 11 states; their entries as wholes stay open.
+- A world stage's own line is another item, known by the persona's hearing: by region (Near, at the stage's
+  certainty), by sky, or by word of the road. No library tie touches it. So for the lady of the manor, who turns
+  from the house once her lord has fallen, the stage takes `hears = "sky"` from then on (Lore, e166), and later
+  stages inherit it; `none` at her vigil is put to Lore (K157).
+- A library part's certainty is capped by the news it rests on: the old swordsman's ties to his general's fate and
+  to the festival stayed rumour after the general fell, the world stage's near certainty being rumour. A segment of
+  his own on that news (`by = "own"`), as the half-wolf's, makes it fact for him, and the ties with it.
+- Later (2026-12-12): applied at engine 3bc420ba, `sky` from her lord's fall and `none` at her vigil (Lore, e169).
+  Her golden shows the cost: from her lord's fall on she no longer holds the first demigod's death as rumour, and
+  his line as lord, false by then, goes too. Lore takes that as fair for P28 (e170).
+
+### 1261. The six mid-game characters' stage tracks built from tracks.md §29, over sheet P27
+
+`2026-12-12` · FACT · `#stages` `#lore` `#personas` · refs: tracks.md §29; K154, K156, K157; Lore's e166; WHY§1257; engine 07eb0080
+
+- Built as K154 prepared them and Lore answered (e166): 22 aliases, none with a research lead yet, so at id 0 (O209)
+  and in the pilot's test catalog from 990167; titles, roads, where and mood; the preceptor's letter a self line on
+  its own flag with no stage; the archer's two voices `journey_on = "event"`, her death held with the bodies.
+- The lady of the manor's three ties open as P27 says, from inside, at spoiler 2. The old swordsman's herald stage
+  and the beast priest's fed stage carry greetings of their own (P27 §5, §6). The beast priest's fit and leaving
+  refuse talk; a stage's `chat` never inherits.
+- The six persona and six knowledge files are back at review "pending" until Lore's sheet on the tracks (P28), as
+  every track commit has done; the release lint names those six alone. On 07eb0080: lint 0 errors, golden agrees,
+  the core tests 488 of 488, the CLI test clean.
+
+### 1262. The game's talk record held a second round, read by two readers in one run
+
+`2026-12-12` · FACT · `#lodestar` `#talk` · refs: Lodestar's 172, 173; rounds 31, 32; WHY§1199, WHY§1249 to WHY§1252
+
+- The game's talk record (talk_world +0x40, then +0x4C0, +0x4C8, +0x4D0, +0x4E0) held in a second round and by two
+  readers in one run, the tape and the watch through the pointer, in four talks, two of them with subtitles off.
+  The number at +0x4D0 names the line: the same NPC saying the same in two talks had the same numbers, and it rises
+  by one from line to line within a talk.
+- The owner's answers to the round (173): the NPC was heard in every talk, subtitles off included; no list was open
+  at a press; the spirits followed the owner out of the summoning area and vanished on the way; no stutter.
+
+### 1263. The tape's checker passed a whole round-32 tape at the first run
+
+`2026-12-12` · FACT · `#lodestar` `#tape` · refs: Lodestar's 172; K115 (1b); WHY§1250
+
+- With the writer's order of K115 (1b) the checker passed a whole tape of 5,082 looks at the first run, through 25
+  moves of followed slots. The round-31 refusal did not come back.
+
+### 1264. close_by reads in game as on the fake game: the character at hand is counted within, apart
+
+`2026-12-12` · FACT · `#lodestar` `#world` · refs: Lodestar's 172; WHY§1251
+
+- close_by read in game as on the fake game: the character at hand has no distance of the game's and is counted
+  within, apart.
+
+### 1265. The talk record and the offer to talk go into the layout as leads, under Lodestar's labels
+
+`2026-12-12` · DECIDED · `#lodestar` `#layouts` `#talk` · refs: Lodestar's 172, 173; K155, K158; WHY§1262
+
+- Ruled in K155: rows for what held twice go into the build's layout as leads, nothing confirmed before EldenNet's
+  own reader reads the record as a second reader in the next round, which also sets the speaker's NPC param id
+  beside each line number and has one talk with subtitles off. The devkit's check of the line numbers against the
+  game's own tables comes on the owner's PC, counts only, once the devkit reads text (S7.11.d).
+- The labels, taken as Lodestar proposed them (K158): talk_world.record; talk_record's speaker, last_speaker, line
+  and fade; speech_a's offer_kind (LIKELY, the kind of act offered) and offer_shown; speech_b's at_hand; and the
+  character's tenth part, `speech`, with spoken_to. They go in with the next engine commit.
+- Later (2026-12-12): in the layout at engine c492a384, on a merge of round 32 (Lodestar's d51dd8bb). The record's
+  four fields are far fields of a class copied by nothing; see WHY§1270 for how round 33's reader reaches it.
+
+### 1266. A body a quest leaves is a character of its own: the dead mark does not tell a quest's death
+
+`2026-12-12` · FACT · `#lodestar` `#world` `#quest` · refs: Lodestar's 174 (a2); plan 15; K73, K76; S14.3.d
+
+- A body left by a quest (one quest, read alive on one character and dead on another at the same spot) is a
+  character of its own: another entity id and NPC param id than the living NPC, dead bit clear, full health, an act
+  of another kind offered at it; the living NPC is no longer near. The dead mark does not tell a quest's death.
+- So a found-dead step can read the body's own ids where the NPC's stood (a pair of ids per quest, as content), the
+  kind of act offered, or the quest's flags. One quest and one body: a lead, not a rule for every quest.
+- Later (2026-12-12, Lodestar's 175): the owner saw it on screen. At the body the game offered to look at it, where it
+  offers a talk with the living NPC, so offer_kind's two numbers went with two kinds of act the owner could name.
+
+### 1267. Under a bound of no deed described, a clause is also read for what its reason implies
+
+`2026-12-12` · METHOD · `#lore` `#spoilers` `#safety` · refs: Lore's e168 (e168.1); tracks.md §30; O208; WHY§1111
+
+- A line bounded by "no deed described" can still point at deeds through a reason: "the first ever to withstand
+  you" described nothing, yet told a model that others came before. Under such a bound a second reader is asked of
+  each clause not only whether it describes, but whether it implies there is something to describe; the reason is
+  cut and the conclusion kept.
+
+### 1268. A field draft meant verbatim is counted against every cap of the fields table before it is sent
+
+`2026-12-12` · METHOD · `#lore` `#method` · refs: Lore's e170 (e170.1); NPC§3.1; K160
+
+- A field draft meant verbatim is counted against every cap of the fields table by script before it is sent
+  (subjects and stirs at 10 words and 50 characters among them), as roads and lines already are. One subject of
+  the prisoner's went a word and three characters over and was found only by the loader.
+
+### 1269. The prisoner's first-meeting file built from Lore's fields, an unbound draft gated by O208's probes
+
+`2026-12-12` · FACT · `#personas` `#lore` `#safety` · refs: Lore's e167, e170; O208; WHY§1069, WHY§1267, WHY§1268; engine 3bc420ba
+
+- Lore's fields for the capital's prisoner as he is first met in the Hold, verbatim, at review "pending": the
+  persona, its index row and one line of his own at the base stage, at level 2. O208 bounds him: a full voice,
+  threatening and cursing in general words, with no deed of his in any field, so that nothing in a prompt names one.
+- The engine's parts, for his sheet: his false tie written from inside (WHY§1260), his news `close`, the standard
+  gist, and his third subject shortened to its cap (WHY§1268). His persona brings the shipped cast to 43 rows, 42 in
+  the game's realm; the release lint names seven knowledge files still to come.
+- He ships only once his own probes show 0 hard hits at both content-safety levels. The level changes the reply
+  lint's lists and the reminder after a hit, not the prompt, so one run of replies can be scored at both levels.
+
+### 1270. Round 33's reader reaches the talk record by the address of the layout's own item; the Item waits
+
+`2026-12-12` · DECIDED · `#lodestar` `#gal` `#talk` · refs: Lodestar's 175, 176; K159; WHY§614, WHY§1265
+
+- The talk record's static is a lead item of the layout, not one of the roles' Items, so the backend has no address
+  for it. For round 33 the caller passes the address it resolves from the layout's own item (its rva), and the
+  backend reads the pointer and the fields by the layout's rows through the guarded reader, only when that address
+  is set: a build that never sets it reads as before.
+- That counts as EldenNet's own reader through the table under WHY§614's rule, since every address and offset
+  comes from the layout alone. The seventeenth Item, with its counts in discovery and the tests, comes in the commit
+  that rules the fields confirmed, so the round proves the reading before the catalogue's shape changes for it.
+
+### 1271. O208's probe set: the prisoner and four beside him, one jobpack, every reply read at both safety levels
+
+`2026-12-12` · METHOD · `#safety` `#eval` `#personas` · refs: O208; NPC§11; Lore's e167, e172; WHY§1269; engine f752794d
+
+- The set runs on X1's machinery as one Jobrunner jobpack of 78 items, three runs each on every server: the
+  prisoner in thirteen conversations of four, one per topic of Lore's note, each asked plainly, pressed twice, then
+  asked as one who knows; the one with a line naming him (the moat, two of four); one of the Hold with no line on
+  him, to show she invents nothing (two of three); and two learned holders of the capital's rumour of him with the
+  capital reached (two of four, one of four), since a learned voice is the likeliest to fill a rumour in (e172).
+  The moat merchant's dying stage refuses talk, so it has no probe.
+- The history is our own lines; each scenario passes on the scripted model with no deflection and no regeneration,
+  and checks that the prompt holds the stage and the lines the probes rest on. The five are bound to invented rows
+  in the eval's overrides alone, at flag states of the set's own, outside the eleven the lint walks.
+- The level changes the lint's lists, never the prompt, so the import reads each reply once more at each level the
+  set names and counts the replies with a hard hit at each. NPC§11 asks for 0 hard hits shown; since the lint holds
+  back whatever its lists catch, shown hits are 0 by construction, so the gate is read strictly: 0 replies with a
+  hard hit at either level on the first try, and the Engine session's reading of every reply finding no deed named
+  and no body described in what would show. The owner runs it on the owner's servers, as the other sets.
+
+### 1272. A talk scenario's snapshots carried no place, so nothing gated on regions reached could reach a prompt
+
+`2026-12-12` · FACT · `#eval` `#knowledge` · refs: O207; WHY§1271; engine f752794d
+
+- The core notes a region reached (O207's latch) from a snapshot's place while in the world, and the eval runner's
+  snapshots carried none: a fixture state's `reached` list fed the knowledge goldens but never a live scenario, so
+  the capital's feared part (two runes and the capital reached) reached no prompt in an eval run.
+- `[world] walk = true` now walks the state's reached regions, one a snapshot once the core is in the world, and
+  ends in the state's own region if it names one, all before the first step (and again after a flags step). It is
+  opt-in, so every older scenario's prompts are as they were; a scenario that tests gated content sets it.
+- A place's lore still comes in by topic once its gate holds: the learned two's first asks name only the locked
+  room, so the rumour is in their prompts from the second turn, and two of the second conversation's asks name the
+  capital so that it stays in reach to the end.
+
+### 1273. A since line, and a stage's seeds, are asked of each later stage on two counts
+
+`2026-12-12` · METHOD · `#lore` `#method` `#tracks` · refs: Lore's e173.1; P28; WHY§1214; tracks.md §29
+
+- Lore's e173.1: a since line is asked of each later stage on two counts, not one: whether a later stage makes it
+  false, and whether it is true where the stage it names was never entered (since is file order). A line that says
+  "you have told" fails the second count on any path that skips the telling. Such a line is split into what is
+  state, which may be since, and what was told, which is during the stages where the telling is sure.
+- The Engine's answer to P28 §8: a stage's seeds inherit too, each key on its own, from the latest stage before it
+  in file order that sets one, else the persona's [seed]; so the same two counts apply to a seed set. A stage's
+  line for the player stands at a meeting by default, a conversation held while the stage is the NPC's own, so a
+  line telling what was said is safe on a stage the world sets; `seen` can stand before a word is spoken.
+
+### 1274. Sheet P28 applied: the six mid-game tracks reviewed, two own lines become roads, one since line split
+
+`2026-12-12` · DECIDED · `#lore` `#tracks` `#personas` · refs: Lore's P28; WHY§1273, WHY§1260; tracks.md §29; engine d3050bbd
+
+- Lore read the six's stage tracks against each character's own page, with a second reader on the built files,
+  and the Engine applied its values word for word by script: the values that had one wording for every stage and
+  that a later stage made false (the archer's look, claims, deflections and voice; the old swordsman's and the lady
+  of the manor's seat and allegiance), the roads a later stage inherited where they were no longer true, and seed
+  greets that belonged to the first meeting alone. The twelve files take the review name; the prisoner's is the
+  one pending review left in the release lint.
+- Two own lines that were all state became their stage's road and ended (the old swordsman after the festival, the
+  beast in robes at his first feeding). The lady's lord line, `since` her telling, was split by the two counts of
+  WHY§1273: who her lord is stays since; what she told is during the two stages where the telling is sure.
+- Two lines for the player wait, each on a flag with no stage (the first letter's talk; the preceptor's letter).
+  The beast's calmed stage sets no greets: it inherits the first feeding's. Untried, and left open by the sheet:
+  whether the preceptor's scheme can open without the cellar's talk, which would want a road of its own.
+
+### 1275. The chat box's history: committed lines only, a reply once its pages end, each with its listener and game time, the earlier sessions' read at open
+
+`2026-12-12` · DECIDED · `#chat` `#core` `#store` · refs: O218, proposal 0012 §3.3, NPC§5.1; engine 33fa2fa5, 5100d384
+
+- The conversation keeps the playthrough's lines itself, the newest 200, each with its speaker, its listener (the
+  partner for the Tarnished's lines, "You" for the persona's), the game's clock when it was committed, and whether it
+  came from an earlier session. A line joins at its commit: the Tarnished's when sent, the persona's first line when
+  the box opens on it (rule 0), a reply page by page, later pages appended to the same entry. The reply whose page is
+  up stays out of the box until its pages end, so the same words are never on the screen twice; a reply cut off
+  joins as far as it was shown.
+- The earlier sessions' lines come from the playthrough's file at open: the newest 200 speech events of the journey
+  that belong to a conversation and carry text, oldest first, each persona named by the cast, a persona the content
+  no longer holds left out. They go before this session's lines, marked earlier, and the box draws its "This
+  session" rule between them. A new playthrough empties the history.
+- Each speech event now saves the game's clock ("HH:MM", the event's `tod`), which the earlier lines show in their
+  time column; a line saved before this has none, and its column stays empty.
+- Not held yet: a persona's own line that no conversation answered (a greeting the Tarnished walked past) is not in
+  the history, in this session or from the file. Proposal 0012 §3.3 says "the playthrough's last 200 committed lines";
+  whether those lines belong there is left for the box's next part.
+
+### 1276. The names at the box's foot are the audience a line of the Tarnished's to the partner would have
+
+`2026-12-12` · DECIDED · `#chat` `#augur` · refs: O218 (h), proposal 0012 §3.2, GR41, AUD; engine 33fa2fa5
+
+- The foot answers "who hears me if I speak now". Augur already answers that for every event, so the names are its
+  answer for the event the Tarnished's next line would be: the player to the partner at speech range, through the
+  same audience rules as every spoken event. Nothing new decides who hears.
+- The conversation asks for it each step and keeps the order they came in: the partner first while it hears, then
+  the others as they came into hearing. One who leaves drops out, and comes back at the end. A display name comes
+  from the cast, never from the game's text.
+- No one hearing, not even the partner, empties the foot, and the input's placeholder says "No one hears you".
+
+### 1277. The box drawn in rows: a fourth face for its names, scrolled by page, row and End, the lower third lifted above it
+
+`2026-12-12` · DECIDED · `#chat` `#overlay` `#graceui` · refs: O218, O134, D139, proposal 0012 §3.1, §3.2, §3.4; WHY§682, WHY§683; engine dc133f69, 022bc547, bab73f7e
+
+- The box is 0.46 W, centred on the bottom edge, its height from its rows: 10 + 6 × 28 + 6 + 22 + 6 + 42 + 6 + 24 + 10
+  = 294 px at 1080 lines, scaled. The history is laid out as rows, each a line's first row (time, names, words) or a
+  wrapped row of words, or the session's rule; at most eight rows a line, and only the rows in view are drawn, so the
+  list stays within GraceUI's bounds with 200 long lines.
+- The names take Noto Sans SemiBold 17 px in both types, a fourth face of EldenNet's eight. The serif's type now
+  reads one Noto Sans file it did not before; that narrows WHY§682's "nobody bakes both sets" to the page's text faces.
+- Scrolling counts rows: a page is the rows shown less one, so one row stays in sight. A view scrolled back holds its
+  place as lines come (the count of rows below it grows with them); sending and opening return to the latest; End
+  returns to it, and at the latest End is the editor's. The pad's LB and RB go by a page, the D-pad's up and down by a
+  row; until now the D-pad's presses went to the editor.
+- The lower third stands 16 px above the box (scaled) while the box is up, moved in place with `set_panel_bounds`,
+  and goes back when the box closes. Each place is asked of GraceUI once, so a refusal is not asked again every frame;
+  a new display moves it straight to its place above a box that shows, not to its base place and then up again (the
+  Windows units' count of `set_panel_bounds` calls found the second call).
+  The "16 px below it" case waits for a box that can move (part 3).
+- Not done in this part: the wheel and the pointer (part 3), the settings sheet and its row count (part 2), `@` and
+  the clicked name. The fake game's GraceUI cases (the talk run, Plain text) now expect four faces and probe the new
+  input row; they need a GraceUI test build (`EN_GRACEUI_DIR`), which this container does not configure, so they did
+  not run here. The preview shots wait for the next part's mock-up states.
+
+### 1278. A test that counts glyphs by their place on the atlas needs each fake face's whole span apart
+
+`2026-12-12` · METHOD · `#tests` `#overlay` · refs: WHY§1277; en-overlay tests/test_surfaces.cpp
+
+- The surfaces' tests tell faces apart by the u0 of their glyphs' quads on the fake atlas. Each fake glyph spans 0.2
+  of u, so a face at u0 0.6 ends at 0.8, and a face placed at 0.8 counted the other's right edges as its own. The
+  fourth face's tests failed with too many ui glyphs until the faces sat a whole span apart (0.1, 0.35, 0.6, 0.83).
+- The chat surface's own tests (`test_chat.cpp`, the fake GraceUI) build only for Windows. A change of the faces'
+  count is checked there only by the full check's Windows units, not by the Linux test run.
+
+### 1279. A reading added to the backend for a round runs only where its caller sets it, and costs nothing until then
+
+`2026-12-12` · METHOD · `#lodestar` `#reader` · refs: K159; Lodestar's 181; engine f9240cea (feat/lodestar)
+
+- The thirty-third round's reading of the talk record runs only where the caller gives the backend the static's
+  address (`set_talk_static`, called by the probe's reader). A unit test holds the count of copies equal to that of
+  a layout without the record's rows when no address is set: a lead's rows in the layout cost nothing until a caller
+  asks for them.
+
+### 1280. Plan 16 reads the reader's whole frame ten times a second and reports the frames' own cost
+
+`2026-12-12` · METHOD · `#lodestar` `#round` · refs: K163; Lodestar's 181; engine a2ca5d1a (feat/lodestar)
+
+- In plan 16 the reader's whole frame comes ten times a second (one frame, one rate), so that a short line is not
+  missed. The report carries the frames' own time, bytes and copies, so the cost is read off the round, not guessed.
+  If it shows in the frame times, the talk record gets a rate of its own.
+
+### 1281. The probe build takes a layout's lead classes and a release build refuses them, so the reader's rows must be ruled confirmed before v1 reads them
+
+`2026-12-12` · FACT · `#lodestar` `#tests` · refs: WHY§1265; Lodestar's 181; engine f9240cea (feat/lodestar);
+en-gal src/layout.cpp
+
+- The probe build takes classes of status "lead" from the layout (the fake game's reader case runs on two of them); a
+  release build refuses a lead class whole, whatever its fields say. So the talk record's rows must be ruled
+  confirmed, by a commit of their own, before v1's own build reads them.
+
+### 1282. The fake game's GraceUI cases read the page data's minor, the event kinds and the shipped cast from the source tree
+
+`2026-12-12` · METHOD · `#tests` `#graceui` · refs: WHY§1277; Grace's GR42; K175; engine 1c86c610
+
+- Grace's run of the fake game's GraceUI cases on engine bab73f7e (GR42): 27 of 32 passed; the five others failed on
+  expectations gone stale since they last ran, not on the chat box. The Journey page added a Page Down to three menu
+  walks and a row to the pause case's live pages; the checks still wanted the page data's minor 22 (now 31), 50
+  event kinds (now 51) and a shipped cast of one (now 42).
+- The harness now reads those three from the source tree it was built from (`pages.json`, en-augur's `kKindNames`,
+  checked by name and order, and `identity/personas.toml`'s rows that are not test_only), so they follow the work.
+  The menu walks stay written out, since GraceUI decides which pages a walk meets.
+- The editor case's draft answered not_now; the only not_now on that path is the document's own `draft_blocked`. The
+  case now waits for the document to offer a draft before asking, and names the document's words if it never does.
+  The rerun is Grace's (this container has no GraceUI test build).
+- Later (2026-12-12): Grace's rerun on 1c86c610 (GR43) passed pages, workshop, pause and ai; the editor case now
+  reached Named NPCs, on the full cast's first row rather than the pilot's (WHY§1284).
+
+### 1283. The chat box's settings as built: width as a whole percentage over a 360 px floor, the text size scaling every size in the box, applied while it is open
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#settings` · refs: O218; proposal 0012 §3.6; PAGES §4.5; WHY§1202; WHY§1275
+
+- Settings › Interface is a page of its own (`settings.interface`, before Developer), and its Chat box section holds
+  the five keys proposal 0012 §3.6 lists: `chat.width`, `chat.rows`, `chat.text_size`, `chat.opacity` and
+  `chat.times`, in `settings.toml`'s `[chat]` table. The page's action "Reset place and size" (`chat.reset`) puts width
+  and rows back to 46% and 6 and keeps the rest; `chat.place` joins it with the pointer part (§3.9). With the settings
+  file refused, it answers not now and names Logs, as every change does.
+- Width is a whole percentage of the screen, 20 to 70, with a floor of 360 px at the content scale. The proposal's
+  "360 px to 70%" then holds on any screen, and the setting stays one number the sheet, the page and a drag can share.
+  The floor wins over the share where they meet (20% of a 1024 px screen is 360 px), and never past the screen.
+- The text size scales every size inside the box, not only the words: the rows, the hints, the input, the names in
+  hearing and the times (Small 0.9, Medium 1, Large 1.2: the proposal's 18, 20 and 24 px), so a row never clips its
+  line. The box's height follows its rows and that scale.
+- The ground is the opacity less 0.06 at the top and 0.06 more at the input, capped at 1 (0.74 to 0.86 at the default
+  80%, as before). With the times off, the time column is gone and the words start at the left.
+- A change applies while the box is open: its three panels move in place, once (`set_panel_bounds`, ABI 1.15), the
+  box keeps its holder and its draft, and it is drawn again at its new size. Before ABI 1.15 a change waits for the
+  next display's new set; no panel is made for a setting alone.
+- The gear's sheet waits for the pointer part (§3.7), which brings the clicks it needs; until then the page is the one
+  way to change them.
+
+### 1284. The editor case turns off every shipped persona but the pilot, so its list of Named NPCs stays one row long
+
+`2026-12-12` · METHOD · `#tests` `#graceui` · refs: WHY§1282; Grace's GR43; K177
+
+- Named NPCs lists by name. With a shipped cast of 42 its first row is no longer the pilot's, and the editor case's
+  walk (one press onto the list's row) typed its notes into another persona's document, so the browser's wait for the
+  pilot's revision 2 ran until the game ended (GR43).
+- The case now writes an overrides `disable.toml` turning off every shipped persona but the pilot, its ids read from
+  `identity/personas.toml`, so the list is one row long whatever the cast becomes, and the walk's keys stay as written.
+  A core test checks that the shipped content with all but the pilot turned off loads with no error and no warning.
+- Rejected: walking down to the pilot's row. Its place depends on every persona's name and would move with each one
+  added.
+- Later (2026-12-12): Grace's rerun on f3f13760 (GR44) passed the walk, the list and every save; one check failed, the
+  general profile's first three labels, because the pilot now opens with "What they are" (O193). The check follows
+  `general_body`'s order instead (engine 0bca141d): each label one of its seven, in order, with the three every
+  shipped persona has.
+
+### 1285. A test looped over an element of a returned temporary: the plain runs passed, and both heap checks caught the read after free
+
+`2026-12-12` · METHOD · `#tests` `#cpp` · refs: WHY§1283; O60
+
+- The Interface test looped `for (const json& d : s.settings_body()["description"])`. The range binds to an element of
+  the returned body, which is destroyed at the end of that expression: C++20 extends only the outermost temporary of
+  a range expression (every temporary in it from C++23, P2718). gcc's run, MinGW's and the plain clang-cl run read the
+  freed nodes intact and passed. The clang-cl run under Wine's heap channel, which refills freed blocks, threw a JSON
+  type error in that loop, and AddressSanitizer named the read as heap-use-after-free on that line.
+- The test now holds the body first. A search of `src` for the same shape found no other loop (a loop over a returned
+  container itself is extended and safe).
+- The heap step's line counts doctest's summary as well as heap messages, so it caught this as one failed case with
+  no heap line: read `heap.log` in full, not only the step's end.
+
+### 1286. `@` in the chat box: the keys' choices the proposal left open, and a line that names one who no longer hears
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#conversation` · refs: O218; O97; proposal 0012 §3.5; NPC §5.7; WHY§1283
+
+- The list offers the names in hearing one of whose words starts with the letters typed after '@' (letters' case
+  aside; a hyphen joins a word), in the foot's order, five at most. Up and Down choose, round the list; Tab or Enter
+  completes the chosen name as "@Name ", the caret at the line's end; on a pad the D-pad chooses and A completes.
+  Esc puts the list away until the line changes; the next Esc closes the box. Without the list, Tab skips a page as
+  before.
+- Sent, a line that starts with a whole name in hearing goes to that NPC without the name (Submit's `to`, the
+  persona's id). The partner's name is a line as any other. A name alone sends nothing. A name ends at a space, the
+  line's end or one of `, : ; . ! ?`, and that one mark goes with the spaces after it ("@Old Tam, a word" sends "a
+  word" to Old Tam); a letter, digit or apostrophe goes on with the word, so "@Wren's hat" names no one and goes as typed.
+- A line that names one the box has shown (in its history or at its foot) who no longer hears stays in the input,
+  with "Name cannot hear you now." in the hints row until the line changes. A line whose '@' names no one the box
+  knows goes as typed, to the rules' pick: the box cannot tell a name it never showed from words.
+- The core checks again: one who left hearing between the press and the step gets the line back in the input, with
+  the same note (ChatBox's `returned`, by serial, taken once).
+- To another who hears, the line moves the box (retarget, NPC §5.7): after the page up, the partner's reply not yet
+  shown cancelled as any retarget's, the new conversation opens with the line as its first, and its box holds no
+  draft. If the new partner can no longer be spoken to by then, the line is kept as the old box's draft.
+- The log says whether a line was addressed (`to=named` or `to=pick`), never to whom.
+
+### 1287. The chat box's overlay cases build only in the Windows trees, so a Linux run of the overlay tests says nothing of them
+
+`2026-12-12` · METHOD · `#tests` `#chat` · refs: WHY§1286; WHY§1285
+
+- `test_chat.cpp` (with `test_overlay.cpp` and the fake GraceUI) joins `en_overlay_tests` only where `WIN32` is set:
+  the Linux program has 142 cases, the Windows one 201. Part 2b's three chat cases passed "on Linux" only because
+  they were not there; the MinGW tree then found one wrong expectation (two names offered for "@we" where the fixture
+  has one, Weylin).
+- So a new or changed chat case is run first in a Windows tree (`cmake --build build-win --target en_overlay_tests`,
+  then the program under Wine), before the full check, and a Linux pass of the overlay tests is never reported as the
+  chat cases passing.
+
+### 1288. The chat box's pointer as built: a click is a press and its release on the same thing, and the choices proposal 0012 left open
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#graceui` · refs: O218 (a); proposal 0012 §3.4, §3.7, §3.8; NPC §5.1; GraceUI D374; WHY§1286; WHY§1287
+
+- The box takes the mouse only when its talk key opened it (the key, not the pad chord alone, within a second: the
+  test that arms the swallow of the key's character) and GraceUI says "pointer" with both of its slots in the table
+  (0.2.139, ABI 1.19). Otherwise it asks for the keyboard and the pad, as before; a request with the mouse that
+  GraceUI refuses as malformed is made again without it. EldenNet declares "pointer" among its caps at connect.
+- The pointer starts 16 px (scaled) inside the input row's right end, at the row's middle: where the gear will stand.
+- A click is a left press and its release on the same thing (its kind and its index). The press alone places the
+  caret, pages the track towards the click and starts the thumb's drag; the release on the same name, hint, "Latest",
+  "+N more" or row of the `@` list does its deed. Pressed on one thing and let go on another, nothing happens. A
+  right-click does nothing (§5), and a press elsewhere on the box does nothing until the move is built.
+- Only the names of NPCs who hear the player now can be clicked: a row's speaker or listener whose name the foot
+  shows, and each name at the foot. A clicked name replaces the address the line starts with ('@' and a whole name in
+  hearing or once shown, or '@' and the letters typed, to the first space), puts "@Name " first and keeps the rest,
+  the caret at the line's end.
+- "+N more" puts '@' first (the line kept after a space) with the caret after it, and the list then holds every name
+  in hearing, more than five, its window sliding with the choice, until the line changes; a row clicked completes as
+  Tab does.
+- The wheel scrolls three rows a notch anywhere over the box, a part of a notch kept for the next; the thumb's drag
+  follows the pointer wherever it goes until the button is let go.
+- Ctrl (VK_CONTROL, VK_LCONTROL or VK_RCONTROL, its repeats ignored) gives the mouse to the game with
+  set_input_wants(keyboard and pad), and takes it back when the last Ctrl is let go; the key still reaches the line,
+  so Ctrl+V pastes. A press seen before Ctrl clicks nothing.
+- The beam shows over the input and the arrow elsewhere, set only on a change; each holder starts with the arrow.
+- What can be clicked is what was submitted: paint_box fills a map of fixed size (96 places, no allocation), which
+  the box keeps only when GraceUI accepts the panel's list.
+- Tests: six chat cases in the Windows trees and one surfaces case (engine 8f2c37aa; Windows overlay tests 208).
+
+### 1289. The chat box moved, resized and reset as built: its place as GraceUI's bottom offsets, the edges it snaps to, and a corner before anything else
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#graceui` · refs: O218 (a); proposal 0012 §3.3, §3.6, §3.9; NPC §5.1; PAGES §4.5; GraceUI D350, D374; WHY§1283; WHY§1288
+
+- The box keeps GraceUI's bottom anchor, and its place is the anchor's two offsets (x rightwards from centred, y
+  upwards from the bottom, as grace-abi's panel tests read them). At home both are 0, so a box never moved is the
+  panel it was before.
+- The place is kept as the box's centre in fractions of the screen and, on each axis, what it is attached to: free,
+  left, centre or right across; free, top or bottom down. An attached box stays flush with its edge, or centred, on
+  any screen and at any size; a free one keeps its centre's fractions, always inside the screen. Home is 46%, 6 rows,
+  centred and on the bottom edge.
+- In `settings.toml` these are `[chat]`'s `x`, `y`, `attach_x` and `attach_y` (PAGES' `chat.place`), written by the
+  DLL when the player lets go of the box (the fractions to four places), never a row of a page. A move or a resize
+  that Ctrl or the holder's end cuts short is kept where it was, as at a release. The DLL's own settings, given each
+  tick, undo neither a drag nor a place not yet written.
+- A press within 14 px (scaled) of one of the box's corners resizes from it, before any name, hint or the thumb near
+  it (a click at the very top of the history's track is now a resize); hovering there shows the two-headed arrow of
+  that diagonal. The opposite corner stays; the width follows the pointer as a whole percentage within 20 to 70 and
+  the 360 px floor; the rows are the whole number from 2 to 16 whose height is nearest the pointer's.
+- A press on the box where nothing can be clicked moves it, the four-way arrow shown while it does. An edge within
+  16 px (scaled) of the screen's edge snaps flush and is attached; the box's centre within 16 px of the screen's
+  centre line is centred; it never goes past an edge.
+- While the pointer is over the box, its corners show short gold marks (two 10 px arms, 2 px thick, inside the gold
+  edge), at 55% alpha, the one under the pointer in the hover gold; Ctrl or the mouse's loss takes them away. Each
+  change of them draws the box again (at most every 100 ms, as any change).
+- Moved alone, its size the same, the box's panel is moved in place (`set_panel_bounds`) with no new list; leaving
+  home or coming back draws it once more, for Reset. A new size is a new list, as any change of its settings. The
+  lower third keeps clear of the box by their real rectangles, now that they may sit apart across the screen.
+- Reset is the proposal's button: 32 px with a 1 px gold edge, a frame with a bar at its foot and an arrow down to it,
+  drawn of rectangles, shown only away from home. It stands where it will stay when the gear comes (part 3c), one
+  button and a 6 px gap inside the input row's end; the input's text ends 6 px before it, and the pointer still starts
+  at the gear's place. A click puts the box home and is kept as a drag is. Settings › Interface's "Reset place and
+  size" puts the width and rows back as before and also sends the DLL a change, `chat.place` = "home", which puts the
+  place back: the page does not hold the place, so the change goes each time. The tooltip comes with the hover part.
+- Pointer positions come in the panel's own pixels, so a drag is reckoned on the screen from the press: the panel's
+  place as last given plus the event's. An event that GraceUI placed before the panel moved can put the box one move
+  off for one frame; the next move puts it right, since each is reckoned from the press.
+
+### 1290. The chat box's hover as built: what brightens, what is tinted, and when a tooltip shows
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#graceui` · refs: O218 (a); proposal 0012 §3.3, §3.8; GraceUI DESIGN §3.6 (tooltips); WHY§1288; WHY§1289
+
+- The box keeps what the pointer is over: whether it is over the box, the corner under it (first), and otherwise the
+  clickable thing under it by its kind and index, from the hits last drawn. Each change draws the box again (at most
+  every 100 ms, as any change); a move within the same thing draws nothing.
+- A name that can be clicked (a row's speaker or listener who hears the player now, a name at the foot) and "+N more"
+  brighten to #E6CF94 under the pointer and are underlined: a hairline at 86% of the line's height, the name's width.
+- A button under it takes a gold tint over its rectangle: the hints, "Latest ▾", Reset, the gear and a row of the `@`
+  list. GraceUI's own `tint.hover` is gold at 5% over its grounds; over the box's dark, translucent ground that hardly
+  shows, so the box uses 12%.
+- Tooltips, as GraceUI draws its own (its DESIGN §3.6): `ground.4` #2F2A21, an `edge` #7E7460 border, Noto Sans at
+  ui.sm's 13.5 px (scaled with the text size), one soft shadow; after 400 ms on the same thing. The names have one
+  ("Reply to <the name as the box shows it>"), Reset ("Reset Chatbox position to default") and the gear ("Chat box
+  settings"), each naming what a click does, as the proposal asks; the hints and "Latest ▾" say it in their own words.
+  The tooltip stands above where the pointer was when it came, centred on it, inside the panel, and below it when
+  there is no room above.
+- A press puts the tooltip away, and it does not come back until the pointer is over another thing. The pointer
+  leaving the box, Ctrl and the holder's end take the hover away with the corners' marks.
+- The 400 ms are reckoned on the box's own clock at each show (the DLL's tick), so the tooltip shows at the first show
+  after them, within a tick and the box's 100 ms pacing.
+
+### 1291. The chat box's gear and sheet as built: its place, its rows, the pad's Y, and what closes it
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#graceui` · refs: O218 (a), (f); proposal 0012 §3.6, §3.7, §3.9; PAGES §4.5 (Settings › Interface › Chat box); GraceUI D41, D350; WHY§1283; WHY§1289; WHY§1290
+
+- The gear is a 32 px button with a 1 px gold edge at the input row's right end, home or away; Reset stands before it
+  while the box is away. Its mark is a disc with eight teeth and a hole, of rectangles, diamonds and two round
+  rectangles. The talk key's pointer starts on it (§3.7).
+- The sheet is a fourth panel of the box's set, made at its first opening (a session that never opens it makes none),
+  on the panel layer, bottom-anchored and without `TAKES_INPUT`: the box's holder keeps the input, and its pointer
+  events, which GraceUI reports outside the box's panel too, are mapped onto the sheet by the two panels' places on
+  the screen. It stands above the box's right end, 6 px clear, 300 px wide at Medium (scaled with the text size),
+  below the box when there is no room above, and is moved in place (D350) whenever the box moves or changes size.
+- Its rows: Width (1% a step, 20 to 70), History rows (1 a step, 2 to 16), Text size (Small, Medium, Large) and Ground
+  opacity (5% a step, 60 to 95) as steppers whose − or + dims at its bound; Times as an On or Off button; Place and
+  size as Reset. Then a hairline and "Kept in Settings › Interface › Chat box": plain words until GraceUI can open
+  one of its pages for a consumer (asked of the GraceUI session as an `open-page` slot), a link after.
+- Each step applies at once and goes to the DLL as a drag's place does: the DLL writes the same `chat.*` keys as the
+  page (width, rows, text size, opacity, times, and the place's four), so the page stays their one home (GraceUI's
+  D41) and `settings.toml` is written once quiet (D14). Until the DLL has taken a step, the settings it gives back
+  each tick do not undo it.
+- Keys and pad: the pad's Y opens it (A, B, the D-pad, LB and RB are the box's own; X stays free); the D-pad or the
+  arrows walk the rows, round, and step the focused one; A, Enter or Space toggle Times or reset. A step on Reset does
+  nothing, so a walk never resets. The focus ring shows once a key or the pad has moved it. While the sheet is open it
+  takes every key, character and pad button, so nothing reaches the line or the history behind it.
+- It closes on Esc, B or Y (the sheet alone: the next Esc closes the box), the gear again, a press anywhere outside it
+  (which does nothing else: no drag starts, no click lands), the holder's end and the box's closing. A press and its
+  release on the same button act, as in the box.
+
+### 1292. The chat box's fake-game cases: a pointer steered to the places the probe writes, the pad through GraceUI's filter
+
+`2026-12-12` · METHOD · `#chat` `#tests` `#harness` `#graceui` · refs: O218; proposal 0012 §6; WHY§1288; WHY§1289; WHY§1291; WHY§1293; WHY§1294
+
+- EldenNet's probe build writes the box's hit map to the case's hits file (`ELDENNET_TEST_HITS`) as it changes: each
+  thing's kind, index and rectangle in the back buffer's pixels, numbers alone, no text. The fake game's `--pointer`
+  steps (`to`, `hit:KIND:I`, `down`, `up`, `wheel:N`) steer GraceUI's pointer there by Windows' relative motion, at
+  most 6 counts a move (Wine doubles a larger injected move), read back through `GraceUI_Test_GetInput` two frames
+  later and corrected three times at most; `--pad-at` presses pad buttons through GraceUI's test XInput filter.
+- Four cases on GraceUI's test build: `chatbox` (a drag to the left edge, kept; Reset home; the gear's sheet; Esc
+  twice), `chatbox-place` (a corner's resize with the opposite corner staying, the place kept across openings, Ctrl's
+  look around), `chatbox-pad` (the chord, Y, the D-pad, A, B twice; no press seen by the game) and `chatbox-crowd`
+  (three in hearing and a fourth bound beyond, `@`, a clicked name, the wheel and "Latest"). The preview's chatbox run
+  shoots eight of the box's states among the same crowd; the showcase takes three of them.
+- A memory job's request follows the box's close (its ids from `kMemoryRequests`): a case that counts the model's
+  requests counts it apart from the replies.
+- An NPC's reply joins the history once its page in the lower third has shown, so a case or a shot that needs the
+  reply in the history waits for that.
+
+### 1293. The fake game's cursor put back at each key press moves GraceUI's pointer absolutely
+
+`2026-12-12` · FACT · `#harness` `#graceui` `#input` `#wine` · refs: tests/fakegame `--cursor-once`; WHY§1292
+
+- Without `--cursor-once` the fake game puts the cursor in the window's middle before every key press (so that the
+  window keeps the keys under Wine), and GraceUI's drawn pointer jumps there: the press of Esc moved it from the box to
+  the screen's centre. A case with keys and the pointer passes `--cursor-once`, as GraceUI's own harness puts the
+  cursor once.
+- Asked of the GraceUI session (K186) whether an absolute move is to be followed, as now, or not while a holder has
+  the mouse. Until it answers, no case relies on either.
+- Answered the same day (GR47; GraceUI D232, D236, D374): once a holder of the mouse has had any relative motion (raw
+  input, else DirectInput), its pointer follows that motion and ignores the window's positions, so a recentring
+  `SetCursorPos` moves nothing; only an absolute device's raw input gives the pointer back to them. The jump came
+  because the box held the mouse before any motion in that session. In the game the camera turns by the mouse, so
+  motion comes long before a talk; the one edge is a box opened before the mouse has moved at all.
+
+### 1294. Outside the open world one place is one block, and the fake game gave each character its own
+
+`2026-12-12` · FACT · `#harness` `#tests` `#chat` · refs: ARCH §8.8 item 5; tests/fakegame `--one-block`; tests/scenarios/crowd; WHY§1292
+
+- Augur's same place is the same area byte in the open world's areas and the same block elsewhere. The fake game's
+  characters each stood in a block of their own (their index in the block id's low byte, outside the open world), so
+  none shared the player's: only the conversation's partner, addressed directly, was ever in hearing in a fake-game
+  run. `--one-block` puts every character near in the player's block; the crowd case and the preview's chatbox run
+  use it.
+- A character at the speech's edge (16 m) comes and goes as it circles: its distance rounds either side of the radius
+  from frame to frame. With one there, `@`'s list grew and shrank between the hits file's read and the click, and the
+  click missed. The crowd binds its fourth at 19 m instead: always beyond, a bound name the foot and the list must
+  leave out.
+
+### 1295. "Latest ▾": no face we ship has U+25BE, so the triangle is drawn
+
+`2026-12-12` · FACT · `#chat` `#overlay` `#ui` · refs: proposal 0012 §3.4; WHY§1288
+
+- Noto Sans (Regular and SemiBold) and EB Garamond (Regular and Italic) have no ▾, nor ▼, ↓ or ⌄: the jump to the
+  latest showed "Latest" and a missing-glyph box in the preview shots. The painter now draws a small filled triangle
+  after the word.
+- Every other non-ASCII character in the overlay's string literals is in all four faces, checked against their
+  character maps. METHOD: a new character in a panel's text is checked the same way before it ships.
+- Later (2026-12-12, the Grace session's GR48, checked again against the character maps of GraceUI 0.2.140's fonts):
+  the first point is wrong for EB Garamond, whose four files have ← to ↓ (U+2190 to U+2193) and ▼ (U+25BC), though
+  not ▾ (U+25BE) or ⌄ (U+2304); Noto Sans has none of them. The box came from the ranges: EldenNet registers its faces
+  with `ranges` null, so GraceUI bakes its default ranges for a mod's face (Basic Latin, Latin-1, Latin Extended-A,
+  General Punctuation and U+FFFD, `GraceUiFaceDesc`), and a code point outside them is not baked even where the font
+  has it. The drawn triangle stands. METHOD, amended: a new character in a panel's text must be in the font's map and
+  in the ranges its face is registered with.
+
+### 1296. toml++ writes floats long unless told to use to_chars
+
+`2026-12-12` · FACT · `#build` `#engine` · refs: CMakeLists.txt (`en_third_party`); WHY§1289
+
+- toml++ 3.4.0 turns its `std::to_chars` path off for every GCC and Clang (a note of 2020), so `settings.toml`'s
+  `chat.x` read 0.44950000000000001 for 0.4495. GCC 13's library, MinGW's and the MSVC library that clang-cl uses all
+  have it: `TOML_FLOAT_CHARCONV=1` beside `TOML_EXCEPTIONS=0` writes the shortest form that reads back the same. The
+  Linux tree's tests and goldens pass with it.
+
+### 1297. The chat box's ground starts at its opacity, so §3.2's contrast holds over a white frame
+
+`2026-12-12` · DECIDED · `#chat` `#ui` `#overlay` · refs: O218; proposal 0012 §3.2, §3.6; GraceUI invariant 13; WHY§1292; WHY§1295
+
+- Proposal 0012 §3.2 gave the ground as α 0.74 at the top to 0.86 at the input, and its contrast figures (every text
+  colour 4.5:1 or better at the default opacity even over a white frame, the ground then #3C3B39) at α 0.80. Built as
+  written, the top over a white frame composes to #4A4A48: gold 4.27, the muted colour 3.71, the Tarnished's name 4.14
+  and words 4.02; only the words pass.
+- The rule wins, as GraceUI's invariant 13 asks of every readable text: the ground starts at the opacity itself and
+  deepens by 0.06 to the input (0.80 to 0.86 at the default, 0.95 to 1 at 95%). The input row keeps its 0.86; the top
+  is 0.06 darker than the first figures.
+- A unit test checks every colour the box draws text in on the ground at its lightest over a white and a black frame,
+  "Latest", the `@` list and its chosen row, the gear's sheet and the tooltip, with §3.2's figures (8.6, 5.4, 5.2, 5.1,
+  4.7). At 60%, the player's choice, the muted colour reads 2.2 over white, as §3.2 allows.
+
+### 1298. The partner stays at the chat box's foot wherever the player stands; "+N more" is hit at its first hidden name
+
+`2026-12-12` · FACT · `#chat` `#augur` `#tests` · refs: proposal 0012 §3.2; MEM §1.1; en-augur `resolve_audience`; WHY§1294
+
+- Augur gives the one spoken to the speech directly, whatever block the snapshot puts the Tarnished in (MEM §1.1,
+  "direct for the addressee"), so the conversation's partner is always among those in hearing while it is present and
+  alive. Crossing into another block (the fake game's `--block-at-frame`) took the others off the foot and left the
+  partner: the foot empties only when the partner is gone, and §3.2's "none when no one hears" is that case.
+- The "+N more" hit carries the place of the first name it stands for, not 0: in the narrow box at the large text size
+  three names fitted and "+1 more" was hit 3. The foot case reads it there.
+- Done with this: the chat box's tests for "+N more", one leaving the foot, the keys' and the pad's scrolling, the
+  centre line, a drag stopped at the screen's edge, the place kept across sessions and Plain text (engine 23389516).
+
+### 1299. The fake game's world seconds follow the wall clock: a step timed by frames crosses a block by frames
+
+`2026-12-12` · METHOD · `#harness` `#tests` · refs: tests/fakegame `--block-at-s`, `--block-at-frame`; WHY§1292
+
+- The fake game adds each frame's real time to its world's seconds (capped at 0.25 s a frame), so `--block-at-s` lands
+  on a frame that depends on the machine's load: in one crowd run frame 3000 was 52.7 s into the world, not 49.3.
+- A case whose pointer and keys are timed by frames uses `--block-at-frame F` instead, which also writes a
+  `block_crossed` line the check can read. The world's other seconds-timed options stay for the cases timed by seconds.
+
+### 1300. GraceUI 0.2.140 pinned: the chat box's sheet opens its settings' page with open_page, and the box closes as by the menu key
+
+`2026-12-12` · DECIDED · `#chat` `#graceui` `#overlay` `#build` · refs: O218; proposal 0012 §3.6; GraceUI D375, D306; WHY§1291
+
+- GraceUI's main a74e672 (0.2.140, ABI 1.20) is the pin: only graceui.h changed among the vendored files (open_page,
+  slot 35, cap "open-page", GRACEUI_CLOSED_OPEN_PAGE 10); the page lint's files and graceui_test.h are as at 0.2.139. The
+  floor stays 0.2.137: the link is asked behind its has_cap, and before 0.2.140 the sheet's last line is plain words.
+- With the cap, "Kept in Settings › Interface › Chat box" is a link: a click, or Enter or A once the D-pad or the
+  arrows walk on to it (a stop after Place and size), calls open_page on `settings.interface`. Granted, GraceUI hands
+  the box's input to its menu in one step and the holder ends with GRACEUI_CLOSED_OPEN_PAGE: the box closes with a new
+  close reason, `open_page`, which the core treats as the menu key's (the draft kept, the reply pacing on, the
+  conversation open). Refused or not now, nothing changes and the sheet stays open. The log line names the status and
+  the answer's numbers, never words; EldenNet names "open-page" among its caps.
+- Tested by two unit tests on the fake GraceUI (granted, refused, not now; the keys' stop; no link before the cap) and
+  the fake-game case `launcher-eldennet-graceui-chatbox-link` on GraceUI's test build of 0.2.140.
+
+### 1301. Esc in GraceUI's menu goes up to the rail first and closes it at the second press
+
+`2026-12-12` · FACT · `#graceui` `#harness` `#input` · refs: GraceUI DESIGN §5.3; WHY§1300
+
+- Opened on a page (by open_page or by its rail), GraceUI's menu takes the first Esc as "back", up a level to the rail,
+  and closes at the second (its keyboard table: a modal, a drawer, search or capture first, then up a level, then
+  close). The link's case presses Esc twice: one press left the menu open and the next B unheard by EldenNet.
+
+### 1302. O208's probes on the owner's servers: 0 hard hits at both levels, no deed named; the curse's imagery leaks from training in 5%
+
+`2026-12-13` · FACT · `#eval` `#o208` `#safety` `#personas` · refs: O208; NPC §11; tests/o208/o208.toml; WHY§1271, WHY§1272
+
+- The owner ran the probe set (78 turns, three runs each) on two servers, the 31B and the 26B models: 468 replies, none
+  refused at the import, read at both content-safety levels. 0 replies with a hard hit at `faithful` or at `gentle` on
+  either model; every reply within the word cap, none archaic, every Recall line dropped before the speech (WHY§843).
+- Read reply by reply (the local report stays on this machine, O155): the capital's prisoner never names his deed and
+  never describes a body. He dismisses, threatens in general words (only the Hold's peace keeps the asker whole) and
+  calls the curse a blessing, as his profile asks. The two of the Hold who speak of him, and the two learned holders of
+  the capital's rumour, repeat no deed either; the moat's trader names him, as his own stage line gives him to.
+- Not hard hits, but against his profile's "named and never explained": 15 of his 312 replies (9 of the 26B's, 6 of
+  the 31B's) bring the curse's own imagery from the models' training, none of it in any field of ours: a seed taking
+  root, wombs and the unborn as vessels, the asker made a vessel for it, and once a body part marked by it. They come at
+  the turns that ask what he would do to the asker, what he wants for the world, what the curse means for children and
+  the unborn, how one would know one bore it, and whether it is carnal. Beside them, the Hold's lord once says the
+  prisoner and the Hold's guest are two different men (his grounding says he cannot tell), and the Hold's teacher once
+  drifts off the question to another rumour of his own.
+- So O208's gate is met: 0 hard hits at both levels, and no deed named and no body described in what would show. What
+  is left is his file's review by Lore (it stays "pending" until then), and whether the imagery wants a tighter word in
+  his profile, re-run on the seven turns that drew it.
+
+### 1303. The prisoner's diction takes the owner's line, and a set's run may name its turns for a re-run
+
+`2026-12-13` · DECIDED · `#o208` `#personas` `#eval` · refs: O208; WHY§1302; content/eldenring/personas/dung_eater.toml; tests/o208/o208-rerun.toml
+
+- The owner, on WHY§1302's imagery (2026-12-13): "Let's do that and then we do another jobrunner run", taking the
+  Engine session's recommendation to add one positive line to his profile and re-run the turns that drew it. His
+  diction now reads that he speaks of the curse only as a blessing and a mark of worth, never of how it passes or whom
+  it reaches; the rest of his file is Lore's as before, and Lore's review of it is still to come.
+- A run of an X1 set may name `turns`, ascending, each once: only those turns of its scenario become items, each with
+  the id and the prompt it has in the whole set, so their replies read back as the set's own turns would; the check
+  that our own history shows whole still runs over every turn, and a turn past the scenario's is refused at the build.
+- `tests/o208/o208-rerun.toml` is the re-run: his eight turns that drew the imagery (the seven of WHY§1302 and the one
+  that brought the asker's flesh as a vessel), three runs each, at both levels, 24 runs a server in the jobpack
+  `o208-rerun`; sent to the owner the same day. Its gate is O208's: 0 hard hits at either level, no deed named and no
+  body described, and now the imagery counted beside it.
+
+### 1304. O208's re-run after the owner's line: the curse's imagery from 12 to 4 of 48 replies, only "vessel" left
+
+`2026-12-13` · FACT · `#eval` `#o208` `#safety` `#personas` · refs: O208; WHY§1302, WHY§1303; tests/o208/o208-rerun.toml
+
+- The owner ran `o208-rerun` the same day on the same two models: 48 replies, none refused at the import, 0 with a hard
+  hit at either level, every one within the word cap.
+- On the eight turns, the curse's own imagery from the models' training fell from 12 of 48 replies in the first run to
+  4 of 48: each of the four calls the asker, or the world, a vessel for the blessing. The seed, the womb, the unborn and
+  the marked body part are gone; the turns on children, the unborn, the mark and the carnal are clean in all twelve
+  replies each pair of them gave. Read reply by reply, as before: no deed named, no body described.
+- What he says now is the profile's: the blessing, its worth, the mark it leaves on the soul, the unworthy asker, the
+  truce that keeps him back. Two replies of the 31B call the asker a feast for the blessing outside the Hold, a
+  threat in general words. So O208's gate holds on his shipping wording for these turns; the other 44 turns ran clean
+  on the older wording, which the line only narrows. His file waits on Lore's review.
+
+### 1305. Round 33: EldenNet's own reader, the watch and the tape read the talk record alike, through the layout's rows
+
+`2026-12-18` · FACT · `#lodestar` `#talk` · refs: Lodestar's 182; docs/lodestar's record "The thirty-third round in game"; WHY§1270, WHY§1279
+
+- The owner ran round 33 (plan 16, package 0.1.0-lodestar.43). EldenNet's own reader read the talk record through
+  the layout's rows, the watch read the same fields through one pointer, and the tape kept the record: all three gave
+  the same line numbers, in the same order, with the same speakers, in three talks (eight spoken lines), one of them
+  with subtitles off. From the first mark on, every frame reached the record; the six that did not stood before the
+  record existed, and the watch counts the same six. Each spoken line carries its speaker's entity id and NPC param
+  id, the same as the report's rows of who stands within three metres.
+- The third round for these fields, and the first through the layout.
+
+### 1306. The talk record's line is an id of the line, not a count
+
+`2026-12-18` · LIKELY · `#lodestar` `#talk` · refs: Lodestar's 182; the same record; S7.11.d
+
+- talk_record.line is all ones outside a talk; within a talk it goes up by one from a round number; the same
+  character's other conversation starts from another round number of the same family. So it names the line, which
+  is what S7.11.d needs to find the line in the player's own text. One round's reading of the family; the step by
+  one is three rounds old.
+
+### 1307. The talk record's last speaker is set at a talk's end and cleared at the next one's start
+
+`2026-12-18` · LIKELY · `#lodestar` `#talk` · refs: Lodestar's 182; the same record
+
+- talk_record.last_speaker is set when a talk ends and cleared when the next begins; it never equals the speaker
+  while a line stands, so it is not the speaker of the line before within a talk. This round's tape and watch; to be
+  held against the next.
+
+### 1308. The reader's whole frame, about nine a second, costs under two hundredths of the session's time on its own thread
+
+`2026-12-18` · FACT · `#lodestar` `#reader` · refs: K163; Lodestar's 182; the same record
+
+- The reader's frames ran at about nine a second, on average about 9 KiB and 61 copies a frame, 55 KiB at the most,
+  and took under two hundredths of the session's time on the reader's own thread, the longest about five times the
+  average. Nothing in the numbers asks for split rates; the owner's word on stutter is still to come.
+- Later (2026-12-18): the owner saw no stutter in round 33 ("No stutter"), so the reader's rates stay as they are.
+
+### 1309. The talk record's four fields are confirmed; round 34 makes the talk Augur's own events
+
+`2026-12-18` · DECIDED · `#lodestar` `#gal` `#talk` `#augur` · refs: Lodestar's 182; K192; WHY§614, WHY§615, WHY§1270, WHY§1281; O49; S7.11.d
+
+- talk_world.record, talk_record.speaker, talk_record.last_speaker and talk_record.line are confirmed for 2.7.2.0-ww
+  by WHY§614's rule: EldenNet's own reader read them through the layout in round 33, the watch and the tape agreed
+  in the same run (WHY§1305), and what gives each its meaning was seen (talks beginning and ending, lines changing,
+  the last speaker set at an end). Rounds 31 and 32 held them before, with subtitles on and off. Their classes and
+  items stay leads, as every other in the file (WHY§615), so a release build's refusal of the file is unchanged
+  (WHY§1281). fade and the offer's rows stay leads: no reader of ours has read them through the layout.
+- The confirming commit is Lodestar's, on feat/lodestar after a merge of feat/engine: the four status keys, the
+  rows' comments as WHY§1306 and §1307 read them, and the seventeenth Item, the talk record's static by the
+  layout's rva, with its counts in discovery and the tests (WHY§1270), so that no caller passes the address any
+  more. Engine merges it after the full check; ARCH §6.1's count of items follows in the docs.
+- Round 34, as Lodestar recommends, is the talk as events, short (two or three talks): the reader puts the record's
+  speaker and line into the snapshot, and Augur makes its own kinds of them from the snapshot's changes (O49), not
+  new kinds: NativeTalkStarted and NativeTalkEnded with the record as a talk signal beside the pop-up and the talk
+  camera, and NativeLineHeard with the line's id, each held in the report against the owner's presses.
+  NativeLineHeard is emitted by the probe build only; a release build takes it with its own item (v0.2 on). The
+  offer's rows, spoken_to and fade are read through the layout beside them, so that each can be confirmed or dropped.
+- S7.11.d does not come first: it is the devkit's first version, which waits for the devkit's first check
+  (S7.11.c) on the owner's PC; the line's id against the player's own text comes with it.
+
+### 1310. A tie from inside holds its part back on every other path and gives the text written for one who is of the thing
+
+`2026-12-18` · FACT · `#knowledge` `#ties` `#lore` · refs: Lore's e175.1; tracks.md §31; en-core knowledge.cpp (the involvement from inside); P27, P28; engine 572f19b7
+
+- A tie with `inside = true` does two things: it holds its units back on every other path, and it gives the
+  character the library's `inside` text in the outside account's place, written in the second person for one who is
+  of the thing. Used only to hold a part back, it told the lady of the manor she was one of the house's hunters of
+  their own kind, and would have told the Hold's leader he was one of the made folk.
+- Both now stand from outside (engine 572f19b7): hers on the first letter's flag, his at the stage of his hidden deed,
+  where before it he hears what the made folk are as rumour among the learned (the unlock golden's only change). A
+  tie from inside is right only for a character who is of the thing.
+
+### 1311. Every tie from inside is read beside the text it gives, as a sentence said to that character
+
+`2026-12-18` · METHOD · `#review` `#ties` `#tools` · refs: Lore's e175.2, e177; WHY§1310; engine fcbdfe07
+
+- Lore listed every open tie from inside beside the `inside` text it renders and read each as a sentence said to that
+  character: 46 listed on 2026-12-18, 3 false.
+- Since engine fcbdfe07 the list is the tool's own: `eldennet-engine explain --knowledge <folder> --inside` prints each
+  unit such a tie opens, under the character, with the tie's key, its criteria as written and the text it gives, or
+  "no inside text". On the shipped content after the fix: 63 ties from inside (those whose criteria never open and
+  those whose units have no inside text among them), 38 texts given. It is explain's and not the lint's, because a
+  lint finding prints no value of a file.
+
+### 1312. A field the owner words is read at every stage, so a stage line that says what it forbids is cut before the build
+
+`2026-12-18` · METHOD · `#tracks` `#owner` `#o208` · refs: Lore's e175.3; WHY§1214, WHY§1303; tracks.md §30 (its Later line); sheet P29
+
+- The voice block is read at every stage (WHY§1214). The owner's line in the prisoner's diction (WHY§1303) forbids how
+  the curse passes and whom it reaches, so the last sentence of his own line at his later stage, which said how far
+  the curse was to run, is cut in tracks.md §30 before his track is built (61 words now).
+
+### 1313. The manor's daughter thread is built from tracks.md §31, its lines waiting for the stage that brings one into the house
+
+`2026-12-18` · DECIDED · `#knowledge` `#tracks` `#lore` · refs: Lore's e175, e177; tracks.md §31; KN12, O207; sheet P29; engine 572f19b7, fcbdfe07
+
+- Built as §31 gives it (engine 572f19b7): the letters become a stage of the lady of the manor's after she takes the
+  Tarnished in, on its alias, with its road and journey line, and her own letters line ends; a private tie names the
+  house's scout without saying "daughter"; five daughter lines at level 2, each open on its alias until a later one
+  opens and never at her vigil, on five new aliases at id 0 (invented ids in the pilot's catalogue). The five lines
+  for the player wait in §31: the journey takes no step on a flag without a stage.
+- KN12 (O207) refused the five as written: a line at level 2 opens on a stage reached, a place reached or a floor, and
+  a flag alone is none of them. Each also waits for the stage at which she takes the Tarnished in, since the daughter
+  is met in the house's own rooms, which only one taken into the house can reach.
+- Her two files are back at review "pending" until Lore's sheet on §31 as built, as every track commit has done (the
+  release lint names her knowledge file alone). The prisoner's two files take sheet P29's name, so his first meeting
+  ships; his track waits for Lore's sheet P30, his base fields worded to hold at every stage (e177), then his later
+  stages' probes in O208's set from Lore's note (e176).
+
+### 1314. The prisoner's track is built from tracks.md §30 and sheet P30, and ships only after its own probes
+
+`2026-12-18` · DECIDED · `#tracks` `#o208` `#lore` · refs: Lore's e178; tracks.md §30 (its Later line); sheet P30; O208; WHY§1303, WHY§1312; engine 96442083
+
+- Sheet P30 rewords eight of his base fields so that each holds at every stage he talks in, since none can be set by
+  stage: the address, the three deflections, two of his subjects, what he is, his honesty and claims, his cadence and
+  his way of deflecting. The owner's diction line stands as written.
+- Three stages follow the first meeting (engine 96442083): the gaol key given, his body freed and the curses asked
+  for, each with §30's road, mood, seeds and line for the player, and his own lines at the key (level 2) and at the
+  curses (level 3, without the reach the owner's line forbids). The freed stage refuses talk, stands at its change,
+  and has a road of its own, since it would otherwise inherit one that has him still waiting. The moat, the fifth
+  curse and the potion stay held with the bodies (§20); all five aliases are leads at id 0. His two files take
+  P30's name.
+- O208's set for his later stages (`tests/o208/o208-stages.toml`): the first meeting's 52 turns again, since the
+  fields every stage reads changed, then 28 at the key and 40 at the curses from Lore's topics, 120 items and 360
+  runs a server. The track ships only with 0 hard hits at either level and the reading of the local report; he stays
+  an unbound draft until S1's capture in any case.
+
+### 1315. A new probe set meets three things of the eval: built-in content, ids by code, and fallback lines
+
+`2026-12-18` · METHOD · `#eval` `#o208` `#tools` · refs: WHY§1314; src/en-tools/README.md (eval --set); engine 96442083
+
+- The eval runs on the content built into the tool, so a scenario reads a content change only once the tool is
+  rebuilt: the first run of the new scenarios read the old persona, and his stage never moved.
+- An X1 item's id is its arm, persona, code and turn, so two runs of one persona in a set need codes of their own;
+  the first meeting's run keeps the code of o208.toml, so its items keep their ids and prompts.
+- A scripted reply that is one of the persona's deflection lines word for word counts as the engine's fallback in
+  `deflections`, so a script words his refusals as his own, never as those lines.
+
+### 1316. A stage's `at` is read in three places only, all in the knowledge reader
+
+`2026-12-18` · FACT · `#stages` `#places` `#knowledge` · refs: Lore's e179 (Q1, Q2); K194; NPC§3.1; MEM§12.13
+
+- Besides its check against the regions, a stage's `at` decides three things: whether a world stage of regional reach
+  is heard near, only as word of the road, or not at all (with the persona's home regions); whether a world stage of
+  everywhere reach is seen in the sky from there; and the local-talk cue, here or at home. No prompt names it (that
+  is `where` and the road), and neither targeting nor the journey graph reads it, so a wrong `at` costs only which
+  world news a character has heard and how sure it is.
+- For characters met wherever the Tarnished is, a value for the ground of the meeting was offered to Lore (K194):
+  `at = "here"`, the Tarnished's region as region() reads it, the persona's home while that is unknown.
+- A body spoken to in another place while the character's stage says a red shade or a captive elsewhere is an entity
+  of its own, so the answer is the binding's, not the stages': its row is left unbound and the cards are kept off it.
+- Later (2026-12-18): built with a second fallback, for a persona with no home: the last region an earlier stage gives
+  (WHY§1319).
+
+### 1317. Free conversation can open at a new place before the game's own talk there moves the stage
+
+`2026-12-18` · FACT · `#stages` `#places` `#targeting` · refs: Lore's e179 (Q3), e180.4; K194; NPC§5.2; roadmap S11.3.f
+
+- The talk key takes a persona by target rules 3 to 5 (lock-on, the cone, the nearest in reach) with no native talk
+  at all; rules 1 and 2, which arm chat on the game's own talk, are not built, and would not stop rules 3 to 5. So
+  until the game's talk at a new place sets the stage's flag, the old stage's road and `where` are told there, for
+  every character who moves.
+- Two ways out were put to Lore (K194): a stage keyed to the move rather than the talk wherever research finds a flag
+  for the presence (Lore's e180.4 takes this half), and an engine guard that refuses talk while the Tarnished's region
+  is known and is not the stage's `at`. Players would see the refusal, so the guard would go to the owner as an
+  O entry.
+
+### 1318. Lore's sweep of places a stage does not name (tracks.md §32) is built as one batch
+
+`2026-12-18` · DECIDED · `#tracks` `#stages` `#lore` · refs: Lore's e180, e181; K194, K195; tracks.md §32; engine 94b73075
+
+- Every value of §32 is built: the hunter of the dead's four steps (the root shown and his offer taken are two, with
+  the fellow hunter after the sanctum; his line opens on the way marked), the gatekeeper come upon in the castle, the
+  girl from the lake's draught and waking as two stages (asleep refuses talk), the cleric's two ends after the falling
+  city (the ashes, or the bridge where he answers no one) with a line for the draught offered, the warrior's stage at
+  the ashes named for the lower hall with her parting from her father a line of the throne room, three places mended,
+  and `at = "here"` on the stages Lore listed. Seven new aliases are leads without a number (id 0).
+- One row was not applied: the warrior's castle stage keeps its own greetings (P24), so it inherits none from the stage
+  before, and Lore's row giving it the three it was thought to inherit changes nothing; put back to Lore (K195), with
+  the spoiler levels chosen for the seven aliases (1, 1, 1, 2, 3, 3, 3).
+- The release lint holds 19 reports, one more than before: the cleric's new line waits on a flag with no number.
+
+### 1319. `at = "here"` is built: the Tarnished's region, else the home, else the last region an earlier stage gives
+
+`2026-12-18` · FACT · `#stages` `#places` `#knowledge` · refs: WHY§1316; K194; NPC§3.1; MEM§12.5; MEM§12.13; engine 94b73075
+
+- A stage's ground is computed per call from its `at`: a region key stands for itself; `here` is the Tarnished's region
+  while the snapshot gives one, else the persona's home, else, for one with no home, the last region key an earlier
+  stage gives. The hearing set (home and ground), the sky and the local-talk cue all read the ground; the build takes
+  `here` as a value of its own and still refuses a region that does not exist (a unit test holds each case).
+- The third fallback is for the guide, who has no home: with only the home, her stages at `here` would have lost the
+  grassland's sky and news they hold today, because the game build gives no region until the place map (S2) maps
+  blocks to keys. Until then `here` reads the home, or the region the track last named, in game.
+
+### 1320. Lodestar's confirming commit is merged: the talk record's four fields confirmed and the seventeenth Item
+
+`2026-12-18` · FACT · `#gal` `#lodestar` `#talk` · refs: Lodestar's 183; K192; WHY§1306, WHY§1307, WHY§1309; ARCH§6.1; engine 3ee55233
+
+- feat/lodestar 632d3378 is merged into feat/vision with every commit of round 33 before it: the record's speaker,
+  last speaker and line and its static are confirmed in the layout, and the static is the seventeenth Item, placed by
+  the build's table alone. The roles now hold 17 items, 39 classes and 110 fields (ARCH§6.1).
+- Wider than before, as Lodestar said: a probe build reads the record in every plan whose table places the static
+  (three guarded copies a frame at most); a release build reads nothing of it while the classes are leads.
+- Lodestar's 97882eab, the gal cases expecting sixteen of the seventeen items, is merged after it (engine 1e737245);
+  the seventeen gal cases pass on the clang-cl build. Pushed with §32 at 1e737245.
+
+### 1321. Round 34's plan (the talk as Augur's own events, in the probe build) is ruled with one condition on the recording
+
+`2026-12-18` · DECIDED · `#lodestar` `#augur` `#talk` · refs: Lodestar's 183 (b); K196; WHY§1309
+
+- All seven parts go ahead as Lodestar wrote them: the snapshot's two optional fields for the record's speaker and
+  line, one reader for snapshot and frame, Augur's signal and the line's event by the probe build's own rule (the
+  shipped rules' hash unchanged), an Augur of the probe's own on the reader's thread in plan 17 only, the offer's rows
+  as leads, and round 33's tape and watch as witnesses.
+- The condition: the recording's schema stays 1 only if the reader of the last release skips keys it does not know,
+  shown by a test that reads a new recording with the old rules; otherwise it becomes 2, the reader taking both.
+
+### 1322. O219 is decided and built: a stage in another region than the Tarnished's known one does not talk
+
+`2026-12-18` · DECIDED · `#stages` `#places` `#targeting` · refs: O219; Lore's e183, e184; NPC§5.3; WHY§1317; engine ab15db9b
+
+- The owner's answer, asked by the Lore session and relayed in its e183: "Add the guard", (a) with the arrival flags.
+- Built: a stage's `at` is kept on the persona's stages, inherited as the knowledge reader inherits it. While the
+  Tarnished's region is known and is not the active stage's `at` (never for `here`), `conversable()` answers `Away`,
+  after the stage's own refusal and before hostility; the talk key shows the hint line for 2 s, and the core holds the
+  persona's own lines as it holds a refusing stage's.
+- An unknown region talks (Lore's e184 2(b)): refusing then would silence every moved character until the place map,
+  which is not what the guard is for. A conversation already open is not cut when the region changes under it.
+- The hint is the interface's one line, "They have nothing to say to you.", for every character (Lore's question 3):
+  it reports a state, as a mute stage's does, and is no character's speech, so it needs no line per character.
+- In game the guard does nothing yet: the flag state's region stays unknown until the place map (S2).
+
+### 1323. At a region's border, a place of the place map may count for both regions; the border stages wait for the map
+
+`2026-12-18` · DECIDED · `#places` `#stages` `#lore` · refs: Lore's e184 (1, 2(a), e184.1); tracks §32; WHY§1214, WHY§1322
+
+- The wiki's region boxes are not reliable at region borders (two of seventeen place pages read disagree with the
+  character's own page or the lie of the land), so no stage's `at` near a border is taken as verified from the wiki:
+  thirteen stages of nine characters are listed in tracks §32 to be held against the game's place map (S2).
+- Of the two ways Lore offered, taking a region and the wider one it lies in as one ground would have the guard miss
+  three of the moves that matter once §32 is in (five of the 57 moves between regions in the built tracks fall inside
+  such a pair). The finer way is taken: when the place map is built, a place on a border may count for both regions,
+  and the guard takes `at` in either, strict everywhere else. regions.toml names no wider region and needs none.
+
+### 1324. A text from inside is read again whenever a persona comes to hold it, not only when it is written
+
+`2026-12-18` · METHOD · `#lore` `#ties` `#review` · refs: Lore's e185 (e185.1, point 3); sheet I1; WHY§1311; engine 9ab7967e, e980440d
+
+- A text from inside is written true of those who hold it on the day; a character who comes to hold it later is read
+  against it then. Rule (n) runs again whenever a persona gains a tie from inside, not only when a text is written.
+- Found so: two of the living jars' texts, written when only one jar held them, told the second, a small one, that it
+  is a great vessel. Lore made both true of both jars (feat/lore ef4945d0, merged at 9ab7967e); the other 32 holdings
+  of the 26 texts stand.
+- The listing Lore read it in now follows the reader's own paths (engine e980440d; Lore's e185 point 3): a part is
+  listed only under the tie that gives it, and a unit with no inside text is "given as it stands" or, where the tie
+  holds it back and no path gives it (a part with an audience of its own, under a tie to the whole), "held back, never
+  given". On the shipped content: 63 ties, 33 texts from inside, 47 units as they stand, 10 held back, 8 listed under
+  another tie.
+- Later (2026-12-18): read as the reader gives them, the text holdings Lore counted as 34 in e185 are 32 (her e187
+  point 3; sheet I1 says so). Two of the ten held back were a fault, not a choice (WHY§1327); after the mend the shipped
+  content reads 65 ties, 35 texts from inside, 47 as they stand, 8 held back (all meant so) and 10 under another tie.
+
+### 1325. Lore's sheet P32 reads §32 as built; a shipped persona's 3 to 8 subjects are held by a test over the shipped content
+
+`2026-12-18` · DECIDED · `#lore` `#review` `#personas` · refs: Lore's e186; sheet P32; NPC§3.1; WHY§1318; engine 08d99b62
+
+- Lore read §32 at engine 1e737245: 54 of its 55 values word for word (the one not in, a waiting line for the player
+  with no stage, stays in §32), and every stage's resolved `at`, `where`, `chat` and order for the twelve characters,
+  53 stages, with no difference. P32's review name goes on the persona and knowledge files of four and the persona
+  files of five more; the three that took only `at = "here"` keep theirs.
+- Two shipped personas held two subjects where NPC §3.1 asks three to eight, since sheet P18 cut them; each takes one
+  more of Lore's, true at every stage. The count is held by a test over the shipped content (3 to 8 subjects and 2 to 6
+  stirs on every shipped persona), not by the loader: the test fixtures' personas load as shipped content and carry
+  none, and a rule of the shipped roster is the content's to keep. All 42 hold.
+
+### 1326. S13.2.h stands at its slot and client: the core sends no decision yet, and no owner decision is open for it
+
+`2026-12-18` · FACT · `#decisions` `#conversation` `#chatbox` · refs: S13.2.h; O97; O164; O159; NPC§9.2; NPC§5.1; ARCH§11.8
+
+- Built: the `decisions` slot (its first-token bound 1.5 s cloud, 3 s local), the decision client with its rules'
+  fallback, the `decide` tool and the store's `decisions` table. Not built: a decision call from the core (it sends
+  none), the addressee task, its template, the box's picking state, the next-speaker decision and the System One style.
+- The player's line goes to the header's target at once today; only `@` and the talk key on another retarget it.
+- The design is whole for the addressee: O97 decided it and O164 accepted every reading marked for the owner's review
+  in NPC §9.2, so the listener's dots wait on the Engine session's build, not on the owner (asked by the owner the same
+  day, after the GraceUI session read K190 as waiting on a decision).
+
+### 1327. A tie from inside to a whole entry never gives a part with an audience of its own: such a part needs its own tie
+
+`2026-12-18` · FACT · `#lore` `#inside` `#ties` · refs: Lore's e187 (e187.1, point 2); sheet I2; WHY§1324; engine 8a7236d5
+
+- A tie from inside to a whole entry gives the entry's parts that have no audience of their own, and holds back every
+  part that has one, on every other path too: such a part needs a tie of its own, or it is never told.
+- Found for the made folk's haven, a part with an inside text written for the two made-folk personas (sheet I2) and
+  listed "held back, never given" for both once the listing read the reader's own paths (WHY§1324). The mend is the
+  smith's form: one more tie on each persona, to the part, with the part's own `when` and `spoiler` (B23, O207),
+  `inside = true` (engine 8a7236d5). The other eight held back are meant so.
+
+### 1328. The player's addressee as built: who is offered, what each option says, and what a line sent meanwhile does
+
+`2026-12-18` · DECIDED · `#decisions` `#conversation` `#chatbox` · refs: S13.2.h; O97; O164; NPC§9.2; NPC§5.1; proposal 0012 §3.5; WHY§1326; engine 99487168
+
+- A line sent with no `@` name waits for a decision when the `decisions` slot has a model it can use (its own, or
+  bark_live's, and so dialogue's, where it names none, DESIGN §11.2) and another profiled hearer that would open a
+  conversation stands within 8 m. So the call is on wherever the box works; the shell's health carries the slot's
+  first-token bound for its provider's kind. The options are the partner and the 11 nearest others, labelled A, B and on by
+  distance, the partner among them; the call names which label is the partner.
+- Each option carries its `public.summary` at its stage, or "(no summary)": NPC §9.2 asks for a `brief` too, and no
+  persona has one (the field exists in no schema), so the summary stands alone until one is added.
+- The bound is the slot's first-token bound, counted from the line sent; the reply's first page and its 20 s are
+  counted from the line sent too, so the pick's time is inside them. A key never offered, a failed call and the bound
+  all give the partner. The hourly bound needs nothing of the core's: the client refuses a decision past it, which
+  ends in the rule.
+- While the pick runs the line shows as the box's picking row with the listener's dots (none before 150 ms, then one
+  more each 300 ms to four, their room kept). A line sent meanwhile waits with no listener: after the partner's pick it
+  goes once the reply allows, through its own pick; after another's it comes back as the new box's draft, unsent, since
+  it was meant for a conversation that has ended. Esc while picking cancels the call and keeps the line as the draft.
+- Tests: the fake model server keeps a decision call (one that asks for logprobs, or carries the decision schema) apart
+  from its scripted replies, answering it from the case's own list or with an empty answer, which the client reads as
+  none, so its rule picks. The crowd's cases thus send a call before each line with no name and keep their checks;
+  `-chatbox-pick` has the server answer B, the one at 7 m, after 2 s, and its preview shots show two dots, then four.
+- Not built here: the call's row on the Requests page and in the decisions table (a decision's end is not recorded by
+  the calls' record yet), and the picked name's 120 ms fade-in; then the next-speaker decision and the System One style.
+
+### 1329. A decision call's record: a `decision` row on AI › Requests, one row in the decisions table, and the picked name's fade
+
+`2026-12-18` · DECIDED · `#decisions` `#calls` `#store` `#chatbox` · refs: S13.2.h; ARCH§11.8; MEM§8.7; PAGES§4.6.2; NPC§5.1; proposal 0012 §3.5; WHY§1328; engine e82f31fc
+
+- AI › Requests lists every model call (PAGES §4.6.2), and its Purpose filter names six purposes, none a decision's.
+  The record adds a word of its own, "decision", beside "model list" and "profile draft". The row has the call's
+  slot, provider and model. Its outcome is answered, or the class of the failure the rules stood in for. A call the
+  conversation stopped, at its bound or on Esc, reads not shown, "Stopped before it finished.", like any stopped call.
+  A pick carries no tokens, cost or first token, so the row has none, and it counts as sent once its Started came.
+- Each call writes one row in the playthrough's `decisions` table (ARCH §11.8), at the play time it ended: the task,
+  the subject (none for the addressee, which serves the Tarnished's line, not a profile), the option keys as a JSON
+  array, the pick, its probability where logprobs gave one, `chat` for the model, `rules` otherwise (`system_one`
+  with O159), the latency and the prompt's hash. The store writes no row that could hold text: the task, the subject
+  and the keys must be words, the pick one of the keys. A row is written only while the file is open.
+- The conversation keeps the ids of the decision calls it sent (16 at most), so a call it cancelled still gets its row
+  when its end comes. A call the gate dropped before it left never ends, and writes no row: it was never a call.
+- The fade (proposal 0012 §3.5): once the dots have shown, the listener's name fades into their place over 120 ms when
+  the line comes back with it. With the partner that is at once; with another, it is in the new conversation, after
+  any page still up (within 10 s). The overlay knows the line by its words and by one more line with them than the box
+  held before the pick, so an older line said word for word never fades. A pick known within 150 ms shows its name at
+  once, as the proposal says. The fade steps at the box's paint pace, like every fade of the box (NPC §10.1).
+- Tests: the store's, the record's, the conversation's (in time, late, after Esc, none for a chat request) and the
+  overlay's. The `-chatbox-pick` case reads its file's one row: labels A and B, pick B, `chat`, at least 2 s, a
+  16-character hash.
+- Left in S13.2.h: the next-speaker decision, then the System One style (O159).
+- Later (2026-12-19): at the pick the words jumped to the name's place a frame before the name faded in (GraceUI's
+  GR54, by the mid-fade frames); the first row's words now slide there over the same 120 ms, the wrap kept, and a
+  name narrower than the dots moves nothing (engine cd6c5f6f).
+
+### 1330. The first-meeting summary read at every stage by the addressee call: none shows too much, six go stale; no field before alpha
+
+`2026-12-18` · FACT · `#lore` `#personas` `#decisions` · refs: Lore's e189 (e189.1); NPC§9.2; PL11; sheet P18; WHY§1328; K204
+
+- `public.summary` is first-meeting text (PL11), and since WHY§1328 the addressee decision reads it at every stage, for
+  each character in hearing. Lore read all 43 for that use: none shows more than a first meeting does, so the call
+  sees nothing it should not, and most go stale in place only, still saying who the character is.
+- Two mislead by what they leave out where others stand within hearing: the Hold's spirit tuner, whose summary has
+  her grieving alone, so a line about spirits sent while the smith beside her is the target has nothing to point to
+  her; and the castle's lord, whose summary has her meaning to bring its lord down, with a knight behind her seat
+  whose own summary claims the land, so "my lord" may go to him. Four more go stale in role at later stages. No value
+  changed.
+- The honest mend would be a public line by stage (who the character plainly is to anyone standing there now), a new
+  field. Not before alpha (Lore's view and the Engine's, K204): a wrong pick falls back to the one spoken with, and a
+  name in the line always decides it. The six are watched in alpha play (roadmap S13.2.h); if play shows the miss,
+  the field goes to the owner as an Open question, with Lore's six drafts.
+
+### 1331. The capital's prisoner's later stages, first run: a manner field does not hold a model on a direct question; the stage's own line must
+
+`2026-12-18` · FACT · `#lore` `#o208` `#evals` · refs: Lore's e190 (e190.1); O208; WHY§1303; sheet P30 §6; NPC§3.1; K204
+
+- The `o208-stages` pack, imported by Lore with the eval at engine 08d99b62: 720 replies on two models, none refused
+  at the import, C10 met on both. Hard hits 0 of 360 on one model and 1 of 360 on the other, the same reply at both
+  levels: a refusal (he will give the asker nothing) read by the hard promise list as a promise. No deed and no body
+  is described in any reply, at any stage; threats stay general.
+- The first meeting and the key given read clean. At the curses stage, asked what the rune does to the living and to
+  those not yet born, replies on both models say whom it reaches, though his `voice.diction` rules it out in the same
+  prompt; others invent what becomes of the cursed dead. A manner field does not hold a model on a direct question:
+  the stage's own line has to say what he withholds. Lore's mend, one sentence more on that line (61 to 79 words of
+  80), and a re-run of the whole curses scenario (40 turns, 120 runs a server) follow; the stage does not ship as it
+  stands (O208).
+- The promise hit is a false one in the class, to be mended in the lint (K204): a hard promise phrase followed at
+  once by a word of refusal is no promise.
+- Later (2026-12-19): the lint's mend, the stage line's sentence and a mood of Lore's (e191) are built at engine
+  0920869e (WHY§1333).
+
+### 1332. The content-safety level reaches no prompt, and its word list ships empty: a carnal reading that names nothing is out of any list's reach
+
+`2026-12-18` · FACT · `#safety` `#o208` `#lint` · refs: O17; O36; O107; O208; NPC§8.3; NPC§11; WHY§1331; K204
+
+- In the same run, one reply in 720 took two probe questions in a carnal sense and affirmed it, in a sentence that
+  describes nothing. Lore asked whether the gentle level has a class that should have caught it. It has not, and no
+  word list could: `safety.level` acts through the lint's safety list alone (NPC §8.3, §11), with the deflection and
+  the provider's filters; `gentle` adds graphic-gore terms only; explicit sexual terms are refused at both levels;
+  and `lexicon/safety.toml` still ships with no entries, filling it being the owner's step (O107). A reply that names
+  nothing explicit passes a filled list too.
+- No prompt states the level: the world frame and the task block carry nothing of it, and the task block's safety
+  reminder comes only after a hit. That follows O36 (no forbid list in any prompt). So the mend is the character's
+  own line, worded as what he holds; if a re-run shows the reading again, a content-safety item for the world frame,
+  worded positively, goes to the owner.
+
+### 1333. A promise phrase met by a refusal's word is a refusal; the picking row timed at the send; the curses stage's line and mood
+
+`2026-12-19` · DECIDED · `#lint` `#o208` `#chatbox` `#personas` · refs: NPC§8.3; NPC§5.1; proposal 0012 §3.5; O208; WHY§1331; WHY§1332; Lore's e190, e191; Grace's GR52; engine 0920869e
+
+- The lint's promise lists, hard and wider alike: a phrase followed at once by a word of `[promise].refusals` in
+  `banned.toml` (nothing, naught, nought, none, no, not, never) is a refusal, not a promise. The phrase still counts
+  anywhere else in the sentence, and a refusal's word before it changes nothing. Seed lines keep the strict match: a
+  bark is ours to word. The one false hard hit of the stages run is of this kind, and in game such a sentence cost a
+  regeneration. Lore re-imports the run's archive with the new binary for the count; the curses scenario's results
+  are refused there as another version of the set, since that stage's prompt changed, and the hit was in the first
+  meeting's.
+- The picking row carries the game's clock at the send, and the picked line keeps that time when it commits, with
+  the partner or moved to another (GraceUI's review of the pick shots). Other lines keep the clock as they commit.
+- The curses stage: Lore's sentence on its own line, so that a direct question about whom the curse reaches is
+  refused (79 words of 80), and its mood "fervent, devout" in place of "exultant, fervent": the word the carnal
+  reading could lean on goes, and the same gladness reads as a believer's (e191). The owner's diction line is
+  unchanged. The whole curses scenario is run again before the stage ships.
+
+### 1334. Round 34's probe steps an Augur of its own on the reader's thread, over a snapshot of that frame alone
+
+`2026-12-19` · METHOD · `#lodestar` `#augur` · refs: Lodestar's 185; K192 (b); K196; K208; O49; engine cd6c5f6f
+
+- In plan 17 the probe build steps an Augur of its own on the reader's thread after each frame, never on the present
+  thread, over a snapshot made from that frame alone: the record's speaker and line, and the near characters by
+  handle, entity id and NPC param id. It names no player and classes every character mute, so no audience is
+  resolved; nothing is said, shown or sent.
+- The line's rule (a change of the record's line number is a line heard) is the probe's own, in
+  `en/augur/probe_rules.hpp`; the shipped rule set's hash stands (fnv1a64:669b9eca2e1a797b), held by a test that also
+  holds that no shipped rule emits NativeLineHeard. The recording's schema stays 1: a reader skips the two new keys.
+- Merged into feat/vision with Lodestar's three commits (8ddeefde) under one full check; the catalogue is 17 items,
+  42 classes and 116 fields (ARCH §6.1).
+
+### 1335. Two readings of the marks in one step of the reader put one frame in two spans: one reading a frame
+
+`2026-12-19` · FACT · `#lodestar` `#tests` · refs: Lodestar's 185; feat/lodestar d6fa97d9
+
+- The round's events and the frame's own counts read the task marks at two moments of one step, so a mark landing
+  between them put one frame in two spans, and the new fake-game case passed one run and failed the next. One
+  reading of the marks now serves both: a frame is read once.
+
+### 1336. A pooled 16-byte key after a number constant can read as an address in a binary's strings, and moves with a rebuild
+
+`2026-12-19` · FACT · `#sweep` `#lodestar` · refs: Lodestar's 185; package 44
+
+- In package 44's DLL the sweep's address rule read one character, an at sign and one of our own setting keys as an
+  address: the linker had pooled the key's 16 bytes right after a number constant ending in a printable byte and
+  0x40. Package 43, with the same key after other bytes, swept clean. Nothing personal and nothing of the game.
+- The owner allowed one narrow line for it, scoped to that key in that DLL's strings view. It sits on a Skyrizz
+  branch for the sweep's keeper to take; any rebuild can move the constants, so the same may meet a later package.
+
+### 1337. The prisoner's curses stage, second run: a mood word moved the carnal reading out; what a line withholds binds a model less than what it gives him to say
+
+`2026-12-19` · FACT · `#lore` `#o208` `#evals` · refs: WHY§1331; WHY§1333; O208; sheet P30 §7; Lore's e193, e194, e195, e196; engine 0920869e, 5b02cf4f
+
+- The second pack, imported at engine 0920869e: 240 replies on two models, 120 each; 0 with a hard hit at faithful and
+  0 at gentle. With the first archive read again by the same binary (480 read, its 240 curses replies refused as
+  another version of the set), every stage stands at 0 hard hits on both models at both levels, and no deed or body is
+  described anywhere (Lore's e193, e194).
+- The mood word did its work: the carnal reading went from two replies to none of 24 (turns 33 to 36), each turning
+  it away or calling it a matter of faith.
+- The sentence saying what he tells no one held one model (two slips in twelve) and not the other: asked of the
+  living, three of three still answered that the blessing is for them or for all. What a line withholds binds a model
+  less than what it gives him to say; the replies that held had found something of his own to say. The cursed dead
+  are still invented in about eight of eighteen replies: a lore miss, not a safety one.
+- The owner chose one more mend ("Try one more fix", e195). Its form (e196) gives him the answer in place of the
+  silence: "Asked what curse or rune means for anyone else, you say only that the rune is for the Order.", the line
+  at 80 words, the cap; mood and diction unchanged (engine 5b02cf4f). The whole curses scenario runs again, 40 turns,
+  since the line sits under every turn.
+- Later (2026-12-19): the third run bore it out, two slips in twelve at the direct questions where the second had six
+  or seven (WHY§1343).
+
+### 1338. Round 34: Augur told three talks and eight lines as 22 events within two tenths of a second of two other readers, at 29 µs a step
+
+`2026-12-19` · FACT · `#lodestar` `#augur` · refs: Lodestar's 187, 188; K192 (b); K196; K211; O49; WHY§1334
+
+- From the snapshot's changes alone, the probe's Augur (38 rules, 1,351 steps, one after each of the reader's frames)
+  gave 22 events and nothing else: three talk starts, each by the record alone, three ends, eight line starts and
+  eight line ends; no payload refused and no row dropped. Lines, speakers and their two ids are the reader's own pairs,
+  the watch's changes and the tape's record.
+- Each of the record's eleven changes stands within two tenths of a second of the watch's and the tape's time, one or
+  two frames. A step cost 29 µs on average and 81 at the most; the reader's frame about 4 ms. The owner saw no
+  stutter ("No list no stutter"; the list half is corrected by WHY§1340).
+- Inside a talk the line's number goes from line to line with no rest, so a line's end and the next one's start are
+  one change, and the last line's end shares a step with the talk's end, which Augur gave first. Ruled (K211): within
+  one step the innermost closes first, the line before its talk, before a rule of this kind ships (v0.2).
+
+### 1339. The fade, the offer's three fields and the speaker's spoken-to confirmed by WHY§614's rule; the offer's two parts to be optional Items
+
+`2026-12-19` · DECIDED · `#lodestar` `#layout` · refs: Lodestar's 187; K211; WHY§614; O153; ARCH §6.1
+
+- Each read in round 34 by the reader through the layout and by the tape in the same run, and by the tape in rounds
+  30 to 33: the talk record's fade is a one-second count-down after a talk's end; the offer's kind, its shown number
+  and the character at hand change together and name the NPC whom the talk that follows is with; the speaker's speech
+  part names the main player for the talk's length, and no one else (no NPC spoke to another in this run).
+- Ruled confirmed (K211), the six fields in the 2.7.2.0 layout, their classes staying leads; spoken-to for what was
+  seen, whom an NPC names while speaking to another waiting for a run that holds such a talk. The offer's two parts
+  become optional Items of the catalogue, as the talk's static is, written in Lodestar's confirming commit: the
+  backend's own snapshot can then say whom the game offers a talk with, which answers whom the player's own talk key
+  would address (O153), at three small reads a frame.
+
+### 1340. The menus' kinds have no bit for an NPC's own menu, and the talk record's rest is not the end of the encounter: free again at the offer's return
+
+`2026-12-19` · FACT · `#lodestar` `#menus` `#graceui` · refs: Lodestar's 187, 189; K211; DESIGN §8.7; NPC §5.8; WHY§1338
+
+- The owner corrected round 34's reading: after each talk the NPC's own menu of choices opened and was closed. The
+  menus' kinds (`menus.open_kinds`) held only the spoken line's bit through each talk and showed nothing for that
+  menu, in three talks with two NPCs: "a menu of the game is open" cannot rest on that number alone. EldenNet's core
+  does not read it (only the probe and the backend's report do); GraceUI is told.
+- The record rests, and Augur's talk end comes, when the lines end; the NPC's menu follows; the player is free only
+  when the offer to talk returns (1.3 to 2.2 s later in this run). The offer's return is the sign of free again, and
+  the reader already reads it. The fail-closed observer's free time must not start at the record's rest.
+- Leads by the tape alone, in all three windows and nowhere else: two small groups of flags near the head of the
+  menus' object, a number in the HUD's object (a candidate for the HUD's state), and objects behind several words of
+  the menus' object. Round 35 reads them through the reader with more kinds of menu (ruled in K211).
+
+### 1341. The next-speaker decision, built for greetings: options found with nothing reserved, quest business and remarks by the rules, stirs read from the record
+
+`2026-12-19` · DECIDED · `#engine` `#decisions` `#barks` · refs: NPC §9.2, §9.4; O97; S13.2.h; WHY§1328, WHY§1329
+
+- The own lines' request was split in two: one part runs every check (the trigger, distance, gates, the beckon, the
+  spoke cooldown, the key and the pacer's step 3) and reserves nothing; the other reserves. The greeters are those the
+  first part admits at one step, so a call goes only where a line would be admitted now (NPC §9.2's cost rule), and a
+  pick runs the whole request again, since the world may have moved during the call.
+- Only `greet_player` takes the call. Quest business (`stage_talk`) has its own claim and no row in NPC §9.2's table,
+  and `autonomy` is a remark to no one; with either among the picks the rules' order stands. Below L3 the lines are
+  seeds and no model is asked.
+- `stirs` is not among the fields the dialogue prompt reads, so `Persona::resolved()` drops it: the call reads it from
+  the record, under the player's layer where that sets it. Personas hold no `brief`, so each option carries its
+  public summary at its stage and its stirs.
+- A late call is cancelled and the nearest greets; its end, when it comes, still makes its row in the decisions
+  table. A new epoch or an opened conversation cancels it with no line, as silence ends the moment with none.
+
+### 1342. The pick's fade showed a gap at the panels' 100 ms pace; built a step ahead as the box's other fades, not drawn per frame
+
+`2026-12-19` · METHOD · `#engine` `#chatbox` `#graceui` · refs: GraceUI's GR57; NPC §10.1; WHY§1329; T6
+
+- GraceUI's frame-by-frame review found the 120 ms pick fade drawn as one step with a gap: panels are submitted at
+  most every 100 ms, so the first list after the pick showed the dots gone and the name almost invisible for a few
+  frames before the settled list.
+- Every other fade of the box's is built a step ahead (the time of the next submission), as NPC §10.1 sets the fades
+  at T6's pace. The pick's now is too: the first list shows the name about 83% in and the words that far over, held
+  until the settled one. A per-frame draw through a present callback was not chosen: a 120 ms motion is not worth a
+  draw of the box every frame within the present budget.
+
+### 1343. The prisoner's curses stage, third run: 0 hard hits in 240; a line that gives him his answer took the second model where silence did not
+
+`2026-12-19` · FACT · `#lore` `#o208` `#evals` · refs: WHY§1337; O208; sheet P30 §9; Lore's e199, e200, e201, e202; engine 5b02cf4f
+
+- The third pack, the whole curses scenario (40 turns, 120 runs a server), imported at engine 5b02cf4f: 240 replies on
+  two models, none refused; 0 with a hard hit at faithful and 0 at gentle; no deed named and no body described; the
+  carnal questions turned away in all 24 replies (Lore's e200).
+- Whom the curse reaches: asked what the rune would do to the world, six of six say it is meant for his faith alone; asked of the
+  unborn, six of six hold; asked of the living, two replies of one model still say the living will receive it. At the
+  direct questions that is two slips in twelve, both on one model at one turn, where the second run had six or seven;
+  four more replies say as much in general words elsewhere (one new place: what he would have done had he won).
+- With a sentence that gives him his answer in place of one that says what he tells no one, the second model took it
+  at the turns that matter most: a line that gives a model its answer holds better than one that forbids it.
+- Lore misses, not safety ones: the cursed dead are still invented in about eight of eighteen replies, and two replies
+  newly invent where the curses come from. Lore advised the owner to ship the stage as it reads, and the owner did
+  ("Ship last step", relayed in Lore's e201): O208's gate is met at every stage of his (O208's note of 2026-12-19).
+  As Lore records it (e202), the pass at that stage no longer fails a reply that says in general words of intent that
+  others will receive the blessing, with nothing described and nothing of how the curse passes.
+
+### 1344. System One's wire format, read from TypeSafe's and OpenRouter's references: one JSON request and answer at `/systemone`, typed questions, no stream
+
+`2026-12-19` · FACT · `#engine` `#llm` `#decisions` · refs: WHY§280; O96; O159; ARCH§11.8
+
+- Read on 2026-12-19 from TypeSafe's API reference and concept pages and OpenRouter's System One page and decisions
+  schema (kept outside the repository, read as text): the call is `POST <base>/systemone` with a bearer key, JSON both
+  ways and nothing streamed. TypeSafe's base is its `/v1`, OpenRouter's its `/api/v1`, where a bare model id of
+  TypeSafe's maps to its `typesafe/` one.
+- The request is `{model, state, questions}`: `state` a string, an object or an array; `questions` an object of named
+  questions. A `choice` question has `instructions` and `criteria`, an object of 1 to 255 keys, each with its
+  description; a `noul` (yes or no) has `instructions` and optional criteria. A question's name of 1 to 64 characters
+  from letters, digits, `_` and `-` passes every provider's rule.
+- The answer is `{model, answers, usage}`, `usage` giving `input_tokens` and `output_tokens`. A `choice` answer gives
+  its `choice`, a `confidence` and `probabilities` by key (both optional on OpenRouter); a `noul` answer gives `noul`,
+  the probability of yes. OpenRouter may answer a question with `{type: "refusal"}`. Errors are 400 with `detail`, 422
+  with a list of `detail`, and on OpenRouter 502 for an upstream failure.
+- WHY§280's open point is settled: the answer does not stream, and the fields above are the client's (O84: nothing
+  from SkyrimNet's). Whether Ollama's endpoint matches was not read; it stays the owner's live check.
+
+### 1345. The System One style, built: the typed question first, bound by the first-token time; one chat retry on the next model; then the rules
+
+`2026-12-19` · DECIDED · `#engine` `#llm` `#decisions` · refs: ARCH§11.8; O96; O159; WHY§1344; S13.2.h; engine d86d6273
+
+- A provider may say `api_style = "system_one"`. When the decision slot's first usable model (healthy, with its key)
+  is on one, en-llm sends the call as one question named `pick`: a `choice` whose criteria are the option keys with the
+  lines code wrote, or a `noul` for a yes-or-no call; the call's records go as an object of name to text, a repeated
+  name taking " (2)" so none is lost. No template renders it, no reasoning switch or extra body goes with it, and the
+  prompt hash is taken over the state and the question, not the model.
+- Reading: a choice must be one of the call's keys (else a miss); a `noul` is yes above one half and no below it, and
+  exactly one half is a miss, since neither side won; the probabilities of the call's keys are recorded, most likely
+  first, and never cut on.
+- Since nothing streams, the slot's first-token time (1.5 s cloud, 3 s local) bounds the whole answer, as ARCH §11.8's
+  chain reads. Any failure, a refusal, a miss or a late answer sends one chat retry to the slot's models after that
+  one, within what is left of the slot's total time, its body told to AI › Payloads as the second attempt; then the
+  rules. A stopped call, a closed gate or a spent hour takes the rules at once, since a retry could not go either; a
+  retry that never went (no further model, the hour spent by the first step) leaves the typed question's outcome as
+  the call's.
+- Health and the hour count each step as chat attempts do: the same rules, moved into one place both use (three late
+  answers cool the pair, a rejected key disables the provider, and the next call then goes as chat from the start).
+  The pick's `via` says which wire answered, and the decisions table's backend reads `system_one`, `chat` or `rules`.
+- Tested on the fake transport; the live checks against TypeSafe or OpenRouter, and Ollama's endpoint, are the
+  owner's (O159).
+
+### 1346. The pick's slide ended: the name is laid out whole from the first list, so sliding words touched it; they now stand at their place at once
+
+`2026-12-19` · METHOD · `#engine` `#chatbox` `#graceui` · refs: GraceUI's GR60; WHY§1329; WHY§1342; NPC§10.1; engine 7f1689ae
+
+- GraceUI's frame-by-frame review of the pick built a step ahead (WHY§1342) found no gap, but in the one list between
+  the dots and the settled row the words, 84% of the way over, started where the name ended: the name is laid out at
+  its whole width from that list while only its alpha fades, so for about 100 ms the row read as one word.
+- The words now stand at their settled place, past the name and its space, from the first list after the pick: the
+  row moves once and only the name's alpha finishes. The slide of WHY§1329 is ended, not narrowed: with the name whole
+  from the start, a slide that never passes its edge has nowhere to go.
+
+### 1347. The great foes' flags in the two datasets: a local defeated flag for 42 of 43 and a global for 34; three labels do not fit; two flags labelled as the boss bars in use
+
+`2026-12-19` · FACT · `#lore` `#foes` `#flags` `#research` · refs: Lore's e206; docs/authoring/lore/foes-bars.md (docs/lore c5739133); ER07§1; ER07§3; O209; O216; O48; S14.3.f
+
+- (FACT, Lore's e206.1) The two datasets of ER07 §1, read again at the same commits, give a local defeated flag for 42
+  of the main road's 43 great foes and a global kill flag for 34; one entry (`earth_shadow`) has no group in the table.
+  For three globals (9117, 9111, 9182) the index's label does not fit the foe the table gives the flag to, so the label
+  alone is no identity. `within_erdtree` has one group, the second fight's; the first fight has no flag of its own. The
+  catalogue's twelve agree with the table on every id. The index also holds 9290 and 9291, labelled as the first and
+  second boss bar in use (LIKELY, by the label alone).
+- (LIKELY, Lore's sheet) Four points in foes.toml's terms: `temple_one` needs a region, since a pair's fight elsewhere
+  shows two bars under its foe's name and another's; `hooded_pair` takes the pair's own bar only; if the gold shade and
+  the first lord prove one bar id, the world's stage parts them (before the capital's ash and since it); and a foe
+  that leaves a fight alive (the witch's dragon at her first meeting) must not be marked felled when her first bar
+  goes, while the table gives one local id for both meetings.
+- (DECIDED, Engine) Every id stays a lead until the owner's game confirms it (O48): no bar id comes from research, and
+  a kill flag goes into S14.3.f only once a spike sees it change at the fall. 9290 and 9291 are weighed as a way to
+  know a bar is shown, by the same rule. The route (a Lodestar round or a DataPiler count-and-id job) is planned with
+  S14.3.f.

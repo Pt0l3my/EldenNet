@@ -903,7 +903,11 @@ keeps its lines for two turns.
   never rendered, so an alias may even name what no prompt shows yet: a match only chooses among units that are
   already open, and a word in the Tarnished's line never opens anything.
 - **Lint (KN7):** at most 4 `always` units open together, and the open `self` units within 80 words, at every
-  fixture flag state (§7.8); world stages never count.
+  fixture flag state (§7.8); world stages never count. Words are counted by spaces, as the schema's caps and block 3's
+  cut count them (WHY§1243). Since a fixture state reaches only the stages its flags set, each stage of a persona is
+  also walked as the active one at each state (WHY§1242): the flags its own `when` names are tried both ways so that
+  it holds, those of earlier stages are set and those only later stages name are clear, and a flag the NPC's `self`
+  units name under `!`, of an earlier stage or of none, is tried both ways too.
 - **What the NPC remembers** (§6.5's memory terms) is read once, when the conversation opens, and held to its last
   line, so the open set does not move within a talk for that reason.
 - Selection is deterministic: the same inputs give the same lines.
@@ -1013,7 +1017,7 @@ spoiler = 0
 note = "Kalé's vanilla talk about the howling has happened."
 ```
 
-- **Naming:** `boss.<name>`, `runes.ge1`…`runes.ge7` (flags 181–187; 180 means zero, ER05 §2), `story.<beat>`, `rest.at_grace` (9000), `weather.<w>`, and `<persona>.<state>` for persona blocks, `<track>.<state>` for track blocks (`tanith.devouring`). Predicates and Augur signals use the alias (`flag:<alias>`).
+- **Naming:** `boss.<name>`, `runes.ge1`…`runes.ge7` (flags 181–187; 180 means zero, ER05 §2), `story.<beat>`, `rest.at_grace` (9000), `weather.<w>`, and `<persona>.<state>` for persona blocks, `<block>.<state>` for track blocks (`tanith.devouring`, the manor's track on its lady's block). Predicates and Augur signals use the alias (`flag:<alias>`).
   *Note (2026-12-06, O206):* a further family, `reached.<place>`, holds a place's first-visit flag (ER07 §2.2's 130
   to 140); the festival's four flags (9410 to 9413) are `story.festival_<state>`. Both came with the leads that levels
   2 and 3 will read, catalogued on the Lore session's request with sheet B18.
@@ -1843,7 +1847,7 @@ note    = "Meteor after the general's fall. Where it lands is GK and stays out o
 schema = 1
 
 [[track]]
-id    = "tanith"
+id    = "manor"                         # not the lady's id: her persona has it (WHY§1254); her block keeps its name
 block = "tanith"                        # catalogue [[block]], base 3100 (ER04 §4.4); the block has two label sets (ER07 §6 item 16)
 note  = "The lady of the volcano manor. Offsets, and which label set the game reads, owed to S6."
 
@@ -1891,7 +1895,7 @@ id        = "manor_lady"
 block     = "news"
 # Unlock mode; true only while he is at the manor, whether block 3680 is exclusive or cumulative
 when      = ["(stage('patches', 'manor_reunion') || stage('patches', 'manor_gift')) && !stage('patches', 'highwayman') && !stage('patches', 'last_shop')"]
-news      = "q:tanith"                     # a whole track, or a world stage "w:<id>"
+news      = "q:manor"                      # a whole track, or a world stage "w:<id>"
 from      = "hosting"                      # track ties: the earliest step shown
 certainty = "fact"                         # optional for world stages; required for tracks: adds a path (§12.5)
 basis     = "flag"                         # flag | played (W8)
@@ -2047,15 +2051,18 @@ known(P, X) -> (Certainty, Path) or none:          # X holds (§12.3); otherwise
      for t in P.ties with t.item covers X, t.certainty set, active(t, X):  paths += (t.certainty, Tie)
   if X is a world stage:
      if X.reach = everywhere:
-        if H ∈ {all, sky} and sky(s.at):            paths += (fact, Sky)
+        if H ∈ {all, sky} and sky(ground(P, s)):    paths += (fact, Sky)
         elif H = all and X.spoiler ≤ 1:             paths += (rumour, Word)   # no sky over P: word of the road
      if X.reach = region and H = all:
         if hearing(P, s) ∩ X.regions ≠ ∅:           paths += (X.near, Near)
         elif X.spoiler ≤ 1:                         paths += (rumour, Word)   # spoiler ≥ 2 never spreads loose
   return best(paths)        # fact > rumour > belief; ties broken Own > Kept > Tie > Sky > Near > Word
 
-hearing(P, s) = P.awareness.home ∪ { s.at }
-sky(r)        = the Sky column of regions.toml for RegionKey r (NPC §9.5); s.at is the inherited `at`
+hearing(P, s) = P.awareness.home ∪ ground(P, s)
+ground(P, s)  = { s.at } for a RegionKey (s.at is the inherited `at`); for `here`, { the Tarnished's region } while it
+                is known, else P.awareness.home, else (no home) the last RegionKey an earlier stage gives
+                (2026-12-18); ∅ where no stage sets `at`
+sky(G)        = the Sky column of regions.toml (NPC §9.5) holds for some RegionKey in G
 active(t, X)  = eval(t.when, Unlock) = T  and  (max(t.spoiler, X.spoiler) ≤ 1  or  every flag atom of t.when, expanded through stage() and world(), is verified and valid (§7.4))  and  (t.basis = flag  or  t.evidence ≠ [])   # an absent t.spoiler counts as 0
 t.item covers X: t.item = X, or t.item = q:<track> and X = q:<track>.<active step> at or after t.from
 own(P)        = the items of P's `news` segments with by = "own" whose criteria hold (§12.2), each read as a tie's `when` is in active()
@@ -2222,7 +2229,7 @@ context as they were shown (§4.3, block 6c).
 
 ### 12.10 Lints
 
-**Per persona:** `[awareness]` (`home`, `skip`, `news`, `sleep_leads`), and in its knowledge file ≤ 6 ties, of which ≤ 3 carry their own lines, and an own stake where a stage implies news; per stage, `road` (required on the base stage; inherits), `at` (base; inherits), `hears` where not `all`, `awaits` plus a bridging stage where a road waits on news, and `heard` with `short` only where another persona ties the track. **Once:** `world/stages.toml` (9 entries) and `world/tracks.toml` (Tanith, 2 steps; plus the festival's and Ranni's tracks if S6 finds them, §12.12 item 10).
+**Per persona:** `[awareness]` (`home`, `skip`, `news`, `sleep_leads`), and in its knowledge file ≤ 6 ties, of which ≤ 3 carry their own lines, and an own stake where a stage implies news; per stage, `road` (required on the base stage; inherits), `at` (base; inherits; a RegionKey or `here`), `hears` where not `all`, `awaits` plus a bridging stage where a road waits on news, and `heard` with `short` only where another persona ties the track. **Once:** `world/stages.toml` (9 entries) and `world/tracks.toml` (Tanith, 2 steps; plus the festival's and Ranni's tracks if S6 finds them, §12.12 item 10).
 
 **Lints** (CI, `eldennet-engine lint`):
 
@@ -2420,7 +2427,7 @@ cue(P, conv) -> Cue or none:
             keepsake with check_key slew:b rendered in this prompt's block 8          -> (X, Told)
   3. Local: if T = eager and pt_now − P.world_seen_pt ≤ 6 h of play:
             the first X in New whose best path is Near
-            -> (X, LocalHere) if s.at ∈ X.regions, else (X, LocalHome)
+            -> (X, LocalHere) if ground(P, s) ∩ X.regions ≠ ∅ (§12.5), else (X, LocalHome)
   otherwise none
 ```
 

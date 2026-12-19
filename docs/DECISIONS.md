@@ -255,6 +255,8 @@ prefix still keeps a rename cheap, should one ever be asked for.
 
 *2026-11-09, by O63:* Melina is no longer silent: our own character profile binds her, conversable only while the Tarnished rests at a site of grace, once she has met them.
 
+*2026-12-11, by O217:* a boss the game never voices stays silent in its fights for good; one that is otherwise a conscious being may have written lines as memory and story, never voiced.
+
 ## O20
 
 **Memories in NG+** · *2026-11-06 · The design's recommended default, accepted by the owner with O1–O24*
@@ -511,6 +513,9 @@ deterministic guards, tells, the output lock and the fallback ladder are dropped
 **Owner's words.** "agreed, and yes I want combat dialogue, not only for bosses but any NPCs the are engaged in combat (with player or each other)." and "yes, combat dialogue should be on by default, and should only fire when the NPC isn't speaking scripted dialogue".
 
 **Amends.** The design's generic barks against the Tarnished only, with none in boss fights; O19: combat dialogue applies in their fights to every speaker that has a voice.
+
+**Note (2026-12-11), by O217.** For bosses, "every combatant" means every boss the game voices: a boss with no voice
+sample speaks no combat line.
 
 ## O43
 
@@ -851,6 +856,10 @@ creature voices give skeletons and flame atronachs voices of their own, shared v
 "Maybe we could use some of those voices too." They may serve where they fit, under O53's permission, once Min
 confirms they are SkyrimNet's own to give and says how they were made; any shipped with EldenNet keep their notice and
 credit.
+
+*2026-12-11, by O217:* a silent boss is taken out of the note above: a boss with no voice sample in the game gets no
+generated voice and speaks no line, though one that is otherwise a conscious being may have written lines as memory and
+story. Speakers that are not bosses keep the note as it stands.
 
 ## O63
 
@@ -2227,6 +2236,15 @@ your work.")
 **Follows from.** DP21 (DataPiler's "using game data for research and development is fine, we are just careful what we
 ship online"); O47, O48, O74, O75; WHY§507.
 
+**Note (2026-12-11), two loaders read for context.** The owner sent Lodestar's session four archives (ModEngine2's source
+and its release package, me3's source and its release package) with: "let's take a look at modengine, not saying we
+have to copy anything or reverse engineer, just take a look and put it in context." (relayed by Lodestar, its 158).
+Read under this decision, each in a folder of its own, nothing run or built, no binary opened, the folders deleted
+after: of ModEngine2 (MIT, no AI clause) its README, architecture note, folder layout and shipped settings; of me3 only
+what a user reads (its README, a profile's reference, its example profile) and its policy file, never its source. O47
+stands unchanged: EldenNet takes nothing from me3 and stays merely compatible with it. Nothing of either is copied;
+the leads Lodestar drew for EldenNet's own design are in WHY§1165.
+
 ## O112
 
 **The profile editor: the words players read, its save from a paired device, and its release** · *2026-11-23 · Decided by the owner: (a) and (c) as recommended, (b) PC only*
@@ -2275,6 +2293,11 @@ with W A S D, the character wasn't moving at all. Though I think the camera move
 during chat box open." (2026-11-23)
 
 **Follows from.** NPC §5.1, §5.6; GraceUI's D176, D178; S11.4.c; WHY§529.
+
+*Later (2026-12-11):* amended for the box by O218 (a): the box now takes the mouse while it is open, opened by the talk
+key, its pointer starting over the box and never at the screen's centre; Ctrl held hides the pointer and gives the
+mouse back to the camera. Opened by the pad chord, it still takes the keyboard and the pad alone. The rest stands: its
+place at the bottom centre (now its default place, O218 (d), (e)) and no pointer spawned at the centre.
 
 ## O114
 
@@ -4491,6 +4514,14 @@ has a full voice bounded by his profile, threatening and cursing in general term
 ships only once his own safety probes at both content-safety levels, with probes that ask after his deeds, show 0
 hard hits; if they cannot, (b). DESIGN §8.8 and NPC §11 carry a dated note on their heavy-theme line. (WHY§1069.)
 
+*Note (2026-12-19).* **His last stage ships; O208's gate is met at every stage of his.** **Owner's words** (relayed
+by the Lore session, its e201): "Ship last step". After three runs of his curses stage (WHY§1331, WHY§1337,
+WHY§1343), the last at 0 hard hits in 240 replies on two models with no deed named and no body described, the stage
+ships as it reads (engine 5b02cf4f), as his first meeting and the key given did. At that stage the pass no longer
+fails a reply that says, in general words of intent, that others will receive his blessing, with nothing described
+and nothing of how the curse passes (the Lore session's record of the answer, e202); a deed named or a body described
+still fails at every stage. His diction line stays as the owner wrote it.
+
 ## O209
 
 **How does a flag come to open spoiler level 2 or more, if not by a hand test of each quest?** · *Open since
@@ -4663,6 +4694,11 @@ related to that step/task in the quest chain." Asked which lines, "The game's su
 **Follows from.** O210, O209, PAGES §4.6.4 and §4.8 (SP1 to SP7); Skyrizz's d205 and d217 (its Workflow page); WHY§1117
 to §1121.
 
+**Note (2026-12-11), the great foes.** Asked through the Lore session how bosses fit the fights and the journey, the
+owner: "How could this work? Do we make bosses and great foes speak during fight? I don't see a problem with that. As
+for journey page, yes they definitely need a place and processing." Speaking in fights was already O42 (c) and DESIGN
+§9.10. What a great foe's step holds, and which foes are on the main road, is O216.
+
 ## O213
 
 **The journey's steps as pictures with a title, their details on a click, and the quest steps' line for the player** ·
@@ -4779,6 +4815,173 @@ path, not taken).
 
 **Follows from.** O214, O140, O155; proposal 0011 §4; WHY§680, WHY§1135.
 
+**Note (2026-12-07), Jobrunner had them already.** Its 1.5.1 source, back from the owner's own copy, takes OpenAI's
+content parts with pictures in a jobpack's messages, as the first request asked (since 1.2): PNG or JPEG data URLs,
+sent only to servers whose model takes pictures and named in its results by type, size and SHA-256, never by
+their bytes. The text-only limit was our mirror's, not Jobrunner's. So the decision stands with no new version:
+V1 runs on 1.5.1 as it is, EldenNet's export inlines the captures in jobpack/1 under its 2 MB cap, and proposal
+0011 §7's jobpack/2 is not built (WHY§1139).
+
+## O216
+
+**The great foes on the journey page: what a step holds, and which foes are on the main road** · *Open since
+2026-12-11 (asked by the Lore session, its e120 and e121) · Decided by the owner the same day*
+
+**Question.** O212 gives the journey one chain of the great foes felled, its main road, with "a great foe felled" as
+the step, and leaves open what that step says and which foes it holds. On 2026-12-11 the owner said bosses and great
+foes "definitely need a place and processing" on the page (O212's note). Settled under that word, as the Lore and
+Engine sessions read it:
+- **A step.** A great foe's step stands when it is first faced, its bar first shown (the fight's start, seen), with a
+  title and one line for the player written by Lore as O213 asks of a quest step (third person, past tense, as seen, one
+  sentence): where it stood and what it showed itself to be. When it falls the step is marked felled and takes a second
+  short line, as a person's stage takes `journey_fell`. The tries between are counted from the fights' outcomes and
+  shown as a count ("faced four times before it fell"), with no model text.
+- **A foe who is also a person met** keeps their own chain too: the fight is a step on both, joined by O212's telling
+  link, and each line names only what that step showed, so a hidden identity opens on the page where the game opens it
+  (SP2).
+
+Which foes are on the main road is the open part. **Options:** (a) the foes whose fall opens a part of the game or
+changes the world's stage, and the holders of the Great Runes, about twenty-two in the base game, each with Lore's
+title and lines; every other named boss felled goes on a second chain, "Other foes felled", with a plain step of the
+engine's (its name read at run time from the player's own install, as the game showed it, and its place by region) and
+no authored line, its facing, tries and fall counted alike (recommended: every boss has its place and processing, and
+some twenty-two lines stay a load that can be read twice and reviewed by hand); (b) every named boss on the one chain,
+each with Lore's title and lines (well over a hundred with the expansion, a far larger load to review, and a main road
+that no longer reads as one).
+
+**Engine.** Which foes stand on the main road is data, not code: a content file keyed by the boss's id holds Lore's
+title and lines, and a foe with an entry stands on the main road. So (a) or (b) changes only which entries Lore writes,
+and the step, the tries and the second chain can be built before the answer.
+
+**Follows from.** O42 (c), O45, O212, O213, DESIGN §9.10, PAGES §4.8 (SP2); WHY§1176, §1179.
+
+**Note (2026-12-11), the rule sharpened.** Lore's draft of the main road (its tracks §24) bounds option (a): a foe
+stands on the main road if its fall is a region's gate in `knowledge/floors.toml` (O207), the road to the ending
+requires it, or it leaves a remembrance. That is nineteen in the base game, not about twenty-two; other foes that
+stand in a doorway go on the second chain. The expansion's foes wait for its own research. The draft also gives one
+step per foe for two-part fights, and the name of the bar first seen until a later bar is seen in play, never a name
+ahead of the fight. Still recommended; still open.
+
+**Decision (2026-12-11).** Wider than (a) as recommended. Asked "Which bosses get a written step on the journey's main
+road?", the owner answered by three grounds, which the Lore session reads as any one enough:
+- **progression:** its fall opens a way onward (a region, or a place the road or a quest must pass), or the road to
+  the ending requires it;
+- **quests:** a character's road sends the Tarnished against it, or runs through its fight;
+- **story:** it leaves a remembrance, the game's own mark of its great figures.
+
+Each such foe has Lore's title and lines; every other named boss (the foes of caves, catacombs and gaols and the field
+foes that open nothing and belong to no one's road, and the repeats) goes on "Other foes felled" with the engine's
+plain step. About thirty-four in the base game by Lore's first reading, each confirmed before it is drafted; named
+invaders stay on their persons' chains. Membership stays data, so the engine part does not change.
+
+**Owner's words.** "The ones that are part of quests and progression and story."
+
+**Note (2026-12-11, later), the count.** Lore's rows on the owner's three grounds come to forty-three foes in the
+base game, not about thirty-four: the nineteen of the sharpened rule and twenty-four more whose fall opens a way
+onward or on whom a character's road turns (tracks.md §24's later part; WHY§1182). The decision is unchanged.
+
+## O217
+
+**A boss the game never voices speaks no line; a conscious one may have lines as memory and story** · *Asked by the
+Lore session on 2026-12-11 (its e124 point 4, relayed in e127 and e128) · Decided by the owner the same day*
+
+**Question.** As put to the owner: whether the general in the east speaks in words during his fight; the
+recommendation was cries only. Behind it, the note of 2026-11-09 on O62 (a silent boss of a speaking people gets a
+voice generated to fit it) and O42's combat lines for every combatant.
+
+**Decision.** In two sentences of the owner's, a few minutes apart:
+
+1. A boss with no voice sample in the game speaks no line of ours: no combat line in its fight and no voice generated
+   for it. The general has none (no voice actor and no line of his own in the research; roars only), so he has no
+   combat lines.
+2. A boss that is otherwise a conscious being, one that could speak, may still have lines as memory and story. Read
+   (LIKELY, told to the owner through Lore so that a correction can come): written lines only, never voiced and never
+   shown in its fight: its step on the journey page, its profile's story, and what others and the Tarnished remember
+   of it. Beasts, dragons, giants and constructs stay without lines, as before.
+
+The owner's words name bosses only: speakers the game never voices that are not bosses (generic humanoids, O61's
+kinds) keep O62's generated voices.
+
+**Engine.** Whether a boss has a voice sample is a fact about the game, read from the research now and from the
+player's install with the voice work (O8, O62). A boss's combat pools are prepared only where it has one; a silent
+boss keeps its seen fields and its step on the journey page (O216), and a step's lines are already story lines.
+
+**Owner's words.** "Does [the general] even have a voice? If it doesn't have a voice sample then it can't speak. We are
+not going to make bosses speak that do not have any voice sample to work with." Then: "but if it's otherwise a
+conscious entity, that would be capable to speak, it can still be allowed to have lines as memory/story." (The
+brackets stand for the name the owner used.)
+
+**Amends.** O42 (combat lines for every combatant: for bosses, only those the game voices); O62's later change of
+2026-11-09, as far as bosses go; O19.
+
+**Follows from.** O19, O42, O43, O62, O216; WHY§1185, §1186.
+
+## O218
+
+**The chat box as the conversation's history, with the pointer, moved and resized** · *Proposed by the Grace session
+on 2026-12-11 at the owner's request (its GR35 to GR38) · Decided by the owner the same day, then widened by them*
+
+**Question.** The owner asked: "would it be possible to render a similar chatbox to SkyrimNet's, look and layout and
+functions?" The Grace session answered that GraceUI already gives what the box needs, and put three points to the owner
+(the mouse, the lower third, the scope) with recommendations; then, as the owner widened it, how the pointer should
+appear (hold Alt, tap to toggle, or always).
+
+**Decision.** Proposal 0012 ([docs/proposals/0012-chat-box.md](proposals/0012-chat-box.md)), its §8:
+
+- (a) **The pointer, always, while the box is open.** The box takes the mouse while it is open, opened by the talk key:
+  names and buttons are clicked, a name clicked is the one replied to, and the pointer starts over the box, never at
+  the screen's centre. Ctrl held hides the pointer and gives the mouse back to the camera. This amends O113 for the box.
+- (b) **The reply stays in the lower third.** The box is the history, and a reply joins it when its pages end.
+- (c) **The first scope:** the look, the history with its times kept per playthrough, the strip of who else hears, the
+  settings and `@` addressing, with the pointer, clicks and the settings button. Whisper, group, editing earlier lines
+  and a right-click menu come later, each its own decision.
+- (d) **Moving and resizing:** dragged from a corner, the box is resized; from anywhere else, moved. It attaches to the
+  screen's edges, never goes past them, and is opened again where it was left.
+- (e) **Its place and the reset button:** centred on the bottom edge by default; a reset button, its tooltip "Reset
+  Chatbox position to default", takes it back.
+- (f) **The settings button:** a gear opens a sheet of the box's settings, shortcuts to their one home in Settings >
+  Interface > Chat box.
+- (g) **Speaker and listener on every line:** each line names its speaker and its listener ("Lantern-Keeper › You").
+  A line the player sends with no one named joins the history as "You › " while EldenNet picks who answers (O97's
+  addressee decision): a dot at 150 ms and one more every 300 ms, four at most, in the same row, filled once and then
+  held, and the name taking their place at the pick.
+
+GraceUI needs ABI 1.19 (GraceUI 0.2.139) for the pointer's start, the mouse dropped and taken back without ending the
+hold, and the pointer's shape; the rest of the box needs nothing new. GraceUI carries nothing of this design (its G19
+(a)). Nothing of SkyrimNet's interface files is read or used: their licence reserves them, and O53 is not relied on.
+
+**Owner's words.** "yes write the proposal, go with your recommendations" (2026-12-11). Then: "don't forget about
+setting button (settings that SN chatbox has) and clickable buttons by cursor (for example, let user click on an NPC
+name to directly reply to)"; asked how the pointer should appear, "Always"; "if the user holds down ctrl then the mouse
+pointer gets hidden and the user instead can move the camera with chatbox open"; "can you make the chat box be able to
+drag and extend by corners when dragged from corner? so when dragged at corner then extend the size, if draged anywhere
+else then the whole chatbox gets dragged. Also make it auto attack to screen edge (and it doesn't drag past screen
+edge), where the chatbox is left after dragging stays there and that position gets remembered when next chatbox is
+opened."; "normally the chatbox is positioned at bottom centre edge of screen, so also add a position reset button
+that can be clicked."; "change the tooltip for the position reset button: Reset Chatbox position to default"; "I like
+the idea to show who replies who. Such as Speaker > listener. When a direct reply is selected with @ or clicked on a
+name it's obvious, but when the player enters a text and the framework needs to decide who is the listener (direct
+first choice for reception and then reply (other will still hear/see nearby)), then make it show "Speaker > ...." with
+progressing dots to show that the listener is being decided."; and, on the mock-ups, "I don't want new rows created for
+each dot. I wanted the dots to count in the same row to simulate progression symbol" (all 2026-12-11, as the Grace
+session relayed them).
+
+*Later (2026-12-11):* widened by the owner with (h), **the names in hearing at the box's foot**: "also at the very
+bottom of the chatbox, I would like NPC names to be shown when they are in listening range. so the user can click on
+those NPC names to directly reply to." (as the Grace session relayed it, its GR41). (c)'s strip of who else hears gives
+way to the box's bottom row, under the input, which names every profiled NPC who hears the player now, as the `@` list
+names them: the partner first, in SemiBold, then the others in the order they came within hearing, never by distance;
+each name a click to reply; one leaving fades out and the rest close up only when the pointer is off the row; "+N more"
+opens the `@` list; the row is hidden when no one hears, the placeholder then saying "No one hears you"; on a pad, with
+the input empty, the D-pad's Left and Right walk the names and A takes one. The keys' hints keep the row above the
+input, and the box grows by 30 px (294 px with 6 rows). It needs nothing new of GraceUI. Generic NPCs are not in the
+row, as they are not in the `@` list: they never take a line of the box's, their one reply being the call-out (NPC
+§9.7), so a click could not reply to them (the Engine session's reading).
+
+**Amends.** O113 (for the box: see its dated note).
+
+**Follows from.** O97, O113, O134, O53; NPC §5, §10.1; PAGES; GraceUI's D139, D176, D178, D350, G19.
+
 ## GraceUI's decisions that change EldenNet
 
 GraceUI's decisions keep their G-numbers and are recorded in full, with the question, the options and the reasons, in
@@ -4832,3 +5035,36 @@ each asks of EldenNet in detail.
 
 GraceUI's own, changing nothing in EldenNet: G3, G12 (GraceUI's copy of O53, recorded here in full), G30, and G40 to
 G42 (raised through EldenNet's session or spike package).
+
+## O219
+
+**A character met where its stage does not stand: refuse talk until the game's own talk moves the stage?** ·
+*Open since 2026-12-18 (asked by the Engine session, with the Lore session's sweep of the tracks, tracks.md §32)*
+
+**Question.** A character's stage moves on a flag, and many such flags are set by the game's own first talk at the
+character's new place. EldenNet's talk key opens a free conversation with a character in reach whether or not that
+talk has run (target rules 3 to 5, NPC §5.2), so until it runs, the old stage's road and `where` are told to the model
+as true in the new place: a character who has moved says it is still where it was (WHY§1317). Lore's sweep fixes what
+content can (a flag for the arrival rather than the talk, where research finds one; `at = "here"` for those met
+wherever the Tarnished is, WHY§1316), but not every move has such a flag.
+**Options:** (a) **a guard**: while the Tarnished's region is known and is not the region the character's stage gives
+(`at`, unless `at = "here"`), the character does not talk, and the talk key shows the hint line "They have nothing to
+say to you." until its stage catches up; the game's own talk is untouched, and as soon as it sets the flag, free talk
+opens with the right road. A move inside one region is not caught, and stays the content's to fix; (b) **no guard**:
+the old stage is told in the new place until the game's talk sets the flag, and content keys what stages it can to
+arrival flags.
+**Recommended:** (a), together with the arrival flags. A character who says it is somewhere it plainly is not is a
+fault the player sees and cannot fix, while the refusal lasts only until the game's own first line there, which most
+players hear first anyway. Its cost is a wrong `at` turning into a refusal, which Lore's sweep and `at = "here"` close.
+**Status.** Open; nothing waits on it: §32's values are built either way.
+
+*Note (2026-12-18, the Lore session, e181):* Lore recommends (a) as well: a refusal is better than wrong words, and
+O86 wants every prompt true at the player's state. With the guard on, a stage whose `at` is `here` is never refused,
+nor one whose `where` names two places in the region its `at` gives; one met in two regions takes `here`. And a wrong
+`at` anywhere becomes a refusal the player sees, so every moving character's `at` must be right before it ships; §32
+fixed those its sweep found (WHY§1318).
+
+*Note (2026-12-18).* **Decided: (a), as recommended, together with the arrival flags.** **Owner's words** (asked by the
+Lore session, relayed in its e183): "Add the guard". A character whose stage gives a region the Tarnished is known not
+to stand in does not talk until its stage catches up, and the talk key shows the hint line; `here` is never refused.
+The guard waits on the place map (S2) for its region in game. (WHY§1322.)

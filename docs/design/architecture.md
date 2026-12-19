@@ -973,6 +973,10 @@ hold); `legacy`, `overworld` and the region are left to the core, from the block
 the view matrix's third row as forward; and `player_set_len` counts the non-null entries until S1 gives the `chr_type`
 values to filter by.
 
+*Later (2026-12-18):* 17 items, 39 classes and 110 fields, the seventeenth item the talk's static (WHY§1306, §1307).
+*Later (2026-12-19):* 17 items, 42 classes and 116 fields, with round 34's leads beside the talk record (the fade,
+whom a speaker speaks to, the offer to talk), read through the layout and still leads (WHY§1334).
+
 **Group labels.** The boss bars belong to `ui`. The lifecycle subset is `WorldChrMan.main_player` (in `world`) plus the screen state and load counter (in `ui`). The `boss_fight_active` cross-check is in `player`. That keeps exactly the eleven breaker groups of DESIGN §4.3 (DESIGN §4.1 now uses the same labels). `status` is optional, off until S8 passes; its trip turns off status awareness and the runtime sleep signal only (DESIGN O40).
 
 *Since 2026-11-22 (Lodestar's fourth read-only round; WHY§354, §355, §359).* Two rows above are not as 2.7.2.0 has
@@ -1271,7 +1275,7 @@ npc_param_ids  = []
 ```
 
 - **Our labels, the game's names as values** (decided 2026-11-16, WHY§164). The code reads classes and fields by labels
-  of our own (`roles.hpp`: 16 items, 35 classes, 97 fields); the game's class names appear only as `rtti` values, its
+  of our own (`roles.hpp`: 17 items, 42 classes, 116 fields since round 34's leads, 2026-12-19); the game's class names appear only as `rtti` values, its
   runtime class names only as `singleton` values, and its text tables only in `[fmg]`, so the code holds no name of the
   game's. `register_abi` is a table of registers, not a variant's name, because the derivation reports registers, and a
   variant in code would need a table of the game's argument orders in code (WHY§123).
@@ -1674,6 +1678,8 @@ struct Chr { ChrHandle handle; std::uint32_t param, model, entity; std::uint8_t 
   float bearing_deg; /* vs camera forward; NaN without camera */ bool on_screen;
   StatusSet statuses; /* bitset of DESIGN §9.9 */ std::optional<bool> asleep; /* empty until S8 */
   BlockId block; std::array<float, 3> pos; };
+struct CameraView { std::array<float, 16> view; /* the camera's transform: rows 0-2 right, up, forward; row 3 its
+  place */ float fov_rad; /* the picture's whole vertical angle (WHY§1159) */ float aspect; /* the view's own */ };
 struct FlagFrame { std::uint32_t watch_version; std::bitset<2048> bits, valid; };
 struct TextEntry { std::uint16_t fmg; std::uint32_t id; std::optional<FixedString<256>> text; };  // sanitised UTF-8
 struct ParamRowInfo { ParamKind param; std::uint32_t id;
@@ -1691,6 +1697,7 @@ struct WorldSnapshot {                          // DESIGN §5.2 carries the same
   std::optional<Player> player;                 // empty when main_player is null
   std::optional<Place> place;
   std::optional<Clock> clock;
+  std::optional<CameraView> camera;             // the Camera group's reading that passed §6.7's checks (S14.3.e)
   Boss boss;
   FixedVector<Chr, 32> chars;                   // nearest first
   std::optional<FlagFrame> flags;               // every 4th snapshot
@@ -2963,13 +2970,19 @@ come with the decisions slot (roadmap S13.2.h); the row's `backend` records `sys
   renders it; the prompt's hash is taken over the typed question. The endpoint's fields, and whether its answer
   streams, are taken from TypeSafe's and OpenRouter's published references when S13.2.h builds the client (WHY§280: not
   yet read), never from SkyrimNet's (O84). The provider receives the state sent, as any cloud provider does, under the
-  same inputs rule (NPC §9.2).
+  same inputs rule (NPC §9.2). *2026-12-19, built (S13.2.h; WHY§1344, WHY§1345):* `POST base_url + "/systemone"`,
+  JSON both ways and nothing streamed: the model, the call's records as `state` (an object of name to text, a
+  repeated name taking " (2)"), and one question named `pick`, a `choice` whose `criteria` are the option keys with
+  their lines or a `noul` for `YesNo`. A `noul` reads yes above one half and no below it; exactly one half is a miss.
 - **The fallback chain** (*2026-11-21, O96*). A chat call takes the rules at once on a failure, a timeout or a miss.
   A System One call that fails on any class, is refused, misses or answers after the slot's first-token time (1.5 s,
   3 s local; §11.4) goes once more, as the same call in chat format (its `prompts/decisions/` template), to the slot's
   fallback model over chat completions, whatever that provider's style, within what is left of the slot's total time
   (or of the task's own deadline, below); if that fails, misses or runs late too, or the slot has no healthy fallback
-  model, the rules pick. Each step counts in health (§11.2).
+  model, the rules pick. Each step counts in health (§11.2). *2026-12-19, as built (WHY§1345):* since nothing streams,
+  the first-token time bounds the whole answer; the retry goes to the slot's models after the one that took the typed
+  question, as the second attempt of the call's; a stopped call, a closed gate or a spent hour takes the rules at once,
+  and a retry that never went leaves the typed question's outcome as the call's.
 - **Requests per hour** (§11.4). Every decision request counts towards `budget.requests_per_hour`, a System One call
   and its chat retry each. At the bound every task takes its rules, so a line the player sends still goes to the
   header's target and a reply is never held for a decision. In v1 the next-speaker decision sends at most one call per
