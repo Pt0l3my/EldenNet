@@ -1902,6 +1902,11 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   for each not-known question: its conditions on a world stage follow who knows (proposal 0006), two
   flag-gated lines aside. The first draft claimed otherwise, on goldens read at the wrong stage; the second
   reader caught it, and the sheet records the correction.
+- **The bark pool prompt's wording** (sheet G1, 2026-12-19): six notes for the Engine session on its new prompt
+  for the nameless characters' generated lines, at its asking: the status given in our own words, the word
+  Tarnished where the moment names no foe or another, an answer that knows what it answers, the memory rule
+  beside comrades, the gendered nouns, and how many lines use a given hour and sky. The prompt is the Engine
+  session's to change.
 
 **Next:** the roster bios' four questions each, when the roster exists.
 **Waiting on:** the owner's run of the `w3` set beside C9's (built at 7a4bec80), to be read by hand; the
