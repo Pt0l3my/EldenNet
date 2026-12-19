@@ -4,7 +4,7 @@ For roadmap S14.3.f (O216, O212). `content/eldenring/knowledge/foes.toml` holds 
 inert: `bars` wants the name ids the health bars show, and an id goes in only once it is verified in game. This
 sheet is for whoever verifies them. It says, for each entry, what the bars are expected to show, where a second
 name appears in the same fight, where the same name stands on another fight, and which kill-flag lead our research
-already holds. Written 2026-12-19 by Lore.
+already holds; the last section adds the leads of the two datasets ER07 read. Written 2026-12-19 by Lore.
 
 ## What research cannot give
 
@@ -94,13 +94,85 @@ a fact about ids; it is what to look for.
    place marks it. The omen's is marked at his first defeat, as his line as felled says. If the mark reads the
    bar's going, it needs the bar's health at that moment; if it reads a kill flag, the dragon has no lead yet.
 
-## Kill-flag leads
+## Kill-flag leads from the two datasets (added 2026-12-19)
 
-Eighteen of the forty-three have one: the twelve the catalogue's aliases carry, and six more in our research (the
-table's last column). The other twenty-five have none. They would come from the two datasets ER07 §1 read, which
-are not on Lore's machine; asked of the Engine session (e205).
+The Engine session asked for an alias lead for each entry where the datasets give one (K221). Both were cloned
+again, read-only, outside the repository, at the commits ER07 §1 names: the event-flag index at `4d20990` and
+the table at `393c439`. Read as ER07 read them, and under its rules: every row is a lead, unverified; no label
+text is kept; the table's group for a foe is FACT about the table, and the identity is LIKELY until S6 sees the
+flag change. "Local" is the map's own defeated flag, with the encountered flag in brackets where the table has
+one; "global" is the 91xx or 92xx kill flag in the table's group for that foe. "Table line" is the group's line
+in the table's flag manager. The last column says whether the index's own label for the global flag fits the
+foe the table gives it to.
+
+| Entry | Local defeated (encountered) | Global | Table line | The two datasets |
+|---|---|---|---|---|
+| `bridge_omen` | 10000850 (10000851) | 9100 | 1849 | agree |
+| `storm_lord` | 10000800 (10000801) | 9101 | 1859 | agree |
+| `academy_queen` | 14000800 (14000801) | 9118 | 2121 | agree |
+| `general` | 1252380800 (1252380801) | 9130 | 2296 | agree |
+| `manor_lord` | 16000800 (16000801) | 9122 | 2592 | the index's label is a development name |
+| `gold_warrior` | 11000850 (11000851) | 9105 | 2492 | agree |
+| `capital_king` | 11000800 (11000801) | 9104 | 2513 | agree |
+| `forge_giant` | 1252520800 (1252520801) | 9131 | 2674 | agree |
+| `hooded_pair` | 13000850 (13000851) | 9114 | 2692 | agree |
+| `falling_city_beast` | 13000800 (13000801) | 9116 | 2702 | agree |
+| `gideon` | 11050850 (11050851) | 9106 | 2743 | agree |
+| `first_lord` | 11050800 (11050801) | 9107 | 2734 | agree |
+| `within_erdtree` | 19000800 | 9123 | 2713 | one group for both fights; the label says only that it is the last |
+| `antlered_spirit` | 12090800 | 9133 | 2918 | agree (the lesser one of its kind: 12080800, 9132) |
+| `rot_lake_creature` | 12040800 | 9108 | 2838 | agree |
+| `dream_dragon` | 12030850 | 9111 | 2883 | **the index's label does not name it: by the table alone** |
+| `blood_lord` | 12050800 (12050801) | 9112 | 2908 | the index's label is a development name |
+| `haligtree_swordswoman` | 15000800 (15000801) | 9120 | 2813 | agree |
+| `storm_dragon` | 13000830 | 9115 | 2684 | agree |
+| `academy_wolf` | 14000850 (14000851) | 9117 | 2112 | **the two differ: the index's label names another foe** |
+| `manor_knight` | 1035500800 (1035500801) | 9181 | 2054 | agree (a fort's flag) |
+| `cliff_wyrm` | 39200800 (39200801) | 9126 | 2032 | agree (named by its place) |
+| `gate_sentinel` | 1045520800 | none | 2452 | local only |
+| `temple_one` | 16000850 (16000851) | 9121 | 2581 | agree (named by its place) |
+| `sewer_omen` | 35000800 (35000801) | 9125 | 2503 | agree (named by its place) |
+| `snow_commander` | 1051570800 (1051570801) | 9184 | 2625 | agree (a fort's flag) |
+| `haligtree_knight` | 15000850 (15000851) | 9119 | 2804 | agree (a description, not a name) |
+| `falls_gargoyles` | 12020800 (12020801) | 9110 | 2932 | agree but for the place the label gives |
+| `silver_double` | 12020850 (12020851) | 9134 | 2899 | agree (a description, not a name) |
+| `headland_beast` | 1043300800 | 9180 | 1911 | agree (a fort's flag) |
+| `gaol_prisoner` | 1044350800 | none | 1753 | local only |
+| `drowned_mariner` | 1045390800 | none | 1814 | local only |
+| `root_champions` | 12030800 (12030801) | 9135 | 2867 | agree (a description, not a name) |
+| `shaded_lord` | 1039540800 | 9182 | 2355 | a fort's flag; the label's region word is unclear |
+| `witch_dragon` | 1034420800 | none | 2106 | local only; the table gives one id for both meetings |
+| `swamp_commander` | 1049380800 | none | 2147 | local only |
+| `catacomb_assassin` | 30050850 | 9221 | 2080 | agree on the map and that it is the hidden one; the table files it under a road's name |
+| `earth_shadow` | none | none | none | **no group in the table** |
+| `cellar_keeper` | 1044360800 | none | 1792 | local only |
+| `sea_cave_chiefs` | 31150800 (31150815) | 9234 | 1757 | agree (a cave's flag) |
+| `crystal_knight` | 31050800 (31050801) | 9237 | 1958 | agree (a cave's flag) |
+| `cleaver_one` | 1035420800 | none | 2046 | local only |
+| `windmill_one` | 1042550800 | none | 2378 | local only |
+
+What the table shows:
+
+- **42 of the 43 have a local defeated flag, and 34 a global one.** `earth_shadow` has no group at all.
+- **Three globals rest on the table alone**, because the index's label does not name the foe or names another:
+  `academy_wolf` (9117), `dream_dragon` (9111) and, less so, `shaded_lord` (9182). These want S6 first.
+- **The catalogue's twelve agree** with the table on every id the catalogue holds.
+- **`within_erdtree`** has one group and one global, the second fight's: the first fight has no flag of its own
+  in the table.
+- **`witch_dragon`**: the table gives the same local id for both meetings, so it cannot tell the first from
+  the second; point 4 above stands.
+- **Two flags not in our research** (the index's rows 1700 and 1701): 9290 and 9291, which by their labels say
+  that the first and the second boss bar are in use. LIKELY, by the label alone. If they hold in game, they tell
+  that a bar is shown without reading the screen's own state; for the Engine session to weigh.
+- **Others of the same kind, for `region`'s sake.** The table has separate groups, with other ids, for other
+  mariners, the other assassins, the second pumpkin-helmed fight, the hooded one under the eastern tower, the
+  lesser antlered spirit and the double in the snowfield's catacomb: each of these falls sets a different flag
+  from its entry's. The second sentinel, in the falling city, has no group in the table.
 
 ## Sources
+
+`soulsmods/elden-ring-eventparam` `index.md` at `4d20990` (rows 1599 to 1701) and
+`The-Grand-Archives/Elden-Ring-CT-TGA` at `393c439`, the flag manager's boss groups, as ER07 §1 cites them.
 
 The wiki's pages for the pair in the falling city, the gargoyles, the two within the Erdtree, the serpent and the
 man, the beast and his other name, the first lord under both names and as the shade, the swordswoman, and the

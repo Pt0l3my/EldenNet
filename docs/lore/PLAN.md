@@ -1864,7 +1864,14 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   first meeting, at `key_given` and at `asks_curses`. His notes' pass rule carries a Later line for the eased
   clause; the lore misses his runs showed (the cursed dead, where the curses come from) go to the alpha list
   (sent, e202).
+- **The great foes' bars** (`docs/authoring/lore/foes-bars.md`, 2026-12-19): a sheet for whoever verifies the
+  forty-three entries of the main road. What each fight's bars are expected to show and where a second name
+  appears, by the wiki; where a name stands on another fight; the stage that parts the gold shade from the first
+  lord. One entry needs a region (`temple_one`), and a fight that ends without a fall must not mark its step
+  felled (the witch's dragon). The two datasets ER07 read, cloned again outside the repository, give a local
+  defeated flag for 42 of the 43 and a global kill flag for 34, each row checked against the table by script;
+  three globals rest on the table alone. No bar id can come from research: those are the owner's game's.
 
-**Next:** the main road's entries mapped to boss ids as play or research gives them; library lines and stage
-lines as the next characters' drafts ask for them.
-**Waiting on:** the Engine session (its record of the gate; the characters it names next).
+**Next:** library lines and stage lines as the next characters' drafts ask for them, once the Engine session
+names them; the foes' leads into the catalogue are the Engine session's.
+**Waiting on:** the Engine session (the characters it names next; its read of the foes' sheet).
