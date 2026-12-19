@@ -1600,6 +1600,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     menus and the HUD's candidate (19 items, 46 classes, 131 fields, the new ones all leads), and the round tells a talk
     over twice, at the record's rest and at the offer's return. Package 45 is with the owner. Next: its results, then
     the foes watch as round 36 (WHY§1358).
+    Later (2026-12-19, Lodestar's 201 to 203; WHY§1388 to WHY§1390): round 35 ran clean. By the reader the menus'
+    number tells the families (subtitle in a talk; modal with held in an NPC's list, its pages and a shop's page; main;
+    map), so round 34's "no bit for an NPC's menu" is withdrawn as a reading of the tape's. Three leads are kept under
+    our names (menus.menu_up, menus.npc_menu, hud_leads.hud_state) and twelve dropped. Round 36 reads the three each
+    frame through fades, a grace's seat and a death, with pictures of the game's window at its moments (O221).
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -1747,6 +1752,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-19, engine 9000047b; WHY§1350): built ahead of round 35. The record's speaker counts as native talk,
     and where the offer is read the 3 s start once it comes back after a talk, or 5 s after. The box still fails closed
     on the HUD, which 2.7.2.0's table does not place: round 35's HUD candidate is what can open it in game.
+    Later (2026-12-19, Lodestar's 203; WHY§1389): round 35 read the menus' number as modal with held through an NPC's
+    list and its pages, and kept a lead that tells the list from a page under it. The offer's return stays the free
+    signal, but the offer also shows in the main menu, so it never means on its own that no menu is up. The HUD's
+    candidate held (hud_leads.hud_state), a lead until round 36 reads it through fades, a grace's seat and a death.
 - c X1, voice in a bottle: candidate models against the prompt, offline, with its test questions [active]
   - refs: NPC§12.2, ARCH§12.3, O139, O140, O141, O142
   - gives: Status on 2026-11-27: next. It runs offline and needs nothing but a model to call; it chooses the
@@ -4593,6 +4602,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     block id and place id, and the round's own outcome; the bars sheet's flags are read through confirmed rows, each
     list capped with a count of what it dropped. No console check until S2's round: the owner names the foes in chat.
     The owner allowed a round of this kind (O220, "Allow passive watch"), and Lodestar builds it.
+    Later (2026-12-19, Lodestar's 201 to 203; O221; WHY§1390): the owner allowed pictures of the game's window in
+    place of their account in chat ("Allow pictures, hold 36"). The probe build's launcher takes them at the round's
+    moments, capped and small, for the Lodestar session to look at beside the report. Round 36 becomes package 47,
+    replacing 46 unrun; round 35 ran meanwhile.
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
   - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217

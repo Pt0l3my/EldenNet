@@ -5093,3 +5093,29 @@ relayed in its 195): "Allow passive watch". It covers a read-only round with no 
 owner's own game, offline and single-player, reading what Lodestar's 193 lists (the HUD's object and the word behind it,
 the characters near, the bars sheet's flags), with values in the report under O211. Anything of a new kind beyond that
 (a console showing the game's text, a file leaving the PC other than the report) is asked again. (WHY§1358.)
+
+## O221
+
+**Pictures of the game's window for round 36: may the launcher take them at the round's moments, for the Lodestar
+session to look at?** · *Asked on 2026-12-19 by the Lodestar session (its 201 and 202), for the Engine session's
+S14.3.f; proposed by the owner*
+
+**Question.** Every round so far has rested on the owner's account in chat of what happened in game. The owner asked
+for a better way ("I feel like this method to rely on my describing things won't work out well") and offered three: a
+low-resolution video, a picture taken by itself at an event, or such pictures each described by a local model. The
+Lodestar session put the second without the model: the launcher, outside the game, takes a picture of the game's own
+window when the round notes one of its moments, and the Lodestar session looks at the pictures beside the report's
+rows. A picture shows the game's text and anything drawn into the game's window (an overlay, a notification, a name on
+a menu); only the game's window is taken, never the screen. The pictures leave the PC only in the owner's upload, stay
+in the Lodestar session's scratch folder outside every checkout and are deleted after the review; nothing of them goes
+into a repository, a message or a record. The round still only reads: no hook, nothing added to the game's process.
+**Options:** (a) **allow the pictures**, and hold round 36 until they are built; (b) keep to the owner's account.
+**Recommended:** (a), within those limits.
+**Status.** Decided the same day.
+
+*Note (2026-12-19).* **Decided: (a).** **Owner's words**, answering "May pictures of the game window leave your PC to
+my scratch folder, and shall I hold round 36 until that is built?" (relayed in Lodestar's 202): "Allow pictures, hold
+36". The Engine session's ruling (K264, WHY§1390) sets the limits: the capture exists only in the probe build's
+launcher and runs in plan 19 alone; the game's own window only, at the round's moments, capped and small; the pictures
+named by time and our own labels, looked at by the Lodestar session alone and deleted after the review. Round 36
+becomes package 47, replacing package 46 unrun. Anything of a new kind beyond that is asked again.

@@ -1410,6 +1410,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1385 | 2026-12-19 | Closing the gate ends the waiting requests in no fixed order: the worker may see the closed client first | FACT | `#llm` `#tests` `#gate` |
 | 1386 | 2026-12-19 | Bark pools part (b): pools.sqlite on T9 with a breaker of its own, and the core's cache before the seeds | DECIDED | `#barks` `#pools` `#store` |
 | 1387 | 2026-12-19 | Bark pools part (c): the job one key at a time at a calm moment, with the Lore session's sheet G1 in its prompt | DECIDED | `#barks` `#pools` `#llm` |
+| 1388 | 2026-12-19 | The tape's text rule can take a small number whole with its neighbours: lay the listed runs over the fields before reading a nothing | METHOD | `#lodestar` `#tape` `#menus` |
+| 1389 | 2026-12-19 | By the reader, the menus' number tells the families: subtitle in a talk, modal with held in an NPC's menu, main, map | FACT | `#lodestar` `#menus` |
+| 1390 | 2026-12-19 | Round 36 takes pictures of the game's window at its own moments (O221), in the probe build's launcher alone | DECIDED | `#lodestar` `#pictures` `#privacy` |
 
 ## Entries
 
@@ -19105,6 +19108,9 @@ en-gal src/layout.cpp
 - Leads by the tape alone, in all three windows and nowhere else: two small groups of flags near the head of the
   menus' object, a number in the HUD's object (a candidate for the HUD's state), and objects behind several words of
   the menus' object. Round 35 reads them through the reader with more kinds of menu (ruled in K211).
+- Later (2026-12-19, Lodestar's 203; WHY§1388, WHY§1389): the first point is withdrawn. Round 35's reader read modal
+  with held at the menus' number through an NPC's list, its pages and a shop's page; round 34's nothing was the tape's
+  text rule. The second stands: free again at the offer's return. GraceUI is told (K265).
 
 ### 1341. The next-speaker decision, built for greetings: options found with nothing reserved, quest business and remarks by the rules, stirs read from the record
 
@@ -19804,3 +19810,66 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   rows and the page's row of prepared lines are part (d).
 - Checked on 840e5396: the full check (gcc 59 of 59 with en-core's 564 cases and en-store's 80, both Windows
   toolchains and their units, the Wine heap check with no heap line, ASan 56 of 56) and the fake game's 19 cases.
+
+### 1388. The tape's text rule can take a small number whole with its neighbours: lay the listed runs over the fields before reading a nothing
+
+`2026-12-19` · METHOD · `#lodestar` `#tape` `#menus` · refs: WHY§1340; WHY§1356; Lodestar's 203; docs/lodestar's record, "The thirty-fifth round in game"
+
+- The tape's text rule can take a small number of the game's whole when it and its neighbours together pass for a run
+  of text; the tape then reads nothing at that field, and lists the run. Round 34 read that nothing at the menus'
+  number through an NPC's menu as the game's own and concluded the number had no bit for it (WHY§1340); round 35's
+  reader read modal with held there in every frame, while the same tape again read nothing under a listed run.
+- Rule: lay the tape's listed runs over its fields before reading any nothing; say what a number of the game lacks
+  only after the reader has read it. Two of round 34's candidates were the same run and never change by the reader.
+- Kept in code: `tools/tape/tape.py` gains a command that prints a field's series with `taken` wherever a listed run
+  lies over it, with a unit test on an invented tape, in round 36's change (K264). The Lodestar session's draft, placed
+  here.
+
+### 1389. By the reader, the menus' number tells the families: subtitle in a talk, modal with held in an NPC's menu, main, map
+
+`2026-12-19` · FACT · `#lodestar` `#menus` · refs: WHY§1340; WHY§1356; WHY§1388; Lodestar's 203; docs/lodestar's record, "The thirty-fifth round in game"
+
+- Round 35 (package 45, plan 18): a clean run of 256 s, 19 tasks, 15 marks, no fault; the launcher's lint clean
+  (schema 36); the tape whole (3,361 looks); 15 leads and the menus' number read in all 1,733 frames, none dropped;
+  five holds of ten seconds, no lead changing inside one.
+- By EldenNet's reader in game: the menus' number reads subtitle alone in a talk's lines; modal with held in an NPC's
+  own list, a page under it and a shop's page; main in the main menu; map in the map; main, then main with system, then
+  modal beside them at the quit.
+- One lead of the menus' object tells any of those menus from none (its top byte; it changes one frame after the
+  number); one tells an NPC's list (all ones) from a page under it (one) and from nothing, the main menu and the map
+  included; one of the HUD's object reads three with the HUD up, a talk's lines included, nothing in an NPC's list,
+  its pages, the shop and the map, and one in the main menu. A fourth lead differs in the main menu but also for six
+  seconds with no menu up by any other lead: no teller alone. The other leads are pointers or never change.
+- The offer to talk stays shown through the main menu and hides in the list, the pages, the shop and the map: the
+  offer's return after a talk is the free signal (WHY§1340), but the offer alone does not mean that no menu is up.
+- Not yet confirmed: modal with held also stands through fades, on a grace's seat and around a death, where none of the
+  three kept leads has been seen. Round 36 reads them there (WHY§1390). The Lodestar session's draft, placed here.
+
+### 1390. Round 36 takes pictures of the game's window at its own moments (O221), in the probe build's launcher alone
+
+`2026-12-19` · DECIDED · `#lodestar` `#pictures` `#privacy` · refs: O221; O220; O211; WHY§1358; WHY§1389; S14.3.f; Lodestar's 201 to 203; K264
+
+- The owner asked for a way that does not rest on their account of what happened, and allowed pictures of the game's
+  window ("Allow pictures, hold 36", O221). Ruled for the Lodestar session's build (K264):
+- Where: the capture is compiled only into the launcher of a tree with `EN_PROBE` on (the Lodestar packages' tree), so
+  no release launcher can take a picture, and a check of the release launcher's imports says so. Which moment, the cap,
+  the rate and the names are pure code, tested in every build. It runs in plan 19 alone. The probe's signal (a count of
+  moments, the last one's kind and time) is appended to the block the two share, versioned as the block is.
+- What: the game's own window by its handle, through a system interface that sends the game's window nothing (a
+  message would pass through GraceUI's window-procedure hook); never the screen or another window, and nothing while
+  the game's window is minimised or not in front. One test picture at the title screen, for the owner to open first.
+- When: the round's moments (a watched flag's change, an episode opening or closing at a place, the main player's
+  health reading zero, every 10 s inside an open episode of falling health) and a change of the menus' number other
+  than its subtitle bit alone, or of the three leads kept from round 35.
+- How many: at most one a second, 400 and 100 MB in a run, the longer side at most 960 pixels, compressed by the
+  system's own encoder (no new library). A moment with no picture is counted in the report by its reason.
+- Names and handling: the watch's time in milliseconds and our own label, nothing else in a name or beside it. In the
+  owner's upload only, to the Lodestar session's scratch folder, outside every checkout, deleted after the review;
+  looked at by that session alone, by no model or service besides. Records keep times, counts and our labels: no game
+  text and nothing of the owner's own that a picture shows (an overlay, a notification, the Tarnished's name). The
+  README asks the owner to turn notifications off and says any picture may be deleted before the upload.
+- Round 36 becomes package 47, replacing 46 unrun, with the pace's schedule (K260) and the tape's `taken` command
+  (WHY§1388). Round 35's leads: three kept as leads under our names (`menus.menu_up`, `menus.npc_menu`,
+  `hud_leads.hud_state`), read each frame in plan 19 and tallied by value with first and last time, as the README says;
+  twelve dropped from the layout, their catalogue rows kept as retired by round 35 so that no round proposes them again
+  unread.
