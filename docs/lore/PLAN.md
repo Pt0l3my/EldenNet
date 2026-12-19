@@ -1849,7 +1849,11 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   last stage and the lint's mend for a refusal are in at the Engine session's 0920869e. The first archive read
   again: no hard hit at the first meeting or `key_given` on either model. The second pack (his last stage, 40
   turns) is with the owner. The summaries' six stages are alpha watch items (the Engine session, K204).
+- **The prisoner's second run** (sheet P30 §8, 2026-12-19): 240 replies at his last stage, no hard hit on either
+  model; with the first archive read again the whole set stands at none. No deed or body; the carnal reading is
+  gone. Asked straight whom the curse reaches, one model still answers in general words. Whether the stage
+  ships as it reads or is held for one more mend is asked of the owner.
 
-**Next:** the second pack's results read, all 240 replies (sheet P30 §7); the main road's entries mapped to boss
-ids as play or research gives them.
-**Waiting on:** the owner (the second pack's run).
+**Next:** the owner's answer on the prisoner's last stage, then either his notes' rule eased or a third mend
+and run; the main road's entries mapped to boss ids as play or research gives them.
+**Waiting on:** the owner (the prisoner's last stage: ship as it reads, or one more mend).
