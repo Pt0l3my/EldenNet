@@ -133,15 +133,15 @@ branch does not have the line until whoever keeps it takes it.
    devkit's check of the line's numbers on the owner's PC; the two body runs' review and the answer for K73
    and K76. The round's upload is kept until Engine has the review, then deleted (O111).
 
-   **The thirty-fourth round, built; Engine reads its README** (2026-12-19; package 0.1.0-lodestar.44, built at
+   **The thirty-fourth round, built and with the owner** (2026-12-19; package 0.1.0-lodestar.44, built at
    engine d6fa97d9, head 8ddeefde; plan 17 "the talk as events" by `read.cmd`; report schema 35; the record's
    "What was changed for the thirty-fourth round"; Engine's K192 (b) and K196). Short: the thirty-third round's
    three talks and eight marks. The probe steps an Augur of its own on the reader's thread, over a snapshot made
    from each frame, and the report tells each talk's start and end and each line's as events against the marks;
    the reader also reads three leads through the layout (the record's fade, whom the speaker speaks to, the
    offer to talk) so each can be confirmed or dropped. Before it, 632d3378 and 97882eab: the four fields of
-   the talk record confirmed and the seventeenth Item (the record's section of that name). **Next**: Engine's
-   word on the README, then the package to the owner ("RUN THIS ONE"), with three questions afterwards: was the
+   the talk record confirmed and the seventeenth Item (the record's section of that name). Engine read the README (K208, a go as it stands) and the package went to
+   the owner as the one to run. **Next**: the owner's upload and its review, with three questions afterwards: was the
    offer to talk on screen by the smith, did a list of choices open, did the game stutter. Not merged yet:
    Engine's head into `feat/lodestar`.
 
