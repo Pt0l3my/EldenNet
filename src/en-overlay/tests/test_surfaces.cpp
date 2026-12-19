@@ -1730,6 +1730,52 @@ TEST_CASE("surfaces: the picked listener fades in: its name alone at the fade's 
   }
 }
 
+TEST_CASE("surfaces: the picked line's words slide from the dots' place to the name's as it fades in, unwrapped") {
+  // O218 (g), GraceUI's GR54: one move, not a jump then a fade; the settled wrap throughout.
+  using Who = proto::HistoryLine::Who;
+  const FourFaces ff;
+  const Faces f = ff.faces();
+  const GraceUiPanelDesc panel = box_panel(kHd);
+  float scroll = 0;
+  // The left edge of the italic words (u 0.35) on the first row, and the rows they take (two edges a row).
+  const auto words = [&](const proto::HistoryLine& line, HistoryView view) {
+    proto::ChatBox box;
+    box.view = proto::BoxView::Strip;
+    box.history = {line};
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    (void)paint_box(p, f, kHd, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view);
+    std::map<float, float> left;  // a row's top by its leftmost x
+    for (const GraceUiDrawVert& v : p.vertices()) {
+      if (std::abs(v.u - 0.35f) > 1e-6f) continue;
+      const auto [it, fresh] = left.try_emplace(v.y, v.x);
+      if (!fresh) it->second = std::min(it->second, v.x);
+    }
+    REQUIRE_FALSE(left.empty());
+    return std::make_pair(left.begin()->second, left.size());
+  };
+  proto::HistoryLine line = said(Who::Tarnished, "", "Good evening.");
+  line.to = Who::Npc;
+  line.picking = true;
+  HistoryView dots;
+  dots.dots = kPickingDots;
+  const auto [at_dots, dot_rows] = words(line, dots);
+  line.picking = false;
+  line.listener = "Moss-Weaver";
+  const auto [settled, rows] = words(line, HistoryView{});
+  REQUIRE(settled > at_dots + 10.0f);  // the name is wider than the four dots
+  for (const float fade : {0.0f, 0.5f, 1.0f}) {
+    CAPTURE(fade);
+    HistoryView view;
+    view.fade_line = 0;
+    view.fade = fade;
+    const auto [x, n] = words(line, view);
+    CHECK(x == doctest::Approx(at_dots + (settled - at_dots) * fade).epsilon(0.002));
+    CHECK(n == rows);
+  }
+  CHECK(dot_rows == rows);
+}
+
 TEST_CASE("surfaces: a line whose listener is being picked: \"You ›\" and its dots, filled once, four at most") {
   // NPC §5.1, O218 (g); proposal 0012 §3.5: none before 150 ms, then one and one more every 300 ms, held at four.
   CHECK(picking_dots(0) == 0);

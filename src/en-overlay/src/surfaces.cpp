@@ -903,6 +903,15 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     }
     first.words_x = text_x + label + 10.0f * s;
     float first_room = right - first.words_x;
+    // O218 (g), GraceUI's GR54: while the picked name fades in, the first row's words slide from where the dots left
+    // them to the name's place, over the same 120 ms; the rows keep the settled wrap, so nothing re-wraps mid-fade.
+    float slide = 0.0f;
+    if (line == view.fade_line && view.fade < 1.0f && !first.listener.empty()) {
+      const float dots = measure(names, label_px, std::u32string(kPickingDots, U'.'));
+      // A name narrower than the dots moves nothing: the row would pass its edge for the fade.
+      slide = std::max(0.0f, measure(names, label_px, first.listener) - dots) *
+              (1.0f - std::clamp(view.fade, 0.0f, 1.0f));
+    }
     std::vector<std::u32string> lines;
     if (first_room < 80.0f * s) {  // names too long to share their row: the words start under them
       lines = wrap_rows(face, words_px, words, right - text_x, right - text_x, kRowsPerLine - 1);
@@ -912,6 +921,7 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     }
     if (lines.empty()) lines.emplace_back();
     first.words = std::move(lines[0]);
+    first.words_x -= slide;
     rows.push_back(std::move(first));
     for (std::size_t i = 1; i < lines.size(); ++i) {
       BoxRow more;
