@@ -3694,6 +3694,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-19, WHY§1360 to WHY§1365): news awareness built from Lore's sheet W1 (engine 7153eebd): who stops
     hearing at eleven stages, fifteen stakes of their own, the Hold's lord's three ties and the prisoner's, homes
     unchanged. Still to come: the merchant's stake (one segment with his tie, put to Lore) and the world stages.
+    Later (2026-12-19, WHY§1367): the merchant's stake built as one segment of his own from his manor stage on, as
+    Lore chose (engine 0347c337). Still to come: the world stages, on Lore's sheet W2 and round 36's flags.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
@@ -4225,7 +4227,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     on 1.5.1 as it stands, with the captures inlined in jobpack/1 under its 2 MB cap; no new version is built.
     Later (2026-12-07, WHY§1148 to §1151): M2's re-measure ran without V1, which waits for the owner's captures; the
     blocks' place goes to O181's review with the arms of the cue's place and the proved claim.
-- p The chat box as the conversation's history, with the pointer, moved and resized (proposal 0012) [active]
+- p The chat box as the conversation's history, with the pointer, moved and resized (proposal 0012) [done]
   - needs: S14.3.g, S14.3.h
   - refs: O218, O113, O97, O134, NPC§5.1, NPC§10.1, PAGES§4.5, docs/proposals/0012-chat-box.md, GraceUI:D350
   - gives: the box (O218, decided 2026-12-11) becomes the conversation's history: the playthrough's last 200 committed
@@ -4305,6 +4307,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-19, GraceUI's GR61): Grace's rerun at 7f1689ae shows the pick as asked. One run in five failed on a
     machine stall: a lost snapshot closed the gate and ended the talk (q holds it; the harness's rerun on a gap closure
     is r).
+    Later (2026-12-19, WHY§1359): done. q and r have landed (engine 4102db6e, 13b75806), the 19 talk and chat box cases
+    pass at 7153eebd with no rerun, and nothing of proposal 0012 is left.
 - q A conversation held through a gate closure caused by a lost snapshot alone, not ended [done]
   - needs: p
   - refs: ARCH§5.1, NPC§5.8, WHY§1352, WHY§1359

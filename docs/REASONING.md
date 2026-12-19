@@ -1389,6 +1389,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1364 | 2026-12-19 | The Hold has no sky: the burning tree reaches its people by a stage of their own or the Hold's line | FACT | `#lore` `#news` `#hold` |
 | 1365 | 2026-12-19 | A stage's own line that states a great fall as known needs a path to it | METHOD | `#lore` `#news` `#review` |
 | 1366 | 2026-12-19 | Round 36's report may reach 4 MiB; the look's text guard needs no question; gate gaps counted | DECIDED | `#lodestar` `#foes` `#privacy` `#owner` |
+| 1367 | 2026-12-19 | The merchant holds the manor lord's fall by one segment of his own from his manor stage on | DECIDED | `#lore` `#news` `#content` |
 
 ## Entries
 
@@ -19408,6 +19409,7 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
 - (DECIDED) The shipped-content test that held every own segment to a stage of its track named one exception, a world
   tie held at every stage. It now allows the kind: a tie to a world stage whose `when` is `true`, which the world stage
   itself gates. The stage `during()` for a stake (the Hold's smith) passes the lint.
+- Later (2026-12-19): the roadmap part is S14.1.b; "S14.2.b" in the refs above is a slip.
 
 ### 1361. A home and a place decide three of the nine world stages only
 
@@ -19461,3 +19463,14 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   under O211, keeps nothing, and makes the report safer; with no name read, no word is kept.
 - (DECIDED) An episode is felled only on a zero that was read; a refused copy at the end is left. The round counts
   EldenNet's gate closures on a gap, so a long evening shows whether the look's time stretched a snapshot's interval.
+
+### 1367. The merchant holds the manor lord's fall by one segment of his own from his manor stage on
+
+`2026-12-19` · DECIDED · `#lore` `#news` `#content` · refs: WHY§1360; K244; Lore's e217; Lore's sheet W1 §2
+
+- (Lore, e217.1) The merchant holds the manor lord's fall by one segment of his own from his manor stage on, in place
+  of a tie at the manor and a stake after it: the lint allows one news segment per item in a file, and the fall is his
+  own affair at the manor (he speaks of it there) and after (it turns him out). Built in engine 0347c337; its line is
+  kept as reviewed, and a stake gives nothing until the world stage holds.
+- To watch in alpha play: the kept line speaks of the talk in the manor, which reads a little late once he is back in
+  his cave. It is true to where he heard it, so it stays unless it jars in play.
