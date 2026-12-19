@@ -327,7 +327,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 35") != std::string::npos);
+  CHECK(text->find("\"schema\": 36") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be up to 1 MiB (the owner's word, 2026-11-24): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -407,12 +407,44 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     const std::size_t close = told->find(']', at);
     REQUIRE(close != std::string::npos);
     CHECK(std::count(told->begin() + static_cast<std::ptrdiff_t>(at), told->begin() + static_cast<std::ptrdiff_t>(close), ',') == 3);
+    // The thirty-fifth round's part (schema 36): the menus by family, only where the plan asked for the leads: a
+    // row for each value a lead took in a span, its two halves apart; and the talk's second end among the events.
+    CHECK(told->find("\"menu_leads\"") == std::string::npos);
+    e.rows[4] = {lodestar::WorldEvent::kTalkFree, 3, 120, 0, 0, 0, 0, false, 31000};
+    e.n = 5;
+    lodestar::WorldMenuLeads& m = e.menus;
+    m.on = true;
+    m.asked = 9;
+    m.read[0] = 9;
+    m.read[15] = 9;
+    m.rows[0] = {0, 1, 5, 0x101, 0, 400};
+    m.rows[1] = {1, 2, 4, 0x5'0000'0002ull, 100, 400};
+    m.rows[2] = {6, 2, 4, 0, 100, 400};
+    m.rows[3] = {15, 2, 4, 0x80004, 100, 400};
+    m.n = 4;
+    with.world = world;
+    const auto families = lodestar::write_report(with);
+    if (!families.has_value()) MESSAGE(report::describe(families.error()));
+    REQUIRE(families.has_value());
+    const auto clean = report::lint(*families, known);
+    if (!clean.has_value()) {
+      for (const report::Problem& p : clean.error()) MESSAGE(report::describe(p));
+    }
+    CHECK(clean.has_value());
+    for (const std::string_view word : {"\"event\": \"talk_free\"", "\"held_ms\": 31000", "\"menu_leads\"",
+                                        "\"leads_asked\": 9", "\"menu_lead\": \"menus.lead_a\"", "\"value\": 257",
+                                        "\"menu_lead\": \"menus.lead_b\"", "\"value_high\": 5",
+                                        "\"menu_lead\": \"hud_leads.lead_a\"", "\"menu_lead\": \"menus.open_kinds\"",
+                                        "\"value\": 524292", "\"first_ms\": 100", "\"last_ms\": 400"}) {
+      CAPTURE(word);
+      CHECK(families->find(word) != std::string::npos);
+    }
   }
   // Schema 2's promise: no key can carry a pattern (bytes) or a fraction; what is left is whole numbers, booleans,
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 35);
+  CHECK(v.schema == 36);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

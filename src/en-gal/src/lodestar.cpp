@@ -859,8 +859,15 @@ constexpr std::array<std::string_view, 4> kDiffers = {"narrow", "other_register"
 constexpr std::array<std::string_view, 4> kHolds = {"nothing", "unread", "unclassed", "classed"};
 constexpr std::array<std::string_view, 6> kWordKinds = {"zero", "small", "vtable", "image", "heap", "other"};
 // Augur's kinds of the thirty-fourth round's rows (WorldEvent's kinds from 1), in our own words.
-constexpr std::array<std::string_view, 5> kTalkEventWords = {"none", "talk_started", "talk_ended", "line_started",
-                                                             "line_ended"};
+constexpr std::array<std::string_view, 6> kTalkEventWords = {"none", "talk_started", "talk_ended", "line_started",
+                                                             "line_ended", "talk_free"};
+// The thirty-fifth round's leads for the menus by family, in the catalogue's order (roles.hpp, from
+// Fld::MenusLeadA), then the menus' open kinds: our own labels, which claim nothing.
+constexpr std::array<std::string_view, WorldMenuLeads::kLeads> kMenuLeadWords = {
+    "menus.lead_a",        "menus.lead_b",        "menus.lead_c",        "menus.lead_d",
+    "menus.lead_e",        "menus.lead_f",        "hud_leads.lead_a",    "menus.child_a",
+    "menus.child_b",       "menus.child_c",       "menu_child_a.lead_a", "menu_child_b.lead_a",
+    "menu_child_b.lead_b", "menu_child_c.lead_a", "menu_child_c.lead_b", "menus.open_kinds"};
 constexpr std::array<std::string_view, 3> kJumpAs = {"fraction", "whole", "hour"};
 constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "address"};
 constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
@@ -988,6 +995,11 @@ constexpr auto kKeys = std::to_array<Key>({
     AU("spoken_read_by"), AU("spoken_self_by"), AU("spoken_other_by"), U("offer_asked"), U("offer_failed"),
     AU("offer_read_by"), AU("offer_shown_by"), AU("at_hand_by"), AU("at_hand_spoken_by"), AO("offer_kinds"),
     U("shown"), AO("hands"), U("kinds_more"), U("hands_more"),
+    // The thirty-fifth round: the menus by family. Each different value a lead took in a span (its low and its
+    // high half), with the frames it stood and the time since the span's mark at its first and its last frame;
+    // and by lead the frames that read a value.
+    O("menu_leads"), U("leads_asked"), U("leads_failed"), AU("leads_read"), U("leads_more"), AO("lead_rows"),
+    W("menu_lead", kMenuLeadWords), U("value_high"), U("first_ms"), U("last_ms"),
     // A character's other fields through the layout: counts only.
     U("fields_bound"), U("fields_frames"), U("chr_self"), U("chr_object"), U("chr_handle"), U("chr_param"),
     U("chr_kin"), U("chr_entity"), U("chr_dead"), U("chr_on_screen"), U("handles_shared"), U("objects_most"),
@@ -1106,7 +1118,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 35, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 36, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2180,7 +2192,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
           w.number("kind_number", r.param);
         }
         if (r.kind == WorldEvent::kTalkStarted) w.boolean("record", r.record);
-        if (r.kind == WorldEvent::kTalkEnded) w.number("held_ms", r.held_ms);
+        if (r.kind == WorldEvent::kTalkEnded || r.kind == WorldEvent::kTalkFree) w.number("held_ms", r.held_ms);
         w.end_object();
       }
       w.end_array();
@@ -2222,6 +2234,33 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.end_array();
       w.number("kinds_more", e.kinds_more);
       w.number("hands_more", e.hands_more);
+      if (e.menus.on) {
+        // The thirty-fifth round: the leads for the menus by family, a row for each value a lead took in a span.
+        const WorldMenuLeads& m = e.menus;
+        w.begin_object("menu_leads");
+        w.number("leads_asked", m.asked);
+        w.number("leads_failed", m.failed);
+        w.begin_array("leads_read");
+        for (const std::uint32_t n : m.read) w.number(n);
+        w.end_array();
+        w.number("leads_more", m.more);
+        w.begin_array("lead_rows");
+        for (std::uint32_t i = 0; i < m.n && i < m.rows.size(); ++i) {
+          const WorldMenuLeads::Row& r = m.rows[i];
+          if (r.frames == 0) continue;
+          w.begin_object();
+          w.word("menu_lead", kMenuLeadWords[r.lead < kMenuLeadWords.size() ? r.lead : 0]);
+          w.number("mark", r.span);
+          w.number("value", r.value & 0xFFFF'FFFFu);
+          w.number("value_high", r.value >> 32);
+          w.number("frames", r.frames);
+          w.number("first_ms", r.first_ms);
+          w.number("last_ms", r.last_ms);
+          w.end_object();
+        }
+        w.end_array();
+        w.end_object();
+      }
       w.end_object();
     }
     w.number("fields_bound", f.fields_bound);

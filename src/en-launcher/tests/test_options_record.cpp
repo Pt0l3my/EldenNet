@@ -202,14 +202,15 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
   const std::string plans = "--read-plan is 0 (the rounds up to the seventeenth), 1 (the survey), 2 (the sheet), 3 (the "
                             "stay), 4 (the tour), 5 (the states twice), 6 (the menus), 7 (the camera), 8 (the sets), "
                             "9 (the talk), 10 (the voice), 11 (the tape), 12 (the narrow tape), 13 (the "
-                            "speaker's tape), 14 (the lines), 15 (the body), 16 (the reader) or 17 (the events)";
+                            "speaker's tape), 14 (the lines), 15 (the body), 16 (the reader), 17 (the events) or 18 (the families)";
   CHECK(parse_ok({"--read", "--read-plan", "12"}).read_plan == 12);
   CHECK(parse_ok({"--read", "--read-plan", "13"}).read_plan == 13);
   CHECK(parse_ok({"--read", "--read-plan", "14"}).read_plan == 14);
   CHECK(parse_ok({"--read", "--read-plan", "15"}).read_plan == 15);
   CHECK(parse_ok({"--read", "--read-plan", "16"}).read_plan == 16);
   CHECK(parse_ok({"--read", "--read-plan", "17"}).read_plan == 17);
-  CHECK(parse_error({"--read", "--read-plan", "18"}) == plans);
+  CHECK(parse_ok({"--read", "--read-plan", "18"}).read_plan == 18);
+  CHECK(parse_error({"--read", "--read-plan", "19"}) == plans);
   CHECK(parse_error({"--read", "--read-plan", "x"}) == plans);
   CHECK(parse_error({"--read-plan", "1"}) == "--read-plan goes with --read");
   CHECK(usage_text().find("--read-plan") != std::string::npos);

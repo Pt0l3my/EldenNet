@@ -891,6 +891,32 @@ TEST_CASE("tasks: the events (plan 17): the reader's eight marks, three talks, t
   CHECK(tasks[9].title == "Talk to the smith again");
 }
 
+TEST_CASE("tasks: the families (plan 18): one talk, then each family of menu held ten seconds between two marks") {
+  const std::vector<Task> tasks = read_tasks(18);
+  REQUIRE(tasks.size() == 19);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  int marks = 0, holds = 0;
+  for (std::size_t i = 0; i < tasks.size(); ++i) {
+    if (tasks[i].mark) ++marks;
+    if (tasks[i].kind == TaskKind::Wait && tasks[i].seconds == 10) {
+      // A hold is ten seconds, ends with a mark, and follows a task the tester confirms with one.
+      ++holds;
+      CHECK(tasks[i].mark);
+      REQUIRE(i > 0);
+      CHECK(tasks[i - 1].kind == TaskKind::Do);
+      CHECK(tasks[i - 1].mark);
+    }
+    // Keyboard and mouse only, and nothing of the subtitles.
+    CHECK(tasks[i].detail.find("ontroller") == std::string::npos);
+    CHECK(tasks[i].detail.find("ubtitle") == std::string::npos);
+  }
+  CHECK(marks == 15);  // the round's spans: before the first mark and after each of fifteen
+  CHECK(holds == 5);   // the NPC's menu, a page of it, the shop, the main menu, the map
+  CHECK(tasks[3].title == "Talk to the smith");
+  CHECK(tasks[4].button == "His menu is open");
+}
+
 TEST_CASE("tasks: the reader (plan 16): three talks, the third with subtitles off, eight marks, nothing after") {
   const std::vector<Task> tasks = read_tasks(16);
   REQUIRE(tasks.size() == 13);

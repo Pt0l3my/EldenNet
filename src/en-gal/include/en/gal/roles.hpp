@@ -70,8 +70,9 @@ enum class Cls : std::uint8_t {
   Reaction, Grip, SaveData, Settings, PlayerData, ItemId, GameState, FieldArea, Session, Hud, BossBar, Menus,
   Popup, Loading, WorldClock, Camera, View, EventFlags, FlagNode, Messages, Fmg, FmgGroup, ParamStore, ParamTable,
   ParamRow, Summons, SummonSlot, TalkWorld, TalkRecord, SpeechA, SpeechB, Speech,
+  MenuChildA, MenuChildB, MenuChildC, HudLeads,
 };
-inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::Speech) + 1;
+inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::HudLeads) + 1;
 
 [[nodiscard]] std::string_view label(Cls c) noexcept;
 // The class an item's instance has (the singletons' and the statics'); nothing for the function.
@@ -103,8 +104,14 @@ enum class Fld : std::uint8_t {
   SummonList, SummonGroups, SummonCount, SummonHead, SummonSlots, SummonChr,
   TalkRecordPtr, TalkSpeaker, TalkLastSpeaker, TalkLine,
   TalkFade, OfferKind, OfferShown, AtHand, PartsSpeech, SpokenTo,
+  // The thirty-fifth round's leads for the game's menus by family (roles.cpp): in this order, kMenuLeadCount of them.
+  MenusLeadA, MenusLeadB, MenusLeadC, MenusLeadD, MenusLeadE, MenusLeadF, HudLeadA,
+  MenusChildA, MenusChildB, MenusChildC,
+  ChildALeadA, ChildBLeadA, ChildBLeadB, ChildCLeadA, ChildCLeadB,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::SpokenTo) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::ChildCLeadB) + 1;
+inline constexpr std::size_t kMenuLeadCount =
+    static_cast<std::size_t>(Fld::ChildCLeadB) - static_cast<std::size_t>(Fld::MenusLeadA) + 1;
 
 // The read group a field serves; `boot` for the task's own check.
 struct Use {

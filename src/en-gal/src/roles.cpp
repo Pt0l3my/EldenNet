@@ -41,7 +41,8 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "player_data", "item_id",    "game_state", "field_area",  "session",     "hud",        "boss_bar",
     "menus",       "popup",      "loading",    "world_clock", "camera",      "view",       "event_flags",
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
-    "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech"};
+    "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
+    "menu_child_a", "menu_child_b", "menu_child_c", "hud_leads"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -180,6 +181,28 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::SpeechB, "at_hand", Kind::Ptr, kUi, true},
     {Cls::Parts, "speech", Kind::Ptr, kWorld, true},
     {Cls::Speech, "spoken_to", Kind::Int, kWorld, true},
+    // LEADS for the game's menus by family (the thirty-fifth round; Engine's K211), places that the thirty-fourth
+    // round's tape saw change while an NPC's own menu was up. The labels claim nothing: a lead by its letter, in
+    // the menus' object, in the HUD's, and in three objects behind words of the menus' object (child_a to
+    // child_c). Read by world_alone only where the caller asks (set_menu_leads), each to be confirmed with a
+    // meaning and a name of its own, or dropped. The HUD's lead has a class of its own (hud_leads: the HUD's
+    // object read a second time, at its own size), so that a layout can bind it without binding the HUD's class,
+    // whose state the ui group's check and every snapshot would then ask for.
+    {Cls::Menus, "lead_a", Kind::Int, kUi, true},
+    {Cls::Menus, "lead_b", Kind::Int, kUi, true},
+    {Cls::Menus, "lead_c", Kind::Int, kUi, true},
+    {Cls::Menus, "lead_d", Kind::Int, kUi, true},
+    {Cls::Menus, "lead_e", Kind::Int, kUi, true},
+    {Cls::Menus, "lead_f", Kind::Int, kUi, true},
+    {Cls::HudLeads, "lead_a", Kind::Int, kUi, true},
+    {Cls::Menus, "child_a", Kind::Ptr, kUi, true},
+    {Cls::Menus, "child_b", Kind::Ptr, kUi, true},
+    {Cls::Menus, "child_c", Kind::Ptr, kUi, true},
+    {Cls::MenuChildA, "lead_a", Kind::Int, kUi, true},
+    {Cls::MenuChildB, "lead_a", Kind::Int, kUi, true},
+    {Cls::MenuChildB, "lead_b", Kind::Int, kUi, true},
+    {Cls::MenuChildC, "lead_a", Kind::Int, kUi, true},
+    {Cls::MenuChildC, "lead_b", Kind::Int, kUi, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

@@ -8,91 +8,109 @@ so on), without knowing which is which. This round starts the game with EldenNet
 the game as it runs, which of those places holds which of the eleven managers EldenNet needs. Then it tries, for a few
 minutes, the way EldenNet v1 will read the game: from a thread of its own, about ten times a second.
 
-This is the thirty-fourth round. The thirty-third ran to its end: all eight presses were gathered, and
-EldenNet's own reader read the game's record of the talk under way for the first time, through the table of places
-for your game's build (gal\layouts), the way version 1 will:
-  - THE READER READ WHAT THE TAPE AND THE WATCH READ, in all three talks: who speaks, which line, who spoke last.
-    The table's four rows for the record now count as confirmed.
-  - WHICH NPC SPEAKS EACH LINE: beside every line's number the report held the speaker's NPC param id and its
-    entity id, taken from the list of characters near you.
-  - THE SAME WITH THE SUBTITLES OFF: the third talk read as the other two, and you heard the smith.
-  - You saw no stutter with the reader at ten looks a second.
+This is the thirty-fifth round. The thirty-fourth ran to its end: all eight presses were gathered, and EldenNet's
+event engine (Augur) ran in the game for the first time:
+  - AUGUR TOLD EVERY TALK AND EVERY LINE: one start and one end for each of your three talks and for each of
+    the eight lines, with the line's number and who spoke it, each within two tenths of a second of what the
+    tape and the watch read.
+  - SIX MORE ROWS OF THE TABLE NOW COUNT AS CONFIRMED, each read by EldenNet's own reader and by the tape in
+    one run: the fraction that fades after a talk, the offer to talk (its kind, whether it is on screen, the
+    character it is with), a character's speech part and whom it speaks to.
+  - You saw no stutter with Augur at work beside the reader.
+  - ONE THING IT COULD NOT TELL, and you set me right on it: after each talk the NPC's own menu opened, and the
+    number EldenNet reads for "which menus are open" showed nothing for it. So Augur called a talk over when
+    its lines ended, a second or two before you were free to move.
 
-THIS ROUND IS AS SHORT, AND IT IS THE FIRST IN WHICH EldenNet's EVENT ENGINE RUNS IN THE GAME. Version 1 does not
-hand what it reads to the NPCs as raw numbers: a part of EldenNet called Augur turns each change it sees into an
-event ("a talk started", "a line was heard"), and the events are what the rest of EldenNet works from. Until now
-Augur has only ever run on recorded data. This round is to settle two things:
-  1. THE TALK AS EVENTS. For each of your three talks Augur is to tell one start and one end, and for each line
-     spoken one start and one end, with the line's number and who spoke it. The report sets each event against
-     your presses of Pause (after which press it came, and how many milliseconds after it), so that I can hold
-     Augur's account of a talk against yours.
-  2. THREE LEADS BESIDE THE RECORD, which so far only the tape has read. EldenNet's own reader now reads them
-     through the table too, so that each can be confirmed or dropped: the fraction in the record that fades after
-     a talk; the offer to talk (the prompt the game shows when you stand by an NPC: its kind, whether it is on
-     screen, and the character it is with); and the part of a speaking character that names whom it speaks to.
-Three talks in the Roundtable Hold, the subtitles left as they are. No spirits, no body, no second character.
+THIS ROUND IS ABOUT THE GAME'S MENUS, family by family, and it is short. It is to settle two things:
+  1. WHICH PLACE TELLS WHICH MENU. Five kinds of menu, each held open for ten seconds with your hands off: an
+     NPC's own menu (the smith's), a page of it, a shop's list, the main menu and the map. Each is read by two
+     readers at once: EldenNet's own reader, through fifteen candidate rows of the table (places the last
+     tape saw move while an NPC's menu was up: none has a meaning yet, and each will get one or be dropped),
+     and the tape, which reads the objects those rows lie in at every look.
+  2. WHEN A TALK IS REALLY OVER. The round tells it twice: when the game's talk record comes to rest (Augur's
+     talk_ended, as last time) and when the game offers the talk again (a row of the round's own, talk_free,
+     with the time between the two). Engine will decide from it what "the talk is over" means in version 1.
+One talk, with the smith; then his menu, the shop, the main menu and the map. KEYBOARD AND MOUSE ONLY, as ever.
+No spirits, no body, no second character.
 
 ONE THING TO DO FOR THE TAPE, as before: after your character is loaded, let about A MINUTE pass before your first
 press of Pause. Walking to the smith is enough.
 
-NEW: AUGUR, EldenNet's EVENT ENGINE, ON EldenNet's OWN THREAD, in this round's plan alone:
+NEW: WHAT EldenNet's OWN READER READS MORE, read-only, through the table's rows alone, each a guarded copy like
+every other; where a pointer reads nothing, is no address, or the memory behind it cannot be read, the reader has
+no value for that look:
+  - THE LEADS FOR THE MENUS, at every look (ten a second), in this round's plan alone:
+      - in the menus object, whose first 256 bytes the reader copies anyway: the four bytes at 0x18 and the
+        four at 0x20, and the four at 0xA4 and at 0xA8 (two small groups of flags);
+      - further into the same object, by a copy of their own: the four bytes at 0x394 and the four at 0x8E0
+        (the lower half of a pointer there: which object it leads to changed with the menu);
+      - three pointers of the same object, at 0x80, 0x88 and 0x31E8. Of a pointer the reader keeps only
+        whether an object stands behind it (1) or not (0): never the address;
+      - behind those three pointers, where an object stands: the first 96 bytes of the first (of which the
+        number at 0x58), the first 400 bytes of the second (the numbers at 0x148 and 0x18C), and the first
+        1,640 bytes of the third (the numbers at 0x660 and 0x664);
+      - the first 128 bytes of the HUD's object (of which the number at 0x78), read through the eight bytes of
+        the place the table already names for the HUD.
+    About 23 KiB a second, on top of the same looks as last time.
+  - THE OFFER TO TALK. Last time I wrote that it is read "in this round's plan alone". From this build on
+    EldenNet's reader reads it in every plan, wherever the table places its two objects, as it will in
+    version 1: the first 96 bytes of the object of speech_a (the kind of act offered at 0x2C, and at 0x5C a
+    fraction that is one while the offer is on screen), the first 336 bytes of the object of speech_b, and,
+    where its pointer at 0x148 leads to a character, the first 496 bytes of that character, its handle, and
+    three small reads of its parts. The same bytes as last time; only "where" is wider, and I would rather
+    you heard it from me.
+
+NEW ON THE TAPE, at every look, beside everything it read last time:
+  - the first 2 KiB of each of six objects behind pointers of the menus object (those at 0x80, 0x88, 0x708,
+    0x31E8, 0x3C88 and 0x3CA8): until now they were read in turn, each every few seconds;
+  - the first 4 KiB of the HUD's object, likewise.
+  About 16 KiB more at each look.
+
+NEW IN THE REPORT, with their values, as you allowed on 6 December ("Yes, values too"):
+  - THE LEADS' VALUES: for each of the fifteen leads, and for the "which menus are open" number beside them,
+    each different value it took in a task (512 rows at most in all), in two halves, with the looks it stood
+    and the milliseconds since the task's press at its first and its last look. And counts: the looks that
+    asked, those in which an object was not reached, and by lead the looks that read a value.
+  - ONE MORE KIND OF EVENT, talk_free: the presses of Pause before it, the milliseconds since the last of
+    them, and the milliseconds since Augur's end of the same talk.
+  These are values of the game as it ran: small numbers and flags of its menus, whose meaning this round is
+  to find. One of them (0x8E0) is the lower half of an address of the game's memory, and any other may turn
+  out to be one: the report already holds such an address for the character at hand. None of the game's words,
+  and nothing of your character or of your PC. Like the tape, the report goes no further than me.
+
+AS IN THE LAST ROUND, AUGUR, EldenNet's EVENT ENGINE, ON EldenNet's OWN THREAD:
   - WHAT IT IS GIVEN. After each look of the reader's (ten a second) Augur is handed a small picture made from
     that look and nothing else: who speaks and which line, as the talk record gave them, and the characters near
     you by their handles, entity ids and NPC param ids. It reads nothing in the game itself: it only compares
     one picture with the one before.
-  - WHAT IT USES. The same rules EldenNet ships with, and one more that only this test build carries: the rule
-    that tells a line from a change of the record's line number. No profile, no prompt and no model: every
-    character counts as a stranger, and nothing is said, shown or sent.
-  - WHAT IS NEW ABOUT IT FOR YOUR PC. Augur asks for memory of EldenNet's own as it works, a little at every
-    look. So far the reading thread asked for none while you played. It does so on EldenNet's own thread only,
-    never on a thread of the game's, and the report says how long Augur took, all together and at its longest
-    (by EldenNet's own clock; nothing of your PC).
+  - WHAT IT USES. The same rules EldenNet ships with, and two more that only this test build carries: the rules
+    that tell a line's end and a line's start from a change of the record's line number. (One rule last time;
+    Engine had it split in two so that, within one look, a line's end is told before its talk's end, and a
+    talk's start before its first line's.) No profile, no prompt and no model: every character counts as a
+    stranger, and nothing is said, shown or sent.
+  - WHAT IT COSTS YOUR PC. Augur asks for memory of EldenNet's own as it works, a little at every look, on
+    EldenNet's own thread only, never on a thread of the game's. Last time a step took 29 millionths of a
+    second on average; the report says again how long Augur took, all together and at its longest (by
+    EldenNet's own clock; nothing of your PC).
 
-NEW: WHAT EldenNet's OWN READER READS MORE, read-only, through the table's rows alone, each a guarded copy like
-every other; where a pointer reads nothing, is no address, or the memory behind it cannot be read, the reader has
-no value for that look:
-  - THE FADE: four bytes more of the talk record (0x4E0), at every look. (The reader reads this field in every
-    plan of this build, not only in this round's.)
-  - WHOM THE SPEAKER SPEAKS TO, five times a second while a character speaks and stands in the list near you:
-    the first 112 bytes of that character's holder of parts, the pointer at 0x50 of it, and the first 48 bytes
-    of the part behind it, of which the handle at 0x28 is read. The reader compares that handle with your
-    character's own and keeps only the answer. (Likewise in every plan of this build.)
-  - THE OFFER TO TALK, at every look, in this round's plan alone: the first 96 bytes of the object of the lead
-    speech_a (the kind of act offered at 0x2C, and at 0x5C a fraction that is one while the offer is on screen);
-    the first 336 bytes of the object of the lead speech_b, and, where its pointer at 0x148 leads to a
-    character, the first 496 bytes of that character, its handle, and the same three small reads of its parts
-    as for the speaker.
-  About 12 KiB a second more than the last round read, on top of the same looks.
+AS IN THE LAST ROUND, the reader's ten looks a second also read: the talk record (who speaks, which line, who
+spoke last, the fade); whom the speaker speaks to (five times a second while a character speaks: the first 112 bytes of its holder
+of parts, the pointer at 0x50 of it, and the first 48 bytes of the part behind it, of which the handle at 0x28 is
+compared with your character's own and only the answer kept); your character's object and its parts; the list of
+characters near you (128 at most); the menus and the loading object; and, five times a second, the first 496
+bytes of each character near you. The report holds, as it did then: the events in the order they came (96 at
+most; for a line its number, the speaker's handle in two halves, its entity id and its NPC param id; for a talk's
+start whether the record told it; for a talk's end how long it held), the counts of Augur's work, the leads
+beside the record task by task, the offer's kinds, the characters at hand, and the lines the reader read, pair
+by pair.
 
-NEW IN THE REPORT, with their values, as you allowed on 6 December ("Yes, values too"):
-  - THE EVENTS, in the order they came, 96 at most. Each: its kind in EldenNet's own words (talk_started,
-    talk_ended, line_started, line_ended); the presses of Pause before it and the milliseconds since the last of
-    them; for a line, the line's number, the speaker's handle in two halves, its entity id and its NPC param id
-    (0 where the list near you did not hold the handle); for a talk's start, whether the record was what told
-    it; for a talk's end, how long Augur says the talk held.
-  - COUNTS OF AUGUR'S WORK: its rules, its steps, the events of any other kind (counted, not kept), those it
-    refused, those that found no row, and its time.
-  - THE LEADS, task by task, as counts of looks: the fade read, at one, and between nothing and one; whom the
-    speaker speaks to read, your character, someone else; the offer read, on screen, with a character at hand,
-    and with that character speaking to someone.
-  - THE OFFER'S KINDS: each different number the kind took in a task (32 rows at most), with the looks it stood
-    and the looks in which the offer was on screen.
-  - THE CHARACTERS AT HAND: each different one in a task (32 rows at most), by its handle in two halves, its
-    entity id and its NPC param id, with the looks it stood.
-  These are values of the game as it ran: handles, which name no one outside the running game, and the game's
-  own numbers for a line, an act and a kind of character; none of its words. Of your character the new parts
-  hold nothing: its handle is compared inside the reader and never written. Like the tape, the report goes no
-  further than me.
+THE WATCH READS AS IN THE LAST ROUND, as a third reader. Nothing of the watch's is new.
 
-AS IN THE LAST ROUND, the reader's ten looks a second read the talk record's three confirmed fields, your
-character's object and its parts, the list of characters near you (128 at most), the menus and the loading
-object, and, five times a second, the first 496 bytes of each character near you; and the report holds the lines
-the reader read, pair by pair, as it did then.
-
-THE TAPE AND THE WATCH READ AS IN THE LAST ROUND, as second and third readers. Nothing of theirs is new.
-
-WHAT THE TAPE READS AT EVERY LOOK, read-only, on EldenNet's own thread, as in the last round:
+WHAT THE TAPE READS AT EVERY LOOK, read-only, on EldenNet's own thread, as in the last round but for the second
+entry:
   - the first 16 KiB of the game's menus object, and of the talks' object (the lead talk_world);
+  - NEW: the first 2 KiB of each of six objects behind the menus object's pointers at 0x80, 0x88, 0x708, 0x31E8,
+    0x3C88 and 0x3CA8, and the first 4 KiB of the HUD's object;
   - 768 bytes of the characters manager around the list of your spirits, the list, the characters in it, and
     what their pointers lead to (three steps, 256 objects at most);
   - 256 bytes of the camera's view (its matrix and its field of view);
@@ -178,8 +196,8 @@ If you ever see the round stop while the game is still on screen (the panel woul
 me.
 
 THE TAPE'S FILE is %APPDATA%\EldenNet\probe\lodestar-tape.bin, written twice a second, 512 MiB at most (from 384
-MiB on only what is read at every look is followed). The last one came to 32 MiB over thirteen minutes; expect
-less, and see that the disk has room for the full 512 all the same. Pack the files with 7-Zip into one archive,
+MiB on only what is read at every look is followed). The last one came to 19 MiB; expect about as much, and
+see that the disk has room for the full 512 all the same. Pack the files with 7-Zip into one archive,
 split into volumes of 25 MiB if it comes to more than that.
 
 WHERE THE TAPE AND THE REPORT GO: from your PC to me, and no further. They stay in my scratch folder and are
@@ -188,32 +206,47 @@ message to another session: those keep to places, counts and EldenNet's own labe
 
 IF THE GAME STUTTERS: carry on, as you said. Only if it freezes for good, quit it and tell me.
 
-THE TASKS, about six minutes in the game, with no death, no level, no spirits and no invader:
-  - In the Roundtable Hold, the subtitles as you have them: stand by the smith; talk to the smith; talk to the
-    second NPC (the same one as in the last rounds, so that its lines can be held against theirs).
-  - The smith again. (Three talks.) Then eight seconds standing, and quit.
+THE TASKS, about seven minutes in the game, with no death, no level, no spirits and no invader, all in the
+Roundtable Hold, the subtitles as you have them, KEYBOARD AND MOUSE ONLY:
+  - Stand by the smith, where the game shows its offer to talk, and do not take it yet. Then talk to him.
+  - THIS TIME DO NOT CLOSE HIS MENU. Let every line play to its end; when his own menu opens, choose nothing,
+    press Pause and leave it open for ten seconds, hands off.
+  - Open the first entry of his menu, so that its page shows; press Pause and leave it for ten seconds. Change
+    nothing and confirm nothing in it. Then close everything until you can move, and press Pause.
+  - Eight seconds standing by him (the game offers the talk again: that is the talk's second end).
+  - The Hold's shop: open it at the merchant so that the list of goods shows, press Pause, ten seconds, close
+    it. Buy and sell nothing.
+  - The main menu (Esc), ten seconds; then close it and open the map, ten seconds; close the map.
+  - Stand a few seconds, and quit.
 
-THE TALKS, as before. Each has TWO presses of Pause: the first the moment the NPC starts speaking (a second's
-delay does not matter: the readers run on their own clock, and the events are timed by it), then LET EVERY LINE
-PLAY TO ITS END, close the list if one opens, without choosing, and press again when you can move. Open no menu
-in the eight seconds after that press. BEFORE THE FIRST TALK, at the first press, stand where the game shows its
-offer to talk to the smith, and do not take it yet: that stand is where the offer is read.
+THE HOLDS. Each of the five menus is held between two marks: your press of Pause when the menu shows, and the
+end of the ten seconds, which the panel counts by itself. In those ten seconds touch nothing: no key, no mouse
+button, and do not move the mouse over the menu if you can help it. A second's delay in a press does not matter:
+the readers run on their own clock.
 
-AFTERWARDS, in the chat: whether a list opened in any talk, and whether you closed it before or after your
-press; whether the offer to talk was on screen while you stood by the smith before the first talk; whether the
-game stuttered more than in the last round; and anything that went differently from the steps.
+IF THE SMITH'S MENU DOES NOT OPEN BY ITSELF after his lines (he may have more to say first, or the game may wait
+for a key): do what the game asks until his menu with its entries is on screen, then press Pause. If the first
+entry of his menu would change something at once (it should only open a page), open another entry that only
+shows a page, and tell me which position it had (first, second, ...: no names needed).
+
+AFTERWARDS, in the chat: whether each of the five menus was on screen for its whole ten seconds; which entry of
+the smith's menu you opened (by its position); whether the game offered the talk again as soon as his menu was
+closed; whether the game stuttered more than in the last round; and anything that went differently from the
+steps.
 
 If something cannot be done, do the task as far as you can and press Pause: the run still counts, and the panel says
-what it could not gather. "Got it." under a task says that the tape took looks in it (and, at the press that ends
-a talk, that EldenNet's reader reached the talk record in it); it says nothing of what they show.
+what it could not gather. "Got it." under a task says that the tape took looks in it (and, for the talk, that
+EldenNet's reader reached the talk record in it; for a hold of ten seconds, that the reader read the leads for
+the menus in it); it says nothing of what they show.
 
 No keys are tried in this round. GraceUI is not loaded in a read round, EldenNet registers no key, and the launcher
 holds one key only, Pause. A read round starts no store either: EldenNet's memory of conversations stays off, and
 nothing is written under EldenNet's saves folder.
 
 Beside the tape, as in the last rounds and told in full under "What it does": EldenNet's own reader, ten times a
-second in this round (the talk record and the leads beside it, your spirits through the table, the subtitles'
-two small numbers, the kinds near you), with Augur stepped after each look; the watch of listed
+second in this round (the talk record and the leads beside it, the leads for the menus, your spirits through
+the table, the subtitles' two small numbers, the kinds near you), with Augur stepped after each look; the watch
+of listed
 fields, and the background reading near the event flags. NOT in this round: the follow, the talk's watch, the
 search for the line's text, the survey, the sheet scan, the scan by phases, the manager's other lists, the set of
 players, the camera's counts, the invader.
@@ -227,8 +260,8 @@ LETTER. If the character you load has such a name, do not run with it, and tell 
 
 The REPORT (lodestar-found.json) holds, as before, your health, your maximum health and the save's slot as they
 stood just after each task, never where you stand, and no number of your character's sheet; and the values said
-above: the events and the leads (new), the lines the reader read, the watched fields and who stands within three
-metres. The TAPE is the wider file. Neither goes further than me.
+above: the leads for the menus (new), the events and the leads beside the record, the lines the reader read, the
+watched fields and who stands within three metres. The TAPE is the wider file. Neither goes further than me.
 
 It only reads. It calls nothing in the game, adds nothing to it and changes nothing in it. The panel is a window of
 the launcher's own, outside the game. Nothing in this package is for playing with yet.
@@ -240,7 +273,7 @@ alone, labelled @LABEL@.
 How long it takes
 -----------------
 
-About 15 minutes: 5 to unzip and start, 1 at the title screen, then about 6 for the tasks (more if the NPCs have
+About 16 minutes: 5 to unzip and start, 1 at the title screen, then about 7 for the tasks (more if the smith has
 much to say: nothing in a talk is timed), and a few to pack and send the files. The panel keeps the time for
 you.
 
@@ -287,7 +320,7 @@ Before you start
 The steps
 ---------
 
-1. Double-click read.cmd. (Or, in a command prompt in this folder: eldennet-launcher.exe --read --read-plan 17)
+1. Double-click read.cmd. (Or, in a command prompt in this folder: eldennet-launcher.exe --read --read-plan 18)
 
    The first time, the launcher asks where eldenring.exe is if it cannot find it through Steam, and shows its notices.
 
@@ -303,35 +336,45 @@ The steps
                                                 once about a minute has passed since the load, press Pause
       3. Stand still, 8 s                       hands off the keyboard and the mouse
       4. Talk to the smith                      start talking; the moment he starts speaking, press Pause
-      5. Let him finish                         let every line play to its end; if a list of choices opens,
-                                                close it without choosing; when the list is closed and you can
-                                                move again, press Pause
-      6. Stand still, 8 s                       where the talk ended, hands off the controls, no menu open
-      7. Talk to the second NPC                 walk to the other NPC (the same one as in the last round) and
-                                                start talking; the moment they start
-                                                speaking, press Pause
-      8. Let them finish                        as 5
-      9. Stand still, 8 s                       as 6
-     10. Talk to the smith again                walk back to the smith and talk to him once more; the moment
-                                                he starts speaking, press Pause
-     11. Let him finish                         as 5
-     12. Stand still, 8 s                       as 6
-     13. Quit the game                          as you usually do
+      5. Let him finish, and leave his menu open
+                                                let every line play to its end; when his own menu opens,
+                                                choose nothing and do not close it: press Pause
+      6. Leave his menu open, 10 s              choose nothing, close nothing, hands off
+      7. Open a page of his menu                choose the first entry, so that its page opens; change and
+                                                confirm nothing in it; when the page shows, press Pause
+      8. Leave the page open, 10 s              as 6
+      9. Close the page and his menu            close them without changing anything; when you can move
+                                                again, press Pause
+     10. Stand still, 8 s                       hands off the keyboard and the mouse
+     11. Open the shop in the Roundtable Hold   walk to the Hold's merchant and open the shop, so that the
+                                                list of goods shows; buy and sell nothing; press Pause
+     12. Leave the shop open, 10 s              as 6
+     13. Close the shop                         close it without buying anything; when you can move again,
+                                                press Pause
+     14. Open the main menu                     with the keyboard (Esc); open nothing inside it; when it
+                                                shows, press Pause
+     15. Leave the main menu open, 10 s         as 6
+     16. Close the main menu and open the map   close the main menu, then open the map with the keyboard;
+                                                when the map shows, press Pause
+     17. Leave the map open, 10 s               as 6
+     18. Close the map                          when you can move again, press Pause
+     19. Stand a few seconds, then quit the game
+                                                about five seconds standing, then quit as you usually do
 
    Take your time over the tasks of your own: nothing is counted until you press Pause. Whatever goes wrong on the
-   way (a talk that will not start, a line you skipped), carry on with the tasks as they come and
-   send the files whatever the panel says at the end. Under a done task the panel says "Got it." or "Not
-   gathered."; for a task that put the game into a state, only once the next task of yours is confirmed or its
-   own waiting task ends. When all are done, its foot and the console say whether the run is usable.
+   way (a talk that will not start, a menu that will not open, a line you skipped), carry on with the tasks as
+   they come and send the files whatever the panel says at the end. Under a done task the panel says "Got it."
+   or "Not gathered."; for a task that put the game into a state, only once the next task of yours is confirmed
+   or its own waiting task ends. When all are done, its foot and the console say whether the run is usable.
 
    The waiting tasks count down and end by themselves. A task of yours waits until you press Pause (anywhere, while
    the game has the keyboard) or click the panel's button, which says what it stands for. The last task has no
    button: quitting the game ends it. The task under way is highlighted; done tasks are grey, with the time they
    took.
 
-   Two things matter. In a talk, press Pause the moment the NPC speaks, let every line play to its end, close the
-   list if one opens, and press Pause again once you can move. And after every press but the two that begin a
-   talk, stay as you are, with no menu open, until the waiting task that follows ends.
+   Two things matter. In the talk, press Pause the moment the smith speaks and let every line play to its end.
+   And in each of the five waits of ten seconds, leave the menu exactly as it is, hands off, until the wait
+   ends by itself.
 
 4. Quit the game as you usually do. The console then says whether the report and the table passed their check, and
    the launcher ends. (The tape is not checked on your PC: my side checks it.)
@@ -387,7 +430,7 @@ What it does
     Pause goes to the launcher and not to the game meanwhile) and gives it back at the end. When you confirm a
     task of yours, or a standing or looking task's time is up, the launcher writes the moment into the small
     block of memory it shares with EldenNet, and the round reads it there. The launcher also writes there, before
-    the game starts, which list of tasks this run follows (read.cmd names it: --read-plan 17). And
+    the game starts, which list of tasks this run follows (read.cmd names it: --read-plan 18). And
     the round writes there, for the panel, two bits for each task that ends with a mark: whether what the task was for
     was gathered; and one bit more: that the round has left (below). Nothing else passes between the two.
   - From the same thread, every two seconds, the watch: it follows the way to each named manager's object and
@@ -493,7 +536,27 @@ What it does
     types there were and how many characters of the commonest. It never writes the position itself, your block's
     number, or any of those numbers of other characters. Where the table lacks one of these places the reader reads
     nothing of it and says which.
-  - New in this round, in the same look of EldenNet's reader: the talk record. The reader takes the address of the
+  - New in this round, in the same look of EldenNet's reader, in this round's plan alone: the leads for the
+    menus. From the copy of the menus object's first 256 bytes that the look has made anyway, the reader takes
+    the four bytes at 0x18, the four at 0x20, the four at 0xA4 and the four at 0xA8, and the pointers at 0x80
+    and 0x88; by copies of their own it reads, of the same object, the four bytes at 0x394, the four at 0x8E0
+    and the pointer at 0x31E8. Where one of the three pointers holds an aligned address, it copies of the object
+    there the first 96 bytes (the first pointer's; the number at 0x58 is taken), the first 400 bytes (the
+    second's; the numbers at 0x148 and 0x18C) or the first 1,640 bytes (the third's; the numbers at 0x660 and
+    0x664). And it reads the eight bytes of the place the table names for the HUD and, where they hold an
+    aligned address, the first 128 bytes of the object there (the number at 0x78). Places the table's rows
+    give, and no others; a read that is refused leaves that part without a value for the look and is counted,
+    and nothing is tried again within the look. For each lead, and for the menu number the reader has read in
+    every round, it writes each different VALUE it took in a task (512 rows in all at most; each of the three
+    pointers only as 1 or 0, never its address; the four bytes at 0x8E0 as they are, half an address), with
+    the looks it stood and the thousandths of a second since the task's mark at its first and its last look;
+    and it counts the looks that asked, those in which an object was not
+    reached, the looks that read each lead, and the readings that found no row.
+  - New in this round: the talk's second end. After Augur has told a talk's end, the round itself notes the
+    first look in which the offer to talk is on screen again, and writes one row for it (talk_free) with the
+    marks before it, the time since the last of them, and the time since that end. It reads nothing for this
+    that the look has not read already.
+  - As in the last rounds, in the same look of EldenNet's reader: the talk record. The reader takes the address of the
     talks' object from the table's own entry (talk_world), copies its first 72 bytes, and where the eight bytes at
     0x40 hold an aligned address it reads, of the object there, the eight bytes at 0x4C0 (the speaker's handle),
     the eight at 0x4C8 (the last speaker's) and the four at 0x4D0 (the line's number): places the table's rows
@@ -540,7 +603,9 @@ What it does
     the round has named the game's main objects once (at your first confirmation at the latest), and only if the
     table of places has the way to your character's name; each look first reads the name in memory, and a look
     in which it cannot be read is not taken, and is counted.
-    Read at every look: the menus object (16 KiB); the place the table names as the lead talk_world (16 KiB);
+    Read at every look: the menus object (16 KiB) and, new in this round, what its words at 0x80, 0x88, 0x708,
+    0x31E8, 0x3C88 and 0x3CA8 point to (2 KiB each) and the HUD's object (4 KiB, by the place the table names
+    for the HUD); the place the table names as the lead talk_world (16 KiB);
     768 bytes of the characters manager from 256 bytes before the lowest of the three fields of the summoned,
     and what its pointers lead to, three steps, 256 objects; 256 bytes behind the camera's pointer to its view; your
     character's object (8 KiB); the sixteenth and the eighteenth of its parts, by the holder's order (4 KiB
@@ -679,10 +744,11 @@ What it does
     EldenNet's memory is a heap of its own, apart from the game's); and whether the round left when the game's
     window closed, with the thousandths of a second that took. The launcher does not ask Windows about the
     game's window in this round.
-  - What it gathered, for the panel: the round tells the launcher one of two things for each of your seven
-    confirmations and the one timed end. The load: a save was loaded and your character was there. Each later
-    one: the tape took looks in the span that it ends, and, where that span was a talk (the press that ends a
-    talk), EldenNet's reader reached the talk record in it. "Got it." says that the looks
+  - What it gathered, for the panel: the round tells the launcher one of two things for each of your ten
+    confirmations and the five timed ends. The load: a save was loaded and your character was there. Each later
+    one: the tape took looks in the span that it ends; and, where that span was the talk (the press "His menu
+    is open"), EldenNet's reader reached the talk record in it; and, where it was a hold of ten seconds, the
+    reader read the leads for the menus in it. "Got it." says that the looks
     were taken, not what they show. The launcher shows it under the task, and writes it into its log.
   - Every two seconds it writes lodestar-found.json into %APPDATA%\EldenNet\probe, and lodestar-table.toml when
     another manager is named. This round's report may be up to 1 MiB; if it ever grows past that, the detail of the

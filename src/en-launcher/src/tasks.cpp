@@ -1071,6 +1071,63 @@ std::vector<Task> events_tasks() {
   };
 }
 
+// The thirty-fifth read-only round (plan 18, "the menus by family"; Engine's K211): one talk with the smith, whose
+// own menu is then held open, then a page of that menu, the Hold's shop, the main menu and the map, each held ten
+// seconds between two marks, so that EldenNet's reader and the tape each read the game's menus by family. Fifteen
+// marks: by the smith; he speaks; his menu is open; that hold's end; a page of it is open; that hold's end; closed;
+// the shop is open; that hold's end; closed; the main menu is open; that hold's end; the map is open; that hold's
+// end; closed. Keyboard and mouse only.
+std::vector<Task> families_tasks() {
+  using K = TaskKind;
+  const char* const hold = "Leave it as it is: choose nothing, close nothing, hands off, until the time is up.";
+  return {
+      {K::Round, "Wait at the title screen",
+       "EldenNet is reading the game. Do not load a save yet: this row turns grey when it is time.", 0, false, ""},
+      {K::Do, "Go to the smith in the Roundtable Hold",
+       "Load your usual character and walk up to the smith, close enough to talk, but do not talk yet. Once about "
+       "a minute has passed since the load, press Pause.",
+       0, true, "I stand by the smith"},
+      {K::Wait, "Stand still", "Hands off the keyboard and the mouse until the time is up.", 8, false, ""},
+      {K::Do, "Talk to the smith", "Start talking to him. The moment he starts speaking, press Pause.", 0, true,
+       "He is speaking"},
+      {K::Do, "Let him finish, and leave his menu open",
+       "Let every line play to its end: skip nothing. When his own menu opens, choose nothing and do not close it: "
+       "press Pause.",
+       0, true, "His menu is open"},
+      {K::Wait, "Leave his menu open", hold, 10, true, ""},
+      {K::Do, "Open a page of his menu",
+       "Choose the first entry of his menu, so that its page opens. Change nothing and confirm nothing in it. When "
+       "the page shows, press Pause.",
+       0, true, "The page is open"},
+      {K::Wait, "Leave the page open", hold, 10, true, ""},
+      {K::Do, "Close the page and his menu",
+       "Close them without changing anything, until you can move again. Then press Pause.", 0, true,
+       "Closed, I can move"},
+      {K::Wait, "Stand still", "Hands off the keyboard and the mouse until the time is up.", 8, false, ""},
+      {K::Do, "Open the shop in the Roundtable Hold",
+       "Walk to the Hold's merchant and open the shop, so that the list of goods shows. Buy and sell nothing. When "
+       "the list shows, press Pause.",
+       0, true, "The shop is open"},
+      {K::Wait, "Leave the shop open", hold, 10, true, ""},
+      {K::Do, "Close the shop", "Close it without buying anything, until you can move again. Then press Pause.", 0,
+       true, "Closed, I can move"},
+      {K::Do, "Open the main menu",
+       "Open the game's main menu with the keyboard (Esc), and open nothing inside it. When it shows, press Pause.",
+       0, true, "The main menu is open"},
+      {K::Wait, "Leave the main menu open", hold, 10, true, ""},
+      {K::Do, "Close the main menu and open the map",
+       "Close the main menu, then open the map with the keyboard. When the map shows, press Pause.", 0, true,
+       "The map is open"},
+      {K::Wait, "Leave the map open", hold, 10, true, ""},
+      {K::Do, "Close the map", "Close the map. When you can move again, press Pause.", 0, true,
+       "Closed, I can move"},
+      {K::End, "Stand a few seconds, then quit the game",
+       "Stand still for about five seconds, then quit as you usually do. Whatever happened on the way, send the "
+       "files: the round's own line below says what it gathered.",
+       0, false, ""},
+  };
+}
+
 // The body's run (plan 15), a run of its own beside the thirty-second round, on another character: fifteen seconds
 // by a body the game left where a quest's character died, then fifteen beside a living NPC. Plan 14's reading.
 // Four marks: by the body, that stand's end, by the living NPC, that stand's end.
@@ -1116,6 +1173,7 @@ std::vector<Task> read_tasks(std::uint32_t plan) {
   if (plan == 15) return body_tasks();
   if (plan == 16) return reader_tasks();
   if (plan == 17) return events_tasks();
+  if (plan == 18) return families_tasks();
   // The fourteenth read-only round. First the save's slot, by the two numbers it must read: the last character of
   // the tester's list is loaded, then the usual one (the owner agreed, 2026-11-23, and the owner's save file gave
   // their slots). Then, with the usual character, the parts watch's phases: standing, walking, standing, one hit,

@@ -874,7 +874,11 @@ struct WorldLine {
 // One event of Augur's, against the tester's presses.
 struct WorldEvent {
   static constexpr std::uint32_t kTalkStarted = 1, kTalkEnded = 2, kLineStarted = 3, kLineEnded = 4;
-  std::uint32_t kind = 0;           // one of the four above (0: the row is empty)
+  // The thirty-fifth round's, told by the round itself beside Augur's four (no kind of Augur's): the first frame
+  // after a talk's end in which the offer to talk is on screen again, when the game lets the player act. Its
+  // held_ms is the time since that talk's end.
+  static constexpr std::uint32_t kTalkFree = 5;
+  std::uint32_t kind = 0;           // one of the five above (0: the row is empty)
   std::uint32_t span = 0;           // the marks passed when it came
   std::uint32_t since_mark_ms = 0;  // the time since that mark (before the first: since the reader's first frame)
   std::uint32_t line = 0;           // a line's: its id, the record's line number
@@ -884,7 +888,28 @@ struct WorldEvent {
   bool record = false;              // a talk's start: the talk record was among its signals
   std::uint32_t held_ms = 0;        // a talk's end: how long Augur says it held
 };
+// The thirty-fifth round, "the menus by family" (Engine's K211): what the reader's frames read of the leads for
+// the game's menus (ErBackend::WorldAlone::MenuLeads, in the catalogue's order) and of the menus' open kinds
+// beside them, as one row for each different value a lead took in a span: the lead, the span, the value, the
+// frames it stood, and the time since the span's mark at its first and at its last frame. Fixed rows.
+struct WorldMenuLeads {
+  static constexpr std::size_t kLeads = 16;   // the fifteen leads, then the menus' open kinds
+  static constexpr std::size_t kRows = 512;
+  struct Row {
+    std::uint8_t lead = 0, span = 0;
+    std::uint32_t frames = 0;        // 0: the row is empty
+    std::uint64_t value = 0;
+    std::uint32_t first_ms = 0, last_ms = 0;
+  };
+  bool on = false;                   // the plan asked for it
+  std::uint64_t asked = 0, failed = 0;  // frames that tried the leads, and in which an object was not reached
+  std::array<std::uint32_t, kLeads> read{};  // by lead: frames that read a value
+  std::uint32_t n = 0;               // rows in use
+  std::uint64_t more = 0;            // readings that found no row
+  std::array<Row, kRows> rows{};
+};
 struct WorldEvents {
+  WorldMenuLeads menus;
   static constexpr std::size_t kRows = 96;   // the events kept, in the order they came
   static constexpr std::size_t kSpans = 16;  // as WorldRead's: before the first mark, then after each of fifteen
   static constexpr std::size_t kSeen = 32;   // rows of `kinds` and of `hands`

@@ -42,6 +42,10 @@ enum : std::size_t {
   kSpeechA,
   kSpeechB,
   kSpeech,
+  kMenuChildA,
+  kMenuChildB,
+  kMenuChildC,
+  kHudLeads,
   kCount
 };
 
