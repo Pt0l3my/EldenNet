@@ -118,6 +118,8 @@ spoiler = 2
 [[stages]]
 id = "church_by_night"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["who she is, and her part in an old night", "what she intends for the order of the world"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "By night you are at the ruined church on the grassland, a witch with a gift for the Tarnished who rides the horned steed: a bell that calls spirits."

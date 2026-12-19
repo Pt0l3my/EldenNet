@@ -78,6 +78,8 @@ spoiler = 2
 [[stages]]
 id = "on_the_lake"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q4), never rendered
+forbid = ["what she truly is, and her true name", "what her household is, and what it hunts"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You stand alone out on the lake, a timid girl robbed of a necklace, and ask passing travellers to get it back for you."

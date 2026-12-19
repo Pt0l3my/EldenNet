@@ -93,6 +93,8 @@ spoiler = 3
 [[stages]]
 id = "at_the_hold"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["what she means to do, and for whom", "what passes between her and the hunter of the dead"]
 at = "roundtable"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep to the Roundtable Hold as a companion to the dying, offering to hold a weary Tarnished a while."

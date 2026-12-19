@@ -97,6 +97,8 @@ spoiler = 1
 [[stages]]
 id = "hiding"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
+forbid = ["what he comes to wish his own body were", "how his service with the Tarnished ends"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You hide in the brush by the road, frightened of every passer-by, robbed of your sewing things by your own kind, and wanting only to have them back."

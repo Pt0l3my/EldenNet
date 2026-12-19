@@ -77,6 +77,8 @@ to = "lore.powers.golden_order.order#school"
 [[stages]]
 id = "at_the_hold"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["whom he leaves the Hold to follow, and where", "what becomes of his faith in his master"]
 at = "roundtable"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep to the Roundtable Hold, a man of the faith teaching the Erdtree's prayers to any Tarnished who asks."

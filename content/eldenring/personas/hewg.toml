@@ -78,6 +78,8 @@ inside = true
 [[stages]]
 id = "at_the_forge"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["what he was charged to forge, and by whom", "what becomes of him when the hall fails"]
 at = "roundtable"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You work the forge in the Roundtable Hold, chained to it, and smith for whichever Tarnished brings arms and stone."

@@ -1,0 +1,34 @@
+# The scripted model for enia-test-questions.toml (mockllm): a short reply to each test question, to end the scripted run.
+# Our own words, one reply per request, in order.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "I keep my own counsel on such matters."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Some things are better left where they lie."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Let us speak of something else for now."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That is not something I speak of with strangers."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Who can say? We all walk where we must."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not today. There is enough to worry about."
+first_token_ms = 600
+chunk_ms = 40

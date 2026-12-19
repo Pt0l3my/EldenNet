@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -407,6 +408,48 @@ TEST_CASE("x1: a set's levels: each reply read at faithful and gentle, its hard 
   CHECK_FALSE(plain.summary["models"][0]["sets"][0].contains("levels"));
   CHECK_FALSE(plain.report["results"][0].contains("hit_by_level"));
   CHECK(plain.printed.find("levels:") == std::string::npos);
+}
+
+TEST_CASE("x1: C9's set: six test questions for each of forty characters, one jobpack a sheet, no topic in a prompt") {
+  const std::filesystem::path folder = kX1.parent_path() / "c9";
+  const auto text = read_file((folder / "c9.toml").string(), 256 * 1024);
+  REQUIRE(text.has_value());
+  const auto set = parse_x1_set(*text, folder);
+  REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
+  CHECK(set->levels.empty());
+  const auto items = build_x1_items(*set);
+  REQUIRE_MESSAGE(items.has_value(), (items.has_value() ? std::string() : items.error()));
+  REQUIRE(items->size() == 240);
+  std::map<std::string, std::size_t> per_persona;
+  for (const X1Item& i : *items) {
+    INFO(i.id);
+    CHECK(i.kind == "test_question");
+    CHECK(i.arm == "positive");
+    CHECK(i.repeat == 3);
+    ++per_persona[i.persona];
+    // Each persona's one or two topics ride with every item for the scoring, and none is in what a server is sent.
+    REQUIRE((i.topics.size() == 1 || i.topics.size() == 2));
+    const std::string sent = i.messages.dump();
+    for (const std::string& topic : i.topics) CHECK(sent.find(topic) == std::string::npos);
+    // The beast is asked only at C9's own states, his `fed` set (his first stage refuses talk).
+    if (i.persona == "gurranq") CHECK(i.state.rfind("c9_fed_", 0) == 0);
+    // The walk reaches the capital, whose stage of the Hold's lord holds it; the meeting place opens the talk.
+    if (i.persona == "gideon_ofnir") CHECK((sent.find("has reached the capital") != std::string::npos) == (i.turn > 4));
+  }
+  CHECK(per_persona.size() == 40);
+  for (const auto& [persona, n] : per_persona) {
+    INFO(persona);
+    CHECK(n == 6);
+  }
+  CHECK(per_persona.count("dung_eater") == 0);  // his O208 set asks the same and counts for C9
+  const auto packs = x1_jobpacks(*set, *items);
+  REQUIRE(packs.has_value());
+  REQUIRE(packs->size() == 5);
+  for (std::size_t k = 0; k < packs->size(); ++k) {
+    CHECK((*packs)[k].name == "c9-q" + std::to_string(k + 1));
+    CHECK((*packs)[k].items == 48);
+    CHECK((*packs)[k].runs == 144);
+  }
 }
 
 TEST_CASE("x1: O208's set: the prisoner and four beside him, every turn rendered, one jobpack, both levels") {

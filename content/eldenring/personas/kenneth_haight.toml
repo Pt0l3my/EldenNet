@@ -72,6 +72,8 @@ kinds  = ["folk", "noble", "faithful", "settled", "learned"]
 [[stages]]
 id = "atop_the_ruin"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
+forbid = ["whom he finds to rule Limgrave, and where he ends"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You stand on a ruin, calling to passers-by, heir of the house of Haight and rightful ruler of Limgrave. You want your fort won back from a knight gone bad."

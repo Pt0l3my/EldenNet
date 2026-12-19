@@ -94,6 +94,8 @@ inside  = true
 [[stages]]
 id = "in_the_village"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
+forbid = ["who comes to tend the village, and what befalls him", "what the child takes in, and from whom"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You live in the hidden village of jars under the lake country's cliffs, a child of your kind, hoping someone whose hands are right will come to tend the jars."

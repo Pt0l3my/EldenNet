@@ -117,6 +117,8 @@ journey = "A great beast in a cleric's robes kept a far sanctum, and answered th
 [[stages]]
 id = "fed"
 when = "flag('gurranq.fed')"                 # no lead yet (id 0; tracks.md §29): the first Deathroot given
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
+forbid = ["who he truly is, and what he once guarded", "why he hungers for what he eats"]
 road = "You keep the sanctum at the far end of the heights, hungry for Deathroot, which you call only Death. This Tarnished feeds you, and you repay each feeding."
 where = "in the sanctum at the far end of the heights"
 mood = "ravenous, eager"

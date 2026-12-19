@@ -81,6 +81,8 @@ spoiler = 2
 [[stages]]
 id = "in_the_shack"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
+forbid = ["what band he belongs to, and what it hunts", "where his own war ends"]
 at = "stormhill"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep a shack on the storm-hill, a knight with no lord, teaching the arts of battle to anyone who can pay in runes."

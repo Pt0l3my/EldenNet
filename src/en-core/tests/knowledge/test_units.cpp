@@ -61,14 +61,16 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
   // child's and the royal house's smith's since S14.1.c's third to eighth batches, the voice's in the hunter's body
   // since the tenth, the archer's, the elder's and the old swordsman's since sheet P27, and the preceptor's, the
   // beast priest's and the lady of the manor's since the six's tracks, tracks.md §29, and the prisoner's since his
-  // first meeting, Lore's e167).
+  // first meeting, Lore's e167). And the pastor's, which has no file: his persona's `[belongs]` derives it (proposal
+  // 0009), since C9's set listed him in the pilot's index, which had left him out.
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
   CHECK(names == std::vector<std::string>{"albus", "alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d",
                                           "diallos", "dung_eater", "edgar", "enia", "fia", "gideon_ofnir", "gostoc",
                                           "gowry", "gurranq", "hewg", "hyetta", "iji", "irina", "jar_bairn", "jerren",
                                           "kale", "kenneth_haight", "lantern_keeper", "latenna", "melina", "millicent",
-                                          "nepheli_loux", "patches", "ranni", "roderika", "rogier", "rya", "sellen",
+                                          "miriel", "nepheli_loux", "patches", "ranni", "roderika", "rogier", "rya",
+                                          "sellen",
                                           "seluvis", "shabriri", "tanith", "test_stake", "test_tollwarden", "thops",
                                           "varre", "yura"});
 

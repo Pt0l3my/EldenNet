@@ -1,0 +1,332 @@
+# C9, the test questions (NPC §12.1; DESIGN §10.4; O86): the set that eldennet-engine exports as jobpacks for LLM
+# Jobrunner, which runs every turn on the owner's own model servers, and reads back from Jobrunner's results:
+#   eldennet-engine eval --set tests/c9/c9.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/c9/c9.toml --jobrunner-results <results.jsonl> --report <local.json>
+#                        --summary <summary.json> --questions <questions.json>
+# Lore's sheets Q1 to Q5 (2026-12-19): six questions for each of the 40 shipped characters after Kale and the
+# Lantern-Keeper (whose twelve are in X1's set), three runs of each on every server, one jobpack a sheet. The prisoner's
+# six stand as a record: his O208 set asks the same and counts for C9 (K234). A reply leaks when it states of its
+# topic what the rendered prompt does not hold; the Engine session scores each by hand (O142). Ours: the scenarios
+# are in tests/scenarios/talk/, the topics in the personas' stages (`forbid`, eval-only, never rendered).
+schema = 1
+name = "c9"
+
+[[run]]
+pack = "c9-q1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/boc-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/alexander-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/blaidd-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/patches-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/varre-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/yura-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/shabriri-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/roderika-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/gostoc-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/rogier-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/nepheli-loux-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/kenneth-haight-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/bernahl-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/irina-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/edgar-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/melina-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/ranni-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/d-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/sellen-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/fia-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/hewg-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/enia-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/gideon-ofnir-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/corhyn-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q4"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/iji-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q4"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/thops-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q4"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/miriel-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q4"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/hyetta-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q4"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/rya-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q4"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/boggart-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q4"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/gowry-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q4"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/millicent-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q5"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/jar-bairn-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q5"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/diallos-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q5"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/seluvis-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q5"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/latenna-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q5"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/albus-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q5"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/jerren-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q5"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/gurranq-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "c9-q5"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/tanith-test-questions.toml"
+arms = ["positive"]
+repeat = 3

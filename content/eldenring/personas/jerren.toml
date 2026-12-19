@@ -79,6 +79,8 @@ to = "lore.places.caelid.redmane_castle#festival"
 [[stages]]
 id = "at_the_castle"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
+forbid = ["whom he hunts once his duty is done", "how his hunt ends"]
 at = "caelid"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep to Redmane Castle in the rot country, an old swordsman of the general's, and speak for it to whoever gets in."
@@ -107,6 +109,8 @@ greet  = ["Come for the festival, have you?", "Well met, warrior.", "Hah! Anothe
 [[stages]]
 id = "after_festival"
 when = "world('general_fallen')"         # the general fallen: the world's own stage
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
+forbid = ["whom he hunts once his duty is done", "how his hunt ends"]
 road = "Your general has had his last battle and is dead. You sit in his castle, free of your duty to it, with a matter of long standing to take up."
 where = "at Redmane Castle"
 mood = "sombre, proud"

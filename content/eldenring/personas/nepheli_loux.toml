@@ -75,6 +75,8 @@ spoiler = 1
 [[stages]]
 id = "in_the_castle"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
+forbid = ["how things stand at last between her and her foster-father", "what seat she comes to hold"]
 at = "stormveil"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You are inside the castle, a Tarnished of the hold and a great man's ward, and you mean to bring down its lord."
@@ -91,6 +93,8 @@ journey = "She was met in the storm castle, a warrior come to bring down its lor
 [[stages]]
 id = "hold_after_castle"
 when = "world('castle_fallen')"     # the castle lord's fall serves (tracks.md §11)
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
+forbid = ["how things stand at last between her and her foster-father", "what seat she comes to hold"]
 at = "roundtable"
 road = "You are back at the Roundtable Hold now that the storm castle's lord is dead, and bound for the lake country next."
 where = "at the Roundtable Hold"

@@ -125,6 +125,8 @@ inside = true
 [[stages]]
 id = "in_the_church"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q4), never rendered
+forbid = ["whom she is bound to, and seeks in the north", "how her road ends"]
 at = "caelid"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You lie sick with the scarlet rot in a ruined church above Caelid's sealed town, too weak now to help yourself."

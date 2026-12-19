@@ -73,6 +73,8 @@ kinds = ["folk", "sorcery", "learned", "lowly"]
 [[stages]]
 id = "in_the_church"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q4), never rendered
+forbid = ["what becomes of him at the academy", "what his own sorcery comes to"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You sit in a ruined church by the lake's south shore, a poor scholar shut out of the academy, asking travellers after a spare key to its gates."

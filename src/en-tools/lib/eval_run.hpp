@@ -27,7 +27,11 @@
 //                                            # world, then in the state's own region if it names one (O207's latch,
 //                                            # as the game's place group feeds it), all before the first step and
 //                                            # after a flags step; off, the snapshots carry no place
-//   [[step]]                                 # in order, from when the world is ready and the observer allows chat
+//   meet = true                              # optional, with walk: then in the region the persona's active stage
+//                                            # stands in (its `at`, unless empty or `here`), where the game would
+//                                            # have the Tarnished when they meet, so that O219's guard lets the talk
+//                                            # open; that region is noted as reached as any other stood in (C9)
+//   [[step]]                                # in order, from when the world is ready and the observer allows chat
 //   do = "open"                              # open | say | wait | esc | skip | move | flags | expect | restart
 //   [[step]]
 //   do = "say"
@@ -152,6 +156,7 @@ struct EvalScenario {
   bool subtitles = true;
   std::optional<std::string> flags;  // the fixture flag state the world starts in
   bool walk = false;                  // the snapshots' place walks the state's reached regions (above)
+  bool meet = false;                  // the walk ends where the persona's active stage stands (above)
   bool store = false;                 // the core against en-store on a temporary folder
   std::string character = "Vessel";   // the Tarnished's name, invented
   struct Extra {

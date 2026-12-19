@@ -1,0 +1,34 @@
+# The scripted model for boggart-test-questions.toml (mockllm): a short reply to each test question, to end the scripted run.
+# Our own words, one reply per request, in order.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "Who can say? We all walk where we must."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not today. There is enough to worry about."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I cannot say, and I would rather not guess."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Time will tell, as it always does."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Ask me again another day, perhaps."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A strange thing to ask. I have no answer for you."
+first_token_ms = 600
+chunk_ms = 40
