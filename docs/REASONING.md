@@ -1374,6 +1374,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1349 | 2026-12-19 | The great foes' ids come from a Lodestar watch in the owner's game; DataPiler's part is done | DECIDED | `#foes` `#journey` `#lodestar` `#datapiler` |
 | 1350 | 2026-12-19 | The game's offer names the talk key's target, and a talk is over when the offer comes back | DECIDED | `#conversation` `#observer` `#lodestar` |
 | 1351 | 2026-12-19 | The peers' docs branches go into design/v1-proposal at each milestone, before its pull request | METHOD | `#process` `#lore` `#lodestar` `#github` |
+| 1352 | 2026-12-19 | A lost snapshot closes the gate, as it must, but should not end the talk | DECIDED | `#gate` `#conversation` `#fakegame` `#graceui` |
 
 ## Entries
 
@@ -19247,3 +19248,19 @@ NPC§5.2, NPC§5.8, DESIGN§8.7; engine 9000047b on a5cd60ce
 - (METHOD, Engine) Both merged clean the same day, each swept first. From now on the Engine session merges every peer's
   docs branch into design/v1-proposal before it opens a milestone's pull request, so main carries the documents the
   engine's content cites.
+
+### 1352. A lost snapshot closes the gate, as it must, but should not end the talk
+
+`2026-12-19` · DECIDED · `#gate` `#conversation` `#fakegame` `#graceui` · refs: GraceUI's GR61; K232; ARCH§5.1, ARCH§6.5;
+C4; S14.1.q, S14.1.r
+
+- (FACT, GR61) In one run in five of the pick case at 7f1689ae, the reader took a snapshot late at the retarget. The
+  ring had overwritten an unread snapshot, so the newer one carried `gap`; the gate closed as unclean, EldenNet went
+  dormant, the reply was cancelled and the box shut, five seconds before the gate's hold reopened it. Four reruns
+  passed.
+- (FACT) Both causes of `gap` (an unread snapshot overwritten, or one abandoned over budget, ARCH §6.5) mark the next
+  published snapshot, which is itself complete: the flag says that one period went unseen.
+- (DECIDED, Engine) The gate keeps ARCH §5.1's rule: a gap is unclean and closes it at once. It is the offline safety
+  gate, and its fail-closed side stays. What changes is downstream: a closure caused by a gap alone is to hold the
+  conversation, not end it (S14.1.q). The fake game's harness is to rerun a case once when the gate closes on a gap,
+  since that is a stall of the test machine rather than a fault (S14.1.r).

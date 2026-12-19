@@ -4289,6 +4289,20 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     in their place (GraceUI's second review).
     Later (2026-12-19, WHY§1346): the slide is ended (engine 7f1689ae): the words stand past the name from the first
     list after the pick, since the name is laid out whole from then and sliding words touched it (GraceUI's GR60).
+    Later (2026-12-19, GraceUI's GR61): Grace's rerun at 7f1689ae shows the pick as asked. One run in five failed on a
+    machine stall: a lost snapshot closed the gate and ended the talk (q holds it; the harness's rerun on a gap closure
+    is r).
+- q A conversation held through a gate closure caused by a lost snapshot alone, not ended [planned]
+  - needs: p
+  - refs: ARCH§5.1, NPC§5.8, WHY§1352
+  - gives: the gate still fails closed on a gap snapshot (ARCH §5.1, C4), and the live request is cancelled as it
+    requires; the box, its draft and the line in flight stay, the pages held as for native talk; the line goes again
+    once the gate reopens, and the talk ends only if the gate stays shut past a limit (about 10 s, past the gate's 5 s
+    hold), or at once if any other clause is unclean.
+- r The fake game's harness runs a case again, once, when EldenNet's log shows the gate closing on a gap [next]
+  - refs: WHY§1352
+  - gives: a stall of the test machine (the reader late by one period under load, as in GraceUI's GR61) no longer
+    fails a case; the output names the rerun. After Lodestar's round 35, whose package holds the fake game.
 
 ### S14.2 The roster's first batch
 
