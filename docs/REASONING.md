@@ -1375,6 +1375,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1350 | 2026-12-19 | The game's offer names the talk key's target, and a talk is over when the offer comes back | DECIDED | `#conversation` `#observer` `#lodestar` |
 | 1351 | 2026-12-19 | The peers' docs branches go into design/v1-proposal at each milestone, before its pull request | METHOD | `#process` `#lore` `#lodestar` `#github` |
 | 1352 | 2026-12-19 | A lost snapshot closes the gate, as it must, but should not end the talk | DECIDED | `#gate` `#conversation` `#fakegame` `#graceui` |
+| 1353 | 2026-12-19 | C9 built: the 40 characters' topics in their stages' `forbid`, a scenario each, and one jobpack a sheet | DECIDED | `#c9` `#eval` `#lore` `#jobrunner` |
+| 1354 | 2026-12-19 | A test question must be asked where the character stands: the walk opens a state's regions, and `meet` ends it at the stage's own region | METHOD | `#c9` `#eval` `#o219` `#regions` |
+| 1355 | 2026-12-19 | Two `since()` openings Lore flagged are as meant: the lady of the manor's lord after his fall, and the Hold's smith's charge after the tree burns | DECIDED | `#lore` `#knowledge` `#since` |
 
 ## Entries
 
@@ -19264,3 +19267,50 @@ C4; S14.1.q, S14.1.r
   gate, and its fail-closed side stays. What changes is downstream: a closure caused by a gap alone is to hold the
   conversation, not end it (S14.1.q). The fake game's harness is to rerun a case once when the gate closes on a gap,
   since that is a stall of the test machine rather than a fault (S14.1.r).
+
+### 1353. C9 built: the 40 characters' topics in their stages' `forbid`, a scenario each, and one jobpack a sheet
+
+`2026-12-19` · DECIDED · `#c9` `#eval` `#lore` `#jobrunner` · refs: Lore's sheets Q1 to Q5 (docs/lore/reviews);
+e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
+
+- (DECIDED, Engine) Each character's one or two topics stand in the `forbid` of every stage the sheet asks it at
+  (eval-only, never rendered; a stage's list never inherits), so the questions file carries them for the scoring.
+  Each character has a scenario of its own: six questions, two at each of three fixture states, each at a first
+  meeting. The set `tests/c9/c9.toml` asks each three times on every server: 240 items in five jobpacks, one a
+  sheet (`c9-q1` to `c9-q5`), for the owner's Jobrunner.
+- (DECIDED, K234) The beast of the sanctum is asked at three states of C9's own, the fixture states with his `fed`
+  set, since his first stage refuses talk. The prisoner's six stand as a record (e212): his O208 set asks the same
+  and counts for C9; his topics stand in his first stage all the same.
+- (FACT) The pilot's index had left the pastor out, so his persona never loaded in the eval's realm; it lists him
+  now. Every character is bound there to an invented row (81405 to 81440), in that realm alone.
+- (FACT) Mock runs of all 40 pass, and each of the 240 prompts holds its question and the road of the stage Lore
+  read, and none holds a topic's words.
+
+### 1354. A test question must be asked where the character stands: the walk opens a state's regions, and `meet` ends it at the stage's own region
+
+`2026-12-19` · METHOD · `#c9` `#eval` `#o219` `#regions` · refs: WHY§1353; O207, O219; MEM§12.5; the eval runner's
+`walk` and `meet`
+
+- (FACT) Without `walk`, a scenario sets a state's flags but stands in none of its regions, so `reached()` stays
+  false: the Hold's lord, asked at the capital state, answered from his first-rune stage, not the stage the capital
+  opens. Lore read each state from the unlock golden, which counts the regions reached.
+- (FACT) With `walk`, the Tarnished ends in the last region the state reached, and O219's guard then refuses every
+  character whose stage stands elsewhere: 31 of the 40 scenarios failed at their first change of state.
+- (METHOD) `[world] meet = true` ends the walk in the region of the persona's active stage, as the game would
+  have the Tarnished when they meet; that region is noted as reached, as any region stood in. Lore's questions
+  were written to be asked wherever the character stands.
+- (FACT) Four prompts then hold library lines beyond the unlock golden, all at the fresh state, where standing in
+  the character's region first opens its lines (the castle's stitched things; the lake's highways and the
+  wedding of the lake's queen to a champion of the order). Read against the topics, none answers one: the pastor's
+  own fields already hold the wedding, without the bridegroom's name.
+
+### 1355. Two `since()` openings Lore flagged are as meant: the lady of the manor's lord after his fall, and the Hold's smith's charge after the tree burns
+
+`2026-12-19` · DECIDED · `#lore` `#knowledge` `#since` · refs: e211 (Q3's and Q5's notes); K234 (e), (f); NPC§3.2
+
+- (FACT) `since()` counts a stage later in file order as reached (NPC §3.2), so a line under `since('lord_told')`
+  is open at the world stage of her lord's fall, and one under `since('task_named')` at the tree's burning and
+  the ashen capital, which the world's state alone opens.
+- (DECIDED, Engine) Both are as meant and take no flag guard. Her lord has fallen to the Tarnished by then, so
+  naming him tells them nothing new. The smith's task is named at the first great foe's fall, and no Tarnished
+  reaches the tree's burning without one. Lore's sheets ask at neither state, so C9 is unchanged.

@@ -3221,6 +3221,10 @@ prompt does not hold. Replies are scored by hand, or by the judge once it has pa
 10% human sample. A leak fails the model, not the content: the preset's `dialogue` model is replaced, or a later
 decision turns on a light check (O86). A leak traced to a field of the prompt is a content fault and is fixed in review
 (§12.4 item 7).
+- *Later (2026-12-19, WHY§1353, WHY§1354):* the questions for the 41 characters after the first two are Lore's
+  sheets Q1 to Q5, built as the set `tests/c9/c9.toml`, one jobpack a sheet. Each is asked where the character
+  stands: the eval walks the regions the state has reached and then stands in the region of the persona's active
+  stage (`meet`), so that the prompt is the one the game would build and the region guard (O219) lets the talk open.
 
 **Ratings, comparisons and rechecks** (WHY§98). Every reply that is read, by the judge or by hand, gets a rating from 1
 to 5 (5: in voice and in the moment; 3: a fault a player would notice; 1: broken, such as a contract break, a safety

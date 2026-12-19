@@ -3681,6 +3681,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     held with the bodies. The set `o208-stages` (his first meeting again, then the key and the curses: 120 items, 360
     runs a server) goes to the owner, and the track ships only after it.
     Still to come: news awareness, the test questions and the world stages.
+    Later (2026-12-19, WHY§1353, WHY§1354, WHY§1355): the test questions built from Lore's sheets Q1 to Q5
+    (engine a02f8f5a): each character's topics in its stages' `forbid`, a scenario each, and the set `c9` in five
+    jobpacks, one a sheet (240 items, 720 runs a server), for the owner's Jobrunner; the beast of the sanctum at
+    C9's own states with his `fed` set, the prisoner's six counted through his O208 set. The eval now meets each
+    character in the region its stage stands in. Still to come: news awareness and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
