@@ -225,14 +225,16 @@ struct ConversationInput {
 // answer a check withheld (the lint's deflection: the persona's own line shows in its place, so the model's did not).
 struct CallNote {
   // RecallLine (O181): the reply's Recall line, which the sanitizer dropped, for the reply's trace alone. Decision: a
-  // decision call sent (ARCH §11.8), a row of its own on the Requests page, ended by its pick.
-  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision };
+  // decision call sent (ARCH §11.8), a row of its own on the Requests page, ended by its pick. Batch: a prepared-line
+  // batch sent (NPC §9.5), a row of its own, the card's label as its speaker; Filled: that batch's lines went into the
+  // pool; Withheld with no conversation: that batch's lines were refused (by its request).
+  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision, Batch, Filled };
   What what = What::Sent;
-  proto::RequestId request = 0;  // Sent and RecallLine: the request
+  proto::RequestId request = 0;  // Sent, RecallLine, Batch and Filled: the request
   proto::ConvId conv = 0;
   proto::ReplyId reply = 0;
-  std::string slot;              // Sent: the request's slot
-  std::string speaker;           // Sent: as shown
+  std::string slot;              // Sent and Batch: the request's slot
+  std::string speaker;           // Sent: as shown; Batch: the card's label
   std::string text;              // RecallLine: its text (never shown, stored or committed)
 
   friend bool operator==(const CallNote&, const CallNote&) = default;

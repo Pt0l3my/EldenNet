@@ -343,7 +343,12 @@ TEST_CASE("bark pool: the prompt carries the card, its variant and register, the
             .find("the Tarnished has just dropped dead of a deathly blight.") != std::string::npos);
   CHECK(user_of("status_foe:Madness", "vs:other").find("suffering from madness.") != std::string::npos);
   CHECK(user_of("answer:ally_fell", "vs:tarnished")
-            .find("has just shouted, as a comrade was cut down, and the speaker") != std::string::npos);
+            .find("has just shouted, as one of their own was cut down, and the speaker") != std::string::npos);
+  // The Lore session's e231: an answer to a mutter is no shout.
+  CHECK(user_of("answer:idle", "-:-:-")
+            .find("a comrade nearby has just muttered something at their post, and the speaker answers it.") !=
+        std::string::npos);
+  CHECK(user_of("answer:idle", "-:-:-").find("shouted") == std::string::npos);
   CHECK(user_of("foe_fell", "vs:tarnished").find("one who fought beside the Tarnished, has just fallen; the Tarnished "
                                                  "still stands.") != std::string::npos);
   CHECK(user_of("foe_fell", "vs:other").find("beside the Tarnished") == std::string::npos);

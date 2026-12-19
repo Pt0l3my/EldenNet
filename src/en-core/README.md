@@ -664,8 +664,11 @@ behind its in-game check, as the shipped checks record holds nothing.
   late reply finds none. The prompt holds the Lore session's sheet G1: a status key's moment in NPC §7.5's own nouns
   (`PoolKey::status`), the foe named as the Tarnished in every moment with that opponent, an answer's moment in words,
   every foe met for the first time, anyone else as they or them, and about half the lines on a given hour or sky; a
-  frostbite key's lines may say "frost" and "frosty". The Requests page's rows and the page's row of prepared lines
-  are part (d).
+  frostbite key's lines may say "frost" and "frosty". Part (d): while a conversation is open on a local model
+  (`NetHealth::dialogue_local`, the DLL's word) no job starts and a running one is cancelled and given back
+  (`PoolPath::yield`); each call is a row of the Requests page (`CallNote::Batch`, the card's label as its speaker),
+  read pool filled when its lines went in (`Filled`) and not shown when they were refused (`Withheld` by request).
+  An answer to an idle mutter is a mutter's (the Lore session's e231).
 - **Idle remarks** (the Ambient class; O14, O44): Augur's `idle_near` rule (content/eldenring/augur/ambient.toml)
   makes a card's `IdleNear` once every 30 s in its phase second, while it is unengaged, on screen and 8 to 30 m away;
   the `idle` trigger's gates hold it to `range.hear_m`, to the card's `ambient`, to no engaged hostile within 25 m and,

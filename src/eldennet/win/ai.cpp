@@ -821,7 +821,9 @@ en::proto::NetHealth ai_health(Shell& s) noexcept {
       }
       return nullptr;
     };
-    h.dialogue = usable(cfg.slot(llm::kDialogue)) != nullptr;
+    const llm::ProviderConfig* dialogue = usable(cfg.slot(llm::kDialogue));
+    h.dialogue = dialogue != nullptr;
+    h.dialogue_local = dialogue != nullptr && dialogue->kind == llm::ProviderKind::Local;
     // The decisions slot as en-llm filled it: its own models, or bark_live's where it names none (DESIGN §11.2), and
     // its own budget, which Config::slot would not give for a name it lacks; every known slot is in the map.
     if (const auto d = cfg.slots.find(llm::kDecisions); d != cfg.slots.end()) {

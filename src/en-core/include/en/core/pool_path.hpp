@@ -21,7 +21,11 @@
 // (PoolPut) and the variant is read again, so serving has them at once. A failed job (no reply, an unreadable one, too
 // few good lines) is tried once more 5 s later, told what the first batch missed; a second failure marks the key
 // `failed` with a wait of an hour, and the seeds serve. The job's call has its own request ids (kPoolRequests up).
-// A job in flight when the calm ends is let finish, as the memory job's (the core knows no provider's kind yet).
+// A job in flight when the calm ends is let finish, as the memory job's, but while a conversation is open on a local
+// model (NetHealth::dialogue_local) no job starts and a running one is cancelled and given back (part d).
+//
+// The calls' record (part d): each call is a row of the Requests page (CallNote::Batch, the card's label as its
+// speaker), read "pool filled" once its lines went in and "not shown" when they were refused.
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -37,6 +41,7 @@
 #include "en/core/gate.hpp"
 #include "en/core/serving.hpp"
 #include "en/proto/llm.hpp"
+#include "en/core/conversation.hpp"  // CallNote
 #include "en/proto/store.hpp"
 
 namespace en::core {
@@ -97,6 +102,11 @@ class PoolPath {
   void step(Mono at, const PoolJobInput& in, std::vector<proto::LlmRequest>& out);
   // An event of the job's call (an id from kPoolRequests up); only its end is read.
   void on_llm(const proto::LlmEvent& e, Mono at, const PoolJobInput& in);
+  // A conversation on a local model is open (NPC §9.5): the call in flight is cancelled and its job given back; its
+  // key stays wanted, with no attempt counted. A retry waiting is dropped likewise.
+  void yield(std::vector<proto::RequestId>& cancels);
+  // The job's notes for the calls' record since the last time (a batch sent, its lines put in or refused), in order.
+  void notes(std::vector<CallNote>& out);
   // The requests waiting, into the step's store requests.
   void pump(std::vector<proto::DbRequest>& out);
 
@@ -151,6 +161,7 @@ class PoolPath {
   std::map<std::string, KeyState, std::less<>> states_;  // by key
   std::set<std::string, std::less<>> skip_;              // keys whose prompt would not render, this content load
   std::optional<Run> run_;
+  std::vector<CallNote> notes_;
   proto::RequestId next_id_ = kPoolRequests;
   std::uint32_t jobs_ = 0;
   std::size_t filled_ = 0;

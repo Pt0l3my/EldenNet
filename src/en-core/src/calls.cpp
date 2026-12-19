@@ -120,7 +120,18 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
     sent(n.request, CallStart{n.slot, pr::CallPurpose::Decision, n.speaker}, at_ms);
     return;
   }
-  Entry* e = by_reply(n.conv, n.reply);
+  if (n.what == CallNote::What::Batch) {  // NPC §9.5: a row of its own, ended by the core's verdict on its lines
+    sent(n.request, CallStart{n.slot, pr::CallPurpose::PreparedBatch, n.speaker}, at_ms);
+    return;
+  }
+  if (n.what == CallNote::What::Filled) {
+    if (Entry* f = by_request(n.request); f != nullptr && !f->filled) {
+      f->filled = true;
+      settle(*f);
+    }
+    return;
+  }
+  Entry* e = n.conv == 0 ? by_request(n.request) : by_reply(n.conv, n.reply);  // a batch's by its request
   if (n.what == CallNote::What::Withheld) {
     if (e != nullptr && !e->withheld) {
       e->withheld = true;
@@ -336,6 +347,8 @@ void CallRecord::settle(Entry& e) {
     row.outcome = pr::CallOutcome::Waiting;
   } else if (e.withheld) {
     row.outcome = pr::CallOutcome::NotShown;  // withheld by a check: the persona's own line showed instead
+  } else if (e.filled) {
+    row.outcome = pr::CallOutcome::PoolFilled;
   } else {
     row.outcome = ended_as(e.end, row.purpose);
   }

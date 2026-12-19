@@ -72,6 +72,8 @@ struct Field {
   bool keeper = false;  // the Lantern-Keeper at 2 m
   store::StoreCore* store = nullptr;  // set: every store request is answered in order, as T9 would
   std::vector<proto::DbRequest> db;   // every store request the core sent, in order
+  std::vector<CallNote> calls;        // every note for the calls' record, in order
+  std::vector<proto::RequestId> cancels;  // every request the core cancelled, in order
 
   Outputs feed(CoreInput in) {
     Outputs o = core.step(std::move(in), t);
@@ -86,6 +88,8 @@ struct Field {
     }
     views = o.ui.barks;
     for (const proto::LlmRequest& r : o.requests) requests.push_back(r);
+    calls.insert(calls.end(), o.calls.begin(), o.calls.end());
+    cancels.insert(cancels.end(), o.cancels.begin(), o.cancels.end());
     page = o.ui.page;
     for (const proto::GameCommand& c : o.game) {
       if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload)) tracked.push_back(*t);
@@ -574,6 +578,7 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   store::StoreCore st(pools_config(dir.path()));
   Field f;
   f.store = &st;
+  f.keeper = true;  // the Lantern-Keeper at 2 m, for the conversation at the end
   (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
   f.start(awake_content());
   const Mono t0 = f.t;
@@ -596,6 +601,15 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   const std::string key = f.core.pools().running();
   CHECK(key.starts_with("godrick_soldier@" + c.hash + "/"));
   CHECK(key.ends_with("/player_fell/vs:tarnished"));
+  // Its row on AI › Requests (part d): the core's note, the card's label as its speaker.
+  const auto noted = [&](CallNote::What what, proto::RequestId id) {
+    return std::count_if(f.calls.begin(), f.calls.end(),
+                         [&](const CallNote& n) { return n.what == what && n.request == id; });
+  };
+  CHECK(noted(CallNote::What::Batch, call.id) == 1);
+  CHECK(std::find_if(f.calls.begin(), f.calls.end(), [&](const CallNote& n) {
+          return n.what == CallNote::What::Batch && n.speaker == c.label_fallback && n.slot == "bark_pool";
+        }) != f.calls.end());
   // The reply: nine invented lines, every one fit for the card; into the file, and the variant read again.
   const std::vector<std::string> lines = {
       "Hold the line, steady now.", "Down it goes, keep your guard.", "Stay sharp, more may come.",
@@ -610,6 +624,7 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   e.chat = r;
   (void)f.feed(CoreInput{e});
   CHECK(f.core.pools().filled() == 1);
+  CHECK(noted(CallNote::What::Filled, call.id) == 1);
   CHECK(f.core.pools().cache().lines(key).size() == lines.size());
   const std::optional<PoolKey> parsed = PoolKey::parse(key);
   REQUIRE(parsed);
@@ -621,4 +636,17 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   f.snaps(1);
   REQUIRE(calls().size() == 2);
   CHECK(f.core.pools().running().ends_with("/ally_fell/vs:tarnished"));
+  // A conversation on a cloud model leaves the batch be; on a local one (NPC §9.5) the batch gives way, and none
+  // starts while it is open.
+  (void)f.feed(CoreInput{proto::NetHealth{true, false, 0, true}});
+  f.snaps(1);
+  CHECK(f.cancels.empty());  // no conversation yet
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
+  f.snaps(1);
+  REQUIRE(f.cancels.size() == 1);
+  CHECK(f.cancels[0] == calls()[1].id);
+  CHECK(f.core.pools().running().empty());
+  for (int i = 0; i < 70; ++i) f.snaps(1);
+  CHECK(calls().size() == 2);  // the conversation is still open: nothing new
 }

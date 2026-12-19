@@ -335,7 +335,8 @@ DWORD WINAPI core_main(void* param) noexcept {
         net = h;
         net_told = true;
         log(Line("net").flag("dialogue", h.dialogue).flag("decisions", h.decisions).num("decisions_ms",
-                                                                                   h.decisions_first_token_ms));
+                                                                                   h.decisions_first_token_ms)
+                .flag("dialogue_local", h.dialogue_local));
         step(en::core::CoreInput{h}, now);
       }
       llm_in.clear();

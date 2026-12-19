@@ -1279,8 +1279,12 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
 // NPC §9.5: the bark pools' job at a calm moment, 60 s without a combat signal and no boss bars, the AI allowed and not
 // paused. Unlike the memory job's calm it needs no journey: the pools are every journey's.
 void Core::run_pools(Mono at, Outputs& out) {
+  // NPC §9.5: never while a conversation is open on a local model, which serves the reply alone; a batch running
+  // then gives way.
+  const bool local_talk = net_.dialogue_local && conversation_.state() != proto::ConvState::Closed;
+  if (local_talk) pools_.yield(out.cancels);
   const bool calm = state_.phase == Phase::InWorld && out.ai_allowed && !state_.ai_paused && engaged_.empty() &&
-                    !(last_ && !last_->boss.bars.empty());
+                    !(last_ && !last_->boss.bars.empty()) && !local_talk;
   if (!calm) {
     pool_calm_since_.reset();
   } else if (!pool_calm_since_) {
@@ -1288,6 +1292,7 @@ void Core::run_pools(Mono at, Outputs& out) {
   }
   pools_.step(at, pool_input(pool_calm_since_ && at >= *pool_calm_since_ + kPoolCalmMs), out.requests);
   pools_.pump(out.db);
+  pools_.notes(out.calls);  // after the conversation's, which the step set first
 }
 
 PoolJobInput Core::pool_input(bool calm) {

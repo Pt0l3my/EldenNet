@@ -334,3 +334,72 @@ TEST_CASE("pool job: a pools file going off, or a new content load, drops the jo
   o.step(200);
   CHECK(o.llm.size() == 1);
 }
+
+TEST_CASE("pool job: its notes for the Requests page, and a conversation on a local model it gives way to") {
+  Rig r;
+  r.ready();
+  r.step(0);
+  REQUIRE(r.llm.size() == 1);
+  std::vector<CallNote> notes;
+  r.path.notes(notes);
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].what == CallNote::What::Batch);
+  CHECK(notes[0].request == r.llm[0].id);
+  CHECK(notes[0].slot == "bark_pool");
+  CHECK(notes[0].speaker == r.militia().label_fallback);
+  CHECK_FALSE(notes[0].speaker.empty());
+  CHECK(notes[0].conv == 0);
+  notes.clear();
+  r.path.notes(notes);
+  CHECK(notes.empty());  // each note once
+  // Refused lines: the row's answer withheld; the retry is a row of its own; good lines fill it.
+  r.answer(1000, reply_of({"Get him, lads!", "He's down, the fool.", "Finish him off."}));
+  r.step(6000);
+  REQUIRE(r.llm.size() == 2);
+  r.answer(6500, reply_of(kGood));
+  r.path.notes(notes);
+  REQUIRE(notes.size() == 3);
+  CHECK(notes[0].what == CallNote::What::Withheld);
+  CHECK(notes[0].request == r.llm[0].id);
+  CHECK(notes[1].what == CallNote::What::Batch);
+  CHECK(notes[1].request == r.llm[1].id);
+  CHECK(notes[2].what == CallNote::What::Filled);
+  CHECK(notes[2].request == r.llm[1].id);
+  // A provider's failure is the client's to say: no note of the job's.
+  notes.clear();
+  r.step(7000);
+  REQUIRE(r.llm.size() == 3);
+  r.path.notes(notes);
+  notes.clear();
+  r.answer(7500, "", proto::ErrorClass::Server);
+  r.path.notes(notes);
+  CHECK(notes.empty());
+
+  // Giving way: the call in flight cancelled, its job given back, its key asked again once the way is clear.
+  Rig y;
+  y.ready();
+  y.step(0);
+  REQUIRE(y.llm.size() == 1);
+  const std::string key = y.path.running();
+  std::vector<proto::RequestId> cancels;
+  y.path.yield(cancels);
+  REQUIRE(cancels.size() == 1);
+  CHECK(cancels[0] == y.llm[0].id);
+  CHECK(y.path.running().empty());
+  CHECK(y.path.jobs() == 0);
+  y.answer(500, "", proto::ErrorClass::Cancelled);  // its late end finds no job
+  CHECK(y.db.empty());
+  CHECK(y.path.failed() == 0);
+  cancels.clear();
+  y.path.yield(cancels);
+  CHECK(cancels.empty());  // nothing to cancel
+  y.step(1000);
+  REQUIRE(y.llm.size() == 2);
+  CHECK(y.path.running() == key);
+  CHECK(y.path.jobs() == 1);
+  // A retry waiting is dropped likewise, with nothing to cancel.
+  y.answer(1500, "no lines here at all");
+  y.path.yield(cancels);
+  CHECK(cancels.empty());
+  CHECK(y.path.running().empty());
+}

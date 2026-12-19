@@ -376,6 +376,9 @@ struct NetHealth {
   // The decisions slot's first-token bound, as its first usable model's provider is cloud or local (1.5 s and 3 s by
   // default): the core's deadline for the player's addressee, counted from dispatch (NPC §9.2). 0 while not `decisions`.
   std::int64_t decisions_first_token_ms = 0;
+  // The dialogue slot's usable model is on a local provider: no prepared-line batch starts while a conversation is
+  // open, and a running one gives way, so the one local model serves the reply (NPC §9.5). False while not `dialogue`.
+  bool dialogue_local = false;
 
   bool operator==(const NetHealth&) const = default;
 };

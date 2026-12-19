@@ -248,7 +248,20 @@ void PoolPath::call(const PoolJobInput& in, std::vector<proto::LlmRequest>& out)
   c.json_schema = pool_schema();
   ++run.tries;
   run.request = next_id_++;
+  notes_.push_back(CallNote{CallNote::What::Batch, *run.request, 0, 0, c.slot, card->label_fallback, {}});
   out.push_back(proto::LlmRequest::chat(*run.request, std::move(c)));
+}
+
+void PoolPath::yield(std::vector<proto::RequestId>& cancels) {
+  if (!run_) return;
+  if (run_->request) cancels.push_back(*run_->request);
+  run_.reset();  // its late end finds no job
+  if (jobs_ > 0) --jobs_;
+}
+
+void PoolPath::notes(std::vector<CallNote>& out) {
+  for (CallNote& n : notes_) out.push_back(std::move(n));
+  notes_.clear();
 }
 
 void PoolPath::on_llm(const proto::LlmEvent& e, Mono at, const PoolJobInput& in) {
@@ -291,6 +304,7 @@ void PoolPath::on_llm(const proto::LlmEvent& e, Mono at, const PoolJobInput& in)
         st.status = "ok";
         st.due.reset();
         ++filled_;
+        notes_.push_back(CallNote{CallNote::What::Filled, e.id, 0, 0, {}, {}, {}});
         run_.reset();
         return;
       }
@@ -298,6 +312,7 @@ void PoolPath::on_llm(const proto::LlmEvent& e, Mono at, const PoolJobInput& in)
     } else {
       error = "unreadable";
     }
+    notes_.push_back(CallNote{CallNote::What::Withheld, e.id, 0, 0, {}, {}, {}});  // answered, its lines refused
   } else {
     error = failure_word(result.error);
   }
