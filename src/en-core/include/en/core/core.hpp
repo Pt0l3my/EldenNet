@@ -48,6 +48,7 @@
 #include "en/core/memory_job.hpp"
 #include "en/core/heard.hpp"
 #include "en/core/own_lines.hpp"
+#include "en/core/pool_path.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/situation.hpp"
 #include "en/core/speak.hpp"
@@ -138,6 +139,7 @@ struct CoreInput {
   struct Account {
     std::uint64_t steamid64 = 0;
     std::string why = {};  // MEM §8.2's reason, as the shell names it (one, newest, changed): recorded in meta
+    bool pools = false;    // T9 holds the bark pools' file (NPC §9.5; pool_path.hpp): its generated lines serve
   };
   // History › Memories' Forget (MEM §9.5; PAGES §4.6.5), through the space's one command path: one persona of the
   // journey, or the whole journey when `persona` is empty. Refused while a conversation is open (Core::can_forget).
@@ -325,6 +327,7 @@ class Core {
   [[nodiscard]] const MemoryLog& log() const noexcept { return log_; }
   // The store's side (store_path.hpp): its mode, the choice's summary while it waits, the journey's facts.
   [[nodiscard]] const StorePath& store() const noexcept { return store_; }
+  [[nodiscard]] const PoolPath& pools() const noexcept { return pools_; }
   // Whether a forget may go now: the file open on the journey, and no conversation open (its rows would go under it).
   [[nodiscard]] bool can_forget(std::uint16_t journey) const noexcept;
   // The personas perceived in the newest snapshot (SP7), alive, by profile id: Home's Nearby and Playthrough's "Here
@@ -514,6 +517,7 @@ class Core {
   IdCache id_cache_;
   std::uint32_t content_gen_ = 0;  // +1 at every load: the cache's key
   Triggers triggers_;
+  PoolPath pools_;  // the bark pools' generated lines and their requests (NPC §9.5); its cache is barks_'s
   Barks barks_;
   // Speaking up (v0.4 slice 4; speak.hpp): this session's record of what the motive reads, for while the store is not
   // open (its facts answer while it is), by persona id; the journey's first flag frame; the "Forget this NPC"s.

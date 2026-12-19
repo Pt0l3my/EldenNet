@@ -1,7 +1,7 @@
 #pragma once
 // Serving own-initiative lines (NPC §9.5; v0.4 slice 2): the line a speaker says for a key, from generated lines (the
-// pools, slice 9: none yet) and then the seeds, never twice in a row for the key, never what the speaker said already
-// while the key has others, never the line its squad said last. Pure; serving never touches the network.
+// pools' cache, pool_path.hpp) and then the seeds, never twice in a row for the key, never what the speaker said
+// already while the key has others, never the line its squad said last. Pure; serving never touches the network.
 //
 // pick_line, as NPC §9.5 writes it: a line that is not in the key's ring (the last 6 served for the key, all spawns),
 // not in the speaker's set and not the squad's last; from the generated lines first, then the seeds; else the ring's
@@ -28,7 +28,7 @@
 namespace en::core {
 
 struct LineRef {
-  std::uint32_t id = 0;  // stable: FNV-1a over "<source>/<key>/<index>" for a seed; a pool row's id later
+  std::uint32_t id = 0;  // stable: FNV-1a over "<source>/<key>/<index>" for a seed, over "pool/<row id>" for a pool's
   std::string text;
   bool generated = false;
 
@@ -37,6 +37,8 @@ struct LineRef {
 
 // A seed's id.
 [[nodiscard]] std::uint32_t seed_line_id(std::string_view source, std::string_view key, std::size_t index) noexcept;
+// A generated line's id, from its row in pools.sqlite (64-bit there; the ring and the said sets keep 32 bits).
+[[nodiscard]] std::uint32_t pool_line_id(std::int64_t row) noexcept;
 
 // splitmix64 over a BLAKE3 seed: `below(n)` is uniform enough for a handful of lines.
 class LineRng {

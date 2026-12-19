@@ -323,6 +323,7 @@ void Core::init() {
   view_.identity = &identity_;
   view_.cache = &id_cache_;
   barks_.set_content(&triggers_, &directory_);
+  barks_.set_pools(&pools_.cache());
 }
 
 void Core::set_game_build(std::string key) {
@@ -390,6 +391,7 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   ++content_gen_;
   id_cache_.clear();
   triggers_ = std::move(*triggers);
+  pools_.set_cards(identity_.cards().cards);  // the cache empties, and each card's lines of an older hash retire
   barks_.clear();
   heard_.clear();
   knowledge_ = std::move(*knowledge);
@@ -628,6 +630,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](proto::DbResult& r) { on_store(r, now, out); },
                  [&](CoreInput::Account& a) {
                    store_.attach(a.steamid64, a.why);
+                   pools_.attach(a.pools);
                    no_account_ = a.steamid64 == 0;
                  },
                  [&](CoreInput::MemoryChoice& c) { store_.resolve(c.choice); },
@@ -793,6 +796,13 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   ctx.checks = &identity_.checks().record(view_.build);
   ctx.realm = realm_;
   ctx.limits = triggers_.limits();
+  // NPC §9.5: a card variant in the world has its generated lines read once a session, for the steps after this one.
+  for (const BarkActor& a : in.world.actors) {
+    if (a.card == nullptr) continue;
+    const auto& vs = a.card->variants;
+    pools_.saw(*a.card, a.ref.variant < vs.size() ? std::string_view(vs[a.ref.variant].id) : std::string_view("-"));
+  }
+  pools_.pump(out.db);
   BarksOut b = barks_.step(std::move(in), ctx);
   out.ui.barks = std::move(b.views);
   // The own line's call and display, and every persona's line shown as its own NpcSaid (P).
@@ -1156,6 +1166,7 @@ void Core::speech_events(const std::vector<Commit>& commits, Mono at, Outputs& o
 
 // C8's answers (store_path.hpp): the world goes on once the open answered, whichever way, and the store's toasts.
 void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
+  if (pools_.on_result(r)) return;  // the pools' own sequence numbers (pool_path.hpp)
   StorePath::Effect e = store_.on_result(r);
   if (e.ready && state_.phase == Phase::Playthrough) enter(Phase::InWorld, now, out);
   for (StoreNotice& n : e.notices) conversation_.notice(n.cls, n.level, std::move(n.text), now);

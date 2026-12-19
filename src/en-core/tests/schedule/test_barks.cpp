@@ -13,6 +13,7 @@
 #include "en/augur/golden.hpp"
 #include "en/augur/words.hpp"
 #include "en/core/barks.hpp"
+#include "en/core/pool_path.hpp"
 
 using namespace en;
 using namespace en::core;
@@ -282,6 +283,53 @@ TEST_CASE("barks: a pool-only trigger asks for nothing until pools exist, and lo
   f.now = 1000;
   f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::LockOnly, 1}, 0.3f)});
   CHECK(f.admitted().empty());
+}
+
+TEST_CASE("barks: generated lines (pools, part b): a pool-only trigger speaks once its key holds one; they lead") {
+  Fight f;
+  PoolCache pools;
+  f.barks.set_pools(&pools);
+  f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
+  const Card& c = *f.id.cards().find("godrick_soldier");
+  REQUIRE_FALSE(c.variants.empty());
+  {
+    proto::db::PoolRows r;
+    r.card = c.id;
+    r.card_hash = c.hash;
+    r.variant = c.variants[0].id;
+    const std::string at = c.id + "@" + c.hash + "/" + c.variants[0].id + "/";
+    r.lines = {{11, at + "foe_fled/vs:tarnished", "Run, then, and keep running."},
+               {12, at + "engaged/vs:tarnished", "An invented first line."},
+               {13, at + "engaged/vs:tarnished", "An invented second line."},
+               {14, c.id + "@00000000/" + c.variants[0].id + "/engaged/vs:tarnished", "Another hash's line."}};
+    pools.fill(r);
+  }
+  augur::Disengaged left{card_ref(0x101, 0), augur::ActorRef::player(), true, augur::DisengageWhy::Distance};
+  f.step({f.event(left)});
+  REQUIRE(f.admitted().size() == 1);
+  CHECK(f.admitted()[0]->trigger == "foe_fled");
+  CHECK(f.admitted()[0]->text == "Run, then, and keep running.");
+  CHECK_FALSE(f.admitted()[0]->seed);
+  // pool_then_seed: the generated lines come before the card's seeds, for as long as the key has one not said.
+  for (int i = 0; i < 2; ++i) {
+    f.run_to(f.now + 30000);
+    f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1})});
+  }
+  const auto said = f.admitted();
+  REQUIRE(said.size() == 3);
+  CHECK(said[1]->trigger == "engaged");
+  CHECK_FALSE(said[1]->seed);
+  CHECK_FALSE(said[2]->seed);
+  CHECK(said[1]->text != said[2]->text);
+  for (const BarkNote* n : {said[1], said[2]}) {
+    CHECK((n->text == "An invented first line." || n->text == "An invented second line."));
+  }
+  // Without the cache, the seeds alone, and the pool-only trigger is silent again.
+  f.barks.set_pools(nullptr);
+  f.run_to(f.now + 30000);
+  f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1})});
+  REQUIRE(f.admitted().size() == 4);
+  CHECK(f.admitted()[3]->seed);
 }
 
 TEST_CASE("serving: a key's lines rotate, a speaker repeats only once it has said them all, the squad never twice") {

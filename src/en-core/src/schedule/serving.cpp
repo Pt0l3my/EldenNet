@@ -26,6 +26,24 @@ std::uint32_t seed_line_id(std::string_view source, std::string_view key, std::s
   return h == 0 ? 1 : h;
 }
 
+std::uint32_t pool_line_id(std::int64_t row) noexcept {
+  std::uint32_t h = 2166136261u;
+  const auto feed = [&](char c) {
+    h ^= static_cast<unsigned char>(c);
+    h *= 16777619u;
+  };
+  for (const char c : std::string_view("pool/")) feed(c);
+  char digits[20];
+  std::size_t n = 0;
+  auto v = static_cast<std::uint64_t>(row);
+  do {
+    digits[n++] = static_cast<char>('0' + static_cast<char>(v % 10));
+    v /= 10;
+  } while (v != 0 && n < sizeof digits);
+  while (n > 0) feed(digits[--n]);
+  return h == 0 ? 1 : h;
+}
+
 std::uint64_t LineRng::next() noexcept {
   std::uint64_t z = (s_ += 0x9E3779B97F4A7C15ull);
   z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;

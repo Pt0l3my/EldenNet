@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdio>
 
+#include "en/core/pool_path.hpp"
 #include "en/augur/golden.hpp"
 
 namespace en::core {
@@ -150,6 +151,7 @@ std::string Barks::key_of(const Trigger& t, const augur::Event& ev, const BarkAc
 Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w) const {
   Lines out;
   const bool seeds = t.lines != LineSource::Pool;
+  const bool pool = t.lines == LineSource::Pool || t.lines == LineSource::PoolThenSeed;
   std::string ctx = vs_other ? "vs:other" : "vs:tarnished";
   if (t.reaction == Reaction::Idle) {
     const std::string region = w.region.empty() ? std::string("-") : std::string(w.region.view());
@@ -159,6 +161,18 @@ Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_othe
     const Card& c = *sp.card;
     const std::string variant = sp.ref.variant < c.variants.size() ? c.variants[sp.ref.variant].id : std::string("-");
     out.key = c.id + "@" + c.hash + "/" + variant + "/" + t.id + "/" + ctx;
+    if (pool && pools_ != nullptr) {
+      // NPC §9.5: an idle key falls back over its weather and time before the seeds; any other key is exact.
+      std::span<const LineRef> found;
+      if (t.reaction == Reaction::Idle) {
+        auto [key, lines] = pools_->idle(out.key);
+        out.key = std::move(key);
+        found = lines;
+      } else {
+        found = pools_->lines(out.key);
+      }
+      out.generated.assign(found.begin(), found.end());
+    }
     if (seeds) {
       if (const auto it = c.seed.find(t.id); it != c.seed.end()) {
         for (std::size_t i = 0; i < it->second.size(); ++i) {

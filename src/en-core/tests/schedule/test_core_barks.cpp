@@ -7,13 +7,18 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <atomic>
+#include <cctype>
 #include <cmath>
+#include <filesystem>
+#include <random>
 #include <string>
 #include <vector>
 
 #include "../identity/who_rig.hpp"
 #include "../snapshots.hpp"
 #include "en/core/stubs.hpp"
+#include "en/store/store.hpp"
 
 using namespace en;
 using namespace en::core;
@@ -65,9 +70,15 @@ struct Field {
   std::optional<proto::PageView> page;      // the lower third after the last step
   bool ack = true;
   bool keeper = false;  // the Lantern-Keeper at 2 m
+  store::StoreCore* store = nullptr;  // set: every store request is answered in order, as T9 would
+  std::vector<proto::DbRequest> db;   // every store request the core sent, in order
 
   Outputs feed(CoreInput in) {
     Outputs o = core.step(std::move(in), t);
+    for (const proto::DbRequest& r : o.db) db.push_back(r);
+    if (store != nullptr) {
+      for (const proto::DbRequest& r : o.db) (void)feed(CoreInput{store->handle(r)});
+    }
     events.insert(events.end(), o.events.begin(), o.events.end());
     for (const BarkNote& n : o.barks) {
       notes.push_back(n);
@@ -278,6 +289,144 @@ TEST_CASE("core barks: an idle remark, behind S8's calm gate; the talk key takes
   REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
   CHECK(f.views.empty());
   CHECK(f.notes.back().why == "epoch");
+}
+
+namespace {
+
+namespace fs = std::filesystem;
+
+class TempDir {
+ public:
+  TempDir() {
+    static std::atomic<unsigned> n{0};
+    path_ = fs::temp_directory_path() /
+            ("en-core-pools-" + std::to_string(std::random_device{}()) + "-" + std::to_string(n.fetch_add(1)));
+    fs::create_directories(path_);
+  }
+  ~TempDir() {
+    std::error_code ec;
+    fs::remove_all(path_, ec);
+  }
+  TempDir(const TempDir&) = delete;
+  TempDir& operator=(const TempDir&) = delete;
+  [[nodiscard]] const fs::path& path() const { return path_; }
+
+ private:
+  fs::path path_;
+};
+
+store::StoreCfg pools_config(const fs::path& dir) {
+  store::StoreCfg c;
+  c.saves = dir / "saves";
+  c.pools = dir / "pools.sqlite";
+  c.build = "test-build";
+  c.wall = [] { return std::int64_t{1764201600}; };
+  c.mono_ms = [] { return std::uint64_t{0}; };
+  c.free_bytes = [](const fs::path&) -> std::optional<std::uint64_t> { return 10ull << 30; };
+  return c;
+}
+
+proto::db::PoolPut idle_lines(const Card& c, const std::string& hash, const std::string& variant,
+                              std::vector<std::string> texts) {
+  proto::db::PoolPut put;
+  put.card = c.id;
+  put.card_hash = hash;
+  put.variant = variant;
+  put.trigger = "idle";
+  put.ctx = "-:-:-";  // the fallback's last step: any region, time and weather
+  for (std::string& t : texts) {
+    std::string norm;
+    for (const char ch : t) {
+      if (std::isalnum(static_cast<unsigned char>(ch)) != 0) norm += static_cast<char>(std::tolower(ch));
+    }
+    put.lines.push_back(proto::db::PoolLine{std::move(t), std::move(norm)});
+  }
+  put.model_fp = "test-model";
+  return put;
+}
+
+}  // namespace
+
+TEST_CASE("core barks: the pools file: older hashes retired at load, a variant read when seen, an idle line from it") {
+  TempDir dir;
+  store::StoreCore st(pools_config(dir.path()));
+  Field f;
+  f.store = &st;
+  f.keeper = true;
+  // A line of an older hash of the card, as an earlier version of the content left it.
+  std::uint64_t seq = proto::db::kPoolSeq + 1000;
+  const auto run = [&](proto::DbRequest::Op op) { return st.handle(proto::DbRequest{seq++, std::move(op)}); };
+  {
+    Card old;
+    old.id = "godrick_soldier";
+    REQUIRE(std::holds_alternative<proto::db::Done>(
+        run(idle_lines(old, "00000000", "veteran", {"An invented line of the older card."})).result));
+  }
+  (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});  // no account: memory off; the pools file is global
+  CHECK(f.core.pools().attached());
+  f.start(awake_content());
+  const Card& c = *f.core.identity().cards().find("godrick_soldier");
+  REQUIRE(c.hash != "00000000");
+  // The load retired every card's other hashes, once.
+  const auto retires = std::count_if(f.db.begin(), f.db.end(), [](const proto::DbRequest& r) {
+    return std::holds_alternative<proto::db::PoolRetire>(r.op);
+  });
+  CHECK(retires == static_cast<std::ptrdiff_t>(f.core.identity().cards().cards.size()));
+  CHECK(std::all_of(f.db.begin(), f.db.end(), [](const proto::DbRequest& r) { return r.seq >= proto::db::kPoolSeq; }));
+  {
+    const proto::DbResult q = run(proto::db::PoolQuery{c.id, "00000000", "veteran"});
+    REQUIRE(std::holds_alternative<proto::db::PoolRows>(q.result));
+    CHECK(std::get<proto::db::PoolRows>(q.result).lines.empty());
+  }
+  CHECK(f.core.pools().asked() == 0);  // no card in the world yet
+  // The card's lines now, for every variant; then a soldier at ease, whose variant is read once.
+  const std::vector<std::string> mine = {"An invented idle line.", "Another invented idle line."};
+  for (const CardVariant& v : c.variants) {
+    REQUIRE(std::holds_alternative<proto::db::Done>(run(idle_lines(c, c.hash, v.id, mine)).result));
+  }
+  f.chars.push_back(idler({18, 0, 0}));
+  for (int i = 0; i < 130 && f.count(BarkNote::What::Shown) == 0; ++i) f.snaps(1);
+  CHECK(f.core.pools().asked() == 1);
+  CHECK(f.core.pools().answered() == 1);
+  CHECK_FALSE(f.core.pools().off());
+  CHECK(f.core.pools().cache().size() == mine.size());
+  REQUIRE(f.count(BarkNote::What::Shown) == 1);
+  CHECK(f.notes[0].trigger == "idle");
+  CHECK(std::find(mine.begin(), mine.end(), f.notes[0].text) != mine.end());
+  CHECK_FALSE(f.notes[0].seed);
+  const auto queries = std::count_if(f.db.begin(), f.db.end(), [](const proto::DbRequest& r) {
+    return std::holds_alternative<proto::db::PoolQuery>(r.op);
+  });
+  CHECK(queries == 1);
+}
+
+TEST_CASE("core barks: without the shell's word, or with the pools file missing, the seeds serve and nothing waits") {
+  {
+    Field f;
+    f.keeper = true;
+    f.start(awake_content());
+    f.chars.push_back(idler({18, 0, 0}));
+    for (int i = 0; i < 130 && f.count(BarkNote::What::Shown) == 0; ++i) f.snaps(1);
+    CHECK(f.db.empty());
+    REQUIRE(f.count(BarkNote::What::Shown) == 1);
+    CHECK(f.notes[0].seed);
+  }
+  TempDir dir;
+  store::StoreCfg cfg = pools_config(dir.path());
+  cfg.pools.clear();  // T9 has no pools path: every pools request answers NotOpen
+  store::StoreCore st(std::move(cfg));
+  Field f;
+  f.store = &st;
+  f.keeper = true;
+  (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
+  f.start(awake_content());
+  CHECK(f.core.pools().off() == proto::db::Fault::NotOpen);
+  const std::size_t sent = f.db.size();
+  f.chars.push_back(idler({18, 0, 0}));
+  for (int i = 0; i < 130 && f.count(BarkNote::What::Shown) == 0; ++i) f.snaps(1);
+  CHECK(f.db.size() == sent);
+  REQUIRE(f.count(BarkNote::What::Shown) == 1);
+  CHECK(f.notes[0].seed);
 }
 
 TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at CameNear, a P NpcSaid, no conversation") {

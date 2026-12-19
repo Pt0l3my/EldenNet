@@ -12,8 +12,9 @@
 // `live_then_seed`: the scheduler leaves those rows to its OwnLines, which shares its pacer and gates and steps first.
 // A persona's cooldowns also read its `spoke_pt` (OwnHost), so they survive a reload.
 //
-// The lines are the seeds of the speaker's card (and of a persona, where its record seeds the key); `pool` lines wait
-// for the pools (slice 9), so a trigger whose lines are pool-only makes no request yet. Nothing here calls a model but
+// The lines are a card's generated lines (the pools' cache, pool_path.hpp, for a `pool` or `pool_then_seed` trigger)
+// and then the seeds of the speaker's card (or of a persona, where its record seeds the key); a pool-only trigger makes
+// no request until its key holds a generated line. Nothing here calls a model but
 // the own lines, on the pacer's reservation rule; decisions come with exchanges (slices 5, 7).
 //
 // What the overlay owns stays there (slice 3): the feed (≤ 3 lines, 4 s), the labels (≤ 2, their hold, the chevron,
@@ -61,10 +62,15 @@ struct BarksOut {
   OwnOut own;  // the own lines', and in `own.said` every persona's line shown (a bark's too)
 };
 
+class PoolCache;
+
 class Barks {
  public:
   // The triggers and the personas (whose records may seed a key); both outlive the scheduler's use of them.
   void set_content(const Triggers* triggers, const Directory* personas) noexcept;
+  // The generated lines (NPC §9.5's pools), served before a card's seeds for a pool trigger; null: seeds alone. The
+  // cache outlives the scheduler's use of it.
+  void set_pools(const PoolCache* pools) noexcept { pools_ = pools; }
   // The seed root of line choice: 0 in game; the scenarios' seeds (NPC §9.6).
   void set_line_seed(std::uint64_t root) noexcept { root_ = root; }
 
@@ -121,6 +127,7 @@ class Barks {
 
   const Triggers* triggers_ = nullptr;
   const Directory* personas_ = nullptr;
+  const PoolCache* pools_ = nullptr;
   Pacer pacer_;
   OwnLines own_;
   PairNear pairs_;  // two personas come near each other (greet_npc's CameNear{X, Y}; pair_near.hpp)

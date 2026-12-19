@@ -168,6 +168,7 @@ void store_start(Shell& s, std::vector<en::core::CoreInput>& to_core) noexcept {
     const std::filesystem::path saves = std::filesystem::path(s.paths.data) / L"saves";
     en::store::StoreCfg cfg;
     cfg.saves = saves;
+    cfg.pools = std::filesystem::path(s.paths.data) / L"pools.sqlite";  // MEM §8.1: global, beside the saves
     cfg.build = std::string("eldennet-") + std::string(kVersionLabel);
     cfg.wall = [] { return static_cast<std::int64_t>(std::time(nullptr)); };
     cfg.mono_ms = [] { return mono_ms(); };
@@ -191,7 +192,7 @@ void store_account(Shell&, std::vector<en::core::CoreInput>& to_core) noexcept {
     link->account = pick.steamid64;
     link->account_told = true;
     to_core.push_back(
-        en::core::CoreInput{en::core::CoreInput::Account{pick.steamid64, en::shell::to_string(pick.why)}});
+        en::core::CoreInput{en::core::CoreInput::Account{pick.steamid64, en::shell::to_string(pick.why), true}});
   });
 }
 

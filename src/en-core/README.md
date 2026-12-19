@@ -618,7 +618,7 @@ behind its in-game check, as the shipped checks record holds nothing.
   conversation and its 3 s), the speaker's (alive, awake, a voice, allowed), the fight's range and an idle remark's
   ring. Each reads the checks record: unknown means held. The speaker rules of NPC §9.2, ties within 2 m to the one on
   screen, then the lower handle. Augur's squads, AllyDied's side and the stance's `ally` are by card (NPC §9.3).
-- **Serving** (`serving.hpp`): NPC §9.5's `pick_line`: generated lines (none until the pools), then seeds; never the
+- **Serving** (`serving.hpp`): NPC §9.5's `pick_line`: generated lines (the pools' cache, below), then seeds; never the
   key's ring of 6, the speaker's set or the squad's last line; then the ring's oldest the speaker has not said; then the
   speaker's least recently said (O31). The rng is BLAKE3 over the event, the speaker, the journey and a seed root (0 in
   game). Rings, sets and squads' last lines live in RAM and clear on loading.
@@ -627,14 +627,25 @@ behind its in-game check, as the shipped checks record holds nothing.
   `UiModel::barks` (deadline, epoch, the label's hold); `UiEvent::BarkShown` makes a K `NpcSaid` (6 s; `motive` the
   catalogue's id; never stored), `BarkDropped` lets it go. Lines not yet shown meet the gates again each step; shown
   ones only the interrupts (epoch, native talk within 20 m, loading, a conversation, a fight near an ambient line), and
-  go after the feed's 4 s. Pool-only triggers ask for nothing yet. `Core` steps it after the conversation, builds its
-  world from Augur's and who.hpp, gives the NpcSaid its id and audience, and lists its notes in `Outputs::barks`.
+  go after the feed's 4 s. Pool-only triggers speak only once their key holds a generated line. `Core` steps it after
+  the conversation, builds its world from Augur's and who.hpp, gives the NpcSaid its id and audience, and lists its
+  notes in `Outputs::barks`.
 - **For the surfaces** (v0.4 slice 3): a line's surface is Label (a label with its feed line, where the overlay has
   the camera) unless `features.labels` is off, then Feed; its name is a persona's, or a card's `label_fallback` until
   the runtime NpcName reaches the core (the feed and the chevron show it; an on-screen label never does). After each
   step the core asks the render feed for the heads of the model's Label lines' speakers (`SetTracked`, each once, at
   most eight, whenever they change, and `SetTracked{}` once none is left). The overlay's side is en-overlay's
   `barks.hpp`.
+- **Bark pools' lines** (S13.2.a slice 9 part b; NPC §9.5; `pool_path.hpp`). `PoolCache` holds a card variant's
+  generated lines by pool key (`{card}@{hash}/{variant}/{trigger}/{ctx}`), at most 16 a key, oldest first, each
+  `LineRef` marked generated with `pool_line_id` (FNV-1a over `pool/<row id>`). The scheduler reads it for a `pool` or
+  `pool_then_seed` trigger of a card, before the seeds: the exact key, or for `idle` the first of `{r}:{t}:{w}`,
+  `{r}:{t}:-` and `{r}:-:-` that holds lines, served under that key. `PoolPath` asks T9 for them once the shell says it
+  holds the pools file (`CoreInput::Account`'s `pools`): at each content load it empties the cache and retires every
+  card's lines of another hash (`PoolRetire`), and the first time a card variant is in the bark world in a session it
+  reads the variant (`PoolQuery`, answered `PoolRows`). Its requests have their own sequence numbers (`kPoolSeq` up),
+  and `Core::on_store` routes their answers to it first. `PoolsOff`, or `Failed` with `NotOpen` or `TooNew`, turns the
+  pools off for the session and drops what waits: seeds serve. The eval gives no `pools`, so it serves seeds alone.
 - **Idle remarks** (the Ambient class; O14, O44): Augur's `idle_near` rule (content/eldenring/augur/ambient.toml)
   makes a card's `IdleNear` once every 30 s in its phase second, while it is unengaged, on screen and 8 to 30 m away;
   the `idle` trigger's gates hold it to `range.hear_m`, to the card's `ambient`, to no engaged hostile within 25 m and,
