@@ -243,6 +243,36 @@ TEST_CASE("eval: a scenario's errors") {
   REQUIRE_FALSE(not_list.has_value());
   CHECK(not_list.error() == "line 6: step[0].prompt_has: must be an array of strings");
   CHECK_FALSE(parse_eval_scenario("schema = 1\nname = \"x\"\npersona = \"p\"\noverrides = \"../up\"\n", ".").has_value());
+  // `meet` ends a walk, so it needs one; `walk` needs a state to walk.
+  const std::string world = "schema = 1\nname = \"x\"\npersona = \"p\"\n[world]\nparam = 5\nflags = \"fresh\"\n";
+  const std::string step = "[[step]]\ndo = \"open\"\n";
+  CHECK(parse_eval_scenario(world + "meet = true\n" + step, ".").error() == "world.meet: needs world.walk, which it ends");
+  const auto meets = parse_eval_scenario(world + "walk = true\nmeet = true\n" + step, ".");
+  REQUIRE(meets.has_value());
+  CHECK(meets->walk);
+  CHECK(meets->meet);
+}
+
+TEST_CASE("eval: meet stands the Tarnished where the stage stands, so that O219 lets the talk open (C9)") {
+  // A seamster whose stage stands in the grassland, asked at a state that has walked as far as the Hold: without meet
+  // the walk leaves the Tarnished in the last region it reached, and his stage, standing elsewhere, gives no talk.
+  const auto path = kTalk / "boc-test-questions.toml";
+  const auto text = read_file(path.string(), 256 * 1024);
+  REQUIRE(text.has_value());
+  auto scenario = parse_eval_scenario(*text, path.parent_path());
+  REQUIRE(scenario.has_value());
+  REQUIRE(scenario->walk);
+  REQUIRE(scenario->meet);
+  auto met = run_eval(*scenario, EvalLlm::Mock);
+  REQUIRE(met.has_value());
+  CHECK(met->failed.empty());
+  CHECK(met->turns.size() == 6);
+  scenario->meet = false;
+  auto away = run_eval(*scenario, EvalLlm::Mock);
+  REQUIRE(away.has_value());
+  CHECK(std::any_of(away->failed.begin(), away->failed.end(),
+                    [](const std::string& f) { return f.find("state is closed, expected open") != std::string::npos; }));
+  CHECK(away->turns.size() < 6);
 }
 
 TEST_CASE("eval: the pilot at two states, his prompt grounded by each; a wrong state fails by index, never by text") {

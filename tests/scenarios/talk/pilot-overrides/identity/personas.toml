@@ -2,7 +2,9 @@
 # whole. It binds the pilot to an invented character of the fake game, NpcParam row 81200, and keeps the test persona at
 # its row 81100, test_only. The pilot's flag block agrees with this folder's test catalogue (flags/catalog.toml). Every
 # number here is invented; the shipped index keeps the pilot's research leads (NPC §2.1). The shipped personas that
-# are still unbound drafts are listed as shipped, with no row, so that their knowledge files load in the test world.
+# are still unbound drafts are listed too, so that their knowledge files load in the test world, each bound to an
+# invented row (81400 to 81440) for O208's probes (tests/o208/) and C9's test questions (tests/c9/), in the eval's realm
+# alone: the shipped index keeps them unbound.
 schema = 1
 
 [[persona]]
@@ -15,47 +17,54 @@ npc_params = [ { param = 81200, form = "default", expect_name_id = 0, verified =
 id = "boc"
 file = "personas/boc.toml"
 flag_block = { alias = "boc", base = 991000, verified = true }
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81405, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "alexander"
 file = "personas/alexander.toml"
 flag_block = { alias = "alexander", base = 991100, verified = true }
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81406, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "blaidd"
 file = "personas/blaidd.toml"
 flag_block = { alias = "blaidd", base = 991200, verified = true }
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81407, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "patches"
 file = "personas/patches.toml"
 flag_block = { alias = "patches", base = 991300, verified = true }
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81408, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "varre"
 file = "personas/varre.toml"
 flag_block = { alias = "varre", base = 991400, verified = true }
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81409, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "yura"
 file = "personas/yura.toml"
-npc_params = []                           # an unbound draft (S14.1.c's eighth batch gives him a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81410, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "shabriri"
 file = "personas/shabriri.toml"
-npc_params = []                           # an unbound draft (S14.1.c's tenth batch gives him a file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81411, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
@@ -68,103 +77,127 @@ enabled = true
 [[persona]]
 id = "gostoc"
 file = "personas/gostoc.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81412, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "rogier"
 file = "personas/rogier.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81413, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "nepheli_loux"
 file = "personas/nepheli_loux.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81414, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "kenneth_haight"
 file = "personas/kenneth_haight.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81415, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "bernahl"
 file = "personas/bernahl.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81416, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "irina"
 file = "personas/irina.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81417, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "edgar"
 file = "personas/edgar.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81418, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "melina"
 file = "personas/melina.toml"
-npc_params = []                           # an unbound draft (S14.1.c's ninth batch gives her a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81419, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "ranni"
 file = "personas/ranni.toml"
-npc_params = []                           # an unbound draft (S14.1.c's ninth batch gives her a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81420, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "d"
 file = "personas/d.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81421, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "sellen"
 file = "personas/sellen.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81422, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "fia"
 file = "personas/fia.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81423, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "hewg"
 file = "personas/hewg.toml"
-npc_params = []                           # an unbound draft (S14.1.c's seventh batch gives him a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81424, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "hyetta"
 file = "personas/hyetta.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.c's third batch gives her a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81429, form = "default", expect_name_id = 0, verified = true } ]
+enabled = true
+
+[[persona]]
+id = "miriel"
+file = "personas/miriel.toml"
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81428, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "thops"
 file = "personas/thops.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.c's fourth batch gives him a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81427, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "rya"
 file = "personas/rya.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.c's fifth batch gives her a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81430, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "diallos"
 file = "personas/diallos.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.c's fifth batch gives him a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81434, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
@@ -177,31 +210,36 @@ enabled = true
 [[persona]]
 id = "gowry"
 file = "personas/gowry.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.c's sixth batch gives him a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81431, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "millicent"
 file = "personas/millicent.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.c's sixth batch gives her a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81432, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "jar_bairn"
 file = "personas/jar_bairn.toml"
-npc_params = []                           # an unbound draft (S14.1.c's seventh batch gives them a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81433, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "iji"
 file = "personas/iji.toml"
-npc_params = []                           # an unbound draft (S14.1.c's eighth batch gives him a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81426, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "enia"
 file = "personas/enia.toml"
-npc_params = []                           # an unbound draft (S14.1.c's seventh batch gives her a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81425, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
@@ -221,37 +259,43 @@ enabled = true
 [[persona]]
 id = "latenna"
 file = "personas/latenna.toml"
-npc_params = []                           # an unbound draft (sheet P27 gives her a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81436, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "albus"
 file = "personas/albus.toml"
-npc_params = []                           # an unbound draft (sheet P27 gives him a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81437, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "jerren"
 file = "personas/jerren.toml"
-npc_params = []                           # an unbound draft (sheet P27 gives him a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81438, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "seluvis"
 file = "personas/seluvis.toml"
-npc_params = []                           # an unbound draft (the six's tracks, tracks.md §29, give him a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81435, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "gurranq"
 file = "personas/gurranq.toml"
-npc_params = []                           # an unbound draft (the six's tracks, tracks.md §29, give him a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81439, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "tanith"
 file = "personas/tanith.toml"
-npc_params = []                           # an unbound draft (the six's tracks, tracks.md §29, give her a knowledge file)
+# Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81440, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]

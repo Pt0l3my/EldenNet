@@ -79,6 +79,8 @@ spoiler = 2
 [[stages]]
 id = "in_the_shack"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
+forbid = ["where her errand leads, and what she carries", "whose man came for the token, and why"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You sit before a shack by the lake, reached only through a cave, beside the body of your wolf. You want no company."

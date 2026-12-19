@@ -72,6 +72,8 @@ inside = true                           # only an involvement from inside holds 
 [[stages]]
 id = "in_the_hold"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
+forbid = ["what he did, and to whom", "how his curse passes, and whom it reaches"]
 at = "roundtable"
 state = "awake"
 road = "A red shade in a room of the Roundtable Hold, you have had no rest for a long while and want your quiet kept. The Hold's truce binds you too."

@@ -72,6 +72,8 @@ kinds = ["faithful", "learned", "teacher", "sorcery", "settled"]
 [[stages]]
 id = "at_the_church"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q4), never rendered
+forbid = ["what the champion wed in his church truly was"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep the Church of Vows on the heights above the lake, its pastor: you teach, give absolution, and gladly tell visitors of the wedding held there."

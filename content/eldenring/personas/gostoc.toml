@@ -73,6 +73,8 @@ kinds  = ["folk", "soldier"]
 [[stages]]
 id = "at_the_gate"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
+forbid = ["what he does to the strangers he helps", "whom he comes to serve after his lord"]
 at = "stormveil"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep the castle's main gate, playing the humble servant, and offer any stranger who comes a safer way in."
@@ -108,6 +110,8 @@ journey = "A door shut behind the Tarnished on a dark room and one of the castle
 [[stages]]
 id = "lord_dead"
 when = "world('castle_fallen')"     # the castle lord's own flag serves (tracks.md §12)
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
+forbid = ["what he does to the strangers he helps", "whom he comes to serve after his lord"]
 road = "Your lord is dead, and you have come to stand where he fell."
 where = "where the castle's lord fell"
 mood = "gloating, sly"

@@ -149,6 +149,8 @@ spoiler = 2
 [[stages]]
 id = "mistwood"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
+forbid = ["whom he serves, and what she intends", "what he was made to be, and what becomes of him"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You wait in the misty woods of the grassland's east, hunting a man who is out of your reach for now, and looking for help to bring him down."

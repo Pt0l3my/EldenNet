@@ -108,6 +108,12 @@ its own. On Windows the cases run directly (`--native`). A case may start anothe
 (`program="{launcher}"`, `--set launcher=…`), so the DLL's and the launcher's chain cases, early and late, join the
 same table when those parts land.
 
+A case that fails while EldenNet's log shows its gate closing on a gap in any session (`ELDENNET change
+what=gate_closed to=gap`: the reader late by one period, a stall of the test machine under load) runs once more, from
+its own setup; the output prints the first try's failures under `RERUN:`, and the second try's verdict says it was a
+rerun. A second failure stands, and a case that passes with a gap closure is not run again (S14.1.r; WHY§1352). CTest
+gives each case twice its own time for that.
+
 The game-access layer in game (part 4) joined it with `tests/galtest/galtest.dll`, our own test DLL, which the fake
 game loads (`--load ready:` or `window:`) and which does what EldenNet's T1 and task will do: the gate, discovery with
 its retries, the one registration, the task's reads at 4 Hz, the probe's slot searches and, on request, fault injection

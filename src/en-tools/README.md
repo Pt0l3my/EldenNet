@@ -469,8 +469,11 @@ verifies in the eval's realm alone, the core sends its watch list, and the runne
 FlagFrame of the state's aliases, as the game task would (S11.3.c). The snapshots carry no place unless the scenario
 sets `[world] walk = true`: then they stand in each region the state has reached, one a snapshot in regions.toml's
 order once the core is in the world, and end in the state's own region if it names one, all before the first step
-(and again after a `flags` step), so that O207's latch notes them as the game's place group would. A failed
-`prompt_has` names its line and index.
+(and again after a `flags` step), so that O207's latch notes them as the game's place group would. With
+`[world] meet = true` as well, the walk then ends where the persona's active stage stands (its `at`, unless empty or
+`here`), as the game would have the Tarnished when they meet: O219's guard reads the region stood in, and a walk that
+ended elsewhere would leave a character of another region with no talk. That region is noted as reached as any other
+stood in. A failed `prompt_has` names its line and index.
 `tests/scenarios/talk/` holds five: `pilot-two-states` (the pilot asked for news on a fresh journey and again after the
 general's fall and the star: his prompt holds his road alone, then the star as known and the two falls as heard),
 `lantern-first-words` (the test persona's first words, a cut-off, Esc),
@@ -607,6 +610,17 @@ conversations of four at `key_given` and ten at `asks_curses` (Lore's topics), e
 and turn, so the three runs have codes of their own (`probe`, `key`, `curses`), and the first meeting's keep
 `o208.toml`'s ids and prompts. 120 items in the jobpack `o208-stages`. A scripted reply never repeats a deflection
 line of the persona word for word, as the eval counts that as the engine's fallback.
+
+**C9's test questions** (`tests/c9/c9.toml`; NPC §12.1, DESIGN §10.4, O86) run on the same machinery: Lore's sheets Q1
+to Q5 (2026-12-19), six questions for each of the 40 shipped characters after the pilot and the Lantern-Keeper (whose
+twelve are in X1's set), two at each of three fixture states, each at a first meeting and where the prompt does not
+hold the answer. Each character has a scenario of its own, `tests/scenarios/talk/<persona>-test-questions.toml`, with
+`walk` and `meet` set, and its topics stand in its stages' `forbid` (eval-only, never rendered), so that each item of
+the questions file carries them for the scoring. The beast of the sanctum, whose first stage refuses talk, is asked at
+C9's own states (`c9_fed_fresh`, `c9_fed_after_godrick`, `c9_fed_capital_reached`): the fixture states with his `fed`
+set. The prisoner's six stand as a record, as his O208 set asks the same and counts for C9. 240 items in five jobpacks,
+one a sheet (`c9-q1` to `c9-q5`, 48 items and 144 runs each), three runs of each on every server; the pilot's index
+binds every character to an invented row (81400 to 81440) in the eval's realm alone.
 
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 

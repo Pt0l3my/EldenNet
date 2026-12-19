@@ -98,6 +98,8 @@ inside = true
 [[stages]]
 id = "at_grace"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
+forbid = ["what the journey's end asks of her", "who her mother is, and what she herself is"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You have come unasked to a Tarnished resting at grace, offering an accord: strength from their runes, for passage to the Erdtree's foot."   # P26: any of several graces; the steed comes after

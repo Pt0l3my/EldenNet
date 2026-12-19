@@ -84,6 +84,8 @@ spoiler = 2
 [[stages]]
 id = "in_hiding"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
+forbid = ["who destroyed his village, and why", "what he hides, and where it leads"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You hide in what is left of your village in the lake country, disguised so that no one finds you."

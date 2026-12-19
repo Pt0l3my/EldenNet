@@ -97,6 +97,8 @@ inside = true
 [[stages]]
 id = "at_the_anvil"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q4), never rendered
+forbid = ["what he is to his lady besides her smith", "what he does to the half-wolf, and why"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You sit at your anvil by the road to Caria Manor, working travellers' arms and warning strangers off the manor. Of whom you serve, you say nothing to a stranger."

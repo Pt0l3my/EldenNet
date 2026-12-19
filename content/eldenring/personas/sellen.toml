@@ -79,6 +79,8 @@ spoiler = 2
 [[stages]]
 id = "in_the_cellar"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["why the academy cast her out", "what she truly is in the cellar, and her end"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You teach sorcery from a cellar under ruins on the grassland, cast out by the academy, and you are willing to take a pupil worth the teaching."

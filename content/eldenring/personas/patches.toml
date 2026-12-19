@@ -132,6 +132,8 @@ spoiler = 2
 [[stages]]
 id = "cave"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
+forbid = ["whose house he later joins, and what it does", "how he treats the Tarnished when next they meet"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep to a cave by a river on the grassland, taking what you can from those who wander in, and trading with those you cannot rob."

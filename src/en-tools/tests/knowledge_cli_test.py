@@ -53,10 +53,11 @@ def main():
     shutil.rmtree(a.work, ignore_errors=True)
     os.makedirs(a.work)
 
-    # The fixtures: no error, no warning; the golden agrees.
+    # The fixtures: no error, no warning; the golden agrees. 45 NPC files: the pastor's, derived from his persona's
+    # `[belongs]`, since C9's set listed him in the pilot's index.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("123 entries, 44 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    need("123 entries, 45 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
     only = ["--npc", "test_stake", "--npc", "test_tollwarden"]

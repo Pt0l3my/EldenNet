@@ -112,6 +112,8 @@ spoiler = 2
 [[stages]]
 id = "first_step"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
+forbid = ["whom he truly serves", "what he means to make of the Tarnished"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You wait where the Tarnished first come into the land, taking the measure of each newcomer and offering counsel as you see fit."

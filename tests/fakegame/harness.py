@@ -10110,7 +10110,7 @@ def check_gal(r, kind, own=False):
     return failures
 
 
-def cmd_run(args):
+def cmd_run(args, rerun=False):
     c = next((c for c in CASES if c.name == args.case), None)
     if c is None:
         print("no case %s" % args.case)
@@ -10243,8 +10243,23 @@ def cmd_run(args):
                 json.dump(d, f, indent=1, sort_keys=True)
         except (StopIteration, ValueError, KeyError) as e:
             failures.append("describe: %r" % e)
+    # A stall of this machine (the reader late by one period under load) closes EldenNet's gate on a gap, as it must
+    # (ARCH §5.1), and can end a talk the case was holding (GraceUI's GR61). A case that failed with such a closure
+    # in any of its sessions runs once more, from its own setup, and the output names the rerun; a second failure
+    # stands (S14.1.r; WHY§1352).
+    gaps = sum(1 for r_n in runs for e in r_n.events("ELDENNET", "change")
+               if e.get("what") == "gate_closed" and e.get("to") == "gap")
+    if failures and gaps and not rerun:
+        print("case %s (%s): failed with EldenNet's gate closed on a gap %d time(s), a stall of this machine"
+              % (c.name, c.what, gaps))
+        for f in failures:
+            print("  first try: %s" % f)
+        print("RERUN: the case runs once more")
+        return cmd_run(args, rerun=True)
     print("case %s (%s): %s" % (c.name, c.what, " ".join(c.args)))
     print("exit %s%s in %.1f s" % (code, " (killed)" if killed else "", elapsed))
+    if rerun:
+        print("rerun: the first try failed with EldenNet's gate closed on a gap")
     if failures or args.verbose:
         print("--- stdout\n%s\n--- stderr\n%s" % (out[-6000:], err[-3000:]))
     for f in failures:

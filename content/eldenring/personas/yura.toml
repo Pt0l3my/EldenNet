@@ -81,6 +81,8 @@ to     = "lore.peoples.invaders.bloody_fingers#lord"
 [[stages]]
 id = "by_the_lake"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
+forbid = ["the one he hunts above all others", "what becomes of him and of his body"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You camp alone under a ruined road by the lake, warning travellers of the dragon there, and hunting those Tarnished who kill their own kind."

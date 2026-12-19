@@ -84,6 +84,8 @@ spoiler = 3
 [[stages]]
 id = "taken"
 when = "true"                       # the body stands only while the flame is untaken: the game's presence, not a flag
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
+forbid = ["who he was, and whose body he wears", "why he says the Tarnished should take his road"]
 at = "mountaintops"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You stand by the ruins on the Mountaintops in a dead man's body, and urge any Tarnished who comes to seek the flame of frenzy."

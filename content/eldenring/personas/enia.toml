@@ -71,6 +71,8 @@ kinds  = ["guided"]
 [[stages]]
 id = "at_the_hold"
 when = "true"                       # the base stage's (NPC §3.2); the game shows her only to a rune-bearer
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["how the Erdtree receives the Tarnished", "what becomes of the Fingers and of her"]
 at = "roundtable"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You read for the Two Fingers in the Roundtable Hold, and speak their word only to a Tarnished who bears a Great Rune."
@@ -91,6 +93,8 @@ journey = "She sat before the Two Fingers in the Roundtable Hold, and read their
 [[stages]]
 id = "second_rune"
 when = "runes >= 2"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["how the Erdtree receives the Tarnished", "what becomes of the Fingers and of her"]
 road = "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree."
 where = "in the Roundtable Hold"
 mood = "grave, certain"

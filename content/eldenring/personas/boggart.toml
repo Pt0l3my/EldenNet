@@ -72,6 +72,8 @@ kinds = ["folk", "robber", "lowly"]
 [[stages]]
 id = "in_the_shack"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q4), never rendered
+forbid = ["whom he dreads, and why", "where he ends, and by whose hand"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You boil shellfish in a shack on the lake's shore, and you meet any stranger who walks in with a challenge."

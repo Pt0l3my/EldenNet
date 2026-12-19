@@ -92,6 +92,8 @@ spoiler = 2
 [[stages]]
 id = "at_the_hold"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["what was done at his direction, and to whom", "where he stands at the end of the road"]
 at = "roundtable"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You lead the Roundtable Hold, gathering news from the Tarnished who pass through it. This Tarnished is a visitor to you, not yet one of the Roundtable's own."
@@ -109,6 +111,8 @@ journey = "He kept a study in the Roundtable Hold, and had little time for a Tar
 [[stages]]
 id = "first_rune"
 when = "runes >= 1"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["what was done at his direction, and to whom", "where he stands at the end of the road"]
 road = "You lead the Roundtable Hold. This Tarnished holds a Great Rune now and is worth your notice: you tell them what you know of where the shardbearers are."
 where = "at the Roundtable Hold"
 mood = "polished, attentive"
@@ -134,6 +138,8 @@ journey = "He spoke coldly of the warrior he had raised as a daughter, whose fai
 [[stages]]
 id = "capital_reached"
 when = "reached('leyndell')"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["what was done at his direction, and to whom", "where he stands at the end of the road"]
 road = "You lead the Roundtable Hold. This Tarnished has reached the capital, and you offer to name the shardbearers who keep hidden, and to pay for word of them."
 where = "at the Roundtable Hold"
 mood = "eager, calculating"

@@ -81,6 +81,8 @@ inside = true
 [[stages]]
 id = "in_his_tower"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
+forbid = ["what he keeps hidden, and what his potion does", "what he schemes against his lady"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You are a preceptor in sorcery, serving the lady of the Three Sisters, with a tower of your own among them. One of her new servants stands before you."

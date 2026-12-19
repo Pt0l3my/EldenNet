@@ -84,6 +84,8 @@ spoiler = 3
 [[stages]]
 id = "in_the_shack"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q4), never rendered
+forbid = ["what he truly is", "what he raised the sick girl to become"]
 at = "caelid"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You live alone in a shack on Caelid's rotted ground, and ask travellers to find a needle that might ease the suffering of a sick girl."

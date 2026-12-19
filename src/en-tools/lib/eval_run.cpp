@@ -83,8 +83,8 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     }
   }
   if (const toml::table* w = root["world"].as_table()) {
-    constexpr std::array<std::string_view, 8> kWorld = {"param", "distance_m", "bearing_deg", "clock",
-                                                        "subtitles", "flags", "walk", "extra"};
+    constexpr std::array<std::string_view, 9> kWorld = {"param", "distance_m", "bearing_deg", "clock", "subtitles",
+                                                        "flags",  "walk",       "meet",        "extra"};
     for (auto&& [k, v] : *w) {
       if (std::find(kWorld.begin(), kWorld.end(), k.str()) == kWorld.end()) return proto::Unexpected{at(v, "world: an unknown key")};
     }
@@ -95,6 +95,8 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     if (const auto f = (*w)["flags"].value<std::string>()) s.flags = *f;
     s.walk = (*w)["walk"].value_or(false);
     if (s.walk && !s.flags) return proto::Unexpected{std::string("world.walk: needs world.flags, the state it walks")};
+    s.meet = (*w)["meet"].value_or(false);
+    if (s.meet && !s.walk) return proto::Unexpected{std::string("world.meet: needs world.walk, which it ends")};
     if (const toml::array* ex = (*w)["extra"].as_array()) {
       if (!ex->is_array_of_tables() || ex->size() > 8) {
         return proto::Unexpected{std::string("world.extra: at most 8 tables")};
@@ -430,6 +432,23 @@ class Runner {
   // Snapshots until every region of the walk has been stood in, so that the first turn's prompt already holds what
   // the regions reached open; at most one snapshot a region and one more.
   void finish_walk() {
+    walk_on();
+    // `meet` (C9): then where the persona's active stage stands, once the walk's flag frames have set that stage, as the
+    // game would have the Tarnished when they meet: O219's guard reads the region stood in. Empty or `here` stands
+    // anywhere; a stage that standing there moves is not followed again.
+    if (!s_.meet || core_->state().phase != core::Phase::InWorld) return;
+    const auto who = core_->directory().find(s_.persona);
+    if (!who) return;
+    const core::Persona& p = core_->directory().persona(*who);
+    if (p.stages.empty()) return;
+    const core::KnowledgeView& view = core_->known_view();
+    if (*who >= view.personas.size()) return;  // no flag frame read yet: no stage to stand at
+    const std::string& at = p.stages[std::min(view.personas[*who].stage, p.stages.size() - 1)].at;
+    if (at.empty() || at == "here" || (!walk_.empty() && walk_.back() == at)) return;
+    walk_.push_back(at);
+    walk_on();
+  }
+  void walk_on() {
     for (std::size_t n = 0; walk_at_ < walk_.size() && n <= walk_.size(); ++n) {
       if (core_->state().phase != core::Phase::InWorld) return;
       advance(250);

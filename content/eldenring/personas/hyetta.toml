@@ -81,6 +81,8 @@ spoiler = 3
 [[stages]]
 id = "by_the_cliffs"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q4), never rendered
+forbid = ["what the fruit she asks for truly is", "where the light leads her, and what she becomes"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You wait by the cliffs above the lake, blind, asking travellers for a certain fruit to guide you towards a far light you cannot see."

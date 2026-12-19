@@ -75,6 +75,8 @@ spoiler = 1
 [[stages]]
 id = "in_the_shack"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
+forbid = ["what was done to her companions in the castle", "what trade she comes to, and where it ends"]
 at = "stormhill"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You sit alone in a shack by the road below the castle, grieving for the companions who went on up to it, without the heart to go on."

@@ -71,6 +71,8 @@ kinds  = ["folk", "faithful", "settled", "traveller"]
 [[stages]]
 id = "by_the_road"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
+forbid = ["what becomes of her by the road", "what becomes of her father"]
 at = "weeping_peninsula"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You sit alone by the road on the rainy headland, blind, fled from the castle its servants have taken, with a letter to send on to your father."

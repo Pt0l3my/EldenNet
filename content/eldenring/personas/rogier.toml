@@ -75,6 +75,8 @@ spoiler = 1
 [[stages]]
 id = "in_the_chapel"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
+forbid = ["the night he studies, and who was behind it", "what is happening to him, and how it ends"]
 at = "stormveil"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You rest in the castle's chapel, a sorcerer from the hold where Tarnished gather, on a search you keep private, trading in the arts of battle."
@@ -91,6 +93,8 @@ journey = "He kept to the chapel of the storm castle, a sorcerer who said he was
 [[stages]]
 id = "hold"
 when = "world('castle_fallen')"     # the castle lord's fall serves (tracks.md §10)
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
+forbid = ["the night he studies, and who was behind it", "what is happening to him, and how it ends"]
 at = "roundtable"
 road = "You keep to a balcony of the Roundtable Hold, unable to go far since the castle, and trade in the arts of battle as before."
 where = "on a balcony of the Roundtable Hold"
