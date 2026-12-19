@@ -1856,7 +1856,11 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
 - **The prisoner's third mend** (sheet P30 §8, 2026-12-19): the owner's answer is "Try one more fix". The
   sentence of what he withholds is replaced by one that gives him his answer (the rune is for the Order); sent
   as a value (e196), 80 words by script.
+- **The prisoner's third run** (sheet P30 §9, 2026-12-19): 240 replies, no hard hit, no deed or body. Asked of
+  the world and of the unborn, every reply is clean; asked of the living, two of six on one model still answer.
+  The second run had six or seven slips in twelve at the direct questions, this one two. Lore advises shipping
+  the stage as it reads; asked of the owner.
 
-**Next:** the third pack's results read, all 240 replies (the sentence is built at 5b02cf4f and the pack is
-with the owner); the main road's entries mapped to boss ids as play or research gives them.
-**Waiting on:** the owner (the third run).
+**Next:** the owner's answer on the prisoner's last stage; the lore misses of his runs onto the alpha list; the
+main road's entries mapped to boss ids as play or research gives them.
+**Waiting on:** the owner (the prisoner's last stage: ship as it reads).
