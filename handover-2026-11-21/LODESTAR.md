@@ -140,13 +140,28 @@ branch does not have the line until whoever keeps it takes it.
    and by the tape in one run: the fade is a one-second count-down after a talk's end; the offer's kind, its
    shown number and the character at hand change together and name the right NPC; the speaker's speech part
    names the main player for the talk's length. Proposed to Engine: six fields confirmed, and the order of a
-   talk's end and its last line's end in one step to settle. The upload is kept until Engine has the review,
-   then deleted (O111). The owner's answers (2026-12-19): no stutter; each NPC's own menu opened after its lines
+   talk's end and its last line's end in one step to settle. The upload was deleted on 2026-12-19, once Engine
+   had the review (O111); notes of places and timing alone are kept, outside every checkout. The owner's answers (2026-12-19): no stutter; each NPC's own menu opened after its lines
    and was closed. The menus' number has no bit for an NPC's menu (I had read its silence as "no list"); the
    tape has candidates for it between the record's rest and the offer's return (flags in the menus' object, a
    number in the HUD's object), leads for a later round. Augur's talk end comes when the lines end, before
-   that menu; the offer's return is when the player is free. **Next**: Engine's ruling and the
-   next round's question.
+   that menu; the offer's return is when the player is free.
+
+   **Engine's K211 (2026-12-19), and what landed for it** (`feat/lodestar` a5cd60ce; the record's "Six fields
+   confirmed, the catalogue's eighteenth and nineteenth Items, and the order within one step"). The six fields
+   are confirmed. `speech_a` and `speech_b` are optional Items of the catalogue (nineteen Items), and the
+   snapshot's `ui` carries the offer as three optional values, filled by the backend from the two Items alone;
+   Engine builds the commit that reads them. A step's events go closes innermost first, opens outermost first:
+   the probe's one rule for a line became two, either side of the talk rules' priority. The offer is now read in
+   every plan wherever the table places its statics (told to Engine, in the record, and to the owner in round
+   35's README). Engine keeps "free again at the offer's return" as its own item. **Next: round 35** (plan 18,
+   package 45), K211's fourth point: the game's menus by family (an NPC's own menu, a page of it, a shop, the
+   main menu, the map), each held ten seconds between two marks and read by two readers: the reader, through
+   fifteen lead rows of the layout that the thirty-fourth round's tape suggested (in the menus' object, in three
+   objects behind its words, and one number of the HUD's object in a class of its own, `hud_leads`), and the
+   tape, which reads those objects at every look. The round also tells the talk's second end itself, as a row
+   of its own (`talk_free`) at the offer's return, beside Augur's end at the record's rest. Engine reads its
+   README before the owner gets the package. Keyboard and mouse only.
 
    **The thirty-fourth round, built and with the owner** (2026-12-19; package 0.1.0-lodestar.44, built at
    engine d6fa97d9, head 8ddeefde; plan 17 "the talk as events" by `read.cmd`; report schema 35; the record's
