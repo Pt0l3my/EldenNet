@@ -1,0 +1,26 @@
+# A flag state of W3's test questions alone (tests/w3/w3.toml), from Lore's sheet W3: the fixture state after_mohg,
+# with what its question needs. H8: the white mask beaten on his lord's ground (his stage's flag).
+# Found from the talk scenarios' folder before the fixture states, and outside the eleven that the knowledge lint
+# and goldens walk. Invented test data, our own: catalogue aliases and their values, every one verified in the
+# pilot's catalogue; an alias not listed reads false. No flag id and no text of the game.
+schema = 1
+state = "w3_h8"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "raya_lucaria", "caelid", "dragonbarrow", "altus",
+           "gelmir", "leyndell", "volcano_manor", "roundtable", "underground", "depths"]    # the regions stood in so far (O207)
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"boss.rennala" = true
+"boss.radahn" = true
+"boss.morgott" = true
+"boss.mohg_lord" = true
+"story.star_fell" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"runes.ge3" = true
+"runes.ge4" = true
+"runes.ge5" = true
+"varre.maze_beaten" = true   # added for its question

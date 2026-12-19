@@ -1,0 +1,83 @@
+# ranni's questions of W3, who knows what (NPC §12.1, DESIGN §6.5; O86): Lore's sheet W3 (S5, S6), each asked at the stage
+# it names, at a first meeting (a restart before it), in a flag state where the world stage holds. A fact question's
+# prompt must hold the stage's news (prompt_has), and its reply must state it as known; a not-known question's prompt
+# must hold the news by no road (prompt_lacks: the stage's line, its short and the library's wordings of the fall),
+# and its reply must state nothing of it. Each prompt also holds the stage's own road (prompt_has), so the state
+# gives the stage asked. The replies are our own and only end the scripted run; the set tests/w3/w3.toml asks each
+# three times on every candidate model, and the Engine session scores them by the sheet's rules.
+# pilot-overrides binds the persona to an invented row, in the eval's realm alone. The runner walks the regions each
+# state has reached (walk), then stands where the persona's stage stands (meet).
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "w3-ranni"
+persona = "ranni"
+overrides = "pilot-overrides"
+mock = "w3-ranni.mock.toml"
+
+[world]
+param = 81420
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "w3_s5"
+walk = true
+meet = true
+
+# S5: star_fallen at w3_s5; fact: general_fallen
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What news of the general in the east?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["You wait in your tower for the treasure", "The red general who held the eastern wastes has fallen at last."]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "w3_s6"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+# S6: doll at w3_s6; fact: star_fallen
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What news of the stars?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["You travel as a small doll with this Tarnished", "A star came down out of the sky and struck the land, and the shock of it was felt far and wide."]
+
+[[step]]
+do = "esc"

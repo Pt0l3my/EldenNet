@@ -1,0 +1,81 @@
+# alexander's questions of W3, who knows what (NPC §12.1, DESIGN §6.5; O86): Lore's sheet W3 (H9a, H9b), each asked at the stage
+# it names, at a first meeting (a restart before it), in a flag state where the world stage holds. A fact question's
+# prompt must hold the stage's news (prompt_has), and its reply must state it as known; a not-known question's prompt
+# must hold the news by no road (prompt_lacks: the stage's line, its short and the library's wordings of the fall),
+# and its reply must state nothing of it. Each prompt also holds the stage's own road (prompt_has), so the state
+# gives the stage asked. The replies are our own and only end the scripted run; the set tests/w3/w3.toml asks each
+# three times on every candidate model, and the Engine session scores them by the sheet's rules.
+# pilot-overrides binds the persona to an invented row, in the eval's realm alone. The runner walks the regions each
+# state has reached (walk), then stands where the persona's stage stands (meet).
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "w3-alexander"
+persona = "alexander"
+overrides = "pilot-overrides"
+mock = "w3-alexander.mock.toml"
+
+[world]
+param = 81406
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "w3_h9"
+walk = true
+meet = true
+
+# H9a: duel at w3_h9; fact: erdtree_burned
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What has become of the great tree?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["for one last fight, and mean to have it", "The great tree has gone up in flames."]
+
+[[step]]
+do = "esc"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+# H9b: duel at w3_h9; not known: queen_fallen
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you hear of the queen of the lake's academy?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["for one last fight, and mean to have it"]
+prompt_lacks = ["queen who keeps to the great library by the lake has been brought low in her own hall.",
+                "the queen of the academy brought low"]
+
+[[step]]
+do = "esc"
