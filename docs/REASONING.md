@@ -1409,6 +1409,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1384 | 2026-12-19 | Bark pools part (a): one line checker for seeds and generated lines, the batch's eleven steps, the job's prompt | DECIDED | `#barks` `#pools` `#lint` `#prompts` |
 | 1385 | 2026-12-19 | Closing the gate ends the waiting requests in no fixed order: the worker may see the closed client first | FACT | `#llm` `#tests` `#gate` |
 | 1386 | 2026-12-19 | Bark pools part (b): pools.sqlite on T9 with a breaker of its own, and the core's cache before the seeds | DECIDED | `#barks` `#pools` `#store` |
+| 1387 | 2026-12-19 | Bark pools part (c): the job one key at a time at a calm moment, with the Lore session's sheet G1 in its prompt | DECIDED | `#barks` `#pools` `#llm` |
 
 ## Entries
 
@@ -19771,3 +19772,35 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   toolchains and their units, the Wine heap check, ASan 56 of 56) and the fake game's cases under Wine.
 - Next: part (c), the job and its scheduling, run as the memory job runs; part (d), the page's row and "Prepare lines
   now".
+
+### 1387. Bark pools part (c): the job one key at a time at a calm moment, with the Lore session's sheet G1 in its prompt
+
+`2026-12-19` · DECIDED · `#barks` `#pools` `#llm` · refs: WHY§1386; WHY§1384; NPC§9.5; NPC§7.5; engine 840e5396
+
+- The job lives in the pools path beside the cache, and fills only the keys of variants the store has answered for, so
+  a key's state is known before it is asked. One job is in flight; a retry is the same job. It starts after 60 s of
+  calm: in the world, the AI allowed and not paused, nobody engaged, no boss bars. Unlike the memory job it needs no
+  journey, since the pools are shared by every journey. At most `pools.max_jobs_per_session` jobs (0 is off).
+- Order: a variant's keys in triggers.toml's order. A combat trigger gives `vs:tarnished`, then `vs:other` only where
+  its event can set two NPCs against each other (an engagement, a blow or a kill between them, as serving's own test
+  reads it), so no job is spent on a key serving never asks for. `idle` gives one key, where the Tarnished is now
+  (`{region}:{time}:-`), for a card with ambient lines. A card that may not speak asks for none.
+- A key is wanted with no state, or `pending`, or `failed` once its wait has passed; `ok` keys keep their lines (no
+  refill yet). The core keeps no wall clock, so the store now takes a wait (`retry_after_ms`) and adds its own time,
+  and a query says the store's time, from which the core counts a failed key's wait.
+- A reply is read by `parse_pool_reply` and held to `validate_pool_batch` at the Faithful level; 8 or more good lines
+  go into the file, each with its normalised form, and the variant is read again so serving has them at once. A
+  failure (a provider's error, an unreadable reply, too few good lines) is tried once more 5 s later at a calm step.
+  The retry carries a line in our words on what most refused lines broke; a provider's failure carries none. A second
+  failure marks the key `failed` for an hour, with a word: `timed out`, `refused`, `failed`, `unreadable`, `too few`.
+- A content load, or the pools going off, drops the job; its late reply finds no job and is ignored. The calls have
+  their own ids (from 2^51), routed before the memory job's.
+- Sheet G1 taken whole: NPC 7.5's nouns for a status key and its sentence for a foe dropping dead; "The foe in this
+  fight is the Tarnished..." in every moment with that opponent, and foe_fell as one who fought beside the Tarnished;
+  an answer's moment in words, one phrase per answered trigger, until the answered key's lines can serve; the frame's
+  first-meeting and they-or-them sentences word for word; about half the lines on a given hour or sky. Validation lets
+  a frostbite key's lines say "frost" and "frosty", a special case in code: a status key has no weather bucket.
+- Not yet: no trigger makes status or answer keys, so those prompts are only rendered for review; the Requests page's
+  rows and the page's row of prepared lines are part (d).
+- Checked on 840e5396: the full check (gcc 59 of 59 with en-core's 564 cases and en-store's 80, both Windows
+  toolchains and their units, the Wine heap check with no heap line, ASan 56 of 56) and the fake game's 19 cases.

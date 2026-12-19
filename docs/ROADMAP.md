@@ -3435,6 +3435,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-19, WHY§1386): part (b) built (engine 4b0898d8, 3be84b8d): `pools.sqlite` on T9 with a breaker of
     its own, and the core's cache, read once a session for each card variant seen, serving generated lines before the
     seeds (an idle key falling back over weather and time). Next: the job (c), then the page (d).
+    Later (2026-12-19, WHY§1387): part (c) built (engine 840e5396): the job fills a seen variant's keys one at a time
+    after 60 s of calm, within the session's cap, retries once with a line on what it missed, and waits an hour after a
+    second failure; its prompt takes the Lore session's sheet G1. Next: the page's row and "Prepare lines now" (d).
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
