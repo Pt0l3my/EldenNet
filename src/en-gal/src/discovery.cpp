@@ -77,7 +77,8 @@ namespace {
 constexpr std::array<Item, roles::kItemCount> kAllItems = {
     Item::RegisterTask, Item::ModuleHandle, Item::SaveData, Item::GameState, Item::FieldArea, Item::TaskHub,
     Item::Characters,   Item::Session,      Item::EventFlags, Item::Hud,     Item::Menus,     Item::Loading,
-    Item::WorldClock,   Item::Camera,       Item::ParamStore, Item::Messages,  Item::TalkWorld};
+    Item::WorldClock,   Item::Camera,       Item::ParamStore, Item::Messages,  Item::TalkWorld, Item::SpeechA,
+    Item::SpeechB};
 
 std::optional<Item> item_named(std::string_view label) {
   for (const Item i : kAllItems) {

@@ -594,9 +594,9 @@ status = "lead"
 [class.character_parts.fields]
 vitals = { off = 0x0, ty = "ptr", group = "world", status = "confirmed" }
 motion = { off = 0x68, ty = "ptr", group = "world", status = "confirmed" }
-# A LEAD of rounds 31 and 32 (Lodestar's 172, 173; WHY§1262, WHY§1265): the tenth part, as the tape numbers the
-# parts, which names whom the character speaks to (the class `speech`, below).
-speech = { off = 0x50, ty = "ptr", group = "world" }
+# Of rounds 31 and 32 (Lodestar's 172, 173; WHY§1262, WHY§1265), CONFIRMED by round 34 (Engine's K211): the tenth
+# part, as the tape numbers the parts, which names whom the character speaks to (the class `speech`, below).
+speech = { off = 0x50, ty = "ptr", group = "world", status = "confirmed" }
 
 [class.vitals]
 copy_size = 0x160
@@ -751,8 +751,12 @@ value = { off = 0x30, ty = "u64", group = "flags", status = "confirmed" }
 # WHY§1265, WHY§1266); the labels are Lodestar's, taken in K158. CONFIRMED by round 33 (Lodestar's 182; K192;
 # WHY§1305, WHY§1309) under WHY§614's rule: talk_world.record and talk_record's speaker, last_speaker and line were
 # read by EldenNet's own reader through this file, by the watch and by the tape in one run, in three talks, one
-# without subtitles, and agreed. Their classes stay leads like every other here (WHY§615). fade and the offer's rows
-# below stay leads: no reader of ours has read them through this file yet (round 34).
+# without subtitles, and agreed. Their classes stay leads like every other here (WHY§615).
+# CONFIRMED by round 34 (Lodestar's 187 to 189; Engine's K211) under the same rule: talk_record.fade, the offer's
+# three rows (speech_a.offer_kind and offer_shown, speech_b.at_hand), character_parts.speech and speech.spoken_to
+# were read by EldenNet's own reader through this file and by the tape in one run, in three talks with two
+# characters, and agreed; spoken_to for what the round showed (the main player named through each talk). The
+# classes stay leads. The offer's two statics are the catalogue's items speech_a and speech_b since.
 [class.talk_world]
 copy_size = 0x48
 status = "lead"
@@ -771,27 +775,29 @@ status = "lead"
 speaker = { off = 0x4C0, ty = "handle", far = true, group = "ui", status = "confirmed" }
 last_speaker = { off = 0x4C8, ty = "handle", far = true, group = "ui", status = "confirmed" }
 line = { off = 0x4D0, ty = "u32", far = true, group = "ui", status = "confirmed" }
-fade = { off = 0x4E0, ty = "f32", far = true, group = "ui" }
+fade = { off = 0x4E0, ty = "f32", far = true, group = "ui", status = "confirmed" }
 
-# The offer to talk. offer_kind: LIKELY the kind of act offered (a talk's, and another at a body a quest leaves), all
+# The offer to talk. offer_kind: the kind of act offered (a talk's, and another at a body a quest leaves), all
 # ones when none; offer_shown: one while the offer is on screen, else nothing; at_hand: the character the offer is
-# with, else nothing.
+# with, else nothing. The three change together; from a talk's end the offer is gone until the game lets the player
+# act again (the thirty-fourth round: after the NPC's own menu is closed).
 [class.speech_a]
 copy_size = 0x60
 status = "lead"
 [class.speech_a.fields]
-offer_kind = { off = 0x2C, ty = "u32", group = "ui" }
-offer_shown = { off = 0x5C, ty = "f32", group = "ui" }
+offer_kind = { off = 0x2C, ty = "u32", group = "ui", status = "confirmed" }
+offer_shown = { off = 0x5C, ty = "f32", group = "ui", status = "confirmed" }
 
 [class.speech_b]
 copy_size = 0x150
 status = "lead"
 [class.speech_b.fields]
-at_hand = { off = 0x148, ty = "ptr", group = "ui" }
+at_hand = { off = 0x148, ty = "ptr", group = "ui", status = "confirmed" }
 
-# A character's tenth part (character_parts.speech). spoken_to: the player's handle through a talk, else all ones.
+# A character's tenth part (character_parts.speech). spoken_to: the player's handle through a talk, else all ones
+# (confirmed by round 34 for what it showed: the main player named in every frame read through three talks).
 [class.speech]
 copy_size = 0x30
 status = "lead"
 [class.speech.fields]
-spoken_to = { off = 0x28, ty = "handle", group = "world" }
+spoken_to = { off = 0x28, ty = "handle", group = "world", status = "confirmed" }

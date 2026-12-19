@@ -179,7 +179,7 @@ TEST_CASE("table: with every static in the table and the reader on our own threa
   REQUIRE(d.has_value());
   CHECK(d->ready());
   const DiscoveryReport& r = d->report();
-  CHECK(r.table_items == 16);  // every static and singleton of the catalogue, the talks' static among them
+  CHECK(r.table_items == 18);  // every static and singleton of the catalogue, the talks' and the offer's among them
   CHECK(r.table_refused == 0);
   CHECK(r.pattern_hits == 0);
   CHECK(r.fd4_hits == 0);

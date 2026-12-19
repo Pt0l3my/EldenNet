@@ -31,6 +31,8 @@ constexpr std::array<ItemInfo, kItemCount> kItems = {{
     {"param_store", ItemKind::Singleton, false, 1014},
     {"messages", ItemKind::Singleton, false, 1015},
     {"talk_world", ItemKind::Static, false, 1016},
+    {"speech_a", ItemKind::Static, false, 1020},
+    {"speech_b", ItemKind::Static, false, 1021},
 }};
 
 constexpr std::array<std::string_view, kClsCount> kClasses = {
@@ -168,10 +170,10 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::TalkRecord, "speaker", Kind::Int, kUi, true},
     {Cls::TalkRecord, "last_speaker", Kind::Int, kUi, true},
     {Cls::TalkRecord, "line", Kind::Int, kUi, true},
-    // Leads beside the talk record, read through the layout from the thirty-fourth round so that each can be
-    // confirmed or dropped (Engine's K192): the record's fraction that fades after a talk; the offer to talk (in
-    // the object of the layout's lead item speech_a the kind of act offered and whether the offer is on screen, in
-    // speech_b's the character the offer is with); and a character's part that names whom it speaks to.
+    // Beside the talk record, confirmed by the thirty-fourth round (Engine's K211): the record's fraction that
+    // fades after a talk; the offer to talk (in the object of the item speech_a the kind of act offered and whether
+    // the offer is on screen, in speech_b's the character the offer is with), read where the build's table places
+    // the two statics (Item::SpeechA, Item::SpeechB); and a character's part that names whom it speaks to.
     {Cls::TalkRecord, "fade", Kind::F32, kUi, true},
     {Cls::SpeechA, "offer_kind", Kind::Int, kUi, true},
     {Cls::SpeechA, "offer_shown", Kind::F32, kUi, true},
@@ -260,6 +262,8 @@ std::optional<Cls> class_of(Item item) noexcept {
     case Item::ParamStore: return Cls::ParamStore;
     case Item::Messages: return Cls::Messages;
     case Item::TalkWorld: return Cls::TalkWorld;
+    case Item::SpeechA: return Cls::SpeechA;
+    case Item::SpeechB: return Cls::SpeechB;
   }
   return std::nullopt;
 }

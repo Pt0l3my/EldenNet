@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <cmath>
+#include <limits>
 #include <memory>
 
 #include "rig_gal.hpp"
@@ -1219,7 +1220,8 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
 }
 
 TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom a character speaks to) are read "
-          "through the layout, the offer only where the caller gives its statics") {
+          "through the layout, the offer only where the build places its two statics, and the snapshot carries "
+          "the offer") {
   FakeWorld w;
   w.world();
   std::string layout = w.layout;
@@ -1252,6 +1254,11 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   options.frame = FrameProvider::OwnThread;
   options.partial = true;
   options.static_slots.emplace_back("talk_world", static_cast<std::uint32_t>(w.at("st_talk_world") - w.base));
+  // The offer's two statics are items of the catalogue with no pattern: a build's table places them, or, as here,
+  // a slot each.
+  DiscoveryOptions unplaced = options;
+  options.static_slots.emplace_back("speech_a", static_cast<std::uint32_t>(w.at("st_speech_a") - w.base));
+  options.static_slots.emplace_back("speech_b", static_cast<std::uint32_t>(w.at("st_speech_b") - w.base));
   const auto d = discover(*w.sys, *gated, w.patterns, layout, options);
   if (!d.has_value()) {
     for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
@@ -1270,14 +1277,19 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   w.mem.put<std::uint64_t>(record + 0x4C0, speaker);
   w.mem.put<std::uint32_t>(record + 0x4D0, 7001);
   w.mem.put<float>(record + 0x4E0, 1.0f);
+  // (Every character's parts block is as long as the layout now says, the player's too: the snapshot copies each.)
   std::array<std::uint64_t, 2> speech{};
-  for (std::size_t i = 0; i < 2; ++i) {
-    const std::uint64_t old_parts = w.mem.get<std::uint64_t>(w.npcs[i] + 0x30), parts = w.mem.alloc(0x40);
+  std::vector<std::uint64_t> everyone = w.npcs;
+  everyone.push_back(w.player);
+  for (std::size_t i = 0; i < everyone.size(); ++i) {
+    const std::uint64_t old_parts = w.mem.get<std::uint64_t>(everyone[i] + 0x30), parts = w.mem.alloc(0x40);
     for (std::uint64_t at = 0; at < 0x28; at += 8) w.mem.put<std::uint64_t>(parts + at, w.mem.get<std::uint64_t>(old_parts + at));
-    speech[i] = w.mem.alloc(0x40);
-    w.mem.put<std::uint64_t>(speech[i] + 0x28, ~0ull);
-    w.mem.put<std::uint64_t>(parts + 0x28, speech[i]);
-    w.mem.put<std::uint64_t>(w.npcs[i] + 0x30, parts);
+    if (i < speech.size()) {
+      speech[i] = w.mem.alloc(0x40);
+      w.mem.put<std::uint64_t>(speech[i] + 0x28, ~0ull);
+      w.mem.put<std::uint64_t>(parts + 0x28, speech[i]);
+    }
+    w.mem.put<std::uint64_t>(everyone[i] + 0x30, parts);
   }
   w.mem.put<std::uint64_t>(speech[0] + 0x28, w.player_handle);
   // The fade in every call; whom the speaker speaks to only in a call that copies the near characters.
@@ -1286,7 +1298,11 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   REQUIRE(plain.talk.fade.has_value());
   CHECK(*plain.talk.fade == 1.0f);
   CHECK_FALSE(plain.talk.spoken_read);
-  CHECK_FALSE(plain.offer.asked);
+  // The offer's statics hold nothing yet: asked, nothing read, no fault.
+  CHECK(plain.offer.asked);
+  CHECK_FALSE(plain.offer.failed);
+  CHECK_FALSE(plain.offer.kind.has_value());
+  CHECK_FALSE(plain.offer.at_hand);
   const WA with = backend.world_alone(gt, true);
   REQUIRE(with.talk.spoken_read);
   REQUIRE(with.talk.spoken_to.has_value());
@@ -1304,45 +1320,93 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   const WA silent = backend.world_alone(gt, true);
   CHECK_FALSE(silent.talk.spoken_read);
   CHECK(silent.talk.fade.value_or(0.0f) == 0.25f);
-  // The offer: two statics of the caller's, each holding an object.
-  const std::uint64_t slot_a = w.mem.alloc(0x10), slot_b = w.mem.alloc(0x10);
+  // The offer: the two statics, each holding an object.
+  REQUIRE(d->address(roles::Item::SpeechA).has_value());
+  REQUIRE(d->address(roles::Item::SpeechB).has_value());
+  const std::uint64_t slot_a = w.at("st_speech_a"), slot_b = w.at("st_speech_b");
   const std::uint64_t a = w.mem.alloc(0x80), b = w.mem.alloc(0x180);
   w.mem.put<std::uint64_t>(slot_a, a);
   w.mem.put<std::uint64_t>(slot_b, b);
   w.mem.put<std::uint32_t>(a + 0x2C, 0xFFFF'FFFFu);
   w.mem.put<float>(a + 0x5C, 0.0f);
-  backend.set_offer_statics(slot_a, slot_b);
   const WA no_offer = backend.world_alone(gt);
   CHECK(no_offer.offer.asked);
   CHECK_FALSE(no_offer.offer.failed);
   CHECK(no_offer.offer.kind.value_or(0) == 0xFFFF'FFFFu);
   CHECK(no_offer.offer.shown.value_or(-1.0f) == 0.0f);
   CHECK_FALSE(no_offer.offer.at_hand);
+  // The snapshot says the same in its own words: no kind, not on screen, no one at hand.
+  auto whole = std::make_unique<en::proto::WorldSnapshot>();
+  REQUIRE(backend.snapshot(gt, *whole).has_value());
+  CHECK_FALSE(whole->ui.offer_kind.has_value());
+  CHECK(whole->ui.offer_shown == std::optional<bool>(false));
+  CHECK_FALSE(whole->ui.offer_at_hand.has_value());
   // Offered with the second NPC, who speaks to no one yet.
   w.mem.put<std::uint32_t>(a + 0x2C, 3);
   w.mem.put<float>(a + 0x5C, 1.0f);
   w.mem.put<std::uint64_t>(b + 0x148, w.npcs[1]);
+  const std::uint64_t second = w.mem.get<std::uint64_t>(w.npcs[1] + 0x8);
   const WA offered = backend.world_alone(gt);
   CHECK(offered.offer.kind.value_or(0) == 3);
   CHECK(offered.offer.shown.value_or(0.0f) == 1.0f);
   REQUIRE(offered.offer.at_hand);
-  CHECK(offered.offer.at_hand_handle.value_or(0) == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
+  CHECK(offered.offer.at_hand_handle.value_or(0) == second);
   CHECK(offered.offer.at_hand_spoken.value_or(0) == ~0ull);
+  REQUIRE(backend.snapshot(gt, *whole).has_value());
+  CHECK(whole->ui.offer_kind == std::optional<std::uint32_t>(3));
+  CHECK(whole->ui.offer_shown == std::optional<bool>(true));
+  REQUIRE(whole->ui.offer_at_hand.has_value());
+  CHECK(whole->ui.offer_at_hand->raw == second);
+  // The snapshot's reading does not ask whom the character at hand speaks to: two copies fewer than the frame's.
+  {
+    const std::uint64_t before = backend.reader().total_copies();
+    const WA::OfferRead with_spoken = backend.offer_to_talk(gt, true);
+    const std::uint64_t asked = backend.reader().total_copies() - before;
+    const WA::OfferRead without_spoken = backend.offer_to_talk(gt);
+    const std::uint64_t plain_cost = backend.reader().total_copies() - before - asked;
+    CHECK(with_spoken.at_hand_spoken.has_value());
+    CHECK_FALSE(without_spoken.at_hand_spoken.has_value());
+    CHECK(plain_cost <= 6);
+    CHECK(asked == plain_cost + 2);
+  }
+  // A fraction that is no number says nothing of the screen.
+  w.mem.put<float>(a + 0x5C, std::numeric_limits<float>::quiet_NaN());
+  REQUIRE(backend.snapshot(gt, *whole).has_value());
+  CHECK_FALSE(whole->ui.offer_shown.has_value());
+  CHECK(whole->ui.offer_kind == std::optional<std::uint32_t>(3));
+  w.mem.put<float>(a + 0x5C, 1.0f);
   // A pointer to what is no character is not copied as one; an unaligned one is nothing.
   w.mem.put<std::uint64_t>(b + 0x148, owner);
   CHECK_FALSE(backend.world_alone(gt).offer.at_hand);
+  REQUIRE(backend.snapshot(gt, *whole).has_value());
+  CHECK_FALSE(whole->ui.offer_at_hand.has_value());
   w.mem.put<std::uint64_t>(b + 0x148, w.npcs[1] + 4);
   CHECK_FALSE(backend.world_alone(gt).offer.at_hand);
-  // A static that cannot be read: told as failed, and the other part still read.
-  backend.set_offer_statics(0x10, slot_b);
+  // An object that cannot be read: told as failed, and the other part still read.
+  w.mem.put<std::uint64_t>(slot_a, 0x0000'7000'0000'1000ull);
   w.mem.put<std::uint64_t>(b + 0x148, w.npcs[1]);
   const WA half = backend.world_alone(gt);
   CHECK(half.offer.failed);
   CHECK_FALSE(half.offer.kind.has_value());
   CHECK(half.offer.at_hand);
-  // No statics given: nothing is asked.
-  backend.set_offer_statics(0, 0);
-  CHECK_FALSE(backend.world_alone(gt).offer.asked);
+  REQUIRE(backend.snapshot(gt, *whole).has_value());
+  CHECK_FALSE(whole->ui.offer_kind.has_value());
+  CHECK_FALSE(whole->ui.offer_shown.has_value());
+  CHECK(whole->ui.offer_at_hand.has_value());
+  // Not placed: nothing is asked, and the snapshot holds none of the three.
+  {
+    const auto bare = discover(*w.sys, *gated, w.patterns, layout, unplaced);
+    REQUIRE(bare.has_value());
+    CHECK_FALSE(bare->address(roles::Item::SpeechA).has_value());
+    CHECK_FALSE(bare->address(roles::Item::SpeechB).has_value());
+    ErBackend without(*w.sys, *bare);
+    (void)without.first_tick(gt, false);
+    CHECK_FALSE(without.world_alone(gt).offer.asked);
+    REQUIRE(without.snapshot(gt, *whole).has_value());
+    CHECK_FALSE(whole->ui.offer_kind.has_value());
+    CHECK_FALSE(whole->ui.offer_shown.has_value());
+    CHECK_FALSE(whole->ui.offer_at_hand.has_value());
+  }
 }
 
 TEST_CASE("backend: the game's talk record is read through the layout only where the build places the talks' "

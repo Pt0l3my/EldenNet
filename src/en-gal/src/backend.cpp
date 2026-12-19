@@ -782,6 +782,9 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
   // The game's talk record, where the build places the talks' static and the layout binds its rows: who speaks
   // and the line's id, each empty where the record holds none.
   talk_into(talk_record(gt), out.ui);
+  // The game's offer of an act with a character at hand, where the build places its two statics and the layout
+  // binds their rows: its kind, whether it is on screen, and the character it is with.
+  offer_into(offer_to_talk(gt), out.ui);
   if (const auto save = item_object(gt, Group::Ui, Item::SaveData)) {
     const auto s = save->ptr(b_.field(Fld::SaveSettings));
     if (s && *s != 0 && b_.cls(Cls::Settings) != nullptr) {
@@ -1022,6 +1025,79 @@ ErBackend::WorldAlone::TalkRead ErBackend::talk_record(const GameThread& gt) {
   return talk;
 }
 
+std::optional<std::uint64_t> ErBackend::spoken_to(const GameThread& gt, const ObjView& chr) {
+  // A character's speech part (confirmed by the thirty-fourth round for what it showed): whom it speaks to, as
+  // read, behind the character's parts. Two guarded copies at the most (the parts, the part); nothing where the
+  // layout binds no row of the way or a word is no address.
+  if (b_.field(Fld::ChrParts) == nullptr || b_.size_of(Cls::Parts) == 0 || b_.field(Fld::PartsSpeech) == nullptr ||
+      b_.size_of(Cls::Speech) == 0 || b_.field(Fld::SpokenTo) == nullptr) {
+    return std::nullopt;
+  }
+  const std::uint64_t parts_at = chr.ptr(b_.field(Fld::ChrParts)).value_or(0);
+  if (parts_at < 0x10000 || parts_at % 8 != 0) return std::nullopt;
+  const auto parts = object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false);
+  const std::uint64_t speech_at = parts ? parts->ptr(b_.field(Fld::PartsSpeech)).value_or(0) : 0;
+  if (speech_at < 0x10000 || speech_at % 8 != 0) return std::nullopt;
+  const auto speech = object(gt, Group::World, Cls::Speech, speech_at, kSpeech, nullptr, false);
+  return speech ? speech->u64(b_.field(Fld::SpokenTo)) : std::nullopt;
+}
+
+ErBackend::WorldAlone::OfferRead ErBackend::offer_to_talk(const GameThread& gt, bool spoken) {
+  // The offer to talk (confirmed by the thirty-fourth round; Engine's K211), where the build's table places the two
+  // statics (Item::SpeechA, Item::SpeechB) and the layout binds the rows: of the first object two fields; behind
+  // the second's pointer the character the offer is with and its handle. A word that is nothing, unaligned or
+  // unreadable ends that part of the look with no value and no second try; nothing here is a group's fault.
+  WorldAlone::OfferRead offer;
+  const auto plausible = [](std::uint64_t at) { return at >= 0x10000 && at % 8 == 0 && at < 0x0000'8000'0000'0000ull; };
+  const std::optional<std::uint64_t> static_a = d_.address(Item::SpeechA), static_b = d_.address(Item::SpeechB);
+  const bool has_a = static_a.has_value() && b_.size_of(Cls::SpeechA) != 0 &&
+                     (b_.field(Fld::OfferKind) != nullptr || b_.field(Fld::OfferShown) != nullptr);
+  const bool has_b = static_b.has_value() && b_.size_of(Cls::SpeechB) != 0 && b_.field(Fld::AtHand) != nullptr &&
+                     b_.size_of(Cls::Character) != 0;
+  offer.asked = has_a || has_b;
+  if (has_a) {
+    const auto at = reader_.copy<std::uint64_t>(gt, Group::Ui, *static_a);
+    if (!at) {
+      offer.failed = true;
+    } else if (plausible(*at)) {
+      if (const auto a = object(gt, Group::Ui, Cls::SpeechA, *at, kSpeechA, nullptr, false)) {
+        if (const FieldLayout* f = b_.field(Fld::OfferKind)) {
+          if (const auto n = a->u64(f)) offer.kind = static_cast<std::uint32_t>(*n);
+        }
+        if (const FieldLayout* f = b_.field(Fld::OfferShown)) offer.shown = a->f32(f);
+      } else {
+        offer.failed = true;
+      }
+    }
+  }
+  if (has_b) {
+    const auto at = reader_.copy<std::uint64_t>(gt, Group::Ui, *static_b);
+    if (!at) {
+      offer.failed = true;
+    } else if (plausible(*at)) {
+      std::uint64_t chr_at = 0;
+      if (const auto b = object(gt, Group::Ui, Cls::SpeechB, *at, kSpeechB, nullptr, false)) {
+        chr_at = b->ptr(b_.field(Fld::AtHand)).value_or(0);
+      } else {
+        offer.failed = true;
+      }
+      // Only an object of a character's class is copied as one.
+      std::optional<std::uint64_t> first;
+      if (plausible(chr_at)) {
+        if (const auto word = reader_.copy<std::uint64_t>(gt, Group::World, chr_at)) first = *word;
+      }
+      if (first && d_.vtables(Cls::Character).contains(*first)) {
+        if (const auto chr = object(gt, Group::World, Cls::Character, chr_at, kChr, nullptr, false)) {
+          offer.at_hand = true;
+          if (const FieldLayout* f = b_.field(Fld::ChrHandle)) offer.at_hand_handle = chr->u64(f);
+          if (spoken) offer.at_hand_spoken = spoken_to(gt, *chr);
+        }
+      }
+    }
+  }
+  return offer;
+}
+
 ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) {
   WorldAlone done;
   // What the layout binds, part by part: a part with a lead missing is not read at all.
@@ -1141,73 +1217,11 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
       }
     }
   }
-  // A character's speech part (a lead): whom it speaks to, as read, behind the character's parts. Three guarded
-  // copies at the most (the parts, the part); nothing where the layout binds no row of the way or a word is no
-  // address.
-  const bool has_speech = b_.field(Fld::ChrParts) != nullptr && b_.size_of(Cls::Parts) != 0 &&
-                          b_.field(Fld::PartsSpeech) != nullptr && b_.size_of(Cls::Speech) != 0 &&
-                          b_.field(Fld::SpokenTo) != nullptr;
-  const auto spoken_to_of = [&](const ObjView& chr) -> std::optional<std::uint64_t> {
-    if (!has_speech) return std::nullopt;
-    const std::uint64_t parts_at = chr.ptr(b_.field(Fld::ChrParts)).value_or(0);
-    if (parts_at < 0x10000 || parts_at % 8 != 0) return std::nullopt;
-    const auto parts = object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false);
-    const std::uint64_t speech_at = parts ? parts->ptr(b_.field(Fld::PartsSpeech)).value_or(0) : 0;
-    if (speech_at < 0x10000 || speech_at % 8 != 0) return std::nullopt;
-    const auto speech = object(gt, Group::World, Cls::Speech, speech_at, kSpeech, nullptr, false);
-    return speech ? speech->u64(b_.field(Fld::SpokenTo)) : std::nullopt;
-  };
+  const auto spoken_to_of = [&](const ObjView& chr) { return spoken_to(gt, chr); };
   // The game's talk record (confirmed by the thirty-third round, WHY§1309): read as snapshot() reads it.
   done.talk = talk_record(gt);
-  // The offer to talk (leads; the thirty-fourth round), where the caller gave the two statics and the layout binds
-  // the rows: of the first object two fields; behind the second's pointer the character the offer is with, its
-  // handle and whom its speech part names. A word that is nothing, unaligned or unreadable ends that part of the
-  // look with no value; nothing here is a group's fault.
-  {
-    const auto plausible = [](std::uint64_t at) { return at >= 0x10000 && at % 8 == 0 && at < 0x0000'8000'0000'0000ull; };
-    const bool has_a = offer_a_ != 0 && b_.size_of(Cls::SpeechA) != 0 &&
-                       (b_.field(Fld::OfferKind) != nullptr || b_.field(Fld::OfferShown) != nullptr);
-    const bool has_b = offer_b_ != 0 && b_.size_of(Cls::SpeechB) != 0 && b_.field(Fld::AtHand) != nullptr &&
-                       b_.size_of(Cls::Character) != 0;
-    done.offer.asked = has_a || has_b;
-    if (has_a) {
-      const auto at = reader_.copy<std::uint64_t>(gt, Group::Ui, offer_a_);
-      if (!at) {
-        done.offer.failed = true;
-      } else if (plausible(*at)) {
-        if (const auto a = object(gt, Group::Ui, Cls::SpeechA, *at, kSpeechA, nullptr, false)) {
-          if (const FieldLayout* f = b_.field(Fld::OfferKind)) {
-            if (const auto n = a->u64(f)) done.offer.kind = static_cast<std::uint32_t>(*n);
-          }
-          if (const FieldLayout* f = b_.field(Fld::OfferShown)) done.offer.shown = a->f32(f);
-        } else {
-          done.offer.failed = true;
-        }
-      }
-    }
-    if (has_b) {
-      const auto at = reader_.copy<std::uint64_t>(gt, Group::Ui, offer_b_);
-      if (!at) {
-        done.offer.failed = true;
-      } else if (plausible(*at)) {
-        std::uint64_t chr_at = 0;
-        if (const auto b = object(gt, Group::Ui, Cls::SpeechB, *at, kSpeechB, nullptr, false)) {
-          chr_at = b->ptr(b_.field(Fld::AtHand)).value_or(0);
-        } else {
-          done.offer.failed = true;
-        }
-        // Only an object of a character's class is copied as one.
-        const auto first = plausible(chr_at) ? first_word(chr_at) : std::nullopt;
-        if (first && d_.vtables(Cls::Character).contains(*first)) {
-          if (const auto chr = object(gt, Group::World, Cls::Character, chr_at, kChr, nullptr, false)) {
-            done.offer.at_hand = true;
-            if (const FieldLayout* f = b_.field(Fld::ChrHandle)) done.offer.at_hand_handle = chr->u64(f);
-            done.offer.at_hand_spoken = spoken_to_of(*chr);
-          }
-        }
-      }
-    }
-  }
+  // The offer to talk (confirmed by the thirty-fourth round), with whom the character at hand speaks to.
+  done.offer = offer_to_talk(gt, true);
   if (d_.address(Item::Loading).has_value() && b_.field(Fld::LoadCounter) != nullptr) {
     if (const auto loading = item_object(gt, Group::Ui, Item::Loading, false)) {
       if (const auto n = loading->integer(b_.field(Fld::LoadCounter)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {

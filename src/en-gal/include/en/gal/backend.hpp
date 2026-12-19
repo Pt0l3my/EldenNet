@@ -222,11 +222,12 @@ class ErBackend final : public proto::GameBackend {
       bool spoken_self = false;
     };
     TalkRead talk;
-    // The offer to talk through the layout (leads; the thirty-fourth round), read only where the caller gave the
-    // two statics' addresses (set_offer_statics) and the layout binds the rows. `asked`: a read was tried. Of the
-    // first object the kind of act offered and whether the offer is on screen, each as read. Of the second the
-    // character the offer is with: whether a character's object was copied behind its pointer, that character's
-    // handle, and its speech part's handle of whom it speaks to, as read. `failed`: a copy was refused.
+    // The offer to talk through the layout (confirmed by the thirty-fourth round; Engine's K211), read where the
+    // build's table places its two statics (Item::SpeechA, Item::SpeechB) and the layout binds the rows. `asked`: a
+    // read was tried. Of the first object the kind of act offered and whether the offer is on screen, each as read.
+    // Of the second the character the offer is with: whether a character's object was copied behind its pointer,
+    // that character's handle, and (only where the caller asks: world_alone does) its speech part's handle of whom
+    // it speaks to, as read. `failed`: a copy was refused.
     struct OfferRead {
       bool asked = false, failed = false;
       std::optional<std::uint32_t> kind;
@@ -294,6 +295,28 @@ class ErBackend final : public proto::GameBackend {
   // The game's talk record through the layout, as world_alone and snapshot() read it: three guarded copies at the
   // most, and nothing asked where the build places no static for it or the layout binds no row.
   WorldAlone::TalkRead talk_record(const proto::GameThread& gt);
+  // The offer to talk through the layout, as world_alone and snapshot() read it: six guarded copies at the most (a
+  // static's word and its object, twice; the character's first word and the character), and nothing asked where the
+  // build places neither static or the layout binds no row. `spoken`: also whom the character at hand speaks to
+  // (two copies more), which only world_alone's caller is told.
+  WorldAlone::OfferRead offer_to_talk(const proto::GameThread& gt, bool spoken = false);
+  // What a reading of the offer says in the snapshot's words: the kind of act offered, unless the game offers none
+  // (all ones); whether the offer is on screen, where that was read as a finite number; and the handle of the
+  // character at hand, unless it names no one (nothing or all ones). Each empty where its part was not read.
+  // Inline, as talk_into is.
+  static void offer_into(const WorldAlone::OfferRead& offer, proto::Ui& ui) noexcept {
+    ui.offer_kind.reset();
+    ui.offer_shown.reset();
+    ui.offer_at_hand.reset();
+    if (offer.kind && *offer.kind != 0xFFFF'FFFFu) ui.offer_kind = *offer.kind;
+    if (offer.shown && *offer.shown == *offer.shown && *offer.shown <= 3.0e38f && *offer.shown >= -3.0e38f) {
+      ui.offer_shown = *offer.shown > 0.0f;
+    }
+    if (offer.at_hand && offer.at_hand_handle && *offer.at_hand_handle != 0 &&
+        *offer.at_hand_handle != ~std::uint64_t{0}) {
+      ui.offer_at_hand = proto::ChrHandle{*offer.at_hand_handle};
+    }
+  }
   // What a reading of the record says in the snapshot's words: who speaks, unless the record names no one (nothing
   // or all ones), and the line's id, unless it holds none (all ones); both empty where the record was not reached.
   // Inline: the read round's portable part uses it without the backend's own library.
@@ -305,14 +328,6 @@ class ErBackend final : public proto::GameBackend {
       ui.talk_speaker = proto::ChrHandle{*talk.speaker};
     }
     if (talk.line && *talk.line != 0xFFFF'FFFFu) ui.talk_line = *talk.line;
-  }
-  // The offer to talk is read by world_alone only where the caller gives the addresses of the layout's two lead
-  // statics that hold its objects (the items speech_a and speech_b, by their rvas; as Engine's K159 ruled for a
-  // lead's static): nothing where both are 0, so that a build that never calls this reads as before. The fields'
-  // offsets are the layout's rows alone.
-  void set_offer_statics(std::uint64_t a, std::uint64_t b) noexcept {
-    offer_a_ = a;
-    offer_b_ = b;
   }
   // Whether a structural group tripped: the task goes inert and reads nothing more (L1).
   [[nodiscard]] bool inert() const noexcept { return inert_; }
@@ -372,6 +387,8 @@ class ErBackend final : public proto::GameBackend {
   void playthrough_ready(const proto::GameThread& gt, const proto::WorldSnapshot& out);
 
   // A character's parts: vitals and motion (world), reaction and grip (combat). Fills `chr`; false on a world fault.
+  // Whom a character speaks to, by its speech part, as read; nothing where the layout binds no row of the way.
+  std::optional<std::uint64_t> spoken_to(const proto::GameThread& gt, const ObjView& chr);
   bool read_parts(const proto::GameThread& gt, const ObjView& chr_obj, proto::Meter& hp, std::array<float, 3>& pos,
                   std::int32_t* recv_dmg, std::uint8_t* throw_state, proto::Meter* fp, proto::Meter* stamina);
   // Text and params (readers.cpp).
@@ -429,7 +446,6 @@ class ErBackend final : public proto::GameBackend {
   bool flag_frame_due_ = false;
   bool summons_ = false;
   std::uint32_t walk_ = kWalkEntries;
-  std::uint64_t offer_a_ = 0, offer_b_ = 0;  // the offer's two lead statics, where a round gave them
   ReadMode mode_ = ReadMode::Dormant;
   std::uint32_t phase_a_ticks_ = 0;
   bool phase_a_done_ = false;

@@ -24,7 +24,7 @@ namespace en::shell {
 
 class TalkEvents {
  public:
-  // Loads the rules. `with_line_rule` false leaves the probe's rule out (the tests' comparison).
+  // Loads the rules. `with_line_rule` false leaves the probe's two rules for a line out (the tests' comparison).
   explicit TalkEvents(bool with_line_rule = true);
   ~TalkEvents();
   TalkEvents(const TalkEvents&) = delete;

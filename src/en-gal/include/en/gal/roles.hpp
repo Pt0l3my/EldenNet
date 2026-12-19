@@ -41,8 +41,10 @@ enum class Item : std::uint8_t {
   ParamStore,    // the param tables
   Messages,      // the text tables
   TalkWorld,     // a static, by the build's table alone: the talks' object, whose pointer leads to the talk record
+  SpeechA,       // a static, by the build's table alone: the object that holds the offer's kind and whether it shows
+  SpeechB,       // a static, by the build's table alone: the object that holds the character the offer is with
 };
-inline constexpr std::size_t kItemCount = 17;
+inline constexpr std::size_t kItemCount = 19;
 
 enum class ItemKind : std::uint8_t { Function, Static, Singleton };
 

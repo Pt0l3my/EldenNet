@@ -8430,10 +8430,9 @@ def check_read_events(result):
     order = []
     for n in range(3):
         order += ["talk_started", "line_started", "line_ended", "line_started", "line_ended", "talk_ended"]
-    # A talk's start and its first line's come in one step, in the rules' order: either way round is the talk's.
-    same = lambda got, want: got == want or sorted(got[:2]) == sorted(want[:2]) and got[2:] == want[2:]
-    need(len(kinds) == 18 and all(same(kinds[6 * n:6 * n + 6], order[6 * n:6 * n + 6]) for n in range(3)),
-         "the events' order: %s" % kinds, failures)
+    # Within one step a talk's start comes before its first line's, and a line's end before its talk's (Engine's
+    # K211: opens outermost first, closes innermost first), by the priorities of the probe's two rules for a line.
+    need(kinds == order, "the events' order: %s" % kinds, failures)
     # The leads by span (nine spans): span 2 lies wholly within the first talk, span 1 holds the offer before it.
     by = lambda key: ev.get(key) or []
     calls = world.get("calls_by") or []
@@ -9713,9 +9712,9 @@ def check_gal(r, kind, own=False):
     if not (disc and status and world and stores):
         return ["no GALTEST discovery, status, world or stores line"]
     need(r.last("GALTEST", "gate") and r.last("GALTEST", "gate").get("key") == "3.14.15.0-ww", "gate", failures)
-    # Sixteen of the catalogue's seventeen items: the seventeenth, the talks' static, is optional and placed by a
-    # build's table alone (WHY§1309), and the fake game's layout places none.
-    need(disc["ready"] == "1" and disc["items"] == "16/17" and disc["passes"] == "1", "discovery %s" % disc, failures)
+    # Sixteen of the catalogue's nineteen items: the talks' static and the offer's two are optional and placed by a
+    # build's table alone (WHY§1309; Engine's K211), and the fake game's layout places none.
+    need(disc["ready"] == "1" and disc["items"] == "16/19" and disc["passes"] == "1", "discovery %s" % disc, failures)
     need(disc["getter_calls"] == "0" and disc["rtti_missing"] == "0" and int(disc["fd4_names"]) >= 11,
          "discovery's names and RTTI %s" % disc, failures)
     need(all(g.endswith(":none") for g in disc["groups"].split(",") if not g.startswith("status:")),

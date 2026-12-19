@@ -271,15 +271,30 @@ TEST_CASE("NativeLineHeard: a change of the talk record's line ends the line bef
     s.ui.talk_line = line;
     return r.step(s);
   };
+  // One step's events in the words of this test: a talk's start or end, a line's start or end.
+  const auto told = [](const EventBatch& batch) {
+    std::vector<std::string> out;
+    for (const Event& e : batch) {
+      if (std::holds_alternative<NativeTalkStarted>(e.kind)) out.emplace_back("talk+");
+      else if (std::holds_alternative<NativeTalkEnded>(e.kind)) out.emplace_back("talk-");
+      else if (const auto* h = std::get_if<NativeLineHeard>(&e.kind)) out.emplace_back(h->phase == LinePhase::Started ? "line+" : "line-");
+      else out.emplace_back("other");
+    }
+    return out;
+  };
+  using Told = std::vector<std::string>;
   at(0, std::nullopt, std::nullopt);
-  CHECK(at(100, smith, 41001).size() == 2);            // the talk starts, and its first line
-  CHECK(at(200, smith, 41001).empty());                // the same line
-  CHECK(at(300, smith, 41002).size() == 2);            // straight to the next: one ends, one starts
-  CHECK(at(400, smith, std::nullopt).size() == 1);     // a pause between lines
-  CHECK(at(500, smith, 41003).size() == 1);
-  CHECK(at(600, std::nullopt, std::nullopt).size() == 2);  // the last line ends, and the talk
-  CHECK(at(700, other, 52000).size() == 2);            // another speaker's talk
-  CHECK(at(800, std::nullopt, std::nullopt).size() == 2);
+  // The order within one step (Engine's K211): opens outermost first, closes innermost first.
+  CHECK(told(at(100, smith, 41001)) == Told{"talk+", "line+"});  // the talk starts, then its first line
+  CHECK(at(200, smith, 41001).empty());                            // the same line
+  CHECK(told(at(300, smith, 41002)) == Told{"line-", "line+"});  // straight to the next: one ends, then one starts
+  CHECK(told(at(400, smith, std::nullopt)) == Told{"line-"});    // a pause between lines
+  CHECK(told(at(500, smith, 41003)) == Told{"line+"});
+  CHECK(told(at(600, std::nullopt, std::nullopt)) == Told{"line-", "talk-"});  // a step that ends both: the line first
+  CHECK(told(at(700, other, 52000)) == Told{"talk+", "line+"});  // another speaker's talk: a step that starts both
+  CHECK(told(at(800, std::nullopt, std::nullopt)) == Told{"line-", "talk-"});
+  // A half with no line on its side is no event and no refusal: the first line ended nothing, the last started none.
+  CHECK(r.augur.stats().refused == 0);
   const auto heard = r.of<NativeLineHeard>();
   REQUIRE(heard.size() == 8);
   const auto line = [&](std::size_t i) { return std::get<NativeLineHeard>(heard[i].kind); };
@@ -303,6 +318,41 @@ TEST_CASE("NativeLineHeard: a change of the talk record's line ends the line bef
   // The golden form names the phase and the line.
   CHECK(r.golden().find("\"phase\":\"Started\"") != std::string::npos);
   CHECK(r.golden().find("\"talk_id\":41003") != std::string::npos);
+}
+
+TEST_CASE("NativeLineHeard has a builder for each half, and a rule must name which") {
+  static const test::TestCompiler compiler;
+  const auto load = [&](const std::string& payload_line) {
+    std::string text(kProbeRules);
+    const std::string named = "payload = \"native_line_ended\"\n";
+    const std::size_t at = text.find(named);
+    REQUIRE(at != std::string::npos);
+    text.replace(at, named.size(), payload_line);
+    std::vector<RuleFile> files = test::shipped_files();
+    files.push_back(RuleFile{std::string(kProbeRuleFile), text, false});
+    return RuleSet::load(files, compiler);
+  };
+  CHECK(load("payload = \"native_line_ended\"\n").has_value());
+  CHECK(load("payload = \"native_line_started\"\n").has_value());
+  const auto unnamed = load("");
+  REQUIRE_FALSE(unnamed.has_value());
+  REQUIRE_FALSE(unnamed.error().empty());
+  CHECK(unnamed.error()[0].problem.find("needs its payload named") != std::string::npos);
+  const auto other = load("payload = \"native_talk_start\"\n");
+  REQUIRE_FALSE(other.has_value());
+  // The probe's two rules sit either side of the world's talk rules.
+  const auto set = load("payload = \"native_line_ended\"\n");
+  REQUIRE(set.has_value());
+  std::optional<std::uint8_t> ended, started, talk_start, talk_end;
+  for (const Rule& rule : (*set)->rules()) {
+    if (*rule.id == "native_line_ended") ended = rule.priority;
+    if (*rule.id == "native_line_started") started = rule.priority;
+    if (*rule.id == "native_talk_started") talk_start = rule.priority;
+    if (*rule.id == "native_talk_ended") talk_end = rule.priority;
+  }
+  REQUIRE((ended && started && talk_start && talk_end));
+  CHECK(*ended < *talk_end);
+  CHECK(*started > *talk_start);
 }
 
 TEST_CASE("CritLanded, AllyDied's witnesses on its side within 20 m, and no witness, no event") {
