@@ -141,8 +141,8 @@ branch does not have the line until whoever keeps it takes it.
    shown number and the character at hand change together and name the right NPC; the speaker's speech part
    names the main player for the talk's length. Proposed to Engine: six fields confirmed, and the order of a
    talk's end and its last line's end in one step to settle. The upload is kept until Engine has the review,
-   then deleted (O111). Still asked of the owner: was the offer on screen at the first stand, did a list open,
-   did the game stutter (the tape says the offer stood and no list was up). **Next**: Engine's ruling and the
+   then deleted (O111). The owner's answers (2026-12-19): "No list no stutter"; the offer at the first stand is
+   answered by the tape and the reader. **Next**: Engine's ruling and the
    next round's question.
 
    **The thirty-fourth round, built and with the owner** (2026-12-19; package 0.1.0-lodestar.44, built at
