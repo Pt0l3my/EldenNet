@@ -266,9 +266,9 @@ What it does
   - EldenNet's own reader on the flags, from the same thread, once a second in this round: for the flag that is
     set in every playthrough and for each of the 208 flags of our notes (the great foes' and the world's), it
     reads the flags' own object, goes down the tree by the flag's group (up to sixteen or so records of 64
-    bytes), and reads the one byte that holds the flag. Where the game holds no block for a flag's group, the flag has no answer, and
-    the report says so. Before that, once, it looks through the game's code as loaded for the places the table
-    names and checks them (the same reading as the round's first pass).
+    bytes), and reads the one byte that holds the flag. Where the game holds no block for a flag's group, the
+    flag has no answer, and the report says so. Before that, once, it looks through the game's code as loaded
+    for the places the table names and checks them (the same reading as the round's first pass).
   - EldenNet's own reader on your character, from the same thread, five times a second in this round (ten in the
     last), through the table of places for your game's build (gal\layouts): the address of the game's state's object
     and the save's slot in it (4 bytes); from the character manager, your character's address and the two ends of the
