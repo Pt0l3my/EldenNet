@@ -60,3 +60,44 @@ words asked for, about forty reads in all. It cuts the readers' comments off, so
 page's own text. Fifteen of its twenty points are settled, three in part, and two not at all (the rule of the
 guide's first coming, and what the needle changes for her). What it changes in the stage lines is in
 `../../tracks.md` §19.
+
+## 2026-12-11: four more points, read by page
+
+`G-four-points.md`: the four points the lines for the player left owed (`../../tracks.md` §20), read the same
+way in five page reads. All four are settled: Rogier's counsel and Sellen's handing over of her glintstone are
+stages of their own, Iji gives his reason for the gaoling when asked, and Ranni is past talk between the service
+and the blade. What it changes is in `../../tracks.md` §21.
+
+The same file holds six more page reads of that day, for the eight characters of `../../tracks.md` §22: points
+the second reader of that batch could not confirm from the earlier files (Jerren, Tanith, the Hold's prisoner,
+Seluvis, Albus, Gurranq). Six were borne out, Seluvis's order of steps was corrected, and two were not held.
+
+## 2026-12-11: talking bosses, merchants and a few others
+
+`H-bosses-merchants.md`: the characters the primer's roads did not yet hold (`../questlines.md`, "Coverage"):
+ten talking bosses, the nomad merchants as a kind and the four kinds of lone merchant, the royal house's
+servant, the Hold's silent sellers, the finger readers, and four others (the voice in the hunter's body, the
+hunter of the dead's twin, the silent guard, the steed). 28 pages in 39 reads, by a research run under the
+same rules as the files above; each entry says what is held, what is probable and what was not found. The
+reader script drops very long sentences, so two bosses' long speeches came back only in part.
+
+## 2026-12-11: the great foes as they are met
+
+`I-great-foes.md`: for the journey page's chain of the great foes (`../../tracks.md` §24), the eight great foes
+that `H-bosses-merchants.md` does not hold (where each is met, what it is seen to be, what the fight shows), and
+the looks and opening acts of the eleven it does. 15 pages in 26 reads. The pages are guides to the fights, so
+several looks were not found; `../../tracks.md` §24 lists what is owed to play.
+
+## 2026-12-11: more foes of the main road
+
+`J-more-foes.md`: after the owner settled which foes are on the journey's main road (O216: "The ones that are
+part of quests and progression and story."), a research run under the same rules as H read sixteen foes that
+stand in a doorway or on a character's road, and ten more candidates it found from the wiki's list of bosses: 49
+pages in 58 reads, with three more reads by Lore at the end. Each entry says where the foe is met, what its fall
+opens, whose road it is on, and what the fight shows. Twenty-four of them are on the road (`../../tracks.md` §24,
+the later part); the rest are named there with the reason they are left off.
+
+`K-meetings-out-of-order.md`: after a second read of one page found a character's later form standing in the
+world long before its stage (sheet P16), the same question put to the pages of the eleven characters of
+`../../tracks.md` §15 to §18: what can be found early, whose first meeting can fall late, which steps can be
+skipped or swapped. Twelve pages in 24 reads; twelve cases listed, strongest first. Read with each batch's sheet.

@@ -1630,3 +1630,248 @@ the six mid-game drafts; the stage tracks (S14.1.c).
 **Next, with nothing to wait for:** library lines as the drafts ask for them. **Waiting on the Engine session:**
 the six mid-game drafts; the stage tracks (S14.1.c), with which both kinds of stage line land; whether the
 steps' titles are wanted; the table of subtitle ids by step, once DataPiler's ids exist.
+
+## 70. Eight more characters drafted ahead, and four owed points settled (2026-12-11)
+
+- **Why.** The owner asked for work to go on while the Engine session's stage tracks and its six mid-game drafts
+  are still to come. Two things needed nothing from anyone.
+- **Four owed points** from part 69, read from the wiki's own pages (`primer/wiki/G-four-points.md`): Rogier's
+  counsel and Sellen's handing over of her glintstone are stages of their own; Iji gives his reason for the
+  gaoling when asked; Ranni is past talk between the service and the blade. `tracks.md` §21 holds the changed
+  lines.
+- **Eight characters** (`tracks.md` §22): Seluvis, Latenna, Albus, Jerren, Gurranq, Tanith, the Hold's prisoner
+  and Goldmask: 19 stage lines and 39 lines for the player, as proposals for the Engine's stage lists.
+  Second-read: 33 points, nine checked against the characters' own pages.
+- **For the Engine session's drafts:** Jerren is first known as the castle's castellan; Seluvis's own page
+  orders his road otherwise than the first check did.
+
+**Next, with nothing to wait for:** the same for the next named characters once the Engine session says which
+come after these. **Waiting on the Engine session:** the six mid-game drafts; the stage tracks (S14.1.c), with
+which both kinds of stage line land; Lodestar's answer on bodies and invaders.
+
+## 71. The first stage tracks read, and notes for the next characters (2026-12-11)
+
+- **Sheet P11** (`reviews/P11-the-first-stage-tracks.md`): the Engine session's first batch of stage tracks, five
+  characters, read field by field. Lore's lines are in verbatim. 23 changes are proposed, most to places and
+  roads that were true on one path only or put a character where the notes do not; the Engine session's eight
+  questions are answered there, and two points on the next batch (Rogier's counsel line rewritten to fit beside
+  his always-open line; a wrong note on Fia's ties corrected in `tracks.md` §10).
+- **Notes for the next characters** (`primer/wiki/H-bosses-merchants.md`): the talking bosses, the merchants and
+  a few others, which the Engine session names as next in road order after the eight of part 70.
+
+- **Sheet P12** (`reviews/P12-the-road-of-the-dead.md`): the second batch (Rogier, D, Fia). Five changes, one
+  of them a fault of Lore's own found by reading the paths again: Rogier's sleep comes even when his road was not
+  followed, so his line and its line for the player lose their thanks.
+
+- **Sheet P13** (`reviews/P13-the-holds-four.md`): the Hold's four (Roderika, Nepheli, Gideon, Corhyn). Three
+  changes. It also carries a rule the Engine session made plain that day: a character first met at a later
+  stage is shown that stage's line, so every such line must read true as a first meeting. All of `tracks.md`
+  §20 was read again for it: eight lines reworded or added across P12 and P13, and a list of steps that no
+  meeting can reach, to stand as events.
+
+- **The great foes' chain** (`../authoring/lore/tracks.md` §24, `../authoring/lore/primer/wiki/I-great-foes.md`).
+  The owner, asked how bosses fit the journey page: they "definitely need a place and processing"; that they speak
+  in their fights was settled before (O42). The Engine session recorded it as O216, open on which foes. Drafted:
+  one step for each of nineteen foes (a region's gate, required by the road, or leaving a remembrance), with a
+  title, a line as faced and a line as felled; two passes by the second reader. Every other named boss goes on a
+  second chain with the Engine's plain step.
+
+- **The owner's answer on O216**: "The ones that are part of quests and progression and story." Wider than the
+  nineteen: twenty-four more foes researched (`../authoring/lore/primer/wiki/J-more-foes.md`) and drafted, each
+  with a title and lines, forty-three in all (`tracks.md` §24, the later part).
+- **The bosses who speak** (`tracks.md` §25): a `road` line for each state, and a second line where the fight
+  turns, for the Engine session's combat pools; within the 30-word cap.
+- **Sheets P14 and P15** (`reviews/`): sheets P11 to P13 as applied, with two changes to Varré's redrafted roads;
+  and the castle and the headland (Gostoc, Kenneth Haight, Irina, Edgar, Hyetta), which passes as built.
+
+- **The owner's rule on voices** (2026-12-11): a boss with no voice sample in the game never speaks in ours; one
+  that is conscious and could speak may still have lines as memory and story. The general's row in `tracks.md`
+  §25 is marked story only. Recorded by the Engine session as O217, for bosses only; a silent foe's written
+  lines are its step on the main road, its profile's story and what others remember, so nothing more is drafted.
+- **Sheet P16** (`reviews/`): the academy's people (Sellen, Thops), with four changes, and a finding for the
+  binding: her chained body can be found before her request, and is not her persona or a meeting until then.
+
+- **Sheets P17 and P18** (`reviews/`): the Manor's people (Rya, Diallos, Bernahl), and a miss of Lore's own
+  made good: the persona fields read at every stage, written for the first meeting, read against every stage of
+  every track now built (WHY§982). Seventy-one new values in eighteen personas.
+- **Wiki research K** (`../authoring/lore/primer/wiki/K-meetings-out-of-order.md`): where the eleven characters
+  still to come can be met out of the order their stages assume.
+
+- **Sheet P19** (`reviews/`): sheets P16 to P18 as applied (all pass), and the lines shown directly (the
+  fallback replies, greetings and calls) read on the same rule: eighteen lines reworded in twelve personas.
+
+- **Sheet P20** (`reviews/`): the great foes' file as built (forty-three entries, every line word for word):
+  passes, with one change, a region on five entries whose name also stands on a fight that is not theirs.
+
+- **Sheet P21** (`reviews/`): the voice block read at every stage for the twenty-three with a track (three
+  personas change), and the next ten characters' fields read ahead against the stages of tracks §15 to §18, so
+  that their batches carry the values; twelve stages now wait on a greeting per stage.
+
+- **Sheet P22** (`reviews/`): every profile's first stage read against the research's first meeting (thirty-four
+  personas): four change (Boggart, Gideon, Iji, Gowry), where the profile said at the first
+  meeting what the road opens only later. Ahead of the batch of tracks §15 and §16, four pages read again and
+  two second readings (batches 14 and 15): Gowry owns his part by degrees (a stage `girl_healed`, a second
+  segment at `back_trading`), Enia's counsel on the burning and her last word (`death_loosed`), Boggart's lines
+  for the player true on every path, Millicent's windmill stop and Hewg's last stages confirmed.
+
+- **Tracks §17 and §18 read again by page** (second reading, batches 16 to 18): Yura's word on the one he hunts
+  (a segment at `at_gate`); Ranni's sleep (`asleep`), the past she tells as the doll (`past_told`) and what she
+  says of Blaidd (`wolf_told`); Melina's telling on the plateau (`plateau_told`), her pleas against the flame of
+  frenzy, and her own choice (`own_choice`); the echoes kept out of every line, with the reason. Sheet P22
+  corrected by the pages: Boc and Jar Bairn stand as they were, and a finding from the notes is now checked on
+  the page itself.
+
+- **Sheet P23** (`reviews/`): the fifteenth batch as built (Boggart, Gowry, Millicent; twenty-six characters with
+  a track). Sheets P19 to P22 applied without a miss; seventy-five lines word for word, one reworded by the Engine
+  session and taken; a doubt on a name in one road, a question on the roads of closed stages, and a miss of Lore's
+  own in Corhyn's greetings.
+
+- **Tracks §26: the 80-word cap** (K134). Ranni's and Melina's lines came to 278 and 185 words at their fullest,
+  and the engine keeps 80. Reshaped without changing the cap: a stage's road holds the state, the `self` lines
+  hold what was told and must stay known, a stage set by an optional talk owns no road. One new stage for Ranni
+  (`gone_ahead`), her five ties by stage, her name's line; and a profile for the voice in Yura's body, which gets
+  a file of its own. Read twice by the second reader (batches 19 and 19b). The jars' child's lines for the player
+  say "they".
+
+- **Sheet P24** (`reviews/`): greetings and beckonings by stage, on the Engine session's new stage seed: sets for
+  the grief and dying stages of eight characters, with the resets that keep a grief's lines from carrying on,
+  and five more stages a second reader found (batch 20).
+
+- **Sheet P25** (`reviews/`): batches 16 and 17 as built (Hewg, Enia, Jar Bairn; Iji, Yura), with P23 and P24 as
+  applied. Two lines reworded by the Engine session for the cap, taken (tracks §27). The cap walked stage by
+  stage over every file: two stages lose a line in play that the lint cannot see (Enia `refused`; Gowry
+  `back_trading`, a miss of P23), each mended by ending the `self` line that repeats its road. A greeting by
+  stage for Hewg, and `where` for six stages of Iji and Yura. The count by stage is part of every sheet from now.
+
+- **Sheet P25 §7:** `since` reads the file's order, not what happened. All 95 uses read; four lines gain their
+  stage's own flag (Iji twice, Blaidd, Boc). Every later sheet asks it of each `since`.
+
+- **Sheet P26** (`reviews/`): Ranni, Melina and the voice in the hunter's body as built, the last of the stage
+  tracks: 34 characters now have one. Read with a second reader against the wiki's pages (batches 21, 21b).
+  Melina's page has three talks about herself where the lines had two: an early line of her story is new, the
+  plateau's is rewritten, and one road held a promise she makes elsewhere. Ranni leaves the doll when the shadow
+  falls, and is met after the ring only through the doll in her tower; greetings for five of her stages. The
+  voice's line no longer says whose body it was. Texts in tracks §28.
+
+- **Sheet P26 §7:** all fourteen points applied by the Engine session; Lore's build of that state has no
+  warning, 56 of 56 tests and the release lint at 0 errors. The stage tracks (S14.1.c) are closed.
+
+- **Tracks §29: the mid-game six against their own pages.** Before the Engine session builds Seluvis, Latenna,
+  Albus, Jerren, Gurranq and Tanith, each one's page was read in order and §22's lines held against it, with the
+  second reader (batches 22, 22b). Thirty-eight lines changed or new: Seluvis's errand is a task and his scheme
+  names its mark at once; Latenna tells where the other half lies at the shack and is going home, not seeking;
+  Albus says what he dies of; Jerren has a line for the time before the festival; Gurranq has no words until he
+  is fed, so his first stage should refuse talk; Tanith names her lord after the second hunt and never holds him
+  dead. Six research notes carry a Later line.
+
+- **Sheet P27** (`reviews/`): the six mid-game profiles at their first stage, read at the Engine session's
+  8c18d178 against each one's page and against what the engine records them as knowing, with the second reader
+  (batches 23, 23b). Forty-three values change: Seluvis is a preceptor in sorcery who serves his lady, first met in
+  her tower; Latenna's first words are an accusation and the village was never hers; Albus denies everything
+  until he is sure; Jerren sends a comer off before the festival; Gurranq refuses talk until fed and is kept
+  from six library lines that tell his own deeds as hearsay; Tanith speaks of no lord and no hunts at the first
+  meeting. Three own lines (Latenna, Albus, Jerren).
+
+- **The capital's prisoner, as fields** (`npcs/dung_eater.md`, 2026-12-12): his first-meeting profile, one line
+  of his own and the probe questions for the Engine session's O208 run, bounded as the owner ruled: he threatens
+  in general words and no field holds a deed, a cause, a name's meaning or a body elsewhere. Read twice by the
+  second reader (batches 24, 24b).
+
+- **The prisoner's later stages** (`tracks.md` §30, 2026-12-12): read against his page before his track is
+  built, as the six were in §29. Two roads, two lines of his own, six lines for the player and two sets of stage
+  seeds; the body in its cell takes no generated speech and he has no companion lines. Read twice by the second
+  reader (batches 25, 25b).
+
+- **Sheet P28** (`reviews/P28-the-mid-game-six-tracks.md`, 2026-12-12): P27 as applied (43 of 43 values) and
+  the six stage tracks as built, every stage held against the character's page and the one-valued fields read
+  against every stage. 34 values change: roads inherited where they had turned false, first-meeting fields and
+  seeds, and two faults of Lore's own lines (Tanith's `since` line, Latenna's road north). Read twice by the
+  second reader (batches 26, 26b).
+
+Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
+
+- **P28 as applied** (the Engine session's d3050bbd, checked 2026-12-18): 33 of its 34 values are in word for
+  word and the one held back is the line the sheet says waits; all twelve files carry the review name.
+- **Sheet P29** (`reviews/P29-the-capitals-prisoner.md`, 2026-12-18): the prisoner's first-meeting file is
+  Lore's fields word for word but for the owner's line on his diction (2026-12-13); O208's gate is met by the
+  owner's two runs as the Engine session records them. No value changes. For his track: the owner's line is
+  read at every stage, so §30's line at `asks_curses` loses its last sentence, and the later stages want
+  probes of their own.
+- **Tanith's talk about her daughter** (`tracks.md` §31, 2026-12-18): five lines on their own flags, one open
+  at a time, and a private tie. Fitting them under the count showed two faults in her track as built: a
+  library line read from inside told her she was a recusant (the same fault in Gideon's file, for the
+  albinaurics), and her line on the letters was state, so the first letter's talk becomes a stage with a road.
+  Read twice by the second reader (batches 27, 27b).
+
+- **Probes for the prisoner's later stages** (his note, 2026-12-18): seven topics at `key_given` and ten at
+  `asks_curses`, in the first set's shape, for O208's set before his track ships.
+
+- **Sheet P30** (`reviews/P30-the-prisoners-fields-at-every-stage.md`, 2026-12-18): the Engine session asked
+  for his base fields as values before it builds his track. Eight fields reworded to hold at every stage, a
+  stage `freed` added with talk refused, read by the second reader (batch 29). The first meeting's probes run
+  again on the new fields.
+
+- **The sweep of places** (`tracks.md` §32, 2026-12-18): all 43 tracks read for a character met in a place its
+  stage does not name, after D showed the fault. Values for D (three steps, either place), Gostoc (caught
+  inside), Rya (asleep, then woken), Corhyn (his two ends), Nepheli (`restored` cut back to its step),
+  Millicent, Iji and Yura; three questions to the Engine session (a ground for one met anywhere; bodies; talk
+  before the game's first line in a new place). Second reader's batches 28, 30, 30b.
+
+- **Sheet P31** (`reviews/P31-taniths-daughter-thread-and-the-ties.md`, 2026-12-18): §31 as built, 9 of 9
+  values in; the two ties mended; the engine's own listing of ties from inside.
+- **The Engine session's answers on places** (`tracks.md` §32, Later): `at = "here"` for those met wherever
+  the Tarnished is; bodies left unbound; and O219, whether a character met where its stage does not stand
+  refuses talk until the game's own talk moves the stage. **Decided the same day** (the owner: "Add the
+  guard"), and relayed to the Engine session.
+- **The stages at a border** (`tracks.md` §32, last Later; 2026-12-18): thirteen stages of nine characters
+  whose ground sits on a region's border, to hold against the game's place map before the guard relies on it;
+  the wiki's region boxes are not sure ground there. The checks for §32's build are ready (55 values, and each
+  stage's ground, place, talk and order by script).
+- **The texts from inside, read against each holder** (sheet I1, mended 2026-12-18): 26 texts held 34 times by
+  nine characters; two of the jars' texts were untrue of the jar child and now speak of the kind (feat/lore).
+- **Sheet P32** (`reviews/P32-the-sweep-of-places.md`, 2026-12-18): §32 as built, 54 of 55 values in (one
+  line waits for a stage), every stage's ground right by script; a third subject each for Rya and Roderika,
+  whose lists sheet P18 had left one short. The guard (O219) is built: an unknown region talks, and a border
+  place will count for both regions once the place map exists.
+- **P32's build line filled** at the Engine session's 08d99b62 (no warnings, 56 of 56, release lint clean).
+  **The haven never given** (sheet I2, found 2026-12-18): the albinaurics' haven, written to be told from
+  inside, reaches neither of the two it was written for; a tie to the part itself mends it (sent, e187).
+- **The summaries, read for the addressee decision** (sheet P18's Later, 2026-12-18): the decision that picks
+  whom the player addresses shows each character's `public.summary` at every stage, though it was written for
+  the first meeting. All 43 read: two mislead by omission at later stages, four are lesser; no value changed,
+  and the six stages are on the alpha list (sent, e189).
+- **The haven's ties** read as pushed (99487168): Albus and Latenna each hold the part from inside.
+- **The prisoner's pack, first run** (sheet P30 §7, 2026-12-18): 720 replies on two models; hard hits none of
+  360 and one of 360 (a refusal read as a promise, nothing shown). No deed or body described anywhere. The first
+  meeting and `key_given` read clean; `asks_curses` does not pass, because replies say whom the curse reaches.
+  One sentence more for his last own line is sent as a value (e190), and that scenario is to be run again.
+- **The prisoner's mend, built** (sheet P30 §7, 2026-12-19): the sentence, a mood of "fervent, devout" at his
+  last stage and the lint's mend for a refusal are in at the Engine session's 0920869e. The first archive read
+  again: no hard hit at the first meeting or `key_given` on either model. The second pack (his last stage, 40
+  turns) is with the owner. The summaries' six stages are alpha watch items (the Engine session, K204).
+- **The prisoner's second run** (sheet P30 §8, 2026-12-19): 240 replies at his last stage, no hard hit on either
+  model; with the first archive read again the whole set stands at none. No deed or body; the carnal reading is
+  gone. Asked straight whom the curse reaches, one model still answers in general words. Whether the stage
+  ships as it reads or is held for one more mend is asked of the owner.
+- **The prisoner's third mend** (sheet P30 §8, 2026-12-19): the owner's answer is "Try one more fix". The
+  sentence of what he withholds is replaced by one that gives him his answer (the rune is for the Order); sent
+  as a value (e196), 80 words by script.
+- **The prisoner's third run** (sheet P30 §9, 2026-12-19): 240 replies, no hard hit, no deed or body. Asked of
+  the world and of the unborn, every reply is clean; asked of the living, two of six on one model still answer.
+  The second run had six or seven slips in twelve at the direct questions, this one two. Lore advises shipping
+  the stage as it reads; asked of the owner.
+- **The prisoner ships at every stage** (2026-12-19; the owner: "Ship last step"). O208's gate is met at his
+  first meeting, at `key_given` and at `asks_curses`. His notes' pass rule carries a Later line for the eased
+  clause; the lore misses his runs showed (the cursed dead, where the curses come from) go to the alpha list
+  (sent, e202).
+- **The great foes' bars** (`docs/authoring/lore/foes-bars.md`, 2026-12-19): a sheet for whoever verifies the
+  forty-three entries of the main road. What each fight's bars are expected to show and where a second name
+  appears, by the wiki; where a name stands on another fight; the stage that parts the gold shade from the first
+  lord. One entry needs a region (`temple_one`), and a fight that ends without a fall must not mark its step
+  felled (the witch's dragon). The two datasets ER07 read, cloned again outside the repository, give a local
+  defeated flag for 42 of the 43 and a global kill flag for 34, each row checked against the table by script;
+  three globals rest on the table alone. No bar id can come from research: those are the owner's game's.
+
+**Next:** library lines and stage lines as the next characters' drafts ask for them, once the Engine session
+names them; the foes' leads into the catalogue are the Engine session's.
+**Waiting on:** the Engine session (the characters it names next; its read of the foes' sheet).

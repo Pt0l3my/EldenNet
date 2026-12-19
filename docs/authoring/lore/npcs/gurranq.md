@@ -74,3 +74,8 @@ Later (2026-12-06, B24 and B25's second readings): when his profile is drafted, 
 him by ties behind `false`, since each is his own deed or his own nature told as hearsay: `peoples.clergy.godskins`
 and its `#queen`; `powers.death.sealed` (he is the guard); `powers.fingers.two_fingers#chosen` (the shadow);
 `places.farum_azula.city` and `#beastmen`; `places.depths.roots#prince`.
+
+Later (2026-12-11, his own page read in order; `tracks.md` §29). Before he is first fed he has no words at all; he
+calls what he eats by the short word only; enough hurt, from any hand, ends his fit; at the ninth he says nothing is
+left for him to do there ("hunting" is the page's gloss). What he says of his sin at the fifth feeding leans on his
+office and is in no line.

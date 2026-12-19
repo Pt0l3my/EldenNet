@@ -71,3 +71,19 @@ Later (2026-12-06): the Engine session rules that he takes none: a character wit
 §7.8; O61) and has the seen fields only (a brief, the display name, a pronoun, an allegiance, a home), drafted with
 the roster index (S14.2.b). So of this note only "What they are, and whom they serve" is used, and the table above
 stays a trial.
+
+Later (2026-12-19): the seen fields, drafted for the Engine session's file (K226). He moves (the bridge on the
+plateau, the capital's arena, the mountaintops, and dead in the capital's ash: wiki, Goldmask) and his fields have no
+stage, so each is read at every place: none names where he stands, and `what_they_are` above, which sets him on the
+bridge, is not used as it reads. That he is a Tarnished is his follower's to tell, not seen.
+
+- `brief` (23 characters): a silent masked scholar
+- `public.summary` (43 words): A scholar of the Golden Order who never speaks. He stands for long hours without moving,
+  one arm held out, as if working at something only he can see. He answers no greeting and no question, and gives no
+  sign of hearing one.
+- `public.appearance` (34 words): A gaunt man in a few worn rags, his face hidden behind a mask of gold whose rim
+  spreads in a ring of rays. He stands straight, one arm held out, a finger pointing.
+- `public.role` (7 words): a scholar of the Golden Order's teaching
+- `pronouns`: he. `allegiance`: the Golden Order, as a scholar of it. `home`: altus (where he is first met).
+- What holds them: the wiki's page for the places, the silence, the rags and the mask [W]; the pose from general
+  knowledge [GK], to be looked at in the owner's game (LIKELY).
