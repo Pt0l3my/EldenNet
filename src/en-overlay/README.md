@@ -120,8 +120,8 @@ The view takes no input (D142): F11 shows it and hides it.
   SemiBold, "You" in blue, its words wrapped under them, the Tarnished's in the italic where GraceUI has it and upright
   otherwise, a waiting line greyed; a line whose addressee is being picked with its listener's dots in muted grey, none
   before 150 ms and one more each 300 ms to four, their room kept, and at the pick the name fading into their place
-  over 120 ms, when the line comes back with it, the first row's words sliding with it from the dots' place, the wrap
-  kept, built a step ahead as every fade of the box's is (a pick known before the dots shows at once; S13.2.h); a "THIS SESSION" rule after the earlier sessions' lines; the top's fade, a thumb
+  over 120 ms, when the line comes back with it, the first row's words at their place past the name from the first list (no
+  slide: GraceUI's GR60), the wrap kept, built a step ahead as every fade of the box's is (a pick known before the dots shows at once; S13.2.h); a "THIS SESSION" rule after the earlier sessions' lines; the top's fade, a thumb
   and "Latest ▾" while scrolled back; the hints row; the input with its selection and caret, scrolled so the caret
   shows, or the placeholder, "Speak to …" or "No one hears you"; the names in hearing at the foot, the partner first in
   SemiBold, "+N more" where the row runs out; or the strip alone; the lower third lifted 16 px above it while it is

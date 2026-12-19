@@ -1730,8 +1730,10 @@ TEST_CASE("surfaces: the picked listener fades in: its name alone at the fade's 
   }
 }
 
-TEST_CASE("surfaces: the picked line's words slide from the dots' place to the name's as it fades in, unwrapped") {
-  // O218 (g), GraceUI's GR54: one move, not a jump then a fade; the settled wrap throughout.
+TEST_CASE("surfaces: the picked line's words stand at the name's place while it fades in, never touching it") {
+  // O218 (g), GraceUI's GR60: the name is laid out whole from the first list, so the words move once, from the dots'
+  // place straight to their settled one past the name and its space, and only the name's alpha finishes; the settled
+  // wrap throughout.
   using Who = proto::HistoryLine::Who;
   const FourFaces ff;
   const Faces f = ff.faces();
@@ -1770,7 +1772,7 @@ TEST_CASE("surfaces: the picked line's words slide from the dots' place to the n
     view.fade_line = 0;
     view.fade = fade;
     const auto [x, n] = words(line, view);
-    CHECK(x == doctest::Approx(at_dots + (settled - at_dots) * fade).epsilon(0.002));
+    CHECK(x == doctest::Approx(settled).epsilon(0.002));
     CHECK(n == rows);
   }
   CHECK(dot_rows == rows);
