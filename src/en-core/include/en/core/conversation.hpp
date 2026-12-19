@@ -80,6 +80,7 @@ struct ConversationTimes {
   static constexpr Mono kNativeResumeMs = 1500;
   static constexpr Mono kNativeDropMs = 10000;
   static constexpr Mono kHiddenDropMs = 30000;
+  static constexpr Mono kGapEndMs = 10000;        // S14.1.q: a gap-only gate closure held past the gate's 5 s hold
   static constexpr Mono kIdleMs = 120000;
   static constexpr Mono kDraftMs = 60000;
   static constexpr Mono kQuietBarksMs = 3000;
@@ -150,6 +151,7 @@ struct ConversationWorld {
   bool in_world = false;   // the lifecycle is InWorld
   bool loading = false;    // the lifecycle is Loading
   bool dormant = true;     // speech off: the gate closed, or not in a world (ARCH §6.8)
+  bool gap_hold = false;   // dormant in a world only because the gate closed on a gap alone (S14.1.q): the talk holds
   bool speech = false;     // the ladder at L3 or above: a healthy dialogue model, every structural group up
   bool combat = false;     // the Tarnished engaged
   bool player_died = false;  // PlayerDied on this step
@@ -199,6 +201,9 @@ struct ConversationWorld {
   // Proposal 0012 §3.2: who hears the Tarnished speak to `partner` now (Augur's in_hearing), as personas of `cast`,
   // the partner first when it hears. Unset, the box's foot names the partner alone.
   std::function<std::vector<std::size_t>(std::size_t partner)> hearing;
+  // Block 9's "just now" lines for `persona` (MEM §1.4; heard.hpp): the lines it heard said lately, at most three.
+  // Unset, block 9 has none.
+  std::function<std::vector<std::string>(std::size_t persona)> just_now;
   // NPC §9.2, the player's addressee (O97): the `decisions` slot is set up and usable now (proto::NetHealth), and its
   // first-token bound, the pick's deadline from dispatch. Unusable: the header's target answers at once, no call.
   bool decisions = false;

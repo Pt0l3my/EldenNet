@@ -132,6 +132,7 @@ journey = "Told that the witch had sent the Tarnished away, he counselled them t
 [[stages]]
 id = "sleeping"
 when = "flag('rogier.sleeping')"    # no lead yet (id 0): the Tarnished serves the witch (tracks.md §10)
+hears = "none"                      # a sleep is coming over him (W1 §1)
 road = "You keep to your balcony in the Hold, too weary now for more than talk."
 where = "on a balcony of the Roundtable Hold"
 mood = "drowsy, grateful"

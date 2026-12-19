@@ -43,3 +43,13 @@ when    = ["since('failing_hold')"]
 spoiler = 3
 lexicon = ["Hold"]
 text    = "The Hold is failing. The smith is forgetting things, this Tarnished among them, and will work himself to nothing. You hoped he might be talked into leaving, and you are coming to think his wish to stay is his to keep. You stay with him."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "tree_burned_own"
+block     = "news"
+by        = "own"
+when      = ["since('tree_burning')"]
+news      = "w:erdtree_burned"
+spoiler   = 2

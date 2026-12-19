@@ -2,8 +2,9 @@
 // the prepare ring's edge and CameNear; the seed fallback below L3; a live line on the dialogue slot, its answer
 // sanitized and paged, a lone "." silence; quest business before a greeting; the 30 s validity and the discard that
 // blocks ring entry until a line shows; autonomy as a label; the answer window; the gates (S3, the stage, hostile, a
-// fight); spoke_pt's cooldown; cancellation by a new epoch; the next-speaker decision among greeters (NPC §9.2). Invented
-// personas and invented lines; the stub speech.
+// fight); spoke_pt's cooldown; cancellation by a new epoch; the next-speaker decision among greeters (NPC §9.2); the
+// answer to a heard line (NPC §9.8): who may answer, its pairs and their decision, its display, the chain's end.
+// Invented personas and invented lines; the stub speech.
 #include <doctest.h>
 
 #include <algorithm>
@@ -59,6 +60,9 @@ struct Road {
   std::vector<OwnSaid> said;
   std::optional<proto::PageView> page;
   std::vector<proto::BarkView> views;
+  Heard heard;                     // NPC §9.8: the lines of earlier steps
+  std::vector<UnaskedTask> tasks;  // each live line's task, as its prompt got it
+  std::uint64_t next_event = 1;
 
   Road() {
     ContentPack pack;
@@ -160,12 +164,15 @@ struct Road {
     OwnHost h;
     h.beckon = [this](std::size_t) { return beckon; };
     h.stage = [this](std::size_t) { return stage; };
-    h.spoke = [this](std::size_t, std::string_view key) -> std::optional<PlayMs> {
-      const auto it = spoke.find(std::string(key));
+    // A persona's own spoken keys (as the core keeps them), else a key a case set for every persona.
+    h.spoke = [this](std::size_t persona, std::string_view key) -> std::optional<PlayMs> {
+      auto it = spoke.find(std::to_string(persona) + ":" + std::string(key));
+      if (it == spoke.end()) it = spoke.find(std::string(key));
       if (it == spoke.end()) return std::nullopt;
       return it->second;
     };
-    h.prompt = [](std::size_t, proto::ChrHandle, const UnaskedTask& task) -> std::optional<RenderedPrompt> {
+    h.prompt = [this](std::size_t, proto::ChrHandle, const UnaskedTask& task) -> std::optional<RenderedPrompt> {
+      tasks.push_back(task);
       RenderedPrompt p;
       p.messages = {proto::Message::user(task.motive_line)};
       return p;
@@ -186,13 +193,15 @@ struct Road {
     in.own.host = host();
     in.own.decisions = decisions;
     in.own.decisions_bound_ms = decisions_bound;
+    heard.expire(now);
+    in.own.heard = &heard;
     BarksOut out = barks.step(std::move(in), ctx);
     for (proto::DecisionPick& d : out.own.decided) decided.push_back(std::move(d));
     for (proto::LlmRequest& r : out.own.requests) requests.push_back(std::move(r));
     for (const proto::RequestId c : out.own.cancels) cancels.push_back(c);
     for (BarkNote& n : out.own.notes) notes.push_back(std::move(n));
     for (OwnSaid& s : out.own.said) {
-      spoke[s.key] = static_cast<PlayMs>(now);  // as the core records it
+      spoke[std::to_string(s.persona) + ":" + s.key] = static_cast<PlayMs>(now);  // as the core records it
       said.push_back(std::move(s));
     }
     page = out.own.page;
@@ -207,9 +216,9 @@ struct Road {
     proto::UiEvent ui{proto::UiEvent::PageShown{page->id, static_cast<std::uint64_t>(now)}};
     step({}, &ui);
   }
-  void ack_view() {
-    REQUIRE(views.size() == 1);
-    proto::UiEvent ui{proto::UiEvent::BarkShown{views[0].id, now}};
+  void ack_view() {  // the line's own label, the last (released labels come first)
+    REQUIRE_FALSE(views.empty());
+    proto::UiEvent ui{proto::UiEvent::BarkShown{views.back().id, now}};
     step({}, &ui);
   }
   void answer(std::string text) {
@@ -236,6 +245,28 @@ struct Road {
     p.task = "next_speaker";
     e.pick = p;
     step({}, nullptr, &e);
+  }
+  // A line heard (NPC §9.8), as the core keeps it: `speaker` (persona `index`) said `text`, to `to` if any, and the
+  // personas in `audience` perceived it.
+  void hear(std::uint64_t speaker, std::uint32_t index, std::optional<augur::ActorRef> to, std::string text,
+            std::vector<std::uint32_t> audience, std::string name, std::string to_name = {}) {
+    augur::Event e;
+    e.id = augur::EventId{next_event++, 0};
+    augur::NpcSaid said_;
+    said_.speaker = augur::ActorRef{augur::ActorRef::Kind::Persona, proto::ChrHandle{speaker}, index, 0};
+    said_.to = to;
+    said_.text = std::make_shared<const std::string>(std::move(text));
+    said_.motive = augur::Motive::Autonomy;
+    e.kind = std::move(said_);
+    e.t_mono_ms = now;
+    for (const std::uint32_t p : audience) e.audience.push_back(augur::AudienceEntry{augur::PersonaId{p}});
+    HeardLine l;
+    l.ev = std::move(e);
+    l.speaker_name = std::move(name);
+    l.to_name = std::move(to_name);
+    l.at = now;
+    l.until = now + 6000;
+    heard.add(std::move(l));
   }
   [[nodiscard]] std::size_t count(BarkNote::What w, std::string_view why = {}) const {
     return static_cast<std::size_t>(std::count_if(notes.begin(), notes.end(), [&](const BarkNote& n) {
@@ -686,4 +717,213 @@ TEST_CASE("next_speaker_call: pairs and silence, the rule; the shipped template 
   CHECK(user.find("none: no one speaks up") != std::string::npos);
   CHECK(user.find("Answer with one key: A, B, none.") != std::string::npos);
   CHECK(user.find("{{") == std::string::npos);
+}
+
+namespace {
+
+augur::ActorRef warden_ref() {
+  return augur::ActorRef{augur::ActorRef::Kind::Persona, proto::ChrHandle{kWarden}, 1, 0};
+}
+augur::ActorRef keeper_ref() {
+  return augur::ActorRef{augur::ActorRef::Kind::Persona, proto::ChrHandle{kKeeper}, 0, 0};
+}
+
+// Two personas 7 m apart, each 5 m from the Tarnished, greeted already (their greetings cooling), live lines.
+Road pair_road() {
+  Road r;
+  r.live = r.second = true;
+  r.dist = r.dist2 = 5.0f;
+  r.spoke["greet_player"] = 0;
+  r.at(1000);
+  REQUIRE(r.requests.empty());
+  return r;
+}
+
+}  // namespace
+
+TEST_CASE("own lines: an answer to a remark heard, to its speaker, as a label; the addressee alone answers back") {
+  Road r = pair_road();
+  r.hear(kWarden, 1, std::nullopt, "The road is quiet tonight.", {0}, "Warden");
+  r.at(1100);
+  // No decisions slot: the rules' pair, the keeper to the warden, though the Tarnished was legal too.
+  REQUIRE(r.requests.size() == 1);
+  CHECK(std::holds_alternative<proto::ChatRequest>(r.requests[0].body));
+  REQUIRE(r.tasks.size() == 1);
+  CHECK(r.tasks[0].motive_line == "Warden has just said something you heard.");
+  CHECK(r.tasks[0].to_whom == " to Warden");
+  CHECK(r.notes.back().trigger == "answer");
+  CHECK(r.notes.back().speaker == proto::ChrHandle{kKeeper});
+  r.at(1200);
+  CHECK(r.requests.size() == 1);  // the line is a moment once
+  r.answer("Quiet roads make me uneasy.");
+  // Shown at once within hear_m: a label and a feed line, not a page.
+  CHECK_FALSE(r.page);
+  REQUIRE(r.views.size() == 1);
+  CHECK(r.views[0].text == "Quiet roads make me uneasy.");
+  CHECK(r.views[0].speaker == proto::ChrHandle{kKeeper});
+  r.ack_view();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].motive == augur::Motive::Answer);
+  CHECK(r.said[0].key == "answer");
+  CHECK_FALSE(r.said[0].to_tarnished);
+  REQUIRE(r.said[0].to_npc);
+  CHECK(r.said[0].to_npc->handle == proto::ChrHandle{kWarden});
+  CHECK_FALSE(r.barks.own().answer());  // not to the Tarnished: nothing for it to answer
+  CHECK_FALSE(r.barks.own().busy());    // a label line is let go once shown...
+  CHECK(r.views.size() == 1);           // ...its label kept to the feed's 4 s
+  const Mono shown = r.now;
+  CHECK_FALSE(r.barks.pacer().key_free("answer|p:keeper_test", static_cast<PlayMs>(shown)));
+  // The keeper's line, to the warden: the warden alone may answer it, once the gap allows.
+  r.hear(kKeeper, 0, warden_ref(), "Quiet roads make me uneasy.", {1}, "Keeper", "Warden");
+  r.at(shown + 100);
+  CHECK(r.requests.size() == 1);  // the gap (2.5 s): the line waits while it lives
+  r.at(shown + 2500);
+  REQUIRE(r.requests.size() == 2);
+  CHECK(r.tasks.back().motive_line == "Keeper has just said something you heard.");
+  CHECK(r.tasks.back().to_whom == " to Keeper");
+  CHECK(r.notes.back().speaker == proto::ChrHandle{kWarden});
+  r.answer("Then keep your lamp lit.");
+  r.ack_view();
+  REQUIRE(r.said.size() == 2);
+  CHECK(r.said[1].to_npc->handle == proto::ChrHandle{kKeeper});
+  // The warden's line, to the keeper, whose answer key is cooling (20 s): no one answers, and the chain ends.
+  const Mono back = r.now;
+  r.hear(kWarden, 1, keeper_ref(), "Then keep your lamp lit.", {0}, "Warden", "Keeper");
+  for (const Mono t : {back + 100, back + 2600, back + 5900, back + 6100}) r.at(t);
+  CHECK(r.requests.size() == 2);
+}
+
+TEST_CASE("own lines: who may answer: no NPC a line to the Tarnished; only its addressee; the hearers near the speaker") {
+  SUBCASE("a line to the Tarnished") {
+    Road r = pair_road();
+    r.hear(kWarden, 1, augur::ActorRef::player(), "Who goes there?", {0}, "Warden", "the Tarnished");
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("a line to a card: its pools', never a persona's") {
+    Road r = pair_road();
+    r.hear(kWarden, 1, augur::ActorRef{augur::ActorRef::Kind::Card, proto::ChrHandle{0x700}, 0, 0}, "Stand fast.",
+           {0}, "Warden", "a castle soldier");
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("a persona that did not perceive it") {
+    Road r = pair_road();
+    r.hear(kWarden, 1, std::nullopt, "The road is quiet tonight.", {}, "Warden");
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("beyond the speech radius of its speaker") {
+    Road r = pair_road();
+    r.dist = 18.0f;  // the keeper 18.7 m from the warden, still within hear_m of the Tarnished
+    r.hear(kWarden, 1, std::nullopt, "The road is quiet tonight.", {0}, "Warden");
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("npc_to_npc off") {
+    Road r = pair_road();
+    r.behaviour.features.npc_to_npc = false;
+    r.hear(kWarden, 1, std::nullopt, "The road is quiet tonight.", {0}, "Warden");
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("the answer reaction off") {
+    Road r = pair_road();
+    r.behaviour.reactions.at(Reaction::Answer).on = false;
+    r.hear(kWarden, 1, std::nullopt, "The road is quiet tonight.", {0}, "Warden");
+    r.at(1100);
+    CHECK(r.requests.empty());
+  }
+}
+
+TEST_CASE("own lines: an answer with two legal pairs is the next-speaker decision; the pick's addressee is the line's") {
+  Road r = pair_road();
+  r.decisions = true;
+  r.hear(kWarden, 1, std::nullopt, "The road is quiet tonight.", {0}, "Warden");
+  r.at(1100);
+  REQUIRE(r.requests.size() == 1);
+  const proto::DecisionCall* call = decision_of(r.requests[0]);
+  REQUIRE(call != nullptr);
+  // One speaker with two pairs: keys by number; the heard speaker an addressee that may not speak.
+  REQUIRE(call->options.size() == 3);
+  CHECK(call->options[0].key == "1");
+  CHECK(call->options[0].text == "A, to B");
+  CHECK(call->options[1].key == "2");
+  CHECK(call->options[1].text == "A, to the Tarnished");
+  CHECK(call->options[2].key == "none");
+  CHECK(call->rule == "1");
+  REQUIRE(call->state.size() == 3);
+  CHECK(call->state[0].text == "B just called out: \"The road is quiet tonight.\"");
+  CHECK(call->state[1].name == "A");
+  CHECK(call->state[2].name == "B");
+  CHECK(call->state[2].text == "A gate warden who trusts no one.");  // no stirs for one that may not speak
+  for (const auto& st : call->state) {
+    CHECK(st.text.find("Keeper") == std::string::npos);
+    CHECK(st.text.find("Warden") == std::string::npos);
+  }
+  // The Tarnished picked: the keeper's answer goes to it, a page it may answer.
+  r.pick("2", r.requests[0].id);
+  REQUIRE(r.requests.size() == 2);
+  CHECK(r.tasks.back().to_whom == " to the Tarnished");
+  CHECK(r.tasks.back().motive_line == "Warden has just said something you heard.");
+  r.answer("Too quiet for my liking.");
+  REQUIRE(r.page);
+  CHECK(r.views.empty());
+  r.ack_page();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].to_tarnished);
+  CHECK_FALSE(r.said[0].to_npc);
+  REQUIRE(r.barks.own().answer());
+  CHECK(r.barks.own().answer()->text == "Too quiet for my liking.");
+}
+
+TEST_CASE("own lines: an answer is dropped 8 s after the line it answers; it has no seed") {
+  SUBCASE("no reply in time") {
+    Road r = pair_road();
+    r.hear(kWarden, 1, std::nullopt, "The road is quiet tonight.", {0}, "Warden");
+    r.at(1100);
+    REQUIRE(r.requests.size() == 1);
+    r.at(1000 + 7900);  // heard at 1000
+    CHECK(r.cancels.empty());
+    r.at(1000 + kAnswerExpiryMs);
+    REQUIRE(r.cancels.size() == 1);
+    CHECK(r.cancels[0] == r.requests[0].id);
+    CHECK(r.count(BarkNote::What::Dropped, "expired") == 1);
+    CHECK_FALSE(r.barks.own().busy());
+  }
+  SUBCASE("below L3: silence, not a seed") {
+    Road r = pair_road();
+    r.live = false;
+    r.hear(kWarden, 1, std::nullopt, "The road is quiet tonight.", {0}, "Warden");
+    r.at(1100);
+    CHECK(r.requests.empty());
+    CHECK(r.count(BarkNote::What::Admitted) == 1);
+    CHECK(r.count(BarkNote::What::Dropped, "failed") == 1);
+    CHECK(r.views.empty());
+    CHECK(r.said.empty());
+  }
+}
+
+TEST_CASE("next_speaker_call: addressees that may not speak are listed apart, with their summaries") {
+  NextSpeakerInput in;
+  in.moment = "B just called out: 'Rain soon.'";
+  in.speakers = {{"A", "A ferryman past his prime.", {"high water"}}};
+  in.others = {{"B", "a castle soldier", {}}};
+  in.pairs = {{"1", "A", "B"}, {"2", "A", "the Tarnished"}};
+  in.rule = "1";
+  const proto::DecisionCall call = next_speaker_call(in, builtin_content());
+  REQUIRE(call.state.size() == 3);
+  CHECK(call.state[2].name == "B");
+  CHECK(call.state[2].text == "a castle soldier");
+  REQUIRE(call.messages.size() == 2);
+  std::string user;
+  for (const proto::Part& p : call.messages[1].parts) user += p.text;
+  CHECK(user.find("Also here, not free to speak:\nB: \"a castle soldier\"") != std::string::npos);
+  CHECK(user.find("1: A, to B") != std::string::npos);
+  CHECK(user.find("Answer with one key: 1, 2, none.") != std::string::npos);
+  in.others.clear();
+  const proto::DecisionCall bare = next_speaker_call(in, builtin_content());
+  std::string plain;
+  for (const proto::Part& p : bare.messages[1].parts) plain += p.text;
+  CHECK(plain.find("Also here") == std::string::npos);
 }

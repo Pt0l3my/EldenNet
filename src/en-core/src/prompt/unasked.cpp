@@ -15,11 +15,13 @@ const char* to_string(OwnMotive m) noexcept {
       return "greet_player";
     case OwnMotive::Autonomy:
       return "autonomy";
+    case OwnMotive::Answer:
+      return "answer";
   }
   return "stage_talk";
 }
 
-std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view subject) {
+std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view subject, std::string_view speaker) {
   switch (m) {
     case OwnMotive::GreetPlayer:
       return "The Tarnished has just come near.";
@@ -28,15 +30,25 @@ std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view s
     case OwnMotive::Autonomy:
       if (subject.empty()) return "A moment passes.";
       return "A moment passes, and your thoughts may turn to " + std::string(subject) + ".";
+    case OwnMotive::Answer: {
+      std::string who(speaker.empty() ? std::string_view("Someone") : speaker);
+      if (who[0] >= 'a' && who[0] <= 'z') who[0] = static_cast<char>(who[0] - 'a' + 'A');
+      return who + " has just said something you heard.";
+    }
   }
   return {};
 }
 
 UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view subject,
-                         std::uint32_t reply_words_max) {
+                         std::uint32_t reply_words_max, std::string_view speaker, std::string_view to) {
   UnaskedTask t;
-  t.motive_line = motive_line(m, beckon, subject);
-  t.to_whom = m == OwnMotive::Autonomy ? std::string() : std::string(" to the Tarnished");
+  t.motive_line = motive_line(m, beckon, subject, speaker);
+  if (m == OwnMotive::Answer) {
+    const std::string_view whom = to.empty() ? speaker : to;
+    t.to_whom = whom.empty() ? std::string() : " to " + std::string(whom);
+  } else {
+    t.to_whom = m == OwnMotive::Autonomy ? std::string() : std::string(" to the Tarnished");
+  }
   t.words = std::min(kUnaskedWordsMax, reply_words_max);
   return t;
 }
@@ -48,6 +60,7 @@ std::optional<std::string_view> seed_key(OwnMotive m) noexcept {
     case OwnMotive::StageTalk:
       return std::string_view("beckon");
     case OwnMotive::Autonomy:
+    case OwnMotive::Answer:
       return std::nullopt;
   }
   return std::nullopt;

@@ -153,6 +153,7 @@ journey = "He had left the Manor for Jarburg, where he looked after the living j
 [[stages]]
 id = "dying"
 when = "flag('diallos.dying') && world('general_fallen')"  # no lead yet (id 0); the raid needs the general's fall (F17)
+hears = "none"                      # dying of his wounds; nothing more reaches him (W1 §1)
 road = "Poachers raided Jarburg. You stood against them for the jars, and you are dying of your wounds."
 where = "in Jarburg, wounded"
 mood = "weak, steadfast"

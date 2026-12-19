@@ -127,6 +127,7 @@ journey = "At Bellum Church she asked for a fruit of another kind."
 [[stages]]
 id = "at_the_door"
 when = "flag('hyetta.at_door')"     # no lead yet (id 0; tracks.md §12)
+hears = "none"                      # alone before a door far below; later stages inherit it (W1 §1)
 at = "depths"                       # the capital's sewers count with the depths (regions.toml)
 road = "You wait before a door far beneath the capital, to serve as maiden to what lies beyond it."
 where = "before a door far beneath the capital"

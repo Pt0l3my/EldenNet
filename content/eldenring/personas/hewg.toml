@@ -118,6 +118,7 @@ journey = "With the Erdtree alight and the hall burning, he said he had no wish 
 [[stages]]
 id = "forgetting"
 when = "world('capital_ashen')"
+hears = "none"                      # his mind is going; nothing new stays with him (W1 §1)
 road = "The hall has changed, and you do not understand how. You no longer know who this Tarnished is, and suspect your memory is failing you. You go on smithing."
 where = "at your forge in the changed hold"
 mood = "rough, uncertain"

@@ -8,7 +8,7 @@ npc    = "patches"
 drafted = "assisted"
 review  = "P11-the-first-stage-tracks"
 
-# ---- Block 5b: the manor's affairs, while he is its guest (MEM §12.2) ----
+# ---- Block 5b: the manor's affairs: the lady's while he is its guest (MEM §12.2); the lord's fall his own from then on ----
 
 [[segment]]
 id        = "manor_lady"
@@ -20,12 +20,14 @@ certainty = "fact"
 basis     = "flag"
 spoiler   = 2
 
+# His own affair at the manor, where he speaks of it, and after, since it turns him out of the house (Lore's W1 and
+# e217): one segment, as the lint allows one per item. It gives nothing until the world stage holds.
 [[segment]]
 id        = "manor_lord"
 block     = "news"
-when      = ["during('manor_reunion')", "during('manor_gift')"]
+by        = "own"
+when      = ["since('manor_reunion')"]
 news      = "w:manor_lord_fallen"
-certainty = "fact"
 spoiler   = 2
 lexicon   = []
 text      = "The talk in the manor is that the master of the house has met his end inside his own mountain."

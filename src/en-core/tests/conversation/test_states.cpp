@@ -2,6 +2,7 @@
 // (§5.4), on a simulated clock with the stubs' speech. All data is invented.
 #include <doctest.h>
 
+#include <algorithm>
 #include <string>
 
 #include "rig.hpp"
@@ -422,6 +423,117 @@ TEST_CASE("Held: native talk nearby holds what is not shown, resumes 1.5 s after
   r.wait(10250);
   CHECK(r.conv.state() == ConvState::Open);
   for (const Commit& c : r.commits) CHECK(c.text.find("Three") == std::string::npos);
+}
+
+TEST_CASE("Held: a gate closed on a gap alone holds the talk, asks again when it reopens, and ends at 10 s (S14.1.q)") {
+  const auto gap = [](Rig& r, bool on) {
+    r.dormant = on;
+    r.gap_hold = on;
+  };
+  const auto cancelled = [](const Rig& r, proto::RequestId id) {
+    return std::find(r.cancels.begin(), r.cancels.end(), id) != r.cancels.end();
+  };
+  const auto said = [](const Rig& r) {
+    std::size_t n = 0;
+    for (const Commit& c : r.commits) n += c.kind == Commit::Kind::PlayerSaid ? 1 : 0;
+    return n;
+  };
+  SUBCASE("a reply asked for, no page up: cancelled, the box kept, and asked for again at the reopening") {
+    Rig r;
+    r.open_box();
+    r.say("Go on.");
+    REQUIRE(r.requests.size() == 1);
+    const proto::RequestId first = r.requests.back().id;
+    gap(r, true);
+    r.wait(250);
+    CHECK(r.conv.state() == ConvState::Held);
+    CHECK(r.conv.box_open());
+    CHECK(r.ended.empty());
+    CHECK(cancelled(r, first));
+    r.wait(5000);  // the gate's own hold
+    CHECK(r.ended.empty());
+    gap(r, false);
+    r.wait(250);
+    REQUIRE(r.requests.size() == 2);
+    CHECK(r.requests.back().id != first);
+    CHECK(r.conv.state() == ConvState::Awaiting);
+    r.delta("Back again. ");
+    REQUIRE(r.page().has_value());
+    CHECK(r.page()->text == "Back again.");
+    CHECK(said(r) == 1);  // the Tarnished's line was said once, and asked for twice
+  }
+  SUBCASE("a page up: the reply ends there, nothing shows while held, and nothing is asked again") {
+    Rig r;
+    r.open_box();
+    r.say("Go on.");
+    r.delta("One. Two. ");
+    REQUIRE(r.page().has_value());
+    CHECK(r.page()->text == "One.");
+    gap(r, true);
+    r.wait(250);
+    CHECK(r.conv.state() == ConvState::Held);
+    CHECK_FALSE(r.page().has_value());
+    CHECK(cancelled(r, r.requests.back().id));
+    gap(r, false);
+    r.wait(250);
+    CHECK(r.requests.size() == 1);
+    for (const Commit& c : r.commits) CHECK(c.text.find("Two") == std::string::npos);
+  }
+  SUBCASE("a line typed while held waits, and goes at the reopening") {
+    Rig r;
+    r.open_box();
+    gap(r, true);
+    r.wait(250);
+    r.say("Are you there?");
+    CHECK(r.requests.empty());
+    CHECK(said(r) == 0);
+    gap(r, false);
+    r.wait(250);
+    CHECK(r.requests.size() == 1);
+    CHECK(said(r) == 1);
+  }
+  SUBCASE("held past 10 s, the talk ends as a dormant one would") {
+    Rig r;
+    r.open_box();
+    gap(r, true);
+    r.wait(9750);
+    CHECK(r.ended.empty());
+    CHECK(r.conv.box_open());
+    r.wait(500);
+    CHECK(r.ended == std::vector<EndReason>{EndReason::Dormant});
+  }
+  SUBCASE("any other clause of the gate failing ends it at once") {
+    Rig r;
+    r.open_box();
+    gap(r, true);
+    r.wait(250);
+    CHECK(r.conv.state() == ConvState::Held);
+    r.gap_hold = false;  // still dormant, for another reason now
+    r.wait(250);
+    CHECK(r.ended == std::vector<EndReason>{EndReason::Dormant});
+  }
+  SUBCASE("a death while held ends it at once") {
+    Rig r;
+    r.open_box();
+    gap(r, true);
+    r.wait(250);
+    CHECK(r.conv.state() == ConvState::Held);
+    r.snap.player->dead = true;
+    r.wait(250);
+    CHECK(r.ended == std::vector<EndReason>{EndReason::Death});
+  }
+  SUBCASE("the idle timer pauses while held") {
+    Rig r;
+    r.open_box();
+    r.wait(115000);
+    gap(r, true);
+    r.wait(9000);
+    gap(r, false);
+    r.wait(4750);  // 119.75 s of the talk's own time
+    CHECK(r.ended.empty());
+    r.wait(500);
+    CHECK(r.ended == std::vector<EndReason>{EndReason::Idle});
+  }
 }
 
 TEST_CASE("Held: the overlay hidden holds the pages until it shows again, and drops them at 30 s") {

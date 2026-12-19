@@ -49,3 +49,21 @@ block   = "self"
 when    = ["during('lord_of_castle')"]
 spoiler = 3
 text    = "You have broken with your father and told him so, holding to the oath you swore long ago as a warrior. You have thanked this Tarnished for their help."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "castle_own"
+block     = "news"
+by        = "own"
+when      = ["since('hold_after_castle')"]
+news      = "w:castle_fallen"
+spoiler   = 2
+
+[[segment]]
+id        = "capital_king_own"
+block     = "news"
+by        = "own"
+when      = ["since('lord_of_castle')"]
+news      = "w:capital_king_fallen"
+spoiler   = 2

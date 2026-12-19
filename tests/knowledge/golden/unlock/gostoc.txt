@@ -276,7 +276,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
@@ -285,9 +287,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     hosts since.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
@@ -352,7 +354,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
@@ -363,9 +367,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
@@ -447,7 +451,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
@@ -458,9 +464,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
@@ -542,7 +548,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
@@ -553,9 +561,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
@@ -624,7 +632,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
@@ -633,9 +643,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     hosts since.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
@@ -705,7 +715,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
@@ -716,9 +728,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
@@ -802,7 +814,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
@@ -811,9 +825,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     hosts since.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
@@ -890,7 +904,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
@@ -901,9 +917,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
@@ -1023,7 +1039,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + self - - s1 text lord_dead
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
@@ -1032,9 +1050,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     hosts since.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.

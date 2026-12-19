@@ -202,6 +202,7 @@ journey = "He sat in molten rock on the mountain, to harden himself against crac
 [[stages]]
 id = "duel"
 when = "flag('alexander.duel')"     # no lead yet (id 0; tracks.md §9)
+hears = "sky"                       # a city apart from the land: no word of the road, but open sky (W1 §1)
 at = "farum_azula"
 road = "You have come to the falling city for one last fight, and mean to have it."
 where = "in the falling city, waiting for a worthy foe"

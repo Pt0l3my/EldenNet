@@ -53,3 +53,13 @@ block   = "self"
 when    = ["during('sleeping')"]
 spoiler = 3
 text    = "A sleep is coming over you that you do not expect to wake from."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "castle_own"
+block     = "news"
+by        = "own"
+when      = ["since('hold')"]
+news      = "w:castle_fallen"
+spoiler   = 2

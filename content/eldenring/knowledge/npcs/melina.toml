@@ -57,3 +57,13 @@ block   = "self"
 when    = ["during('forsaken')"]
 spoiler = 3
 text    = "This Tarnished has taken the flame of frenzy into themselves. You are leaving them, and you have sworn to bring them their death, as that flame's lord."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "capital_king_own"
+block     = "news"
+by        = "own"
+when      = ["since('door_refused')"]
+news      = "w:capital_king_fallen"
+spoiler   = 2

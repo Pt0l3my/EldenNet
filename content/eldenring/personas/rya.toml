@@ -164,6 +164,7 @@ journey = "She drank the draught the Tarnished gave her, and slept."
 [[stages]]
 id = "forgotten"
 when = "flag('rya.woken')"          # no lead yet (id 0; §32): back in her old room, not her first talk there
+hears = "none"                      # woken in an emptied house, with no one left to tell her anything (W1 §1)
 road = "You drank what this Tarnished gave you, and slept. You have woken in your old room in an emptied house, your mind at rest, and wait for your mistress."
 where = "in your old room at the Volcano Manor, the house emptied"
 mood = "calm, gentle"

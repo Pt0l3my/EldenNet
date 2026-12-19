@@ -42,3 +42,13 @@ when    = ["during('waiting')"]
 spoiler = 3
 lexicon = ["Fingers"]
 text    = "The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "tree_burned_own"
+block     = "news"
+by        = "own"
+when      = ["since('waiting')"]
+news      = "w:erdtree_burned"
+spoiler   = 2

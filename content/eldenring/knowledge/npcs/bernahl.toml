@@ -41,3 +41,13 @@ when    = ["during('lord_fallen')"]
 spoiler = 2
 lexicon = ["Volcano", "Manor", "Erdtree"]
 text    = "The lord of the Volcano Manor is dead by this Tarnished's hand. You hold no grudge for it: the house is finished, and you mean to carry on its war against the Erdtree alone."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "manor_lord_own"
+block     = "news"
+by        = "own"
+when      = ["since('lord_fallen')"]
+news      = "w:manor_lord_fallen"
+spoiler   = 2

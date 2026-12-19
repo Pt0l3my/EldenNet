@@ -88,12 +88,20 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == dung_eater @ ashen
 = as @ after_godrick
++ news - fact s2 text tree_burned
+    The great tree has gone up in flames.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 
 == dung_eater @ capital_reached
 = as @ after_godrick
 
 == dung_eater @ erdtree_burned
 = as @ after_godrick
++ news - fact s2 text tree_burned
+    The great tree has gone up in flames.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 
 == dung_eater @ fresh
 = as @ after_godrick

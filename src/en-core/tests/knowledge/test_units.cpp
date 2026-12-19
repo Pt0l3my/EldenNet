@@ -408,8 +408,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // P3's nine and P5's nine held lore derived from the persona's `[belongs]` alone (proposal 0009) until their tracks
   // came, the witch and the guide last (S14.1.c's ninth batch); no file now links its lore alone.
   // P2's four since their tracks landed (S14.1.c): the derived lore as above, and beside it their own road (block 3)
-  // and their stakes and ties (block 5b), each opened by the persona's own track but Varré's castle, which stands out
-  // to him at every stage; the file is still to be read on Lore's sheet.
+  // and their stakes and ties (block 5b), each opened by the persona's own track but a tie to a world stage held at
+  // every stage (Varré's castle, which stands out to him; Gideon's three falls since Lore's W1); the file is still to be
+  // read on Lore's sheet.
   // The road of the dead and the Hold's four (S14.1.c's second batch) the same way, each self line opened by its own
   // track.
   // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13, the third
@@ -461,7 +462,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
       const bool tracked = std::all_of(s.when.source.begin(), s.when.source.end(), [&](const std::string& c) {
         return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind(own_flag, 0) == 0;
       });
-      CHECK_MESSAGE((tracked || (n.npc == "varre" && s.id == "castle")), at);
+      // A tie to a world stage held at every stage (Varré's castle, Gideon's three falls, W1 §3): the world stage gates it.
+      const bool world_tie = s.block == UnitBlock::News && s.news && !s.news->own && s.news->item.rfind("w:", 0) == 0 &&
+                             s.when.source == std::vector<std::string>{"true"};
+      CHECK_MESSAGE((tracked || world_tie), at);
     }
     CHECK_MESSAGE(derived > 0, n.npc);
     CHECK_MESSAGE(own > 0, n.npc);

@@ -288,6 +288,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ news - fact s2 text tree_burned_own
+    The great tree has gone up in flames.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -296,6 +298,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
@@ -364,6 +368,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + self - - s3 text waiting
     The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends.
++ news - fact s2 text tree_burned_own
+    The great tree has gone up in flames.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -372,6 +378,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital

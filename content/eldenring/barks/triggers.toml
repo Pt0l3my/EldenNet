@@ -3,9 +3,10 @@
 # (`pacing`, `range`); only the rule's own facts live here. Checked at load against Augur's registry: each `on` a kind
 # of the catalogue, each `match` a boolean field of its payload, each speaker rule one the kind can answer. A kind Augur
 # does not emit yet (FoeKilled waits for S7) loads, and its rows wait with it. The status rows come with S8's checks
-# (slice 8), `answer` and `greet_npc` with exchanges (slice 5), `addressed` with the call-out. A persona's own lines
-# (slice 4) are the `live_then_seed` rows: the bark scheduler leaves them to its own-line path (own_lines.hpp), which
-# reads `on`, `class` and `priority` from them, and sends each on its own edges.
+# (slice 8), `greet_npc` with exchanges (slice 5), `addressed` with the call-out. A persona's own lines (slice 4) are
+# the `live_then_seed` rows: the bark scheduler leaves them to its own-line path (own_lines.hpp), which reads `on`,
+# `class` and `priority` from them, and sends each on its own edges. `answer` is a persona's own for now, outside a
+# fight (NPC §9.8); the generic answers from pools and the combat row come with their pools.
 schema = 1
 
 [limits]
@@ -171,6 +172,19 @@ on = "AutonomyTick"
 speaker = "subject"
 scope = "speaker"
 priority = 7
+expiry_s = 8.0
+class = "autonomous"
+lines = "live_then_seed"
+
+# An answer to a heard line (NPC §9.8): the addressee alone, or the personas that heard a line to no one, within 16 m
+# of its speaker and on its side; two or more legal pairs go to the next-speaker decision (§9.2). Dropped 8 s after the
+# line it answers; no seed.
+[[trigger]]
+id = "answer"
+on = "NpcSaid"
+speaker = "addressee_or_side_listener"
+scope = "speaker"
+priority = 3
 expiry_s = 8.0
 class = "autonomous"
 lines = "live_then_seed"

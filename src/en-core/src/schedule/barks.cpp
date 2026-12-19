@@ -297,7 +297,7 @@ void Barks::answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out) 
       if (sp != nullptr && sp->is_persona() && d.info.trigger != nullptr) {
         // A persona's line is its own NpcSaid (P), stored with its trigger as the spoken key (the core's).
         out.own.said.push_back(OwnSaid{sp->persona, sp->handle, motive, d.info.trigger->id, d.view.text, false,
-                                       d.seed, static_cast<Mono>(s->t_ms)});
+                                       std::nullopt, d.seed, static_cast<Mono>(s->t_ms)});
         continue;
       }
       augur::Event ev;

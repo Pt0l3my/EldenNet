@@ -187,6 +187,12 @@ struct Active {
   Hold hold = Hold::None;
   Mono held_since = 0;
   std::optional<Mono> native_ended_at;
+  // S14.1.q: the gate closed on a gap alone, since this time. The reply to ask for again once it reopens (its request
+  // was cancelled before a page showed), or the line whose pick was cancelled, for the header's target to answer then.
+  std::optional<Mono> gap_since;
+  bool gap_resend = false;
+  std::optional<std::string> gap_line;
+  std::optional<proto::Clock> gap_line_time;
   bool ending = false;  // after the current page
   EndReason end_reason = EndReason::Closed;
   bool esc_closed = false;  // Esc closed the box while a reply paces: end when it is done (NPC §5.7)
@@ -894,8 +900,9 @@ struct Conversation::Impl {
     }
     keep_draft(conv->persona_id, {});  // the box held input: its own text, not the store's copy, is the draft now
     const bool addressed = !to.empty();  // `@` the header's target: theirs, with no decision (§9.2)
-    // A later line replaces the queued one, never committed (§6.3): behind a reply not yet up, or a pick (§9.2).
-    if (conv->picking || (conv->reply && conv->reply->acked == 0)) {
+    // A later line replaces the queued one, never committed (§6.3): behind a reply not yet up, or a pick (§9.2), or
+    // while a gap-only closure holds the talk (S14.1.q).
+    if (conv->picking || (conv->reply && conv->reply->acked == 0) || conv->gap_since) {
       conv->queued = std::move(line);
       conv->queued_addressed = addressed;
       return;
@@ -984,6 +991,8 @@ struct Conversation::Impl {
       const bool fighting = hit != attacked_at.end() && now - hit->second < kStruckMs;
       s.you_now = you_now(c->hp, fighting, in->world.self_awareness);
     }
+    // What the partner heard said lately (MEM §1.4): at most three lines.
+    if (conv && in->world.just_now) s.just_now = in->world.just_now(conv->persona);
     return s;
   }
 
@@ -1739,6 +1748,7 @@ struct Conversation::Impl {
     std::erase_if(grace, [&](const Grace& g) { return now > g.until; });
     std::erase_if(drafts, [&](const KeptDraft& d) { return now >= d.until; });
     if (!conv) return;
+    if (in->world.gap_hold && in->world.in_world && !in->world.loading) return gap_hold();
     if (conv->picking && now >= conv->picking->deadline) {  // §9.2: late, so the header's target answers
       out->cancels.push_back(conv->picking->request);
       picked(conv->picking->rule);
@@ -1747,6 +1757,10 @@ struct Conversation::Impl {
     const ConversationWorld& w = in->world;
     if (w.loading) return end(EndReason::Travel, true);
     if (w.dormant || !w.in_world) return end(EndReason::Dormant, true);
+    if (conv->gap_since) {
+      gap_reopen();
+      if (!conv) return;
+    }
     if (!w.chat) return end(EndReason::Closed, true);  // features.chat turned off (ARCH §11.6: the next step)
     if (w.player_died || around.player_dead) return end(EndReason::Death, true);
     if (around.degraded) {
@@ -1857,6 +1871,89 @@ struct Conversation::Impl {
     }
   }
 
+  // S14.1.q (WHY§1352): the gate closed on a gap alone, a period the reader did not see. The gate stays closed, as
+  // ARCH §5.1 has it, and the live request is cancelled, as C4 requires; the box, its draft and the Tarnished's line
+  // stay, and nothing more shows. A reply with a page up ends there, as a line cutting it off would (§6.3); one with
+  // none is asked for again when the gate reopens, and a line whose pick was cancelled goes to the header's target
+  // then. Past kGapEndMs, or once any other clause of the gate fails (gap_hold false), the conversation ends; a death,
+  // the chat turned off or a degraded group ends it at once, as ever. The rest (the partner, danger) is judged at the
+  // reopening, on the snapshot then.
+  void gap_hold() {
+    // The snapshots after the gap are clean: what ends a conversation at once on its own still does.
+    if (!in->world.chat) return end(EndReason::Closed, true);
+    if (in->world.player_died || around.player_dead) return end(EndReason::Death, true);
+    if (around.degraded) {
+      toast(ToastClass::Degraded, proto::ToastLevel::Warning, kDegraded);
+      return end(EndReason::Degraded, true);
+    }
+    if (!conv->gap_since) {
+      conv->gap_since = now;
+      if (conv->picking) {
+        out->cancels.push_back(conv->picking->request);
+        conv->gap_line = std::move(conv->picking->line);
+        conv->gap_line_time = conv->picking->time;
+        conv->picking.reset();
+      }
+      if (conv->reply && conv->reply->live) {
+        if (conv->reply->on_screen) {
+          cut_off();
+        } else {
+          cancel_request(*conv->reply);
+          if (conv->reply->lint) conv->tally = conv->reply->lint->tally();
+          conv->reply.reset();
+          conv->gap_resend = true;
+        }
+      }
+    }
+    if (now - *conv->gap_since >= T::kGapEndMs) return end(EndReason::Dormant, true);
+  }
+
+  // S14.1.q: the gate reopened. The timers paused while held move on by the time held, and the line goes again.
+  void gap_reopen() {
+    const Mono held = now - *conv->gap_since;
+    conv->gap_since.reset();
+    conv->idle_from += held;
+    if (conv->hold != Hold::None) conv->held_since += held;  // a native or hidden hold counts its own time alone
+    for (std::optional<Mono>* since : {&conv->native_ended_at, &conv->danger_since, &conv->far_since,
+                                       &conv->missing_since, &conv->failure_until}) {
+      if (*since) **since += held;
+    }
+    if (conv->reply) {
+      conv->reply->submitted += held;
+      if (conv->reply->shown_at) *conv->reply->shown_at += held;
+      conv->reply->published_at += held;
+    }
+    if (conv->tail) {
+      if (conv->tail->shown_at) *conv->tail->shown_at += held;
+      conv->tail->created += held;
+    }
+    if (conv->gap_line) {
+      std::string line = std::move(*conv->gap_line);
+      const std::optional<proto::Clock> time = conv->gap_line_time;
+      conv->gap_line.reset();
+      conv->gap_line_time.reset();
+      answer(std::move(line), std::nullopt, time);
+    } else if (conv->gap_resend) {
+      conv->gap_resend = false;
+      ask_again();
+    }
+    if (conv && conv->queued && !conv->reply && !conv->picking) send_queued();
+  }
+
+  // A fresh request for the reply to the Tarnished's line already committed (S14.1.q), with its own 20 s.
+  void ask_again() {
+    if (!in->world.speech || in->world.dormant) {  // C4: nothing goes out while gated
+      failure(ToastClass::Provider, proto::ToastLevel::Error, kNoModel);
+      return;
+    }
+    ReplyRun r;
+    r.id = conv->next_reply++;
+    r.submitted = now;
+    conv->reply = std::move(r);
+    open_parts(*conv->reply);
+    if (!send(*conv->reply)) failure(ToastClass::Provider, proto::ToastLevel::Error, kNoPrompt);
+  }
+
   // Held too long: what was not shown is dropped, never committed; back to Open.
   void drop_held() {
     conv->hold = Hold::None;
@@ -1963,7 +2060,7 @@ struct Conversation::Impl {
   [[nodiscard]] proto::ConvState state() const {
     if (!conv) return proto::ConvState::Closed;
     if (conv->ending) return proto::ConvState::Ending;
-    if (conv->hold != Hold::None) return proto::ConvState::Held;
+    if (conv->hold != Hold::None || conv->gap_since) return proto::ConvState::Held;  // S14.1.q: a gap-only closure too
     if (conv->reply) {
       const ReplyRun& r = *conv->reply;
       if (r.acked == 0) return proto::ConvState::Awaiting;

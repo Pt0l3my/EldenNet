@@ -131,6 +131,7 @@ journey = "The Tarnished came into his fight at the academy's gate, helped him b
 [[stages]]
 id = "dying"
 when = "flag('yura.dying')"         # no lead yet (id 0; tracks.md §17): he lies in the church on the plateau
+hears = "none"                      # he lies dying; nothing more reaches him (W1 §1)
 at = "altus"
 road = "You lie dying in a church on the Altus Plateau. The one you tracked so long was more than your match, and you mean this Tarnished to have your sword."
 where = "in a church on the Altus Plateau"

@@ -287,6 +287,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -299,7 +301,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
@@ -322,9 +324,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
@@ -481,6 +483,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -493,7 +497,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
@@ -524,9 +528,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
     Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
     Deathroot.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
@@ -791,6 +795,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -803,7 +809,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
@@ -834,9 +840,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
     Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
     Deathroot.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
@@ -1071,6 +1077,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -1083,7 +1091,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
@@ -1111,9 +1119,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
     Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
     Deathroot.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
@@ -1322,6 +1330,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -1334,7 +1344,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
@@ -1359,9 +1369,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
@@ -1568,6 +1578,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -1580,7 +1592,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
@@ -1611,9 +1623,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
     Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
     Deathroot.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
@@ -1914,6 +1926,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -1926,7 +1940,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
@@ -1954,9 +1968,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
@@ -2176,6 +2190,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -2188,7 +2204,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
@@ -2219,9 +2235,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
     Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
     Deathroot.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
@@ -2551,6 +2567,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
++ news - fact s2 text castle_own
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -2563,7 +2581,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
@@ -2586,9 +2604,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.

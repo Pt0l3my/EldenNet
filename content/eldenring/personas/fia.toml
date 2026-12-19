@@ -138,6 +138,7 @@ journey = "She stood over the hunter of the dead, killed in the Hold with that d
 [[stages]]
 id = "at_the_roots"
 when = "flag('fia.at_roots')"       # no lead yet (id 0; tracks.md §10)
+hears = "none"                      # far under the earth; no word comes to the roots; later stages inherit it (W1 §1)
 at = "depths"
 road = "You keep beside the dead prince where he lies among the great roots."
 where = "among the great roots, beside the dead prince"

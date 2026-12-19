@@ -77,3 +77,13 @@ block   = "self"
 when    = ["since('at_the_body')"]
 spoiler = 3
 text    = "You are where your lord fell, with what is left of him, and you eat of it: you mean to take him into yourself. Nothing will move you from him."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "manor_lord_own"
+block     = "news"
+by        = "own"
+when      = ["since('lord_fallen')"]
+news      = "w:manor_lord_fallen"
+spoiler   = 2

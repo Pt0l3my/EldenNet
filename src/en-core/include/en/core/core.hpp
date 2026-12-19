@@ -46,6 +46,7 @@
 #include "en/core/knowledge.hpp"
 #include "en/core/lived.hpp"
 #include "en/core/memory_job.hpp"
+#include "en/core/heard.hpp"
 #include "en/core/own_lines.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/situation.hpp"
@@ -407,6 +408,9 @@ class Core {
   [[nodiscard]] OwnHost own_host() const;
   void speak_record(const std::vector<augur::Event>& events);
   void own_said(const OwnSaid& s, Outputs& out);
+  // Heard lines (heard.hpp; NPC §9.8): the step's NpcSaid events kept for the next steps' readers, the old ones gone.
+  void hear(Mono at, const Outputs& out);
+  [[nodiscard]] std::string actor_named(const augur::ActorRef& r) const;
   void speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out);
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
   void choice_model(Mono now, Outputs& out);
@@ -523,6 +527,8 @@ class Core {
     bool at_start = false;  // under 60 s of play, or the NG+ transition
   };
   std::map<std::string, SpeakSeen, std::less<>> speak_seen_;
+  Heard heard_;      // every NpcSaid of the last heard_ttl_s (heard.hpp)
+  Mono heard_at_ = 0;  // the time the ring was last brought up to date
   std::optional<JourneyFrame> journey_frame_;
   std::map<std::string, proto::Pt, std::less<>> forgot_;
 };

@@ -56,10 +56,15 @@ class Gate {
   [[nodiscard]] bool session_failed() const noexcept { return session_failed_; }
   // Since when the snapshots have been clean (the hold's start), while they are.
   [[nodiscard]] std::optional<Mono> clean_since() const noexcept { return clean_since_; }
+  // Closed by a gap alone (S14.1.q; WHY§1352): the snapshot that closed it was marked `gap` while every other clause
+  // held, and nothing unclean of another kind has come since. A conversation holds through such a closure rather than
+  // ending. False while open, and once any other clause fails.
+  [[nodiscard]] bool gap_alone() const noexcept { return gap_alone_; }
 
  private:
   bool open_ = false;
   bool session_failed_ = false;
+  bool gap_alone_ = false;
   Verdict last_{};
   std::optional<Mono> clean_since_;
   std::optional<Mono> last_ms_;

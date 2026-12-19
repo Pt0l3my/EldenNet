@@ -118,6 +118,7 @@ class Rig {
     w.in_world = in_world;
     w.loading = loading;
     w.dormant = dormant;
+    w.gap_hold = gap_hold;
     w.speech = speech;
     w.combat = combat;
     w.player_died = died;
@@ -253,6 +254,7 @@ class Rig {
   proto::WorldSnapshot snap;
   Mono now = 0;
   bool in_world = true, loading = false, dormant = false, speech = true, combat = false, died = false;
+  bool gap_hold = false;  // dormant only because the gate closed on a gap alone (S14.1.q)
   PredicateFacts facts;
   std::optional<FlagState> flags;  // the flag state, where a case reads the Tarnished's region (O219)
   std::optional<ConversationWorld::Answer> answer;  // target rule 0's line, while it may be answered

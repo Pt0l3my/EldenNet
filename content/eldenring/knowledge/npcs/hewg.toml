@@ -41,3 +41,13 @@ block   = "self"
 when    = ["since('forgetting')"]
 spoiler = 3
 text    = "The hall has changed, and you do not understand how, nor why a girl in the hall grieves. You no longer know who this Tarnished is. You suspect your memory is failing you. You go on smithing."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "tree_burned_own"
+block     = "news"
+by        = "own"
+when      = ["during('unbound')"]
+news      = "w:erdtree_burned"
+spoiler   = 2
