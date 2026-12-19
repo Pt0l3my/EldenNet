@@ -26,8 +26,8 @@ using proto::Unexpected;
 // SQLITE_IOERR_* IoErr, SQLITE_CORRUPT Corrupt, SQLITE_NOTADB NotADb, SQLITE_CONSTRAINT Constraint).
 [[nodiscard]] Fault fault_of(int rc) noexcept;
 
-// The pragmas of one kind of file (MEM §8.5's table).
-enum class FileKind : std::uint8_t { Playthrough };
+// The pragmas and application id of one kind of file (MEM §8.5's table): a playthrough, or the bark pools.
+enum class FileKind : std::uint8_t { Playthrough, Pools };
 
 class Db {
  public:
@@ -39,8 +39,9 @@ class Db {
   Db& operator=(const Db&) = delete;
 
   // Opens (or, with `create`, creates) the file and sets its kind's pragmas: WAL, NORMAL sync, foreign keys, the busy
-  // timeout, temp store and cache, the checkpoint and journal limits, FAST secure delete, an untrusted schema, no
-  // mmap, and the application id on a new file. A file another application wrote (its application id) is NotADb.
+  // timeout, temp store and cache, the checkpoint and journal limits, secure delete (FAST for a playthrough, OFF for
+  // the pools), an untrusted schema, no mmap, and the kind's application id on a new file. A file another application
+  // or another kind wrote (its application id) is NotADb.
   [[nodiscard]] static Result<Db> open(const std::filesystem::path& path, FileKind kind, bool create,
                                        int busy_timeout_ms = kBusyTimeoutMs);
   // MEM §8.5: a lock held by another connection is waited for this long before a request fails as Busy.

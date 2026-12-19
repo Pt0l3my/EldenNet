@@ -154,6 +154,8 @@ void log_result(StoreLink& link, const en::proto::DbResult& r) {
     log(Line("store_failed").word("fault", db::to_string(f->fault)).num("failed", link.failed), LogLevel::Warn);
   } else if (const auto* t = std::get_if<db::Tripped>(&r.result)) {
     log(Line("store_tripped").word("cause", db::to_string(t->cause)), LogLevel::Warn);
+  } else if (const auto* p = std::get_if<db::PoolsOff>(&r.result)) {
+    log(Line("pools_off").word("cause", db::to_string(p->cause)), LogLevel::Warn);
   }
 }
 

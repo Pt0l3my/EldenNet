@@ -100,9 +100,10 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
 - **The store's messages** (`store.hpp`; ARCH §1.3's C8, MEM §8.6): `DbRequest` (a sequence number and one of
   `Open`, `Resolve`, `Close`, `Append`, `AppendPage`, `ConvOpen`, `ConvClose`, `UpsertJob`, `CommitJournal`,
   `CommitLived`, `PutFacts`, `Forget`, `PutFirstFrame`, `PutReached`, `PutPicture`, `PutDecision` (a decision call's
-  one row, ARCH §11.8: keys, pick and who decided, never a text), `Checkpoint` and the queries `Bundle`, `JobInput`,
-  `LivedInput`, `EventsForFold`, `PageQuery`) and `DbResult` (the same number and one of `Done`, `Opened`, `Resolved`, `JobSaved`, `Failed`,
-  `Tripped` and the queries' rows), with the rows they carry: `StoredEvent` with its frozen `AudienceRow`s, `FactRow`,
+  one row, ARCH §11.8: keys, pick and who decided, never a text), `Checkpoint`, the bark pools' `PoolPut`,
+  `PoolKeyState` and `PoolRetire` (NPC §9.5; their own sequence numbers from `kPoolSeq`), and the queries `Bundle`,
+  `JobInput`, `LivedInput`, `EventsForFold`, `PageQuery`, `PoolQuery`) and `DbResult` (the same number and one of
+  `Done`, `Opened`, `Resolved`, `JobSaved`, `Failed`, `Tripped`, the pools' own `PoolsOff`, and the queries' rows), with the rows they carry: `StoredEvent` with its frozen `AudienceRow`s, `FactRow`,
   `ConversationRow`, `JournalVersion`, `LivedVersion`, `MemoryJob` and `PlaythroughKey` (the fingerprint and the
   name's hash, never the name); `Opened` with its `Rollback` (Clean, Trimmed or Choice) and, for the choice's panel
   (O144), `RollbackSummary`: ids and numbers only (counts per kind, the newest items, the stages undone). `How` is here, and Augur's is this one. Ids are 64-bit (`EventId`, `RowId`) and play

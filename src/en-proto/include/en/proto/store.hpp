@@ -317,6 +317,40 @@ struct PageQuery {
   RowId conv = 0;             // Transcript
 };
 
+// The bark pools (NPC §9.5; MEM §8.1, §8.4), in `pools.sqlite`: a global file of its own, shared by playthroughs and
+// needing no account, opened at its first request. A pool key is `{card}@{card_hash}/{variant}/{trigger}/{ctx}` (the
+// core's PoolKey); `card` may be `persona:<id>` or `character:<id>` later, with their own hash and middle part. Times
+// are unix ms. The pools' requests come from their own sequence numbers (kPoolSeq up), and their answers are Done,
+// Failed, PoolRows or PoolsOff, never Tripped: a fault in the pools file never turns memory off.
+struct PoolLine {
+  std::string text;  // as validated (bark_pool.hpp): one line, no markup
+  std::string norm;  // its normalised form, the dedupe key (UNIQUE (key, norm))
+};
+// A validated batch's lines for one key, and the key marked `ok`, in one transaction. A line whose norm the key
+// already holds is skipped.
+struct PoolPut {
+  std::string card, card_hash, variant, trigger, ctx;
+  std::vector<PoolLine> lines;
+  std::string model_fp;  // the generating model's fingerprint
+};
+// A key's generation state (NPC §9.5's `failed` with its 1 h backoff, or `pending`).
+struct PoolKeyState {
+  std::string key;
+  std::string status;  // ok, failed or pending
+  std::uint32_t attempts = 0;
+  std::optional<std::int64_t> next_try_at;  // unix ms
+  std::optional<std::string> last_error;    // a word of ours (a CallOutcome's), never model text
+};
+// A card's live lines of any other hash retired (NPC §9.5: kept 30 days for audit, never served), and their keys'
+// states dropped.
+struct PoolRetire {
+  std::string card, card_hash;
+};
+// A card variant's live lines (the newest kPoolKeyLines of each key) and its keys' states.
+struct PoolQuery {
+  std::string card, card_hash, variant;
+};
+
 }  // namespace db
 
 struct DbRequest {
@@ -324,7 +358,7 @@ struct DbRequest {
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
                           db::EventsForFold, db::PageQuery, db::PutReached, db::PutPicture,
-                          db::PutDecision>;
+                          db::PutDecision, db::PoolPut, db::PoolKeyState, db::PoolRetire, db::PoolQuery>;
   std::uint64_t seq = 0;
   Op op;
   // Speech (a PlayerSaid, or an NpcSaid page) takes the speech reserve of the spill ring (MEM §8.6).
@@ -509,12 +543,33 @@ inline constexpr std::size_t kPageMoments = 3000;
 inline constexpr std::size_t kPageFights = 4096;  // a start and an end each: 2,048 fights
 inline constexpr std::uint64_t kPageSeq = std::uint64_t{1} << 62;  // the pages' sequence numbers, above the core's
 
+// A pool's line as stored, and a key's state (PoolQuery's answer).
+struct PoolLineRow {
+  std::int64_t id = 0;  // pool_line's row id
+  std::string key;      // the full pool key
+  std::string text;
+  friend bool operator==(const PoolLineRow&, const PoolLineRow&) = default;
+};
+struct PoolRows {
+  std::string card, card_hash, variant;
+  std::vector<PoolLineRow> lines;  // by key, then oldest first
+  std::vector<PoolKeyState> keys;  // by key
+};
+// The pools file is off for the session (its breaker tripped, or the file is newer than this build reads): the pools'
+// own Tripped, so that memory stays on.
+struct PoolsOff {
+  Fault cause = Fault::Other;
+};
+inline constexpr std::size_t kPoolKeyLines = 16;  // NPC §9.5: ≤ 16 generated lines per key
+// The pools' sequence numbers: above the core's, below the pages' (kPageSeq).
+inline constexpr std::uint64_t kPoolSeq = std::uint64_t{1} << 61;
+
 }  // namespace db
 
 struct DbResult {
   std::uint64_t seq = 0;  // the request's
   std::variant<db::Done, db::Opened, db::Resolved, db::JobSaved, db::Failed, db::Tripped, db::BundleResult,
-               db::JobInputResult, db::LivedInputResult, db::FoldEvents, db::PageRows>
+               db::JobInputResult, db::LivedInputResult, db::FoldEvents, db::PageRows, db::PoolRows, db::PoolsOff>
       result;
 };
 

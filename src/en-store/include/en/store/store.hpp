@@ -2,6 +2,8 @@
 // The store (ARCH §2.2; MEM §8.6, §9): `StoreCore` answers each `DbRequest` with one `DbResult`, synchronously, on the
 // thread that calls it: the tests and the eval use it so, and T9 runs it behind C8 (loop.hpp). One playthrough file is
 // open at a time, through its key (files.hpp); every write is one transaction; a query reads the persona's own rows.
+// The bark pools' file (pools.hpp) is the other: global, opened at its first request, with a breaker of its own, so a
+// fault in it never turns memory off and a fault in a playthrough never turns the pools off.
 //
 // Opening a file (MEM §8.3, §9.1, §3.8; O144): the key's file is found or made, its start backup taken, migrated, and
 // its timeline checked against the save's play time: Clean, a silent trim, or the choice, which is asked only when what
@@ -17,11 +19,14 @@
 
 #include "en/proto/store.hpp"
 #include "en/store/playthrough.hpp"
+#include "en/store/pools.hpp"
 
 namespace en::store {
 
 struct StoreCfg {
   std::filesystem::path saves;     // %APPDATA%\EldenNet\saves: under it, <SteamID64>\ per account (MEM §8.1)
+  // %APPDATA%\EldenNet\pools.sqlite (MEM §8.1); empty: no pools file, and the pools' requests answer NotOpen.
+  std::filesystem::path pools;
   std::string build = "eldennet";  // meta's created_by and last_opened_by: the build's version, never a path
   // The clocks and the disk, the tests' own when they give them: wall time in seconds since the epoch (file names and
   // rows' written times), monotonic time in ms (the breaker's window), and the free bytes under a folder.
@@ -74,6 +79,11 @@ class StoreCore {
   [[nodiscard]] bool awaiting_choice() const noexcept { return choice_.has_value(); }
   // The open file, for the tests' own reads.
   [[nodiscard]] const Playthrough* playthrough() const noexcept { return pt_ ? &*pt_ : nullptr; }
+  // The pools file: open, off for the session and why (its breaker, or a file newer than this build reads), and the
+  // tests' own reads.
+  [[nodiscard]] bool pools_open() const noexcept { return pools_.has_value(); }
+  [[nodiscard]] std::optional<Fault> pools_off() const noexcept { return pools_off_; }
+  [[nodiscard]] const Pools* pools() const noexcept { return pools_ ? &*pools_ : nullptr; }
 
  private:
   struct Choice {
@@ -92,6 +102,10 @@ class StoreCore {
   Result<std::uint64_t> forget(const proto::db::Forget& f);
   proto::DbResult run(const proto::DbRequest& request);
   void trip(Fault cause);
+  proto::DbResult handle_pool(const proto::DbRequest& request);
+  proto::DbResult run_pool(const proto::DbRequest& request);
+  Result<void> open_pools();
+  void note_pool_fault(Fault f);
   void close() noexcept;
   std::int64_t wall() const;
   std::uint64_t mono() const;
@@ -101,6 +115,9 @@ class StoreCore {
   std::optional<Choice> choice_;
   Breaker breaker_;
   std::vector<std::pair<std::string, Fault>> tripped_;  // the files tripped this session: steamid/slot/fp8, and why
+  std::optional<Pools> pools_;
+  Breaker pools_breaker_;
+  std::optional<Fault> pools_off_;
 };
 
 }  // namespace en::store
