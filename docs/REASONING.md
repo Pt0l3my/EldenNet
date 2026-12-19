@@ -1390,6 +1390,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1365 | 2026-12-19 | A stage's own line that states a great fall as known needs a path to it | METHOD | `#lore` `#news` `#review` |
 | 1366 | 2026-12-19 | Round 36's report may reach 4 MiB; the look's text guard needs no question; gate gaps counted | DECIDED | `#lodestar` `#foes` `#privacy` `#owner` |
 | 1367 | 2026-12-19 | The merchant holds the manor lord's fall by one segment of his own from his manor stage on | DECIDED | `#lore` `#news` `#content` |
+| 1368 | 2026-12-19 | A world stage and its flag are two things: keep or drop by stage, re-key by flag | METHOD | `#lore` `#world` `#verify` |
+| 1369 | 2026-12-19 | In play the great tree burns in two steps; the content takes its flag for the first | LIKELY | `#lore` `#world` `#tree` |
+| 1370 | 2026-12-19 | Beside the rise, mid-fight turns and namesake fights verify a foe's flag by leaving it unset | METHOD | `#lore` `#world` `#verify` |
+| 1371 | 2026-12-19 | The world stages' next-cycle check is the one recording across a new cycle, under W3; no new gate | DECIDED | `#world` `#verify` `#lore` `#lodestar` |
 
 ## Entries
 
@@ -19474,3 +19478,46 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   kept as reviewed, and a stake gives nothing until the world stage holds.
 - To watch in alpha play: the kept line speaks of the talk in the manor, which reads a little late once he is back in
   his cave. It is true to where he heard it, so it stays unless it jars in play.
+
+### 1368. A world stage and its flag are two things: keep or drop by stage, re-key by flag
+
+`2026-12-19` · METHOD · `#lore` `#world` `#verify` · refs: Lore's sheet W2 §4; Lore's e220; MEM§12.12
+
+- (Lore, e220.1) Five of the nine world stages' flags are read past their stage, by the floors file (a spoiler level's
+  bar, a region's gate) and by the library's own conditions. Dropping a stage leaves those readers on the same
+  unverified flag, shut and safe; a lead that fails costs every reader, which must be re-keyed. So keep or drop is
+  judged stage by stage, and re-keying flag by flag: by that count the capital king's flag is the heaviest, then the
+  star's, then the general's and the blood lord's together.
+
+### 1369. In play the great tree burns in two steps; the content takes its flag for the first
+
+`2026-12-19` · LIKELY · `#lore` `#world` `#tree` · refs: ER07§2.3, ER07§2.5; Lore's sheet W2 §3; Lore's e220
+
+- (Lore, e220.2) The great tree catches at the forge and burns down after the black blade falls; beside its flag stand
+  three map swaps for greater and lesser blazes. The content (four stages and the Hold's library line) takes the flag
+  for the first step. The row that settles it is the rise at the lighting, with the Hold seen burning while the flag
+  is set; if the flag rises only at the second step, the right id is among those that moved at the lighting.
+
+### 1370. Beside the rise, mid-fight turns and namesake fights verify a foe's flag by leaving it unset
+
+`2026-12-19` · METHOD · `#lore` `#world` `#verify` · refs: Lore's sheet W2 §1; Lore's e220; K250
+
+- (Lore, e220.3) Two kinds of row verify a foe's flag beside its rise: the turn in mid-fight (four of the seven foes:
+  the academy's queen and the manor's lord by a second bar, the black blade and the castle's lord within one) and the
+  namesake fight (two of the seven: the capital's king met first under another name, the blood lord's name borne in
+  the vaults). Each must leave the flag unset; a namesake's rise would show a spoiler-2 stage hours early. The red
+  general leaving the field in mid-fight is no fall, and must not raise the star's flag either.
+
+### 1371. The world stages' next-cycle check is the one recording across a new cycle, under W3; no new gate
+
+`2026-12-19` · DECIDED · `#world` `#verify` `#lore` `#lodestar` · refs: MEM§12.12, MEM§12.10; capture plan §5.2; K249, K250; Lore's e220
+
+- (DECIDED, Engine) Lore's sheet W2 left to me how `ng`, unknown on all nine, is held. No new gate: MEM §12.12 item 5
+  and the capture plan's `ngplus` row already plan one recording across the start of a new cycle, over every watched
+  alias at once, and W3 makes the release lint refuse `unknown` from v0.5. A world stage whose rise is verified still
+  cannot ship in a release build until that recording shows its flag reset; dev and tester builds keep it present
+  and silent. No inference by kind (one boss flag shown reset, all taken as reset): the one recording reads them all.
+  If the owner's run cannot reach a new cycle before v0.5, that goes to the owner then.
+- W2's other rows went to Lodestar for round 36 (K250), and the capture plan's §5.2 takes them as a dated note: all
+  nine stay Unknown and none is dropped now; the blood lord's is the one cheap to drop at a release if no run has
+  shown it.

@@ -3696,6 +3696,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     unchanged. Still to come: the merchant's stake (one segment with his tie, put to Lore) and the world stages.
     Later (2026-12-19, WHY§1367): the merchant's stake built as one segment of his own from his manor stage on, as
     Lore chose (engine 0347c337). Still to come: the world stages, on Lore's sheet W2 and round 36's flags.
+    Later (2026-12-19, WHY§1368 to WHY§1371): Lore's sheet W2 read and taken: all nine world stages stay Unknown and
+    none is dropped now (the blood lord's is the one cheap to drop at a release that no run has shown); the rows that
+    must show nothing (four mid-fight turns, two namesake fights, the rise at the lighting) went to Lodestar for round
+    36 and into the capture plan's §5.2; the next cycle stays with the one recording of MEM§12.12 item 5, under W3.
+    Still to come: the rows in the owner's evenings, then each stage verified, and C9's questions for W1 (Lore's next).
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
