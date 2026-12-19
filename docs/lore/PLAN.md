@@ -1896,7 +1896,13 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   wrong; the three conditions that are doubtful as written (the star beside the general, what the burning
   tree's flag means, the ash beside the black blade) and the two namesake fights; and keep all nine as Unknown
   until shown, with the blood lord's the only one cheap to drop.
+- **Test questions for who knows what** (sheet W3, 2026-12-19): thirty-four lines of the Tarnished's, one for
+  each stake and tie of W1 as built and one or two for each stage cut off, each with its stage, its state and
+  what the reply must hold (the fall as fact, or nothing of it). The library was ruled out as a second road
+  for each not-known question: its conditions on a world stage follow who knows (proposal 0006), two
+  flag-gated lines aside. The first draft claimed otherwise, on goldens read at the wrong stage; the second
+  reader caught it, and the sheet records the correction.
 
 **Next:** the roster bios' four questions each, when the roster exists.
-**Waiting on:** the Engine session (what it names next); the owner's game, through the Lodestar watch, for the
-nine flags.
+**Waiting on:** the Engine session (its build of W3's set; what it names next); the owner's game, through the
+Lodestar watch, for the nine flags.
