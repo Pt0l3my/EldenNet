@@ -178,7 +178,7 @@ TEST_CASE("pools: a card variant's query answers its live lines, the newest 16 a
   rig.ok(rig.send(put("ashen_guard", "9f9f9f9f", "warden", "engaged", "vs:tarnished", {"Nor this one."})));
   rig.ok(rig.send(put("ashen_guardian", "1a2b3c4d", "warden", "engaged", "vs:tarnished", {"Nor here."})));
   rig.ok(rig.send(db::PoolKeyState{"ashen_guard@1a2b3c4d/warden/low_hp/vs:tarnished", "failed", 2,
-                                   kWall * 1000 + 3600000, std::string("timeout")}));
+                                   kWall * 1000 + 3600000, std::string("timeout"), std::nullopt}));
   const db::PoolRows rows = rig.query("ashen_guard", "1a2b3c4d", "warden");
   CHECK(rows.card == "ashen_guard");
   CHECK(rows.variant == "warden");
@@ -205,12 +205,17 @@ TEST_CASE("pools: a card variant's query answers its live lines, the newest 16 a
 TEST_CASE("pools: a key's state is written over the last") {
   PoolRig rig;
   const std::string key = "ashen_guard@1a2b3c4d/warden/low_hp/vs:tarnished";
-  rig.ok(rig.send(db::PoolKeyState{key, "pending", 1, std::nullopt, std::nullopt}));
-  rig.ok(rig.send(db::PoolKeyState{key, "failed", 2, kWall * 1000 + 3600000, std::string("refused")}));
+  rig.ok(rig.send(db::PoolKeyState{key, "pending", 1, std::nullopt, std::nullopt, std::nullopt}));
+  rig.ok(rig.send(db::PoolKeyState{key, "failed", 2, kWall * 1000 + 3600000, std::string("refused"), std::nullopt}));
   const Db& d = rig.core().pools()->db;
   CHECK(count(d, "pool_key") == 1);
   CHECK(value(d, "SELECT status || '|' || attempts || '|' || next_try_at || '|' || last_error FROM pool_key") ==
         "failed|2|" + std::to_string(kWall * 1000 + 3600000) + "|refused");
+  // A wait instead of a time: the store's time plus it, and a query says that time.
+  rig.now_wall = kWall + 10;
+  rig.ok(rig.send(db::PoolKeyState{key, "failed", 2, std::nullopt, std::string("refused"), 3600000}));
+  CHECK(value(d, "SELECT next_try_at FROM pool_key") == std::to_string((kWall + 10) * 1000 + 3600000));
+  CHECK(rig.query("ashen_guard", "1a2b3c4d", "warden").now_ms == (kWall + 10) * 1000);
   // A batch that lands afterwards marks it ok and clears the backoff.
   rig.ok(rig.send(put("ashen_guard", "1a2b3c4d", "warden", "low_hp", "vs:tarnished", {"Not yet!"})));
   CHECK(value(d, "SELECT status || '|' || attempts FROM pool_key") == "ok|3");
@@ -264,8 +269,9 @@ TEST_CASE("pools: requests the store refuses, and no pools file configured") {
   invalid(put("ashen_guard", "1a2b3c4d", "warden", "engaged", "", {"A line."}));
   invalid(put("ashen_guard", "1a2b3c4d", "warden", "engaged", "vs:tarnished", {""}));
   invalid(put("ashen_guard", "1a2b3c4d", "warden", "engaged", "vs:tarnished", numbered(1, 17)));  // more than 16
-  invalid(db::PoolKeyState{"ashen_guard@1a2b3c4d/warden/engaged/vs:tarnished", "done", 1, std::nullopt, std::nullopt});
-  invalid(db::PoolKeyState{"", "ok", 1, std::nullopt, std::nullopt});
+  invalid(db::PoolKeyState{"ashen_guard@1a2b3c4d/warden/engaged/vs:tarnished", "done", 1, std::nullopt, std::nullopt,
+                           std::nullopt});
+  invalid(db::PoolKeyState{"", "ok", 1, std::nullopt, std::nullopt, std::nullopt});
   invalid(db::PoolRetire{"ashen_guard", ""});
   invalid(db::PoolQuery{"ashen_guard", "1a2b3c4d", ""});
   // Refusals are no failed transactions: the pools stay on.

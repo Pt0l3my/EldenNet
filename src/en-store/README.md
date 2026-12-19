@@ -74,10 +74,12 @@ a session (WHY§689).
 - **The bark pools' file** (`pools.hpp`; NPC §9.5; MEM §8.1, §8.4). `pool_line` and `pool_key` as NPC §9.5 has them,
   with `meta`. `put_pool_lines` keeps a validated batch (at most 16) for its key, skipping a norm the key holds
   (`UNIQUE (key, norm)`), and marks the key `ok`; `put_pool_key` writes a key's state (`ok`, `failed` with its
-  backoff, `pending`); `retire_pool_lines` retires a card's live lines of any other hash, `retired` holding the unix ms
+  backoff, `pending`), the backoff as a time or as a wait from the store's own time (`retry_after_ms`: the core keeps
+  no wall clock); `retire_pool_lines` retires a card's live lines of any other hash, `retired` holding the unix ms
   of their retirement (0: live), and drops those keys; `purge_pool_lines` deletes lines retired over 30 days, at each
   open; `pool_rows` answers a card variant's live lines, the newest 16 of each key, oldest first, by one range of the
-  key index, and its keys' states. Times are unix ms.
+  key index, and its keys' states, with the store's time (`now_ms`) that their next tries count from. Times are unix
+  ms.
 - **The store's core** (`store.hpp`; MEM §8.3, §9, §3.8; O144). `StoreCore::handle(DbRequest)` answers one
   `DbResult` of the same sequence number, synchronously: the tests and the eval call it so, and T9 runs it behind C8.
   Each write is one `BEGIN IMMEDIATE` transaction; a query reads the persona's own rows. **Open**:

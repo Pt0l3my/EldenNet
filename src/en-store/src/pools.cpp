@@ -77,7 +77,8 @@ Result<void> put_pool_key(Pools& pools, const db::PoolKeyState& s) {
   k->bind(1, std::string_view(s.key))
       .bind(2, std::string_view(s.status))
       .bind(3, static_cast<std::int64_t>(s.attempts))
-      .bind(4, s.next_try_at)
+      .bind(4, s.retry_after_ms ? std::optional<std::int64_t>(pools.now_ms + std::max<std::int64_t>(*s.retry_after_ms, 0))
+                                : s.next_try_at)
       .bind(5, s.last_error);
   return k->run();
 }
@@ -120,6 +121,7 @@ Result<db::PoolRows> pool_rows(const Pools& pools, const db::PoolQuery& q) {
     return Unexpected{Fault::Invalid};
   }
   db::PoolRows out;
+  out.now_ms = pools.now_ms;
   out.card = q.card;
   out.card_hash = q.card_hash;
   out.variant = q.variant;

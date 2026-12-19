@@ -47,6 +47,12 @@ inline constexpr Mono kLateGraceMs = 500;          // a line never drawn is let 
 [[nodiscard]] std::uint32_t label_hold_ms(std::string_view text) noexcept;
 // The catalogue's id as an NpcSaid motive (events.hpp's order follows the catalogue's).
 [[nodiscard]] augur::Motive motive_of(Reaction r) noexcept;
+// An idle pool key's ctx in the world as it is: `{region}:{time}:-`, each `-` when not known (weather waits for S6's
+// flags; NPC §9.5). The core's pool job asks for the key serving reads.
+[[nodiscard]] std::string idle_ctx(const BarkWorld& w);
+// Whether a trigger's event can set two others against each other (an engagement, a blow or a kill between two NPCs),
+// and so has a `vs:other` key beside its `vs:tarnished` one.
+[[nodiscard]] bool meets_others(const Trigger& t) noexcept;
 
 struct BarksIn {
   const std::vector<augur::Event>* events = nullptr;  // the step's, in dispatch order

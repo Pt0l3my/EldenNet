@@ -646,6 +646,26 @@ behind its in-game check, as the shipped checks record holds nothing.
   reads the variant (`PoolQuery`, answered `PoolRows`). Its requests have their own sequence numbers (`kPoolSeq` up),
   and `Core::on_store` routes their answers to it first. `PoolsOff`, or `Failed` with `NotOpen` or `TooNew`, turns the
   pools off for the session and drops what waits: seeds serve. The eval gives no `pools`, so it serves seeds alone.
+- **Bark pools' job** (S13.2.a slice 9 part c; NPC §9.5; `pool_path.hpp`, `bark_pool.hpp`). `PoolPath::step` fills the
+  keys of the variants T9 has answered for, one job at a time, after 60 s of calm (`Core::run_pools`: in the world,
+  the AI allowed and not paused, nobody engaged, no boss bars; no journey needed, the pools are every journey's), at
+  most `pools.max_jobs_per_session` a session (0 is off). A variant's keys are its card's `pool` and `pool_then_seed`
+  triggers in triggers.toml's order: `vs:tarnished`, then `vs:other` where the trigger's event can set two others
+  against each other (`meets_others`), and `idle`'s key where the Tarnished is (`idle_ctx`) for a card with ambient
+  lines; a card that may not speak asks for none. A key is wanted with no state, or `pending`, or `failed` past its
+  wait (the store's `next_try_at` less its `now_ms`, counted from the read). The call is `bark_pool`'s, Background,
+  `pool_messages` with the key's latest lines and `pool_schema()`, from `kPoolRequests` (2^51) up, which
+  `Core::step` routes to `PoolPath::on_llm` before the memory job's. A reply that `parse_pool_reply` reads and
+  `validate_pool_batch` passes (8 or more lines, at the Faithful level) goes into the file (`PoolPut`, each line with
+  its `normalised_line`, the answering model as its fingerprint) and the variant is read again, so serving has it at
+  once; otherwise the job is tried once more 5 s later, at a calm step, with `pool_reminder`'s line on what the batch
+  missed (none after a provider's failure), and a second failure writes the key `failed` (`timed out`, `refused`,
+  `failed`, `unreadable` or `too few`) with an hour's wait. A content load, or the pools going off, drops the job; its
+  late reply finds none. The prompt holds the Lore session's sheet G1: a status key's moment in NPC §7.5's own nouns
+  (`PoolKey::status`), the foe named as the Tarnished in every moment with that opponent, an answer's moment in words,
+  every foe met for the first time, anyone else as they or them, and about half the lines on a given hour or sky; a
+  frostbite key's lines may say "frost" and "frosty". The Requests page's rows and the page's row of prepared lines
+  are part (d).
 - **Idle remarks** (the Ambient class; O14, O44): Augur's `idle_near` rule (content/eldenring/augur/ambient.toml)
   makes a card's `IdleNear` once every 30 s in its phase second, while it is unengaged, on screen and 8 to 30 m away;
   the `idle` trigger's gates hold it to `range.hear_m`, to the card's `ambient`, to no engaged hostile within 25 m and,

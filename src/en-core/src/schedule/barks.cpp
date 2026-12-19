@@ -148,15 +148,22 @@ std::string Barks::key_of(const Trigger& t, const augur::Event& ev, const BarkAc
   return speaker;
 }
 
+std::string idle_ctx(const BarkWorld& w) {
+  const std::string region = w.region.empty() ? std::string("-") : std::string(w.region.view());
+  return region + ":" + std::string(time_word(w.clock)) + ":-";
+}
+
+bool meets_others(const Trigger& t) noexcept {
+  const std::string_view kind = augur::kind_name(t.kind);
+  return kind == "Engaged" || kind == "Struck" || kind == "FoeKilled";  // against_other's three
+}
+
 Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w) const {
   Lines out;
   const bool seeds = t.lines != LineSource::Pool;
   const bool pool = t.lines == LineSource::Pool || t.lines == LineSource::PoolThenSeed;
   std::string ctx = vs_other ? "vs:other" : "vs:tarnished";
-  if (t.reaction == Reaction::Idle) {
-    const std::string region = w.region.empty() ? std::string("-") : std::string(w.region.view());
-    ctx = region + ":" + std::string(time_word(w.clock)) + ":-";  // weather waits for S6's flags
-  }
+  if (t.reaction == Reaction::Idle) ctx = idle_ctx(w);
   if (sp.card != nullptr) {
     const Card& c = *sp.card;
     const std::string variant = sp.ref.variant < c.variants.size() ? c.variants[sp.ref.variant].id : std::string("-");

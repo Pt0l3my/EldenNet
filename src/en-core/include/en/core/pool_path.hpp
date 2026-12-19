@@ -1,6 +1,7 @@
 #pragma once
-// Bark pools, part (b) of S13.2.a slice 9 (NPC §9.5; MEM §8.1, §8.4): the generated lines the core serves, and the
-// store requests that keep them. Pure: the store is en-store's, on T9, behind C8.
+// Bark pools, parts (b) and (c) of S13.2.a slice 9 (NPC §9.5; MEM §8.1, §8.4): the generated lines the core serves,
+// the store requests that keep them, and the job that makes them. Pure: the store is en-store's, on T9, behind C8, and
+// the model is en-llm's `bark_pool` slot.
 //
 // `PoolCache` holds the lines by pool key, a card variant at a time as the store answered them; serving reads it before
 // the seeds (NPC §9.5's serving order) and never touches the store. `PoolPath` asks for them: once the shell says T9
@@ -8,7 +9,19 @@
 // content load, and reads a card variant's lines the first time the variant is seen in a session. Its requests come
 // from its own sequence numbers (kPoolSeq up), so the core routes their answers here before the playthrough's path; a
 // pools file that is off (PoolsOff) or missing (NotOpen) stops every pools request for the session, and seeds serve.
-// The job that fills a key (part c) adds its requests here.
+//
+// The job (part c) fills the keys of the variants the store has answered for, one at a time: at a calm moment (60 s
+// without a combat signal and no boss bars, the AI allowed and not paused: the core's word), at most
+// `pools.max_jobs_per_session` jobs a session (0 is off). A variant's keys are its card's triggers whose lines are
+// `pool` or `pool_then_seed`, in triggers.toml's order: a combat trigger's `vs:tarnished` key, then its `vs:other` one
+// where its event can set two others against each other, and `idle`'s key where the Tarnished is (`{region}:{time}:-`)
+// for a card that says ambient lines. A key is filled when the store holds no state for it, or a `pending` one, or a
+// `failed` one whose wait has passed; a key that is `ok` keeps its lines (no refill yet). A card that may not speak
+// asks for none. The job's reply is held to validate_pool_batch; a batch of 8 or more good lines goes into the store
+// (PoolPut) and the variant is read again, so serving has them at once. A failed job (no reply, an unreadable one, too
+// few good lines) is tried once more 5 s later, told what the first batch missed; a second failure marks the key
+// `failed` with a wait of an hour, and the seeds serve. The job's call has its own request ids (kPoolRequests up).
+// A job in flight when the calm ends is let finish, as the memory job's (the core knows no provider's kind yet).
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -20,12 +33,36 @@
 #include <utility>
 #include <vector>
 
+#include "en/core/bark_pool.hpp"
+#include "en/core/gate.hpp"
 #include "en/core/serving.hpp"
+#include "en/proto/llm.hpp"
 #include "en/proto/store.hpp"
 
 namespace en::core {
 
 struct Card;
+class Triggers;
+
+// The pools' request ids: their own range of LlmRequest ids, above the memory job's (core.hpp's ranges).
+inline constexpr proto::RequestId kPoolRequests = proto::RequestId{1} << 51;
+inline constexpr Mono kPoolCalmMs = 60000;               // NPC §9.5: 60 s without a combat signal
+inline constexpr Mono kPoolRetryMs = 5000;               // the job's one retry, this long after its failure
+inline constexpr std::int64_t kPoolBackoffMs = 3600000;  // a failed key's wait (NPC §9.5)
+
+// What the job reads beside its own state, the core's on each step.
+struct PoolJobInput {
+  std::span<const Card> cards;  // the content load's
+  const Triggers* triggers = nullptr;
+  std::span<const ContentFile> prompts;  // prompts/pool/ and prompts/registers/
+  const SeedWords* words = nullptr;
+  const Lexicon* lexicon = nullptr;
+  const Sanitizer* sanitizer = nullptr;
+  std::span<const std::string> player_names;  // the Tarnished's name as the game shows it
+  std::string_view idle_ctx;                  // `{region}:{time}:-` where the Tarnished is; empty: no idle key
+  std::uint32_t max_jobs = 0;                 // Behaviour::pools.max_jobs_per_session; 0 is off
+  bool calm = false;                          // the core's calm (above), held kPoolCalmMs
+};
 
 class PoolCache {
  public:
@@ -53,8 +90,13 @@ class PoolPath {
   void set_cards(std::span<const Card> cards);
   // A card variant in the world: its lines are read the first time in the session.
   void saw(const Card& card, std::string_view variant);
-  // Whether a result is the pools' (by its sequence number), and if so taken.
-  bool on_result(const proto::DbResult& r);
+  // Whether a result is the pools' (by its sequence number), and if so taken. A key's wait is the store's time to
+  // its next try, counted from `at`.
+  bool on_result(const proto::DbResult& r, Mono at);
+  // The job: a retry that is due, or the next key's call, into the step's LLM requests.
+  void step(Mono at, const PoolJobInput& in, std::vector<proto::LlmRequest>& out);
+  // An event of the job's call (an id from kPoolRequests up); only its end is read.
+  void on_llm(const proto::LlmEvent& e, Mono at, const PoolJobInput& in);
   // The requests waiting, into the step's store requests.
   void pump(std::vector<proto::DbRequest>& out);
 
@@ -65,11 +107,35 @@ class PoolPath {
   // The variants asked for this session, and those answered (for the tests and the page's row, part d).
   [[nodiscard]] std::size_t asked() const noexcept { return asked_.size(); }
   [[nodiscard]] std::size_t answered() const noexcept { return answered_; }
+  // The job's counts this session: started, whose lines went in, and failed twice (for the tests and part d's row).
+  [[nodiscard]] std::uint32_t jobs() const noexcept { return jobs_; }
+  [[nodiscard]] std::size_t filled() const noexcept { return filled_; }
+  [[nodiscard]] std::size_t failed() const noexcept { return failed_; }
+  // The key of the job in flight or waiting for its retry; empty when none.
+  [[nodiscard]] std::string running() const;
 
  private:
+  struct KeyState {
+    std::string status;  // ok, failed or pending: the store's, or ours since
+    std::uint32_t attempts = 0;
+    std::optional<Mono> due;  // a failed key's next try
+  };
+  struct Variant {
+    std::string card, hash, variant;
+  };
+  struct Run {
+    PoolKey key;
+    std::uint32_t tries = 0;
+    std::string reminder;
+    std::optional<proto::RequestId> request;
+    std::optional<Mono> retry_at;
+  };
+
   void send(proto::DbRequest::Op op, std::string what);
   void retire_all();
   void drop_queue() noexcept;  // what was never sent is forgotten
+  [[nodiscard]] std::optional<PoolKey> next_key(Mono at, const PoolJobInput& in) const;
+  void call(const PoolJobInput& in, std::vector<proto::LlmRequest>& out);
 
   bool attached_ = false;
   std::optional<proto::db::Fault> off_;
@@ -81,6 +147,14 @@ class PoolPath {
   std::set<std::string, std::less<>> asked_;                  // "{card}@{hash}/{variant}"
   std::size_t answered_ = 0;
   PoolCache cache_;
+  std::vector<Variant> variants_;                      // answered, in that order: the job's order
+  std::map<std::string, KeyState, std::less<>> states_;  // by key
+  std::set<std::string, std::less<>> skip_;              // keys whose prompt would not render, this content load
+  std::optional<Run> run_;
+  proto::RequestId next_id_ = kPoolRequests;
+  std::uint32_t jobs_ = 0;
+  std::size_t filled_ = 0;
+  std::size_t failed_ = 0;
 };
 
 }  // namespace en::core

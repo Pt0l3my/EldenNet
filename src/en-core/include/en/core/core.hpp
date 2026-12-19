@@ -418,6 +418,9 @@ class Core {
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
   void choice_model(Mono now, Outputs& out);
   void run_memory(Mono at, Outputs& out);
+  // The bark pools' job (pool_path.hpp): its calm, and what it reads.
+  void run_pools(Mono at, Outputs& out);
+  [[nodiscard]] PoolJobInput pool_input(bool calm);
   void on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& out);
   void send_memory(Mono at, Outputs& out);
   void on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out);
@@ -495,6 +498,11 @@ class Core {
   proto::RequestId next_memory_id_ = kMemoryRequests;
   std::vector<ContentFile> memory_prompts_;  // the pack's prompts/memory/
   std::vector<ContentFile> decision_prompts_;  // the pack's prompts/decisions/ (NPC §9.2's addressee)
+  std::vector<ContentFile> pool_prompts_;      // the pack's prompts/pool/ and prompts/registers/ (NPC §9.5's job)
+  std::shared_ptr<const SpeechLint> pool_lint_;  // the loaded lexicon, whoever's speech parts the core was given
+  std::vector<std::string> pool_names_;          // the Tarnished's name, as the job's input holds it
+  std::string pool_idle_ctx_;                    // the idle key where the Tarnished is, as the last step's barks read it
+  std::optional<Mono> pool_calm_since_;
   proto::NetHealth net_;
   bool optional_tripped_ = false;   // an optional group tripped: L3 at most (ARCH §6.8)
   std::unique_ptr<proto::WorldSnapshot> last_;  // the newest snapshot, for the conversation

@@ -374,17 +374,22 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
     if (!n.unheld) content_warnings_.push_back(n.at);
   }
   layer_findings_ = std::move(layer_findings);
+  pool_lint_ = speech->lint;
   if (builtin_) {
     builtin_->lint.current = std::move(speech->lint);
     builtin_->prompt.current = std::move(speech->prompt);
   }
   memory_prompts_.clear();
   decision_prompts_.clear();
+  pool_prompts_.clear();
   for (const ContentFile& f : pack->others) {
     if (f.path.rfind("prompts/memory/", 0) == 0 || f.path.rfind("prompts/lived/", 0) == 0) {
       memory_prompts_.push_back(f);
     }
     if (f.path.rfind("prompts/decisions/", 0) == 0) decision_prompts_.push_back(f);
+    if (f.path.rfind("prompts/pool/", 0) == 0 || f.path.rfind("prompts/registers/", 0) == 0) {
+      pool_prompts_.push_back(f);
+    }
   }
   directory_ = Directory::build(std::move(*pack), realm, predicates_);
   identity_ = std::move(*identity);
@@ -617,7 +622,9 @@ Outputs Core::step(CoreInput input, Mono now) {
                    }
                  },
                  [&](proto::LlmEvent& e) {
-                   if (e.id >= kMemoryRequests) {
+                   if (e.id >= kPoolRequests) {
+                     pools_.on_llm(e, now, pool_input(false));  // the bark pools' job (pool_path.hpp)
+                   } else if (e.id >= kMemoryRequests) {
                      on_memory_event(e, now, out);  // the memory job's: never the conversation's
                    } else if (e.id >= kOwnLineRequests) {
                      own_llm = &e;  // an own line's (own_lines.hpp)
@@ -674,6 +681,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   hear(at, out);
   track_barks(out);
   run_memory(at, out);
+  run_pools(at, out);
   return out;
 }
 
@@ -777,6 +785,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.events = &out.events;
   in.ui = ui;
   in.world = bark_world(at);
+  pool_idle_ctx_ = idle_ctx(in.world);
   // The own lines' (own_lines.hpp): a call only where the conversation could make one (C4: L3 or above, AI allowed,
   // not paused), and the lower third only while the conversation shows no page.
   in.own.ui = own_ui;
@@ -1166,7 +1175,7 @@ void Core::speech_events(const std::vector<Commit>& commits, Mono at, Outputs& o
 
 // C8's answers (store_path.hpp): the world goes on once the open answered, whichever way, and the store's toasts.
 void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
-  if (pools_.on_result(r)) return;  // the pools' own sequence numbers (pool_path.hpp)
+  if (pools_.on_result(r, now)) return;  // the pools' own sequence numbers (pool_path.hpp)
   StorePath::Effect e = store_.on_result(r);
   if (e.ready && state_.phase == Phase::Playthrough) enter(Phase::InWorld, now, out);
   for (StoreNotice& n : e.notices) conversation_.notice(n.cls, n.level, std::move(n.text), now);
@@ -1265,6 +1274,38 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
   ctx.now = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
   memory_run_->input = assemble_input(r, ctx);
   send_memory(at, out);
+}
+
+// NPC §9.5: the bark pools' job at a calm moment, 60 s without a combat signal and no boss bars, the AI allowed and not
+// paused. Unlike the memory job's calm it needs no journey: the pools are every journey's.
+void Core::run_pools(Mono at, Outputs& out) {
+  const bool calm = state_.phase == Phase::InWorld && out.ai_allowed && !state_.ai_paused && engaged_.empty() &&
+                    !(last_ && !last_->boss.bars.empty());
+  if (!calm) {
+    pool_calm_since_.reset();
+  } else if (!pool_calm_since_) {
+    pool_calm_since_ = at;
+  }
+  pools_.step(at, pool_input(pool_calm_since_ && at >= *pool_calm_since_ + kPoolCalmMs), out.requests);
+  pools_.pump(out.db);
+}
+
+PoolJobInput Core::pool_input(bool calm) {
+  PoolJobInput in;
+  if (!content_loaded_ || !pool_lint_) return in;
+  in.cards = identity_.cards().cards;
+  in.triggers = &triggers_;
+  in.prompts = pool_prompts_;
+  in.words = &identity_.cards().words;
+  in.lexicon = &pool_lint_->lexicon();
+  in.sanitizer = &conversation_.parts().sanitizer;
+  pool_names_.clear();
+  if (current_ && !current_->name.view().empty()) pool_names_.emplace_back(current_->name.view());
+  in.player_names = pool_names_;
+  in.idle_ctx = pool_idle_ctx_;
+  in.max_jobs = behaviour_.pools.max_jobs_per_session;
+  in.calm = calm;
+  return in;
 }
 
 void Core::send_memory(Mono at, Outputs& out) {

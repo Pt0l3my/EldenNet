@@ -1,13 +1,14 @@
 #pragma once
 // Bark pools, part (a) of S13.2.a slice 9 (NPC §9.5; DESIGN §9.3; P3 §6.3): a pool key, a generated batch's
-// validation, the reply's form and the job's prompt. Pure. The store (pools.sqlite), the job's scheduling and the page
-// come with parts (b) to (d); until then no line is generated and serving reads the seeds alone.
+// validation, the reply's form and the job's prompt. Pure. The store is pools.sqlite (en-store, part b), the core's
+// cache and the job are pool_path.hpp (parts b and c), and the page comes with part (d).
 //
 // Validation holds each line of a batch to NPC §9.5's eleven steps, in that order:
 //   1 the sanitizer's steps 0 to 6 (speech.hpp), whose cleaned text is what the other steps read and what is kept; a
 //     line the sanitizer finds model text in (reasoning, a trailer, a run-on, a Recall line) is meta text (step 9);
 //   2, 4, 6, 7, 8, 11 the card's rules, as its seeds' (bark_lint.hpp), the key deciding rules 3 and 7: a `vs:other` key
-//     or `greet_npc` never names the Tarnished, and an idle key's time and weather buckets allow their words;
+//     or `greet_npc` never names the Tarnished, an idle key's time and weather buckets allow their words, and a
+//     frostbite status key allows "frost" and "frosty" (the Lore session's sheet G1);
 //   3 the lint's hard lists (hard_hit) at the player's safety level;
 //   5 not the Tarnished's name as the game shows it, whole or any of its words of four letters or more, and
 //     "Tarnished" in at most a quarter of the accepted lines (the later ones go);
@@ -63,6 +64,9 @@ struct PoolKey {
   // What follows the trigger's colon; empty without one.
   [[nodiscard]] std::string_view detail() const noexcept;
   [[nodiscard]] bool vs_other() const noexcept { return ctx == "vs:other"; }
+  // A status key's detail in lower case with its letters and digits only ("scarletrot" of "status_foe:ScarletRot");
+  // empty for every other key.
+  [[nodiscard]] std::string status() const;
   // An idle key's buckets ("-" when not known, and for every other key).
   [[nodiscard]] std::string_view region() const noexcept;
   [[nodiscard]] std::string_view time() const noexcept;
@@ -118,6 +122,10 @@ struct PoolChecks {
 // The lines of a reply: the object (or the last balanced {...} in the text) and its `lines`, a list's strings in order,
 // at most twice kPoolBatchLines; a bare list of strings is read too. Nothing when neither is there.
 [[nodiscard]] std::optional<std::vector<std::string>> parse_pool_reply(std::string_view text);
+
+// A retry's reminder (NPC §9.5: one retry, told what the first batch missed), in our words: what most of the refused
+// lines broke, or the reply's form when nothing could be read from it (`batch` null).
+[[nodiscard]] std::string pool_reminder(const PoolBatch* batch);
 
 struct PoolPromptInput {
   const Card* card = nullptr;  // required

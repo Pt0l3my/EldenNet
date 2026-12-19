@@ -568,3 +568,57 @@ TEST_CASE("core own lines on the core's own speech: a Recall line is dropped; in
     CHECK(f.page->text == (c.shown != nullptr ? std::string(c.shown) : std::string("Hm. Another traveller.")));
   }
 }
+
+TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, its lines into the file and the cache") {
+  TempDir dir;
+  store::StoreCore st(pools_config(dir.path()));
+  Field f;
+  f.store = &st;
+  (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
+  f.start(awake_content());
+  const Mono t0 = f.t;
+  f.chars.push_back(idler({18, 0, 0}));
+  const auto calls = [&] {
+    std::vector<proto::LlmRequest> out;
+    for (const proto::LlmRequest& r : f.requests) {
+      if (r.id >= kPoolRequests) out.push_back(r);
+    }
+    return out;
+  };
+  while (f.t < t0 + 50000) f.snaps(1);
+  CHECK(f.core.pools().answered() == 1);
+  CHECK(calls().empty());  // not 60 s of calm yet
+  while (calls().empty() && f.t < t0 + 62000) f.snaps(1);
+  REQUIRE(calls().size() == 1);
+  const proto::LlmRequest call = calls()[0];
+  CHECK(std::get<proto::ChatRequest>(call.body).slot == "bark_pool");
+  const Card& c = *f.core.identity().cards().find("godrick_soldier");
+  const std::string key = f.core.pools().running();
+  CHECK(key.starts_with("godrick_soldier@" + c.hash + "/"));
+  CHECK(key.ends_with("/player_fell/vs:tarnished"));
+  // The reply: nine invented lines, every one fit for the card; into the file, and the variant read again.
+  const std::vector<std::string> lines = {
+      "Hold the line, steady now.", "Down it goes, keep your guard.", "Stay sharp, more may come.",
+      "Close ranks, shields up.",   "Do not break formation.",        "Watch the flank, eyes open.",
+      "Steady, hold your ground.",  "Keep your blades ready.",        "Form up on me."};
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = call.id;
+  proto::ChatResult r;
+  r.text = nlohmann::json{{"lines", lines}}.dump();
+  r.model = "invented-model";
+  e.chat = r;
+  (void)f.feed(CoreInput{e});
+  CHECK(f.core.pools().filled() == 1);
+  CHECK(f.core.pools().cache().lines(key).size() == lines.size());
+  const std::optional<PoolKey> parsed = PoolKey::parse(key);
+  REQUIRE(parsed);
+  const proto::DbResult q =
+      st.handle(proto::DbRequest{proto::db::kPoolSeq + 5000, proto::db::PoolQuery{c.id, c.hash, parsed->variant}});
+  REQUIRE(std::holds_alternative<proto::db::PoolRows>(q.result));
+  CHECK(std::get<proto::db::PoolRows>(q.result).lines.size() == lines.size());
+  // Still calm: the next key's call at the next step.
+  f.snaps(1);
+  REQUIRE(calls().size() == 2);
+  CHECK(f.core.pools().running().ends_with("/ally_fell/vs:tarnished"));
+}

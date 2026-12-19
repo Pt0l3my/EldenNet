@@ -217,6 +217,20 @@ TEST_CASE("bark pool: an idle key's time and weather buckets allow their own wor
   }
 }
 
+TEST_CASE("bark pool: a frostbite status key allows the frost words, and no other status key does") {
+  const Rig r;
+  const std::vector<std::string> lines = {"The frost bites deep, hold on.", "Frosty fingers, steady now."};
+  CHECK(r.run(r.key("status_self:Frostbite", "vs:tarnished"), lines).rejected.empty());
+  for (const char* trigger : {"status_self:Poison", "engaged"}) {
+    CAPTURE(trigger);
+    const PoolBatch b = r.run(r.key(trigger, "vs:tarnished"), lines);
+    REQUIRE(rejection(b, 0));
+    CHECK(*rejection(b, 0)->rule == BarkRule::Context);
+  }
+  CHECK(r.key("status_foe:ScarletRot", "vs:other").status() == "scarletrot");
+  CHECK(r.key("answer:ally_fell", "vs:other").status().empty());
+}
+
 TEST_CASE("bark pool: the shipped context words hold the eight buckets, each word one of the lists") {
   const Identity id = loaded(builtin_content());
   const SeedWords& w = id.cards().words;
@@ -282,7 +296,12 @@ TEST_CASE("bark pool: the prompt carries the card, its variant and register, the
   CHECK(sys.find("They use no proper names at all.") != std::string::npos);
   CHECK(sys.find("at most 10 words") != std::string::npos);
   CHECK(user.find("has just caught sight of the Tarnished") != std::string::npos);
-  CHECK(user.find("at most one line in four") != std::string::npos);
+  CHECK(user.find("The foe in this fight is the Tarnished. At most one line in four uses that word") !=
+        std::string::npos);
+  CHECK(user.find("hour or the sky") == std::string::npos);  // no time or sky given
+  CHECK(sys.find("meets every foe for the first time") != std::string::npos);
+  CHECK(sys.find("as they or them") != std::string::npos);
+  CHECK(sys.find("he, she") == std::string::npos);
   CHECK(user.find("Recent line number 2.") == std::string::npos);
   for (int i = 3; i <= 8; ++i) CHECK(user.find("Recent line number " + std::to_string(i) + ".") != std::string::npos);
   CHECK(user.find("Write 16 different lines") != std::string::npos);
@@ -300,6 +319,7 @@ TEST_CASE("bark pool: the prompt carries the card, its variant and register, the
   CHECK(u2.find("The time of day: night.") != std::string::npos);
   CHECK(u2.find("The sky: rain is falling.") != std::string::npos);
   CHECK(u2.find("No line calls anyone \"Tarnished\".") != std::string::npos);
+  CHECK(u2.find("About half the lines may touch on the hour or the sky") != std::string::npos);
   CHECK(u2.find("Too many lines went for naming a place.") != std::string::npos);
   CHECK(u2.find("already written") == std::string::npos);
 
@@ -308,4 +328,23 @@ TEST_CASE("bark pool: the prompt carries the card, its variant and register, the
   REQUIRE(other.has_value());
   CHECK(text((*other)[1]).find("a foe who is not the Tarnished") != std::string::npos);
   CHECK_FALSE(pool_messages({}, in).has_value());
+
+  // Sheet G1: the status nouns of NPC §7.5, the answered moment, and the foe who fell beside the Tarnished.
+  const auto user_of = [&](const char* trigger, const char* ctx) {
+    in.key = r.key(trigger, ctx);
+    const auto msgs = pool_messages(files, in);
+    REQUIRE(msgs.has_value());
+    return text((*msgs)[1]);
+  };
+  CHECK(user_of("status_self:ScarletRot", "vs:tarnished").find("suffering from rot.") != std::string::npos);
+  CHECK(user_of("status_warn:Hemorrhage", "vs:tarnished").find("suffering from a bad bleed") != std::string::npos);
+  CHECK(user_of("status_plea:Frostbite", "vs:other").find("suffering from frostbite, and calls") != std::string::npos);
+  CHECK(user_of("status_foe:DeathBlight", "vs:tarnished")
+            .find("the Tarnished has just dropped dead of a deathly blight.") != std::string::npos);
+  CHECK(user_of("status_foe:Madness", "vs:other").find("suffering from madness.") != std::string::npos);
+  CHECK(user_of("answer:ally_fell", "vs:tarnished")
+            .find("has just shouted, as a comrade was cut down, and the speaker") != std::string::npos);
+  CHECK(user_of("foe_fell", "vs:tarnished").find("one who fought beside the Tarnished, has just fallen; the Tarnished "
+                                                 "still stands.") != std::string::npos);
+  CHECK(user_of("foe_fell", "vs:other").find("beside the Tarnished") == std::string::npos);
 }

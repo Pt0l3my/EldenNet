@@ -339,7 +339,10 @@ struct PoolKeyState {
   std::string status;  // ok, failed or pending
   std::uint32_t attempts = 0;
   std::optional<std::int64_t> next_try_at;  // unix ms
-  std::optional<std::string> last_error;    // a word of ours (a CallOutcome's), never model text
+  // A word of ours (a CallOutcome's, `unreadable` or `too few`), never model text.
+  std::optional<std::string> last_error;
+  // Written instead of next_try_at, as the store's time plus this: the core keeps no wall clock.
+  std::optional<std::int64_t> retry_after_ms;
 };
 // A card's live lines of any other hash retired (NPC §9.5: kept 30 days for audit, never served), and their keys'
 // states dropped.
@@ -554,6 +557,7 @@ struct PoolRows {
   std::string card, card_hash, variant;
   std::vector<PoolLineRow> lines;  // by key, then oldest first
   std::vector<PoolKeyState> keys;  // by key
+  std::int64_t now_ms = 0;         // the store's time at the query, unix ms: what keys' next_try_at are against
 };
 // The pools file is off for the session (its breaker tripped, or the file is newer than this build reads): the pools'
 // own Tripped, so that memory stays on.

@@ -1,9 +1,13 @@
 #include "en/core/pool_path.hpp"
 
+#include <algorithm>
 #include <type_traits>
 #include <variant>
 
+#include "en/core/bark_lint.hpp"
+#include "en/core/barks.hpp"
 #include "en/core/cards.hpp"
+#include "en/core/triggers.hpp"
 
 namespace en::core {
 
@@ -15,6 +19,30 @@ std::string variant_prefix(std::string_view card, std::string_view hash, std::st
   out.reserve(card.size() + hash.size() + variant.size() + 3);
   out.append(card).append("@").append(hash).append("/").append(variant).append("/");
   return out;
+}
+
+const Card* find_card(std::span<const Card> cards, std::string_view id, std::string_view hash) {
+  for (const Card& c : cards) {
+    if (c.id == id && c.hash == hash) return &c;
+  }
+  return nullptr;
+}
+
+std::optional<std::uint8_t> variant_index(const Card& c, std::string_view variant) {
+  for (std::size_t i = 0; i < c.variants.size() && i < 256; ++i) {
+    if (c.variants[i].id == variant) return static_cast<std::uint8_t>(i);
+  }
+  return std::nullopt;
+}
+
+// A failed call's word for the key's state (proto's PoolKeyState::last_error): a CallOutcome's, or ours.
+const char* failure_word(proto::ErrorClass e) noexcept {
+  switch (e) {
+    case proto::ErrorClass::FirstTokenTimeout:
+    case proto::ErrorClass::TotalTimeout: return "timed out";
+    case proto::ErrorClass::Refused: return "refused";
+    default: return "failed";
+  }
 }
 
 }  // namespace
@@ -74,6 +102,10 @@ void PoolPath::attach(bool pools) noexcept {
 void PoolPath::set_cards(std::span<const Card> cards) {
   cache_.clear();
   asked_.clear();
+  variants_.clear();
+  states_.clear();
+  skip_.clear();
+  run_.reset();  // its reply, if one comes, finds no run
   cards_.clear();
   cards_.reserve(cards.size());
   for (const Card& c : cards) cards_.emplace_back(c.id, c.hash);
@@ -90,7 +122,7 @@ void PoolPath::saw(const Card& card, std::string_view variant) {
   send(proto::db::PoolQuery{card.id, card.hash, std::string(variant)}, std::move(what));
 }
 
-bool PoolPath::on_result(const proto::DbResult& r) {
+bool PoolPath::on_result(const proto::DbResult& r, Mono at) {
   const auto it = in_flight_.find(r.seq);
   if (it == in_flight_.end()) return false;
   in_flight_.erase(it);
@@ -100,20 +132,188 @@ bool PoolPath::on_result(const proto::DbResult& r) {
         if constexpr (std::is_same_v<T, proto::db::PoolRows>) {
           cache_.fill(v);
           ++answered_;
+          const auto same = [&](const Variant& x) {
+            return x.card == v.card && x.hash == v.card_hash && x.variant == v.variant;
+          };
+          if (std::none_of(variants_.begin(), variants_.end(), same)) {
+            variants_.push_back(Variant{v.card, v.card_hash, v.variant});
+          }
+          for (const proto::db::PoolKeyState& k : v.keys) {
+            KeyState ks{k.status, k.attempts, std::nullopt};
+            if (k.next_try_at) {
+              const std::int64_t wait = std::max<std::int64_t>(*k.next_try_at - v.now_ms, 0);
+              ks.due = at + static_cast<Mono>(wait);
+            }
+            states_[k.key] = std::move(ks);
+          }
         } else if constexpr (std::is_same_v<T, proto::db::PoolsOff>) {
           off_ = v.cause;
+          run_.reset();
           drop_queue();
         } else if constexpr (std::is_same_v<T, proto::db::Failed>) {
           // No pools file (NotOpen) is off for the session; a request's own fault (Invalid, Busy) is not, and the
           // variant it asked for serves its seeds until the next content load or session.
           if (v.fault == proto::db::Fault::NotOpen || v.fault == proto::db::Fault::TooNew) {
             off_ = v.fault;
+            run_.reset();
             drop_queue();
           }
         }
       },
       r.result);
   return true;
+}
+
+std::string PoolPath::running() const { return run_ ? run_->key.text() : std::string(); }
+
+std::optional<PoolKey> PoolPath::next_key(Mono at, const PoolJobInput& in) const {
+  const auto wanted = [&](const std::string& key) {
+    if (skip_.contains(key)) return false;
+    const auto st = states_.find(key);
+    if (st == states_.end()) return cache_.lines(key).empty();
+    if (st->second.status == "pending") return true;
+    return st->second.status == "failed" && st->second.due && at >= *st->second.due;
+  };
+  for (const Variant& v : variants_) {
+    const Card* card = find_card(in.cards, v.card, v.hash);
+    if (card == nullptr || !card->may_speak() || !variant_index(*card, v.variant)) continue;
+    std::set<std::string_view> done;  // a trigger of several rows (one per kind) counts once
+    for (const Trigger& t : in.triggers->rows()) {
+      if (t.lines != LineSource::Pool && t.lines != LineSource::PoolThenSeed) continue;
+      if (!done.insert(t.id).second) continue;
+      std::vector<std::string> ctxs;
+      if (t.reaction == Reaction::Idle) {
+        if (card->ambient && !in.idle_ctx.empty()) ctxs.emplace_back(in.idle_ctx);
+      } else {
+        ctxs.emplace_back("vs:tarnished");
+        // A trigger of several rows meets others when any of its kinds does.
+        for (const Trigger& u : in.triggers->rows()) {
+          if (u.id == t.id && meets_others(u)) {
+            ctxs.emplace_back("vs:other");
+            break;
+          }
+        }
+      }
+      for (std::string& ctx : ctxs) {
+        PoolKey k{v.card, v.hash, v.variant, t.id, std::move(ctx)};
+        if (wanted(k.text())) return k;
+      }
+    }
+  }
+  return std::nullopt;
+}
+
+void PoolPath::step(Mono at, const PoolJobInput& in, std::vector<proto::LlmRequest>& out) {
+  if (!attached_ || off_ || in.triggers == nullptr || in.words == nullptr || in.lexicon == nullptr ||
+      in.sanitizer == nullptr) {
+    return;
+  }
+  if (run_) {
+    if (!run_->request && run_->retry_at && at >= *run_->retry_at && in.calm) call(in, out);
+    return;
+  }
+  if (!in.calm || in.max_jobs == 0 || jobs_ >= in.max_jobs) return;
+  std::optional<PoolKey> key = next_key(at, in);
+  if (!key) return;
+  ++jobs_;
+  run_ = Run{std::move(*key), 0, std::string(), std::nullopt, std::nullopt};
+  call(in, out);
+}
+
+void PoolPath::call(const PoolJobInput& in, std::vector<proto::LlmRequest>& out) {
+  Run& run = *run_;
+  run.retry_at.reset();
+  const Card* card = find_card(in.cards, run.key.card, run.key.card_hash);
+  const std::optional<std::uint8_t> variant = card ? variant_index(*card, run.key.variant) : std::nullopt;
+  std::vector<std::string> recent;
+  for (const LineRef& l : cache_.lines(run.key.text())) recent.push_back(l.text);
+  PoolPromptInput pin;
+  pin.card = card;
+  pin.variant = variant.value_or(0);
+  pin.key = run.key;
+  pin.recent = recent;
+  pin.reminder = run.reminder;
+  auto messages = card && variant ? pool_messages(in.prompts, pin)
+                                  : proto::Expected<std::vector<proto::Message>, std::string>(
+                                        proto::Unexpected{std::string("the key's card is not loaded")});
+  if (!messages) {  // a defect of the pack's prompts: the key waits for the next content load
+    skip_.insert(run.key.text());
+    run_.reset();
+    return;
+  }
+  proto::ChatRequest c;
+  c.slot = std::string(proto::kBarkPool);
+  c.purpose = proto::Purpose::Background;
+  c.messages = std::move(*messages);
+  c.json_schema = pool_schema();
+  ++run.tries;
+  run.request = next_id_++;
+  out.push_back(proto::LlmRequest::chat(*run.request, std::move(c)));
+}
+
+void PoolPath::on_llm(const proto::LlmEvent& e, Mono at, const PoolJobInput& in) {
+  if (!run_ || !run_->request || e.id != *run_->request || e.kind != proto::EventKind::Ended) return;
+  Run& run = *run_;
+  run.request.reset();
+  const proto::ChatResult result = e.chat.value_or(proto::ChatResult{});
+  const std::string key = run.key.text();
+  const Card* card = find_card(in.cards, run.key.card, run.key.card_hash);
+  if (card == nullptr || in.words == nullptr || in.lexicon == nullptr || in.sanitizer == nullptr) {
+    run_.reset();
+    return;
+  }
+  std::string error;
+  std::optional<PoolBatch> batch;
+  if (result.error == proto::ErrorClass::None) {
+    if (const std::optional<std::vector<std::string>> lines = parse_pool_reply(result.text)) {
+      std::vector<std::string> kept;
+      for (const LineRef& l : cache_.lines(key)) kept.push_back(l.text);
+      PoolChecks checks;
+      checks.card = card;
+      checks.words = in.words;
+      checks.lexicon = in.lexicon;
+      checks.sanitizer = in.sanitizer;
+      checks.safety = Safety::Faithful;
+      checks.player_names = in.player_names;
+      checks.key_lines = kept;
+      batch = validate_pool_batch(run.key, *lines, checks);
+      if (batch->ok()) {
+        proto::db::PoolPut put{run.key.card, run.key.card_hash, run.key.variant, run.key.trigger, run.key.ctx, {},
+                               result.model};
+        for (std::string& line : batch->accepted) {
+          std::string norm = normalised_line(line);
+          put.lines.push_back(proto::db::PoolLine{std::move(line), std::move(norm)});
+        }
+        send(std::move(put), std::string());
+        send(proto::db::PoolQuery{run.key.card, run.key.card_hash, run.key.variant},
+             run.key.card + "@" + run.key.card_hash + "/" + run.key.variant);
+        KeyState& st = states_[key];
+        st.status = "ok";
+        st.due.reset();
+        ++filled_;
+        run_.reset();
+        return;
+      }
+      error = "too few";
+    } else {
+      error = "unreadable";
+    }
+  } else {
+    error = failure_word(result.error);
+  }
+  if (run.tries < 2) {
+    // NPC §9.5's one retry, told what the first batch missed (nothing to tell after a provider's failure).
+    run.reminder = result.error == proto::ErrorClass::None ? pool_reminder(batch ? &*batch : nullptr) : std::string();
+    run.retry_at = at + kPoolRetryMs;
+    return;
+  }
+  KeyState& st = states_[key];
+  st.status = "failed";
+  ++st.attempts;
+  st.due = at + static_cast<Mono>(kPoolBackoffMs);
+  send(proto::db::PoolKeyState{key, "failed", st.attempts, std::nullopt, error, kPoolBackoffMs}, std::string());
+  ++failed_;
+  run_.reset();
 }
 
 void PoolPath::pump(std::vector<proto::DbRequest>& out) {

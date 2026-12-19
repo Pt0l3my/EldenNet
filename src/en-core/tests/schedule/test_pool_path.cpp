@@ -143,16 +143,16 @@ TEST_CASE("pool path: nothing before the shell's word; then retirements once a l
   CHECK(path.answered() == 0);
 
   // Answers come back by sequence number; another number is not the pools'.
-  CHECK(path.on_result(proto::DbResult{out[0].seq, db::Done{}}));
-  CHECK(path.on_result(proto::DbResult{out[1].seq, db::Done{}}));
+  CHECK(path.on_result(proto::DbResult{out[0].seq, db::Done{}}, 0));
+  CHECK(path.on_result(proto::DbResult{out[1].seq, db::Done{}}, 0));
   CHECK(path.on_result(proto::DbResult{out[2].seq, rows("marsh_raider", "0a1b2c3d", "bow",
-                                                        {{"engaged/vs:tarnished", "Loose at will."}})}));
-  CHECK_FALSE(path.on_result(proto::DbResult{out[2].seq, db::Done{}}));  // answered already
-  CHECK_FALSE(path.on_result(proto::DbResult{7, db::Done{}}));
+                                                        {{"engaged/vs:tarnished", "Loose at will."}})}, 0));
+  CHECK_FALSE(path.on_result(proto::DbResult{out[2].seq, db::Done{}}, 0));  // answered already
+  CHECK_FALSE(path.on_result(proto::DbResult{7, db::Done{}}, 0));
   CHECK(path.answered() == 1);
   CHECK(path.cache().lines("marsh_raider@0a1b2c3d/bow/engaged/vs:tarnished").size() == 1);
   // A query's own fault leaves the pools on.
-  CHECK(path.on_result(proto::DbResult{out[3].seq, db::Failed{db::Fault::Busy}}));
+  CHECK(path.on_result(proto::DbResult{out[3].seq, db::Failed{db::Fault::Busy}}, 0));
   CHECK_FALSE(path.off());
 
   // The same load: nothing again. A new load: the cache empties, every card retires again, variants are read again.
@@ -181,10 +181,10 @@ TEST_CASE("pool path: a pools file off or missing stops every request for the se
     REQUIRE(out.size() == 1);
     path.saw(cards[0], "bow");  // queued, not yet sent
     if (tripped) {
-      CHECK(path.on_result(proto::DbResult{out[0].seq, db::PoolsOff{db::Fault::IoErr}}));
+      CHECK(path.on_result(proto::DbResult{out[0].seq, db::PoolsOff{db::Fault::IoErr}}, 0));
       CHECK(path.off() == db::Fault::IoErr);
     } else {
-      CHECK(path.on_result(proto::DbResult{out[0].seq, db::Failed{db::Fault::NotOpen}}));
+      CHECK(path.on_result(proto::DbResult{out[0].seq, db::Failed{db::Fault::NotOpen}}, 0));
       CHECK(path.off() == db::Fault::NotOpen);
     }
     out.clear();

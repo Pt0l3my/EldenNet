@@ -2,6 +2,7 @@
 #include "en/core/bark_pool.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <map>
 #include <memory>
 #include <set>
@@ -136,6 +137,16 @@ std::string_view PoolKey::detail() const noexcept {
   return c == std::string_view::npos ? std::string_view() : t.substr(c + 1);
 }
 
+std::string PoolKey::status() const {
+  if (!base().starts_with("status_")) return {};
+  std::string out;
+  for (const char ch : detail()) {
+    const auto u = static_cast<unsigned char>(ch);
+    if (std::isalnum(u) != 0) out += static_cast<char>(std::tolower(u));
+  }
+  return out;
+}
+
 std::string_view PoolKey::region() const noexcept {
   const auto b = buckets_of(trigger, ctx);
   return b ? (*b)[0] : std::string_view("-");
@@ -184,6 +195,12 @@ PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> l
   };
   bk.time = bucket(key.time());
   bk.weather = bucket(key.weather());
+  // A frostbite line may speak of the frost (sheet G1); a status key has no weather bucket of its own.
+  std::vector<LexiconEntry> frost;
+  if (bk.weather == nullptr && key.status() == "frostbite") {
+    frost = {LexiconEntry{{"frost"}, false}, LexiconEntry{{"frosty"}, false}};
+    bk.weather = &frost;
+  }
 
   // The name whole, and each of its words of four letters or more ("Galen" of "Galen Ashmark"; not "the" of "The
   // Hope", which would refuse nearly every line).
@@ -326,6 +343,49 @@ std::optional<std::vector<std::string>> parse_pool_reply(std::string_view text) 
   return take(*it);
 }
 
+// ---- The retry's reminder ----
+
+std::string pool_reminder(const PoolBatch* batch) {
+  if (batch == nullptr) {
+    return "The last reply could not be read. Reply with the JSON object alone, {\"lines\": [...]}, and nothing "
+           "around it.";
+  }
+  // The reason most refused lines share: a rule counts by itself, every other reason as one.
+  std::map<std::string, std::size_t> count;
+  for (const PoolRejection& r : batch->rejected) {
+    std::string why = to_string(r.why);
+    if (r.why == PoolReject::Rule && r.rule) why += std::string("/") + to_string(*r.rule);
+    if (r.why == PoolReject::NearDuplicate) why = to_string(PoolReject::Duplicate);
+    ++count[why];
+  }
+  std::string top;
+  std::size_t most = 0;
+  for (const auto& [why, n] : count) {
+    if (n > most) {
+      top = why;
+      most = n;
+    }
+  }
+  const std::string_view head = "Too many lines of the last batch ";
+  const auto say = [&](std::string_view rest) { return std::string(head).append(rest); };
+  if (top == "rule/gendered") return say("spoke of someone as a man or a woman. Use they or them, or a word such as "
+                                         "comrade, foe or stranger.");
+  if (top == "rule/amnesia") return say("spoke of an earlier meeting or fight. Every foe is met for the first time.");
+  if (top == "rule/tarnished") return say("called someone \"Tarnished\". No line uses that word here.");
+  if (top == "rule/proper_noun" || top == "rule/coined") return say("held a name. Use no name but those listed.");
+  if (top == "rule/words" || top == "rule/bytes" || top == "rule/sentences") {
+    return say("were too long. Keep each to the words allowed, in one or two short sentences.");
+  }
+  if (top == "rule/context") return say("spoke of the hour, the sky or a place. Speak of the moment alone.");
+  if (top == "rule/greeting") return say("were greetings. Nobody is greeted here.");
+  if (top == "player_name") return say("named someone. Name no one.");
+  if (top == "tarnished_share") return say("said \"Tarnished\". At most one line in four may.");
+  if (top == "meta") return say("held notes, numbers or markup. Write only the spoken words.");
+  if (top == "duplicate") return say("repeated a line already written, or each other. Make every line different.");
+  if (top == "hard") return say("used words that are not allowed. Keep to plain words.");
+  return say("were empty. Every entry is one spoken line.");
+}
+
 // ---- The prompt ----
 
 proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::span<const ContentFile> files,
@@ -362,6 +422,7 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
       {"register", std::string(to_string(c.reg))},
       {"trigger", std::string(in.key.base())},
       {"detail", std::string(in.key.detail())},
+      {"status", in.key.status()},
       {"opponent", std::string(opponent)},
       {"time", std::string(in.key.time())},
       {"weather", std::string(in.key.weather())},
