@@ -20,6 +20,7 @@
 #include "en/gal/recipes.hpp"
 #include "en/gal/report.hpp"
 #include "en/gal/resolve.hpp"
+#include "en/proto/watch.hpp"
 #include "fake_program.hpp"
 #include "sample_program.hpp"
 
@@ -328,7 +329,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 37") != std::string::npos);
+  CHECK(text->find("\"schema\": 38") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -417,11 +418,11 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     m.on = true;
     m.asked = 9;
     m.read[0] = 9;
-    m.read[15] = 9;
+    m.read[3] = 9;
     m.rows[0] = {0, 1, 5, 0x101, 0, 400};
     m.rows[1] = {1, 2, 4, 0x5'0000'0002ull, 100, 400};
-    m.rows[2] = {6, 2, 4, 0, 100, 400};
-    m.rows[3] = {15, 2, 4, 0x80004, 100, 400};
+    m.rows[2] = {2, 2, 4, 0, 100, 400};
+    m.rows[3] = {3, 2, 4, 0x80004, 100, 400};
     m.n = 4;
     with.world = world;
     const auto families = lodestar::write_report(with);
@@ -433,15 +434,15 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     }
     CHECK(clean.has_value());
     for (const std::string_view word : {"\"event\": \"talk_free\"", "\"held_ms\": 31000", "\"menu_leads\"",
-                                        "\"leads_asked\": 9", "\"menu_lead\": \"menus.lead_a\"", "\"value\": 257",
-                                        "\"menu_lead\": \"menus.lead_b\"", "\"value_high\": 5",
-                                        "\"menu_lead\": \"hud_leads.lead_a\"", "\"menu_lead\": \"menus.open_kinds\"",
+                                        "\"leads_asked\": 9", "\"menu_lead\": \"menus.menu_up\"", "\"value\": 257",
+                                        "\"menu_lead\": \"menus.npc_menu\"", "\"value_high\": 5",
+                                        "\"menu_lead\": \"hud_leads.hud_state\"", "\"menu_lead\": \"menus.open_kinds\"",
                                         "\"value\": 524292", "\"first_ms\": 100", "\"last_ms\": 400"}) {
       CAPTURE(word);
       CHECK(families->find(word) != std::string::npos);
     }
   }
-  // The thirty-sixth round's part (schema 37): the foes watch, written only where the round kept a tally. A row
+  // The thirty-sixth round's part (schema 37; its menus, moments and pictures schema 38): the foes watch, written only where the round kept a tally. A row
   // leaves out what was not read; the flags come by the game's numbers; and with every row filled and every number
   // as long as it can be, the report is written and lints, with room for the rest of a round.
   {
@@ -557,6 +558,89 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     CHECK(cut->find("\"words_cut\": true") != std::string::npos);
     CHECK(cut->find("near_words") == std::string::npos);
     with.foes_words_cut = false;
+    // Without the menus, the moments' list is empty and there is no section for the menus or the pictures.
+    CHECK(told->find("\"foe_moments\": []") != std::string::npos);
+    CHECK(told->find("\"foe_menus\"") == std::string::npos);
+    CHECK(told->find("\"pictures\"") == std::string::npos);
+    // The menus beside the foes, the round's moments and the launcher's counts of its pictures (K264).
+    {
+      namespace pw = en::proto::watch;
+      auto pictured = std::make_shared<en::gal::WorldFoes>(*foes);
+      pictured->menus_on = true;
+      pictured->menus_asked = 40;
+      pictured->menus_failed = 1;
+      pictured->menus_read = {39, 39, 38, 40};
+      pictured->menu_rows[0] = {0, 30, 0x0100'0000u, 200, 6000};
+      pictured->menu_rows[1] = {2, 9, 0x5'0000'0003ull, 200, 1800};
+      pictured->menu_rows[2] = {3, 4, 0x100, 6200, 6800};
+      pictured->menu_row_n = 3;
+      pictured->menu_rows_more = 2;
+      pictured->menu_states[0] = {0, 1, 0, 3, 30, 200, 6000, 1, 0};
+      pictured->menu_states[1] = {0x100, 2, 0xFFFF'FFFFu, 0, 4, 6200, 6800, 1, 1};
+      pictured->menu_state_n = 2;
+      pictured->menu_states_more = 7;
+      pictured->moments[0] = {5100, static_cast<std::uint8_t>(pw::kMomentFlag), true, 2};
+      pictured->moments[1] = {6800, static_cast<std::uint8_t>(pw::kMomentMenu), true, 1};
+      pictured->moments[2] = {7000, static_cast<std::uint8_t>(pw::kMomentHealthZero), true, 0};
+      pictured->moments[3] = {7000, static_cast<std::uint8_t>(pw::kMomentEpisodeClose), false, 5};
+      // The second's reference: where and when it was and who was near; the others read none.
+      {
+        en::gal::WorldFoes::Moment& m = pictured->moments[1];
+        m.block = 0x3C2A'2400u;
+        m.hour = 21;
+        m.minute = 7;
+        m.hp_read = true;
+        m.hp = 1234;
+        m.near_n = 3;
+        m.nearest[0] = {11'000'701, 30'100'000, 18, true, false};
+        m.nearest[1] = {0, 30'200'000, 240, false, true};
+        m.nearest[2] = {11'000'703, 0, en::gal::WorldFoes::kNoDistance, true, true};
+      }
+      pictured->moment_n = 4;
+      pictured->moments_more = 11;
+      pictured->moments_by[pw::kMomentFlag] = 12;
+      pictured->moments_told[pw::kMomentMenu] = 13;
+      pictured->moments_held[pw::kMomentEpisode] = 14;
+      pictured->pictures = {true, pw::kShotsCopy, 21, 22, 23, 24, 25, 0, 2600};
+      with.foes = pictured;
+      const auto shown = lodestar::write_report(with);
+      if (!shown.has_value()) MESSAGE(report::describe(shown.error()));
+      REQUIRE(shown.has_value());
+      const auto fine = report::lint(*shown, known);
+      if (!fine.has_value()) {
+        for (const report::Problem& p : fine.error()) MESSAGE(report::describe(p));
+      }
+      CHECK(fine.has_value());
+      for (const std::string_view word :
+           {"\"foe_menus\"", "\"menus_asked\": 40", "\"menus_failed\": 1", "\"menu_rows_more\": 2",
+            "\"menu_lead\": \"menus.menu_up\"", "\"value\": 16777216", "\"menu_lead\": \"hud_leads.hud_state\"",
+            "\"value_high\": 5", "\"menu_lead\": \"menus.open_kinds\"", "\"looks_found\": 30", "\"last_ms\": 6800",
+            "\"kinds_kept\": 256", "\"menu_up_byte\": 2", "\"npc_menu\": 4294967295", "\"hud_bits\": 3",
+            "\"stood\": 1", "\"told_n\": 1", "\"menu_states_more\": 7",
+            "\"moment\": \"flag\"", "\"flag\": 9290", "\"moment\": \"menu\"", "\"state_row\": 1",
+            "\"moment\": \"health_zero\"", "\"moment\": \"episode_close\"", "\"place\": 5", "\"told\": false",
+            "\"moments_more\": 11", "\"moments_by\"", "\"moments_told\"", "\"moments_held\"",
+            "\"block_id\": 1009394688", "\"hour\": 21", "\"minute\": 7", "\"self_hp\": 1234",
+            "\"near_entities\": [11000701, 0, 11000703]", "\"near_kind_ids\": [30100000, 30200000, 0]",
+            "\"near_dm\": [18, 240, 65535]", "\"near_on_screen\": 5", "\"near_dead\": 6",
+            "\"near_entities\": []", "\"near_on_screen\": 0",
+            "\"pictures\"", "\"pictures_by\": \"copy\"", "\"taken\": 21", "\"no_rate\": 22", "\"no_cap\": 23",
+            "\"no_front\": 24", "\"no_capture\": 25", "\"printed\": 0", "\"kib\": 2600"}) {
+        CAPTURE(word);
+        CHECK(shown->find(word) != std::string::npos);
+      }
+      // The main player's health at nothing is about no row: no key names one.
+      const std::size_t zero = shown->find("\"moment\": \"health_zero\"");
+      REQUIRE(zero != std::string::npos);
+      const std::string_view its = std::string_view(*shown).substr(zero, shown->find('}', zero) - zero);
+      CHECK(its.find("place") == std::string_view::npos);
+      CHECK(its.find("state_row") == std::string_view::npos);
+      // ... and it read no reference: no block, no clock, no health.
+      CHECK(its.find("block_id") == std::string_view::npos);
+      CHECK(its.find("hour") == std::string_view::npos);
+      CHECK(its.find("self_hp") == std::string_view::npos);
+      with.foes = foes;
+    }
 
     // Every row filled, every number at its longest.
     auto full = std::make_shared<en::gal::WorldFoes>();
@@ -585,6 +669,27 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     full->gap_most_ms = full->gaps_half_s = full->gaps_one_s = full->gaps_away = 99'999'999'999ull;
     full->change_n = en::gal::WorldFoes::kChanges;
     for (auto& c : full->changes) c = {255, true, true, 99'999'999'999ull, 23, 59};
+    full->menus_on = true;
+    full->menus_asked = full->menus_failed = full->menu_rows_more = full->menu_states_more = 99'999'999'999ull;
+    full->menus_read.fill(99'999'999'999ull);
+    full->menu_row_n = en::gal::WorldFoes::kMenuRows;
+    for (auto& row : full->menu_rows) row = {2, 0xFFFF'FFFFu, ~std::uint64_t{0}, 99'999'999'999ull, 99'999'999'999ull};
+    full->menu_state_n = en::gal::WorldFoes::kMenuStates;
+    for (auto& st : full->menu_states) {
+      st = {0xFFFF'FFFFu, 0xFF, 0xFFFF'FFFFu, 3, 0xFFFF'FFFFu, 99'999'999'999ull, 99'999'999'999ull, 0xFFFF'FFFFu,
+            0xFFFF'FFFFu};
+    }
+    full->moment_n = en::gal::WorldFoes::kMoments;
+    for (auto& m : full->moments) {
+      m = {99'999'999'999ull, 4, false, 63, 0xFFFF'FFFFu, 23, 59, true, 0xFFFF'FFFFu, 6};
+      m.nearest.fill({0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFE, true, true});
+    }
+    full->moments_more = 99'999'999'999ull;
+    full->moments_by.fill(0xFFFF'FFFFu);
+    full->moments_told.fill(0xFFFF'FFFFu);
+    full->moments_held.fill(0xFFFF'FFFFu);
+    full->pictures = {true, 2, 0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFF'FFFFu,
+                      0xFFFF'FFFFu};
     with.foes = full;
     with.foe_flags.assign(en::gal::WorldFoes::kFlags, {0xFFFF'FFFFu, en::gal::FoeFlagTold::kEncountered});
     const auto most = lodestar::write_report(with);
@@ -598,7 +703,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 37);
+  CHECK(v.schema == 38);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

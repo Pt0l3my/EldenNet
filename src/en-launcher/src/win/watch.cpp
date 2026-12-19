@@ -237,6 +237,98 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     close_game(process, pid, 10000);
   };
 
+#if defined(EN_LAUNCHER_SHOTS)
+  // The foes watch's pictures (plan 19; O221, K264): the round, in the game, says when a moment asks for one; this
+  // loop, outside the game, takes it or counts why not, and writes its counts into the block for the round's report.
+  // First a test picture at the title, which chooses the way (the first sends the game's window nothing; the second,
+  // the print call, is tried only where the first gave a blank picture) and which the tester opens before playing.
+  struct Shots {
+    ShotPlan plan;
+    fs::path dir;
+    std::uint32_t seen = 0;   // the round's moments this loop has answered
+    std::uint32_t state = w::kShotsNone;
+    bool tested = false;
+    std::uint64_t test_at = 0;
+    std::uint32_t tries = 0;
+    HWND panel_out = nullptr;  // the panel's window that was last asked out of the pictures
+  };
+  std::optional<Shots> shots;
+  if (plan.read && plan.read_plan == w::kPlanFoes && plan.shots_dir) {
+    shots.emplace();
+    shots->dir = *plan.shots_dir;
+    const std::uint32_t cleared = clear_shots(shots->dir);
+    say("shots on=1 cleared=%u most=%u side=%u", cleared, shots->plan.limits().most, shots->plan.limits().side);
+  }
+  const auto shots_tell = [&] {
+    const ShotCounts& c = shots->plan.counts();
+    b.shots_taken.store(c.taken, std::memory_order_relaxed);
+    b.shots_rate.store(c.rate, std::memory_order_relaxed);
+    b.shots_cap.store(c.cap, std::memory_order_relaxed);
+    b.shots_away.store(c.away, std::memory_order_relaxed);
+    b.shots_failed.store(c.failed, std::memory_order_relaxed);
+    b.shots_printed.store(c.printed, std::memory_order_relaxed);
+    b.shots_kib.store(static_cast<std::uint32_t>(std::min<std::uint64_t>(c.bytes / 1024, 0xFFFF'FFFFu)),
+                      std::memory_order_relaxed);
+    b.shots_state.store(shots->state, std::memory_order_release);
+  };
+  const auto shots_turn = [&](std::uint64_t now, bool window_shown) {
+    Shots& s = *shots;
+    const HWND game = main_window(pid);
+    const std::uint32_t side = s.plan.limits().side;
+    // The launcher's own panel lies over the game's window: the system is asked to leave it out of every picture.
+    if (panel.is_open() && panel.window() != s.panel_out) {
+      s.panel_out = panel.window();
+      say("shots panel_out=%d", keep_out_of_pictures(s.panel_out) ? 1 : 0);
+    }
+    if (!s.tested) {
+      // Every three seconds while the game's window is in front, until a picture that is not blank is got; twenty
+      // blank tries end it, and the run then takes none.
+      if (!window_shown || game == nullptr || now < s.test_at || !window_in_front(game)) return;
+      s.test_at = now + 3000;
+      const fs::path file = s.dir / widen(shot_name(0, w::kMomentTest));
+      for (const ShotWay way : {ShotWay::Copy, ShotWay::Print}) {
+        const ShotTaken t = take_shot(game, file, side, way, true);
+        if (!t.ok) continue;
+        s.tested = true;
+        s.state = way == ShotWay::Copy ? w::kShotsCopy : w::kShotsPrint;
+        s.plan.took(now, t.bytes, way == ShotWay::Print);
+        say("shot test=1 way=%s bytes=%llu tries=%u", way == ShotWay::Copy ? "copy" : "print",
+            static_cast<unsigned long long>(t.bytes), s.tries + 1);
+        console_line(shot_test_text(way == ShotWay::Print), "EldenNet read: ");
+        break;
+      }
+      if (!s.tested && ++s.tries >= 20) {
+        s.tested = true;
+        s.state = w::kShotsFailed;
+        say("shot test=0 tries=%u", s.tries);
+        console_line(shot_none_text(), "EldenNet read: ");
+      }
+      shots_tell();
+      return;
+    }
+    const w::Moment m = w::last_moment(b);
+    if (m.count == s.seen) return;
+    const std::uint32_t more = m.count - s.seen - 1;
+    s.seen = m.count;
+    if (more != 0) s.plan.missed(more);
+    if (s.state == w::kShotsFailed) {
+      s.plan.failed();
+    } else if (s.plan.ask(m.kind, now, window_in_front(game)) == ShotVerdict::Take) {
+      const ShotWay way = s.state == w::kShotsPrint ? ShotWay::Print : ShotWay::Copy;
+      const ShotTaken t = take_shot(game, s.dir / widen(shot_name(m.ms, m.kind)), side, way, false);
+      if (t.ok) {
+        s.plan.took(now, t.bytes, way == ShotWay::Print);
+        const std::string label(w::moment_label(m.kind));
+        say("shot n=%u kind=%s ms=%llu bytes=%llu blank=%d", s.plan.counts().taken, label.c_str(),
+            static_cast<unsigned long long>(m.ms), static_cast<unsigned long long>(t.bytes), t.blank ? 1 : 0);
+      } else {
+        s.plan.failed();
+      }
+    }
+    shots_tell();
+  };
+#endif
+
   for (;;) {
     const HANDLE handles[2] = {process, wb.crash_event()};
     const DWORD woke = MsgWaitForMultipleObjects(2, handles, FALSE, 200, QS_ALLINPUT);
@@ -368,6 +460,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     } else if (window_seen && main_window(pid) != nullptr) {
       window_last = now;
     }
+#if defined(EN_LAUNCHER_SHOTS)
+    if (shots) shots_turn(now, window_seen);
+#endif
     if (!appid_done && (window_seen || now - t0 >= 120000)) {
       appid_done = true;
       say("appid removal=%s at=window", to_string(remove_if_ours(*plan.appid, plan.appid_value)));
@@ -459,6 +554,14 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   DWORD code = 0;
   GetExitCodeProcess(process, &code);
   r.exit_code = code;
+#if defined(EN_LAUNCHER_SHOTS)
+  if (shots) {
+    const ShotCounts& c = shots->plan.counts();
+    say("shots taken=%u rate=%u cap=%u away=%u failed=%u printed=%u kib=%llu state=%u moments=%u", c.taken, c.rate,
+        c.cap, c.away, c.failed, c.printed, static_cast<unsigned long long>(c.bytes / 1024), shots->state,
+        b.probe_moments.load(std::memory_order_acquire));
+  }
+#endif
   r.ms = end - t0;
   if (hotkey) UnregisterHotKey(nullptr, kMarkHotkey);
   panel.close();

@@ -237,12 +237,11 @@ class ErBackend final : public proto::GameBackend {
       std::optional<std::uint64_t> at_hand_handle, at_hand_spoken;
     };
     OfferRead offer;
-    // The leads for the game's menus by family (the thirty-fifth round), read only where the caller asks
+    // The leads for the game's menus that the thirty-fifth round kept, read only where the caller asks
     // (set_menu_leads) and the layout binds a row: roles::kMenuLeadCount values in the catalogue's order from
-    // Fld::MenusLeadA, each as read (a pointer's as one where an object's address stands there, nothing where
-    // none does: no address is given), empty where its row is not bound or its object was not reached. `asked`:
-    // a read was tried; `failed`: an object asked for was not there or its copy was refused. Leads: the caller
-    // tells them in the round's report alone.
+    // Fld::MenuUp, each as read, empty where its row is not bound or its object was not reached. `asked`: a read
+    // was tried; `failed`: an object asked for was not there or its copy was refused. Leads: the caller tells
+    // them in the round's report alone.
     struct MenuLeads {
       bool asked = false, failed = false;
       std::array<std::optional<std::uint64_t>, roles::kMenuLeadCount> values{};

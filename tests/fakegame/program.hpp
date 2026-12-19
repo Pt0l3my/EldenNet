@@ -149,17 +149,20 @@ struct Options {
   // each have a part of their own at the parts' 0x50, whose word at 0x28 is the main player's handle while that
   // character speaks and all ones otherwise; and the record's line number reads all ones while no line is spoken.
   bool offer = false;
-  // The menus by family (the thirty-fifth round), with wide_leads, prompt and offer. families: triples (family,
-  // from, to; seconds of the world): 1 an NPC's own menu, 2 a page of it, 3 a shop, 4 the main menu, 5 the map.
-  // While one is open no talk is offered (the offer's kind reads all ones and nothing is on screen), and the desk
-  // tells it in places of its own, all invented: the eight bytes at 0x20 read 0x101 at other times and nothing
-  // with family 1, 2 or 3 open; the eight at 0x38 read nothing at other times and five in the upper half with the
-  // family's bit in the lower; the number at 0x48 is the family's; the number at 0x4C reads one with family 4 or
-  // 5; past the desk's first 256 bytes, the number at 0x100 reads all ones with family 1 or 2 and the number at
-  // 0x104 sixteen times the family's. Three blocks stand behind the desk's words: at 0x58 always (its number at
-  // 0x58 is the family's), at 0x60 only with family 1, 2 or 3 open (at 0x48 seven, at 0x8C all ones with family 1
-  // or 2), at 0x108 always (at 0x60 the family's number, at 0x64 one with family 4 or 5). And the gauge board's
-  // number at 0x78 reads two at other times and nothing with a family open.
+  // The menus by family (the thirty-fifth round), with wide_leads; with prompt and offer besides, no talk is
+  // offered while one is open (the offer's kind reads all ones and nothing is on screen). families: triples
+  // (family, from, to; seconds of the world): 1 an NPC's own menu, 2 a page of it, 3 a shop, 4 the main menu, 5 the
+  // map. The desk tells it in places of its own, all invented. The three the round kept, each as the game's own
+  // read there: the number at 0x4C has one in its top byte with no family open and two with any, and its lowest
+  // bit set with family 4 or 5 (a part no state of ours looks at); past the desk's first 256 bytes, the number at
+  // 0x100 reads all ones with family 1, one with family 2 and nothing otherwise; and the gauge board's number at
+  // 0x78 has in its low two bits three with no family open, one with family 4 and nothing with any other, under a
+  // higher bit that is always set. The others, which nothing of the layout binds any more: the eight bytes at 0x20
+  // read 0x101 at other times and nothing with family 1, 2 or 3 open; the eight at 0x38 read nothing at other
+  // times and five in the upper half with the family's bit in the lower; the number at 0x48 is the family's; the
+  // number at 0x104 sixteen times the family's. Three blocks stand behind the desk's words: at 0x80 always (its
+  // number at 0x58 is the family's), at 0x88 only with family 1, 2 or 3 open (at 0x48 seven, at 0x8C all ones with
+  // family 1 or 2), at 0x108 always (at 0x60 the family's number, at 0x64 one with family 4 or 5).
   std::vector<std::uint32_t> families;
   std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
@@ -181,6 +184,9 @@ struct Options {
   std::vector<std::uint32_t> bar_span;
   std::vector<std::uint32_t> foe_flag;
   std::uint32_t wide_hud = 0;
+  // paint_window: the game's window draws four bands of colour of its own, so that a picture of the window is of
+  // more than one colour (the launcher's pictures in the foes watch).
+  bool paint_window = false;
   std::uint64_t title_frames = 30;
   std::uint64_t load_frames = 10;
   bool stay_title = false;

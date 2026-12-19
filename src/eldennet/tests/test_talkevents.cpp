@@ -326,12 +326,12 @@ TEST_CASE("talk events: the leads for the menus are tallied by lead, span and va
   TalkEvents events;
   WorldEvents out;
   std::uint64_t t = 5000;
-  const auto step = [&](std::uint64_t lead_b, std::uint32_t kinds, std::uint32_t span, std::uint64_t mark_ms, bool asked = true) {
+  const auto step = [&](std::uint64_t second, std::uint32_t kinds, std::uint32_t span, std::uint64_t mark_ms, bool asked = true) {
     WorldAlone a = frame_of(kNone, 0xFFFF'FFFFu, false);
     a.menu_leads.asked = asked;
     if (asked) {
       a.menu_leads.values[0] = 0x101;
-      a.menu_leads.values[1] = lead_b;
+      a.menu_leads.values[1] = second;
       a.open_kinds = kinds;
     }
     events.frame(a, t, span, mark_ms, out);
@@ -359,7 +359,8 @@ TEST_CASE("talk events: the leads for the menus are tallied by lead, span and va
     }
     return nullptr;
   };
-  // lead_a: one value, a row a span. lead_b: nothing, then five in the upper half, in the second span twice.
+  // The first lead: one value, a row a span. The second: nothing, then five in the upper half, in the second
+  // span twice.
   REQUIRE(row(0, 0, 0x101) != nullptr);
   CHECK(row(0, 0, 0x101)->frames == 4);
   REQUIRE(row(0, 1, 0x101) != nullptr);
@@ -372,9 +373,9 @@ TEST_CASE("talk events: the leads for the menus are tallied by lead, span and va
   REQUIRE(row(1, 1, 0) != nullptr);
   CHECK(row(1, 1, 0)->frames == 2);
   CHECK(row(1, 1, 0)->first_ms == 350);
-  // The open kinds, as the sixteenth lead.
+  // The open kinds, as the last lead.
   const WorldMenuLeads::Row* kinds = row(WorldMenuLeads::kLeads - 1, 1, 0x80004);
   REQUIRE(kinds != nullptr);
   CHECK(kinds->frames == 2);
-  CHECK(m.n == 8);  // lead_a two, lead_b three, the open kinds three
+  CHECK(m.n == 8);  // the first lead two, the second three, the open kinds three
 }

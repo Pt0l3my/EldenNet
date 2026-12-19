@@ -894,7 +894,7 @@ struct WorldEvent {
 // beside them, as one row for each different value a lead took in a span: the lead, the span, the value, the
 // frames it stood, and the time since the span's mark at its first and at its last frame. Fixed rows.
 struct WorldMenuLeads {
-  static constexpr std::size_t kLeads = 16;   // the fifteen leads, then the menus' open kinds
+  static constexpr std::size_t kLeads = 4;    // the three leads kept (K264), then the menus' open kinds
   static constexpr std::size_t kRows = 512;
   struct Row {
     std::uint8_t lead = 0, span = 0;

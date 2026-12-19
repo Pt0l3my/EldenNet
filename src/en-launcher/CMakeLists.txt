@@ -21,6 +21,7 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/options.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/texts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tasks.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/shots.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/record.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikes.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/s0.cpp
@@ -47,6 +48,14 @@ if(WIN32)
   # The report's vocabulary, with which the launcher lints the read-only round's report after its session (--read), is
   # en-gal's offline part's (lodestar.hpp), which en_launcher_core brings.
   target_link_libraries(eldennet-launcher PRIVATE en_launcher_core comdlg32 shell32 ole32 advapi32 iphlpapi)
+  # The foes watch's pictures of the game's window (plan 19; the owner's O221, Engine's K264): compiled only into the
+  # launcher of a tree with the probe option on, so that no release launcher can take a picture. The test below holds
+  # either launcher to it by its imports.
+  if(EN_PROBE)
+    target_sources(eldennet-launcher PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/win/probe/shots.cpp)
+    target_compile_definitions(eldennet-launcher PRIVATE EN_LAUNCHER_SHOTS=1)
+    target_link_libraries(eldennet-launcher PRIVATE gdi32)
+  endif()
   if(MSVC)
     target_link_options(eldennet-launcher PRIVATE /MANIFEST:NO)
   endif()
@@ -78,4 +87,21 @@ if(EN_BUILD_TESTS)
   string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," _en_bytes "${_en_bytes}")
   file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/fixtures/graceui_manifest.inc CONTENT "${_en_bytes}\n" @ONLY)
   target_include_directories(en_launcher_tests PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/fixtures)
+endif()
+
+# Only the probe option's launcher can take a picture of the game's window (O221, K264): the sources name the capture
+# in src/win/probe alone, and the built launcher's imports hold the capture's functions with the option and none of
+# them without it.
+if(EN_BUILD_TESTS AND WIN32 AND CMAKE_OBJDUMP)
+  find_package(Python3 COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    set(_en_capture off)
+    if(EN_PROBE)
+      set(_en_capture on)
+    endif()
+    add_test(NAME launcher_capture_check
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/capture_check.py
+        --source ${CMAKE_CURRENT_SOURCE_DIR} --objdump ${CMAKE_OBJDUMP} --exe $<TARGET_FILE:eldennet-launcher>
+        --capture ${_en_capture})
+  endif()
 endif()

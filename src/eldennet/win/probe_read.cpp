@@ -226,9 +226,9 @@ constexpr std::uint32_t kFamiliesMarks = 15;
 constexpr std::uint32_t kFamiliesTalkEnd = 3;
 constexpr std::uint32_t kFamiliesHoldEnds[] = {4, 6, 9, 12, 14};
 // The objects behind six words of the menus' object moved with an NPC's menu in the thirty-fourth round's tape:
-// the tape reads the first 2 KiB of each at every look, as the second reader beside the layout's leads. Three of
-// the words are the layout's own rows (menus.child_a to child_c); these are the other three.
-constexpr std::uint32_t kFamiliesBehindMore[] = {0x708, 0x3C88, 0x3CA8};
+// the tape of the thirty-fifth round's plan reads the first 2 KiB of each at every look, as the second reader
+// beside the layout's leads. (Three of the words were the layout's own rows until the round retired them.)
+constexpr std::uint32_t kFamiliesBehind[] = {0x80, 0x88, 0x31E8, 0x708, 0x3C88, 0x3CA8};
 // The span that begins with the stand where a spirit can be called: from it on, what stands behind the characters
 // manager's stretch (the list and the summoned) is read at every look, not in its turn.
 constexpr std::uint32_t kTapeHotSpan = 12;
@@ -778,6 +778,11 @@ class Body final : public en::gal::TaskBody {
                                                     (snapshot_.flags->bits[i + 1] ? 2u : 0u));
             }
             foes_watch_.flags(std::span<const std::uint8_t>(states.data(), n), foes_self_, foes_ms, *foes_local_);
+            // A watched flag's change is a moment for the launcher's picture (K264).
+            if (const std::uint32_t kind = foes_moments_.flags(foes_watch_.happened(), foes_ms, *foes_local_);
+                kind != w::kMomentNone) {
+              block::probe_moment(kind, foes_ms);
+            }
             share_foes(frame.qpc_now_us, false);
           }
         }
@@ -835,6 +840,33 @@ class Body final : public en::gal::TaskBody {
             foes_self_.minute = alone.clock->m;
           }
           foes_watch_.look(*foes_look_, foes_self_, foes_ms, *foes_local_);
+          // The round's moments (K264): what this look brought, the main player's health and the menus beside
+          // them (the three kept leads and the open kinds, as this frame read them), each a picture asked of the
+          // launcher. One moment a look is told; the tally keeps every one.
+          en::shell::FoesMoments::Menus menus;
+          menus.asked = alone.menu_leads.asked;
+          menus.failed = alone.menu_leads.failed;
+          static_assert(std::tuple_size_v<decltype(menus.leads)> == en::gal::roles::kMenuLeadCount);
+          for (std::size_t i = 0; i < menus.leads.size(); ++i) menus.leads[i] = alone.menu_leads.values[i];
+          menus.open_kinds = alone.open_kinds;
+          menus.subtitle_bit = foes_subtitle_bit_.load(std::memory_order_relaxed);
+          // A moment's reference: the nearest characters of this frame's list, each by the game's two numbers
+          // for it, its distance and its on-screen and dead bits. No handle, no address.
+          en::shell::FoesMoments::Scene scene;
+          {
+            std::array<en::shell::FoesMoments::Near, en::gal::ErBackend::WorldAlone::kNearOnes> all{};
+            const std::size_t n = std::min<std::size_t>(alone.near_one_n, all.size());
+            for (std::size_t i = 0; i < n; ++i) {
+              const auto& one = alone.near_ones[i];
+              all[i] = {one.entity, one.param, one.distance, one.on_screen, one.dead};
+            }
+            scene = en::shell::FoesMoments::scene_of(std::span(all.data(), n));
+          }
+          if (const std::uint32_t kind =
+                  foes_moments_.look(foes_watch_.happened(), foes_self_, scene, menus, foes_ms, *foes_local_);
+              kind != w::kMomentNone) {
+            block::probe_moment(kind, foes_ms);
+          }
           share_foes(frame.qpc_now_us, false);
         }
         // The thirty-fourth round: Augur's own step over a snapshot of this frame, on this thread, before the
@@ -955,6 +987,8 @@ class Body final : public en::gal::TaskBody {
     foes_look_ = std::make_unique<en::gal::FoesLook>();
     foes_on_.store(true, std::memory_order_release);
   }
+  // The open kinds' bit for a talk's subtitle, by the layout's own table: a change of it alone is no moment.
+  void set_foes_subtitle_bit(std::uint32_t bit) noexcept { foes_subtitle_bit_.store(bit, std::memory_order_relaxed); }
   // The foes watch's tally so far, for T1 (a copy, under the lock T2 only ever tries, but for its last step).
   void foes_read(en::gal::WorldFoes& out) const {
     const std::lock_guard<std::mutex> lock(world_mutex_);
@@ -1708,6 +1742,8 @@ class Body final : public en::gal::TaskBody {
     foes_shared_at_us_ = now_us;
   }
   std::atomic<bool> foes_on_{false};
+  std::atomic<std::uint32_t> foes_subtitle_bit_{0};  // the open kinds' bit for a talk's subtitle, by the layout's table
+  en::shell::FoesMoments foes_moments_;
   en::shell::FoesWatch foes_watch_;
   en::shell::FoesWatch::Self foes_self_;  // the last frame's
   std::unique_ptr<en::gal::WorldFoes> foes_local_, foes_shared_;
@@ -2551,14 +2587,7 @@ class Round {
       // The thirty-fifth round: the objects behind six words of the menus' object, each at every look, so that
       // the tape reads each family of menu beside the layout's leads. (The HUD's object: after the leads, below.)
       std::uint32_t behind = 0;
-      std::vector<std::uint32_t> words;
-      for (const roles::Fld f : {roles::Fld::MenusChildA, roles::Fld::MenusChildB, roles::Fld::MenusChildC}) {
-        if (const en::gal::FieldLayout* row = field(f)) words.push_back(row->off);
-      }
-      for (const std::uint32_t word : kFamiliesBehindMore) {
-        if (std::find(words.begin(), words.end(), word) == words.end()) words.push_back(word);
-      }
-      for (const std::uint32_t word : words) {
+      for (const std::uint32_t word : kFamiliesBehind) {
         if (!families_plan() || o.roots.size() >= Tape::kMaxRoots) break;
         o.roots.push_back({Tape::kBehind, roles::info(roles::Item::Menus).id, static_cast<std::uint32_t>(*menus - base), 0,
                            word, 0x800, 0, 0, hot});
@@ -2609,7 +2638,7 @@ class Round {
       events_->tell_free(true);
       std::uint32_t bound = 0;
       for (std::size_t i = 0; i < roles::kMenuLeadCount; ++i) {
-        const auto f = static_cast<roles::Fld>(static_cast<std::size_t>(roles::Fld::MenusLeadA) + i);
+        const auto f = static_cast<roles::Fld>(static_cast<std::size_t>(roles::Fld::MenuUp) + i);
         bound += discovery_->bound().field(f) != nullptr ? 1 : 0;
       }
       log(Line("read").word("stage", "families").num("leads_bound", bound).num("leads", roles::kMenuLeadCount));
@@ -3586,6 +3615,27 @@ class Round {
       en::gal::BackendOptions o;
       o.budget = en::gal::ReadBudget{8192, 4u << 20};
       backend_ = new en::gal::ErBackend(body_->careful_sys(), *discovery_, o);  // lives for the process
+      if (foes_plan()) {
+        // The foes watch's menus (K264): the three kept leads at each frame, and the open kinds' bit for a
+        // talk's subtitle by the layout's own name for it, so that a change of that bit alone asks no picture.
+        std::uint32_t subtitle_bit = 0, bound = 0;
+        if (const en::gal::FieldLayout* kinds = discovery_->bound().field(en::gal::roles::Fld::OpenKinds)) {
+          if (const en::gal::BitsTable* names = discovery_->layout().find_bits(kinds->bits_table)) {
+            for (const auto& [bit, name] : names->values) {
+              if (name == "subtitle") subtitle_bit = bit;
+            }
+          }
+        }
+        for (std::size_t i = 0; i < en::gal::roles::kMenuLeadCount; ++i) {
+          const auto f = static_cast<en::gal::roles::Fld>(static_cast<std::size_t>(en::gal::roles::Fld::MenuUp) + i);
+          bound += discovery_->bound().field(f) != nullptr ? 1 : 0;
+        }
+        body_->set_foes_subtitle_bit(subtitle_bit);
+        body_->set_world_menu_leads(true);
+        log(Line("read").word("stage", "foes_menus").num("leads_bound", bound)
+                .num("leads", en::gal::roles::kMenuLeadCount).flag("subtitle_bit", subtitle_bit != 0)
+                .flag("pictures", block::shots().read));
+      }
       body_->set_backend(backend_);
     }
     backend_found_ = b;
@@ -4452,13 +4502,28 @@ class Round {
         }
       }
       const std::uint64_t told = (std::uint64_t{tally->place_n} << 40) ^ (std::uint64_t{tally->episode_n} << 20) ^
-                                 tally->change_n;
+                                 tally->change_n ^ (std::uint64_t{tally->moment_n} << 52);
       if (tally->on && told != foes_said_) {
         foes_said_ = told;
+        std::uint64_t moments = 0, moments_told = 0;
+        for (const std::uint32_t n : tally->moments_by) moments += n;
+        for (const std::uint32_t n : tally->moments_told) moments_told += n;
         log(Line("read").word("stage", "foes").num("looks", tally->looks).num("looks_read", tally->looks_read)
                 .num("places", tally->place_n).num("episodes", tally->episode_n).num("changes", tally->change_n)
-                .num("dropped", tally->episodes_dropped + tally->places_dropped + tally->changes_dropped));
+                .num("dropped", tally->episodes_dropped + tally->places_dropped + tally->changes_dropped)
+                .num("moments", moments).num("moments_told", moments_told).num("menu_states", tally->menu_state_n));
       }
+      // The launcher's own counts of its pictures, as the block holds them now.
+      const block::Shots shots = block::shots();
+      tally->pictures.read = shots.read;
+      tally->pictures.state = shots.state;
+      tally->pictures.taken = shots.taken;
+      tally->pictures.rate = shots.rate;
+      tally->pictures.cap = shots.cap;
+      tally->pictures.away = shots.away;
+      tally->pictures.failed = shots.failed;
+      tally->pictures.printed = shots.printed;
+      tally->pictures.kib = shots.kib;
       found_.foes = std::move(tally);
     }
     auto text = lodestar::write_report(found_);

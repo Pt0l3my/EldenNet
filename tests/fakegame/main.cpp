@@ -76,9 +76,35 @@ void load_dlls(LoadMoment moment) {
 std::atomic<std::uint32_t> g_game_keys{0};
 std::atomic<std::uint32_t> g_game_chars{0};
 
+// --paint-window: four bands of colour over the window's client area.
+void paint_bands(HWND window, HDC dc) {
+  RECT client{};
+  GetClientRect(window, &client);
+  const COLORREF colours[4] = {RGB(200, 40, 40), RGB(40, 160, 60), RGB(40, 70, 200), RGB(220, 200, 60)};
+  for (int i = 0; i < 4; ++i) {
+    RECT band = client;
+    band.left = client.right * i / 4;
+    band.right = client.right * (i + 1) / 4;
+    HBRUSH brush = CreateSolidBrush(colours[i]);
+    FillRect(dc, &band, brush);
+    DeleteObject(brush);
+  }
+}
+
 LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
   if (message == WM_KEYDOWN || message == WM_SYSKEYDOWN) g_game_keys.fetch_add(1, std::memory_order_relaxed);
   if (message == WM_CHAR) g_game_chars.fetch_add(1, std::memory_order_relaxed);
+  if (g_options.paint_window && message == WM_PAINT) {
+    PAINTSTRUCT ps{};
+    HDC dc = BeginPaint(window, &ps);
+    paint_bands(window, dc);
+    EndPaint(window, &ps);
+    return 0;
+  }
+  if (g_options.paint_window && message == WM_PRINTCLIENT) {
+    paint_bands(window, reinterpret_cast<HDC>(wparam));
+    return 0;
+  }
   if (message == WM_CLOSE) {
     g_quit = true;
     DestroyWindow(window);
@@ -430,6 +456,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--talk-record") o.talk_record = true;
     else if (n == L"--offer") o.offer = true;
     else if (n == L"--families") ok = p.numbers(o.families) && o.families.size() % 3 == 0;
+    else if (n == L"--paint-window") o.paint_window = true;
     else if (n == L"--prompt-spans") ok = p.numbers(o.prompt_spans) && o.prompt_spans.size() % 2 == 0;
     else if (n == L"--close-window-at") ok = p.number(o.close_window_at);
     else if (n == L"--talk-who") ok = p.numbers(o.talk_who);

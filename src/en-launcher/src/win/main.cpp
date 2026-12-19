@@ -414,6 +414,10 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.read = c.o.read && inject_dll;
   plan.read_pace_s = c.o.read_pace_s;
   plan.read_plan = c.o.read_plan;
+#if defined(EN_LAUNCHER_SHOTS)
+  // The foes watch's pictures (plan 19 alone; O221): beside the round's files.
+  if (plan.read && plan.read_plan == w::kPlanFoes) plan.shots_dir = c.p.en / L"probe" / L"shots";
+#endif
   plan.spike = c.o.spike;
   if (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) plan.run_timeout_s = c.o.run_timeout_s;
   plan.crash_when_ready = c.o.spike == w::Spike::S0dCrash;

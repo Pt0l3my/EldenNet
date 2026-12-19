@@ -210,6 +210,26 @@ void probe_gathered(std::uint32_t word) noexcept {
   if (w::Block* b = opened()) b->probe_gathered.store(word, std::memory_order_release);
 }
 
+void probe_moment(std::uint32_t kind, std::uint64_t at_ms) noexcept {
+  if (w::Block* b = opened()) (void)w::add_moment(*b, kind, at_ms);
+}
+
+Shots shots() noexcept {
+  Shots s;
+  const w::Block* b = opened();
+  if (b == nullptr) return s;
+  s.read = true;
+  s.state = b->shots_state.load(std::memory_order_acquire);
+  s.taken = b->shots_taken.load(std::memory_order_relaxed);
+  s.rate = b->shots_rate.load(std::memory_order_relaxed);
+  s.cap = b->shots_cap.load(std::memory_order_relaxed);
+  s.away = b->shots_away.load(std::memory_order_relaxed);
+  s.failed = b->shots_failed.load(std::memory_order_relaxed);
+  s.printed = b->shots_printed.load(std::memory_order_relaxed);
+  s.kib = b->shots_kib.load(std::memory_order_relaxed);
+  return s;
+}
+
 void probe_answer(w::ProbeRequest answer) noexcept {
   if (w::Block* b = opened()) b->control.probe.store(static_cast<std::uint32_t>(answer), std::memory_order_release);
 }

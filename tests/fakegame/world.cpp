@@ -931,14 +931,17 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             put64(desk, 0x20, list ? 0u : 0x101u);
             put64(desk, 0x38, family != 0 ? (std::uint64_t{5} << 32) | (std::uint64_t{1} << family) : 0u);
             put(desk, 0x48, family);
-            put(desk, 0x4C, system ? 1u : 0u);
-            put64(desk, 0x58, reinterpret_cast<std::uint64_t>(blocks[0]));
-            put64(desk, 0x60, list ? reinterpret_cast<std::uint64_t>(blocks[1]) : 0u);
-            put(desk, 0x100, npc ? 0xFFFF'FFFFu : 0u);
+            // The three the thirty-fifth round kept, as the game's own read there (program.hpp).
+            put(desk, 0x4C, ((family != 0 ? 2u : 1u) << 24) | (system ? 1u : 0u));
+            put64(desk, 0x80, reinterpret_cast<std::uint64_t>(blocks[0]));
+            put64(desk, 0x88, list ? reinterpret_cast<std::uint64_t>(blocks[1]) : 0u);
+            put(desk, 0x100, family == 1 ? 0xFFFF'FFFFu : family == 2 ? 1u : 0u);
             put(desk, 0x104, family * 16);
             put64(desk, 0x108, reinterpret_cast<std::uint64_t>(blocks[2]));
           }
-          if (auto* gauges = static_cast<FG::GaugeBoardImp*>(fg_get_gauges())) put(gauges, 0x78, family != 0 ? 0u : 2u);
+          if (auto* gauges = static_cast<FG::GaugeBoardImp*>(fg_get_gauges())) {
+            put(gauges, 0x78, 0x40u | (family == 0 ? 3u : family == 4 ? 1u : 0u));
+          }
         }
         if (t.prompt) {
           // --prompt: who a talk is offered with (before a talk, after it, and over --prompt-spans), in the gauge

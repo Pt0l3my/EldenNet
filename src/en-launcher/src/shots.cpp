@@ -1,0 +1,116 @@
+#include "en/launcher/shots.hpp"
+
+#include <algorithm>
+#include <cstdio>
+
+#include "en/proto/watch.hpp"
+
+namespace en::launcher {
+
+namespace w = proto::watch;
+
+ShotVerdict ShotPlan::ask(std::uint32_t kind, std::uint64_t now_ms, bool in_front) noexcept {
+  const bool kept_for = kind == w::kMomentFlag || kind == w::kMomentHealthZero || kind == w::kMomentTest;
+  const std::uint32_t most =
+      kept_for ? limits_.most : limits_.most - std::min(limits_.most, limits_.reserve);
+  if (counts_.taken >= most || counts_.bytes >= limits_.bytes_most) {
+    ++counts_.cap;
+    return ShotVerdict::Cap;
+  }
+  if (!in_front) {
+    ++counts_.away;
+    return ShotVerdict::Away;
+  }
+  if (kind != w::kMomentTest && any_ && now_ms - last_ms_ < limits_.gap_ms) {
+    ++counts_.rate;
+    return ShotVerdict::Rate;
+  }
+  return ShotVerdict::Take;
+}
+
+void ShotPlan::took(std::uint64_t now_ms, std::uint64_t bytes, bool printed) noexcept {
+  ++counts_.taken;
+  counts_.printed += printed ? 1 : 0;
+  counts_.bytes += bytes;
+  last_ms_ = now_ms;
+  any_ = true;
+}
+
+std::string shot_name(std::uint64_t round_ms, std::uint32_t kind) {
+  char head[40];
+  std::snprintf(head, sizeof(head), "shot-%09llu-", static_cast<unsigned long long>(round_ms));
+  std::string name = head;
+  name += w::moment_label(kind);
+  name += ".jpg";
+  return name;
+}
+
+bool is_shot_name(std::string_view name) noexcept {
+  constexpr std::string_view head = "shot-", tail = ".jpg";
+  if (name.size() < head.size() + 9 + 1 + 1 + tail.size()) return false;
+  if (name.substr(0, head.size()) != head || name.substr(name.size() - tail.size()) != tail) return false;
+  std::size_t i = head.size();
+  std::size_t digits = 0;
+  while (i < name.size() && name[i] >= '0' && name[i] <= '9') {
+    ++i;
+    ++digits;
+  }
+  if (digits < 9 || i >= name.size() || name[i] != '-') return false;
+  const std::string_view label = name.substr(i + 1, name.size() - tail.size() - i - 1);
+  if (label.empty()) return false;
+  for (std::uint32_t kind = 0; kind < w::kMomentKinds; ++kind) {
+    if (label == w::moment_label(kind)) return true;
+  }
+  return false;
+}
+
+ShotSize shot_size(std::uint32_t width, std::uint32_t height, std::uint32_t side) noexcept {
+  if (width == 0 || height == 0 || side == 0) return {};
+  const std::uint32_t longer = std::max(width, height);
+  if (longer <= side) return {width, height};
+  const auto scaled = [&](std::uint32_t v) {
+    const std::uint64_t s = (std::uint64_t{v} * side + longer / 2) / longer;
+    return static_cast<std::uint32_t>(std::max<std::uint64_t>(s, 1));
+  };
+  return {scaled(width), scaled(height)};
+}
+
+bool shot_blank(std::span<const std::uint8_t> pixels, std::uint32_t width, std::uint32_t height,
+                std::size_t stride) noexcept {
+  if (width == 0 || height == 0 || stride < std::size_t{width} * 3) return true;
+  if (pixels.size() < stride * (height - 1) + std::size_t{width} * 3) return true;
+  const std::uint32_t step_x = std::max<std::uint32_t>(1, width / 64), step_y = std::max<std::uint32_t>(1, height / 64);
+  std::uint8_t low[3] = {255, 255, 255}, high[3] = {0, 0, 0};
+  for (std::uint32_t y = 0; y < height; y += step_y) {
+    const std::uint8_t* row = pixels.data() + stride * y;
+    for (std::uint32_t x = 0; x < width; x += step_x) {
+      for (int c = 0; c < 3; ++c) {
+        const std::uint8_t v = row[std::size_t{x} * 3 + c];
+        low[c] = std::min(low[c], v);
+        high[c] = std::max(high[c], v);
+      }
+    }
+  }
+  for (int c = 0; c < 3; ++c) {
+    if (high[c] - low[c] > 8) return false;
+  }
+  return true;
+}
+
+std::string shot_test_text(bool printed) {
+  std::string text =
+      "A test picture of the game's window was taken. Open it before you play: "
+      "%APPDATA%\\EldenNet\\probe\\shots\\" +
+      shot_name(0, w::kMomentTest) +
+      " . It must show the game and nothing of yours. If it shows anything else, close the game, delete the picture "
+      "and tell Lodestar.";
+  if (printed) text += " (It was taken the second way: the first gave a blank picture.)";
+  return text;
+}
+
+std::string shot_none_text() {
+  return "No picture of the game's window could be taken: both ways gave a blank picture. The round goes on without "
+         "pictures. Next time, set the game to borderless or windowed, and tell Lodestar.";
+}
+
+}  // namespace en::launcher

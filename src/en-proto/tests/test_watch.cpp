@@ -24,18 +24,20 @@ TEST_CASE("watch block: the creator constructs and initialises it, magic last; a
   CHECK_FALSE(valid(*b));  // the block before the read round's plan was appended: refused as well
   b->header.version = 2;
   CHECK_FALSE(valid(*b));  // and the one before the round's verdicts were
+  b->header.version = 3;
+  CHECK_FALSE(valid(*b));  // and the one before the moments for a picture
 }
 
 TEST_CASE("watch block: the read round's plan is appended, zero until the launcher writes it") {
-  CHECK(kVersion == 3);
+  CHECK(kVersion == 4);
   CHECK(offsetof(Block, probe_plan) == 464);  // after the Marks: no field moved
   CHECK(offsetof(Block, marks) == 200);
-  CHECK(sizeof(Block) == 472);
+  CHECK(sizeof(Block) == 520);
   alignas(Block) unsigned char page[kBlockSize] = {};
   Block* b = ::new (page) Block();
   initialise(*b, 1);
   CHECK(b->probe_plan.load() == kPlanRounds);
-  CHECK(b->header.size == 472);
+  CHECK(b->header.size == 520);
   b->probe_plan.store(kPlanSurvey);
   CHECK(valid(*b));
   CHECK(b->probe_plan.load() == 1);
@@ -60,9 +62,45 @@ TEST_CASE("watch block: the read round's plan is appended, zero until the launch
   CHECK(kPlanCount == 20);
 }
 
+TEST_CASE("watch block: the moments for a picture are appended, and the launcher's counts after them") {
+  CHECK(offsetof(Block, probe_moments) == 472);  // after the round's verdicts: no field moved
+  CHECK(offsetof(Block, probe_moment_kind) == 476);
+  CHECK(offsetof(Block, probe_moment_ms) == 480);
+  CHECK(offsetof(Block, shots_taken) == 488);
+  CHECK(offsetof(Block, shots_state) == 516);
+  CHECK(sizeof(Block) == 520);
+  alignas(Block) unsigned char page[kBlockSize] = {};
+  Block* b = ::new (page) Block();
+  initialise(*b, 1);
+  Moment m = last_moment(*b);
+  CHECK(m.count == 0);
+  CHECK(m.kind == kMomentNone);
+  CHECK(add_moment(*b, kMomentFlag, 12'345) == 1);
+  CHECK(add_moment(*b, kMomentEpisodeClose, 12'900) == 2);
+  m = last_moment(*b);
+  CHECK(m.count == 2);  // two since the launcher last looked: only the last is told
+  CHECK(m.kind == kMomentEpisodeClose);
+  CHECK(m.ms == 12'900);
+  CHECK(b->shots_taken.load() == 0);
+  CHECK(b->shots_state.load() == kShotsNone);
+}
+
+TEST_CASE("watch block: a moment's kind has our own label, and a number that is no kind has the plain one") {
+  CHECK(moment_label(kMomentTest) == "test");
+  CHECK(moment_label(kMomentFlag) == "flag");
+  CHECK(moment_label(kMomentEpisodeOpen) == "episode_open");
+  CHECK(moment_label(kMomentEpisodeClose) == "episode_close");
+  CHECK(moment_label(kMomentHealthZero) == "health_zero");
+  CHECK(moment_label(kMomentEpisode) == "episode");
+  CHECK(moment_label(kMomentMenu) == "menu");
+  CHECK(moment_label(kMomentLead) == "lead");
+  CHECK(moment_label(kMomentNone) == "moment");
+  CHECK(moment_label(kMomentKinds) == "moment");
+  CHECK(moment_label(0xFFFF'FFFFu) == "moment");
+}
+
 TEST_CASE("watch block: what the round gathered, two bits a mark, in the room the plan's word left") {
-  CHECK(offsetof(Block, probe_gathered) == 468);  // in the tail the plan's alignment left: the size is as it was
-  CHECK(sizeof(Block) == 472);
+  CHECK(offsetof(Block, probe_gathered) == 468);  // in the tail the plan's alignment left
   alignas(Block) unsigned char page[kBlockSize] = {};
   Block* b = ::new (page) Block();
   initialise(*b, 1);

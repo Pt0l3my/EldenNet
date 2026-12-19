@@ -12,8 +12,66 @@ This is the thirty-sixth round, and it is not like the others: THERE ARE NO TASK
 load your character and play your own game, for an hour or an evening, and EldenNet watches quietly. You allowed
 this on 19 December ("Allow passive watch"). Nothing is to be pressed, held or timed.
 
-The thirty-fifth round (package 0.1.0-lodestar.45, the menus by family) is a separate round and still to be run.
-The two do not depend on each other: run them in either order, each from its own folder.
+THIS PACKAGE REPLACES 0.1.0-lodestar.46, the same round without pictures, which was held back and is not to be
+run: delete its folder if you unzipped it.
+
+NEW IN THIS PACKAGE: PICTURES OF THE GAME'S WINDOW, as you allowed on 19 December ("Allow pictures"), so that I
+can see what was on screen at the moments that matter and you need not describe them.
+  - WHO TAKES THEM: the launcher, from outside the game. Nothing in the game takes, holds or knows of a picture;
+    EldenNet in the game only tells the launcher "now", with one of eight labels of our own.
+  - WHEN, each within an allowance so that one busy thing cannot use up the pictures:
+      * one of the watched flags changes (16 times a flag at most);
+      * a place begins to name a character, or stops (6 starts and 6 ends a place);
+      * your health is read as zero;
+      * every ten seconds while a character that a place names is losing health (20 times a place);
+      * the menus' number changes otherwise than by its subtitle bit alone, or one of the three kept leads for
+        the menus does (below), once the new state has stood for half a second (3 times a state). A subtitle
+        coming or going takes no picture.
+  - HOW MANY AND HOW LARGE: at most one a second; at most 400 pictures and 100 MB in a run, whichever comes
+    first, with the last 60 kept back for a flag's change and for your health at zero; the longer side at most
+    960 pixels; JPEG, written by Windows's own encoder (no library of ours).
+  - HOW: the launcher copies the part of the screen where the inside of the game's window lies, and only while
+    the game's window is in front and not minimised. This sends the game's window nothing and reads nothing of
+    the game. At any other time the moment is counted in the report ("window not in front") and no picture is
+    taken: never the rest of the screen, never another window.
+    WHAT STANDS OVER THE GAME'S WINDOW AT THAT MOMENT IS IN THE PICTURE: a notification, an overlay, a small
+    window of another program. So please TURN WINDOWS'S NOTIFICATIONS OFF for the run (Do not disturb) and close
+    any overlay you would not want pictured.
+    The launcher's own panel is such a window. The launcher asks Windows to leave the panel out of every copy
+    of the screen (a setting on the launcher's own window; Windows 10 of 2020 or later knows it), and its log
+    says whether Windows agreed. I could not try this on a real Windows here, so look at the test picture: if
+    the panel is in it, drag the panel off the game's window by its top line.
+  - THE TEST PICTURE: at the title screen, as soon as the game's window is in front, the launcher takes one test
+    picture and says so on its console:
+        %APPDATA%\EldenNet\probe\shots\shot-000000000-test.jpg
+    OPEN IT BEFORE YOU LOAD YOUR CHARACTER (Alt+Tab to Explorer) and see that it shows the game's title screen
+    and nothing else. If it is black, shows another window or shows anything you would not send, quit the game
+    and tell me.
+    If the copy gives a picture of one colour throughout (some full-screen modes do that), the launcher tries a
+    second way, at the title only: it asks Windows to have the game's window draw itself into a picture (the
+    print call). That way sends the game's window one message for each picture, where the first sends none; the
+    console, the launcher's log and the report say which way the run used. If neither gives a picture after a
+    minute at the title, the run takes none and says so, and the round is a full round all the same.
+  - WHERE THEY GO: %APPDATA%\EldenNet\probe\shots\. A picture's name holds the watch's time in thousandths
+    of a second and our label for the moment (shot-000123456-flag.jpg), nothing else, and no other file is
+    written beside them. The start of a run deletes the pictures of the run before (files with such names in that
+    folder, nothing else), so pack them before you start again.
+  - EACH PICTURE'S REFERENCE, as you asked on 19 December ("saved with references"): it is in the report, not
+    in a file beside the pictures. The report has a row for every moment, with the same time and label as the
+    picture's name, and in that row: what the moment is about (which place of the HUD, which flag, which state
+    of the menus); THE NUMBER OF THE MAP BLOCK you were in; THE GAME'S CLOCK; YOUR HEALTH; and THE SIX
+    CHARACTERS NEAREST TO YOU, each by THE GAME'S OWN TWO NUMBERS FOR IT (its entity number and its kind
+    number), with ITS DISTANCE FROM YOU in tenths of a metre and whether the game had it on screen and whether
+    it was dead. From the kind numbers I can tell which characters stood by, without a name being written
+    anywhere. The row holds no name and no text, not where you stand and not where they stand.
+  - WHAT A PICTURE CAN SHOW: whatever the game showed: your character, your character's name where the game
+    writes it (the status screen, a summon sign), subtitles and other text of the game's, the map. This is the
+    first time anything with the game's text or your character's name can leave your PC in a file of ours.
+    LOOK THROUGH THE FOLDER BEFORE YOU SEND IT, AND DELETE ANY PICTURE YOU LIKE: a missing picture breaks
+    nothing.
+  - WHERE THEY END UP: in my scratch folder, in a folder of their own outside every repository. I alone look at
+    them: no other model, service or person. They are deleted after the review. What I keep and tell Engine is
+    times, counts and our own labels: no text of the game's, no name, and nothing else a picture shows of yours.
 
 WHAT THIS ROUND IS AFTER: THE GREAT FOES. When a great foe's health bar comes on screen, the game's HUD names
 that foe somewhere in its memory. EldenNet does not yet know where, and version 1 needs it: to know that a
@@ -43,11 +101,11 @@ one you beat, one that beats you, one you walk away from. Ordinary enemies, trav
 resting are all fine and all useful: they show what the places hold when no great foe is about. If you only have
 half an hour, half an hour is a full run.
 
-AFTERWARDS, in the chat: which great foes you fought, in order, and how each fight ended (won, died, left);
-whether a fight had a scene or a second part in the middle; whether you rested at a grace or loaded your save
-again after a win; anything you saw change in the world; and whether the game stuttered. Rough is fine: "the
-second one, two tries, then won, rested after". Their names stay in the chat: nothing of them is written
-into a file.
+AFTERWARDS, in the chat, far less than before, since the pictures tell most of it: whether the game stuttered;
+whether you rested at a grace or loaded your save again after a win; and anything you think the pictures
+missed. If the run took no pictures, then as before: which great foes you fought, in order, how each fight
+ended (won, died, left), and whether a fight had a scene or a second part in the middle. Rough is fine. Their
+names stay in the chat: nothing of them is written into a file of the round's.
 
 WHAT IT READS THAT NO ROUND READ BEFORE, read-only, each a guarded copy like every other:
   - THE HUD'S OBJECT, far wider than before: up to its first 64 KiB (in copies of 4 KiB until one is refused;
@@ -81,6 +139,12 @@ WHAT IT READS THAT NO ROUND READ BEFORE, read-only, each a guarded copy like eve
     flags' own object, down the tree by the flag's group, and the one byte that holds the flag.
   - The characters near you, with their listed fields, in EVERY look of EldenNet's reader (five a second) rather
     than in every other: the look for the foes needs them from the same moment.
+  - THE THREE LEADS FOR THE MENUS THAT THE THIRTY-FIFTH ROUND KEPT, in every look: four bytes each. Two lie in
+    the menus' object (one within the 256 bytes of it that every look copies already, one further on, by a copy
+    of its own of four bytes) and one in the HUD's object (its first 128 bytes, copied once more for this). That
+    round read them with twelve others through five holds of ten seconds; this one reads the three for the whole
+    evening, to see what they do through a fade, at a grace, around a death and in every menu you happen to
+    open. With the menus' number they are also what tells the launcher that a menu came or went.
 
 NEW IN THE REPORT, with their values, as you allowed on 6 December ("Yes, values too"):
   - THE PLACES (64 at most): for each, whether the spot lies in the HUD's own object or behind one of its
@@ -96,11 +160,31 @@ NEW IN THE REPORT, with their values, as you allowed on 6 December ("Yes, values
     three small masks (which were read in every look, which stayed the same, which the rule took out). These 32
     are raw memory of the game: handles, small numbers, fractions and halves of addresses may be among them.
     Until now no report held your block's number or the clock's reading at a moment; this one does, per
-    episode. It still never holds where you stand.
+    episode and per moment. It still never holds where you stand.
   - THE FLAGS: for each of the 208, its number, what our notes take it for, whether the game gave an answer for
     it, whether it was set at the first answer and at the last, and how many times it changed; and EACH CHANGE
     (2,048 at most, and 32 of one flag at most, so that a flag that turns all evening cannot crowd out one that
     turns once) with the flag's number, set or cleared, the time, and the game's clock.
+  - THE MENUS: for each of the three leads and for the menus' number, EACH VALUE it took (256 rows at most), in
+    how many looks, and the time of the first and of the last; and each state the four took together (128 at
+    most), as the moments tell them apart: the menus' number without its subtitle bit, the top byte of the
+    first lead, the second lead as read, and the low two bits of the third.
+  - THE MOMENTS (1,024 at most): for each, its time, our label for it, which row it is about (the place, the
+    flag's number or the menus' state), and whether it was the one told to the launcher (one a look is; the
+    others of the same look share its picture). With them, how many of each kind there were, how many were told,
+    and how many were held back by their own allowance.
+    And each moment's reference for its picture, as the look of that moment read it (a flag's moment has the
+    last look's): THE NUMBER OF THE MAP BLOCK you were in, THE GAME'S CLOCK (hour and minute), YOUR HEALTH, and
+    THE SIX NEAREST CHARACTERS of the list of characters near you: for each, ITS ENTITY NUMBER AND ITS KIND
+    NUMBER (the game's own numbers for that character; nothing where the game gave it none), ITS DISTANCE FROM
+    YOU as the game's list holds it, in tenths of a metre, and its on-screen bit and its dead bit. THIS IS
+    WIDER THAN BEFORE: earlier reports named a character near you only where the round was about that
+    character; this one names the six nearest at each moment, whoever they are, by those two numbers. Nothing
+    new is read for it: the looks read all of it already, and until now only counted it.
+  - THE PICTURES' COUNTS, as the launcher counted them: how many were taken and by which way, their size
+    together, and how many moments got none, by the reason: one was taken within the second before, the run's
+    cap was reached, the game's window was not in front, or the copy gave nothing. No picture's content is in
+    the report, and the report names no file.
   - Counts: the looks, those that read the HUD, the most bytes of it a look read, the most objects behind it,
     what a look had to leave unread, what did not fit the lists above, how often the text rule took something
     out, what the looks cost (their time all together and the longest, their bytes and copies), and the time
@@ -110,11 +194,11 @@ NEW IN THE REPORT, with their values, as you allowed on 6 December ("Yes, values
 
 WHAT THIS ROUND DOES NOT DO, though the last ones did: NO TAPE (no lodestar-tape.bin is made), no presses of
 Pause, no watch of the managers' objects, no sweep and no tree near the event flags, no searches of any kind,
-no Augur, no leads for the menus, no spirits, no watch of listed fields. So it costs less than the last rounds
-did, and its report cannot grow with the length of your evening: every list in it has a fixed most, and when a
-list is full the report says how much did not fit.
+no Augur, no spirits, no watch of listed fields, and of the fifteen leads for the menus only the three that
+were kept. So it costs less than the last rounds did, and its report cannot grow with the length of your
+evening: every list in it has a fixed most, and when a list is full the report says how much did not fit.
 
-THE REPORT IS WRITTEN EVERY TEN SECONDS (lodestar-found.json, 4 MiB at most; about 2.7 MiB with every list full),
+THE REPORT IS WRITTEN EVERY TEN SECONDS (lodestar-found.json, 4 MiB at most; about 3.3 MiB with every list full),
 so a crash or a power cut loses ten seconds at most. If it ever would not fit, the 32 numbers of each episode
 are left out, and the report says so.
 
@@ -130,10 +214,12 @@ REPORT holds neither the level, nor a letter, nor the count. One case the guards
 LETTER. If the character you load has such a name, do not run with it, and tell me.
 
 The REPORT (lodestar-found.json) never holds where you stand, and no number of your character's sheet. It holds the
-values said above in capitals, and it goes no further than me.
+values said above in capitals, and it goes no further than me. The PICTURES are the one thing of this round that
+can show more than numbers; what becomes of them is said at the top.
 
 It only reads. It calls nothing in the game, adds nothing to it and changes nothing in it. The panel is a window of
-the launcher's own, outside the game. Nothing in this package is for playing with yet: it watches, and that is all.
+the launcher's own, outside the game, and so is the taking of the pictures. Nothing in this package is for playing
+with yet: it watches, and that is all.
 
 Built from EldenNet's engine branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
 alone, labelled @LABEL@.
@@ -142,8 +228,9 @@ alone, labelled @LABEL@.
 How long it takes
 -----------------
 
-As long as you like. About 5 minutes to unzip and start, 1 at the title screen, then your own game for as long as
-you wish (half an hour is a full run; an evening is better), and a few minutes to pack and send the files.
+As long as you like. About 5 minutes to unzip and start, 1 or 2 at the title screen (the round's reading, and your
+look at the test picture), then your own game for as long as you wish (half an hour is a full run; an evening is
+better), and a few minutes to look through the pictures, pack and send.
 
 
 What is in it
@@ -170,17 +257,21 @@ Before you start
 ----------------
 
   - Close the game, and start Steam.
-  - Unzip this package into a folder of its own, anywhere but the game's folder (and not the folder of the
-    thirty-fifth round's package).
+  - Unzip this package into a folder of its own, anywhere but the game's folder (and not the folder of an older
+    package).
+  - Turn Windows's notifications off for the run (Do not disturb), and close any overlay or small always-on-top
+    window you would not want in a picture of the game's window.
   - The launcher backs up your saves before it starts the game (in %APPDATA%\EldenNet\save-backups), and the round
     does not run without that backup. If you want a copy of your own as well, copy the folder %APPDATA%\EldenRing
     somewhere first.
   - The game will run offline, without Easy Anti-Cheat. Use a save you are happy to play offline, and never take a save
     played with mods into online play. What you do in this run is real: the game saves your progress as it always
     does.
-  - Windowed, borderless or full screen: as you like. The panel has nothing to tell you after the title screen, so
-    it does not matter if a full-screen game covers it. (In a window, it sits at the top right of the screen the
-    game is on; drag it by its top line if it is in the way.)
+  - Windowed, borderless or full screen: as you like; the test picture tells whether the pictures work in the mode
+    you chose. The panel has nothing to tell you after the title screen, so it does not matter if a full-screen
+    game covers it. In a window, the panel sits at the top right of the screen the game is on. The launcher asks
+    Windows to leave it out of the pictures; if the test picture shows it all the same, drag it off the game's
+    window by its top line.
   - The launcher's messages also appear in a console window behind the game, as before.
   - Windows or your security software may warn about an unsigned program. Allow it only if the SHA-256 values match
     (below); otherwise stop and tell us.
@@ -195,6 +286,12 @@ The steps
 
 2. The game starts. At the title screen, wait. The console says, in lines starting with "EldenNet read:", that it is
    reading the game. This takes about a minute. Do not load a save until the panel's first row turns grey.
+
+   Meanwhile the launcher takes its test picture and says so on the console. Open the folder
+   %APPDATA%\EldenNet\probe\shots (type that into Explorer's address bar) and look at shot-000000000-test.jpg:
+   it must show the game's title screen and nothing else. If it does, go back to the game and go on. If it is
+   black or shows anything else, quit the game and tell me. If the console says that no picture could be taken,
+   you may play on all the same: the round then runs without pictures.
 
 3. The panel has two rows:
 
@@ -212,6 +309,8 @@ The steps
 
      %APPDATA%\EldenNet\probe\lodestar-found.json   required
      %APPDATA%\EldenNet\probe\lodestar-table.toml   required
+     %APPDATA%\EldenNet\probe\shots\               the pictures: look through them first, and delete any
+                                                    you like
      %APPDATA%\EldenNet\logs\eldennet.log           helpful
      %APPDATA%\EldenNet\logs\launcher.log           helpful
      %APPDATA%\EldenNet\crashes\                    the newest file there, if the game ended with an error
@@ -220,14 +319,16 @@ The steps
 
    (Type %APPDATA%\EldenNet into Explorer's address bar to open the folder.) There is no tape in this round: if a
    lodestar-tape.bin lies in that folder, it is an older round's, and need not be sent. Pack the files with 7-Zip
-   into one archive and send it. You can check the report yourself:
+   into one archive and send it. The pictures can come to 100 MB and do not pack smaller: if that is too much to
+   upload at once, send the report, the table and the logs in one archive and the pictures in a second. You can
+   check the report yourself:
 
      eldennet-engine.exe lint --report "%APPDATA%\EldenNet\probe\lodestar-found.json"
 
    It must say "lint: the report is clean". The launcher has checked it the same way already.
 
-   IF YOU RUN THE THIRTY-FIFTH ROUND AFTER THIS ONE (or the other way round): each run writes the same file names
-   in that folder, so pack and send one round's files before you start the other.
+   EACH RUN WRITES THE SAME FILE NAMES in that folder, and the start of a run deletes the pictures of the run
+   before: pack and send one run's files before you start the next.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try again: send the two logs and tell us what the console said. That is a useful result too.
@@ -261,8 +362,21 @@ What it does
     while the round runs (a system hotkey: Pause goes to the launcher and not to the game meanwhile) and gives it
     back at the end; in this round a press does nothing. The launcher writes into the small block of memory it
     shares with EldenNet, before the game starts, which list of tasks this run follows (read.cmd names it:
-    --read-plan 19), and the round writes one bit there: that it has left (below). Nothing else passes between
-    the two.
+    --read-plan 19). The round writes there one bit, that it has left (below), and, for the pictures, three
+    numbers: how many moments there have been, the kind of the last (one of eight labels of ours) and its time.
+    The launcher writes there its own counts of the pictures (taken, not taken by each reason, their size, and
+    which way took them), which the round copies into its report. Nothing else passes between the two.
+  - The pictures, by the launcher alone, a few times a second while the game runs: it reads the three numbers
+    above; when the count has risen it asks Windows which window is in front and whether the game's is
+    minimised; if the game's window is in front, it asks Windows where the inside of that window lies on the
+    screen, copies that part of the screen at 960 pixels at most on its longer side, and has Windows's own
+    imaging component write it as a JPEG. It asks the game's window nothing and sends it nothing, in this first
+    way. The second way, used for a whole run only where the first gave a blank test picture at the title, asks
+    Windows to have the window draw itself (the print call), which sends the game's window a message that its
+    own thread answers. No picture is ever read back, sent anywhere or shown by the launcher.
+    Each time it opens its panel, the launcher asks Windows once to leave that window of its own out of copies
+    of the screen (the window's display setting). This is asked of the launcher's window, never of the game's;
+    it also keeps the panel out of screenshots you take yourself while the launcher runs.
   - EldenNet's own reader on the flags, from the same thread, once a second in this round: for the flag that is
     set in every playthrough and for each of the 208 flags of our notes (the great foes' and the world's), it
     reads the flags' own object, goes down the tree by the flag's group (up to sixteen or so records of 64
@@ -307,7 +421,8 @@ What it does
     with the type and the block counted the same way: how many characters had a block shaped as one, how many were in
     your block, how many types there were and how many characters of the commonest. This part of the report never
     holds the position itself, your block's number, or any of those numbers of other characters; the episodes of the
-    foes watch hold your block's number and the foe's entity and kind numbers, as said at the top. Where the table
+    foes watch hold your block's number and the foe's entity and kind numbers, and its moments hold your block's
+    number and the entity and kind numbers of the six characters nearest to you, as said at the top. Where the table
     lacks one of these places the reader reads nothing of it and says which.
     In this round you confirm nothing, so every "stretch between two of your confirmations" above is one stretch, the
     whole run, and "as it stood just after each of your confirmations" is told once, for the moment the reader began.
@@ -341,14 +456,16 @@ What it does
     took and how long the copying, all together, and the longest of each, by EldenNet's own clock; how many
     questions were put to Windows, how many reads an answer of the same step served, how many an answer of an
     earlier step, and how many reads failed after such an older answer; and whether the round left when the
-    game's window closed, with the thousandths of a second that took. The launcher does not ask Windows about
-    the game's window in this round.
+    game's window closed, with the thousandths of a second that took. Of the game's window the launcher asks
+    Windows only what the pictures need (above): whether it is in front, whether it is minimised, and where it
+    lies.
   - Every ten seconds it writes lodestar-found.json into %APPDATA%\EldenNet\probe, and lodestar-table.toml when
     another manager is named. This round's report may be up to 4 MiB (the rounds before: 1 MiB); if it ever would
     grow past that, the 32 numbers of each episode are left out, and the report and the log say so. If it cannot
     be written at all, the round says so in its log and on the panel. The report and the table hold only numbers
     (offsets, sizes, counts, times, the values named in capitals at the top) and EldenNet's own labels: no names
-    of the game's or of your character, no text, no paths, and nothing of your PC.
+    of the game's or of your character, no text, no paths, and nothing of your PC. The launcher's log has one
+    line for each picture (its time, its label, its size) and names no folder.
   - The leaving, as in the last rounds. EldenNet's own first thread asks Windows ten times a second whether the game
     still has a window (a visible window of the game's own process, minimised or covered or not). Once it has
     seen one and then finds none twice, a tenth of a second apart, the round leaves: the reader's thread makes
@@ -369,7 +486,11 @@ What it never does
   - It never goes online, and the game cannot reach FromSoftware's servers without Easy Anti-Cheat.
   - It never changes your saves or the game's files (steam_appid.txt aside, which it removes).
   - It never runs anything else, uses the network, keeps keys or sends anything anywhere. You send the files yourself.
-  - It never writes a character of any text, your character's name or your account's number into any file.
+  - It never writes a character of any text, your character's name or your account's number into the report, the
+    table or a log. The pictures are pictures: they show what the game's window showed (see the top), and they
+    are the only files of this round that can.
+  - It never takes a picture of anything but the part of the screen where the game's window lies, and none while
+    the game's window is not in front.
 
 
 If the game crashes or freezes

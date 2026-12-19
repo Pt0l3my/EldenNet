@@ -15,6 +15,7 @@
 #include "en/gal/roles.hpp"
 #include "en/gal/rtti.hpp"
 #include "en/gal/x86.hpp"
+#include "en/proto/watch.hpp"
 
 namespace en::gal::lodestar {
 
@@ -865,15 +866,24 @@ constexpr std::array<std::string_view, 6> kTalkEventWords = {"none", "talk_start
 // (never Augur's), and what Lore's sheet takes a flag for.
 constexpr std::array<std::string_view, 3> kFoeNamedBy = {"handle", "address", "entity_id"};
 constexpr std::array<std::string_view, 4> kFoeOutcome = {"open", "felled", "died", "left"};
+// The foes watch's moments, by the launcher's own labels for them (proto::watch::moment_label), and the way its
+// pictures were taken (proto::watch::kShots*).
+constexpr std::array<std::string_view, proto::watch::kMomentKinds> kFoeMoments = {
+    "moment", "test", "flag", "episode_open", "episode_close", "health_zero", "episode", "menu", "lead"};
+static_assert([] {
+  for (std::uint32_t i = 0; i < proto::watch::kMomentKinds; ++i) {
+    if (kFoeMoments[i] != proto::watch::moment_label(i)) return false;
+  }
+  return true;
+}());
+constexpr std::array<std::string_view, 4> kFoePictures = {"none", "copy", "print", "failed"};
+static_assert(proto::watch::kShotsCopy == 1 && proto::watch::kShotsPrint == 2 && proto::watch::kShotsFailed == 3);
 constexpr std::array<std::string_view, 5> kFoeFlagKinds = {"defeated", "encountered", "global", "bar_in_use",
                                                            "world"};
-// The thirty-fifth round's leads for the menus by family, in the catalogue's order (roles.hpp, from
-// Fld::MenusLeadA), then the menus' open kinds: our own labels, which claim nothing.
+// The leads for the game's menus that the thirty-fifth round kept, in the catalogue's order (roles.hpp, from
+// Fld::MenuUp), then the menus' open kinds: our own names (Engine's K264), each still a lead.
 constexpr std::array<std::string_view, WorldMenuLeads::kLeads> kMenuLeadWords = {
-    "menus.lead_a",        "menus.lead_b",        "menus.lead_c",        "menus.lead_d",
-    "menus.lead_e",        "menus.lead_f",        "hud_leads.lead_a",    "menus.child_a",
-    "menus.child_b",       "menus.child_c",       "menu_child_a.lead_a", "menu_child_b.lead_a",
-    "menu_child_b.lead_b", "menu_child_c.lead_a", "menu_child_c.lead_b", "menus.open_kinds"};
+    "menus.menu_up", "menus.npc_menu", "hud_leads.hud_state", "menus.open_kinds"};
 constexpr std::array<std::string_view, 3> kJumpAs = {"fraction", "whole", "hour"};
 constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "address"};
 constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
@@ -1137,10 +1147,26 @@ constexpr auto kKeys = std::to_array<Key>({
     U("words_still"), B("words_cut"), U("flags_asked"), U("flag_reads"), AO("flag_rows"),
     W("flag_kind", kFoeFlagKinds), B("answered"), B("set_first"), B("set_now"), AO("flag_changes"), U("at_ms"),
     U("changes_dropped"), B("first_answer"), U("changes_seen"),
+    // Since the owner's O221 (K264): the menus beside the foes (the three kept leads and the open kinds by value;
+    // the states the four took together, as the moments tell them apart), the round's moments (each a time, our
+    // own label and the row it is about; told: the one its look signalled to the launcher), and the launcher's
+    // own counts of its pictures of the game's window.
+    O("foe_menus"), U("menus_asked"), U("menus_failed"), AU("menus_read"), U("menu_rows_more"), AO("menu_rows"),
+    AO("menu_states"), U("kinds_kept"), U("menu_up_byte"), U("npc_menu"), U("hud_bits"), U("stood"), U("told_n"),
+    U("menu_states_more"),
+    AO("foe_moments"), W("moment", kFoeMoments), U("state_row"), B("told"), U("moments_more"), AU("moments_by"),
+    AU("moments_told"), AU("moments_held"),
+    // A moment's reference, for its picture (the owner, 2026-12-19): the main player's block, the game's clock and
+    // the main player's health, and the nearest characters, nearest first: the game's two numbers for each, its
+    // distance in tenths of a metre (65535: none read), and which of them have the on-screen and the dead bit
+    // (bit i: the i-th).
+    U("self_hp"), AU("near_entities"), AU("near_kind_ids"), AU("near_dm"), U("near_on_screen"), U("near_dead"),
+    O("pictures"), W("pictures_by", kFoePictures), U("taken"), U("no_rate"), U("no_cap"), U("no_front"),
+    U("no_capture"), U("printed"), U("kib"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 37, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 38, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2986,6 +3012,115 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     }
     w.end_array();
     w.number("changes_dropped", f.changes_dropped);
+    if (f.menus_on) {
+      // The menus beside the foes: the three kept leads and the open kinds, by value; then the states.
+      w.begin_object("foe_menus");
+      w.number("menus_asked", f.menus_asked);
+      w.number("menus_failed", f.menus_failed);
+      w.begin_array("menus_read");
+      for (const std::uint64_t n : f.menus_read) w.number(n);
+      w.end_array();
+      w.number("menu_rows_more", f.menu_rows_more);
+      w.begin_array("menu_rows");
+      for (std::uint32_t i = 0; i < f.menu_row_n && i < f.menu_rows.size(); ++i) {
+        const WorldFoes::MenuRow& r = f.menu_rows[i];
+        if (r.looks == 0) continue;
+        w.begin_object();
+        w.word("menu_lead", kMenuLeadWords[r.which < kMenuLeadWords.size() ? r.which : 0]);
+        w.number("value", r.value & 0xFFFF'FFFFu);
+        w.number("value_high", r.value >> 32);
+        w.number("looks_found", r.looks);
+        w.number("first_ms", r.first_ms);
+        w.number("last_ms", r.last_ms);
+        w.end_object();
+      }
+      w.end_array();
+      w.begin_array("menu_states");
+      for (std::uint32_t i = 0; i < f.menu_state_n && i < f.menu_states.size(); ++i) {
+        const WorldFoes::MenuState& r = f.menu_states[i];
+        w.begin_object();
+        w.number("kinds_kept", r.kinds);
+        w.number("menu_up_byte", r.menu_up);
+        w.number("npc_menu", r.npc_menu);
+        w.number("hud_bits", r.hud_state);
+        w.number("looks_found", r.looks);
+        w.number("first_ms", r.first_ms);
+        w.number("last_ms", r.last_ms);
+        w.number("stood", r.stood);
+        w.number("told_n", r.told);
+        w.end_object();
+      }
+      w.end_array();
+      w.number("menu_states_more", f.menu_states_more);
+      w.end_object();
+    }
+    // The round's moments: what a picture of the game's window was asked for, in the order they came.
+    w.begin_array("foe_moments");
+    for (std::uint32_t i = 0; i < f.moment_n && i < f.moments.size(); ++i) {
+      const WorldFoes::Moment& m = f.moments[i];
+      const std::uint32_t kind = m.kind < kFoeMoments.size() ? m.kind : 0;
+      w.begin_object();
+      w.number("at_ms", m.ms);
+      w.word("moment", kFoeMoments[kind]);
+      if (kind == proto::watch::kMomentFlag) {
+        if (m.what < flags) w.number("flag", found.foe_flags[m.what].id);
+      } else if (kind == proto::watch::kMomentMenu || kind == proto::watch::kMomentLead) {
+        w.number("state_row", m.what);
+      } else if (kind != proto::watch::kMomentHealthZero) {
+        w.number("place", m.what);
+      }
+      w.boolean("told", m.told);
+      if (m.block != 0) w.number("block_id", m.block);
+      if (m.hour != WorldFoes::kNoTime) {
+        w.number("hour", m.hour);
+        w.number("minute", m.minute);
+      }
+      if (m.hp_read) w.number("self_hp", m.hp);
+      const std::size_t count = std::min<std::size_t>(m.near_n, m.nearest.size());
+      std::uint32_t shown = 0, dead = 0;
+      w.begin_array("near_entities");
+      for (std::size_t k = 0; k < count; ++k) w.number(m.nearest[k].entity);
+      w.end_array();
+      w.begin_array("near_kind_ids");
+      for (std::size_t k = 0; k < count; ++k) w.number(m.nearest[k].param);
+      w.end_array();
+      w.begin_array("near_dm");
+      for (std::size_t k = 0; k < count; ++k) {
+        w.number(m.nearest[k].dist_dm);
+        shown |= m.nearest[k].on_screen ? std::uint32_t{1} << k : 0;
+        dead |= m.nearest[k].dead ? std::uint32_t{1} << k : 0;
+      }
+      w.end_array();
+      w.number("near_on_screen", shown);
+      w.number("near_dead", dead);
+      w.end_object();
+    }
+    w.end_array();
+    w.number("moments_more", f.moments_more);
+    w.begin_array("moments_by");
+    for (const std::uint32_t n : f.moments_by) w.number(n);
+    w.end_array();
+    w.begin_array("moments_told");
+    for (const std::uint32_t n : f.moments_told) w.number(n);
+    w.end_array();
+    w.begin_array("moments_held");
+    for (const std::uint32_t n : f.moments_held) w.number(n);
+    w.end_array();
+    if (f.pictures.read) {
+      // The launcher's own counts, from outside the game: the pictures taken, and the moments that got none, by
+      // the reason (one within the second, the run's cap, the game's window not in front, the capture failing).
+      const WorldFoes::Pictures& p = f.pictures;
+      w.begin_object("pictures");
+      w.word("pictures_by", kFoePictures[p.state < kFoePictures.size() ? p.state : 0]);
+      w.number("taken", p.taken);
+      w.number("no_rate", p.rate);
+      w.number("no_cap", p.cap);
+      w.number("no_front", p.away);
+      w.number("no_capture", p.failed);
+      w.number("printed", p.printed);
+      w.number("kib", p.kib);
+      w.end_object();
+    }
     w.end_object();
   }
   w.begin_object("table");

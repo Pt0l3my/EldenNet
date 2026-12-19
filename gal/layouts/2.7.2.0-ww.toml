@@ -663,54 +663,29 @@ open_kinds = { off = 0x1C, ty = "u32", group = "ui", status = "confirmed", bits 
 # after.
 subtitle_talk = { off = 0x92, ty = "u8", group = "ui", status = "confirmed" }
 subtitle_event = { off = 0x93, ty = "u8", group = "ui" }
-# LEADS for the game's menus by family (the thirty-fourth round's tape; Engine's K211): places that moved while an
-# NPC's own menu was up, each in all three windows between the talk record's rest and the offer's return. The
-# labels claim nothing: the thirty-fifth round reads each through the reader, menu by menu, and each then gets a
-# meaning and a name of its own or is dropped. lead_a to lead_d: two pairs of small flags (nothing in the window,
-# their usual values outside). lead_e: all ones in the window. lead_f: the lower half of a pointer, which led to
-# another object in the window. child_a to child_c: pointers whose objects held numbers only then (the classes
-# menu_child_a to menu_child_c below). The reader reads these only where a caller asks (the round's plan).
-lead_a = { off = 0x18, ty = "u32", group = "ui" }
-lead_b = { off = 0x20, ty = "u32", group = "ui" }
-lead_c = { off = 0xA4, ty = "u32", group = "ui" }
-lead_d = { off = 0xA8, ty = "u32", group = "ui" }
-lead_e = { off = 0x394, ty = "u32", far = true, group = "ui" }
-lead_f = { off = 0x8E0, ty = "u32", far = true, group = "ui" }
-child_a = { off = 0x80, ty = "ptr", group = "ui" }
-child_b = { off = 0x88, ty = "ptr", group = "ui" }
-child_c = { off = 0x31E8, ty = "ptr", far = true, group = "ui" }
-
-# LEADS, as above: the objects behind three words of the menus' object, of each the fields that read something
-# only while an NPC's menu was up (menu_child_b.lead_b: all ones then).
-[class.menu_child_a]
-copy_size = 0x60
-status = "lead"
-[class.menu_child_a.fields]
-lead_a = { off = 0x58, ty = "u32", group = "ui" }
-
-[class.menu_child_b]
-copy_size = 0x190
-status = "lead"
-[class.menu_child_b.fields]
-lead_a = { off = 0x148, ty = "u32", group = "ui" }
-lead_b = { off = 0x18C, ty = "u32", group = "ui" }
-
-[class.menu_child_c]
-copy_size = 0x668
-status = "lead"
-[class.menu_child_c.fields]
-lead_a = { off = 0x660, ty = "u32", group = "ui" }
-lead_b = { off = 0x664, ty = "u32", group = "ui" }
+# LEADS for the game's menus (the thirty-fourth round's tape, the thirty-fifth round's reader; Engine's K211,
+# named by K264): the two of that round's fifteen in this object that were kept. Each was read in every frame of
+# the round and seen in all five holds of ten seconds. Each is still a lead: not yet seen through a fade, on a
+# grace's seat or around a death (the thirty-sixth round reads them for an evening). The reader reads them only
+# where a caller asks (the round's plan).
+#   menu_up: its top byte read one value with no menu up and through a talk's lines, and another with an NPC's
+#   list, a page under it, a shop, the main menu or the map: any menu.
+#   npc_menu: all ones while an NPC's list was up, one while a page under it was, nothing otherwise.
+# The other twelve of the fifteen are retired, each with its reason, in the catalogue (src/en-gal/src/roles.cpp):
+# not to be proposed again unread.
+menu_up = { off = 0xA8, ty = "u32", group = "ui" }
+npc_menu = { off = 0x394, ty = "u32", far = true, group = "ui" }
 
 # LEAD, as above, and the candidate for the HUD's state (the catalogue's hud.hud_state, which this build's table
-# does not place yet): a number of the HUD's object that read nothing through each of the three windows and one
-# usual value outside. In a class of its own, read at the HUD's place only where a caller asks: binding the HUD's
-# own class would have every snapshot and the ui group's check ask for its state.
+# does not place yet): a number of the HUD's object whose low two bits read three with the HUD up, nothing with it
+# hidden (an NPC's menu, a shop, the map) and one in the main menu. In a class of its own, read at the HUD's place
+# only where a caller asks: binding the HUD's own class would have every snapshot and the ui group's check ask
+# for its state.
 [class.hud_leads]
 copy_size = 0x80
 status = "lead"
 [class.hud_leads.fields]
-lead_a = { off = 0x78, ty = "u32", group = "ui" }
+hud_state = { off = 0x78, ty = "u32", group = "ui" }
 
 [class.camera]
 copy_size = 0x18

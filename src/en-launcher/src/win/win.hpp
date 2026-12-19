@@ -20,6 +20,7 @@
 #include "en/launcher/options.hpp"
 #include "en/launcher/record.hpp"
 #include "en/launcher/s0.hpp"
+#include "en/launcher/shots.hpp"
 #include "en/launcher/spikes.hpp"
 #include "en/launcher/tasks.hpp"
 #include "en/launcher/texts.hpp"
@@ -50,6 +51,32 @@ void say(const char* fmt, ...);
 // A plain sentence for the owner, on the console only (the read-only round's steps, --read), after who says it
 // ("EldenNet read: "): never in the log, which keeps to say()'s numbers and words.
 void console_line(std::string_view text, std::string_view who);
+
+#if defined(EN_LAUNCHER_SHOTS)
+// ---- The foes watch's pictures (probe/shots.cpp; only where the probe option is on) ----
+
+// The first way copies the composed desktop within the game window's own client rectangle and sends the window
+// nothing; the second is the print call on the window's handle, which may send it a message.
+enum class ShotWay : std::uint8_t { Copy, Print };
+struct ShotTaken {
+  bool ok = false;     // a file was written
+  bool blank = false;  // the picture was of one colour throughout
+  std::uint64_t bytes = 0;
+};
+// The game's window is the one in front and not minimised: the only time a picture is taken.
+[[nodiscard]] bool window_in_front(HWND game);
+// One picture of the game's window into `file`, its longer side at most `side`. `refuse_blank`: a picture of one
+// colour is not written (the test picture's rule, which chooses the way).
+[[nodiscard]] ShotTaken take_shot(HWND game, const fs::path& file, std::uint32_t side, ShotWay way,
+                                  bool refuse_blank);
+// Makes the pictures' folder and removes the pictures of an earlier run from it (files with our own names only);
+// answers how many went.
+std::uint32_t clear_shots(const fs::path& folder);
+// Asks the system to leave a window of the launcher's own (its panel) out of every picture of the screen, so that
+// the panel is not in a picture of the game's window it lies over. False where the system does not know how (before
+// Windows 10's 2004): the README then has the tester drag the panel aside.
+[[nodiscard]] bool keep_out_of_pictures(HWND own);
+#endif
 
 // ---- The context of one launcher run (main.cpp) ----
 
@@ -141,6 +168,7 @@ class TaskPanel {
   // could be made; the tasks are still told on the console.
   bool open(HWND beside);
   [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }
+  [[nodiscard]] HWND window() const noexcept { return hwnd_; }
   // What it shows: painted again only when it changes. `key_works`: the Pause key confirms (else only the click).
   void show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works);
   void close();
@@ -182,6 +210,9 @@ struct WatchPlan {
   std::uint32_t run_timeout_s = 0;          // > 0: end the run once T1 stops, or at this limit
   bool crash_when_ready = false;            // s0d-crash: ask for a crash once T1 has stopped (Ready, a banner, inert)
   bool count_connections = false;           // s0c
+  // The foes watch's pictures (plan 19; shots.hpp): the folder they go to. Set only by a launcher that holds the
+  // capture (EN_LAUNCHER_SHOTS: the probe option's tree); without it no picture is taken.
+  std::optional<fs::path> shots_dir;
   std::optional<RemoveAfter> remove_appid;  // Window: remove our appid file once the window shows
   std::optional<AppidRecord> appid;
   std::uint32_t appid_value = 0;

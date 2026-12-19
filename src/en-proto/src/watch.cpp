@@ -179,6 +179,27 @@ void launcher_hands_over(Marks& m) noexcept {
                                          std::memory_order_acq_rel);
 }
 
+std::uint32_t add_moment(Block& b, std::uint32_t kind, std::uint64_t at_ms) noexcept {
+  const std::uint32_t n = b.probe_moments.load(std::memory_order_relaxed) + 1;
+  b.probe_moment_kind.store(kind, std::memory_order_relaxed);
+  b.probe_moment_ms.store(at_ms, std::memory_order_relaxed);
+  b.probe_moments.store(n, std::memory_order_release);
+  return n;
+}
+
+Moment last_moment(const Block& b) noexcept {
+  Moment m;
+  // The writer may be between its three stores: read until the count is the same before and after (a few tries; a
+  // writer that never rests leaves the last reading, whose count is then the smaller one, and is read again next turn).
+  for (int i = 0; i < 4; ++i) {
+    m.count = b.probe_moments.load(std::memory_order_acquire);
+    m.kind = b.probe_moment_kind.load(std::memory_order_relaxed);
+    m.ms = b.probe_moment_ms.load(std::memory_order_relaxed);
+    if (b.probe_moments.load(std::memory_order_acquire) == m.count) break;
+  }
+  return m;
+}
+
 std::uint32_t add_mark(Marks& m, std::uint64_t at_ms) noexcept {
   const std::uint32_t n = m.count.load(std::memory_order_relaxed) + 1;
   m.mono_ms[(n - 1) % kMarkRing].store(at_ms, std::memory_order_relaxed);

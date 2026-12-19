@@ -13,6 +13,10 @@
 //   and a count of what the cap dropped (K237), so that a long evening never reads as covered when it was cut.
 // - The rows hold numbers of the game's as it ran (an entity id, a kind's number, health, the 32-bit words around
 //   a place): they go to the round's report on the tester's PC and nowhere else (O211).
+// - Since the owner's O221 (Engine's K264) the round also keeps, for the launcher's pictures of the game's window:
+//   the menus' open kinds and the three kept leads of the menus by value, as the thirty-fifth round kept them; the
+//   states the four took together; and its moments, each a time and our own label for what happened. A picture is
+//   the launcher's, taken outside the game; the round only says when (proto::watch::add_moment).
 #include <array>
 #include <bitset>
 #include <cstddef>
@@ -149,6 +153,67 @@ struct WorldFoes {
     std::uint8_t minute = kNoTime;
   };
 
+  // The menus beside the foes (K264): the three kept leads in the catalogue's order (roles::Fld::MenuUp on), then
+  // the menus' open kinds, each by value with the looks it stood and the time of its first and of its last.
+  static constexpr std::size_t kMenuValues = 4;
+  static constexpr std::size_t kMenuOpenKinds = 3;  // the open kinds' index among them
+  static constexpr std::size_t kMenuRows = 256;
+  struct MenuRow {
+    std::uint8_t which = 0;
+    std::uint32_t looks = 0;  // 0: the row is empty
+    std::uint64_t value = 0;
+    std::uint64_t first_ms = 0, last_ms = 0;
+  };
+  // The states the four took together, as the round's moments tell them apart: the open kinds without the
+  // subtitle's bit, the top byte of menu_up, npc_menu as read and the low two bits of hud_state (what the
+  // thirty-fifth round saw each of them tell; leads).
+  static constexpr std::size_t kMenuStates = 128;
+  struct MenuState {
+    std::uint32_t kinds = 0, menu_up = 0, npc_menu = 0, hud_state = 0;
+    std::uint32_t looks = 0;
+    std::uint64_t first_ms = 0, last_ms = 0;
+    std::uint32_t stood = 0;  // times it came and stood for half a second
+    std::uint32_t told = 0;   // of them, told as a moment
+  };
+  // A moment: something a picture of the game's window is asked for. `what`: the place's row, the flag's index in
+  // the round's list or the state's row, by the kind. `told`: it was the one the look signalled (the launcher is
+  // told one moment a look: the others of the same look share its picture).
+  // With it, the picture's reference (the owner's word of 2026-12-19: "saved with references, so you know what
+  // was taken for what reason and ... where, what NPCs nearby"): the main player's block, the game's clock and the
+  // main player's health as the look's frame read them, and the nearest characters of that frame's list, nearest
+  // first, each by the game's own two numbers for it, its distance in tenths of a metre and its on-screen and
+  // dead bits. Never a position, a handle or an address. Values of the game as it ran: the report's alone (O211).
+  static constexpr std::size_t kMoments = 1024;
+  static constexpr std::size_t kMomentKinds = 9;  // proto::watch::kMomentKinds
+  static constexpr std::size_t kMomentNear = 6;
+  static constexpr std::uint16_t kNoDistance = 0xFFFF;
+  struct MomentNear {
+    std::uint32_t entity = 0;  // 0: none read
+    std::uint32_t param = 0;
+    std::uint16_t dist_dm = kNoDistance;
+    bool on_screen = false;
+    bool dead = false;
+  };
+  struct Moment {
+    std::uint64_t ms = 0;
+    std::uint8_t kind = 0;  // proto::watch::kMoment*
+    bool told = false;
+    std::uint16_t what = 0;
+    std::uint32_t block = 0;  // 0: not read
+    std::uint8_t hour = kNoTime, minute = kNoTime;
+    bool hp_read = false;
+    std::uint32_t hp = 0;
+    std::uint8_t near_n = 0;
+    std::array<MomentNear, kMomentNear> nearest{};
+  };
+  // The launcher's own counts of the pictures, as the block held them when the report was written (the launcher
+  // writes them, outside the game): filled by the report's writer's caller, not by the tally.
+  struct Pictures {
+    bool read = false;
+    std::uint32_t state = 0;  // proto::watch::kShots*
+    std::uint32_t taken = 0, rate = 0, cap = 0, away = 0, failed = 0, printed = 0, kib = 0;
+  };
+
   bool on = false;
   std::uint64_t looks = 0;       // looks asked for
   std::uint64_t looks_read = 0;  // looks that read the head
@@ -187,6 +252,23 @@ struct WorldFoes {
   std::array<Change, kChanges> changes{};
   std::uint32_t change_n = 0;
   std::uint64_t changes_dropped = 0;
+  // The menus and the moments (K264).
+  bool menus_on = false;
+  std::uint64_t menus_asked = 0, menus_failed = 0;  // looks that tried the leads, and in which an object was not reached
+  std::array<std::uint64_t, kMenuValues> menus_read{};  // by value: looks that read it
+  std::array<MenuRow, kMenuRows> menu_rows{};
+  std::uint32_t menu_row_n = 0;
+  std::uint64_t menu_rows_more = 0;  // readings that found no row
+  std::array<MenuState, kMenuStates> menu_states{};
+  std::uint32_t menu_state_n = 0;
+  std::uint64_t menu_states_more = 0;  // looks whose state found no row
+  std::array<Moment, kMoments> moments{};
+  std::uint32_t moment_n = 0;
+  std::uint64_t moments_more = 0;                       // moments beyond kMoments: counted by kind all the same
+  std::array<std::uint32_t, kMomentKinds> moments_by{};    // every moment, by kind
+  std::array<std::uint32_t, kMomentKinds> moments_told{};  // of them, signalled to the launcher
+  std::array<std::uint32_t, kMomentKinds> moments_held{};  // what would have been one, but for its own allowance
+  Pictures pictures;
 };
 
 }  // namespace en::gal

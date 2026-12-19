@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "en/proto/watch.hpp"
+
 namespace en::shell {
 namespace {
 
@@ -21,6 +23,18 @@ std::size_t place_of(const FoesLook::Hit& h, WorldFoes& out) {
   p.at = h.at;
   p.kind = h.kind;
   return out.place_n++;
+}
+
+// One more of what a look or a reading brought, once each, while there is room.
+void note(std::array<std::uint16_t, FoesWatch::Happened::kMost>& list, std::uint8_t& n, std::size_t what,
+          std::uint32_t& more) {
+  const auto end = list.begin() + n;
+  if (std::find(list.begin(), end, static_cast<std::uint16_t>(what)) != end) return;
+  if (n >= list.size()) {
+    ++more;
+    return;
+  }
+  list[n++] = static_cast<std::uint16_t>(what);
 }
 
 void self_into(WorldFoes::Episode& e, const FoesWatch::Self& self) {
@@ -60,6 +74,8 @@ void FoesWatch::look(const FoesLook& l, const Self& self, std::uint64_t ms, Worl
   }
   ++out.looks;
   out.last_ms = ms;
+  happened_.opened_n = happened_.closed_n = happened_.falling_n = 0;
+  happened_.more = 0;
   for (std::size_t i = 0; i < open_n_; ++i) open_[i].seen = false;
   if (l.read) {
     ++out.looks_read;
@@ -123,6 +139,7 @@ void FoesWatch::look(const FoesLook& l, const Self& self, std::uint64_t ms, Worl
       }
       o.episode = out.episode_n++;
       ++p.episodes;
+      note(happened_.opened, happened_.opened_n, place, happened_.more);
       WorldFoes::Episode& e = out.episodes[o.episode];
       e = WorldFoes::Episode{};
       e.place = static_cast<std::uint16_t>(place);
@@ -148,7 +165,13 @@ void FoesWatch::look(const FoesLook& l, const Self& self, std::uint64_t ms, Worl
       continue;
     }
     close(open_[i], l, self, ms, out);
+    if (open_[i].episode != kNotKept) note(happened_.closed, happened_.closed_n, open_[i].place, happened_.more);
     open_[i] = open_[--open_n_];
+  }
+  for (std::size_t i = 0; i < open_n_; ++i) {
+    if (open_[i].episode == kNotKept) continue;
+    const WorldFoes::Episode& e = out.episodes[open_[i].episode];
+    if (e.hp_read && e.hp_last < e.hp_first) note(happened_.falling, happened_.falling_n, open_[i].place, happened_.more);
   }
 }
 
@@ -179,6 +202,7 @@ void FoesWatch::close(const Open& o, const FoesLook& l, const Self& self, std::u
 void FoesWatch::flags(std::span<const std::uint8_t> states, const Self& self, std::uint64_t ms, WorldFoes& out) {
   const std::size_t n = std::min(states.size(), WorldFoes::kFlags);
   out.flags_asked = static_cast<std::uint32_t>(n);
+  happened_.flags_n = 0;
   bool any = false;
   for (std::size_t i = 0; i < n; ++i) {
     if ((states[i] & 1u) == 0) continue;
@@ -196,6 +220,7 @@ void FoesWatch::flags(std::span<const std::uint8_t> states, const Self& self, st
       out.flag_now[i] = set;
     }
     ++out.flag_changes[i];
+    note(happened_.flags, happened_.flags_n, i, happened_.more);
     if (out.flag_changes[i] > WorldFoes::kChangesAFlag || out.change_n >= WorldFoes::kChanges) {
       ++out.changes_dropped;
       continue;
@@ -222,6 +247,227 @@ std::size_t FoesWatch::open_handles(std::span<std::uint64_t> into) const noexcep
     if (std::find(into.begin(), end, h) == end) into[n++] = h;
   }
   return n;
+}
+
+// ---- The round's moments, and the menus beside the foes ----
+
+namespace {
+namespace pw = proto::watch;
+static_assert(WorldFoes::kMomentKinds == pw::kMomentKinds);
+}  // namespace
+
+void FoesMoments::add(std::uint32_t kind, std::uint32_t what, std::uint64_t ms, WorldFoes& out) {
+  const bool told = tell_ == pw::kMomentNone;
+  if (told) tell_ = kind;
+  ++out.moments_by[kind];
+  if (told) ++out.moments_told[kind];
+  if (out.moment_n >= out.moments.size()) {
+    ++out.moments_more;
+    return;
+  }
+  WorldFoes::Moment& m = out.moments[out.moment_n++];
+  m.ms = ms;
+  m.kind = static_cast<std::uint8_t>(kind);
+  m.told = told;
+  m.what = static_cast<std::uint16_t>(what);
+  // The reference: where, when and who is near, as the last look's frame read them.
+  m.block = self_.block;
+  if (self_.clock) {
+    m.hour = self_.hour;
+    m.minute = self_.minute;
+  }
+  m.hp_read = self_.hp_read;
+  m.hp = self_.hp_read ? self_.hp : 0;
+  m.near_n = std::min<std::uint8_t>(scene_.near_n, static_cast<std::uint8_t>(m.nearest.size()));
+  for (std::size_t i = 0; i < m.near_n; ++i) m.nearest[i] = scene_.nearest[i];
+}
+
+FoesMoments::Scene FoesMoments::scene_of(std::span<const Near> list) {
+  Scene scene;
+  const auto tenths = [](const Near& n) -> std::uint16_t {
+    if (!(n.distance >= 0.0f) || n.distance >= 6500.0f) return WorldFoes::kNoDistance;
+    return static_cast<std::uint16_t>(n.distance * 10.0f + 0.5f);
+  };
+  // The list is short (the walk's most): a pick of the nearest, one at a time.
+  std::array<bool, 256> taken{};
+  const std::size_t n = std::min(list.size(), taken.size());
+  while (scene.near_n < scene.nearest.size()) {
+    std::size_t best = n;
+    for (std::size_t i = 0; i < n; ++i) {
+      if (taken[i]) continue;
+      if (best == n || tenths(list[i]) < tenths(list[best])) best = i;
+    }
+    if (best == n) break;
+    taken[best] = true;
+    const Near& one = list[best];
+    WorldFoes::MomentNear& to = scene.nearest[scene.near_n++];
+    to.entity = one.entity;
+    to.param = one.param;
+    to.dist_dm = tenths(one);
+    to.on_screen = one.on_screen;
+    to.dead = one.dead;
+  }
+  return scene;
+}
+
+std::uint32_t FoesMoments::flags(const FoesWatch::Happened& h, std::uint64_t ms, WorldFoes& out) {
+  tell_ = pw::kMomentNone;
+  for (std::size_t i = 0; i < h.flags_n; ++i) {
+    const std::uint16_t flag = h.flags[i];
+    if (flag >= flag_times_.size()) continue;
+    if (flag_times_[flag] >= kChangesAFlag) {
+      ++out.moments_held[pw::kMomentFlag];
+      continue;
+    }
+    ++flag_times_[flag];
+    add(pw::kMomentFlag, flag, ms, out);
+  }
+  return tell_;
+}
+
+std::uint32_t FoesMoments::look(const FoesWatch::Happened& h, const FoesWatch::Self& self, const Scene& scene,
+                                const Menus& menus, std::uint64_t ms, WorldFoes& out) {
+  tell_ = pw::kMomentNone;
+  self_ = self;
+  scene_ = scene;
+  // The main player's health at nothing: once each time it comes there from more.
+  if (self.hp_read) {
+    const bool zero = self.hp == 0;
+    if (zero && !was_zero_ && alive_seen_) add(pw::kMomentHealthZero, 0, ms, out);
+    was_zero_ = zero;
+    if (!zero) alive_seen_ = true;
+  }
+  const auto each = [&](const std::array<std::uint16_t, FoesWatch::Happened::kMost>& places, std::size_t n,
+                        std::array<std::uint8_t, WorldFoes::kPlaces>& used, std::uint32_t most, std::uint32_t kind) {
+    bool any = false;
+    for (std::size_t i = 0; i < n; ++i) {
+      const std::uint16_t place = places[i];
+      if (place >= used.size()) continue;
+      if (used[place] >= most) {
+        ++out.moments_held[kind];
+        continue;
+      }
+      ++used[place];
+      add(kind, place, ms, out);
+      any = true;
+    }
+    return any;
+  };
+  const bool closed = each(h.closed, h.closed_n, closes_, kClosesAPlace, pw::kMomentEpisodeClose);
+  const bool opened = each(h.opened, h.opened_n, opens_, kOpensAPlace, pw::kMomentEpisodeOpen);
+  this->menus(menus, ms, out);
+  // Ten seconds on inside an open episode of falling health: from the stretch's start, or from the last start or
+  // end of an episode that was a moment.
+  if (h.falling_n == 0) {
+    falling_ = false;
+  } else {
+    if (!falling_ || closed || opened) every_from_ = ms;
+    falling_ = true;
+    if (ms - every_from_ >= kEveryMs) {
+      every_from_ = ms;
+      bool any = false;
+      for (std::size_t i = 0; i < h.falling_n && !any; ++i) {
+        const std::uint16_t place = h.falling[i];
+        if (place >= every_.size() || every_[place] >= kEveryAPlace) continue;
+        ++every_[place];
+        add(pw::kMomentEpisode, place, ms, out);
+        any = true;
+      }
+      if (!any) ++out.moments_held[pw::kMomentEpisode];
+    }
+  }
+  return tell_;
+}
+
+void FoesMoments::menus(const Menus& menus, std::uint64_t ms, WorldFoes& out) {
+  if (!menus.asked) return;
+  out.menus_on = true;
+  ++out.menus_asked;
+  out.menus_failed += menus.failed ? 1 : 0;
+  const auto tally = [&](std::size_t which, std::uint64_t value) {
+    ++out.menus_read[which];
+    WorldFoes::MenuRow* row = nullptr;
+    for (std::uint32_t i = 0; i < out.menu_row_n; ++i) {
+      WorldFoes::MenuRow& r = out.menu_rows[i];
+      if (r.which == which && r.value == value) {
+        row = &r;
+        break;
+      }
+    }
+    if (row == nullptr) {
+      if (out.menu_row_n >= out.menu_rows.size()) {
+        ++out.menu_rows_more;
+        return;
+      }
+      row = &out.menu_rows[out.menu_row_n++];
+      row->which = static_cast<std::uint8_t>(which);
+      row->value = value;
+      row->first_ms = ms;
+    }
+    ++row->looks;
+    row->last_ms = ms;
+  };
+  static_assert(WorldFoes::kMenuValues == 4 && WorldFoes::kMenuOpenKinds == 3);
+  for (std::size_t i = 0; i < menus.leads.size(); ++i) {
+    if (menus.leads[i]) tally(i, *menus.leads[i]);
+  }
+  if (menus.open_kinds) tally(WorldFoes::kMenuOpenKinds, *menus.open_kinds);
+  // The four together, where every one was read: a look that lacks one has no state, and the next begins anew.
+  if (!menus.open_kinds || !menus.leads[0] || !menus.leads[1] || !menus.leads[2]) {
+    cur_valid_ = false;
+    return;
+  }
+  State now;
+  now.kinds = *menus.open_kinds & ~menus.subtitle_bit;
+  now.menu_up = static_cast<std::uint32_t>((*menus.leads[0] >> 24) & 0xFF);
+  now.npc_menu = static_cast<std::uint32_t>(*menus.leads[1] & 0xFFFF'FFFFu);
+  now.hud_state = static_cast<std::uint32_t>(*menus.leads[2] & 3);
+  WorldFoes::MenuState* row = nullptr;
+  for (std::uint32_t i = 0; i < out.menu_state_n; ++i) {
+    WorldFoes::MenuState& r = out.menu_states[i];
+    if (r.kinds == now.kinds && r.menu_up == now.menu_up && r.npc_menu == now.npc_menu &&
+        r.hud_state == now.hud_state) {
+      row = &r;
+      break;
+    }
+  }
+  if (row == nullptr && out.menu_state_n < out.menu_states.size()) {
+    row = &out.menu_states[out.menu_state_n++];
+    *row = WorldFoes::MenuState{};
+    row->kinds = now.kinds;
+    row->menu_up = now.menu_up;
+    row->npc_menu = now.npc_menu;
+    row->hud_state = now.hud_state;
+    row->first_ms = ms;
+  }
+  if (row == nullptr) {
+    ++out.menu_states_more;
+  } else {
+    ++row->looks;
+    row->last_ms = ms;
+  }
+  if (!cur_valid_ || !(now == cur_)) {
+    cur_ = now;
+    cur_valid_ = true;
+    cur_done_ = false;
+    cur_since_ = ms;
+    return;
+  }
+  if (cur_done_ || ms - cur_since_ < kStoodMs) return;
+  cur_done_ = true;
+  const bool changed = settled_valid_ && !(now == settled_);
+  const std::uint32_t kind = changed && now.kinds != settled_.kinds ? pw::kMomentMenu : pw::kMomentLead;
+  settled_ = now;
+  settled_valid_ = true;
+  if (row == nullptr) return;
+  ++row->stood;
+  if (!changed) return;
+  if (row->told >= kTimesAState) {
+    ++out.moments_held[kind];
+    return;
+  }
+  ++row->told;
+  add(kind, static_cast<std::uint32_t>(row - out.menu_states.data()), ms, out);
 }
 
 }  // namespace en::shell

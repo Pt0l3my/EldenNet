@@ -42,7 +42,7 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "menus",       "popup",      "loading",    "world_clock", "camera",      "view",       "event_flags",
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
-    "menu_child_a", "menu_child_b", "menu_child_c", "hud_leads"};
+    "hud_leads"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -181,28 +181,32 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::SpeechB, "at_hand", Kind::Ptr, kUi, true},
     {Cls::Parts, "speech", Kind::Ptr, kWorld, true},
     {Cls::Speech, "spoken_to", Kind::Int, kWorld, true},
-    // LEADS for the game's menus by family (the thirty-fifth round; Engine's K211), places that the thirty-fourth
-    // round's tape saw change while an NPC's own menu was up. The labels claim nothing: a lead by its letter, in
-    // the menus' object, in the HUD's, and in three objects behind words of the menus' object (child_a to
-    // child_c). Read by world_alone only where the caller asks (set_menu_leads), each to be confirmed with a
-    // meaning and a name of its own, or dropped. The HUD's lead has a class of its own (hud_leads: the HUD's
-    // object read a second time, at its own size), so that a layout can bind it without binding the HUD's class,
-    // whose state the ui group's check and every snapshot would then ask for.
-    {Cls::Menus, "lead_a", Kind::Int, kUi, true},
-    {Cls::Menus, "lead_b", Kind::Int, kUi, true},
-    {Cls::Menus, "lead_c", Kind::Int, kUi, true},
-    {Cls::Menus, "lead_d", Kind::Int, kUi, true},
-    {Cls::Menus, "lead_e", Kind::Int, kUi, true},
-    {Cls::Menus, "lead_f", Kind::Int, kUi, true},
-    {Cls::HudLeads, "lead_a", Kind::Int, kUi, true},
-    {Cls::Menus, "child_a", Kind::Ptr, kUi, true},
-    {Cls::Menus, "child_b", Kind::Ptr, kUi, true},
-    {Cls::Menus, "child_c", Kind::Ptr, kUi, true},
-    {Cls::MenuChildA, "lead_a", Kind::Int, kUi, true},
-    {Cls::MenuChildB, "lead_a", Kind::Int, kUi, true},
-    {Cls::MenuChildB, "lead_b", Kind::Int, kUi, true},
-    {Cls::MenuChildC, "lead_a", Kind::Int, kUi, true},
-    {Cls::MenuChildC, "lead_b", Kind::Int, kUi, true},
+    // LEADS for the game's menus (the thirty-fifth round; Engine's K211, named by K264): three of that round's
+    // fifteen, each seen in all five holds of ten seconds by EldenNet's reader. Read by world_alone only where the
+    // caller asks (set_menu_leads). menu_up: one value of its top byte with no menu and through a talk's lines,
+    // another with an NPC's list, a page under it, a shop, the main menu or the map. npc_menu: all ones while an
+    // NPC's list is up, one while a page under it is, nothing otherwise. hud_state (class hud_leads: the HUD's
+    // object read a second time, at its own size, so that a layout can bind it without binding the HUD's class,
+    // whose state the ui group's check and every snapshot would then ask for): its low two bits tell the HUD up,
+    // hidden, and the main menu apart. Not yet seen through a fade, on a grace's seat or around a death.
+    //
+    // RETIRED by the thirty-fifth round (2026-12-19), by their labels in that round's layout: not to be proposed
+    // again unread. Each was read in every frame of the round by the reader.
+    //   menus.lead_a (+0x18)         never changed; the tape's "nothing" there was its text rule's run
+    //   menus.lead_b (+0x20)         never changed; the same run
+    //   menus.lead_c (+0xA4)         one byte differs in the main menu, and for six seconds with no menu up
+    //   menus.lead_f (+0x8E0)        half an address, one for each page: a pointer, no state
+    //   menus.child_a (+0x80)        a pointer that stood throughout
+    //   menus.child_b (+0x88)        a pointer that stood throughout
+    //   menus.child_c (+0x31E8)      a pointer that stood throughout
+    //   menu_child_a.lead_a (+0x58)  nothing or one with any menu: says no more than menu_up, one object further
+    //   menu_child_b.lead_a (+0x148) the same
+    //   menu_child_b.lead_b (+0x18C) the upper half of an address that reads all ones with any menu
+    //   menu_child_c.lead_a (+0x660) never changed
+    //   menu_child_c.lead_b (+0x664) never changed
+    {Cls::Menus, "menu_up", Kind::Int, kUi, true},
+    {Cls::Menus, "npc_menu", Kind::Int, kUi, true},
+    {Cls::HudLeads, "hud_state", Kind::Int, kUi, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

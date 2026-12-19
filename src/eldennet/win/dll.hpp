@@ -165,6 +165,15 @@ void probe_answer(en::proto::watch::ProbeRequest answer) noexcept;
 [[nodiscard]] std::uint32_t probe_plan() noexcept;
 // What the round gathered, task by task, for the launcher's panel (watch.hpp's kGather*); nothing with no block.
 void probe_gathered(std::uint32_t word) noexcept;
+// The foes watch's moments (plan 19; O221, K264): the round says that a picture of the game's window is asked for
+// (watch.hpp's kMoment*, and the round's own time); the launcher, outside the game, takes it or counts why not.
+// Nothing with no block. And the launcher's counts of its pictures, for the round's report.
+void probe_moment(std::uint32_t kind, std::uint64_t at_ms) noexcept;
+struct Shots {
+  bool read = false;  // a block is there
+  std::uint32_t state = 0, taken = 0, rate = 0, cap = 0, away = 0, failed = 0, printed = 0, kib = 0;
+};
+[[nodiscard]] Shots shots() noexcept;
 // The Marks: the block's ring, or EldenNet's own with no block. The launcher's Pause stamps them until EldenNet's own
 // Mark, a GraceUI hotkey on the same key, takes the ring over (watch.hpp's MarkSource).
 [[nodiscard]] std::uint32_t marks() noexcept;
