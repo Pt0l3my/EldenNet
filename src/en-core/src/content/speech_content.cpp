@@ -211,8 +211,10 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
       measure(OwnMotive::StageTalk, b->get<std::string>(), "", "stage_talk at stages[" + std::to_string(i) + "]");
     }
     for (const std::string& s : subjects) measure(OwnMotive::Autonomy, "", s, "autonomy");
-    // An answer names the heard speaker twice (its line and to whom): a long stand-in name, 32 bytes, for both.
+    // An answer names the heard speaker twice (its line and to whom), a greeting between personas the one greeted: a
+    // long stand-in name, 32 bytes, for both.
     measure(OwnMotive::Answer, "", "", "answer", "a speaker with a long, long name");
+    measure(OwnMotive::GreetNpc, "", "", "greet_npc", "a speaker with a long, long name");
     if (broken) {
       errors.push_back(ContentError{p.file, 0, "the own-line task block (11_unasked) does not render"});
     } else if (largest > kUnaskedCap) {

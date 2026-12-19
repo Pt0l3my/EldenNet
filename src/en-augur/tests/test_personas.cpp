@@ -109,7 +109,7 @@ TEST_CASE("personas: CameNear within range.talk_m for 1 s, re-armed beyond talk_
   for (; t <= 14000; t += 250) rig.step(with(t, {chr(kKale, {17, 0, 0}, 1)}));
   for (; t <= 16000; t += 250) rig.step(with(t, {chr(kKale, {11, 0, 0}, 1)}));
   CHECK(rig.of<CameNear>().size() == 3);
-  // Generics never: CameNear between NPCs is slice 5's greet_npc.
+  // Generics never: CameNear between two NPCs is the scheduler's own (en-core's pair_near.hpp, greet_npc).
   Rig g;
   for (Mono u = 0; u <= 3000; u += 250) g.step(with(u, {chr(kSoldier, {3, 0, 0}, 1)}));
   CHECK(g.of<CameNear>().empty());

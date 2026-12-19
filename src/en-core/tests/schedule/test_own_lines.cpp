@@ -3,8 +3,9 @@
 // sanitized and paged, a lone "." silence; quest business before a greeting; the 30 s validity and the discard that
 // blocks ring entry until a line shows; autonomy as a label; the answer window; the gates (S3, the stage, hostile, a
 // fight); spoke_pt's cooldown; cancellation by a new epoch; the next-speaker decision among greeters (NPC §9.2); the
-// answer to a heard line (NPC §9.8): who may answer, its pairs and their decision, its display, the chain's end.
-// Invented personas and invented lines; the stub speech.
+// answer to a heard line (NPC §9.8): who may answer, its pairs and their decision, its display, the chain's end; a
+// greeting between two personas that came near each other (NPC §9.8's greet_npc): who greets whom, the pair's
+// cooldown either way round, its gates and its 8 s. Invented personas and invented lines; the stub speech.
 #include <doctest.h>
 
 #include <algorithm>
@@ -50,6 +51,8 @@ struct Road {
   bool conversation_open = false;
   bool native_talk = false;
   StageHold hold = StageHold::None;
+  std::optional<StageHold> hold2;  // the warden's own, where a case gives it one
+  std::optional<bool> asleep2;     // the warden read asleep or awake
   std::optional<Beckon> beckon;
   std::size_t stage = 0;  // the persona's active stage, as the core answers it
   std::map<std::string, PlayMs> spoke;
@@ -143,6 +146,8 @@ struct Road {
       b.kind_key = "persona:warden_test";
       b.persona = 1;
       b.name = "Warden";
+      if (hold2) b.stage_hold = *hold2;
+      b.asleep = asleep2;
       w.actors.push_back(b);
     }
     return w;
@@ -926,4 +931,146 @@ TEST_CASE("next_speaker_call: addressees that may not speak are listed apart, wi
   std::string plain;
   for (const proto::Part& p : bare.messages[1].parts) plain += p.text;
   CHECK(plain.find("Also here") == std::string::npos);
+}
+
+namespace {
+
+// The keeper 3 m from the Tarnished, the warden 30 m off (on y), seen apart; then the warden walks to 4 m, 5 m from the
+// keeper, from 1100: the two came near at 2100.
+Road meeting_road() {
+  Road r;
+  r.live = r.second = true;
+  r.dist = 3.0f;
+  r.dist2 = 30.0f;
+  r.spoke["greet_player"] = 0;  // the greetings to the Tarnished cooling
+  r.at(1000);
+  r.dist2 = 4.0f;
+  r.at(1100);
+  r.at(2000);
+  REQUIRE(r.requests.empty());
+  return r;
+}
+
+}  // namespace
+
+TEST_CASE("own lines: two personas come near each other: the nearer greets the other, as a label; it may answer") {
+  Road r = meeting_road();
+  r.at(2100);
+  REQUIRE(r.requests.size() == 1);
+  REQUIRE(r.tasks.size() == 1);
+  CHECK(r.tasks[0].motive_line == "Warden is near you.");
+  CHECK(r.tasks[0].to_whom == " to Warden");
+  CHECK(r.notes.back().trigger == "greet_npc");
+  CHECK(r.notes.back().speaker == proto::ChrHandle{kKeeper});
+  r.at(2200);
+  CHECK(r.requests.size() == 1);  // the arrival is greeted once
+  r.answer("Evening, warden.");
+  CHECK_FALSE(r.page);
+  REQUIRE(r.views.size() == 1);
+  CHECK(r.views[0].speaker == proto::ChrHandle{kKeeper});
+  r.ack_view();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].motive == augur::Motive::GreetNpc);
+  CHECK(r.said[0].key == "greet_npc:warden_test");
+  CHECK_FALSE(r.said[0].to_tarnished);
+  REQUIRE(r.said[0].to_npc);
+  CHECK(r.said[0].to_npc->handle == proto::ChrHandle{kWarden});
+  CHECK_FALSE(r.barks.own().busy());
+  const Mono shown = r.now;
+  CHECK_FALSE(r.barks.pacer().key_free("greet_npc|pair:keeper_test/warden_test", static_cast<PlayMs>(shown)));
+  // The greeting, to the warden, heard: the warden alone may answer it, once the gap allows. The exchange.
+  r.hear(kKeeper, 0, warden_ref(), "Evening, warden.", {1}, "Keeper", "Warden");
+  r.at(shown + 2500);
+  REQUIRE(r.requests.size() == 2);
+  CHECK(r.tasks.back().motive_line == "Keeper has just said something you heard.");
+  CHECK(r.tasks.back().to_whom == " to Keeper");
+  CHECK(r.notes.back().speaker == proto::ChrHandle{kWarden});
+}
+
+TEST_CASE("own lines: a greeting between personas: who greets whom, the pair's cooldown either way, its gates, its 8 s") {
+  SUBCASE("the nearer may not speak: the other greets it") {
+    Road r;
+    r.hold = StageHold::Chat;
+    r.hold2 = StageHold::None;
+    r.live = r.second = true;
+    r.dist = 3.0f;
+    r.dist2 = 30.0f;
+    r.spoke["greet_player"] = 0;
+    r.at(1000);
+    r.dist2 = 4.0f;
+    r.at(1100);
+    r.at(2100);
+    REQUIRE(r.requests.size() == 1);
+    CHECK(r.tasks.back().motive_line == "Keeper is near you.");
+    CHECK(r.tasks.back().to_whom == " to Keeper");
+    CHECK(r.notes.back().speaker == proto::ChrHandle{kWarden});
+  }
+  SUBCASE("the pair's cooldown either way round, by the spoken keys") {
+    Road r;
+    r.spoke["0:greet_npc:warden_test"] = 500;  // the keeper greeted the warden 1.6 s before the arrival
+    r.live = r.second = true;
+    r.dist = 3.0f;
+    r.dist2 = 30.0f;
+    r.spoke["greet_player"] = 0;
+    r.at(1000);
+    r.dist2 = 4.0f;
+    r.at(1100);
+    for (const Mono t : {2100, 4700, 9200}) r.at(t);
+    CHECK(r.requests.empty());  // neither the keeper again nor the warden back
+    CHECK(r.tasks.empty());
+  }
+  SUBCASE("npc_to_npc off") {
+    Road r;
+    r.behaviour.features.npc_to_npc = false;
+    r.live = r.second = true;
+    r.dist = 3.0f;
+    r.dist2 = 30.0f;
+    r.spoke["greet_player"] = 0;
+    r.at(1000);
+    r.dist2 = 4.0f;
+    r.at(1100);
+    r.at(2100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("one read asleep is neither greeted nor greets") {
+    Road r;
+    r.asleep2 = true;
+    r.live = r.second = true;
+    r.dist = 3.0f;
+    r.dist2 = 30.0f;
+    r.spoke["greet_player"] = 0;
+    r.at(1000);
+    r.dist2 = 4.0f;
+    r.at(1100);
+    r.at(2100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("a pair that stands together from the first never greets") {
+    Road r;
+    r.live = r.second = true;
+    r.dist = 3.0f;
+    r.dist2 = 4.0f;
+    r.spoke["greet_player"] = 0;
+    for (const Mono t : {1000, 2100, 5000}) r.at(t);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("an arrival waits while the gates hold, and goes when they open within 8 s") {
+    Road r = meeting_road();
+    r.conversation_open = true;
+    r.at(2100);
+    r.at(5000);
+    CHECK(r.requests.empty());
+    r.conversation_open = false;
+    r.at(9000);
+    CHECK(r.requests.size() == 1);
+  }
+  SUBCASE("and is dropped 8 s after it came") {
+    Road r = meeting_road();
+    r.conversation_open = true;
+    r.at(2100);
+    r.at(10100);
+    r.conversation_open = false;
+    r.at(10200);
+    CHECK(r.requests.empty());
+  }
 }

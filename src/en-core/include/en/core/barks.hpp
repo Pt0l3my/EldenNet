@@ -30,6 +30,7 @@
 #include "en/core/bark_world.hpp"
 #include "en/core/identity.hpp"
 #include "en/core/own_lines.hpp"
+#include "en/core/pair_near.hpp"
 #include "en/core/schedule.hpp"
 #include "en/core/serving.hpp"
 #include "en/core/triggers.hpp"
@@ -122,6 +123,7 @@ class Barks {
   const Directory* personas_ = nullptr;
   Pacer pacer_;
   OwnLines own_;
+  PairNear pairs_;  // two personas come near each other (greet_npc's CameNear{X, Y}; pair_near.hpp)
   const OwnHost* host_ = nullptr;  // the step's (a persona's spoke_pt)
   BarkState state_;
   std::map<std::uint64_t, Pending> pending_;  // by the request's id

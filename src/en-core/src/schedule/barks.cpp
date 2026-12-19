@@ -83,6 +83,7 @@ void Barks::set_content(const Triggers* triggers, const Directory* personas) noe
 
 void Barks::clear() {
   own_.clear(pacer_);
+  pairs_.clear();
   pacer_.clear_generic();
   pacer_.clear_persona();
   pending_.clear();
@@ -397,6 +398,18 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
         break;
       }
     }
+  }
+  // Two personas on the same side come near each other (pair_near.hpp; greet_npc's edge, NPC §9.8): their CameNear{X,
+  // Y} join this step's events, after Augur's, for the own lines and the triggers alike.
+  const float talk_m = ctx.behaviour != nullptr ? ctx.behaviour->range.talk_m : Ranges{}.talk_m;
+  std::vector<augur::Event> arrivals = pairs_.step(w, talk_m, [](const BarkActor& x, const BarkActor& y) {
+    return x.is_persona() && y.is_persona() && x.side == y.side;
+  });
+  std::vector<augur::Event> joined;
+  if (!arrivals.empty()) {
+    if (in.events != nullptr) joined = *in.events;
+    for (augur::Event& e : arrivals) joined.push_back(std::move(e));
+    in.events = &joined;
   }
   // The own lines first (their own answers, cancellations and edges; one request at most), on the shared pacer.
   host_ = &in.own.host;
