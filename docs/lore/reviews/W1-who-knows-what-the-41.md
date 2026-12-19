@@ -216,3 +216,6 @@ sixteen stakes, Gideon's three ties. Hewg's `during()` passed the lint. Two thin
   and reads a little late once he is back in his cave: an alpha watch item.
 
 The reasoning-log entries are WHY 1360 to 1365.
+
+*Later still (2026-12-19):* the merchant's line was reworded as a plain fact for his stake (sheet W3's Later
+section), so the watch item above is closed.

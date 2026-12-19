@@ -1904,5 +1904,5 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   reader caught it, and the sheet records the correction.
 
 **Next:** the roster bios' four questions each, when the roster exists.
-**Waiting on:** the Engine session (its build of W3's set; what it names next); the owner's game, through the
-Lodestar watch, for the nine flags.
+**Waiting on:** the owner's run of the `w3` set beside C9's (built at 7a4bec80), to be read by hand; the
+owner's game, through the Lodestar watch, for the nine flags; the Engine session, for what it names next.

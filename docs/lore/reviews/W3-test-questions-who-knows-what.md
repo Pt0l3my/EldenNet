@@ -163,3 +163,18 @@ Notes.
   Its largest: the first draft's claim that the library carried the falls past `hears` was false (the section
   above); Tanith is not at `lord_fallen` at the fixture named. It found no not-known question broken. The mends
   were not read again.
+
+## Later (2026-12-19): as built
+
+The Engine session built the set at 7a4bec80 (K255): `tests/w3/w3.toml`, the set `w3` in three jobpacks, all
+thirty-four questions as written, T4 among them; twenty-four scenarios, one for each character, and nineteen
+fixture states that add what a question needs. Each scenario checks that the state gives the stage named, and
+then the fact's news or, for a not-known question, that the prompt holds the fall in no wording. All pass on the
+scripted model. The owner's run, read by hand, is what scores them.
+
+**One line reworded for S10.** The merchant's stake carried the wording it had as a tie: the talk in the manor
+was that the master of the house had met his end. Under the prompt's heading for what he knows for certain, a
+rumour's opening invites a hearsay reply, which this sheet fails for a stake. It now reads: "The master of the
+manor has met his end inside his own mountain." Read by the second reader (batch 37): no finding against it;
+"master" and "his own mountain" tell a little more than the world stage's own line, as the reviewed line already
+did. It also ends the watch item of sheet W1's Later section: the line no longer reads late in his cave.
