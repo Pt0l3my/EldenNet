@@ -167,13 +167,24 @@ branch does not have the line until whoever keeps it takes it.
    18 "the families" by `read.cmd`; report schema 36; the record's "What was changed for the thirty-fifth
    round"). Checked on every toolchain; Engine read its README (K237, a go) and the package went to the owner
    on 2026-12-19, with one clause in the message beside it (an entry that starts more talk: take the first that
-   shows a page and say its position). `feat/lodestar` is at 8ffd2ba0 since (the merge of feat/engine 9000047b),
-   whose checks were still running when this was written. **Next after it: round 36, the foes watch** (plan 19;
-   Engine's K229 and K237): passive, no console check in the first package, the bars placed by a search for the
-   handles of the near in the HUD's object, the flags of Lore's bars sheet, caps with counts, the outcome as
-   the round's own; the owner is asked about the passive shape before any package goes. The fake game's
-   selftest race is Lodestar's to mend; Engine holds `tests/fakegame/harness.py` for S14.1.r. When round 35
-   comes back: read the
+   shows a page and say its position). Not yet run by the owner when this was written.
+   **The thirty-sixth round, built** (2026-12-19; package 0.1.0-lodestar.46, `feat/lodestar` at 999209f3; plan
+   19 "the foes watch" by `read.cmd`; report schema 37; the record's "What was changed for the thirty-sixth
+   round"). Passive (O220): no tasks, no marks, no time limit; the owner plays, and the reader looks five times
+   a second through the HUD's object and what hangs one word behind it for the near characters' handles,
+   addresses and entity numbers, with the tape's text rule over every kept word; 208 flags once a second (the
+   bars sheet's and, by Engine's K246 and K250, the world's: 110 to 112, 118, 300 to 399); places, episodes with
+   the round's own outcome, each flag's changes; the time between looks (K243). Checked whole on every
+   toolchain, with one Debug case that failed once and passes alone (the launcher's drift, a finding for
+   later). The README is with Engine for its reading (Lodestar's 199); the package waits in the scratch folder
+   and goes to the owner only after Engine's go, beside round 35's. The fake game's selftest race is mended.
+   **When round 36 comes back**: lint the report; read the places first (a place that names a character in
+   many episodes with health that falls is a bar); match episodes to the owner's telling in the chat (which
+   foes, in order, how each ended, a scene in the middle, a rest or load after: names stay in the chat); for
+   each flag of the world's and each global flag, the rows of its changes beside the episodes' ends, and the
+   neighbours that moved in the same moments (K250's rows that must show nothing are as weighty as the rises);
+   the gap counts and the look's cost for Engine. Each evening can be one more run of the same package.
+   When round 35 comes back: read the
    leads' rows by span against the five holds, compare with the tape's hot roots, and propose which lead tells
    which family; `talk_free` gives the time from the record's rest to the offer's return. A lesson of the
    checking: nothing is run in a build folder while a suite uses it (a re-run's prefix set-up failed two cases
