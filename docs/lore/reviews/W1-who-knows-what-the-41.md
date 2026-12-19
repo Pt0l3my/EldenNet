@@ -202,3 +202,17 @@ No `home` needs changing for the news, and none is missing.
 - Read by the second reader (batch 34): thirteen findings, six of them wrong values or false claims, all taken.
   Its largest: Nepheli's own line states the capital king's fall and she had no way to it; the Hold's line does
   not reach the prisoner; Varré dying was left hearing, on a tie with no ground. The mends were not read again.
+
+## Later (2026-12-19): as built
+
+The Engine session built the sheet at 7153eebd (K244, K247): `hears` on the eleven stages, fifteen of the
+sixteen stakes, Gideon's three ties. Hewg's `during()` passed the lint. Two things went otherwise than written.
+
+- **The prisoner has his tie** (`w:erdtree_burned`, fact, always): no state his prompts were tested at under
+  O208 sets the burned tree, so nothing tested changes, and in the burning Hold he now holds the fire.
+- **Patches' stake became one segment with his tie** (K244, e217): the lint allows one news segment for an item
+  in a file, and he already had the tie at the manor. It is now his own from `manor_reunion` on, the reviewed
+  line kept; it comes with the Engine session's next content commit. The line speaks of the talk in the manor
+  and reads a little late once he is back in his cave: an alpha watch item.
+
+The reasoning-log entries are WHY 1360 to 1365.

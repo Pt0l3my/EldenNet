@@ -1889,7 +1889,14 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   Where a character lives or stands decides three of the nine world stages only; a stage that refuses talk needs
   no value; the manor's track gets no new tie, and the blood lord's knight none until the game shows its ground.
   The second reader's thirteen findings were taken.
+  Built at 7153eebd, with a tie for the prisoner and Patches' stake and tie made one segment (the sheet's
+  Later section).
+- **The nine world stages, verified or dropped** (sheet W2, 2026-12-19): for each, the deed that should turn
+  its flag, what must come first, what the rows of the owner's evening should show and what would show the lead
+  wrong; the three conditions that are doubtful as written (the star beside the general, what the burning
+  tree's flag means, the ash beside the black blade) and the two namesake fights; and keep all nine as Unknown
+  until shown, with the blood lord's the only one cheap to drop.
 
-**Next:** the roster bios' four questions each, when the roster exists; the world stages' own lines, if the
-Engine session names them.
-**Waiting on:** the Engine session (its build of sheet W1; what it names next).
+**Next:** the roster bios' four questions each, when the roster exists.
+**Waiting on:** the Engine session (what it names next); the owner's game, through the Lodestar watch, for the
+nine flags.
