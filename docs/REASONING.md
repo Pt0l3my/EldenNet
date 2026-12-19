@@ -1378,6 +1378,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1353 | 2026-12-19 | C9 built: the 40 characters' topics in their stages' `forbid`, a scenario each, and one jobpack a sheet | DECIDED | `#c9` `#eval` `#lore` `#jobrunner` |
 | 1354 | 2026-12-19 | A test question must be asked where the character stands: the walk opens a state's regions, and `meet` ends it at the stage's own region | METHOD | `#c9` `#eval` `#o219` `#regions` |
 | 1355 | 2026-12-19 | Two `since()` openings Lore flagged are as meant: the lady of the manor's lord after his fall, and the Hold's smith's charge after the tree burns | DECIDED | `#lore` `#knowledge` `#since` |
+| 1356 | 2026-12-19 | Round 35, the menus by family, is merged; its README went to the owner with one clause added in the message | FACT | `#lodestar` `#menus` `#readme` |
+| 1357 | 2026-12-19 | The fake game's harness runs a case once more when it failed with EldenNet's gate closed on a gap | DECIDED | `#fakegame` `#gate` `#harness` |
+| 1358 | 2026-12-19 | Round 36, the foes watch: passive (O220), no console check at first, the block and place ids and no region, caps with counts | DECIDED | `#lodestar` `#foes` `#regions` `#owner` |
 
 ## Entries
 
@@ -19314,3 +19317,50 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
 - (DECIDED, Engine) Both are as meant and take no flag guard. Her lord has fallen to the Tarnished by then, so
   naming him tells them nothing new. The smith's task is named at the first great foe's fall, and no Tarnished
   reaches the tree's burning without one. Lore's sheets ask at neither state, so C9 is unchanged.
+
+### 1356. Round 35, the menus by family, is merged; its README went to the owner with one clause added in the message
+
+`2026-12-19` · FACT · `#lodestar` `#menus` `#readme` · refs: Lodestar's 192 to 194; K237; ARCH§6.1; WHY§1350
+
+- (FACT) Lodestar's round 35 (feat/lodestar 4fd2b80e; plan 18, package 0.1.0-lodestar.45) merged into feat/vision
+  without a conflict (engine 57203c26). In plan 18 alone the reader reads fifteen leads of the menus' object and of the
+  objects behind three of its pointers (each pointer told as there or not, never an address) and one of the HUD's as
+  hud_state's candidate; the round tells a talk over twice, at the record's rest (Augur's talk_ended) and at the
+  offer's return (talk_free, with the time between). The catalogue is 19 items, 46 classes and 131 fields, the four
+  classes and fifteen fields all leads.
+- (FACT) Engine read the README's whole change against 9000047b and gave a go with one optional clause: an NPC's menu's
+  first entry may start more talk rather than show a page, so the tester then opens the first entry that shows one
+  and says its position. Lodestar did not re-pack: the clause went in its message to the owner beside the package.
+- (FACT, Lodestar) A start-up race in the fake game's self-test (register-swapped polls between the hub's static and
+  the groups) failed once under load; Lodestar mends tests/fakegame/selftest.cpp.
+
+### 1357. The fake game's harness runs a case once more when it failed with EldenNet's gate closed on a gap
+
+`2026-12-19` · DECIDED · `#fakegame` `#gate` `#harness` · refs: ROADMAP S14.1.r; WHY§1352; ARCH§5.1; GraceUI's GR61
+
+- (DECIDED, Engine) A case that fails while any of its sessions logged `ELDENNET change what=gate_closed to=gap` runs
+  once more, from its own setup (a launcher case remakes its folder); the output prints the first try's failures under
+  `RERUN:` and the verdict names the rerun. A second failure stands, and a case that passes with a gap closure is not
+  run again, so a real fault still fails and a stall of the test machine no longer does (engine 13b75806).
+- (DECIDED) CTest gives each fake-game case twice its time (480 s, 960 s for the long read cases), so that a rerun is
+  never cut by the backstop; each try is still bounded by the case's own timeout.
+- (METHOD) Checked with launch() stubbed in four runs: a gap then a pass (exit 0, two launches), a failure with no gap
+  (exit 1, one), a gap twice (exit 1, two), a pass with a gap (exit 0, one). The gate's own rule is unchanged: it
+  still fails closed on a gap; holding a talk through one is S14.1.q.
+
+### 1358. Round 36, the foes watch: passive (O220), no console check at first, the block and place ids and no region, caps with counts
+
+`2026-12-19` · DECIDED · `#lodestar` `#foes` `#regions` `#owner` · refs: Lodestar's 193 to 195; K237; O220; ROADMAP S14.3.f; WHY§1349
+
+- (DECIDED, Engine) The watch is useful without the console check: what S14.3.f needs first is when each bar shows and
+  goes, its slot, its name id or the candidates, the holder's entity id, and how the bars sheet's flags move against
+  those times. The owner names the foes fought, in order, in chat; names stay in chat, the record keeps Lore's labels.
+  The check comes with S2's round, which places the game's text.
+- (FACT) No function of the core maps a block to a region key: regions.toml holds the keys and the Sky column only, and
+  the game-access layer leaves the snapshot's place region empty for the core. So each bar's row carries the packed
+  block id and the place id, nothing called a region, and Engine maps them to the foes' regions; once the map exists
+  it is one function of the core, which the round calls.
+- (DECIDED) Each list of the report (bars, flag changes, a slot's still numbers) has a cap and counts what the cap
+  dropped. A bar's outcome is the round's own rule (felled, died, left), named as the round's, never as Augur's.
+- (FACT) The round reads for as long as the owner plays, a new kind of round, so Lodestar asked the owner once, with
+  package 45's message (K27's rule). The owner's answer: "Allow passive watch" (O220). Lodestar builds it.

@@ -1595,6 +1595,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     observer's 3 s start when the offer comes back after a talk, or 5 s after; and the talk key's target takes the
     character the game's offer is with, between the lock-on and the cone. Next: round 35 (plan 18, package 45), menus
     by family, under way; then the foes watch as round 36 (S14.3.f, WHY§1349).
+    Later (2026-12-19, Lodestar's 192 to 194; WHY§1356): round 35 is built (feat/lodestar 4fd2b80e) and merged into
+    feat/vision (engine 57203c26), its README read and given a go. In plan 18 alone the reader reads fifteen leads of the
+    menus and the HUD's candidate (19 items, 46 classes, 131 fields, the new ones all leads), and the round tells a talk
+    over twice, at the record's rest and at the offer's return. Package 45 is with the owner. Next: its results, then
+    the foes watch as round 36 (WHY§1358).
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -4304,10 +4309,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     requires; the box, its draft and the line in flight stay, the pages held as for native talk; the line goes again
     once the gate reopens, and the talk ends only if the gate stays shut past a limit (about 10 s, past the gate's 5 s
     hold), or at once if any other clause is unclean.
-- r The fake game's harness runs a case again, once, when EldenNet's log shows the gate closing on a gap [next]
-  - refs: WHY§1352
+- r The fake game's harness runs a case again, once, when EldenNet's log shows the gate closing on a gap [done]
+  - refs: WHY§1352, WHY§1357
   - gives: a stall of the test machine (the reader late by one period under load, as in GraceUI's GR61) no longer
     fails a case; the output names the rerun. After Lodestar's round 35, whose package holds the fake game.
+    Later (2026-12-19, WHY§1357): built (engine 13b75806). A failed case whose sessions logged the gate closing on a gap
+    runs once more from its own setup, and the output prints the first try's failures under RERUN; a second failure
+    stands, and CTest gives each case twice its time.
 
 ### S14.2 The roster's first batch
 
@@ -4530,6 +4538,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     en-0006 to en-0012 already gave the bar-name leads, and there is no reader for the map event scripts. The watch
     records each bar's id, holder, map, region and outcome, and every lead flag's change, as numbers only. An entry takes
     its id once its bar shows in its region, and a flag once it changes at a fall; asked of Lodestar for round 35 or 36.
+    Later (2026-12-19, Lodestar's 193, K237; WHY§1358): round 36's outline (plan 19). The watch is passive while the
+    owner plays; the bars place themselves in the first fight, each with its slot, name id or candidates, holder, packed
+    block id and place id, and the round's own outcome; the bars sheet's flags are read through confirmed rows, each
+    list capped with a count of what it dropped. No console check until S2's round: the owner names the foes in chat.
+    The owner allowed a round of this kind (O220, "Allow passive watch"), and Lodestar builds it.
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
   - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217

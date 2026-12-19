@@ -5068,3 +5068,23 @@ fixed those its sweep found (WHY§1318).
 Lore session, relayed in its e183): "Add the guard". A character whose stage gives a region the Tarnished is known not
 to stand in does not talk until its stage catches up, and the talk key shows the hint line; `here` is never refused.
 The guard waits on the place map (S2) for its region in game. (WHY§1322.)
+
+## O220
+
+**Round 36, the foes watch: may a Lodestar round read quietly while the owner plays their own game?** ·
+*Asked on 2026-12-19 by the Lodestar session, for the Engine session's S14.3.f (K27's rule: a new kind of round is put
+to the owner once)*
+
+**Question.** Every Lodestar round so far was a few minutes of set tasks. Round 36 has none and no time limit: it reads
+while the owner plays as they normally do and notes each boss bar as it shows and goes, so that the great foes' ids are
+checked in the owner's own game (WHY§1349, WHY§1358). It stays read-only, offline and single-player, and the launcher
+backs up the saves first, as ever. Afterwards the owner names in chat the bosses fought, in order.
+**Options:** (a) **allow the passive watch**; (b) keep every round to set tasks.
+**Recommended:** (a), within those limits.
+**Status.** Decided the same day.
+
+*Note (2026-12-19).* **Decided: (a).** **Owner's words** (asked by the Lodestar session in package 45's message,
+relayed in its 195): "Allow passive watch". It covers a read-only round with no tasks and no time limit, on the
+owner's own game, offline and single-player, reading what Lodestar's 193 lists (the HUD's object and the word behind it,
+the characters near, the bars sheet's flags), with values in the report under O211. Anything of a new kind beyond that
+(a console showing the game's text, a file leaving the PC other than the report) is asked again. (WHY§1358.)
