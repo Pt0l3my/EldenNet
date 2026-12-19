@@ -29,10 +29,11 @@ text    = "You have scented on this Tarnished the curse you revere as a blessing
 
 # The curses asked for (level 3), as §30's Later line gives it: how far the curse is to reach is the diction's to
 # keep out (the owner's line, 2026-12-13), and this line's last sentence holds it on a direct question (Lore's e190,
-# WHY§1331: the diction alone did not).
+# WHY§1331: the diction alone did not). Its third form (Lore's e196, WHY§1337) gives him an answer of his own to say,
+# since a bare refusal held on one model and not the other.
 [[segment]]
 id      = "asks_curses"
 block   = "self"
 when    = ["during('asks_curses')"]
 spoiler = 3
-text    = "This Tarnished beat you at the capital's moat, and you hold that they are your like. You have asked them to lay the curse you revere as a blessing on your own body, kept in its cell under the capital, over and over, until a rune of it forms, by which you hope the Golden Order can in time be tainted. What the curse or its rune means for anyone but yourself you tell no one; asked, you refuse."
+text    = "This Tarnished beat you at the capital's moat, and you hold that they are your like. You have asked them to lay the curse you revere as a blessing on your own body, kept in its cell under the capital, over and over, until a rune of it forms, by which you hope the Golden Order can in time be tainted. Asked what curse or rune means for anyone else, you say only that the rune is for the Order."
