@@ -2286,6 +2286,9 @@ Barks and call-out replies run steps 0–6 and 8, then their own validation (§9
 - **high-confidence promise patterns:** "take this", "here, have", "here, take", "follow me", "come with me", "I will meet you", "I'll meet you", "I'll give you", "I will give you", "I'll show you the way", "let me lead you", "I'll wait for you at";
 - the safety list (slurs, explicit sexual terms) at both safety levels; at `gentle`, also graphic-gore terms.
 
+*2026-12-19 (WHY§1333):* a promise phrase of either list (hard or wider) followed at once by a word of
+`[promise].refusals` ("I will give you nothing") is a refusal and does not count; seed lines keep the strict match.
+
 **Soft** (fix, or log and count in eval):
 
 | Item | Action |

@@ -1355,6 +1355,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1330 | 2026-12-18 | The first-meeting summary read at every stage by the addressee call: none shows too much, six go stale; no field before alpha | FACT | `#lore` `#personas` `#decisions` |
 | 1331 | 2026-12-18 | The capital's prisoner's later stages, first run: a manner field does not hold a model on a direct question; the stage's own line must | FACT | `#lore` `#o208` `#evals` |
 | 1332 | 2026-12-18 | The content-safety level reaches no prompt, and its word list ships empty: a carnal reading that names nothing is out of any list's reach | FACT | `#safety` `#o208` `#lint` |
+| 1333 | 2026-12-19 | A promise phrase met by a refusal's word is a refusal; the picking row timed at the send; the curses stage's line and mood | DECIDED | `#lint` `#o208` `#chatbox` `#personas` |
 
 ## Entries
 
@@ -18913,6 +18914,8 @@ en-gal src/layout.cpp
   stands (O208).
 - The promise hit is a false one in the class, to be mended in the lint (K204): a hard promise phrase followed at
   once by a word of refusal is no promise.
+- Later (2026-12-19): the lint's mend, the stage line's sentence and a mood of Lore's (e191) are built at engine
+  0920869e (WHY§1333).
 
 ### 1332. The content-safety level reaches no prompt, and its word list ships empty: a carnal reading that names nothing is out of any list's reach
 
@@ -18928,3 +18931,21 @@ en-gal src/layout.cpp
   reminder comes only after a hit. That follows O36 (no forbid list in any prompt). So the mend is the character's
   own line, worded as what he holds; if a re-run shows the reading again, a content-safety item for the world frame,
   worded positively, goes to the owner.
+
+### 1333. A promise phrase met by a refusal's word is a refusal; the picking row timed at the send; the curses stage's line and mood
+
+`2026-12-19` · DECIDED · `#lint` `#o208` `#chatbox` `#personas` · refs: NPC§8.3; NPC§5.1; proposal 0012 §3.5; O208; WHY§1331; WHY§1332; Lore's e190, e191; Grace's GR52; engine 0920869e
+
+- The lint's promise lists, hard and wider alike: a phrase followed at once by a word of `[promise].refusals` in
+  `banned.toml` (nothing, naught, nought, none, no, not, never) is a refusal, not a promise. The phrase still counts
+  anywhere else in the sentence, and a refusal's word before it changes nothing. Seed lines keep the strict match: a
+  bark is ours to word. The one false hard hit of the stages run is of this kind, and in game such a sentence cost a
+  regeneration. Lore re-imports the run's archive with the new binary for the count; the curses scenario's results
+  are refused there as another version of the set, since that stage's prompt changed, and the hit was in the first
+  meeting's.
+- The picking row carries the game's clock at the send, and the picked line keeps that time when it commits, with
+  the partner or moved to another (GraceUI's review of the pick shots). Other lines keep the clock as they commit.
+- The curses stage: Lore's sentence on its own line, so that a direct question about whom the curse reaches is
+  refused (79 words of 80), and its mood "fervent, devout" in place of "exultant, fervent": the word the carnal
+  reading could lean on goes, and the same gladness reads as a believer's (e191). The owner's diction line is
+  unchanged. The whole curses scenario is run again before the stage ships.

@@ -3777,6 +3777,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     with no deed or body described at any stage, and the one hard hit is a refusal the promise list misread. The
     curses stage does not ship as it stands: replies say whom the curse reaches. Next: the lint's mend for a refusal,
     one sentence more on that stage's own line (Lore's), and the owner's re-run of the whole curses scenario.
+    Later (2026-12-19, WHY§1333): the lint's mend, the stage line's sentence and its mood are in (engine 0920869e).
+    Next: Lore's recount of the first run, and the owner's re-run of the whole curses scenario.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -4236,6 +4238,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     more every 300 ms to four, their room kept; the `-chatbox-pick` case and its preview shots show them.
     Later (2026-12-18, WHY§1329): the picked name fades into the dots' place over 120 ms (engine e82f31fc), once the
     dots have shown; a pick known sooner shows at once.
+    Later (2026-12-19, WHY§1333): the picking row shows the game's clock from the send, and the picked line keeps it
+    (engine 0920869e).
 
 ### S14.2 The roster's first batch
 
