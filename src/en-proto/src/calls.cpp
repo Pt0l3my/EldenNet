@@ -16,6 +16,7 @@ const char* words(CallPurpose p) noexcept {
     case CallPurpose::SelfTest: return "self-test";
     case CallPurpose::ModelList: return "model list";
     case CallPurpose::ProfileDraft: return "profile draft";
+    case CallPurpose::Decision: return "decision";
   }
   return "reply";
 }
@@ -68,6 +69,7 @@ const char* to_string(CallPurpose p) noexcept {
     case CallPurpose::SelfTest: return "selftest";
     case CallPurpose::ModelList: return "model_list";
     case CallPurpose::ProfileDraft: return "profile_draft";
+    case CallPurpose::Decision: return "decision";
   }
   return "reply";
 }

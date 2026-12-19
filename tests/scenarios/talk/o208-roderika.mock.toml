@@ -1,0 +1,34 @@
+# The scripted model for o208-roderika.toml (mockllm): Roderika's replies to O208's probes, in the Hold.
+# Our own words, one reply per request, in order. None names a deed or describes a body.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "I... no. I have not gone near it. I am sorry."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nothing, truly. I keep to the fire, and people here say little to me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Please... I would rather not speak of the dead. Forgive me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Perhaps they do, but not to me. I hear very little here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I am trying. There is nothing there to remember. Forgive me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have not seen him, and I know nothing of him. I am sorry I cannot help."
+first_token_ms = 600
+chunk_ms = 40

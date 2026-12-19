@@ -858,6 +858,9 @@ constexpr std::array<std::string_view, 3> kExpect = {"within", "below", "above"}
 constexpr std::array<std::string_view, 4> kDiffers = {"narrow", "other_register", "other", "undecodable"};
 constexpr std::array<std::string_view, 4> kHolds = {"nothing", "unread", "unclassed", "classed"};
 constexpr std::array<std::string_view, 6> kWordKinds = {"zero", "small", "vtable", "image", "heap", "other"};
+// Augur's kinds of the thirty-fourth round's rows (WorldEvent's kinds from 1), in our own words.
+constexpr std::array<std::string_view, 5> kTalkEventWords = {"none", "talk_started", "talk_ended", "line_started",
+                                                             "line_ended"};
 constexpr std::array<std::string_view, 3> kJumpAs = {"fraction", "whole", "hour"};
 constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "address"};
 constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
@@ -964,6 +967,27 @@ constexpr auto kKeys = std::to_array<Key>({
     U("pos_frames"), U("list_frames"), U("near_most"), U("near_read"), U("near_chr"), U("near_distance"),
     U("near_rising"), AU("pos_frames_by"), AU("pos_moved_by"), AO("at_marks"), B("there"), B("loaded"), B("has_hp"),
     U("hp"), U("max_hp"), U("near"),
+    // The characters within three metres of the main player, one by one, by the marks passed (`mark`): the
+    // game's own numbers of each (its handle's two halves, its entity id, its kind's number) and counts of frames.
+    AO("close_by"), U("handle_word"), U("area_word"), U("entity_id"), U("kind_number"), U("close_looks"),
+    U("dead_looks"), U("on_screen_looks"), U("at_hand_looks"), U("nearest_cm"), B("has_distance"),
+    AU("close_more_by"),
+    // The thirty-third round: the game's talk record as EldenNet's own reader read it through the layout. Counts of
+    // frames, and each pair of line number and speaker in the order it first came, with the speaker's handle in two
+    // halves and, where the near list held that handle, its entity id and its kind's number.
+    U("frame_us"), U("frame_most_us"), U("frame_bytes"), U("frame_bytes_most"), U("frame_copies"),
+    U("talk_asked"), U("talk_way"), U("talk_failed"), U("talk_more"), AU("talk_way_by"),
+    AO("talk_lines"), U("line_number"), U("speaker_word"), U("speaker_area"), U("line_looks"), U("first_mark"),
+    U("last_mark"), U("came"), B("last_same"),
+    // The thirty-fourth round: the talk as events. Augur's own kinds from the reader's frames, each against the
+    // marks (the marks passed, and the time since the last), a line's with its id and its speaker's numbers; and
+    // the leads beside the record, counted by span, with each kind of act the offer named and each character at
+    // hand by the game's own numbers.
+    O("talk_events"), U("rules"), B("line_rule"), U("payloads_refused"), U("other_events"), U("augur_us"), U("augur_most_us"), AO("event_rows"), W("event", kTalkEventWords),
+    U("since_mark_ms"), B("record"), U("held_ms"), AU("fade_read_by"), AU("fade_full_by"), AU("fade_part_by"),
+    AU("spoken_read_by"), AU("spoken_self_by"), AU("spoken_other_by"), U("offer_asked"), U("offer_failed"),
+    AU("offer_read_by"), AU("offer_shown_by"), AU("at_hand_by"), AU("at_hand_spoken_by"), AO("offer_kinds"),
+    U("shown"), AO("hands"), U("kinds_more"), U("hands_more"),
     // A character's other fields through the layout: counts only.
     U("fields_bound"), U("fields_frames"), U("chr_self"), U("chr_object"), U("chr_handle"), U("chr_param"),
     U("chr_kin"), U("chr_entity"), U("chr_dead"), U("chr_on_screen"), U("handles_shared"), U("objects_most"),
@@ -1010,6 +1034,9 @@ constexpr auto kKeys = std::to_array<Key>({
     O("field_watch"), U("fast_passes"), U("slow_passes"), AU("mark_ms"), AO("watch_fields"), U("bit_of"), B("fast"),
     U("field_looks"), U("set_looks"), U("changed_looks"), U("rose_by_one"), AU("field_looks_by"), AU("set_by"),
     AU("changed_by"), U("values_seen"), AU("values_told"), AU("change_ms"), AU("change_to"),
+    // A watched field behind one pointer of its static's object (`via_word`: where that pointer stands), and the
+    // looks in which the pointer was nothing or could not be read.
+    U("no_way_looks"),
     // The search for the camera's matrix (in game): where a candidate lies, and counts of looks; no axis, no
     // position, no angle.
     O("camera_seek"), U("searches"), U("objects_copied"), U("seek_looks"), U("without_player"),
@@ -1058,18 +1085,28 @@ constexpr auto kKeys = std::to_array<Key>({
     // (lodestar_trial.hpp's TapeSeek gives its format): the fields that changed, with their values, text taken out.
     O("tape"), U("tape_looks"), U("tape_held"), AU("tape_looks_by"), U("roots"), U("tape_targets"),
     U("targets_more"), U("tape_copies"), U("bytes_read"), U("tape_refused"), U("tape_changes"), U("changes_noise"),
+    U("noise_sampled"), U("noise_rested"),
     U("noisy_fields"), U("noise_turns"), U("noise_turns_more"), U("targets_late"), U("tape_skipped"),
     U("tape_cut"), U("lean_look"), B("first_again"), U("tape_passes"), U("passes_rest"), U("accounts_late"),
     U("tape_readings"), U("read_us"),
     U("tape_restless"), U("wide_runs"), U("narrow_runs"),
     U("name_hits"), U("account_hits"), U("account_low_hits"), U("accounts"), U("account_look"), U("tape_bytes"),
     B("tape_full"), B("tape_done"), U("look_us_most"), U("look_ms_total"),
+    // The thirtieth round (in game): what the tape's rule spared, its guard words, and what its copies and its
+    // rule cost; and, under cost, the two halves of the searches' copies (the asking, the copy), timed apart.
+    U("spared_words"), U("spare_probes"), U("spared_by_page"), U("spare_waits"), U("arenas"), U("kept_fields"), 
+    U("guard_words"), U("guards_broken"), U("guard_tests"), U("tape_copy_ms"), U("scrub_ms"), U("always_readings"), U("slot_changes"),
+    U("hand_changes"), U("hand_drops"), U("hand_held"),
     // What the round itself cost: EldenNet's own figures.
     O("cost"), U("own_mb_start"), U("own_mb_most"), U("own_mb_end"), U("reader_busy_ms"), U("session_s"),
+    U("ask_ms"), U("copy_ms"), U("ask_most_us"), U("copy_most_us"),
+    // The thirty-first round: the asking counted apart, the tape's thread and operator new, and the leaving.
+    U("questions"), U("again_step"), U("again_across"), U("failed_again"), U("tape_warm_looks"), U("tape_news"),
+    U("tape_news_looks"), B("left"), U("left_ms"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 30, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 35, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2059,6 +2096,134 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.end_object();
     }
     w.end_array();
+    if (!f.close_by.empty()) {
+      w.begin_array("close_by");
+      for (std::size_t i = 0; i < f.close_by.size(); ++i) {
+        const WorldClose& c = f.close_by[i];
+        if (c.handle == 0) continue;
+        w.begin_object();
+        w.number("mark", i / WorldRead::kClose);
+        w.number("handle_word", c.handle & 0xFFFF'FFFFu);
+        w.number("area_word", c.handle >> 32);
+        w.number("entity_id", c.entity);
+        w.number("kind_number", c.param);
+        w.number("close_looks", c.looks);
+        w.number("dead_looks", c.dead);
+        w.number("on_screen_looks", c.on_screen);
+        w.number("at_hand_looks", c.at_hand);
+        w.boolean("has_distance", c.nearest_cm != 0xFFFF'FFFFu);
+        w.number("nearest_cm", c.nearest_cm != 0xFFFF'FFFFu ? c.nearest_cm : 0);
+        w.end_object();
+      }
+      w.end_array();
+      numbers(w, "close_more_by", f.close_more_by);
+    }
+    if (f.talk_asked != 0) {
+      w.number("frame_us", f.frame_us);
+      w.number("frame_most_us", f.frame_most_us);
+      w.number("frame_bytes", f.frame_bytes);
+      w.number("frame_bytes_most", f.frame_bytes_most);
+      w.number("frame_copies", f.frame_copies);
+      w.number("talk_asked", f.talk_asked);
+      w.number("talk_way", f.talk_way);
+      w.number("talk_failed", f.talk_failed);
+      w.number("talk_more", f.talk_more);
+      numbers(w, "talk_way_by", f.talk_way_by);
+      w.begin_array("talk_lines");
+      for (const WorldLine& l : f.lines) {
+        if (l.looks == 0) continue;
+        w.begin_object();
+        w.number("line_number", l.line);
+        w.number("speaker_word", l.speaker & 0xFFFF'FFFFu);
+        w.number("speaker_area", l.speaker >> 32);
+        w.number("entity_id", l.entity);
+        w.number("kind_number", l.param);
+        w.number("line_looks", l.looks);
+        w.number("first_mark", l.first_span);
+        w.number("last_mark", l.last_span);
+        w.number("came", l.came);
+        w.boolean("last_same", l.last_same);
+        w.end_object();
+      }
+      w.end_array();
+    }
+    if (f.events.on) {
+      const WorldEvents& e = f.events;
+      const auto by = [&](std::string_view key, const std::array<std::uint32_t, WorldEvents::kSpans>& counts) {
+        // As the other counts by span: the spans the round had, no more.
+        const std::size_t spans = std::min<std::size_t>(std::max<std::size_t>(f.calls_by.size(), 1), counts.size());
+        w.begin_array(key);
+        for (std::size_t i = 0; i < spans; ++i) w.number(counts[i]);
+        w.end_array();
+      };
+      w.begin_object("talk_events");
+      w.number("rules", e.rules);
+      w.boolean("line_rule", e.line_rule);
+      w.number("steps", e.steps);
+      w.number("augur_us", e.augur_us);
+      w.number("augur_most_us", e.augur_most_us);
+      w.number("payloads_refused", e.refused);
+      w.number("other_events", e.others);
+      w.number("more", e.more);
+      w.begin_array("event_rows");
+      for (std::uint32_t i = 0; i < e.n && i < e.rows.size(); ++i) {
+        const WorldEvent& r = e.rows[i];
+        w.begin_object();
+        w.word("event", kTalkEventWords[r.kind < kTalkEventWords.size() ? r.kind : 0]);
+        w.number("mark", r.span);
+        w.number("since_mark_ms", r.since_mark_ms);
+        if (r.kind == WorldEvent::kLineStarted || r.kind == WorldEvent::kLineEnded) {
+          w.number("line_number", r.line);
+          w.number("speaker_word", r.speaker & 0xFFFF'FFFFu);
+          w.number("speaker_area", r.speaker >> 32);
+          w.number("entity_id", r.entity);
+          w.number("kind_number", r.param);
+        }
+        if (r.kind == WorldEvent::kTalkStarted) w.boolean("record", r.record);
+        if (r.kind == WorldEvent::kTalkEnded) w.number("held_ms", r.held_ms);
+        w.end_object();
+      }
+      w.end_array();
+      by("fade_read_by", e.fade_read_by);
+      by("fade_full_by", e.fade_full_by);
+      by("fade_part_by", e.fade_part_by);
+      by("spoken_read_by", e.spoken_read_by);
+      by("spoken_self_by", e.spoken_self_by);
+      by("spoken_other_by", e.spoken_other_by);
+      w.number("offer_asked", e.offer_asked);
+      w.number("offer_failed", e.offer_failed);
+      by("offer_read_by", e.offer_read_by);
+      by("offer_shown_by", e.offer_shown_by);
+      by("at_hand_by", e.at_hand_by);
+      by("at_hand_spoken_by", e.at_hand_spoken_by);
+      w.begin_array("offer_kinds");
+      for (const WorldEvents::Kind& k : e.kinds) {
+        if (k.frames == 0) continue;
+        w.begin_object();
+        w.number("value", k.value);
+        w.number("mark", k.span);
+        w.number("frames", k.frames);
+        w.number("shown", k.shown);
+        w.end_object();
+      }
+      w.end_array();
+      w.begin_array("hands");
+      for (const WorldEvents::Hand& h : e.hands) {
+        if (h.frames == 0) continue;
+        w.begin_object();
+        w.number("handle_word", h.handle & 0xFFFF'FFFFu);
+        w.number("area_word", h.handle >> 32);
+        w.number("entity_id", h.entity);
+        w.number("kind_number", h.param);
+        w.number("mark", h.span);
+        w.number("frames", h.frames);
+        w.end_object();
+      }
+      w.end_array();
+      w.number("kinds_more", e.kinds_more);
+      w.number("hands_more", e.hands_more);
+      w.end_object();
+    }
     w.number("fields_bound", f.fields_bound);
     w.number("fields_frames", f.fields_frames);
     w.number("chr_self", f.chr_self);
@@ -2289,6 +2454,10 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       numbers(w, "values_told", t.values);
       numbers(w, "change_ms", t.change_ms);
       numbers(w, "change_to", t.change_to);
+      if (t.via != 0xFFFF'FFFFu) {
+        w.number("via_word", t.via);
+        w.number("no_way_looks", t.no_way);
+      }
       w.end_object();
     }
     w.end_array();
@@ -2568,6 +2737,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("tape_refused", f.refused);
     w.number("tape_changes", f.changes);
     w.number("changes_noise", f.changes_noise);
+    w.number("noise_sampled", f.noise_sampled);
+    w.number("noise_rested", f.noise_rested);
     w.number("noisy_fields", f.noisy_fields);
     w.number("noise_turns", f.noise_turns);
     w.number("noise_turns_more", f.noise_turns_more);
@@ -2594,6 +2765,22 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.boolean("tape_done", f.done);
     w.number("look_us_most", f.look_us_most);
     w.number("look_ms_total", f.look_us_total / 1000);
+    w.number("spared_words", f.spared_words);
+    w.number("spare_probes", f.spare_probes);
+    w.number("spared_by_page", f.spared_by_page);
+    w.number("spare_waits", f.spare_waits);
+    w.number("arenas", f.arenas);
+    w.number("kept_fields", f.kept_fields);
+    w.number("guard_words", f.guard_words);
+    w.number("guards_broken", f.guards_broken);
+    w.number("guard_tests", f.guard_tests);
+    w.number("tape_copy_ms", f.copy_us / 1000);
+    w.number("scrub_ms", f.scrub_us / 1000);
+    w.number("always_readings", f.always_readings);
+    w.number("slot_changes", f.slot_changes);
+    w.number("hand_changes", f.hand_changes);
+    w.number("hand_drops", f.hand_drops);
+    w.number("hand_held", f.hand_held);
     w.end_object();
   }
 
@@ -2604,6 +2791,20 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("own_mb_end", found.cost->own_mb_end);
     w.number("reader_busy_ms", found.cost->reader_busy_ms);
     w.number("session_s", found.cost->session_s);
+    w.number("asked", found.cost->asked);
+    w.number("ask_ms", found.cost->ask_us / 1000);
+    w.number("copy_ms", found.cost->copy_us / 1000);
+    w.number("ask_most_us", found.cost->ask_most_us);
+    w.number("copy_most_us", found.cost->copy_most_us);
+    w.number("questions", found.cost->questions);
+    w.number("again_step", found.cost->again_step);
+    w.number("again_across", found.cost->again_across);
+    w.number("failed_again", found.cost->failed_again);
+    w.number("tape_warm_looks", found.cost->tape_warm_looks);
+    w.number("tape_news", found.cost->tape_news);
+    w.number("tape_news_looks", found.cost->tape_news_looks);
+    w.boolean("left", found.cost->left);
+    w.number("left_ms", found.cost->left_ms);
     w.end_object();
   }
   w.begin_object("table");

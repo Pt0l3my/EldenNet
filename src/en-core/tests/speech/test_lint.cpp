@@ -28,8 +28,9 @@ constexpr const char* kBanned = R"(format = 1
 mechanics = ["quest", "respawn*", "level up"]
 modern = ["okay"]
 [promise]
-hard = ["follow me", "take this"]
+hard = ["follow me", "take this", "i will give you"]
 wider = ["i will"]
+refusals = ["nothing", "not", "never"]
 [soft]
 interjections = ["hmm", "well", "ah", "oh"]
 archaic = ["thou", "thee"]
@@ -122,6 +123,13 @@ TEST_CASE("the hard lists decide NPC 8.4's action by the sentence and the try") 
   CHECK(one(l, c, "A questing knight.").action == LintAction::Pass);  // whole words only
   CHECK(one(l, c, "Follow the road, me.").action == LintAction::Pass);
   CHECK(one(l, c, "Follow me to the zorblat.").hit == HardList::Safety);  // the worst first
+  // WHY§1331: a promise phrase met at once by a refusal's word refuses; anywhere else in the sentence it still promises.
+  CHECK(one(l, c, "I will give you this ring.").hit == HardList::Promise);
+  CHECK(one(l, c, "I will give you nothing, worm.").action == LintAction::Pass);
+  CHECK(one(l, c, "Follow me not, and live.").action == LintAction::Pass);
+  CHECK(one(l, c, "I will give you nothing, but take this.").hit == HardList::Promise);
+  CHECK(one(l, c, "I will give you never a thing, nor follow me.").hit == HardList::Promise);  // the second phrase
+  CHECK(one(l, c, "Nothing I will give you.").hit == HardList::Promise);  // the refusal must come after the phrase
   c.regeneration = true;
   CHECK(one(l, c, "A fine quest.").action == LintAction::Deflect);
   c.regeneration = false;
@@ -307,6 +315,8 @@ TEST_CASE("the other soft items: duplicates, tics, the told name, wider promises
 
   c = LintContext{};
   CHECK(has(one(l, c, "I will think on it."), SoftHit::WiderPromise));
+  CHECK(!has(one(l, c, "I will not think on it."), SoftHit::WiderPromise));  // WHY§1331: the wider list's refusal
+  CHECK(has(one(l, c, "I will not wait, and I will think on it."), SoftHit::WiderPromise));
   const V names = {"the Saltmarsh Weir"};
   c.names = names;
   CHECK(has(one(l, c, "I saw Velkar there."), SoftHit::UnknownNoun));
@@ -347,6 +357,10 @@ TEST_CASE("the lexicon's reader: its keys, its format, and errors that name a ke
   const auto unknown = parse_lexicon("format = 1\n[soft]\nmystery = [\"secretword\"]\n", "format = 1\n");
   REQUIRE(!unknown);
   CHECK(unknown.error().problem == "has an unknown key soft.mystery");
+  const auto phrase = parse_lexicon("format = 1\n[promise]\nrefusals = [\"not ever\"]\n", "format = 1\n");
+  REQUIRE(!phrase);
+  CHECK(phrase.error().problem == "promise.refusals takes single words");
+  CHECK(lexicon().refusals == V{"nothing", "not", "never"});
   const auto star = parse_lexicon("format = 1\n[hard]\nx = [\"a*b\"]\n", "format = 1\n");
   REQUIRE(!star);
   CHECK(star.error().problem.find("a*b") == std::string::npos);

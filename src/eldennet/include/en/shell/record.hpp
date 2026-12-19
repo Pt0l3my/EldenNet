@@ -9,7 +9,8 @@
 // - PlaythroughReady keeps its slot, class, keepsake and play time, and the name's length only.
 // Each line is `{"report":"recording","schema":1,"t":<mono ms>,"k":"<kind>",...}`; the kinds are header (the first
 // line), snap, life, banner, change, cmd and mark. Floats (positions, distances, bearings) are written with 7
-// significant digits; a bearing without the camera (NaN) is left out.
+// significant digits; a bearing without the camera (NaN) is left out. The snapshot's camera is not recorded: only the
+// journey's pictures read it (S14.3.e), and a replay takes no pictures.
 #include <array>
 #include <cstdint>
 #include <memory>

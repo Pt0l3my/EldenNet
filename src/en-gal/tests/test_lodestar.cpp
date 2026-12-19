@@ -327,7 +327,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 30") != std::string::npos);
+  CHECK(text->find("\"schema\": 35") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be up to 1 MiB (the owner's word, 2026-11-24): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -361,11 +361,58 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     CHECK(report::lint(*wide, known).has_value());
     CHECK(lodestar::vocabulary().max_bytes == report::kMaxLargeReportBytes);
   }
+  // The thirty-fourth round's part (schema 35): the talk as events, written only where the plan asked for it, each
+  // row with its kind's own keys and no other, and the counts by span as long as the round's spans.
+  {
+    lodestar::Found with = r.found;
+    lodestar::WorldRead world;
+    world.calls_by.assign(4, 1);
+    CHECK(lodestar::write_report(with).value_or(std::string("talk_events")).find("talk_events") == std::string::npos);
+    with.world = world;
+    CHECK(lodestar::write_report(with).value_or(std::string("talk_events")).find("talk_events") == std::string::npos);
+    lodestar::WorldEvents& e = world.events;
+    e.on = true;
+    e.rules = 41;
+    e.line_rule = true;
+    e.steps = 9;
+    e.rows[0] = {lodestar::WorldEvent::kTalkStarted, 1, 250, 0, 0, 0, 0, true, 0};
+    e.rows[1] = {lodestar::WorldEvent::kLineStarted, 1, 250, 41001, 0xFFFF'FFFF'1040'0007ull, 11000001, 52300000, false, 0};
+    e.rows[2] = {lodestar::WorldEvent::kLineEnded, 2, 40, 41001, 0xFFFF'FFFF'1040'0007ull, 11000001, 52300000, false, 0};
+    e.rows[3] = {lodestar::WorldEvent::kTalkEnded, 2, 40, 0, 0, 0, 0, false, 1900};
+    e.n = 4;
+    e.offer_asked = 9;
+    e.offer_read_by[1] = 5;
+    e.offer_shown_by[1] = 5;
+    e.kinds[0] = {3, 1, 5, 5};
+    e.hands[0] = {0xFFFF'FFFF'1040'0007ull, 11000001, 52300000, 1, 5};
+    with.world = world;
+    const auto told = lodestar::write_report(with);
+    if (!told.has_value()) MESSAGE(report::describe(told.error()));
+    REQUIRE(told.has_value());
+    const auto ok = report::lint(*told, known);
+    if (!ok.has_value()) {
+      for (const report::Problem& p : ok.error()) MESSAGE(report::describe(p));
+    }
+    CHECK(ok.has_value());
+    for (const std::string_view word : {"\"talk_events\"", "\"event\": \"talk_started\"", "\"event\": \"line_started\"",
+                                        "\"event\": \"line_ended\"", "\"event\": \"talk_ended\"", "\"held_ms\": 1900",
+                                        "\"since_mark_ms\": 250", "\"line_number\": 41001", "\"record\": true",
+                                        "\"line_rule\": true", "\"offer_kinds\"", "\"hands\"", "\"shown\": 5"}) {
+      CAPTURE(word);
+      CHECK(told->find(word) != std::string::npos);
+    }
+    // Four spans, so four counts in each list by span.
+    const std::size_t at = told->find("\"offer_read_by\"");
+    REQUIRE(at != std::string::npos);
+    const std::size_t close = told->find(']', at);
+    REQUIRE(close != std::string::npos);
+    CHECK(std::count(told->begin() + static_cast<std::ptrdiff_t>(at), told->begin() + static_cast<std::ptrdiff_t>(close), ',') == 3);
+  }
   // Schema 2's promise: no key can carry a pattern (bytes) or a fraction; what is left is whole numbers, booleans,
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 30);
+  CHECK(v.schema == 35);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

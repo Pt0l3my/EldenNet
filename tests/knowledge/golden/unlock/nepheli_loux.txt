@@ -282,6 +282,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text after_castle
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -383,6 +386,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text after_castle
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -514,6 +520,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text after_castle
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -645,6 +654,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text after_castle
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -756,6 +768,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text after_castle
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -867,6 +882,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text after_castle
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -888,8 +906,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
-+ known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
@@ -1002,6 +1018,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text after_castle
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -1122,6 +1141,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text after_castle
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
@@ -1143,8 +1165,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
-+ known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
@@ -1293,6 +1313,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text after_castle
+    The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
+    country next.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#grafting

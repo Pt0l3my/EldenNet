@@ -235,3 +235,1774 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+
+# The five whose tracks S14.1.c landed first (their blocks and the steps with no lead yet), mirrored as above.
+
+[[block]]
+alias = "boc"
+base = 991000
+verified = true
+evidence = ["ci:pilot"]
+
+[[block]]
+alias = "alexander"
+base = 991100
+verified = true
+evidence = ["ci:pilot"]
+
+[[block]]
+alias = "blaidd"
+base = 991200
+verified = true
+evidence = ["ci:pilot"]
+
+[[block]]
+alias = "patches"
+base = 991300
+verified = true
+evidence = ["ci:pilot"]
+
+[[block]]
+alias = "varre"
+base = 991400
+verified = true
+evidence = ["ci:pilot"]
+
+[[flag]]
+alias = "boc.collapsed"
+block = "boc"
+offset = 6
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
+alias = "boc.attendant"
+block = "boc"
+offset = 7
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "boc.gold_needle"
+id = 990040
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "boc.told_beautiful"
+id = 990041
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "boc.reborn"
+id = 990042
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "alexander.tunnel"
+block = "alexander"
+offset = 6
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "alexander.festival"
+block = "alexander"
+offset = 8
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "alexander.stuck_again"
+id = 990043
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "alexander.lava"
+id = 990044
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "alexander.duel"
+id = 990045
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "blaidd.darriwil"
+block = "blaidd"
+offset = 6
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "blaidd.sworn"
+block = "blaidd"
+offset = 7
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "blaidd.searching"
+block = "blaidd"
+offset = 8
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "blaidd.festival_wait"
+block = "blaidd"
+offset = 9
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "blaidd.after_star"
+block = "blaidd"
+offset = 10
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "blaidd.imprisoned"
+block = "blaidd"
+offset = 11
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "blaidd.mad"
+block = "blaidd"
+offset = 12
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "patches.lake"
+block = "patches"
+offset = 7
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "patches.after_kick"
+block = "patches"
+offset = 13
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "patches.manor"
+block = "patches"
+offset = 9
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "patches.contract"
+id = 990046
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "patches.wounded"
+block = "patches"
+offset = 10
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "patches.ambush_again"
+block = "patches"
+offset = 11
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "patches.last_shop"
+block = "patches"
+offset = 12
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "varre.stormveil"
+block = "varre"
+offset = 6
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "varre.roundtable"
+block = "varre"
+offset = 7
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "varre.audience"
+block = "varre"
+offset = 8
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "varre.invasions"
+block = "varre"
+offset = 9
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "varre.last_trial"
+block = "varre"
+offset = 10
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "varre.great_rune"
+block = "varre"
+offset = 11
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "varre.knighted"
+id = 990047
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "varre.maze_fight"
+block = "varre"
+offset = 12
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "varre.maze_beaten"
+block = "varre"
+offset = 13
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+# ---- S14.1.c's second batch, mirrored with invented ids (ci:pilot) ----
+
+[[flag]]
+alias = "rogier.mark_sought"
+id = 990048
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "rogier.named"
+id = 990049
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "rogier.counsel"
+id = 990050
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "rogier.sleeping"
+id = 990051
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "d.deathroot_shown"
+id = 990052
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "fia.clue"
+id = 990053
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "fia.dagger_given"
+id = 990054
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "fia.left_hold"
+id = 990055
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "fia.at_roots"
+id = 990056
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "fia.asleep"
+id = 990057
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+# ---- S14.1.c's third batch, mirrored with invented ids (ci:pilot) ----
+
+[[flag]]
+alias = "roderika.in_hold"
+id = 990058
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "roderika.tuner"
+id = 990059
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "nepheli.at_village"
+id = 990060
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "nepheli.heartsick"
+id = 990061
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "nepheli.restored"
+id = 990062
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "nepheli.lord"
+id = 990063
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "gideon.ambush_done"
+id = 990064
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "gideon.cast_out"
+id = 990065
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "corhyn.left_hold"
+id = 990066
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "corhyn.found_master"
+id = 990067
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "corhyn.in_capital"
+id = 990068
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "corhyn.riddle_answered"
+id = 990069
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "corhyn.in_snow"
+id = 990070
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "gostoc.key_taken"
+id = 990071
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "gostoc.in_court"
+id = 990072
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "kenneth.fort_retaken"
+id = 990073
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "kenneth.at_fort"
+id = 990074
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "kenneth.in_court"
+id = 990075
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "irina.letter_taken"
+id = 990076
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
+alias = "edgar.letter_read"
+id = 990077
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
+alias = "edgar.released"
+id = 990078
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "edgar.at_body"
+id = 990079
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "hyetta.first_fruit"
+id = 990080
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "hyetta.told"
+id = 990081
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "hyetta.at_bellum"
+id = 990082
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "hyetta.at_door"
+id = 990083
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "hyetta.maiden"
+id = 990084
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "sellen.first_master_told"
+id = 990085
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "sellen.at_body"
+id = 990086
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "sellen.stone_given"
+id = 990087
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "sellen.in_puppet"
+id = 990088
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "sellen.took_academy"
+id = 990089
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "sellen.changed"
+id = 990090
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "thops.key_given"
+id = 990091
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "rya.invited"
+id = 990092
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "rya.on_plateau"
+id = 990093
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "rya.at_home"
+id = 990094
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "rya.hint_ready"
+id = 990095
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "rya.true_shape"
+id = 990096
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "rya.asks_death"
+id = 990097
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "rya.forgotten"
+id = 990098
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "diallos.at_body"
+id = 990099
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "diallos.learned"
+id = 990100
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "diallos.joined"
+id = 990101
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "diallos.in_jarburg"
+id = 990102
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "diallos.dying"
+id = 990103
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "bernahl.at_manor"
+id = 990104
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "bernahl.hunt_offered"
+id = 990105
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "bernahl.hunt_done"
+id = 990106
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "boss.malenia"
+id = 990107
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "boss.godskin_duo"
+id = 990108
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "boss.placidusax"
+id = 990110
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "boggart.prawn_seller"
+id = 990111
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "boggart.at_moat"
+id = 990112
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "boggart.dying"
+id = 990113
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "gowry.needle_in"
+id = 990114
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "gowry.girl_healed"
+id = 990115
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "gowry.back"
+id = 990116
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "gowry.weeping"
+id = 990117
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "gowry.bereft"
+id = 990118
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "millicent.healed"
+id = 990119
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "millicent.at_shack"
+id = 990120
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "millicent.on_plateau"
+id = 990121
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "millicent.armed"
+id = 990122
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "millicent.at_windmill"
+id = 990123
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "millicent.in_snows"
+id = 990124
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "millicent.at_tree"
+id = 990125
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "millicent.sisters_beaten"
+id = 990126
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "hewg.task_named"
+id = 990127
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "enia.refused"
+id = 990128
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "jar_bairn.asked"
+id = 990129
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "jar_bairn.asleep"
+id = 990130
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "jar_bairn.keeper_come"
+id = 990131
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "jar_bairn.raided"
+id = 990132
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "jar_bairn.after_raid"
+id = 990133
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "jar_bairn.setting_out"
+id = 990134
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "iji.sent_by_wolf"
+id = 990135
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "iji.in_service"
+id = 990136
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "iji.wolf_gaoled"
+id = 990137
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "iji.wolf_freed"
+id = 990138
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "iji.told_of_death"
+id = 990139
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "yura.dragon_dead"
+id = 990140
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "yura.after_gully"
+id = 990141
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "yura.at_gate"
+id = 990142
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "yura.dying"
+id = 990143
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "ranni.bell_given"
+id = 990144
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "ranni.met_in_tower"
+id = 990145
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "ranni.sent_away"
+id = 990146
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "ranni.in_service"
+id = 990147
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "ranni.asleep"
+id = 990148
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "ranni.drugged"
+id = 990149
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "ranni.absolved"
+id = 990150
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "ranni.blade_given"
+id = 990151
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "ranni.body_seen"
+id = 990152
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "ranni.doll_found"
+id = 990153
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "ranni.past_told"
+id = 990154
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "ranni.wolf_told"
+id = 990155
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "ranni.shadow_dead"
+id = 990156
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "ranni.pledged"
+id = 990157
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "melina.accord"
+id = 990158
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
+alias = "melina.hold_shown"
+id = 990159
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "melina.plateau_told"
+id = 990160
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "melina.parted"
+id = 990161
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "melina.token_given"
+id = 990162
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "melina.own_choice"
+id = 990163
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "melina.at_forge"
+id = 990164
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "melina.forsaken"
+id = 990165
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "melina.burnt"
+id = 990166
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "seluvis.potion_given"
+id = 990167
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "seluvis.pupil"
+id = 990168
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "seluvis.cellar_owned"
+id = 990169
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "seluvis.letter_given"
+id = 990170
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "seluvis.scheme"
+id = 990171
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "seluvis.draught_made"
+id = 990172
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "latenna.trusting"
+id = 990173
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "latenna.on_the_mountaintops"
+id = 990174
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "latenna.in_the_snowfield"
+id = 990175
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "latenna.errand_done"
+id = 990176
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "albus.token_given"
+id = 990177
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "jerren.herald"
+id = 990178
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "jerren.at_the_body"
+id = 990179
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "jerren.hunt_done"
+id = 990180
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "gurranq.fed"
+id = 990181
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "gurranq.fit"
+id = 990182
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "gurranq.calmed"
+id = 990183
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "gurranq.leaving"
+id = 990184
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "tanith.joined"
+id = 990185
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "tanith.first_letter"
+id = 990186
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "tanith.lord_told"
+id = 990187
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "tanith.audience_offered"
+id = 990188
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "tanith.daughter_seen"
+id = 990189
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "tanith.daughter_troubles"
+id = 990190
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "tanith.draught_given"
+id = 990191
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "tanith.daughter_forgot"
+id = 990192
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "tanith.daughter_dead"
+id = 990193
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "prisoner.key_given"
+id = 990194
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "prisoner.freed"
+id = 990195
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "prisoner.asks_curses"
+id = 990196
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "prisoner.finished"
+id = 990197
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "prisoner.potion"
+id = 990198
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "d.way_marked"
+id = 990199
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "d.comrade"
+id = 990200
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "gostoc.caught"
+id = 990201
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "rya.woken"
+id = 990202
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "corhyn.draught_offered"
+id = 990203
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "corhyn.in_ash"
+id = 990204
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "corhyn.lost"
+id = 990205
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3

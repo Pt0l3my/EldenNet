@@ -39,6 +39,8 @@ Belongs read_belongs(const toml::table& bt, const std::string& file, schema::Err
       Belonging m;
       m.at = std::string("belongs.") + key + "[" + std::to_string(i) + "]";
       m.when = read_when(row);
+      m.spoiler = static_cast<std::uint8_t>(row["spoiler"].value_or(std::int64_t{0}));
+      if (m.spoiler > 0 && !m.when.given) error(m.when.line, m.at + ".spoiler", "a level is for a membership opened by criteria");
       if (tie) {
         m.to = row["to"].value_or(std::string());
         if (const std::size_t hash = m.to.find('#'); hash != std::string::npos) {

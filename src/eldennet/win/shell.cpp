@@ -334,7 +334,8 @@ DWORD WINAPI core_main(void* param) noexcept {
       if (const en::proto::NetHealth h = ai_health(s); !net_told || h != net) {
         net = h;
         net_told = true;
-        log(Line("net").flag("dialogue", h.dialogue));
+        log(Line("net").flag("dialogue", h.dialogue).flag("decisions", h.decisions).num("decisions_ms",
+                                                                                   h.decisions_first_token_ms));
         step(en::core::CoreInput{h}, now);
       }
       llm_in.clear();

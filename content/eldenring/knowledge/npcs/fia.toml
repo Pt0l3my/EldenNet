@@ -1,0 +1,43 @@
+# Fia's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c's second batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §10), in our own words. Whose the
+# dagger is waits for `farewell` (rule 5), her purpose for `at_the_roots` (rule 6). The lore she holds is derived from
+# her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P12.
+schema = 1
+npc    = "fia"
+drafted = "assisted"
+review  = "P12-the-road-of-the-dead"
+
+# ---- Block 3, her own road (tracks.md §10): each opened by a stage of her persona's track ----
+
+# The map she gave (level 2).
+[[segment]]
+id      = "map"
+block   = "self"
+when    = ["during('clue')"]
+spoiler = 2
+text    = "You have given this Tarnished a map to where a mark of the black knives lies, because the sorcerer on the balcony seeks it."
+
+# The dagger, only as she said it aloud (level 2; rule 5).
+[[segment]]
+id      = "dagger"
+block   = "self"
+when    = ["during('dagger_given')"]
+spoiler = 2
+text    = "You have given this Tarnished a worn dagger and asked that it be returned to its owner."
+
+# The deed done, and her leaving (level 2).
+[[segment]]
+id      = "farewell"
+block   = "self"
+when    = ["during('farewell')"]
+spoiler = 2
+lexicon = ["Hold"]
+text    = "The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. You make no secret of it now, and you are leaving the Hold for good."
+
+# Her purpose at the roots (level 3; rule 6).
+[[segment]]
+id      = "roots"
+block   = "self"
+when    = ["since('at_the_roots')"]
+spoiler = 3
+text    = "You have come down to the roots where the dead prince lies, to lie beside him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind."

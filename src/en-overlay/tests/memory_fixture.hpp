@@ -41,14 +41,37 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     first.members = {ferry, keeper};
     first.conversations = {ConversationFacts{7, "lantern_keeper", "Oswin the Lamplighter", 8800000, 8900000, "travel",
                                              6}};
-    // The journey graph's moments (S14.3.b): a fight beside the ferry's warden against a foe then felled, a talk with
-    // the lamplighter, and a seen death of someone never met, which no page draws (SP4, SP5). The foe felled and the
-    // talk have their pictures (S14.3.e), named as their nodes' `image`; the fight beside has none.
-    MomentFacts beside{MomentFacts::Kind::Beside, 102, 4000000, "ferry_warden", 0, 7001, {}, false};
-    MomentFacts felled{MomentFacts::Kind::Felled, 103, 4100000, "", 0, 0, {7001, 7002}, false, 0, true};
-    MomentFacts stranger{MomentFacts::Kind::Fell, 104, 5000000, "unmet_stranger", 0, 0, {}, false};
-    MomentFacts talk{MomentFacts::Kind::Talk, 105, 8900000, "lantern_keeper", 6, 0, {}, false, 7, true};
-    first.moments = {beside, felled, stranger, talk};
+    // The journey graph's moments (S14.3.b): a fight beside the ferry's warden against a great foe then felled, a talk
+    // with the lamplighter, and a seen death of someone never met, which no page draws (SP4, SP5). The talk has its
+    // picture (S14.3.e), named as its node's `image`; the fight beside has none.
+    MomentFacts beside{MomentFacts::Kind::Beside, 102, 4000000, "ferry_warden", 0, 7001, false};
+    MomentFacts stranger{MomentFacts::Kind::Fell, 104, 5000000, "unmet_stranger", 0, 0, false};
+    MomentFacts talk{MomentFacts::Kind::Talk, 105, 8900000, "lantern_keeper", 6, 0, false, 7, true};
+    first.moments = {beside, stranger, talk};
+    // Its foes (S14.3.f): a great foe faced twice, its fall pictured, and another foe felled at the first try.
+    FoeFacts sentinel;
+    sentinel.key = "tower_sentinel";
+    sentinel.great = true;
+    sentinel.title = "A sentinel at the old tower";
+    sentinel.faced = "It stood at the tower's door and would not let you pass.";
+    sentinel.felled = "The tower's door stands open now.";
+    sentinel.bars = {7001, 7002};
+    sentinel.first_id = 101;
+    sentinel.first_pt = 3900000;
+    sentinel.faced_times = 2;
+    sentinel.tries = 1;
+    sentinel.felled_id = 103;
+    sentinel.felled_pt = 4100000;
+    sentinel.pictured = true;
+    FoeFacts other;
+    other.key = "b7100";
+    other.bars = {7100};
+    other.first_id = 106;
+    other.first_pt = 9400000;
+    other.faced_times = 1;
+    other.felled_id = 107;
+    other.felled_pt = 9500000;
+    first.foes = {sentinel, other};
     first.moments_read = true;
     JourneyFacts second;
     second.journey = 2;
@@ -68,8 +91,19 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     second.members = {keeper2};
     second.conversations = {ConversationFacts{12, "lantern_keeper", "Oswin the Lamplighter", 700000, std::nullopt, "",
                                               2}};
-    // A fight beside the lamplighter on this journey, before the talk still open (S14.3.b).
-    second.moments = {MomentFacts{MomentFacts::Kind::Beside, 201, 690000, "lantern_keeper", 0, 0, {}, false}};
+    // A fight beside the lamplighter on this journey, before the talk still open (S14.3.b), and the great foe faced
+    // once, still standing (S14.3.f).
+    second.moments = {MomentFacts{MomentFacts::Kind::Beside, 201, 690000, "lantern_keeper", 0, 0, false}};
+    FoeFacts standing = sentinel;
+    standing.bars = {7001};
+    standing.first_id = 202;
+    standing.first_pt = 695000;
+    standing.faced_times = 1;
+    standing.tries = 1;
+    standing.felled_id.reset();
+    standing.felled_pt.reset();
+    standing.pictured = false;
+    second.foes = {standing};
     second.moments_read = true;
     m.journeys = {first, second};
     m.transcripts[12] = {LineFacts{true, "", "Is the lamp yours?", 701000},

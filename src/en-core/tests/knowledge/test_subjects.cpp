@@ -89,7 +89,7 @@ TEST_CASE("0010: subject keys are closed") {
   CHECK(errors_with("\"npc:someone_later\"").empty());
   CHECK(errors_with("\"npc:test_tollwarden\", \"region:limgrave\", \"boss:godrick\", \"w:castle_fallen\"").empty());
   CHECK(subject_head("region:limgrave") == "region");
-  CHECK(subject_head("q:tanith") == "q");
+  CHECK(subject_head("q:manor") == "q");
   CHECK(subject_head("region:").empty());
   CHECK(subject_head("limgrave").empty());
 }

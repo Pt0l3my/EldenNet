@@ -40,8 +40,9 @@ enum class Item : std::uint8_t {
   Camera,        // the view
   ParamStore,    // the param tables
   Messages,      // the text tables
+  TalkWorld,     // a static, by the build's table alone: the talks' object, whose pointer leads to the talk record
 };
-inline constexpr std::size_t kItemCount = 16;
+inline constexpr std::size_t kItemCount = 17;
 
 enum class ItemKind : std::uint8_t { Function, Static, Singleton };
 
@@ -66,9 +67,9 @@ enum class Cls : std::uint8_t {
   TaskHub, TaskGroup, Characters, NearEntry, PlayerSlot, Character, PlayerCharacter, Parts, Vitals, Motion,
   Reaction, Grip, SaveData, Settings, PlayerData, ItemId, GameState, FieldArea, Session, Hud, BossBar, Menus,
   Popup, Loading, WorldClock, Camera, View, EventFlags, FlagNode, Messages, Fmg, FmgGroup, ParamStore, ParamTable,
-  ParamRow, Summons, SummonSlot,
+  ParamRow, Summons, SummonSlot, TalkWorld, TalkRecord, SpeechA, SpeechB, Speech,
 };
-inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::SummonSlot) + 1;
+inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::Speech) + 1;
 
 [[nodiscard]] std::string_view label(Cls c) noexcept;
 // The class an item's instance has (the singletons' and the statics'); nothing for the function.
@@ -98,8 +99,10 @@ enum class Fld : std::uint8_t {
   PsTables, PsCount, PtRows, PtRowCount, PtRowSize, PrId, PrData,
   SubtitleTalk, SubtitleEvent,
   SummonList, SummonGroups, SummonCount, SummonHead, SummonSlots, SummonChr,
+  TalkRecordPtr, TalkSpeaker, TalkLastSpeaker, TalkLine,
+  TalkFade, OfferKind, OfferShown, AtHand, PartsSpeech, SpokenTo,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::SummonChr) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::SpokenTo) + 1;
 
 // The read group a field serves; `boot` for the task's own check.
 struct Use {

@@ -2,6 +2,7 @@
 #include "fake_grace.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
@@ -532,9 +533,18 @@ GraceUiStatus request_input(GraceUiConsumer me, const GraceUiInputRequest* reque
   const bool modal = req.kind == GRACEUI_HOLDER_MODAL;
   const auto it = g.panels.find(req.panel);
   if ((req.kind != GRACEUI_HOLDER_PANEL && !modal) || req.wants == 0 || (req.wants & ~7u) != 0 ||
-      (req.flags & ~GRACEUI_INPUT_EVENTS) != 0 || it == g.panels.end() ||
+      (req.flags & ~(GRACEUI_INPUT_EVENTS | GRACEUI_INPUT_POINTER_AT)) != 0 || it == g.panels.end() ||
       (it->second.desc.flags & GRACEUI_PANEL_TAKES_INPUT) == 0 || modal != (it->second.desc.layer == GRACEUI_LAYER_MODAL)) {
     return GRACEUI_REFUSED;
+  }
+  // ABI 1.19: where the pointer starts, with the mouse, inside the panel, in a request of 1.19's size.
+  if ((req.flags & GRACEUI_INPUT_POINTER_AT) != 0) {
+    const bool pointer = std::find(g.caps.begin(), g.caps.end(), "pointer") != g.caps.end();
+    if (!pointer || req.size < sizeof(GraceUiInputRequest) || (req.wants & GRACEUI_WANT_MOUSE) == 0 ||
+        req.pointer_x < 0 || req.pointer_y < 0 || req.pointer_x >= it->second.desc.width ||
+        req.pointer_y >= it->second.desc.height) {
+      return GRACEUI_REFUSED;
+    }
   }
   GraceUiInputAnswer out{};
   if (!it->second.shown) {
@@ -561,8 +571,62 @@ GraceUiStatus request_input(GraceUiConsumer me, const GraceUiInputRequest* reque
     g.holder_panel = req.panel;
     g.holder_kind = req.kind;
     g.holder_events = (req.flags & GRACEUI_INPUT_EVENTS) != 0;
+    g.holder_wants = req.wants;
+    g.pointer_shape = GRACEUI_POINTER_ARROW;
+    g.pointer_at.reset();
+    if ((req.flags & GRACEUI_INPUT_POINTER_AT) != 0) g.pointer_at = std::make_pair(req.pointer_x, req.pointer_y);
     ++g.generation;
     ++g.grants;
+  }
+  write_out(answer, answer_size, out);
+  return GRACEUI_OK;
+}
+
+// ABI 1.19 (D374): the holder's devices changed, its hold kept; OK while it holds nothing (nothing done).
+GraceUiStatus set_input_wants(GraceUiConsumer me, uint32_t wants) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "pointer") == g.caps.end()) return GRACEUI_NOT_YET;
+  if (wants == 0 || (wants & ~7u) != 0) return GRACEUI_REFUSED;
+  if (g.holding && g.holder_wants != wants) {
+    g.holder_wants = wants;
+    ++g.wants_changes;
+  }
+  return GRACEUI_OK;
+}
+
+GraceUiStatus set_pointer_shape(GraceUiConsumer me, uint32_t shape) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "pointer") == g.caps.end()) return GRACEUI_NOT_YET;
+  if (shape > GRACEUI_POINTER_RESIZE_NESW) return GRACEUI_REFUSED;
+  if (g.holding && (g.holder_wants & GRACEUI_WANT_MOUSE) != 0) g.pointer_shape = shape;
+  return GRACEUI_OK;
+}
+
+// ABI 1.20 (D375): GraceUI's menu opened on one of the mod's pages in game, answered at once as request_input is; a
+// holder of the mod's handed to the menu in one step, its end GRACEUI_CLOSED_OPEN_PAGE; refused or not now, nothing done.
+GraceUiStatus open_page(GraceUiConsumer me, const char* page, uint64_t page_length, GraceUiInputAnswer* answer) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "open-page") == g.caps.end()) return GRACEUI_NOT_YET;
+  ++g.open_page_calls;
+  std::uint32_t answer_size = 0;
+  if (page == nullptr || page_length == 0 || page_length > 64 || !can_write(answer, kInputAnswer10, answer_size)) {
+    return GRACEUI_REFUSED;
+  }
+  const std::string id(page, static_cast<std::size_t>(page_length));
+  if (std::find(g.game_pages.begin(), g.game_pages.end(), id) == g.game_pages.end()) return GRACEUI_REFUSED;
+  GraceUiInputAnswer out{};
+  out.answer = g.open_page_answer;
+  if (out.answer == GRACEUI_INPUT_REFUSED) {
+    out.holder_kind = g.holder_name == "graceui" ? GRACEUI_HOLDER_MENU : GRACEUI_HOLDER_PANEL;
+    std::snprintf(out.holder, sizeof out.holder, "%s", g.holder_name.c_str());
+  } else if (out.answer == GRACEUI_INPUT_NOT_NOW) {
+    out.why = g.not_now_why;
+  } else {
+    g.menu_pages.push_back(id);
+    end_holder(g, GRACEUI_CLOSED_OPEN_PAGE);  // nothing if it holds nothing
   }
   write_out(answer, answer_size, out);
   return GRACEUI_OK;
@@ -828,12 +892,24 @@ GraceUiStatus capture(GraceUiConsumer me, const GraceUiCaptureRequest* request, 
       (request->flags & ~GRACEUI_CAPTURE_CROP) != 0 || !picture_key(request->key, request->key_length)) {
     return GRACEUI_REFUSED;
   }
-  if ((request->flags & GRACEUI_CAPTURE_CROP) != 0) return GRACEUI_REFUSED;  // EldenNet takes the whole frame
+  std::optional<std::array<float, 4>> crop;
+  if ((request->flags & GRACEUI_CAPTURE_CROP) != 0) {
+    // GraceUI's rule (grace-pictures' valid_crop): finite, a sixteenth each way at least, inside the frame within 0.001.
+    crop = std::array<float, 4>{request->crop_x, request->crop_y, request->crop_w, request->crop_h};
+    for (const float v : *crop) {
+      if (!std::isfinite(v)) return GRACEUI_REFUSED;
+    }
+    if (request->crop_x < 0 || request->crop_y < 0 || request->crop_w < 1.0f / 16 || request->crop_h < 1.0f / 16 ||
+        request->crop_x + request->crop_w > 1.001f || request->crop_y + request->crop_h > 1.001f) {
+      return GRACEUI_REFUSED;
+    }
+  }
   if (g.capture_answer != GRACEUI_OK) return g.capture_answer;
   if (g.captures_waiting >= 3) return GRACEUI_BUSY;
   ++g.captures_waiting;
   *ticket = g.next_ticket++;
   g.captures.emplace_back(std::string(request->key, request->key_length), *ticket);
+  g.crops.push_back(crop);
   return GRACEUI_OK;
 }
 
@@ -886,6 +962,9 @@ Grace::Grace() {
   table.set_on_present = &set_on_present;
   table.capture = &capture;
   table.forget_pictures = &forget_pictures;
+  table.set_input_wants = &set_input_wants;
+  table.set_pointer_shape = &set_pointer_shape;
+  table.open_page = &open_page;
   tables().clear();
 }
 
@@ -927,6 +1006,34 @@ void Grace::key(std::uint32_t vk, bool down, bool repeat) {
   e.key = vk;
   e.pressed = down ? 1 : 0;
   e.repeat = repeat ? 1 : 0;
+  post(*this, e);
+}
+
+void Grace::pointer(float x, float y) {
+  if ((holder_wants & GRACEUI_WANT_MOUSE) == 0) return;
+  GraceUiEvent e = event_of(GRACEUI_EVENT_POINTER);
+  e.x = x;
+  e.y = y;
+  post(*this, e);
+}
+
+void Grace::button(float x, float y, bool down, std::uint32_t which) {
+  if ((holder_wants & GRACEUI_WANT_MOUSE) == 0) return;
+  GraceUiEvent e = event_of(GRACEUI_EVENT_POINTER);
+  e.x = x;
+  e.y = y;
+  e.button = which;
+  e.button_event = 1;
+  e.pressed = down ? 1 : 0;
+  post(*this, e);
+}
+
+void Grace::wheel(float x, float y, float notches) {
+  if ((holder_wants & GRACEUI_WANT_MOUSE) == 0) return;
+  GraceUiEvent e = event_of(GRACEUI_EVENT_POINTER);
+  e.x = x;
+  e.y = y;
+  e.wheel_y = notches;
   post(*this, e);
 }
 

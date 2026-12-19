@@ -92,7 +92,7 @@ TEST_CASE("K4: a news segment's item is checked, and one item is given once") {
       {warden, "news = \"q:nobody\"\ncertainty = \"rumour\"\n", "segment[8].news: names no track"},
       {warden, "news = \"q:test_tollwarden\"\ncertainty = \"rumour\"\n", "segment[8].news: never the NPC's own track (W8)"},
       {stake, "news = \"q:test_stake\"\ncertainty = \"rumour\"\n", "segment[6].news: never the NPC's own track (W8)"},
-      {warden, "news = \"q:tanith\"\nfrom = \"feasting\"\ncertainty = \"rumour\"\n", "segment[8].from: names no step of its track"},
+      {warden, "news = \"q:manor\"\nfrom = \"feasting\"\ncertainty = \"rumour\"\n", "segment[8].from: names no step of its track"},
       {warden, "news = \"w:capital_ashen\"\nspoiler = 2\n", "segment[8].spoiler: at least its item's"},
       {warden, "news = \"w:star_fallen\"\nspoiler = 1\n", "segment[8].news: another news segment of this file names the same item"},
       // The fixture persona's file holds its own stake in the castle's fall: a second segment is the same item twice.
@@ -105,7 +105,7 @@ TEST_CASE("K4: a news segment's item is checked, and one item is given once") {
     CHECK_MESSAGE(any_has(errors, r.words), joined(errors));
   }
   // A track of the world files, and a step of it, are fine.
-  CHECK(adding(warden, "news = \"q:tanith\"\nfrom = \"vigil\"\ncertainty = \"rumour\"\nspoiler = 2\n").empty());
+  CHECK(adding(warden, "news = \"q:manor\"\nfrom = \"vigil\"\ncertainty = \"rumour\"\nspoiler = 2\n").empty());
 }
 
 TEST_CASE("M1: a tie to the track of a persona the player turned off is inert, with a note") {
@@ -173,4 +173,69 @@ TEST_CASE("M1: a tie to the track of a persona the player turned off is inert, w
     CHECK(w.file == "knowledge/npcs/kale.toml");
     CHECK(w.problem == "segment[1].news: its persona is turned off: the tie is inert");
   }
+}
+
+TEST_CASE("NPC §3.1: a stage at \"here\" stands where the Tarnished is, or at the persona's home while that is unknown") {
+  // The fixture persona, at home in the lake country, waits at "here" now (K194): met wherever the Tarnished is.
+  const UnitsWorld w = units_world_with(
+      [](std::vector<ContentFile>& files) { replace_in(files, "personas/test_stake.toml", "at = \"limgrave\"", "at = \"here\""); });
+  const std::size_t stake = units_subject(w, "test_stake");
+  const auto at = [&](const std::string& state, std::optional<std::string> region) {
+    FlagState fs = units_state(w, state);
+    fs.region = std::move(region);
+    return fs;
+  };
+  const auto path_of = [&](const FlagState& fs, const std::string& item) -> std::optional<Path> {
+    for (const KnownLine& l : w.knowledge.known_lines(stake, fs, w.knowledge.derive(fs))) {
+      if (l.known.item == item) return l.known.path;
+    }
+    return std::nullopt;
+  };
+  // A regional stage is heard near where the Tarnished stands, and only as word of the road elsewhere; while the
+  // region is unknown the stage stands at home, which is not the red general's country.
+  CHECK(path_of(at("after_radahn", "caelid"), "w:general_fallen") == Path::Near);
+  CHECK(path_of(at("after_radahn", "limgrave"), "w:general_fallen") == Path::Word);
+  CHECK(path_of(at("after_radahn", std::nullopt), "w:general_fallen") == Path::Word);
+  // The sky: none over the Hold, so the star's fall is word of the road there; the home's sky while unknown.
+  CHECK(path_of(at("after_radahn", "roundtable"), "w:star_fallen") == Path::Word);
+  CHECK(path_of(at("after_radahn", "limgrave"), "w:star_fallen") == Path::Sky);
+  CHECK(path_of(at("after_radahn", std::nullopt), "w:star_fallen") == Path::Sky);
+
+  // Local talk (MEM §12.13), for an eager persona met within the hour, its own castle news already seen: the first new
+  // item heard near is here where the Tarnished stands, else at home; the home stands for here while unknown.
+  const auto cue_at = [&](const FlagState& fs) {
+    NewsRecord r;
+    r.temperament = "eager";
+    r.pt_now = 10 * 3600000;
+    r.seen_pt = r.pt_now - 3600000;
+    r.seen = {Seen{"w:castle_fallen", Certainty::Fact}};
+    return w.knowledge.cue(stake, fs, w.knowledge.derive(fs), r);
+  };
+  CHECK(cue_at(at("after_radahn", "caelid")) == Cue{"w:general_fallen", CueWhy::LocalHere});
+  CHECK_FALSE(cue_at(at("after_radahn", "limgrave")).has_value());
+  CHECK(cue_at(at("two_runes", "caelid")) == Cue{"w:queen_fallen", CueWhy::LocalHome});
+  CHECK(cue_at(at("two_runes", std::nullopt)) == Cue{"w:queen_fallen", CueWhy::LocalHere});
+
+  // One with no home: while the Tarnished's region is unknown, "here" stands at the last region an earlier stage gives.
+  const UnitsWorld homeless = units_world_with([](std::vector<ContentFile>& files) {
+    replace_in(files, "personas/test_stake.toml", "home = [\"liurnia\"]", "home = []");
+    replace_in(files, "personas/test_stake.toml", "id = \"castle_news\"\nwhen = \"world('castle_fallen')\"\n",
+               "id = \"castle_news\"\nwhen = \"world('castle_fallen')\"\nat = \"here\"\n");
+  });
+  const std::size_t roamer = units_subject(homeless, "test_stake");
+  const auto roaming = [&](std::optional<std::string> region, const std::string& item) -> std::optional<Path> {
+    FlagState fs = units_state(homeless, "after_radahn");
+    fs.region = std::move(region);
+    for (const KnownLine& l : homeless.knowledge.known_lines(roamer, fs, homeless.knowledge.derive(fs))) {
+      if (l.known.item == item) return l.known.path;
+    }
+    return std::nullopt;
+  };
+  CHECK(roaming(std::nullopt, "w:star_fallen") == Path::Sky);  // the grassland's sky, from the waiting stage
+  CHECK(roaming("roundtable", "w:star_fallen") == Path::Word);
+  CHECK(roaming("caelid", "w:general_fallen") == Path::Near);
+
+  // The build takes "here" as a value of its own, and still refuses a region that does not exist.
+  CHECK(units_errors_with("personas/test_stake.toml", "at = \"limgrave\"", "at = \"here\"").empty());
+  CHECK(any_has(units_errors_with("personas/test_stake.toml", "at = \"limgrave\"", "at = \"the_moon\""), "names no region"));
 }

@@ -63,8 +63,12 @@ std::size_t distance_step(float dist_m, std::optional<std::size_t> from) noexcep
 }
 
 Projection project(const proto::RenderFeed& feed, const std::array<float, 3>& point, float aspect) noexcept {
+  return project(feed.view, feed.fov_rad, point, aspect);
+}
+
+Projection project(const std::array<float, 16>& m, float fov_rad, const std::array<float, 3>& point,
+                   float aspect) noexcept {
   Projection p;
-  const auto& m = feed.view;
   const float dx = point[0] - m[12];
   const float dy = point[1] - m[13];
   const float dz = point[2] - m[14];
@@ -72,7 +76,7 @@ Projection project(const proto::RenderFeed& feed, const std::array<float, 3>& po
   const float y = m[4] * dx + m[5] * dy + m[6] * dz;
   const float z = m[8] * dx + m[9] * dy + m[10] * dz;
   p.dist_m = std::sqrt(dx * dx + dy * dy + dz * dz);
-  const float t = std::tan(feed.fov_rad / 2.0f);
+  const float t = std::tan(fov_rad / 2.0f);
   if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z) || !std::isfinite(t) || !(t > 0.0f) ||
       !(aspect > 0.0f) || !std::isfinite(p.dist_m)) {
     p.dist_m = std::isfinite(p.dist_m) ? p.dist_m : 1e30f;

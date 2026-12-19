@@ -116,6 +116,10 @@ void CallRecord::sent(pr::RequestId id, CallStart start, std::uint64_t at_ms) {
 }
 
 void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
+  if (n.what == CallNote::What::Decision) {  // ARCH §11.8: a row of its own, ended by its pick
+    sent(n.request, CallStart{n.slot, pr::CallPurpose::Decision, n.speaker}, at_ms);
+    return;
+  }
   Entry* e = by_reply(n.conv, n.reply);
   if (n.what == CallNote::What::Withheld) {
     if (e != nullptr && !e->withheld) {
@@ -221,7 +225,11 @@ void CallRecord::event(const pr::LlmEvent& ev, std::uint64_t at_ms, const CallSt
       return;
     }
     case pr::EventKind::Ended: {
-      if (!ev.chat) return;  // a decision call's: v0.2 sends none
+      if (ev.pick) {  // a decision call's: only one the core noted is a row
+        if (Entry* e = by_request(ev.id); e != nullptr) end_pick(*e, *ev.pick, at_ms);
+        return;
+      }
+      if (!ev.chat) return;
       Entry* e = by_request(ev.id);
       if (e == nullptr) {
         if (start == nullptr) return;
@@ -290,6 +298,21 @@ void CallRecord::end_chat(Entry& e, pr::RequestId id, const pr::ChatResult& r, s
   const std::int64_t offset = std::max<std::int64_t>(since - total, 0);
   e.row.total_ms = std::max(since, total);
   e.row.first_token_ms = ms_of(r.first_token) >= 0 ? offset + ms_of(r.first_token) : -1;
+  settle(e);
+}
+
+// A decision call's end (ARCH §11.8): its pick carries no text, tokens or cost, only who decided, how long it took and
+// why the rules decided where the call failed. It went out if its Started came or the model answered.
+void CallRecord::end_pick(Entry& e, const pr::DecisionPick& p, std::uint64_t at_ms) {
+  if (e.ended) return;
+  e.ended = true;
+  e.end = p.error;
+  if (!p.provider.empty()) e.row.provider = p.provider;
+  if (!p.model.empty()) e.row.model = model_of(p.model);
+  e.row.error = p.error;
+  e.row.attempts = !e.row.provider.empty() || p.by == pr::DecidedBy::Model ? 1 : 0;
+  const std::int64_t since = static_cast<std::int64_t>(at_ms >= e.row.at_ms ? at_ms - e.row.at_ms : 0);
+  e.row.total_ms = std::max(since, std::max<std::int64_t>(p.latency.count(), 0));
   settle(e);
 }
 

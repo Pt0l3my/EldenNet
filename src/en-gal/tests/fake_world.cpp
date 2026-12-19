@@ -457,6 +457,7 @@ void FakeWorld::build_image(const WorldOptions& options) {
   for (const Single& s : kSingletons) statik(p, std::string("st_") + s.item);
   for (const Single& s : kStatics) statik(p, std::string("st_") + s.item);
   statik(p, "st_module_handle");
+  statik(p, "st_talk_world");  // a spare static: nothing until a test puts the talks' object there
   for (const Single& s : kSingletons) {
     p.align(P::Data, 16);
     p.label(std::string("cls_") + s.name, P::Data);
@@ -482,7 +483,9 @@ void FakeWorld::build_image(const WorldOptions& options) {
   });
   // Readers of the AOB statics, each of a shape of its own: mov rax, [rip+static]; test rax, rax; je +3;
   // mov eax, [rax+disp8].
-  const std::pair<const char*, std::uint8_t> readers[] = {{"save_data", 0x14}, {"game_state", 0x08}, {"field_area", 0x10}};
+  // The talks' static has a reader too, as a witness for a table; no pattern looks for it.
+  const std::pair<const char*, std::uint8_t> readers[] = {
+      {"save_data", 0x14}, {"game_state", 0x08}, {"field_area", 0x10}, {"talk_world", 0x40}};
   for (const auto& [item, disp] : readers) {
     function(p, std::string("read_") + item, [&] {
       p.bytes(P::Text, {0x53, 0x48, 0x83, 0xEC, 0x20, 0x48, 0x8B, 0x05});
@@ -520,6 +523,7 @@ void FakeWorld::build_image(const WorldOptions& options) {
         "prologue = \"53 56\"\n";
   pt += std::string(kProvenance) + "\n";
   for (const auto& [item, disp] : readers) {
+    if (std::string_view(item) == "talk_world") continue;  // placed by a table alone, as in the game's files
     char hex[3];
     std::snprintf(hex, sizeof hex, "%02X", disp);
     pt += std::string("[[pattern]]\nid = \"") + item + "\"\nkind = \"static\"\nsection = \".text\"\n" +

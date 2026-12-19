@@ -8,6 +8,7 @@
 // or with the session not solo, only the session and the lifecycle subset (Dormant). Everything it needs is allocated
 // when it is made: nothing on the game thread allocates or frees (R6), and the watch lists the core sends are handed
 // back, never freed here (C5).
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -33,6 +34,8 @@ inline constexpr std::uint32_t kFlagKnownSet = 100;  // phase B: this flag is se
 inline constexpr std::uint32_t kFlagTreeDepth = 64;
 inline constexpr std::uint32_t kMinTextTables = 20;
 inline constexpr std::uint32_t kWalkEntries = 48;
+// The most that world_alone walks where a round asks for more than kWalkEntries (set_walk; the thirtieth round).
+inline constexpr std::uint32_t kWalkMost = 128;
 // The near list's bounds that make sense: no more than a megabyte of elements (ARCH §6.6 #4; WHY§572).
 inline constexpr std::uint64_t kMaxNearListBytes = 0x10'0000;
 inline constexpr std::uint32_t kPhaseATicks = 8;
@@ -199,6 +202,39 @@ class ErBackend final : public proto::GameBackend {
     // The state of the subtitle of a talk's line and of an event's (the twenty-eighth round), each byte as read
     // where the layout binds it: leads, states of the game's own.
     std::optional<std::uint32_t> subtitle_talk, subtitle_event;
+    // The game's talk record through the layout (confirmed by the thirty-third round, WHY§1309), read where the
+    // build's table places the talks' static (Item::TalkWorld) and the layout binds the pointer and the record's
+    // fields. `asked`: the
+    // read was tried; `way`: the static held an object and its pointer led to a record that was copied. Then the
+    // speaker's and the last speaker's handles and the line's number, each as read (all ones where the game holds
+    // none).
+    struct TalkRead {
+      bool asked = false, way = false, failed = false;
+      std::optional<std::uint64_t> speaker, last_speaker;
+      std::optional<std::uint32_t> line;
+      // Leads, where the layout binds them (the thirty-fourth round). The record's fraction that fades after a
+      // talk, as read. And whom the speaker speaks to: in a call that copies the near characters (`fields`), where
+      // the speaker stands among them, its speech part's handle as read (all ones where it names no one), and
+      // whether that handle is the main player's, judged here so that the caller is told no handle of the player.
+      std::optional<float> fade;
+      bool spoken_read = false;
+      std::optional<std::uint64_t> spoken_to;
+      bool spoken_self = false;
+    };
+    TalkRead talk;
+    // The offer to talk through the layout (leads; the thirty-fourth round), read only where the caller gave the
+    // two statics' addresses (set_offer_statics) and the layout binds the rows. `asked`: a read was tried. Of the
+    // first object the kind of act offered and whether the offer is on screen, each as read. Of the second the
+    // character the offer is with: whether a character's object was copied behind its pointer, that character's
+    // handle, and its speech part's handle of whom it speaks to, as read. `failed`: a copy was refused.
+    struct OfferRead {
+      bool asked = false, failed = false;
+      std::optional<std::uint32_t> kind;
+      std::optional<float> shown;
+      bool at_hand = false;
+      std::optional<std::uint64_t> at_hand_handle, at_hand_spoken;
+    };
+    OfferRead offer;
     // The player's summoned spirits through the layout (the twenty-eighth round), where it binds the manager's
     // pointer to their list: the two counts beside it as read; whether the list's object was copied; and of the
     // character at its start and of each slot that holds one (kOnes in all at most), its handle, its type and
@@ -240,8 +276,13 @@ class ErBackend final : public proto::GameBackend {
       bool has_type = false;
       std::uint32_t entity = 0;
       std::uint32_t param = 0;
+      // What the walk reads at the same place and otherwise only counts (the thirtieth round): the list's distance
+      // (negative: none), and the character's on-screen and dead bits.
+      float distance = -1.0f;
+      bool on_screen = false;
+      bool dead = false;
     };
-    static constexpr std::size_t kNearOnes = 48;
+    static constexpr std::size_t kNearOnes = kWalkMost;
     std::array<NearOne, kNearOnes> near_ones{};
     std::uint32_t near_one_n = 0;
     // The save data's count of deaths, where the layout binds it, in every call that reads the save data's object.
@@ -250,6 +291,29 @@ class ErBackend final : public proto::GameBackend {
   };
   // `fields`: the list's characters' other fields too (one copy of a character each; the round asks every other call).
   WorldAlone world_alone(const proto::GameThread& gt, bool fields = false);
+  // The game's talk record through the layout, as world_alone and snapshot() read it: three guarded copies at the
+  // most, and nothing asked where the build places no static for it or the layout binds no row.
+  WorldAlone::TalkRead talk_record(const proto::GameThread& gt);
+  // What a reading of the record says in the snapshot's words: who speaks, unless the record names no one (nothing
+  // or all ones), and the line's id, unless it holds none (all ones); both empty where the record was not reached.
+  // Inline: the read round's portable part uses it without the backend's own library.
+  static void talk_into(const WorldAlone::TalkRead& talk, proto::Ui& ui) noexcept {
+    ui.talk_speaker.reset();
+    ui.talk_line.reset();
+    if (!talk.way) return;
+    if (talk.speaker && *talk.speaker != 0 && *talk.speaker != ~std::uint64_t{0}) {
+      ui.talk_speaker = proto::ChrHandle{*talk.speaker};
+    }
+    if (talk.line && *talk.line != 0xFFFF'FFFFu) ui.talk_line = *talk.line;
+  }
+  // The offer to talk is read by world_alone only where the caller gives the addresses of the layout's two lead
+  // statics that hold its objects (the items speech_a and speech_b, by their rvas; as Engine's K159 ruled for a
+  // lead's static): nothing where both are 0, so that a build that never calls this reads as before. The fields'
+  // offsets are the layout's rows alone.
+  void set_offer_statics(std::uint64_t a, std::uint64_t b) noexcept {
+    offer_a_ = a;
+    offer_b_ = b;
+  }
   // Whether a structural group tripped: the task goes inert and reads nothing more (L1).
   [[nodiscard]] bool inert() const noexcept { return inert_; }
   void make_inert() noexcept { inert_ = true; }
@@ -258,6 +322,8 @@ class ErBackend final : public proto::GameBackend {
   // The summoned spirits' list is read by world_alone only where the caller asks for it (a round's plan): the
   // layout binding its leads is not enough, so that a run that does not use them takes no reads for them.
   void set_summons(bool on) noexcept { summons_ = on; }
+  // How many of the near list's elements world_alone walks (kWalkEntries unless a round asks; kWalkMost at most).
+  void set_walk(std::uint32_t entries) noexcept { walk_ = std::clamp<std::uint32_t>(entries, 1, kWalkMost); }
   [[nodiscard]] ReadMode last_mode() const noexcept { return mode_; }
   [[nodiscard]] const GroupBook& book() const noexcept { return book_; }
   [[nodiscard]] GuardedReader& reader() noexcept { return reader_; }
@@ -362,6 +428,8 @@ class ErBackend final : public proto::GameBackend {
   bool throttled_ = false;
   bool flag_frame_due_ = false;
   bool summons_ = false;
+  std::uint32_t walk_ = kWalkEntries;
+  std::uint64_t offer_a_ = 0, offer_b_ = 0;  // the offer's two lead statics, where a round gave them
   ReadMode mode_ = ReadMode::Dormant;
   std::uint32_t phase_a_ticks_ = 0;
   bool phase_a_done_ = false;

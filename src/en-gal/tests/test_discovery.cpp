@@ -41,8 +41,11 @@ TEST_CASE("discovery: every item, the singletons by name, the RTTI sets and ever
   const DiscoveryReport& r = d.report();
   for (std::size_t i = 0; i < roles::kItemCount; ++i) {
     INFO(roles::info(static_cast<Item>(i)).label);
-    CHECK(r.items[i].status == ItemStatus::Resolved);
+    // The talks' static has no pattern and is no singleton: only a build's table places it (or a round's slot).
+    const bool tabled_only = static_cast<Item>(i) == Item::TalkWorld;
+    CHECK(r.items[i].status == (tabled_only ? ItemStatus::Missing : ItemStatus::Resolved));
   }
+  CHECK_FALSE(d.address(Item::TalkWorld).has_value());
   CHECK(d.address(Item::RegisterTask) == w.at("register_task"));
   for (const char* item : {"task_hub", "characters", "session", "event_flags", "hud", "menus", "loading", "world_clock",
                            "camera", "param_store", "messages", "save_data", "game_state", "field_area",

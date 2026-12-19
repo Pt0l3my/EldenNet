@@ -325,6 +325,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       e.signals.popup = world_.world().ui.popup_talk_id.has_value();
       e.signals.talk_cam = world_.world().ui.talk_cam;
       e.signals.popup_menu = e.persona.has_value() && world_.world().ui.hud == proto::HudState::PopupMenu;
+      e.signals.record = world_.world().ui.talk_speaker.has_value();
       ev.kind = e;
       break;
     }
@@ -495,6 +496,31 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       if (by_player) ev.object = ActorRef::player();
       break;
     }
+    case PayloadId::NativeLine: {
+      // The talk record's line changed (WHY§1306): the line before has ended and the new one has started, in that
+      // order, from the one change. Each carries its line's id as talk_id and who spoke it: a character of this
+      // step's by its subject, anyone else as a mute actor by the handle.
+      const auto speaker_of = [&](const std::optional<ChrHandle>& h) -> std::optional<ActorRef> {
+        if (!h) return std::nullopt;
+        const auto a = actor_of(*h);
+        return a ? *a : ActorRef::mute(*h);
+      };
+      bool any = false;
+      if (p.fire.prev.present()) {
+        Event one = ev;
+        one.kind = NativeLineHeard{speaker_of(world_.world().line_speaker_before), LinePhase::Ended,
+                                   static_cast<std::uint32_t>(p.fire.prev.v)};
+        any = admit(rule, p, std::move(one), nullptr, now, ctx, out) || any;
+      }
+      if (p.fire.x.present()) {
+        Event one = ev;
+        one.kind = NativeLineHeard{speaker_of(world_.world().ui.talk_speaker), LinePhase::Started,
+                                   static_cast<std::uint32_t>(p.fire.x.v)};
+        any = admit(rule, p, std::move(one), nullptr, now, ctx, out) || any;
+      }
+      if (!any) ++stats_.refused;
+      return any;
+    }
     case PayloadId::PersonaAway: {
       // The world's away_due rose (DESIGN §6.5): one event for each last-seen point come due, never twice at a point.
       // Each names its persona, who is not there to perceive it: its audience is the rule's (none, MEM §2.2).
@@ -651,6 +677,19 @@ void Augur::resolve_deferred(Mono now, bool timer, const AugurCtx& ctx, EventBat
     deferred_.erase(deferred_.begin() + static_cast<std::ptrdiff_t>(i));
     finish(p, now, ctx, out);
   }
+}
+
+std::vector<PersonaId> Augur::in_hearing(const ActorRef& partner, const AugurCtx& ctx) const {
+  Event ev;
+  ev.event_class = Class::P;
+  ev.subject = ActorRef::player();
+  ev.object = partner;
+  ev.radius = Radius::Speech;
+  resolve_audience(ev, ctx);
+  std::vector<PersonaId> out;
+  out.reserve(ev.audience.size());
+  for (const AudienceEntry& a : ev.audience) out.push_back(a.persona);
+  return out;
 }
 
 void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {

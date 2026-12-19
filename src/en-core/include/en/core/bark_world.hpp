@@ -60,7 +60,7 @@ inline constexpr Mono kPersonaTalkAfterMs = 3000;  // persona lines: no native t
 // Why a persona's stage holds its own lines (NPC §5.8, §9.4; DESIGN §8.9): its state not `awake` (unknown included),
 // its `chat` not `allowed`, its `approach` not `none` (`native` fails closed until the approach line is verified,
 // `unknown` lets no calm own line), or an open sleep lead in its awareness.
-enum class StageHold : std::uint8_t { None, State, Chat, Approach, SleepLead };
+enum class StageHold : std::uint8_t { None, State, Chat, Approach, SleepLead, Away };  // Away: O219's guard
 
 // The scheduler's record of one line, for the scenarios, the eval and the debug view. It holds the line's text (our
 // seeds now, model text with the pools): never for a log file, a recording or a numbers-only report (PV rules).

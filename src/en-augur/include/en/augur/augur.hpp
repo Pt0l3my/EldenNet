@@ -79,6 +79,10 @@ class Augur {
 
   // For events subscribers emit (BusCtx::emit): the same resolution, against the world as it stands.
   void resolve_audience(Event& ev, const AugurCtx& ctx) const;
+  // Who would hear the Tarnished speak to `partner` now (proposal 0012 §3.2, the chat box's foot): a line's speech
+  // audience (DESIGN §5.4), resolved as resolve_audience would and kept nowhere; the partner first when it may hear,
+  // then the others nearest first.
+  [[nodiscard]] std::vector<PersonaId> in_hearing(const ActorRef& partner, const AugurCtx& ctx) const;
   // The next id of this step, for an event a subscriber emits.
   [[nodiscard]] EventId next_id() noexcept { return EventId{step_, next_index_++}; }
 

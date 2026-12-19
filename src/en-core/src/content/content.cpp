@@ -7,6 +7,7 @@
 #include <array>
 #include <map>
 #include <set>
+#include <string_view>
 
 #include <toml.hpp>
 
@@ -79,7 +80,8 @@ constexpr std::array<Field, 5> kAwareness = {
 };
 constexpr std::array<Field, 2> kCompanion = {text("skills", 60), text("beside", 40)};
 constexpr std::array<Field, 2> kSeed = {list("greet", 3, 3, 20), list("beckon", 3, 3, 20)};
-constexpr std::array<Field, 27> kStage = {
+constexpr Spec kSeedSpec{kSeed};
+constexpr std::array<Field, 28> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -111,10 +113,13 @@ constexpr std::array<Field, 27> kStage = {
     // at this stage (K72). Neither is rendered in a prompt.
     choice("journey_on", kJourneyOn),
     text("journey_fell", 48),
+    // The stage's own fallback lines (P21 §3): `greet` and `beckon` as the persona's [seed] holds them, each kept by
+    // the later stages until one sets its own (Persona::seed_at). Never rendered in a prompt.
+    table("seed", &kSeedSpec),
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kTagsSpec{kTags}, kVoiceSpec{kVoice},
-    kAwarenessSpec{kAwareness}, kCompanionSpec{kCompanion}, kSeedSpec{kSeed};
+    kAwarenessSpec{kAwareness}, kCompanionSpec{kCompanion};
 constexpr std::array<Field, 24> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
@@ -139,7 +144,7 @@ constexpr std::array<Field, 24> kPersona = {
     table("awareness", &kAwarenessSpec),
     table("companion", &kCompanionSpec),
     table("seed", &kSeedSpec),
-    required(tables("stages", 1, 12, &kStageSpec)),
+    required(tables("stages", 1, 16, &kStageSpec)),  // NPC §3.2: 16 since WHY§1230 (the witch's track has 13)
 };
 constexpr Spec kPersonaSpec{kPersona};
 
@@ -315,6 +320,20 @@ std::vector<PersonaRow> read_index(const ContentFile& file, Errors& errors) {
 // `when` list of the file. Such a stage shows something of its own, as one that sets a field of the persona file
 // does: the strict rule (NPC §3.2) then holds it inactive while its `when` is Unknown, so nothing a knowledge file
 // opens rests on an unverified stage. A file that does not parse names none; units.cpp reports it.
+// The stages one criterion names through during('s') and since('s').
+void stages_named(std::string_view text, std::set<std::string>& out) {
+  for (const std::string_view atom : {std::string_view("during"), std::string_view("since")}) {
+    for (std::size_t at = text.find(atom); at != std::string_view::npos; at = text.find(atom, at + 1)) {
+      std::size_t i = text.find_first_not_of(" \t", at + atom.size());
+      if (i == std::string_view::npos || text[i] != '(') continue;
+      i = text.find_first_not_of(" \t", i + 1);
+      if (i == std::string_view::npos || text[i] != '\'') continue;
+      const std::size_t end = text.find('\'', i + 1);
+      if (end != std::string_view::npos) out.insert(std::string(text.substr(i + 1, end - i - 1)));
+    }
+  }
+}
+
 void stages_named(const toml::node& n, std::set<std::string>& out) {
   if (const toml::table* t = n.as_table()) {
     for (auto&& [k, v] : *t) {
@@ -323,19 +342,7 @@ void stages_named(const toml::node& n, std::set<std::string>& out) {
         stages_named(v, out);
         continue;
       }
-      for (const toml::node& item : *list) {
-        const std::string text = item.value_or(std::string());
-        for (const std::string_view atom : {std::string_view("during"), std::string_view("since")}) {
-          for (std::size_t at = text.find(atom); at != std::string::npos; at = text.find(atom, at + 1)) {
-            std::size_t i = text.find_first_not_of(" \t", at + atom.size());
-            if (i == std::string::npos || text[i] != '(') continue;
-            i = text.find_first_not_of(" \t", i + 1);
-            if (i == std::string::npos || text[i] != '\'') continue;
-            const std::size_t end = text.find('\'', i + 1);
-            if (end != std::string::npos) out.insert(text.substr(i + 1, end - i - 1));
-          }
-        }
-      }
+      for (const toml::node& item : *list) stages_named(item.value_or(std::string()), out);
     }
   } else if (const toml::array* a = n.as_array()) {
     for (const toml::node& item : *a) stages_named(item, out);
@@ -412,16 +419,22 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       s.chat = enum_of<ChatMode>(*v, kChat, ChatMode::Mute);
       s.own_chat = true;
     }
+    if (const auto v = st["at"].value<std::string>()) {
+      s.at = *v;
+    } else if (!p.stages.empty()) {
+      s.at = p.stages.back().at;
+    }
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
     // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
     // Unknown `when`.
-    constexpr std::array<std::string_view, 12> kShows = {"identity", "beckon", "gist",  "where",   "mood",
+    constexpr std::array<std::string_view, 13> kShows = {"identity", "beckon", "gist",  "where",   "mood",
                                                          "road",     "at",     "hears", "heard",   "short",
-                                                         "journey",  "journey_fell"};
+                                                         "journey",  "journey_fell", "seed"};
     s.shows = std::any_of(kShows.begin(), kShows.end(), [&](std::string_view k) { return st.contains(k); }) ||
               (s.own_chat && s.chat == ChatMode::Allowed);
     if (i == 0) {
       if (s.when != "true") errors.add(file.path, s.line, at + ".when: the base stage's must be \"true\"");
+      if (st.contains("seed")) errors.add(file.path, s.line, at + ".seed: the base stage's seed is the persona's [seed]");
       for (const std::string_view k : {std::string_view("road"), std::string_view("at"), std::string_view("state")}) {
         if (!st.contains(k)) errors.add(file.path, s.line, at + "." + std::string(k) + ": the base stage must set it");
       }
@@ -522,6 +535,30 @@ nlohmann::json Persona::resolved(std::size_t active, bool with_layer) const {
   return out;
 }
 
+std::vector<std::string> Persona::seed_at(std::size_t active, std::string_view key) const {
+  const std::string k(key);
+  const auto lines_of = [](const nlohmann::json& holder) -> const nlohmann::json* {
+    const auto s = holder.find("seed");
+    return s != holder.end() && s->is_object() ? &*s : nullptr;
+  };
+  const nlohmann::json* found = nullptr;
+  if (const auto rs = record.find("stages"); rs != record.end() && rs->is_array() && !rs->empty()) {
+    for (std::size_t i = std::min(active, rs->size() - 1); i > 0 && found == nullptr; --i) {
+      if (const nlohmann::json* s = lines_of((*rs)[i]); s != nullptr && s->contains(k)) found = &(*s)[k];
+    }
+  }
+  if (found == nullptr) {
+    if (const nlohmann::json* s = lines_of(record); s != nullptr && s->contains(k)) found = &(*s)[k];
+  }
+  std::vector<std::string> out;
+  if (found != nullptr && found->is_array()) {
+    for (const auto& x : *found) {
+      if (x.is_string() && !x.get<std::string>().empty()) out.push_back(x.get<std::string>());
+    }
+  }
+  return out;
+}
+
 Conscious Persona::state_at(std::size_t active) const noexcept {
   if (stages.empty()) return Conscious::Unknown;
   for (std::size_t i = std::min(active, stages.size() - 1) + 1; i-- > 0;) {
@@ -541,6 +578,12 @@ Approach Persona::approach_at(std::size_t active) const noexcept {
 ChatMode Persona::chat_at(std::size_t active) const noexcept {
   if (stages.empty()) return ChatMode::Mute;
   return stages[std::min(active, stages.size() - 1)].chat;
+}
+
+bool Persona::away_at(std::size_t active, std::string_view region) const noexcept {
+  if (region.empty() || stages.empty()) return false;
+  const std::string& at = stages[std::min(active, stages.size() - 1)].at;
+  return !at.empty() && at != "here" && at != region;
 }
 
 std::vector<std::string> Persona::forbid_at(std::size_t active) const {
@@ -618,15 +661,22 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
     hash_file(*f->second);
     if (auto p = read_persona(*f->second, row, errors)) pack.personas.push_back(std::move(*p));
   }
-  // A stage the persona's knowledge file names shows something of its own (stages_named).
+  // A stage the persona's knowledge file names shows something of its own (stages_named), and so does one a
+  // membership of its own [belongs] names (WHY§1091): what either opens waits for the stage's flags.
   for (Persona& p : pack.personas) {
-    const auto f = by_path.find("knowledge/npcs/" + p.id + ".toml");
-    if (f == by_path.end() || f->second->text.size() > kContentFileMaxBytes) continue;
-    if (proto::unsafe_for_toml(f->second->text, proto::TomlText::Player)) continue;
-    const toml::parse_result parsed = toml::parse(f->second->text);
-    if (!parsed) continue;
     std::set<std::string> named;
-    stages_named(parsed.table(), named);
+    for (const std::vector<Belonging>* list : {&p.belongs.also, &p.belongs.ties}) {
+      for (const Belonging& m : *list) {
+        for (const std::string& c : m.when.source) stages_named(std::string_view(c), named);
+      }
+    }
+    const auto f = by_path.find("knowledge/npcs/" + p.id + ".toml");
+    const bool readable = f != by_path.end() && f->second->text.size() <= kContentFileMaxBytes &&
+                          !proto::unsafe_for_toml(f->second->text, proto::TomlText::Player);
+    if (readable) {
+      const toml::parse_result parsed = toml::parse(f->second->text);
+      if (parsed) stages_named(parsed.table(), named);
+    }
     for (std::size_t i = 1; i < p.stages.size(); ++i) {
       if (named.contains(p.stages[i].id)) p.stages[i].shows = true;
     }

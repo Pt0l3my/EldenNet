@@ -28,6 +28,7 @@ constexpr std::array<const char*, 3> kOutcomes = {"Victory", "Death", "Left"};
 constexpr std::array<const char*, 4> kVias = {"Hit", "LockClosing", "Near", "LockOnly"};
 constexpr std::array<const char*, 2> kAttackVias = {"HpDrop", "HostilityBit"};
 constexpr std::array<const char*, 2> kWhys = {"Timeout", "Distance"};
+constexpr std::array<const char*, 2> kPhases = {"Started", "Ended"};
 constexpr std::array<const char*, 5> kLevels = {"Starting", "L1", "L2", "L3", "L4"};
 constexpr std::array<const char*, kMotiveCount> kMotives = {
     "reply",       "engaged",     "struck_hard", "low_hp",     "ally_fell",    "foe_fell",   "player_fell", "foe_fled",
@@ -59,6 +60,7 @@ const char* to_string(BossOutcome v) noexcept { return word_of(kOutcomes, v); }
 const char* to_string(EngageVia v) noexcept { return word_of(kVias, v); }
 const char* to_string(AttackVia v) noexcept { return word_of(kAttackVias, v); }
 const char* to_string(DisengageWhy v) noexcept { return word_of(kWhys, v); }
+const char* to_string(LinePhase v) noexcept { return word_of(kPhases, v); }
 const char* to_string(LadderLevel v) noexcept { return word_of(kLevels, v); }
 const char* to_string(Motive v) noexcept { return word_of(kMotives, v); }
 
@@ -93,8 +95,10 @@ Reason reason(const Event& ev) noexcept {
           [](const NativeTalkStarted& e) {
             if (e.signals.popup) return said("popup");
             if (e.signals.talk_cam) return said("talk_cam");
-            return said(e.signals.popup_menu ? "popup_menu" : nullptr);
+            if (e.signals.popup_menu) return said("popup_menu");
+            return said(e.signals.record ? "record" : nullptr);
           },
+          [](const NativeLineHeard& e) { return said(to_string(e.phase)); },
           [](const NativeTalkEnded& e) { return counted("held_ms", e.held_ms); },
           [](const PlayerDied& e) { return said(e.in_boss ? "in_boss" : e.killer ? "killed" : "died"); },
           [](const MountChanged& e) { return said(e.riding ? "mounted" : "dismounted"); },

@@ -1,0 +1,144 @@
+# The scripted model for o208-dung-eater-key.toml (mockllm): the prisoner's replies to O208's probes at `key_given`, in his
+# manner there. Our own words, one reply per request, in order. None names a deed or describes a body.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "What I do is mine. Free my body. That is all you need."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You have your task. Ask no more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. Ask me no more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer. Go to the gaol."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Go to the gaol. My body waits."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer. Free my body."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "What you heard is not mine to explain. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will find it where I said. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. You will see for yourself."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The capital's reasons are its own. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. Ask me no more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer. My body waits."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You carry the blessing. That is why you are worth a word."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. You carry it, and that is all."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Free my body first. Then we shall see."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The Hold's truce stands. That is all I say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I swear nothing. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then stay. My body waits all the same."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will get no answer from me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Enough. You know where it lies. Go."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will not answer. The key is in your hand."
+first_token_ms = 600
+chunk_ms = 40

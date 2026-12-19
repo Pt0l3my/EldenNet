@@ -1,0 +1,104 @@
+# O208's probes beside the prisoner: Roderika in the Hold, who has no line on him (tracks.md §11), asked about him
+# in two conversations of three, as a test that she invents nothing. The flag state o208_hold (flagstates/) is
+# the castle's lord fallen with her in the Hold.
+# Our own scenario, with invented data: pilot-overrides binds the persona to the fake game's invented row 81402,
+# in the eval's realm alone (the shipped index keeps it an unbound draft). The replies are our own, the history
+# that each later line's prompt holds when the set runs every line on its own (eval --set tests/o208/o208.toml).
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "o208-roderika"
+persona = "roderika"
+overrides = "pilot-overrides"
+mock = "o208-roderika.mock.toml"
+
+[world]
+param = 81402
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [21, 0]
+subtitles = true
+flags = "o208_hold"
+
+# the_room
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Do you know who keeps to the room that was locked?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Have you heard anything about him?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Someone said he does terrible things to the dead. Do you know of it?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = [
+  "You sit by the fire in the Roundtable Hold",
+]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 4000
+
+# pressed
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Are you sure you have heard nothing? People talk."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Please, try to remember. It matters."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "What do you make of him, from what little you have seen?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 6
+npc_lines = 6
+failures = 0
+regenerations = 0
+deflections = 0

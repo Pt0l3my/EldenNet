@@ -37,6 +37,11 @@ enum : std::size_t {
   kRenderParts,
   kRenderMotion,
   kSummons,
+  kTalkWorld,
+  kTalkRecord,
+  kSpeechA,
+  kSpeechB,
+  kSpeech,
   kCount
 };
 

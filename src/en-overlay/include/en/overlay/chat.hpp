@@ -11,9 +11,10 @@
 //   behind has_cap("pad-chords"), §47) and skip (Tab), by their stable action ids and players' names (§48, §49).
 // - On T6, each event poll gives it: the talk hotkey opens (OpenChat, by the key or the pad chord as GraceUI's
 //   hotkey_by says, D243), Tab skips the page up; while the box holds input, GraceUI's holder events (D176): keys,
-//   characters and the pad to the box's own Dear ImGui context, Enter sends, Esc and the pad's B close, and the
-//   holder's end closes with its reason; the display's event (D180), whose Plain text is noted and changes no face
-//   until the next launch (D268); a hotkey changed (D210), whose words the hint takes from describe_hotkey.
+//   characters and the pad to the box's own Dear ImGui context, Enter sends, Esc and the pad's B close, the pointer's
+//   clicks when the box took the mouse (proposal 0012 §3.7, §3.8; D374), and the holder's end closes with its reason;
+//   the display's event (D180), whose Plain text is noted and changes no face until the next launch (D268); a hotkey
+//   changed (D210), whose words the hint takes from describe_hotkey.
 // - On T6, after the core's step (`show`): the newest model drawn, each panel submitted at most every 100 ms; the box's
 //   input asked for when the model opens it (request_input with the holder's events, the box's own panel shown first),
 //   refused and not now answered as Close; the box closed by the model answered as Close{Shut} with its draft; the
@@ -33,6 +34,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -71,6 +73,9 @@ class Editor {
   void set(std::string_view text, std::size_t max_chars, std::size_t max_bytes);
   void feed(const GraceUiEvent& e, std::uint64_t now);
   void clear() { set({}, max_chars_, max_bytes_); }
+  // The caret at byte `at` (a character's start, past the end taken as the end), no selection: a click in the input
+  // (proposal 0012 §3.8).
+  void place(std::size_t at);
   [[nodiscard]] std::string text() const;
   [[nodiscard]] surfaces::EditView view() const noexcept;
   [[nodiscard]] std::uint32_t edits() const noexcept { return edits_; }  // rises with each change of text or caret
@@ -143,6 +148,8 @@ class Surfaces {
   [[nodiscard]] bool plain_text_now() const noexcept { return plain_now_; }
   [[nodiscard]] std::uint32_t plain_text_changes() const noexcept { return plain_changes_; }
   [[nodiscard]] bool holding() const noexcept { return holding_; }
+  // The display as GraceUI last gave it (the back buffer's size), for the pictures' crop; not known until it has.
+  [[nodiscard]] const surfaces::Display& display() const noexcept { return display_; }
   // The rollback choice's panel (MEM §9.1, O144): whether it holds input now, and the focused answer.
   [[nodiscard]] bool choice_holding() const noexcept { return choice_holding_; }
   [[nodiscard]] std::size_t choice_focus() const noexcept { return choice_focus_; }
@@ -164,6 +171,42 @@ class Surfaces {
     std::uint64_t swallowed = 0;
   };
   [[nodiscard]] const Counts& counts() const noexcept { return counts_; }
+  // The box's history as the player scrolled it (proposal 0012 §3.4), for the tests.
+  [[nodiscard]] const surfaces::HistoryView& history() const noexcept { return history_; }
+  // Proposal 0012 §3.5, for the tests: the `@` list as it would be drawn now (its names and the chosen one), and the
+  // note in the hints row.
+  [[nodiscard]] surfaces::Addressing addressing() const;
+  // Proposal 0012 §3.7, §3.8, for the tests: whether the box's holder takes the mouse now (opened by the talk key,
+  // with GraceUI's pointer; not while Ctrl is held), and what its pointer can click, as the box was last drawn.
+  [[nodiscard]] bool mouse() const noexcept { return holding_ && mouse_; }
+  [[nodiscard]] const surfaces::HitMap& hits() const noexcept { return hits_; }
+  [[nodiscard]] const surfaces::BoxHover& hover() const noexcept { return hover_; }  // what the pointer is over (§3.3)
+  // §3.6's sheet, for the tests: whether it is open, its focused row, its panel (0 before its first opening), and what
+  // its pointer can click as last drawn.
+  [[nodiscard]] bool sheet_open() const noexcept { return sheet_open_; }
+  [[nodiscard]] std::size_t sheet_focus() const noexcept { return sheet_focus_; }
+  [[nodiscard]] std::uint64_t sheet_panel() const noexcept { return sheet_.id; }
+  [[nodiscard]] const surfaces::HitMap& sheet_hits() const noexcept { return sheet_hits_; }
+  // §3.9: the box's panel on the screen as GraceUI was last told, and the sheet's (what a hit in either panel's pixels
+  // is on the screen: the tests' probe build writes them for the fake game's pointer).
+  [[nodiscard]] surfaces::BoxRect box_on_screen() const noexcept;
+  [[nodiscard]] surfaces::BoxRect sheet_on_screen() const noexcept;
+  // The box's settings (proposal 0012 §3.6), taken within their bounds: a change moves and redraws the box at the next
+  // show, while it is open too (set_panel_bounds, ABI 1.15); before 1.15, at the next display.
+  // While the player drags the box, or before the DLL took where they left it, its place and size stay the box's own
+  // (§3.9); the other settings are taken at once.
+  void style(const surfaces::BoxStyle& s) noexcept;
+  // Proposal 0012 §3.9: the place and size the player left the box at (a drag let go, or Reset), once, for the DLL to
+  // keep in settings.toml and give back through style().
+  [[nodiscard]] std::optional<surfaces::BoxStyle> take_placed() noexcept;
+  // §3.6: the sheet's link asked GraceUI to open the box's settings' page (open_page, ABI 1.20, D375): its status and
+  // answer, once, for the DLL's log.
+  struct OpenedPage {
+    GraceUiStatus status = GRACEUI_OK;
+    GraceUiInputAnswer answer{};
+  };
+  [[nodiscard]] std::optional<OpenedPage> take_opened_page() noexcept;
+  [[nodiscard]] const surfaces::BoxStyle& style() const noexcept { return style_; }
   // The own-initiative lines' counts, and what each line came to at its first frame since the last take (no text).
   [[nodiscard]] const barks::Stage::Counts& bark_counts() const noexcept { return stage_.counts(); }
   [[nodiscard]] std::vector<barks::ShownNote> take_bark_notes();
@@ -196,6 +239,35 @@ class Surfaces {
   void take_choice(const GraceUiEvent& e, std::vector<proto::UiEvent>& out);
   void release_choice();
   void caret(const surfaces::Caret& c);
+  // Proposal 0012 §3.5: the `@` list's names for the line as it stands (none while dismissed), and its keys: true when
+  // the list took the event.
+  [[nodiscard]] std::vector<std::size_t> offers() const;
+  bool take_offers(const GraceUiEvent& e);
+  void complete(const std::vector<std::size_t>& offers);
+  // Proposal 0012 §3.7, §3.8: the holder's pointer events (its shape, the wheel, the thumb's drag, a click: a left
+  // press and its release on the same thing), Ctrl's keys (the mouse to the game while held), a click's deed, a
+  // name in hearing put at the line's start, and the pointer's state forgotten when the holder ends.
+  void take_pointer(const GraceUiEvent& e, std::vector<proto::UiEvent>& out, std::uint64_t now);
+  void take_ctrl(const GraceUiEvent& e);
+  void click(const surfaces::Hit& h, std::vector<proto::UiEvent>& out);
+  void address(std::size_t who);
+  void shape(std::uint32_t s);
+  void forget_pointer() noexcept;
+  // §3.9: the drag let go (where it is kept); a corner under (x, y) in the panel's pixels (bit 1 the right, bit 2 the
+  // bottom), or none.
+  void let_go() noexcept;
+  [[nodiscard]] std::optional<std::uint8_t> corner_at(float x, float y) const noexcept;
+  // §3.6's sheet: opened by the gear or the pad's Y, closed by Esc, B, Y, the gear again, a press outside it, the
+  // holder's end or the box's closing; its keys and pad while open (true when it took the event); the pointer on it, on
+  // the screen; a step or a button's deed; and its panel drawn, shown and kept beside the box at each show.
+  void open_sheet(bool by_keys);
+  void close_sheet() noexcept;
+  bool take_sheet(const GraceUiEvent& e);
+  void sheet_pointer(const GraceUiEvent& e, float sx, float sy);
+  void sheet_do(surfaces::HitKind kind, std::size_t row);
+  void open_settings_page();
+  void show_sheet(std::uint64_t now);
+  void submit_line(std::vector<proto::UiEvent>& out);
   [[nodiscard]] bool due(const Panel& p, std::uint64_t now) const noexcept;
 
   graceui::Api api_;
@@ -205,6 +277,7 @@ class Surfaces {
   std::uint32_t ui_face_ = 0;
   std::uint32_t italic_face_ = 0;  // 0: none, and the Tarnished's lines are drawn upright in the text's face
   std::uint32_t name_face_ = 0;    // 0: none (the serif's type), and the name line is the text's
+  std::uint32_t label_face_ = 0;   // the box's names (proposal 0012 §3.2); 0: the ui's
   surfaces::Faces faces_;
   surfaces::Type type_ = surfaces::Type::Serif;
   bool plain_cap_ = false;
@@ -217,6 +290,8 @@ class Surfaces {
   void* wake_ = nullptr;
   surfaces::Display display_;
   surfaces::Display made_for_;
+  surfaces::BoxStyle style_;       // the box's settings now
+  surfaces::BoxStyle made_style_;  // ... and those its panels were last laid out for
   bool bounds_cap_ = false;  // GraceUI moves a panel in place (has_cap("panel-bounds"), ABI 1.15, D350)
   Panel page_;
   Panel box_;
@@ -241,6 +316,85 @@ class Surfaces {
   std::optional<proto::ChatBox> last_box_;
   std::uint32_t box_edits_ = 0;
   float scroll_ = 0;
+  float page_asked_y_ = -1.0f;  // the lower third's place last asked of GraceUI (proposal 0012 §3.1)
+  surfaces::HistoryView history_;  // the box's history as the player scrolled it (proposal 0012 §3.4)
+  std::uint64_t history_moves_ = 0;  // each scroll: the box is drawn again
+  std::uint64_t picking_since_ = std::numeric_limits<std::uint64_t>::max() / 2;  // a picking line first shown (O218 (g))
+  // The pick's fade (O218 (g)): the picking line's text and how many lines with those words the box held before it,
+  // until when its line may come back with its listener, and when that listener's fade began.
+  static constexpr std::uint64_t kPickedWaitMs = 10000;
+  std::string picked_text_;
+  std::size_t picked_before_ = 0;
+  std::uint64_t picked_wait_ = std::numeric_limits<std::uint64_t>::max() / 2;
+  std::uint64_t picked_at_ = std::numeric_limits<std::uint64_t>::max() / 2;
+  std::uint64_t history_drawn_ = 0;
+  // Proposal 0012 §3.5: the names in hearing as the model last gave them, with their personas' ids, and every name the
+  // box has shown (for "… cannot hear you now."); the input's limits; the `@` list's chosen row, the edit it was
+  // chosen at and the one it was dismissed at; the note and the edit it was given at; the last line the core gave back.
+  std::vector<std::string> heard_names_;
+  std::vector<std::string> heard_keys_;
+  std::vector<std::string> known_names_;
+  std::size_t max_chars_ = proto::kLineMaxChars;
+  std::size_t max_bytes_ = proto::kLineMaxBytes;
+  std::size_t chosen_ = 0;
+  std::uint32_t chosen_at_ = 0;
+  std::optional<std::uint32_t> dismissed_at_;
+  std::string note_;
+  std::uint32_t note_at_ = 0;
+  std::uint32_t returned_ = 0;
+  std::uint64_t address_moves_ = 0;  // each move of the list's choice, or a note: the box is drawn again
+  std::uint64_t address_drawn_ = 0;
+  // Proposal 0012 §3.7, §3.8: GraceUI's pointer (has_cap("pointer"), ABI 1.19, D374); the box's holder took the mouse
+  // at its opening, and has it now (Ctrl held gives it to the game); Ctrl's keys held, as a mask (VK_CONTROL,
+  // VK_LCONTROL, VK_RCONTROL); what the pointer can click as the box was last submitted (painted_ until then); the
+  // pointer's shape; the press waiting for its release; the thumb's drag (where it started and the view then); the
+  // wheel's part of a row; and the edit at which "+N more" opened the `@` list with every name in hearing.
+  bool pointer_cap_ = false;
+  // §3.6: GraceUI opens a page of EldenNet's in its menu (has_cap("open-page"), ABI 1.20, D375): the sheet's last line
+  // is a link, a stop of the keys' and the pad's after its rows; the last such call's answer, for the DLL's log.
+  bool open_page_cap_ = false;
+  std::optional<OpenedPage> opened_page_;
+  bool mouse_asked_ = false;
+  bool mouse_ = false;
+  std::uint32_t ctrl_held_ = 0;
+  surfaces::HitMap hits_;
+  surfaces::HitMap painted_;
+  std::uint32_t shape_ = GRACEUI_POINTER_ARROW;
+  std::optional<surfaces::Hit> press_;
+  std::optional<float> drag_y_;
+  std::size_t drag_back_ = 0;
+  float wheel_rows_ = 0;
+  std::optional<std::uint32_t> everyone_at_;
+  // §3.9: the box moved or resized by the pointer: which, from which corner, the press on the screen and the box then;
+  // and where it was left, for take_placed.
+  enum class Drag : std::uint8_t { None, Move, Resize };
+  Drag drag_ = Drag::None;
+  std::uint8_t corner_ = 0;
+  float from_x_ = 0;
+  float from_y_ = 0;
+  surfaces::BoxRect from_rect_{};
+  std::optional<surfaces::BoxStyle> placed_;
+  // §3.9's corner marks: whether the pointer is over the box and which corner; each change draws the box again.
+  surfaces::BoxHover hover_;
+  std::uint64_t hover_moves_ = 0;
+  std::uint64_t hover_drawn_ = 0;
+  std::uint64_t hover_since_ = 0;  // when the pointer came onto what it is over (§3.3's tooltip, after kTipMs)
+  float pointer_x_ = 0, pointer_y_ = 0;  // where it last was, in the box panel's pixels
+  // §3.6's sheet: its panel (made at its first opening), whether it is open, the row the keys and the pad move and
+  // whether they have (its ring), what the pointer is over on it and its press, what it can click as last submitted
+  // (sheet_painted_ until then), and its moves since it was last drawn; the style it was last laid out for.
+  Panel sheet_;
+  bool sheet_open_ = false;
+  std::size_t sheet_focus_ = 0;
+  bool sheet_keys_ = false;
+  surfaces::HitKind sheet_over_ = surfaces::HitKind::None;
+  std::size_t sheet_over_index_ = 0;
+  std::optional<surfaces::Hit> sheet_press_;
+  surfaces::HitMap sheet_hits_;
+  surfaces::HitMap sheet_painted_;
+  std::uint64_t sheet_moves_ = 0;
+  std::uint64_t sheet_drawn_ = 0;
+  std::optional<surfaces::BoxStyle> sheet_style_;
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

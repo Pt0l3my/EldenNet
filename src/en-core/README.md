@@ -277,6 +277,23 @@ the conversation part B's (above); the core holds both.
   regeneration's reminder and the tally; block 5b's `tied` and `land` come from the knowledge's view (below), and block 9 has the "you, now" line. `dialogue_request()`
   makes the request (the dialogue slot, the two stop sequences), and `Outputs::requests` carries it. A render that
   fails sends nothing: the "…" page and its toast.
+- **The addressee** (S13.2.h; NPC §9.2, O97). A line sent with no `@` name first goes to `pick()`. When the
+  `decisions` slot has a model (`NetHealth::decisions`, with its first-token bound; bark_live's, and so dialogue's, where it
+  names none) and another profiled
+  hearer that would open a conversation stands within 8 m (`T::kReachM`), the line waits for a decision call
+  (`addressee.hpp`: task `player_addressee`, template `prompts/decisions/20_addressee.j2`). The options are the partner
+  and the 11 nearest others, labelled A, B and on by distance, each with its `public.summary` at its stage (personas
+  hold no `brief`); the line names them by label, each whole name replaced, longest first, case and accents aside; the
+  partner's last line goes with them. The rule and the fallback is the partner: at the bound, counted from the line
+  sent, on a failed call or on a key never offered, the partner answers. The partner's pick answers as before, its
+  first page counted from the line sent; another's, still in hearing, ends the conversation with `retarget` and opens
+  one with the pick, the line its first. While it runs the box shows the line as a picking row
+  (`HistoryLine::picking`); a line sent meanwhile waits, to go through its own pick after the partner's reply, or to
+  come back as the new box's draft after a retarget; Esc cancels the call and keeps the line as the draft. Each call
+  is noted for AI › Requests (`CallNote::Decision`: a `decision` row of its own), and its end, in time or after the
+  conversation cancelled it, goes out in `ConversationOutput::decided`; the core writes it as the call's one row in
+  the playthrough's `decisions` table (`StorePath::decision`, `db::PutDecision`; ARCH §11.8): the labels, the pick,
+  its probability where logprobs gave one, `chat` or `rules`, the latency and the prompt's hash, never a name.
 - **The stream.** Each Delta goes to `feed()`, which gives a sentence out one delta after its boundary; Ended's
   `finish()` gives the last. Each sentence goes through the lint, in order: `Pass` into the pager; `Drop` (a
   duplicate, or one the opener rule emptied) left out; `Regenerate` (a hard hit in the first sentence of a first try)
@@ -381,7 +398,9 @@ the conversation part B's (above); the core holds both.
   (fallback model when the answer came from another model than the request's first attempt, the first failure's class
   kept), then waiting, then the end's class (timed out, refused, failed; stopped or answered with nothing shown is not
   shown; the self-test, a model list and a draft answered). A page committed after the end turns not shown to shown;
-  a deflection (`CallNote::Withheld`) keeps its row not shown, with no text. The usage counts every call of the
+  a deflection (`CallNote::Withheld`) keeps its row not shown, with no text. A decision call (`CallNote::Decision`) is
+  a row of its own, `decision`, ended by its pick: answered, or the class of the failure the rules stood in for
+  (stopped is not shown); a pick carries no tokens, cost or first token, and it went out if its Started came. The usage counts every call of the
   session: tokens and costs where reported (D18), failures as the rows stand now, own-initiative calls in the last
   hour, and the client's own count of the hour against `budget.requests_per_hour` (`hour`). PV4: the only text a row
   holds is the displayed pages, cut at 2,048 bytes; nothing is read from a request or a result's text or message, and
@@ -619,6 +638,16 @@ behind its in-game check, as the shipped checks record holds nothing.
   the `idle` trigger's gates hold it to `range.hear_m`, to the card's `ambient`, to no engaged hostile within 25 m and,
   as every calm line of a card, to S8's sleep signal for its kind read awake. The shipped record verifies none, so in
   game no idle remark plays; the seeds' `idle` lines serve it (the fallback card has none).
+- **The next speaker** (S13.2.h; NPC §9.2, O97; `next_speaker.hpp`, task `next_speaker`, template
+  `prompts/decisions/10_next_speaker.j2`). When two or more personas would greet the Tarnished at one step (each edge's
+  first motive that every check admits, nothing reserved yet), no quest business is among them, the speech level is L3
+  and the `decisions` slot has a model, the own lines ask a decision call instead of greeting the nearest. The options
+  are the greeters, at most 11, labelled A, B and on by distance, each a pair with the Tarnished, its `public.summary`
+  at its stage and what stirs it as quoted data, and silence (`none`); the moment is the motive's own line. The rule is
+  the nearest: at the bound, counted from the call, it greets as before. A pick runs the picked one's request through
+  the usual checks; silence, or a pick the checks no longer admit, is a `Dropped` note (`decided:silence`,
+  `decided:held`) and reserves nothing. A new epoch or an open conversation cancels it with no line. Each call is a
+  `CallNote::Decision`, and its end, in time or late, goes to the store's `decisions` table as the addressee's does.
 
 ## Tests
 

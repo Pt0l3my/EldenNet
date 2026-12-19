@@ -17,8 +17,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [fresh.lantern_keeper]            # stage default
 "w:castle_fallen"           = "none"
@@ -30,8 +30,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [after_godrick.kale]              # stage at_the_church
 "w:castle_fallen"           = "rumour:near"
@@ -43,8 +43,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [after_godrick.lantern_keeper]    # stage default
 "w:castle_fallen"           = "rumour:near"
@@ -56,8 +56,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [two_runes.kale]                  # stage at_the_church
 "w:castle_fallen"           = "rumour:near"
@@ -69,8 +69,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [two_runes.lantern_keeper]        # stage default
 "w:castle_fallen"           = "rumour:near"
@@ -82,8 +82,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [after_radahn.kale]               # stage at_the_church
 "w:castle_fallen"           = "rumour:near"
@@ -95,8 +95,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [after_radahn.lantern_keeper]     # stage default
 "w:castle_fallen"           = "rumour:near"
@@ -108,8 +108,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [after_rykard.kale]               # stage at_the_church
 "w:castle_fallen"           = "rumour:near"
@@ -121,8 +121,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [after_rykard.lantern_keeper]     # stage default
 "w:castle_fallen"           = "rumour:near"
@@ -134,8 +134,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [after_morgott.kale]              # stage at_the_church
 "w:castle_fallen"           = "rumour:near"
@@ -147,8 +147,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [after_morgott.lantern_keeper]    # stage default
 "w:castle_fallen"           = "rumour:near"
@@ -160,8 +160,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [after_mohg.kale]                 # stage at_the_church
 "w:castle_fallen"           = "rumour:near"
@@ -173,8 +173,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [after_mohg.lantern_keeper]       # stage default
 "w:castle_fallen"           = "rumour:near"
@@ -186,8 +186,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "none"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [erdtree_burned.kale]             # stage at_the_church
 "w:castle_fallen"           = "rumour:near"
@@ -199,8 +199,8 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "fact:sky"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)
 
 [erdtree_burned.lantern_keeper]   # stage default
 "w:castle_fallen"           = "rumour:near"
@@ -212,5 +212,5 @@ schema = 1
 "w:blood_lord_fallen"       = "none"
 "w:erdtree_burned"          = "fact:sky"
 "w:capital_ashen"           = "none"
-"q:tanith.hosting"          = "none"     # Tanith's track: silent until S6 (MEM §12.4)
-"q:tanith.vigil"            = "none"     # Tanith's track: silent until S6 (MEM §12.4)
+"q:manor.hosting"           = "none"     # the manor's track: silent until S6 (MEM §12.4)
+"q:manor.vigil"             = "none"     # the manor's track: silent until S6 (MEM §12.4)

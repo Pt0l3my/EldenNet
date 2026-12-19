@@ -76,13 +76,24 @@ bool same_topic(std::string_view a, std::string_view b) {
 }
 
 bool topic_in(std::string_view term, std::span<const std::string> words, std::span<const TopicAlias> aliases) {
-  const std::vector<std::string> t = topic_words(term);
-  if (t.empty()) return false;
-  if (phrase_in(t, words)) return true;
+  return topic_words_in(topic_words(term), words, aliases);
+}
+
+bool topic_words_in(std::span<const std::string> term, std::span<const std::string> words,
+                    std::span<const TopicAlias> aliases) {
+  if (term.empty()) return false;
+  if (phrase_in(term, words)) return true;
   for (const TopicAlias& a : aliases) {
-    if (!same_phrase(topic_words(a.topic), t)) continue;
-    for (const std::string& says : a.says) {
-      if (phrase_in(topic_words(says), words)) return true;
+    if (!a.topic_words.empty() && a.says_words.size() == a.says.size()) {  // split at load (TopicAlias)
+      if (!same_phrase(a.topic_words, term)) continue;
+      for (const std::vector<std::string>& says : a.says_words) {
+        if (phrase_in(says, words)) return true;
+      }
+    } else {  // an alias built by hand
+      if (!same_phrase(topic_words(a.topic), term)) continue;
+      for (const std::string& says : a.says) {
+        if (phrase_in(topic_words(says), words)) return true;
+      }
     }
   }
   return false;
@@ -101,6 +112,20 @@ std::string_view Knowledge::boss_of(std::int32_t name_id) const noexcept {
     if (id == name_id) return boss;
   }
   return {};
+}
+
+const KnowledgeFiles::Foe* Knowledge::foe_of(std::span<const std::int32_t> bars, std::string_view region) const noexcept {
+  const KnowledgeFiles::Foe* first = nullptr;
+  for (const KnowledgeFiles::Foe& foe : files_.foes) {
+    const bool named = std::any_of(bars.begin(), bars.end(), [&](std::int32_t id) {
+      return std::find(foe.bars.begin(), foe.bars.end(), id) != foe.bars.end() ||
+             (!foe.boss.empty() && boss_of(id) == foe.boss);
+    });
+    if (!named) continue;
+    if (!foe.region.empty() && foe.region == region) return &foe;
+    if (foe.region.empty() && first == nullptr) first = &foe;
+  }
+  return first;
 }
 
 std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
@@ -201,10 +226,10 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
                                      [&](const std::vector<std::string>& c) { return same_phrase(c, term); });
       if (again) continue;
       counted.push_back(term);
-      if (topic_in(t, newest, aliases_)) {
+      if (topic_words_in(term, newest, aliases_)) {
         s += kPickNewest;
       } else if (std::any_of(older.begin(), older.end(),
-                             [&](const std::vector<std::string>& w) { return topic_in(t, w, aliases_); })) {
+                             [&](const std::vector<std::string>& w) { return topic_words_in(term, w, aliases_); })) {
         s += kPickOlder;
       }
     }

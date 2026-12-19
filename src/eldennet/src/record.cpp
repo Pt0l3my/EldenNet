@@ -45,7 +45,7 @@ constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "g
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 87> kKeys = {{
+constexpr std::array<Key, 89> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -86,6 +86,8 @@ constexpr std::array<Key, 87> kKeys = {{
     {"popup_talk_id", Type::Unsigned},
     {"talk_cam", Type::Boolean},
     {"subtitles_on", Type::Boolean},
+    {"talk_speaker", Type::Unsigned},
+    {"talk_line", Type::Unsigned},
     {"player", Type::Object},
     {"handle", Type::Unsigned},
     {"level", Type::Unsigned},
@@ -268,6 +270,8 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   if (s.ui.popup_talk_id) w.number("popup_talk_id", *s.ui.popup_talk_id);
   w.boolean("talk_cam", s.ui.talk_cam);
   w.boolean("subtitles_on", s.ui.subtitles_on);
+  if (s.ui.talk_speaker) w.number("talk_speaker", s.ui.talk_speaker->raw);
+  if (s.ui.talk_line) w.number("talk_line", *s.ui.talk_line);
   w.end_object();
   if (s.player) {
     const proto::Player& p = *s.player;
@@ -559,6 +563,8 @@ bool read_snap(const Json& j, RecordedLine& out) {
     s->ui.subtitles_on = bool_of(*ui, "subtitles_on");
     if (ui->contains("banner")) s->ui.banner = narrow<std::uint16_t>(unsigned_of(*ui, "banner"));
     if (ui->contains("popup_talk_id")) s->ui.popup_talk_id = narrow<std::uint32_t>(unsigned_of(*ui, "popup_talk_id"));
+    if (ui->contains("talk_speaker")) s->ui.talk_speaker = proto::ChrHandle{unsigned_of(*ui, "talk_speaker")};
+    if (ui->contains("talk_line")) s->ui.talk_line = narrow<std::uint32_t>(unsigned_of(*ui, "talk_line"));
   }
   if (const auto p = j.find("player"); p != j.end() && p->is_object()) {
     proto::Player pl;

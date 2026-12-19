@@ -25,6 +25,7 @@ using en::proto::DecisionKind;
 using en::proto::DecisionOption;
 using en::proto::DecisionPick;
 using en::proto::DecisionRecord;
+using en::proto::DecisionVia;
 using en::proto::KeyProbability;
 using en::proto::ReadAs;
 using en::proto::to_string;

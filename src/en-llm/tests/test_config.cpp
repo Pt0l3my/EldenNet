@@ -336,6 +336,16 @@ TEST_CASE("provider rules: https for cloud keys, client fields stay the client's
   CHECK_FALSE(ollama.providers[0].logprobs);
 }
 
+TEST_CASE("api_style: chat unless the provider says system_one, and nothing else (ARCH §11.8; O96)") {
+  const std::string base = "schema = 1\n[[provider]]\nid = \"x\"\nbase_url = \"https://x.example.invalid/v1\"\n";
+  CHECK(make_config(base).providers[0].api_style == ApiStyle::Chat);
+  CHECK(make_config(base + "api_style = \"chat\"\n").providers[0].api_style == ApiStyle::Chat);
+  CHECK(make_config(base + "api_style = \"system_one\"\n").providers[0].api_style == ApiStyle::SystemOne);
+  CHECK(error_of(providers_only(base + "api_style = \"typed\"\n")).find("api_style") != std::string::npos);
+  CHECK(std::string(to_string(ApiStyle::SystemOne)) == "system_one");
+  CHECK(std::string(to_string(ApiStyle::Chat)) == "chat");
+}
+
 TEST_CASE("the quantisation floor admits its level and everything above") {
   CHECK(quantizations_from("fp8") == std::vector<std::string>{"fp8", "fp16", "bf16", "fp32"});
   CHECK(quantizations_from("int8") == std::vector<std::string>{"int8", "fp8", "fp16", "bf16", "fp32"});

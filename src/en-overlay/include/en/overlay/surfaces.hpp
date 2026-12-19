@@ -56,6 +56,76 @@ inline constexpr float kHeaderPx = 18.0f;   // the box's header
 inline constexpr float kHistoryPx = 20.0f;  // the box's history strip
 inline constexpr float kInputPx = 24.0f;    // the box's input
 inline constexpr float kHintPx = 18.0f;     // the hint
+// The box (proposal 0012 §3.1, §3.2), at 1080 lines and scale 1.0: 0.46 W wide, its height following its rows.
+inline constexpr float kBoxWidth = 0.46f;
+inline constexpr std::size_t kBoxRows = 6;  // the history's rows at first (2 to 16 with the box's settings, §3.6)
+inline constexpr float kRowPx = 28.0f;      // a history row
+inline constexpr float kTimeColPx = 52.0f;  // a row's time column
+inline constexpr float kTimePx = 14.0f;     // its time, Noto Sans
+inline constexpr float kLabelPx = 17.0f;    // its names, Noto Sans SemiBold
+inline constexpr float kHintsRowPx = 22.0f;
+inline constexpr float kInputRowPx = 42.0f;
+inline constexpr float kNamesRowPx = 24.0f;
+inline constexpr float kFootPx = 15.0f;     // the names in hearing
+inline constexpr float kSessionPx = 13.0f;  // "THIS SESSION"
+inline constexpr float kBoxHintPx = 14.0f;  // the hints row
+// The box's settings (proposal 0012 §3.6; PAGES §4.5's chat.*, settings.toml's [chat]), applied while it is open.
+enum class TextSize : std::uint8_t { Small, Medium, Large };
+// Proposal 0012 §3.9: the edge of the screen the box is attached to on each axis, or its centre line (across), or none
+// (free: placed by its centre's fraction of the screen), so that an attached box stays on its edge at another size.
+enum class AttachX : std::uint8_t { Free, Left, Centre, Right };
+enum class AttachY : std::uint8_t { Free, Top, Bottom };
+struct BoxStyle {
+  std::uint32_t width_pct = 46;      // chat.width: of the screen's width (kBoxWidthPct), never under kBoxMinWidthPx
+  std::uint32_t rows = 6;            // chat.rows: the history's rows (kBoxRowsRange)
+  TextSize text = TextSize::Medium;  // chat.text_size: the words at 18, 20 or 24 px, the box's other sizes following
+  std::uint32_t opacity_pct = 80;    // chat.opacity: the ground (kBoxOpacityPct); 80 is 0.80 at the top to 0.86 below
+  bool times = true;                 // chat.times: each line's time on the game's clock
+  // Proposal 0012 §3.9, where the player left it (chat.x, chat.y, chat.attach_x, chat.attach_y; kept, not shown): its
+  // centre's fractions of the screen, used on a free axis; at first centred on the bottom edge.
+  float x = 0.5f;
+  float y = 0.5f;
+  AttachX attach_x = AttachX::Centre;
+  AttachY attach_y = AttachY::Bottom;
+
+  friend bool operator==(const BoxStyle&, const BoxStyle&) = default;
+};
+struct WholeRange {
+  std::uint32_t lo = 0;
+  std::uint32_t hi = 0;
+};
+inline constexpr WholeRange kBoxWidthPct{20, 70};
+inline constexpr WholeRange kBoxRowsRange{2, 16};
+inline constexpr WholeRange kBoxOpacityPct{60, 95};
+inline constexpr float kBoxMinWidthPx = 360.0f;  // at 1080 lines and scale 1.0, as the sizes above
+// The style within its bounds: a value outside one is taken to its nearer end.
+[[nodiscard]] BoxStyle clamped(BoxStyle s) noexcept;
+// §3.2's ground: #0B0A08 in a vertical gradient from the box's opacity at the top to 0.06 deeper at the input and below
+// it (0.80 to 0.86 at the default 80%). Its lightest point is the opacity itself, so that over a white frame the ground
+// composes to #3C3B39 at 80%, where every text colour reads 4.5:1 or better (WHY§1297; the proposal's first figures
+// started the gradient 0.06 lighter, below that).
+struct GroundAlphas {
+  float top = 0;
+  float low = 0;
+};
+[[nodiscard]] GroundAlphas ground_alphas(const BoxStyle& st) noexcept;
+// How the text size scales the box's sizes: its words at 18, 20 or 24 px, so 0.9, 1 or 1.2 of Medium's.
+[[nodiscard]] constexpr float text_scale(TextSize t) noexcept {
+  return t == TextSize::Small ? 0.9f : t == TextSize::Large ? 1.2f : 1.0f;
+}
+// 10, then at the text's scale `t` the rows, 6, the hints, 6, the input, 6 and the names, then 10: 294 px with the
+// first 6 rows at Medium.
+[[nodiscard]] constexpr float box_height(std::size_t rows, float t = 1.0f) noexcept {
+  return 10.0f +
+         (static_cast<float>(rows) * kRowPx + 6.0f + kHintsRowPx + 6.0f + kInputRowPx + 6.0f + kNamesRowPx) * t +
+         10.0f;
+}
+inline constexpr std::uint32_t kMuted = rgba(0xAD, 0xA7, 0x99, 0xFF);     // times, notes, the placeholder, hints
+inline constexpr std::uint32_t kYouName = rgba(0x9D, 0xB4, 0xC7, 0xFF);   // "You"
+inline constexpr std::uint32_t kYouWords = rgba(0xB4, 0xAE, 0x9F, 0xFF);  // the Tarnished's words, in italic
+inline constexpr std::uint32_t kBoxShade = rgba(0x0B, 0x0A, 0x08, 0xFF);  // the ground's colour, its alpha by place
+inline constexpr std::uint32_t kBoxRule = rgba(0xC8, 0xB2, 0x7A, 0x59);   // the edge and the hairlines, α 0.35
+inline constexpr std::uint32_t kThumb = rgba(0xC8, 0xB2, 0x7A, 0x8C);     // α 0.55
 inline constexpr float kNameTracking = 0.08f;
 // The corners' radii, GraceUI's own (its tokens/grace.toml, [radius]), so that EldenNet's panels and GraceUI's menu
 // round alike: a card's for the box (NPC §10.1's 4 px), a control's for the hint's key box. Scaled with the content.
@@ -85,8 +155,36 @@ struct Display {
 // The surfaces' panels, in the display's pixels from their anchors, for the display they are drawn on: given to a panel
 // made once and moved in place at each display where GraceUI can (ABI 1.15, D350), or to a new panel where it cannot.
 [[nodiscard]] GraceUiPanelDesc page_panel(const Display& d) noexcept;  // the lower third, hud layer, bottom centre
-[[nodiscard]] GraceUiPanelDesc box_panel(const Display& d) noexcept;   // the chat box, panel layer, takes input
+// The chat box, panel layer, takes input: `style`'s width (a share of the screen, at least 360 px at the scale and at
+// most 70%) and its rows at its text's scale.
+[[nodiscard]] GraceUiPanelDesc box_panel(const Display& d, const BoxStyle& style = {}) noexcept;
 [[nodiscard]] GraceUiPanelDesc hint_panel(const Display& d) noexcept;  // the hint and its marker, hud layer
+// The lower third clear of the box (proposal 0012 §3.1): where it is unless the box would cover it, then 16 px above
+// the box, or 16 px below it where there is no room above. Both on the bottom anchor (the box moved anywhere by its
+// offsets, §3.9); any other anchor, as given.
+[[nodiscard]] GraceUiPanelDesc page_clear_of(const Display& d, GraceUiPanelDesc page,
+                                             const GraceUiPanelDesc& box) noexcept;
+// Proposal 0012 §3.9: the box on the screen, in the display's pixels from its top-left corner. box_rect places
+// `style`'s size by its place: an attached edge flush, the centre line centred, a free axis by its centre's fraction,
+// never past an edge. place_of answers the place of a box at `r` (moved or resized by the player): an edge within
+// 16 px (scaled) of the screen's is attached and flush, the centre within 16 px of the screen's centre line is centred,
+// and the box is kept inside the screen; `style`'s other settings kept. rows_for answers the rows (within their range)
+// whose box at text scale `t` is nearest `height` px at the display's scale. at_home: the box's first place and size
+// (46 %, 6 rows, centred on the bottom edge), where Reset puts it.
+struct BoxRect {
+  float left = 0;
+  float top = 0;
+  float width = 0;
+  float height = 0;
+  friend bool operator==(const BoxRect&, const BoxRect&) = default;
+};
+inline constexpr float kSnapPx = 16.0f;
+inline constexpr float kCornerPx = 14.0f;
+[[nodiscard]] BoxRect box_rect(const Display& d, const BoxStyle& style) noexcept;
+[[nodiscard]] BoxStyle place_of(const Display& d, BoxStyle style, BoxRect r) noexcept;
+[[nodiscard]] std::uint32_t rows_for(const Display& d, float height, TextSize t) noexcept;
+[[nodiscard]] bool at_home(const BoxStyle& style) noexcept;
+[[nodiscard]] BoxStyle homed(BoxStyle style) noexcept;  // `style` with the first place and size
 
 // ---- Faces: a glyph table, read-only (GraceUI's, valid while its generation is current) ----
 
@@ -114,9 +212,11 @@ struct Faces {
   Face ui;
   Face italic;
   Face name;
+  Face label;  // the box's names (proposal 0012 §3.2): Noto Sans SemiBold
   [[nodiscard]] bool usable() const noexcept { return text.usable() && ui.usable(); }
   [[nodiscard]] const Face& tarnished() const noexcept { return italic.usable() ? italic : text; }
   [[nodiscard]] const Face& name_line() const noexcept { return name.usable() ? name : text; }
+  [[nodiscard]] const Face& names() const noexcept { return label.usable() ? label : ui; }
 };
 
 // ---- The type: GraceUI's serif faces, or its Plain text (O134; GraceUI D267, D268) ----
@@ -131,7 +231,7 @@ enum class Type : std::uint8_t { Serif, Plain };
 
 // A face EldenNet registers: its role, its font file in GraceUI's folder, and the size it is baked at (at 1080 lines
 // and the default Menu size; GRACEUI_FACE_SCALED scales it with the display). EldenNet ships no font file.
-enum class Role : std::uint8_t { Text, Ui, Italic, Name };
+enum class Role : std::uint8_t { Text, Ui, Italic, Name, Label };
 struct FaceFile {
   Role role;
   std::string_view file;  // relative to GraceUI's folder, as GraceUI names it (eldennet-changes §33, §69, §94)
@@ -140,6 +240,7 @@ struct FaceFile {
 inline constexpr float kTextFacePx = 30.0f;  // the text's, the page's size (the history's and the input's scale down)
 inline constexpr float kUiFacePx = 18.0f;    // the ui's: the box's header and the hint
 inline constexpr float kNameFacePx = 20.0f;  // Plain text's name line, at its own size
+inline constexpr float kLabelFacePx = 17.0f;  // the box's names, SemiBold (proposal 0012 §3.2)
 // A type's faces, in their order of registration. The serif: EB Garamond Regular for the text, Noto Sans Regular for
 // the ui, EB Garamond Italic for the Tarnished's lines. Plain text, as GraceUI's menu takes it (D267: SemiBold for
 // its display and title roles, Regular for prose): Noto Sans Regular for the text and the ui, and Noto Sans SemiBold
@@ -168,6 +269,10 @@ inline constexpr float kNameFacePx = 20.0f;  // Plain text's name line, at its o
 // must be. What does not fit the last line is cut, ending in "…".
 [[nodiscard]] std::vector<std::u32string> wrap(const Face& face, float px, std::u32string_view text, float width,
                                                std::size_t max_lines);
+// The same with the first line `first_width` wide and the others `width` (the box's rows, proposal 0012 §3.2: a
+// wrapped line continues under the name).
+[[nodiscard]] std::vector<std::u32string> wrap_rows(const Face& face, float px, std::u32string_view text,
+                                                    float first_width, float width, std::size_t max_lines);
 
 // ---- Draw lists in GraceUI's form (D76) ----
 
@@ -185,6 +290,9 @@ class Painter {
   void round_rect(float x0, float y0, float x1, float y1, float radius, std::uint32_t colour);
   void round_edge(float x0, float y0, float x1, float y1, float radius, float thickness, std::uint32_t colour);
   void diamond(float cx, float cy, float radius, std::uint32_t colour);
+  // A small triangle pointing down, centred on (cx, cy), 2 * half_width wide and half_width high: the "▾" of
+  // "Latest ▾", which the faces we ship lack.
+  void arrowhead(float cx, float cy, float half_width, std::uint32_t colour);
   // A line of text from the pen at (x, y), the line's top, as GraceUI's glyph quads are measured; answers the pen's x
   // after it. A glyph's quad is clipped by the current clip.
   float text(const Face& face, float px, float x, float y, std::u32string_view text, std::uint32_t colour,
@@ -192,6 +300,8 @@ class Painter {
   // The clip rectangle for what follows (in the panel's pixels, within it); clip_all() for the whole panel.
   void clip(float x0, float y0, float x1, float y1);
   void clip_all();
+  // A rectangle shaded from `top` at its top edge to `bottom` at its bottom edge, on the white texel.
+  void vgradient(float x0, float y0, float x1, float y1, std::uint32_t top, std::uint32_t bottom);
 
   [[nodiscard]] GraceUiDrawList view() const noexcept;
   [[nodiscard]] bool empty() const noexcept { return commands_.empty(); }
@@ -247,12 +357,172 @@ struct Caret {
   float y = 0;
   float height = 0;
 };
-// The box: its ground and edge, the header ("Speak to …", "— heard by: …" when others listen, NPC §5.1, O97), the
-// history strip's newest lines (a waiting line greyed, "(waiting)"), a strip page if the page is the strip's, and the
-// input with its selection and caret, scrolled so the caret shows (`scroll` is the box's, kept between frames). Answers
-// the caret's rectangle, for the IME (set_caret). With the view Strip, the strip alone: no input, no caret.
-Caret paint_box(Painter& p, const Faces& f, const Display& d, const proto::ChatBox& box, const EditView& edit,
-                const proto::PageView* strip_page, float strip_alpha, float& scroll);
+// The box's history as the player scrolls it (proposal 0012 §3.4), kept between frames: how many rows back from the
+// latest, and the rows it held and showed at the last paint (a new row keeps a view scrolled back still; a page is the
+// rows shown less one).
+// NPC §5.1, O218 (g) (proposal 0012 §3.5): the dots in the listener's place of a line whose listener is being picked,
+// `ms` after the box first showed it: none before 150 ms (a pick known by then shows its name at once), then one, and
+// one more every 300 ms, four at most, filled once and held (no looping, GraceUI's invariant 14).
+inline constexpr std::uint8_t kPickingDots = 4;
+[[nodiscard]] constexpr std::uint8_t picking_dots(std::uint64_t ms) noexcept {
+  if (ms < 150) return 0;
+  const std::uint64_t n = 1 + (ms - 150) / 300;
+  return static_cast<std::uint8_t>(n < kPickingDots ? n : kPickingDots);
+}
+
+// At the pick, the name takes the dots' place, fading in over 120 ms (a pick known before the dots shows at once).
+inline constexpr std::uint64_t kPickFadeMs = 120;
+
+struct HistoryView {
+  std::size_t back = 0;
+  std::size_t total = 0;
+  std::size_t shown = kBoxRows;
+  std::uint8_t dots = kPickingDots;  // a picking line's dots shown now, of four (their room is kept from the start)
+  // The line (its index in the history) whose picked listener fades in, and how far it has come (1: whole); none
+  // while no pick fades.
+  std::size_t fade_line = SIZE_MAX;
+  float fade = 1.0f;
+  // PgUp and PgDn by a page, the pad's D-pad by a row (positive: earlier), End to the latest.
+  void by(long rows) noexcept;
+  void page(int dir) noexcept { by(dir * static_cast<long>(shown > 1 ? shown - 1 : 1)); }
+  void latest() noexcept { back = 0; }
+};
+// Proposal 0012 §3.5: the `@` list above the input, and the note in the hints row's place.
+inline constexpr std::size_t kOffersMax = 5;
+struct Addressing {
+  std::vector<std::string_view> offers;  // the names in hearing that match the letters typed, five at most
+  std::size_t chosen = 0;                // the one Tab or Enter completes, highlighted
+  std::string_view note;                 // "Mirel the Weaver cannot hear you now.", until the line changes
+};
+// The `@` list for the line `text`, its caret at `cursor`: with '@' first and the caret past it, each of `names`
+// (their indices, in their order, five at most) one of whose words starts with the letters between the two, case
+// aside; none once the line starts with a whole name of `names`.
+[[nodiscard]] std::vector<std::size_t> offers_for(std::string_view text, std::size_t cursor,
+                                                  const std::vector<std::string>& names);
+// A line that starts with '@' and a whole name of `names` (the longest, case aside), which ends at the line's end, a
+// space or one of `, : ; . ! ?`: that name's index, and the rest of the line without that one mark and the spaces after
+// it ("@Old Tam, a word" is "a word" to Old Tam). A letter, digit or apostrophe after it is not its end. Otherwise no
+// index, and the line as it is.
+struct Addressed {
+  std::optional<std::size_t> who;
+  std::string_view rest;
+};
+[[nodiscard]] Addressed addressed(std::string_view text, const std::vector<std::string>& names);
+inline constexpr float kBoxButtonPx = 32.0f;     // the input row's buttons (§3.3): the gear, and Reset before it
+inline constexpr float kBoxButtonGapPx = 6.0f;   // between them, and between the input and the first
+inline constexpr float kCornerMarkPx = 10.0f;    // a corner mark's arms
+inline constexpr std::uint32_t kHoverGold = rgba(0xE6, 0xCF, 0x94, 0xFF);  // what the pointer is over (§3.3)
+inline constexpr float kHoverTint = 0.12f;    // a button under the pointer: gold at this alpha over it (§3.3)
+inline constexpr float kUnderlineAt = 0.86f;  // a hovered name's underline, down its line's height
+// A tooltip, as GraceUI draws its own (its DESIGN §3.6): ground.4, an `edge` border, ui.sm, one soft shadow; after
+// 400 ms of hover on the same thing.
+inline constexpr std::uint32_t kTipGround = rgba(0x2F, 0x2A, 0x21, 0xFF);
+inline constexpr std::uint32_t kTipEdge = rgba(0x7E, 0x74, 0x60, 0xFF);
+inline constexpr std::uint32_t kTipInk = rgba(0xCF, 0xC6, 0xB1, 0xFF);  // ink.body
+inline constexpr float kTipPx = 13.5f;
+inline constexpr std::uint64_t kTipMs = 400;
+
+// Proposal 0012 §3.8: what the pointer can click in the open box, as paint_box drew it, in the panel's own pixels. A
+// row's name by its line in `box.history` (its speaker or its listener, and only one who hears the player now, §3.5),
+// a name at the foot by its index in `box.heard_by`, "+N more", a hint by its place (0 Send, 1 Close, 2 Earlier),
+// "Latest ▾", the thumb and its track, a row of the `@` list by its index in `addressing.offers`, and the input, with
+// where its text starts and its size, for caret_index; and §3.9's Reset while the box is away from its first place or
+// size. Fixed in size: a paint allocates nothing for it.
+enum class HitKind : std::uint8_t {
+  None, Speaker, Listener, Foot, FootMore, Hint, Latest, Thumb, Track, Offer, Input, Reset,
+  // §3.6: the gear, and on its sheet a row's step down and up (by its row), a row itself and the last line's link.
+  Gear, SheetDown, SheetUp, SheetRow, SheetLink
+};
+[[nodiscard]] std::string_view to_string(HitKind k) noexcept;  // "gear", "sheet_up", … (the tests' probe build)
+struct Hit {
+  HitKind kind = HitKind::None;
+  std::size_t index = 0;
+  float x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+};
+inline constexpr std::size_t kHitsMax = 96;
+struct HitMap {
+  std::array<Hit, kHitsMax> hits{};
+  std::size_t count = 0;
+  float text_x = 0;   // the input's text's left edge, scrolled
+  float text_px = 0;  // the input's text size
+  float thumb_travel = 0;  // how far the thumb moves from the history's oldest row to its latest, for its drag
+  float row_x1 = 0;        // the input row's right end, where the gear stands: the pointer's start (§3.7)
+  void clear() noexcept {
+    count = 0;
+    text_x = text_px = thumb_travel = row_x1 = 0;
+  }
+  void add(HitKind kind, std::size_t index, float x0, float y0, float x1, float y1) noexcept;
+  // What lies under (x, y): the one added last first, so the `@` list wins over the rows under it.
+  [[nodiscard]] Hit at(float x, float y) const noexcept;
+  // The first of `kind` (and `index`, if given), for the tests and the pointer's start.
+  [[nodiscard]] std::optional<Hit> find(HitKind kind, std::optional<std::size_t> index = std::nullopt) const noexcept;
+};
+// Proposal 0012 §3.3, §3.9: what the pointer is over in the open box. Its four corners show short gold marks while it
+// is over the box, the one under it (a corner's bits: 1 its right side, 2 its bottom) brighter; a name that can be
+// clicked under it ("+N more" too) brightens and is underlined; a button (a hint, "Latest ▾", Reset, a row of the `@`
+// list) takes a gold tint; and after kTipMs on the same name or Reset, its tooltip shows where the pointer was then.
+struct BoxHover {
+  bool over = false;
+  std::optional<std::uint8_t> corner;
+  HitKind kind = HitKind::None;
+  std::size_t index = 0;
+  bool tip = false;
+  float tip_x = 0, tip_y = 0;
+  friend bool operator==(const BoxHover&, const BoxHover&) = default;
+};
+// Whether a hover over `kind` gets a tooltip: a name ("Reply to …") and Reset.
+[[nodiscard]] constexpr bool has_tip(HitKind kind) noexcept {
+  return kind == HitKind::Speaker || kind == HitKind::Listener || kind == HitKind::Foot || kind == HitKind::Reset ||
+         kind == HitKind::Gear;
+}
+
+// ---- Proposal 0012 §3.6: the gear's sheet, the box's settings as shortcuts ----
+// Its rows, in order: Width, History rows, Text size, Ground opacity, Times, and Place and size (Reset); then a line
+// naming their one home, Settings › Interface › Chat box (a link where GraceUI can open a page; plain words before).
+inline constexpr std::size_t kSheetRows = 6;
+inline constexpr float kSheetWidthPx = 300.0f;
+inline constexpr float kSheetRowPx = 34.0f;
+inline constexpr float kSheetLinkPx = 30.0f;
+inline constexpr float kSheetStepPx = 22.0f;  // a stepper's − and + buttons
+// Where the sheet stands: above the box's right end, its right edge on the box's and 6 px clear of it; below the box
+// when there is no room above; always inside the screen. Its sizes follow the box's text size.
+[[nodiscard]] BoxRect sheet_rect(const Display& d, const BoxStyle& style) noexcept;
+// A rectangle on the screen as a panel on the bottom anchor (the box's, §3.9), drawn on the panels' layer.
+[[nodiscard]] GraceUiPanelDesc bottom_panel(const Display& d, const BoxRect& r) noexcept;
+// A row's step, `dir` -1 or +1, within the setting's bounds and its page's step (width and rows by 1, opacity by 5,
+// the text size by one size); Times turns over and Place and size goes home, whichever the direction.
+[[nodiscard]] BoxStyle sheet_step(const BoxStyle& style, std::size_t row, int dir) noexcept;
+struct SheetView {
+  std::size_t focus = 0;              // the row the keys and the pad move (kSheetRows: the link, where it is one)
+  bool focus_shown = false;           // its ring, once a key or the pad has moved it
+  HitKind hover_kind = HitKind::None;  // what the pointer is over, tinted
+  std::size_t hover_index = 0;
+  bool link = false;                  // the last line a link (GraceUI's open-page), else plain words
+};
+// The sheet: its ground and edge as the box's, each row's label on the left and its value on the right, a stepper's
+// − and + around it (dimmed at its bound), Times as On or Off, Place and size as a Reset button; the ring on the
+// focused row; then the line naming its home. `hits` gets the steps, the rows and the link.
+void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const SheetView& v,
+                 HitMap* hits = nullptr);
+
+// The byte offset in `text` (at a character's start) whose caret lies nearest to `x`, measured from the text's left
+// edge in `face` at `px`: where a click in the input puts the caret.
+[[nodiscard]] std::size_t caret_index(const Face& face, float px, std::string_view text, float x);
+
+// The box (proposal 0012 §3.1 to §3.4): its ground, the history's rows (each its time on the game's clock, "Speaker ›
+// Listener" and the words, wrapped under the name; a waiting line greyed, "(waiting)"; the earlier sessions' lines
+// above a "This session" hairline; the top faded and a thumb while older rows lie above; "Latest ▾" while scrolled
+// back), a strip page if the page is the strip's, the hints row, the input with its placeholder ("Speak to …", or "No
+// one hears you"), selection and caret, scrolled so the caret shows (`scroll` is the box's, kept between frames), and
+// the names in hearing at its foot, the partner first ("+N more" past the row's room). Answers the caret's rectangle,
+// for the IME (set_caret). With the view Strip, the history's rows alone: no hints, input, caret or names. `style` gives
+// its size, its rows, its text's size, its ground's opacity and whether the times show (§3.6). `addressing` gives the
+// `@` list, drawn over the rows above the input, and the note, drawn in the hints row's left (§3.5). `hits`, if given,
+// gets what the pointer can click (§3.8).
+Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
+                const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
+                HistoryView& view, const Addressing& addressing = {}, HitMap* hits = nullptr,
+                const BoxHover& hover = {});
 
 // The hint, "[B] Speak — Kalé", "[B] Answer — Kalé" or "Speak to Kalé next", its key boxed (`key`, the words GraceUI's
 // describe_hotkey gives; empty, no key), under the marker's diamond.
@@ -325,9 +595,13 @@ class InputMap {
     Escape,  // Esc, or the pad's B
     Skip,    // Tab: the page up ends its hold
     Ended,   // the holder ended: `reason`, or none when the box released it itself
+    Scroll,  // the history (proposal 0012 §3.4): `scroll`
+    End,     // End: the latest line while the history is scrolled back, else the editor's
   };
+  enum class Scroll : std::uint8_t { PageUp, PageDown, RowUp, RowDown };
   struct Mapped {
     Action action = Action::None;
+    Scroll scroll = Scroll::PageUp;  // Scroll: which way
     std::optional<proto::CloseReason> reason;  // Ended: why; none for GraceUI's `released` (the box's own release)
     bool swallowed = false;                    // the opening key's character, dropped
   };

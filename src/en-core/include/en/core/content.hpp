@@ -178,6 +178,8 @@ struct PersonaStage {
   std::optional<Conscious> state;
   std::optional<Approach> approach;
   ChatMode chat = ChatMode::Allowed;  // never inherits; `allowed` unless the stage says otherwise
+  // `at`, inherited (§3.2): a region key, "here" (wherever the Tarnished is) or empty. The talk guard reads it (O219).
+  std::string at;
   bool own_chat = false;              // the stage sets `chat` itself
   // The stage shows something of its own (§3.2: `identity`, `beckon`, `gist`, `where`, `mood`, `road`, `at`, `hears`,
   // `heard`, `short`, `journey`, `journey_fell` or `chat = allowed`; or the NPC's knowledge file names it in a during()
@@ -241,6 +243,13 @@ struct Persona {
   [[nodiscard]] Conscious state_at(std::size_t active) const noexcept;
   [[nodiscard]] Approach approach_at(std::size_t active) const noexcept;
   [[nodiscard]] ChatMode chat_at(std::size_t active) const noexcept;
+  // O219's guard: the stage at `active` stands in a region of its own (its `at`, inherited; not "here") and `region`,
+  // the Tarnished's region key, is known and another. Such a persona does not talk until the game's own talk there
+  // moves its stage. An empty `region` (unknown) is never away.
+  [[nodiscard]] bool away_at(std::size_t active, std::string_view region) const noexcept;
+  // The fallback lines of `key` (`greet` or `beckon`) at stage `active` (NPC §5.9; P21 §3): the latest stage up to it
+  // that sets its own `seed.<key>`, else the persona's [seed]; empty when neither does. Never rendered in a prompt.
+  [[nodiscard]] std::vector<std::string> seed_at(std::size_t active, std::string_view key) const;
   // The stage's index whose `forbid` topics the eval asks about (NPC §12.1): its own list, never rendered.
   [[nodiscard]] std::vector<std::string> forbid_at(std::size_t active) const;
 };

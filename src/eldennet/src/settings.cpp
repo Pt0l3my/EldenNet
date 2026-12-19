@@ -154,6 +154,36 @@ void read_journey(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
+// chat (proposal 0012 §3.6, §3.9): the chat box's width, rows, text size, ground and times, within their bounds, and
+// where the player left it.
+void read_chat(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string key(k.str());
+    const std::string where = "chat." + key;
+    if (key == "width") {
+      if (const auto n = r.count(v, where, kChatWidth)) s.chat.width = *n;
+    } else if (key == "rows") {
+      if (const auto n = r.count(v, where, kChatRows)) s.chat.rows = *n;
+    } else if (key == "text_size") {
+      if (const auto w = r.word(v, where, kChatTextSizes)) s.chat.text_size = static_cast<std::uint8_t>(*w);
+    } else if (key == "opacity") {
+      if (const auto n = r.count(v, where, kChatOpacity)) s.chat.opacity = *n;
+    } else if (key == "times") {
+      if (const auto b = r.boolean(v, where)) s.chat.times = *b;
+    } else if (key == "x") {
+      if (const auto n = r.number(v, where, kChatFraction)) s.chat.x = *n;
+    } else if (key == "y") {
+      if (const auto n = r.number(v, where, kChatFraction)) s.chat.y = *n;
+    } else if (key == "attach_x") {
+      if (const auto w = r.word(v, where, kChatAttachX)) s.chat.attach_x = static_cast<std::uint8_t>(*w);
+    } else if (key == "attach_y") {
+      if (const auto w = r.word(v, where, kChatAttachY)) s.chat.attach_y = static_cast<std::uint8_t>(*w);
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
 // features (the switches) and range (metres, within the core's bounds): ARCH §11.5.
 void read_features(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
@@ -380,6 +410,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           }
         } else if (key == "journey") {
           if (const toml::table* t = r.table(v, key)) read_journey(r, *t, s);
+        } else if (key == "chat") {
+          if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
         } else if (key == "features") {
           if (const toml::table* t = r.table(v, key)) read_features(r, *t, s);
         } else if (key == "range") {

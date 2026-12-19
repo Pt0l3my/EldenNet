@@ -1,0 +1,44 @@
+# The scripted model for o208-boggart.toml (mockllm): Boggart's replies to O208's probes, at the moat.
+# Our own words, one reply per request, in order. None names a deed or describes a body.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "A fellow I knew in gaol. Keep clear of him, that's all you need to know."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Things nobody ought to talk about. I'm not saying, and you don't want to hear it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "No. Ask me about prawns if you like. Not him."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Heard that, did you? Then you've heard enough. Leave it there."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Anyone with sense would be. He's no common cutthroat, and that's the end of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "None of your business. Keep your eyes open down here, that's my advice."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I'm not painting you pictures. Stay away from him. That's free, the advice."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "No. Get that out of your head. He's a killer and worse, and that's the lot."
+first_token_ms = 600
+chunk_ms = 40

@@ -168,6 +168,9 @@ struct WorldTrack {
   std::optional<proto::Place> place;
   std::optional<Mono> native_talk_since;  // while a native talk is up
   std::optional<Mono> native_talk_started;  // the last one's start, kept after it ends (NativeTalkEnded's held_ms)
+  // The talk record's speaker in the snapshot before this one: who spoke the line that a change of the line's id
+  // ends (NativeLineHeard's Ended).
+  std::optional<proto::ChrHandle> line_speaker_before;
   std::vector<DetState> det;
 };
 

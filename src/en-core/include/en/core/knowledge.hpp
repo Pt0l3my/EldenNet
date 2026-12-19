@@ -266,7 +266,8 @@ struct KnowledgePersona {
     std::string id;
     std::size_t when = 0;  // its program
     bool shows = false;    // NPC §3.2: it unlocks or shows something of its own
-    std::string at;        // inherited
+    std::string at;        // inherited: a region key, "here" (NPC §3.1) or none
+    std::string named;     // the last region key this stage or an earlier one gives: "here"'s fallback
     std::string hears;     // inherited: all | sky | none
     std::string road;      // inherited
     std::string heard;     // its line for other personas' ties (never inherits)
@@ -450,6 +451,10 @@ struct TopicAlias {
   std::vector<std::string> says;  // the words or phrases that stand for it
   std::string topic;
   std::size_t line = 0;           // its table's line in the file, for the lint (KN11)
+  // Both split by topic_words once, when the file is loaded, since every turn matches them: `says_words` holds one
+  // entry per `says`. An alias built by hand leaves them empty and is split at each match.
+  std::vector<std::string> topic_words{};
+  std::vector<std::vector<std::string>> says_words{};
 };
 inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
 inline constexpr std::string_view kPublicLexiconPath = "lexicon/public.toml";
@@ -508,6 +513,18 @@ class Knowledge {
   // world stages it names itself.
   [[nodiscard]] std::vector<std::size_t> flags_read(const Criteria& c, std::size_t i) const;
   [[nodiscard]] std::vector<std::size_t> stages_read(const Criteria& c, std::size_t i) const;
+  // The flags one criterion names itself in flag(), under `!` or not, and none that a world stage, a region's gate or
+  // another stage reads for it (KN7's walk by stage, WHY§1242).
+  [[nodiscard]] std::vector<std::size_t> flags_named(const Criteria& c, std::size_t i) const;
+  // Of those, the ones under an odd number of `!`: holding such a flag can close what its absence leaves open.
+  [[nodiscard]] std::vector<std::size_t> flags_negated(const Criteria& c, std::size_t i) const;
+  // A persona's stages in file order, each with the flags its own `when` names as flags_named() takes them; empty for a
+  // character, which has no stage track.
+  struct StageFlags {
+    std::string id;
+    std::vector<std::size_t> flags;  // catalogue flags, sorted
+  };
+  [[nodiscard]] std::vector<StageFlags> stage_flags(std::size_t subject) const;
   // Whether one criterion reads region() itself (O198: the library's place entries may, for their own region).
   [[nodiscard]] bool reads_region(const Criteria& c, std::size_t i) const;
   // What one criterion asks for certain, whatever else holds (O207's floors): the most Great Runes, the flags that
@@ -565,8 +582,12 @@ class Knowledge {
   // order that holds is given (O172), and with none the part is silent; a stand-in (`over`) hides the library unit it
   // stands for while its own text is open (O180). Nothing here filters a reply: what is not open is not in the prompt.
   // `recall` is what the NPC remembers of the Tarnished, for the memory terms of its own segments (proposal 0008).
+  // `which` SelfAndAlways links only for the `self` segments and the `always` known ones, for KN7's walk by stage
+  // (WHY§1242), which counts no other: the other segments' own texts are given still, their links not.
+  enum class Units : std::uint8_t { All, SelfAndAlways };
   [[nodiscard]] std::vector<OpenUnit> open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
-                                                 std::span<const Seen> seen = {}, const Recall& recall = {}) const;
+                                                 std::span<const Seen> seen = {}, const Recall& recall = {},
+                                                 Units which = Units::All) const;
 
   // Block 7's knowledge lines for a turn (MEM §5.4, §5.5; proposal 0010 §2.2): at most four `always` units, by
   // priority and then the file's order; then the pick, among the open `topic` units and the offered items that have
@@ -602,6 +623,11 @@ class Knowledge {
   // knowledge/bosses.toml: the boss of the catalogue a boss bar's name id names, without `boss.`; empty when no row
   // holds the id.
   [[nodiscard]] std::string_view boss_of(std::int32_t name_id) const noexcept;
+  // knowledge/foes.toml (O216; S14.3.f): the great foe of a fight, by its bars' name ids, each matched by the entry's
+  // own ids or by the boss bosses.toml gives it. Where entries share an id, the one whose region is the fight's, else
+  // the first that names no region. Null when none matches: the fight's foe goes on the second chain.
+  [[nodiscard]] const KnowledgeFiles::Foe* foe_of(std::span<const std::int32_t> bars,
+                                                  std::string_view region) const noexcept;
   // Block 3's later truths (0006 §5): the texts of the open `self` units, in the file's order, while they stay within
   // kSelfWordsMax words together.
   [[nodiscard]] std::vector<std::string> self_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
@@ -670,6 +696,9 @@ class Knowledge {
 [[nodiscard]] std::vector<std::string> topic_words(std::string_view text);
 [[nodiscard]] bool topic_in(std::string_view term, std::span<const std::string> words,
                             std::span<const TopicAlias> aliases = {});
+// The same, for a term already split by topic_words.
+[[nodiscard]] bool topic_words_in(std::span<const std::string> term, std::span<const std::string> words,
+                                  std::span<const TopicAlias> aliases = {});
 // Whether two words or phrases are one to that matching (`mage` and `mages` are): KN11 reads the aliases by it.
 [[nodiscard]] bool same_topic(std::string_view a, std::string_view b);
 

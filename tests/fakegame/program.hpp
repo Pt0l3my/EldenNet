@@ -125,6 +125,31 @@ struct Options {
   // only while a talk goes on, an object of the talk's own (a new one for each talk) that holds the entity id of
   // who is spoken to at 0x08 and counts the talk's lines at 0x10. All of it for the tape's guards and its reader.
   bool tape = false;
+  // The narrow tape (the thirtieth round), with tape: a block at an address whose upper half reads as text (two
+  // far-eastern units), pointed to twice from the desk: at 0xC0 with zeros before it, and at 0xD0 straight after
+  // four bytes that read as two far-eastern units, so that the text rule would take that pointer out with them.
+  // The tape is to spare it, since it holds an object on the page it points into (the one behind 0xC0).
+  bool tape_page = false;
+  // The speaker's tape (the thirty-first round), with talk_spans and talk_who. prompt: the gauge board's word at
+  // 0x148 points to the character a talk is offered with, from six seconds before each talk to three after it and
+  // over each of prompt_spans (pairs of seconds, the third near character in the first, the fourth in the second,
+  // and so on), and reads nothing during the talk itself; and that character's distance in the near list reads -1
+  // all that time, the talk included. close_window_at: at that frame the window is destroyed, and the program
+  // runs on to its last frame without one, as a game does that closes its window before it ends.
+  bool prompt = false;
+  std::vector<std::uint32_t> prompt_spans;
+  // The lines (the thirty-second round), with talk_spans, talk_who and talk_lines. talk_record: from the first
+  // talk's beginning the phrase book's word at 0x40 points to a record of 0x500 bytes: at 0x4C0 the handle of the
+  // character that speaks while a talk is held (all ones otherwise), at 0x4C8 the last speaker's once a talk has
+  // ended, at 0x4D0 a number that goes up by one with each line spoken, at 0x4E0 a fraction that fades.
+  bool talk_record = false;
+  // The talk as events (the thirty-fourth round), with prompt and talk_record. offer: the lobby warden's object
+  // holds the offer to talk (at 0x2C the kind of act, 3 while a talk is offered and all ones otherwise; at 0x5C a
+  // fraction, one while the offer is on screen and nothing otherwise); the third and the fourth near character
+  // each have a part of their own at the parts' 0x50, whose word at 0x28 is the main player's handle while that
+  // character speaks and all ones otherwise; and the record's line number reads all ones while no line is spoken.
+  bool offer = false;
+  std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game
@@ -183,6 +208,7 @@ struct Options {
     std::uint64_t frame = 0;
     unsigned vk = 0;
     unsigned scan = 0;
+    std::uint8_t hold = 0;  // 0: pressed and released; 1: pressed alone (ctrl_down); 2: released alone (ctrl_up)
   };
   std::vector<KeyPress> press_keys;
   // The first conversation (S11.3, part C): --calm makes the world one a conversation may start in (no boss bar, no
@@ -217,6 +243,17 @@ struct Options {
   std::uint32_t foe_actor = 0;
   std::uint64_t hit_foe_at = 0;
   bool no_camera = false;
+  // --one-block: every character near in the player's own block (0x0A1B0000, outside the open world's areas), so that
+  // all of them are in one place for Augur's hearing and witness tests (the chat box's crowd case); otherwise each
+  // stands in a block of its own (its index in the block id's low byte) and none shares the player's.
+  bool one_block = false;
+  // --near-ring: the characters near circle the player at 2, 4, 6 m and on, 2 m apart (otherwise at 4, 7, 10 m and on,
+  // 3 m apart), so that five of the six (the fourth is dead) stand within the speech's 16 m, none on its edge: the
+  // chat box's foot case, with "+N more".
+  bool near_ring = false;
+  // --block-at-frame F: at frame F the player crosses into another block, as --block-at-s does by the world's seconds;
+  // by frames, for a case whose other steps are by frames (the world's seconds follow the wall clock).
+  std::uint64_t block_at_frame = 0;
   struct Probe {
     std::uint32_t rect[4] = {0, 0, 0, 0};  // x0, y0, x1, y1 in the back buffer's pixels
     std::uint32_t colour[3] = {0, 0, 0};
@@ -238,6 +275,36 @@ struct Options {
   // --cursor-once: the cursor put in the window at the first key press alone (as GraceUI's harness puts it), so that
   // the later presses move no mouse; otherwise it is put there before every press.
   bool cursor_once = false;
+  // The chat box's pointer and pad (EldenNet's proposal 0012, its fake-game cases), with --d3d12 and GraceUI's test
+  // build: --pointer F:STEP,F:STEP... at each frame: `to:X:Y` steers GraceUI's pointer to (X, Y) in the back buffer's
+  // pixels; `hit:KIND:I[:FX:FY[:DX:DY]]` to a point of what EldenNet's probe build last wrote to --hits-file for that
+  // kind and index (its `box` and `sheet` lines too, index 0): FX and FY its fractions (0.5 by default, the middle), DX
+  // and DY pixels more; `down` and `up` the left button; `wheel:N` N notches away from the player (negative towards). A
+  // move is relative motion of at most 6 counts a step (Wine doubles an injected move above its first threshold, as
+  // Windows' legacy acceleration does), its counts the pixels' at the window's ratio to the swap chain, checked two
+  // frames later with GraceUI_Test_GetInput and corrected, three times at most; one `pointer` line each, with the
+  // rectangle aimed at for a `hit` (`rect`). Cases with keys besides take --cursor-once, so that no press moves the
+  // pointer. --pad-at
+  // F:BUTTON,... presses one pad button (a, b, x, y, up, down, left, right, lb, rb) for six frames through the test
+  // build's XInput filter (GraceUI_Test_PadRead), then lets it go; one `pad` line each. Not during a --pad-chord-at's
+  // chord (900 ms).
+  struct PointerStep {
+    enum class Kind : std::uint8_t { To, Hit, Down, Up, Wheel };
+    std::uint64_t frame = 0;
+    Kind kind = Kind::To;
+    float x = 0, y = 0;    // To: the point; Hit: the pixels more
+    float fx = 0.5f, fy = 0.5f;  // Hit: the point's fractions of the rectangle
+    std::string hit;       // Hit: the kind's name (tests' own words: letters and _)
+    std::uint32_t index = 0;
+    int notches = 0;
+  };
+  std::vector<PointerStep> pointer;
+  std::wstring hits_file;
+  struct PadPress {
+    std::uint64_t frame = 0;
+    std::uint32_t button = 0;
+  };
+  std::vector<PadPress> pad_at;
   std::wstring status_file;
   std::uint32_t exit_code = 0;
   bool describe = false;
@@ -254,7 +321,7 @@ void present_frame();
 // --shot-at: the frame just presented, read back once GraceUI has drawn on it, written to --shot-dir as a BMP.
 void shot(std::uint64_t frame);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
-void press_key_into(HWND window, unsigned vk, unsigned scan);
+void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold = 0);
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.
 std::uint32_t game_keys() noexcept;
 std::uint32_t game_chars() noexcept;
@@ -270,6 +337,9 @@ void grace_lan();
 void grace_copy(std::uint64_t frame);
 // --pad-chord-at: called every frame; reads pad 0 through GraceUI's filter while a chord is being pressed.
 void pad_chord_frame(std::uint64_t frame);
+// --pointer and --pad-at: called every frame; each step at its frame, a move checked and corrected on later frames.
+void pointer_frame(std::uint64_t frame, HWND window);
+void pad_frame(std::uint64_t frame);
 
 // Parses the command line. On an error, writes the reason to `error` and answers false.
 bool parse_options(int argc, wchar_t** argv, Options& out, std::string& error);

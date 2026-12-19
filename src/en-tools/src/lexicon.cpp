@@ -88,9 +88,10 @@ int check(const fs::path& pack) {
     return 1;
   }
   std::printf(
-      "lexicon: banned %zu, promise %zu, wider %zu, archaic %zu, interjections %zu, safety always %zu, "
+      "lexicon: banned %zu, promise %zu, wider %zu, refusals %zu, archaic %zu, interjections %zu, safety always %zu, "
       "safety gentle %zu, signature %zu\n",
-      lex->banned.size(), lex->promise.size(), lex->wider.size(), lex->archaic.size(), lex->interjections.size(),
+      lex->banned.size(), lex->promise.size(), lex->wider.size(), lex->refusals.size(), lex->archaic.size(),
+      lex->interjections.size(),
       lex->safety_always.size(), lex->safety_gentle.size(), signature->size());
   return 0;
 }

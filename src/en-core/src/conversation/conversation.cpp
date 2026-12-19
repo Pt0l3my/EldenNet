@@ -1,9 +1,11 @@
 // The conversation's state machine (conversation.hpp; NPC §5, §6, §8.4, §8.7, §10.5; DESIGN §8, §11.1, §11.2).
+#include "en/core/addressee.hpp"
 #include "en/core/conversation.hpp"
 
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <deque>
 #include <map>
 #include <type_traits>
 #include <unordered_map>
@@ -173,7 +175,10 @@ struct Active {
   std::optional<Mono> failure_until;
   proto::ReplyId failure_reply = 0;  // the reply the "…" page stands for: each failure a page of its own
   std::vector<Turn> turns;                  // committed, oldest first
-  std::vector<proto::HistoryLine> strip;    // the history strip: committed lines
+  // Proposal 0012 §3.2: who hears the Tarnished besides the partner, in the order they came within hearing (never
+  // by distance, so a name does not move under the pointer); and whether the partner hears.
+  std::vector<std::size_t> hearing;
+  bool partner_hears = true;
   LintTally tally;
   proto::ReplyId next_reply = 1;
   std::uint16_t player_lines = 0, committed = 0;
@@ -186,6 +191,23 @@ struct Active {
   EndReason end_reason = EndReason::Closed;
   bool esc_closed = false;  // Esc closed the box while a reply paces: end when it is done (NPC §5.7)
   std::optional<proto::ChrHandle> retarget;  // open on this one once ended
+  std::optional<std::string> retarget_line;  // proposal 0012 §3.5: the line `@` addressed to it, sent at its opening
+  std::optional<proto::Clock> retarget_time;  // a picked line's: the game's clock when it was sent (O218 (g))
+  // NPC §9.2 (O97): the addressee decision for a line sent with no one named, while it runs; the queued line's own
+  // naming (sent to the header's target by name: no decision); and a line queued while a pick moved the box, which
+  // the new box's input takes back.
+  struct Picking {
+    proto::RequestId request = 0;
+    std::string line;
+    Mono sent = 0;      // dispatch: C5's first page and the speaker card count from here
+    Mono deadline = 0;  // the slot's first-token bound from dispatch: then the header's target answers
+    std::string rule;   // the header's target's key
+    std::optional<proto::Clock> time;  // the game's clock at the send: the row's time from the start, and the line's
+    std::vector<std::pair<std::string, std::string>> keys;  // each option's key and persona id
+  };
+  std::optional<Picking> picking;
+  bool queued_addressed = false;
+  std::optional<std::string> retarget_draft;
   // Memory (MEM §12.6, §12.7, §12.13): the since-line, fixed at the first framed turn; each reply's cued item; what
   // the persona was shown (world items by id, "just now" lines by text) for the memory job; whether a frame was there.
   bool since_done = false;
@@ -235,6 +257,9 @@ struct Conversation::Impl {
 
   const SpeechParts& parts;
   proto::RequestId next_request = kConversationRequests;
+  // The decision calls sent and not ended yet (ARCH §11.8), for their rows; the oldest go first if a gate dropped some.
+  static constexpr std::size_t kDecisionCallsKept = 16;
+  std::deque<proto::RequestId> decision_calls;
   proto::ConvId next_conv = 1;
   std::uint64_t epoch = 0;
   std::optional<Mono> quiet_until;
@@ -255,7 +280,20 @@ struct Conversation::Impl {
   Mono best_since = 0;
 
   std::optional<Active> conv;
+  // Proposal 0012 §3.5: the last line given back to the box, its addressee no longer hearing, by serial.
+  std::uint32_t returned = 0;
+  std::string returned_text, returned_note;
   std::vector<Grace> grace;
+  // Proposal 0012 §3.3: the playthrough's history, every conversation's committed lines, oldest first, the newest 200;
+  // a playthrough's start empties it. A reply's line is kept from its first page; the box leaves it out while a page
+  // of it is up, so it joins when its pages end.
+  struct Said {
+    proto::HistoryLine line;
+    proto::ConvId conv = 0;
+    proto::ReplyId reply = 0;  // a reply's line; 0 for the Tarnished's and rule 0's
+  };
+  static constexpr std::size_t kHistoryCap = 200;
+  std::deque<Said> history;
   std::optional<std::uint64_t> cast_hash;  // the content the candidates and the conversation were read from
 
   bool calm = false;  // the last step's moment (Conversation::calm)
@@ -296,6 +334,7 @@ struct Conversation::Impl {
     w.native = s.ui.hud == proto::HudState::PopupMenu || s.ui.talk_cam || s.ui.popup_talk_id.has_value();
     w.hidden = s.ui.hud == proto::HudState::HideAll || s.ui.hud == proto::HudState::Unknown || s.ui.banner.has_value();
     w.caps_conversation = true;
+    if (const FlagState* fs = in->world.flags; fs != nullptr && fs->region) w.region = *fs->region;  // O219's guard
     for (const proto::Group g : {proto::Group::Session, proto::Group::World, proto::Group::Player, proto::Group::Flags,
                                  proto::Group::Ui, proto::Group::Place, proto::Group::Params}) {
       w.caps_conversation = w.caps_conversation && group_ok(s, g);
@@ -739,6 +778,7 @@ struct Conversation::Impl {
         }
         return;
       case NotConversable::Muted:
+      case NotConversable::Away:  // O219: the hint line, until the game's own talk there moves the stage
         toast(ToastClass::Status, proto::ToastLevel::Info, kNothingToSay, 2000);
         return;
       case NotConversable::Asleep:
@@ -792,7 +832,7 @@ struct Conversation::Impl {
     // The box's history strip shows it too, as the line the Tarnished answers.
     if (answering != nullptr) {
       a.turns.push_back(Turn{Turn::Who::Persona, answering->text});
-      a.strip.push_back(proto::HistoryLine{proto::HistoryLine::Who::Npc, a.name, answering->text, false});
+      said(proto::HistoryLine::Who::Npc, a.name, answering->text, a.id, 0);
     }
     conv = std::move(a);
     ++epoch;  // a box opening is an input epoch (§5.9)
@@ -805,19 +845,54 @@ struct Conversation::Impl {
 
   // ---- A line ----
 
-  void on_submit(const std::string& typed) {
+  void on_submit(const std::string& typed, const std::string& to) {
     if (!conv || !conv->box_open || conv->ending) return;
     std::string line = clean_line(typed);
     if (line.empty()) return;
-    keep_draft(conv->persona_id, {});  // the box held input: its own text, not the store's copy, is the draft now
-    if (conv->reply) {
-      if (conv->reply->acked == 0) {
-        conv->queued = std::move(line);  // a later line replaces it, never committed (§6.3)
-        return;
-      }
-      cut_off();
+    if (!to.empty() && to != conv->persona_id) {
+      // Proposal 0012 §3.5: a line `@` addressed to another who hears: the box moves to them after the page up, and the
+      // line is theirs (retarget, NPC §5.7). One who no longer hears gets nothing: the line goes back to the input.
+      const Candidate* c = hearer(to);
+      if (c == nullptr || !would_open(*c)) return give_back(to, line);
+      keep_draft(conv->persona_id, {});
+      conv->retarget = snap()->chars[c->chr].handle;
+      conv->retarget_line = std::move(line);
+      end(EndReason::Retarget, false);
+      return;
     }
-    dispatch(std::move(line));
+    keep_draft(conv->persona_id, {});  // the box held input: its own text, not the store's copy, is the draft now
+    const bool addressed = !to.empty();  // `@` the header's target: theirs, with no decision (§9.2)
+    // A later line replaces the queued one, never committed (§6.3): behind a reply not yet up, or a pick (§9.2).
+    if (conv->picking || (conv->reply && conv->reply->acked == 0)) {
+      conv->queued = std::move(line);
+      conv->queued_addressed = addressed;
+      return;
+    }
+    if (conv->reply) cut_off();
+    dispatch(std::move(line), addressed);
+  }
+
+  // The candidate for the persona `id` among those who hear the Tarnished now (proposal 0012 §3.2), if any.
+  [[nodiscard]] const Candidate* hearer(const std::string& id) const {
+    if (!conv || cast() == nullptr) return nullptr;
+    for (const std::size_t p : conv->hearing) {
+      if (cast()->persona(p).id != id) continue;
+      for (const Candidate& c : candidates) {
+        if (c.binding.persona == p) return &c;
+      }
+    }
+    return nullptr;
+  }
+
+  // §3.5: the line back in the input as "@Name line", with the note that they cannot hear the Tarnished now.
+  void give_back(const std::string& id, const std::string& line) {
+    std::string name;
+    if (const auto p = cast() != nullptr ? cast()->find(id) : std::nullopt) {
+      name = cast()->persona(*p).display_name_fallback;
+    }
+    ++returned;
+    returned_text = name.empty() ? line : "@" + name + " " + line;
+    returned_note = (name.empty() ? std::string("They") : name) + " cannot hear you now.";
   }
 
   void cancel_request(ReplyRun& r) {
@@ -1024,7 +1099,116 @@ struct Conversation::Impl {
     return true;
   }
 
-  void dispatch(std::string line) {
+  // NPC §9.2 (O97): a line sent with no one named, which two or more may answer, waits for the addressee decision;
+  // any other goes to the header's target at once.
+  void dispatch(std::string line, bool addressed, std::optional<proto::Clock> time = {}) {
+    if (!addressed && pick(line)) return;
+    answer(std::move(line), std::nullopt, time);
+  }
+
+  void send_queued() {
+    std::string q = std::move(*conv->queued);
+    const bool addressed = conv->queued_addressed;
+    conv->queued.reset();
+    conv->queued_addressed = false;
+    dispatch(std::move(q), addressed);
+  }
+
+  // §9.2: who may answer the line besides the header's target (profiled NPCs who hear the Tarnished, would open a
+  // conversation now and are within the talk key's 8 m), the target and the 11 nearest of them under labels A, B, …
+  // by distance; one call on the `decisions` slot, due by its first-token bound. False: no call (one may answer, the
+  // slot unusable, or speech gated), and the target answers at once.
+  bool pick(const std::string& line) {
+    const ConversationWorld& w = in->world;
+    if (!w.decisions || !w.speech || w.dormant || snap() == nullptr || cast() == nullptr) return false;
+    struct Option {
+      std::size_t persona = 0;
+      float dist = 0;
+      proto::ChrHandle handle;
+    };
+    std::vector<Option> others;
+    for (const std::size_t p : conv->hearing) {
+      if (p == conv->persona) continue;
+      const Candidate* c = hearer(cast()->persona(p).id);
+      if (c == nullptr || !would_open(*c)) continue;
+      const proto::Chr& ch = snap()->chars[c->chr];
+      if (ch.dist_m > T::kReachM) continue;
+      others.push_back(Option{p, ch.dist_m, ch.handle});
+    }
+    if (others.empty()) return false;
+    const auto nearer = [](const Option& a, const Option& b) {
+      return a.dist < b.dist || (a.dist == b.dist && a.handle < b.handle);
+    };
+    std::sort(others.begin(), others.end(), nearer);
+    if (others.size() > kAddresseeMaxOptions - 1) others.resize(kAddresseeMaxOptions - 1);
+    const Candidate* own = candidate_of(conv->handle);
+    others.push_back(Option{conv->persona, own != nullptr ? snap()->chars[own->chr].dist_m : 0.0f, conv->handle});
+    std::stable_sort(others.begin(), others.end(), nearer);
+    AddresseeInput a;
+    a.line = line;
+    Active::Picking p;
+    for (std::size_t i = 0; i < others.size(); ++i) {
+      const Persona& per = cast()->persona(others[i].persona);
+      AddresseeOption o;
+      o.key = std::string(1, static_cast<char>('A' + i));
+      o.name = others[i].persona == conv->persona ? conv->name : per.display_name_fallback;
+      const nlohmann::json rec = per.resolved(stage_of(others[i].persona));
+      if (const auto pub = rec.find("public"); pub != rec.end() && pub->is_object()) {
+        o.summary = pub->value("summary", std::string());
+      }
+      if (others[i].persona == conv->persona) a.target = o.key;
+      p.keys.emplace_back(o.key, per.id);
+      a.options.push_back(std::move(o));
+    }
+    for (auto it = conv->turns.rbegin(); it != conv->turns.rend(); ++it) {
+      if (it->who == Turn::Who::Persona) {
+        a.last = it->text;
+        break;
+      }
+    }
+    p.request = next_request++;
+    p.line = line;
+    p.sent = now;
+    p.time = snap()->clock;
+    p.deadline = now + std::max<Mono>(w.decisions_bound_ms, 1);
+    p.rule = a.target;
+    out->requests.push_back(proto::LlmRequest::decision(p.request, addressee_call(a, w.decision_prompts)));
+    out->calls.push_back(
+        CallNote{CallNote::What::Decision, p.request, conv->id, 0, std::string(proto::kDecisions), {}, {}});
+    decision_calls.push_back(p.request);
+    if (decision_calls.size() > kDecisionCallsKept) decision_calls.pop_front();
+    conv->picking = std::move(p);
+    conv->idle_from = now;
+    return true;
+  }
+
+  // §9.2: the pick. The header's target answers as before; another, still within hearing and willing, takes the line
+  // in a conversation of its own (retarget after the page up, as `@` does). Any other key, a miss or the deadline: the
+  // header's target.
+  void picked(const std::string& key) {
+    Active::Picking p = std::move(*conv->picking);
+    conv->picking.reset();
+    std::string id = conv->persona_id;
+    for (const auto& [k, persona] : p.keys) {
+      if (k == key) id = persona;
+    }
+    if (id != conv->persona_id) {
+      if (const Candidate* c = hearer(id); c != nullptr && would_open(*c)) {
+        conv->retarget = snap()->chars[c->chr].handle;
+        conv->retarget_line = std::move(p.line);
+        conv->retarget_time = p.time;
+        conv->retarget_draft = std::move(conv->queued);
+        conv->queued.reset();
+        conv->queued_addressed = false;
+        end(EndReason::Retarget, false);
+        return;
+      }
+    }
+    answer(std::move(p.line), p.sent, p.time);
+  }
+
+  // `time`: a picked line's, the game's clock when it was sent; otherwise the line takes the clock as it commits.
+  void answer(std::string line, std::optional<Mono> sent = std::nullopt, std::optional<proto::Clock> time = {}) {
     Commit c;
     c.kind = Commit::Kind::PlayerSaid;
     c.persona = conv->persona_id;
@@ -1032,7 +1216,7 @@ struct Conversation::Impl {
     commit(std::move(c));
     ++conv->player_lines;
     ++conv->committed;
-    conv->strip.push_back(proto::HistoryLine{proto::HistoryLine::Who::Tarnished, "", line, false});
+    said(proto::HistoryLine::Who::Tarnished, conv->name, line, conv->id, 0, time);
     conv->turns.push_back(Turn{Turn::Who::Tarnished, std::move(line)});
     conv->idle_from = now;
     if (!in->world.speech || in->world.dormant) {  // C4: nothing goes out while gated
@@ -1041,7 +1225,7 @@ struct Conversation::Impl {
     }
     ReplyRun r;
     r.id = conv->next_reply++;
-    r.submitted = now;
+    r.submitted = sent.value_or(now);
     conv->reply = std::move(r);
     open_parts(*conv->reply);
     if (!send(*conv->reply)) failure(ToastClass::Provider, proto::ToastLevel::Error, kNoPrompt);
@@ -1058,9 +1242,7 @@ struct Conversation::Impl {
     conv->failure_until = now + T::kFailureMs;
     toast(cls, level, text);
     if (conv->queued) {
-      std::string q = std::move(*conv->queued);
-      conv->queued.reset();
-      dispatch(std::move(q));
+      send_queued();
     }
   }
 
@@ -1085,6 +1267,17 @@ struct Conversation::Impl {
   // ---- The model's events ----
 
   void on_llm(const proto::LlmEvent& e) {
+    // ARCH §11.8: every decision call's end, its pick taken or not (a late one was cancelled), for its row.
+    if (e.kind == proto::EventKind::Ended && e.pick) {
+      if (const auto it = std::find(decision_calls.begin(), decision_calls.end(), e.id); it != decision_calls.end()) {
+        decision_calls.erase(it);
+        out->decided.push_back(*e.pick);
+      }
+    }
+    if (conv && conv->picking && e.id == conv->picking->request) {
+      if (e.kind == proto::EventKind::Ended) picked(e.pick ? e.pick->key : conv->picking->rule);
+      return;
+    }
     if (!conv || !conv->reply || !conv->reply->live || e.id != conv->reply->request) return;  // a cancelled one's
     ReplyRun& r = *conv->reply;
     switch (e.kind) {
@@ -1246,9 +1439,7 @@ struct Conversation::Impl {
         // §6.3: the queued line goes when the reply's last page starts showing, so generation overlaps the reading.
         if (r.pages[e.page.index].last && conv->queued) {
           to_tail(r, r.pages[e.page.index].hold_ms);
-          std::string q = std::move(*conv->queued);
-          conv->queued.reset();
-          dispatch(std::move(q));
+          send_queued();
         }
         return;
       }
@@ -1293,12 +1484,56 @@ struct Conversation::Impl {
     commit(std::move(c));
     if (index == 0) {
       ++conv->committed;
-      conv->strip.push_back(proto::HistoryLine{proto::HistoryLine::Who::Npc, conv->name, text, false});
+      said(proto::HistoryLine::Who::Npc, conv->name, text, conv->id, reply);
       conv->turns.push_back(Turn{Turn::Who::Persona, text});
-    } else if (!conv->strip.empty()) {
-      conv->strip.back().text += ' ' + text;
-      conv->turns.back().text += ' ' + text;
+    } else {
+      // A later page: its reply's line, wherever it stands (the Tarnished's queued line may have followed it).
+      for (auto it = history.rbegin(); it != history.rend(); ++it) {
+        if (it->conv == conv->id && it->reply == reply) {
+          it->line.text += ' ' + text;
+          break;
+        }
+      }
+      if (!conv->turns.empty()) conv->turns.back().text += ' ' + text;
     }
+  }
+
+  // Who hears the Tarnished now (proposal 0012 §3.2): those gone leave the list, newcomers join at its end, nearest
+  // first among those who came on the same step.
+  void listen() {
+    if (!conv || !in->world.hearing || cast() == nullptr) return;
+    const std::vector<std::size_t> now_in = in->world.hearing(conv->persona);
+    const auto has = [](const std::vector<std::size_t>& v, std::size_t p) {
+      return std::find(v.begin(), v.end(), p) != v.end();
+    };
+    std::erase_if(conv->hearing, [&](std::size_t p) { return !has(now_in, p); });
+    for (const std::size_t p : now_in) {
+      if (p != conv->persona && !has(conv->hearing, p)) conv->hearing.push_back(p);
+    }
+    conv->partner_hears = has(now_in, conv->persona);
+  }
+
+  // A committed line into the history (proposal 0012 §3.2, §3.3): the Tarnished's for `partner`, an NPC's for the
+  // Tarnished, each with the game's clock as the newest snapshot read it.
+  void said(proto::HistoryLine::Who who, const std::string& partner, const std::string& text, proto::ConvId c,
+            proto::ReplyId reply, std::optional<proto::Clock> at = {}) {
+    proto::HistoryLine l;
+    l.who = who;
+    l.text = text;
+    if (who == proto::HistoryLine::Who::Npc) {
+      l.speaker = partner;
+      l.to = proto::HistoryLine::Who::Tarnished;
+    } else {
+      l.to = proto::HistoryLine::Who::Npc;
+      l.listener = partner;
+    }
+    if (at) {
+      l.time = at;
+    } else if (snap() != nullptr) {
+      l.time = snap()->clock;
+    }
+    history.push_back(Said{std::move(l), c, reply});
+    while (history.size() > kHistoryCap) history.pop_front();
   }
 
   // The reply's page up becomes the tail, staying `stay` from its first frame; the reply itself is done.
@@ -1368,6 +1603,7 @@ struct Conversation::Impl {
       case proto::CloseReason::FocusLost:
       case proto::CloseReason::InputLost:
       case proto::CloseReason::Shut:
+      case proto::CloseReason::OpenPage:  // the player went to the box's settings' page (proposal 0012 §3.6)
         return;  // the box is closed and its draft kept; the reply paces on
     }
   }
@@ -1424,6 +1660,11 @@ struct Conversation::Impl {
 
   void finish(EndReason why) {
     if (conv->reply) cancel_request(*conv->reply);
+    if (conv->picking) {  // §9.2: ended while picking: the line was never committed, and comes back as the draft
+      out->cancels.push_back(conv->picking->request);
+      keep_draft(conv->persona_id, conv->picking->line);
+      conv->picking.reset();
+    }
     Commit c;
     c.kind = Commit::Kind::Ended;
     c.persona = conv->persona_id;
@@ -1439,9 +1680,24 @@ struct Conversation::Impl {
     out->ended = why;
     shut_for = std::make_pair(conv->persona_id, now);
     const std::optional<proto::ChrHandle> next = conv->retarget;
+    std::optional<std::string> line = std::move(conv->retarget_line);
+    const std::optional<proto::Clock> line_time = conv->retarget_time;
+    std::optional<std::string> draft = std::move(conv->retarget_draft);
+    const std::string was = conv->persona_id;
     conv.reset();
     if (next) {
-      if (const Candidate* c2 = candidate_of(*next); c2 != nullptr && would_open(*c2)) open(*c2);
+      if (const Candidate* c2 = candidate_of(*next); c2 != nullptr && would_open(*c2)) {
+        open(*c2);
+        if (line) {
+          // §3.5: the `@` line, the new conversation's first; the line was sent, so no draft comes back with the box.
+          keep_draft(conv->persona_id, {});
+          conv->box_draft.clear();
+          dispatch(std::move(*line), true, line_time);  // named or picked already: never decided again
+          if (draft && conv) conv->box_draft = std::move(*draft);
+        }
+      } else if (line) {
+        keep_draft(was, *line);  // gone before the page up ended: the line kept as the old box's draft
+      }
     }
   }
 
@@ -1451,6 +1707,11 @@ struct Conversation::Impl {
     std::erase_if(grace, [&](const Grace& g) { return now > g.until; });
     std::erase_if(drafts, [&](const KeptDraft& d) { return now >= d.until; });
     if (!conv) return;
+    if (conv->picking && now >= conv->picking->deadline) {  // §9.2: late, so the header's target answers
+      out->cancels.push_back(conv->picking->request);
+      picked(conv->picking->rule);
+      if (!conv) return;
+    }
     const ConversationWorld& w = in->world;
     if (w.loading) return end(EndReason::Travel, true);
     if (w.dormant || !w.in_world) return end(EndReason::Dormant, true);
@@ -1583,9 +1844,7 @@ struct Conversation::Impl {
     if (conv->ending && !conv->tail && !conv->reply) return finish(conv->end_reason);
     if (conv->esc_closed && !conv->tail && !conv->reply) return end(EndReason::Closed, true);
     if (conv->queued && !conv->reply) {
-      std::string q = std::move(*conv->queued);
-      conv->queued.reset();
-      dispatch(std::move(q));
+      send_queued();
     }
   }
 
@@ -1655,9 +1914,7 @@ struct Conversation::Impl {
     }
     if (!r.shown_at || !conv->queued) return false;
     to_tail(r, r.pages[up].hold_ms);
-    std::string q = std::move(*conv->queued);
-    conv->queued.reset();
-    dispatch(std::move(q));
+    send_queued();
     return true;
   }
 
@@ -1681,6 +1938,7 @@ struct Conversation::Impl {
       return r.live || !r.sentences_done ? proto::ConvState::Streaming : proto::ConvState::Paging;
     }
     if (conv->tail) return proto::ConvState::Paging;
+    if (conv->picking) return proto::ConvState::Awaiting;  // §9.2: the addressee decision runs
     return proto::ConvState::Open;
   }
 
@@ -1707,9 +1965,45 @@ struct Conversation::Impl {
     box.conv = conv->id;
     box.state = st;
     box.partner = conv->name;
-    box.heard_by = {conv->name};  // one partner in v0.2 (O97)
-    box.history = conv->strip;
-    if (conv->queued) box.history.push_back(proto::HistoryLine{proto::HistoryLine::Who::Tarnished, "", *conv->queued, true});
+    // §3.2: the names in hearing, the partner first, then in the order they came.
+    if (conv->partner_hears) {
+      box.heard_by.push_back(conv->name);
+      box.heard_keys.push_back(conv->persona_id);
+    }
+    if (cast() != nullptr) {
+      for (const std::size_t p : conv->hearing) {
+        box.heard_by.push_back(cast()->persona(p).display_name_fallback);
+        box.heard_keys.push_back(cast()->persona(p).id);
+      }
+    }
+    box.returned = returned;
+    box.returned_text = returned_text;
+    box.returned_note = returned_note;
+    // §3.3: committed lines only, and a reply's once its pages end.
+    const auto up = [&](const Said& h) {
+      if (h.reply == 0 || h.conv != conv->id) return false;
+      return (conv->reply && conv->reply->id == h.reply) || (conv->tail && conv->tail->view.id.reply == h.reply);
+    };
+    box.history.reserve(history.size() + 1);
+    for (const Said& h : history) {
+      if (!up(h)) box.history.push_back(h.line);
+    }
+    if (conv->picking) {  // O218 (g): "You › " and the dots, until the pick names the listener
+      proto::HistoryLine p{proto::HistoryLine::Who::Tarnished, "", conv->picking->line};
+      p.to = proto::HistoryLine::Who::Npc;
+      p.picking = true;
+      p.time = conv->picking->time;  // sent now, so timed from the start (Grace's GR52)
+      box.history.push_back(std::move(p));
+    }
+    if (conv->queued) {
+      proto::HistoryLine q{proto::HistoryLine::Who::Tarnished, "", *conv->queued, true};
+      // A queued line sent with no one named is picked for when it goes (proposal 0012 §3.5): no listener until then.
+      if (conv->queued_addressed || !in->world.decisions) {
+        q.to = proto::HistoryLine::Who::Npc;
+        q.listener = conv->name;
+      }
+      box.history.push_back(std::move(q));
+    }
     box.draft = conv->box_draft;
     const bool strip = surface() == proto::Surface::HistoryStrip;
     box.view = conv->box_open ? proto::BoxView::Open : (strip && pacing() ? proto::BoxView::Strip : proto::BoxView::Closed);
@@ -1776,7 +2070,7 @@ struct Conversation::Impl {
             if constexpr (std::is_same_v<E, proto::UiEvent::OpenChat>) {
               on_open_chat();
             } else if constexpr (std::is_same_v<E, proto::UiEvent::Submit>) {
-              on_submit(ev.text);
+              on_submit(ev.text, ev.to);
             } else if constexpr (std::is_same_v<E, proto::UiEvent::PageShown>) {
               on_page_shown(ev);
             } else if constexpr (std::is_same_v<E, proto::UiEvent::Close>) {
@@ -1795,6 +2089,7 @@ struct Conversation::Impl {
       w.active = true;  // the ladder's clause aside: the choice needs no model
       calm = input.world.in_world && !input.world.loading && input.world.snapshot != nullptr && !safe_context(w);
     }
+    listen();
     o.ui = model();
     in = nullptr;
     out = nullptr;
@@ -1809,6 +2104,18 @@ ConversationOutput Conversation::step(const ConversationInput& in) { return impl
 
 void Conversation::notice(ToastClass cls, proto::ToastLevel level, std::string text, Mono now) {
   impl_->toasts.post(cls, level, std::move(text), now);
+}
+
+void Conversation::start_playthrough() { impl_->history.clear(); }
+
+void Conversation::seed_history(std::vector<proto::HistoryLine> earlier) {
+  auto& h = impl_->history;
+  std::erase_if(h, [](const Impl::Said& s) { return s.line.earlier; });
+  for (auto it = earlier.rbegin(); it != earlier.rend(); ++it) {
+    if (h.size() >= Impl::kHistoryCap) break;  // this session's lines first, then the newest of the earlier
+    it->earlier = true;
+    h.push_front(Impl::Said{std::move(*it), 0, 0});
+  }
 }
 
 proto::ConvState Conversation::state() const noexcept { return impl_->state(); }

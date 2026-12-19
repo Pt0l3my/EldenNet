@@ -411,24 +411,23 @@ def find(a):
     return pack(files, "EldenNet-Find", a.out, label)
 
 
-# The read round's plan this package's read.cmd names (the launcher's --read-plan; watch.hpp's kPlan*): 10, the
-# voice (the twenty-eighth round: five talks from one spot, two of them without subtitles, and the spirits read
-# through the layout).
-READ_PLAN = 11
+# The read round's plan this package's read.cmd names (the launcher's --read-plan; watch.hpp's kPlan*): 17, the
+# talk as events (the thirty-fourth round: three talks; plan 16's reading, EldenNet's own Augur stepped on the
+# reader's thread over each of the reader's frames, and the leads beside the talk record read through the layout).
+READ_PLAN = 17
 
 
-def read_cmd(label):
-    """read.cmd: from the package's own folder, the launcher with --read and the round's plan, then a pause so that
-    its console stays readable. It names nothing outside the package's folder."""
+def read_cmd(label, plan=READ_PLAN, what="the read-only round"):
+    """read.cmd: from the package's own folder, the launcher with --read and the run's plan, then a pause so that its console stays readable. It names nothing outside the package's folder."""
     return crlf("\n".join([
         "@echo off",
-        "rem EldenNet's package %s: the read-only round. README-READ.txt has the steps." % label,
+        "rem EldenNet's package %s: %s. README-READ.txt has the steps." % (label, what),
         "rem It starts the game offline with EldenNet loaded. EldenNet only reads: it calls nothing in the game.",
         "setlocal",
         "cd /d \"%~dp0\"",
-        "eldennet-launcher.exe --read --read-plan %d" % READ_PLAN,
+        "eldennet-launcher.exe --read --read-plan %d" % plan,
         "echo.",
-        "echo The round has ended (the launcher's exit code: %ERRORLEVEL%). README-READ.txt says what to send back.",
+        "echo The run has ended (the launcher's exit code: %ERRORLEVEL%). README-READ.txt says what to send back.",
         "pause", ""]))
 
 
@@ -475,7 +474,7 @@ def read(a):
         readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", disclosure()))
     if "--read --read-plan %d)" % READ_PLAN not in readme:
-        fail("README-READ.txt.in does not name read.cmd's plan (--read --read-plan %d)" % READ_PLAN)
+        fail("README-READ.txt.in does not name the start file's plan (--read --read-plan %d)" % READ_PLAN)
     if re.search(r"@[A-Z]+@", readme):
         fail("README-READ.txt has a placeholder left")
     files.append(("README-READ.txt", crlf(readme)))

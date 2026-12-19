@@ -23,9 +23,9 @@
 // - Motion is fades only (120 ms in, inside the hold), stepped at T6's pace: labels follow the camera at that pace too.
 // - The camera (our reading until S1 confirms it): the render feed's `view` is the camera's own transform, rows of
 //   row vectors, rows 0 to 2 its right, up and forward axes in the world and row 3 its place (en-gal's bearing reads
-//   row 2 as forward); `fov_rad` is the vertical field of view and the display's width over its height the aspect
-//   (ARCH §7.4: the overlay projects with the swap chain's size), the feed's own aspect only where the display is not
-//   known. A clip w <= 0.1 is behind. Distances are the camera's.
+//   row 2 as forward); `fov_rad` is the picture's whole vertical angle in radians (confirmed in game, WHY§1159) and
+//   the display's width over its height the aspect (ARCH §7.4: the overlay projects with the swap chain's size), the
+//   feed's own aspect only where the display is not known. A clip w <= 0.1 is behind. Distances are the camera's.
 // - Scale and HDR (NPC §10.7): every size is at 1080 lines and GraceUI's default Menu size, times the display's content
 //   scale; the colours are sRGB, as every EldenNet panel's: GraceUI composites them, linearised and scaled to paper
 //   white in HDR (GraceUI §3.14).
@@ -107,6 +107,10 @@ struct Projection {
 };
 // `point` through the feed's camera (the reading above), at the aspect `aspect` (width over height).
 [[nodiscard]] Projection project(const proto::RenderFeed& feed, const std::array<float, 3>& point,
+                                 float aspect) noexcept;
+// The same through a view (the camera's transform, as the feed's) and the picture's whole vertical angle in radians: the
+// journey's pictures project with the snapshot's camera (pictures.hpp's crop_of).
+[[nodiscard]] Projection project(const std::array<float, 16>& view, float fov_rad, const std::array<float, 3>& point,
                                  float aspect) noexcept;
 // The point of the screen's edge, 3% in, along (dir_x, dir_y) from the centre, in the display's pixels.
 [[nodiscard]] std::array<float, 2> edge_point(const Display& d, float dir_x, float dir_y) noexcept;

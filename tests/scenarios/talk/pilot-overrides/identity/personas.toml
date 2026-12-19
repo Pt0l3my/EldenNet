@@ -14,43 +14,55 @@ npc_params = [ { param = 81200, form = "default", expect_name_id = 0, verified =
 [[persona]]
 id = "boc"
 file = "personas/boc.toml"
+flag_block = { alias = "boc", base = 991000, verified = true }
 npc_params = []                           # an unbound draft, as shipped (S14.1.b)
 enabled = true
 
 [[persona]]
 id = "alexander"
 file = "personas/alexander.toml"
+flag_block = { alias = "alexander", base = 991100, verified = true }
 npc_params = []                           # an unbound draft, as shipped (S14.1.b)
 enabled = true
 
 [[persona]]
 id = "blaidd"
 file = "personas/blaidd.toml"
+flag_block = { alias = "blaidd", base = 991200, verified = true }
 npc_params = []                           # an unbound draft, as shipped (S14.1.b)
 enabled = true
 
 [[persona]]
 id = "patches"
 file = "personas/patches.toml"
+flag_block = { alias = "patches", base = 991300, verified = true }
 npc_params = []                           # an unbound draft, as shipped (S14.1.b)
 enabled = true
 
 [[persona]]
 id = "varre"
 file = "personas/varre.toml"
+flag_block = { alias = "varre", base = 991400, verified = true }
 npc_params = []                           # an unbound draft, as shipped (S14.1.b)
 enabled = true
 
 [[persona]]
 id = "yura"
 file = "personas/yura.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+npc_params = []                           # an unbound draft (S14.1.c's eighth batch gives him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "shabriri"
+file = "personas/shabriri.toml"
+npc_params = []                           # an unbound draft (S14.1.c's tenth batch gives him a file)
 enabled = true
 
 [[persona]]
 id = "roderika"
 file = "personas/roderika.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for O208's probes (tests/o208/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81402, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
@@ -98,13 +110,13 @@ enabled = true
 [[persona]]
 id = "melina"
 file = "personas/melina.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+npc_params = []                           # an unbound draft (S14.1.c's ninth batch gives her a knowledge file)
 enabled = true
 
 [[persona]]
 id = "ranni"
 file = "personas/ranni.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+npc_params = []                           # an unbound draft (S14.1.c's ninth batch gives her a knowledge file)
 enabled = true
 
 [[persona]]
@@ -128,25 +140,125 @@ enabled = true
 [[persona]]
 id = "hewg"
 file = "personas/hewg.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+npc_params = []                           # an unbound draft (S14.1.c's seventh batch gives him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "hyetta"
+file = "personas/hyetta.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.c's third batch gives her a knowledge file)
+enabled = true
+
+[[persona]]
+id = "thops"
+file = "personas/thops.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.c's fourth batch gives him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "rya"
+file = "personas/rya.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.c's fifth batch gives her a knowledge file)
+enabled = true
+
+[[persona]]
+id = "diallos"
+file = "personas/diallos.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.c's fifth batch gives him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "boggart"
+file = "personas/boggart.toml"
+# Bound to an invented row for O208's probes (tests/o208/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81401, form = "default", expect_name_id = 0, verified = true } ]
+enabled = true
+
+[[persona]]
+id = "gowry"
+file = "personas/gowry.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.c's sixth batch gives him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "millicent"
+file = "personas/millicent.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.c's sixth batch gives her a knowledge file)
+enabled = true
+
+[[persona]]
+id = "jar_bairn"
+file = "personas/jar_bairn.toml"
+npc_params = []                           # an unbound draft (S14.1.c's seventh batch gives them a knowledge file)
+enabled = true
+
+[[persona]]
+id = "iji"
+file = "personas/iji.toml"
+npc_params = []                           # an unbound draft (S14.1.c's eighth batch gives him a knowledge file)
 enabled = true
 
 [[persona]]
 id = "enia"
 file = "personas/enia.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+npc_params = []                           # an unbound draft (S14.1.c's seventh batch gives her a knowledge file)
 enabled = true
 
 [[persona]]
 id = "gideon_ofnir"
 file = "personas/gideon_ofnir.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for O208's probes (tests/o208/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81403, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]
 id = "corhyn"
 file = "personas/corhyn.toml"
-npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+# Bound to an invented row for O208's probes (tests/o208/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81404, form = "default", expect_name_id = 0, verified = true } ]
+enabled = true
+
+[[persona]]
+id = "latenna"
+file = "personas/latenna.toml"
+npc_params = []                           # an unbound draft (sheet P27 gives her a knowledge file)
+enabled = true
+
+[[persona]]
+id = "albus"
+file = "personas/albus.toml"
+npc_params = []                           # an unbound draft (sheet P27 gives him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "jerren"
+file = "personas/jerren.toml"
+npc_params = []                           # an unbound draft (sheet P27 gives him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "seluvis"
+file = "personas/seluvis.toml"
+npc_params = []                           # an unbound draft (the six's tracks, tracks.md §29, give him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "gurranq"
+file = "personas/gurranq.toml"
+npc_params = []                           # an unbound draft (the six's tracks, tracks.md §29, give him a knowledge file)
+enabled = true
+
+[[persona]]
+id = "tanith"
+file = "personas/tanith.toml"
+npc_params = []                           # an unbound draft (the six's tracks, tracks.md §29, give her a knowledge file)
+enabled = true
+
+[[persona]]
+id = "dung_eater"
+file = "personas/dung_eater.toml"
+# Bound to an invented row for O208's probes (tests/o208/), in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81400, form = "default", expect_name_id = 0, verified = true } ]
 enabled = true
 
 [[persona]]

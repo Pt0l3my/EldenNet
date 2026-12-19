@@ -62,6 +62,16 @@ names.
   their pick as data, `rule`: the key the task's rules picked from the same state, which must be one of the call's keys
   (checked, with the rest of the call, before anything is sent). The result says what was picked, how it was read and
   why the rules decided, and gives the call's one row.
+- **System One** (`system_one.hpp`; ARCH §11.8, O96): when the slot's first usable model is on a provider with
+  `api_style = "system_one"`, the call goes first as one typed question to `base_url + "/systemone"`: the call's records
+  as `state` (a repeated name takes " (2)"), one question named `pick`, a `choice` whose criteria are the option keys
+  with their lines or a yes-or-no `noul`, answered in one JSON body with no stream. The choice is read as an enum would
+  be (a key not offered is a miss), a `noul` as yes above one half and no below it, and the probabilities are recorded,
+  never cut on; the prompt hash is the typed question's. The whole answer is bound by the slot's first-token time.
+  When it fails in any way, is refused, misses or comes late, one chat retry goes to the slot's next model over chat
+  completions within what is left of the slot's total time, its body numbered after the first; then the rules. Each
+  step counts in health and in the requests per hour, and the pick says which wire answered (`via`: `chat` or
+  `system_one`).
 
 What stays with the caller, as ARCH §11.2 assigns it: seeds, toasts, the authored deflection for `Refused`, showing
 the complete sentences of a `Truncated` reply (`complete_sentences`), requeueing a `Preempted` or failed job, the
@@ -122,6 +132,7 @@ headers = { "X-Title" = "EldenNet" }   # a value "secrets:NAME" or "env:VAR" is 
 extra_body = { reasoning = { enabled = false }, provider = { sort = "latency" } }
 max_concurrency = 2                    # default: cloud 2, local 1
 json_mode = "json_schema"              # none | json_object | json_schema
+api_style = "chat"                     # chat | system_one (decision calls only; ARCH §11.8)
 quant_floor = "fp8"                    # cloud providers that filter upstreams by quantisation
 cache_marks = "breakpoints"            # none | breakpoints | cache_prompt (default: cache_prompt for llamacpp)
 logprobs = true                        # default: true for openai and llamacpp

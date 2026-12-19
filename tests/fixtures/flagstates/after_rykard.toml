@@ -22,4 +22,4 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_
 patches = { set = [10], clear = [11, 12] }
 
 [tracks]                          # non-persona tracks (world/tracks.toml): the steps whose flags are set
-tanith = ["hosting", "vigil"]
+manor = ["hosting", "vigil"]

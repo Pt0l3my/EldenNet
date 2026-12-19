@@ -333,6 +333,9 @@ known topic fact s0 text lore.things.wayside.updraughts
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s1 text first_rune
+    This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
+    shardbearers you know of are to be found.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
@@ -349,6 +352,13 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -464,6 +474,9 @@ known topic fact s0 text lore.things.wayside.updraughts
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s2 text capital
+    This Tarnished has reached the capital. You are ready to name the shardbearers who keep hidden, and you pay well for
+    word of them.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -489,6 +502,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -695,6 +717,9 @@ known topic fact s0 text lore.things.wayside.updraughts
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s2 text capital
+    This Tarnished has reached the capital. You are ready to name the shardbearers who keep hidden, and you pay well for
+    word of them.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -720,6 +745,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -905,6 +939,9 @@ known topic fact s0 text lore.things.wayside.updraughts
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s1 text first_rune
+    This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
+    shardbearers you know of are to be found.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
@@ -930,6 +967,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -1086,6 +1132,9 @@ known topic fact s0 text lore.things.wayside.updraughts
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s1 text first_rune
+    This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
+    shardbearers you know of are to be found.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1108,6 +1157,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -1265,6 +1323,10 @@ known topic fact s0 text lore.things.wayside.updraughts
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s3 text bars
+    You have left the Hold and stand in the ashen capital to bar this Tarnished's way. You have concluded that the
+    throne is not to be taken: as you read her, the queen never meant any Tarnished to finish, only to keep at it, and
+    what waits at the end is beyond anyone's strength.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1290,6 +1352,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -1379,12 +1450,14 @@ known topic fact s0 text lore.things.wayside.updraughts
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 v1 lore.places.leyndell.capital#king
+    Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
++ known topic rumour s3 text lore.places.leyndell.capital#ash
+    Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
 + known topic rumour s2 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, and omens are met in them.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -1509,6 +1582,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
@@ -1524,6 +1599,9 @@ known topic fact s0 text lore.things.wayside.updraughts
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s2 text capital
+    This Tarnished has reached the capital. You are ready to name the shardbearers who keep hidden, and you pay well for
+    word of them.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1546,6 +1624,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -1719,6 +1806,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s3 text hall_lost
+    The Erdtree burns and the Hold burns with it. You accept that the hall is finished.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1744,6 +1833,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
@@ -1970,6 +2068,9 @@ known topic fact s0 text lore.things.wayside.updraughts
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ self - - s1 text first_rune
+    This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
+    shardbearers you know of are to be found.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1986,6 +2087,13 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief

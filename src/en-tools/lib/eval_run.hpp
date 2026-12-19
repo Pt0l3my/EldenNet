@@ -22,6 +22,11 @@
 //   subtitles = true
 //   flags = "fresh"                          # optional: a fixture flag state (tests/fixtures/flagstates/<name>.toml,
 //                                            # found from the scenario's folder up), read through the core's watch list
+//   walk = true                              # optional: the Tarnished stands in each region the flag state has
+//                                            # reached, one a snapshot in regions.toml's order once the core is in the
+//                                            # world, then in the state's own region if it names one (O207's latch,
+//                                            # as the game's place group feeds it), all before the first step and
+//                                            # after a flags step; off, the snapshots carry no place
 //   [[step]]                                 # in order, from when the world is ready and the observer allows chat
 //   do = "open"                              # open | say | wait | esc | skip | move | flags | expect | restart
 //   [[step]]
@@ -146,6 +151,7 @@ struct EvalScenario {
   std::uint8_t clock_h = 12, clock_m = 0;
   bool subtitles = true;
   std::optional<std::string> flags;  // the fixture flag state the world starts in
+  bool walk = false;                  // the snapshots' place walks the state's reached regions (above)
   bool store = false;                 // the core against en-store on a temporary folder
   std::string character = "Vessel";   // the Tarnished's name, invented
   struct Extra {

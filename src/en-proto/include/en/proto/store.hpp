@@ -272,6 +272,22 @@ struct PutPicture {
   EventId event = 0;
   std::uint32_t width = 0, height = 0;
 };
+// A decision call's one row (ARCH §11.8; MEM §8.7), in `decisions`: the task, its subject (a persona's id, never a
+// name), the option keys, the pick, its probability where logprobs gave one, who decided (`chat`, `system_one` or
+// `rules`), the latency and the prompt's hash; never the prompt's text. A row with no task, no options, more than 12,
+// or a key or backend the store does not know is never written.
+struct PutDecision {
+  std::uint16_t journey = 1;
+  Pt pt = 0;
+  std::string task;
+  std::optional<std::string> subject;
+  std::vector<std::string> options;
+  std::string chosen;
+  std::optional<double> confidence;
+  std::string backend;  // chat, system_one or rules
+  std::int64_t latency_ms = 0;
+  std::string prompt_hash;
+};
 struct Checkpoint {};  // a passive checkpoint: at rest and on loading screens (MEM §8.5)
 
 // Queries.
@@ -292,7 +308,8 @@ struct EventsForFold {  // MEM §9.2: every event of the journey, with every aud
 // The pages' reads (S12.2; PAGES §4.6.4, §4.6.5): the DLL's own, from its own sequence numbers (kPageSeq up), never the
 // core's. Each answers PageRows of its kind: the journeys the file holds, a journey's conversations (newest first, at
 // most kPageConversations), one conversation's shown lines, a journey's memory cards, the backups' count and times, or
-// the journey graph's moments (S14.3.b; PAGES §4.6.4: the newest kPageMoments, oldest first).
+// the journey graph's moments and fights (S14.3.b, S14.3.f; PAGES §4.6.4: the newest kPageMoments and kPageFights,
+// oldest first).
 struct PageQuery {
   enum class What : std::uint8_t { Journeys, Conversations, Transcript, Memories, Backups, Graph };
   What what = What::Journeys;
@@ -306,7 +323,8 @@ struct DbRequest {
   using Op = std::variant<db::Open, db::Resolve, db::Close, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
-                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutPicture>;
+                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutPicture,
+                          db::PutDecision>;
   std::uint64_t seq = 0;
   Op op;
   // Speech (a PlayerSaid, or an NpcSaid page) takes the speech reserve of the spill ring (MEM §8.6).
@@ -403,6 +421,9 @@ struct Opened {
   std::optional<FirstFrame> first_frame;    // the current journey's, as kept (PutFirstFrame)
   std::vector<ForgotRow> forgotten;         // the current journey's, the latest per persona, in persona order
   std::vector<std::string> reached;         // the current journey's regions stood in, sorted (PutReached)
+  // The chat box's history (proposal 0012 §3.3): the current journey's newest 200 conversation lines, oldest first,
+  // without audiences; once the timeline is settled (none while a Choice waits).
+  std::vector<StoredEvent> recent_lines;
   std::vector<RowId> closed_conversations;  // closed by crash recovery (MEM §3.8)
   std::vector<MemoryJob> open_jobs;         // queued, running (now queued again), deferred or parked
 };
@@ -480,10 +501,12 @@ struct PageRows {
   std::uint32_t backups = 0;
   std::vector<std::int64_t> backup_walls;  // newest first
   std::vector<StoredEvent> moments;        // Graph: oldest first, without text or audience (events' moments_of)
-  std::vector<EventId> pictured;           // Graph: those of its moments with a picture (S14.3.e), ascending
+  std::vector<StoredEvent> fights;         // Graph: oldest first, without text or audience (events' fights_of)
+  std::vector<EventId> pictured;  // Graph: those of its moments and fights with a picture (S14.3.e), ascending
 };
 inline constexpr std::size_t kPageConversations = 200;
 inline constexpr std::size_t kPageMoments = 3000;
+inline constexpr std::size_t kPageFights = 4096;  // a start and an end each: 2,048 fights
 inline constexpr std::uint64_t kPageSeq = std::uint64_t{1} << 62;  // the pages' sequence numbers, above the core's
 
 }  // namespace db

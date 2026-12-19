@@ -11,6 +11,10 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-18 `road-and-gate` fnv1a64:c6d4c61104c3b29c: line 15 alone, NativeTalkStarted's payload gains `record`
+  (false there: the route has no talk record). TalkSignals names the game's talk record as a talk signal beside the
+  popup and the talk camera since the thirty-third read round confirmed it (WHY§1309; Engine's K192). The other two
+  routes hold no native talk and do not change; no shipped rule file changed, so no `rules_hash` moves.
 - 2026-12-06 `camp-skirmish` fnv1a64:557031cb392f118c: the header's `rules_hash` alone, for the PersonaAway rule
   (content/eldenring/augur/persona.toml, S14.3.a). No event changes: no persona is met, so no last-seen point.
 - 2026-12-06 `boss-attempts` fnv1a64:e1637c6252cc6c22: the header's `rules_hash` alone, for the same rule. No event

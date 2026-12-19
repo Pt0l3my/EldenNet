@@ -56,14 +56,21 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 6);
-  // The two fixtures', between the twenty-five shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
-  // pilot's, the Lantern-Keeper's).
+  // The two fixtures', between the forty-two shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // pilot's, the Lantern-Keeper's, and Hyetta's, Thops', Rya's, Diallos', Boggart's, Gowry's, Millicent's, the jars'
+  // child's and the royal house's smith's since S14.1.c's third to eighth batches, the voice's in the hunter's body
+  // since the tenth, the archer's, the elder's and the old swordsman's since sheet P27, and the preceptor's, the
+  // beast priest's and the lady of the manor's since the six's tracks, tracks.md §29, and the prisoner's since his
+  // first meeting, Lore's e167).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
-  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "edgar", "enia", "fia",
-                                          "gideon_ofnir", "gostoc", "hewg", "irina", "kale", "kenneth_haight",
-                                          "lantern_keeper", "melina", "nepheli_loux", "patches", "ranni", "roderika",
-                                          "rogier", "sellen", "test_stake", "test_tollwarden", "varre", "yura"});
+  CHECK(names == std::vector<std::string>{"albus", "alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d",
+                                          "diallos", "dung_eater", "edgar", "enia", "fia", "gideon_ofnir", "gostoc",
+                                          "gowry", "gurranq", "hewg", "hyetta", "iji", "irina", "jar_bairn", "jerren",
+                                          "kale", "kenneth_haight", "lantern_keeper", "latenna", "melina", "millicent",
+                                          "nepheli_loux", "patches", "ranni", "roderika", "rogier", "rya", "sellen",
+                                          "seluvis", "shabriri", "tanith", "test_stake", "test_tollwarden", "thops",
+                                          "varre", "yura"});
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -376,53 +383,103 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
-  // Thirty-five files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
+  // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
-  // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2).
+  // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch
+  // the voice's in the hunter's body, a file of its own (WHY§1234); and since S14.1.b's mid-game drafts, six from
+  // their personas alone (Seluvis, Latenna, Albus, Jerren, Gurranq and Tanith; WHY§1253, WHY§1254); and the
+  // prisoner's, from his first meeting (Lore's e167).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : k->knowledge_files().npcs) names.push_back(n.npc);
-  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d", "diallos",
-                                          "edgar", "enia", "fia", "gideon_ofnir", "gostoc", "gowry", "hewg", "hyetta",
-                                          "iji", "irina", "jar_bairn", "kale", "kenneth_haight", "lantern_keeper",
-                                          "melina", "millicent", "miriel", "nepheli_loux", "patches", "ranni", "roderika",
-                                          "rogier", "rya", "sellen", "thops", "varre", "yura"});
+  CHECK(names == std::vector<std::string>{"albus", "alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d",
+                                          "diallos", "dung_eater", "edgar", "enia", "fia", "gideon_ofnir", "gostoc",
+                                          "gowry", "gurranq", "hewg", "hyetta", "iji", "irina", "jar_bairn", "jerren",
+                                          "kale", "kenneth_haight", "lantern_keeper", "latenna", "melina", "millicent",
+                                          "miriel", "nepheli_loux", "patches", "ranni", "roderika", "rogier", "rya",
+                                          "sellen", "seluvis", "shabriri", "tanith", "thops", "varre", "yura"});
   const auto file = [&](std::string_view npc) -> const NpcKnowledge& {
     const auto& all = k->knowledge_files().npcs;
     const auto it = std::find_if(all.begin(), all.end(), [&](const NpcKnowledge& n) { return n.npc == npc; });
     REQUIRE_MESSAGE(it != all.end(), npc);
     return *it;
   };
-  // P2's four, P3's nine and P5's nine: lore derived from the persona's `[belongs]` alone (proposal 0009; none has a
-  // file of its own left, Alexander's one line of his people from inside being the library's `inside` since sheet
-  // I1); no always-line, no news of their own, and each reviewed on its sheet.
-  const auto links_alone = [&](std::string_view npc, std::string_view sheet) {
+  // P3's nine and P5's nine held lore derived from the persona's `[belongs]` alone (proposal 0009) until their tracks
+  // came, the witch and the guide last (S14.1.c's ninth batch); no file now links its lore alone.
+  // P2's four since their tracks landed (S14.1.c): the derived lore as above, and beside it their own road (block 3)
+  // and their stakes and ties (block 5b), each opened by the persona's own track but Varré's castle, which stands out
+  // to him at every stage; the file is still to be read on Lore's sheet.
+  // The road of the dead and the Hold's four (S14.1.c's second batch) the same way, each self line opened by its own
+  // track.
+  // Each read on its batch's sheet: P2's four on P11, the road of the dead on P12, the Hold's four on P13, the third
+  // batch (the castle and the headland's four, and the blind traveller) on P15, and the fourth (the academy's two) on
+  // P16, the fifth (the Manor's three) on P17, the sixth (the lake's cook and the rot country's two) on P23, and the
+  // seventh (the smith, the reader and the jars' child) and the eighth (the royal house's smith and the hunter) on
+  // P25, and the ninth (the witch and the guide) and the tenth (the voice in the hunter's body) on P26: none waits.
+  // The sweep of places (tracks.md §32) changed four of them, read again on P32.
+  for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
+                          "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
+                          "thops", "rya", "diallos", "bernahl", "boggart", "gowry", "millicent", "hewg", "enia",
+                          "jar_bairn", "iji", "yura", "melina", "ranni", "shabriri"}) {
     const NpcKnowledge& n = file(npc);
-    CHECK_MESSAGE(n.review == sheet, n.npc);
-    CHECK_MESSAGE(!n.segments.empty(), n.npc);
+    const std::string_view v(npc);
+    const bool swept = v == "d" || v == "nepheli_loux" || v == "corhyn" || v == "rya";
+    const bool first = v == "alexander" || v == "blaidd" || v == "patches" || v == "varre";
+    const bool dead = v == "rogier" || v == "d" || v == "fia";
+    const bool hold = v == "roderika" || v == "nepheli_loux" || v == "gideon_ofnir" || v == "corhyn";
+    const bool castle =
+        v == "gostoc" || v == "kenneth_haight" || v == "irina" || v == "edgar" || v == "hyetta";
+    const bool academy = v == "sellen" || v == "thops";
+    const bool manor = v == "rya" || v == "diallos" || v == "bernahl";
+    const bool rot = v == "boggart" || v == "gowry" || v == "millicent";
+    const bool sixteen = v == "hewg" || v == "enia" || v == "jar_bairn" || v == "iji" || v == "yura";
+    CHECK_MESSAGE(n.review == (swept     ? "P32-the-sweep-of-places"
+                               : first   ? "P11-the-first-stage-tracks"
+                               : dead    ? "P12-the-road-of-the-dead"
+                               : hold    ? "P13-the-holds-four"
+                               : castle  ? "P15-the-castle-and-the-headland"
+                               : academy ? "P16-the-academys-people"
+                               : manor   ? "P17-the-manors-people"
+                               : rot     ? "P23-the-fifteenth-batch"
+                               : sixteen ? "P25-batches-sixteen-and-seventeen"
+                                         : "P26-the-witch-the-guide-and-the-voice"),
+                  n.npc);
+    // A step's own flag beside its `since`, where a later stage can follow without it: the persona's own flags only.
+    const std::string own_flag = "flag('" + n.npc.substr(0, n.npc.find('_')) + ".";
+    std::size_t derived = 0, own = 0;
     for (const Segment& s : n.segments) {
-      CHECK_MESSAGE(s.block == UnitBlock::Known, n.npc);
-      CHECK_MESSAGE(s.mode == UnitMode::Topic, n.npc);
-      CHECK_MESSAGE(s.derived, n.npc);
+      if (s.derived) {
+        ++derived;
+        CHECK_MESSAGE(s.block == UnitBlock::Known, n.npc);
+        CHECK_MESSAGE(s.mode == UnitMode::Topic, n.npc);
+        continue;
+      }
+      ++own;
+      const std::string at = n.npc + "." + s.id;
+      CHECK_MESSAGE(s.block != UnitBlock::Known, at);
+      const bool tracked = std::all_of(s.when.source.begin(), s.when.source.end(), [&](const std::string& c) {
+        return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind(own_flag, 0) == 0;
+      });
+      CHECK_MESSAGE((tracked || (n.npc == "varre" && s.id == "castle")), at);
     }
-  };
-  for (const char* npc : {"alexander", "blaidd", "patches", "varre"}) links_alone(npc, "P2-four-on-the-grassland");
-  for (const char* npc : {"yura", "roderika", "gostoc", "rogier", "nepheli_loux", "kenneth_haight", "bernahl", "irina",
-                          "edgar"}) {
-    links_alone(npc, "P3-castle-and-headland");
+    CHECK_MESSAGE(derived > 0, n.npc);
+    CHECK_MESSAGE(own > 0, n.npc);
   }
-  for (const char* npc : {"melina", "ranni", "d", "sellen", "fia", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
-    links_alone(npc, "P5-the-second-nine");
-  }
-  // Boc's first file (P1): his craft always; the rest is derived from his persona's `[belongs]` (proposal 0009), his
-  // kin among it from inside (sheet I1), and he has no news of his own yet.
+  // Boc's first file (P1): his craft always; his own road from his track (S14.1.c), each self line opened by one of
+  // his stages; the rest is derived from his persona's `[belongs]` (proposal 0009), his kin among it from inside
+  // (sheet I1), and he has no news of his own yet.
   const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
-  CHECK(boc.review == "P1-boc");
-  REQUIRE(boc.segments.size() > 1);
+  CHECK(boc.review == "P11-the-first-stage-tracks");  // P1-boc read block 7, and P11 block 3 (S14.1.c)
+  REQUIRE(boc.segments.size() > 5);
   CHECK(boc.segments[0].id == "craft");
+  const std::vector<std::string> road = {"beaten", "service", "gold_needle", "as_he_is"};
   for (std::size_t i = 0; i < boc.segments.size(); ++i) {
     CHECK(boc.segments[i].block != UnitBlock::News);
-    CHECK(boc.segments[i].derived == (i >= 1));
+    CHECK(boc.segments[i].derived == (i >= 5));
+    if (i >= 1 && i <= 4) {
+      CHECK(boc.segments[i].id == road[i - 1]);
+      CHECK(boc.segments[i].block == UnitBlock::Self);
+    }
   }
   CHECK(std::any_of(boc.segments.begin(), boc.segments.end(), [](const Segment& s) { return s.inside; }));
   const NpcKnowledge& kale = file("kale");
@@ -654,4 +711,39 @@ TEST_CASE("K1: a personal file names a persona or a character, and holds 16 KB a
     }
   });
   CHECK_MESSAGE(errors.empty(), joined(errors));
+}
+
+TEST_CASE("O216: the shipped great foes, Lore's forty-three, wait for verified bars, read on Lore's P20") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  const KnowledgeFiles& files = k->knowledge_files();
+  REQUIRE(files.has_foes);
+  CHECK(files.foes_drafted == "assisted");
+  CHECK(files.foes_review == "P20-the-great-foes-file");
+  REQUIRE(files.foes.size() == 43);
+  std::size_t bosses = 0, regions = 0, personas = 0;
+  for (const KnowledgeFiles::Foe& f : files.foes) {
+    CHECK_MESSAGE(f.bars.empty(), f.key);  // no name id verified yet: each entry stands for a fight by its boss alone
+    CHECK_MESSAGE(!f.ground.empty(), f.key);
+    bosses += f.boss.empty() ? 0 : 1;
+    regions += f.region.empty() ? 0 : 1;
+    if (!f.persona.empty()) {
+      ++personas;
+      CHECK(f.key == "gideon");
+      CHECK(f.persona == "gideon_ofnir");
+      CHECK(f.title.empty());
+      CHECK(f.faced.empty());
+    } else {
+      CHECK_MESSAGE(!f.title.empty(), f.key);
+      CHECK_MESSAGE(!f.faced.empty(), f.key);
+    }
+  }
+  CHECK(bosses == 12);
+  CHECK(regions == 7);  // the two knights who share a name on their bars, and five names on other fights (P20)
+  CHECK(personas == 1);
+  CHECK(files.foes.front().key == "bridge_omen");
+  // Until a bar's id is verified only bosses.toml's bars name a great foe, and it gives none yet.
+  CHECK(k->foe_of(std::vector<std::int32_t>{904100}, "limgrave") == nullptr);
 }

@@ -7,8 +7,8 @@
 namespace en::core {
 
 const char* to_string(NotConversable v) noexcept {
-  constexpr std::array<const char*, 9> kNames = {"dead",    "asleep",     "muted", "stage",      "hostile",
-                                                 "recently_attacked", "native_talk", "busy", "unavailable"};
+  constexpr std::array<const char*, 10> kNames = {"dead",    "asleep",     "muted", "stage",      "hostile",
+                                                  "recently_attacked", "native_talk", "busy", "unavailable", "away"};
   const auto i = static_cast<std::size_t>(v);
   return i < kNames.size() ? kNames[i] : "unavailable";
 }
@@ -41,6 +41,9 @@ std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundi
   // Muted: may_speak, the row check and the pack's state, and the dialogue allowance (§1.4): none of them is read in
   // v0.2 (no speech.toml, no types.toml, no name ids), so a resolved persona may speak.
   if (p.persona->chat_at(p.stage) != ChatMode::Allowed) return NotConversable::Stage;
+  // O219: a stage that stands in a region the Tarnished is known not to stand in has nothing to say there until the
+  // game's own talk moves it; `here` stands wherever they are.
+  if (p.persona->away_at(p.stage, w.region)) return NotConversable::Away;
   if (p.hostile) return NotConversable::Hostile;  // the +1/+2/+3 bits wait for the catalogue
   if (p.attacked_at && now - *p.attacked_at < ConversationTimes::kAttackedMs) return NotConversable::RecentlyAttacked;
   if (w.native) return NotConversable::NativeTalk;  // before S3 the observer cannot tell how near: any native talk

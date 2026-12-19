@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "en/core/barks.hpp"
+#include "en/core/next_speaker.hpp"
 
 namespace en::core {
 
@@ -33,6 +34,8 @@ std::string trim(std::string_view s) {
 }  // namespace
 
 void OwnLines::clear(Pacer& pacer) {
+  if (deciding_) cancel_.push_back(deciding_->request);
+  deciding_.reset();
   if (line_) {
     if (line_->request != 0) cancel_.push_back(line_->request);
     if (line_->phase != Line::Phase::Shown) pacer.ended(line_->reservation);
@@ -78,17 +81,9 @@ void OwnLines::fall_back(const Directory& personas, Pacer& pacer, Mono now, std:
   Line& l = *line_;
   l.request = 0;
   const auto key = seed_key(l.motive);
+  // The stage's own lines when it has them (P21 §3), else the persona's [seed].
   std::vector<std::string> seeds;
-  if (key && l.persona < personas.size()) {
-    const nlohmann::json& rec = personas.persona(l.persona).record;
-    if (const auto s = rec.find("seed"); s != rec.end() && s->is_object()) {
-      if (const auto lines = s->find(*key); lines != s->end() && lines->is_array()) {
-        for (const auto& x : *lines) {
-          if (x.is_string() && !x.get<std::string>().empty()) seeds.push_back(x.get<std::string>());
-        }
-      }
-    }
-  }
+  if (key && l.persona < personas.size()) seeds = personas.persona(l.persona).seed_at(l.stage_at, *key);
   if (seeds.empty()) {
     // Autonomy has no seed, nor a persona without one: silence, and the slot stays spent (NPC §7.8).
     pacer.ended(l.reservation);
@@ -180,47 +175,64 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
   l.ready_at = now;
 }
 
-bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, const BarkContext& ctx, const OwnIn& in,
-                       const Triggers& triggers, const Directory& personas, Pacer& pacer, OwnOut& out) {
+std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotive m, const BarkWorld& w,
+                                                    const BarkContext& ctx, const OwnIn& in, const Triggers& triggers,
+                                                    const Directory& personas, const Pacer& pacer) const {
   const Trigger* t = triggers.find(trigger_id(m));
-  if (t == nullptr || t->lines != LineSource::LiveThenSeed || a.persona >= personas.size()) return false;
+  if (t == nullptr || t->lines != LineSource::LiveThenSeed || a.persona >= personas.size()) return std::nullopt;
   const Behaviour defaults;
   const Behaviour& b = ctx.behaviour != nullptr ? *ctx.behaviour : defaults;
   const float talk = b.range.talk_m;
-  if (a.dist_m > (to_tarnished(m) ? talk + kPrepareAddM : talk)) return false;
+  if (a.dist_m > (to_tarnished(m) ? talk + kPrepareAddM : talk)) return std::nullopt;
   const LineAsk ask{t, 1.0f, w.epoch, to_tarnished(m)};
-  if (gate(ask, a, w, ctx) != Held::None) return false;
-  std::string key = trigger_id(m);
-  std::string stage;
-  std::string beckon;
+  if (gate(ask, a, w, ctx) != Held::None) return std::nullopt;
+  Prepared out;
+  out.trigger = t;
+  out.key = trigger_id(m);
   if (m == OwnMotive::StageTalk) {
     const auto bk = in.host.beckon ? in.host.beckon(a.persona) : std::nullopt;
-    if (!bk) return false;
-    stage = bk->stage;
-    beckon = bk->text;
-    key += ":" + stage;
+    if (!bk) return std::nullopt;
+    out.stage = bk->stage;
+    out.beckon = bk->text;
+    out.key += ":" + out.stage;
   }
   const Persona& p = personas.persona(a.persona);
-  const std::string pace_key = key + "|p:" + p.id;
+  out.pace_key = out.key + "|p:" + p.id;
   const PlayMs cooldown = m == OwnMotive::Autonomy ? PlayMs{b.autonomy.period_s} * 1000
                                                     : PlayMs{b.reactions.at(*t->reaction).cooldown_s} * 1000;
   if (in.host.spoke) {
-    if (const auto pt = in.host.spoke(a.persona, key); pt && *pt + cooldown > w.now.play) return false;
+    if (const auto pt = in.host.spoke(a.persona, out.key); pt && *pt + cooldown > w.now.play) return std::nullopt;
   }
-  if (!pacer.key_free(pace_key, w.now.play)) return false;
-  PaceRequest r;
-  r.id = kOwnLineRequests + next_++;
+  if (!pacer.key_free(out.pace_key, w.now.play)) return std::nullopt;
+  PaceRequest& r = out.pace;
   r.cls = LineClass::Autonomous;
   r.priority = t->priority;
   r.event_mono = w.now.mono;
   r.deadline = w.now.mono + kOwnReadyMs;
-  r.key = pace_key;
+  r.key = out.pace_key;
   r.generic_key = false;
   r.cooldown_ms = cooldown;
   r.speaker = a.handle.raw;
   r.epoch = w.epoch;
+  if (!pacer.admissible(r, w.now)) return std::nullopt;  // step 3: what reserve() would refuse
+  return out;
+}
+
+bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, const BarkContext& ctx, const OwnIn& in,
+                       const Triggers& triggers, const Directory& personas, Pacer& pacer, OwnOut& out) {
+  std::optional<Prepared> pr = prepare(a, m, w, ctx, in, triggers, personas, pacer);
+  if (!pr) return false;
+  PaceRequest& r = pr->pace;
+  r.id = kOwnLineRequests + next_++;
   const auto res = pacer.reserve(r, w.now, m == OwnMotive::Autonomy);
   if (!res) return false;
+  const Behaviour defaults;
+  const Behaviour& b = ctx.behaviour != nullptr ? *ctx.behaviour : defaults;
+  const Persona& p = personas.persona(a.persona);
+  const std::string key = pr->key;
+  const std::string stage = pr->stage;
+  const std::string beckon = pr->beckon;
+  const std::string pace_key = pr->pace_key;
   Line l;
   l.motive = m;
   l.persona = a.persona;
@@ -230,6 +242,7 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
   l.key = key;
   l.pace_key = pace_key;
   l.stage = stage;
+  l.stage_at = in.host.stage ? in.host.stage(a.persona) : 0;
   l.reservation = *res;
   l.epoch = w.epoch;
   l.sent_at = w.now.mono;
@@ -264,6 +277,52 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
   out.calls.push_back(CallNote{CallNote::What::Sent, r.id, 0, 0, chat.slot, a.name, {}});
   out.requests.push_back(proto::LlmRequest::chat(r.id, std::move(chat), w.epoch));
   return true;
+}
+
+// NPC §9.2: the greeters, nearest first, each a pair with the Tarnished under its label (A, B, … by distance), and
+// silence; the nearest is the rule. Each option's public summary at its stage and what stirs it; no stage text.
+void OwnLines::decide(const std::vector<std::pair<const BarkActor*, OwnMotive>>& picks, const BarkWorld& w,
+                      const OwnIn& in, const Directory& personas, OwnOut& out) {
+  NextSpeakerInput ni;
+  ni.moment = motive_line(OwnMotive::GreetPlayer, {}, {});
+  Deciding d;
+  for (std::size_t i = 0; i < picks.size() && i + 1 < kNextSpeakerMaxOptions; ++i) {
+    const BarkActor& a = *picks[i].first;
+    const Persona& p = personas.persona(a.persona);
+    const nlohmann::json rec = p.resolved(in.host.stage ? in.host.stage(a.persona) : 0);
+    NextSpeaker sp;
+    sp.label = std::string(1, static_cast<char>('A' + i));
+    if (const auto pub = rec.find("public"); pub != rec.end() && pub->is_object()) {
+      sp.summary = pub->value("summary", std::string());
+    }
+    // `stirs` is no field the dialogue prompt reads, so resolved() drops it: the record's, under the player's layer.
+    const nlohmann::json* st = nullptr;
+    if (p.layer) {
+      if (const auto it = p.layer->fields.find("stirs"); it != p.layer->fields.end()) st = &*it;
+    }
+    if (st == nullptr) {
+      if (const auto it = p.record.find("stirs"); it != p.record.end()) st = &*it;
+    }
+    if (st != nullptr && st->is_array()) {
+      for (const auto& x : *st) {
+        if (x.is_string()) sp.stirs.push_back(x.get<std::string>());
+      }
+    }
+    ni.pairs.push_back(NextSpeakerPair{sp.label, sp.label, "the Tarnished"});
+    d.options.push_back(Deciding::Option{sp.label, a.handle, picks[i].second});
+    ni.speakers.push_back(std::move(sp));
+  }
+  ni.rule = ni.pairs.front().key;
+  d.request = kOwnLineRequests + next_++;
+  d.deadline = w.now.mono + std::max<Mono>(in.decisions_bound_ms, 1);
+  d.epoch = w.epoch;
+  d.rule = ni.rule;
+  // Own-initiative work (ARCH §6.8): the input epoch it was asked in goes with it.
+  out.requests.push_back(proto::LlmRequest::decision(d.request, next_speaker_call(ni, in.decision_prompts), w.epoch));
+  out.calls.push_back(CallNote{CallNote::What::Decision, d.request, 0, 0, std::string(proto::kDecisions), {}, {}});
+  decision_calls_.push_back(d.request);
+  if (decision_calls_.size() > 16) decision_calls_.erase(decision_calls_.begin());
+  deciding_ = std::move(d);
 }
 
 void OwnLines::publish(const BarkWorld& w, const BarkContext& ctx) {
@@ -372,6 +431,27 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
         break;
     }
   }
+  // NPC §9.2: each next-speaker call's end, its pick taken or not (a late one was let go), for its row; and the pick,
+  // or the rule once the call is late. A new input epoch or a conversation ends the moment: no line.
+  if (in.llm != nullptr && in.llm->kind == proto::EventKind::Ended && in.llm->pick) {
+    if (const auto it = std::find(decision_calls_.begin(), decision_calls_.end(), in.llm->id);
+        it != decision_calls_.end()) {
+      decision_calls_.erase(it);
+      out.decided.push_back(*in.llm->pick);
+    }
+  }
+  std::optional<std::string> picked;
+  if (deciding_) {
+    if (in.llm != nullptr && in.llm->id == deciding_->request && in.llm->kind == proto::EventKind::Ended) {
+      picked = in.llm->pick ? in.llm->pick->key : deciding_->rule;
+    } else if (w.epoch != deciding_->epoch || w.conversation_open) {
+      out.cancels.push_back(deciding_->request);
+      deciding_.reset();
+    } else if (now >= deciding_->deadline) {
+      out.cancels.push_back(deciding_->request);
+      picked = deciding_->rule;
+    }
+  }
   // An unshown line yields (NPC §5.9), and a ready one lives 30 s within the ring while its motive holds.
   if (line_ && line_->phase != Line::Phase::Shown) {
     const BarkActor* sp = w.find(line_->speaker);
@@ -477,12 +557,39 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       line_.reset();
     }
   }
-  // New requests: one a step, the nearest persona's edge first, its motives in priority order.
-  if (!line_ && triggers != nullptr && personas != nullptr && personas->size() != 0) {
+  // The next speaker picked (NPC §9.2): its request goes as any, its checks made again; silence, or a pick no longer
+  // admitted, ends the moment with no line.
+  if (picked) {
+    const Deciding d = std::move(*deciding_);
+    deciding_.reset();
+    const Deciding::Option* o = nullptr;
+    for (const Deciding::Option& x : d.options) {
+      if (x.key == *picked) o = &x;
+    }
+    const BarkActor* a = o != nullptr ? w.find(o->speaker) : nullptr;
+    bool sent = false;
+    if (a != nullptr && !line_ && triggers != nullptr && personas != nullptr && personas->size() != 0) {
+      sent = request(*a, o->motive, w, ctx, in, *triggers, *personas, pacer, out);
+    }
+    if (!sent) {
+      BarkNote n;
+      n.what = BarkNote::What::Dropped;
+      n.trigger = trigger_id(OwnMotive::GreetPlayer);
+      if (o != nullptr) n.speaker = o->speaker;
+      n.cls = LineClass::Autonomous;
+      n.at = now;
+      n.why = *picked == kSilenceKey ? "decided:silence" : "decided:held";
+      out.notes.push_back(std::move(n));
+    }
+  }
+  // New requests: one a step, the nearest persona's edge first, its motives in priority order; two or more greeters
+  // and no quest business, the next-speaker decision (NPC §9.2).
+  if (!line_ && !deciding_ && !picked && triggers != nullptr && personas != nullptr && personas->size() != 0) {
     std::sort(edges.begin(), edges.end(), [](const Edge& a, const Edge& b) {
       return a.actor->dist_m < b.actor->dist_m ||
              (a.actor->dist_m == b.actor->dist_m && a.actor->handle.raw < b.actor->handle.raw);
     });
+    std::vector<std::pair<const BarkActor*, OwnMotive>> picks;  // each edge's first motive that would be admitted
     for (const Edge& e : edges) {
       const BarkActor& a = *e.actor;
       const Persona& p = personas->persona(std::min(a.persona, personas->size() - 1));
@@ -508,15 +615,28 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
         }
         motives.push_back(OwnMotive::Autonomy);
       }
-      bool sent = false;
       for (const OwnMotive m : motives) {
         if (blocked_for(m)) continue;
-        if (request(a, m, w, ctx, in, *triggers, *personas, pacer, out)) {
-          sent = true;
+        if (prepare(a, m, w, ctx, in, *triggers, *personas, pacer)) {
+          picks.emplace_back(&a, m);
           break;
         }
       }
-      if (sent) break;
+    }
+    const auto greeters = std::count_if(picks.begin(), picks.end(),
+                                        [](const auto& p) { return p.second == OwnMotive::GreetPlayer; });
+    const bool business = std::any_of(picks.begin(), picks.end(),
+                                      [](const auto& p) { return p.second == OwnMotive::StageTalk; });
+    if (greeters >= 2 && !business && in.speech && in.decisions && in.parts != nullptr) {
+      std::vector<std::pair<const BarkActor*, OwnMotive>> greet;
+      for (const auto& p : picks) {
+        if (p.second == OwnMotive::GreetPlayer) greet.push_back(p);
+      }
+      decide(greet, w, in, *personas, out);
+    } else {
+      for (const auto& [a, m] : picks) {
+        if (request(*a, m, w, ctx, in, *triggers, *personas, pacer, out)) break;
+      }
     }
   }
   if (page_ && (!line_ || line_->phase == Line::Phase::Showing || line_->phase == Line::Phase::Shown)) {

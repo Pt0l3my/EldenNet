@@ -211,7 +211,7 @@ void read(const json& j, const At& at, Life& out) {
 void read(const json& j, const At& at, Ui& out) {
   out = Ui{};
   Fields(j, at)("hud", out.hud)("banner", out.banner)("popup_talk_id", out.popup_talk_id)("talk_cam", out.talk_cam)(
-      "subtitles_on", out.subtitles_on)
+      "subtitles_on", out.subtitles_on)("talk_speaker", out.talk_speaker)("talk_line", out.talk_line)
       .done();
 }
 
@@ -254,6 +254,11 @@ void read(const json& j, const At& at, Clock& out) {
   Fields(j, at)("h", out.h)("m", out.m).done();
   if (out.h > 23) fail(At{&at, "h", 0}, "is out of range");
   if (out.m > 59) fail(At{&at, "m", 0}, "is out of range");
+}
+
+void read(const json& j, const At& at, CameraView& out) {
+  out = CameraView{};
+  Fields(j, at)("view", out.view)("fov_rad", out.fov_rad)("aspect", out.aspect).done();
 }
 
 void read(const json& j, const At& at, BossBar& out) {
@@ -303,7 +308,7 @@ void read(const json& j, const At& at, WorldSnapshot& out) {
   out = WorldSnapshot{};
   Fields(j, at)("seq", out.seq)("mono_ms", out.mono_ms)("gap", out.gap)("build", out.build)("health", out.health)(
       "session", out.session)("life", out.life)("ui", out.ui)("player", out.player)("place", out.place)(
-      "clock", out.clock)("boss", out.boss)("chars", out.chars)("flags", out.flags)("new_text", out.new_text)(
+      "clock", out.clock)("camera", out.camera)("boss", out.boss)("chars", out.chars)("flags", out.flags)("new_text", out.new_text)(
       "new_params", out.new_params)
       .done();
 }
@@ -544,7 +549,9 @@ void to_json(json& j, const Ui& v) {
        {"banner", or_null(v.banner)},
        {"popup_talk_id", or_null(v.popup_talk_id)},
        {"talk_cam", v.talk_cam},
-       {"subtitles_on", v.subtitles_on}};
+       {"subtitles_on", v.subtitles_on},
+       {"talk_speaker", or_null(v.talk_speaker)},
+       {"talk_line", or_null(v.talk_line)}};
 }
 void from_json(const json& j, Ui& v) { detail::read_root(j, "Ui", v); }
 
@@ -592,6 +599,11 @@ void from_json(const json& j, Place& v) { detail::read_root(j, "Place", v); }
 
 void to_json(json& j, const Clock& v) { j = {{"h", v.h}, {"m", v.m}}; }
 void from_json(const json& j, Clock& v) { detail::read_root(j, "Clock", v); }
+
+void to_json(json& j, const CameraView& v) {
+  j = {{"view", numbers(v.view)}, {"fov_rad", number(v.fov_rad)}, {"aspect", number(v.aspect)}};
+}
+void from_json(const json& j, CameraView& v) { detail::read_root(j, "CameraView", v); }
 
 void to_json(json& j, const BossBar& v) {
   j = {{"handle", json(v.handle)}, {"name_id", v.name_id}, {"damage_taken", v.damage_taken}};
@@ -653,6 +665,7 @@ void to_json(json& j, const WorldSnapshot& v) {
        {"player", or_null(v.player)},
        {"place", or_null(v.place)},
        {"clock", or_null(v.clock)},
+       {"camera", or_null(v.camera)},
        {"boss", json(v.boss)},
        {"chars", list(v.chars)},
        {"flags", or_null(v.flags)},

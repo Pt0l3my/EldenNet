@@ -1,0 +1,52 @@
+# Diallos' knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his
+# track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §14), in our own words. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P17-the-manors-people.
+schema = 1
+npc    = "diallos"
+drafted = "assisted"
+review  = "P17-the-manors-people"
+
+# ---- Block 3, his own road (tracks.md §14): each opened by a stage of his persona's track ----
+
+# His servant found (level 1): the killers are not named here.
+[[segment]]
+id      = "found_her"
+block   = "self"
+when    = ["during('found_her')"]
+spoiler = 1
+text    = "You have found your servant dead, here in the lake country. Someone killed her, and you have sworn to make them answer for it."
+
+# The killers (level 1): named, not glossed (the house's business, before the plateau).
+[[segment]]
+id      = "learned"
+block   = "self"
+when    = ["during('learned')"]
+spoiler = 1
+text    = "You have learnt who killed your servant: the recusants. You are set on revenge."
+
+# The Manor (level 2).
+[[segment]]
+id      = "joined"
+block   = "self"
+when    = ["during('joined')"]
+spoiler = 2
+lexicon = ["Volcano", "Manor"]
+text    = "You came after the house that killed your servant, and it has talked you round: you are of the Volcano Manor now, and sit in its drawing room."
+
+# The jars' keeper (level 2).
+[[segment]]
+id      = "jar_keeper"
+block   = "self"
+when    = ["during('jar_keeper')"]
+spoiler = 2
+lexicon = ["Volcano", "Manor", "Jarburg"]
+text    = "You have left the Volcano Manor. You live in Jarburg now, among the living jars, and look after them."
+
+# The raid (level 2): hard matter, said plainly and briefly.
+[[segment]]
+id      = "dying"
+block   = "self"
+when    = ["during('dying')"]
+spoiler = 2
+lexicon = ["Jarburg"]
+text    = "Poachers have raided Jarburg. You stood against them for the jars, and you are dying of your wounds."

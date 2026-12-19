@@ -392,17 +392,28 @@ TEST_CASE("the watch list and a frame: a ci: record verifies in the eval's realm
   CHECK(w.knowledge.watch(Realm::Game, 3).ids.empty());
   REQUIRE(eval.ids.size() == w.knowledge.catalogue().flags.size());
   CHECK(std::is_sorted(eval.ids.begin(), eval.ids.end()));
-  // A frame of the list's version sets what it reads: the general's fall and the star at after_radahn's aliases.
+  // A frame of the list's version sets what it reads: after_radahn's aliases (the general's fall, the star, and the
+  // steps of the persona blocks it sets, S14.1.c), bit for bit.
+  const FlagState radahn = state(w, "after_radahn");
   proto::FlagFrame frame;
   frame.watch_version = 3;
   frame.valid.set();
+  std::size_t set = 0;
   for (std::size_t b = 0; b < eval.ids.size(); ++b) {
-    const std::string& alias = w.knowledge.catalogue().flags[eval.flags[b]].alias;
-    frame.bits[b] = alias == "boss.godrick" || alias == "boss.radahn" || alias == "story.star_fell";
+    frame.bits[b] = radahn.bits[eval.flags[b]] != 0;
+    set += frame.bits[b] ? 1 : 0;
   }
+  CHECK(set >= 3 + 3);  // the castle's and the general's falls and the star; Blaidd's two steps and Alexander's one
   const FlagState fs = w.knowledge.from_frame(eval, frame, Realm::Eval, 1);
   CHECK(fs.have_frame);
-  CHECK(w.knowledge.view(fs) == w.knowledge.view(state(w, "after_radahn")));
+  const KnowledgeView framed = w.knowledge.view(fs);
+  const KnowledgeView fixture = w.knowledge.view(state(w, "after_radahn"));
+  CHECK(framed.world == fixture.world);
+  REQUIRE(framed.personas.size() == fixture.personas.size());
+  for (std::size_t p = 0; p < framed.personas.size(); ++p) {
+    CHECK_MESSAGE(framed.personas[p] == fixture.personas[p], w.pack.personas[p].id);  // names the one that differs
+  }
+  CHECK(framed == fixture);
   // Where the Tarnished stands (O198): a key of regions.toml is kept, and is a state of its own; any other is no place.
   CHECK_FALSE(fs.region.has_value());
   const FlagState lake = w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "liurnia");

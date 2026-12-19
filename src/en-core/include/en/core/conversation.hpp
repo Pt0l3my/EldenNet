@@ -93,7 +93,10 @@ struct ConversationTimes {
 };
 
 // Why a persona may not talk now (NPC §5.3), the first check that fails, in this order.
-enum class NotConversable : std::uint8_t { Dead, Asleep, Muted, Stage, Hostile, RecentlyAttacked, NativeTalk, Busy, Unavailable };
+enum class NotConversable : std::uint8_t {
+  Dead, Asleep, Muted, Stage, Hostile, RecentlyAttacked, NativeTalk, Busy, Unavailable,
+  Away,  // O219: its stage stands in another region than the Tarnished's
+};
 // Why the context is not safe (NPC §5.4), the first check that fails, in this order.
 enum class Unsafe : std::uint8_t { NotActive, Player, Boss, Combat, Hostiles, Menu };
 
@@ -118,6 +121,7 @@ struct Surroundings {
   bool caps_conversation = false;  // session, world, player, flags, ui, place and params all read
   bool degraded = false;     // flags, ui or params tripped
   bool camera = false;       // the camera group reads: the cone rule
+  std::string region;        // the Tarnished's region key as the flag state reads it (O198); empty while unknown
 };
 
 [[nodiscard]] std::optional<Unsafe> safe_context(const Surroundings& w) noexcept;
@@ -188,6 +192,16 @@ struct ConversationWorld {
   std::function<std::vector<std::string>(std::size_t persona, const FlagState&, const WorldView&, const TurnTalk&,
                                          std::span<const Seen>, const Recall&)>
       turn_keys;
+  // Proposal 0012 §3.2: who hears the Tarnished speak to `partner` now (Augur's in_hearing), as personas of `cast`,
+  // the partner first when it hears. Unset, the box's foot names the partner alone.
+  std::function<std::vector<std::size_t>(std::size_t partner)> hearing;
+  // NPC §9.2, the player's addressee (O97): the `decisions` slot is set up and usable now (proto::NetHealth), and its
+  // first-token bound, the pick's deadline from dispatch. Unusable: the header's target answers at once, no call.
+  bool decisions = false;
+  Mono decisions_bound_ms = 0;
+  // The pack's prompts/decisions/ (template 20_addressee.j2, ours). Without the template the call takes the decision
+  // client's built-in layout.
+  std::span<const ContentFile> decision_prompts;
 };
 
 struct ConversationInput {
@@ -201,8 +215,9 @@ struct ConversationInput {
 // the reply each is for and its speaker as the Tarnished sees them (the speaker card's name, SP3); and a reply whose
 // answer a check withheld (the lint's deflection: the persona's own line shows in its place, so the model's did not).
 struct CallNote {
-  // RecallLine (O181): the reply's Recall line, which the sanitizer dropped, for the reply's trace alone.
-  enum class What : std::uint8_t { Sent, Withheld, RecallLine };
+  // RecallLine (O181): the reply's Recall line, which the sanitizer dropped, for the reply's trace alone. Decision: a
+  // decision call sent (ARCH §11.8), a row of its own on the Requests page, ended by its pick.
+  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision };
   What what = What::Sent;
   proto::RequestId request = 0;  // Sent and RecallLine: the request
   proto::ConvId conv = 0;
@@ -218,6 +233,9 @@ struct ConversationOutput {
   proto::UiModel ui;                        // what the surfaces show after the step
   std::vector<proto::LlmRequest> requests;  // to submit, in order (C9)
   std::vector<CallNote> calls;              // for the model calls' record, in order
+  // The decision calls that ended on this step, each the pick en-llm made or fell back to (ARCH §11.8): one row each in
+  // the playthrough's `decisions` table. A call cancelled after its pick was taken still ends here.
+  std::vector<proto::DecisionPick> decided;
   std::vector<proto::RequestId> cancels;    // to cancel (a cut-off, a regeneration, an ending)
   std::vector<Commit> commits;              // for the event log, in order, in this step
   std::optional<EndReason> ended;           // the conversation ended on this step
@@ -233,6 +251,12 @@ class Conversation {
   ConversationOutput step(const ConversationInput& in);
   // A toast of the core's own (the store's, store_path.hpp), under the same policy; shown from the next step.
   void notice(ToastClass cls, proto::ToastLevel level, std::string text, Mono now);
+  // A playthrough starts (the title left, or another character): the box's history, the playthrough's, empties
+  // (proposal 0012 §3.3).
+  void start_playthrough();
+  // The earlier sessions' lines from the playthrough's file, oldest first (proposal 0012 §3.3), above this session's;
+  // a second call replaces the first's. The history keeps the newest 200 in all.
+  void seed_history(std::vector<proto::HistoryLine> earlier);
 
   [[nodiscard]] const SpeechParts& parts() const noexcept { return parts_; }
   // For tests and the debug view.

@@ -12,13 +12,13 @@
 namespace en::core {
 
 // The table's schema, laid into each file's own (`table("belongs", &kBelongsSpec)`).
-inline constexpr std::array<schema::Field, 4> kAlsoFields = {
+inline constexpr std::array<schema::Field, 5> kAlsoFields = {
     schema::text("race", 0, 32), schema::text("faction", 0, 32), schema::text("kind", 0, 32),
-    schema::list("when", 1, kCriteriaMax, 0, 400)};
+    schema::list("when", 1, kCriteriaMax, 0, 400), schema::integer("spoiler", 0, 3)};
 inline constexpr schema::Spec kAlsoSpec{kAlsoFields};
-inline constexpr std::array<schema::Field, 4> kTieFields = {
+inline constexpr std::array<schema::Field, 5> kTieFields = {
     schema::required(schema::text("to", 0, 96)), schema::text("as", 0, 32), schema::list("when", 1, kCriteriaMax, 0, 400),
-    schema::boolean("inside")};
+    schema::boolean("inside"), schema::integer("spoiler", 0, 3)};
 inline constexpr schema::Spec kTieSpec{kTieFields};
 inline constexpr std::array<schema::Field, 6> kBelongsFields = {
     schema::list("ground", 0, 8, 0, 32), schema::list("been", 0, 8, 0, 32), schema::list("heard", 0, 8, 0, 32),

@@ -211,6 +211,11 @@ struct Shell {
   bool settings_refused = false;    // settings.toml was refused at Settings: the defaults are in use
   bool logger_started = false;      // T11
   std::atomic<bool> watcher_started{false};  // T10, set by T1 once it is made
+#if EN_PROBE
+  // A read round has left (probe_read.cpp, plan 13): the game's window went, and the round's files are written.
+  // From then on T10 only sleeps, and T11 closes the log once its ring is empty and only sleeps.
+  std::atomic<bool> round_left{false};
+#endif
   std::atomic<bool> recording{false};          // T6's recorder writes (debug.record_sessions)
   std::atomic<std::uint64_t> recorded{0};      // its lines
   // T6's: the recorder's state for Tools › Workshop (why it is on or off, its file, lines and bytes), kept by core_main
@@ -281,6 +286,8 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
 // and a journey's forget (the core's db::Forget with no persona) deleting its pictures by `j<journey>.`. Nothing is
 // asked without GraceUI's pictures. Logged as counts and statuses alone, never a key.
 // A sighting or a stage change asks one only for the step its stage's Journey lines stand at it (stage_line).
+// A moment's character is framed by a crop of its box (pictures.hpp's crop_of, from the core's framing and the display's
+// aspect), the whole frame where any of them is missing; each capture asked is logged with whether it was cropped.
 void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en::proto::DbRequest>& db,
                       std::optional<std::uint64_t> play_ms) noexcept;
 // T6: GraceUI's wait handle for EldenNet's events (ABI 1.5), or null before the connect or without it.

@@ -99,6 +99,7 @@ const char* to_string(CloseReason v) {
     case CloseReason::NotNow: return "not_now";
     case CloseReason::Fault: return "fault";
     case CloseReason::Shut: return "shut";
+    case CloseReason::OpenPage: return "open_page";
   }
   return "escape";
 }
@@ -144,6 +145,7 @@ const char* to_string(BarkDrop v) {
 namespace detail {
 
 void read(const json& j, const At& at, ChrHandle& out);  // game_json.cpp
+void read(const json& j, const At& at, Clock& out);      // game_json.cpp
 
 void read(const json& j, const At& at, ConvState& out);
 void read(const json& j, const At& at, PageKind& out);
@@ -190,7 +192,7 @@ constexpr std::array kToastLevels = {ToastLevel::Info, ToastLevel::Warning, Toas
 constexpr std::array kOpenVias = {OpenVia::TalkKey, OpenVia::PadChord};
 constexpr std::array kCloseReasons = {CloseReason::Escape,  CloseReason::FocusLost, CloseReason::InputLost,
                                       CloseReason::Refused, CloseReason::NotNow,    CloseReason::Fault,
-                                      CloseReason::Shut};
+                                      CloseReason::Shut,    CloseReason::OpenPage};
 constexpr std::array kChoiceTones = {ChoiceTone::Save, ChoiceTone::Memory, ChoiceTone::Undone, ChoiceTone::Stage,
                                      ChoiceTone::Note};
 constexpr std::array kChoiceAnswersAll = {ChoiceAnswer::Forget, ChoiceAnswer::Keep, ChoiceAnswer::NewCharacter};
@@ -232,14 +234,17 @@ void read(const json& j, const At& at, PageView& out) {
 
 void read(const json& j, const At& at, HistoryLine& out) {
   out = HistoryLine{};
-  Fields(j, at)("who", out.who)("speaker", out.speaker)("text", out.text)("waiting", out.waiting).done();
+  Fields(j, at)("who", out.who)("speaker", out.speaker)("text", out.text)("waiting", out.waiting)("to", out.to)(
+      "listener", out.listener)("time", out.time)("earlier", out.earlier)("picking", out.picking)
+      .done();
 }
 
 void read(const json& j, const At& at, ChatBox& out) {
   out = ChatBox{};
   Fields(j, at)("view", out.view)("conv", out.conv)("state", out.state)("partner", out.partner)(
-      "heard_by", out.heard_by)("history", out.history)("draft", out.draft)("max_chars", out.max_chars)(
-      "max_bytes", out.max_bytes)
+      "heard_by", out.heard_by)("heard_keys", out.heard_keys)("history", out.history)("draft", out.draft)(
+      "max_chars", out.max_chars)("max_bytes", out.max_bytes)("returned", out.returned)(
+      "returned_text", out.returned_text)("returned_note", out.returned_note)
       .done();
 }
 
@@ -295,7 +300,7 @@ void read(const json& j, const At& at, UiEvent::OpenChat& out) {
 
 void read(const json& j, const At& at, UiEvent::Submit& out) {
   out = UiEvent::Submit{};
-  Fields(j, at)("text", out.text).done();
+  Fields(j, at)("text", out.text)("to", out.to).done();
 }
 
 void read(const json& j, const At& at, UiEvent::PageShown& out) {
@@ -392,7 +397,15 @@ json write(const PageView& v) {
 }
 
 json write(const HistoryLine& v) {
-  return {{"who", to_string(v.who)}, {"speaker", v.speaker}, {"text", v.text}, {"waiting", v.waiting}};
+  return {{"who", to_string(v.who)},
+          {"speaker", v.speaker},
+          {"text", v.text},
+          {"waiting", v.waiting},
+          {"to", v.to ? json(to_string(*v.to)) : json(nullptr)},
+          {"listener", v.listener},
+          {"time", v.time ? json(*v.time) : json(nullptr)},
+          {"earlier", v.earlier},
+          {"picking", v.picking}};
 }
 
 json write(const ChatBox& v) {
@@ -403,10 +416,14 @@ json write(const ChatBox& v) {
           {"state", to_string(v.state)},
           {"partner", v.partner},
           {"heard_by", v.heard_by},
+          {"heard_keys", v.heard_keys},
           {"history", std::move(history)},
           {"draft", v.draft},
           {"max_chars", v.max_chars},
-          {"max_bytes", v.max_bytes}};
+          {"max_bytes", v.max_bytes},
+          {"returned", v.returned},
+          {"returned_text", v.returned_text},
+          {"returned_note", v.returned_note}};
 }
 
 json write(const TalkHint& v) { return {{"verb", to_string(v.verb)}, {"name", v.name}, {"target", v.target.raw}}; }
@@ -448,7 +465,11 @@ json write(const UiModel& v) {
 }
 
 json write(const UiEvent::OpenChat& v) { return {{"via", to_string(v.via)}}; }
-json write(const UiEvent::Submit& v) { return {{"text", v.text}}; }
+json write(const UiEvent::Submit& v) {
+  json j = {{"text", v.text}};
+  if (!v.to.empty()) j["to"] = v.to;  // a line with no `@` reads as before
+  return j;
+}
 json write(const UiEvent::PageShown& v) { return {{"page", write(v.page)}, {"t_ms", v.t_ms}}; }
 json write(const UiEvent::Close& v) {
   return {{"reason", to_string(v.reason)}, {"draft", v.draft}, {"detail", v.detail}};

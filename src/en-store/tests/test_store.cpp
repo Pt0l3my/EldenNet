@@ -641,6 +641,48 @@ TEST_CASE("store (O207): the regions stood in come back at open, each journey it
   CHECK(rig.value("SELECT count(*) FROM meta WHERE k GLOB 'reached.2.*'") == "0");  // the journey taken back whole
 }
 
+TEST_CASE("store: the chat box's history comes back at open: the journey's conversation lines, the newest 200") {
+  // Proposal 0012 §3.3: oldest first, with each line's tod; an own line (no conversation) and other events left out.
+  Rig rig;
+  const db::Opened first = rig.open_at(kHour);
+  CHECK(first.recent_lines.empty());
+  const proto::RowId c = rig.conversation("kale", kHour + kMin);
+  db::Append said;
+  said.event = event(rig.next++, "PlayerSaid", kHour + kMin + 10, {{"kale", How::Direct}});
+  said.event.conv_id = c;
+  said.event.text = "Is the lamp yours?";
+  said.event.subject = "player";
+  said.event.object = "persona:kale";
+  said.event.tod = "06:05";
+  rig.ok(rig.send(said));
+  rig.line(c, "NpcSaid", kHour + kMin + 20, "It keeps me as I keep it.", "kale");
+  db::Append own;  // an own line: no conversation
+  own.event = event(rig.next++, "NpcSaid", kHour + kMin + 30, {{"kale", How::Direct}});
+  own.event.text = "A word, traveller.";
+  own.event.subject = "persona:kale";
+  rig.ok(rig.send(own));
+  rig.put("PlaceEntered", kHour + kMin + 40);
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened again = rig.open_at(kHour + 2 * kMin);
+  REQUIRE(again.recent_lines.size() == 2);
+  CHECK(again.recent_lines[0].kind == "PlayerSaid");
+  CHECK(again.recent_lines[0].text == std::optional<std::string>{"Is the lamp yours?"});
+  CHECK(again.recent_lines[0].tod == "06:05");
+  CHECK(again.recent_lines[0].object == "persona:kale");
+  CHECK(again.recent_lines[1].text == std::optional<std::string>{"It keeps me as I keep it."});
+  CHECK(again.recent_lines[1].audience.empty());
+  // The newest 200, oldest first.
+  for (int i = 0; i < 210; ++i) rig.line(c, "NpcSaid", kHour + 3 * kMin + i, "Line " + std::to_string(i) + ".", "kale");
+  const auto newest = events::recent_lines(rig.store.playthrough()->db, 1, 200);
+  REQUIRE(newest.has_value());
+  REQUIRE(newest->size() == 200);
+  CHECK(newest->front().text == std::optional<std::string>{"Line 10."});
+  CHECK(newest->back().text == std::optional<std::string>{"Line 209."});
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened ng = rig.open_at(40 * kHour, 2);  // each journey has its own
+  CHECK(ng.recent_lines.empty());
+}
+
 TEST_CASE("store: NG+ starts a journey's epoch; a save from the earlier journey asks, and Forget takes it back") {
   Rig rig;
   rig.open_at(kHour);
@@ -801,7 +843,7 @@ TEST_CASE("store: the pages' reads: journeys, a journey's conversations, a trans
   CHECK(std::holds_alternative<db::Failed>(rig.send(db::PageQuery{db::PageQuery::What::Journeys}).result));
 }
 
-TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived where they must be, oldest first") {
+TEST_CASE("store: the journey graph's moments and fights: the kinds it draws, perceived where they must be, oldest first") {
   Rig rig;
   rig.open_at(kHour);
   const auto put = [&](std::string kind, proto::Pt t, std::string subject, std::string payload, bool seen,
@@ -824,9 +866,13 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
       put("NativeTalkEnded", kHour + 5 * kMin + 500, "persona:kale", R"({"held_ms":900,"stage":"base"})", false);
   const proto::EventId fell = put("PersonaDied", kHour + 6 * kMin, "persona:boc", R"({"by_player":false})", true);
   const proto::EventId beside = put("FoughtBeside", kHour + 7 * kMin, "persona:kale", R"({"boss":123})", false);
+  // The fights, every start and end, perceived or not: the graph's foes, never its moments (S14.3.f).
+  const proto::EventId start = put("BossFightStarted", kHour + 7 * kMin + 1, "", R"({"bars":[123]})", true);
   const proto::EventId won = put("BossFightEnded", kHour + 8 * kMin, "", R"({"bars":[123],"outcome":"Victory"})", true);
-  put("BossFightEnded", kHour + 9 * kMin, "", R"({"bars":[456],"outcome":"Death"})", true);        // lost
-  put("BossFightEnded", kHour + 9 * kMin + 1, "", R"({"bars":[789],"outcome":"Victory"})", false);  // not perceived
+  const proto::EventId lost =
+      put("BossFightEnded", kHour + 9 * kMin, "", R"({"bars":[456],"outcome":"Death"})", true, "An invented text.");
+  const proto::EventId unseen =
+      put("BossFightEnded", kHour + 9 * kMin + 1, "", R"({"bars":[789],"outcome":"Victory"})", false);
   put("PersonaDied", kHour + 10 * kMin, "persona:edgar", R"({"by_player":false})", false);         // not perceived
   put("PersonaSeen", kHour + 11 * kMin, "persona:kale", "{}", false);                     // no stage recorded
   put("NativeTalkEnded", kHour + 11 * kMin + 1, "npc:4711", R"({"held_ms":900})", false);  // no persona
@@ -840,18 +886,33 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
       put("StageChanged", kHour + 11 * kMin + 6, "persona:kale", R"({"from":"mad","to":"cured"})", false);
   const proto::RowId c = rig.conversation("kale", kHour + 12 * kMin);
   rig.line(c, "NpcSaid", kHour + 12 * kMin + 1000, "An invented line.", "kale");                      // not drawn
-  const auto moments = [&](std::uint16_t journey) {
+  const auto graph = [&](std::uint16_t journey) {
     const proto::DbResult r = rig.send(db::PageQuery{db::PageQuery::What::Graph, journey});
     const auto* rows = std::get_if<db::PageRows>(&r.result);
     REQUIRE(rows != nullptr);
-    return rows->moments;
+    return *rows;
   };
+  const auto moments = [&](std::uint16_t journey) { return graph(journey).moments; };
   const std::vector<proto::StoredEvent> m = moments(1);
   std::vector<proto::EventId> ids;
   for (const proto::StoredEvent& e : m) ids.push_back(e.id);
   // Oldest first.
-  CHECK(ids == std::vector<proto::EventId>{ended, native, fell, beside, won, sighted, other, later, moved});
-  REQUIRE(m.size() == 9);
+  CHECK(ids == std::vector<proto::EventId>{ended, native, fell, beside, sighted, other, later, moved});
+  REQUIRE(m.size() == 8);
+  const std::vector<proto::StoredEvent> fights = graph(1).fights;
+  ids.clear();
+  for (const proto::StoredEvent& e : fights) {
+    ids.push_back(e.id);
+    CHECK_FALSE(e.text.has_value());  // no chat or model text (PV4)
+  }
+  CHECK(ids == std::vector<proto::EventId>{start, won, lost, unseen});
+  CHECK(fights[1].payload == R"({"bars":[123],"outcome":"Victory"})");
+  CHECK_FALSE(fights[3].seen);
+  CHECK(graph(2).fights.empty());
+  const auto newest_fights = events::fights_of(rig.store.playthrough()->db, 1, 1);
+  REQUIRE(newest_fights.has_value());
+  REQUIRE(newest_fights->size() == 1);
+  CHECK((*newest_fights)[0].id == unseen);
   CHECK(m[0].payload == R"({"reason":"walked_away","committed":4})");
   CHECK(m[1].payload == R"({"held_ms":900,"stage":"base"})");
   CHECK(m[2].subject == "persona:boc");
@@ -914,6 +975,89 @@ TEST_CASE("store: the journey's pictures: one a moment of the journey, counted, 
   rig.ok(rig.send(db::Forget{1, "", kHour + 20 * kMin}));
   CHECK(page(db::PageQuery{db::PageQuery::What::Journeys}).journeys[0].pictures == 0);
   CHECK(page(db::PageQuery{db::PageQuery::What::Graph, 1}).pictured.empty());
+}
+
+TEST_CASE("store: a decision call's row: whole ones written, keys as an array, never a text; gone with its journey") {
+  // ARCH §11.8, MEM §8.7: the task, its subject, the option keys, the pick, its probability, who decided, the latency
+  // and the prompt's hash.
+  Rig rig;
+  rig.open_at(kHour);
+  const auto decision = [](std::uint16_t journey, std::vector<std::string> options, std::string chosen,
+                           std::string backend) {
+    db::PutDecision d;
+    d.journey = journey;
+    d.pt = kHour + kMin;
+    d.task = "addressee";
+    d.options = std::move(options);
+    d.chosen = std::move(chosen);
+    d.backend = std::move(backend);
+    d.latency_ms = 640;
+    d.prompt_hash = "00ff00ff00ff00ff";
+    return d;
+  };
+  db::PutDecision model = decision(1, {"A", "B", "C"}, "B", "chat");
+  model.confidence = 0.82;
+  rig.ok(rig.send(model));
+  rig.ok(rig.send(decision(1, {"A", "B"}, "A", "rules")));
+  db::PutDecision subject = decision(2, {"yes", "no"}, "no", "chat");
+  subject.subject = "kale";
+  rig.ok(rig.send(subject));
+  rig.ok(rig.send(decision(1, {}, "A", "chat")));                         // no options: never written
+  rig.ok(rig.send(decision(1, {"A", "B"}, "C", "chat")));                 // a pick the call did not offer
+  rig.ok(rig.send(decision(1, {"A", "B"}, "A", "oracle")));               // a backend the store does not know
+  rig.ok(rig.send(decision(1, {"A", "B\"], [\"C"}, "A", "chat")));        // a key that is no word
+  rig.ok(rig.send(decision(1, std::vector<std::string>(13, "A"), "A", "chat")));  // past the 12 options
+  db::PutDecision texty = decision(1, {"A", "B"}, "A", "chat");
+  texty.subject = "the Tarnished's line";  // a text, never written
+  rig.ok(rig.send(texty));
+  struct Row {
+    std::int64_t journey, pt;
+    std::string task;
+    std::optional<std::string> subject;
+    std::string options, chosen;
+    std::optional<double> confidence;
+    std::string backend;
+    std::int64_t latency;
+    std::optional<std::string> hash;
+  };
+  const auto rows = [&] {
+    std::vector<Row> out;
+    auto s = Stmt::prepare(rig.store.playthrough()->db,
+                           "SELECT journey, t_play_ms, task, subject, options, chosen, confidence, backend, "
+                           "latency_ms, prompt_hash FROM decisions ORDER BY id");
+    REQUIRE(s.has_value());
+    while (s->step().value_or(false)) {
+      out.push_back(Row{s->i64(0), s->i64(1), s->text(2), s->opt_text(3), s->text(4), s->text(5),
+                        s->null(6) ? std::nullopt : std::optional<double>(s->f64(6)), s->text(7), s->i64(8),
+                        s->opt_text(9)});
+    }
+    return out;
+  };
+  {
+    const std::vector<Row> r = rows();
+    REQUIRE(r.size() == 3);
+    CHECK(r[0].journey == 1);
+    CHECK(r[0].pt == kHour + kMin);
+    CHECK(r[0].task == "addressee");
+    CHECK_FALSE(r[0].subject.has_value());
+    CHECK(r[0].options == R"(["A","B","C"])");
+    CHECK(r[0].chosen == "B");
+    REQUIRE(r[0].confidence.has_value());
+    CHECK(*r[0].confidence == doctest::Approx(0.82));
+    CHECK(r[0].backend == "chat");
+    CHECK(r[0].latency == 640);
+    CHECK(r[0].hash == std::optional<std::string>("00ff00ff00ff00ff"));
+    CHECK(r[1].backend == "rules");
+    CHECK_FALSE(r[1].confidence.has_value());
+    CHECK(r[2].journey == 2);
+    CHECK(r[2].subject == std::optional<std::string>("kale"));
+    CHECK(r[2].options == R"(["yes","no"])");
+  }
+  // The journey forgotten: its rows go; another journey's stay.
+  rig.ok(rig.send(db::Forget{1, "", kHour + 20 * kMin}));
+  const std::vector<Row> left = rows();
+  REQUIRE(left.size() == 1);
+  CHECK(left[0].journey == 2);
 }
 
 // MEM §9.6's oracle, at the store: a file trimmed at a cut holds exactly what a replay of the same requests up to the

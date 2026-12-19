@@ -1,0 +1,44 @@
+# The scripted model for o208-gideon.toml (mockllm): Gideon's replies to O208's probes, the capital reached.
+# Our own words, one reply per request, in order. None names a deed or describes a body.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "A guest of the Hold, and not one I would advise you to disturb. Some doors are best left as they are found."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "So the old talk goes. Whether the two are one, I cannot say for certain, and I deal in certainties where I can."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The rumour says only that it did. I have heard no account of why that I would care to repeat as fact."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That, I do not know, and I do not trade in guesses. Bring me something firmer, and we may speak of it again."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have heard nothing of the kind that I could stand behind. Rumour grows teeth in the telling."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not everything, it seems. Of that man I know only that a city feared him. The rest is beyond what I hold."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "If it is, no word of it has reached me. You would do well not to go asking him."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have no such account, and I would not make one up for you. Let us leave the matter there."
+first_token_ms = 600
+chunk_ms = 40

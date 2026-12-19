@@ -56,7 +56,7 @@ def main():
     # The fixtures: no error, no warning; the golden agrees.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("123 entries, 27 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    need("123 entries, 44 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
     only = ["--npc", "test_stake", "--npc", "test_tollwarden"]
@@ -65,17 +65,22 @@ def main():
 
     # The shipped content: no error; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
-    need(code == 0 and "117 entries, 35 NPC files, 11 states: 0 errors, 0 warnings" in out,
+    need(code == 0 and "117 entries, 43 NPC files, 11 states: 0 errors, 0 warnings" in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
     shipped_golden = os.path.join(a.root, "tests", "knowledge", "golden", "unlock.txt")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
     need(code == 0 and "agrees" in out, "golden check --unlock, the shipped content: exit %d (%s)" % (code, err.strip()))
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states, "--release")
-    # A release refuses a review that is still to come (KN10). Every shipped entry and both NPC files carry a review
-    # by its sheet's name (docs/lore/reviews): the owner's of 2026-12-04 to B6, and Lore's from B7 on, as the owner
-    # delegated that day. So the shipped content passes; test_units_lint.cpp holds the refusal itself.
-    need(code == 0 and "KN10" not in out and "0 errors" in out,
-         "lint --knowledge --release, the shipped content: exit %d" % code)
+    # A release refuses a review that is still to come (KN10). Every shipped entry and NPC file carries a review by
+    # its sheet's name (docs/lore/reviews): the owner's of 2026-12-04 to B6, and Lore's from B7 on, as the owner
+    # delegated that day, S14.1.c's stage tracks on P11 to P13 and P15 to P17 among them, and the great foes' file
+    # on P20, the sixth batch (tracks.md §15) on P23, the seventh and eighth (§16, §17) on P25, and the ninth and
+    # tenth (§26, §28) on P26, the six mid-game profiles drafted from Lore's notes (S14.1.b) on P27, and their stage
+    # tracks (tracks.md §29) on P28, the prisoner's first meeting (Lore's e167) on P29, and the lady of the manor's
+    # daughter thread (tracks.md §31) on P31, so nothing is still to come; test_units_lint.cpp holds the refusal itself.
+    waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
+    need(code == 0 and not waits and "0 errors" in out,
+         "lint --knowledge --release, the shipped content: exit %d, %d still to come" % (code, len(waits)))
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
     need(not any("test_" in line or "tollfolk" in line or "strangers" in line for line in waits),
@@ -101,7 +106,7 @@ def main():
     # update keeps the form; a changed file, a file no character has and a character with no file all show as a diff.
     with open(shipped_golden, encoding="utf-8") as f:
         index = [line.rstrip("\n") for line in f if line.startswith("@ ")]
-    need("@ unlock/kale.txt" in index and len(index) == 35, "the shipped golden: an index of thirty-five files")
+    need("@ unlock/kale.txt" in index and len(index) == 43, "the shipped golden: an index of forty-three files")
     need(all(os.path.isfile(os.path.join(os.path.dirname(shipped_golden), line[2:])) for line in index),
          "the shipped golden: a file the index names is missing")
     per = os.path.join(a.work, "per", "unlock.txt")
@@ -211,6 +216,24 @@ def main():
     need(code == 2 and "names no entry" in err, "explain with an unknown unit: exit %d" % code)
     code, out, err = run(a.engine, "explain", "--knowledge", content, "--npc", "nobody")
     need(code == 2, "explain with an unknown npc: exit %d" % code)
+    # explain --inside (Lore's e175.2): every tie from inside beside the text it gives the character, for the review. The
+    # two that told a character it was what it is not (e175.1) stand from outside now, so neither is listed.
+    code, out, err = run(a.engine, "explain", "--knowledge", content, "--inside")
+    need(code == 0 and "explain: " in out and " ties from inside, " in out
+         and "bernahl  lore.peoples.recusants.hunters_of_kin#base  belongs.tie[0], when since('at_manor'):\n    You are a" in out
+         and "tanith  lore.peoples.recusants" not in out and "gideon_ofnir  lore.peoples.albinaurics.made_folk" not in out,
+         "explain --inside, the shipped content: exit %d (%s)" % (code, err.strip()))
+    # Lore's e185: a part is listed only under the tie that gives it, and the two kinds of unit with no inside text
+    # have a word each.
+    heads = [line.split(":")[0] for line in out.splitlines() if line and not line.startswith("    ") and not line.startswith("explain: ")]
+    units = [" ".join(h.split()[:2]) for h in heads]
+    need("no inside text" not in out and " listed under another tie" in out and " held back and never given" in out
+         and len(units) == len(set(units)), "explain --inside: a unit listed twice, or the old word")
+    code, out, err = run(a.engine, "explain", "--knowledge", content, "--inside", "--npc", "albus")
+    rows = [line for line in out.splitlines() if not line.startswith("    ") and not line.startswith("explain: ")]
+    need(code == 0 and rows and all(line.startswith("albus  ") for line in rows), "explain --inside --npc: exit %d" % code)
+    code, out, err = run(a.engine, "explain", "--knowledge", content, "--inside", "--unit", "lore.peoples.albinaurics.made_folk")
+    need(code == 2 and "usage:" in err, "explain --inside with a unit: exit %d" % code)
 
     # The pick golden (proposal 0010, 3 rule 5): the shipped content's fixture turns agree; a changed turn shows as a
     # diff under its case; an update rewrites it; the cases file is read strictly.

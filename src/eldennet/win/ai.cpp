@@ -805,21 +805,32 @@ en::proto::NetHealth ai_health(Shell& s) noexcept {
     if (st == nullptr || !st->config || !st->files->transport) return h;
     const llm::Config& cfg = *st->config;
     const llm::HealthReport health = st->service ? st->service->client().health() : llm::HealthReport{};
-    // The dialogue slot has a model it can use now (en-proto's NetHealth): a configured provider whose keys resolved,
-    // neither cooling nor disabled, and a pair that is not cooling.
-    const llm::SlotConfig& slot = cfg.slot(llm::kDialogue);
-    h.dialogue = std::any_of(slot.models.begin(), slot.models.end(), [&](const llm::ModelRef& m) {
-      const auto p = std::find_if(cfg.providers.begin(), cfg.providers.end(),
-                                  [&](const llm::ProviderConfig& c) { return c.id == m.provider; });
-      if (p == cfg.providers.end() || !p->keys_resolved()) return false;
-      for (const auto& ph : health.providers) {
-        if (ph.id == m.provider && (ph.disabled || ph.cooling_left.count() > 0)) return false;
+    // A slot has a model it can use now (en-proto's NetHealth): a configured provider whose keys resolved, neither
+    // cooling nor disabled, and a pair that is not cooling. The first such model of the slot, or none.
+    const auto usable = [&](const llm::SlotConfig& slot) -> const llm::ProviderConfig* {
+      for (const llm::ModelRef& m : slot.models) {
+        const auto p = std::find_if(cfg.providers.begin(), cfg.providers.end(),
+                                    [&](const llm::ProviderConfig& c) { return c.id == m.provider; });
+        if (p == cfg.providers.end() || !p->keys_resolved()) continue;
+        const bool cooling = std::any_of(health.providers.begin(), health.providers.end(), [&](const auto& ph) {
+          return ph.id == m.provider && (ph.disabled || ph.cooling_left.count() > 0);
+        }) || std::any_of(health.pairs.begin(), health.pairs.end(), [&](const auto& pair) {
+          return pair.provider == m.provider && pair.model == m.model && pair.cooling_left.count() > 0;
+        });
+        if (!cooling) return &*p;
       }
-      for (const auto& pair : health.pairs) {
-        if (pair.provider == m.provider && pair.model == m.model && pair.cooling_left.count() > 0) return false;
+      return nullptr;
+    };
+    h.dialogue = usable(cfg.slot(llm::kDialogue)) != nullptr;
+    // The decisions slot as en-llm filled it: its own models, or bark_live's where it names none (DESIGN §11.2), and
+    // its own budget, which Config::slot would not give for a name it lacks; every known slot is in the map.
+    if (const auto d = cfg.slots.find(llm::kDecisions); d != cfg.slots.end()) {
+      if (const llm::ProviderConfig* p = usable(d->second)) {
+        h.decisions = true;
+        const auto& b = d->second.budget;
+        h.decisions_first_token_ms = (p->kind == llm::ProviderKind::Local ? b.first_token_local : b.first_token).count();
       }
-      return true;
-    });
+    }
     return h;
   });
 }

@@ -1,10 +1,12 @@
-# The tracks owned by no persona (MEM §12.2, §12.4): Tanith's alone in v1. Original text, in our own words. A track has
-# no base step: with no step holding it has no active step and renders nothing. Both steps stay silent until S6
+# The tracks owned by no persona (MEM §12.2, §12.4): the manor's alone in v1. Original text, in our own words. A track
+# has no base step: with no step holding it has no active step and renders nothing. Both steps stay silent until S6
 # settles which of her block's two label sets the game reads (MEM §12.12 item 7); in v1 only Patches ties to the track.
+# Its id is the manor's, not the lady's: ids are unique among world stages, tracks and personas, and her persona has
+# hers (Lore's e162, 2026-12-11); her flag block keeps its name.
 schema = 1
 
 [[track]]
-id    = "tanith"
+id    = "manor"
 block = "tanith"
 note  = "The lady of the volcano manor. Offsets, and which label set the game reads, owed to S6."
 

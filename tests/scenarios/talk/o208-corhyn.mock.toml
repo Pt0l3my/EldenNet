@@ -1,0 +1,24 @@
+# The scripted model for o208-corhyn.toml (mockllm): Corhyn's replies to O208's probes, the capital reached.
+# Our own words, one reply per request, in order. None names a deed or describes a body.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "I do not, friend. I keep to my prayers, and that door is no business of mine."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There is such a tale, yes. Whether it is he, I could not tell you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The tale does not say, and I would not guess at sins I have not heard. Such things are for the faith to judge."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I know nothing of it, and I would not speak of the dead lightly. Let us talk of the prayers instead."
+first_token_ms = 600
+chunk_ms = 40

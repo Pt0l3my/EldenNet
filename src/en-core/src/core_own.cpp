@@ -46,6 +46,7 @@ StageHold Core::stage_hold(std::size_t persona) const {
   const std::size_t stage = persona_stage(persona);
   if (p.state_at(stage) != Conscious::Awake) return StageHold::State;
   if (p.chat_at(stage) != ChatMode::Allowed) return StageHold::Chat;
+  if (flags_.region && p.away_at(stage, *flags_.region)) return StageHold::Away;  // O219: not its own lines either
   if (p.approach_at(stage) != Approach::None) return StageHold::Approach;  // native: until its line is verified
   if (const auto a = p.record.find("awareness"); a != p.record.end() && a->is_object()) {
     if (const auto l = a->find("sleep_leads"); l != a->end() && l->is_array() && !l->empty()) {
@@ -203,6 +204,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
 OwnHost Core::own_host() const {
   OwnHost h;
   h.beckon = [this](std::size_t persona) { return beckon_of(persona); };
+  h.stage = [this](std::size_t persona) { return persona_stage(persona); };
   h.spoke = [this](std::size_t persona, std::string_view key) { return spoke_of(persona, key); };
   h.prompt = [this](std::size_t persona, proto::ChrHandle, const UnaskedTask& task) {
     return own_prompt(persona, task);
@@ -276,7 +278,7 @@ void Core::own_said(const OwnSaid& s, Outputs& out) {
   c.scope = s.key;
   c.at = at;
   const proto::Pt pt = pl != nullptr ? static_cast<proto::Pt>(pl->play_time_ms) : 0;
-  store_.commit(c, &ev, directory_, content_loaded_ ? &known_ : nullptr, pt);
+  store_.commit(c, &ev, directory_, content_loaded_ ? &known_ : nullptr, pt, last_ ? last_->clock : std::nullopt);
   speak_seen_[p.id].spoke[s.key] = pt;
   augur::EventBatch batch;
   batch.push_back(std::move(ev));

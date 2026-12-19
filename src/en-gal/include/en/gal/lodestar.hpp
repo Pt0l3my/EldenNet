@@ -842,8 +842,105 @@ struct WorldAt {
   std::uint32_t max_hp = 0;
   std::uint32_t near_all = 0; // the near list's elements
 };
+// One character that stood within three metres of the main player in a span (the thirty-second round; Engine's
+// K119, B): which it is by the game's own numbers, and counts of the frames it stood there.
+struct WorldClose {
+  std::uint64_t handle = 0;      // its handle (0: the row is empty)
+  std::uint32_t entity = 0;      // its entity id (0: none)
+  std::uint32_t param = 0;       // its kind's number
+  std::uint32_t looks = 0;       // frames it stood within three metres
+  std::uint32_t dead = 0;        //   of them with its dead bit set
+  std::uint32_t on_screen = 0;   //   and with its on-screen bit set
+  std::uint32_t at_hand = 0;     //   and with a distance below zero: the game's own for the character at hand
+  std::uint32_t nearest_cm = 0;  // the least distance the near list gave for it (0xFFFFFFFF: none but at hand)
+};
+// One line of a talk as EldenNet's own reader read the game's talk record through the layout (the thirty-third
+// round; Engine's K155, K159): the record's line number with the speaker beside it, and which character that is
+// by the near list's numbers, where it was near.
+struct WorldLine {
+  std::uint32_t line = 0;      // the record's line number
+  std::uint64_t speaker = 0;   // the record's speaker's handle
+  std::uint32_t entity = 0;    // that character's entity id, where the near list held the handle (0: none)
+  std::uint32_t param = 0;     //   and its kind's number (0: the handle was in no near list while the line stood)
+  std::uint32_t looks = 0;     // frames that read this line with this speaker
+  std::uint32_t first_span = 0;  // the span of the first of them
+  std::uint32_t last_span = 0;   // the span of the last
+  std::uint32_t came = 0;      // times the pair came after another (a pair that came back counts again)
+  bool last_same = false;      // the record's last speaker was this speaker in every frame of it
+};
+// The thirty-fourth round, "the talk as events" (Engine's K192, K196): what Augur, stepped on the reader's own
+// thread over a snapshot made from each of the reader's frames, told of the talks; and what the frames read of the
+// leads beside the talk record. Fixed rows, so that a copy of it allocates nothing.
+// One event of Augur's, against the tester's presses.
+struct WorldEvent {
+  static constexpr std::uint32_t kTalkStarted = 1, kTalkEnded = 2, kLineStarted = 3, kLineEnded = 4;
+  std::uint32_t kind = 0;           // one of the four above (0: the row is empty)
+  std::uint32_t span = 0;           // the marks passed when it came
+  std::uint32_t since_mark_ms = 0;  // the time since that mark (before the first: since the reader's first frame)
+  std::uint32_t line = 0;           // a line's: its id, the record's line number
+  std::uint64_t speaker = 0;        // a line's: the speaker's handle (0: the event named no one)
+  std::uint32_t entity = 0;         //   that character's entity id, where a near list held the handle (0: none)
+  std::uint32_t param = 0;          //   and its kind's number
+  bool record = false;              // a talk's start: the talk record was among its signals
+  std::uint32_t held_ms = 0;        // a talk's end: how long Augur says it held
+};
+struct WorldEvents {
+  static constexpr std::size_t kRows = 96;   // the events kept, in the order they came
+  static constexpr std::size_t kSpans = 16;  // as WorldRead's: before the first mark, then after each of fifteen
+  static constexpr std::size_t kSeen = 32;   // rows of `kinds` and of `hands`
+  bool on = false;               // the plan asked for it
+  std::uint32_t rules = 0;       // the rules of the set Augur holds (0: the set was refused, and nothing is told)
+  bool line_rule = false;        // the probe's own rule for a line is among them
+  std::uint64_t steps = 0;       // Augur's steps: one for each frame of the reader's
+  std::uint64_t augur_us = 0, augur_most_us = 0;  // their time by the reader thread's clock, summed and the longest
+  std::uint64_t refused = 0;     // fires whose payload Augur refused
+  std::uint64_t others = 0;      // events of any other kind than the four (counted, not kept)
+  std::uint64_t more = 0;        // events of the four that found no row
+  std::uint32_t n = 0;           // rows of `rows` in use
+  std::array<WorldEvent, kRows> rows{};
+  // The leads beside the talk record, by span. The record's fraction that fades after a talk: frames that read
+  // it, that read one or more, and that read a part between nothing and one.
+  std::array<std::uint32_t, kSpans> fade_read_by{}, fade_full_by{}, fade_part_by{};
+  // Whom the speaker speaks to (its speech part's handle): frames that read it, in which it was the main
+  // player's, and in which it named someone else.
+  std::array<std::uint32_t, kSpans> spoken_read_by{}, spoken_self_by{}, spoken_other_by{};
+  // The offer to talk: frames that tried it and whose copy the game refused; by span, the frames that read its
+  // first object's two fields, in which the fraction beside the kind was above nothing (the offer on screen), in
+  // which a character stood behind the second object's pointer, and in which that character's speech part named
+  // someone.
+  std::uint64_t offer_asked = 0, offer_failed = 0;
+  std::array<std::uint32_t, kSpans> offer_read_by{}, offer_shown_by{}, at_hand_by{}, at_hand_spoken_by{};
+  // Each different kind of act the offer named in a span, as read, with its frames and how many of them had the
+  // offer on screen; and each different character at hand in a span, by its handle and the near list's numbers.
+  struct Kind {
+    std::uint32_t value = 0, span = 0, frames = 0, shown = 0;
+  };
+  struct Hand {
+    std::uint64_t handle = 0;
+    std::uint32_t entity = 0, param = 0, span = 0, frames = 0;
+  };
+  std::array<Kind, kSeen> kinds{};
+  std::array<Hand, kSeen> hands{};
+  std::uint32_t kinds_more = 0, hands_more = 0;  // frames whose kind, or whose character, found no row
+};
 struct WorldRead {
+  WorldEvents events;
+  static constexpr std::size_t kLines = 96;  // rows of `lines`: the different pairs of line and speaker
+  // The game's talk record through the layout: frames that asked for it, that reached the record, and whose first
+  // copy the game refused; by span, the frames that reached it; the pairs, in the order they first came; and the
+  // frames whose pair found no row.
+  std::uint64_t talk_asked = 0, talk_way = 0, talk_failed = 0, talk_more = 0;
+  // What the frames themselves cost (Engine's K163): their time by the reader thread's clock, summed and the
+  // longest; the bytes of their reads, summed and the most in one; and their copies.
+  std::uint64_t frame_us = 0, frame_most_us = 0, frame_bytes = 0, frame_bytes_most = 0, frame_copies = 0;
+  std::vector<std::uint32_t> talk_way_by;
+  std::vector<WorldLine> lines;
   static constexpr std::size_t kSpans = 16;  // before the first mark, then after each of fifteen
+  static constexpr std::size_t kClose = 4;   // rows of `close_by` a span
+  // By span, kClose rows each: the first different characters seen within three metres in it, one by one; and
+  // the sightings of further ones that found no row.
+  std::vector<WorldClose> close_by;
+  std::vector<std::uint32_t> close_more_by;
   std::uint32_t lacks = 0;          // the parts the layout does not bind (ErBackend::WorldAlone's bits); 0: none
   std::uint64_t calls = 0;          // frames asked for
   std::uint64_t state_frames = 0;   // in which the game's state's object was there
@@ -1132,6 +1229,9 @@ struct FieldTold {
   std::vector<std::uint32_t> values;       // those values, where the round tells them
   std::vector<std::uint32_t> change_ms;    // when the first changes came, where the round tells it
   std::vector<std::uint32_t> change_to;    //   and to which value, where the values are told
+  // The field lies behind the pointer at `via` in the static's object (0xFFFFFFFF: in the static's object itself).
+  std::uint32_t via = 0xFFFF'FFFF;
+  std::uint32_t no_way = 0;                // looks in which that pointer was nothing or could not be read: no value
 };
 struct FieldsFound {
   std::uint32_t fast_passes = 0;
@@ -1350,6 +1450,8 @@ struct TapeFound {
   std::uint64_t refused = 0;        // copies refused (the address did not read)
   std::uint64_t changes = 0;        // fields' changes kept, with their values
   std::uint64_t changes_noise = 0;  // changes of fields past the noise's count: not kept
+  std::uint64_t noise_sampled = 0;  // of those, in a target read at every look: written all the same, one in ten
+  std::uint64_t noise_rested = 0;   // values written when a noise field of such a target came to rest
   std::uint32_t noisy_fields = 0;   // fields that changed more often than the noise's count
   std::uint64_t noise_turns = 0;       // a noise field's stops and starts, told by the look alone
   std::uint64_t noise_turns_more = 0;  // those past a field's share: not told
@@ -1376,6 +1478,23 @@ struct TapeFound {
   bool done = false;                // the tape ended
   std::uint32_t look_us_most = 0;   // the longest look, and all looks together, in the reader's own time
   std::uint64_t look_us_total = 0;
+  // The thirtieth round's.
+  std::uint64_t spared_words = 0;   // words spared as pointers (sightings), and the readings made to ask
+  std::uint64_t spare_probes = 0;
+  std::uint64_t spared_by_page = 0; // words asked about in a region whose number reads as text, and on a held page
+  std::uint64_t spare_waits = 0;    // copies whose words could not all be asked about in their look
+  std::uint32_t arenas = 0;         // regions the tape has read a target in
+  std::uint32_t kept_fields = 0;    // fields the round named as numbers or pointers
+  std::uint64_t guard_words = 0;    // guard words round the tape's own buffers at the last test, and how many of
+  std::uint32_t guards_broken = 0;  //   them did not hold their value (the most at any test)
+  std::uint32_t guard_tests = 0;
+  std::uint64_t copy_us = 0;        // the copies alone, by the caller's clock; and the text rule's work
+  std::uint64_t scrub_us = 0;
+  std::uint64_t always_readings = 0;  // readings made because their root is read at every look
+  std::uint32_t slot_changes = 0;   // times a near slot took another character
+  std::uint32_t hand_changes = 0;   // times the slot of the character at hand took another character
+  std::uint32_t hand_drops = 0;     // times it let its character go because that character's memory was refused
+  std::uint64_t hand_held = 0;      // looks in which it kept its character while the pointer read zero
 };
 
 // The player's summoned spirits through the layout (the twenty-eighth round), frame by frame of the reader: by the
@@ -1420,6 +1539,19 @@ struct CostFound {
   std::uint32_t own_mb_end = 0;      // at this report
   std::uint64_t reader_busy_ms = 0;  // the reader thread's steps, begin to end, summed
   std::uint64_t session_s = 0;       // since the round began
+  // The searches' copies (the thirtieth round; WHY§1147): how many were asked for, and what the two halves of a
+  // copy took, all together and at the most: the asking (what Windows says of the pages), and the copy itself.
+  std::uint64_t asked = 0, ask_us = 0, copy_us = 0, ask_most_us = 0, copy_most_us = 0;
+  // The thirty-first round (WHY§1163, rulings 1 and 3). The asking, counted apart: the questions put to Windows,
+  // the copies that an answer of the same step served, those that an answer of an earlier step served (the trial:
+  // for a second at most), and the copies that failed after such an older answer. The tape's thread and operator
+  // new: the looks counted once the tape was warm, the calls in them, and the looks with a call. And the leaving:
+  // whether the round left when the game's window went, and the milliseconds from the window's going to this
+  // report.
+  std::uint64_t questions = 0, again_step = 0, again_across = 0, failed_again = 0;
+  std::uint64_t tape_warm_looks = 0, tape_news = 0, tape_news_looks = 0;
+  bool left = false;
+  std::uint64_t left_ms = 0;
 };
 
 struct Found {

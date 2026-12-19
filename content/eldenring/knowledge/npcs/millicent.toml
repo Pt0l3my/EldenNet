@@ -1,0 +1,76 @@
+# Millicent's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her
+# track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §15), in our own words. The lore she holds is
+# derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P23-the-fifteenth-batch.
+schema = 1
+npc    = "millicent"
+drafted = "assisted"
+review  = "P23-the-fifteenth-batch"
+
+# ---- Block 3, her own road (tracks.md §15): each opened by a stage of her persona's track ----
+
+# The needle (level 1).
+[[segment]]
+id      = "healed"
+block   = "self"
+when    = ["during('healed')"]
+spoiler = 1
+text    = "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church."
+
+# Setting out (level 1): the sage away, nothing of what he is.
+[[segment]]
+id      = "at_the_shack"
+block   = "self"
+when    = ["during('at_the_shack')"]
+spoiler = 1
+text    = "You are at the old sage's shack, and he is away. You are going north."
+
+# On the plateau (level 2).
+[[segment]]
+id      = "on_plateau"
+block   = "self"
+when    = ["during('on_plateau')"]
+spoiler = 2
+lexicon = ["Altus", "Plateau"]
+text    = "You have come north as far as the Altus Plateau."
+
+# The made limb (level 2): not said to be an arm (§15's second reading); it stays.
+[[segment]]
+id      = "armed"
+block   = "self"
+when    = ["since('armed')"]
+spoiler = 2
+text    = "This Tarnished brought you a made limb in place of the one you lack, and you can fight again."
+
+# The windmill village (level 2).
+[[segment]]
+id      = "windmill"
+block   = "self"
+when    = ["during('windmill')"]
+spoiler = 2
+text    = "You are at the windmill village on the plateau's heights. The apostle in flayed skin who held it is dead."
+
+# In the snows (level 3): the one she goes north for is not named.
+[[segment]]
+id      = "snows"
+block   = "self"
+when    = ["during('snows')"]
+spoiler = 3
+lexicon = ["Mountaintops", "Giants"]
+text    = "You have come as far as the Mountaintops of the Giants, and you are bound further north still: there is one there to whom you mean to give something back."
+
+# At the tree (level 3).
+[[segment]]
+id      = "at_the_tree"
+block   = "self"
+when    = ["during('at_the_tree')"]
+spoiler = 3
+lexicon = ["Haligtree"]
+text    = "You have reached the Haligtree, and wait in a prayer room in the city about its trunk."
+
+# The sisters (level 3): hard matter said plainly and briefly.
+[[segment]]
+id      = "after_sisters"
+block   = "self"
+when    = ["during('after_sisters')"]
+spoiler = 3
+text    = "Your four sisters came to kill you, and this Tarnished stood with you against them. You mean to take the needle out yourself: you would rather end as yourself than live on as something the rot has changed."

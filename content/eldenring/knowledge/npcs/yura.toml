@@ -1,0 +1,53 @@
+# Yura's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §17, §19 and §21), in our own words. The lore he
+# holds is derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet
+# P25-batches-sixteen-and-seventeen.
+schema = 1
+npc    = "yura"
+drafted = "assisted"
+review  = "P25-batches-sixteen-and-seventeen"
+
+# ---- Block 3, his own road (tracks.md §17): each opened by a stage of his persona's track ----
+
+# The dragon dead (level 1): closes when he leaves the overpass.
+[[segment]]
+id      = "dragon_dead"
+block   = "self"
+when    = ["during('dragon_dead')"]
+spoiler = 1
+text    = "The dragon of the lake is dead by this Tarnished's hand, and you respect them for it. You are ready to tell them of a church of dragon communion."
+
+# The invader (level 1).
+[[segment]]
+id      = "after_gully"
+block   = "self"
+when    = ["during('after_gully')"]
+spoiler = 1
+lexicon = ["Bloody", "Finger"]
+text    = "A Bloody Finger set on this Tarnished in the river gully. Hunting their kind is your business."
+
+# The academy's gate (level 1).
+[[segment]]
+id      = "at_gate"
+block   = "self"
+when    = ["during('at_gate')"]
+spoiler = 1
+lexicon = ["Bloody", "Fingers"]
+text    = "This Tarnished came into your fight at the academy's gate and helped you bring down one of the Bloody Fingers you hunt. You owe them thanks."
+
+# The one he follows (level 1): `during`, so that it never stands in the voice's prompt; no name, no place.
+[[segment]]
+id      = "quarry"
+block   = "self"
+when    = ["during('at_gate')"]
+spoiler = 1
+text    = "Among those you hunt there is one you have followed above all, and for a long time: a knight who keeps her pride even now that the blood has her."
+
+# The hunter's end (level 2): not who cut him down, nor that she is near.
+[[segment]]
+id      = "dying"
+block   = "self"
+when    = ["during('dying')"]
+spoiler = 2
+lexicon = ["Altus", "Plateau"]
+text    = "You lie dying in a church on the Altus Plateau. The one you tracked so long was more than your match, and you mean this Tarnished to have your sword."

@@ -9,6 +9,7 @@
 // facts for the pages that show them alone: nothing here logs them (PV4); a log line is a count.
 #include <algorithm>
 #include <charconv>
+#include <limits>
 #include <map>
 #include <optional>
 #include <set>
@@ -18,6 +19,7 @@
 
 #include "dll.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/knowledge.hpp"
 #include "en/core/memory.hpp"
 #include "en/proto/ffi_guard.hpp"
 
@@ -334,6 +336,34 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
         // A quest step at the first meeting at each stage with a Journey line (S14.3.d); the native talks go.
         ov::add_quest_steps(it->second.moments, [&core](std::string_view persona, std::string_view stage) {
           return stage_line(core, persona, stage);
+        });
+        // The foes fought (S14.3.f; O216), from every fight's start and end: a great foe by knowledge/foes.toml's entry,
+        // a persona's taking its stage's Journey title and line as faced.
+        std::vector<ov::FightEvent> fights;
+        fights.reserve(rows->fights.size());
+        for (const en::proto::StoredEvent& e : rows->fights) {
+          if (auto fe = ov::fight_of(static_cast<std::uint64_t>(e.id), static_cast<std::uint64_t>(e.t_play_ms), e.kind,
+                                     e.payload, e.seen, e.region)) {
+            fe->pictured = std::binary_search(rows->pictured.begin(), rows->pictured.end(), e.id);
+            fights.push_back(std::move(*fe));
+          }
+        }
+        it->second.foes = ov::foes_of(fights, [&core](std::span<const std::int64_t> bars,
+                                                      std::string_view region) -> std::optional<ov::FoeEntry> {
+          std::vector<std::int32_t> ids;
+          for (const std::int64_t b : bars) {
+            if (b > 0 && b <= std::numeric_limits<std::int32_t>::max()) ids.push_back(static_cast<std::int32_t>(b));
+          }
+          const en::core::KnowledgeFiles::Foe* foe = core.knowledge().foe_of(ids, region);
+          if (foe == nullptr) return std::nullopt;
+          ov::FoeEntry entry{foe->key, foe->title, foe->faced, foe->felled};
+          if (!foe->persona.empty()) {
+            const std::optional<ov::StageLine> l = stage_line(core, foe->persona, foe->stage);
+            if (!l || l->title.empty() || l->line.empty()) return std::nullopt;
+            entry.title = l->title;
+            entry.faced = l->line;
+          }
+          return entry;
         });
         it->second.moments_read = true;
         break;

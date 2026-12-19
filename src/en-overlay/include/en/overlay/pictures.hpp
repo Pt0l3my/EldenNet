@@ -4,8 +4,8 @@
 // gives a picture taken to the core, which alone writes the store (CoreInput::Picture, db::PutPicture).
 //
 // The rules (WHY§1129): a capture is asked for a moment the Journey draws (memory.hpp's moment_of: a talk ended, a
-// fight beside, a death seen, a great foe felled; and the sighting or stage change a quest step stands at, once a
-// session each), while it is fresh (its play time within kFreshMs of the newest
+// fight beside, a death seen; a foe's fall seen, its step's (fight_of, S14.3.f); and the sighting or stage change a
+// quest step stands at, once a session each), while it is fresh (its play time within kFreshMs of the newest
 // snapshot's: an event the store path held while the file opened would otherwise stand for a later frame), and while
 // its journey holds fewer pictures than the limit: at the limit it takes no more (the oldest never give way). The
 // count is the store's (as last read) plus the captures waiting and those taken since that read; a journey's count
@@ -14,6 +14,7 @@
 // together by the prefix `j<journey>.`, which no other journey's keys share.
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -22,9 +23,32 @@
 #include <utility>
 
 #include "en/overlay/memory.hpp"
+#include "en/proto/snapshot.hpp"
 #include "en/proto/store.hpp"
 
 namespace en::overlay {
+
+// A capture's crop (GraceUI's GraceUiCaptureRequest, D369): its top left and size in fractions of the frame's width and
+// height, y down.
+struct Crop {
+  float x = 0;
+  float y = 0;
+  float w = 1;
+  float h = 1;
+  friend constexpr bool operator==(const Crop&, const Crop&) = default;
+};
+
+// The crop of a moment's picture (S14.3.e; WHY§1137, WHY§1159, WHY§1164): the box of a character standing at `feet`
+// (a snapshot's position, at its feet) and kCropStandM above them, seen through the snapshot's camera at `aspect` (the
+// display's width over its height), its middle at the box's and the box kCropFill of its height, in the frame's own
+// shape (the same fraction each way, so the thumbnail's square middle is the character's), never less than kCropMinSide
+// of the frame and moved, not shrunk, to lie inside it. None, for the whole frame: no camera or aspect, the feet or the
+// head behind the camera, the box's middle off the screen, or a crop as large as the frame.
+inline constexpr float kCropStandM = 2.0f;    // barks' label height: a standing figure with its head
+inline constexpr float kCropFill = 0.6f;      // the figure's height, of the crop's
+inline constexpr float kCropMinSide = 0.25f;  // of the frame each way: a sixteenth, GraceUI's least, is too few pixels
+[[nodiscard]] std::optional<Crop> crop_of(const proto::CameraView& camera, const std::array<float, 3>& feet,
+                                          float aspect) noexcept;
 
 class Pictures {
  public:
@@ -41,6 +65,7 @@ class Pictures {
     proto::EventId event = 0;
     std::string key;   // j<journey>.s<event>
     std::string once;  // a sighting's or a stage change's step (persona and stage): tried once a session
+    std::string persona;  // the moment's character, whom a crop frames (crop_of); none for a great foe felled
   };
   struct Taken {
     std::uint16_t journey = 1;

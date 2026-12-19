@@ -121,6 +121,14 @@ Chr sample_chr(std::uint32_t n) {
   return c;
 }
 
+CameraView sample_camera() {
+  CameraView c;
+  for (std::size_t i = 0; i < 16; ++i) c.view[i] = 0.25f * static_cast<float>(i) - 1.5f;
+  c.fov_rad = 0.8f;
+  c.aspect = 1.75f;
+  return c;
+}
+
 WorldSnapshot sample_snapshot() {
   WorldSnapshot s;
   s.seq = kBig;
@@ -130,10 +138,12 @@ WorldSnapshot sample_snapshot() {
   s.health = sample_health();
   s.session = {MultiplayRole::Host, true, LobbyState::None, 1, true, true};
   s.life = {true, Screen::InGame, 4'000'000'000u};
-  s.ui = {HudState::PopupMenu, std::uint16_t{65535}, 4'200'000'000u, true, true};
+  s.ui = {HudState::PopupMenu, std::uint16_t{65535}, 4'200'000'000u, true, true, ChrHandle{0xFFFF'FFFF'1040'0007ull},
+          4'100'000'001u};
   s.player = sample_player();
   s.place = Place{123'456u, fs<32>("invented_vale"), true, true};
   s.clock = Clock{23, 59};
+  s.camera = sample_camera();
   s.boss.active = true;
   for (std::int32_t i = 0; i < 3; ++i) REQUIRE(s.boss.bars.try_push_back(BossBar{handle(50 + i), 900 + i, -i}));
   for (std::uint32_t n = 0; n < kMaxSnapshotChars; ++n) REQUIRE(s.chars.try_push_back(sample_chr(n)));
@@ -181,6 +191,7 @@ TEST_CASE("every snapshot type survives a round trip, every field away from its 
   round_trip(sample_player());
   round_trip(Place{std::nullopt, RegionKey{}, false, true});
   round_trip(sample_chr(9));
+  round_trip(sample_camera());
   round_trip(sample_snapshot());
   round_trip(WorldSnapshot{});  // every optional empty, every container empty
 }
@@ -197,8 +208,11 @@ TEST_CASE("the JSON form names every field, and writes the enums and sets by nam
   CHECK(j["health"]["groups"].size() == kGroupCount);
   CHECK(j["new_params"][0]["fields"][7][1].get<std::int64_t>() == std::numeric_limits<std::int64_t>::min());
   CHECK(j["flags"]["bits"].get<std::string>().size() == kMaxWatchFlags / 4);  // the last bit is set
+  CHECK(j["camera"]["view"].size() == 16);
+  CHECK(j["camera"]["fov_rad"].get<float>() == 0.8f);
   const json empty = WorldSnapshot{};
   CHECK(empty["player"].is_null());
+  CHECK(empty["camera"].is_null());
   CHECK(empty["chars"] == json::array());
 }
 
@@ -351,4 +365,5 @@ TEST_CASE("fields left out keep their defaults") {
   CHECK(s.player->body == BodyType::Unknown);
   CHECK(s.life.screen == Screen::Unknown);
   CHECK_FALSE(s.place.has_value());
+  CHECK_FALSE(s.camera.has_value());  // a recording from before the snapshot carried the camera
 }

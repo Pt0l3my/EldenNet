@@ -1,0 +1,340 @@
+// The player's addressee (NPC §9.2; O97, O164) and the box's picking row (NPC §5.1, O218 (g); proposal 0012 §3.5):
+// the decision call for a line sent with no one named that two or more may answer, its labels, its pick, its deadline
+// and the rows the box shows meanwhile. All data is invented.
+#include <doctest.h>
+
+#include <algorithm>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "en/core/addressee.hpp"
+#include "rig.hpp"
+
+using namespace en;
+using namespace en::core;
+using namespace en::core::test;
+using proto::ConvState;
+
+namespace {
+
+const proto::DecisionCall& call_of(const proto::LlmRequest& r) { return std::get<proto::DecisionCall>(r.body); }
+
+std::size_t decisions(const Rig& r) {
+  std::size_t n = 0;
+  for (const proto::LlmRequest& q : r.requests) n += q.kind() == proto::RequestKind::Decision ? 1 : 0;
+  return n;
+}
+
+// The keeper at 2.5 m as the partner, and Wren at 6 m, both hearing the Tarnished, the slot usable.
+Rig& two(Rig& r) {
+  r.add(character(kWren, 4100, 6.0f, 40.0f));
+  r.hears = std::vector<std::string>{"lantern_keeper", "wren"};
+  r.decisions = true;
+  r.open_box();
+  return r;
+}
+
+}  // namespace
+
+TEST_CASE("labelled: a name, whole words, case and accents aside, the longest first, is put to its label") {
+  const std::vector<std::pair<std::string, std::string>> names = {{"Kalé", "A"}, {"Old Tam", "B"}, {"Tam", "C"}};
+  CHECK(labelled("Tell kale and Old Tam I said so.", names) == "Tell A and B I said so.");
+  CHECK(labelled("KALÉ's net, and tam's.", names) == "A's net, and C's.");
+  CHECK(labelled("Tamsin and Kaleb are not here.", names) == "Tamsin and Kaleb are not here.");
+  CHECK(labelled("Old  Tam", names) == "Old  C");  // two spaces: not the whole name
+  CHECK(labelled("", names).empty());
+  CHECK(labelled("Kalé", {}) == "Kalé");
+}
+
+TEST_CASE("addressee_call: the target's key is the rule; names become labels; no template keeps the built-in layout") {
+  AddresseeInput in;
+  in.line = "Kalé, is the ferry running?";
+  in.options = {{"A", "Old Tam", "A ferryman past his prime."}, {"B", "Kalé", ""}};
+  in.target = "A";
+  in.last = "Ask Kalé, not me.";
+  const proto::DecisionCall call = addressee_call(in, {});
+  CHECK(call.task == "player_addressee");
+  CHECK(call.kind == proto::DecisionKind::Choice);
+  CHECK(call.question == "Whom is the Tarnished speaking to?");
+  CHECK(call.rule == "A");
+  REQUIRE(call.options.size() == 2);
+  CHECK(call.options[0].key == "A");
+  CHECK(call.options[0].text == "A ferryman past his prime.");
+  CHECK(call.options[1].text == "(no summary)");
+  REQUIRE(call.state.size() == 3);
+  CHECK(call.state[0].text == "B, is the ferry running?");
+  CHECK(call.state[1].text == "A");
+  CHECK(call.state[2].text == "Ask B, not me.");
+  CHECK(call.messages.empty());
+  CHECK(call.slot == "decisions");
+  // With the template: its messages, names never in them.
+  const std::vector<ContentFile> files = {ContentFile{
+      "prompts/decisions/20_addressee.j2",
+      "[ system ]\nPick.\n[ user ]\n{{ target }} | {{ quote(line) }} | {% if has_last %}{{ last }}{% endif %} | "
+      "{% for o in options %}{{ o.key }}{% if o.target %}*{% endif %} {% endfor %}| {{ join(keys, \",\") }}\n"}};
+  const proto::DecisionCall t = addressee_call(in, files);
+  REQUIRE(t.messages.size() == 2);
+  REQUIRE_FALSE(t.messages[1].parts.empty());
+  const std::string user = t.messages[1].parts[0].text;
+  CHECK(user.find("B, is the ferry running?") != std::string::npos);
+  CHECK(user.find("Ask B, not me.") != std::string::npos);
+  CHECK(user.find("A* B") != std::string::npos);
+  CHECK(user.find("A,B") != std::string::npos);
+  CHECK(user.find("Kal") == std::string::npos);
+  CHECK(user.find("Tam") == std::string::npos);
+  // A template that does not render leaves the built-in layout.
+  const std::vector<ContentFile> broken = {ContentFile{"prompts/decisions/20_addressee.j2", "{{ nowhere( }}"}};
+  CHECK(addressee_call(in, broken).messages.empty());
+}
+
+TEST_CASE("one who may answer, the slot unusable or `@` the partner: no call, and the line goes to the partner at once") {
+  SUBCASE("one who may answer") {
+    Rig r;
+    r.add(character(kWren, 4100, 6.0f, 40.0f));
+    r.hears = std::vector<std::string>{"lantern_keeper"};
+    r.decisions = true;
+    r.open_box();
+    r.say("Still burning?");
+    CHECK(decisions(r) == 0);
+    REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
+    CHECK(r.of(Commit::Kind::PlayerSaid)[0].persona == "lantern_keeper");
+  }
+  SUBCASE("the slot unusable") {
+    Rig r;
+    two(r);
+    r.decisions = false;
+    r.say("Still burning?");
+    CHECK(decisions(r) == 0);
+    CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
+  }
+  SUBCASE("`@` the partner") {
+    Rig r;
+    two(r);
+    r.ui(proto::UiEvent{proto::UiEvent::Submit{"Still burning?", "lantern_keeper"}});
+    CHECK(decisions(r) == 0);
+    CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
+  }
+  SUBCASE("one beyond the talk key's 8 m") {
+    Rig r;
+    r.add(character(kWren, 4100, 9.0f, 40.0f));
+    r.hears = std::vector<std::string>{"lantern_keeper", "wren"};
+    r.decisions = true;
+    r.open_box();
+    r.say("Still burning?");
+    CHECK(decisions(r) == 0);
+    CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
+  }
+}
+
+TEST_CASE("two who may answer: one call, the box picking, and the partner's pick answers as before") {
+  Rig r;
+  two(r);
+  r.say("Is the ford safe tonight, Wren?");
+  REQUIRE(decisions(r) == 1);
+  const proto::DecisionCall& call = call_of(*r.decision());
+  CHECK(call.task == "player_addressee");
+  REQUIRE(call.options.size() == 2);
+  CHECK(call.rule == "A");  // the keeper, nearer, is A and the header's target
+  CHECK(call.state[0].text == "Is the ford safe tonight, B?");
+  CHECK(r.of(Commit::Kind::PlayerSaid).empty());  // nothing committed before the pick
+  CHECK(r.conv.state() == ConvState::Awaiting);
+  const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+  REQUIRE_FALSE(h.empty());
+  CHECK(h.back().picking);
+  CHECK(h.back().listener.empty());
+  CHECK(h.back().text == "Is the ford safe tonight, Wren?");
+  r.picked("A");
+  CHECK(r.ended.empty());
+  REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
+  CHECK(r.of(Commit::Kind::PlayerSaid)[0].persona == "lantern_keeper");
+  CHECK(r.requests.back().kind() == proto::RequestKind::Chat);
+  CHECK_FALSE(r.last.ui.chat.history.back().picking);
+  CHECK(r.last.ui.chat.history.back().listener == "Lantern-Keeper");
+}
+
+TEST_CASE("another's pick moves the box to them with the line, as `@` does; only the addressee answers") {
+  Rig r;
+  two(r);
+  r.say("Will you mend my net?");
+  r.picked("B");
+  CHECK(r.ended == std::vector<EndReason>{EndReason::Retarget});
+  CHECK(r.conv.partner() == "wren");
+  CHECK(r.conv.box_open());
+  CHECK(r.last.ui.chat.partner == "Wren");
+  const auto said = r.of(Commit::Kind::PlayerSaid);
+  REQUIRE(said.size() == 1);
+  CHECK(said[0].persona == "wren");
+  CHECK(said[0].text == "Will you mend my net?");
+  CHECK(decisions(r) == 1);  // the moved line is not decided again
+  CHECK(r.last.ui.chat.history.back().listener == "Wren");
+  CHECK_FALSE(r.last.ui.chat.history.back().picking);
+}
+
+TEST_CASE("the picking row is timed at the send, and the picked line keeps that time, moved or not (Grace's GR52)") {
+  Rig r;
+  two(r);
+  r.snap.clock = proto::Clock{18, 30};
+  r.wait(250);
+  r.say("Is the ford safe tonight?");
+  REQUIRE(r.last.ui.chat.history.back().picking);
+  CHECK(r.last.ui.chat.history.back().time == proto::Clock{18, 30});
+  r.snap.clock = proto::Clock{18, 31};
+  r.wait(250);  // the clock moves while the pick runs
+  CHECK(r.last.ui.chat.history.back().time == proto::Clock{18, 30});
+  SUBCASE("the partner's pick") { r.picked("A"); }
+  SUBCASE("another's pick moves the line") {
+    r.picked("B");
+    CHECK(r.conv.partner() == "wren");
+  }
+  const proto::HistoryLine& line = r.last.ui.chat.history.back();
+  CHECK_FALSE(line.picking);
+  CHECK(line.text == "Is the ford safe tonight?");
+  CHECK(line.time == proto::Clock{18, 30});  // the send's, not the clock's at the pick
+}
+
+TEST_CASE("late, a miss or a key never offered: the header's target answers, and a late call is cancelled") {
+  SUBCASE("the deadline") {
+    Rig r;
+    two(r);
+    r.say("Still burning?");
+    const proto::RequestId id = r.decision()->id;
+    r.wait(1400);
+    CHECK(r.of(Commit::Kind::PlayerSaid).empty());
+    r.wait(200);
+    REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
+    CHECK(r.of(Commit::Kind::PlayerSaid)[0].persona == "lantern_keeper");
+    CHECK(std::find(r.cancels.begin(), r.cancels.end(), id) != r.cancels.end());
+    r.picked("B");  // the late pick's end changes nothing
+    CHECK(r.ended.empty());
+    CHECK(r.conv.partner() == "lantern_keeper");
+  }
+  SUBCASE("a key never offered") {
+    Rig r;
+    two(r);
+    r.say("Still burning?");
+    r.picked("Z");
+    CHECK(r.ended.empty());
+    CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
+  }
+  SUBCASE("the other gone from hearing before the pick") {
+    Rig r;
+    two(r);
+    r.say("Still burning?");
+    r.hears = std::vector<std::string>{"lantern_keeper"};
+    r.snapshot();
+    r.picked("B");
+    CHECK(r.ended.empty());
+    REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
+    CHECK(r.of(Commit::Kind::PlayerSaid)[0].persona == "lantern_keeper");
+  }
+}
+
+TEST_CASE("each decision call is noted for the Requests page and its end kept for its row, late or not, once") {
+  // ARCH §11.8: one row per call, in the record and in the playthrough's `decisions` table.
+  const auto noted = [](const Rig& r, proto::RequestId id) {
+    return std::count_if(r.notes.begin(), r.notes.end(), [&](const CallNote& n) {
+      return n.what == CallNote::What::Decision && n.request == id && n.slot == "decisions" && n.speaker.empty() &&
+             n.text.empty();
+    });
+  };
+  SUBCASE("picked in time") {
+    Rig r;
+    two(r);
+    r.say("Is the ford safe tonight, Wren?");
+    const proto::RequestId id = r.decision()->id;
+    CHECK(noted(r, id) == 1);
+    CHECK(r.decided.empty());
+    r.picked("B");
+    REQUIRE(r.decided.size() == 1);
+    CHECK(r.decided[0].key == "B");
+    r.picked("B");  // the same end again: no second row
+    CHECK(r.decided.size() == 1);
+  }
+  SUBCASE("late: cancelled at the deadline, its end still kept") {
+    Rig r;
+    two(r);
+    r.say("Still burning?");
+    const proto::RequestId id = r.decision()->id;
+    r.wait(1600);
+    CHECK(std::find(r.cancels.begin(), r.cancels.end(), id) != r.cancels.end());
+    CHECK(r.decided.empty());
+    r.picked("A");
+    REQUIRE(r.decided.size() == 1);
+  }
+  SUBCASE("ended while picking: the call's end is kept after the box closed") {
+    Rig r;
+    two(r);
+    r.say("Still burning?");
+    r.close(proto::CloseReason::Escape);
+    REQUIRE(r.conv.state() == ConvState::Closed);
+    r.picked("A");
+    CHECK(r.decided.size() == 1);
+  }
+  SUBCASE("a chat request's end is never a decision's") {
+    Rig r;
+    two(r);
+    r.ui(proto::UiEvent{proto::UiEvent::Submit{"Still burning?", "lantern_keeper"}});
+    CHECK(r.decision() == nullptr);
+    r.finish();
+    CHECK(r.decided.empty());
+    CHECK(std::none_of(r.notes.begin(), r.notes.end(),
+                       [](const CallNote& n) { return n.what == CallNote::What::Decision; }));
+  }
+}
+
+TEST_CASE("a line sent while the pick runs waits, unnamed, and is picked for when it goes; closing keeps the line") {
+  SUBCASE("queued behind the pick") {
+    Rig r;
+    two(r);
+    r.say("First.");
+    r.say("Second.");
+    CHECK(decisions(r) == 1);
+    const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+    REQUIRE(h.size() >= 2);
+    CHECK(h[h.size() - 2].picking);
+    CHECK(h.back().waiting);
+    CHECK_FALSE(h.back().to.has_value());  // no listener until its own pick
+    r.picked("B");  // the first moves the box; the second comes back in the new box's input
+    CHECK(r.conv.partner() == "wren");
+    CHECK(r.last.ui.chat.draft == "Second.");
+    CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
+  }
+  SUBCASE("closed while picking") {
+    Rig r;
+    two(r);
+    r.say("Never mind.");
+    const proto::RequestId id = r.decision()->id;
+    r.close(proto::CloseReason::Escape);
+    CHECK(r.conv.state() == ConvState::Closed);
+    CHECK(std::find(r.cancels.begin(), r.cancels.end(), id) != r.cancels.end());
+    CHECK(r.of(Commit::Kind::PlayerSaid).empty());
+    r.wait(500);
+    r.open();
+    CHECK(r.last.ui.chat.draft == "Never mind.");
+  }
+}
+
+TEST_CASE("the shipped template renders: names never in it, each label once as an option, the target marked") {
+  const std::vector<ContentFile> files = builtin_content();
+  const bool shipped = std::any_of(files.begin(), files.end(),
+                                   [](const ContentFile& f) { return f.path == kAddresseeTemplate; });
+  REQUIRE(shipped);
+  AddresseeInput in;
+  in.line = "Old Tam, will the ferry run?";
+  in.options = {{"A", "Old Tam", "A ferryman past his prime."}, {"B", "Kalé", "A weaver who keeps to herself."}};
+  in.target = "B";
+  in.last = "The river is high.";
+  const proto::DecisionCall call = addressee_call(in, files);
+  REQUIRE(call.messages.size() == 2);
+  CHECK(call.messages[0].role == proto::Role::System);
+  std::string user;
+  for (const proto::Part& p : call.messages[1].parts) user += p.text;
+  CHECK(user.find("A, will the ferry run?") != std::string::npos);
+  CHECK(user.find("The river is high.") != std::string::npos);
+  CHECK(user.find("B: \"A weaver who keeps to herself.\" (the one the Tarnished is speaking with)") != std::string::npos);
+  CHECK(user.find("Answer with one label: A, B.") != std::string::npos);
+  CHECK(user.find("Tam") == std::string::npos);
+  CHECK(user.find("Kal") == std::string::npos);
+  CHECK(user.find("{{") == std::string::npos);
+}

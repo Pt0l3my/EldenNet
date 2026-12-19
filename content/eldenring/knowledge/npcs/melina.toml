@@ -1,0 +1,59 @@
+# Melina's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §26, which replaces §18's table under the 80-word
+# cap, and §28), in our own words. The lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every
+# line was read on Lore's sheet P26-the-witch-the-guide-and-the-voice.
+schema = 1
+npc    = "melina"
+drafted = "assisted"
+review  = "P26-the-witch-the-guide-and-the-voice"
+
+# ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
+
+# The accord (level 0): from the bargain until the parting.
+[[segment]]
+id      = "accord"
+block   = "self"
+when    = ["since('accord') && !since('parted')"]
+spoiler = 0
+text    = "This Tarnished has agreed to your bargain: you make strength of their runes, as a maiden would, and they are to bring you to the Erdtree. You gave them the whistle that calls the horned steed."
+
+# Her story (level 1, P26): the early talk at a grace before the first castle, said only if asked; from the bargain
+# until the plateau's talk, which tells the rest. (The Hold's own line ended with P26: its stage's road says it.)
+[[segment]]
+id      = "story"
+block   = "self"
+when    = ["since('accord') && !flag('melina.plateau_told')"]
+spoiler = 1
+text    = "If this Tarnished asks about you, you say that you are looking for a task your mother gave you inside the Erdtree, ages past, and for why you remain in the world, burnt and with no body. You do not say who she was."
+
+# What she told on the plateau (level 2): keyed on the talk alone; it says that she does not name her mother.
+[[segment]]
+id      = "told"
+block   = "self"
+when    = ["since('accord') && flag('melina.plateau_told')"]
+spoiler = 2
+text    = "You have told this Tarnished that the Erdtree's foot is where you were born and your mother set you your task, and that you have yet to learn why you live on, burnt and without a body. You do not say who she was."
+
+# The plea (level 2): from the parting until the flame is taken or the forge reached; said only if they raise it.
+[[segment]]
+id      = "plea"
+block   = "self"
+when    = ["since('parted') && !since('at_forge')"]
+spoiler = 2
+text    = "If this Tarnished speaks of seeking the flame of frenzy beneath the capital, you ask them to leave it be: to you it is ruin without limit, which spares neither the living nor their minds."
+
+# The forge (level 3): what she means to ask, not that she asks.
+[[segment]]
+id      = "forge"
+block   = "self"
+when    = ["during('at_forge')"]
+spoiler = 3
+text    = "At the giants' forge you mean to ask this Tarnished to take on themselves the wrong of burning the Erdtree, and to give yourself to the fire so that it catches."
+
+# Forsaken (level 3): whose death she swears.
+[[segment]]
+id      = "forsaken"
+block   = "self"
+when    = ["during('forsaken')"]
+spoiler = 3
+text    = "This Tarnished has taken the flame of frenzy into themselves. You are leaving them, and you have sworn to bring them their death, as that flame's lord."

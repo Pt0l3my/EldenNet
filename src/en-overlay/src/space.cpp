@@ -1435,7 +1435,13 @@ json report_state(const SpaceFacts& f) {
   }
   if (!tripped.empty()) fields.push_back(report_field("Stopped after faults", listed(tripped)));
   std::vector<std::string> problems;
-  for (const json& c : errors_body(f)["checks"]) problems.push_back(c["label"].get<std::string>());
+  // The body is held by name: a range over a member that operator[] returns from a temporary outlives it (C++20's
+  // range-for extends only the reference it binds), which the Wine heap check and valgrind caught as a read of freed
+  // memory (WHY§1212).
+  const json errors = errors_body(f);
+  if (const auto checks = errors.find("checks"); checks != errors.end()) {
+    for (const json& c : *checks) problems.push_back(c.at("label").get<std::string>());
+  }
   if (!problems.empty()) {
     std::string words;
     for (const std::string& p : problems) words += (words.empty() ? "" : "\n") + p;
@@ -2266,6 +2272,19 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
                                : error == "not_now"        ? "Load a character first."
                                : error == "confirm_required" ? "Confirm to forget."
                                                              : std::string_view());
+    }
+    if (name == kChatReset) {
+      if (facts.settings_refused) {
+        notes_.back().result = "not_now";
+        return answer(id, "not_now",
+                      "Your settings file has a problem: correct it first. System › Logs names the setting.");
+      }
+      for (const std::string_view key : kChatResetKeys) {
+        if (const Setting* row = find(key); row != nullptr && !row->locked) change(*row, row->fallback);
+      }
+      changes_.push_back(Change{std::string(kChatPlace), json("home"), {}});  // its place, the DLL's (§3.9)
+      notes_.back().result = "ok";
+      return answer(id, "", "");
     }
     if (name == kPauseCommand) {
       // Pause AI for this session (D15): {"on": bool}, for the DLL to hand to the core; its state follows on `status`.

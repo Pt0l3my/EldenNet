@@ -244,6 +244,9 @@ struct DecisionCall {
 
 enum class DecidedBy { Model, Rules };
 enum class ReadAs { Schema, Meaning, YesNo, Rules };
+// The wire format that answered (ARCH §11.8; O96): System One's typed question, or chat completions (a chat provider,
+// and a System One call's chat retry). A pick the rules made says Chat.
+enum class DecisionVia { Chat, SystemOne };
 
 struct KeyProbability {
   std::string key;
@@ -255,7 +258,8 @@ struct KeyProbability {
 struct DecisionPick {
   std::string key;
   DecidedBy by = DecidedBy::Rules;
-  ReadAs read = ReadAs::Rules;
+  ReadAs read = ReadAs::Rules;  // a System One answer reads as Schema: an enum of the keys (ARCH §11.8)
+  DecisionVia via = DecisionVia::Chat;
   std::vector<KeyProbability> probabilities;  // from the top-5 logprobs where offered; recorded, never a cut-off
   bool fallback = false;                      // the rules decided although a model call was wanted
   bool miss = false;                          // the model answered, but no option or more than one
@@ -365,6 +369,13 @@ struct NetHealth {
   // The dialogue slot has a model it can use now: a configured provider whose keys resolved, neither cooling nor
   // disabled, and a pair that is not cooling.
   bool dialogue = false;
+  // The decisions slot has a model it can use now, as `dialogue` reads its own: the slot's own models, or bark_live's
+  // where it names none (DESIGN §11.2; ARCH §11.8). Without it a decision is the rules' at once, with no call: the
+  // player's addressee is then the header's target, with no dots (NPC §9.2, §5.1).
+  bool decisions = false;
+  // The decisions slot's first-token bound, as its first usable model's provider is cloud or local (1.5 s and 3 s by
+  // default): the core's deadline for the player's addressee, counted from dispatch (NPC §9.2). 0 while not `decisions`.
+  std::int64_t decisions_first_token_ms = 0;
 
   bool operator==(const NetHealth&) const = default;
 };
@@ -377,6 +388,7 @@ const char* to_string(ErrorClass e);             // as the enum: None, FirstToke
 const char* to_string(DecisionKind kind);        // choice, yes_no
 const char* to_string(DecidedBy by);             // model, rules
 const char* to_string(ReadAs read);              // schema, meaning, yes_no, rules
+const char* to_string(DecisionVia via);          // chat, system_one
 const char* to_string(RequestKind kind);         // chat, decision
 const char* to_string(EventKind kind);           // as the enum: Started, Delta, …
 
@@ -400,6 +412,8 @@ void to_json(nlohmann::json& j, DecidedBy v);
 void from_json(const nlohmann::json& j, DecidedBy& v);
 void to_json(nlohmann::json& j, ReadAs v);
 void from_json(const nlohmann::json& j, ReadAs& v);
+void to_json(nlohmann::json& j, DecisionVia v);
+void from_json(const nlohmann::json& j, DecisionVia& v);
 void to_json(nlohmann::json& j, RequestKind v);
 void from_json(const nlohmann::json& j, RequestKind& v);
 void to_json(nlohmann::json& j, EventKind v);

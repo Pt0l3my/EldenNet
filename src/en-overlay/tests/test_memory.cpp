@@ -223,11 +223,8 @@ TEST_CASE("memory pages: a stored event's moment, from its kind, subject, payloa
   REQUIRE(fell);
   CHECK(fell->by_player);
   CHECK_FALSE(moment_of(7, 0, "PersonaDied", "persona:boc", R"({"by_player":true})", false));  // unseen (SP7)
-  const auto felled = moment_of(8, 0, "BossFightEnded", "", R"({"bars":[900,901],"outcome":"Victory"})", true);
-  REQUIRE(felled);
-  CHECK(felled->bars == std::vector<std::int64_t>{900, 901});
-  CHECK_FALSE(moment_of(8, 0, "BossFightEnded", "", R"({"bars":[900],"outcome":"Victory"})", false));
-  CHECK_FALSE(moment_of(8, 0, "BossFightEnded", "", R"({"bars":[900],"outcome":"Death"})", true));
+  // A fight is no moment: the foes are read from their fights (fight_of, foes_of; S14.3.f).
+  CHECK_FALSE(moment_of(8, 0, "BossFightEnded", "", R"({"bars":[900,901],"outcome":"Victory"})", true));
   CHECK_FALSE(moment_of(9, 0, "ConversationEnded", "player", "{}", false));  // no persona
   // A sighting and a stage change: never drawn, for the quest steps alone.
   const auto sighted = moment_of(9, 0, "PersonaSeen", "persona:kale", R"({"stage":"mad"})", true);
@@ -248,6 +245,120 @@ TEST_CASE("memory pages: a stored event's moment, from its kind, subject, payloa
   REQUIRE(bad);
   CHECK(bad->lines == 0);
   CHECK_FALSE(bad->meeting);
+}
+
+TEST_CASE("memory pages: a fight's start or end, from its kind, payload, perception and region alone") {
+  const auto start = fight_of(1, 10, "BossFightStarted", R"({"bars":[900,0,901]})", true, "lakeside");
+  REQUIRE(start);
+  CHECK(*start == FightEvent{1, 10, true, false, true, {900, 901}, "lakeside", false});  // a bar of no name id dropped
+  const auto won = fight_of(2, 20, "BossFightEnded", R"({"bars":[900],"outcome":"Victory"})", false, "");
+  REQUIRE(won);
+  CHECK(won->won);
+  CHECK_FALSE(won->start);
+  CHECK_FALSE(won->seen);  // kept as read: foes_of judges it
+  CHECK_FALSE(fight_of(3, 30, "BossFightEnded", R"({"bars":[900],"outcome":"Death"})", true, "")->won);
+  CHECK(fight_of(4, 40, "BossFightEnded", "not json", true, "")->bars.empty());
+  CHECK_FALSE(fight_of(5, 50, "FoughtBeside", R"({"boss":900})", true, ""));
+}
+
+namespace {
+
+FightEvent fight(std::uint64_t id, bool start, std::vector<std::int64_t> bars, bool won = false, bool seen = true,
+                 std::string region = "") {
+  return FightEvent{id, id * 1000, start, won, seen, std::move(bars), std::move(region), false};
+}
+
+std::vector<std::string> node_ids(const json& body) {
+  std::vector<std::string> out;
+  for (const json& n : body["nodes"]) out.push_back(n["id"].get<std::string>());
+  return out;
+}
+
+}  // namespace
+
+TEST_CASE("memory pages: a journey's foes from its fights: a great foe by its entry, the others by their bars") {
+  // The entries: bar 900 is the gate's warden, and bar 800 two great foes, one by the lake and one elsewhere.
+  const FoeEntries entries = [](std::span<const std::int64_t> bars,
+                                std::string_view region) -> std::optional<FoeEntry> {
+    if (std::find(bars.begin(), bars.end(), 900) != bars.end()) {
+      return FoeEntry{"gate_warden", "A warden at the gate", "It held the gate.", "The gate is yours."};
+    }
+    if (std::find(bars.begin(), bars.end(), 800) != bars.end()) {
+      if (region == "lakeside") return FoeEntry{"lake_knight", "A knight by the lake", "It waited.", ""};
+      return FoeEntry{"hall_knight", "A knight in the hall", "It waited.", ""};
+    }
+    return std::nullopt;
+  };
+  std::vector<FightEvent> fights = {
+      fight(1, true, {900}), fight(2, false, {900}),                      // a try
+      fight(3, true, {900, 901}), fight(4, false, {900}, true),           // its fall, with a second bar
+      fight(5, true, {900}), fight(6, false, {900}, true),                // fought again: nothing more
+      fight(7, true, {500}), fight(8, false, {500}, true),                // another foe, felled at the first try
+      fight(9, true, {500}), fight(10, false, {500}),                     // another of the same bar, still standing
+      fight(11, true, {600}, false, false), fight(12, false, {600}, true),  // a start unseen: its seen fall stands alone
+      fight(13, false, {700}),                                            // an end alone, no fall: nothing
+      fight(14, true, {}), fight(15, false, {}, true),                    // no bar: nothing
+      fight(16, false, {400}, true, false),                               // a fall not perceived (SP7): nothing
+      fight(17, true, {800}, false, true, "lakeside"), fight(18, false, {800}, true, true, "lakeside"),
+      fight(19, true, {800}, false, true, "hall"),
+  };
+  fights[3].pictured = true;
+  const std::vector<FoeFacts> foes = foes_of(fights, entries);
+  REQUIRE(foes.size() == 6);
+  FoeFacts warden;
+  warden.key = "gate_warden";
+  warden.great = true;
+  warden.title = "A warden at the gate";
+  warden.faced = "It held the gate.";
+  warden.felled = "The gate is yours.";
+  warden.bars = {900, 901};
+  warden.first_id = 1;
+  warden.first_pt = 1000;
+  warden.faced_times = 2;
+  warden.tries = 1;
+  warden.felled_id = 4;
+  warden.felled_pt = 4000;
+  warden.pictured = true;
+  CHECK(foes[0] == warden);
+  CHECK(foes[1].key == "b500");
+  CHECK_FALSE(foes[1].great);
+  CHECK(foes[1].faced_times == 1);
+  CHECK(foes[1].tries == 0);
+  CHECK(foes[1].felled_id == 8u);
+  CHECK(foes[2].key == "b500_2");
+  CHECK(foes[2].faced_times == 1);
+  CHECK(foes[2].tries == 1);
+  CHECK_FALSE(foes[2].felled_id);
+  CHECK(foes[3].key == "b600");
+  CHECK(foes[3].faced_times == 0);
+  CHECK(foes[3].first_id == 12);
+  CHECK(foes[3].felled_id == 12u);
+  CHECK(foes[4].key == "lake_knight");  // the same bar, by region
+  CHECK(foes[4].region == "lakeside");
+  CHECK(foes[4].felled_id == 18u);
+  CHECK(foes[5].key == "hall_knight");
+  CHECK_FALSE(foes[5].felled_id);
+  CHECK(foes_of(fights, FoeEntries{})[0].key == "b900");  // no entries: every foe is another
+  CHECK(foes_of({}, entries).empty());
+}
+
+TEST_CASE("memory pages: the foes are drawn whatever the moments, and count within GraceUI's nodes") {
+  // A journey with no person met but a foe fought: drawn, its foes alone.
+  MemoryFacts f = *world();
+  f.journeys[0].moments.clear();
+  f.journeys[0].members.clear();
+  const json g = MemoryPages::body("journey.graph/1", &f);
+  CHECK(node_ids(g) == std::vector<std::string>{"f/tower_sentinel", "f/b7100"});
+  CHECK(g["links"] == json::array());
+  // A great foe whose key cannot name a step is left out; with nothing else, nothing is published.
+  f.journeys[0].foes.resize(1);
+  f.journeys[0].foes[0].key = "Tower";
+  CHECK(MemoryPages::body("journey.graph/1", &f) == json::object());
+  // An other foe not yet felled is not drawn.
+  f.journeys[0].foes[0] = world()->journeys[0].foes[1];
+  f.journeys[0].foes[0].felled_id.reset();
+  f.journeys[0].foes[0].felled_pt.reset();
+  CHECK(MemoryPages::body("journey.graph/1", &f) == json::object());
 }
 
 TEST_CASE("memory pages: a talk is a meeting by MEM's rule, a native talk always, each with the stage it recorded") {
@@ -412,38 +523,51 @@ TEST_CASE("memory pages: a sighting's step, a stage change's, and the fell line 
   CHECK(fell_line({after, died}).empty());
 }
 
-TEST_CASE("memory pages: the journey graph draws a chain for each person met and one of the foes felled") {
+TEST_CASE("memory pages: the journey graph draws a chain for each person met and two of the foes fought") {
   const json g = MemoryPages::body("journey.graph/1", world());
   REQUIRE(g.contains("nodes"));
   std::vector<std::string> ids;
   for (const json& n : g["nodes"]) ids.push_back(n["id"].get<std::string>());
-  // The people met, by name, then the moments in the order of play; the death of someone never met is not drawn.
-  CHECK(ids == std::vector<std::string>{"p/ferry_warden", "p/lantern_keeper", "e/102", "e/103", "e/105"});
-  // The chains in the order of their first step: each person's from their first meeting, the foes' from the first felled.
-  // A chain's and its head's details are the person's card in the step family; the foes' chain takes the boss kind.
+  // The people met, by name, then the moments in the order of play, then the foes; the death of someone never met is
+  // not drawn.
+  CHECK(ids == std::vector<std::string>{"p/ferry_warden", "p/lantern_keeper", "e/102", "e/105", "f/tower_sentinel",
+                                        "f/b7100"});
+  // The chains in the order of their first step: each person's from their first meeting, the great foes' from the first
+  // faced, the other foes' from the first felled (S14.3.f). A chain's and its head's details are the person's card in
+  // the step family; the foes' chains take the boss kind.
   CHECK(g["chains"] == json::array({json{{"id", "c/lantern_keeper"}, {"kind", "person"},
                                          {"title", "Oswin the Lamplighter"}, {"detail", "1.p.lantern_keeper"}},
                                     json{{"id", "c/ferry_warden"}, {"kind", "person"}, {"title", "Merrit of the Ferry"},
                                          {"detail", "1.p.ferry_warden"}},
-                                    json{{"id", "c/foes"}, {"kind", "boss"}, {"title", "Great foes felled"}}}));
+                                    json{{"id", "c/foes"}, {"kind", "boss"}, {"title", "Great foes"}},
+                                    json{{"id", "c/others"}, {"kind", "boss"}, {"title", "Other foes felled"}}}));
   CHECK(g["nodes"][0] == json{{"id", "p/ferry_warden"}, {"kind", "person"}, {"label", "Merrit of the Ferry"},
                               {"t", 3000}, {"chain", "c/ferry_warden"}, {"detail", "1.p.ferry_warden"},
                               {"tip", "Met once"}});
   CHECK(g["nodes"][2] == json{{"id", "e/102"}, {"t", 4000}, {"chain", "c/ferry_warden"}, {"detail", "1.e.102"},
                               {"kind", "beside"}, {"label", "Fought beside Merrit of the Ferry"}});
-  CHECK(g["nodes"][3] == json{{"id", "e/103"}, {"t", 4100}, {"chain", "c/foes"}, {"detail", "1.e.103"},
-                              {"image", "j1.s103"}, {"kind", "boss"}, {"label", "A great foe felled"}});
-  CHECK(g["nodes"][4] == json{{"id", "e/105"}, {"t", 8900}, {"chain", "c/lantern_keeper"}, {"detail", "1.e.105"},
+  CHECK(g["nodes"][3] == json{{"id", "e/105"}, {"t", 8900}, {"chain", "c/lantern_keeper"}, {"detail", "1.e.105"},
                               {"image", "j1.s105"}, {"kind", "talk"}, {"label", "A talk with Oswin the Lamplighter"},
                               {"tip", "6 lines"}});
-  // The one link between chains: the fight beside the warden to the foe felled in it. No thread, no person's links.
-  CHECK(g["links"] == json::array({json{{"from", "e/102"}, {"to", "e/103"}, {"kind", "with"}}}));
+  // A great foe: at its first facing, with Lore's title, felled, so of the boss kind, with the picture of its fall; and
+  // another foe felled, at its fall, in plain words until the game's names are read (S14.3.a).
+  CHECK(g["nodes"][4] == json{{"id", "f/tower_sentinel"}, {"t", 3900}, {"chain", "c/foes"}, {"kind", "boss"},
+                              {"label", "A sentinel at the old tower"}, {"tip", "Faced once before it fell"},
+                              {"detail", "1.f.tower_sentinel"}, {"image", "j1.s103"}});
+  CHECK(g["nodes"][5] == json{{"id", "f/b7100"}, {"t", 9500}, {"chain", "c/others"}, {"kind", "boss"},
+                              {"label", "A foe felled"}, {"tip", "Felled at the first try"}, {"detail", "1.f.b7100"}});
+  // The one link between chains: the fight beside the warden to the foe fought in it. No thread, no person's links.
+  CHECK(g["links"] == json::array({json{{"from", "e/102"}, {"to", "f/tower_sentinel"}, {"kind", "with"}}}));
   CHECK(g.dump().find("unmet_stranger") == std::string::npos);
-  // The second journey's: its one person met and the fight beside them.
+  // The second journey's: its one person met, the fight beside them, and the great foe faced, still standing.
   const json second = MemoryPages::body("journey.graph/2", world());
-  CHECK(second["nodes"].size() == 2);
+  CHECK(second["nodes"].size() == 3);
+  CHECK(second["nodes"][2] == json{{"id", "f/tower_sentinel"}, {"t", 695}, {"chain", "c/foes"}, {"kind", "foe"},
+                                   {"label", "A sentinel at the old tower"}, {"tip", "Faced once"},
+                                   {"detail", "2.f.tower_sentinel"}});
   CHECK(second["links"] == json::array());
-  CHECK(second["chains"].size() == 1);  // no foe felled: no foes' chain
+  REQUIRE(second["chains"].size() == 2);  // no other foe felled: no others' chain
+  CHECK(second["chains"][0]["id"] == "c/foes");  // faced before the person was met
   // Moments not read yet: nothing is published, as with a journey not held.
   MemoryFacts unread = *world();
   unread.journeys[1].moments_read = false;
@@ -472,7 +596,7 @@ MemoryFacts moments_at(const std::vector<std::uint64_t>& times, std::string name
   j.members = {m};
   std::uint64_t id = 0;
   for (const std::uint64_t t : times) {
-    j.moments.push_back(MomentFacts{kind, ++id, t, "lantern_keeper", 12, 0, {}, false});
+    j.moments.push_back(MomentFacts{kind, ++id, t, "lantern_keeper", 12, 0, false});
   }
   f.journeys = {j};
   return f;
@@ -588,7 +712,7 @@ TEST_CASE("memory pages: a run of talks with one person is one step, named by it
   other.met = 1;
   f.journeys[0].members.push_back(other);
   f.journeys[0].moments.insert(f.journeys[0].moments.begin() + 6,
-                               MomentFacts{MomentFacts::Kind::Talk, 50, 6500, "ferry_warden", 3, 0, {}, false});
+                               MomentFacts{MomentFacts::Kind::Talk, 50, 6500, "ferry_warden", 3, 0, false});
   const json g = MemoryPages::body("journey.graph/1", &f);
   CHECK(ids_of(g) == std::vector<std::string>{"p/lantern_keeper", "p/ferry_warden", "e/1", "e/5", "e/6", "e/50"});
   CHECK(g["nodes"][2] == json{{"id", "e/1"}, {"t", 1}, {"chain", "c/lantern_keeper"}, {"detail", "1.e.1"},
@@ -645,9 +769,29 @@ TEST_CASE("memory pages: a step's details: a person's card, a step's card, its t
   CHECK(card == json{{"card", MemoryPages::body("met/1.ferry_warden", world())}});
   CHECK(MemoryPages::body("journey.step/2.p.ferry_warden", world()) == json::object());
   // A step that is no talk: its card alone.
-  CHECK(MemoryPages::body("journey.step/1.e.103", world()) ==
-        json{{"card", json{{"items", json::array({json{{"label", "What"}, {"value", "A great foe felled"}},
-                                                  json{{"label", "When"}, {"value", "At 1:08 of play"}}})}}}});
+  CHECK(MemoryPages::body("journey.step/1.e.102", world()) ==
+        json{{"card", json{{"items", json::array({json{{"label", "What"}, {"value", "Fought beside Merrit of the Ferry"}},
+                                                  json{{"label", "When"}, {"value", "At 1:06 of play"}}})}}}});
+  // A foe's step (S14.3.f): a great foe's card, with Lore's lines, its first facing, its fall and its count; another
+  // foe's, its fall and its count; a foe not fought on the journey, nothing.
+  CHECK(MemoryPages::body("journey.step/1.f.tower_sentinel", world()) ==
+        json{{"card", json{{"items", json::array({
+                              json{{"label", "What"}, {"value", "A sentinel at the old tower"}},
+                              json{{"label", "First faced"}, {"value", "At 1:05 of play"}},
+                              json{{"label", "What happened"},
+                                   {"value", "It stood at the tower's door and would not let you pass."}},
+                              json{{"label", "Felled"}, {"value", "At 1:08 of play"}},
+                              json{{"label", "Of note"}, {"value", "Faced once before it fell"}},
+                              json{{"label", "At its fall"}, {"value", "The tower's door stands open now."}}})}}}});
+  CHECK(MemoryPages::body("journey.step/1.f.b7100", world()) ==
+        json{{"card", json{{"items", json::array({json{{"label", "What"}, {"value", "A foe felled"}},
+                                                  json{{"label", "Felled"}, {"value", "At 2:38 of play"}},
+                                                  json{{"label", "Of note"}, {"value", "Felled at the first try"}}})}}}});
+  const json standing = MemoryPages::body("journey.step/2.f.tower_sentinel", world());
+  REQUIRE(standing["card"]["items"].size() == 4);  // no fall: no Felled and no line at its fall
+  CHECK(standing["card"]["items"][3] == json{{"label", "Of note"}, {"value", "Faced once"}});
+  CHECK(MemoryPages::body("journey.step/2.f.b7100", world()) == json::object());
+  CHECK(MemoryPages::body("journey.step/1.f.Tower", world()) == json::object());  // not a word
   // A talk before its transcript is read: its card, its one talk, and the memory kept from its conversation.
   MemoryFacts f = *world();
   const json talk = MemoryPages::body("journey.step/1.e.105", &f);

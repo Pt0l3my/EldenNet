@@ -65,7 +65,7 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
 known topic fact s0 text lore.peoples.jars.living_jars
-    You are a living jar: a great vessel of clay that walks and fights.
+    You are a living jar: one of the clay vessels that walk and fight.
 known topic fact s0 text lore.peoples.jars.living_jars#warriors
     Your kind seeks out battle, and honours great warriors.
 known topic rumour s0 text lore.powers.grace.guidance
@@ -80,7 +80,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == jar_bairn @ after_mohg
 = as @ fresh
@@ -89,7 +89,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == jar_bairn @ after_morgott
 = as @ fresh
@@ -98,7 +98,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == jar_bairn @ after_radahn
 = as @ fresh
@@ -107,7 +107,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == jar_bairn @ after_rykard
 = as @ fresh
@@ -116,7 +116,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == jar_bairn @ ashen
 = as @ fresh
@@ -127,7 +127,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == jar_bairn @ capital_reached
 = as @ fresh
@@ -136,7 +136,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == jar_bairn @ erdtree_burned
 = as @ fresh
@@ -147,7 +147,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
 == jar_bairn @ lake_no_rune
 = as @ fresh
@@ -159,4 +159,4 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
-    You carry the remains of fallen warriors within you, and are the stronger for each.
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.

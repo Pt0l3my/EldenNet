@@ -10,7 +10,7 @@
 id = "kale"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from NPC §3.4, then edited
-review = "P8-kale-field-by-field"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+review = "P19-the-lines-shown-directly"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Kalé"
 tags = { race = "human", faction = "merchants" }    # O193, F1
 register = "colloquial"

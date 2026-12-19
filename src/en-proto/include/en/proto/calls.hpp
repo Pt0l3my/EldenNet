@@ -38,8 +38,10 @@ enum class CallPurpose : std::uint8_t {
   SelfTest,       // "self-test": its two requests and the model lists it asks for
   ModelList,      // "model list": a provider's list, asked from AI › Providers (ours)
   ProfileDraft,   // "profile draft": the profile editor's draft helper (ours)
+  Decision,       // "decision": a decision call on the `decisions` slot (ARCH §11.8), whom the Tarnished's line
+                  // addresses in v1 (ours)
 };
-inline constexpr std::size_t kCallPurposes = 8;
+inline constexpr std::size_t kCallPurposes = 9;
 
 // How the call ended. PAGES' words for shown to pool filled; "waiting" and "answered" are ours. A row has one outcome:
 // a page shown comes first (so a reply that broke after a page reached the screen reads shown, its error class kept),

@@ -35,6 +35,9 @@ struct Belonging {
   std::string part;                 // `tie`: the one part of the entry it is an involvement in; empty: the entry
   bool inside = false;              // `tie`: it is in the thing itself, so the outside account never reaches it
   Criteria when;                    // ["true"] where the file gives none
+  // The level of what its criteria read (WHY§1091): the segment it makes takes it, so a tie opened by a stage of the
+  // persona's own track meets KN5 as a segment of the knowledge file does. 0 where the file gives none.
+  std::uint8_t spoiler = 0;
   std::string at;                   // "belongs.also[i]" or "belongs.tie[i]"
 };
 

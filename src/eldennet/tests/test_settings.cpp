@@ -319,6 +319,72 @@ TEST_CASE("settings: the pages' edits, written over an accepted file and never o
   CHECK(en::shell::edit_settings("", {SettingsEdit{"schema", false, true, {}}}, false).why == "unknown_key");
 }
 
+TEST_CASE("settings: chat, the chat box's width, rows, text size, ground and times (proposal 0012 §3.6)") {
+  const ChatBoxSettings defaults = parse_settings("", false).settings.chat;
+  CHECK(defaults == ChatBoxSettings{46, 6, 1, 80, true});
+  LoadedSettings s = parse_settings(
+      "[chat]\nwidth = 60\nrows = 12\ntext_size = \"large\"\nopacity = 90\ntimes = false\n", false);
+  CHECK_FALSE(s.refused);
+  CHECK(s.settings.chat == ChatBoxSettings{60, 12, 2, 90, false});
+  CHECK(parse_settings("chat = { width = 20, rows = 2, opacity = 60, text_size = \"small\" }\n", false).settings.chat ==
+        ChatBoxSettings{20, 2, 0, 60, true});
+  for (const char* text : {"chat = { width = 19 }\n", "chat = { width = 71 }\n", "chat = { rows = 1 }\n",
+                           "chat = { rows = 17 }\n", "chat = { rows = 6.5 }\n", "chat = { opacity = 59 }\n",
+                           "chat = { opacity = 96 }\n", "chat = { text_size = \"huge\" }\n",
+                           "chat = { times = \"on\" }\n", "chat = { place = 1 }\n", "chat = 3\n"}) {
+    CAPTURE(text);
+    CHECK(parse_settings(text, false).refused);
+  }
+  // The pages' edits go to the file as the parse reads them back; the features' chat switch is another table's.
+  const auto written = edit_settings("schema = 2\nfeatures = { chat = true }\n",
+                                     {SettingsEdit{"chat.width", false, false, {}, true, 55.0},
+                                      SettingsEdit{"chat.text_size", true, false, "small", false, 0},
+                                      SettingsEdit{"chat.times", false, false, {}, false, 0}},
+                                     false);
+  REQUIRE(written.ok);
+  CHECK(written.text.find("width = 55\n") != std::string::npos);
+  const LoadedSettings back = parse_settings(written.text, false);
+  CHECK_FALSE(back.refused);
+  CHECK(back.settings.chat == ChatBoxSettings{55, 6, 0, 80, false});
+  CHECK(back.settings.behaviour.features.chat);
+}
+
+TEST_CASE("settings: where the player left the chat box, settings.toml's alone (proposal 0012 §3.9)") {
+  const ChatBoxSettings defaults = parse_settings("", false).settings.chat;
+  CHECK(defaults.x == 0.5f);
+  CHECK(defaults.y == 0.5f);
+  CHECK(kChatAttachX[defaults.attach_x] == "centre");
+  CHECK(kChatAttachY[defaults.attach_y] == "bottom");
+  LoadedSettings s =
+      parse_settings("[chat]\nx = 0.25\ny = 1\nattach_x = \"free\"\nattach_y = \"top\"\nwidth = 30\n", false);
+  CHECK_FALSE(s.refused);
+  CHECK(s.settings.chat.x == 0.25f);
+  CHECK(s.settings.chat.y == 1.0f);
+  CHECK(kChatAttachX[s.settings.chat.attach_x] == "free");
+  CHECK(kChatAttachY[s.settings.chat.attach_y] == "top");
+  CHECK(s.settings.chat.width == 30);
+  for (const char* text : {"chat = { x = -0.1 }\n", "chat = { x = 1.5 }\n", "chat = { y = \"low\" }\n",
+                           "chat = { attach_x = \"middle\" }\n", "chat = { attach_y = \"centre\" }\n",
+                           "chat = { attach_x = 1 }\n", "chat = { y = nan }\n"}) {
+    CAPTURE(text);
+    CHECK(parse_settings(text, false).refused);
+  }
+  // The DLL's edits when the player lets go of the box: fractions as numbers, the edges as words; read back the same.
+  const auto written = edit_settings("schema = 2\n",
+                                     {SettingsEdit{"chat.x", false, false, {}, true, 0.3125},
+                                      SettingsEdit{"chat.y", false, false, {}, true, 1.0},
+                                      SettingsEdit{"chat.attach_x", true, false, "left", false, 0},
+                                      SettingsEdit{"chat.attach_y", true, false, "free", false, 0}},
+                                     false);
+  REQUIRE(written.ok);
+  const LoadedSettings back = parse_settings(written.text, false);
+  CHECK_FALSE(back.refused);
+  CHECK(back.settings.chat.x == 0.3125f);
+  CHECK(back.settings.chat.y == 1.0f);
+  CHECK(kChatAttachX[back.settings.chat.attach_x] == "left");
+  CHECK(kChatAttachY[back.settings.chat.attach_y] == "free");
+}
+
 TEST_CASE("settings: journey.pictures, a whole number from 10 to 2000, written back as one (S14.3.e)") {
   CHECK(parse_settings("", false).settings.journey_pictures == 300);
   LoadedSettings s = parse_settings("journey = { pictures = 120 }\n", false);

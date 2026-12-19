@@ -322,6 +322,51 @@ TEST_CASE("KN7: at most four always units open at a state, and the open self uni
     CHECK_MESSAGE(finds(found, {"KN7 error", "the open self units pass 80 words at after_godrick"}), joined(found));
     CHECK_FALSE(finds(found, {"the open self units pass 80 words at fresh"}));
   }
+  SUBCASE("words are counted by spaces, as block 3's cut counts them in play (WHY§1243)") {
+    // 62 and 18 words by spaces: 80, the cap; the speech lint's count, which splits at a hyphen, would make it 110.
+    const auto lint_at = [](std::size_t doubts) {
+      return lint_with({{kWarden, "You have kept the toll at the bridge since before its gate was mended.",
+                         "You keep " + repeated("the toll-gate", 30) + "."},
+                        {kWarden, "With the castle masterless, you no longer know whom the toll is for.",
+                         "You doubt " + repeated("the toll", doubts) + "."}});
+    };
+    const std::vector<std::string> at_cap = lint_at(8);
+    CHECK_FALSE_MESSAGE(finds(at_cap, {"the open self units pass 80 words"}), joined(at_cap));
+    const std::vector<std::string> past = lint_at(9);  // 82
+    CHECK_MESSAGE(finds(past, {"KN7 error", "the open self units pass 80 words at after_godrick"}), joined(past));
+  }
+  // By stage (WHY§1242): two stages of the CI persona on flags no fixture state sets, as a stage on a step of no id.
+  const std::string stake = "personas/test_stake.toml";
+  const std::string stake_file = "knowledge/npcs/test_stake.toml";
+  const std::string castle = "id = \"castle_news\"\nwhen = \"world('castle_fallen')\"\n";
+  const std::string more = "\n[[stages]]\nid = \"oath\"\nwhen = \"flag('melina.accord')\"\n"
+                           "road = \"You have sworn an oath by the castle road.\"\n\n[[stages]]\nid = \"sworn\"\n"
+                           "when = \"flag('melina.hold_shown')\"\nroad = \"You keep the oath by the castle road.\"\n";
+  const std::string fear = "text    = \"You fear the one you wait for died when the castle fell, and you have said so to no one.\"\n";
+  // The two stages, and the segments given after `fear`.
+  const auto staged = [&](const std::string& segments) {
+    return lint_with({{stake, castle, castle + more}, {stake_file, fear, fear + segments}});
+  };
+  const auto segment = [](std::string_view id, std::string_view when, const std::string& text) {
+    return "\n[[segment]]\nid    = \"" + std::string(id) + "\"\nblock = \"self\"\nwhen  = [\"" + std::string(when) + "\"]\ntext  = \"" + text +
+           "\"\n";
+  };
+  SUBCASE("by stage: a stage no fixture state reaches is walked") {
+    const std::vector<std::string> found =
+        staged(segment("vow", "during('oath')", "You keep " + repeated("the oath", 20) + ".") +
+               segment("doubt", "during('oath')", "You doubt " + repeated("the oath", 20) + "."));
+    CHECK_MESSAGE(finds(found, {"KN7 error", "the open self units pass 80 words at stage oath (from "}), joined(found));
+    CHECK_FALSE(finds(found, {"KN7 error knowledge/npcs/test_stake.toml:0: the open self units pass 80 words at after"}));
+    CHECK_FALSE(finds(found, {"at stage sworn"}));
+  }
+  SUBCASE("by stage: a flag of a stage that may be passed by is tried both ways (Lore's e155)") {
+    // At `sworn`, holding the oath's flag closes `unsworn`; one who came to `sworn` past the oath has both lines.
+    const std::vector<std::string> found =
+        staged(segment("kept", "since('sworn')", "You keep " + repeated("the oath", 22) + ".") +
+               segment("unsworn", "since('oath') && !flag('melina.accord')", "You doubt " + repeated("the oath", 19) + "."));
+    CHECK_MESSAGE(finds(found, {"KN7 error", "the open self units pass 80 words at stage sworn (from "}), joined(found));
+    CHECK_FALSE(finds(found, {"at stage oath"}));
+  }
 }
 
 TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal; no banned word") {
@@ -475,4 +520,95 @@ TEST_CASE("The unlock golden: the committed file is what the engine gives, and a
   const std::string changed = unlock_golden(later.knowledge, lint_states(later), only);
   CHECK(changed != golden);
   CHECK(changed.find("== test_tollwarden @ ashen") != std::string::npos);
+}
+
+namespace {
+// knowledge/foes.toml (O216; S14.3.f) as a test writes it: a reviewed head and the rows given, the shipped rows gone.
+std::vector<std::string> foes_errors(const std::string& rows) {
+  return units_errors([&](std::vector<ContentFile>& files) {
+    bool set = false;
+    for (ContentFile& f : files) {
+      if (f.path != kFoesFile) continue;
+      f.text = "schema  = 1\ndrafted = \"hand\"\nreview  = \"fixture\"\n" + rows;
+      set = true;
+    }
+    REQUIRE(set);
+  });
+}
+
+std::string foe_row(const std::string& key, const std::string& more) {
+  return "\n[[foe]]\nkey    = \"" + key + "\"\nground = [\"story\"]\n" + more;
+}
+
+const std::string kTitled = "title  = \"The test lord\"\nfaced  = \"A lord of the test stood in the way.\"\n";
+
+// What the lints say of the fixtures with knowledge/foes.toml as a test writes it: `head`, then the rows given.
+std::vector<std::string> lint_foes(const std::string& head, const std::string& rows, const UnitLintOptions& options = {}) {
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == kFoesFile) f.text = head + rows;
+    }
+  });
+  const std::vector<LintState> states = lint_states(w);
+  std::vector<std::string> out;
+  for (const UnitFinding& f : lint_units(w.knowledge, states, options)) out.push_back(describe(f));
+  return out;
+}
+
+const std::string kReviewed = "schema  = 1\ndrafted = \"hand\"\nreview  = \"fixture\"\n";
+}  // namespace
+
+TEST_CASE("O216: knowledge/foes.toml, its keys, its lines or a persona's stage, and its bars told apart by region") {
+  CHECK(foes_errors(foe_row("test_lord", "bars = [904100]\n" + kTitled)).empty());
+  CHECK(foes_errors(foe_row("test_lord", "boss = \"godrick\"\n" + kTitled + "felled = \"It fell.\"\n")).empty());
+  CHECK(any_has(foes_errors(foe_row("Test Lord", kTitled)), "foe[0].key: is one word of a to z, 0 to 9 and _"));
+  CHECK(any_has(foes_errors(foe_row("test_lord", kTitled) + foe_row("test_lord", kTitled)), "foe[1].key: is named twice"));
+  CHECK(any_has(foes_errors("\n[[foe]]\nkey = \"test_lord\"\nground = [\"glory\"]\n" + kTitled), "foe[0].ground"));
+  // A persona's foe takes its title and faced line from the stage it names; any other gives both.
+  CHECK(foes_errors(foe_row("test_lord", "persona = \"gideon_ofnir\"\nstage = \"bars_the_way\"\n")).empty());
+  CHECK(any_has(foes_errors(foe_row("test_lord", "persona = \"gideon_ofnir\"\n")), "foe[0]: gives a persona and its stage, or neither"));
+  CHECK(any_has(foes_errors(foe_row("test_lord", "persona = \"gideon_ofnir\"\nstage = \"bars_the_way\"\n" + kTitled)),
+                "foe[0]: a persona's foe takes its title and faced line from its stage, so gives neither"));
+  CHECK(any_has(foes_errors(foe_row("test_lord", "title = \"The test lord\"\n")),
+                "foe[0]: gives a title and a faced line, or a persona and its stage"));
+  CHECK(any_has(foes_errors(foe_row("test_lord", "persona = \"gideon_ofnir\"\nstage = \"no_such\"\n")),
+                "foe[0].stage: names no stage of gideon_ofnir"));
+  CHECK(any_has(foes_errors(foe_row("test_lord", "persona = \"test_stake\"\nstage = \"waiting\"\n")),
+                "foe[0].stage: has no Journey title and line to stand as faced"));
+  CHECK(foes_errors(foe_row("test_lord", "persona = \"no_one\"\nstage = \"waiting\"\n")).empty());  // a note, unheld
+  // Its boss, of the catalogue and once; its region, of regions.toml.
+  CHECK(any_has(foes_errors(foe_row("test_lord", "boss = \"no_one\"\n" + kTitled)), "foe[0].boss: names no boss alias of the catalogue"));
+  CHECK(any_has(foes_errors(foe_row("a", "boss = \"godrick\"\n" + kTitled) + foe_row("b", "boss = \"godrick\"\n" + kTitled)),
+                "foe[1].boss: is foe[0]'s already"));
+  CHECK(any_has(foes_errors(foe_row("test_lord", "region = \"nowhere\"\n" + kTitled)), "foe[0].region: names no region of regions.toml"));
+  // Its bars: each once; one shared with another entry only where each names a different region.
+  CHECK(any_has(foes_errors(foe_row("test_lord", "bars = [5, 5]\n" + kTitled)), "foe[0].bars[1]: is named twice"));
+  const auto twins = [&](const std::string& a, const std::string& b) {
+    return foes_errors(foe_row("east", "bars = [5, 6]\n" + a + kTitled) + foe_row("west", "bars = [7, 5]\n" + b + kTitled));
+  };
+  CHECK(twins("region = \"limgrave\"\n", "region = \"liurnia\"\n").empty());
+  const std::string shared = "foe[1].region: shares a bar's id with foe[0], so each names a different region";
+  CHECK(any_has(twins("", ""), shared));
+  CHECK(any_has(twins("region = \"limgrave\"\n", ""), shared));
+  CHECK(any_has(twins("region = \"limgrave\"\n", "region = \"limgrave\"\n"), shared));
+}
+
+TEST_CASE("O216: a great foe's title and lines are worded for the player, and a release waits for the file's review") {
+  const auto lint = [&](const std::string& title, const std::string& more = "") {
+    return lint_foes(kReviewed, foe_row("test_lord", "title = \"" + title + "\"\nfaced = \"A lord of the test stood in the way.\"\n" + more));
+  };
+  const auto clean = [](const std::vector<std::string>& found) { return !finds(found, {"knowledge/foes.toml"}); };
+  CHECK(clean(lint("The test lord")));
+  CHECK(finds(lint("The Zorbat on the bridge"),
+              {"KN8 error knowledge/foes.toml:", "foe[0].title: a capitalised word is in neither its lexicon nor the public one (W6)"}));
+  CHECK(clean(lint("The Zorbat on the bridge", "lexicon = [\"Zorbat\"]\n")));
+  CHECK(finds(lint("One who barred your way"), {"KN8 error knowledge/foes.toml:", "foe[0].title: is impersonal, with no second person"}));
+  CHECK(finds(lint("The test lord", "felled = \"Your blade felled it.\"\n"), {"foe[0].felled: is impersonal, with no second person"}));
+  // A felled line is a record of its moment: what was not yet so then stays true of then.
+  CHECK(clean(lint("The test lord", "felled = \"It fell, beaten but not yet dead.\"\n")));
+  UnitLintOptions release;
+  release.release = true;
+  CHECK(clean(lint_foes(kReviewed, foe_row("test_lord", kTitled), release)));
+  CHECK(finds(lint_foes("schema  = 1\ndrafted = \"assisted\"\nreview  = \"pending\"\n", foe_row("test_lord", kTitled), release),
+              {"KN10 error knowledge/foes.toml:0: review: is still to come (PL12)"}));
 }

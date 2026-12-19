@@ -44,6 +44,8 @@
 "\"popup_talk_id\""
 "\"talk_cam\""
 "\"subtitles_on\""
+"\"talk_speaker\""
+"\"talk_line\""
 "\"player\""
 "\"handle\""
 "\"level\""

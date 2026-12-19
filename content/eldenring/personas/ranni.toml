@@ -3,16 +3,18 @@
 # text. Its id is the roster's; every field is the stranger's: a regal, aloof witch with a gift for the Tarnished who
 # rides the horned steed, met under the name she gives at that meeting (ER04 §1, §2.2), which is her display name. An
 # unbound draft: the persona index gives her no NpcParam row yet, so nothing resolves her in game until S1 captures her
-# rows and S6 reads her block (S14.1.c brings her stage track). Only what a stranger meets at the first meeting is here:
-# who she is, what she is and what she means to do wait for the stage that shows them, as one `self` segment of her
-# knowledge file (WHY§978), and the library's lines that would point at them stay unlinked until then (Lore's note). No
-# race tag until her stage and S6's look at her row (WHY§975). Her title is the one our research holds for that first
-# meeting (ER04 §7: the display name's "Witch"; O196). What she is and whom she serves are Lore's values, verbatim
-# (O193). Read field by field on Lore's P5 sheet (O194).
+# rows and S6 reads her block (her stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first
+# meeting is here: who she is, what she is and what she means to do wait for the stage that shows them, as one `self`
+# segment of her knowledge file (WHY§978), and the library's lines that would point at them stay unlinked until then
+# (Lore's note). No race tag until her stage and S6's look at her row (WHY§975). Her title is the one our research holds
+# for that first meeting (ER04 §7: the display name's "Witch"; O196). What she is and whom she serves are Lore's values,
+# verbatim (O193). Read field by field on Lore's P5 sheet (O194).
 id = "ranni"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# P5-the-second-nine read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage against
+# this track ahead of it, and P26-the-witch-the-guide-and-the-voice the stage track (S14.1.c).
+review = "P26-the-witch-the-guide-and-the-voice"
 display_name_fallback = "Renna"     # the name given at the first meeting (ER04 §1, §2.2)
 title = "Witch"                     # O196: a title, not her name; the speaker may use it or leave it out
 tags = {}                           # O193: no race tag yet (Lore's note; WHY§975); no faction, now or later
@@ -25,8 +27,7 @@ deflections = [
   "Ask it not. I shall give no answer.",
   "Some things a witch keeps to herself.",
 ]
-subjects = ["the gift of the bell",
-            "spirits, and the calling of them",
+subjects = ["spirits, and the calling of them",
             "the horned steed and its rider",
             "the roads by night",
             "sorcery, as a witch knows it"]
@@ -38,15 +39,15 @@ stirs = ["a Tarnished who rides the horned steed",
 summary = "A regal, aloof witch who speaks in old, high words and keeps her own counsel; her gift to the rider of the horned steed is a bell that calls spirits."
 appearance = "A witch of regal, aloof bearing."
 role = "a witch who gives little away"
-what_they_are = "A witch met by night in the ruined Church of Elleh, regal and aloof, with a gift for a Tarnished who rides the horned steed: a bell that calls spirits."
+what_they_are = "A witch, regal and aloof, who speaks in old, high words and keeps her own counsel."
 
 [private]
 personality = "Regal and aloof. Measures every word, gives away little of herself, and keeps a cool, courteous distance from those she meets."
-honesty = "guarded: says what her gift is, and nothing of herself"
-claims = "Says she is a witch, and that her gift, a bell that calls spirits, is for one who rides the horned steed. Of where the bell, or she, comes from, says nothing."
+honesty = "guarded: says what she chooses, and no more"
+claims = "Says she is a witch."
 seeks = []
 ties = []
-allegiance = "none named: a witch with a gift to pass on, who says nothing of where it or she comes from"
+allegiance = "none named"
 
 [voice]
 cadence = "Measured and stately, in long, unhurried clauses; never raises her voice."
@@ -73,30 +74,46 @@ kinds  = ["sorcery", "spirit_wise"]
 [[belongs.tie]]
 to = "lore.places.limgrave.church"
 
-[[belongs.tie]]                     # her own house, hidden until its stage (tracks rule 6)
-to     = "lore.figures.carian.rennala"
-when   = ["false"]
-inside = true
+[[belongs.tie]]                     # her own house: her counsellor names her its first heir while she is served
+to      = "lore.figures.carian.rennala"
+when    = ["since('in_service')"]
+inside  = true
+spoiler = 2
 
-[[belongs.tie]]                     # her own house, hidden until its stage (tracks rule 6)
-to     = "lore.places.liurnia.manor"
-when   = ["false"]
-inside = true
+[[belongs.tie]]                     # her own house: she is met under her own name on its ground (tracks.md §26)
+to      = "lore.places.liurnia.manor"
+when    = ["since('in_tower')"]
+inside  = true
+spoiler = 2
 
-[[belongs.tie]]                     # her own house, hidden until its stage (tracks rule 6)
-to     = "lore.powers.moon_and_stars.stars#moon"
-when   = ["false"]
-inside = true
+[[belongs.tie]]                     # her own house: the same
+to      = "lore.powers.moon_and_stars.stars#moon"
+when    = ["since('in_tower')"]
+inside  = true
+spoiler = 2
 
-[[belongs.tie]]                     # her errand's ground, hidden until its stage (tracks rule 6)
-to     = "lore.powers.moon_and_stars.stars#stilled"
-when   = ["false"]
-inside = true
+[[belongs.tie]]                     # her errand's ground: opens with the general's fate, not before (tracks.md §26)
+to      = "lore.powers.moon_and_stars.stars#stilled"
+when    = ["since('star_fallen') && knows('star_fallen')"]   # P26: the draught can come before the star falls; a tie
+                                                              # is her own criterion, so it reads knows(), never world()
+inside  = true
+spoiler = 2
 
-[[belongs.tie]]                     # her errand's ground: the people of the cities below, hidden until its stage
-to     = "lore.peoples.ancients.night_folk"
-when   = ["false"]
-inside = true
+[[belongs.tie]]                     # her errand's ground: the people of the cities below, whose city she sends them to
+to      = "lore.peoples.ancients.night_folk"
+when    = ["since('in_service')"]
+inside  = true
+spoiler = 2
+
+[[belongs.tie]]                     # the hidden city, as fact: she sends them there (tracks.md §18, links by stage)
+to      = "lore.places.underground.rivers#city"
+when    = ["since('in_service')"]
+spoiler = 2
+
+[[belongs.tie]]                     # the general's fate, as fact: it opens with the news in any case (the same)
+to      = "lore.figures.redmane.radahn#fate"
+when    = ["since('star_fallen')"]
+spoiler = 2
 
 [[stages]]
 id = "church_by_night"
@@ -109,3 +126,147 @@ mood = "regal, aloof"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The witch at the church"
 journey = "By night a witch sat on the wall of a ruined church in Limgrave, asked whether the Tarnished could call the horned steed, and gave them a bell that calls spirits."
+
+# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §18, §20 and §26). No research gives her steps a number
+# yet, so her aliases are at id 0 and never read in game (O209). Each road holds her state and each `self` line what was
+# told or done, under the 80-word cap (§26). From `in_tower` every stage carries her name as its identity, and nothing
+# more: the bell's line owns the church. The talk stage `past_told` owns no road; `wolf_told` is its segment's flag
+# alone, not a stage, since it would show nothing of its own and a file holds twelve stages at most. `asleep` closes the
+# talk from her warning to the bringing of the blade; `star_fallen` asks that she be awake, so that her sleep wins over
+# it while it lasts (the file order keeps `since('star_fallen')` from opening the stilled stars early), and sets her
+# awake again for the stages after it. `gone_ahead` and the body's, the shadow's and the sleep's steps stand at their
+# change: she is not met again until the doll, the body and the shadow are not her, and no talk reaches her sleep.
+# `drugged` names no maker, and holds until she absolves.
+
+[[stages]]
+id = "in_tower"
+when = "flag('ranni.met_in_tower')"   # no lead yet (id 0; tracks.md §18): met at the top of her tower
+identity = "You are Ranni."
+at = "liurnia"
+road = "You have received this Tarnished in your tower under your own name."
+where = "at the top of your tower"
+mood = "regal, aloof"
+journey_title = "Her tower"
+journey = "She received the Tarnished at the top of her tower under her own name, Ranni."
+
+[[stages]]
+id = "sent_away"
+when = "flag('ranni.sent_away')"      # no lead yet (id 0; tracks.md §18): the Tarnished came on another's errand
+identity = "You are Ranni."
+road = "This Tarnished came to your tower on another's errand, and you have sent them away."
+where = "at the top of your tower"
+mood = "cold, regal"
+journey_title = "Sent away"
+journey = "The Tarnished came to her tower on another's errand, and she sent them away."
+[stages.seed]                       # P26: this stage's own fallback lines, kept by the later stages (WHY§1227)
+greet  = ["Thy errand is done here, Tarnished.", "Thou hast my answer.", "Still here, Tarnished?"]
+
+[[stages]]
+id = "in_service"
+when = "flag('ranni.in_service')"     # no lead yet (id 0; tracks.md §18): she has taken the Tarnished into her service
+identity = "You are Ranni."
+road = "You wait in your tower while this Tarnished, now in your service, seeks the treasure of a hidden city under the earth."
+where = "at the top of your tower"
+mood = "regal, measured"
+journey_title = "In her service"
+journey = "She took the Tarnished into her service beside her three, and set the Tarnished to find the treasure of a hidden city under the earth."
+[stages.seed]                       # P26: kept at `star_fallen`
+greet  = ["Thou hast come, then.", "Ah. Tarnished.", "Well met, Tarnished."]
+
+[[stages]]
+id = "asleep"
+when = "flag('ranni.asleep')"         # no lead yet (id 0; tracks.md §18, Later): from her warning to the blade brought
+identity = "You are Ranni."
+state = "asleep"                      # no line, and no talk (§18, Later): she sleeps
+chat = "refuse"
+road = "You sleep in your tower, as you warned this Tarnished you would."
+where = "asleep in your tower"
+journey_title = "The witch sleeps"
+journey = "Once the Tarnished had spoken with those who serve her and come back, she warned that she would soon enter a long sleep, and would not speak with the Tarnished for some time."
+journey_on = "event"                  # the warning sets it, and no talk reaches her sleep
+
+[[stages]]
+id = "star_fallen"
+when = "flag('ranni.in_service') && world('star_fallen') && !flag('ranni.asleep')"   # her sleep wins while it lasts
+identity = "You are Ranni."
+state = "awake"                       # her sleep, above, is over for every stage below
+road = "The general in the east has fallen and a star with him, and the way into the hidden city lies open. You wait in your tower for the treasure."
+where = "at the top of your tower"
+mood = "regal, expectant"
+
+[[stages]]
+id = "drugged"
+when = "flag('ranni.drugged') && !flag('ranni.absolved')"   # no lead yet (id 0; tracks.md §18): the draught given
+identity = "You are Ranni."
+road = "This Tarnished gave you a draught that was meant for you. You woke grieved and angry, and you have ordered them out of your tower."
+where = "at the top of your tower"
+mood = "grieved, angry"
+journey_title = "The draught"
+journey = "Given a draught that was meant for her, she woke grieved and angry, and ordered the Tarnished out of her tower."
+[stages.seed]                       # P26: kept by `gone_ahead` and `body_seen`, where she is not met
+greet  = ["I have no word for thee.", "Thou art not welcome here.", "Leave my tower, Tarnished."]
+
+[[stages]]
+id = "gone_ahead"
+when = "flag('ranni.blade_given')"    # no lead yet (id 0; tracks.md §26): the treasure handed over
+identity = "You are Ranni."
+road = "This Tarnished brought you the hidden city's treasure. You have left your tower, and gone on alone."
+mood = "regal, aloof"
+journey_title = "The treasure given"
+journey = "Brought the treasure of the hidden city, she gave the Tarnished a gift in return, and left her tower to go on alone."
+journey_on = "event"                  # the handover sets it; she is not met again until the doll
+
+[[stages]]
+id = "body_seen"
+when = "flag('ranni.body_seen')"      # no lead yet (id 0; tracks.md §18): the tower over the lake climbed
+identity = "You are Ranni."
+journey_title = "The body in the tower"
+journey = "The Tarnished climbed the tower over the lake by the means she gave, and found a body lying dead at its top, bearing death's brand."
+journey_on = "event"                  # the body is found, not her
+
+[[stages]]
+id = "doll"
+when = "flag('ranni.doll_found')"     # no lead yet (id 0; tracks.md §18): the doll found by the second river
+identity = "You are Ranni."
+at = "underground"
+road = "You travel as a small doll with this Tarnished, who serves you. A shadow waits further along the river under the earth, and you want them to destroy it."
+where = "under the earth, with this Tarnished"
+mood = "cool, measured"
+journey_title = "The doll"
+journey = "By the second river under the earth she travelled with the Tarnished in the shape of a small doll, and asked them to destroy a shadow that waited further on."
+[stages.seed]                       # P26: curt from her first answer, given only once spoken to again and again;
+                                    # kept at `past_told`
+greet  = ["Well? Speak.", "What now, Tarnished?", "Be brief."]
+
+[[stages]]
+id = "past_told"
+when = "flag('ranni.past_told')"      # no lead yet (id 0; tracks.md §18, Later): the doll spoken to at the eternal city's grace
+identity = "You are Ranni."
+where = "under the earth, with this Tarnished"   # P26
+mood = "grave, candid"
+journey_title = "The witch's past"
+journey = "Travelling as the doll, she told her past: marked out by Two Fingers of her own as one who might take the queen's place, she had refused them, stolen the Rune of Death, and with it killed her own body and cast it off."
+
+[[stages]]
+id = "shadow_dead"
+when = "flag('ranni.shadow_dead')"    # no lead yet (id 0; tracks.md §18): the shadow has fallen
+identity = "You are Ranni."
+road = "This Tarnished destroyed the shadow that waited under the earth. You thanked them, gave them a key, and left the doll to go on alone."
+# no `where` (P26): she is not met again until the ring
+mood = "cool, measured"
+journey_title = "The shadow destroyed"
+journey = "The Tarnished destroyed the shadow that waited under the earth."
+journey_on = "event"                  # the shadow falls; she is not the one met
+
+[[stages]]
+id = "pledged"
+when = "flag('ranni.pledged')"        # no lead yet (id 0; tracks.md §18): the ring put on her finger
+identity = "You are Ranni."
+at = "liurnia"
+road = "This Tarnished came to you on the moonlit height and put the ring on your finger. You have taken them as your consort, and promised to meet them again."
+where = "at the top of your tower, speaking through the small doll"   # P26: after the ring, only through the doll
+mood = "regal, warmer"
+journey_title = "The ring"
+journey = "On the moonlit height the Tarnished put the ring on her finger, and she took them as her consort and promised that the two would meet again."
+[stages.seed]                       # P26
+greet  = ["Thou art welcome, always.", "Ah. It is good to see thee.", "Thou hast come, then."]

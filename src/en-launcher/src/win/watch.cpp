@@ -182,6 +182,14 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   std::string gathered_line;        // the round's own line for the run, once it has judged every marked task
   std::uint32_t gathered_seen = 0;  // the block's probe_gathered as last read
   bool window_said = false;         // the tour's plan: the game's window's two flags are in the log
+  bool left_seen = false;           // the block's kGatherLeft as last read (plan 13: the round has left)
+  // The round's word that it has left, and that it stirred after: a line each, with the log's own time.
+  const auto tell_left = [&](std::uint32_t word) {
+    const bool left = (word & w::kGatherLeft) != 0;
+    if (left == left_seen) return;
+    left_seen = left;
+    say(left ? "round left" : "round stirred");
+  };
   const auto tell_task = [&](std::uint64_t at) {
     if (tasks->finished()) return;
     const TaskRow row = tasks->rows(at)[tasks->current()];
@@ -232,7 +240,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   for (;;) {
     const HANDLE handles[2] = {process, wb.crash_event()};
     const DWORD woke = MsgWaitForMultipleObjects(2, handles, FALSE, 200, QS_ALLINPUT);
-    if (woke == WAIT_OBJECT_0) break;
+    if (woke == WAIT_OBJECT_0) {
+      // The round's last word, where it came within this loop's last wait.
+      if (plan.read) tell_left(b.probe_gathered.load(std::memory_order_acquire));
+      break;
+    }
     const std::uint64_t now = mono_ms();
     if (woke == WAIT_OBJECT_0 + 1) {
       // EldenNet's crash filter wrote its record and waits (at most 2 s) while the modules are listed.
@@ -275,7 +287,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       if (plan.read) {
         // What the round says it gathered, task by task (the owner's wish, 2026-11-24): the done rows carry it, and
         // once every task with a mark is judged its line for the whole run stands under them and in the console.
-        const std::uint32_t gathered = b.probe_gathered.load(std::memory_order_acquire);
+        const std::uint32_t word = b.probe_gathered.load(std::memory_order_acquire);
+        tell_left(word);
+        const std::uint32_t gathered = word & ~w::kGatherLeft;  // the tasks' verdicts and the report's bit
         // The tour's plan: once the round has judged the load (the tester stands in the world), how the game's
         // window stands, as two flags, into the log.
         if (!window_said && gathered != 0 && b.probe_plan.load(std::memory_order_relaxed) == w::kPlanTour) {

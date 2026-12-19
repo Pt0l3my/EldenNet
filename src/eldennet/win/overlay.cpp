@@ -14,6 +14,8 @@
 //   and what a command changed applied (the log's detail now) and handed to T11 for settings.toml after 300 ms of
 //   quiet (D14). The space holds the log's lines from T1's first, through T11's tail, whether GraceUI answered or not.
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -61,6 +63,13 @@ struct OverlayLink {
 // journey.pictures' bounds in settings.toml are the rules' own (pictures.hpp).
 static_assert(en::shell::kJourneyPictures.lo == en::overlay::Pictures::kMinLimit &&
               en::shell::kJourneyPictures.hi == en::overlay::Pictures::kMaxLimit);
+// The chat box's in settings.toml are the box's own (surfaces.hpp, proposal 0012 §3.6).
+static_assert(en::shell::kChatWidth.lo == en::overlay::surfaces::kBoxWidthPct.lo &&
+              en::shell::kChatWidth.hi == en::overlay::surfaces::kBoxWidthPct.hi &&
+              en::shell::kChatRows.lo == en::overlay::surfaces::kBoxRowsRange.lo &&
+              en::shell::kChatRows.hi == en::overlay::surfaces::kBoxRowsRange.hi &&
+              en::shell::kChatOpacity.lo == en::overlay::surfaces::kBoxOpacityPct.lo &&
+              en::shell::kChatOpacity.hi == en::overlay::surfaces::kBoxOpacityPct.hi);
 
 namespace {
 
@@ -68,6 +77,50 @@ namespace {
 // kViewEvents, which fill_view copies into the view's fixed status (nothing allocated, here or on the present thread).
 constinit en::overlay::ChangeRing g_changes{};
 constinit en::overlay::EventRing g_events{};
+// The gear's sheet (proposal 0012 §3.6) as last logged: its opening and closing are told at debug.
+constinit bool g_sheet_open = false;
+
+#if EN_PROBE
+// The tests' hits file (a probe build's alone, at the path ELDENNET_TEST_HITS names): what the chat box's pointer can
+// click now, on the screen, for the fake game's pointer to aim at (tests/fakegame's --pointer), written again when it
+// changes. Kinds, indexes and pixels only: no name, no text.
+constinit std::array<char, 8192> g_hits_last{};
+constinit std::size_t g_hits_len = 0;
+
+void write_hits(const en::overlay::Surfaces& sf) {
+  wchar_t path[1024];
+  const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_HITS", path, 1024);
+  if (n == 0 || n >= 1024) return;
+  std::string text;
+  const auto rect = [&](const char* what, const en::overlay::surfaces::BoxRect& r) {
+    text += what;
+    text += ' ' + std::to_string(std::lround(r.left)) + ' ' + std::to_string(std::lround(r.top)) + ' ' +
+            std::to_string(std::lround(r.left + r.width)) + ' ' + std::to_string(std::lround(r.top + r.height)) + '\n';
+  };
+  const auto hits = [&](const en::overlay::surfaces::HitMap& m, const en::overlay::surfaces::BoxRect& at) {
+    for (std::size_t i = 0; i < m.count; ++i) {
+      const en::overlay::surfaces::Hit& h = m.hits[i];
+      text += std::string(en::overlay::surfaces::to_string(h.kind)) + ' ' + std::to_string(h.index) + ' ' +
+              std::to_string(std::lround(at.left + h.x0)) + ' ' + std::to_string(std::lround(at.top + h.y0)) + ' ' +
+              std::to_string(std::lround(at.left + h.x1)) + ' ' + std::to_string(std::lround(at.top + h.y1)) + '\n';
+    }
+  };
+  text += sf.mouse() ? "mouse 1\n" : "mouse 0\n";
+  if (sf.holding()) {
+    rect("box", sf.box_on_screen());
+    hits(sf.hits(), sf.box_on_screen());
+  }
+  if (sf.sheet_open()) {
+    rect("sheet", sf.sheet_on_screen());
+    hits(sf.sheet_hits(), sf.sheet_on_screen());
+  }
+  if (text.size() > g_hits_last.size()) return;
+  if (text.size() == g_hits_len && std::equal(text.begin(), text.end(), g_hits_last.begin())) return;
+  if (!write_text(std::wstring(path, n), text)) return;
+  std::copy(text.begin(), text.end(), g_hits_last.begin());
+  g_hits_len = text.size();
+}
+#endif
 
 en::overlay::EventFrom from_of(en::augur::SourceId s) noexcept {
   switch (s) {
@@ -190,11 +243,27 @@ void fill_view(const Shell& s, const en::core::Core& core, const en::proto::Worl
 }
 
 // EldenNet's space and what its commands changed, T6's alone, made at its first wake and never destroyed (R14).
+// The chat box's settings as the surfaces take them (proposal 0012 §3.6).
+en::overlay::surfaces::BoxStyle box_style(const en::shell::ChatBoxSettings& c) noexcept {
+  en::overlay::surfaces::BoxStyle b;
+  b.width_pct = c.width;
+  b.rows = c.rows;
+  b.text = static_cast<en::overlay::surfaces::TextSize>(c.text_size);
+  b.opacity_pct = c.opacity;
+  b.times = c.times;
+  b.x = c.x;  // where the player left it (§3.9)
+  b.y = c.y;
+  b.attach_x = static_cast<en::overlay::surfaces::AttachX>(c.attach_x);
+  b.attach_y = static_cast<en::overlay::surfaces::AttachY>(c.attach_y);
+  return en::overlay::surfaces::clamped(b);
+}
+
 struct SpaceState {
   en::overlay::Space space;
   std::map<std::string, en::shell::SettingsEdit> edits;  // every edit of the session, by key
   std::uint64_t changed_ms = 0;                           // the last change, for D14's 300 ms of quiet
   bool unwritten = false;
+  en::shell::ChatBoxSettings chat;  // the chat box's settings: settings.toml's at the start, the pages' since
 };
 constinit SpaceState* g_space = nullptr;
 
@@ -207,6 +276,13 @@ SpaceState& space_state(const Shell& s) {
     sp.set_value("debug.record_sessions", s.settings.record_sessions);
     sp.set_value("debug.log_level", en::shell::to_string(s.settings.log_level));
     sp.set_value("journey.pictures", s.settings.journey_pictures);
+    const en::shell::ChatBoxSettings& c = s.settings.chat;
+    g_space->chat = c;
+    sp.set_value("chat.width", c.width);
+    sp.set_value("chat.rows", c.rows);
+    sp.set_value("chat.text_size", std::string(en::shell::kChatTextSizes[c.text_size % 3]));
+    sp.set_value("chat.opacity", c.opacity);
+    sp.set_value("chat.times", c.times);
   }
   return *g_space;
 }
@@ -372,6 +448,108 @@ const char* note_word(en::overlay::SpaceNote::What w) noexcept {
 // What the commands changed: the log's detail at once (its effect "now"); the rest at the next launch. Each change
 // joins the session's edits, which T11 writes once the pages have been quiet for 300 ms (D14). The AI pages' preset and
 // each job's model are providers.toml's (ai.cpp): made at once, the next request taking them.
+// One of the chat box's settings changed from the pages: `c` with it applied, or false for a key or a value outside its
+// description (which the space refuses before this).
+bool chat_edit(en::shell::ChatBoxSettings& c, const en::shell::SettingsEdit& e) noexcept {
+  const auto whole = [&](en::core::WholeBounds b, std::uint32_t& to) {
+    if (!e.is_number || e.number != std::floor(e.number) || e.number < b.lo || e.number > b.hi) return false;
+    to = static_cast<std::uint32_t>(e.number);
+    return true;
+  };
+  if (e.key == "chat.width") return whole(en::shell::kChatWidth, c.width);
+  if (e.key == "chat.rows") return whole(en::shell::kChatRows, c.rows);
+  if (e.key == "chat.opacity") return whole(en::shell::kChatOpacity, c.opacity);
+  if (e.key == "chat.times") {
+    if (e.is_number || e.is_text) return false;
+    c.times = e.flag;
+    return true;
+  }
+  if (e.key == "chat.text_size" && e.is_text) {
+    for (std::size_t i = 0; i < en::shell::kChatTextSizes.size(); ++i) {
+      if (e.text == en::shell::kChatTextSizes[i]) {
+        c.text_size = static_cast<std::uint8_t>(i);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+// Proposal 0012 §3.9: the chat box's place, kept as the pages' settings are (D14: written once they have been quiet
+// for 300 ms): where the player left it, or its first place for Reset place and size. Its width and rows go to the page
+// too; the box takes all of it back through style() at the next tick.
+void keep_place(SpaceState& st, std::uint64_t now) {
+  const en::shell::ChatBoxSettings& c = st.chat;
+  const auto number = [&](const char* key, double v) {
+    en::shell::SettingsEdit e;
+    e.key = key;
+    e.is_number = true;
+    e.number = v;
+    st.edits[key] = std::move(e);
+  };
+  const auto word = [&](const char* key, std::string_view v) {
+    en::shell::SettingsEdit e;
+    e.key = key;
+    e.is_text = true;
+    e.text = std::string(v);
+    st.edits[key] = std::move(e);
+  };
+  number("chat.x", std::round(static_cast<double>(c.x) * 10000.0) / 10000.0);
+  number("chat.y", std::round(static_cast<double>(c.y) * 10000.0) / 10000.0);
+  word("chat.attach_x", en::shell::kChatAttachX[c.attach_x % en::shell::kChatAttachX.size()]);
+  word("chat.attach_y", en::shell::kChatAttachY[c.attach_y % en::shell::kChatAttachY.size()]);
+  st.changed_ms = now;
+  st.unwritten = true;
+}
+
+// §3.6: the gear's sheet sets the same keys as their page (their one home), and they are kept as the pages' edits are.
+void placed(SpaceState& st, const en::overlay::surfaces::BoxStyle& b, std::uint64_t now) {
+  en::shell::ChatBoxSettings& c = st.chat;
+  c.width = b.width_pct;
+  c.rows = b.rows;
+  c.text_size = static_cast<std::uint8_t>(static_cast<std::uint32_t>(b.text) % en::shell::kChatTextSizes.size());
+  c.opacity = b.opacity_pct;
+  c.times = b.times;
+  c.x = b.x;
+  c.y = b.y;
+  c.attach_x = static_cast<std::uint8_t>(b.attach_x);
+  c.attach_y = static_cast<std::uint8_t>(b.attach_y);
+  const std::string size(en::shell::kChatTextSizes[c.text_size]);
+  st.space.set_value("chat.width", c.width);
+  st.space.set_value("chat.rows", c.rows);
+  st.space.set_value("chat.text_size", size);
+  st.space.set_value("chat.opacity", c.opacity);
+  st.space.set_value("chat.times", c.times);
+  for (const char* key : {"chat.width", "chat.rows", "chat.opacity"}) {
+    en::shell::SettingsEdit e;
+    e.key = key;
+    e.is_number = true;
+    e.number = key[5] == 'w' ? c.width : key[5] == 'r' ? c.rows : c.opacity;
+    st.edits[key] = std::move(e);
+  }
+  en::shell::SettingsEdit text;
+  text.key = "chat.text_size";
+  text.is_text = true;
+  text.text = size;
+  st.edits[text.key] = std::move(text);
+  en::shell::SettingsEdit times;
+  times.key = "chat.times";
+  times.flag = c.times;
+  st.edits[times.key] = std::move(times);
+  keep_place(st, now);
+  log(Line("setting").word("key", "chat.place").word("effect", "now"));
+}
+
+// The session's edits to settings.toml, once they have been quiet for 300 ms (D14).
+void flush_settings(SpaceState& st, std::uint64_t now) {
+  if (st.unwritten && now - st.changed_ms >= 300) {
+    std::vector<en::shell::SettingsEdit> all;
+    for (const auto& [key, e] : st.edits) all.push_back(e);
+    post_settings_write(std::move(all));
+    st.unwritten = false;
+  }
+}
+
 void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
   for (en::overlay::Space::Change& c : st.space.take_changes()) {
     if (c.key == "ai.preset" || c.key.rfind("slots.", 0) == 0) {
@@ -413,6 +591,30 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
         if (e.text == kLevels[i]) set_log_level(static_cast<LogLevel>(i));
       }
     }
+    // Reset place and size (§3.9): the box's place back to its first, beside its width and rows.
+    if (c.key == en::overlay::kChatPlace) {
+      const en::shell::ChatBoxSettings home;
+      st.chat.x = home.x;
+      st.chat.y = home.y;
+      st.chat.attach_x = home.attach_x;
+      st.chat.attach_y = home.attach_y;
+      keep_place(st, now);
+      log(Line("setting").word("key", c.key).word("effect", "now"));
+      continue;
+    }
+    // The chat box's settings (proposal 0012 §3.6): the surfaces take them at the next tick, the box open or not. The
+    // space checked each against its description; anything else is neither applied nor written.
+    if (c.key.rfind("chat.", 0) == 0) {
+      if (!chat_edit(st.chat, e)) {
+        log(Line("setting").word("key", c.key).word("effect", "refused"), LogLevel::Warn);
+        continue;
+      }
+      log(Line("setting").word("key", c.key).word("effect", "now"));
+      st.edits[c.key] = std::move(e);
+      st.changed_ms = now;
+      st.unwritten = true;
+      continue;
+    }
     // The journey's pictures (S14.3.e): the next moment's capture reads the limit. The space checked it is a whole
     // number within its bounds; anything else is neither applied nor written.
     const bool now_key = c.key == "debug.log_level" || c.key == "journey.pictures";
@@ -428,12 +630,7 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
     st.changed_ms = now;
     st.unwritten = true;
   }
-  if (st.unwritten && now - st.changed_ms >= 300) {
-    std::vector<en::shell::SettingsEdit> all;
-    for (const auto& [key, e] : st.edits) all.push_back(e);
-    post_settings_write(std::move(all));
-    st.unwritten = false;
-  }
+  flush_settings(st, now);
 }
 
 // GraceUI's own font files, from the folder of the graceui.dll that answers EldenNet (Game\GraceUI\fonts\): the
@@ -467,7 +664,7 @@ void log_ui(const en::proto::UiEvent& e) {
   if (const auto* o = std::get_if<p::UiEvent::OpenChat>(&e.event)) {
     log(Line("chat").word("what", "open_key").word("via", p::to_string(o->via)));
   } else if (const auto* m = std::get_if<p::UiEvent::Submit>(&e.event)) {
-    log(Line("chat").word("what", "submit").num("chars", m->text.size()));
+    log(Line("chat").word("what", "submit").num("chars", m->text.size()).word("to", m->to.empty() ? "pick" : "named"));
   } else if (const auto* sh = std::get_if<p::UiEvent::PageShown>(&e.event)) {
     log(Line("chat").word("what", "page_shown").num("conv", sh->page.conv).num("reply", sh->page.reply)
             .num("index", sh->page.index).num("t_ms", sh->t_ms));
@@ -662,12 +859,36 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       // Tools › Workshop (workshop.cpp): null while Developer views are off.
       facts.workshop = workshop_tick(s, core, latest, space->space, now);
     }
+    // The chat box's settings (proposal 0012 §3.6): settings.toml's at the start, the pages' changes since.
+    if (en::overlay::Surfaces* sf = o.surfaces()) sf->style(box_style(space != nullptr ? space->chat : s.settings.chat));
     en::overlay::Overlay::Step step =
         pages ? o.step(view, &space->space, &facts, now) : o.step(view, nullptr, nullptr, now);
     for (en::proto::UiEvent& e : step.ui) {
       log_ui(e);
       ui.push_back(std::move(e));
     }
+    // Where the player left the chat box (§3.9), kept as the pages' settings are, and settings.toml written once
+    // quiet, with the pages or without them.
+    if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && space != nullptr) {
+      if (const auto b = sf->take_placed()) placed(*space, *b, now);
+    }
+    if (const en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && sf->sheet_open() != g_sheet_open) {
+      g_sheet_open = sf->sheet_open();
+      log(Line("chat").word("what", "sheet").num("open", g_sheet_open ? 1 : 0)
+              .num("focus", g_sheet_open ? sf->sheet_focus() : 0), LogLevel::Debug);
+    }
+    // §3.6: the sheet's link asked GraceUI to open the box's settings' page (open_page, D375): its status, answer
+    // (0 granted, 1 refused, 2 not now), why not now and the holder's kind when refused; never its words.
+    if (en::overlay::Surfaces* sf = o.surfaces()) {
+      if (const auto op = sf->take_opened_page()) {
+        log(Line("chat").word("what", "open_page").num("status", op->status).num("answer", op->answer.answer)
+                .num("why", op->answer.why).num("holder_kind", op->answer.holder_kind), LogLevel::Debug);
+      }
+    }
+#if EN_PROBE
+    if (const en::overlay::Surfaces* sf = o.surfaces()) write_hits(*sf);
+#endif
+    if (space != nullptr) flush_settings(*space, now);
     if (pages) {
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {
         Line l("page");
@@ -762,10 +983,20 @@ void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en
           });
       if (!ask) continue;
       s.pictures.tried(*ask);
+      // The moment's character framed (WHY§1164): its position and the camera at the core's newest snapshot, at the
+      // display's aspect (the camera's own is not confirmed); the whole frame without any of them, or for a great foe.
+      std::optional<en::overlay::Crop> crop;
+      if (const auto f = core.framing(ask->persona)) {
+        const en::overlay::Surfaces* sf = o->surfaces();
+        if (sf != nullptr && sf->display().known()) {
+          crop = en::overlay::crop_of(f->camera, f->feet, sf->display().width / sf->display().height);
+        }
+      }
       std::uint64_t ticket = 0;
-      const GraceUiStatus st = o->capture(ask->key, ticket);
+      const GraceUiStatus st = o->capture(ask->key, crop, ticket);
       if (st == GRACEUI_OK) {
         s.pictures.asked(*ask, ticket);
+        log(Line("pictures").word("capture", "asked").flag("crop", crop.has_value()));
       } else if (st != GRACEUI_BUSY && st < 32 && (link->capture_told & (1u << st)) == 0) {
         // Dropped, never asked again (GR31a); a refusal or another answer logged once a session. Busy is GraceUI's
         // three waiting, met by a burst of moments: expected, and not logged.

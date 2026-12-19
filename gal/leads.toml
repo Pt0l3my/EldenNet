@@ -67,3 +67,6 @@ game_state = { rtti = "GameMan" }
 # catalogue's talk_world, sound_world, sound and lips (gal/ids.toml, 1016 to 1019). Each was found offline in
 # 2.7.2.0's type information by a keyword of our own, and its place is in that build's layout. They are not listed
 # here as keys: this file's statics are found by a class, and no class name is taken from the game for them.
+# Five more (2026-12-07, for the thirtieth read-only round), places only likewise: the catalogue's speech_a to
+# speech_e (1020 to 1024), statics the round already names by the class of the object they hold, each with a field
+# that read one value in the stands and another in the talks on the twenty-ninth round's tape.

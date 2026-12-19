@@ -15,11 +15,13 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "en/overlay/chat.hpp"
+#include "en/overlay/pictures.hpp"
 #include "en/overlay/space.hpp"
 #include "en/overlay/view.hpp"
 #include "en/proto/ui.hpp"
@@ -199,11 +201,11 @@ class Overlay {
   // The journey's pictures (S14.3.e; WHY§1129; GraceUI D369, ABI 1.17): whether GraceUI offers them (its "pictures"
   // cap and the table's two slots), while it is here.
   [[nodiscard]] bool pictures() const noexcept;
-  // A capture of the game's whole frame under `key` (pictures.hpp's), taken at a later frame: GRACEUI_OK with `ticket`,
-  // whose end a later step gives in Step::captured; GRACEUI_BUSY (three wait: this moment's picture is dropped, never
-  // asked again, GR31a), _REFUSED, _INACTIVE; GRACEUI_NOT_YET where GraceUI offers no pictures. Never from a present
-  // callback (T6 alone calls it).
-  GraceUiStatus capture(std::string_view key, std::uint64_t& ticket) noexcept;
+  // A capture of the game's frame under `key` (pictures.hpp's), the whole frame or `crop` of it (pictures.hpp's
+  // crop_of), taken at a later frame: GRACEUI_OK with `ticket`, whose end a later step gives in Step::captured;
+  // GRACEUI_BUSY (three wait: this moment's picture is dropped, never asked again, GR31a), _REFUSED, _INACTIVE;
+  // GRACEUI_NOT_YET where GraceUI offers no pictures. Never from a present callback (T6 alone calls it).
+  GraceUiStatus capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket) noexcept;
   // The mod's pictures whose keys start with `prefix` (a journey's, `j<journey>.`) deleted at once, its captures
   // waiting under it ended `failed`; GRACEUI_NOT_YET where GraceUI offers no pictures.
   GraceUiStatus forget_pictures(std::string_view prefix) noexcept;

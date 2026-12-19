@@ -119,6 +119,7 @@ class CallRecord {
   Entry& make(CallStart start, std::uint64_t at_ms);
   void end_chat(Entry& e, proto::RequestId id, const proto::ChatResult& r, std::uint64_t at_ms);
   void end_list(Entry& e, const proto::ModelsOutcome& m);
+  void end_pick(Entry& e, const proto::DecisionPick& p, std::uint64_t at_ms);
   // The row's outcome worked out again and the usage moved by what the entry adds now, then the view rebuilt.
   void settle(Entry& e);
   // A line's row in the traces, and what it adds to their summary, worked out again (settle's part).

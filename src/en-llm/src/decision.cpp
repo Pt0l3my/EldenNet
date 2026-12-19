@@ -491,14 +491,6 @@ DecisionPick Client::decide(const DecisionCall& call, StreamSink* observer, std:
   pick.subject = call.subject;
   pick.option_keys = legal_keys(call);
 
-  ChatRequest request;
-  request.slot = call.slot;
-  request.purpose = Purpose::Decision;
-  request.messages = call.messages.empty() ? build_decision_messages(call) : call.messages;
-  request.json_schema = decision_schema(call);
-  request.top_logprobs = 5;
-  pick.prompt_hash = hash_messages(request.messages);
-
   auto by_rules = [&](ErrorClass error, bool miss) {
     pick.key = call.rule;  // one of the call's keys: validate() checked it
     pick.by = DecidedBy::Rules;
@@ -509,10 +501,49 @@ DecisionPick Client::decide(const DecisionCall& call, StreamSink* observer, std:
     return pick;
   };
 
+  // ARCH §11.8's chain: on a system_one provider the typed question first, read as an enum of the keys; when it
+  // fails, is refused, misses or comes late, one chat retry on the slot's next model within the time left; then the
+  // rules. Stopped, gated or out of requests, the rules decide at once: a retry could not go either.
+  const SystemOneTry first = try_system_one(call, observer, stop);
+  if (first.ran) {
+    pick.provider = first.provider;
+    pick.model = first.model;
+    pick.prompt_hash = first.prompt_hash;
+    pick.latency = first.latency;
+    if (first.ok()) {
+      pick.key = *first.answer.key;
+      pick.by = DecidedBy::Model;
+      pick.read = ReadAs::Schema;
+      pick.via = DecisionVia::SystemOne;
+      pick.fallback = false;
+      pick.probabilities = first.answer.probabilities;
+      return pick;
+    }
+    if (first.error == ErrorClass::Cancelled || first.error == ErrorClass::GateClosed ||
+        first.error == ErrorClass::BudgetSpent) {
+      return by_rules(first.error, false);
+    }
+  }
+
+  ChatRequest request;
+  request.slot = call.slot;
+  request.purpose = Purpose::Decision;
+  request.messages = call.messages.empty() ? build_decision_messages(call) : call.messages;
+  request.json_schema = decision_schema(call);
+  request.top_logprobs = 5;
+
   // Thinking stays off: the provider's reasoning switch goes with every request, and no retry drops it.
   // The observer hears of each attempt; the answer's text goes to no sink, since only the pick is passed on.
-  const ChatResult result = run_chat(request, nullptr, observer, std::move(stop));
-  pick.latency = result.total;
+  const ChatFrom from{first.model_index, first.total_left, 1};
+  const ChatResult result = run_chat(request, nullptr, observer, std::move(stop), first.ran ? &from : nullptr);
+  if (first.ran) {
+    pick.latency = first.latency + result.total;
+    // No retry went out (no further model, or none healthy): the typed question's outcome is the call's.
+    if (result.attempts.empty()) return by_rules(first.error, first.error == ErrorClass::None);
+  } else {
+    pick.latency = result.total;
+  }
+  pick.prompt_hash = hash_messages(request.messages);
   pick.provider = result.provider;
   pick.model = result.model;
   if (!result.ok()) return by_rules(result.error, false);

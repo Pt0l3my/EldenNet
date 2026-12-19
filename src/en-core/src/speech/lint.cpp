@@ -36,6 +36,29 @@ bool any_of(const std::vector<std::string>& words, const std::vector<LexiconEntr
   return std::any_of(list.begin(), list.end(), [&](const LexiconEntry& e) { return occurrences(words, e) > 0; });
 }
 
+// A promise phrase anywhere in the words, unless the word right after it is a refusal's (WHY§1331): "I will give you
+// nothing" refuses, where "I will give you this" promises.
+bool promised(const std::vector<std::string>& words, const std::vector<LexiconEntry>& list,
+              const std::vector<std::string>& refusals) {
+  for (const LexiconEntry& e : list) {
+    if (e.words.empty() || words.size() < e.words.size()) continue;
+    for (std::size_t i = 0; i + e.words.size() <= words.size(); ++i) {
+      bool same = true;
+      for (std::size_t k = 0; k < e.words.size() && same; ++k) {
+        const std::string& w = words[i + k];
+        const std::string& want = e.words[k];
+        const bool last = k + 1 == e.words.size();
+        same = (last && e.prefix) ? w.compare(0, want.size(), want) == 0 : w == want;
+      }
+      if (!same) continue;
+      const std::size_t next = i + e.words.size();
+      if (next < words.size() && std::find(refusals.begin(), refusals.end(), words[next]) != refusals.end()) continue;
+      return true;
+    }
+  }
+  return false;
+}
+
 LexiconEntry entry_of(std::string_view text) { return LexiconEntry{lint_words(text), false}; }
 
 bool punctuation(char c) { return c == '.' || c == ',' || c == '!' || c == '?' || c == ';' || c == ':' || c == '-'; }
@@ -207,7 +230,7 @@ class Reply final : public ReplyLint {
         }
       }
     }
-    if (any_of(words, lex_->promise)) return HardList::Promise;
+    if (promised(words, lex_->promise, lex_->refusals)) return HardList::Promise;
     if (any_of(words, lex_->banned)) return HardList::Banned;
     return std::nullopt;
   }
@@ -273,7 +296,7 @@ class Reply final : public ReplyLint {
         if (name_uses_ > 1) v.soft.push_back(SoftHit::NameTwice);
       }
     }
-    if (any_of(words, lex_->wider)) v.soft.push_back(SoftHit::WiderPromise);
+    if (promised(words, lex_->wider, lex_->refusals)) v.soft.push_back(SoftHit::WiderPromise);
     if (unknown_noun(text)) v.soft.push_back(SoftHit::UnknownNoun);
     if (!archaic_ && any_of(words, lex_->archaic)) v.soft.push_back(SoftHit::Archaic);
     if (third_person(words)) v.soft.push_back(SoftHit::ThirdPerson);

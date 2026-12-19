@@ -284,6 +284,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text balcony
+    Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
+    was done on the Night of the Black Knives.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -475,6 +478,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text balcony
+    Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
+    was done on the Night of the Black Knives.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -782,6 +788,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text balcony
+    Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
+    was done on the Night of the Black Knives.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -1059,6 +1068,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text balcony
+    Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
+    was done on the Night of the Black Knives.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -1307,6 +1319,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text balcony
+    Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
+    was done on the Night of the Black Knives.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -1550,6 +1565,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text balcony
+    Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
+    was done on the Night of the Black Knives.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -1651,8 +1669,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
-+ known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
@@ -1895,6 +1911,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text balcony
+    Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
+    was done on the Night of the Black Knives.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -2154,6 +2173,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text balcony
+    Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
+    was done on the Night of the Black Knives.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -2255,8 +2277,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
-+ known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
@@ -2528,6 +2548,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
++ self - - s1 text balcony
+    Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
+    was done on the Night of the Black Knives.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
