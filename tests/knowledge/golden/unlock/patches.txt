@@ -568,6 +568,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 text lore.places.liurnia.lake_country
 - known topic rumour s0 text lore.places.liurnia.lake_country#academy
++ news - fact s2 text manor_lord
+    The talk in the manor is that the master of the house has met his end inside his own mountain.
 + self - - s2 text wounded
     You lie hurt in a castle on the plateau, and have asked this Tarnished to carry a keepsake to the lady of the manor
     for you.
@@ -649,8 +651,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     every traveller for an enemy.
 + known topic fact s2 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-+ known topic fact s2 v0 lore.places.volcano_manor.house#lord
-    The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
++ known topic fact s2 v1 lore.places.volcano_manor.house#lord
+    Rykard, the demigod who was lord of Volcano Manor, is dead.
 
 == patches @ ashen
 = as @ fresh
