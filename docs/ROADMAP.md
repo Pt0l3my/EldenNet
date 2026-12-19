@@ -3462,6 +3462,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     every stage, and Lore found six that go stale at later stages, two of them misleading where others stand in
     hearing (the Hold's spirit tuner, the castle's lord). No new field before alpha; if play shows a wrong pick there,
     a public line by stage goes to the owner as an Open question.
+    Later (2026-12-19, WHY§1341): the next-speaker decision is built for greetings (engine a64baa69), with its
+    template `prompts/decisions/10_next_speaker.j2`: two or more personas that would greet the Tarnished at one step
+    ask the call, silence offered and the nearest the rule; quest business and remarks keep the rules' order. The
+    motives that answer a heard line or remark on a deed join it when they are built. Left: the System One style (O159).
 - i Stance, unseen attackers and the concealed Tarnished, as spikes S7 and S8 verify their reads
   - refs: DESIGN§6.5, WHY§98
   - gives: stance and unseen strikes are built offline (WHY§752); concealment and the in-game reads are left
@@ -4257,6 +4261,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (engine 0920869e).
     Later (2026-12-19, WHY§1329): the first row's words slide from the dots' place to the name's as it fades in,
     the wrap kept (engine cd6c5f6f), so the pick reads as one change (GraceUI's review).
+    Later (2026-12-19, WHY§1342): the pick's fade and slide are built a step ahead, as every fade of the box's is
+    (engine 2133cad1): the first list after the pick shows the name most of the way in, never the dots gone with nothing
+    in their place (GraceUI's second review).
 
 ### S14.2 The roster's first batch
 

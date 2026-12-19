@@ -2558,6 +2558,15 @@ picks.
   Each moment follows a paced line or an edge with its own cooldown, so the calls stay within the budget of requests
   per hour (ARCH §11). *2026-11-21, O97:* moments with one speaker and several legal addressees add calls, still at
   most one per admitted moment, so within the talk window.
+- *2026-12-19, built for greetings (S13.2.h; WHY§1341):* the call is made where two or more personas would greet the
+  Tarnished at one step: each one's first motive that every check admits, found with nothing reserved, so a call goes
+  only when step 3 would admit a line now. Quest business (`stage_talk`) among them, or a remark (`autonomy`, to no
+  one), keeps the rules' order, as neither motive is in the table above; so does a speech level below L3 (seeds need
+  no model). The options are the greeters, at most 11, by distance, each paired with the Tarnished, and `none`; the
+  moment is the motive's line; each option carries its `public.summary` at its stage and its `stirs` (personas hold
+  no `brief`). The rule is the nearest. A pick passes the checks again when it is used; one they no longer admit is
+  dropped with no line, as silence is. A new epoch or an opened conversation cancels the call with no line; a late
+  end is still recorded. `answer` and the deed motives join the call when their motives are built.
 
 **The player's addressee** (a decision call, ARCH §11.8; *2026-11-21, O97*). The talk key opens the box on its rules'
 target, named in the header before the player types (§5.1, §5.2). When a line the player sends is heard by two or more

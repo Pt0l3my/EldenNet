@@ -1363,6 +1363,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1338 | 2026-12-19 | Round 34: Augur told three talks and eight lines as 22 events within two tenths of a second of two other readers, at 29 µs a step | FACT | `#lodestar` `#augur` |
 | 1339 | 2026-12-19 | The fade, the offer's three fields and the speaker's spoken-to confirmed by WHY§614's rule; the offer's two parts to be optional Items | DECIDED | `#lodestar` `#layout` |
 | 1340 | 2026-12-19 | The menus' kinds have no bit for an NPC's own menu, and the talk record's rest is not the end of the encounter: free again at the offer's return | FACT | `#lodestar` `#menus` `#graceui` |
+| 1341 | 2026-12-19 | The next-speaker decision, built for greetings: options found with nothing reserved, quest business and remarks by the rules, stirs read from the record | DECIDED | `#engine` `#decisions` `#barks` |
+| 1342 | 2026-12-19 | The pick's fade showed a gap at the panels' 100 ms pace; built a step ahead as the box's other fades, not drawn per frame | METHOD | `#engine` `#chatbox` `#graceui` |
 
 ## Entries
 
@@ -19054,3 +19056,32 @@ en-gal src/layout.cpp
 - Leads by the tape alone, in all three windows and nowhere else: two small groups of flags near the head of the
   menus' object, a number in the HUD's object (a candidate for the HUD's state), and objects behind several words of
   the menus' object. Round 35 reads them through the reader with more kinds of menu (ruled in K211).
+
+### 1341. The next-speaker decision, built for greetings: options found with nothing reserved, quest business and remarks by the rules, stirs read from the record
+
+`2026-12-19` · DECIDED · `#engine` `#decisions` `#barks` · refs: NPC §9.2, §9.4; O97; S13.2.h; WHY§1328, WHY§1329
+
+- The own lines' request was split in two: one part runs every check (the trigger, distance, gates, the beckon, the
+  spoke cooldown, the key and the pacer's step 3) and reserves nothing; the other reserves. The greeters are those the
+  first part admits at one step, so a call goes only where a line would be admitted now (NPC §9.2's cost rule), and a
+  pick runs the whole request again, since the world may have moved during the call.
+- Only `greet_player` takes the call. Quest business (`stage_talk`) has its own claim and no row in NPC §9.2's table,
+  and `autonomy` is a remark to no one; with either among the picks the rules' order stands. Below L3 the lines are
+  seeds and no model is asked.
+- `stirs` is not among the fields the dialogue prompt reads, so `Persona::resolved()` drops it: the call reads it from
+  the record, under the player's layer where that sets it. Personas hold no `brief`, so each option carries its
+  public summary at its stage and its stirs.
+- A late call is cancelled and the nearest greets; its end, when it comes, still makes its row in the decisions
+  table. A new epoch or an opened conversation cancels it with no line, as silence ends the moment with none.
+
+### 1342. The pick's fade showed a gap at the panels' 100 ms pace; built a step ahead as the box's other fades, not drawn per frame
+
+`2026-12-19` · METHOD · `#engine` `#chatbox` `#graceui` · refs: GraceUI's GR57; NPC §10.1; WHY§1329; T6
+
+- GraceUI's frame-by-frame review found the 120 ms pick fade drawn as one step with a gap: panels are submitted at
+  most every 100 ms, so the first list after the pick showed the dots gone and the name almost invisible for a few
+  frames before the settled list.
+- Every other fade of the box's is built a step ahead (the time of the next submission), as NPC §10.1 sets the fades
+  at T6's pace. The pick's now is too: the first list shows the name about 83% in and the words that far over, held
+  until the settled one. A per-frame draw through a present callback was not chosen: a 120 ms motion is not worth a
+  draw of the box every frame within the present budget.
