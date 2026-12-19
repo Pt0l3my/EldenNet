@@ -1407,6 +1407,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1382 | 2026-12-19 | W3 built as one set: 34 questions in 24 scenarios and three jobpacks, each prompt checked for its news | DECIDED | `#lore` `#news` `#tests` |
 | 1383 | 2026-12-19 | A news line moved from tie to stake is reread for its wording: a stake states a fact | DECIDED | `#lore` `#news` `#stakes` |
 | 1384 | 2026-12-19 | Bark pools part (a): one line checker for seeds and generated lines, the batch's eleven steps, the job's prompt | DECIDED | `#barks` `#pools` `#lint` `#prompts` |
+| 1385 | 2026-12-19 | Closing the gate ends the waiting requests in no fixed order: the worker may see the closed client first | FACT | `#llm` `#tests` `#gate` |
 
 ## Entries
 
@@ -19729,3 +19730,16 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   out of every prompt (O36).
 - Next: part (b), the store (`pools.sqlite`, its two tables and the core's cache feeding serving); part (c), the job
   and its scheduling, as the memory job runs; part (d), the page's row and "Prepare lines now".
+
+### 1385. Closing the gate ends the waiting requests in no fixed order: the worker may see the closed client first
+
+`2026-12-19` · FACT · `#llm` `#tests` `#gate` · refs: WHY§1384; engine 4a17e1e5
+
+- `Service::set_gate_open(false)` closes the client's gate before it takes the service's lock, so that a request a
+  worker is about to send finds it closed. Under load the worker sees that first: the running request ends before the
+  service stops the waiting ones, and the freed worker may take the next waiting request and end it itself, still
+  without sending it. The gate-closing test assumed the waiting ones ended first, in order, and failed once in the
+  full check's gcc run under -j4.
+- The behaviour is right (every request ends GateClosed, nothing more reaches the server); the test now waits for each
+  end by id and checks the same facts. It passed 90 runs in parallel on gcc, five on each Windows toolchain under
+  Wine, and under ASan.
