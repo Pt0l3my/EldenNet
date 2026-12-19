@@ -3432,6 +3432,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-19, WHY§1384): slice 9, the pools, part (a) built (engine 1c861b28): one line checker for seeds and
     generated lines, the batch's eleven steps with `[bucket]` words for idle keys, the reply's form and the job's
     prompt in our own words. Next: the store (b), the job and its scheduling (c), the page and "Prepare lines now" (d).
+    Later (2026-12-19, WHY§1386): part (b) built (engine 4b0898d8, 3be84b8d): `pools.sqlite` on T9 with a breaker of
+    its own, and the core's cache, read once a session for each card variant seen, serving generated lines before the
+    seeds (an idle key falling back over weather and time). Next: the job (c), then the page (d).
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read

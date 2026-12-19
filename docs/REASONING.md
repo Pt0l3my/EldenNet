@@ -1408,6 +1408,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1383 | 2026-12-19 | A news line moved from tie to stake is reread for its wording: a stake states a fact | DECIDED | `#lore` `#news` `#stakes` |
 | 1384 | 2026-12-19 | Bark pools part (a): one line checker for seeds and generated lines, the batch's eleven steps, the job's prompt | DECIDED | `#barks` `#pools` `#lint` `#prompts` |
 | 1385 | 2026-12-19 | Closing the gate ends the waiting requests in no fixed order: the worker may see the closed client first | FACT | `#llm` `#tests` `#gate` |
+| 1386 | 2026-12-19 | Bark pools part (b): pools.sqlite on T9 with a breaker of its own, and the core's cache before the seeds | DECIDED | `#barks` `#pools` `#store` |
 
 ## Entries
 
@@ -19743,3 +19744,30 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
 - The behaviour is right (every request ends GateClosed, nothing more reaches the server); the test now waits for each
   end by id and checks the same facts. It passed 90 runs in parallel on gcc, five on each Windows toolchain under
   Wine, and under ASan.
+
+### 1386. Bark pools part (b): pools.sqlite on T9 with a breaker of its own, and the core's cache before the seeds
+
+`2026-12-19` · DECIDED · `#barks` `#pools` `#store` · refs: WHY§1384; NPC§9.5; MEM§8.1; engine 4b0898d8, 3be84b8d
+
+- The file is global, `pools.sqlite` beside the saves (MEM §8.1), with its own application id, migrations and pragmas
+  (a 2 MiB cache, `secure_delete` off: it holds generated lines for generic NPCs, never chat). T9 opens it at the first
+  pools request. It has a breaker of its own and its own result, `PoolsOff`: a fault in it never turns memory off, and
+  a playthrough's fault never turns the pools off. T9's checkpoint covers both files.
+- Readings where the design was silent. `retired` holds the time of retirement in unix ms (0: live), so the 30-day
+  purge needs no second column. `created_at` is the wall clock in ms. A corrupt file, or one that is not a database,
+  is set aside and recreated empty, with no backups: its lines can be generated again. A write refuses more than 16
+  lines, an empty part, and `/` or `@` in a card's id. A query gives the newest 16 live lines of each key, oldest first.
+- The pools' requests have their own sequence numbers (from 2^61), so `Core::on_store` hands their answers to the pools
+  path before the playthrough's. Page and pool queries no longer count as writes for the loop's checkpoint.
+- The core reads a card variant's lines once a session, the first time the variant is in the bark world, and retires
+  each card's lines of another hash once a content load. `PoolsOff`, `NotOpen` or `TooNew` turns the pools off for the
+  session, and seeds serve. A single query's own fault (`Busy`, `Invalid`) leaves that variant on its seeds until the
+  next load: a retry at every step would be chatty.
+- Serving reads the cache for a `pool` or `pool_then_seed` trigger of a card, before the seeds. An idle key takes the
+  first of `{r}:{t}:{w}`, `{r}:{t}:-` and `{r}:-:-` that has lines, and is served under that key, so the ring and the
+  speaker's set follow the lines they hold. A generated line's id is FNV-1a over `pool/<row>`, 32 bits like a seed's.
+- The DLL tells the core it holds the pools file. The eval does not, so the scenarios stay on seeds and deterministic.
+- Checked on 3be84b8d: the full check (gcc 59 of 59 with en-core's 557 cases and en-store's 80, both Windows
+  toolchains and their units, the Wine heap check, ASan 56 of 56) and the fake game's cases under Wine.
+- Next: part (c), the job and its scheduling, run as the memory job runs; part (d), the page's row and "Prepare lines
+  now".
