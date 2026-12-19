@@ -55,6 +55,12 @@ working branch already covers the case. The package (SHA-256
 branch's sweep as it is, and **was sent to the owner on 2026-11-21**. Everything pushed and sent before had passed the
 stricter install. To rebuild the package: BUILD.md, "The spike package", the `find` kind.
 
+One more line since (2026-12-18, the owner's "Allow that line"): the email rule, EldenNet's own setting key
+`journey.pictures` after one character, only in `eldennet.dll`'s strings view (the thirty-fourth round's record
+says why). It is on `claude/serene-tesla-aan6oc` at 4ffe7e80, which is the working branch merged in with its
+`allow.txt` taken whole and this one line added; Lodestar's sweep is installed from that checkout. The working
+branch does not have the line until whoever keeps it takes it.
+
 ## What comes next, in order
 
 1. **The fifteenth round is reviewed (the record's "The fifteenth round in game"); the game's exit code is open.**
@@ -126,6 +132,18 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    read. **Next**: Engine's ruling on layout rows for the talk record and on its own reader's round; the
    devkit's check of the line's numbers on the owner's PC; the two body runs' review and the answer for K73
    and K76. The round's upload is kept until Engine has the review, then deleted (O111).
+
+   **The thirty-fourth round, built; Engine reads its README** (2026-12-19; package 0.1.0-lodestar.44, built at
+   engine d6fa97d9, head 8ddeefde; plan 17 "the talk as events" by `read.cmd`; report schema 35; the record's
+   "What was changed for the thirty-fourth round"; Engine's K192 (b) and K196). Short: the thirty-third round's
+   three talks and eight marks. The probe steps an Augur of its own on the reader's thread, over a snapshot made
+   from each frame, and the report tells each talk's start and end and each line's as events against the marks;
+   the reader also reads three leads through the layout (the record's fade, whom the speaker speaks to, the
+   offer to talk) so each can be confirmed or dropped. Before it, 632d3378 and 97882eab: the four fields of
+   the talk record confirmed and the seventeenth Item (the record's section of that name). **Next**: Engine's
+   word on the README, then the package to the owner ("RUN THIS ONE"), with three questions afterwards: was the
+   offer to talk on screen by the smith, did a list of choices open, did the game stutter. Not merged yet:
+   Engine's head into `feat/lodestar`.
 
    **The thirty-third round's run, reviewed** (2026-12-18; the record's "The thirty-third round in game"). The
    tape passed its check at the first run; all eight marks; a clean end. EldenNet's own reader reached the talk
