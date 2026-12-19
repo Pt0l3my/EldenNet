@@ -855,6 +855,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.in_world = state_.phase == Phase::InWorld;
   w.loading = state_.phase == Phase::Loading;
   w.dormant = state_.dormant;
+  w.gap_hold = state_.dormant && w.in_world && gate_.gap_alone();
   w.speech = state_.level >= Level::L3 && out.ai_allowed;
   w.combat = !engaged_.empty();
   w.player_died = died;

@@ -130,6 +130,68 @@ TEST_CASE("a gap snapshot closes the gate and restarts the hold") {
   CHECK(g.clean_since() == Mono{5500});
 }
 
+TEST_CASE("a closure caused by a gap alone is remembered until the gate opens or another clause fails (S14.1.q)") {
+  const auto opened = [] {
+    Gate g;
+    for (Mono t = 0; t <= 5000; t += 250) g.step(world(t));
+    REQUIRE(g.open());
+    return g;
+  };
+  const auto gap = [](Mono t) {
+    auto s = world(t);
+    s.gap = true;
+    return s;
+  };
+  SUBCASE("a gap closes it; the clean snapshots of the hold keep the memory; the opening clears it") {
+    Gate g = opened();
+    CHECK_FALSE(g.gap_alone());
+    g.step(gap(5250));
+    CHECK(g.gap_alone());
+    for (Mono t = 5500; t < 10500; t += 250) g.step(world(t));
+    CHECK_FALSE(g.open());
+    CHECK(g.gap_alone());
+    g.step(world(10500));
+    CHECK(g.open());
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("a second gap during the hold keeps it") {
+    Gate g = opened();
+    g.step(gap(5250));
+    g.step(world(5500));
+    g.step(gap(5750));
+    CHECK(g.gap_alone());
+  }
+  SUBCASE("another clause failing during the hold ends it, and a later gap does not bring it back") {
+    Gate g = opened();
+    g.step(gap(5250));
+    auto s = world(5500);
+    s.session.player_set_len = 2;
+    g.step(s);
+    CHECK(g.why() == Unclean::NotSolo);
+    CHECK_FALSE(g.gap_alone());
+    g.step(gap(5750));
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("a gap on a snapshot that fails another clause too is not a gap alone") {
+    Gate g = opened();
+    auto s = gap(5250);
+    s.session.anticheat = true;
+    g.step(s);
+    CHECK(g.why() == Unclean::Gap);  // the first clause that fails names the closing
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("a gap while it was closed for another reason, and a failed session") {
+    Gate g;
+    g.step(world(0));
+    g.step(gap(250));  // closed from the start: the hold, not the gap, keeps it shut
+    CHECK_FALSE(g.gap_alone());
+    Gate h = opened();
+    h.step(gap(5250));
+    h.session_failed_now();
+    CHECK_FALSE(h.gap_alone());
+  }
+}
+
 TEST_CASE("a failed session is failed for the session, even if a later snapshot reads it Ok") {
   Gate g;
   for (Mono t = 0; t <= 5000; t += 250) g.step(world(t));

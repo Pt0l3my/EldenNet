@@ -23,10 +23,12 @@ const char* to_string(Unclean why) noexcept {
   return "unknown";
 }
 
-Verdict judge(const proto::WorldSnapshot& s, bool session_failed) noexcept {
+namespace {
+
+// Every clause of ARCH §5.1's predicate but the gap's, in the same order.
+Verdict judge_rest(const proto::WorldSnapshot& s, bool session_failed) noexcept {
   using proto::LobbyState;
   using proto::MultiplayRole;
-  if (s.gap) return {false, Unclean::Gap};
   const bool session_ok = !session_failed && s.health.of(proto::Group::Session).state == proto::GroupState::Ok;
   if (!session_ok) return {false, Unclean::SessionFailed};
   if (s.session.anticheat) return {false, Unclean::AntiCheat};
@@ -41,6 +43,13 @@ Verdict judge(const proto::WorldSnapshot& s, bool session_failed) noexcept {
   return {true, Unclean::None};
 }
 
+}  // namespace
+
+Verdict judge(const proto::WorldSnapshot& s, bool session_failed) noexcept {
+  if (s.gap) return {false, Unclean::Gap};
+  return judge_rest(s, session_failed);
+}
+
 bool Gate::step(const proto::WorldSnapshot& s) noexcept {
   const bool was = open_;
   if (s.health.of(proto::Group::Session).state == proto::GroupState::Tripped) session_failed_ = true;
@@ -49,18 +58,23 @@ bool Gate::step(const proto::WorldSnapshot& s) noexcept {
   const bool continuous = last_ms_ && s.mono_ms >= *last_ms_ && s.mono_ms - *last_ms_ <= kGateMaxGapMs;
   last_ms_ = s.mono_ms;
   if (!last_.clean) {
+    // S14.1.q: a closing caused by a gap alone, or a later gap while it still is; anything else unclean ends that.
+    const bool gap_only = last_.why == Unclean::Gap && judge_rest(s, session_failed_).clean;
+    gap_alone_ = gap_only && (open_ || gap_alone_);
     open_ = false;  // at once, on this snapshot (C4)
     clean_since_.reset();
   } else {
     if (!clean_since_ || !continuous) clean_since_ = s.mono_ms;
     if (!open_ && s.mono_ms - *clean_since_ >= kGateHoldMs) open_ = true;
   }
+  if (open_) gap_alone_ = false;
   return open_ != was;
 }
 
 bool Gate::session_failed_now() noexcept {
   const bool was = open_;
   session_failed_ = true;
+  gap_alone_ = false;
   last_ = {false, Unclean::SessionFailed};
   open_ = false;
   clean_since_.reset();

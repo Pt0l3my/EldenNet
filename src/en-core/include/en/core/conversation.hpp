@@ -80,6 +80,7 @@ struct ConversationTimes {
   static constexpr Mono kNativeResumeMs = 1500;
   static constexpr Mono kNativeDropMs = 10000;
   static constexpr Mono kHiddenDropMs = 30000;
+  static constexpr Mono kGapEndMs = 10000;        // S14.1.q: a gap-only gate closure held past the gate's 5 s hold
   static constexpr Mono kIdleMs = 120000;
   static constexpr Mono kDraftMs = 60000;
   static constexpr Mono kQuietBarksMs = 3000;
@@ -150,6 +151,7 @@ struct ConversationWorld {
   bool in_world = false;   // the lifecycle is InWorld
   bool loading = false;    // the lifecycle is Loading
   bool dormant = true;     // speech off: the gate closed, or not in a world (ARCH §6.8)
+  bool gap_hold = false;   // dormant in a world only because the gate closed on a gap alone (S14.1.q): the talk holds
   bool speech = false;     // the ladder at L3 or above: a healthy dialogue model, every structural group up
   bool combat = false;     // the Tarnished engaged
   bool player_died = false;  // PlayerDied on this step

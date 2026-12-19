@@ -230,6 +230,31 @@ TEST_CASE("late, a miss or a key never offered: the header's target answers, and
   }
 }
 
+TEST_CASE("a gate closed on a gap alone while the box picks: the call is cancelled, and the header's target answers at "
+          "the reopening (S14.1.q)") {
+  Rig r;
+  two(r);
+  r.say("Still burning?");
+  const proto::RequestId id = r.decision()->id;
+  r.dormant = true;
+  r.gap_hold = true;
+  r.wait(250);
+  CHECK(std::find(r.cancels.begin(), r.cancels.end(), id) != r.cancels.end());
+  CHECK(r.conv.state() == ConvState::Held);
+  CHECK(r.of(Commit::Kind::PlayerSaid).empty());
+  r.picked("B");  // a pick that comes back after the cancel changes nothing
+  CHECK(r.of(Commit::Kind::PlayerSaid).empty());
+  r.wait(3000);
+  r.dormant = false;
+  r.gap_hold = false;
+  r.wait(250);
+  CHECK(r.ended.empty());
+  REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
+  CHECK(r.of(Commit::Kind::PlayerSaid)[0].persona == "lantern_keeper");
+  CHECK(r.requests.back().kind() == proto::RequestKind::Chat);
+  CHECK(decisions(r) == 1);  // asked once; the reopening does not pick again
+}
+
 TEST_CASE("each decision call is noted for the Requests page and its end kept for its row, late or not, once") {
   // ARCH §11.8: one row per call, in the record and in the playthrough's `decisions` table.
   const auto noted = [](const Rig& r, proto::RequestId id) {
