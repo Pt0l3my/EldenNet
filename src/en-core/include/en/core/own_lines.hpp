@@ -35,6 +35,19 @@
 //   fallback (no slot, a failed or late call, past its first-token bound). No line starts while it runs; the pick's
 //   request then goes as any, its checks made again; silence ends the moment with no line and no reservation. A new
 //   input epoch or a conversation ends the moment too. Autonomy and quest business go by the rules alone.
+// - **Answers** (NPC §9.8, §9.2; O97): each heard line (heard.hpp) is a moment once, at the step after it was said. A
+//   line to the Tarnished is answered by no NPC; one to a persona by that persona alone; one to no one by the personas
+//   that heard it (`visible_to`) within 16 m of its speaker and on its side. Each such answerer has its legal pairs:
+//   the heard speaker (the rules' addressee), the Tarnished where a calm line to it would pass now (within
+//   `range.talk_m`), and another NPC that heard the line, within 16 m of both and on the answerer's side. One pair:
+//   its request goes; two or more with the `decisions` slot usable: the next-speaker decision over them (at most 11,
+//   in §9.2's order), with the heard line quoted as the moment and its speaker an addressee that may not speak; else
+//   the rules' pair of the nearest answerer. The answerer stands within `range.hear_m` of the Tarnished (who must
+//   overhear it), its `answer` key (20 s, per answerer) free. A line stays a moment while it lives (6 s) until a
+//   request or a call goes for it, since the pacer's gap may hold the first steps. Answers have no seed: a failure is
+//   silence. A label line is let go once shown, its label kept to the feed's 4 s, so an answer may follow it. A prepared
+//   answer shows at once, and is dropped 8 s after the line it answers; one to the Tarnished is a page it may answer,
+//   one to an NPC a label and a feed line, its NpcSaid addressed to that NPC.
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -50,7 +63,9 @@
 #include "en/core/bark_world.hpp"
 #include "en/core/content.hpp"
 #include "en/core/conversation.hpp"  // SpeechParts, CallNote
+#include "en/core/heard.hpp"
 #include "en/core/identity.hpp"
+#include "en/core/next_speaker.hpp"
 #include "en/core/prompt.hpp"
 #include "en/core/schedule.hpp"
 #include "en/core/speak.hpp"
@@ -68,6 +83,7 @@ inline constexpr Mono kOwnReadyMs = 30000;                  // a prepared line's
 inline constexpr Mono kOwnCallMs = 20000;                   // a call not ended by then: a timeout (impl)
 inline constexpr Mono kAnswerMs = 10000;                    // the arm window (NPC §5.9)
 inline constexpr Mono kOwnDrawMs = 4000;                    // from publishing to the first draw (NPC §9.4)
+inline constexpr Mono kAnswerExpiryMs = 8000;               // an answer's life from the line it answers (DESIGN §5.4)
 
 // What the core answers.
 struct OwnHost {
@@ -95,6 +111,7 @@ struct OwnIn {
   bool decisions = false;
   Mono decisions_bound_ms = 0;
   std::span<const ContentFile> decision_prompts;
+  const Heard* heard = nullptr;  // the heard lines (NPC §9.8): each an `answer`'s moment once
 };
 
 // A line the Tarnished may answer for 10 s (NPC §5.9): the talk key opens a conversation with its speaker by target
@@ -119,6 +136,7 @@ struct OwnSaid {
   std::string key;  // the spoken key: "greet_player", "stage_talk:<stage>", "autonomy", a bark's trigger id
   std::string text;
   bool to_tarnished = false;
+  std::optional<augur::ActorRef> to_npc;  // an answer's NPC addressee
   bool seed = false;
   Mono at = 0;
 
@@ -173,6 +191,16 @@ class OwnLines {
     bool seed = false;
     std::uint32_t hold_ms = 0;
     std::uint32_t view = 0;
+    bool to_player = false;                 // a page to the Tarnished; else a label and a feed line
+    std::optional<augur::ActorRef> to_npc;  // an answer's NPC addressee
+    Mono expires = 0;                       // an answer's: 8 s after the line it answers (0: the 30 s rule alone)
+  };
+  // An answer's aim (NPC §9.2, §9.8): the line it answers and the pair's addressee, the Tarnished or an NPC.
+  struct Aim {
+    const HeardLine* heard = nullptr;
+    bool to_player = false;
+    const BarkActor* to = nullptr;
+    std::string to_name;  // as block 9 names it: "the Tarnished", a persona's name, a card's label after its article
   };
   struct Track {
     bool in_ring = false;
@@ -185,12 +213,16 @@ class OwnLines {
       std::string key;
       proto::ChrHandle speaker;
       OwnMotive motive = OwnMotive::GreetPlayer;
+      bool to_player = true;  // an answer's addressee: the Tarnished, or the NPC `to`
+      proto::ChrHandle to;
     };
     proto::RequestId request = 0;
     Mono deadline = 0;
     std::uint64_t epoch = 0;
     std::vector<Option> options;
     std::string rule;
+    OwnMotive motive = OwnMotive::GreetPlayer;
+    std::optional<HeardLine> heard;  // an answer's moment: the line, kept past the ring's 6 s
   };
   // What a request for motive m by persona a would be, its checks made without reserving: none where one fails.
   struct Prepared {
@@ -198,14 +230,25 @@ class OwnLines {
     std::string key, stage, beckon, pace_key;
     PaceRequest pace;
   };
-  [[nodiscard]] bool to_tarnished(OwnMotive m) const noexcept { return m != OwnMotive::Autonomy; }
+  // A greeting and quest business go to the Tarnished; autonomy to no one; an answer by its aim.
+  [[nodiscard]] static bool to_tarnished(OwnMotive m) noexcept {
+    return m == OwnMotive::StageTalk || m == OwnMotive::GreetPlayer;
+  }
   [[nodiscard]] std::optional<Prepared> prepare(const BarkActor& a, OwnMotive m, const BarkWorld& w,
                                                const BarkContext& ctx, const OwnIn& in, const Triggers& triggers,
-                                               const Directory& personas, const Pacer& pacer) const;
+                                               const Directory& personas, const Pacer& pacer,
+                                               const Aim* aim = nullptr) const;
   bool request(const BarkActor& a, OwnMotive m, const BarkWorld& w, const BarkContext& ctx, const OwnIn& in,
-               const Triggers& triggers, const Directory& personas, Pacer& pacer, OwnOut& out);
+               const Triggers& triggers, const Directory& personas, Pacer& pacer, OwnOut& out,
+               const Aim* aim = nullptr);
   void decide(const std::vector<std::pair<const BarkActor*, OwnMotive>>& picks, const BarkWorld& w, const OwnIn& in,
               const Directory& personas, OwnOut& out);
+  // NPC §9.8: the heard lines not yet taken as moments, each answered by its rules, or put to the decision.
+  void answers(const OwnIn& in, const BarkWorld& w, const BarkContext& ctx, const Triggers& triggers,
+               const Directory& personas, Pacer& pacer, OwnOut& out);
+  [[nodiscard]] NextSpeaker speaker_of(const BarkActor& a, std::string label, const OwnIn& in,
+                                       const Directory& personas) const;
+  void ask(NextSpeakerInput ni, Deciding d, const BarkWorld& w, const OwnIn& in, OwnOut& out);
   void finish(const OwnIn& in, const Directory& personas, Pacer& pacer, Mono now, OwnOut& out);
   void fall_back(const Directory& personas, Pacer& pacer, Mono now, std::string_view why, OwnOut& out);
   void discard(Pacer& pacer, Mono now, std::string why, OwnOut& out);
@@ -227,6 +270,8 @@ class OwnLines {
   std::uint64_t next_ = 1;
   std::uint32_t next_view_ = 0;
   std::map<std::size_t, std::uint32_t> seeds_used_;  // each persona's seed rotation
+  std::set<augur::EventId> heard_seen_;              // heard lines taken as moments, while in the ring
+  std::vector<std::pair<proto::BarkView, Mono>> after_;  // released lines' labels, each until its feed's 4 s
 };
 
 }  // namespace en::core

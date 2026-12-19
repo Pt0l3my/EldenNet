@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "en/core/core.hpp"  // builtin_content
 #include "en/core/dialogue_prompt.hpp"
 
 using namespace en;
@@ -536,4 +537,24 @@ TEST_CASE("an own line: blocks 1 to 9, then 11_unasked in place of blocks 10 and
   const auto twice = DialoguePrompt::load(t);
   REQUIRE(!twice);
   CHECK(twice.error().detail.find("two parts 11_unasked") != std::string::npos);
+}
+
+TEST_CASE("block 9's heard lines (MEM §1.4): fragments after \"Just now:\", joined by \"; \", at most three, one stop") {
+  // The shipped templates, as the core loads them.
+  std::map<std::string, std::string> shipped;
+  for (const ContentFile& f : builtin_content()) {
+    if (f.path.rfind("prompts/", 0) == 0) shipped[f.path] = f.text;
+  }
+  const auto prompt = loaded(shipped);
+  Ctx ctx;
+  DialogueContext c = ctx.context();
+  c.scene.just_now = {"Brannoc just called out", "Mire just said to you: \"Mind the reeds.\"",
+                      "a ferryman just called out: \"Rain soon…\"", "a fourth line is never shown"};
+  const auto r = prompt->render(c);
+  if (!r) FAIL(r.error().detail);
+  const std::string text = all_text(*r);
+  INFO(text);
+  CHECK(text.find("Just now: Brannoc just called out; Mire just said to you: \"Mind the reeds.\"; a ferryman just "
+                  "called out: \"Rain soon…\".") != std::string::npos);
+  CHECK(text.find("fourth") == std::string::npos);
 }

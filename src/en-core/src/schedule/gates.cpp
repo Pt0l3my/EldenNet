@@ -87,6 +87,8 @@ bool speaker_allowed(const BarkActor& speaker, Reaction r, const BarkContext& ct
   std::optional<Behaviour> none;
   const Behaviour& b = settings(ctx, none);
   if (!b.reactions.at(r).on) return false;
+  // NPC §9.8: `features.npc_to_npc` switches every greeting between NPCs and every answer off, before the allowance.
+  if (allowance_of(r) == Allow::NpcToNpc && !b.features.npc_to_npc) return false;
   if (ctx.types == nullptr) return false;  // no types loaded: nothing is allowed
   return allowed(*ctx.types, b.allow, speaker.slots, allowance_of(r), r);
 }
@@ -281,7 +283,10 @@ std::optional<proto::ChrHandle> pick_speaker(const Trigger& t, const augur::Even
     case SpeakerRule::AddresseeOrSideListener: {
       const auto* said = std::get_if<augur::NpcSaid>(&ev.kind);
       if (said == nullptr) return std::nullopt;
-      if (said->to && said->to->kind != ActorRef::Kind::Player) {
+      // A line with an addressee is answered by that addressee alone, and one to the Tarnished by no NPC (NPC §9.8:
+      // the rule that ends a chain).
+      if (said->to) {
+        if (said->to->kind == ActorRef::Kind::Player) return std::nullopt;
         if (const BarkActor* a = w.find(said->to->handle); a != nullptr && ok(*a)) return a->handle;
         return std::nullopt;
       }

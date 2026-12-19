@@ -991,6 +991,8 @@ struct Conversation::Impl {
       const bool fighting = hit != attacked_at.end() && now - hit->second < kStruckMs;
       s.you_now = you_now(c->hp, fighting, in->world.self_awareness);
     }
+    // What the partner heard said lately (MEM §1.4): at most three lines.
+    if (conv && in->world.just_now) s.just_now = in->world.just_now(conv->persona);
     return s;
   }
 

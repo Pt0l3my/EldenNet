@@ -391,6 +391,7 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   id_cache_.clear();
   triggers_ = std::move(*triggers);
   barks_.clear();
+  heard_.clear();
   knowledge_ = std::move(*knowledge);
   realm_ = realm;
   watch_ = knowledge_.watch(realm, ++watch_version_);
@@ -499,6 +500,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
         if (to == Phase::Loading || to == Phase::Title) {
           id_cache_.clear();  // handles are not kept across (NPC §2.3)
           barks_.clear();     // nor lines, rings, keys and squads (NPC §9.5)
+          heard_.clear();     // nor what was heard
         }
         break;
       }
@@ -666,6 +668,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
   run_barks(at, bark_ui, own_ui, own_llm, out);
+  hear(at, out);
   track_barks(out);
   run_memory(at, out);
   return out;
@@ -783,6 +786,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.decisions = net_.decisions && net_.decisions_first_token_ms > 0;
   in.own.decisions_bound_ms = net_.decisions_first_token_ms;
   in.own.decision_prompts = decision_prompts_;
+  in.own.heard = &heard_;  // NPC §9.8: the lines of earlier steps, each an `answer`'s moment
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
   ctx.types = identity_.loaded() ? &identity_.types() : nullptr;
@@ -887,6 +891,10 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     std::vector<std::size_t> out;
     for (const augur::PersonaId p : augur_.in_hearing(persona_ref(augur_, partner), view_)) out.push_back(p.index);
     return out;
+  };
+  // Block 9's "just now" lines (MEM §1.4): what the persona heard said lately (heard.hpp).
+  w.just_now = [this, at](std::size_t persona) {
+    return heard_.just_now(augur::PersonaId{static_cast<std::uint32_t>(persona)}, at);
   };
   // NPC §9.2: the player's addressee, decided on the `decisions` slot while it is usable.
   w.decisions = net_.decisions && net_.decisions_first_token_ms > 0;

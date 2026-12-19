@@ -127,7 +127,7 @@ std::optional<PlayMs> Core::spoke_of(std::size_t persona, std::string_view key) 
 }
 
 // The persona's own prompt (NPC §7.8): blocks 1 to 5b as a reply's, block 7 at its stage (no since-line or cue: a
-// greeting's news cue waits), block 8 from the store, block 9's time of day, then the task. Block 6 (c), the persona's
+// greeting's news cue waits), block 8 from the store, block 9's time of day and "just now" lines, then the task. Block 6 (c), the persona's
 // own recent lines, waits for the memory job's "said unasked" notes.
 std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const UnaskedTask& task) const {
   if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
@@ -138,6 +138,8 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   ctx.record = &record;
   ctx.name = p.display_name_fallback;
   if (last_ && last_->clock) ctx.scene.time_word = time_word(*last_->clock);
+  // What the persona heard said lately (MEM §1.4): an answer's heard line among them (NPC §9.8).
+  ctx.scene.just_now = heard_.just_now(augur::PersonaId{static_cast<std::uint32_t>(persona)}, heard_at_);
   std::optional<TarnishedBlock> tarnished;
   if (store_.mode() == StorePath::Mode::Open) {
     const auto f = store_.facts().find(p.id);
@@ -260,6 +262,7 @@ void Core::own_said(const OwnSaid& s, Outputs& out) {
   augur::NpcSaid e;
   e.speaker = who;
   if (s.to_tarnished) e.to = augur::ActorRef::player();
+  if (s.to_npc) e.to = *s.to_npc;  // an answer to another NPC (NPC §9.8)
   e.text = std::make_shared<const std::string>(s.text);
   e.pages = 1;
   e.motive = s.motive;
@@ -267,6 +270,7 @@ void Core::own_said(const OwnSaid& s, Outputs& out) {
   ev.event_class = augur::Class::P;
   ev.subject = who;
   if (s.to_tarnished) ev.object = augur::ActorRef::player();
+  if (s.to_npc) ev.object = *s.to_npc;
   ev.radius = augur::Radius::Speech;
   ev.ttl_ms = static_cast<std::uint32_t>(triggers_.limits().heard_ttl_s * 1000.0f + 0.5f);  // heard, as a bark's
   ev.key = std::make_shared<const std::string>("said:" + p.id);
@@ -283,6 +287,43 @@ void Core::own_said(const OwnSaid& s, Outputs& out) {
   augur::EventBatch batch;
   batch.push_back(std::move(ev));
   bus_.run(std::move(batch), at, augur_, view_, out.events);
+}
+
+// A speaker or an addressee as a heard line names it (MEM §1.4): a persona by its name, a card by its label after its
+// article, the Tarnished as such; a mute actor by nothing, and its line is not kept.
+std::string Core::actor_named(const augur::ActorRef& r) const {
+  switch (r.kind) {
+    case augur::ActorRef::Kind::Player:
+      return "the Tarnished";
+    case augur::ActorRef::Kind::Persona:
+      return content_loaded_ && r.id < directory_.size() ? directory_.persona(r.id).display_name_fallback
+                                                          : std::string();
+    case augur::ActorRef::Kind::Card:
+      return r.id < identity_.cards().cards.size() ? card_named(identity_.cards().cards[r.id].label_fallback)
+                                                   : std::string();
+    case augur::ActorRef::Kind::Mute:
+      break;
+  }
+  return {};
+}
+
+// The step's NpcSaid events (a bark's, an own line's, a reply's first page), each kept heard_ttl_s for the next steps:
+// block 9's "just now" lines and the `answer` motive read them (heard.hpp).
+void Core::hear(Mono at, const Outputs& out) {
+  heard_.expire(at);
+  heard_at_ = at;
+  const Mono ttl = static_cast<Mono>(triggers_.limits().heard_ttl_s * 1000.0f + 0.5f);
+  for (const augur::Event& ev : out.events) {
+    const auto* s = std::get_if<augur::NpcSaid>(&ev.kind);
+    if (s == nullptr) continue;
+    HeardLine l;
+    l.ev = ev;
+    l.speaker_name = actor_named(s->speaker);
+    if (s->to) l.to_name = actor_named(*s->to);
+    l.at = at;
+    l.until = at + ttl;
+    heard_.add(std::move(l));
+  }
 }
 
 }  // namespace en::core

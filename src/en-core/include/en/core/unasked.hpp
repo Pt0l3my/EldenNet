@@ -12,10 +12,11 @@
 
 namespace en::core {
 
-// The motives a persona speaks up for in v0.4 (NPC §9.1's rows): a greeting, quest business and autonomy.
-enum class OwnMotive : std::uint8_t { StageTalk, GreetPlayer, Autonomy };
-inline constexpr std::size_t kOwnMotiveCount = 3;
-[[nodiscard]] const char* to_string(OwnMotive m) noexcept;  // "stage_talk", "greet_player", "autonomy"
+// The motives a persona speaks up for (NPC §9.1's rows): a greeting, quest business and autonomy (v0.4 slice 4), and
+// the answer to a line it heard (NPC §9.8).
+enum class OwnMotive : std::uint8_t { StageTalk, GreetPlayer, Autonomy, Answer };
+inline constexpr std::size_t kOwnMotiveCount = 4;
+[[nodiscard]] const char* to_string(OwnMotive m) noexcept;  // "stage_talk", "greet_player", "autonomy", "answer"
 
 inline constexpr std::uint32_t kUnaskedCap = 120;      // the task block's tokens (NPC §7.8; lint W5)
 inline constexpr std::uint32_t kUnaskedWordsMax = 20;  // n = min(20, reply_words_max): one page (NPC §5.9)
@@ -23,21 +24,24 @@ inline constexpr std::uint32_t kUnaskedWordsMax = 20;  // n = min(20, reply_word
 // The task block's data (`unasked` in the template's names): empty outside an own line.
 struct UnaskedTask {
   std::string motive_line;
-  std::string to_whom;  // " to the Tarnished" for a line addressed to it; empty for an autonomy remark
+  std::string to_whom;  // " to the Tarnished" for a line addressed to it, " to <name>" for an answer; empty for a remark
   std::uint32_t words = kUnaskedWordsMax;
 
   friend bool operator==(const UnaskedTask&, const UnaskedTask&) = default;
 };
 
 // The motive's line (NPC §7.8's table): `beckon` is the stage's (stage_talk), `subject` the rotation's (autonomy; empty
-// when the persona has no subjects).
-[[nodiscard]] std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view subject);
-// The whole task for a motive: its line, its addressee (the Tarnished for a greeting and quest business) and n.
+// when the persona has no subjects), `speaker` the heard line's speaker as block 9 names it (answer).
+[[nodiscard]] std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view subject,
+                                      std::string_view speaker = {});
+// The whole task for a motive: its line, its addressee (the Tarnished for a greeting and quest business, no one for
+// autonomy; for an answer `to`, the pair's addressee as block 9 names it, else the heard line's speaker) and n.
 [[nodiscard]] UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view subject,
-                                       std::uint32_t reply_words_max);
+                                       std::uint32_t reply_words_max, std::string_view speaker = {},
+                                       std::string_view to = {});
 
 // The seed key a failed live line falls back to (NPC §5.9, §7.8): `greet` for a greeting, `beckon` for quest business;
-// none for autonomy, whose failure is silence.
+// none for autonomy and an answer, whose failure is silence.
 [[nodiscard]] std::optional<std::string_view> seed_key(OwnMotive m) noexcept;
 
 // The subjects' rotation (NPC §4.6): i = (hash64(key, profile_hash) + floor(play_ms / period_ms)) mod n, with key the
