@@ -496,30 +496,25 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       if (by_player) ev.object = ActorRef::player();
       break;
     }
-    case PayloadId::NativeLine: {
-      // The talk record's line changed (WHY§1306): the line before has ended and the new one has started, in that
-      // order, from the one change. Each carries its line's id as talk_id and who spoke it: a character of this
-      // step's by its subject, anyone else as a mute actor by the handle.
+    case PayloadId::NativeLineEnded:
+    case PayloadId::NativeLineStarted: {
+      // The talk record's line changed (WHY§1306): the line before has ended and the new one has started. Each half
+      // has a builder and a rule of its own, so that the rules' priorities put a step's events in order (Engine's
+      // K211): the end of a line before the end of its talk, the start of a talk before the start of its first
+      // line. Each carries its line's id as talk_id and who spoke it: a character of this step's by its subject,
+      // anyone else as a mute actor by the handle. A change with no line on this builder's side (none before the
+      // first line, none after the last) is the other half's alone: no event here, and no refusal.
       const auto speaker_of = [&](const std::optional<ChrHandle>& h) -> std::optional<ActorRef> {
         if (!h) return std::nullopt;
         const auto a = actor_of(*h);
         return a ? *a : ActorRef::mute(*h);
       };
-      bool any = false;
-      if (p.fire.prev.present()) {
-        Event one = ev;
-        one.kind = NativeLineHeard{speaker_of(world_.world().line_speaker_before), LinePhase::Ended,
-                                   static_cast<std::uint32_t>(p.fire.prev.v)};
-        any = admit(rule, p, std::move(one), nullptr, now, ctx, out) || any;
-      }
-      if (p.fire.x.present()) {
-        Event one = ev;
-        one.kind = NativeLineHeard{speaker_of(world_.world().ui.talk_speaker), LinePhase::Started,
-                                   static_cast<std::uint32_t>(p.fire.x.v)};
-        any = admit(rule, p, std::move(one), nullptr, now, ctx, out) || any;
-      }
-      if (!any) ++stats_.refused;
-      return any;
+      const bool ended = rule.payload == PayloadId::NativeLineEnded;
+      const Value& line = ended ? p.fire.prev : p.fire.x;
+      if (!line.present()) return false;
+      ev.kind = NativeLineHeard{speaker_of(ended ? world_.world().line_speaker_before : world_.world().ui.talk_speaker),
+                                ended ? LinePhase::Ended : LinePhase::Started, static_cast<std::uint32_t>(line.v)};
+      break;
     }
     case PayloadId::PersonaAway: {
       // The world's away_due rose (DESIGN §6.5): one event for each last-seen point come due, never twice at a point.

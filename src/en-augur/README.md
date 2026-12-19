@@ -87,7 +87,7 @@ is Mute until cards exist (v0.4).
 | `FoeKilled` | waits (v0.4) | S7's check of `last_hit_by` for NPC attackers |
 | `StatusStarted`, `StatusEnded`, `StatusBurst` | waits (v0.4) | S8's statuses |
 | `PlayerSaid`, `NpcSaid`, `Callout*`, `Conversation*` | waits (v0.2 on) | the Pipeline source: the chat, the call-out |
-| `NativeLineHeard` | the probe build only | its builder is here (`native_line`: a change of the talk record's line id, `ui.talk_line`, ends the line before and starts the new one; `talk_id` is the line's id; WHY§1306); its rule is `probe_rules.hpp`'s, which only the probe build loads beside the shipped set (Engine's K192). No shipped rule emits it: a release build takes it with its own item (v0.2 on) |
+| `NativeLineHeard` | the probe build only | its two builders are here (`native_line_ended` and `native_line_started`: a change of the talk record's line id, `ui.talk_line`, ends the line before and starts the new one; `talk_id` is the line's id; WHY§1306), one for each half so that a rule for each takes its own priority and one step tells a line's end before its talk's end and a talk's start before its first line's start (Engine's K211); its two rules are `probe_rules.hpp`'s, which only the probe build loads beside the shipped set (Engine's K192). No shipped rule emits it: a release build takes it with its own item (v0.2 on) |
 | `NpcThought`, `DecisionMade` | never in v1 | reserved seams |
 
 A rule file naming a kind that waits is refused at load with the version and source it waits for. Bark rules are
@@ -113,7 +113,7 @@ What this build adds to the schema, each the smallest reading of a rule the cata
   `group_tripped`, `ladder_changed`), so that every event, the lifecycle's included, has a rule file.
 - `payload` may be left out when one builder makes the kind (`boss_outcome` must be named: it defers).
 - Signals: `crit_by_player` (CritLanded), `native_talk` (talk popup, talk camera or the talk record's speaker),
-  `native_line` (the talk record's line id, for the probe build's rule) and `lifecycle` (the facts) join §8.3's
+  `native_line` (the talk record's line id, for the probe build's two rules) and `lifecycle` (the facts) join §8.3's
   registry. `clock_bucket` is not registered (the seven words' hours are not set down), nor `flag:<alias>`
   (v0.2: a rule naming one is refused); `team_turned`, `crouching` and `invisible` are registered and never sampled
   until their spikes verify them. `idle_due` (v0.4) is a card's idle check: true in the second of its phase, once

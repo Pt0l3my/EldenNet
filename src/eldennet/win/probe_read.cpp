@@ -755,8 +755,6 @@ class Body final : public en::gal::TaskBody {
         world_fields_now_ = world_fields_.load(std::memory_order_acquire) && !world_fields_now_;
         backend->set_summons(world_summons_.load(std::memory_order_acquire));
         backend->set_walk(world_walk_.load(std::memory_order_acquire));
-        backend->set_offer_statics(world_offer_a_.load(std::memory_order_acquire),
-                                   world_offer_b_.load(std::memory_order_acquire));
         // The frame's own cost (Engine's K163): its time by this thread's clock, and the bytes and copies of its reads.
         const std::uint64_t frame_began = quiet_.now_us();
         const en::gal::ErBackend::WorldAlone alone = backend->world_alone(gt, world_fields_now_);
@@ -874,12 +872,8 @@ class Body final : public en::gal::TaskBody {
   void set_world_summons(bool on) noexcept { world_summons_.store(on, std::memory_order_release); }
   // How many of the near list's elements the backend walks (the narrow tape's plan asks for all it may).
   void set_world_walk(std::uint32_t entries) noexcept { world_walk_.store(entries, std::memory_order_release); }
-  // The thirty-fourth round's: the addresses of the two lead statics behind the offer to talk (0: not read), and
-  // the round's own Augur, which lives for the process and is stepped by this body's thread alone.
-  void set_world_offer(std::uint64_t a, std::uint64_t b) noexcept {
-    world_offer_a_.store(a, std::memory_order_release);
-    world_offer_b_.store(b, std::memory_order_release);
-  }
+  // The thirty-fourth round's: the round's own Augur, which lives for the process and is stepped by this body's
+  // thread alone. (The offer to talk is the backend's own reading since: Item::SpeechA and Item::SpeechB.)
   void set_events(en::shell::TalkEvents* events) noexcept { events_.store(events, std::memory_order_release); }
   // The thirty-first round's. `keep_across` before the thread runs, or from T2 itself: the copier is T2's alone.
   static constexpr std::uint64_t kTapeWarm = 300;  // looks: ten seconds at the narrow tape's pace
@@ -1527,7 +1521,6 @@ class Body final : public en::gal::TaskBody {
   std::uint32_t world_line_at_ = 0xFFFF'FFFFu;  // the row of the pair the frame before read (none)
   std::atomic<bool> world_summons_{false};
   std::atomic<std::uint32_t> world_walk_{en::gal::kWalkEntries};
-  std::atomic<std::uint64_t> world_offer_a_{0}, world_offer_b_{0};
   std::atomic<en::shell::TalkEvents*> events_{nullptr};
   bool events_began_ = false;             // this thread's: a step has run
   std::uint32_t events_marks_seen_ = 0;   // this thread's: the marks at the last step
@@ -2462,20 +2455,15 @@ class Round {
       log(Line("read").word("stage", "talk_static").flag("placed", discovery_->address(roles::Item::TalkWorld).has_value()));
     }
     // The thirty-fourth round: the talk as events. The round's own Augur, with the shipped rules and the probe's
-    // rule for a line, stepped by the reader's thread over each of its frames; and the offer to talk read through
-    // the layout's lead rows, where the layout places its two statics.
+    // rule for a line, stepped by the reader's thread over each of its frames. The offer to talk is the backend's
+    // own reading, by the catalogue's items (Item::SpeechA, Item::SpeechB, placed by the build's table).
     if (events_plan()) {
-      const auto static_at = [&](std::string_view label) -> std::uint64_t {
-        const en::gal::ItemEntry* item = discovery_->layout().find_item(label);
-        const bool ok = item != nullptr && item->kind == en::gal::IdKind::Static && item->rva % 8 == 0;
-        return ok ? base + item->rva : 0;
-      };
-      const std::uint64_t offer_a = static_at("speech_a"), offer_b = static_at("speech_b");
-      body_->set_world_offer(offer_a, offer_b);
+      const bool offer_a = discovery_->address(roles::Item::SpeechA).has_value();
+      const bool offer_b = discovery_->address(roles::Item::SpeechB).has_value();
       if (events_ == nullptr) events_ = new en::shell::TalkEvents();  // lives for the process
       body_->set_events(events_);
       log(Line("read").word("stage", "events").num("rules", events_->rules()).flag("line_rule", events_->line_rule())
-              .flag("offer_a", offer_a != 0).flag("offer_b", offer_b != 0));
+              .flag("offer_a", offer_a).flag("offer_b", offer_b));
     }
     if (lines_plan() && talk_item != nullptr) {
       o.roots.push_back({Tape::kBehind, talk_item->id, static_cast<std::uint32_t>(talk_item->rva), 0, kTalkRecordVia,

@@ -67,9 +67,9 @@ TEST_CASE("talk events: the shipped rules stay as they are, and the line's rule 
   CHECK(plain.rules() == (*shipped)->rules().size());
   CHECK(plain.rules_hash() == (*shipped)->hash());
   CHECK_FALSE(plain.line_rule());
-  // With it: one rule more, another hash, and that rule is the one that emits the line.
+  // With it: two rules more (a line's end and its start), another hash, and they are the ones that emit the line.
   const TalkEvents probe;
-  CHECK(probe.rules() == plain.rules() + 1);
+  CHECK(probe.rules() == plain.rules() + 2);
   CHECK(probe.rules_hash() != plain.rules_hash());
   CHECK(probe.line_rule());
   files.push_back(en::augur::RuleFile{std::string(en::augur::kProbeRuleFile), std::string(en::augur::kProbeRules), false});

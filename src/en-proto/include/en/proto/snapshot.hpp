@@ -171,6 +171,14 @@ struct Ui {
   // holds none or was not read.
   std::optional<ChrHandle> talk_speaker;
   std::optional<std::uint32_t> talk_line;
+  // The game's own offer of an act with a character at hand (the prompt to talk to one, and its like), where the
+  // build places the offer's two objects and the layout binds their rows (confirmed by the thirty-fourth round):
+  // the kind of act offered, by the game's own number, empty where it offers none; whether the offer is on screen,
+  // empty where that was not read; and the character the offer is with, empty where there is none. From the end of
+  // a talk the offer is gone until the game lets the player act again.
+  std::optional<std::uint32_t> offer_kind;
+  std::optional<bool> offer_shown;
+  std::optional<ChrHandle> offer_at_hand;
 
   friend constexpr bool operator==(const Ui&, const Ui&) = default;
 };
