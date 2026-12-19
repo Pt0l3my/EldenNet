@@ -50,8 +50,8 @@ is Mute until cards exist (v0.4).
 - `PersonaDied{by_player}`: the dead bit rising; P, death 30 m.
 - `FoughtBeside{boss}`: a boss fight's Victory with the persona alive, not hostile and within 40 m, 0.9; P, the
   persona only.
-- `NativeTalkStarted` and `Ended` with a persona: `talking_with`, the nearest persona within 3 m while a talk signal or
-  the pop-up menu is up, its start dedup'd for 5 min, 0.6; P, the persona only.
+- `NativeTalkStarted` and `Ended` with a persona: `talking_with`, the nearest persona within 3 m while a talk signal
+  (the talk record's speaker among them) or the pop-up menu is up, its start dedup'd for 5 min, 0.6; P, the persona only.
 - `KilledNear{witnesses}`: the Tarnished kills a character that is no persona with personas within 20 m; K, 120 s,
   witness 20 m.
 
@@ -70,7 +70,7 @@ is Mute until cards exist (v0.4).
 |---|---|---|
 | `PlaceEntered` | emitted | `place_id` stable 2 s; P, dedup 10 min per place |
 | `BossFightStarted`, `BossFightEnded` | emitted | `boss_active`'s edges; Victory on a victory banner, Death on a PlayerDied, Left 10 s on (the boss flag's evidence waits for flags) |
-| `NativeTalkStarted`, `NativeTalkEnded` | emitted, no persona | the popup's talk id or the talk camera (T, 0.6); `hud == PopupMenu` with a persona within 3 m waits for personas |
+| `NativeTalkStarted`, `NativeTalkEnded` | emitted, no persona | the popup's talk id, the talk camera or the game's talk record naming a speaker (`ui.talk_speaker`, WHY§1309; read where the layout binds the record, a probe build today) (T, 0.6); `hud == PopupMenu` with a persona within 3 m waits for personas |
 | `PlayerDied` | emitted | the dead bit, the death count, banner 5: three rules, one event (dedup 5 s) |
 | `MountChanged` | emitted | the ride edge (K 30 s) |
 | `Struck`, `LowHp`, `Healed` | emitted | HP drops, crossings and rises (§8.7's attacker, `hard` and `unseen`) |
@@ -87,7 +87,7 @@ is Mute until cards exist (v0.4).
 | `FoeKilled` | waits (v0.4) | S7's check of `last_hit_by` for NPC attackers |
 | `StatusStarted`, `StatusEnded`, `StatusBurst` | waits (v0.4) | S8's statuses |
 | `PlayerSaid`, `NpcSaid`, `Callout*`, `Conversation*` | waits (v0.2 on) | the Pipeline source: the chat, the call-out |
-| `NativeLineHeard` | waits (v0.2 on) | S3's scripted-line detector |
+| `NativeLineHeard` | the probe build only | its builder is here (`native_line`: a change of the talk record's line id, `ui.talk_line`, ends the line before and starts the new one; `talk_id` is the line's id; WHY§1306); its rule is `probe_rules.hpp`'s, which only the probe build loads beside the shipped set (Engine's K192). No shipped rule emits it: a release build takes it with its own item (v0.2 on) |
 | `NpcThought`, `DecisionMade` | never in v1 | reserved seams |
 
 A rule file naming a kind that waits is refused at load with the version and source it waits for. Bark rules are
@@ -112,8 +112,9 @@ What this build adds to the schema, each the smallest reading of a rule the cata
   (`data_ready`, `playthrough_ready`, `loading_started`, `loading_ended`, `title_reached`, `gate_changed`,
   `group_tripped`, `ladder_changed`), so that every event, the lifecycle's included, has a rule file.
 - `payload` may be left out when one builder makes the kind (`boss_outcome` must be named: it defers).
-- Signals: `crit_by_player` (CritLanded), `native_talk` (talk popup or talk camera) and `lifecycle` (the facts) join
-  §8.3's registry. `clock_bucket` is not registered (the seven words' hours are not set down), nor `flag:<alias>`
+- Signals: `crit_by_player` (CritLanded), `native_talk` (talk popup, talk camera or the talk record's speaker),
+  `native_line` (the talk record's line id, for the probe build's rule) and `lifecycle` (the facts) join §8.3's
+  registry. `clock_bucket` is not registered (the seven words' hours are not set down), nor `flag:<alias>`
   (v0.2: a rule naming one is refused); `team_turned`, `crouching` and `invisible` are registered and never sampled
   until their spikes verify them. `idle_due` (v0.4) is a card's idle check: true in the second of its phase, once
   every 30 s, while it is alive, unengaged, on screen and 8 to 30 m from the Tarnished. `autonomy_due` (v0.4) is a

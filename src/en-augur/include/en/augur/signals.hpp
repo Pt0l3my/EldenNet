@@ -58,8 +58,9 @@ enum class SignalId : std::uint8_t {
   Lifecycle,
   TalkingWith,
   AwayDue,
+  NativeLine,
 };
-inline constexpr std::size_t kSignalCount = static_cast<std::size_t>(SignalId::AwayDue) + 1;
+inline constexpr std::size_t kSignalCount = static_cast<std::size_t>(SignalId::NativeLine) + 1;
 
 struct SignalInfo {
   SignalId id;
@@ -73,7 +74,7 @@ inline constexpr std::uint8_t kChr = 1, kPlayer = 2, kWorld = 4;
 
 // ARCH §8.3's table, in its order, with the additions of this build (marked in the README): crit_by_player (the
 // Tarnished's throw 3 while the character's is 4, for CritLanded), native_talk (talk_popup or talk_cam, for
-// NativeTalkStarted and Ended) and lifecycle (the Lifecycle source's facts). clock_bucket and flag:<alias> are not
+// NativeTalkStarted and Ended; the talk record's speaker counts beside them where the reader reads it) and lifecycle (the Lifecycle source's facts). clock_bucket and flag:<alias> are not
 // registered yet: the seven words' hours are not set down, and flags need the catalogue and FlagWatch (v0.2).
 inline constexpr std::array<SignalInfo, kSignalCount> kSignals = {{
     {SignalId::HpFrac, "hp_frac", SignalType::Number, kChr | kPlayer, true},
@@ -113,6 +114,9 @@ inline constexpr std::array<SignalInfo, kSignalCount> kSignals = {{
     // S14.3.a: how many met personas' last-seen points have come due, the Tarnished within range.talk_m of one, in its
     // block, for 1 s without perceiving its persona (DESIGN §6.5; MEM §2.2), for PersonaAway's count_increment.
     {SignalId::AwayDue, "away_due", SignalType::Integer, kWorld, true},
+    // The id of the line the game's own talk is speaking, from its talk record (ui.talk_line; WHY§1306, WHY§1309):
+    // none between lines and outside a talk. For NativeLineHeard, whose rule only the probe build loads so far.
+    {SignalId::NativeLine, "native_line", SignalType::Id, kWorld, true},
 }};
 
 [[nodiscard]] constexpr const SignalInfo& signal_info(SignalId id) noexcept {

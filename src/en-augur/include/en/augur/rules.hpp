@@ -77,6 +77,9 @@ enum class PayloadId : std::uint8_t {
   // own lines (v0.4; DESIGN §6.5, §8.9): the persona and the Tarnished
   CameNear,
   AutonomyTick,
+  // The game's own lines, from its talk record (WHY§1306): a change of the line's id ends the line before and starts
+  // the new one. No shipped rule names it yet: the probe build loads its rule (Engine's K192).
+  NativeLine,
 };
 
 struct PayloadInfo {

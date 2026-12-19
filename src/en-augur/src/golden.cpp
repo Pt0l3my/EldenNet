@@ -61,7 +61,13 @@ J payload_json(const EventKind& kind, const HandleNamer& name) {
             return J{{"persona", e.persona ? J(e.persona->index) : J(nullptr)},
                      {"popup", e.signals.popup},
                      {"talk_cam", e.signals.talk_cam},
-                     {"popup_menu", e.signals.popup_menu}};
+                     {"popup_menu", e.signals.popup_menu},
+                     {"record", e.signals.record}};
+          },
+          [&](const NativeLineHeard& e) {
+            return J{{"speaker", opt_actor(e.speaker, name)},
+                     {"phase", to_string(e.phase)},
+                     {"talk_id", e.talk_id ? J(*e.talk_id) : J(nullptr)}};
           },
           [&](const NativeTalkEnded& e) {
             return J{{"persona", e.persona ? J(e.persona->index) : J(nullptr)}, {"held_ms", e.held_ms}};
@@ -211,7 +217,9 @@ constexpr FieldInfo kPlace[] = {{"place_id", "u32"}, {"prev", "u32 or null"}};
 constexpr FieldInfo kBossStart[] = {{"bars", "bars"}};
 constexpr FieldInfo kBossEnd[] = {{"outcome", "word"}, {"bars", "bars"}};
 constexpr FieldInfo kTalkStart[] = {
-    {"persona", "persona or null"}, {"popup", "bool"}, {"talk_cam", "bool"}, {"popup_menu", "bool"}};
+    {"persona", "persona or null"}, {"popup", "bool"}, {"talk_cam", "bool"}, {"popup_menu", "bool"},
+    {"record", "bool"}};
+constexpr FieldInfo kLineHeard[] = {{"speaker", "actor or null"}, {"phase", "word"}, {"talk_id", "u32 or null"}};
 constexpr FieldInfo kTalkEnd[] = {{"persona", "persona or null"}, {"held_ms", "u32"}};
 constexpr FieldInfo kPlayerDied[] = {{"killer", "actor or null"}, {"in_boss", "bool"}};
 constexpr FieldInfo kMount[] = {{"riding", "bool"}};
@@ -249,7 +257,7 @@ constexpr KindFields kKindFields[] = {
     {"PersonaAttacked", kPersonaAttacked}, {"PersonaDied", kPersonaDied}, {"FoughtBeside", kFoughtBeside},
     {"PersonaAway", kPersona},
     {"KilledNear", kKilledNear},  {"IdleNear", kIdleNear},          {"NpcSaid", kNpcSaid},
-    {"CameNear", kCameNear},      {"AutonomyTick", kIdleNear},
+    {"CameNear", kCameNear},      {"AutonomyTick", kIdleNear},     {"NativeLineHeard", kLineHeard},
 };
 
 }  // namespace

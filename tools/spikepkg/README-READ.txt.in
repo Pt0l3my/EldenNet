@@ -8,59 +8,86 @@ so on), without knowing which is which. This round starts the game with EldenNet
 the game as it runs, which of those places holds which of the eleven managers EldenNet needs. Then it tries, for a few
 minutes, the way EldenNet v1 will read the game: from a thread of its own, about ten times a second.
 
-This is the thirty-third round. The thirty-second ran to its end: all thirteen presses were gathered, the tape
-passed my checker at its first run, and the game's record of the talk under way held a second time, by two
-readers, in all four talks, with the subtitles on or off:
-  - who speaks: the speaking character's handle (the game's own number for a loaded character) stands there
-    while a talk is held, and nothing outside one;
-  - which line: a number that goes up by one with every line spoken; the same NPC saying the same lines gave
-    the same numbers again;
-  - to whom: a part of the speaking character holds your character's handle through the talk.
-Your spirits stood in the game's table of characters a second time. And the body's two runs answered their
-question: the body a quest leaves is a character of its own, not the NPC with its dead bit set. Neither is
-asked again.
+This is the thirty-fourth round. The thirty-third ran to its end: all eight presses were gathered, and
+EldenNet's own reader read the game's record of the talk under way for the first time, through the table of places
+for your game's build (gal\layouts), the way version 1 will:
+  - THE READER READ WHAT THE TAPE AND THE WATCH READ, in all three talks: who speaks, which line, who spoke last.
+    The table's four rows for the record now count as confirmed.
+  - WHICH NPC SPEAKS EACH LINE: beside every line's number the report held the speaker's NPC param id and its
+    entity id, taken from the list of characters near you.
+  - THE SAME WITH THE SUBTITLES OFF: the third talk read as the other two, and you heard the smith.
+  - You saw no stutter with the reader at ten looks a second.
 
-THIS ROUND IS SHORT, AND IT IS THE FIRST IN WHICH EldenNet's OWN READER READS THE TALK RECORD, the way version 1
-will: through the table of places for your game's build (gal\layouts), which now has rows for the record. It is
-to settle three things:
-  1. THE READER READS WHAT THE TAPE AND THE WATCH READ. All three read the same record in the same talks, each
-     in its own way; I hold them against each other on my side.
-  2. WHICH NPC SPEAKS EACH LINE. The report now puts, beside each line's number, the speaker's NPC param id (the
-     game's number for its kind) and its entity id, which the reader takes from the list of characters near you.
-     With those two numbers EldenNet can tell which character a line belongs to.
-  3. THE SAME WITH THE SUBTITLES OFF, in one talk.
-Three talks in the Roundtable Hold. No spirits, no body, no second character.
+THIS ROUND IS AS SHORT, AND IT IS THE FIRST IN WHICH EldenNet's EVENT ENGINE RUNS IN THE GAME. Version 1 does not
+hand what it reads to the NPCs as raw numbers: a part of EldenNet called Augur turns each change it sees into an
+event ("a talk started", "a line was heard"), and the events are what the rest of EldenNet works from. Until now
+Augur has only ever run on recorded data. This round is to settle two things:
+  1. THE TALK AS EVENTS. For each of your three talks Augur is to tell one start and one end, and for each line
+     spoken one start and one end, with the line's number and who spoke it. The report sets each event against
+     your presses of Pause (after which press it came, and how many milliseconds after it), so that I can hold
+     Augur's account of a talk against yours.
+  2. THREE LEADS BESIDE THE RECORD, which so far only the tape has read. EldenNet's own reader now reads them
+     through the table too, so that each can be confirmed or dropped: the fraction in the record that fades after
+     a talk; the offer to talk (the prompt the game shows when you stand by an NPC: its kind, whether it is on
+     screen, and the character it is with); and the part of a speaking character that names whom it speaks to.
+Three talks in the Roundtable Hold, the subtitles left as they are. No spirits, no body, no second character.
 
 ONE THING TO DO FOR THE TAPE, as before: after your character is loaded, let about A MINUTE pass before your first
 press of Pause. Walking to the smith is enough.
 
-NEW: EldenNet's OWN READER, TEN TIMES A SECOND IN THIS ROUND (once a second before), read-only, on EldenNet's own
-thread, through the table of places:
-  - THE TALK RECORD. The reader takes the address of the talks' object from the table's own entry (the lead
-    talk_world), copies the first 72 bytes of that object, follows the pointer at 0x40 where it holds an aligned
-    address, and reads three fields of the object there, by the table's rows alone: the speaker's handle (0x4C0,
-    8 bytes), the last speaker's (0x4C8, 8 bytes) and the line's number (0x4D0, 4 bytes). Every read is the same
-    guarded copy as all the others; where the pointer reads nothing, is no address, or the memory behind it
-    cannot be read, the reader has no value for that look and tries nothing again within it.
-  - EVERYTHING ELSE THE READER READ ONCE A SECOND is read ten times a second too, so that a short line is not
-    missed between two looks: your character's object and its parts, the list of characters near you (128 at
-    most), the menus and the loading object, the list of your spirits (empty in this round); and, five times a
-    second where it was every other second, the first 496 bytes of each character near you. About 62 KiB a
-    second, and up to 310 KiB a second more for the near characters, where it was a tenth of that. If the game
-    stutters, carry on, as you said.
+NEW: AUGUR, EldenNet's EVENT ENGINE, ON EldenNet's OWN THREAD, in this round's plan alone:
+  - WHAT IT IS GIVEN. After each look of the reader's (ten a second) Augur is handed a small picture made from
+    that look and nothing else: who speaks and which line, as the talk record gave them, and the characters near
+    you by their handles, entity ids and NPC param ids. It reads nothing in the game itself: it only compares
+    one picture with the one before.
+  - WHAT IT USES. The same rules EldenNet ships with, and one more that only this test build carries: the rule
+    that tells a line from a change of the record's line number. No profile, no prompt and no model: every
+    character counts as a stranger, and nothing is said, shown or sent.
+  - WHAT IS NEW ABOUT IT FOR YOUR PC. Augur asks for memory of EldenNet's own as it works, a little at every
+    look. So far the reading thread asked for none while you played. It does so on EldenNet's own thread only,
+    never on a thread of the game's, and the report says how long Augur took, all together and at its longest
+    (by EldenNet's own clock; nothing of your PC).
 
-NEW IN THE REPORT, THE LINES THE READER READ, with their values: for each different pair of line number and
-speaker (96 pairs at most), in the order they came: the line's number; the speaker's handle in two halves; the
-speaker's entity id and NPC param id, where the list of characters near you held that handle (0 where it did
-not); in how many looks the pair was read; the tasks in which it was first and last read; how many times it came;
-and whether the record's last speaker was the same character throughout. And counts: the looks that asked for
-the record, those that reached it (task by task), those whose first copy was refused, and those whose pair found
-no row; and what the reader's looks cost: their time by EldenNet's own clock, all together and the longest, and
-the bytes and the copies they read (nothing of your PC).
-  These are values of the game as it ran: handles, which name no one outside the running game; the line's
-  number, the entity id and the NPC param id, which are the game's own numbers and none of its words. You
-  allowed values in the report on 6 December ("Yes, values too"); like the tape, the report goes no further
-  than me.
+NEW: WHAT EldenNet's OWN READER READS MORE, read-only, through the table's rows alone, each a guarded copy like
+every other; where a pointer reads nothing, is no address, or the memory behind it cannot be read, the reader has
+no value for that look:
+  - THE FADE: four bytes more of the talk record (0x4E0), at every look. (The reader reads this field in every
+    plan of this build, not only in this round's.)
+  - WHOM THE SPEAKER SPEAKS TO, five times a second while a character speaks and stands in the list near you:
+    the first 112 bytes of that character's holder of parts, the pointer at 0x50 of it, and the first 48 bytes
+    of the part behind it, of which the handle at 0x28 is read. The reader compares that handle with your
+    character's own and keeps only the answer. (Likewise in every plan of this build.)
+  - THE OFFER TO TALK, at every look, in this round's plan alone: the first 96 bytes of the object of the lead
+    speech_a (the kind of act offered at 0x2C, and at 0x5C a fraction that is one while the offer is on screen);
+    the first 336 bytes of the object of the lead speech_b, and, where its pointer at 0x148 leads to a
+    character, the first 496 bytes of that character, its handle, and the same three small reads of its parts
+    as for the speaker.
+  About 12 KiB a second more than the last round read, on top of the same looks.
+
+NEW IN THE REPORT, with their values, as you allowed on 6 December ("Yes, values too"):
+  - THE EVENTS, in the order they came, 96 at most. Each: its kind in EldenNet's own words (talk_started,
+    talk_ended, line_started, line_ended); the presses of Pause before it and the milliseconds since the last of
+    them; for a line, the line's number, the speaker's handle in two halves, its entity id and its NPC param id
+    (0 where the list near you did not hold the handle); for a talk's start, whether the record was what told
+    it; for a talk's end, how long Augur says the talk held.
+  - COUNTS OF AUGUR'S WORK: its rules, its steps, the events of any other kind (counted, not kept), those it
+    refused, those that found no row, and its time.
+  - THE LEADS, task by task, as counts of looks: the fade read, at one, and between nothing and one; whom the
+    speaker speaks to read, your character, someone else; the offer read, on screen, with a character at hand,
+    and with that character speaking to someone.
+  - THE OFFER'S KINDS: each different number the kind took in a task (32 rows at most), with the looks it stood
+    and the looks in which the offer was on screen.
+  - THE CHARACTERS AT HAND: each different one in a task (32 rows at most), by its handle in two halves, its
+    entity id and its NPC param id, with the looks it stood.
+  These are values of the game as it ran: handles, which name no one outside the running game, and the game's
+  own numbers for a line, an act and a kind of character; none of its words. Of your character the new parts
+  hold nothing: its handle is compared inside the reader and never written. Like the tape, the report goes no
+  further than me.
+
+AS IN THE LAST ROUND, the reader's ten looks a second read the talk record's three confirmed fields, your
+character's object and its parts, the list of characters near you (128 at most), the menus and the loading
+object, and, five times a second, the first 496 bytes of each character near you; and the report holds the lines
+the reader read, pair by pair, as it did then.
 
 THE TAPE AND THE WATCH READ AS IN THE LAST ROUND, as second and third readers. Nothing of theirs is new.
 
@@ -162,18 +189,19 @@ message to another session: those keep to places, counts and EldenNet's own labe
 IF THE GAME STUTTERS: carry on, as you said. Only if it freezes for good, quit it and tell me.
 
 THE TASKS, about six minutes in the game, with no death, no level, no spirits and no invader:
-  - In the Roundtable Hold, subtitles on: stand by the smith; talk to the smith; talk to the second NPC (the
-    same one as in the last round, so that its lines can be held against that round's).
-  - Subtitles off: the smith again. (Three talks.) Then eight seconds standing, and quit.
+  - In the Roundtable Hold, the subtitles as you have them: stand by the smith; talk to the smith; talk to the
+    second NPC (the same one as in the last rounds, so that its lines can be held against theirs).
+  - The smith again. (Three talks.) Then eight seconds standing, and quit.
 
-THE TALKS, as before. Each has TWO presses of Pause: the first the moment the NPC starts speaking (subtitles off:
-the moment you hear him; a second's delay does not matter, the readers run on their own clock), then LET EVERY
-LINE PLAY TO ITS END, close the list if one opens, without choosing, and press again when you can move. Open no
-menu in the eight seconds after that press. To turn the subtitles off, wait until the panel asks for it.
+THE TALKS, as before. Each has TWO presses of Pause: the first the moment the NPC starts speaking (a second's
+delay does not matter: the readers run on their own clock, and the events are timed by it), then LET EVERY LINE
+PLAY TO ITS END, close the list if one opens, without choosing, and press again when you can move. Open no menu
+in the eight seconds after that press. BEFORE THE FIRST TALK, at the first press, stand where the game shows its
+offer to talk to the smith, and do not take it yet: that stand is where the offer is read.
 
-AFTERWARDS, in the chat: whether you heard the smith in the talk with the subtitles off; whether a list opened
-in any talk, and whether you closed it before or after your press; whether the game stuttered more than in the
-last round; and anything that went differently from the steps.
+AFTERWARDS, in the chat: whether a list opened in any talk, and whether you closed it before or after your
+press; whether the offer to talk was on screen while you stood by the smith before the first talk; whether the
+game stuttered more than in the last round; and anything that went differently from the steps.
 
 If something cannot be done, do the task as far as you can and press Pause: the run still counts, and the panel says
 what it could not gather. "Got it." under a task says that the tape took looks in it (and, at the press that ends
@@ -184,8 +212,8 @@ holds one key only, Pause. A read round starts no store either: EldenNet's memor
 nothing is written under EldenNet's saves folder.
 
 Beside the tape, as in the last rounds and told in full under "What it does": EldenNet's own reader, ten times a
-second in this round (the talk record, your spirits through the table, the subtitles' two small numbers, the
-kinds near you), the watch of listed
+second in this round (the talk record and the leads beside it, your spirits through the table, the subtitles'
+two small numbers, the kinds near you), with Augur stepped after each look; the watch of listed
 fields, and the background reading near the event flags. NOT in this round: the follow, the talk's watch, the
 search for the line's text, the survey, the sheet scan, the scan by phases, the manager's other lists, the set of
 players, the camera's counts, the invader.
@@ -199,7 +227,8 @@ LETTER. If the character you load has such a name, do not run with it, and tell 
 
 The REPORT (lodestar-found.json) holds, as before, your health, your maximum health and the save's slot as they
 stood just after each task, never where you stand, and no number of your character's sheet; and the values said
-above: the lines the reader read (new), the watched fields and who stands within three metres. The TAPE is the wider file. Neither goes further than me.
+above: the events and the leads (new), the lines the reader read, the watched fields and who stands within three
+metres. The TAPE is the wider file. Neither goes further than me.
 
 It only reads. It calls nothing in the game, adds nothing to it and changes nothing in it. The panel is a window of
 the launcher's own, outside the game. Nothing in this package is for playing with yet.
@@ -258,7 +287,7 @@ Before you start
 The steps
 ---------
 
-1. Double-click read.cmd. (Or, in a command prompt in this folder: eldennet-launcher.exe --read --read-plan 16)
+1. Double-click read.cmd. (Or, in a command prompt in this folder: eldennet-launcher.exe --read --read-plan 17)
 
    The first time, the launcher asks where eldenring.exe is if it cannot find it through Steam, and shows its notices.
 
@@ -269,9 +298,9 @@ The steps
 
       1. Wait at the title screen               (the round does this one itself)
       2. Go to the smith in the Roundtable Hold
-                                                load your usual character, subtitles on, and walk up to the
-                                                smith, close enough to talk, but do not talk yet; once about a
-                                                minute has passed since the load, press Pause
+                                                load your usual character and walk up to the smith, close
+                                                enough that the game offers the talk, but do not talk yet;
+                                                once about a minute has passed since the load, press Pause
       3. Stand still, 8 s                       hands off the keyboard and the mouse
       4. Talk to the smith                      start talking; the moment he starts speaking, press Pause
       5. Let him finish                         let every line play to its end; if a list of choices opens,
@@ -283,12 +312,11 @@ The steps
                                                 speaking, press Pause
       8. Let them finish                        as 5
       9. Stand still, 8 s                       as 6
-     10. Subtitles off, then the smith          turn the subtitles off in the game's settings and close every
-                                                menu; walk back to the smith and talk to him; the moment you
-                                                HEAR him speak, press Pause
+     10. Talk to the smith again                walk back to the smith and talk to him once more; the moment
+                                                he starts speaking, press Pause
      11. Let him finish                         as 5
      12. Stand still, 8 s                       as 6
-     13. Quit the game                          turn the subtitles back on first if you like
+     13. Quit the game                          as you usually do
 
    Take your time over the tasks of your own: nothing is counted until you press Pause. Whatever goes wrong on the
    way (a talk that will not start, a line you skipped), carry on with the tasks as they come and
@@ -359,7 +387,7 @@ What it does
     Pause goes to the launcher and not to the game meanwhile) and gives it back at the end. When you confirm a
     task of yours, or a standing or looking task's time is up, the launcher writes the moment into the small
     block of memory it shares with EldenNet, and the round reads it there. The launcher also writes there, before
-    the game starts, which list of tasks this run follows (read.cmd names it: --read-plan 16). And
+    the game starts, which list of tasks this run follows (read.cmd names it: --read-plan 17). And
     the round writes there, for the panel, two bits for each task that ends with a mark: whether what the task was for
     was gathered; and one bit more: that the round has left (below). Nothing else passes between the two.
   - From the same thread, every two seconds, the watch: it follows the way to each named manager's object and

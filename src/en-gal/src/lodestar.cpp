@@ -858,6 +858,9 @@ constexpr std::array<std::string_view, 3> kExpect = {"within", "below", "above"}
 constexpr std::array<std::string_view, 4> kDiffers = {"narrow", "other_register", "other", "undecodable"};
 constexpr std::array<std::string_view, 4> kHolds = {"nothing", "unread", "unclassed", "classed"};
 constexpr std::array<std::string_view, 6> kWordKinds = {"zero", "small", "vtable", "image", "heap", "other"};
+// Augur's kinds of the thirty-fourth round's rows (WorldEvent's kinds from 1), in our own words.
+constexpr std::array<std::string_view, 5> kTalkEventWords = {"none", "talk_started", "talk_ended", "line_started",
+                                                             "line_ended"};
 constexpr std::array<std::string_view, 3> kJumpAs = {"fraction", "whole", "hour"};
 constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "address"};
 constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
@@ -976,6 +979,15 @@ constexpr auto kKeys = std::to_array<Key>({
     U("talk_asked"), U("talk_way"), U("talk_failed"), U("talk_more"), AU("talk_way_by"),
     AO("talk_lines"), U("line_number"), U("speaker_word"), U("speaker_area"), U("line_looks"), U("first_mark"),
     U("last_mark"), U("came"), B("last_same"),
+    // The thirty-fourth round: the talk as events. Augur's own kinds from the reader's frames, each against the
+    // marks (the marks passed, and the time since the last), a line's with its id and its speaker's numbers; and
+    // the leads beside the record, counted by span, with each kind of act the offer named and each character at
+    // hand by the game's own numbers.
+    O("talk_events"), U("rules"), B("line_rule"), U("payloads_refused"), U("other_events"), U("augur_us"), U("augur_most_us"), AO("event_rows"), W("event", kTalkEventWords),
+    U("since_mark_ms"), B("record"), U("held_ms"), AU("fade_read_by"), AU("fade_full_by"), AU("fade_part_by"),
+    AU("spoken_read_by"), AU("spoken_self_by"), AU("spoken_other_by"), U("offer_asked"), U("offer_failed"),
+    AU("offer_read_by"), AU("offer_shown_by"), AU("at_hand_by"), AU("at_hand_spoken_by"), AO("offer_kinds"),
+    U("shown"), AO("hands"), U("kinds_more"), U("hands_more"),
     // A character's other fields through the layout: counts only.
     U("fields_bound"), U("fields_frames"), U("chr_self"), U("chr_object"), U("chr_handle"), U("chr_param"),
     U("chr_kin"), U("chr_entity"), U("chr_dead"), U("chr_on_screen"), U("handles_shared"), U("objects_most"),
@@ -1094,7 +1106,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 34, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 35, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2134,6 +2146,83 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
         w.end_object();
       }
       w.end_array();
+    }
+    if (f.events.on) {
+      const WorldEvents& e = f.events;
+      const auto by = [&](std::string_view key, const std::array<std::uint32_t, WorldEvents::kSpans>& counts) {
+        // As the other counts by span: the spans the round had, no more.
+        const std::size_t spans = std::min<std::size_t>(std::max<std::size_t>(f.calls_by.size(), 1), counts.size());
+        w.begin_array(key);
+        for (std::size_t i = 0; i < spans; ++i) w.number(counts[i]);
+        w.end_array();
+      };
+      w.begin_object("talk_events");
+      w.number("rules", e.rules);
+      w.boolean("line_rule", e.line_rule);
+      w.number("steps", e.steps);
+      w.number("augur_us", e.augur_us);
+      w.number("augur_most_us", e.augur_most_us);
+      w.number("payloads_refused", e.refused);
+      w.number("other_events", e.others);
+      w.number("more", e.more);
+      w.begin_array("event_rows");
+      for (std::uint32_t i = 0; i < e.n && i < e.rows.size(); ++i) {
+        const WorldEvent& r = e.rows[i];
+        w.begin_object();
+        w.word("event", kTalkEventWords[r.kind < kTalkEventWords.size() ? r.kind : 0]);
+        w.number("mark", r.span);
+        w.number("since_mark_ms", r.since_mark_ms);
+        if (r.kind == WorldEvent::kLineStarted || r.kind == WorldEvent::kLineEnded) {
+          w.number("line_number", r.line);
+          w.number("speaker_word", r.speaker & 0xFFFF'FFFFu);
+          w.number("speaker_area", r.speaker >> 32);
+          w.number("entity_id", r.entity);
+          w.number("kind_number", r.param);
+        }
+        if (r.kind == WorldEvent::kTalkStarted) w.boolean("record", r.record);
+        if (r.kind == WorldEvent::kTalkEnded) w.number("held_ms", r.held_ms);
+        w.end_object();
+      }
+      w.end_array();
+      by("fade_read_by", e.fade_read_by);
+      by("fade_full_by", e.fade_full_by);
+      by("fade_part_by", e.fade_part_by);
+      by("spoken_read_by", e.spoken_read_by);
+      by("spoken_self_by", e.spoken_self_by);
+      by("spoken_other_by", e.spoken_other_by);
+      w.number("offer_asked", e.offer_asked);
+      w.number("offer_failed", e.offer_failed);
+      by("offer_read_by", e.offer_read_by);
+      by("offer_shown_by", e.offer_shown_by);
+      by("at_hand_by", e.at_hand_by);
+      by("at_hand_spoken_by", e.at_hand_spoken_by);
+      w.begin_array("offer_kinds");
+      for (const WorldEvents::Kind& k : e.kinds) {
+        if (k.frames == 0) continue;
+        w.begin_object();
+        w.number("value", k.value);
+        w.number("mark", k.span);
+        w.number("frames", k.frames);
+        w.number("shown", k.shown);
+        w.end_object();
+      }
+      w.end_array();
+      w.begin_array("hands");
+      for (const WorldEvents::Hand& h : e.hands) {
+        if (h.frames == 0) continue;
+        w.begin_object();
+        w.number("handle_word", h.handle & 0xFFFF'FFFFu);
+        w.number("area_word", h.handle >> 32);
+        w.number("entity_id", h.entity);
+        w.number("kind_number", h.param);
+        w.number("mark", h.span);
+        w.number("frames", h.frames);
+        w.end_object();
+      }
+      w.end_array();
+      w.number("kinds_more", e.kinds_more);
+      w.number("hands_more", e.hands_more);
+      w.end_object();
     }
     w.number("fields_bound", f.fields_bound);
     w.number("fields_frames", f.fields_frames);

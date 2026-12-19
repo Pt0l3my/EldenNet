@@ -34,6 +34,7 @@ std::uint32_t RunWardenImp::warden_kind() const { return 0x403; }
 std::uint32_t FieldPlotImp::plot_kind() const { return 0x404; }
 std::uint32_t ActorRosterImp::roster_kind() const { return 0x405; }
 std::uint32_t LobbyWardenImp::lobby_kind() const { return 0x406; }
+std::uint32_t SpeakPart::speak_kind() const { return 0x40F; }
 std::uint32_t MenuDeskImp::menu_kind() const { return 0x407; }
 std::uint32_t GaugeBoardImp::gauge_kind() const { return 0x408; }
 std::uint32_t VeilKeeperImp::veil_kind() const { return 0x409; }
@@ -380,6 +381,8 @@ void spawn() {
       default: npc = make<FG::Actor>(); break;
     }
     fill_actor(*npc, i + 1, w.generation, parts);
+    // --offer: the two characters the talks are held with have a speech part of their own (the parts' 0x50).
+    if (options().offer && (i == 2 || i == 3)) parts->more[5] = make<FG::SpeakPart>();
     if (hp == 0) npc->a.flags = static_cast<std::uint8_t>(npc->a.flags | (1u << FG::kActorDeadBit));
     w.npcs.push_back(npc);
     w.parts.push_back(parts);
@@ -888,6 +891,23 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           if (auto* gauges = static_cast<FG::GaugeBoardImp*>(fg_get_gauges())) {
             gauges->prompt_for = talking ? nullptr : at_hand;
           }
+          // --offer: the offer itself, in the lobby warden's object: its kind and whether it is on screen.
+          if (t.offer) {
+            if (auto* lobby = static_cast<FG::LobbyWardenImp*>(fg_get_lobby())) {
+              const bool shown = at_hand != nullptr && !talking;
+              lobby->offer_kind = shown ? 3u : 0xFFFF'FFFFu;
+              lobby->offer_shown = shown ? 1.0f : 0.0f;
+            }
+          }
+        }
+        // --offer: whom each of the two characters speaks to: the main player while it holds the talk.
+        if (t.offer && w.npcs.size() > 3) {
+          std::size_t whom = talk_n % 2 == 1 ? 2 : 3;
+          if (talk_n != 0 && talk_n <= t.talk_who.size()) whom = t.talk_who[talk_n - 1] == 0 ? 2 : 3;
+          for (const std::size_t n : {std::size_t{2}, std::size_t{3}}) {
+            auto* part = static_cast<FG::SpeakPart*>(w.npcs[n]->a.parts->more[5]);
+            part->spoken_to = talking && n == whom && w.player != nullptr ? w.player->a.handle : ~std::uint64_t{0};
+          }
         }
         // --talk-lines: a line is spoken up to two seconds before the talk's end (--voice: half a second). --voice:
         // the talk's own bit, and no line's bit in a talk held with the subtitles off.
@@ -923,6 +943,11 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             if (line && !was_line) {
               ++line_number;
               std::memcpy(record + 0x4D0, &line_number, sizeof line_number);
+            }
+            if (t.offer && !line) {
+              // --offer: no line's number while none is spoken, as the game's record holds it.
+              const std::uint32_t no_line = 0xFFFF'FFFFu;
+              std::memcpy(record + 0x4D0, &no_line, sizeof no_line);
             }
             const float fade = talking ? 1.0f : 0.0f;
             std::memcpy(record + 0x4E0, &fade, sizeof fade);

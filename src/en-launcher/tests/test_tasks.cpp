@@ -873,6 +873,24 @@ TEST_CASE("tasks: the body (plan 15): two stands of fifteen seconds, each ended 
   CHECK(tasks[3].detail.find("do not talk") != std::string::npos);
 }
 
+TEST_CASE("tasks: the events (plan 17): the reader's eight marks, three talks, the subtitles left alone") {
+  const std::vector<Task> tasks = read_tasks(17);
+  const std::vector<Task> reader = read_tasks(16);
+  REQUIRE(tasks.size() == reader.size());
+  int marks = 0;
+  for (std::size_t i = 0; i < tasks.size(); ++i) {
+    // The same kinds, marks and waits in the same order as the reader's round: the probe counts its spans alike.
+    CHECK(tasks[i].kind == reader[i].kind);
+    CHECK(tasks[i].mark == reader[i].mark);
+    CHECK(tasks[i].seconds == reader[i].seconds);
+    if (tasks[i].mark) ++marks;
+    CHECK(tasks[i].title.find("ubtitle") == std::string::npos);
+    CHECK(tasks[i].detail.find("ubtitle") == std::string::npos);
+  }
+  CHECK(marks == 8);
+  CHECK(tasks[9].title == "Talk to the smith again");
+}
+
 TEST_CASE("tasks: the reader (plan 16): three talks, the third with subtitles off, eight marks, nothing after") {
   const std::vector<Task> tasks = read_tasks(16);
   REQUIRE(tasks.size() == 13);

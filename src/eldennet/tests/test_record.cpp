@@ -46,6 +46,8 @@ std::unique_ptr<proto::WorldSnapshot> full_snapshot() {
   s->ui.hud = proto::HudState::Default;
   s->ui.banner = 3;
   s->ui.popup_talk_id = 99;
+  s->ui.talk_speaker = proto::ChrHandle{0xFFFFFFFF10400007ull};
+  s->ui.talk_line = 41001;
   proto::Player p;
   p.handle.raw = 0xFFFFFFFF15A00000ull;
   p.level = 120;
@@ -139,6 +141,49 @@ TEST_CASE("record: an empty snapshot (the title) lints clean") {
   lints(snapshot_line(empty, 1));
 }
 
+TEST_CASE("a recording's line with keys this reader does not know reads as before: the schema stays 1") {
+  // Engine's K196: the snapshot's line gained two keys in its ui (talk_speaker and talk_line) under schema 1. The
+  // reader takes the keys it knows by their names and passes over any other, as the last release's reader passes
+  // over these two: shown here with keys no reader of ours knows, in the middle of a line and at its end.
+  const auto s = full_snapshot();
+  const std::string line = snapshot_line(*s, s->mono_ms);
+  const auto plain = read_recorded_line(line);
+  REQUIRE(plain.has_value());
+  REQUIRE(plain->snap);
+  std::string more = line;
+  const std::size_t t = more.find(",\"t\":");
+  REQUIRE(t != std::string::npos);
+  more.insert(t, ",\"key_of_a_later_build\":7,\"another\":[1,2,3]");
+  const std::size_t end = more.rfind('}');
+  REQUIRE(end != std::string::npos);
+  more.insert(end, ",\"last_of_a_later_build\":null");
+  const auto read = read_recorded_line(more);
+  REQUIRE(read.has_value());
+  CHECK(read->kind == plain->kind);
+  CHECK(read->t == plain->t);
+  REQUIRE(read->snap);
+  CHECK(read->snap->ui == plain->snap->ui);
+  CHECK(read->snap->life == plain->snap->life);
+  CHECK(read->snap->player == plain->snap->player);
+  CHECK(read->chars == plain->chars);
+  // And a line without the two new keys, as the last release wrote it, reads with both empty.
+  std::string older = line;
+  for (const std::string_view key : {"\"talk_speaker\":", "\"talk_line\":"}) {
+    const std::size_t at = older.find(key);
+    REQUIRE(at != std::string::npos);
+    const std::size_t stop = older.find_first_of(",}", at);
+    REQUIRE(stop != std::string::npos);
+    REQUIRE(at > 0);
+    older.erase(at - 1, stop - (at - 1));  // with the comma before it
+  }
+  const auto old_read = read_recorded_line(older);
+  REQUIRE(old_read.has_value());
+  REQUIRE(old_read->snap);
+  CHECK_FALSE(old_read->snap->ui.talk_speaker.has_value());
+  CHECK_FALSE(old_read->snap->ui.talk_line.has_value());
+  CHECK(old_read->snap->ui.popup_talk_id == plain->snap->ui.popup_talk_id);
+}
+
 TEST_CASE("a recording's lines read back with the writer's words: what the core and Augur read, counts of the rest") {
   const auto s = full_snapshot();
   const auto snap = read_recorded_line(snapshot_line(*s, s->mono_ms));
@@ -153,6 +198,8 @@ TEST_CASE("a recording's lines read back with the writer's words: what the core 
   CHECK(r.session == s->session);
   CHECK(r.life == s->life);
   CHECK(r.ui.hud == s->ui.hud);
+  CHECK(r.ui.talk_speaker == s->ui.talk_speaker);
+  CHECK(r.ui.talk_line == s->ui.talk_line);
   REQUIRE(r.player.has_value());
   CHECK(r.player->play_time_ms == s->player->play_time_ms);
   CHECK(r.player->level == s->player->level);

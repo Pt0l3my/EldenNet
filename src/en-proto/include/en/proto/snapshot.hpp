@@ -166,6 +166,11 @@ struct Ui {
   std::optional<std::uint32_t> popup_talk_id;  // the popup's; empty when negative
   bool talk_cam = false;                       // the talk camera's id is not -1
   bool subtitles_on = false;                   // the game's own setting
+  // The game's own record of the talk under way, where the layout binds it (WHY§1309): who speaks, and the id of
+  // the line being spoken (the game's own number for the line, none of its words). Each is empty where the record
+  // holds none or was not read.
+  std::optional<ChrHandle> talk_speaker;
+  std::optional<std::uint32_t> talk_line;
 
   friend constexpr bool operator==(const Ui&, const Ui&) = default;
 };

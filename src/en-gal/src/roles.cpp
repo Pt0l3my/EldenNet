@@ -39,7 +39,7 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "player_data", "item_id",    "game_state", "field_area",  "session",     "hud",        "boss_bar",
     "menus",       "popup",      "loading",    "world_clock", "camera",      "view",       "event_flags",
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
-    "summons",     "summon_slot", "talk_world",  "talk_record"};
+    "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -168,6 +168,16 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::TalkRecord, "speaker", Kind::Int, kUi, true},
     {Cls::TalkRecord, "last_speaker", Kind::Int, kUi, true},
     {Cls::TalkRecord, "line", Kind::Int, kUi, true},
+    // Leads beside the talk record, read through the layout from the thirty-fourth round so that each can be
+    // confirmed or dropped (Engine's K192): the record's fraction that fades after a talk; the offer to talk (in
+    // the object of the layout's lead item speech_a the kind of act offered and whether the offer is on screen, in
+    // speech_b's the character the offer is with); and a character's part that names whom it speaks to.
+    {Cls::TalkRecord, "fade", Kind::F32, kUi, true},
+    {Cls::SpeechA, "offer_kind", Kind::Int, kUi, true},
+    {Cls::SpeechA, "offer_shown", Kind::F32, kUi, true},
+    {Cls::SpeechB, "at_hand", Kind::Ptr, kUi, true},
+    {Cls::Parts, "speech", Kind::Ptr, kWorld, true},
+    {Cls::Speech, "spoken_to", Kind::Int, kWorld, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

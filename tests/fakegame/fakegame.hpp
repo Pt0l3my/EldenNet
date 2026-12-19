@@ -674,6 +674,18 @@ class LobbyWardenImp {  // CSSessionManager's role
   std::uint64_t spare = 0;        // 0x08
   std::int32_t lobby_state = 10;  // 0x10: 10 solo, 11 hosting, 12 visiting
   std::int32_t spare1 = 0;
+  std::uint8_t more[0x14]{};      // 0x18
+  std::uint32_t offer_kind = 0;   // 0x2C, --offer: the kind of act offered (3: a talk), all ones while none is
+  std::uint8_t more1[0x2C]{};     // 0x30
+  float offer_shown = 0.0f;       // 0x5C, --offer: one while the offer is on screen, nothing otherwise
+};
+
+// --offer: a character's part that names whom the character speaks to. An object with a class, as every part is.
+class SpeakPart {
+ public:
+  virtual std::uint32_t speak_kind() const;
+  std::uint8_t more[0x20]{};                    // 0x08
+  std::uint64_t spoken_to = ~std::uint64_t{0};  // 0x28: the main player's handle through a talk, else all ones
 };
 
 struct PopupState {
