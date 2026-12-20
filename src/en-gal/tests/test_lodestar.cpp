@@ -329,7 +329,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 38") != std::string::npos);
+  CHECK(text->find("\"schema\": 39") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -595,13 +595,23 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
         m.nearest[0] = {11'000'701, 30'100'000, 18, true, false};
         m.nearest[1] = {0, 30'200'000, 240, false, true};
         m.nearest[2] = {11'000'703, 0, en::gal::WorldFoes::kNoDistance, true, true};
+        // ... and what its picture cost the launcher (K279).
+        m.pictured = true;
+        m.copy_us = 31'000;
+        m.encode_us = 42'000;
       }
-      pictured->moment_n = 4;
+      // K279's two kinds: two seconds on from the fourth row, and a steady one, which is about no row.
+      pictured->moments[4] = {9000, static_cast<std::uint8_t>(pw::kMomentAfter), true, 3};
+      pictured->moments[5] = {39'000, static_cast<std::uint8_t>(pw::kMomentSteady), true, 0};
+      pictured->moments[6] = {41'000, static_cast<std::uint8_t>(pw::kMomentAfter), true,
+                              en::gal::WorldFoes::kNoRow};
+      pictured->moment_n = 7;
       pictured->moments_more = 11;
       pictured->moments_by[pw::kMomentFlag] = 12;
       pictured->moments_told[pw::kMomentMenu] = 13;
       pictured->moments_held[pw::kMomentEpisode] = 14;
-      pictured->pictures = {true, pw::kShotsCopy, 21, 22, 23, 24, 25, 26, 2600};
+      pictured->pictures = {true, pw::kShotsCopy, 21, 22, 23, 24, 25, 26, 2600, 27, 20, 61'000, 82'000, 600'000,
+                            800'000};
       with.foes = pictured;
       const auto shown = lodestar::write_report(with);
       if (!shown.has_value()) MESSAGE(report::describe(shown.error()));
@@ -625,7 +635,10 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
             "\"near_dm\": [18, 240, 65535]", "\"near_on_screen\": 5", "\"near_dead\": 6",
             "\"near_entities\": []", "\"near_on_screen\": 0",
             "\"pictures\"", "\"pictures_by\": \"copy\"", "\"taken\": 21", "\"no_rate\": 22", "\"no_cap\": 23",
-            "\"no_front\": 24", "\"no_capture\": 25", "\"no_cover\": 26", "\"kib\": 2600"}) {
+            "\"no_front\": 24", "\"no_capture\": 25", "\"no_cover\": 26", "\"kib\": 2600",
+            "\"moment\": \"after\"", "\"of_row\": 3", "\"moment\": \"steady\"", "\"copy_us\": 31000",
+            "\"encode_us\": 42000", "\"no_system\": 27", "\"timed\": 20", "\"copy_us_mean\": 30000",
+            "\"copy_us_most\": 61000", "\"encode_us_mean\": 40000", "\"encode_us_most\": 82000"}) {
         CAPTURE(word);
         CHECK(shown->find(word) != std::string::npos);
       }
@@ -639,6 +652,14 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       CHECK(its.find("block_id") == std::string_view::npos);
       CHECK(its.find("hour") == std::string_view::npos);
       CHECK(its.find("self_hp") == std::string_view::npos);
+      // A steady moment is about no row either, and an "after" whose moment was not kept names none; one cost
+      // was written, the second row's.
+      const std::size_t steady = shown->find("\"moment\": \"steady\"");
+      REQUIRE(steady != std::string::npos);
+      const std::string_view rest = std::string_view(*shown).substr(steady);
+      CHECK(rest.substr(0, rest.find('}')).find("place") == std::string_view::npos);
+      CHECK(rest.find("of_row") == std::string_view::npos);
+      CHECK(shown->find("\"copy_us\"") == shown->rfind("\"copy_us\""));
       with.foes = foes;
     }
 
@@ -683,13 +704,16 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     for (auto& m : full->moments) {
       m = {99'999'999'999ull, 4, false, 63, 0xFFFF'FFFFu, 23, 59, true, 0xFFFF'FFFFu, 6};
       m.nearest.fill({0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFE, true, true});
+      m.pictured = true;
+      m.copy_us = m.encode_us = 0xFFFF'FFFFu;
     }
     full->moments_more = 99'999'999'999ull;
     full->moments_by.fill(0xFFFF'FFFFu);
     full->moments_told.fill(0xFFFF'FFFFu);
     full->moments_held.fill(0xFFFF'FFFFu);
     full->pictures = {true, 2, 0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFF'FFFFu,
-                      0xFFFF'FFFFu};
+                      0xFFFF'FFFFu, 0xFFFF'FFFFu, 1, 0xFFFF'FFFFu, 0xFFFF'FFFFu, ~std::uint64_t{0},
+                      ~std::uint64_t{0}};
     with.foes = full;
     with.foe_flags.assign(en::gal::WorldFoes::kFlags, {0xFFFF'FFFFu, en::gal::FoeFlagTold::kEncountered});
     const auto most = lodestar::write_report(with);
@@ -703,7 +727,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 38);
+  CHECK(v.schema == 39);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

@@ -9,7 +9,11 @@ namespace en::launcher {
 
 namespace w = proto::watch;
 
-ShotVerdict ShotPlan::ask(std::uint32_t kind, std::uint64_t now_ms, bool in_front) noexcept {
+ShotVerdict ShotPlan::ask(std::uint32_t kind, std::uint64_t now_ms, bool in_front, bool system_page) noexcept {
+  if (system_page) {
+    ++counts_.kept_back;
+    return ShotVerdict::Private;
+  }
   const bool kept_for = kind == w::kMomentFlag || kind == w::kMomentHealthZero || kind == w::kMomentTest;
   const std::uint32_t most =
       kept_for ? limits_.most : limits_.most - std::min(limits_.most, limits_.reserve);
@@ -34,6 +38,7 @@ void ShotPlan::waited(std::uint32_t n, ShotVerdict why) noexcept {
     case ShotVerdict::Covered: counts_.covered += n; break;
     case ShotVerdict::Cap: counts_.cap += n; break;
     case ShotVerdict::Rate: counts_.rate += n; break;
+    case ShotVerdict::Private: counts_.kept_back += n; break;
     default: counts_.failed += n; break;
   }
 }
@@ -54,6 +59,44 @@ void ShotPlan::took(std::uint64_t now_ms, std::uint64_t bytes) noexcept {
   counts_.bytes += bytes;
   last_ms_ = now_ms;
   any_ = true;
+}
+
+void ShotPlan::untook(std::uint64_t bytes) noexcept {
+  if (counts_.taken != 0) --counts_.taken;
+  counts_.bytes -= std::min(counts_.bytes, bytes);
+  ++counts_.kept_back;
+}
+
+bool ShotHold::add(std::uint32_t id, std::uint32_t look, std::uint64_t bytes) noexcept {
+  if (n_ >= held_.size()) return false;
+  held_[n_++] = {id, look, bytes};
+  return true;
+}
+
+std::size_t ShotHold::settle(std::uint32_t looks, bool system_page, std::span<ShotHeld> out) noexcept {
+  std::size_t gone = 0, kept = 0;
+  for (std::size_t i = 0; i < n_; ++i) {
+    const ShotHeld h = held_[i];
+    if (looks == h.look) {
+      held_[kept++] = h;  // no look since: still held
+    } else if (system_page && gone < out.size()) {
+      out[gone++] = h;
+    }
+  }
+  n_ = kept;
+  return gone;
+}
+
+ShotRect shot_image(std::uint32_t width, std::uint32_t height) noexcept {
+  ShotRect whole{0, 0, static_cast<std::int32_t>(width), static_cast<std::int32_t>(height)};
+  if (width == 0 || height == 0) return whole;
+  // Wider than sixteen to nine: the middle, as wide as the height asks for, rounded to a whole pixel.
+  const std::uint64_t wide = (std::uint64_t{height} * 16 + 4) / 9;
+  if (wide == 0 || wide >= width) return whole;
+  const std::uint32_t side = (width - static_cast<std::uint32_t>(wide)) / 2;
+  whole.left = static_cast<std::int32_t>(side);
+  whole.right = static_cast<std::int32_t>(side + wide);
+  return whole;
 }
 
 std::string shot_name(std::uint64_t round_ms, std::uint32_t kind) {
@@ -134,6 +177,11 @@ std::string shot_test_text(bool layered) {
 std::string shot_none_text() {
   return "No picture of the game's window could be taken: the copy of the screen gave a blank picture. The round "
          "goes on without pictures. Next time, set the game to borderless or windowed, and tell Lodestar.";
+}
+
+std::string shot_kept_back_text() {
+  return "No picture is taken while the main menu's system page is up: it shows your character's name. A picture "
+         "taken just before it came up is deleted again.";
 }
 
 std::string shot_covered_text() {

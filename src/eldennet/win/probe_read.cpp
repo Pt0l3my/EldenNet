@@ -778,6 +778,7 @@ class Body final : public en::gal::TaskBody {
                                                     (snapshot_.flags->bits[i + 1] ? 2u : 0u));
             }
             foes_watch_.flags(std::span<const std::uint8_t>(states.data(), n), foes_self_, foes_ms, *foes_local_);
+            foes_picture();
             // A watched flag's change is a moment for the launcher's picture (K264).
             if (const std::uint32_t kind = foes_moments_.flags(foes_watch_.happened(), foes_ms, *foes_local_);
                 kind != w::kMomentNone) {
@@ -850,6 +851,7 @@ class Body final : public en::gal::TaskBody {
           for (std::size_t i = 0; i < menus.leads.size(); ++i) menus.leads[i] = alone.menu_leads.values[i];
           menus.open_kinds = alone.open_kinds;
           menus.subtitle_bit = foes_subtitle_bit_.load(std::memory_order_relaxed);
+          menus.system_bit = foes_system_bit_.load(std::memory_order_relaxed);
           // A moment's reference: the nearest characters of this frame's list, each by the game's two numbers
           // for it, its distance and its on-screen and dead bits. No handle, no address.
           en::shell::FoesMoments::Scene scene;
@@ -862,11 +864,15 @@ class Body final : public en::gal::TaskBody {
             }
             scene = en::shell::FoesMoments::scene_of(std::span(all.data(), n));
           }
-          if (const std::uint32_t kind =
-                  foes_moments_.look(foes_watch_.happened(), foes_self_, scene, menus, foes_ms, *foes_local_);
-              kind != w::kMomentNone) {
-            block::probe_moment(kind, foes_ms);
-          }
+          foes_picture();
+          const std::uint32_t kind =
+              foes_moments_.look(foes_watch_.happened(), foes_self_, scene, menus, foes_ms, *foes_local_);
+          // What the look read goes first (K279): the launcher takes no picture while the menus' number has the
+          // system page's bit, and deletes one it took since the look before. A layout that names no such bit
+          // cannot say when the page is up: then every look says it is, and no picture is taken at all.
+          block::probe_look(++foes_looks_told_,
+                            foes_moments_.system_page() || menus.system_bit == 0 ? w::kLookSystem : 0);
+          if (kind != w::kMomentNone) block::probe_moment(kind, foes_ms);
           share_foes(frame.qpc_now_us, false);
         }
         // The thirty-fourth round: Augur's own step over a snapshot of this frame, on this thread, before the
@@ -989,6 +995,7 @@ class Body final : public en::gal::TaskBody {
   }
   // The open kinds' bit for a talk's subtitle, by the layout's own table: a change of it alone is no moment.
   void set_foes_subtitle_bit(std::uint32_t bit) noexcept { foes_subtitle_bit_.store(bit, std::memory_order_relaxed); }
+  void set_foes_system_bit(std::uint32_t bit) noexcept { foes_system_bit_.store(bit, std::memory_order_relaxed); }
   // The foes watch's tally so far, for T1 (a copy, under the lock T2 only ever tries, but for its last step).
   void foes_read(en::gal::WorldFoes& out) const {
     const std::lock_guard<std::mutex> lock(world_mutex_);
@@ -1743,6 +1750,13 @@ class Body final : public en::gal::TaskBody {
   }
   std::atomic<bool> foes_on_{false};
   std::atomic<std::uint32_t> foes_subtitle_bit_{0};  // the open kinds' bit for a talk's subtitle, by the layout's table
+  std::atomic<std::uint32_t> foes_system_bit_{0};    // and for the main menu's system page (K279)
+  std::uint32_t foes_looks_told_ = 0;                // the looks told to the launcher (the reader thread's)
+  // The launcher's last picture, into its moment's row (the reader thread's, as the tally is).
+  void foes_picture() {
+    const w::ShotCost c = block::shot_cost();
+    foes_moments_.picture({block::shots_on(), c.count, c.moment_ms, c.kind, c.copy_us, c.encode_us}, *foes_local_);
+  }
   en::shell::FoesMoments foes_moments_;
   en::shell::FoesWatch foes_watch_;
   en::shell::FoesWatch::Self foes_self_;  // the last frame's
@@ -3618,11 +3632,13 @@ class Round {
       if (foes_plan()) {
         // The foes watch's menus (K264): the three kept leads at each frame, and the open kinds' bit for a
         // talk's subtitle by the layout's own name for it, so that a change of that bit alone asks no picture.
-        std::uint32_t subtitle_bit = 0, bound = 0;
+        // And the bit of the main menu's system page (K279), which shows the Tarnished's name: no picture under it.
+        std::uint32_t subtitle_bit = 0, system_bit = 0, bound = 0;
         if (const en::gal::FieldLayout* kinds = discovery_->bound().field(en::gal::roles::Fld::OpenKinds)) {
           if (const en::gal::BitsTable* names = discovery_->layout().find_bits(kinds->bits_table)) {
             for (const auto& [bit, name] : names->values) {
               if (name == "subtitle") subtitle_bit = bit;
+              if (name == "system") system_bit = bit;
             }
           }
         }
@@ -3631,9 +3647,11 @@ class Round {
           bound += discovery_->bound().field(f) != nullptr ? 1 : 0;
         }
         body_->set_foes_subtitle_bit(subtitle_bit);
+        body_->set_foes_system_bit(system_bit);
         body_->set_world_menu_leads(true);
         log(Line("read").word("stage", "foes_menus").num("leads_bound", bound)
                 .num("leads", en::gal::roles::kMenuLeadCount).flag("subtitle_bit", subtitle_bit != 0)
+                .flag("system_bit", system_bit != 0)
                 .flag("pictures", block::shots().read));
       }
       body_->set_backend(backend_);
@@ -4524,6 +4542,12 @@ class Round {
       tally->pictures.failed = shots.failed;
       tally->pictures.covered = shots.covered;
       tally->pictures.kib = shots.kib;
+      tally->pictures.system_page = shots.system_page;
+      tally->pictures.timed = shots.timed;
+      tally->pictures.copy_us = shots.copy_us;
+      tally->pictures.encode_us = shots.encode_us;
+      tally->pictures.copy_most_us = shots.copy_most_us;
+      tally->pictures.encode_most_us = shots.encode_most_us;
       found_.foes = std::move(tally);
     }
     auto text = lodestar::write_report(found_);

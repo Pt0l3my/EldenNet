@@ -1,6 +1,7 @@
 // The foes watch's pictures (shots.hpp): which moment gets one, the caps, the names, the size.
 #include <doctest.h>
 
+#include <array>
 #include <vector>
 
 #include "en/launcher/shots.hpp"
@@ -9,14 +10,14 @@
 using namespace en::launcher;
 namespace w = en::proto::watch;
 
-TEST_CASE("shots: at most one picture a second, and a moment inside the second is counted as the rate's") {
+TEST_CASE("shots: no limit by the second (K279), only a floor, and a moment inside it is counted as the rate's") {
   ShotPlan plan;
   CHECK(plan.ask(w::kMomentFlag, 10'000, true) == ShotVerdict::Take);
   plan.took(10'000, 50'000);
-  CHECK(plan.ask(w::kMomentEpisodeClose, 10'400, true) == ShotVerdict::Rate);
-  CHECK(plan.ask(w::kMomentMenu, 10'999, true) == ShotVerdict::Rate);
-  CHECK(plan.ask(w::kMomentMenu, 11'000, true) == ShotVerdict::Take);
-  plan.took(11'000, 60'000);
+  CHECK(plan.ask(w::kMomentEpisodeClose, 10'040, true) == ShotVerdict::Rate);
+  CHECK(plan.ask(w::kMomentMenu, 10'099, true) == ShotVerdict::Rate);
+  CHECK(plan.ask(w::kMomentMenu, 10'100, true) == ShotVerdict::Take);
+  plan.took(10'100, 60'000);
   CHECK(plan.counts().taken == 2);
   CHECK(plan.counts().rate == 2);
   CHECK(plan.counts().bytes == 110'000);
@@ -74,13 +75,102 @@ TEST_CASE("shots: the run's cap in size, whichever comes first") {
   CHECK(plan.counts().bytes == 3'000);
 }
 
-TEST_CASE("shots: the limits Engine ruled (K264): 400 and 100 MiB a run, one a second, 960 pixels") {
+TEST_CASE("shots: the limits Engine ruled (K279): 1,200 and 300 MiB a run, a floor of 100 ms, 1,920 pixels") {
   const ShotLimits limits;
-  CHECK(limits.most == 400);
-  CHECK(limits.bytes_most == 100ull * 1024 * 1024);
-  CHECK(limits.gap_ms == 1000);
-  CHECK(limits.side == 960);
-  CHECK(limits.reserve < limits.most);
+  CHECK(limits.most == 1200);
+  CHECK(limits.bytes_most == 300ull * 1024 * 1024);
+  CHECK(limits.gap_ms == 100);
+  CHECK(limits.side == 1920);
+  CHECK(limits.reserve == 60);
+  // The reserve is for a flag's change and the main player's health at nothing: the two new kinds have none.
+  ShotLimits small;
+  small.most = 3;
+  small.reserve = 2;
+  ShotPlan plan(small);
+  REQUIRE(plan.ask(w::kMomentSteady, 1'000, true) == ShotVerdict::Take);
+  plan.took(1'000, 10);
+  CHECK(plan.ask(w::kMomentSteady, 2'000, true) == ShotVerdict::Cap);
+  CHECK(plan.ask(w::kMomentAfter, 2'000, true) == ShotVerdict::Cap);
+  CHECK(plan.ask(w::kMomentFlag, 2'000, true) == ShotVerdict::Take);
+}
+
+TEST_CASE("shots: no picture while the round reads the system page, counted by a reason of its own (K279)") {
+  ShotPlan plan;
+  CHECK(plan.ask(w::kMomentMenu, 1'000, true, true) == ShotVerdict::Private);
+  CHECK(plan.ask(w::kMomentFlag, 1'200, true, true) == ShotVerdict::Private);
+  CHECK(plan.ask(w::kMomentTest, 1'300, false, true) == ShotVerdict::Private);  // said before the window, and the caps
+  CHECK(plan.counts().kept_back == 3);
+  CHECK(plan.counts().away == 0);
+  CHECK(plan.counts().taken == 0);
+  CHECK(plan.ask(w::kMomentMenu, 1'400, true, false) == ShotVerdict::Take);
+  plan.took(1'400, 700);
+  // A picture written and deleted again is no longer one taken; the moment is counted as kept back.
+  plan.untook(700);
+  CHECK(plan.counts().taken == 0);
+  CHECK(plan.counts().bytes == 0);
+  CHECK(plan.counts().kept_back == 4);
+  plan.untook(5);  // nothing to take back: nothing goes below nothing
+  CHECK(plan.counts().taken == 0);
+  CHECK(plan.counts().bytes == 0);
+  plan.waited(2, ShotVerdict::Private);
+  CHECK(plan.counts().kept_back == 7);
+  CHECK_FALSE(shot_kept_back_text().empty());
+}
+
+TEST_CASE("shots: a picture is held until the round's next look, and deleted if that look reads the system page") {
+  ShotHold hold;
+  std::array<ShotHeld, ShotHold::kMost> out{};
+  // Taken while the look count stood at 7: the same count settles nothing, whatever the bit.
+  REQUIRE(hold.add(1, 7, 100));
+  CHECK(hold.settle(7, true, out) == 0);
+  CHECK(hold.size() == 1);
+  // The next look reads no system page: it stays, and leaves the hold.
+  CHECK(hold.settle(8, false, out) == 0);
+  CHECK(hold.size() == 0);
+  // Two taken at 8; look 9 reads the system page: both are to delete.
+  REQUIRE(hold.add(2, 8, 200));
+  REQUIRE(hold.add(3, 8, 300));
+  REQUIRE(hold.add(4, 9, 400));  // taken after look 9 itself: waits for look 10
+  CHECK(hold.settle(9, true, out) == 2);
+  CHECK(out[0].id == 2);
+  CHECK(out[0].bytes == 200);
+  CHECK(out[1].id == 3);
+  CHECK(hold.size() == 1);
+  // The count may jump (the launcher turns less often than the round looks): any later look settles.
+  CHECK(hold.settle(14, true, out) == 1);
+  CHECK(out[0].id == 4);
+  CHECK(hold.size() == 0);
+  // No room: said, and nothing is held.
+  for (std::uint32_t i = 0; i < ShotHold::kMost; ++i) REQUIRE(hold.add(10 + i, 20, 1));
+  CHECK_FALSE(hold.add(99, 20, 1));
+  CHECK(hold.settle(21, true, out) == ShotHold::kMost);
+  CHECK(hold.size() == 0);
+}
+
+TEST_CASE("shots: a picture shows the game's drawn image: the sides of a window wider than 16:9 are cut (K279)") {
+  // Sixteen to nine, and narrower or taller: the whole inside.
+  CHECK(shot_image(1920, 1080).left == 0);
+  CHECK(shot_image(1920, 1080).right == 1920);
+  CHECK(shot_image(1920, 1080).bottom == 1080);
+  CHECK(shot_image(1280, 1024).left == 0);
+  CHECK(shot_image(1280, 1024).right == 1280);
+  CHECK(shot_image(1080, 1920).right == 1080);
+  CHECK(shot_image(1080, 1920).bottom == 1920);
+  // Wider: the middle, as wide as the height asks for.
+  CHECK(shot_image(2560, 1080).left == 320);
+  CHECK(shot_image(2560, 1080).right == 2240);
+  CHECK(shot_image(2560, 1080).top == 0);
+  CHECK(shot_image(2560, 1080).bottom == 1080);
+  CHECK(shot_image(3440, 1440).left == 440);
+  CHECK(shot_image(3440, 1440).right == 3000);
+  CHECK(shot_image(1300, 720).left == 10);
+  CHECK(shot_image(1300, 720).right == 1290);
+  // A width that does not split evenly: the odd pixel stays on the right side, outside.
+  CHECK(shot_image(1283, 720).left == 1);
+  CHECK(shot_image(1283, 720).right == 1281);
+  // Nothing to picture.
+  CHECK(shot_image(0, 720).right == 0);
+  CHECK(shot_image(1280, 0).bottom == 0);
 }
 
 TEST_CASE("shots: the test picture keeps to the caps but not to the rate, and a failed one is counted") {
@@ -111,7 +201,12 @@ TEST_CASE("shots: a file's name is the round's time and our own label, nothing e
   CHECK_FALSE(is_shot_name(""));
 }
 
-TEST_CASE("shots: the longer side is at most 960 pixels, the shape is kept and nothing is enlarged") {
+TEST_CASE("shots: the longer side is at most what is asked, the shape is kept and nothing is enlarged") {
+  CHECK(shot_size(1920, 1080, 1920).width == 1920);
+  CHECK(shot_size(1920, 1080, 1920).height == 1080);
+  CHECK(shot_size(3840, 2160, 1920).width == 1920);
+  CHECK(shot_size(3840, 2160, 1920).height == 1080);
+  CHECK(shot_size(1280, 720, 1920).width == 1280);
   CHECK(shot_size(1920, 1080, 960).width == 960);
   CHECK(shot_size(1920, 1080, 960).height == 540);
   CHECK(shot_size(3840, 2160, 960).width == 960);

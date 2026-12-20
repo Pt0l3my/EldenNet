@@ -200,6 +200,52 @@ Moment last_moment(const Block& b) noexcept {
   return m;
 }
 
+void set_look(Block& b, std::uint32_t looks, std::uint32_t bits) noexcept {
+  b.probe_look_bits.store(bits, std::memory_order_relaxed);
+  b.probe_looks.store(looks, std::memory_order_release);
+}
+
+Look last_look(const Block& b) noexcept {
+  Look l;
+  for (int i = 0; i < 4; ++i) {
+    l.looks = b.probe_looks.load(std::memory_order_acquire);
+    l.bits = b.probe_look_bits.load(std::memory_order_relaxed);
+    if (b.probe_looks.load(std::memory_order_acquire) == l.looks) break;
+  }
+  return l;
+}
+
+void add_shot_cost(Block& b, std::uint64_t moment_ms, std::uint32_t kind, std::uint32_t copy_us,
+                   std::uint32_t encode_us) noexcept {
+  const std::uint32_t n = b.shots_costs.load(std::memory_order_relaxed) + 1;
+  b.shots_cost_ms.store(moment_ms, std::memory_order_relaxed);
+  b.shots_cost_kind.store(kind, std::memory_order_relaxed);
+  b.shots_cost_copy_us.store(copy_us, std::memory_order_relaxed);
+  b.shots_cost_encode_us.store(encode_us, std::memory_order_relaxed);
+  b.shots_copy_us.store(b.shots_copy_us.load(std::memory_order_relaxed) + copy_us, std::memory_order_relaxed);
+  b.shots_encode_us.store(b.shots_encode_us.load(std::memory_order_relaxed) + encode_us, std::memory_order_relaxed);
+  if (copy_us > b.shots_copy_most_us.load(std::memory_order_relaxed)) {
+    b.shots_copy_most_us.store(copy_us, std::memory_order_relaxed);
+  }
+  if (encode_us > b.shots_encode_most_us.load(std::memory_order_relaxed)) {
+    b.shots_encode_most_us.store(encode_us, std::memory_order_relaxed);
+  }
+  b.shots_costs.store(n, std::memory_order_release);
+}
+
+ShotCost last_shot_cost(const Block& b) noexcept {
+  ShotCost c;
+  for (int i = 0; i < 4; ++i) {
+    c.count = b.shots_costs.load(std::memory_order_acquire);
+    c.moment_ms = b.shots_cost_ms.load(std::memory_order_relaxed);
+    c.kind = b.shots_cost_kind.load(std::memory_order_relaxed);
+    c.copy_us = b.shots_cost_copy_us.load(std::memory_order_relaxed);
+    c.encode_us = b.shots_cost_encode_us.load(std::memory_order_relaxed);
+    if (b.shots_costs.load(std::memory_order_acquire) == c.count) break;
+  }
+  return c;
+}
+
 std::uint32_t add_mark(Marks& m, std::uint64_t at_ms) noexcept {
   const std::uint32_t n = m.count.load(std::memory_order_relaxed) + 1;
   m.mono_ms[(n - 1) % kMarkRing].store(at_ms, std::memory_order_relaxed);

@@ -393,7 +393,9 @@ TEST_CASE("the moments: an episode's start and its end are moments, the end told
   CHECK(closes == FoesMoments::kClosesAPlace);
   CHECK(busy.out->moments_held[pw::kMomentEpisodeOpen] == 20 - FoesMoments::kOpensAPlace);
   CHECK(busy.out->moments_held[pw::kMomentEpisodeClose] == 20 - FoesMoments::kClosesAPlace);
-  CHECK(busy.out->moment_n == FoesMoments::kOpensAPlace + FoesMoments::kClosesAPlace);
+  // (and the "after" moments that followed the ends: K279)
+  CHECK(busy.out->moment_n ==
+        FoesMoments::kOpensAPlace + FoesMoments::kClosesAPlace + busy.out->moments_by[pw::kMomentAfter]);
 }
 
 TEST_CASE("the moments: the main player's health at nothing, once each time it comes there, and before all else") {
@@ -653,6 +655,237 @@ TEST_CASE("the moments: each carries its reference, where and when it was and wh
   CHECK(alone.hour == WorldFoes::kNoTime);
   CHECK_FALSE(alone.hp_read);
   CHECK(alone.near_n == 0);
+}
+
+TEST_CASE("the moments: two seconds on from an episode's end or a flag's change, told by a look of its own (K279)") {
+  Round r;
+  REQUIRE(r.look(look_of({hit_of(kFoe, 0x10, 1000)})) == pw::kMomentEpisodeOpen);  // 200
+  REQUIRE(r.look(look_of({})) == pw::kMomentEpisodeClose);                         // 400: row 1
+  std::vector<std::uint64_t> at;
+  for (int i = 0; i < 20; ++i) {
+    const std::uint32_t kind = r.look(look_of({}));
+    if (kind == pw::kMomentNone) continue;
+    CHECK(kind == pw::kMomentAfter);
+    at.push_back(r.ms);
+  }
+  REQUIRE(at.size() == 1);
+  CHECK(at[0] == 2400);
+  REQUIRE(r.out->moment_n == 3);
+  CHECK(r.out->moments[2].kind == pw::kMomentAfter);
+  CHECK(r.out->moments[2].told);
+  CHECK(r.out->moments[2].what == 1);  // the row it follows
+  CHECK(r.out->moments[2].hp == 500);  // with its own look's reference
+  // A flag's change, and another 400 ms later: one after the first, and one more for the last, each two seconds
+  // on; a third inside half a second of the first asks none of its own.
+  Round f;
+  std::vector<std::uint8_t> states(4, 1);
+  f.watch.flags(states, self_of(500), 100, *f.out);
+  (void)f.moments.flags(f.watch.happened(), 100, *f.out);
+  (void)f.look(look_of({}));  // 200
+  states[0] = 3;
+  f.watch.flags(states, self_of(500), 300, *f.out);
+  REQUIRE(f.moments.flags(f.watch.happened(), 300, *f.out) == pw::kMomentFlag);  // row 0
+  states[1] = 3;
+  f.watch.flags(states, self_of(500), 700, *f.out);
+  REQUIRE(f.moments.flags(f.watch.happened(), 700, *f.out) == pw::kMomentFlag);  // row 1: 400 ms later
+  states[2] = 3;
+  f.watch.flags(states, self_of(500), 900, *f.out);
+  REQUIRE(f.moments.flags(f.watch.happened(), 900, *f.out) == pw::kMomentFlag);  // row 2: 600 ms later
+  at.clear();
+  for (int i = 0; i < 30; ++i) {
+    if (f.look(look_of({})) == pw::kMomentAfter) at.push_back(f.ms);
+  }
+  REQUIRE(at.size() == 2);
+  CHECK(at[0] == 2400);  // the first look at or past 2300
+  CHECK(at[1] == 3000);  // the first at or past 2900
+  REQUIRE(f.out->moment_n == 5);
+  CHECK(f.out->moments[3].what == 0);
+  CHECK(f.out->moments[4].what == 2);
+  // A look that tells another moment leaves the "after" to the next look.
+  Round busy;
+  REQUIRE(busy.look(look_of({hit_of(kFoe, 0x10, 1000)})) == pw::kMomentEpisodeOpen);  // 200
+  REQUIRE(busy.look(look_of({})) == pw::kMomentEpisodeClose);                         // 400
+  for (int i = 0; i < 9; ++i) REQUIRE(busy.look(look_of({})) == pw::kMomentNone);     // to 2200
+  CHECK(busy.look(look_of({hit_of(kOther, 0x20, 800)})) == pw::kMomentEpisodeOpen);   // 2400: due, and not told
+  CHECK(busy.look(look_of({hit_of(kOther, 0x20, 800)})) == pw::kMomentAfter);         // 2600
+  CHECK(busy.out->moments_by[pw::kMomentAfter] == 1);
+  // The run's allowance: counted and not told beyond it.
+  Round many;
+  states.assign(200, 1);
+  many.watch.flags(states, self_of(500), 100, *many.out);
+  (void)many.moments.flags(many.watch.happened(), 100, *many.out);
+  std::uint32_t told = 0;
+  for (std::size_t i = 0; i < 2 * FoesMoments::kAftersARun + 10; ++i) {
+    const std::size_t flag = i % states.size();
+    states[flag] = states[flag] == 3 ? 1 : 3;
+    many.ms += 200;
+    many.watch.flags(states, self_of(500), many.ms, *many.out);
+    (void)many.moments.flags(many.watch.happened(), many.ms, *many.out);
+    for (int k = 0; k < 14; ++k) told += many.look(look_of({})) == pw::kMomentAfter ? 1 : 0;
+  }
+  CHECK(told == FoesMoments::kAftersARun);
+  CHECK(many.out->moments_by[pw::kMomentAfter] == FoesMoments::kAftersARun);
+  CHECK(many.out->moments_held[pw::kMomentAfter] == FoesMoments::kAftersARun + 10);
+}
+
+TEST_CASE("the moments: half a minute with no picture is a steady moment, only where pictures are taken (K279)") {
+  // No launcher taking pictures: none, however long.
+  Round off;
+  for (int i = 0; i < 1000; ++i) REQUIRE(off.look(look_of({})) == pw::kMomentNone);
+  CHECK(off.out->moments_by[pw::kMomentSteady] == 0);
+  // Pictures on: thirty seconds from the first look, then every thirty while none is taken.
+  Round r;
+  FoesMoments::Picture p;
+  p.on = true;
+  std::vector<std::uint64_t> at;
+  const auto looks = [&](int n, std::uint32_t hp = 500) {
+    for (int i = 0; i < n; ++i) {
+      r.moments.picture(p, *r.out);
+      const std::uint32_t kind = r.look(look_of({}), hp);
+      if (kind == pw::kMomentNone) continue;
+      CHECK(kind == pw::kMomentSteady);
+      at.push_back(r.ms);
+    }
+  };
+  looks(310);  // to 62,000
+  REQUIRE(at.size() == 2);
+  CHECK(at[0] == 30'200);
+  CHECK(at[1] == 60'200);
+  REQUIRE(r.out->moment_n == 2);
+  CHECK(r.out->moments[0].kind == pw::kMomentSteady);
+  CHECK(r.out->moments[0].told);
+  CHECK(r.out->moments[0].block == 0x0A0B'0C00u);  // the same reference as any moment
+  CHECK(r.out->moments[0].hp == 500);
+  // A picture of any kind starts the half minute anew: the launcher's count moved at 70,000.
+  looks(39);  // to 69,800
+  p.count = 1;
+  p.moment_ms = 60'200;
+  p.kind = pw::kMomentSteady;
+  p.copy_us = 21'000;
+  p.encode_us = 33'000;
+  at.clear();
+  looks(160);  // 70,000 to 101,800
+  REQUIRE(at.size() == 1);
+  CHECK(at[0] == 100'000);
+  // ... and its cost went into its moment's row.
+  CHECK(r.out->moments[1].pictured);
+  CHECK(r.out->moments[1].copy_us == 21'000);
+  CHECK(r.out->moments[1].encode_us == 33'000);
+  CHECK_FALSE(r.out->moments[0].pictured);
+  // No save loaded (the main player's health does not read): none, and the half minute starts when it reads.
+  at.clear();
+  FoesWatch::Self none;
+  for (int i = 0; i < 200; ++i) {  // 102,000 to 141,800
+    r.ms += 200;
+    r.watch.look(look_of({}), none, r.ms, *r.out);
+    CHECK(r.moments.look(r.watch.happened(), none, r.scene, r.menus, r.ms, *r.out) == pw::kMomentNone);
+  }
+  looks(160);  // 142,000 to 173,800
+  REQUIRE(at.size() == 1);
+  CHECK(at[0] == 171'800);
+  // Under the system page: none while it is up, and one at the first look after it, if the half minute is over.
+  r.menus.asked = true;
+  r.menus.system_bit = 0x8000;
+  r.menus.open_kinds = 0x8010;
+  r.menus.leads = {0, 0, 0};
+  at.clear();
+  looks(200);  // to 213,800
+  CHECK(at.empty());
+  CHECK(r.moments.system_page());
+  // The page goes at 214,000: it counts as up for a second more; the menus' own moment comes at 214,600, and the
+  // steady one at the first look after the second that tells nothing else.
+  r.menus.open_kinds = 0;
+  std::vector<std::uint32_t> kinds;
+  for (int i = 0; i < 5; ++i) {
+    r.moments.picture(p, *r.out);
+    kinds.push_back(r.look(look_of({})));
+  }
+  CHECK(kinds == std::vector<std::uint32_t>{pw::kMomentNone, pw::kMomentNone, pw::kMomentNone, pw::kMomentMenu,
+                                            pw::kMomentSteady});
+  CHECK(r.ms == 214'800);
+  CHECK_FALSE(r.moments.system_page());
+  CHECK(r.out->moments_by[pw::kMomentSteady] == 5);
+  // The run's allowance.
+  Round many;
+  std::uint32_t told = 0;
+  for (std::uint32_t i = 0; i < (FoesMoments::kSteadiesARun + 3) * 150 + 10; ++i) {
+    many.moments.picture(p, *many.out);  // on, and the count stands
+    told += many.look(look_of({})) == pw::kMomentSteady ? 1 : 0;
+  }
+  CHECK(told == FoesMoments::kSteadiesARun);
+  CHECK(many.out->moments_held[pw::kMomentSteady] == 3);
+}
+
+TEST_CASE("the moments: the system page by the menus' number, kept from the last look that read it (K279)") {
+  Round r;
+  r.menus.asked = true;
+  r.menus.system_bit = 0x8000;
+  r.menus.leads = {0, 0, 0};
+  r.menus.open_kinds = 0x10;
+  (void)r.look(look_of({}));
+  CHECK_FALSE(r.moments.system_page());
+  r.menus.open_kinds = 0x8010;
+  (void)r.look(look_of({}));
+  CHECK(r.moments.system_page());
+  // A look that did not read the number keeps the last answer: no picture on a guess.
+  r.menus.open_kinds.reset();
+  (void)r.look(look_of({}));
+  CHECK(r.moments.system_page());
+  // The bit gone: the page counts as up for a second from the last look that read the bit (at 400; it may still
+  // be drawn, going).
+  r.menus.open_kinds = 0x10;
+  for (int i = 0; i < 3; ++i) {  // 800, 1000, 1200
+    (void)r.look(look_of({}));
+    CHECK(r.moments.system_page());
+  }
+  (void)r.look(look_of({}));
+  CHECK_FALSE(r.moments.system_page());
+  // A layout that names no such bit: never.
+  r.menus.system_bit = 0;
+  r.menus.open_kinds = 0x8010;
+  (void)r.look(look_of({}));
+  CHECK_FALSE(r.moments.system_page());
+}
+
+TEST_CASE("the moments: a picture's cost goes to the told row of its time and kind, once (K279)") {
+  Round r;
+  REQUIRE(r.look(look_of({hit_of(kFoe, 0x10, 1000)})) == pw::kMomentEpisodeOpen);  // 200
+  REQUIRE(r.look(look_of({hit_of(kOther, 0x20, 800)})) == pw::kMomentEpisodeClose);  // 400: rows 1 (told) and 2
+  FoesMoments::Picture p;
+  p.on = true;
+  // The count stands: nothing.
+  r.moments.picture(p, *r.out);
+  CHECK_FALSE(r.out->moments[0].pictured);
+  // An untold row of the same time gets none: the picture is the told one's.
+  p.count = 1;
+  p.moment_ms = 400;
+  p.kind = pw::kMomentEpisodeOpen;
+  p.copy_us = 5;
+  p.encode_us = 6;
+  r.moments.picture(p, *r.out);
+  CHECK_FALSE(r.out->moments[2].pictured);
+  p.count = 2;
+  p.kind = pw::kMomentEpisodeClose;
+  p.copy_us = 7;
+  p.encode_us = 8;
+  r.moments.picture(p, *r.out);
+  CHECK(r.out->moments[1].pictured);
+  CHECK(r.out->moments[1].copy_us == 7);
+  CHECK(r.out->moments[1].encode_us == 8);
+  // The same count again changes nothing; an earlier row is found behind later ones; a time no row has, none.
+  p.copy_us = 99;
+  r.moments.picture(p, *r.out);
+  CHECK(r.out->moments[1].copy_us == 7);
+  p.count = 3;
+  p.moment_ms = 200;
+  p.kind = pw::kMomentEpisodeOpen;
+  r.moments.picture(p, *r.out);
+  CHECK(r.out->moments[0].pictured);
+  CHECK(r.out->moments[0].copy_us == 99);
+  p.count = 4;
+  p.moment_ms = 300;
+  r.moments.picture(p, *r.out);
+  CHECK_FALSE(r.out->moments[2].pictured);
 }
 
 }  // namespace

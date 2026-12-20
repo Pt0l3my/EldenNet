@@ -1,5 +1,5 @@
-// The foes watch's pictures (plan 19; the owner's O221, Engine's K264): a picture of the game's own window, taken
-// from outside the game, kept small, written as a JPEG by the system's own encoder. Compiled only where the probe
+// The foes watch's pictures (plan 19; the owner's O221 and O222, Engine's K264 and K279): a picture of the game's
+// own drawn image in its window, taken from outside the game, written as a JPEG by the system's own encoder. Compiled only where the probe
 // option is on (EN_LAUNCHER_SHOTS): a release launcher holds none of this, and CTest's launcher_capture_check holds
 // it to that by its imports.
 //
@@ -8,8 +8,10 @@
 // another program lies over that rectangle (shot_cover: the caller's rule, on what windows_above tells), so that
 // what it copies is the game's own. A layered window over it (an overlay) does not stop the picture, since most draw
 // nothing there; what one does draw may be in the picture, which the tester is told at the test picture and in the
-// README. Nothing outside the rectangle is read. The print call on the window's handle, which would send the window
-// a message, is not here at all.
+// README. Of that rectangle only the game's drawn image is copied (shot_image, K279): what the game leaves empty in
+// a window wider than its image is not read, so that nothing drawn there (the system's own notifications, which no
+// walk of the windows meets) is in a picture. The print call on the window's handle, which would send the window a
+// message, is not here at all. Each picture's copy and encode are timed, for the round's report.
 #include <dwmapi.h>
 #include <wincodec.h>
 
@@ -29,7 +31,22 @@ constexpr GUID kWicFactory = {0xcacaf262, 0x9370, 0x4615, {0xa1, 0x3b, 0x9f, 0x5
 constexpr GUID kWicJpeg = {0x19e4a5aa, 0x5662, 0x4fc5, {0xa0, 0xc0, 0x17, 0x58, 0x02, 0x8e, 0x10, 0x57}};
 constexpr GUID kWicBgr24 = {0x6fddc324, 0x4e03, 0x4bfe, {0xb1, 0x85, 0x3d, 0x77, 0x76, 0x8d, 0xc9, 0x0c}};
 constexpr GUID kWicFactoryIid = {0xec5ec8a9, 0xc395, 0x4314, {0x9c, 0x77, 0x54, 0xd7, 0xa9, 0x35, 0xff, 0x70}};
-constexpr float kQuality = 0.6f;
+constexpr float kQuality = 0.75f;
+
+// Microseconds since `from` (a performance counter's reading), capped to what the block's word holds.
+[[nodiscard]] std::uint64_t ticks() {
+  LARGE_INTEGER c{};
+  QueryPerformanceCounter(&c);
+  return static_cast<std::uint64_t>(c.QuadPart);
+}
+[[nodiscard]] std::uint32_t us_since(std::uint64_t from) {
+  LARGE_INTEGER f{};
+  QueryPerformanceFrequency(&f);
+  if (f.QuadPart <= 0) return 0;
+  const std::uint64_t d = ticks() - from, hz = static_cast<std::uint64_t>(f.QuadPart);
+  const std::uint64_t us = (d / hz) * 1'000'000 + (d % hz) * 1'000'000 / hz;
+  return static_cast<std::uint32_t>(std::min<std::uint64_t>(us, 0xFFFF'FFFFu));
+}
 
 template <class T>
 struct Held {  // a COM pointer released at the scope's end
@@ -191,14 +208,24 @@ ShotTaken take_shot(HWND game, const fs::path& file, std::uint32_t side, bool re
   ShotTaken taken;
   RECT from{};
   if (game == nullptr || !client_on_desktop(game, from)) return taken;
+  // The game's drawn image within its window, and nothing beside it.
+  const ShotRect image = shot_image(static_cast<std::uint32_t>(from.right - from.left),
+                                    static_cast<std::uint32_t>(from.bottom - from.top));
+  taken.cut = image.left != 0 || image.top != 0 || image.right != from.right - from.left ||
+              image.bottom != from.bottom - from.top;
+  from = {from.left + image.left, from.top + image.top, from.left + image.right, from.top + image.bottom};
   const ShotSize size = shot_size(static_cast<std::uint32_t>(from.right - from.left),
                                   static_cast<std::uint32_t>(from.bottom - from.top), side);
   Picture picture;
   if (size.width == 0 || !picture.make(size)) return taken;
+  const std::uint64_t copy_from = ticks();
   if (!copy_desktop(from, picture)) return taken;
+  taken.copy_us = us_since(copy_from);
   taken.blank = shot_blank(picture.pixels(), picture.width, picture.height, picture.stride);
   if (taken.blank && refuse_blank) return taken;
+  const std::uint64_t encode_from = ticks();
   if (!write_jpeg(picture, file)) return taken;
+  taken.encode_us = us_since(encode_from);
   std::error_code ec;
   const auto bytes = fs::file_size(file, ec);
   if (ec || bytes == 0) return taken;
@@ -210,6 +237,11 @@ ShotTaken take_shot(HWND game, const fs::path& file, std::uint32_t side, bool re
 bool keep_out_of_pictures(HWND own) {
   constexpr DWORD kExcludeFromCapture = 0x11;  // WDA_EXCLUDEFROMCAPTURE
   return own != nullptr && SetWindowDisplayAffinity(own, kExcludeFromCapture) != 0;
+}
+
+bool remove_shot(const fs::path& file) {
+  std::error_code ec;
+  return fs::remove(file, ec) && !ec;
 }
 
 std::uint32_t clear_shots(const fs::path& folder) {

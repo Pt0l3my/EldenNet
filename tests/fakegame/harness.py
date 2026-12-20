@@ -5558,7 +5558,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 38, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 39, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -6122,7 +6122,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -6249,7 +6249,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -6387,7 +6387,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -6521,7 +6521,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -6676,7 +6676,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -6815,7 +6815,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -7000,7 +7000,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -7167,7 +7167,7 @@ def check_read_sets(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
     # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
@@ -7333,7 +7333,7 @@ def check_read_talk(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     zero = [0] * 16
     # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
@@ -7551,7 +7551,7 @@ def check_read_voice(result, plan=10):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
               if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -7948,7 +7948,7 @@ def check_read_narrow(result, plan=12):
         d = json.load(f)
     with open(path, "rb") as f:
         data = f.read()
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states",
                           "talk", "follow") if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -8617,6 +8617,18 @@ def read_families_gal(gal):
         f.write(body)
 
 
+def read_foes_gal(gal):
+    """The foes watch's gal/: the families', with our name for the open kinds' bit of the main menu's system page
+    (K279), as the game's own layout names it: without it the launcher takes no picture at all."""
+    read_families_gal(gal)
+    layout = os.path.join(gal, "layouts", "fakegame.toml")
+    with open(layout) as f:
+        body = f.read()
+    assert body.count('512 = "subtitle"\n') == 1, "the layout's bits of the open kinds were not found"
+    with open(layout, "w") as f:
+        f.write(body.replace('512 = "subtitle"\n', '512 = "subtitle"\n32768 = "system"\n', 1))
+
+
 def check_read_families(result):
     """The menus by family (--read-plan 18; the thirty-fifth read-only round): one talk, then an NPC's own menu, a
     page of it, a shop, the main menu and the map, each held between two marks. The reader reads the leads for the
@@ -8771,7 +8783,11 @@ def check_foes_pictures(result, foes, folder):
     """The foes watch's menus, moments and pictures. The fake game opens its main menu from the world's 35th second
     to its 45th and its map from the 62nd to the 68th; two places open and close three episodes each; one flag is
     set and cleared; and the main player dies once. Every moment the round told the launcher has its answer in the
-    launcher's counts, and every picture is a JPEG of the fake game's window named by a moment's time and label."""
+    launcher's counts, and every picture is a JPEG of the fake game's window named by a moment's time and label.
+    Since K279: the main menu's system page is up from the world's 84th second to its 90th, and no picture is of
+    that time; a flag's change and an episode's end are each followed two seconds on by an "after" moment; half a
+    minute after the last picture comes a "steady" one; the window is wider than sixteen to nine, and a picture is
+    of its middle alone; and the report has what each picture cost the launcher."""
     failures = []
     # The menus by value: every look asked, each of the four read in nearly all of them.
     menus = foes.get("foe_menus")
@@ -8807,13 +8823,17 @@ def check_foes_pictures(result, foes, folder):
              4500 <= by_state[(256, 2, 0, 0)]["last_ms"] - by_state[(256, 2, 0, 0)]["first_ms"] <= 7000,
              "the main menu and the map as states: %s" % states, failures)
     # The moments, in the order they came: a row for each, one told for each look that had any.
-    kinds = ("moment", "test", "flag", "episode_open", "episode_close", "health_zero", "episode", "menu", "lead")
+    kinds = ("moment", "test", "flag", "episode_open", "episode_close", "health_zero", "episode", "menu", "lead",
+             "after", "steady")
     moments = foes.get("foe_moments") or []
     by = dict(zip(kinds, foes.get("moments_by") or []))
     told = dict(zip(kinds, foes.get("moments_told") or []))
     held = dict(zip(kinds, foes.get("moments_held") or []))
-    need(len(by) == 9 and len(told) == 9 and len(held) == 9 and foes.get("moments_more") == 0 and
-         sum(held.values()) == 0 and sum(by.values()) == len(moments) and
+    # (Held: the plain state of the menus comes a fourth time after the system page, past its allowance of three,
+    # where the title's state was told too.)
+    need(len(by) == 11 and len(told) == 11 and len(held) == 11 and foes.get("moments_more") == 0 and
+         sum(held.values()) == held.get("menu", 0) + held.get("lead", 0) <= 1 and
+         sum(by.values()) == len(moments) and
          all(by[k] == len([m for m in moments if m["moment"] == k]) for k in kinds) and
          all(told[k] == len([m for m in moments if m["moment"] == k and m["told"]]) for k in kinds) and
          [m["at_ms"] for m in moments] == sorted(m["at_ms"] for m in moments),
@@ -8826,13 +8846,27 @@ def check_foes_pictures(result, foes, folder):
     need(by.get("flag") == 2 and told.get("flag") == 2 and by.get("episode_open") == 6 and
          by.get("episode_close") == 6 and told.get("episode_open") == 3 and told.get("episode_close") >= 2 and
          by.get("health_zero") == 1 and told.get("health_zero") == 1 and by.get("episode", 0) <= 1 and
-         by.get("menu", 0) >= 4 and 4 <= by.get("menu", 0) + by.get("lead", 0) <= 6 and
+         by.get("menu", 0) >= 5 and 5 <= by.get("menu", 0) + by.get("lead", 0) <= 8 and
          by.get("test") == 0 and by.get("moment") == 0,
          "the moments by kind: %s, told %s" % (by, told), failures)
+    # K279's two kinds. Two seconds on from a flag's change or an episode's end, told by a look that tells nothing
+    # else, and naming the row it follows: the two changes of the flag and the three looks that ended episodes
+    # ask five, fewer where two came within the two seconds. And half a minute after the last picture, at the end
+    # of the run, a steady one, once or twice.
+    after = [m for m in moments if m["moment"] == "after"]
+    need(3 <= len(after) <= 6 and all(m["told"] for m in after) and
+         all("of_row" in m and m["of_row"] < len(moments) and
+             moments[m["of_row"]]["moment"] in ("flag", "episode_close") and
+             2000 <= m["at_ms"] - moments[m["of_row"]]["at_ms"] <= 3200 for m in after),
+         "the moments two seconds on: %s" % [(m["at_ms"], m.get("of_row")) for m in after], failures)
+    steady = [m for m in moments if m["moment"] == "steady"]
+    need(1 <= len(steady) <= 2 and all(m["told"] and "self_hp" in m for m in steady),
+         "the steady moments: %s" % steady, failures)
     places = len(foes.get("foe_places") or [])
     flags = {r["flag"] for r in foes.get("flag_rows") or []}
     need(all((m["moment"] == "flag") == ("flag" in m) and
              (m["moment"] in ("menu", "lead")) == ("state_row" in m) and
+             ("of_row" not in m or m["moment"] == "after") and
              (m["moment"] in ("episode_open", "episode_close", "episode")) == ("place" in m) and
              m.get("place", 0) < max(places, 1) and m.get("state_row", 0) < max(len(states), 1) and
              m.get("flag", 9290) in flags for m in moments),
@@ -8848,7 +8882,8 @@ def check_foes_pictures(result, foes, folder):
             return False
         return (m.get("near_on_screen", -1) in range(1 << len(e)) and m.get("near_dead", -1) in range(1 << len(e))
                 and set(m) <= {"at_ms", "moment", "flag", "state_row", "place", "told", "block_id", "hour", "minute",
-                               "self_hp", "near_entities", "near_kind_ids", "near_dm", "near_on_screen", "near_dead"})
+                               "self_hp", "near_entities", "near_kind_ids", "near_dm", "near_on_screen", "near_dead",
+                               "of_row", "copy_us", "encode_us"})
     need(all(reference(m) for m in moments), "each moment's reference: %s" % moments, failures)
     # The fake world's characters stand on rings round the main player, the i-th at 4 m and 3 m more each, with the
     # entity number 20001 + i and the kind number 81100 + 100 i (world.cpp); the fourth is dead from the start. A
@@ -8876,7 +8911,7 @@ def check_foes_pictures(result, foes, folder):
              failures)
     # The pictures. The launcher's log: the folder cleared, the test picture by the first way, a line a picture
     # (no path in any), and the counts at the end; the round's report holds the same counts.
-    failures += any_line(result, "LAUNCHER", "shots", on=1, cleared=2, most=400, side=960)
+    failures += any_line(result, "LAUNCHER", "shots", on=1, cleared=2, most=1200, side=1920, floor_ms=100)
     # The two pictures of an earlier run (with_old_pictures) went, and the console said so; the tester's own file
     # beside them stayed.
     need(any(l.startswith("EldenNet read: 2 pictures of an earlier run deleted") for l in result.lines),
@@ -8892,8 +8927,9 @@ def check_foes_pictures(result, foes, folder):
     # window is covered and takes nothing; once the window lies clear, the test picture is taken by the copy.
     test = [e for e in tests if "test" in e]
     need(len(test) == 2 and test[0].get("test") == "0" and test[0].get("covered") == "1" and
-         test[1].get("test") == "1" and test[1].get("way") == "copy" and test[1].get("layered") == "0",
-         "the test picture, first covered and then taken: %s" % test, failures)
+         test[1].get("test") == "1" and test[1].get("way") == "copy" and test[1].get("layered") == "0" and
+         test[1].get("cut") == "1",
+         "the test picture, first covered and then taken, and cut to the middle: %s" % test, failures)
     need(all(e.get("panel_out") == "0" for e in out), "Wine leaves the panel in a copy of the screen: %s" % out,
          failures)
     lines = [e for e in tests if "n" in e]
@@ -8903,14 +8939,18 @@ def check_foes_pictures(result, foes, folder):
         return failures
     total = sum(told.values())
     answered = (pictures.get("taken", 0) - 1 + pictures.get("no_rate", 0) + pictures.get("no_cap", 0) +
-                pictures.get("no_front", 0) + pictures.get("no_capture", 0) + pictures.get("no_cover", 0))
+                pictures.get("no_front", 0) + pictures.get("no_capture", 0) + pictures.get("no_cover", 0) +
+                pictures.get("no_system", 0))
+    # A picture taken and deleted again for the system page has its line all the same.
+    removed = len([e for e in tests if "removed" in e])
     # Covered: the map's coming and its going (the window lies under the panel from the world's 61st second to its
     # 69th), and what the menus did before the test picture (the title's state and the world's first, at most).
     need(pictures.get("pictures_by") == "copy" and "printed" not in pictures and pictures.get("no_cap") == 0 and
          pictures.get("no_capture") == 0 and pictures.get("no_front") == 0 and answered == total and
-         2 <= pictures.get("no_cover", 0) <= 6 and
-         pictures.get("taken", 0) - 1 == len(lines) and
-         pictures.get("taken", 0) >= total - 3 - pictures.get("no_cover", 0) and pictures.get("kib", 0) >= 1,
+         2 <= pictures.get("no_cover", 0) <= 7 and
+         pictures.get("taken", 0) - 1 == len(lines) - removed and
+         pictures.get("taken", 0) >= total - 3 - pictures.get("no_cover", 0) - pictures.get("no_system", 0) and
+         pictures.get("kib", 0) >= 1,
          "the pictures' counts: %s against %d moments told and %d lines of the launcher's" % (
              pictures, total, len(lines)), failures)
     # No picture is of a moment at which the window was covered: the map's state came and went unpictured.
@@ -8919,6 +8959,46 @@ def check_foes_pictures(result, foes, folder):
         inside = [e for e in lines if re.fullmatch(r"\d+", e.get("ms", "")) and
                   span["first_ms"] - 300 <= int(e["ms"]) <= span["last_ms"] + 300]
         need(not inside, "a picture while the window was covered: %s" % inside, failures)
+    # K279: no picture while the round reads the system page. The page's coming is a moment, and the launcher
+    # counts it by that reason and says so once; no picture is of a time inside the page's span; and one taken
+    # just before it and deleted again is counted with them.
+    system = [r for r in states if r["kinds_kept"] & 0x8000]
+    said = [e for e in tests if e.get("kept_back") == "1" and "said" in e]
+    need(len(system) == 1 and system[0]["told_n"] == 1 and 1 <= pictures.get("no_system", 0) <= 3 + removed and
+         len(said) == 1 and all(e.get("removed") == "1" for e in tests if "removed" in e) and
+         any(l.startswith("EldenNet read: No picture is taken while the main menu's system page is up")
+             for l in result.lines),
+         "the system page: %s, %s kept back, %d deleted again, said %s" % (
+             system, pictures.get("no_system"), removed, said), failures)
+    if len(system) == 1:
+        span = system[0]
+        need(4500 <= span["last_ms"] - span["first_ms"] <= 7000, "the system page's span: %s" % span, failures)
+        inside = [m for m in moments if span["first_ms"] <= m["at_ms"] <= span["last_ms"] and "copy_us" in m]
+        need(not inside or removed >= len(inside), "a picture while the system page was up: %s" % inside, failures)
+        names_now = os.listdir(os.path.join(folder, "shots")) if os.path.isdir(os.path.join(folder, "shots")) else []
+        on_disk = [n for n in names_now if re.fullmatch(r"shot-(\d{9})-([a-z_]+)\.jpg", n) and
+                   span["first_ms"] <= int(n[5:14]) <= span["last_ms"]]
+        need(not on_disk, "a picture file of the system page's span: %s" % on_disk, failures)
+    # What the pictures cost the launcher: each one timed, the means and the longest in the summary, and each
+    # picture's own two times in its moment's row (the last picture's may come after the round's last look).
+    costed = [m for m in moments if "copy_us" in m]
+    need(pictures.get("timed") == len(lines) and pictures.get("copy_us_mean", 0) > 0 and
+         pictures.get("copy_us_mean", 0) <= pictures.get("copy_us_most", 0) and
+         pictures.get("encode_us_mean", 0) > 0 and
+         pictures.get("encode_us_mean", 0) <= pictures.get("encode_us_most", 0) and
+         len(lines) - 2 <= len(costed) <= len(lines) and
+         all(m["told"] and "encode_us" in m and m["copy_us"] <= pictures.get("copy_us_most", 0) and
+             m["encode_us"] <= pictures.get("encode_us_most", 0) for m in costed) and
+         all(re.fullmatch(r"\d+", e.get("copy_us", "")) and re.fullmatch(r"\d+", e.get("encode_us", ""))
+             for e in lines),
+         "the pictures' cost: %s, %d rows with a cost against %d lines" % (pictures, len(costed), len(lines)),
+         failures)
+    line_at = {(int(e["ms"]), e.get("kind")) for e in lines if re.fullmatch(r"\d+", e.get("ms", ""))}
+    need(all((m["at_ms"], m["moment"]) in line_at for m in costed),
+         "a row's cost is of the launcher's picture of that moment: %s" % costed[:4], failures)
+    # The steady moment and an "after" each got a picture.
+    need(any(m["moment"] == "steady" for m in costed) and any(m["moment"] == "after" for m in costed),
+         "a steady picture and one two seconds on: %s" % sorted({m["moment"] for m in costed}), failures)
     shots = os.path.join(folder, "shots")
     names = sorted(os.listdir(shots)) if os.path.isdir(shots) else []
     need("notes.txt" in names, "a file that is not a picture of ours stays in the folder: %s" % names, failures)
@@ -8933,8 +9013,9 @@ def check_foes_pictures(result, foes, folder):
         size += len(data)
         dims = jpeg_size(data)
         fit = re.fullmatch(r"shot-(\d{9})-([a-z_]+)\.jpg", name)
-        # The fake game's window is 520 by 320 with its frame: the picture is of its inside, not enlarged.
-        need(dims is not None and 400 <= dims[0] <= 520 and 200 <= dims[1] <= 320 and len(data) >= 600,
+        # The fake game's window is 700 by 320 with its frame (--window-width), wider than sixteen to nine: the
+        # picture is of the middle of its inside, sixteen to nine, not enlarged (K279: the game's drawn image).
+        need(dims is not None and 200 <= dims[1] <= 320 and dims[0] == (dims[1] * 16 + 4) // 9 and len(data) >= 600,
              "the picture %s: %s, %d bytes" % (name, dims, len(data)), failures)
         need(fit is not None and (name == "shot-000000000-test.jpg" or (int(fit.group(1)), fit.group(2)) in told_at),
              "the picture %s is of no moment the round told" % name, failures)
@@ -8943,11 +9024,15 @@ def check_foes_pictures(result, foes, folder):
     need(all(re.fullmatch(r"\d+", e.get("ms", "")) and e.get("kind") in kinds and e.get("blank") == "0" and
              e.get("layered") == "0" for e in lines), "the launcher's lines of its pictures: %s" % lines[:4], failures)
     end = [e for e in result.events("LAUNCHER", "shots") if "taken" in e]
-    need(len(end) == 1 and int(end[0]["taken"]) == pictures.get("taken") and int(end[0]["moments"]) == total,
+    need(len(end) == 1 and int(end[0]["taken"]) == pictures.get("taken") and int(end[0]["moments"]) == total and
+         int(end[0].get("kept_back", -1)) == pictures.get("no_system") and
+         int(end[0].get("costs", -1)) == pictures.get("timed"),
          "the launcher's last count: %s" % end, failures)
-    print("    the pictures: %d moments (%d told), %d pictures in %d KiB, %s within the second, %s covered" % (
-        len(moments), total, pictures.get("taken", 0), pictures.get("kib", 0), pictures.get("no_rate"),
-        pictures.get("no_cover")))
+    print("    the pictures: %d moments (%d told), %d pictures in %d KiB, %s within the floor, %s covered, %s kept "
+          "back (%d deleted again); a picture's copy %s us on average and %s at most, its encode %s and %s" % (
+              len(moments), total, pictures.get("taken", 0), pictures.get("kib", 0), pictures.get("no_rate"),
+              pictures.get("no_cover"), pictures.get("no_system"), removed, pictures.get("copy_us_mean"),
+              pictures.get("copy_us_most"), pictures.get("encode_us_mean"), pictures.get("encode_us_most")))
     return failures
 
 
@@ -8964,7 +9049,8 @@ def check_read_foes(result):
     its moments, and the launcher takes a picture of the fake game's window (--paint-window) at each, after its
     test picture."""
     failures = any_line(result, "LAUNCHER", "tasks", count=2, plan=19)
-    failures += any_line(result, "ELDENNET", "read", stage="foes_menus", leads_bound=3, leads=3, pictures=1)
+    failures += any_line(result, "ELDENNET", "read", stage="foes_menus", leads_bound=3, leads=3, subtitle_bit=1,
+                         system_bit=1, pictures=1)
     failures += any_line(result, "ELDENNET", "read", stage="plan", plan=19, known=1)
     failures += any_line(result, "ELDENNET", "read", stage="searches", foes=1)
     failures += any_line(result, "ELDENNET", "read", stage="foes", places=2, episodes=6, changes=2, dropped=0)
@@ -8987,7 +9073,7 @@ def check_read_foes(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 38,
+    need(d["report"] == "lodestar" and d["schema"] == 39,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("watch", "sweep", "tree", "tape", "phase_scan", "survey", "sheet", "lists_seek",
                           "player_set", "camera_read", "ride_states", "talk", "follow", "field_watch") if k in d],
@@ -9112,15 +9198,16 @@ case("launcher-eldennet-read-foes", LBASE + ["--no-steam-check", "--game", "{gam
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors", "8", "--wide-leads",
           "--camera-follow", "--bar-span", "20,40,0,50,60,1,70,77,2", "--kill-at-s", "30", "--die-at-s", "74",
           "--foe-flag", "9290,25,45", "--wide-hud", "1100", "--families", "4,35,45,5,62,68",
-          "--menu-spans", "35,45,62,68", "--menu-kinds", "16,256", "--paint-window", "--window-under", "0,8,61,69",
-          "--close-window-at", "6600", frames=6720),
-     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
+          "--menu-spans", "35,45,62,68,84,90", "--menu-kinds", "16,256,32784", "--paint-window",
+          "--window-under", "0,8,61,69", "--window-width", "700", "--close-window-at", "8220", frames=8340),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
      # No marks. The fake game's world begins twelve seconds in; its first bar names the first character from the
      # world's 20th second to its 40th (it dies at the 30th), the second from the 50th to the 60th, and the third
      # from the 70th, with the main player dying at the 74th and the world loading again at the 77th. The main
-     # menu is up from the 35th second to the 45th and the map from the 62nd to the 68th. The window closes at
-     # about the world's 97th second.
-     prepare=install_eldennet(None, probe=True, gal_change=read_families_gal, then=with_saves_and_old_pictures),
+     # menu is up from the 35th second to the 45th and the map from the 62nd to the 68th. Since K279 the main
+     # menu's system page (the kinds 0x8010) is up from the 84th second to the 90th, and the run goes on to about
+     # the world's 124th second, for the half minute with no picture that a steady one takes.
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_saves_and_old_pictures),
      check=check_read_foes,
      what="the thirty-sixth round: the foes watch: no tasks and no marks; the reader looks at the HUD's object five "
           "times a second (64 KiB of it and 1,024 objects behind it), finds the two places that name a character "
