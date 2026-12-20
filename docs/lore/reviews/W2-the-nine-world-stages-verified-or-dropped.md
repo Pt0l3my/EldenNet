@@ -231,3 +231,41 @@ the black blade.
   of the nine flags are read past their stage, by the floors file and the library, so a failed lead costs more
   than its stage; and two, not three, of the ashen capital's four stages refuse talk. The mends were not read
   again.
+
+## Later (2026-12-20): the watch's first run in the owner's game
+
+The Engine session sent what the Lodestar watch read in one run of the owner's (K278): the 104 watched world flags
+(110 to 112, 118 and 300 to 399) all answered, none set at the start or the end, none changed. The save had five
+foes' "defeated" flags set from the start and gained a sixth in the run. Three of the five came with their whole
+row: the castle's gatekeeper (9100), the castle's lord (9101) and a foe of the academy under 9117. Asked: are the
+world flags not what the notes take them for, or has this journey passed none of them?
+
+**Reading: it has passed none of them, and that is what this sheet expects.** Every watched world flag with a lead
+belongs to an event later than anything this save has done.
+
+- **310 to 312, the star:** it falls after the red general, and his flag (9130) is not among those set.
+- **110 to 112, 118, 300 to 302, the forge and the burning tree:** past the capital's king and the giant on the
+  mountaintops, far ahead of this save.
+- **320 and 370, the tower turned over:** far along Ranni's road, past the general too.
+- **330:** the expansion. The rest of 300 to 399 has no lead and no reader in our content.
+
+So the run speaks neither for the leads nor against them: no rise was there to see. It is the first half of §1's
+"verified" for the star's and the tree's flags, in a weak form: they are unset in a save where the gatekeeper, the
+castle's lord and an academy foe have fallen, and they did not rise at the sixth foe's fall. Label: LIKELY, on our
+own leads for what each id is.
+
+What the run changes for the nine:
+
+- **`castle_fallen` can no longer be shown in this save.** Its flag was set from the start: the lord fell before the
+  watch began, and so did the gatekeeper. A flag set from the start agrees with the lead and verifies nothing, since
+  both are set and nothing tells which is whose. §4's "Yes: the first great foe" holds only for a new journey: the
+  rise needs a fresh character, the owner's or a tester's, played to the gatekeeper and then the lord. Until then it
+  stays Unknown, by §4's own rule.
+- **The academy's row is LIKELY not the queen's.** Our lead for the queen is 9118; the row seen is 9117, with a
+  local flag in the academy's map at the same slot the gatekeeper's has in the castle's (the lesser foe's, by our
+  leads there). The academy has a great foe that guards the way to its queen, and this is LIKELY that one. If 9118
+  was read and unset, the queen is still ahead in this save and hers is the next rise to watch, with 9117's row as
+  the neighbour that must not be taken for it: a namesake of place, to add to §1's two. SPECULATION, until a row
+  shows it: the queen's local pair sits where the castle lord's does.
+- **The order of evenings**, for this save: the academy's queen, if her flag is unset; then the general and the star
+  in one evening; the castle's lord only in a new journey.
