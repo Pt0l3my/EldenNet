@@ -836,6 +836,8 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     third round of lines on A first (O223's note): the Lore session's sheet R5, five packs from one head. The plan
     (Lore's sheet L1: a few keys a character, firing only on a word form the turn's own prompt does not hold; fitted
     to the runs, it caught all 13 leaks with no fire in the larger model's 1,503 replies) waits behind it.
+    Later (2026-12-20): the plan is whole (L1 with the Engine's half as its section 8), and whether to build it now,
+    its default left open until L1's fair test, or to run that test first is put to the owner (O224).
 
 ## S8 Our own engine, on SkyrimNet's logic (O84)
 

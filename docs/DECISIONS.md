@@ -5186,3 +5186,22 @@ plan goes on: four lines, and two changes to the shared frame and task texts, ea
 five packs from one head, with fifteen questions that held as a control. Nothing in R5 is adopted before its numbers
 are read; the frame and task changes are the owner's to adopt after them (a change to the Recall ask also measures C11
 and C14 again, O181). The light check's plan (Lore's sheet L1 with the Engine's half) waits behind it, not dropped.
+
+## O224
+
+**Build the light check as planned, or run its fair test first?** · *Asked on 2026-12-20 by the Lore session (its
+e257), once the plan was whole; the Engine session's recommendation is the same*
+
+**Question.** O223 asked for the light check to be planned and brought back before it is built. The plan has two
+halves: the Lore session's sheet L1 (a few keys a character; a key fires on a word form the turn's own prompt does not
+hold, the player's line left out) and the Engine session's (a fourth hard-lint category at the sanitizer's step 8,
+asking again once in conversation and turning aside after; barks dropped, pool lines dropped at validation; the same
+check on what is stored; keys kept as fingerprints; one switch beside the model's slot). Measured on the three runs'
+3,006 C9 replies, the keys caught all 13 leaks with no fire in the larger model's 1,503, but the keys were written after
+the runs were read (WHY§1421). L1 §6 gives a fair test: keys frozen first, a new set of four questions a character, run
+on A and read by hand before the keys are run.
+**Options:** (a) **build it as the two halves plan it, with the switch, and leave its default open until the fair test
+is scored with the engine's own matcher**; (b) run the fair test first, and build only after its numbers.
+**Recommended:** (a).
+**Status.** Open.
+
