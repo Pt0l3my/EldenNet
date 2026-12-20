@@ -5119,3 +5119,34 @@ my scratch folder, and shall I hold round 36 until that is built?" (relayed in L
 launcher and runs in plan 19 alone; the game's own window only, at the round's moments, capped and small; the pictures
 named by time and our own labels, looked at by the Lodestar session alone and deleted after the review. Round 36
 becomes package 47, replacing package 46 unrun. Anything of a new kind beyond that is asked again.
+
+## O222
+
+**Pictures for package 48: may they be sharper, come every 30 seconds besides the moments, and have no limit by the
+second?** · *Asked on 2026-12-20 by the Lodestar session (its 209, 210 and 211), after round 36; answered by the owner
+the same day*
+
+**Question.** O221 allowed pictures of the game's window at round 36's moments, within the Engine session's limits of
+K264: the longer side 960 pixels, one picture a second at most, 400 pictures and 100 MB a run. Round 36 came back with
+39 pictures and no fault. Three things followed. Where the game's drawn image does not fill its window it gets fewer
+pixels still, and small print is hard to read; the run's last three and a half minutes held no moment and so no
+picture; and the one-a-second limit dropped exactly the picture at a great foe's "defeated" flag, which rose 379 ms
+after its bar closed. The Lodestar session asked the owner about each.
+**Options:** (a) **widen the pictures as the owner asks**, every other limit of O221 and K264 standing; (b) keep K264's
+limits.
+**Recommended:** (a), with the Engine session's ruling on its shape.
+**Status.** Decided the same day.
+
+*Note (2026-12-20).* **Decided: (a).** **Owner's words**, all relayed by the Lodestar session: after seeing the pictures
+(its 209), "this screenshot feature adds a lot of good data, how did your referencing works with pictures? does it need
+improving? I think you could take better quality pictures from now on"; asked "Also take one picture every 30 seconds
+of play, besides the moments?" (its 210), "Add steady pictures"; told the limit had dropped the picture at the foe's
+defeat (its 211), "lift that limit, the base game runs at 60 FPS so we should be able to take pictures more often if
+needed"; and on round 36, "there was no stutter at all". The Engine session's ruling (K279, WHY§1405) gives the shape:
+the longer side 1,920; a second picture 2 s after a watched flag's change or a bar's going; no limit by the second,
+only a floor of 100 ms between two pictures as a guard against a fault of ours; 1,200 pictures and 300 MB a run, the
+last 60 kept back for a flag's change and the main player's health at nothing; a steady picture 30 s after the last
+picture of any kind, only with a save loaded and the window in front, at most 240 a run; and the report carries each
+picture's own cost. If the owner reports stutter, the one-a-second limit comes back before anything else changes.
+Everything else of O221 stands: the probe build's launcher alone, the game's own window only, never while covered or
+not in front, the Lodestar session's scratch folder only, looked at by it alone and deleted after the review.

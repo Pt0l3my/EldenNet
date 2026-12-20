@@ -2983,6 +2983,10 @@ Combat dialogue is on by default for every type, for any NPC engaged in combat w
   proposal 0004 §3.3); validated like card pools; key `persona:{id}@{persona_hash}/{stage}/{trigger}/{ctx}`, `ctx` the
   opponent bucket (§9.5). The latency budget is the persona combat line row of DESIGN §1.4: shown ≤ 0.3 s after the
   event, dropped at expiry. They show as labels and feed lines, with the persona's name in the feed.
+- *Later (2026-12-20, WHY§1399 to WHY§1401):* built as part (e) of slice 9. The identity gives each persona who fights
+  a card for the pools (its stages as variants, its own name and title its only proper nouns), so the cache, the batch
+  and the store take its keys unchanged, and the job fills them while the persona is in the world, at its stage. The
+  amnesia rule stays: pooled lines serve any later meeting, so each line speaks of the moment alone.
 - **Audience:** combat lines are `NpcSaid` events heard within 16 m, so the other side may answer (§9.8).
 - **Boss fights.**
   - The `boss_fight` allowance exists for every type and slot and is **on by default** (O42); the player can turn it off per type. During `boss.active` only combat lines play; calm motives wait, because the Tarnished is in combat.

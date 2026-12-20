@@ -1605,6 +1605,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     map), so round 34's "no bit for an NPC's menu" is withdrawn as a reading of the tape's. Three leads are kept under
     our names (menus.menu_up, menus.npc_menu, hud_leads.hud_state) and twelve dropped. Round 36 reads the three each
     frame through fades, a grace's seat and a death, with pictures of the game's window at its moments (O221).
+    Later (2026-12-20, Lodestar's 209 to 211; WHY§1404): round 36 ran clean, with 39 pictures. They agree with the
+    menus' bits for the map, its travel question, the main menu and its page, and the system page and its question; a
+    grace's own menu read as a list does, and the bit named for a grace was never seen, so that name is in doubt.
+    menus.npc_menu at all ones means a list is up; menus.menu_up is a weak lead now. Leads still.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -1756,6 +1760,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     list and its pages, and kept a lead that tells the list from a page under it. The offer's return stays the free
     signal, but the offer also shows in the main menu, so it never means on its own that no menu is up. The HUD's
     candidate held (hud_leads.hud_state), a lead until round 36 reads it through fades, a grace's seat and a death.
+    Later (2026-12-20, Lodestar's 209; WHY§1404): through round 36, hud_leads.hud_state's low two bits held steady at
+    3 in play, 0 under a list, the map or a page, 1 under the main menu, and 2 under a grace's yes-or-no question.
+    Still a lead; nothing opens the box on it yet.
 - c X1, voice in a bottle: candidate models against the prompt, offline, with its test questions [active]
   - refs: NPC§12.2, ARCH§12.3, O139, O140, O141, O142
   - gives: Status on 2026-11-27: next. It runs offline and needs nothing but a model to call; it chooses the
@@ -3453,6 +3460,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-20, WHY§1392): part (d2) built (engine 14f85564): the Prepared lines card's batches per session,
     the pools' state in words with every kind counted and no line shown, and "Prepare lines now", which fills every
     kind's moments at the title or at rest, outside the session's cap. Next: the persona and character keys (e).
+    Later (2026-12-20, WHY§1399 to §1401): part (e) built for personas (engine 3047d3c4): a persona who fights seeds
+    the eight combat keys and gets a card of its own for the pools, its stages as variants, keyed and prepared only at
+    the stage it has reached; the shipped personas seed none yet. Character keys wait for character profiles
+    (S13.2.e), and persona rows on the Prepared lines card for the pages' spoiler rules.
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
@@ -3755,6 +3766,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     larger never, so the smaller fails C9 pending R2. Sheet R2's lines for the holes, the two queens' lines and
     the guide's own C9 states built (engine 3d0a020f); the re-runs `c9-rerun` (21 items) and `w3-rerun` (1) go to
     the owner. Still to come: the re-run, scored by hand, the rows in the owner's evenings, then each stage verified.
+    Later (2026-12-20, WHY§1406 to WHY§1413): the re-run read (sheet R3): the larger model 0 leaks in 63, the smaller
+    2, the two left beyond any line's reach, so the owner replaced the smaller with a newer model C, run on the full
+    sets (results counted by `model`). Round 36 read W2's 104 world flags unset and unchanged: the run fits their
+    leads and proves none. Still to come: C's runs scored by hand, a journey that passes a world stage, then each
+    stage verified.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
@@ -4617,6 +4633,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     place of their account in chat ("Allow pictures, hold 36"). The probe build's launcher takes them at the round's
     moments, capped and small, for the Lodestar session to look at beside the report. Round 36 becomes package 47,
     replacing 46 unrun; round 35 ran meanwhile.
+    Later (2026-12-20, Lodestar's 209 to 211; O222; WHY§1403 to WHY§1405): round 36 ran clean (880 s, 4,241 looks, no
+    stutter). The great foe's bar is the ninth of one row of bar slots, and its "encountered" flag rose at the bar's
+    opening and its "defeated" and global flags at its going, as the bars sheet has them: leads from one fight. Round
+    36's build merges with the commit after pools part (e). Package 48 next, with sharper pictures of the game's drawn
+    image alone, a second picture after a flag or a bar, steady ones every 30 s, no limit by the second and none under
+    the system bit; then two great foes at once, and a foe left or lost to.
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
   - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217

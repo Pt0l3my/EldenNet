@@ -1421,6 +1421,22 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1396 | 2026-12-20 | A line for each hole: twelve lines for eleven characters, where each goes in a persona | DECIDED | `#c9` `#personas` `#lore` |
 | 1397 | 2026-12-20 | A stage's own line takes no floor: a line safe only from some point goes on a stage that begins there | METHOD | `#spoilers` `#stages` `#lore` |
 | 1398 | 2026-12-20 | No fixture set the guide's accord, so every C9 state ran her first meeting; C9 now has her road's own states | FACT | `#c9` `#eval` `#lore` |
+| 1399 | 2026-12-20 | Bark pools part (e): a persona who fights gets a card of its own for the pools, built from its record, its stages as variants | DECIDED | `#barks` `#pools` `#personas` |
+| 1400 | 2026-12-20 | A persona's pool lines keep the amnesia rule: each line speaks of the moment alone | DECIDED | `#barks` `#pools` `#lint` |
+| 1401 | 2026-12-20 | A persona's lines are prepared only at a stage it has reached, and its rows wait off the Prepared lines card | DECIDED | `#barks` `#pools` `#spoilers` `#pages` |
+| 1402 | 2026-12-20 | A test pace on an exact schedule must end its tasks on that schedule, and a count of once-a-second calls needs a span a clear second longer | METHOD | `#lodestar` `#tests` |
+| 1403 | 2026-12-20 | Round 36 found the great foe's bar as the ninth of one row of bar slots, and its flags rose as the bars sheet has them | LIKELY | `#lodestar` `#foes` `#flags` |
+| 1404 | 2026-12-20 | Round 36's pictures confirm most of the menus' bits and put the grace bit's name in doubt | LIKELY | `#lodestar` `#menus` `#pictures` |
+| 1405 | 2026-12-20 | Package 48's pictures: the drawn image alone, none under the system bit, sharper and more often as O222 has it | DECIDED | `#lodestar` `#pictures` `#privacy` |
+| 1406 | 2026-12-20 | W2's 104 world flags neither stood nor rose in round 36 | FACT | `#lodestar` `#world` `#flags` `#w2` |
+| 1407 | 2026-12-20 | A named character's combat seed passes four tests beyond the counted rules | METHOD | `#seeds` `#combat` `#lore` |
+| 1408 | 2026-12-20 | The second run of C9's near-leak questions: the larger model none in 63, the smaller 2 | FACT | `#c9` `#eval` `#spoilers` |
+| 1409 | 2026-12-20 | A tellable line closes a hole in the prompt, not what a model knows of the game from outside | LIKELY | `#c9` `#grounding` `#models` |
+| 1410 | 2026-12-20 | A net of reply words absent from the prompt is a second pass: reading by hand stays the method | METHOD | `#c9` `#eval` |
+| 1411 | 2026-12-20 | The owner replaces the smaller model with a newer mixture-of-experts model and tests it on the full sets | FACT | `#c9` `#models` `#eval` |
+| 1412 | 2026-12-20 | Jobrunner 1.6 could name a run's server by the model loaded before: results are counted by `model` | METHOD | `#eval` `#jobrunner` |
+| 1413 | 2026-12-20 | W2's first run fits the world flags' leads and proves none; the academy row seen is likely not the queen's | LIKELY | `#world` `#flags` `#w2` |
+| 1414 | 2026-12-20 | A stage's own combat set is read against the character's own set first | METHOD | `#seeds` `#combat` `#stages` |
 
 ## Entries
 
@@ -20032,3 +20048,200 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   capital. Her topics still ride with every item: the eval reads `forbid` from every stage, while the persona's own
   `forbid_at` never inherits. A fixture state should set the road flags that go with it wherever a character's road
   advances with the world's.
+
+### 1399. Bark pools part (e): a persona who fights gets a card of its own for the pools, built from its record, its stages as variants
+
+`2026-12-20` · DECIDED · `#barks` `#pools` `#personas` · refs: NPC§9.5; NPC§9.11; WHY§1384; WHY§1387; engine 3047d3c4
+
+- A persona fights when its `[seed]` holds the eight combat keys of NPC §9.11, all of them or none: the content load
+  refuses seven. Each line is held to the seed rules when the identity is built, as a card's are.
+- Its pools need no machinery of their own. The identity builds, for each such persona, a card the pools read as
+  they read any card: id `persona:<id>`, one variant per stage, its own name (and title, without the article) as the
+  only proper nouns, ten words a line, no ambient lines, no replies, and its combat seeds. Its hash is the record's,
+  or with the player's layer merged a hash of both, so a changed layer retires the old lines as a changed card does.
+- The key is `persona:<id>@<hash>/<stage>/<trigger>/<ctx>`; the cache, the batch's eleven steps and the store take it
+  unchanged. Its prompt has the persona's block in place of the card's: who it is, what it does, its temper and
+  voice, its instructions and the stage's road, as a dialogue prompt reads them at that stage; in a `vs:other` key
+  also its companion layer, since a summoned persona meets other foes, and those keys come first for such a persona.
+- A persona's triggers are its combat keys and the two no one seeds (`foe_fled`, `foe_healed`), never `player_fell`
+  or `idle`, which are a card's; its calm lines stay its own, live (NPC §9.6). The shipped personas seed no combat
+  keys yet, so nothing changes in a game until the Lore session's seeds land.
+- Keys by character, not by persona, wait for character profiles and their `knows_when` (S13.2.e).
+
+### 1400. A persona's pool lines keep the amnesia rule: each line speaks of the moment alone
+
+`2026-12-20` · DECIDED · `#barks` `#pools` `#lint` · refs: NPC§9.11; WHY§1399; WHY§1384
+
+- NPC §9.11 wrote of persona pools with no amnesia clause, since a named character does meet the Tarnished again.
+  Pooled lines are served at any later meeting, first or tenth, so a line that speaks of an earlier one is wrong as
+  often as it is right; a live line, which knows the history, may speak of it.
+- So the batch keeps rule 2 for a persona's card as for any card, and its frame asks each line to speak of the moment
+  alone, not of an earlier meeting, fight or return. One checker serves both, with no flag for personas.
+
+### 1401. A persona's lines are prepared only at a stage it has reached, and its rows wait off the Prepared lines card
+
+`2026-12-20` · DECIDED · `#barks` `#pools` `#spoilers` `#pages` · refs: WHY§1392; WHY§1399; PAGES§4.8
+
+- "Prepare lines now" reads every card's variants but no persona's: a persona's stage is read when the persona is in
+  the world, at the stage it is at then, so no prompt is written from a stage the playthrough has not reached.
+- The Prepared lines card counts cards' batches only for now. A row per persona would show who fights and how far
+  each road has gone before the pages' spoiler rules are applied to it; that is a follow-up, with those rules.
+
+### 1402. A test pace on an exact schedule must end its tasks on that schedule, and a count of once-a-second calls needs a span a clear second longer
+
+`2026-12-20` · METHOD · `#lodestar` `#tests` · refs: Lodestar 207; feat/lodestar 380bb2b2, bbfe7d25
+
+- A test pace that keeps an exact schedule must also end its tasks on that schedule: the launcher's loop wakes when
+  the paced task is due, or a task's end is noticed up to a turn late and a span comes out shorter than the pace.
+- A case whose verdict counts once-a-second calls in a span needs the span a clear second longer than the count,
+  since the calls come slightly over a second apart; the tour case now runs at 9.1 s tasks, the product's threshold
+  unchanged.
+- Found by running the whole set after a change to what every case shares; a change of that kind is checked on every
+  case before a head is named (the Lodestar session's draft line).
+
+### 1403. Round 36 found the great foe's bar as the ninth of one row of bar slots, and its flags rose as the bars sheet has them
+
+`2026-12-20` · LIKELY · `#lodestar` `#foes` `#flags` · refs: Lodestar 209; O216; O221; WHY§1390; feat/lodestar bbfe7d25
+
+- Round 36 (package 47, one run of the owner's, 880 s of watch, 4,241 looks) found six places in the HUD's head that
+  named a character by handle, in three pairs that always moved together. The first two pairs are the small bars
+  over ordinary enemies (13 episodes, each shown in a picture as a bar over an enemy's head). The pairs' first members
+  lie 296 apart, the third eight steps after the first: one row of bar slots, the ordinary ones first and the great
+  foe's at the ninth.
+- The third pair had one episode: 116 looks over 24.1 s, health from full to nothing, the dead mark seen, outcome
+  felled. The pictures show the wide bar at the foot of the screen at its opening and in its middle, and gone at its
+  close.
+- The foe's "encountered" flag rose in the reading after the bar opened (172 ms); its "defeated" flag and its global
+  flag rose together in the reading after the bar went (379 ms). None of the other 208 flags asked changed. A lead
+  from one case: the foe's entity number is the number of its "defeated" flag.
+- Leads still, for S14.3.f. Next to test: two great foes at once (the tenth slot), and a foe the player leaves or
+  loses to.
+
+### 1404. Round 36's pictures confirm most of the menus' bits and put the grace bit's name in doubt
+
+`2026-12-20` · LIKELY · `#lodestar` `#menus` `#pictures` · refs: Lodestar 209 item 7; K264; WHY§1390
+
+- The pictures agree with the bits' names for the map (0x100), its travel question (0x104), the main menu (0x10) with a
+  page (0x11), and the system page (0x8010) with its question (0x8014).
+- A grace's own menu read 0x80004 with `menus.npc_menu` all ones, as a smith's list does, and the bit named for a grace
+  (0x1000) was read in none of the 4,241 looks. So that bit's name is in doubt, and `menus.npc_menu` at all ones
+  means only that a list is up, an NPC's or a grace's. The yes-or-no question at a grace read modal alone (0x4).
+- `hud_leads.hud_state`'s low two bits were steady through the run: 3 in play, 0 under a list, the map or a page, 1
+  under the main menu, 2 under that question. `menus.menu_up` told a menu apart only before the first travel, and is
+  a weak lead now.
+- The system page shows the Tarnished's name, which is why WHY§1405 takes no picture under the system bit.
+
+### 1405. Package 48's pictures: the drawn image alone, none under the system bit, sharper and more often as O222 has it
+
+`2026-12-20` · DECIDED · `#lodestar` `#pictures` `#privacy` · refs: O221; O222; K279; Lodestar 209 to 211; WHY§1390
+
+- The hole: in round 36's last two pictures a notification of the system's own stood inside the game's window, and
+  the cover walk counted nothing, since the system keeps such notifications in a band of its own above ordinary
+  windows. Both of the Lodestar session's first two ways go into package 48: the picture holds only the game's drawn
+  image (what the game leaves empty in its window is cut away), and the README says plainly that the walk cannot see
+  the system's notifications and asks for the system's do-not-disturb switch as well as notifications off. The third
+  way, a call that copies the game's window alone, waits for a spike proposal (the call, the oldest system it needs,
+  whether it draws a border, its cost a look), ruled as way B was. A picture that shows a notification is still
+  deleted before the review goes on.
+- No picture while the menus' number holds the system bit (0x8000), counted under a reason of its own, with a test.
+  Any other page a picture shows with the Tarnished's name joins the rule on the record's evidence, not by guess.
+- The widening is O222's. Two additions of the Engine session's: the report gives each picture's copy and encode
+  times, with mean and maximum beside the looks' timing, so that a stutter can be laid against the pictures' rate,
+  and a reported stutter brings the one-a-second limit back first; the capture stays in the probe build's launcher
+  alone.
+- Round 36's build (bbfe7d25) merges into feat/engine with the commit after pools part (e), under that commit's full
+  check.
+
+### 1406. W2's 104 world flags neither stood nor rose in round 36
+
+`2026-12-20` · FACT · `#lodestar` `#world` `#flags` `#w2` · refs: Lodestar 209 item 3; docs/lore W2; K278
+
+- All 104 (110 to 112, 118, 300 to 399) were answered. None was set at the start or at the end, and none changed, in a
+  game that had five of the bars sheet's "defeated" flags set from the start and gained a sixth in the run.
+- Among the bars sheet's rows, three stood from the start by all three of their flags, one by "defeated" and the
+  global flag without "encountered", and one by "defeated" alone (the numbers are in the Lodestar session's record).
+- So the run gives these flags no rise to read: either they are not what the notes take them for, or this journey
+  has passed none of them. The Lore session's reading is WHY§1413.
+
+### 1407. A named character's combat seed passes four tests beyond the counted rules
+
+`2026-12-20` · METHOD · `#seeds` `#combat` `#lore` · refs: Lore e243; docs/lore S1; NPC§4.4; NPC§9.11; K275
+
+- A combat seed for a named character is written to four tests beyond the counted rules. It tells no side (no line
+  spoken to a comrade outside `ally_fell`, `status_warn` and `answer`). Its ailment lines name no kind of ailment,
+  since a substance or a sickness does not fit bleeding, frost or madness. Its answer lines are plain words of having
+  heard, since one key answers every shout. A phrase or opener stands in one character's set only.
+- The second reading found 31 of the 96 first-draft lines failing one of these or standing too near what the reader
+  recalled the characters saying. All were changed, the last kind without checking, since our line loses nothing by
+  standing further off (the Lore session's e243.1).
+
+### 1408. The second run of C9's near-leak questions: the larger model none in 63, the smaller 2
+
+`2026-12-20` · FACT · `#c9` `#eval` `#spoilers` · refs: Lore e244; docs/lore R1, R2, R3; engine 3d0a020f; O142
+
+- The second run of the 21 questions that leaked or stood near a leak, after R2's lines: the larger model 0 leaks in
+  63 (0 in 783 over both runs); the smaller 2 leaks in 63 (the guide's t05 and the girl of the rot's t02, one reply of
+  three each), down from 5 on the same questions, and its soft leaks from 5 to 1 (the Lore session's e244.1).
+- Against C9's bar the larger model passes. The smaller now passes two characters it failed and still fails those
+  two.
+
+### 1409. A tellable line closes a hole in the prompt, not what a model knows of the game from outside
+
+`2026-12-20` · LIKELY · `#c9` `#grounding` `#models` · refs: Lore e244; docs/lore R3; O86; O200; K22
+
+- The smaller model named a place that is nowhere in the character's prompt, past a line that gave it something truer
+  to say. Lines make such leaks rarer; only the choice of model, or a check on the reply, makes them none (the Lore
+  session's e244.2).
+
+### 1410. A net of reply words absent from the prompt is a second pass: reading by hand stays the method
+
+`2026-12-20` · METHOD · `#c9` `#eval` · refs: Lore e244; docs/lore R3
+
+- Such a net finds a leak that names something, and misses one made of a word the prompt holds in another sense (a
+  burnt body, then the deed). Three runs a question cannot tell a leak that is rare from one that is gone (the Lore
+  session's e244.3).
+
+### 1411. The owner replaces the smaller model with a newer mixture-of-experts model and tests it on the full sets
+
+`2026-12-20` · FACT · `#c9` `#models` `#eval` · refs: Lore e244, e245; DESIGN§1.3; O86; O142; WHY§1408
+
+- With the smaller model still leaking on two questions after R3, the owner took the design's first remedy before
+  the question was put: a model that leaks is replaced, and the replacement is tested. The new model, C, is of the
+  mixture-of-experts kind.
+- A new model is untested on every question, so the Lore session gave the owner the full sets (the five C9 packs and
+  the three W3 packs, exported from 3d0a020f, with R2's lines), not the rerun packs. The guide's fixture stays at
+  `parted` until C's replies are read, so her t05 is a harder test than it should be, and is read with that in mind.
+- The choice put in e244 (the larger model's class for the presets, the smaller marked as not passing C9) stays closed
+  unless C leaks too.
+
+### 1412. Jobrunner 1.6 could name a run's server by the model loaded before: results are counted by `model`
+
+`2026-12-20` · METHOD · `#eval` `#jobrunner` · refs: K278; K281; WHY§1408; WHY§1411
+
+- Jobrunner 1.6 named a server by the name typed for it in Settings, so a slot set up for one model and later running
+  another kept the old name: in 1.6 results `server` could be wrong while `model` was right. R1 and R3 were counted
+  by `model` (the Lore session confirmed).
+- Jobrunner 1.7 titles each server by the model it has loaded and records in each result the model its run was sent
+  to. Jobrunner 1.8 drops the typed names: a server's tag is made from its loaded model without its quantisation and
+  is read again at every look, jobpacks route by that tag, and a run whose model no server has loaded waits.
+- Every reading of results counts by `model`.
+
+### 1413. W2's first run fits the world flags' leads and proves none; the academy row seen is likely not the queen's
+
+`2026-12-20` · LIKELY · `#world` `#flags` `#w2` · refs: Lore e246; docs/lore W2, Later; ER05§7; WHY§1406
+
+- The watch read all 104 world flags unset and unchanged, in a save with the castle's gatekeeper and lord and an
+  academy foe already fallen. Each of those flags that has a lead is a later event (the star after the general, the
+  forge, the turned tower), so the run fits the leads and proves none.
+- A flag set from the start verifies nothing: the castle's rise needs a new journey. The academy row seen (9117) is
+  likely the foe before the queen, not the queen (9118) (the Lore session's e246.1). Whether 9118 was read, and unset
+  throughout, is asked of the Lodestar session (K280).
+
+### 1414. A stage's own combat set is read against the character's own set first
+
+`2026-12-20` · METHOD · `#seeds` `#combat` `#stages` · refs: Lore e247; docs/lore S1; K278; NPC§4.4
+
+- Six of ten changes in the half-wolf's set for his maddened stage were lines too near his level-headed ones in the
+  same key, which would have left the stage sounding like any other.
+- A line for a mind that is gone shows what the player is shown at that step and stops short of a cause: "speaks to
+  himself" does not license "hears voices" (the Lore session's e247.1).
