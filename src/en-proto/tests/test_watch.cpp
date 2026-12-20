@@ -61,7 +61,37 @@ TEST_CASE("watch block: the read round's plan is appended, zero until the launch
   CHECK(kPlanEvents == 17);
   CHECK(kPlanFamilies == 18);
   CHECK(kPlanFoes == 19);
-  CHECK(kPlanCount == 20);
+  CHECK(kPlanTables == 20);
+  CHECK(kPlanPlace == 21);
+  CHECK(kPlanSettings == 22);
+  CHECK(kPlanGreat == 23);
+  CHECK(kPlanCount == 24);
+}
+
+TEST_CASE("watch block: a focused job has a folder of its own label, and the other plans have none") {
+  CHECK(job_folder(kPlanTables) == "job1-tables");
+  CHECK(job_folder(kPlanPlace) == "job2-place");
+  CHECK(job_folder(kPlanSettings) == "job3-settings");
+  CHECK(job_folder(kPlanGreat) == "job4-great");
+  for (std::uint32_t plan = 0; plan < kPlanTables; ++plan) {
+    CHECK(job_folder(plan).empty());
+    CHECK_FALSE(is_job(plan));
+    CHECK(is_pictured(plan) == (plan == kPlanFoes));
+  }
+  CHECK(job_folder(kPlanCount).empty());
+  CHECK_FALSE(is_job(kPlanCount));
+  CHECK_FALSE(is_pictured(kPlanCount));
+  for (std::uint32_t plan = kPlanTables; plan < kPlanCount; ++plan) {
+    CHECK(is_job(plan));
+    CHECK(is_pictured(plan));
+    // A label of ours: lower-case letters, digits and a hyphen, no separator and no dot.
+    for (const char c : job_folder(plan)) CHECK(((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'));
+  }
+  CHECK(job_marks(kPlanTables) == 4);
+  CHECK(job_marks(kPlanPlace) == 11);
+  CHECK(job_marks(kPlanSettings) == 7);
+  CHECK(job_marks(kPlanGreat) == 5);
+  CHECK(job_marks(kPlanFoes) == 0);
 }
 
 TEST_CASE("watch block: the moments for a picture are appended, and the launcher's counts after them") {
@@ -97,6 +127,7 @@ TEST_CASE("watch block: a moment's kind has our own label, and a number that is 
   CHECK(moment_label(kMomentLead) == "lead");
   CHECK(moment_label(kMomentAfter) == "after");
   CHECK(moment_label(kMomentSteady) == "steady");
+  CHECK(moment_label(kMomentPress) == "press");
   CHECK(moment_label(kMomentNone) == "moment");
   CHECK(moment_label(kMomentKinds) == "moment");
   CHECK(moment_label(0xFFFF'FFFFu) == "moment");

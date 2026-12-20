@@ -40,7 +40,7 @@ std::vector<std::string> links(std::string_view html) {
 
 // An invented run: six rows. Row 1 shares a look with row 0 and is not told; row 4 was told and has no picture.
 const char* const kReport = R"({
-  "report": "lodestar", "schema": 39,
+  "report": "lodestar", "schema": 40,
   "foes": {
     "foe_moments": [
       {"at_ms": 21750, "moment": "episode_open", "place": 0, "told": true, "copy_us": 836, "encode_us": 2710,

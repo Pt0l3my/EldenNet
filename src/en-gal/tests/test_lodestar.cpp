@@ -329,7 +329,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 39") != std::string::npos);
+  CHECK(text->find("\"schema\": 40") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -595,6 +595,10 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
         m.nearest[0] = {11'000'701, 30'100'000, 18, true, false};
         m.nearest[1] = {0, 30'200'000, 240, false, true};
         m.nearest[2] = {11'000'703, 0, en::gal::WorldFoes::kNoDistance, true, true};
+        // ... whom the places named at its look (K300, 4b) ...
+        m.named_n = 2;
+        m.named[0] = {3, 11'000'701};
+        m.named[1] = {5, 0};
         // ... and what its picture cost the launcher (K279).
         m.pictured = true;
         m.copy_us = 31'000;
@@ -605,7 +609,10 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       pictured->moments[5] = {39'000, static_cast<std::uint8_t>(pw::kMomentSteady), true, 0};
       pictured->moments[6] = {41'000, static_cast<std::uint8_t>(pw::kMomentAfter), true,
                               en::gal::WorldFoes::kNoRow};
-      pictured->moment_n = 7;
+      // A focused job's moment at a press (K303): which press it was.
+      pictured->moments[7] = {50'000, static_cast<std::uint8_t>(pw::kMomentPress), true, 2};
+      pictured->moment_n = 8;
+      pictured->held_over = 19;
       pictured->moments_more = 11;
       pictured->moments_by[pw::kMomentFlag] = 12;
       pictured->moments_told[pw::kMomentMenu] = 13;
@@ -631,6 +638,8 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
             "\"moment\": \"health_zero\"", "\"moment\": \"episode_close\"", "\"place\": 5", "\"told\": false",
             "\"moments_more\": 11", "\"moments_by\"", "\"moments_told\"", "\"moments_held\"",
             "\"block_id\": 1009394688", "\"hour\": 21", "\"minute\": 7", "\"self_hp\": 1234",
+            "\"named_places\": [3, 5]", "\"named_entities\": [11000701, 0]", "\"named_places\": []",
+            "\"moment\": \"press\"", "\"press\": 2", "\"held_over\": 19",
             "\"near_entities\": [11000701, 0, 11000703]", "\"near_kind_ids\": [30100000, 30200000, 0]",
             "\"near_dm\": [18, 240, 65535]", "\"near_on_screen\": 5", "\"near_dead\": 6",
             "\"near_entities\": []", "\"near_on_screen\": 0",
@@ -646,7 +655,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       const std::size_t zero = shown->find("\"moment\": \"health_zero\"");
       REQUIRE(zero != std::string::npos);
       const std::string_view its = std::string_view(*shown).substr(zero, shown->find('}', zero) - zero);
-      CHECK(its.find("place") == std::string_view::npos);
+      CHECK(its.find("\"place\"") == std::string_view::npos);
       CHECK(its.find("state_row") == std::string_view::npos);
       // ... and it read no reference: no block, no clock, no health.
       CHECK(its.find("block_id") == std::string_view::npos);
@@ -657,7 +666,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       const std::size_t steady = shown->find("\"moment\": \"steady\"");
       REQUIRE(steady != std::string::npos);
       const std::string_view rest = std::string_view(*shown).substr(steady);
-      CHECK(rest.substr(0, rest.find('}')).find("place") == std::string_view::npos);
+      CHECK(rest.substr(0, rest.find('}')).find("\"place\"") == std::string_view::npos);
       CHECK(rest.find("of_row") == std::string_view::npos);
       CHECK(shown->find("\"copy_us\"") == shown->rfind("\"copy_us\""));
       with.foes = foes;
@@ -727,7 +736,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 39);
+  CHECK(v.schema == 40);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

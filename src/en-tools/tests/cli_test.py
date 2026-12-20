@@ -269,7 +269,7 @@ def check_lodestar(a, exe, leads):
     with open(out) as f:
         text = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 39 and d["complete"] is True, "the lodestar report's head")
+    need(d["report"] == "lodestar" and d["schema"] == 40 and d["complete"] is True, "the lodestar report's head")
     acc = d["accessor"]
     need(acc["recipe"] and acc["hits"] == 8 and acc["accepted"] == 6 and acc["expect"] == "within",
          "the accessor's counts: %s" % {k: acc[k] for k in ("hits", "accepted", "expect")})
@@ -627,7 +627,7 @@ def check_foes_sheet(a):
     need(code == 1 and "page=none reason=no_report" in so and not os.path.exists(page) and folder not in so + se,
          "foes-sheet on a folder with no report: exit %s %r" % (code, so))
     with open(os.path.join(folder, "lodestar-found.json"), "w") as f:
-        f.write('{"report": "lodestar", "schema": 39, "foes": {"foe_moments": [], "holiday": "x"}}')
+        f.write('{"report": "lodestar", "schema": 40, "foes": {"foe_moments": [], "holiday": "x"}}')
     code, so, se = run(a.engine, "foes-sheet", "--folder", folder)
     need(code == 1 and "reason=report_refused" in so and not os.path.exists(page),
          "foes-sheet on a report its lint refuses: exit %s %r" % (code, so))

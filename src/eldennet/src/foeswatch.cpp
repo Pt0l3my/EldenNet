@@ -105,6 +105,8 @@ void FoesWatch::look(const FoesLook& l, const Self& self, std::uint64_t ms, Worl
       }
       if (open != nullptr) {
         open->seen = true;
+        if (open->missed != 0) ++out.held_over;
+        open->missed = 0;
         if (open->episode == kNotKept) continue;
         WorldFoes::Episode& e = out.episodes[open->episode];
         hit_into(e, h, self, ms);
@@ -158,13 +160,18 @@ void FoesWatch::look(const FoesLook& l, const Self& self, std::uint64_t ms, Worl
       hit_into(e, h, self, ms);
     }
   }
-  // What this look did not find has ended.
+  // What two looks running did not find has ended (K300, 4a): one look that misses it holds it open.
   for (std::size_t i = 0; i < open_n_;) {
     if (open_[i].seen) {
       ++i;
       continue;
     }
-    close(open_[i], l, self, ms, out);
+    if (++open_[i].missed < kMissedToClose) {
+      miss(open_[i], l, self, ms);
+      ++i;
+      continue;
+    }
+    close(open_[i], l, self, out);
     if (open_[i].episode != kNotKept) note(happened_.closed, happened_.closed_n, open_[i].place, happened_.more);
     open_[i] = open_[--open_n_];
   }
@@ -173,27 +180,56 @@ void FoesWatch::look(const FoesLook& l, const Self& self, std::uint64_t ms, Worl
     const WorldFoes::Episode& e = out.episodes[open_[i].episode];
     if (e.hp_read && e.hp_last < e.hp_first) note(happened_.falling, happened_.falling_n, open_[i].place, happened_.more);
   }
+  // Whom the places name now (K300, 4b), for the moments' rows.
+  happened_.named_n = 0;
+  for (std::size_t i = 0; i < open_n_ && happened_.named_n < happened_.named.size(); ++i) {
+    if (open_[i].episode == kNotKept) continue;
+    happened_.named[happened_.named_n++] = {static_cast<std::uint16_t>(open_[i].place), out.episodes[open_[i].episode].entity};
+  }
 }
 
-void FoesWatch::close(const Open& o, const FoesLook& l, const Self& self, std::uint64_t ms, WorldFoes& out) {
-  if (o.episode == kNotKept) return;
-  WorldFoes::Episode& e = out.episodes[o.episode];
-  e.gone_ms = ms;
-  if (self.clock) {
-    e.hour_gone = self.hour;
-    e.minute_gone = self.minute;
-  }
-  e.self_hp_read = self.hp_read;
-  e.self_hp_gone = self.hp_read ? self.hp : 0;
-  self_into(e, self);
+namespace {
+
+// What a look that did not find a character in its place still read of it near by.
+const FoesLook::Watched* near_of(const FoesLook& l, std::uint64_t handle) {
   const std::size_t watched = std::min<std::size_t>(l.watched_n, FoesLook::kWatched);
   for (std::size_t i = 0; i < watched; ++i) {
-    const FoesLook::Watched& w = l.watched[i];
-    if (w.handle != o.handle || !w.nearby) continue;
-    if (w.dead) e.dead_seen = true;
-    e.hp_gone_read = w.hp_read;
-    e.hp_gone = w.hp_read ? w.hp : 0;
-    break;
+    if (l.watched[i].handle == handle && l.watched[i].nearby) return &l.watched[i];
+  }
+  return nullptr;
+}
+
+}  // namespace
+
+void FoesWatch::miss(Open& o, const FoesLook& l, const Self& self, std::uint64_t ms) {
+  o.missed_ms = ms;
+  o.missed_self = self;
+  o.missed_near = FoesLook::Watched{};
+  if (const FoesLook::Watched* w = near_of(l, o.handle)) o.missed_near = *w;
+}
+
+void FoesWatch::close(const Open& o, const FoesLook& l, const Self& self, WorldFoes& out) {
+  if (o.episode == kNotKept) return;
+  WorldFoes::Episode& e = out.episodes[o.episode];
+  // The end is the first look that missed it; this one, the second, adds what it read.
+  const Self& then = o.missed_self;
+  e.gone_ms = o.missed_ms;
+  if (then.clock) {
+    e.hour_gone = then.hour;
+    e.minute_gone = then.minute;
+  }
+  e.self_hp_read = then.hp_read;
+  e.self_hp_gone = then.hp_read ? then.hp : 0;
+  self_into(e, then);
+  self_into(e, self);
+  const FoesLook::Watched* const now = near_of(l, o.handle);
+  for (const FoesLook::Watched* w : {o.missed_near.nearby ? &o.missed_near : nullptr, now}) {
+    if (w == nullptr) continue;
+    if (w->dead) e.dead_seen = true;
+    if (w->hp_read || !e.hp_gone_read) {
+      e.hp_gone_read = w->hp_read;
+      e.hp_gone = w->hp_read ? w->hp : 0;
+    }
   }
   const bool felled = e.dead_seen || (e.hp_read && e.hp_last == 0) || (e.hp_gone_read && e.hp_gone == 0);
   e.outcome = felled ? WorldFoes::kFelled : e.self_zero_seen ? WorldFoes::kDied : WorldFoes::kLeft;
@@ -258,7 +294,10 @@ static_assert(WorldFoes::kMomentKinds == pw::kMomentKinds);
 
 std::uint16_t FoesMoments::add(std::uint32_t kind, std::uint32_t what, std::uint64_t ms, WorldFoes& out) {
   static_assert(WorldFoes::kMoments < WorldFoes::kNoRow);
-  const bool told = tell_ == pw::kMomentNone;
+  // No picture while no save is loaded (the last look read no health of the main player's): the title's pages
+  // and a loading screen say nothing of the world, and the list of saves is the Tarnished's own (K279's rule for
+  // any page that names them). The row is kept, untold, and reads no self_hp.
+  const bool told = tell_ == pw::kMomentNone && self_.hp_read;
   if (told) tell_ = kind;
   ++out.moments_by[kind];
   if (told) ++out.moments_told[kind];
@@ -282,6 +321,8 @@ std::uint16_t FoesMoments::add(std::uint32_t kind, std::uint32_t what, std::uint
   m.hp = self_.hp_read ? self_.hp : 0;
   m.near_n = std::min<std::uint8_t>(scene_.near_n, static_cast<std::uint8_t>(m.nearest.size()));
   for (std::size_t i = 0; i < m.near_n; ++i) m.nearest[i] = scene_.nearest[i];
+  m.named_n = std::min<std::uint8_t>(named_n_, static_cast<std::uint8_t>(m.named.size()));
+  for (std::size_t i = 0; i < m.named_n; ++i) m.named[i] = named_[i];
   return row;
 }
 
@@ -364,6 +405,24 @@ std::uint32_t FoesMoments::look(const FoesWatch::Happened& h, const FoesWatch::S
   tell_ = pw::kMomentNone;
   self_ = self;
   scene_ = scene;
+  named_ = h.named;
+  named_n_ = h.named_n;
+  // A press, first of all, so that it is the one this look tells: only by a look that reads the main player's
+  // health, and given up after kPressWaitMs with none.
+  if (presses_ > presses_told_) {
+    if (!press_waits_) {
+      press_waits_ = true;
+      press_since_ = ms;
+    }
+    if (self.hp_read) {
+      while (presses_told_ < presses_) follow(add(pw::kMomentPress, ++presses_told_, ms, out), ms);
+      press_waits_ = false;
+    } else if (ms - press_since_ >= kPressWaitMs) {
+      out.moments_held[pw::kMomentPress] += presses_ - presses_told_;
+      presses_told_ = presses_;
+      press_waits_ = false;
+    }
+  }
   // The main player's health at nothing: once each time it comes there from more.
   if (self.hp_read) {
     const bool zero = self.hp == 0;

@@ -57,6 +57,15 @@ inline constexpr std::uint32_t kVersion = 5;
 // the leads beside the talk record read through the layout). 18: the families (the game's menus by family: one talk,
 // the NPC's own menu held open, a page of it, a shop, the main menu and the map, fifteen marks; plan 17's reading,
 // the leads for the menus read through the layout, and the talk's second end told at the offer's return).
+// 19: the foes watch (no task and no mark: the tester plays as they like; the round watches who is named where and
+// asks the launcher for pictures of the game's window at its moments).
+// 20 to 23: the focused jobs (the owner's words of 2026-12-20; Engine's K301 and K303), each a short run of its own
+// with its own start file, tasks and folder, the foes watch's pictures in each and one more at every press.
+// 20: the tables (the two stores of text and param tables walked at rest, one talk for live line numbers).
+// 21: the place (three travels and one talk; a tape of the menus', the game state's and every static's object).
+// 22: the settings (the subtitles off and on, a weapon off and on, another character loaded; a tape of the save
+// data's object, the sheet and the settings). 23: the great foe (a backstab, a hit taken, a great foe fought; a tape
+// of the HUD's object, the main player's and the nearest characters' with their parts).
 // The DLL takes a number it does not know for a refusal of the round, never for plan 0.
 inline constexpr std::uint32_t kPlanRounds = 0;
 inline constexpr std::uint32_t kPlanSurvey = 1;
@@ -78,7 +87,38 @@ inline constexpr std::uint32_t kPlanReader = 16;
 inline constexpr std::uint32_t kPlanEvents = 17;
 inline constexpr std::uint32_t kPlanFamilies = 18;
 inline constexpr std::uint32_t kPlanFoes = 19;
-inline constexpr std::uint32_t kPlanCount = 20;
+inline constexpr std::uint32_t kPlanTables = 20;
+inline constexpr std::uint32_t kPlanPlace = 21;
+inline constexpr std::uint32_t kPlanSettings = 22;
+inline constexpr std::uint32_t kPlanGreat = 23;
+inline constexpr std::uint32_t kPlanCount = 24;
+// A focused job's plan, and the plans in which the launcher takes pictures (the foes watch runs in each).
+[[nodiscard]] constexpr bool is_job(std::uint32_t plan) noexcept { return plan >= kPlanTables && plan <= kPlanGreat; }
+[[nodiscard]] constexpr bool is_pictured(std::uint32_t plan) noexcept { return plan == kPlanFoes || is_job(plan); }
+// A job's folder inside the probe's folder, our own label and nothing else; nothing for the other plans, whose files
+// lie in the probe's folder itself. One rule for whoever writes or reads a round's files: the DLL (the report, the
+// draft and the tape), the launcher (the pictures, its check of the report, the logs' copies) and the tool's sheet.
+[[nodiscard]] constexpr std::string_view job_folder(std::uint32_t plan) noexcept {
+  switch (plan) {
+    case kPlanTables: return "job1-tables";
+    case kPlanPlace: return "job2-place";
+    case kPlanSettings: return "job3-settings";
+    case kPlanGreat: return "job4-great";
+    default: return {};
+  }
+}
+
+// A focused job's marks (its tester's presses and its timed waits that end with one), as its task list has them and
+// as the round counts them: the job is whole when the round has seen so many.
+constexpr std::uint32_t job_marks(std::uint32_t plan) noexcept {
+  switch (plan) {
+    case kPlanTables: return 4;
+    case kPlanPlace: return 11;
+    case kPlanSettings: return 7;
+    case kPlanGreat: return 5;
+    default: return 0;
+  }
+}
 // What the round says of a task that ended with a mark (Block::probe_gathered, the owner's wish of 2026-11-24: "a
 // per task feedback that what was needed did gather"): two bits a mark, the first mark's the lowest.
 inline constexpr std::uint32_t kGatherUntold = 0;  // the round has not said (or cannot tell)
@@ -110,12 +150,15 @@ inline constexpr std::uint32_t kMomentLead = 8;          // one of the three kep
 // follows the moment; and half a minute with no picture of any kind while a save is loaded.
 inline constexpr std::uint32_t kMomentAfter = 9;
 inline constexpr std::uint32_t kMomentSteady = 10;
-inline constexpr std::uint32_t kMomentKinds = 11;
+// A focused job's (Engine's K303, 4): the tester's press that ended a task, as the round saw the mark. Told on the
+// round's next look, after that look's bits, so that the system page's rule holds for it as for any moment.
+inline constexpr std::uint32_t kMomentPress = 11;
+inline constexpr std::uint32_t kMomentKinds = 12;
 // Our own label for a kind, as a picture's name carries it; "moment" for a number that is no kind.
 [[nodiscard]] constexpr std::string_view moment_label(std::uint32_t kind) noexcept {
   constexpr std::string_view labels[kMomentKinds] = {"moment",        "test",        "flag",    "episode_open",
                                                      "episode_close", "health_zero", "episode", "menu",
-                                                     "lead",          "after",       "steady"};
+                                                     "lead",          "after",       "steady",  "press"};
   return kind < kMomentKinds ? labels[kind] : labels[0];
 }
 // A picture's file name: the round's time in milliseconds (nine digits or more) and our own label for the moment's

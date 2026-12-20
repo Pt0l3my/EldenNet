@@ -870,7 +870,7 @@ constexpr std::array<std::string_view, 4> kFoeOutcome = {"open", "felled", "died
 // pictures were taken (proto::watch::kShots*).
 constexpr std::array<std::string_view, proto::watch::kMomentKinds> kFoeMoments = {
     "moment", "test",    "flag", "episode_open", "episode_close", "health_zero",
-    "episode", "menu", "lead", "after",        "steady"};
+    "episode", "menu", "lead", "after",        "steady", "press"};
 static_assert([] {
   for (std::uint32_t i = 0; i < proto::watch::kMomentKinds; ++i) {
     if (kFoeMoments[i] != proto::watch::moment_label(i)) return false;
@@ -1169,10 +1169,14 @@ constexpr auto kKeys = std::to_array<Key>({
     // none for the main menu's system page, how many pictures were timed, and each time's mean and longest.
     U("of_row"), U("copy_us"), U("encode_us"), U("no_system"), U("timed"), U("copy_us_mean"), U("copy_us_most"),
     U("encode_us_mean"), U("encode_us_most"),
+    // Since Engine's K300 and K303 (schema 40): the looks an episode was held open over (its place named nobody,
+    // or another, for one look); whom the places name at a moment's look (each place's row, and the game's own
+    // number for its character); and, of a focused job's moment at a press, which press it was (1: the first).
+    U("held_over"), AU("named_places"), AU("named_entities"), U("press"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 39, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 40, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2927,6 +2931,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("gaps_away", f.gaps_away);
     w.number("places_dropped", f.places_dropped);
     w.number("episodes_dropped", f.episodes_dropped);
+    w.number("held_over", f.held_over);
     w.begin_array("foe_places");
     for (std::uint32_t i = 0; i < f.place_n && i < f.places.size(); ++i) {
       const WorldFoes::Place& p = f.places[i];
@@ -3074,6 +3079,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
         w.number("state_row", m.what);
       } else if (kind == proto::watch::kMomentAfter) {
         if (m.what < f.moment_n) w.number("of_row", m.what);
+      } else if (kind == proto::watch::kMomentPress) {
+        w.number("press", m.what);
       } else if (kind != proto::watch::kMomentHealthZero && kind != proto::watch::kMomentSteady) {
         w.number("place", m.what);
       }
@@ -3105,6 +3112,13 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.end_array();
       w.number("near_on_screen", shown);
       w.number("near_dead", dead);
+      const std::size_t named = std::min<std::size_t>(m.named_n, m.named.size());
+      w.begin_array("named_places");
+      for (std::size_t k = 0; k < named; ++k) w.number(m.named[k].place);
+      w.end_array();
+      w.begin_array("named_entities");
+      for (std::size_t k = 0; k < named; ++k) w.number(m.named[k].entity);
+      w.end_array();
       w.end_object();
     }
     w.end_array();

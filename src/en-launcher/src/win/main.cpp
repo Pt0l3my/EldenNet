@@ -215,8 +215,27 @@ Gate gate(const Ctx& c, const fs::path& exe) {
 
 // After a read-only round (--read): the report by the lint it must pass before it leaves the PC, and the draft table
 // by what such a table may hold, each told as a line, and the result to the owner.
-void check_read_reports(const Paths& p) {
-  const fs::path folder = p.en / L"probe";
+// The round's folder: the probe folder, or, of a package's focused job (Engine's K303, 7), the job's own folder in
+// it, by our own label; EldenNet's DLL writes to the same (proto::watch::job_folder).
+fs::path read_folder(const Paths& p, std::uint32_t plan) {
+  fs::path folder = p.en / L"probe";
+  if (const std::string_view job = w::job_folder(plan); !job.empty()) folder /= widen(job);
+  return folder;
+}
+
+// A focused job keeps a copy of the two logs beside its report, as they stand when the game has gone: the next job
+// of the package writes on in the same two files, and what the tester sends back is one folder a job.
+void keep_job_logs(const Paths& p, const fs::path& folder) {
+  static constexpr std::size_t kMost = std::size_t{16} << 20;
+  for (const char* name : {"eldennet.log", "launcher.log"}) {
+    const auto text = read_text(p.logs / name, kMost);
+    const bool kept = text && write_text(folder / name, *text);
+    say("read job_log=%s kept=%d bytes=%zu", name, kept ? 1 : 0, text ? text->size() : std::size_t{0});
+  }
+}
+
+void check_read_reports(const Paths& p, std::uint32_t plan) {
+  const fs::path folder = read_folder(p, plan);
   const gal::report::Vocabulary* kinds[] = {&gal::lodestar::vocabulary()};
   bool missing = false;
   bool refused = false;
@@ -416,8 +435,9 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.read_pace_ms = c.o.read_pace_ms;
   plan.read_plan = c.o.read_plan;
 #if defined(EN_LAUNCHER_SHOTS)
-  // The foes watch's pictures (plan 19 alone; O221): beside the round's files.
-  if (plan.read && plan.read_plan == w::kPlanFoes) plan.shots_dir = c.p.en / L"probe" / L"shots";
+  // The foes watch's pictures (plan 19, and a focused job, which runs that watch too; O221, K303): beside the
+  // round's files.
+  if (plan.read && w::is_pictured(plan.read_plan)) plan.shots_dir = read_folder(c.p, plan.read_plan) / L"shots";
 #endif
   plan.spike = c.o.spike;
   if (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) plan.run_timeout_s = c.o.run_timeout_s;
@@ -435,7 +455,10 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.appid_value = c.game.appid;
   WatchResult res = watch_game(s.pi.hProcess, pid, *wb, plan);
   if (created && remove_after != RemoveAfter::Never) save_state(c.p, std::nullopt);
-  if (plan.read) check_read_reports(c.p);
+  if (plan.read) {
+    check_read_reports(c.p, plan.read_plan);
+    if (w::is_job(plan.read_plan)) keep_job_logs(c.p, read_folder(c.p, plan.read_plan));
+  }
 
   SessionRecord& rec = res.record;
   rec.launcher_version = EN_LAUNCHER_VERSION;
