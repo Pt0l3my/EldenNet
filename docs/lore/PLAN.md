@@ -1928,6 +1928,13 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   reply in three each), one of them the model's own knowledge of the game; Roderika and Gowry now pass. The choice
   the design leaves for a model that leaks is the owner's.
 
+- **A third model on the full sets** (sheet R4, 2026-12-20): the owner swapped the smaller model for a newer one
+  and ran both full sets on it and on the larger model, 1,644 replies. The larger: no leak a third time, 1,503
+  replies in all. The new one: six leaks over four characters (Seluvis, Gostoc, Hewg, Sellen), every one the
+  model's own knowledge of the game, and 55 replies with names or inventions from outside the prompt. It held
+  where the first smaller model leaked. No lines follow: nothing in these prompts invited the leaks.
+
 **Next:** the roster bios' four questions each, when the roster exists.
-**Waiting on:** the owner's choice for the smaller model, with the Engine session's recommendation. The Engine
-session, to build S1's seeds. The owner's game, through the Lodestar watch, for the nine flags.
+**Waiting on:** the owner's choice for smaller models (the larger model's class alone, or a light check on
+replies), with the Engine session's recommendation. The Engine session, to build S1's seeds. The owner's game,
+through the Lodestar watch, for the nine flags.
