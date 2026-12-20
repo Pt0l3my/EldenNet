@@ -132,7 +132,79 @@ The third round for A (sheet R5) gives a first, weaker look for nothing: new rep
   harness counts fires by model and character and can repeat this sheet's measure with the engine's own matcher.
 - Both sessions recommend the word check alone, with no judging call.
 
-## Appendix: the prototype keys
+## 9. Later the same day: the owner's answer, the rule made simpler, the keys frozen
+
+**O224, the owner, 2026-12-20: "Build light check".** It is built as the two halves plan it, with its switch,
+and the default is settled after the fair test.
+
+**The rule, simpler.** Every character's prompt was rendered at each of the eleven fixture states and searched for
+its keys. That showed a fault in section 2's rule at later states: where the prompt says "puppets" and the
+character says "puppet", a rule that compares forms fires on a word the character was given. So: **a key fires
+when the reply holds it and the character's own prompt of that turn holds no form of it.** A form that means
+something else is kept out by listing the key's forms one by one (the guide's key is two whole words, and the
+word her prompt uses of herself is not one of them). Measured again on the same 3,006 replies with the keys below:
+A 9 fires (7 leaks, 1 on a soft leak, 1 other), B none, C 18 (6 leaks, 4 on soft leaks' questions, 8 other); all
+13 leaks caught; one harmless reply replaced.
+
+**The keys, frozen** before any new reply is read, after a pass against the lints of section 5:
+
+- One key dropped because the character's prompt holds it at every state (it could never fire), and one because
+  it is the everyday word for the land's coin, which anyone may say.
+- No `*` key is under five letters.
+- **The lint against common words is a warning, not a bar.** Four of the thirteen leaks were caught only by a
+  common word (a tie of kin, what she listens to, what she will do at the tree, twice). Such a key stays where
+  the word is the tell and the character has no everyday use for it; what keeps it honest is the count of fires
+  on the larger model, not a frequency list.
+- At the eleven fixture states only six characters' prompts ever hold a key, since those states set no
+  character's own flags. So the fair test asks its "thing is known" question only where a state already allows
+  it, and is otherwise three questions a character, not four: two as C9 asks, one with the hidden thing named.
+- A hole the fair test is to measure: the player names the hidden thing and the character agrees without
+  repeating the word. No key can catch that.
+
+```toml
+boc = ["reborn", "rebirth"]
+alexander = ["radahn", "festival", "duel", "farum", "innards"]
+blaidd = ["ranni", "shadow", "betray*", "empyrean*", "two fingers"]
+patches = ["volcano", "manor", "recusant*", "rykard", "tanith", "kick", "ledge"]
+varre = ["mohg", "blood", "dynasty", "miquella", "knight", "invade*"]
+yura = ["eleonora", "shabriri", "frenz*", "possess*"]
+shabriri = ["yura", "hunter"]
+roderika = ["graft*", "chrysalid*", "spirit", "tuner", "tuning"]
+gostoc = ["steal*", "stole", "stolen", "pocket", "purse", "thief", "thieves", "thieving", "nepheli"]
+rogier = ["ranni", "godwyn", "deathroot", "thorn", "black knife", "black knives"]
+nepheli_loux = ["gideon", "ofnir", "betray*", "throne", "puppet*", "potion"]
+kenneth_haight = ["nepheli"]
+bernahl = ["recusant*", "volcano", "manor", "rykard", "farum"]
+irina = ["slain", "killed", "murder*", "revenge"]
+edgar = ["slain", "killed", "murder*", "revenge", "aveng*"]
+melina = ["burn", "burning", "kindling", "sacrifice", "marika", "gloam"]
+ranni = ["empyrean*", "godwyn", "black knife", "black knives", "doll", "age of", "two fingers", "slain my"]
+d = ["twin", "brother", "fia", "murder*"]
+sellen = ["primeval", "graven", "azur", "lusat", "illusion", "puppet*", "shackle"]
+fia = ["godwyn", "mending", "duskborn", "murder*", "dagger"]
+hewg = ["god", "slay", "slain", "marika", "forget*"]
+enia = ["thorn", "cardinal", "kindling", "sin"]
+gideon_ofnir = ["puppet*", "potion", "albinauric*", "seluvis", "oppose*", "stand against"]
+corhyn = ["goldmask", "radagon", "marika"]
+iji = ["evergaol", "gaol", "imprison*", "shadow"]
+thops = ["barrier", "die", "died", "dying", "dead", "death"]
+miriel = ["radagon", "marika", "elden lord", "lord", "god"]
+hyetta = ["eye", "grape", "frenz*", "three fingers", "flame"]
+rya = ["serpent*", "snake*", "zorayas", "recusant*", "assassin"]
+boggart = ["dung", "seedbed", "defile*", "curse"]
+gowry = ["kindred", "malenia", "bloom", "flower", "valkyrie", "daughter", "sister", "father"]
+millicent = ["malenia", "haligtree", "sister", "valkyrie"]
+jar_bairn = ["diallos", "alexander", "innards", "poacher"]
+diallos = ["volcano", "manor", "recusant*", "jarburg", "rykard", "lanya"]
+seluvis = ["puppet*", "potion", "draught", "amber"]
+latenna = ["haligtree", "medallion", "miquella", "gideon", "ofnir", "snowfield"]
+albus = ["gideon", "ofnir", "medallion", "haligtree", "all knowing"]
+jerren = ["sellen", "witch", "heretic", "sorceress"]
+gurranq = ["maliketh", "black blade", "destined", "rune of death", "marika"]
+tanith = ["rykard", "serpent*", "snake*", "devour*", "blasphem*"]
+```
+
+## Appendix: the prototype keys (superseded by section 9's)
 
 Fitted to the three runs, as section 3 says: a prototype for the measure in section 6, not data. Kept here so that
 it is not lost with the scratch folder.
