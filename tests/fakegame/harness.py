@@ -8209,12 +8209,20 @@ def check_read_speaker(result, plan=13):
     rounds = [e.get("_rest", "").split(" ")[0] for e in result.events("LAUNCHER", "round")]
     need(rounds == ["left"], "the launcher's lines of the leaving: %s" % rounds, failures)
     log = os.path.join(result.paths["appdata"], "EldenNet", "logs", "eldennet.log")
-    last = ""
+    # The round's last line says that the stage is left. The DLL's status line comes every ten seconds on a clock of
+    # its own and may fall after it (seen once, 70 ms after: Lodestar's 217, Engine's K296); only lines of that kind
+    # may follow, and nothing else.
+    last, after = "", []
     if os.path.exists(log):
         with open(log, errors="replace") as f:
             lines = [line for line in f.read().splitlines() if line.strip()]
-        last = lines[-1] if lines else ""
-    need(" stage=left " in last + " ", "the log's last line is not the round's last: %s" % last[:160], failures)
+        reads = [i for i, line in enumerate(lines) if line.startswith("ELDENNET read ")]
+        if reads:
+            last = lines[reads[-1]]
+            after = [line for line in lines[reads[-1] + 1:] if not line.startswith("ELDENNET status ")]
+    need(" stage=left " in last + " ", "the log's last read line is not the round's last: %s" % last[:160], failures)
+    need(not after, "after the round's last line the log has other lines than the status: %s" % [
+        line[:80] for line in after[:3]], failures)
     return failures
 
 
