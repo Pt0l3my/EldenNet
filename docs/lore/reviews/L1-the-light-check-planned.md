@@ -114,6 +114,24 @@ The third round for A (sheet R5) gives a first, weaker look for nothing: new rep
    more try would often give a clean reply in the character's full voice; it costs a second call on about one
    reply in a hundred. Recommended: the Engine session's to weigh against the time a spoken line allows.
 
+## 8. The Engine session's half (its message K286), in short
+
+- **Where it runs**: as one more hard check at the step where every sentence is already checked before it is
+  shown, spoken or kept; shouts in a fight pass the same step; pre-written pool lines are checked when their batch
+  is validated, and a line that is caught is dropped from the batch.
+- **What is stored** gets the same check, at the job that writes it, against that job's own prompt; a caught
+  sentence is dropped before it is stored.
+- **A caught line in conversation**: asked again once, with a reminder that names no word, then the character's
+  own turning aside. In a fight there is no time for a second try: the line is dropped, and a pool line serves.
+- **The shipped list is fingerprints**, like the safety list (O107), so the data folder spoils nothing; the plain
+  list stays with Lore.
+- **The setting**: one switch beside the model's slot. The Engine session would have it on for every model, since
+  it costs nothing where it does not fire, with off left to the player; Lore would settle the default after the
+  fair test of section 6. Both go to the owner.
+- **The record**: the Requests page shows the character and what became of the line, never the word; the test
+  harness counts fires by model and character and can repeat this sheet's measure with the engine's own matcher.
+- Both sessions recommend the word check alone, with no judging call.
+
 ## Appendix: the prototype keys
 
 Fitted to the three runs, as section 3 says: a prototype for the measure in section 6, not data. Kept here so that
