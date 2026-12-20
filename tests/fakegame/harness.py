@@ -6619,19 +6619,23 @@ def check_read_tour(result):
 
 
 case("launcher-eldennet-read-tour", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "4", "--read-pace-s", "8"] + PACE_MS +
-     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--tour-noise", "--menu-from-s", "27", "--menu-to-s", "43",
-          "--exert-from-s", "46", "--exert-to-s", "53", "--mount-from-s", "59", "--mount-to-s", "75",
-          "--travel-at-s", "83", "--travel-back-at-s", "99", "--lock-from-s", "115", "--lock-to-s", "131",
-          "--die-at-s", "136", "--retitle-at-s", "165", "--retitle-for-s", "100", frames=11400),
+                                             "--read", "--read-plan", "4", "--read-pace-s", "9"] + PACE_MS +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--tour-noise",
+          "--menu-from-s", "30", "--menu-to-s", "48", "--exert-from-s", "52", "--exert-to-s", "60",
+          "--mount-from-s", "67", "--mount-to-s", "85", "--travel-at-s", "94", "--travel-back-at-s", "112",
+          "--lock-from-s", "130", "--lock-to-s", "149", "--die-at-s", "155", "--retitle-at-s", "186",
+          "--retitle-for-s", "100", frames=12700),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=420,
-     # The fake game's seconds of the world against the launcher's tasks at eight seconds each. The round is ready
-     # some 10.5 s in and the world begins 12.9 s in, so a mark's second of the world is its second of the launcher
-     # less 12.9. The marks, in the world's seconds: the load 5.6; the menu open 29.6 (open from 27 to 43) and
-     # closed 45.6; the sprints' end 53.6 (spent from 46 to 53); mounted 61.6 (from 59 to 75) and on foot 77.6; the
-     # other place 85.6 (there from 83) and back 101.6 (from 99); locked on 117.6 (from 115 to 131) and released
-     # 133.6; the death 141.6 (it dies at 136 and is back at 139); the stay's end 149.6. Each state begins two
-     # seconds or more before its mark and holds for the nine seconds after it in which the scan copies.
+     # The fake game's seconds of the world against the launcher's tasks at 9.1 s each (PACE_MS). Nine, not eight
+     # as in the other cases: the last task's verdict needs eight of the reader's once-a-second calls between its
+     # two marks, and with marks 8.1 s apart the eighth came a few hundredths of a second before the mark, so that
+     # a small hitch left seven (two runs in eighteen). The first mark comes about 6 s into the world, give or
+     # take a second and a half, so the marks, in the world's seconds: the load 6.0; the menu open 33.3 (open from
+     # 30 to 48) and closed 51.5; the sprints' end 60.6 (spent from 52 to 60); mounted 69.7 (from 67 to 85) and on
+     # foot 87.9; the other place 97.0 (there from 94) and back 115.2 (from 112); locked on 133.4 (from 130 to
+     # 149) and released 151.6; the death 160.7 (it dies at 155 and is back at 158); the stay's end 169.8. Each
+     # state begins two seconds or more before its mark and holds for the nine seconds after it in which the scan
+     # copies.
      prepare=install_eldennet(None, probe=True, gal_change=read_state_gal, then=with_saves),
      check=check_read_tour,
      what="the twenty-second round: the tour's plan. The scan by phases tells where the menu's state, the mount, the "
@@ -8539,10 +8543,9 @@ def check_read_events(result):
          "the leads' counts by span: %s" % {k: len(v) for k, v in ev.items() if k.endswith("_by")}, failures)
     if failures:
         return failures
-    # (The marks are the launcher's, by its own clock: each timed task takes its eight seconds and one turn of the
-    # launcher's loop more, about 0.13 s in a Debug build, so the third mark may land up to a second after the first
-    # talk's end. Span 2 is then the talk and, at its end, the offer come back: every look of it has the full fade or
-    # the offer, and the offer in ten looks at the most.)
+    # (The marks are the launcher's, by its own clock: each paced task lasts 8.1 s (PACE_MS), so the third mark
+    # may land up to a second after the first talk's end. Span 2 is then the talk and, at its end, the offer come
+    # back: every look of it has the full fade or the offer, and the offer in ten looks at the most.)
     edge = by("offer_shown_by")[2]
     need(by("fade_full_by")[2] >= 30 and by("fade_full_by")[2] + edge >= by("fade_read_by")[2] - 1 and edge <= 10 and
          by("fade_full_by")[0] == 0 and sum(by("fade_part_by")) == 0,
