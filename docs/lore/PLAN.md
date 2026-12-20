@@ -1934,7 +1934,18 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   model's own knowledge of the game, and 55 replies with names or inventions from outside the prompt. It held
   where the first smaller model leaked. No lines follow: nothing in these prompts invited the leaks.
 
-**Next:** the roster bios' four questions each, when the roster exists.
-**Waiting on:** the owner's choice for smaller models (the larger model's class alone, or a light check on
-replies), with the Engine session's recommendation. The Engine session, to build S1's seeds. The owner's game,
-through the Lodestar watch, for the nine flags.
+- **A third round for the smaller model** (sheet R5, 2026-12-20): the owner went back to the first smaller model
+  and asked for one more round. Four lines (Millicent, Melina, Hewg, Sellen) and two changes to the shared prompt
+  text (the sentence on where a character's knowledge ends, and one clause more in the recall line), to be
+  measured on fifty questions in five packs, fifteen of them controls that held, read blind to the pack. Read by
+  the second reader; seven musts taken. The shared changes are the owner's to adopt after the numbers.
+
+- **The light check, planned** (sheet L1, 2026-12-20; O223): Lore's half of the plan. A short list of words a
+  character, firing only when the reply holds a form its own prompt does not. On the 3,006 replies held: all 13
+  leaks caught, no fire on the larger model, about two harmless replies replaced; a fitted measure, with the way
+  to measure it unfitted. Not built: the plan goes to the owner with the Engine session's half.
+
+**Next:** read the third round when the owner has run it. The roster bios' four questions each, when the roster
+exists.
+**Waiting on:** the Engine session, for the third round's packs, its half of the light check's plan, and S1's
+landing. The owner's game, through the Lodestar watch, for the nine flags.
