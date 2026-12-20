@@ -5150,3 +5150,39 @@ picture of any kind, only with a save loaded and the window in front, at most 24
 picture's own cost. If the owner reports stutter, the one-a-second limit comes back before anything else changes.
 Everything else of O221 stands: the probe build's launcher alone, the game's own window only, never while covered or
 not in front, the Lodestar session's scratch folder only, looked at by it alone and deleted after the review.
+
+## O223
+
+**Which models pass C9, and is the light check the remedy for the rest?** · *Asked on 2026-12-20 by the Lore session
+(its e250), after the third model's run; the Engine session's recommendation is the same*
+
+**Question.** DESIGN §1.3 and O86 say a model that leaks what its prompt does not hold is replaced, or a light check on
+its replies is turned on. Three models have now run C9's test questions. The larger model, B, leaked 0 times in 1,503
+replies over three runs. The smaller model, A, leaked on two questions after the prompts' holes were closed (R3). The
+owner replaced it with a newer mixture-of-experts model, C, which leaked 6 times in 720 replies, on four characters,
+none of them A's, and brought in names from outside its prompts far more often (55 replies against B's 6). Every
+leak left is the model's own knowledge of the game, said past a prompt that does not hold it; lines in the prompts
+cannot close that on a model that does not keep to its prompt (WHY§1416 to §1418).
+**Options:** (a) **name B's class as the one that passes C9, mark A and C as not passing, and make the light check the
+remedy for smaller models**, built when the owner chooses, rather than testing more models one by one; (b) test further
+smaller models first; (c) build the light check now, before more content work.
+**Recommended:** (a).
+**Status.** Decided the same day.
+
+*Note (2026-12-20).* **Decided: (a), with the light check to be planned.** **Owner's words**, relayed by the Lore
+session (its e252), to the question whether to recommend only the larger model's class for now or to plan the light
+check for smaller models: "Plan light check". So B's class is the one that passes C9, A and C do not, and the light
+check that O86 leaves to a later decision is to be planned as the remedy for smaller models. Planned, not switched
+on: the plan comes back to the owner before anything is built. The Lore session drafts the check's data side (a
+short list per character and stage, measured against the three runs' replies: what it would have caught, and how often
+it would have fired on B's clean replies); the Engine session drafts its place in the reply path, its setting and its
+log (roadmap S7.13.c).
+
+*Note (2026-12-20, later the same day).* **The smaller model is A again, and a third round of lines for it comes
+first.** **Owner's words**, relayed by the Lore session (its e253), on A having done better than C: "then I will
+switch back"; and "can you try to modify prompt a bit more for the older small model again, se if we can improve in
+some aspects?" So C is dropped, and the Lore session's sheet R5 measures a third round on A before the light check's
+plan goes on: four lines, and two changes to the shared frame and task texts, each measured alone and together in
+five packs from one head, with fifteen questions that held as a control. Nothing in R5 is adopted before its numbers
+are read; the frame and task changes are the owner's to adopt after them (a change to the Recall ask also measures C11
+and C14 again, O181). The light check's plan (Lore's sheet L1 with the Engine's half) waits behind it, not dropped.

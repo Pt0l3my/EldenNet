@@ -824,6 +824,18 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
   - needs: a
   - refs: O86, O36, G5
   - gives: folded 2026-11-16: grounding alone (DESIGN §10.4, MEM §7); test questions per character (NPC §12.1, MEM §7.8); GraceUI's SP2 re-cut as "shown, grounded or impersonal".
+- c Plan the light check for models that do not pass C9: the check on each reply that O86 leaves to a later decision [active]
+  - needs: a
+  - refs: O223, O86, WHY§1416, WHY§1417
+  - gives: asked for by the owner on 2026-12-20 (O223, "Plan light check"), after the larger model passed C9 and two
+    smaller ones did not. The Lore session drafts the data side, a short list per character and stage measured
+    against the three runs' replies (leaks it would have caught, fires on the larger model's clean replies); the
+    Engine session drafts where it sits in the reply path, its setting and its log. The plan goes to the owner
+    before anything is built.
+    Later (2026-12-20, WHY§1420 to WHY§1422): the owner went back to the smaller model A, dropped C, and asked for a
+    third round of lines on A first (O223's note): the Lore session's sheet R5, five packs from one head. The plan
+    (Lore's sheet L1: a few keys a character, firing only on a word form the turn's own prompt does not hold; fitted
+    to the runs, it caught all 13 leaks with no fire in the larger model's 1,503 replies) waits behind it.
 
 ## S8 Our own engine, on SkyrimNet's logic (O84)
 
@@ -3464,6 +3476,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the eight combat keys and gets a card of its own for the pools, its stages as variants, keyed and prepared only at
     the stage it has reached; the shipped personas seed none yet. Character keys wait for character profiles
     (S13.2.e), and persona rows on the Prepared lines card for the pages' spoiler rules.
+    Later (2026-12-20, WHY§1415): the four shipped personas who fight seed their combat keys (the Lore session's
+    sheet S1, 120 lines): a stage may carry its own set, all eight keys or none, kept by the later stages as greet
+    and beckon are, and `fights = false` bars the keys at a stage where the persona cannot fight, with no line there
+    and no pool variant.
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
@@ -3771,6 +3787,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     sets (results counted by `model`). Round 36 read W2's 104 world flags unset and unchanged: the run fits their
     leads and proves none. Still to come: C's runs scored by hand, a journey that passes a world stage, then each
     stage verified.
+    Later (2026-12-20, WHY§1416 to WHY§1418): C's runs read (sheet R4): 6 leaks in 720 C9 replies, on four other
+    characters than the smaller model's, each the model's own knowledge said past a prompt that does not hold it;
+    the larger model 0 in 1,503 over three runs; W3 held on both, and the two queens' wordings too. No line follows
+    from it. The owner decided the same day (O223): the larger model's class passes C9, the two smaller do not, and
+    the light check is to be planned as the remedy for smaller models (S7.13.c); later that day the owner went back
+    to A and asked for a third round of lines on it first (sheet R5). Still to come: R5's five packs on A, read
+    blind, a journey that passes a world stage, then each stage verified.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):

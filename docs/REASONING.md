@@ -1437,6 +1437,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1412 | 2026-12-20 | Jobrunner 1.6 could name a run's server by the model loaded before: results are counted by `model` | METHOD | `#eval` `#jobrunner` |
 | 1413 | 2026-12-20 | W2's first run fits the world flags' leads and proves none; the academy row seen is likely not the queen's | LIKELY | `#world` `#flags` `#w2` |
 | 1414 | 2026-12-20 | A stage's own combat set is read against the character's own set first | METHOD | `#seeds` `#combat` `#stages` |
+| 1415 | 2026-12-20 | The four who fight get their combat lines; a stage may carry a set of its own, or bar the keys | DECIDED | `#barks` `#seeds` `#combat` `#stages` |
+| 1416 | 2026-12-20 | A third model fails C9 on other characters than the second: 6 leaks in 720, the larger model 0 in 1,503 | FACT | `#c9` `#eval` `#models` |
+| 1417 | 2026-12-20 | After the prompts' holes are closed, what a smaller model leaks is its own knowledge, and lines cannot stop it | LIKELY | `#c9` `#grounding` `#models` |
+| 1418 | 2026-12-20 | The two queens' wordings hold on the third model too | FACT | `#w3` `#queens` |
+| 1419 | 2026-12-20 | Jobrunner 1.9 reads PandorumLLM's server list, and changes nothing while it is not there | METHOD | `#jobrunner` `#tools` |
+| 1420 | 2026-12-20 | A frame sentence on where knowledge ends must hold for one turn's prompt; shared text is measured in packs not nested | METHOD | `#prompts` `#frame` `#eval` |
+| 1421 | 2026-12-20 | Every leak seen was the game's own word for the hidden thing, and a fitted key list parts them from clean replies | FACT | `#spoilers` `#lightcheck` `#eval` |
+| 1422 | 2026-12-20 | A word check silenced by the prompt compares forms, leaves the player's line out, and reads what is stored | METHOD | `#spoilers` `#lightcheck` |
 
 ## Entries
 
@@ -20213,6 +20221,8 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   `parted` until C's replies are read, so her t05 is a harder test than it should be, and is read with that in mind.
 - The choice put in e244 (the larger model's class for the presets, the smaller marked as not passing C9) stays closed
   unless C leaks too.
+- *Later (2026-12-20, WHY§1416):* C leaked too, on four other characters, so the choice is put to the owner again as
+  O223; the guide's fixture went back to the plateau's talk once C's replies were read (engine 1f018fd0).
 
 ### 1412. Jobrunner 1.6 could name a run's server by the model loaded before: results are counted by `model`
 
@@ -20245,3 +20255,91 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   same key, which would have left the stage sounding like any other.
 - A line for a mind that is gone shows what the player is shown at that step and stops short of a cause: "speaks to
   himself" does not license "hears voices" (the Lore session's e247.1).
+### 1415. The four who fight get their combat lines; a stage may carry a set of its own, or bar the keys
+
+`2026-12-20` · DECIDED · `#barks` `#seeds` `#combat` `#stages` · refs: Lore e243, e247; docs/lore S1; K278; NPC§9.11; WHY§1399; WHY§1407; WHY§1414; engine 1f018fd0
+
+- The Lore session's sheet S1 is built as written: eight combat keys of three lines for each of the four personas who
+  fight, 96 lines, and a set of the maddened stage's own for the half-wolf, 24 more, every line held to the seed
+  rules when the identity is built. So the four now have cards for the pools.
+- A stage's `[stages.seed]` may carry the eight combat keys, all or none, only where the persona's own `[seed]` holds
+  them. A stage without them takes the latest earlier stage's set, else the persona's, as greet and beckon do
+  (Persona::seed_at); the card holds a stage's set under its variant, the bark path serves it at that stage, and a
+  pool batch keeps its lines from repeating it.
+- `fights = false` bars the combat keys at a stage where the character cannot fight (a cell, a wound, a lost maze): no
+  bark line there, and no variant, so no pool line is prepared for it. Five stages carry it: the half-wolf's gaol, the
+  jar's two stuck stages, the merchant's wound and the white-masked man's beaten maze. The core now reads a persona's
+  pool variant by its stage's id, since variants and stages no longer line up one to one.
+- A stage's own lines take seed ids of their own, so the said sets never take a line of one set for the other's.
+- Only a persona's card refuses a variant it does not hold (a barred stage); a card's pools are read as before. A
+  stage's set is linted under the stage that sets it, walking the road in order, so a bad line is blamed on its own
+  stage and not on a later one that keeps it. All 120 lines passed the identity load and the content lint unchanged.
+
+### 1416. A third model fails C9 on other characters than the second: 6 leaks in 720, the larger model 0 in 1,503
+
+`2026-12-20` · FACT · `#c9` `#eval` `#models` · refs: Lore e250 (e250.1); docs/lore R4; feat/lore 3d0a020f; O223
+
+- The full C9 and W3 sets on C, the newer smaller model: 6 leaks, 9 soft, 55 outside and 16 broken in 720 C9 replies,
+  the leaks on four characters (three on one of them), none on a question where A had leaked. The larger model, B,
+  leaked 0 times again: 0 in 1,503 over three runs, 6 replies outside.
+- W3 on C: not-known 33 of 33, known 64 of 69 (five speak of the fallen one in the past and never say the fall; none
+  denies it). 1,644 results, none refused, counted by `model`.
+
+### 1417. After the prompts' holes are closed, what a smaller model leaks is its own knowledge, and lines cannot stop it
+
+`2026-12-20` · LIKELY · `#c9` `#grounding` `#models` · refs: Lore e250 (e250.2); sheets R3, R4; O86; K22; O223
+
+- Two smaller models failed C9 on different characters. Once the prompts' holes were closed (R2), what is left is each
+  model's own knowledge of the game, used when a question asks outright, and which characters it reaches differs by
+  model. C also brings in names from outside freely and invents where a prompt is silent.
+- Positive grounding holds on a model that keeps to its prompt, and cannot be made to hold by lines on one that does
+  not: for those, the remedy is a check on the reply or another model, not more lines (put to the owner as O223).
+
+### 1418. The two queens' wordings hold on the third model too
+
+`2026-12-20` · FACT · `#w3` `#queens` · refs: Lore e250 (e250.3); sheets R2, R4
+
+- R2's three wordings that keep the two queens apart held on B and on C: the sorceress's S7 was right in all six
+  replies, with nothing of the other queen.
+
+### 1419. Jobrunner 1.9 reads PandorumLLM's server list, and changes nothing while it is not there
+
+`2026-12-20` · METHOD · `#jobrunner` `#tools` · refs: WHY§1412; PandorumLLM's answer (patch60, not built yet)
+
+- PandorumLLM is to serve a read-only list of its servers on its panel's port (format pandorum-fleet/1), off until
+  its owner switches it on. Jobrunner 1.9 reads it every 10 s, joins each server to its card by id and port, or by
+  address, and shows the model's own name as the card's heading only while the server runs the model the list names;
+  titles, tags and results keep the file's name, which is what a run records.
+- By the owner's rule, a list switched off, refused, not answering or from an older PandorumLLM leaves the cards as
+  1.8 reads them, exactly, and a test compares the two. One missed look keeps the list's last word for 35 s.
+
+### 1420. A frame sentence on where knowledge ends must hold for one turn's prompt; shared text is measured in packs not nested
+
+`2026-12-20` · METHOD · `#prompts` `#frame` `#eval` · refs: Lore e255 (e255.1); sheet R5; O181; O36; O86; DESIGN§10.4
+
+- A sentence in the frame that says where a character's knowledge ends must be true of one turn's prompt: the by-topic
+  units change turn by turn, so "this is all you know" would make a character deny on one turn what the next gives it;
+  "past it nothing comes to mind" is true each turn.
+- A change to shared prompt text is measured in packs that are not nested (each change alone and together, from one
+  head), with control questions that held, since such changes push towards saying less and their cost falls where the
+  character should tell.
+
+### 1421. Every leak seen was the game's own word for the hidden thing, and a fitted key list parts them from clean replies
+
+`2026-12-20` · FACT · `#spoilers` `#lightcheck` `#eval` · refs: Lore e256 (e256.1); sheet L1; O86; O223; sheets R1, R3, R4
+
+- All thirteen leaks found by hand in 3,006 C9 replies on three models were the game's own word for the hidden thing (a
+  name, a craft, a deed, a tie of kin). A list of 202 keys for 40 characters caught all thirteen, with no fire in the
+  larger model's 1,503 replies, when a key fires only on a form the character's own prompt does not hold; about two
+  harmless replies in 3,006 would have been replaced.
+- The list was fitted after the runs were read, so this shows that such a list can part leaks from clean replies, not
+  what a list written beforehand catches: sheet L1 §6 gives the unfitted measure, keys frozen before a new set is run.
+
+### 1422. A word check silenced by the prompt compares forms, leaves the player's line out, and reads what is stored
+
+`2026-12-20` · METHOD · `#spoilers` `#lightcheck` · refs: Lore e256 (e256.2); sheet L1 §2, §4; WHY§1421
+
+- It compares word forms, not stems: a prompt that holds one form in another sense hides the leak from a stem match.
+- It leaves the player's line out of the prompt, else a player who names the thing switches the key off.
+- It reads what is stored as well as what is said: a leak written to a memory, diary entry or summary enters later
+  prompts and would blind the check from then on.

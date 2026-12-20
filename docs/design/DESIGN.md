@@ -1908,7 +1908,8 @@ Cards remember nothing. Their per-handle cooldowns live in RAM and clear on rest
   each fixture state (proposal 0006 §9.4).
 - **The model's own knowledge** is what remains. A few test questions per character check what the model already knows
   of Elden Ring from its training (C9; NPC §12.1); a model that leaks is replaced, or a later decision switches on a
-  light check.
+  light check. *Since 2026-12-20 (O223):* the larger model's class passes C9 and two smaller models do not; the light
+  check is being planned as the remedy for smaller models, and comes back to the owner before it is built.
 
 ### 10.5 Persistence, rollback and NG+
 
@@ -2875,4 +2876,5 @@ table.
 | [O220](../DECISIONS.md#o220) | May round 36, the foes watch, read quietly while the owner plays their own game, with no set tasks and no time limit? | Put: allow the passive watch, read-only, offline and single-player (recommended); keep to set tasks | Decided 2026-12-19 by the owner: (a) ("Allow passive watch") |
 | [O221](../DECISIONS.md#o221) | May the launcher take pictures of the game's window at round 36's moments, for the Lodestar session to look at? | Put: allow the pictures and hold round 36 until they are built (recommended); keep to the owner's account in chat | Decided 2026-12-19 by the owner: (a) ("Allow pictures, hold 36") |
 | [O222](../DECISIONS.md#o222) | May package 48's pictures be sharper, come every 30 seconds besides the moments, and have no limit by the second? | Put: widen them as the owner asks, every other limit of O221 standing (recommended); keep K264's limits | Decided 2026-12-20 by the owner: (a) ("I think you could take better quality pictures from now on"; "Add steady pictures"; "lift that limit") |
+| [O223](../DECISIONS.md#o223) | Which models pass C9, and is the light check the remedy for the rest? | Put: B's class passes, A and C marked as not passing, the light check the remedy for smaller models (recommended); test more models first; build the light check now | Decided 2026-12-20 by the owner: (a), the light check to be planned and brought back before it is built ("Plan light check"); then A again, C dropped, and a third round on A first ("then I will switch back") |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

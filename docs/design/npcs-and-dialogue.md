@@ -2987,6 +2987,10 @@ Combat dialogue is on by default for every type, for any NPC engaged in combat w
   a card for the pools (its stages as variants, its own name and title its only proper nouns), so the cache, the batch
   and the store take its keys unchanged, and the job fills them while the persona is in the world, at its stage. The
   amnesia rule stays: pooled lines serve any later meeting, so each line speaks of the moment alone.
+- *Later (2026-12-20, WHY§1415):* the four who fight have their lines (the Lore session's sheet S1: 96, and 24 for
+  the half-wolf's maddened stage). A stage's `[stages.seed]` may carry the eight combat keys, all or none, where the
+  persona's own `[seed]` holds them, kept by the later stages as greet and beckon are; `fights = false` bars the keys
+  at a stage where the character cannot fight, which then has no combat line and no pool line prepared.
 - **Audience:** combat lines are `NpcSaid` events heard within 16 m, so the other side may answer (§9.8).
 - **Boss fights.**
   - The `boss_fight` allowance exists for every type and slot and is **on by default** (O42); the player can turn it off per type. During `boss.active` only combat lines play; calm motives wait, because the Tarnished is in combat.
