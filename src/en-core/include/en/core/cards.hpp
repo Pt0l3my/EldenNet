@@ -108,6 +108,9 @@ struct Card {
   std::vector<std::string> never;  // validation data only, never rendered (O36)
   std::vector<CardVariant> variants;
   std::map<std::string, std::array<std::string, 3>, std::less<>> seed;  // by kSeedKeys' key
+  // A persona's card (NPC §9.11): by variant (its stage id), the combat lines that stage falls back to where they are
+  // not the persona's own: a stage's own set, kept by the later stages (Persona::seed_at). Empty on a card.
+  std::map<std::string, std::map<std::string, std::array<std::string, 3>, std::less<>>, std::less<>> variant_seed;
   std::vector<std::string> subjects;
   std::string instructions;
   Review review = Review::Pending;
@@ -115,6 +118,8 @@ struct Card {
   nlohmann::json record;  // the file as it is, tables as objects
 
   [[nodiscard]] bool may_speak() const noexcept { return speech == CardSpeech::Barks; }
+  // The seed lines a key of the variant falls back to: the variant's own set where it has one, else the card's.
+  [[nodiscard]] const std::array<std::string, 3>* seed_of(std::string_view variant, std::string_view key) const;
   bool operator==(const Card&) const = default;
 };
 

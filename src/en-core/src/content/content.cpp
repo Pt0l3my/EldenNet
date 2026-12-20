@@ -80,8 +80,6 @@ constexpr std::array<Field, 5> kAwareness = {
     choice("news", kNews),
 };
 constexpr std::array<Field, 2> kCompanion = {text("skills", 60), text("beside", 40)};
-constexpr std::array<Field, 2> kSeed = {list("greet", 3, 3, 20), list("beckon", 3, 3, 20)};
-constexpr Spec kSeedSpec{kSeed};
 // The persona's own [seed]: its greetings and, for a persona who fights, the combat keys of NPC §9.11 (cards.hpp's
 // kPersonaCombatKeys, all of them or none; one breath each, held to the seed rules when the identity is built).
 constexpr std::array<Field, 10> kPersonaSeed = {
@@ -90,7 +88,7 @@ constexpr std::array<Field, 10> kPersonaSeed = {
     list("foe_fell", 3, 3, 10),    list("status_self", 3, 3, 10), list("status_warn", 3, 3, 10),
     list("answer", 3, 3, 10)};
 constexpr Spec kPersonaSeedSpec{kPersonaSeed};
-constexpr std::array<Field, 28> kStage = {
+constexpr std::array<Field, 29> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -122,9 +120,13 @@ constexpr std::array<Field, 28> kStage = {
     // at this stage (K72). Neither is rendered in a prompt.
     choice("journey_on", kJourneyOn),
     text("journey_fell", 48),
-    // The stage's own fallback lines (P21 §3): `greet` and `beckon` as the persona's [seed] holds them, each kept by
-    // the later stages until one sets its own (Persona::seed_at). Never rendered in a prompt.
-    table("seed", &kSeedSpec),
+    // The stage's own fallback lines (P21 §3): `greet` and `beckon` as the persona's [seed] holds them, and for a
+    // persona who fights its combat keys, all eight or none (NPC §9.11; Lore's S1, K278), each kept by the later
+    // stages until one sets its own (Persona::seed_at). Never rendered in a prompt.
+    table("seed", &kPersonaSeedSpec),
+    // A stage at which a persona who fights cannot fight (a cell, a wound, a beaten maze): written only as false, it
+    // bars the combat keys there, and no pool line is prepared for it (K278).
+    boolean("fights"),
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kTagsSpec{kTags}, kVoiceSpec{kVoice},
@@ -384,9 +386,15 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     if (!known) errors.add(file.path, line_of(*t["private"]["honesty"].node()), "private.honesty: must start with truthful, guarded or liar");
   }
   // NPC §9.11: a persona who fights seeds every combat key; one that does not, none.
-  if (const auto* seed = t["seed"].as_table()) {
+  const auto combat_keys = [](const toml::table& seed) {
     std::size_t combat = 0;
-    for (const std::string_view k : kPersonaCombatKeys) combat += seed->contains(k) ? 1 : 0;
+    for (const std::string_view k : kPersonaCombatKeys) combat += seed.contains(k) ? 1 : 0;
+    return combat;
+  };
+  bool fights = false;
+  if (const auto* seed = t["seed"].as_table()) {
+    const std::size_t combat = combat_keys(*seed);
+    fights = combat == kPersonaCombatKeys.size();
     if (combat != 0 && combat != kPersonaCombatKeys.size()) {
       errors.add(file.path, line_of(*t.get("seed")),
                  "seed: a persona who fights seeds all eight combat keys (engaged, struck_hard, low_hp, ally_fell, "
@@ -475,6 +483,23 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       }
     }
     s.journey_fell = st["journey_fell"].value_or(std::string());
+    // A stage's own combat set, all eight keys or none, only where the persona fights; or `fights = false` (K278).
+    const std::size_t stage_combat = st["seed"].as_table() != nullptr ? combat_keys(*st["seed"].as_table()) : 0;
+    if (stage_combat != 0 && stage_combat != kPersonaCombatKeys.size()) {
+      errors.add(file.path, s.line, at + ".seed: a stage's combat keys are all eight or none (NPC §9.11)");
+    } else if (stage_combat != 0 && !fights) {
+      errors.add(file.path, s.line, at + ".seed: combat keys at a stage need the persona's own, in its [seed], first");
+    }
+    if (const auto f = st["fights"].value<bool>()) {
+      s.fights = *f;
+      if (*f) {
+        errors.add(file.path, s.line, at + ".fights: written only as false; a stage fights where its persona does");
+      } else if (!fights) {
+        errors.add(file.path, s.line, at + ".fights: only a persona who fights, with combat keys in its [seed], has it");
+      } else if (stage_combat != 0) {
+        errors.add(file.path, s.line, at + ".fights: a stage that bars the combat keys carries none of its own");
+      }
+    }
     if (const auto src = st["beckon_src"].value<std::string>(); src && src->rfind("ci:", 0) == 0 && !row.test_only) {
       errors.add(file.path, s.line, at + ".beckon_src: a ci: record only on a test_only persona");
     }

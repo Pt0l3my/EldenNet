@@ -59,6 +59,15 @@ tics = [ { text = "Trust is earned", max_per_conversation = 1 } ]
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Hm. Well met.", "You found me, then. Good.", "Keep your wits about you."]
 beckon = ["You. A word.", "Over here, Tarnished.", "Spare me a moment."]
+# The combat keys (NPC §9.11): Lore's sheet S1, final; a stage may carry a set of its own or bar them.
+engaged     = ["Hm. So it's a fight.", "Blades out, then.", "Come, then. Show me your teeth."]
+struck_hard = ["Hm. A good blow.", "That one bit deep.", "I've had worse. Keep coming."]
+low_hp      = ["Still standing. Still hunting.", "Not yet. I'm not done yet.", "Bleeding. No matter."]
+ally_fell   = ["One of ours is down.", "Fallen. Make it count.", "Down. Someone answers for that."]
+foe_fell    = ["Done. Clean enough.", "That's one less.", "Stay down."]
+status_self = ["Something's taken hold of me.", "Hm. It's got into me.", "Tainted. Fight through it."]
+status_warn = ["You're stricken. Fall back.", "It's in you. Get clear.", "That's taking hold of you. Tend it."]
+answer      = ["Aye.", "Heard.", "I'm with you."]
 
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
@@ -225,6 +234,7 @@ journey = "After the general fell and a star with him, he said the way to the hi
 [[stages]]
 id = "imprisoned"
 when = "flag('blaidd.imprisoned')"  # +11; he can still be spoken to, and asks to be let out (tracks.md §9)
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 at = "limgrave"                     # the gaol in the south of the grassland where he once hunted (P11)
 hears = "none"
 road = "You are shut away, alone, and hear nothing of the world outside."
@@ -243,3 +253,13 @@ where = "at the door of your lady's tower"
 journey_on = "seen"                 # the step stands at a sighting (tracks.md §20, "How each step stands")
 journey_title = "At the tower door"
 journey = "He stood at the door of his lady's tower speaking to himself, and then turned on the Tarnished."
+
+[stages.seed]                       # his own combat lines at this stage (Lore's S1, "Blaidd at `mad`")
+engaged     = ["No further. Not one step.", "Away from this door! Away!", "None come near. None."]
+struck_hard = ["Rrgh. Is that all?", "Cut me, then. I stay.", "Pain. Only pain."]
+low_hp      = ["Legs, hold. Hold!", "I can't fall. Not here.", "Finish it, then! If you can!"]
+ally_fell   = ["Gone. All of them gone.", "Fewer and fewer. So be it.", "Alone, then. Alone is enough."]
+foe_fell    = ["Quiet. Quiet at last.", "It's kept. The door is kept.", "Over. Now leave me be."]
+status_self = ["Whatever this is, I stay.", "Do your worst. All one to me.", "It bites. Let it bite."]
+status_warn = ["Tend yourself. Leave me to this.", "You're marked. Get away from me.", "Hurt, are you? Then go."]
+answer      = ["Who speaks?", "Hush. Let me listen.", "Not now. Not now."]

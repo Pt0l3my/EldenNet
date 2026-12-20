@@ -20,4 +20,5 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_
 "melina.accord" = true               # her bargain taken, at the first graces
 "melina.hold_shown" = true           # she has brought them to the Hold
 "melina.plateau_told" = true         # her talk at a grace on the plateau, reached
-"melina.parted" = true               # the capital reached, her leave taken
+# Not "melina.parted": her leave at the capital ends her talks, so C9 asks at the plateau's talk, the last stage
+# a meeting with her reaches (kept at parted until the third model's replies were read, WHY§1411).

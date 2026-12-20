@@ -46,6 +46,7 @@ struct Fight {
   std::vector<proto::BarkView> views;
   std::vector<std::uint32_t> to_ack;
   std::uint64_t steps = 0;
+  OwnHost host;  // a persona's stage, when a case sets it
 
   Fight() {
     // A persona ally with combat seeds of its own, built by hand (the persona files' combat seeds are slice 8's).
@@ -157,6 +158,7 @@ struct Fight {
     BarksIn in;
     in.events = &events;
     in.world = world();
+    in.own.host = host;
     take(barks.step(std::move(in), ctx));
   }
   void take(BarksOut out) {
@@ -488,4 +490,49 @@ TEST_CASE("barks: NpcSaid's motive is the catalogue's id, in its order, and its 
   CHECK(j["payload"]["motive"] == "idle");
   CHECK(j["payload"]["speaker"] == "card:2.0#h1");
   CHECK(j["payload"]["to"].is_null());
+}
+
+TEST_CASE("barks: a persona at a stage that bars its combat keys says none; at a stage with its own set, that set") {
+  // The ally's track: its base stage, one at which it cannot fight (`fights = false`), then one with its own lines.
+  const nlohmann::json own_set = {{"struck_hard", {"Again, then.", "Is that the best of it?", "Nothing. I stand."}}};
+  for (const std::size_t stage : {std::size_t{0}, std::size_t{1}, std::size_t{2}}) {
+    CAPTURE(stage);
+    Fight f;
+    f.checks.s3_observer = Fight::ci();
+    f.checks.s7_npc_last_hit_by = Fight::ci();
+    f.checks.s3_detector["persona:blaidd_test"] = Fight::ci();
+    ContentPack pack;
+    Persona p = f.personas.persona(0);
+    for (const char* sid : {"shut", "turned"}) {
+      p.stages.push_back(PersonaStage{});
+      p.stages.back().id = sid;
+      p.stages.back().when = "true";
+    }
+    p.stages[1].fights = false;
+    p.record["stages"] = nlohmann::json::array(
+        {{{"id", "base"}}, {{"id", "shut"}, {"fights", false}}, {{"id", "turned"}, {"seed", own_set}}});
+    pack.personas.push_back(std::move(p));
+    f.personas = Directory::build(std::move(pack), Realm::Eval, f.predicates);
+    f.barks.set_content(&f.triggers, &f.personas);
+    f.host.stage = [stage](std::size_t) { return stage; };
+    enum : std::uint64_t { M = 0x201, B = 0x301 };
+    f.card(M, "vulgar_militia", {-8, 6, 0}, 2);
+    f.ally(B, {-5, 4, 0});
+    const std::uint32_t militia = static_cast<std::uint32_t>(*f.id.cards().index("vulgar_militia"));
+    const augur::ActorRef blaidd{augur::ActorRef::Kind::Persona, proto::ChrHandle{B}, 0, 0};
+    f.step({f.event(augur::Struck{card_ref(M, militia), blaidd, true, false, 1, 0.35f, 0}, 0.9f)});
+    f.run_to(3000);
+    std::vector<const BarkNote*> said;
+    for (const BarkNote* n : f.admitted()) {
+      if (n->speaker.raw == B) said.push_back(n);
+    }
+    if (stage == 1) {
+      CHECK(said.empty());
+      continue;
+    }
+    REQUIRE(said.size() == 1);
+    CHECK(said[0]->trigger == "struck_hard");
+    const nlohmann::json& set = stage == 2 ? own_set.at("struck_hard") : f.personas.persona(0).record["seed"]["struck_hard"];
+    CHECK(std::find(set.begin(), set.end(), said[0]->text) != set.end());
+  }
 }

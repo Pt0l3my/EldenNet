@@ -222,8 +222,8 @@ PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> l
     near.push_back(word_set(text));
   };
   for (const std::string& l : checks.key_lines) remember(l);
-  if (const auto it = card.seed.find(key.base()); it != card.seed.end()) {
-    for (const std::string& l : it->second) remember(l);
+  if (const std::array<std::string, 3>* seeds = card.seed_of(key.variant, key.base())) {
+    for (const std::string& l : *seeds) remember(l);
   }
   const std::vector<std::string> self = {card.label_fallback};
 

@@ -817,11 +817,12 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   ctx.limits = triggers_.limits();
   // NPC §9.5: a card variant in the world has its generated lines read once a session, for the steps after this one.
   for (const BarkActor& a : in.world.actors) {
-    // A persona who fights has its stage then read (part e), so its pools serve that stage.
+    // A persona who fights has its stage then read (part e), so its pools serve that stage: by the stage's id, as a
+    // stage that bars its combat keys is no variant of its card (K278).
     if (a.is_persona() && a.persona < directory_.size()) {
-      if (const Card* pc = identity_.persona_card(a.persona); pc != nullptr && !pc->variants.empty()) {
-        const std::size_t st = std::min(persona_stage(a.persona), pc->variants.size() - 1);
-        pools_.saw(*pc, pc->variants[st].id);
+      const auto& stages = directory_.persona(a.persona).stages;
+      if (const Card* pc = identity_.persona_card(a.persona); pc != nullptr && !stages.empty()) {
+        pools_.saw(*pc, stages[std::min(persona_stage(a.persona), stages.size() - 1)].id);
       }
       continue;
     }

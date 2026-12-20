@@ -401,9 +401,18 @@ class SeedLint {
     seeds_only();
   }
 
-  // The seeds alone, line by line (a persona's card: its other fields are the persona's).
+  // The seeds alone, line by line (a persona's card: its other fields are the persona's), and a persona's stage
+  // sets, each under the stage that holds it first (a later stage keeps the same lines).
   void seeds_only() {
-    for (const auto& [key, lines] : card_.seed) seeds(key, lines);
+    for (const auto& [key, lines] : card_.seed) seeds("seed." + key, lines);
+    std::set<std::array<std::string, 3>> done;
+    for (const CardVariant& v : card_.variants) {  // in the road's order: a set is named by the stage that sets it
+      const auto it = card_.variant_seed.find(v.id);
+      if (it == card_.variant_seed.end()) continue;
+      for (const auto& [key, lines] : it->second) {
+        if (done.insert(lines).second) seeds("stages." + v.id + ".seed." + key, lines, key);
+      }
+    }
   }
 
  private:
@@ -411,15 +420,17 @@ class SeedLint {
     errors_.add(card_.file, 0, std::string(at) + ": " + std::string(problem));
   }
 
-  // A seed serves every context and, in an opponent-neutral key, either opponent (rule 3).
-  void seeds(const std::string& key, const std::array<std::string, 3>& lines) {
+  // A seed serves every context and, in an opponent-neutral key, either opponent (rule 3). `field` names the lines
+  // in an error ("seed.engaged"); `key` is their trigger, the field's last part unless given.
+  void seeds(const std::string& field, const std::array<std::string, 3>& lines, std::string_view key = {}) {
+    if (key.empty()) key = std::string_view(field).substr(field.rfind('.') + 1);
     BarkKey k;
-    k.trigger = key;
+    k.trigger = std::string(key);
     k.names_tarnished_ok = !is_opponent_neutral(key);
     std::size_t tarnished = 0;
     std::set<std::string> seen;
     for (std::size_t i = 0; i < 3; ++i) {
-      const std::string at = field_at("seed." + key, i);
+      const std::string at = field_at(field, i);
       const std::string& line = lines[i];
       const std::vector<std::string> words = lint_words(line);
       if (BarkLint::names_tarnished(words)) ++tarnished;
@@ -429,7 +440,7 @@ class SeedLint {
       }
       if (!seen.insert(normalised(line)).second) error(at, "repeats another line of the same key (seed rule 9)");
     }
-    if (tarnished > 1) error("seed." + key, "names the Tarnished in more than one of its lines (seed rule 3)");
+    if (tarnished > 1) error(field, "names the Tarnished in more than one of its lines (seed rule 3)");
   }
 
   const Card& card_;
@@ -789,7 +800,11 @@ std::optional<Card> persona_bark_card(const Persona& p) {
     if (title.starts_with(article)) title.erase(0, article.size());
   }
   if (!title.empty()) c.lexicon.push_back(title);
-  for (const PersonaStage& s : p.stages) c.variants.push_back(CardVariant{s.id, 1, {}, {}});
+  // Its stages its variants, but for a stage that bars its combat keys (`fights = false`, K278): no line is prepared
+  // for a stage at which it cannot fight.
+  for (const PersonaStage& s : p.stages) {
+    if (s.fights) c.variants.push_back(CardVariant{s.id, 1, {}, {}});
+  }
   const nlohmann::json& seed = p.record.at("seed");
   for (const std::string_view key : kPersonaCombatKeys) {
     const auto lines = seed.find(std::string(key));
@@ -798,9 +813,30 @@ std::optional<Card> persona_bark_card(const Persona& p) {
     for (std::size_t i = 0; i < 3; ++i) three[i] = (*lines)[i].is_string() ? (*lines)[i].get<std::string>() : "";
     c.seed.emplace(std::string(key), std::move(three));
   }
+  // A stage's own combat set (Lore's S1, K278), as Persona::seed_at serves it: kept by the later stages.
+  for (std::size_t i = 1; i < p.stages.size(); ++i) {
+    if (!p.stages[i].fights) continue;
+    std::map<std::string, std::array<std::string, 3>, std::less<>> own;
+    for (const std::string_view key : kPersonaCombatKeys) {
+      const std::vector<std::string> lines = p.seed_at(i, key);
+      if (lines.size() != 3) continue;
+      const std::array<std::string, 3> three{lines[0], lines[1], lines[2]};
+      const auto base = c.seed.find(key);
+      if (base == c.seed.end() || base->second != three) own.emplace(std::string(key), three);
+    }
+    if (!own.empty()) c.variant_seed.emplace(p.stages[i].id, std::move(own));
+  }
   c.review = Review::Pending;
   c.hash = persona_pool_hash(p);
   return c;
+}
+
+const std::array<std::string, 3>* Card::seed_of(std::string_view variant, std::string_view key) const {
+  if (const auto v = variant_seed.find(variant); v != variant_seed.end()) {
+    if (const auto it = v->second.find(key); it != v->second.end()) return &it->second;
+  }
+  const auto it = seed.find(key);
+  return it != seed.end() ? &it->second : nullptr;
 }
 
 std::string_view persona_of(const Card& card) noexcept {

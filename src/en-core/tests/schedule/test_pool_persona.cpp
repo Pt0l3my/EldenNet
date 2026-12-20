@@ -2,8 +2,9 @@
 // a persona who fights seeds the eight combat keys, all of them or none; its card for the pools (its stages as
 // variants, its own name as its lexicon, its hash covering the player's layer); its keys parse; its batch is held to
 // the cards' rules; its prompt is the persona's block at the key's stage; and the job fills its combat keys, `vs:other`
-// first for a persona who can be summoned. The shipped wolf-headed warrior's file serves, with combat seeds and a
-// companion layer written here: every line is invented.
+// first for a persona who can be summoned. A stage may carry a combat set of its own or bar the keys (Lore's S1,
+// K278). The shipped wolf-headed warrior's file serves, its combat lines taken out and others written here with a
+// companion layer: every line in this file is invented, but for the shipped ones the last cases quote.
 #include <doctest.h>
 
 #include <algorithm>
@@ -47,9 +48,40 @@ beside = "Calls out where a foe is closing, and says little else."
 
 )";
 
-// The shipped file with `seed` lines after its [seed] header, and `before_seed` just before that header.
+// The shipped file without its combat lines: no combat key in its [seed], no stage set, no stage barred.
+std::string unfighting(std::string text) {
+  std::string out;
+  bool skip = false;
+  for (std::size_t at = 0; at < text.size();) {
+    const std::size_t eol = std::min(text.find('\n', at), text.size());
+    const std::string_view line(text.data() + at, eol - at);
+    if (line.starts_with("[")) skip = line.starts_with("[stages.seed]") && line.find("combat") != std::string_view::npos;
+    const bool combat = std::any_of(kPersonaCombatKeys.begin(), kPersonaCombatKeys.end(), [&](std::string_view k) {
+      return line.starts_with(k) && line.substr(k.size()).find_first_not_of(' ') != std::string_view::npos &&
+             line.substr(k.size())[line.substr(k.size()).find_first_not_of(' ')] == '=';
+    });
+    if (!skip && !combat && !line.starts_with("fights = ") && !line.starts_with("# The combat keys")) {
+      out.append(line).append("\n");
+    }
+    at = eol + 1;
+  }
+  return out;
+}
+
+// A stage's table lines (`fields`, after its id) and its own [stages.seed] (`seed`, before the next stage).
+std::string with_stage(std::string text, std::string_view stage, std::string_view fields, std::string_view seed = {}) {
+  const std::size_t id = text.find("id = \"" + std::string(stage) + "\"");
+  REQUIRE(id != std::string::npos);
+  std::size_t next = text.find("[[stages]]", id);
+  if (next == std::string::npos) next = text.size();
+  if (!seed.empty()) text.insert(next, "[stages.seed]\n" + std::string(seed) + "\n");
+  text.insert(text.find('\n', id) + 1, fields);
+  return text;
+}
+
+// The file without its combat lines, `seed` lines after its [seed] header, and `before_seed` just before that header.
 std::string blaidd_with(std::string_view seed, std::string_view before_seed = {}) {
-  std::string text = shipped_text(kPath);
+  std::string text = unfighting(shipped_text(kPath));
   const std::size_t at = text.find("[seed]");
   REQUIRE(at != std::string::npos);
   const std::size_t eol = text.find('\n', at);
@@ -71,6 +103,14 @@ std::size_t persona_index(const ContentPack& pack, std::string_view id) {
   return 0;
 }
 
+const Card& card_named(const std::vector<Card>& cards, std::string_view id) {
+  for (const Card& c : cards) {
+    if (c.id == id) return c;
+  }
+  FAIL("no card " << id);
+  return cards.front();
+}
+
 std::string reply_of(const std::vector<std::string>& lines) {
   const nlohmann::json j = {{"lines", lines}};
   return j.dump();
@@ -79,12 +119,12 @@ std::string reply_of(const std::vector<std::string>& lines) {
 }  // namespace
 
 TEST_CASE("pool persona: a persona who fights seeds all eight combat keys or none, each line held to the seed rules") {
-  // The shipped personas fight in no file yet: no persona card.
+  // The shipped personas: the four who fight (Lore's S1), every line clean.
   const Identity shipped = loaded(builtin_content());
-  CHECK(shipped.persona_cards().empty());
-  // All eight: one card, its seeds clean.
+  CHECK(shipped.persona_cards().size() == 4);
+  // All eight: one card, its seeds clean (the other three keep theirs).
   const Identity id = loaded(fighting());
-  REQUIRE(id.persona_cards().size() == 1);
+  REQUIRE(id.persona_cards().size() == 4);
   // Seven of eight: the content load refuses the file.
   std::string seven(kCombat);
   seven.erase(seven.find("answer"));
@@ -111,7 +151,7 @@ TEST_CASE("pool persona: its card: its stages as variants, its own name, its see
   CHECK(persona_fights(p));
   const Card* c = id.persona_card(i);
   REQUIRE(c != nullptr);
-  CHECK(id.persona_card(i == 0 ? 1 : 0) == nullptr);
+  CHECK(id.persona_card(persona_index(pack, "melina")) == nullptr);  // one who never fights
   CHECK(c->id == "persona:blaidd");
   CHECK(persona_of(*c) == "blaidd");
   CHECK(persona_of(*id.cards().find("vulgar_militia")).empty());
@@ -247,7 +287,7 @@ TEST_CASE("pool persona: Prepare lines now reads no persona's stage") {
   // Every card's older lines retire at load, the persona's among them.
   CHECK(std::any_of(db.begin(), db.end(), [&](const proto::DbRequest& r) {
     const auto* x = std::get_if<db::PoolRetire>(&r.op);
-    return x != nullptr && x->card == "persona:blaidd" && x->card_hash == cards.back().hash;
+    return x != nullptr && x->card == "persona:blaidd" && x->card_hash == card_named(cards, "persona:blaidd").hash;
   }));
   for (const proto::DbRequest& r : db) REQUIRE(path.on_result(proto::DbResult{r.seq, db::Done{}}, 0));
   db.clear();
@@ -261,7 +301,7 @@ TEST_CASE("pool persona: Prepare lines now reads no persona's stage") {
     const auto* q = std::get_if<db::PoolQuery>(&r.op);
     return q != nullptr && q->card.starts_with("persona:");
   }));
-  CHECK_FALSE(path.met("persona:blaidd", cards.back().hash));
+  CHECK_FALSE(path.met("persona:blaidd", card_named(cards, "persona:blaidd").hash));
 }
 
 TEST_CASE("pool persona: the job fills its combat keys at its stage, vs:other first when it can be summoned") {
@@ -285,8 +325,7 @@ TEST_CASE("pool persona: the job fills its combat keys at its stage, vs:other fi
     }
     std::vector<Card> cards = id.cards().cards;
     cards.insert(cards.end(), id.persona_cards().begin(), id.persona_cards().end());
-    const Card& c = cards.back();
-    REQUIRE(c.id == "persona:blaidd");
+    const Card& c = card_named(cards, "persona:blaidd");
     PoolPath path;
     std::vector<proto::DbRequest> db;
     std::vector<proto::LlmRequest> llm;
@@ -365,4 +404,104 @@ TEST_CASE("pool persona: the job fills its combat keys at its stage, vs:other fi
       CHECK(k.find("-:night:-") == std::string::npos);
     }
   }
+}
+
+TEST_CASE("pool persona: the four who fight (Lore's S1): a stage's own set served there, a barred stage no variant") {
+  const std::vector<ContentFile> files = builtin_content();
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);  // every line of the four held to the seed rules, each stage's set too
+  std::vector<std::string> fighters;
+  for (const Card& c : id.persona_cards()) fighters.push_back(c.id);
+  std::sort(fighters.begin(), fighters.end());
+  CHECK(fighters == std::vector<std::string>{"persona:alexander", "persona:blaidd", "persona:patches", "persona:varre"});
+  const auto variant_ids = [](const Card& c) {
+    std::vector<std::string> out;
+    for (const CardVariant& v : c.variants) out.push_back(v.id);
+    return out;
+  };
+  // Each stage that bars the combat keys is no variant; every other stage is one.
+  const std::vector<std::pair<std::string_view, std::vector<std::string>>> barred = {
+      {"blaidd", {"imprisoned"}}, {"alexander", {"stuck", "stuck_again"}}, {"patches", {"wounded"}},
+      {"varre", {"maze_beaten"}}};
+  for (const auto& [who, stages] : barred) {
+    CAPTURE(who);
+    const std::size_t i = persona_index(pack, who);
+    const Persona& p = pack.personas[i];
+    const Card& c = *id.persona_card(i);
+    std::vector<std::string> want;
+    for (const PersonaStage& s : p.stages) {
+      const bool bars = std::find(stages.begin(), stages.end(), s.id) != stages.end();
+      CHECK(s.fights == !bars);
+      if (!bars) want.push_back(s.id);
+    }
+    CHECK(variant_ids(c) == want);
+    CHECK(c.seed.size() == kPersonaCombatKeys.size());
+    if (who != "blaidd") CHECK(c.variant_seed.empty());
+  }
+  // The maddened stage's own set: served at it, the persona's own everywhere else.
+  const std::size_t b = persona_index(pack, "blaidd");
+  const Persona& p = pack.personas[b];
+  const Card& c = *id.persona_card(b);
+  REQUIRE(c.variant_seed.size() == 1);
+  REQUIRE(c.variant_seed.contains("mad"));
+  CHECK(c.variant_seed.at("mad").size() == kPersonaCombatKeys.size());
+  REQUIRE(c.seed_of("mad", "engaged") != nullptr);
+  CHECK((*c.seed_of("mad", "engaged"))[0] == "No further. Not one step.");
+  CHECK(c.seed_of("sworn", "engaged") == &c.seed.at("engaged"));
+  CHECK(c.seed_of("mad", "greet") == nullptr);
+  std::size_t mad = 0;
+  while (p.stages[mad].id != "mad") ++mad;
+  CHECK(p.seed_at(mad, "low_hp")[0] == "Legs, hold. Hold!");
+  CHECK(p.seed_at(mad - 1, "low_hp") == p.seed_at(0, "low_hp"));
+  // The pools read a stage that bars the keys not at all, and the maddened stage as any other.
+  const std::vector<Card> cards(id.persona_cards().begin(), id.persona_cards().end());
+  PoolPath path;
+  path.attach(true);
+  path.set_cards(cards);
+  std::vector<proto::DbRequest> db;
+  path.pump(db);
+  for (const proto::DbRequest& r : db) REQUIRE(path.on_result(proto::DbResult{r.seq, db::Done{}}, 0));
+  db.clear();
+  path.saw(c, "imprisoned");
+  path.pump(db);
+  CHECK(db.empty());
+  path.saw(c, "mad");
+  path.pump(db);
+  REQUIRE(db.size() == 1);
+  const auto* q = std::get_if<db::PoolQuery>(&db[0].op);
+  REQUIRE(q != nullptr);
+  CHECK(q->variant == "mad");
+}
+
+TEST_CASE("pool persona: a stage's combat set is all eight keys or none, only where the persona fights, never barred") {
+  const auto problems = [](const std::string& text) {
+    auto r = load_content(shipped_with({over(std::string(kPath), text)}));
+    REQUIRE_FALSE(r.has_value());
+    return r.error();
+  };
+  const std::string fights = blaidd_with(kCombat);
+  const std::string calm = unfighting(shipped_text(kPath));
+  std::string seven(kCombat);
+  seven.erase(seven.find("answer"));
+  // Seven keys at a stage.
+  CHECK(has_problem(problems(with_stage(fights, "sworn", "", seven)), "stages[2].seed: a stage's combat keys are all eight"));
+  // A stage's set where the persona has none of its own.
+  CHECK(has_problem(problems(with_stage(calm, "sworn", "", kCombat)), "combat keys at a stage need the persona's own"));
+  // `fights`: only false, only where the persona fights, never beside a set of the stage's own.
+  CHECK(has_problem(problems(with_stage(fights, "sworn", "fights = true\n")), "fights: written only as false"));
+  CHECK(has_problem(problems(with_stage(calm, "sworn", "fights = false\n")), "fights: only a persona who fights"));
+  CHECK(has_problem(problems(with_stage(fights, "sworn", "fights = false\n", kCombat)),
+                    "fights: a stage that bars the combat keys carries none of its own"));
+  // A stage's set is held to the seed rules under its own name.
+  std::string bad(kCombat);
+  bad.replace(bad.find("Here it comes. Stand fast."), 26, "Back again, are you?");
+  const auto refused = identity_of(shipped_with({over(std::string(kPath), with_stage(fights, "sworn", "", bad))}));
+  REQUIRE_FALSE(refused.has_value());
+  CHECK(has_problem(refused.error(), "stages.sworn.seed.engaged[0]: implies an earlier meeting"));
+  // Clean, it loads, and the later stages keep it until one sets its own.
+  const std::vector<ContentFile> files = shipped_with({over(std::string(kPath), with_stage(fights, "sworn", "", kCombat))});
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);
+  const Card& c = *id.persona_card(persona_index(pack, "blaidd"));
+  CHECK(c.variant_seed.empty());  // the same lines as the persona's own
 }

@@ -59,6 +59,15 @@ tics = [ { text = "A warrior is made in battle", max_per_conversation = 1 } ]
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Ha! Well met, traveller.", "Ah, hello there, friend. A fine day for a fight.", "Well met, Tarnished! How goes the road?"]
 beckon = ["Friend! A word, if you would.", "Ho there, Tarnished! Over here.", "Spare a moment for a warrior, friend?"]
+# The combat keys (NPC §9.11): Lore's sheet S1, final; a stage may carry a set of its own or bar them.
+engaged     = ["Ha! A worthy fight at last!", "Come on, then! Give me your best!", "Ah, splendid! Have at you!"]
+struck_hard = ["Ha, a mighty blow! Well struck!", "That rattled me to the brim!", "Ho! What an arm you have!"]
+low_hp      = ["I am cracked, yet I stand!", "Hold fast, old clay! Hold!", "A warrior does not yield to cracks!"]
+ally_fell   = ["A brave one has fallen! Fight on!", "Ah, a warrior's end. Honour it with blows!", "Fallen! Then I fight for two!"]
+foe_fell    = ["Ha! Splendidly fought, and splendidly ended!", "Down they go! A fine bout!", "Rest now. You fought well."]
+status_self = ["Some foulness works in my innards!", "Ah, a wicked ailment! What of it?", "It gnaws within, yet the vessel holds!"]
+status_warn = ["You are afflicted! Take care!", "That ailment has you! Stand back a while!", "Mind yourself! Something ill clings to you!"]
+answer      = ["Aye, I hear you!", "Ho! Understood!", "Right beside you!"]
 
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
@@ -125,6 +134,7 @@ spoiler = 2
 [[stages]]
 id = "stuck"
 when = "true"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
 forbid = ["which great battle he left home to fight", "where his road ends, and what he asks there"]
 at = "limgrave"
@@ -182,6 +192,7 @@ journey = "After the general fell, he stayed on the dunes to gather up what the 
 [[stages]]
 id = "stuck_again"
 when = "flag('alexander.stuck_again')"  # no lead yet (id 0; tracks.md §9)
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 at = "liurnia"
 road = "You are stuck fast again, and wait for someone strong enough to knock you free."
 where = "stuck fast in a hole in the lake country"

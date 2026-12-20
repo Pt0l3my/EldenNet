@@ -62,6 +62,15 @@ tics = [ { text = "How very like a Tarnished", max_per_conversation = 1 } ]
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Ah, there you are. Welcome.", "Well, well. You look a little lost.", "Ah, still on your feet, I see."]
 beckon = ["Tarnished. A moment, if you please.", "Ah, you there. A word.", "Do come closer. I shan't bite."]
+# The combat keys (NPC §9.11): Lore's sheet S1, final; a stage may carry a set of its own or bar them.
+engaged     = ["Oh, must we? Very well.", "Do forgive me. This must be done.", "Well. How very bold of you."]
+struck_hard = ["How uncouth.", "Nicely struck. I am almost impressed.", "Careful, now. These robes stain so easily."]
+low_hp      = ["My own blood. How novel.", "Not like this. Surely not like this?", "Well. It seems I have misjudged you."]
+ally_fell   = ["A pity. So little promise in that one.", "Ah, fallen already? How disappointing.", "One fewer. Do try to keep up."]
+foe_fell    = ["There. Was that so very hard?", "Such a mess you've left.", "Neatly ended, I'd say."]
+status_self = ["Something unpleasant is in my veins.", "How vexing. I do feel rather unwell.", "A taint? How very crude."]
+status_warn = ["You look unwell. Do see to it.", "Ah, that affliction suits you poorly. Step away.", "You carry something that does not become you."]
+answer      = ["Quite so.", "Noted. Patience.", "Indeed. After you."]
 
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
@@ -203,6 +212,7 @@ journey = "The Tarnished entered his world on his lord's own ground, and he foug
 [[stages]]
 id = "maze_beaten"
 when = "flag('varre.maze_beaten')"  # +13
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 hears = "none"                      # he lies dying in his lord's halls (W1 §1)
 road = "This Tarnished beat you on your lord's own ground. Your road with them has run its course."
 mood = "spent, bitter"

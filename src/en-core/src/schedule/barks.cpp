@@ -194,22 +194,22 @@ Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_othe
     // NPC §9.5's persona key: its stage the active one (OwnHost::stage; the base stage without it), its hash covering
     // the player's layer; its generated lines (part e) before its seeds, as a card's. A persona's key is never idle.
     const std::size_t at = host_ != nullptr && host_->stage ? host_->stage(sp.persona) : 0;
-    const std::string stage = p.stages.empty() ? std::string("-") : p.stages[std::min(at, p.stages.size() - 1)].id;
+    const PersonaStage* st = p.stages.empty() ? nullptr : &p.stages[std::min(at, p.stages.size() - 1)];
+    const std::string stage = st == nullptr ? std::string("-") : st->id;
     out.key =
         std::string(kPersonaCardPrefix) + p.id + "@" + persona_pool_hash(p) + "/" + stage + "/" + t.id + "/" + ctx;
+    if (st != nullptr && !st->fights) return out;  // K278: a stage at which it cannot fight has no combat line
     if (pool && pools_ != nullptr) {
       const std::span<const LineRef> found = pools_->lines(out.key);
       out.generated.assign(found.begin(), found.end());
     }
     if (!seeds) return out;
-    const auto seed = p.record.find("seed");
-    if (seed == p.record.end() || !seed->is_object()) return out;
-    const auto lines = seed->find(t.id);
-    if (lines == seed->end() || !lines->is_array()) return out;
-    for (std::size_t i = 0; i < lines->size(); ++i) {
-      if ((*lines)[i].is_string()) {
-        out.seeds.push_back(LineRef{seed_line_id("persona:" + p.id, t.id, i), (*lines)[i].get<std::string>(), false});
-      }
+    // The active stage's own set where one stands, else the persona's (Persona::seed_at; Lore's S1, K278).
+    // A stage's own lines take ids of their own, so the said sets never take one set's line for the other's.
+    const std::vector<std::string> lines = p.seed_at(st == nullptr ? 0 : std::min(at, p.stages.size() - 1), t.id);
+    const std::string source = "persona:" + p.id + (lines != p.seed_at(0, t.id) ? "@" + stage : std::string());
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+      out.seeds.push_back(LineRef{seed_line_id(source, t.id, i), lines[i], false});
     }
   }
   return out;

@@ -198,6 +198,9 @@ struct PersonaStage {
   // The line on the chain's fell step when the NPC died at this stage and the Tarnished perceived it (`journey_fell`,
   // SP7); no step of its own. Never in a prompt.
   std::string journey_fell;
+  // False where the stage bars a persona's combat keys (`fights = false`, K278): no bark line there, and no pool
+  // line prepared for it.
+  bool fights = true;
   std::size_t line = 0;
 
   friend bool operator==(const PersonaStage&, const PersonaStage&) = default;
