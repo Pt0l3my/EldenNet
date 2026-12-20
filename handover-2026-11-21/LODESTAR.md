@@ -239,6 +239,17 @@ branch does not have the line until whoever keeps it takes it.
    B a great foe by the table with the combat fields, C the sheet and the settings, D the place, the camera,
    one talk and the summons and menus leads; the five Session fields need Engine's ruling, since no offline
    round can exercise them.
+   **Engine ruled the focused rounds** (K301, 2026-12-20): package 49 does not go out as a free-play round; its
+   code and the two rulings on round 37's faults (a close told only after two looks; each told row names the
+   bars' own entities, schema 40) ride in the first focused package. Order by what the engine needs: A the
+   tables; the talk-and-place part of D; B; C; the rest of D. A is checked against DataPiler's counts (job
+   en-0001's figures, else a DP36 job). The Session fields are confirmed offline only. **The owner, the same
+   evening**: "you can release multiple jobs within a pack by the way. it seems it's your checks and tests that
+   take up most of the time." Put to Engine (223, 224), not yet ruled: package 50 carries several jobs, each its
+   own start file, plan (20 to 23), tasks and output folder: 1 the tables' survey by a walker of our own (nothing
+   inside either store was ever read; the reader's model is unchecked), 2 place and talk by tape, 3 the great
+   foe (the bars' row through the table, the rest by tape), 4 the sheet and settings by tape; package 51 then
+   confirms through the corrected table. The research for round A is in Lodestar's scratch, not in a repository.
    **Package 49, written; its whole verification under way when this was written** (`feat/lodestar` at
    2606dd7e, 2026-12-20): the contact sheet as below (`eldennet-engine foes-sheet`, compiled only where the probe
    option is on; the pictures' name rule now en-proto's `shot_parts`, one function for the launcher and the
