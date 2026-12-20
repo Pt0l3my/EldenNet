@@ -552,8 +552,8 @@ Work beside the engine and the increments, and the owner's housekeeping.
 - j Its source kept in this repository, under `tools/jobrunner`, from version 1.9 [done]
   - needs: h
   - gives: asked by the owner on 2026-12-20: version 1.9's files in one commit, without the private branch's history,
-    which is deleted; the launcher stays a build product (no binaries here); swept, its screenshots looked at, and 225
-    tests passing from the new place (WHY§1429).
+    which the owner deletes on GitHub (a session may not delete a branch, WHY§1430); the launcher stays a build product
+    (no binaries here); swept, its screenshots looked at, and 225 tests passing from the new place (WHY§1429).
 
 ### S7.5 GitHub [waiting]
 

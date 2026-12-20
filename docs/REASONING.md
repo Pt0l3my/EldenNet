@@ -1452,6 +1452,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1427 | 2026-12-20 | A player who names a guarded thing can pull in lore holding its key, and blind the check that turn | FACT | `#spoilers` `#lightcheck` `#prompts` |
 | 1428 | 2026-12-20 | A dialogue turn's prompt is both its messages, less the Tarnished's line, with the units that line chose | METHOD | `#eval` `#prompts` `#lightcheck` |
 | 1429 | 2026-12-20 | Jobrunner's source moves into this repository, under `tools/jobrunner`, without its old history | DECIDED | `#jobrunner` `#privacy` |
+| 1430 | 2026-12-20 | Rewriting a repository's history past the push gate: what it lists again, and what a session may push | METHOD | `#privacy` `#git` |
 
 ## Entries
 
@@ -16384,6 +16385,8 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   with the pictures inline, no version can send a run without them, which was the reason for its new number.
 - Later (2026-12-20, WHY§1429): "never in this public one" was our own choice, not the owner's. At the owner's request
   the source now lives in this repository, under `tools/jobrunner`, and the private branch is deleted.
+- Later (2026-12-20, WHY§1430): the private branch is not deleted after all: a session may not delete a branch (the
+  push is refused with HTTP 403), so the owner deletes it on GitHub. It holds nothing personal.
 
 ### 1140. A field the tape gives up as noise keeps its last value, so the checker counted 117 stale mixtures as text
 
@@ -20439,3 +20442,25 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   `samples/`, looked at one by one, show only invented data (loopback addresses, example models, our own jobpacks);
   and the 225 tests pass from the new place, 3 skipped (DPAPI, on Windows alone).
 - It stays a tool of the owner's PC for our research: nothing in EldenNet's build, its checks or its releases uses it.
+- Later (2026-12-20, WHY§1430): the private branch is not deleted: the session's push that deletes it is refused with
+  HTTP 403, so the owner deletes it on GitHub. It holds nothing personal, and the sweep found no ID in it.
+
+### 1430. Rewriting a repository's history past the push gate: what it lists again, and what a session may push
+
+`2026-12-20` · METHOD · `#privacy` `#git` · refs: WHY§1429
+
+- The owner, 2026-12-20: "Also rewrite the history", to take their Claude ID out of the owner's private Skyrizz
+  repository, where it sat in a quoted decision and its archived copies. Done with git filter-repo in a fresh bare
+  clone, the sweep's own matcher choosing what to replace, each hit becoming "[removed]"; a bundle of the old history
+  stays on the scratch disk until the owner lets it go. Seven branches were rewritten, each keeping its commit count.
+- The push gate sweeps what `git rev-list --objects` lists from the new tips and not from the remote's refs. Git counts
+  as already held only the trees of the boundary commits, so a rewrite that starts early lists old files the remote has
+  had all along, and their old findings refuse the push: here 51, then 400, in archived third-party copies and string
+  dumps. What passed with no allow line: every value the sweep flags taken out of every version of every file under
+  `archive/`, each file scrubbed with its own path so that allow lines naming a path still apply. A scrub that ignored
+  paths replaced the sweep's own test fixtures and was thrown away; one that stopped short moved nothing.
+- From a session, a branch force-pushes alone with a lease on its old head, but an atomic push of several refs and a
+  branch deletion are refused with HTTP 403: push the branches one by one, and leave deletions to the owner. After
+  each push, record the pushed head as a remote-tracking ref, so the gate does not sweep the whole rewrite again.
+- GitHub keeps the old commits reachable through the pull-request refs until GitHub Support purges them, and any old
+  clone can bring the history back: every holder fetches and resets before pushing again.
