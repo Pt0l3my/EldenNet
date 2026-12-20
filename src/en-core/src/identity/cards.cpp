@@ -425,7 +425,7 @@ class SeedLint {
   void seeds(const std::string& field, const std::array<std::string, 3>& lines, std::string_view key = {}) {
     if (key.empty()) key = std::string_view(field).substr(field.rfind('.') + 1);
     BarkKey k;
-    k.trigger = std::string(key);
+    k.trigger = key;  // a view into `field` or the caller's map key, both alive for the call
     k.names_tarnished_ok = !is_opponent_neutral(key);
     std::size_t tarnished = 0;
     std::set<std::string> seen;
