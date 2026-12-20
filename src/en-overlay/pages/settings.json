@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "b23c910a31aa7721"
+    "hash": "afc310371fdf7aed"
   },
   "settings": [
     {
@@ -480,7 +480,7 @@
       "max": 600,
       "step": 10,
       "label": "Prepared-line batches per session",
-      "help": "How many batches of prepared lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 nothing is prepared, and characters say their written lines. Prepare lines now is not counted. Changes from the next batch.",
+      "help": "How many batches of prepared lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 nothing is prepared, and characters say their written lines. Prepare lines now is not counted. A change takes effect from the next batch.",
       "synonyms": [
         "prepared lines",
         "pool",

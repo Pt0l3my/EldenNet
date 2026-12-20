@@ -22,8 +22,8 @@ In this version, only for these:
 - **Conversation**: each line you send to a character, and the lines characters start themselves.
 - **Decisions**: when two or more characters could answer or speak, who speaks next and to whom. A preset that names
   no model for it uses Quick lines' model.
-- **Memory**: in a calm moment in the world, what characters remember of what happened.
-- **Prepared lines**: batches of short lines for each kind of character, one request each, in a calm moment in the
+- **Memory**: at a calm time in the world, what characters remember of what happened.
+- **Prepared lines**: batches of short lines for each kind of character, one request each, at a calm time in the
   world: at most Prepared-line batches per session on AI › Models (60 at first), and about 200 more, one at a time,
   when you press Prepare lines now there.
 - **Profile drafts**: each time you press Draft with AI on Characters › Named NPCs.

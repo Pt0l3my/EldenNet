@@ -760,7 +760,7 @@ json pools_body(const SpaceFacts& f) {
   std::string s;
   switch (p.state) {
     case S::Closed:
-      s = "Prepared lines start once EldenNet's memory has opened.";
+      s = "Prepared lines start once EldenNet has found your saves.";
       break;
     case S::Unavailable:
       s = "Prepared lines are unavailable this session, and characters say their written lines instead. System › Logs "
@@ -815,7 +815,7 @@ json pools_body(const SpaceFacts& f) {
   for (const proto::PoolCardRow& c : p.cards) {
     rows.push_back(c.met ? json{{"kind", c.label}, {"moments", std::to_string(c.moments)},
                                 {"lines", std::to_string(c.lines)}}
-                         : json{{"kind", c.label}, {"moments", "Not met yet"}, {"lines", ""}});
+                         : json{{"kind", c.label}, {"moments", "Not met this session"}, {"lines", ""}});
   }
   return json{{"sentence", std::move(s)},
               {"columns", json::array({json{{"id", "kind"}, {"label", "Kind of character"}},
@@ -2094,7 +2094,7 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
       return refuse("not_now", "Model calls wait until EldenNet has confirmed that this session is offline and solo.");
     }
     if (facts.pools == nullptr || facts.pools->state == S::Closed) {
-      return refuse("not_now", "Prepared lines start once EldenNet's memory has opened.");
+      return refuse("not_now", "Prepared lines start once EldenNet has found your saves.");
     }
     const proto::PoolsView& p = *facts.pools;
     if (p.state == S::Unavailable) {

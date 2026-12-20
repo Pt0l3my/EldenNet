@@ -396,17 +396,17 @@
       {
         "kind": "Gate warden",
         "lines": "",
-        "moments": "Not met yet"
+        "moments": "Not met this session"
       },
       {
         "kind": "Lamp pilgrim",
         "lines": "",
-        "moments": "Not met yet"
+        "moments": "Not met this session"
       },
       {
         "kind": "Reed scavenger",
         "lines": "",
-        "moments": "Not met yet"
+        "moments": "Not met this session"
       }
     ],
     "sentence": "Batches start in the world after a minute of calm, or at once with Prepare lines now."

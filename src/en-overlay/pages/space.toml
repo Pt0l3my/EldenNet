@@ -791,7 +791,7 @@ min = 0
 max = 600
 step = 10
 label = "Prepared-line batches per session"
-help = "How many batches of prepared lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 nothing is prepared, and characters say their written lines. Prepare lines now is not counted. Changes from the next batch."
+help = "How many batches of prepared lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 nothing is prepared, and characters say their written lines. Prepare lines now is not counted. A change takes effect from the next batch."
 synonyms = ["prepared lines", "pool", "pools", "batches", "barks", "limit", "calls"]
 home = "ai.models"
 effect = "next_request"
@@ -1261,11 +1261,11 @@ status = { topic = "ai.jobs", field = "bark_live" }
 [[page.sections]]
 id = "bark_pool"
 title = "Prepared lines"
-description = "Lines prepared ahead of time, in batches, while nothing waits for them. Its limits are the same in every preset."
+description = "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset."
 blocks = [{ kind = "settings", keys = ["slots.bark_pool.provider", "slots.bark_pool.model", "slots.bark_pool.fallback_provider", "slots.bark_pool.fallback", "pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "bark_pool" } }]
 chip = "bark_pool"
 status = { topic = "ai.jobs", field = "bark_pool" }
-actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on Prepared lines' model, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?" }]
+actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?" }]
 
 [[page.sections]]
 id = "memory"

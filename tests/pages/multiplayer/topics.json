@@ -426,7 +426,7 @@
       {
         "kind": "Reed scavenger",
         "lines": "",
-        "moments": "Not met yet"
+        "moments": "Not met this session"
       }
     ],
     "sentence": "Held: no model call may go out now. System › Status says why. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour."

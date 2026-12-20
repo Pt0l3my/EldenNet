@@ -830,7 +830,7 @@
         {
           "id": "bark_pool",
           "title": "Prepared lines",
-          "description": "Lines prepared ahead of time, in batches, while nothing waits for them. Its limits are the same in every preset.",
+          "description": "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.",
           "blocks": [
             {
               "kind": "settings",
@@ -875,7 +875,7 @@
               "label": "Prepare lines now",
               "command": "pools.prebake",
               "tone": "secondary",
-              "confirm": "This prepares lines for every kind of character, about 200 model calls on Prepared lines' model, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?"
+              "confirm": "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?"
             }
           ]
         },

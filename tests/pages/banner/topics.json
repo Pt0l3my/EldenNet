@@ -173,7 +173,7 @@
       }
     ],
     "rows": [],
-    "sentence": "Prepared lines start once EldenNet's memory has opened."
+    "sentence": "Prepared lines start once EldenNet has found your saves."
   },
   "ai.status": {
     "sentence": "EldenNet inactive: game build 3.14.15.0 not supported yet"

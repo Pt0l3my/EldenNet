@@ -3085,7 +3085,7 @@ TEST_CASE("space: the Prepared lines card's state in words and every kind counte
   CHECK(b["columns"][1]["numeric"] == true);
   REQUIRE(b["rows"].size() == 3);
   CHECK(b["rows"][0] == json{{"kind", "Gate warden"}, {"moments", "2"}, {"lines", "18"}});
-  CHECK(b["rows"][2] == json{{"kind", "Reed scavenger"}, {"moments", "Not met yet"}, {"lines", ""}});
+  CHECK(b["rows"][2] == json{{"kind", "Reed scavenger"}, {"moments", "Not met this session"}, {"lines", ""}});
   // "Prepare lines now" running: its own batches, outside the cap.
   p.prebake = true;
   p.prebake_jobs = 2;
@@ -3095,7 +3095,7 @@ TEST_CASE("space: the Prepared lines card's state in words and every kind counte
   p.prebake = false;
   // Each state in its own words, the first that holds (the core's order).
   const std::pair<PoolState, std::string_view> words[] = {
-      {PoolState::Closed, "Prepared lines start once EldenNet's memory has opened."},
+      {PoolState::Closed, "Prepared lines start once EldenNet has found your saves."},
       {PoolState::Unavailable, "Prepared lines are unavailable this session, and characters say their written lines"},
       {PoolState::Off, "Prepared lines are off, and characters say their written lines."},
       {PoolState::Paused, "Paused with the AI: nothing is prepared until you resume it. 4 of 60"},
@@ -3161,9 +3161,9 @@ TEST_CASE("space: Prepare lines now, at the title or at rest, handed to the DLL 
   p.state = PoolState::Unavailable;
   CHECK(detail().rfind("Prepared lines are unavailable this session.", 0) == 0);
   p.state = PoolState::Closed;
-  CHECK(detail() == "Prepared lines start once EldenNet's memory has opened.");
+  CHECK(detail() == "Prepared lines start once EldenNet has found your saves.");
   f.pools = nullptr;
-  CHECK(detail() == "Prepared lines start once EldenNet's memory has opened.");
+  CHECK(detail() == "Prepared lines start once EldenNet has found your saves.");
   f.pools = &p;
   p.state = PoolState::Away;
   f.ai_paused = true;
