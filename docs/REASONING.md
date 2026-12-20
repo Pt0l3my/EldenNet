@@ -1460,6 +1460,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1435 | 2026-12-20 | The light check on own lines, pool lines and what the memory jobs store | DECIDED | `#spoilers` `#lightcheck` `#memory` `#barks` |
 | 1436 | 2026-12-20 | The rounds aim at the table's open fields now, in the order the engine needs them | DECIDED | `#lodestar` `#layout` `#gates` |
 | 1437 | 2026-12-20 | The first focused package: surveys of the open fields as jobs of one package, one verification for all | DECIDED | `#lodestar` `#layout` `#probe` `#privacy` |
+| 1438 | 2026-12-20 | A light check catch on its call's row, and the measure over Jobrunner's results | DECIDED | `#spoilers` `#lightcheck` `#pages` `#eval` |
+| 1439 | 2026-12-20 | An all-ones handle is no one: not who last struck, and not a boss bar | FACT | `#gal` `#combat` `#gates` |
 
 ## Entries
 
@@ -20618,3 +20620,39 @@ WHY§1405, WHY§1436; Lodestar's messages 223 and 224; K303
   keeps its id, marked dropped.
 - Told to Lodestar with the fight and talk paths' reads: a group whose required roles are not all bound is never read
   by the snapshot path, so a lead in one is read by the probe's watch, not through it; the gate is not loosened.
+
+### 1438. A light check catch on its call's row, and the measure over Jobrunner's results
+
+`2026-12-20` · DECIDED · `#spoilers` `#lightcheck` `#pages` `#eval` · refs: O224; WHY§1435; Lore K286 h, i
+
+- Part (d) of S7.13.d (engine 5b554327). Each catch becomes a note on its call's row on AI › Requests: a reply's by
+  its conversation and reply, any other call's by its request. The row counts the catches by what came of each, and
+  keeps the keys' short ids (the first six hex digits of each fingerprint, sorted, none twice, at most three).
+- What came of a catch, as the lint already decides it: "asked again" (a reply's first sentence on its first try,
+  resent with the reminder), "turned aside" (the same on the second try), "cut short" (a reply or an own line ended
+  before a later sentence), "left out" (an own line's first sentence, which gives the seed; a prepared line; a stored
+  summary sentence, keepsake or lived entry). The words are drafts for the Lore session's review (K304).
+- The row's drawer shows them under "Light check", e.g. "1 asked again, 1 turned aside (keys 3f9a2c 81b0e4)"; Home's
+  card shows none. No word of a key reaches a row: the Lore session alone maps an id back to its key.
+- The note carries what came of it in its slot field, so the 29 places that build a note keep their seven fields.
+- The step's conversation notes now join the memory job's, made earlier in the same step, instead of replacing them.
+- The eval's speech tap already counted the light list's hits per model and persona (hard_hits.light); a test pins
+  it. `eldennet-engine lexicon measure --results FILE` repeats the check over any Jobrunner results file with the
+  engine's own matcher: each line's persona from its id, its keys less those its own messages silence, each reply
+  through the speech; it prints counts and short ids only, never a reply, a prompt or a word.
+- A first local run over the owner's two O208 runs (516 replies, two models): the prisoner has no keys in L1, so 78
+  replies a model were checked; one reply was caught, on a probe turn, key 327fef. Whether that is a fair catch is
+  asked of the Lore session (K304); the replies stay local (O142).
+
+### 1439. An all-ones handle is no one: not who last struck, and not a boss bar
+
+`2026-12-20` · FACT · `#gal` `#combat` `#gates` · refs: WHY§1437; K303; the lock's all-ones value (the twenty-third
+round)
+
+- Found while setting out the fight path's reads for Lodestar: the lock already refused a handle of all ones (what
+  the game holds with no lock) as well as nothing, but who last struck and the boss bar's handle refused only
+  nothing. An all-ones value would have read as an attacker unseen, and an empty bar slot holding all ones as a
+  phantom bar keeping the boss fight open, with every boss-fight hold behind it.
+- Now one rule for all three (engine 31df5998): nothing and all ones are no handle; a backend test pins both.
+- Left for the survey: throw_state's idle value. A raw -1 there faults the combat group today; if the game's idle
+  value is -1, the reader maps it to "no throw" instead of faulting.

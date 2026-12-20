@@ -864,6 +864,11 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     or ends before the key, a pool line is refused as hard, light, and a stored sentence or entry is left out. The
     memory job's talk lines that quote the Tarnished silence nothing; a key its checks block names is silenced (asked
     of the Lore session). Part (d) next: the Requests row, the harness's counts and the measure.
+    Later (2026-12-20, engine 5b554327, WHY§1438): part (d) built. Each catch is noted on its call's row on AI ›
+    Requests, counted by what came of it (asked again, turned aside, cut short, left out) with its keys' short ids,
+    never a word; the harness's counts by model and character were in place and are now tested; and `lexicon measure`
+    repeats the check over any Jobrunner results file with the engine's own matcher. A first local run over the
+    owner's two O208 runs caught one reply in 156 checked. Left: the fair test (Q6), then the owner's default.
 
 ## S8 Our own engine, on SkyrimNet's logic (O84)
 
