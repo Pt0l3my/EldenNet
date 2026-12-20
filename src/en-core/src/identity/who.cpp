@@ -152,6 +152,16 @@ proto::Expected<Identity, std::vector<ContentError>> Identity::build(const Conte
       }
     }
   }
+  // The personas who fight (NPC §9.11): each a card for its combat lines' pools, its seeds held to the seed rules as a
+  // card's are, with the pack's context words (none in a pack without cards).
+  id.persona_card_of_.assign(pack.personas.size(), std::numeric_limits<std::size_t>::max());
+  for (std::size_t i = 0; i < pack.personas.size(); ++i) {
+    std::optional<Card> card = persona_bark_card(pack.personas[i]);
+    if (!card) continue;
+    take(errors, lint_persona_card(*card, lexicon, id.cards_.words));
+    id.persona_card_of_[i] = id.persona_cards_.size();
+    id.persona_cards_.push_back(std::move(*card));
+  }
   auto checks = Checks::parse(pack.others);
   if (checks) {
     id.checks_ = std::move(*checks);
@@ -164,6 +174,11 @@ proto::Expected<Identity, std::vector<ContentError>> Identity::build(const Conte
 }
 
 // ---- Resolving ----
+
+const Card* Identity::persona_card(std::size_t persona) const noexcept {
+  if (persona >= persona_card_of_.size() || persona_card_of_[persona] >= persona_cards_.size()) return nullptr;
+  return &persona_cards_[persona_card_of_[persona]];
+}
 
 bool Identity::hostile(std::uint8_t team) const noexcept {
   return std::find(hostile_teams_.begin(), hostile_teams_.end(), team) != hostile_teams_.end();

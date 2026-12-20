@@ -27,6 +27,12 @@
 // The calls' record (part d): each call is a row of the Requests page (CallNote::Batch, the card's label as its
 // speaker), read "pool filled" once its lines went in and "not shown" when they were refused.
 //
+// A persona who fights (part e; NPC §9.11) has a card of its own (cards.hpp's persona_bark_card) among the cards, one
+// variant per stage: its stage is read as the persona is met there, and its keys are its combat triggers' (and the
+// unseeded `foe_fled` and `foe_healed`), `vs:other` first for a persona who can be summoned, never `idle` or
+// `player_fell`. Its prompt is the persona's block at that stage. "Prepare lines now" reads no persona's stage it has
+// not met: a persona's variants come only from meeting it.
+//
 // "Prepare lines now" (part d2; PAGES §4.6.2; NPC §9.5's pre-bake): the player asks for every variant of every card
 // that may speak to be read and filled now. Its batches start at rest, which is the title screen, or the calm in the
 // world without its minute's hold, and they are counted apart from the session's cap. It ends when no key is wanted
@@ -52,6 +58,7 @@
 namespace en::core {
 
 struct Card;
+class Directory;
 class Triggers;
 
 // The pools' request ids: their own range of LlmRequest ids, above the memory job's (core.hpp's ranges).
@@ -62,7 +69,8 @@ inline constexpr std::int64_t kPoolBackoffMs = 3600000;  // a failed key's wait 
 
 // What the job reads beside its own state, the core's on each step.
 struct PoolJobInput {
-  std::span<const Card> cards;  // the content load's
+  std::span<const Card> cards;  // the content load's, then its personas' who fight (cards.hpp's persona_bark_card)
+  const Directory* personas = nullptr;  // the content load's: a persona's card's persona (its block in the prompt)
   const Triggers* triggers = nullptr;
   std::span<const ContentFile> prompts;  // prompts/pool/ and prompts/registers/
   const SeedWords* words = nullptr;

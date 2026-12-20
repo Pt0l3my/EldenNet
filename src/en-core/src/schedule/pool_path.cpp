@@ -7,6 +7,7 @@
 #include "en/core/bark_lint.hpp"
 #include "en/core/barks.hpp"
 #include "en/core/cards.hpp"
+#include "en/core/identity.hpp"
 #include "en/core/triggers.hpp"
 
 namespace en::core {
@@ -33,6 +34,21 @@ std::optional<std::uint8_t> variant_index(const Card& c, std::string_view varian
     if (c.variants[i].id == variant) return static_cast<std::uint8_t>(i);
   }
   return std::nullopt;
+}
+
+// A persona's card's persona (part e), from the content load's directory; null for a card.
+const Persona* persona_for(const PoolJobInput& in, const Card& card) {
+  const std::string_view id = persona_of(card);
+  if (id.empty() || in.personas == nullptr) return nullptr;
+  const std::optional<std::size_t> i = in.personas->find(id);
+  return i ? &in.personas->persona(*i) : nullptr;
+}
+
+// Whether a persona speaks a trigger's pool lines: its combat keys (NPC §9.11), and the keys no one seeds
+// (`foe_fled`, `foe_healed`), never `player_fell` or `idle`, which are a card's.
+bool persona_trigger(const Trigger& t) {
+  if (t.lines == LineSource::Pool) return true;
+  return std::find(kPersonaCombatKeys.begin(), kPersonaCombatKeys.end(), t.id) != kPersonaCombatKeys.end();
 }
 
 // A failed call's word for the key's state (proto's PoolKeyState::last_error): a CallOutcome's, or ours.
@@ -139,7 +155,8 @@ void PoolPath::saw(const Card& card, std::string_view variant) {
 bool PoolPath::prebake(std::span<const Card> cards) {
   if (!attached_ || off_) return false;
   for (const Card& c : cards) {
-    if (!c.may_speak()) continue;
+    // A persona's stages are read as the persona is met, at its stage then (never a stage it has not reached).
+    if (!c.may_speak() || !persona_of(c).empty()) continue;
     for (const CardVariant& v : c.variants) saw(c, v.id);
   }
   prebake_ = true;
@@ -210,9 +227,14 @@ std::optional<PoolKey> PoolPath::next_key(Mono at, const PoolJobInput& in) const
   for (const Variant& v : variants_) {
     const Card* card = find_card(in.cards, v.card, v.hash);
     if (card == nullptr || !card->may_speak() || !variant_index(*card, v.variant)) continue;
+    const Persona* persona = persona_for(in, *card);
+    if (!persona_of(*card).empty() && persona == nullptr) continue;
+    // A persona who can be summoned meets other foes first: its `vs:other` keys come before its `vs:tarnished` ones.
+    const bool other_first = persona != nullptr && persona->record.contains("companion");
     std::set<std::string_view> done;  // a trigger of several rows (one per kind) counts once
     for (const Trigger& t : in.triggers->rows()) {
       if (t.lines != LineSource::Pool && t.lines != LineSource::PoolThenSeed) continue;
+      if (persona != nullptr && !persona_trigger(t)) continue;
       if (!done.insert(t.id).second) continue;
       std::vector<std::string> ctxs;
       if (t.reaction == Reaction::Idle) {
@@ -227,6 +249,7 @@ std::optional<PoolKey> PoolPath::next_key(Mono at, const PoolJobInput& in) const
           }
         }
       }
+      if (other_first && ctxs.size() == 2) std::swap(ctxs[0], ctxs[1]);
       for (std::string& ctx : ctxs) {
         PoolKey k{v.card, v.hash, v.variant, t.id, std::move(ctx)};
         if (wanted(k.text())) return k;
@@ -275,6 +298,7 @@ void PoolPath::call(const PoolJobInput& in, std::vector<proto::LlmRequest>& out)
   PoolPromptInput pin;
   pin.card = card;
   pin.variant = variant.value_or(0);
+  pin.persona = card != nullptr ? persona_for(in, *card) : nullptr;
   pin.key = run.key;
   pin.recent = recent;
   pin.reminder = run.reminder;

@@ -11,6 +11,7 @@
 
 #include <toml.hpp>
 
+#include "en/core/cards.hpp"    // kPersonaCombatKeys
 #include "en/core/profile.hpp"  // the player's layers
 #include "en/core/prompt.hpp"   // kRecordFields
 #include "belongs_read.hpp"  // proposal 0009 §2.1
@@ -81,6 +82,14 @@ constexpr std::array<Field, 5> kAwareness = {
 constexpr std::array<Field, 2> kCompanion = {text("skills", 60), text("beside", 40)};
 constexpr std::array<Field, 2> kSeed = {list("greet", 3, 3, 20), list("beckon", 3, 3, 20)};
 constexpr Spec kSeedSpec{kSeed};
+// The persona's own [seed]: its greetings and, for a persona who fights, the combat keys of NPC §9.11 (cards.hpp's
+// kPersonaCombatKeys, all of them or none; one breath each, held to the seed rules when the identity is built).
+constexpr std::array<Field, 10> kPersonaSeed = {
+    list("greet", 3, 3, 20),       list("beckon", 3, 3, 20),     list("engaged", 3, 3, 10),
+    list("struck_hard", 3, 3, 10), list("low_hp", 3, 3, 10),     list("ally_fell", 3, 3, 10),
+    list("foe_fell", 3, 3, 10),    list("status_self", 3, 3, 10), list("status_warn", 3, 3, 10),
+    list("answer", 3, 3, 10)};
+constexpr Spec kPersonaSeedSpec{kPersonaSeed};
 constexpr std::array<Field, 28> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
@@ -143,7 +152,7 @@ constexpr std::array<Field, 24> kPersona = {
     moved("knowledge", kMovedKnowledge),
     table("awareness", &kAwarenessSpec),
     table("companion", &kCompanionSpec),
-    table("seed", &kSeedSpec),
+    table("seed", &kPersonaSeedSpec),
     required(tables("stages", 1, 16, &kStageSpec)),  // NPC §3.2: 16 since WHY§1230 (the witch's track has 13)
 };
 constexpr Spec kPersonaSpec{kPersona};
@@ -373,6 +382,16 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     const std::string_view h = *honesty;
     const bool known = h.rfind("truthful", 0) == 0 || h.rfind("guarded", 0) == 0 || h.rfind("liar", 0) == 0;
     if (!known) errors.add(file.path, line_of(*t["private"]["honesty"].node()), "private.honesty: must start with truthful, guarded or liar");
+  }
+  // NPC §9.11: a persona who fights seeds every combat key; one that does not, none.
+  if (const auto* seed = t["seed"].as_table()) {
+    std::size_t combat = 0;
+    for (const std::string_view k : kPersonaCombatKeys) combat += seed->contains(k) ? 1 : 0;
+    if (combat != 0 && combat != kPersonaCombatKeys.size()) {
+      errors.add(file.path, line_of(*t.get("seed")),
+                 "seed: a persona who fights seeds all eight combat keys (engaged, struck_hard, low_hp, ally_fell, "
+                 "foe_fell, status_self, status_warn, answer), and one who does not, none (NPC §9.11)");
+    }
   }
   p.display_name_fallback = t["display_name_fallback"].value_or(std::string());
   p.title = t["title"].value_or(std::string());  // optional: empty means none (O196)

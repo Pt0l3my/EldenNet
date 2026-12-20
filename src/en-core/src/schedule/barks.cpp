@@ -191,7 +191,16 @@ Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_othe
   }
   if (sp.is_persona() && personas_ != nullptr && sp.persona < personas_->size()) {
     const Persona& p = personas_->persona(sp.persona);
-    out.key = "persona:" + p.id + "@" + p.hash + "/-/" + t.id + "/" + ctx;
+    // NPC §9.5's persona key: its stage the active one (OwnHost::stage; the base stage without it), its hash covering
+    // the player's layer; its generated lines (part e) before its seeds, as a card's. A persona's key is never idle.
+    const std::size_t at = host_ != nullptr && host_->stage ? host_->stage(sp.persona) : 0;
+    const std::string stage = p.stages.empty() ? std::string("-") : p.stages[std::min(at, p.stages.size() - 1)].id;
+    out.key =
+        std::string(kPersonaCardPrefix) + p.id + "@" + persona_pool_hash(p) + "/" + stage + "/" + t.id + "/" + ctx;
+    if (pool && pools_ != nullptr) {
+      const std::span<const LineRef> found = pools_->lines(out.key);
+      out.generated.assign(found.begin(), found.end());
+    }
     if (!seeds) return out;
     const auto seed = p.record.find("seed");
     if (seed == p.record.end() || !seed->is_object()) return out;

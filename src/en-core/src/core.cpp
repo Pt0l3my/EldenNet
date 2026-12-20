@@ -396,7 +396,11 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   ++content_gen_;
   id_cache_.clear();
   triggers_ = std::move(*triggers);
-  pools_.set_cards(identity_.cards().cards);  // the cache empties, and each card's lines of an older hash retire
+  // The pools' cards: the content load's, then its personas' who fight (part e). The cache empties, and each card's
+  // lines of an older hash retire (a persona's when it or the player's layer changed).
+  pool_cards_.assign(identity_.cards().cards.begin(), identity_.cards().cards.end());
+  pool_cards_.insert(pool_cards_.end(), identity_.persona_cards().begin(), identity_.persona_cards().end());
+  pools_.set_cards(pool_cards_);
   barks_.clear();
   heard_.clear();
   knowledge_ = std::move(*knowledge);
@@ -655,7 +659,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                    // The space refused it unless the pools may run; the core holds it to the same: pools on, no
                    // Pause AI. The cards are this content load's.
                    if (behaviour_.pools.max_jobs_per_session == 0 || state_.ai_paused || !content_loaded_) return;
-                   (void)pools_.prebake(identity_.cards().cards);
+                   (void)pools_.prebake(pool_cards_);
                  },
                  [&](CoreInput::StoreBacklog& b) {
                    if (b.behind && !backlog_.behind) {
@@ -813,6 +817,14 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   ctx.limits = triggers_.limits();
   // NPC §9.5: a card variant in the world has its generated lines read once a session, for the steps after this one.
   for (const BarkActor& a : in.world.actors) {
+    // A persona who fights has its stage then read (part e), so its pools serve that stage.
+    if (a.is_persona() && a.persona < directory_.size()) {
+      if (const Card* pc = identity_.persona_card(a.persona); pc != nullptr && !pc->variants.empty()) {
+        const std::size_t st = std::min(persona_stage(a.persona), pc->variants.size() - 1);
+        pools_.saw(*pc, pc->variants[st].id);
+      }
+      continue;
+    }
     if (a.card == nullptr) continue;
     const auto& vs = a.card->variants;
     pools_.saw(*a.card, a.ref.variant < vs.size() ? std::string_view(vs[a.ref.variant].id) : std::string_view("-"));
@@ -1364,7 +1376,8 @@ proto::PoolsView Core::pools_view() const {
 PoolJobInput Core::pool_input(bool calm) {
   PoolJobInput in;
   if (!content_loaded_ || !pool_lint_) return in;
-  in.cards = identity_.cards().cards;
+  in.cards = pool_cards_;
+  in.personas = &directory_;
   in.triggers = &triggers_;
   in.prompts = pool_prompts_;
   in.words = &identity_.cards().words;

@@ -80,8 +80,8 @@ TEST_CASE("bark pool: a card key prints and parses back, with its trigger's deta
   CHECK(answer->base() == "answer");
   CHECK(answer->detail() == "ally_fell");
   CHECK(answer->vs_other());
-  for (const char* bad : {"", "a@b/c/d", "a/b/c/d", "a@b/c/d/e/f", "@b/c/d/e", "a@b//d/e", "persona:x@1/-/greet/-",
-                          "a@b@c/d/e/f"}) {
+  for (const char* bad : {"", "a@b/c/d", "a/b/c/d", "a@b/c/d/e/f", "@b/c/d/e", "a@b//d/e", "persona:@1/-/greet/-",
+                          "character:x@1/-/greet/-", "a@b@c/d/e/f"}) {
     CAPTURE(bad);
     CHECK_FALSE(PoolKey::parse(bad));
   }

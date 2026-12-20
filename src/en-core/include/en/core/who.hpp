@@ -152,6 +152,10 @@ class Identity {
 
   [[nodiscard]] const SpeechTable& speech() const noexcept { return speech_; }
   [[nodiscard]] const CardSet& cards() const noexcept { return cards_; }
+  // The cards of the personas who fight (cards.hpp's persona_bark_card), in the pack's persona order, their seeds held
+  // to the seed rules at load; and persona P's, if P fights.
+  [[nodiscard]] std::span<const Card> persona_cards() const noexcept { return persona_cards_; }
+  [[nodiscard]] const Card* persona_card(std::size_t persona) const noexcept;
   [[nodiscard]] const TypeTable& types() const noexcept { return types_; }
   [[nodiscard]] const Checks& checks() const noexcept { return checks_; }
   [[nodiscard]] Realm realm() const noexcept { return realm_; }
@@ -171,6 +175,8 @@ class Identity {
   std::vector<std::string> persona_ids_;  // by the pack's persona index
   SpeechTable speech_;
   CardSet cards_;
+  std::vector<Card> persona_cards_;
+  std::vector<std::size_t> persona_card_of_;  // by the pack's persona index: its index in persona_cards_, or npos
   TypeTable types_;
   Checks checks_;
   Realm realm_ = Realm::Game;

@@ -470,7 +470,15 @@ TEST_CASE("x1: C9's and W3's re-runs after sheet R2: the first run's turns, each
   const auto rerun = parse_x1_set(*read_file((c9 / "c9-rerun.toml").string(), 256 * 1024), c9);
   REQUIRE(full.has_value());
   REQUIRE_MESSAGE(rerun.has_value(), (rerun.has_value() ? std::string() : rerun.error()));
-  const auto all = build_x1_items(*full);
+  // The full set's runs of the re-run's characters, every turn, built as the full set builds them (the whole set takes
+  // half an hour under ASan).
+  X1Set narrow = *full;
+  std::erase_if(narrow.runs, [&](const X1Run& r) {
+    return std::none_of(rerun->runs.begin(), rerun->runs.end(),
+                        [&](const X1Run& x) { return x.scenario == r.scenario && x.code == r.code; });
+  });
+  REQUIRE_FALSE(narrow.runs.empty());
+  const auto all = build_x1_items(narrow);
   const auto some = build_x1_items(*rerun);
   REQUIRE(all.has_value());
   REQUIRE_MESSAGE(some.has_value(), (some.has_value() ? std::string() : some.error()));

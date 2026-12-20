@@ -119,8 +119,9 @@ std::optional<PoolKey> PoolKey::parse(std::string_view text) {
   if (at == std::string_view::npos) return std::nullopt;
   PoolKey k{std::string(part[0].substr(0, at)), std::string(part[0].substr(at + 1)), std::string(part[1]),
             std::string(part[2]), std::string(part[3])};
+  // A persona's key (part e) names its persona after the prefix; a character's waits for character profiles (S13.2.e).
   if (!clean_part(k.card) || !clean_part(k.card_hash) || !clean_part(k.variant) || !clean_part(k.trigger) ||
-      !clean_part(k.ctx) || k.card.rfind("persona:", 0) == 0 || k.card.rfind("character:", 0) == 0) {
+      !clean_part(k.ctx) || k.card == kPersonaCardPrefix || k.card.rfind("character:", 0) == 0) {
     return std::nullopt;
   }
   return k;
@@ -407,7 +408,35 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
   const std::string_view opponent = in.key.ctx == "vs:other"       ? "other"
                                     : in.key.ctx == "vs:tarnished" ? "tarnished"
                                                                    : "";
+  // A persona's block (part e; NPC §9.11): its record at the key's stage, as a dialogue prompt reads it, and its
+  // companion layer in a `vs:other` key, the bucket a summoned persona meets (O85).
+  json persona = json::object();  // every key present, so the card's frame reads them as empty
+  for (const char* k : {"name", "title", "role", "what_they_are", "personality", "cadence", "diction", "instructions",
+                        "road", "skills", "beside"}) {
+    persona[k] = "";
+  }
+  if (in.persona != nullptr) {
+    const json r = in.persona->resolved(in.variant);
+    const auto text = [](const json& j, std::string_view table, std::string_view key) {
+      const auto t = j.find(std::string(table));
+      if (t == j.end() || !t->is_object()) return std::string();
+      const auto v = t->find(std::string(key));
+      return v != t->end() && v->is_string() ? v->get<std::string>() : std::string();
+    };
+    persona = {{"name", c.label_fallback},
+               {"title", r.value("title", std::string())},
+               {"role", text(r, "public", "role")},
+               {"what_they_are", text(r, "public", "what_they_are")},
+               {"personality", text(r, "private", "personality")},
+               {"cadence", text(r, "voice", "cadence")},
+               {"diction", text(r, "voice", "diction")},
+               {"instructions", r.value("instructions", std::string())},
+               {"road", text(r, "stage", "road")},
+               {"skills", opponent == "other" ? text(in.persona->record, "companion", "skills") : std::string()},
+               {"beside", opponent == "other" ? text(in.persona->record, "companion", "beside") : std::string()}};
+  }
   const json context = {
+      {"persona", persona},
       {"card",
        {{"what_they_are", c.what_they_are},
         {"allegiance", c.allegiance},

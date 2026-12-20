@@ -2,7 +2,8 @@
    buckets, the key's latest lines, a retry's reminder, and the task. Ours, with the Lore session's wording of sheet G1.
    `status` is a status key's detail in lower case without separators (scarletrot), and an answer key's detail is the
    answered trigger. The region's own phrase joins once regions.toml holds one (NPC §9.5, S2); until then an idle line
-   names no place. #}
+   names no place. A persona's `vs:other` key, the bucket a summoned persona meets, adds its companion layer
+   (`persona.skills`, `persona.beside`; part e, O85). #}
 [ user ]
 {% if opponent == "tarnished" %}{% set foe = "the Tarnished" %}{% else if opponent == "other" %}{% set foe = "a foe who is not the Tarnished" %}{% else %}{% set foe = "a foe" %}{% endif %}
 {% if status == "frostbite" %}{% set noun = "frostbite" %}{% else if status == "poison" %}{% set noun = "poison" %}{% else if status == "scarletrot" or status == "rot" %}{% set noun = "rot" %}{% else if status == "hemorrhage" or status == "bleed" %}{% set noun = "a bad bleed" %}{% else if status == "madness" %}{% set noun = "madness" %}{% else if status == "sleep" %}{% set noun = "sleep" %}{% else if status == "deathblight" %}{% set noun = "a deathly blight" %}{% else %}{% set noun = "a sickness" %}{% endif %}
@@ -27,6 +28,8 @@
 {% else if trigger == "status_foe" and status == "deathblight" %}The moment: {{ foe }} has just dropped dead of a deathly blight.
 {% else if trigger == "status_foe" %}The moment: the speaker sees {{ foe }} suffering from {{ noun }}.
 {% else %}The moment: {{ trigger }}.
+{% endif %}{% if not empty(persona.skills) %}How the speaker fights: {{ persona.skills }}
+{% endif %}{% if not empty(persona.beside) %}What the speaker says and notices beside the Tarnished: {{ persona.beside }}
 {% endif %}{% if time != "-" %}The time of day: {{ time }}.
 {% endif %}{% if weather == "fair" %}The sky: fair.
 {% else if weather == "rain" %}The sky: rain is falling.

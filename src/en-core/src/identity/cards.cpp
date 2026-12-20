@@ -398,6 +398,11 @@ class SeedLint {
     coined("instructions", card_.instructions);
     for (std::size_t i = 0; i < card_.knows.size(); ++i) coined(field_at("knows", i), card_.knows[i]);
     for (std::size_t i = 0; i < card_.subjects.size(); ++i) coined(field_at("subjects", i), card_.subjects[i]);
+    seeds_only();
+  }
+
+  // The seeds alone, line by line (a persona's card: its other fields are the persona's).
+  void seeds_only() {
     for (const auto& [key, lines] : card_.seed) seeds(key, lines);
   }
 
@@ -742,6 +747,73 @@ proto::Expected<CardSet, std::vector<ContentError>> load_cards(std::span<const C
   errors.finish();
   if (!problems.empty()) return proto::Unexpected{std::move(problems)};
   return set;
+}
+
+// ---- A persona's combat lines ----
+
+std::string persona_pool_hash(const Persona& p) {
+  if (!p.layer) return p.hash;
+  proto::Blake3 h;
+  h.update(p.hash);
+  h.update("\n");
+  h.update(canonical_toml(p.layer->fields));
+  const proto::Blake3::Digest d = h.finish();
+  char buf[9];
+  std::snprintf(buf, sizeof buf, "%02x%02x%02x%02x", d[0], d[1], d[2], d[3]);
+  return buf;
+}
+
+bool persona_fights(const Persona& p) {
+  const auto seed = p.record.find("seed");
+  if (seed == p.record.end() || !seed->is_object()) return false;
+  return std::any_of(kPersonaCombatKeys.begin(), kPersonaCombatKeys.end(),
+                     [&](std::string_view k) { return seed->contains(std::string(k)); });
+}
+
+std::optional<Card> persona_bark_card(const Persona& p) {
+  if (!persona_fights(p)) return std::nullopt;
+  Card c;
+  c.id = std::string(kPersonaCardPrefix) + p.id;
+  c.file = p.file;
+  c.origin = p.origin;
+  c.label_fallback = p.display_name_fallback;
+  c.reg = p.reg;
+  c.bark_words_max = kPersonaBarkWordsMax;
+  c.ambient = false;  // a persona's calm lines are its own, live (NPC §9.6)
+  c.replies = false;
+  c.hostile_default = false;
+  // Its own name and title, the title without its article ("Seamster" of "the Seamster"): no one else's.
+  if (!p.display_name_fallback.empty()) c.lexicon.push_back(p.display_name_fallback);
+  std::string title = p.title;
+  for (const std::string_view article : {"the ", "The "}) {
+    if (title.starts_with(article)) title.erase(0, article.size());
+  }
+  if (!title.empty()) c.lexicon.push_back(title);
+  for (const PersonaStage& s : p.stages) c.variants.push_back(CardVariant{s.id, 1, {}, {}});
+  const nlohmann::json& seed = p.record.at("seed");
+  for (const std::string_view key : kPersonaCombatKeys) {
+    const auto lines = seed.find(std::string(key));
+    if (lines == seed.end() || !lines->is_array() || lines->size() != 3) continue;
+    std::array<std::string, 3> three;
+    for (std::size_t i = 0; i < 3; ++i) three[i] = (*lines)[i].is_string() ? (*lines)[i].get<std::string>() : "";
+    c.seed.emplace(std::string(key), std::move(three));
+  }
+  c.review = Review::Pending;
+  c.hash = persona_pool_hash(p);
+  return c;
+}
+
+std::string_view persona_of(const Card& card) noexcept {
+  const std::string_view id = card.id;
+  return id.starts_with(kPersonaCardPrefix) ? id.substr(kPersonaCardPrefix.size()) : std::string_view();
+}
+
+std::vector<ContentError> lint_persona_card(const Card& card, const Lexicon& lexicon, const SeedWords& words) {
+  std::vector<ContentError> out;
+  Errors errors(out);
+  SeedLint(card, lexicon, words, errors).seeds_only();
+  errors.finish();
+  return out;
 }
 
 }  // namespace en::core

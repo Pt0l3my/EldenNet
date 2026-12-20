@@ -509,6 +509,7 @@ class Core {
   std::shared_ptr<const SpeechLint> pool_lint_;  // the loaded lexicon, whoever's speech parts the core was given
   std::vector<std::string> pool_names_;          // the Tarnished's name, as the job's input holds it
   std::string pool_idle_ctx_;                    // the idle key where the Tarnished is, as the last step's barks read it
+  std::vector<Card> pool_cards_;  // the content load's cards, then its personas' who fight (part e): the job's cards
   std::optional<Mono> pool_calm_since_;
   proto::PoolState pool_state_ = proto::PoolState::Closed;  // as run_pools last found it
   proto::NetHealth net_;

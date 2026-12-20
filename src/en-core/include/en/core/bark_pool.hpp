@@ -129,14 +129,18 @@ struct PoolChecks {
 
 struct PoolPromptInput {
   const Card* card = nullptr;  // required
-  std::uint8_t variant = 0;    // the card's variant, by index
+  std::uint8_t variant = 0;    // the card's variant, by index (a persona's card: its stage's)
+  // A persona's card's persona (part e), whose block replaces the card's: who it is, its temper and voice, its
+  // instructions and the stage's road (Persona::resolved at that stage), and in a `vs:other` key its companion layer.
+  const Persona* persona = nullptr;
   PoolKey key;
   std::span<const std::string> recent;  // the key's latest lines, oldest first: the last kPoolRecentLines are shown
   std::string_view reminder;            // a retry's line on what the first batch missed; empty on the first try
 };
 
 // The job's messages from prompts/pool/ (our own words): the shared frame and the card's block as the system message,
-// cached per card variant; the trigger in words, the key's buckets, its latest lines and the task as the user's.
+// cached per card variant; the trigger in words, the key's buckets, its latest lines and the task as the user's. A
+// persona's card has the persona's block instead (`persona.name` set), with no hostility clause (NPC §9.11).
 [[nodiscard]] proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::span<const ContentFile> files,
                                                                                      const PoolPromptInput& in);
 
