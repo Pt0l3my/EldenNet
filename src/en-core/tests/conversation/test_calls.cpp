@@ -5,6 +5,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <set>
 #include <string>
 #include <vector>
@@ -412,6 +413,35 @@ TEST_CASE("a prepared-line batch: a row of its own, pool filled when its lines w
   CHECK(calls.view().usage.failures == 1);
   CHECK(calls.traces().summary.calls == 0);  // a batch is no line: not traced
   CHECK(calls.traces().rows.empty());
+}
+
+TEST_CASE("the light check's catches: counted by what came of each on the call's row, short ids only (K286 h)") {
+  // O224: a reply's catch by its conversation and reply, any other call's by its request; at most three ids, sorted,
+  // none twice; a note with no row, or naming no end, still counts nothing wrongly.
+  CallRecord calls;
+  calls.note(sent_note(7, 1, 1), 1000);
+  calls.note(CallNote{CallNote::What::Light, 7, 1, 1, "again", {}, "b22222"}, 1100);
+  calls.note(CallNote{CallNote::What::Light, 8, 1, 1, "aside", {}, "a11111 b22222"}, 1200);  // its regeneration's
+  CHECK(only(calls).light == std::array<std::uint32_t, proto::kLightEnds>{1, 1, 0, 0});
+  CHECK(only(calls).light_ids == std::vector<std::string>{"a11111", "b22222"});
+  calls.note(CallNote{CallNote::What::Light, 7, 1, 1, "cut", {}, "c33333 d44444"}, 1300);
+  CHECK(only(calls).light_ids == std::vector<std::string>{"a11111", "b22222", "c33333"});  // three at most, the first
+  CHECK(only(calls).light[static_cast<std::size_t>(proto::LightEnd::Cut)] == 1);
+  CHECK(only(calls).text.empty());  // never shown text
+  Outputs out;
+  out.calls.push_back(CallNote{CallNote::What::Batch, 31, 0, 0, "bark_pool", "Road brigand", {}});
+  out.calls.push_back(CallNote{CallNote::What::Light, 31, 0, 0, "dropped", {}, "e55555"});
+  out.calls.push_back(CallNote{CallNote::What::Light, 31, 0, 0, "dropped", {}, "e55555"});
+  out.calls.push_back(CallNote{CallNote::What::Light, 99, 0, 0, "dropped", {}, "f66666"});  // no row: nothing
+  record_step(calls, out, 1400);
+  const auto& rows = calls.view().rows;
+  REQUIRE(rows.size() == 2);
+  CHECK(rows[0].purpose == CallPurpose::PreparedBatch);
+  CHECK(rows[0].light[static_cast<std::size_t>(proto::LightEnd::Dropped)] == 2);
+  CHECK(rows[0].light_ids == std::vector<std::string>{"e55555"});
+  CHECK(proto::light_end_of("again") == proto::LightEnd::Again);
+  CHECK_FALSE(proto::light_end_of("lost").has_value());
+  CHECK(std::string(proto::words(proto::LightEnd::Aside)) == "turned aside");
 }
 
 TEST_CASE("the self-test, the model lists and a profile draft: answered, each by its purpose") {

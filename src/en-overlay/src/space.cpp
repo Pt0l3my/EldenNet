@@ -948,9 +948,9 @@ std::string calls_counted(std::uint64_t n, std::string_view what) {
 
 // One call's cells in a table, Requests' or Home's card's (PAGES' columns): the time, the job, the purpose, the speaker
 // as shown, the provider and the model (Home: the model), the first token, the total, the tokens, the outcome, why in
-// words and the text shown (Home: no tokens and no why), the last two the row's drawer (GraceUI D256); the row's id,
-// the record's, as words (a drawer follows its row by it); and Requests' hidden sort keys, each key left out when the
-// call has no value for it (GraceUI D250: such a row sorts last).
+// words, the light check's catches (O224) and the text shown (Home: no tokens, no why and no catches), the last three
+// the row's drawer (GraceUI D256); the row's id, the record's, as words (a drawer follows its row by it); and Requests'
+// hidden sort keys, each key left out when the call has no value for it (GraceUI D250: such a row sorts last).
 enum class CallTable : std::uint8_t { Requests, Home };
 
 json call_row(const proto::CallRow& r, CallTable table) {
@@ -981,6 +981,20 @@ json call_row(const proto::CallRow& r, CallTable table) {
   if (requests && r.tokens() >= 0) row["tokens"] = r.tokens();  // a column and its sort key at once
   if (const char* why = proto::error_words(r.error, r.http_status); requests && *why != '\0') row["why"] = why;
   if (!r.text.empty()) row["text"] = r.text;  // the displayed text: a page of it reached the screen (PV4)
+  if (requests) {  // O224: the light check's catches by what came of them, and the keys' short ids, never a word
+    std::string caught;
+    for (std::size_t i = 0; i < proto::kLightEnds; ++i) {
+      if (r.light[i] == 0) continue;
+      if (!caught.empty()) caught += ", ";
+      caught += std::to_string(r.light[i]) + " " + proto::words(static_cast<proto::LightEnd>(i));
+    }
+    if (!caught.empty() && !r.light_ids.empty()) {
+      caught += " (keys";
+      for (const std::string& id : r.light_ids) caught += " " + id;
+      caught += ")";
+    }
+    if (!caught.empty()) row["light"] = std::move(caught);
+  }
   return row;
 }
 
@@ -1028,7 +1042,8 @@ json calls_body(const SpaceFacts& f) {
                                        column("speaker", "Speaker"), column("provider_model", "Provider and model"),
                                        column("first_token", "First token", true), column("total", "Total", true),
                                        column("tokens", "Tokens", true), column("outcome", "Outcome"),
-                                       drawer_column("why", "Why"), drawer_column("text", "Text shown")});
+                                       drawer_column("why", "Why"), drawer_column("light", "Light check"),
+                                       drawer_column("text", "Text shown")});
   json home_columns = json::array({column("time", "Time"), column("slot", "Job"), column("purpose", "Purpose"),
                                    column("speaker", "Speaker"), column("model", "Model"),
                                    column("first_token", "First token", true), column("total", "Total", true),

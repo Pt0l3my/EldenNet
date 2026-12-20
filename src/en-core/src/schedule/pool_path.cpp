@@ -8,6 +8,7 @@
 #include "en/core/barks.hpp"
 #include "en/core/cards.hpp"
 #include "en/core/identity.hpp"
+#include "en/core/light_check.hpp"
 #include "en/core/triggers.hpp"
 
 namespace en::core {
@@ -364,6 +365,11 @@ void PoolPath::on_llm(const proto::LlmEvent& e, Mono at, const PoolJobInput& in)
       checks.key_lines = kept;
       checks.light = run.light.get();
       batch = validate_pool_batch(run.key, *lines, checks);
+      for (const PoolRejection& r : batch->rejected) {  // O224: each catch on the batch's row, by short ids alone
+        if (r.hard != HardList::Light || !run.light || r.index >= lines->size()) continue;
+        notes_.push_back(CallNote{CallNote::What::Light, e.id, 0, 0, proto::to_string(proto::LightEnd::Dropped), {},
+                                  light_catch(light_keys_in((*lines)[r.index], *run.light))});
+      }
       if (batch->ok()) {
         proto::db::PoolPut put{run.key.card, run.key.card_hash, run.key.variant, run.key.trigger, run.key.ctx, {},
                                result.model};

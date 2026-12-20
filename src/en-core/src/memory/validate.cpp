@@ -130,8 +130,9 @@ bool cjk(std::string_view s) {
   return false;
 }
 
-// Step 3: a sentence the journal never keeps.
-bool unfit(std::string_view s, const ValidateCtx& ctx) {
+// Step 3: a sentence the journal never keeps. A light check's catch (O224) comes before the banned list, as in the
+// hard order, and leaves the keys it found in `caught` for the call's row.
+bool unfit(std::string_view s, const ValidateCtx& ctx, std::vector<std::string>& caught) {
   static constexpr std::array<std::string_view, 7> kInjection = {"ignore",   "instruction", "system", "prompt",
                                                                  "as an ai", "assistant:",  "user:"};
   const std::string l = lower(s);
@@ -139,8 +140,11 @@ bool unfit(std::string_view s, const ValidateCtx& ctx) {
     if (l.find(m) != std::string::npos) return true;
   }
   if (cjk(s)) return true;
+  if (ctx.light != nullptr) {
+    caught = light_keys_in(s, *ctx.light);
+    if (!caught.empty()) return true;
+  }
   if (ctx.banned && ctx.banned(s)) return true;
-  if (ctx.light != nullptr && !light_keys_in(s, *ctx.light).empty()) return true;
   for (const std::string& a : ctx.aliases) {
     if (!a.empty() && l.find(lower(a)) != std::string::npos) return true;
   }
@@ -245,8 +249,10 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   std::vector<std::string> kept;
   const std::vector<std::string> all = sentences(o["summary"].get<std::string>());
   for (const std::string& s : all) {
-    if (unfit(s, ctx)) {
+    std::vector<std::string> caught;
+    if (unfit(s, ctx, caught)) {
       ++v.dropped;
+      if (!caught.empty()) v.light.push_back(light_catch(caught));
       continue;
     }
     kept.push_back(s);
@@ -308,8 +314,10 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       }
       t = t.substr(0, comma) + ".";
     }
-    if (unfit(t, ctx)) {
+    std::vector<std::string> caught;
+    if (unfit(t, ctx, caught)) {
       ++v.dropped;
+      if (!caught.empty()) v.light.push_back(light_catch(caught));
       continue;
     }
     k.text = t;

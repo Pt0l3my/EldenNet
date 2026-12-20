@@ -549,6 +549,11 @@
         },
         {
           "drawer": true,
+          "id": "light",
+          "label": "Light check"
+        },
+        {
+          "drawer": true,
           "id": "text",
           "label": "Text shown"
         }

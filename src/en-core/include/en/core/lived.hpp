@@ -85,6 +85,7 @@ struct LivedCheck {
   proto::Pt now = 0;
   std::uint32_t dropped = 0;  // entries left out (citations, tiers, agreement, caps, the light check)
   const LightKeys* light = nullptr;  // the persona's keys the job's prompt left live (O224): an entry holding one drops
+  std::vector<std::string> caught;   // per entry the light check dropped: its keys' short ids, for the call's row
 };
 [[nodiscard]] proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::string_view finish,
                                                                 const LivedJobInput& in, LivedCheck& check);

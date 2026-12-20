@@ -101,6 +101,12 @@ inline constexpr std::string_view kTarnishedQuote = "The Tarnished: \"";
 [[nodiscard]] std::shared_ptr<const LightKeys> light_for(const LightList& list, std::string_view persona,
                                                          std::span<const proto::Message> messages);
 
+// One catch of the light check, for its call's row on the Requests page (O224; K286 h): the short ids of the keys a
+// sentence or line held, each the first kLightShortId hex digits of its fingerprint, sorted, none twice, joined by
+// spaces. Never a word: the Lore session alone maps an id back to its key.
+inline constexpr std::size_t kLightShortId = 6;
+[[nodiscard]] std::string light_catch(std::span<const std::string> fingerprints);
+
 inline constexpr std::int64_t kLightFormat = 1;
 
 // Reads lightcheck.toml (format 1; a table per persona id with `words` and `stems`, fingerprints, 64 lower-case hex

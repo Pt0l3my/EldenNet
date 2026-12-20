@@ -126,6 +126,7 @@ void OwnLines::fall_back(const Directory& personas, Pacer& pacer, Mono now, std:
 
 void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, Mono now, OwnOut& out) {
   Line& l = *line_;
+  const proto::RequestId request = l.request;  // its row on the Requests page, for a light catch's note
   l.request = 0;
   if (trim(l.raw) == ".") {
     pacer.ended(l.reservation);
@@ -166,6 +167,11 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
   std::vector<Sentence> kept;
   for (Sentence& s : sentences) {
     const LintVerdict v = lint->check(s);
+    if (v.hit == HardList::Light && l.light) {  // O224: the catch on the call's row, by its keys' short ids alone
+      const proto::LightEnd end = kept.empty() ? proto::LightEnd::Dropped : proto::LightEnd::Cut;  // the seed, or cut
+      out.calls.push_back(CallNote{CallNote::What::Light, request, 0, 0, proto::to_string(end), {},
+                                   light_catch(light_keys_in(s.text, *l.light))});
+    }
     if (v.action == LintAction::Pass) {
       kept.push_back(std::move(s));
       continue;

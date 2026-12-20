@@ -1422,6 +1422,13 @@ struct Conversation::Impl {
     for (Sentence& s : sentences) {
       if (r.sentences_done) return;
       const LintVerdict v = r.lint->check(s);
+      if (v.hit == HardList::Light && r.light) {  // O224: the catch on the call's row, by its keys' short ids alone
+        const proto::LightEnd end = v.action == LintAction::Stop                           ? proto::LightEnd::Cut
+                                    : v.action == LintAction::Regenerate && !r.regenerated ? proto::LightEnd::Again
+                                                                                           : proto::LightEnd::Aside;
+        out->calls.push_back(CallNote{CallNote::What::Light, r.request, conv->id, r.id, proto::to_string(end), {},
+                                      light_catch(light_keys_in(s.text, *r.light))});
+      }
       switch (v.action) {
         case LintAction::Pass: {
           const Take t = r.pager->push(std::move(s));

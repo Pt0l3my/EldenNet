@@ -292,6 +292,11 @@ TEST_CASE("memory job: a sentence holding a light key its prompt left live is un
   const auto v = validate_reply(reply(json::array(), "Wren came by. Wren spoke of the vexillum."), "stop", in, ctx);
   REQUIRE(v.has_value());
   CHECK(v->journal.summary == "Wren came by.");
+  // The catch for the memory call's row (K286 h): the key's short id alone, one entry a catch, never the word.
+  REQUIRE(v->light.size() == 1);
+  CHECK(v->light[0] == light_key("vexillum")->fingerprint.substr(0, kLightShortId));
+  CHECK(v->light[0].find("vexillum") == std::string::npos);
+  CHECK(v->dropped == 1);
 }
 
 TEST_CASE("memory job: step 6, keepsakes: refs, basis, pronouns, the world model, checks, weights, the cap") {

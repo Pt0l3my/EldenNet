@@ -7,6 +7,9 @@
 //   eldennet-engine lexicon light --plain FILE [--content DIR] [--out FILE]
 //                                                  the light check's plain keys (O224), never shipped, to the pack's
 //                                                  lexicon/lightcheck.toml, fingerprints only
+//   eldennet-engine lexicon measure --results FILE [--content DIR] [--out FILE]
+//                                                  the light check over a Jobrunner results file (K286 i): counts by
+//                                                  model and persona, and the keys' short ids, as JSON
 //
 // fingerprint and light never write the words anywhere: not to a file, a log or their own output; a line fingerprint
 // refuses is named by its number alone, and a key light refuses by its persona and index. Exit codes: 0 done; 1 a
@@ -26,6 +29,9 @@
 #include "en/core/light_check.hpp"
 #include "en/core/speech_lint.hpp"
 #include "en/proto/toml_check.hpp"
+#include "eval_x1.hpp"
+#include "golden_run.hpp"
+#include "light_measure.hpp"
 #include "prompt_fixture.hpp"
 
 namespace {
@@ -36,6 +42,7 @@ constexpr const char* kUsage =
     "usage: eldennet-engine lexicon fingerprint [--signature] [--toml]\n"
     "       eldennet-engine lexicon check [--content <pack>]\n"
     "       eldennet-engine lexicon light --plain <file> [--content <pack>] [--out <file>]\n"
+    "       eldennet-engine lexicon measure --results <file> [--content <pack>] [--out <file>]\n"
     "\n"
     "  fingerprint  reads words or short phrases (at most three words) from standard input, one a line, and prints\n"
     "               the safety list's fingerprint of each (O107): SHA-256, in hex, of \"eldennet.safety.v1:\" and the\n"
@@ -51,7 +58,13 @@ constexpr const char* kUsage =
     "               \"two words\", \"stem*\", \"word|words\"; any form in a prompt silences the whole key), and\n"
     "               writes their fingerprints to the pack's lexicon/lightcheck.toml (--out to write elsewhere). A\n"
     "               persona the pack does not have, or a key that is not one, is named by persona and index alone,\n"
-    "               and nothing is written; the keys appear nowhere: not in a file, a log or this output.\n";
+    "               and nothing is written; the keys appear nowhere: not in a file, a log or this output.\n"
+    "  measure      reads a Jobrunner results file (results.jsonl) and runs each reply through the engine's speech\n"
+    "               with the light check's keys of its persona (the second part of the line's id) that the line's own\n"
+    "               messages leave live, as the game would (O224); prints, as JSON (--out to write it to a file), the\n"
+    "               replies, the failures, the replies with keys left live and those it would catch, by server and\n"
+    "               model and by persona, with each key's short id among the caught. Never a reply, a prompt or a\n"
+    "               word: a line it cannot read is named by its number alone.\n";
 
 int fingerprint(bool toml, bool signature) {
   std::set<std::string> out;
@@ -124,6 +137,46 @@ int check(const fs::path& pack) {
       lex->banned.size(), lex->promise.size(), lex->wider.size(), lex->refusals.size(), lex->archaic.size(),
       lex->interjections.size(), lex->safety_always.size(), lex->safety_gentle.size(), signature->size(), keys,
       light->personas.size());
+  return 0;
+}
+
+// The light check over a results file (light_measure.hpp): its summary to standard output or `out`.
+int measure(const fs::path& results, const fs::path& pack, const std::optional<fs::path>& out) {
+  std::ifstream lin(pack / "lexicon" / "lightcheck.toml", std::ios::binary);
+  if (!lin) {
+    std::fprintf(stderr, "lexicon: the pack's lexicon/lightcheck.toml cannot be read\n");
+    return 2;
+  }
+  const std::string ltext((std::istreambuf_iterator<char>(lin)), std::istreambuf_iterator<char>());
+  const auto list = en::core::parse_light(ltext);
+  if (!list) {
+    const en::core::LexiconError& e = list.error();
+    const std::string at = e.file + (e.line > 0 ? ":" + std::to_string(e.line) : std::string());
+    std::fprintf(stderr, "lexicon: %s: %s\n", at.c_str(), e.problem.c_str());
+    return 1;
+  }
+  const auto text = en::tools::read_file(results.string(), en::tools::kResultsFileMax);
+  if (!text) {
+    std::fprintf(stderr, "lexicon: the results file cannot be read, or is past its bound\n");
+    return 2;
+  }
+  auto tap = en::tools::builtin_speech_tap();
+  if (!tap) {
+    std::fprintf(stderr, "lexicon: %s\n", tap.error().c_str());
+    return 2;
+  }
+  const en::tools::LightMeasure m = en::tools::light_measure(*list, **tap, *text);
+  for (const std::size_t n : m.refused) std::fprintf(stderr, "lexicon: line %zu: not a results line; left out\n", n);
+  const std::string body = m.summary.dump(2) + "\n";
+  if (!out) {
+    std::fputs(body.c_str(), stdout);
+    return 0;
+  }
+  std::ofstream f(*out, std::ios::binary | std::ios::trunc);
+  if (!f || !(f << body)) {
+    std::fprintf(stderr, "lexicon: the summary cannot be written\n");
+    return 2;
+  }
   return 0;
 }
 
@@ -299,6 +352,32 @@ int run_lexicon(int argc, char** argv) {
       return 2;
     }
     return light(*plain, pack, out.value_or(pack / "lexicon" / "lightcheck.toml"));
+  }
+  if (sub == "measure") {
+    fs::path pack = fs::path("content") / "eldenring";
+    std::optional<fs::path> results;
+    std::optional<fs::path> out;
+    for (int i = 2; i < argc; ++i) {
+      const std::string a = argv[i];
+      if (a == "--results" && i + 1 < argc) {
+        results = argv[++i];
+      } else if (a == "--content" && i + 1 < argc) {
+        pack = argv[++i];
+      } else if (a == "--out" && i + 1 < argc) {
+        out = argv[++i];
+      } else if (a == "--help" || a == "-h") {
+        std::fputs(kUsage, stdout);
+        return 0;
+      } else {
+        std::fputs(kUsage, stderr);
+        return 2;
+      }
+    }
+    if (!results) {
+      std::fputs(kUsage, stderr);
+      return 2;
+    }
+    return measure(*results, pack, out);
   }
   std::fputs(kUsage, stderr);
   return 2;

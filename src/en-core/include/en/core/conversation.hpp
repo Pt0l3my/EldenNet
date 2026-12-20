@@ -51,6 +51,7 @@
 #include "en/core/prompt.hpp"
 #include "en/core/situation.hpp"
 #include "en/core/speech.hpp"
+#include "en/proto/calls.hpp"
 #include "en/proto/llm.hpp"
 #include "en/proto/snapshot.hpp"
 #include "en/proto/ui.hpp"
@@ -231,15 +232,18 @@ struct CallNote {
   // RecallLine (O181): the reply's Recall line, which the sanitizer dropped, for the reply's trace alone. Decision: a
   // decision call sent (ARCH §11.8), a row of its own on the Requests page, ended by its pick. Batch: a prepared-line
   // batch sent (NPC §9.5), a row of its own, the card's label as its speaker; Filled: that batch's lines went into the
-  // pool; Withheld with no conversation: that batch's lines were refused (by its request).
-  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision, Batch, Filled };
+  // pool; Withheld with no conversation: that batch's lines were refused (by its request). Light (O224; K286 h): the
+  // light check caught a sentence or line of the request's answer (a reply's by its conversation and reply, any other
+  // call's by its request), `slot` what came of it (proto::LightEnd's name) and `text` the catch's short ids
+  // (light_catch), never a word; one note a catch.
+  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision, Batch, Filled, Light };
   What what = What::Sent;
   proto::RequestId request = 0;  // Sent, RecallLine, Batch and Filled: the request
   proto::ConvId conv = 0;
   proto::ReplyId reply = 0;
-  std::string slot;              // Sent and Batch: the request's slot
+  std::string slot;              // Sent and Batch: the request's slot; Light: what came of the catch
   std::string speaker;           // Sent: as shown; Batch: the card's label
-  std::string text;              // RecallLine: its text (never shown, stored or committed)
+  std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids
 
   friend bool operator==(const CallNote&, const CallNote&) = default;
 };

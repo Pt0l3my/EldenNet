@@ -131,6 +131,7 @@ struct Validated {
   std::uint32_t off_list = 0;            // feelings off MEM §2.3's list made calm, tags off it or past two removed
   std::uint32_t unknown_keys = 0;
   std::uint32_t next_keepsake = 1;
+  std::vector<std::string> light;        // per light check catch among the dropped (O224): its keys' short ids
 };
 
 // MEM §3.6's steps 1 to 9 over the model's text: the new journal, or the failure that asks for a retry.

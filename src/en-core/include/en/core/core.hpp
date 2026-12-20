@@ -434,7 +434,7 @@ class Core {
                                                               std::span<const proto::Message> messages) const;
   void on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out);
   void on_lived_input(const proto::db::LivedInputResult& r, const std::string& persona, Mono at, Outputs& out);
-  void on_lived_reply(const proto::ChatResult& result, Mono at, Outputs& out);
+  void on_lived_reply(const proto::ChatResult& result, proto::RequestId request, Mono at, Outputs& out);
   [[nodiscard]] bool claim_holds(std::size_t persona, std::string_view key) const;
   void init();
 

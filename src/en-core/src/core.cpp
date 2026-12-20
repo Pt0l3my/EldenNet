@@ -961,7 +961,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   // The conversation's requests after any the step made already (the memory job's, made on a store answer).
   out.requests.insert(out.requests.end(), std::make_move_iterator(co.requests.begin()),
                       std::make_move_iterator(co.requests.end()));
-  out.calls = std::move(co.calls);
+  out.calls.insert(out.calls.end(), std::make_move_iterator(co.calls.begin()),  // after the memory job's, if any
+                   std::make_move_iterator(co.calls.end()));
   out.cancels = std::move(co.cancels);
   out.commits = std::move(co.commits);
   out.ended = co.ended;
@@ -1454,7 +1455,7 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   run.request.reset();
   const proto::ChatResult result = e.chat.value_or(proto::ChatResult{});
   if (run.lived) {
-    on_lived_reply(result, at, out);
+    on_lived_reply(result, e.id, at, out);
     return;
   }
   const auto idx = directory_.find(run.job.persona);
@@ -1473,6 +1474,10 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
     v = validate_reply(result.text, result.finish_reason, *run.input, vctx);
   }
   if (v) {
+    for (std::string& ids : v->light) {  // O224: each catch on the memory call's row, by its keys' short ids alone
+      out.calls.push_back(
+          CallNote{CallNote::What::Light, e.id, 0, 0, proto::to_string(proto::LightEnd::Dropped), {}, std::move(ids)});
+    }
     proto::JournalVersion jv;
     jv.journey = store_.journey();
     jv.persona = run.job.persona;
@@ -1799,7 +1804,7 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
   send_memory(at, out);
 }
 
-void Core::on_lived_reply(const proto::ChatResult& result, Mono at, Outputs& out) {
+void Core::on_lived_reply(const proto::ChatResult& result, proto::RequestId request, Mono at, Outputs& out) {
   MemoryRun& run = *memory_run_;
   const std::string persona = run.job.persona;
   const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
@@ -1812,6 +1817,10 @@ void Core::on_lived_reply(const proto::ChatResult& result, Mono at, Outputs& out
     l = validate_lived(result.text, result.finish_reason, *run.lived_input, check);
   }
   if (l) {
+    for (std::string& ids : check.caught) {  // O224: each catch on the lived call's row, by its keys' short ids alone
+      out.calls.push_back(CallNote{CallNote::What::Light, request, 0, 0, proto::to_string(proto::LightEnd::Dropped),
+                                   {}, std::move(ids)});
+    }
     proto::LivedVersion v = lived_version(*l, store_.journey(), persona);
     v.model_fp = result.model.empty() ? std::string("-") : result.model;
     v.prompt_hash = "lived-v1";

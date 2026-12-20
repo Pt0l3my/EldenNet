@@ -2312,10 +2312,11 @@ TEST_CASE("space: AI › Requests and Home's Model calls: PAGES' columns and wor
   CHECK(keys == std::vector<std::string>{"at_ms", "first_token_ms", "total_ms", "tokens"});
   CHECK(table["filter_bar"]["sort"][0]["direction"] == "descending");
   CHECK_FALSE(table["filter_bar"].contains("search"));
-  // PAGES' nine columns on the row, then why and the text shown, the row's drawer (GraceUI D256): those two alone.
+  // PAGES' nine columns on the row, then why, the light check's catches (O224) and the text shown, the row's drawer
+  // (GraceUI D256): those three alone.
   CHECK(ids_of(requests["columns"]) == std::vector<std::string>{"time", "slot", "purpose", "speaker", "provider_model",
                                                                  "first_token", "total", "tokens", "outcome", "why",
-                                                                 "text"});
+                                                                 "light", "text"});
   const auto drawers_of = [](const json& columns) {
     std::vector<std::string> ids;
     for (const json& c : columns) {
@@ -2323,9 +2324,10 @@ TEST_CASE("space: AI › Requests and Home's Model calls: PAGES' columns and wor
     }
     return ids;
   };
-  CHECK(drawers_of(requests["columns"]) == std::vector<std::string>{"why", "text"});
+  CHECK(drawers_of(requests["columns"]) == std::vector<std::string>{"why", "light", "text"});
   CHECK(requests["columns"][9] == json{{"id", "why"}, {"label", "Why"}, {"drawer", true}});
-  CHECK(requests["columns"][10] == json{{"id", "text"}, {"label", "Text shown"}, {"drawer", true}});
+  CHECK(requests["columns"][10] == json{{"id", "light"}, {"label", "Light check"}, {"drawer", true}});
+  CHECK(requests["columns"][11] == json{{"id", "text"}, {"label", "Text shown"}, {"drawer", true}});
   REQUIRE(requests["rows"].size() == 8);
   // Each row has an id, the record's, as words (a drawer follows its row by it: GraceUI reads a string id alone), one
   // of its own.
@@ -2461,6 +2463,21 @@ TEST_CASE("space: AI › Requests and Home's Model calls: PAGES' columns and wor
   CHECK(watching.body("calls", g)["requests"]["rows"][1]["provider_model"] == "openrouter");
   CHECK_FALSE(watching.body("calls", g)["home"]["rows"][1].contains("model"));
 
+  // The light check's catches (O224; K286 h): in Requests' drawer alone, by what came of each, with the keys' short
+  // ids, never a word; a row with none has no cell.
+  en::proto::CallsView caught = *f.calls;
+  caught.rows[0].light = {1, 1, 0, 0};
+  caught.rows[0].light_ids = {"3f9a2c", "81b0e4"};
+  caught.rows[1].light = {0, 0, 0, 3};
+  caught.rows[1].light_ids = {"0c4d11"};
+  g.calls = &caught;
+  const json with_catches = s.body("calls", g);
+  CHECK(with_catches["requests"]["rows"][0]["light"] == "1 asked again, 1 turned aside (keys 3f9a2c 81b0e4)");
+  CHECK(with_catches["requests"]["rows"][1]["light"] == "3 left out (keys 0c4d11)");
+  CHECK_FALSE(with_catches["requests"]["rows"][2].contains("light"));
+  CHECK_FALSE(with_catches["home"]["rows"][0].contains("light"));
+  g.calls = &odd;
+
   // PV4 in the drawer, which shows only what its row holds: no frame of either table holds a text the record did not
   // keep as shown. A row with none (not shown, timed out, failed, waiting, a draft) has no text in any frame, and a
   // shown reply's is the record's own, on that row alone.
@@ -2494,7 +2511,7 @@ TEST_CASE("space: Requests' rows hold no Recall line and no prompt, with Develop
   for (const bool developer : {false, true}) {
     s.set_value("debug.panel", developer);
     const json b = s.body("calls", f);
-    CHECK(b["requests"]["columns"].size() == 11);  // no Recall line column
+    CHECK(b["requests"]["columns"].size() == 12);  // no Recall line column
     const std::string text = b.dump();
     CHECK(text.find("recall") == std::string::npos);
     CHECK(text.find("Recall") == std::string::npos);

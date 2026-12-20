@@ -174,6 +174,20 @@ std::shared_ptr<const LightKeys> light_for(const LightList& list, std::string_vi
   return std::make_shared<const LightKeys>(std::move(left));
 }
 
+std::string light_catch(std::span<const std::string> fingerprints) {
+  std::vector<std::string> ids;
+  ids.reserve(fingerprints.size());
+  for (const std::string& f : fingerprints) ids.push_back(f.substr(0, kLightShortId));
+  std::sort(ids.begin(), ids.end());
+  ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+  std::string out;
+  for (const std::string& id : ids) {
+    if (!out.empty()) out.push_back(' ');
+    out += id;
+  }
+  return out;
+}
+
 proto::Expected<LightList, LexiconError> parse_light(std::string_view text) {
   using Refused = proto::Unexpected<LexiconError>;
   if (const auto unsafe = proto::unsafe_for_toml(text, proto::TomlText::Gal)) {

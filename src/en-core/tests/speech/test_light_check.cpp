@@ -108,6 +108,18 @@ TEST_CASE("light_keys_in: whole words, phrases in order, stems at a word's start
   CHECK(light_keys_in("glimmerstone", LightKeys{}).empty());
 }
 
+TEST_CASE("light_catch: each fingerprint's first six hex digits, sorted, none twice, never a word") {
+  const std::string a = light_key("vexillum")->fingerprint;
+  const std::string b = light_key("killed")->fingerprint;
+  REQUIRE(a.size() == 64);
+  const std::string caught = light_catch(std::vector<std::string>{a, b, a});
+  const std::string sa = a.substr(0, kLightShortId);
+  const std::string sb = b.substr(0, kLightShortId);
+  CHECK(caught == (sa < sb ? sa + " " + sb : sb + " " + sa));
+  CHECK(light_catch(std::vector<std::string>{}).empty());
+  CHECK(caught.find("vexillum") == std::string::npos);
+}
+
 TEST_CASE("light_without: a prompt that holds a key silences it for the turn") {
   const LightKeys k = invented();
   const std::string prompt = "You keep the vexillum of the old guard. The Tarnished is not in this text.";
