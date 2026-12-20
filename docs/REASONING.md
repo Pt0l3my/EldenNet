@@ -1445,6 +1445,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1420 | 2026-12-20 | A frame sentence on where knowledge ends must hold for one turn's prompt; shared text is measured in packs not nested | METHOD | `#prompts` `#frame` `#eval` |
 | 1421 | 2026-12-20 | Every leak seen was the game's own word for the hidden thing, and a fitted key list parts them from clean replies | FACT | `#spoilers` `#lightcheck` `#eval` |
 | 1422 | 2026-12-20 | A word check silenced by the prompt compares forms, leaves the player's line out, and reads what is stored | METHOD | `#spoilers` `#lightcheck` |
+| 1423 | 2026-12-20 | A string_view given a temporary passed the libstdc++ builds and failed the clang-cl build's unit run | FACT | `#engine` `#toolchain` `#tests` |
+| 1424 | 2026-12-20 | Any form of a key in the turn's prompt silences it; a form in another sense is left out of the list | METHOD | `#spoilers` `#lightcheck` |
+| 1425 | 2026-12-20 | A key's word must be the word our own text tells the thing by, and the common-word lint only warns | METHOD | `#spoilers` `#lightcheck` |
+| 1426 | 2026-12-20 | The foes watch gets a contact sheet on the owner's PC, written by the probe tree's tool after the game closes | DECIDED | `#lodestar` `#probe` `#pictures` |
 
 ## Entries
 
@@ -20343,3 +20347,54 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
 - It leaves the player's line out of the prompt, else a player who names the thing switches the key off.
 - It reads what is stored as well as what is said: a leak written to a memory, diary entry or summary enters later
   prompts and would blind the check from then on.
+- Later (2026-12-20): the first point is narrowed by WHY§1424: no form is compared with another; any form of the key in
+  the turn's prompt silences it, and a form in another sense is kept out of the list itself.
+
+### 1423. A string_view given a temporary passed the libstdc++ builds and failed the clang-cl build's unit run
+
+`2026-12-20` · FACT · `#engine` `#toolchain` `#tests` · refs: engine 1f018fd0, 17b286ef; WHY§1415
+
+- S1's stage sets changed SeedLint::seeds to take its key as a view and set BarkKey's `trigger`, a `std::string_view`,
+  from a temporary `std::string` that died at the end of the statement.
+- The gcc build's 59 suites and the MinGW build's units all passed: libstdc++ left the dead short-string bytes in
+  place. The clang-cl build's units, under Wine, failed one check of seed rule 8: with the MSVC library the slot was
+  reused, the trigger no longer read `greet_npc`, and a welcome in that key was taken for a friendly greeting.
+- The fix views the field or the caller's map key, both alive for the call (17b286ef). The three toolchains' units
+  earn their time: a bug of lifetime can pass two of them and show only on the third.
+
+### 1424. Any form of a key in the turn's prompt silences it; a form in another sense is left out of the list
+
+`2026-12-20` · METHOD · `#spoilers` `#lightcheck` · refs: Lore e260 (e260.1); sheet L1 §9; WHY§1422 (narrowed)
+
+- A key is silenced by any form of itself in the prompt, not form by form: comparing forms fires at later states on a
+  plural or a derived word the character was given (each character's prompt rendered at the eleven fixture states).
+- A form in another sense is kept apart in the list, by giving the key's forms as whole words and leaving that form
+  out, not by the matcher.
+- Measured again on the 3,006 replies with the frozen keys (200 for 40 characters): A 9 fires (7 leaks, 1 soft, 1
+  other), B none, C 18 (6 leaks, 4 soft, 8 other); 13 of 13 leaks caught; one harmless reply replaced.
+
+### 1425. A key's word must be the word our own text tells the thing by, and the common-word lint only warns
+
+`2026-12-20` · METHOD · `#spoilers` `#lightcheck` · refs: sheet L1 §9; Lore e260; WHY§1424
+
+- A fourth check of a key: where our own text tells the thing at a later state, it must use the key's word, or the key
+  fires at the telling on a line the character was given. Two keys were dropped for it before any new reply was read.
+- Four of the thirteen leaks were caught only by a common word (a tie of kin, a verb), so the lint against common words
+  warns and does not bar: such a key stays where it is the tell and the character has no everyday use for it, and the
+  count of fires on the larger model keeps it honest, not a frequency list.
+- At the eleven fixture states only six characters' prompts ever hold a key, since those states set no character's own
+  flags; the fair test is three questions a character, with a "thing is known" question only where a state allows it.
+  One hole no key reaches is for it to measure: the player names the thing and the character agrees without the word.
+
+### 1426. The foes watch gets a contact sheet on the owner's PC, written by the probe tree's tool after the game closes
+
+`2026-12-20` · DECIDED · `#lodestar` `#probe` `#pictures` · refs: Lodestar 215; O221, O222, O211; K264; WHY§1390
+
+- The owner asked on 2026-12-19 to see "what was taken for what reason", and on 2026-12-20 told the Lodestar session
+  "Propose contact sheet". The proposal is ruled yes on its five points: one static page per run, from the report's
+  moment rows and the pictures folder's names only, each told moment with its picture by a relative link, its time,
+  our label and the report's reference; no script, no outside resource, numbers and our own labels only, escaped.
+- Its writer is a pure command of the probe tree's command-line tool, unit-tested on an invented report; read.cmd calls
+  it after the launcher ends. It reads no picture, links only names that pass the launcher's own name rule, and writes
+  beside the report under a fixed name, never in the pictures folder, so K264's 1a and 1e stand as written.
+- It stays on the PC: the README says not to pack it. It comes in package 49, so that package 48 goes out as verified.

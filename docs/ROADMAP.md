@@ -824,7 +824,7 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
   - needs: a
   - refs: O86, O36, G5
   - gives: folded 2026-11-16: grounding alone (DESIGN §10.4, MEM §7); test questions per character (NPC §12.1, MEM §7.8); GraceUI's SP2 re-cut as "shown, grounded or impersonal".
-- c Plan the light check for models that do not pass C9: the check on each reply that O86 leaves to a later decision [active]
+- c Plan the light check for models that do not pass C9: the check on each reply that O86 leaves to a later decision [done]
   - needs: a
   - refs: O223, O86, WHY§1416, WHY§1417
   - gives: asked for by the owner on 2026-12-20 (O223, "Plan light check"), after the larger model passed C9 and two
@@ -838,6 +838,16 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     to the runs, it caught all 13 leaks with no fire in the larger model's 1,503 replies) waits behind it.
     Later (2026-12-20): the plan is whole (L1 with the Engine's half as its section 8), and whether to build it now,
     its default left open until L1's fair test, or to run that test first is put to the owner (O224).
+    Later (2026-12-20, WHY§1424, WHY§1425): the owner chose to build it (O224, "Build light check"), and the Lore
+    session froze 200 keys for 40 characters (L1 §9) with a simpler rule. The build is d.
+- d Build the light check as the two halves plan it, with its switch, its default left open until the fair test [next]
+  - needs: c
+  - refs: O224, O223, O107, WHY§1424, WHY§1425
+  - gives: the frozen keys as fingerprints, firing when a reply holds a key and that turn's own prompt holds no form of
+    it; a hard check at the sentence step (asked again once in conversation, then turned aside; barks and pool lines
+    dropped), the same on what is stored; one switch beside the model's slot; Requests rows that name no word; the
+    harness's counts by model and character. Then the fair test (the Lore session's Q6, three questions a character)
+    scored with the engine's own matcher, and the default settled by the owner.
 
 ## S8 Our own engine, on SkyrimNet's logic (O84)
 

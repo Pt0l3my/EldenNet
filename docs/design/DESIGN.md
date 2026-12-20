@@ -1910,6 +1910,9 @@ Cards remember nothing. Their per-handle cooldowns live in RAM and clear on rest
   of Elden Ring from its training (C9; NPC §12.1); a model that leaks is replaced, or a later decision switches on a
   light check. *Since 2026-12-20 (O223):* the larger model's class passes C9 and two smaller models do not; the light
   check is being planned as the remedy for smaller models, and comes back to the owner before it is built.
+  *Since 2026-12-20 (O224):* it is built as planned: a few keys a character, shipped as fingerprints, each firing when
+  a reply holds it and that turn's own prompt holds no form of it, checked at the step that checks every sentence
+  before it is shown, spoken or kept, with one switch beside the model's slot whose default waits for the fair test.
 
 ### 10.5 Persistence, rollback and NG+
 
@@ -2877,5 +2880,5 @@ table.
 | [O221](../DECISIONS.md#o221) | May the launcher take pictures of the game's window at round 36's moments, for the Lodestar session to look at? | Put: allow the pictures and hold round 36 until they are built (recommended); keep to the owner's account in chat | Decided 2026-12-19 by the owner: (a) ("Allow pictures, hold 36") |
 | [O222](../DECISIONS.md#o222) | May package 48's pictures be sharper, come every 30 seconds besides the moments, and have no limit by the second? | Put: widen them as the owner asks, every other limit of O221 standing (recommended); keep K264's limits | Decided 2026-12-20 by the owner: (a) ("I think you could take better quality pictures from now on"; "Add steady pictures"; "lift that limit") |
 | [O223](../DECISIONS.md#o223) | Which models pass C9, and is the light check the remedy for the rest? | Put: B's class passes, A and C marked as not passing, the light check the remedy for smaller models (recommended); test more models first; build the light check now | Decided 2026-12-20 by the owner: (a), the light check to be planned and brought back before it is built ("Plan light check"); then A again, C dropped, and a third round on A first ("then I will switch back") |
-| [O224](../DECISIONS.md#o224) | Build the light check as planned, or run its fair test first? | Put: build it with the switch, its default open until the fair test (recommended); run the fair test first | Open (2026-12-20) |
+| [O224](../DECISIONS.md#o224) | Build the light check as planned, or run its fair test first? | (a) build it with the switch, its default open until the fair test | Decided 2026-12-20 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

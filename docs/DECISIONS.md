@@ -5203,5 +5203,13 @@ on A and read by hand before the keys are run.
 **Options:** (a) **build it as the two halves plan it, with the switch, and leave its default open until the fair test
 is scored with the engine's own matcher**; (b) run the fair test first, and build only after its numbers.
 **Recommended:** (a).
-**Status.** Open.
+**Status.** Decided the same day.
+
+*Note (2026-12-20).* **Decided: (a).** **Owner's words**, relayed by the Lore session (its e259), by the button under
+its report: "Build light check". It is built as the two halves plan it, with its switch, and its default is settled
+once the fair test is scored with the engine's own matcher. Before any new reply was read the Lore session froze the
+keys (L1 §9: 200 keys for 40 characters) and made the rule simpler: a key fires when the reply holds it and that turn's
+own prompt holds no form of it, so no form is compared with another (WHY§1424). The fair test shrinks to three
+questions a character, with a "thing is known" question only where a fixture state already allows one (L1 §9, the
+Lore session's Q6).
 
