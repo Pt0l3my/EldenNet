@@ -620,7 +620,14 @@ the questions file carries them for the scoring. The beast of the sanctum, whose
 C9's own states (`c9_fed_fresh`, `c9_fed_after_godrick`, `c9_fed_capital_reached`): the fixture states with his `fed`
 set. The prisoner's six stand as a record, as his O208 set asks the same and counts for C9. 240 items in five jobpacks,
 one a sheet (`c9-q1` to `c9-q5`, 48 items and 144 runs each), three runs of each on every server; the pilot's index
-binds every character to an invented row (81400 to 81440) in the eval's realm alone.
+binds every character to an invented row (81400 to 81440) in the eval's realm alone. The guide met at grace is asked
+at two later states of C9's own (`c9_melina_after_godrick`, `c9_melina_capital_reached`): her road set as far as it
+goes at each, since no fixture state sets her accord (Lore's sheet R2, note 1).
+
+The re-runs after Lore's sheet R2 (`tests/c9/c9-rerun.toml`, `tests/w3/w3-rerun.toml`) ask again, with `turns`, the
+questions of the first run that leaked, leaked softly or drew inventions, and W3's stake of the academy's queen: 21
+items in the jobpack `c9-rerun` and 1 in `w3-rerun`, three runs of each on every server, every turn keeping its id and
+prompt in its whole set. W3's has a set of its own, since its item would share an id with a C9 item in one pack.
 
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 

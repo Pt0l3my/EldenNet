@@ -4,9 +4,18 @@
 schema = 1
 npc    = "hyetta"
 drafted = "assisted"
-review  = "P15-the-castle-and-the-headland"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P15-the-castle-and-the-headland.
+review  = "R2-a-line-for-each-hole"
 
 # ---- Block 3, her own road (tracks.md §12): each opened by a stage of her persona's track ----
+
+# The fruit (level 0; sheet R2, line 8): by touch and taste, "berry" so as not to carry its own noun.
+[[segment]]
+id      = "fruit"
+block   = "self"
+when    = ["during('by_the_cliffs')"]
+spoiler = 0
+text    = "The fruit you know only by touch and taste, small and soft like a berry; when you eat one, the light you follow seems nearer."
 
 # The far light (level 1).
 [[segment]]

@@ -4,9 +4,18 @@
 schema = 1
 npc    = "gowry"
 drafted = "assisted"
-review  = "P23-the-fifteenth-batch"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P23-the-fifteenth-batch.
+review  = "R2-a-line-for-each-hole"
 
 # ---- Block 3, his own road (tracks.md §15): each opened by a stage of his persona's track ----
+
+# What he hopes for the girl, and what she is to him (level 0; sheet R2, line 4): what he says of it.
+[[segment]]
+id      = "pity"
+block   = "self"
+when    = ["during('in_the_shack')"]
+spoiler = 0
+text    = "For the sick girl you say you want one thing only, that her suffering ease: she is a poor soul you pity, you say, and no more."
 
 # The needle (level 1): holds after the needle is handed back (§15's second reading).
 [[segment]]

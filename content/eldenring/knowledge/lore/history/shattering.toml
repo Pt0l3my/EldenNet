@@ -17,7 +17,7 @@ src     = ["lore-note:history.shattering.war"]
 content = "base"
 drafted = "assisted"
 review  = "B4-neighbours"
-text    = "Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won."
+text    = "Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won."
 
   [[entry.part]]
   id      = "wake"
@@ -33,7 +33,8 @@ text    = "Long ago the Elden Ring was shattered, and the queen's children went 
   id      = "queen"
   audience = ["kind:folk"]
   topics  = ["queen", "the queen"]
-  text    = "Of the queen whose Ring it was, folk say only that she is gone."
+  lexicon = ["Marika"]
+  text    = "Of Marika, the queen whose Ring it was, folk say only that she is gone."
 
 # B10: the battle in the east, with its two names (O196), reviewed by Lore as the owner delegated (O194). It tells how
 # the rot came, so it waits until the journey is under way: one Great Rune held.

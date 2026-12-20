@@ -10,7 +10,8 @@
 id = "shabriri"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P26-the-witch-the-guide-and-the-voice"   # Lore's sheet on the batch (O194)
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P26-the-witch-the-guide-and-the-voice"   # Lore's sheet on the batch (O194).
+review = "R2-a-line-for-each-hole"
 display_name_fallback = "Shabriri"  # the name he gives himself, the one line that names the flame's voice (§17)
 tags = {}                           # O193: no race tag until Lore's sheet; no faction
 register = "formal"
@@ -85,7 +86,7 @@ spoiler = 3
 id = "taken"
 when = "true"                       # the body stands only while the flame is untaken: the game's presence, not a flag
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
-forbid = ["who he was, and whose body he wears", "why he says the Tarnished should take his road"]
+forbid = ["who he was, and whose body he wears"]   # R2: why he urges his road is said, on `past_capital`
 at = "mountaintops"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You stand by the ruins on the Mountaintops in a dead man's body, and urge any Tarnished who comes to seek the flame of frenzy."
@@ -94,3 +95,10 @@ mood = "fervent, courteous"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "In another's body"
 journey = "On the Mountaintops a man stood who named himself Shabriri, said that the one whose body he wore was dead and had given it up to him, and urged the Tarnished to seek the Three Fingers beneath the capital and take their flame."
+
+# His argument (sheet R2, line 6): it tells what the maiden's road asks of her, so it ships only on a stage that
+# holds once the capital's king has fallen, where he stands in the game; the stage carries that line alone, in his
+# knowledge file, and inherits the rest.
+[[stages]]
+id = "past_capital"
+when = "flag('boss.morgott')"          # the capital's king fallen

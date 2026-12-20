@@ -271,8 +271,8 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
   CHECK(ids("melina") == std::vector<std::string>{"at_grace", "accord", "hold_shown", "plateau_told", "parted",
                                                    "door_refused", "own_choice", "at_forge", "forsaken", "burnt"});
   // The voice in the hunter's body (tracks.md §26): a file of its own, of one stage, the hunter's talk code as
-  // metadata only (WHY§1234).
-  CHECK(ids("shabriri") == std::vector<std::string>{"taken"});
+  // metadata only (WHY§1234); since sheet R2 a second stage, the capital's king fallen, for his argument alone.
+  CHECK(ids("shabriri") == std::vector<std::string>{"taken", "past_capital"});
   REQUIRE(pack->row("shabriri") != nullptr);
   CHECK(pack->row("shabriri")->talk_code == pack->row("yura")->talk_code);
   CHECK(pack->row("shabriri")->npc_params.empty());

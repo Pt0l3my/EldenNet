@@ -61,7 +61,7 @@ known topic rumour s0 text lore.customs.war.hosts_at_war#horns
 known topic rumour s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
 known topic rumour s0 text lore.history.shattering.war#queen
-    Of the queen whose Ring it was, folk say only that she is gone.
+    Of Marika, the queen whose Ring it was, folk say only that she is gone.
 known topic rumour s0 text lore.peoples.commoners.folk
     Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
     where they are going.
@@ -236,7 +236,7 @@ known topic fact s0 text lore.figures.golden_lineage.marika#churches
 known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 known topic fact s0 text lore.history.shattering.war
-    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+    Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
