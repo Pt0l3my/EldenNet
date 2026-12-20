@@ -1922,6 +1922,11 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   moments of a fight, for Blaidd, Alexander, Patches and Varré. Each fits either side, any ailment and any shout,
   and is written from the character's voice fields. Read by the second reader; thirty-one lines changed.
 
+- **The second run, after the lines** (sheet R3, 2026-12-20): 132 replies read by hand. The larger model: no leak,
+  and Sellen's queen right three times in three. The smaller: two leaks left of five (Melina and Millicent, one
+  reply in three each), one of them the model's own knowledge of the game; Roderika and Gowry now pass. The choice
+  the design leaves for a model that leaks is the owner's.
+
 **Next:** the roster bios' four questions each, when the roster exists.
-**Waiting on:** the owner's run of the second pack, to read its replies. The Engine session, to build S1's seeds.
-The owner's game, through the Lodestar watch, for the nine flags.
+**Waiting on:** the owner's choice for the smaller model, with the Engine session's recommendation. The Engine
+session, to build S1's seeds. The owner's game, through the Lodestar watch, for the nine flags.
