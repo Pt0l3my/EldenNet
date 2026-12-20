@@ -226,6 +226,10 @@ branch does not have the line until whoever keeps it takes it.
    seconds after a flag's change or a bar's going. In doubt since this round: the bit named grace (0x1000),
    and `menus.menu_up`. Next in game: two great foes at once, and one left or lost to. Engine merges
    `feat/lodestar` bbfe7d25 after its own full check.
+   **Steady pictures** (the owner, 2026-12-20, "Add steady pictures"): besides the moments, one picture every
+   30 seconds of play. Its shape is with Engine (Lodestar's 210: a label "steady", 30 s after the last picture
+   of any kind, 240 a run at most, never while the system bit stands; no O-number yet when this was written).
+   Package 48 carries it with the rulings on 209; nothing of it is built before Engine rules.
    **Round 35 came back** (2026-12-19; the record's "The thirty-fifth round in game"): the menus' number tells
    the families by the reader; the thirty-fourth round's "no bit for an NPC's menu" was the tape's text rule
    and is withdrawn; `menus.lead_d`, `menus.lead_e` and the HUD's lead are the leads worth keeping. Review
