@@ -845,7 +845,7 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     its default left open until L1's fair test, or to run that test first is put to the owner (O224).
     Later (2026-12-20, WHY§1424, WHY§1425): the owner chose to build it (O224, "Build light check"), and the Lore
     session froze 200 keys for 40 characters (L1 §9) with a simpler rule. The build is d.
-- d Build the light check as the two halves plan it, with its switch, its default left open until the fair test [next]
+- d Build the light check as the two halves plan it, with its switch, its default left open until the fair test [active]
   - needs: c
   - refs: O224, O223, O107, WHY§1424, WHY§1425
   - gives: the frozen keys as fingerprints, firing when a reply holds a key and that turn's own prompt holds no form of
@@ -853,6 +853,12 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     dropped), the same on what is stored; one switch beside the model's slot; Requests rows that name no word; the
     harness's counts by model and character. Then the fair test (the Lore session's Q6, three questions a character)
     scored with the engine's own matcher, and the default settled by the owner.
+    Later (2026-12-20, engine 625e3259, WHY§1431, WHY§1433): parts (a) and (b) built. (a): the keys as fingerprints in
+    lexicon/lightcheck.toml (187 keys for 40 characters, 8 groups of a word's forms, any form silencing its group),
+    written by the lexicon tool from the Lore session's plain list, which is never shipped. (b): the conversation's
+    hard check, after safety and before promise and banned, asked again once with its reminder, then turned aside; the
+    silencing text is the turn's prompt less the Tarnished's quoted lines; features.light_check on for now. Next,
+    part (c): own lines, pool lines and what is stored; then (d): the Requests row, the harness's counts, the measure.
 
 ## S8 Our own engine, on SkyrimNet's logic (O84)
 
@@ -4679,6 +4685,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     36's build merges with the commit after pools part (e). Package 48 next, with sharper pictures of the game's drawn
     image alone, a second picture after a flag or a bar, steady ones every 30 s, no limit by the second and none under
     the system bit; then two great foes at once, and a foe left or lost to.
+    Later (2026-12-20, Lodestar's 217 and 218, K296; WHY§1432): package 48 went to the owner as built, after the
+    Engine session's go, replacing 47 unrun. All ten built points taken: a layout that names no system bit takes no
+    picture, counted and said once on the console; the reader case's last line is the last of the read's own kind
+    (Lodestar's aff45fe3). Merged into the engine at 625e3259. A capture of the game's window alone is allowed as
+    a spike after round 37, test pictures only. Package 49 (the foes' sheet from the probe's tool) follows.
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
   - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217

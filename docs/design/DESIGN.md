@@ -1913,6 +1913,9 @@ Cards remember nothing. Their per-handle cooldowns live in RAM and clear on rest
   *Since 2026-12-20 (O224):* it is built as planned: a few keys a character, shipped as fingerprints, each firing when
   a reply holds it and that turn's own prompt holds no form of it, checked at the step that checks every sentence
   before it is shown, spoken or kept, with one switch beside the model's slot whose default waits for the fair test.
+  *Since 2026-12-20 (WHY§1433):* the switch is `features.light_check`, on until the owner settles its default after
+  the fair test; conversation replies are checked (S7.13.d part (b)), barks, pool lines and what is stored next, and
+  its control on the pages comes with the Requests row.
 
 ### 10.5 Persistence, rollback and NG+
 

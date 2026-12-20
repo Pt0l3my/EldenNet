@@ -1453,6 +1453,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1428 | 2026-12-20 | A dialogue turn's prompt is both its messages, less the Tarnished's line, with the units that line chose | METHOD | `#eval` `#prompts` `#lightcheck` |
 | 1429 | 2026-12-20 | Jobrunner's source moves into this repository, under `tools/jobrunner`, without its old history | DECIDED | `#jobrunner` `#privacy` |
 | 1430 | 2026-12-20 | Rewriting a repository's history past the push gate: what it lists again, and what a session may push | METHOD | `#privacy` `#git` |
+| 1431 | 2026-12-20 | The light check's keys as shipped: fingerprints, a key's forms grouped, the file written from the plain list | DECIDED | `#spoilers` `#lightcheck` |
+| 1432 | 2026-12-20 | Package 48 goes to the owner as built; its ten points are taken; a capture of the game's window is a spike | DECIDED | `#lodestar` `#pictures` `#privacy` |
+| 1433 | 2026-12-20 | The light check in conversation: after safety, asked again once, then deflected, and on for now | DECIDED | `#spoilers` `#lightcheck` `#dialogue` |
 
 ## Entries
 
@@ -20464,3 +20467,62 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   each push, record the pushed head as a remote-tracking ref, so the gate does not sweep the whole rewrite again.
 - GitHub keeps the old commits reachable through the pull-request refs until GitHub Support purges them, and any old
   clone can bring the history back: every holder fetches and resets before pushing again.
+
+### 1431. The light check's keys as shipped: fingerprints, a key's forms grouped, the file written from the plain list
+
+`2026-12-20` · DECIDED · `#spoilers` `#lightcheck` · refs: O224; WHY§1424; WHY§1425; Lore e264; sheet L1 §11
+
+- Part (a) of S7.13.d (engine 625e3259). `lexicon/lightcheck.toml` holds each persona's keys as fingerprints only, as
+  the safety list does (O107): words and phrases of up to three words under one domain, and stems of five letters or
+  more, which match any word they begin, under another. The plain list stays in the Lore session's sheet L1 and is
+  never shipped. `eldennet-engine lexicon light` writes the file from it and writes the same bytes on a second run.
+- L1 §11 (Lore's e264) writes a key as the forms of one word joined by '|', and any form in the turn's prompt silences
+  the whole key. The file keeps such keys as `groups`: lists of two fingerprints or more, each fingerprint in one group
+  at most. A reader error names a persona and an index, never a fingerprint.
+- Shipped: 187 keys for 40 personas, 198 forms, 8 groups. A pack whose file is missing or does not read is refused,
+  and a persona with no row has no keys.
+- A key is matched on lint_words' words less a trailing possessive: a hyphenated pair is two words, and a name's
+  possessive is the name.
+- A group's line in the file opens on its first fingerprint, since the TOML pre-check refuses a line that starts with
+  '[' and holds no key.
+
+### 1432. Package 48 goes to the owner as built; its ten points are taken; a capture of the game's window is a spike
+
+`2026-12-20` · DECIDED · `#lodestar` `#pictures` `#privacy` · refs: O221; O222; WHY§1405; Lodestar 217; K296
+
+- Lodestar's 217: package 48 (round 37) built and verified at bbc4fee1. The Engine session read its README's change
+  from round 36 and gave its go (K296) with no change. Round 37 is the same quiet watch, with larger pictures, an
+  "after" picture 2 s past a flag's change or a bar's going, a "steady" one after 30 s with none, and none while the
+  main menu's system page is up.
+- All ten built points were taken. Two are rules about what is pictured. The system page counts as up for 1 s after
+  its bit goes. A layout that names no system bit reads as the page up at every look, so that run takes no picture
+  (it fails closed), counted under that reason and told once on the console.
+- The other eight: JPEG quality 0.75; the launcher's loop every 50 ms while pictures are on; the cut to the centre
+  16:9 of a wider window, by shape alone; cost in microseconds with its count; the after and steady rules as built;
+  1,024 moment rows; report schema 39; shared block version 5, appended only.
+- A reader case that failed once in Debug: a periodic status line was written 70 ms after the line that says the stage
+  is left. Ruled: the last line of the read's own kind must say the stage is left, and only status lines may follow
+  (Lodestar's own commit, aff45fe3, merged with package 48).
+- The system's window capture of the game's window alone would keep out what the system draws over the window, its
+  notifications among them, which the z-order walk cannot see. Allowed as a spike after round 37: test pictures only,
+  one by each way, both kept, and the switch decided from what they show.
+- The spike's conditions: nothing goes into the game's process and nothing is sent to its window; cursor and border off
+  where the system allows. The owner's Windows version is asked in chat and never written down. A new dependency or a
+  change to the pinned SDK comes to the Engine session first. Lodestar's build numbers are LIKELY until checked against
+  Microsoft's own documentation.
+
+### 1433. The light check in conversation: after safety, asked again once, then deflected, and on for now
+
+`2026-12-20` · DECIDED · `#spoilers` `#lightcheck` `#dialogue` · refs: O224; WHY§1424; WHY§1428; WHY§1431; Lore e264
+
+- Part (b) of S7.13.d (engine 625e3259). A conversation reply fails the hard check as `light` when it holds a key of
+  its persona's that the turn's prompt holds no form of. The order is safety, light, promise, banned: a safety hit is
+  never hidden by a light one, and a reply that would fail light and banned is asked again for light.
+- The reply is asked again once with the light reminder, "Speak only of what you know now, as the one you are." (L1),
+  then deflected as any hard hit is; a hit in a later sentence stops the reply before that sentence.
+- The silencing text is every message of the rendered prompt, less each line that opens `The Tarnished: "`, which is
+  how the prompt quotes the player's line; the knowledge the player's words chose stays in (WHY§1428). The keys still
+  live are worked out once per turn, at render; a persona with none left costs nothing more.
+- `features.light_check` is on until the owner settles it after the fair test (O224). Off, the reply is not checked.
+- The speech tap counts light as a fourth kind of hard hit, and prompt fixtures accept it. The Requests page's row for
+  a light hit waits for part (d): it needs a field of the page protocol's.
