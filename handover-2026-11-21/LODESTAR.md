@@ -230,6 +230,10 @@ branch does not have the line until whoever keeps it takes it.
    30 seconds of play. Its shape is with Engine (Lodestar's 210: a label "steady", 30 s after the last picture
    of any kind, 240 a run at most, never while the system bit stands; no O-number yet when this was written).
    Package 48 carries it with the rulings on 209; nothing of it is built before Engine rules.
+   **The one-a-second limit is lifted by the owner** (2026-12-20: "lift that limit, the base game runs at 60 FPS
+   so we should be able to take pictures more often if needed"). Proposed to Engine in its place (Lodestar's
+   211): a picture for every moment told (five a second at most), a floor of 100 ms as a guard, and the run's
+   totals at 1,200 pictures and 300 MB. With Engine like the rest; nothing is built before the ruling.
    **Round 35 came back** (2026-12-19; the record's "The thirty-fifth round in game"): the menus' number tells
    the families by the reader; the thirty-fourth round's "no bit for an NPC's menu" was the tape's text rule
    and is withdrawn; `menus.lead_d`, `menus.lead_e` and the HUD's lead are the leads worth keeping. Review
