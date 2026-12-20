@@ -1653,6 +1653,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     116 confirmed, 15 leads, 46 not in the table). Focused rounds with tasks and a picture at each press, in the
     engine's order: the text and param tables at rest, then place and talk, the great foe with the combat fields, the
     sheet and settings, and the rest. The session fields are confirmed at their offline values only.
+    Later (2026-12-20, Lodestar's 223 and 224, K303; WHY§1437): the first focused package (50) carries four jobs in
+    one sitting and one verification, the tables by a survey walker of the probe's own, place and talk, the great foe
+    with the combat fields, and the sheet; package 51 confirms through the corrected layout what they found.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]

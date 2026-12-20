@@ -1459,6 +1459,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1434 | 2026-12-20 | Round 37 came back clean; a close waits for a second look, and told rows name the bars' entities | DECIDED | `#lodestar` `#foes` `#pictures` `#privacy` |
 | 1435 | 2026-12-20 | The light check on own lines, pool lines and what the memory jobs store | DECIDED | `#spoilers` `#lightcheck` `#memory` `#barks` |
 | 1436 | 2026-12-20 | The rounds aim at the table's open fields now, in the order the engine needs them | DECIDED | `#lodestar` `#layout` `#gates` |
+| 1437 | 2026-12-20 | The first focused package: surveys of the open fields as jobs of one package, one verification for all | DECIDED | `#lodestar` `#layout` `#probe` `#privacy` |
 
 ## Entries
 
@@ -20588,3 +20589,32 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
 - The five session fields are confirmed at their offline values only. EldenNet is inactive whenever the game could be
   online (DESIGN §3.4), so the online values are out of reach by design. The session gate keeps failing closed on any
   other value or an unreadable field.
+
+### 1437. The first focused package: surveys of the open fields as jobs of one package, one verification for all
+
+`2026-12-20` · DECIDED · `#lodestar` `#layout` `#probe` `#privacy` · refs: O211, O222, WHY§614, WHY§1105, WHY§1106,
+WHY§1405, WHY§1436; Lodestar's messages 223 and 224; K303
+
+- Lodestar's plan for the text and param tables (its 223): nothing inside either store was ever read, and the
+  reader is tested on invented worlds only, on a shape nobody has checked in the game. So a survey first, by a walker
+  of the probe's own that finds the shape rather than assuming it; then a confirmation through the corrected layout.
+- The owner, reading that this meant two sittings: several jobs fit in one package, and the checks and tests take
+  most of the time. So package 50 carries four jobs (tables; place and talk; the great foe with the combat fields;
+  the sheet), plans 20 to 23, each with its own start file, plan, tasks and output folder; no job reads another's
+  output, and one that fails or is skipped stops nothing after it. Package 51 confirms what they found, likewise.
+- One verification covers the package when every job runs from its head and each start file passes a dry run in the
+  fake game inside it. A change of code afterwards means a new verification; a change to one start file, a dry run.
+- Raw samples of the tables' own format (headers, group rows, row references: counts, offsets, ids) may stand in the
+  report beside the derivation, under O211 (WHY§1105): never a byte of a string or of a param row's data, and the
+  tape's scrub and checker (WHY§1106) run first. A type name in a param header is a developer label: zeroed, only its
+  place and length kept. Nothing of the samples enters a commit, a file or a message. Not of a new kind, so the owner
+  is not asked again (WHY§1105's lesson).
+- A picture at each press is a new moment, "press", under O222's rules unchanged (WHY§1405).
+- The checks: the NPC slot's rows against DataPiler's count only if its provenance names the same build, else a lead;
+  each live NPC param id in exactly one table; for text, the talk's line numbers each in one table, with the string's
+  length matched to the subtitle in the picture. The walker shares no code with the reader (WHY§614's second leg).
+- If the survey shows the reader's model wrong, Lodestar proposes the rows with the figures and the engine makes the
+  change to the roles and the reader (one writer of the contract). An id is never reused: a field that proves wrong
+  keeps its id, marked dropped.
+- Told to Lodestar with the fight and talk paths' reads: a group whose required roles are not all bound is never read
+  by the snapshot path, so a lead in one is read by the probe's watch, not through it; the gate is not loosened.
