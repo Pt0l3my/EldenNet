@@ -1907,7 +1907,13 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   Tarnished where the moment names no foe or another, an answer that knows what it answers, the memory rule
   beside comrades, the gendered nouns, and how many lines use a given hour and sky. The prompt is the Engine
   session's to change.
+- **The first run of C9 and W3, read by hand** (sheet R1, 2026-12-20): 1,440 and 204 replies on two models. W3:
+  every cut-off stage held, and every tie and stake came as fact but two (the academy's queen, blurred with the
+  other queen on the smaller model; one hearsay reply of the merchant's). C9: five leaks and five soft leaks in
+  the smaller model's 720 replies, none and one in the larger's; nearly all where a question asked outright for
+  what the prompt gave the character nothing to say. Twelve such holes are listed for sheet R2.
 
-**Next:** the roster bios' four questions each, when the roster exists.
-**Waiting on:** the owner's run of the `w3` set beside C9's (built at 7a4bec80), to be read by hand; the
-owner's game, through the Lodestar watch, for the nine flags; the Engine session, for what it names next.
+**Next:** sheet R2, a line for each hole R1 found and the mend of the two queens' lines; then the roster bios'
+four questions each, when the roster exists.
+**Waiting on:** the owner's game, through the Lodestar watch, for the nine flags; the Engine session, for its
+record of the run and what it names next.
