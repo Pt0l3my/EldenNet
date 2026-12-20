@@ -1413,6 +1413,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1388 | 2026-12-19 | The tape's text rule can take a small number whole with its neighbours: lay the listed runs over the fields before reading a nothing | METHOD | `#lodestar` `#tape` `#menus` |
 | 1389 | 2026-12-19 | By the reader, the menus' number tells the families: subtitle in a talk, modal with held in an NPC's menu, main, map | FACT | `#lodestar` `#menus` |
 | 1390 | 2026-12-19 | Round 36 takes pictures of the game's window at its own moments (O221), in the probe build's launcher alone | DECIDED | `#lodestar` `#pictures` `#privacy` |
+| 1391 | 2026-12-19 | Bark pools part (d1): each batch a row of the Requests page, the job yields to a conversation on a local model, and the Lore session's two wordings | DECIDED | `#barks` `#pools` `#llm` |
 
 ## Entries
 
@@ -19873,3 +19874,29 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   `hud_leads.hud_state`), read each frame in plan 19 and tallied by value with first and last time, as the README says;
   twelve dropped from the layout, their catalogue rows kept as retired by round 35 so that no round proposes them again
   unread.
+- Later (2026-12-19): the capture's way, ruled for the Lodestar session's package 47 (K268): a copy of the composed
+  desktop limited to the game window's own client rectangle, taken only while that window is in front and not
+  minimised, with layered windows left out by the call's default, and no picture (counted as "covered") while any
+  visible, uncloaked, non-layered window above the game's overlaps that rectangle; so every pixel read is the game's,
+  and nothing is sent to the game's window. A copy from the window's own device context is black for a DX12 surface.
+  The print call on the window's handle (which sends the window a message, through GraceUI's window-procedure hook) is
+  not in package 47; if the title's test picture is blank, the round takes no pictures and runs as package 46 would.
+
+### 1391. Bark pools part (d1): each batch a row of the Requests page, the job yields to a conversation on a local model, and the Lore session's two wordings
+
+`2026-12-19` · DECIDED · `#barks` `#pools` `#llm` · refs: WHY§1387; NPC§9.5; PAGES§4.6.2; engine 31ec4d43
+
+- NPC §9.5 says no pool job runs while a conversation is open on a local provider; part (c) missed it. The model
+  client's health now says whether the dialogue slot's usable model is on a local provider (`dialogue_local`, read and
+  written as a fourth field, an older two-field form still read). While such a conversation is open the core's calm is
+  false, and a batch in flight is cancelled and its job given back: its key stays wanted with no attempt counted, and a
+  retry waiting is dropped likewise. A cloud dialogue model leaves the job alone, as before.
+- Each batch is a row of the Requests page, under the card's own words as its speaker (never a runtime name), read
+  "pool filled" once its lines went into the store and "not shown" when they were refused (unreadable, or too few good
+  lines). A provider's failure reads as any call's failure. The row keeps no text of the batch: pool lines are never
+  listed before they play (PAGES §4.6.2), so the batch is not traced. The job's notes are taken after the
+  conversation's, which the core's step sets first.
+- The job's prompt takes the Lore session's two wordings (its sheet G1, Later section, docs/lore 7401676b): an ally's
+  fall reads "one of their own was cut down", and an answer to an idle line has its own moment, a comrade at their post
+  muttering something that the speaker answers, instead of the general answered phrase.
+- Next, part (d2): the Prepared lines card's own setting, the pool's state in words, and "Prepare lines now".

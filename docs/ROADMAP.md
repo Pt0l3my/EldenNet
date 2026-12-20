@@ -3447,6 +3447,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-19, WHY§1387): part (c) built (engine 840e5396): the job fills a seen variant's keys one at a time
     after 60 s of calm, within the session's cap, retries once with a line on what it missed, and waits an hour after a
     second failure; its prompt takes the Lore session's sheet G1. Next: the page's row and "Prepare lines now" (d).
+    Later (2026-12-19, WHY§1391): part (d1) built (engine 31ec4d43): each batch is a row of the Requests page ("pool
+    filled" or "not shown"), no batch runs while a conversation is open on a local model (one running is given back),
+    and the prompt takes the Lore session's two wordings. Next: the card's setting, state and "Prepare lines now" (d2).
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
