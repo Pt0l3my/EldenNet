@@ -1,10 +1,10 @@
 # S1: combat seeds for the four who fight
 
-2026-12-20. A draft, before its second reading. The Engine session asked (K275) for the combat seed lines of the
-four shipped characters who fight: Blaidd, Alexander, Patches and Varré. Eight keys each, three lines a key, ninety-
-six in all: `engaged`, `struck_hard`, `low_hp`, `ally_fell`, `foe_fell`, `status_self`, `status_warn` and `answer`
-(NPC §9.11). A seed is shown as it stands, never prompted, and serves every meeting and every stage in which the
-character fights, as a friend at the Tarnished's side or as a foe.
+2026-12-20. Read by the second reader (batch 39) and mended: the lines below are final. The Engine session asked
+(K275) for the combat seed lines of the four shipped characters who fight: Blaidd, Alexander, Patches and Varré.
+Eight keys each, three lines a key, ninety-six in all: `engaged`, `struck_hard`, `low_hp`, `ally_fell`, `foe_fell`,
+`status_self`, `status_warn` and `answer` (NPC §9.11). A seed is shown as it stands, never prompted, and serves
+every meeting and every stage in which the character fights, as a friend at the Tarnished's side or as a foe.
 
 ## The rules each line keeps (NPC §4.4, §9.5, K275)
 
@@ -17,8 +17,8 @@ character fights, as a friend at the Tarnished's side or as a foe.
   jar's booming cheer, the merchant's patter and whine, the white-masked man's courteous barbs.
 - Our own words: written from those fields, not from anything the characters say in the game.
 
-Checked by script against these rules and the lexicon's hard, promise and context lists: none found. The soft
-list's interjections open sixteen of the ninety-six, the characters' own openers.
+Checked by script against these rules and the lexicon's hard, promise and context lists: none found. The soft list's
+interjections open 17 of the ninety-six, the characters' own openers.
 
 ## The lines
 
@@ -26,7 +26,7 @@ list's interjections open sixteen of the ninety-six, the characters' own openers
 [blaidd]
 engaged = [
   "Hm. So it's a fight.",
-  "Stand fast. This one's mine.",
+  "Blades out, then.",
   "Come, then. Show me your teeth.",
 ]
 struck_hard = [
@@ -47,22 +47,22 @@ ally_fell = [
 foe_fell = [
   "Done. Clean enough.",
   "That's one less.",
-  "So. It's finished.",
+  "Stay down.",
 ]
 status_self = [
-  "Something foul's in my blood.",
+  "Something's taken hold of me.",
   "Hm. It's got into me.",
-  "I'm tainted. Keep moving.",
+  "Tainted. Fight through it.",
 ]
 status_warn = [
   "You're stricken. Fall back.",
   "It's in you. Get clear.",
-  "Careful. That sickness spreads through you.",
+  "That's taking hold of you. Tend it.",
 ]
 answer = [
   "Aye.",
-  "I hear you.",
-  "With you. Go.",
+  "Heard.",
+  "I'm with you.",
 ]
 
 [alexander]
@@ -74,11 +74,11 @@ engaged = [
 struck_hard = [
   "Ha, a mighty blow! Well struck!",
   "That rattled me to the brim!",
-  "Good! Strike harder still!",
+  "Ho! What an arm you have!",
 ]
 low_hp = [
   "I am cracked, yet I stand!",
-  "Not broken yet. Not yet!",
+  "Hold fast, old clay! Hold!",
   "A warrior does not yield to cracks!",
 ]
 ally_fell = [
@@ -89,69 +89,69 @@ ally_fell = [
 foe_fell = [
   "Ha! Splendidly fought, and splendidly ended!",
   "Down they go! A fine bout!",
-  "Victory! What a fight that was!",
+  "Rest now. You fought well.",
 ]
 status_self = [
   "Some foulness works in my innards!",
-  "Ah, a wicked ailment! No matter!",
+  "Ah, a wicked ailment! What of it?",
   "It gnaws within, yet the vessel holds!",
 ]
 status_warn = [
   "You are afflicted! Take care!",
   "That ailment has you! Stand back a while!",
-  "Mind yourself! Some foulness clings to you!",
+  "Mind yourself! Something ill clings to you!",
 ]
 answer = [
-  "Ha! Well said!",
   "Aye, I hear you!",
-  "Right beside you! Onward!",
+  "Ho! Understood!",
+  "Right beside you!",
 ]
 
 [patches]
 engaged = [
   "Oh, now you've done it, friend.",
-  "Well, no hard feelings, eh? Just business.",
+  "Well, somebody's got to come out on top.",
   "Easy now! Let's get this over with.",
 ]
 struck_hard = [
   "Steady on, that really hurt!",
-  "Have a heart, friend! No call for that!",
+  "Ow! No call for that, friend!",
   "You brute! Mind the shield!",
 ]
 low_hp = [
-  "Wait, wait! Can't we talk about this?",
+  "Ow, ow! This is going all wrong!",
   "Oh, I'm done for. Truly done for!",
   "Enough! I've had my fill of this!",
 ]
 ally_fell = [
   "Oh, that's bad. That's very bad.",
   "Well, they're gone. Time to think of myself.",
-  "Down already? I'm not paid for this!",
+  "Down? Then who's watching my back?",
 ]
 foe_fell = [
-  "Ha! Never doubted it for a moment.",
+  "Never doubted it for a moment.",
   "Well, well. Anything worth taking on that one?",
   "There! Easy as picking pockets.",
 ]
 status_self = [
-  "I feel dreadful. Something's got into me!",
-  "What is this muck? Get it off!",
-  "I'm sick as a dog! Somebody do something!",
+  "I feel dreadful. Something's wrong with me!",
+  "Ugh, what's it doing to me?",
+  "I'm in a bad way! Somebody do something!",
 ]
 status_warn = [
-  "Friend, you look terrible. See to that!",
-  "Careful! That nasty stuff's all over you.",
-  "You've caught something. Keep it off me!",
+  "Friend, you're in a state. Mend it, quick!",
+  "That's got hold of you. I'd be worried.",
+  "Whatever that is, keep it off me!",
 ]
 answer = [
   "Right you are, friend!",
-  "I'm coming, I'm coming!",
+  "All right, all right!",
   "Yes, yes, I heard!",
 ]
 
 [varre]
 engaged = [
-  "So it begins, does it?",
+  "Oh, must we? Very well.",
   "Do forgive me. This must be done.",
   "Well. How very bold of you.",
 ]
@@ -173,7 +173,7 @@ ally_fell = [
 foe_fell = [
   "There. Was that so very hard?",
   "Such a mess you've left.",
-  "Well done. Neatly ended, I'd say.",
+  "Neatly ended, I'd say.",
 ]
 status_self = [
   "Something unpleasant is in my veins.",
@@ -183,20 +183,49 @@ status_self = [
 status_warn = [
   "You look unwell. Do see to it.",
   "Ah, that affliction suits you poorly. Step away.",
-  "Careful. You are carrying something foul.",
+  "You carry something that does not become you.",
 ]
 answer = [
   "Quite so.",
-  "Ah, I hear you. Patience.",
+  "Noted. Patience.",
   "Indeed. After you.",
 ]
 ```
 
 ## Notes
 
-- **Stages.** Seeds are the character's, not a stage's. Two stages may want none of them: Blaidd at `mad`, whose
-  mind is gone, and Varré at `maze_beaten`, who is dying. Whether a stage can bar its character's seeds is the
-  Engine session's to say.
-- **Alexander** speaks of cracks, a brim and a vessel: he is plainly a jar to anyone who meets him.
-- **Varré** speaks of his own blood once, as anyone wounded might; nothing tells whom he serves.
-- **`ally_fell`** and **`answer`** suppose a comrade, and fire only where there is one.
+- **Stages.** These are each character's own seeds, used wherever a stage carries none of its own (a stage may:
+  `[stages.seed]`). They suppose a character in its right mind and able to fight. Blaidd at `mad` fights, but these
+  level lines would be false in that mouth: the stage wants either no combat seeds or a set of its own, which Lore
+  writes if the Engine session says the stage takes one. Some stages hold no fight at all, such as Blaidd at
+  `imprisoned`, Alexander at `stuck` and `stuck_again`, Patches at `wounded` and Varré at `maze_beaten`. Whether the
+  combat keys can fire there is the Engine session's to say.
+- **Alexander** speaks of cracks, a brim, clay and a vessel: he is plainly a jar to anyone who meets him.
+- **Varré** speaks of his own blood once, as anyone wounded might, and of veins and stained robes; nothing tells
+  whom he serves.
+- **`ally_fell`**, **`status_warn`** and **`answer`** suppose a comrade, and fire only where there is one. The other
+  five keys hold no line spoken to a comrade.
+
+## The second reading (batch 39)
+
+The counted rules were kept. From reading, the second reader named about two dozen lines; each finding was checked
+against NPC §4.4 and the character's file, and all were taken. 31 of the ninety-six lines changed.
+
+- **Told the side, or spoke to a comrade outside the comrade keys** (three lines): Blaidd's second `engaged` line
+  and third `status_self` line, and Varré's third `foe_fell` line.
+- **An offer** (rule 8): Patches' first `low_hp` line asked for a parley.
+- **Too near what the characters may say in the game** (three lines, from the reader's memory, which nothing here
+  can check): two of Patches' and one of Alexander's. Changed without checking: a line of ours loses nothing by
+  standing further off.
+- **Fitted only some ailments** (four lines): a substance on the skin or a sickness does not fit bleeding, frost or
+  madness. The `status` lines now name no kind of ailment.
+- **Fitted only some shouts** (`answer`): a cheer does not answer a cry of pain, and "coming" does not answer "fall
+  back". Every `answer` line is now a plain word of having heard.
+- **Alike across the four**: eight phrases or openers stood in two or more characters' sets. One character keeps
+  each; the others changed.
+- **Voice and variety**: two modern-sounding lines of Patches', an opener borrowed from another character in two
+  places, and two `foe_fell` sets of one shape each (rule 9).
+- **The notes**: the first was untrue as put, since a stage may carry seeds of its own, and its list was short; the
+  fourth left out `status_warn`. Both are rewritten above.
+
+Spoilers: none found. The mended lines were checked by script again and not read a second time.

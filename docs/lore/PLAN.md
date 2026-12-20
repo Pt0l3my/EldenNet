@@ -1916,9 +1916,12 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   never a ban: twelve lines for eleven characters (Melina's first meeting, Millicent's sickbed, Roderika's view of
   herself, Gowry's pity, Sellen's heresy in two parts, Shabriri's argument on a stage that holds only past the
   capital's king, the pastor's bridegroom, Hyetta's fruit, Albus's raiders, Hewg's chain, D's turning aside), and
-  three wordings that keep the two queens apart. Read by the second reader, whose four musts were taken.
+  three wordings that keep the two queens apart. Read by the second reader, whose four musts were taken. Built by
+  the Engine session at 3d0a020f, with a second pack of the questions that leaked.
+- **Combat seeds for the four who fight** (sheet S1, 2026-12-20): ninety-six short lines, three for each of eight
+  moments of a fight, for Blaidd, Alexander, Patches and Varré. Each fits either side, any ailment and any shout,
+  and is written from the character's voice fields. Read by the second reader; thirty-one lines changed.
 
 **Next:** the roster bios' four questions each, when the roster exists.
-**Waiting on:** the Engine session, to place R2's lines and wordings, set the fixtures' road flags and export a
-second pack of the questions that leaked; then the owner's run of it. The owner's game, through the Lodestar
-watch, for the nine flags.
+**Waiting on:** the owner's run of the second pack, to read its replies. The Engine session, to build S1's seeds.
+The owner's game, through the Lodestar watch, for the nine flags.
