@@ -19,7 +19,7 @@ constexpr std::array<const char*, core::kRemovedKinds> kRemovedNames = {
 constexpr std::array<const char*, kSoftKinds> kSoftNames = {
     "opener", "repeated_opener", "duplicate", "tic_over_cap", "name_twice",
     "wider_promise", "unknown_noun", "archaic", "third_person"};
-constexpr std::array<const char*, kHardKinds> kHardNames = {"banned", "promise", "safety"};
+constexpr std::array<const char*, kHardKinds> kHardNames = {"banned", "promise", "safety", "light"};
 
 std::string lower_ascii(std::string_view s) {
   std::string out(s);
@@ -156,6 +156,7 @@ core::LintContext ReplyContext::lint_view() const {
   c.tally = tally;
   c.self_names = self_names;
   c.tic_max = tic_max;
+  c.light = light;
   return c;
 }
 
@@ -256,6 +257,7 @@ struct SpeechTap::Impl {
       r.tic_max.assign(c.tic_max.begin(), c.tic_max.end());
       r.told_name = std::string(c.told_name);
       r.tally = c.tally;
+      r.light = c.light;  // opened again once the attempt's prompt is rendered, with its keys (open_lint)
       return std::make_unique<ReplyLint>(*tap_.lint, c, a);
     }
 

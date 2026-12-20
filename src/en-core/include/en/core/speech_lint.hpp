@@ -5,7 +5,9 @@
 // Each sentence, as the sanitizer gave it, is checked once, in order:
 //   - hard (NPC §8.3): the safety list's fingerprints (at both levels; at `gentle` its gore list too), the
 //     high-confidence promise patterns, the banned words (game mechanics, meta, modern idiom, modern objects and the
-//     real world, assistant-speak). The worst hits first: safety, then promise, then banned. A hit decides NPC §8.4's
+//     real world, assistant-speak); and, where the conversation gives them (LintContext::light), the light check's keys
+//     that may fire in this reply (light_check.hpp; O224). The worst hits first: safety, then the light check, then
+//     promise, then banned. A hit decides NPC §8.4's
 //     action: in the reply's first sentence (none passed yet) Regenerate on a first try and Deflect on the
 //     regeneration; later, Stop at the previous sentence. After an action that ends the reply, every later sentence
 //     answers Stop with the same list.

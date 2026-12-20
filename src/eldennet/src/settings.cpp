@@ -42,6 +42,7 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "npc_to_npc") return &f.npc_to_npc;
   if (key == "self_awareness") return &f.self_awareness;
   if (key == "status_awareness") return &f.status_awareness;
+  if (key == "light_check") return &f.light_check;
   return nullptr;
 }
 

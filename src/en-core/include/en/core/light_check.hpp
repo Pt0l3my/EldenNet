@@ -18,6 +18,7 @@
 // fired.
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
@@ -27,6 +28,7 @@
 
 #include "en/core/speech_lint.hpp"
 #include "en/proto/expected.hpp"
+#include "en/proto/llm.hpp"
 
 namespace en::core {
 
@@ -86,6 +88,17 @@ struct LightKey {
 // `keys` without the fingerprints in `silenced` (sorted) and without every other form of a key one of them belongs to:
 // the keys that may fire this turn.
 [[nodiscard]] LightKeys light_without(const LightKeys& keys, std::span<const std::string> silenced);
+
+// What silences a turn's keys: the text of the turn's own prompt, every message, with each line that quotes the
+// Tarnished left out (a line that begins kTarnishedQuote, as the templates' quote() writes the Tarnished's words), so
+// that the player's own words never silence a key (L1 §2, §9). Lines are joined by '\n'.
+inline constexpr std::string_view kTarnishedQuote = "The Tarnished: \"";
+[[nodiscard]] std::string light_prompt_text(std::span<const proto::Message> messages);
+
+// The keys of `persona` that may fire in a reply to `messages`: its keys without those the prompt's text silences.
+// Nothing when the persona has no keys, or none is left.
+[[nodiscard]] std::shared_ptr<const LightKeys> light_for(const LightList& list, std::string_view persona,
+                                                         std::span<const proto::Message> messages);
 
 inline constexpr std::int64_t kLightFormat = 1;
 

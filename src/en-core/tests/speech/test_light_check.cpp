@@ -141,6 +141,30 @@ TEST_CASE("light_without: a form in the prompt silences every form of its key") 
   CHECK(light_without(k, {}) == k);
 }
 
+TEST_CASE("light_prompt_text: every message's lines but those that quote the Tarnished") {
+  const std::vector<en::proto::Message> m = {
+      en::proto::Message::system("You keep the lamp.\nThe Tarnished: wounded."),
+      en::proto::Message::user("The Tarnished: \"Where is the glimmerstone?\""),
+      en::proto::Message::assistant("You: \"The vexillum is mine.\""),
+      en::proto::Message::user("Earlier:\nThe Tarnished: \"Two lanterns, then.\"\nYour turn.")};
+  const std::string text = light_prompt_text(m);
+  CHECK(text == "You keep the lamp.\nThe Tarnished: wounded.\nYou: \"The vexillum is mine.\"\nEarlier:\nYour turn.\n");
+  // The keys a reply to it may fire: the Tarnished's words silence nothing, the persona's own earlier words do.
+  LightList list;
+  list.set("keeper", invented());
+  const auto left = light_for(list, "keeper", m);
+  REQUIRE(left != nullptr);
+  CHECK(light_keys_in("A glimmerstone and two lanterns.", *left) == light_keys_in("A glimmerstone and two lanterns.",
+                                                                                 invented()));
+  CHECK(light_keys_in("The vexillum.", *left).empty());
+  CHECK(light_for(list, "stranger", m) == nullptr);  // a persona with no keys
+  LightList one;
+  LightKeys only;
+  only.stems = {fp("vexil*")};
+  one.set("keeper", only);
+  CHECK(light_for(one, "keeper", m) == nullptr);  // every key silenced
+}
+
 TEST_CASE("parse_light and write_light: a round trip, and the reader's errors") {
   LightList list;
   list.set("iron-warden", invented());

@@ -5,10 +5,12 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "../../src/speech/sha256.hpp"
+#include "en/core/light_check.hpp"
 #include "en/core/speech_lint.hpp"
 
 using namespace en::core;
@@ -109,6 +111,24 @@ TEST_CASE("the safety list: fingerprints match a reply's words and runs, at both
   CHECK(one(l, c, "The grubbleflesh.").action == LintAction::Pass);           // faithful: gore passes
   c.safety = Safety::Gentle;
   CHECK(one(l, c, "The grubbleflesh.").hit == HardList::Safety);
+}
+
+TEST_CASE("the light check's keys: a fourth hard list, after the safety list and before the promise and banned ones") {
+  const SpeechLint l(lexicon());
+  LintContext c;
+  CHECK(one(l, c, "The vexillum burns.").action == LintAction::Pass);  // no keys given: unchecked
+  LightKeys keys;
+  keys.words = {light_key("vexillum")->fingerprint};
+  keys.stems = {light_key("glimmer*")->fingerprint};
+  c.light = std::make_shared<const LightKeys>(keys);
+  CHECK(one(l, c, "The vexillum burns.") == LintVerdict{LintAction::Regenerate, HardList::Light, {}});
+  CHECK(one(l, c, "It glimmers still.").hit == HardList::Light);
+  CHECK(one(l, c, "The vexilla burn.").action == LintAction::Pass);  // a word key matches the whole word alone
+  CHECK(one(l, c, "A vexillum on the quest.").hit == HardList::Light);   // before the banned words
+  CHECK(one(l, c, "Follow me to the vexillum.").hit == HardList::Light);  // and the promise patterns
+  CHECK(one(l, c, "The vexillum and the zorblat.").hit == HardList::Safety);  // the worst first
+  c.regeneration = true;
+  CHECK(one(l, c, "The vexillum.").action == LintAction::Deflect);
 }
 
 TEST_CASE("the hard lists decide NPC 8.4's action by the sentence and the try") {

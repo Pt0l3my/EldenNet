@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <memory>
 #include <utility>
 
 #include <toml.hpp>
@@ -127,6 +128,35 @@ LightKeys light_without(const LightKeys& keys, std::span<const std::string> sile
   keep(keys.words, out.words);
   keep(keys.stems, out.stems);
   return out;
+}
+
+std::string light_prompt_text(std::span<const proto::Message> messages) {
+  std::string out;
+  for (const proto::Message& m : messages) {
+    const std::string text = m.joined();
+    std::string_view rest = text;
+    while (!rest.empty()) {
+      const std::size_t end = rest.find('\n');
+      const std::string_view line = rest.substr(0, end);
+      if (line.substr(0, kTarnishedQuote.size()) != kTarnishedQuote) {
+        out.append(line);
+        out += '\n';
+      }
+      if (end == std::string_view::npos) break;
+      rest.remove_prefix(end + 1);
+    }
+  }
+  return out;
+}
+
+std::shared_ptr<const LightKeys> light_for(const LightList& list, std::string_view persona,
+                                           std::span<const proto::Message> messages) {
+  const LightKeys* keys = list.of(persona);
+  if (keys == nullptr || keys->empty()) return nullptr;
+  const std::vector<std::string> silenced = light_keys_in(light_prompt_text(messages), *keys);
+  LightKeys left = light_without(*keys, silenced);
+  if (left.empty()) return nullptr;
+  return std::make_shared<const LightKeys>(std::move(left));
 }
 
 proto::Expected<LightList, LexiconError> parse_light(std::string_view text) {

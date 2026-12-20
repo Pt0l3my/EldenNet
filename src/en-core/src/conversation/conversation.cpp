@@ -146,6 +146,7 @@ struct ReplyRun {
   Mono submitted = 0;  // the line's Submit: the 20 s total, shared with the regeneration
   bool regenerated = false;
   std::optional<HardList> reminder;
+  std::shared_ptr<const LightKeys> light;  // the light check's keys this request's prompt left (O224); none: unchecked
   std::unique_ptr<SentenceStream> stream;
   std::unique_ptr<ReplyLint> lint;
   std::unique_ptr<ReplyPager> pager;
@@ -996,15 +997,35 @@ struct Conversation::Impl {
     return s;
   }
 
-  void open_parts(ReplyRun& r) {
+  // The persona's own names: as the game shows it, and its record's fallback. Step 5 strips them as a leading "Name:",
+  // and the lint reads them for third-person self-reference.
+  std::vector<std::string> self_names() const {
     const Persona& p = cast()->persona(conv->persona);
-    // The persona's own names: as the game shows it, and its record's fallback. Step 5 strips them as a leading
-    // "Name:", and the lint reads them for third-person self-reference.
     std::vector<std::string> self;
     for (const std::string& n : {conv->name, p.display_name_fallback}) {
       if (!n.empty() && std::find(self.begin(), self.end(), n) == self.end()) self.push_back(n);
     }
-    r.stream = parts.sanitizer.open(SanitizeContext{self});
+    return self;
+  }
+
+  void open_parts(ReplyRun& r) {
+    const Persona& p = cast()->persona(conv->persona);
+    r.stream = parts.sanitizer.open(SanitizeContext{self_names()});
+    open_lint(r);
+    r.pager = parts.pager.open(PageContext{p.reply_words_max});
+    r.sentences_done = false;
+    r.kept_any = false;
+    r.recall_noted = false;
+    r.pages.clear();
+    r.on_screen.reset();
+    r.shown_at.reset();
+  }
+
+  // The reply's lint, with the light check's keys its request left (r.light): opened with the other parts, and again
+  // once a request's prompt is rendered, before any of its sentences.
+  void open_lint(ReplyRun& r) {
+    const Persona& p = cast()->persona(conv->persona);
+    const std::vector<std::string> self = self_names();
     std::vector<std::string> tics;
     std::vector<std::uint8_t> tic_max;
     for (const Tic& t : p.tics) {
@@ -1024,14 +1045,8 @@ struct Conversation::Impl {
     lc.tally = conv->tally;
     lc.self_names = self;
     lc.tic_max = tic_max;
+    lc.light = r.light;
     r.lint = parts.lint.open(lc);
-    r.pager = parts.pager.open(PageContext{p.reply_words_max});
-    r.sentences_done = false;
-    r.kept_any = false;
-    r.recall_noted = false;
-    r.pages.clear();
-    r.on_screen.reset();
-    r.shown_at.reset();
   }
 
   // Renders and sends a request for the current reply; false when nothing went (a failed render sends nothing).
@@ -1130,6 +1145,10 @@ struct Conversation::Impl {
     ctx.self_lines = known.self;
     auto rendered = parts.prompt.render(ctx);
     if (!rendered) return false;
+    // The light check (O224): the persona's keys that this prompt, the Tarnished's quoted lines left out, holds no
+    // form of; the regeneration's prompt is its own, so its keys are worked out again.
+    r.light = in->world.light != nullptr ? light_for(*in->world.light, conv->persona_id, rendered->messages) : nullptr;
+    open_lint(r);
     note_knowledge(known, rendered->topics_trimmed);
     if (!known.keys.empty()) conv->reply_keys[r.id] = known.keys;
     r.request = next_request++;

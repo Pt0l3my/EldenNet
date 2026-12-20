@@ -375,6 +375,7 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   }
   layer_findings_ = std::move(layer_findings);
   pool_lint_ = speech->lint;
+  light_ = speech->light;
   if (builtin_) {
     builtin_->lint.current = std::move(speech->lint);
     builtin_->prompt.current = std::move(speech->prompt);
@@ -909,6 +910,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.knowledge = content_loaded_ ? &known_ : nullptr;
   w.chat = behaviour_.features.chat;
   w.self_awareness = behaviour_.features.self_awareness;
+  w.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
   w.news_cooldown_ms = std::int64_t{behaviour_.reactions.at(Reaction::News).cooldown_s} * 1000;  // O30
   if (store_.mode() == StorePath::Mode::Choice) w.chat_held = kChoicePending;
   w.pages_held = backlog_.pages_held;

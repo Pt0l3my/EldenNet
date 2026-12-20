@@ -8,6 +8,7 @@
 #include <string_view>
 #include <utility>
 
+#include "en/core/light_check.hpp"
 #include "en/core/speech_lint.hpp"
 #include "sha256.hpp"
 #include "text.hpp"
@@ -158,7 +159,8 @@ class Reply final : public ReplyLint {
         last_opener_(c.tally.opener),
         tics_used_(c.tally.tics),
         name_uses_(c.tally.name_uses),
-        spent_(c.tally.spent) {
+        spent_(c.tally.spent),
+        light_(c.light) {
     for (const std::string& o : c.openers) openers_.push_back(lowered(o));
     for (std::size_t i = 0; i < c.tics.size() && i < tics_used_.size(); ++i) {
       tics_.push_back(entry_of(c.tics[i]));
@@ -238,8 +240,12 @@ class Reply final : public ReplyLint {
   }
 
  private:
+  // The safety list first, then the light check's keys (O224), then the promise patterns and the banned words.
   std::optional<HardList> hard(std::string_view text, const std::vector<std::string>& words) const {
-    return hard_of(*lex_, text, words, gentle_);
+    const std::optional<HardList> hit = hard_of(*lex_, text, words, gentle_);
+    if (hit == HardList::Safety) return hit;
+    if (light_ && !light_keys_in(text, *light_).empty()) return HardList::Light;
+    return hit;
   }
 
   // The reply's leading interjections (NPC §3.3's opener rule): at most one, from the persona's openers, not the last
@@ -356,6 +362,7 @@ class Reply final : public ReplyLint {
   std::array<std::uint8_t, 3> tics_used_;
   std::uint8_t name_uses_;
   std::optional<std::uint8_t> spent_;
+  std::shared_ptr<const LightKeys> light_;  // the keys that may fire in this reply; none: unchecked
   std::vector<std::string> openers_;
   std::vector<LexiconEntry> tics_;
   std::vector<std::uint8_t> tic_max_;

@@ -46,6 +46,7 @@
 #include "en/core/store_path.hpp"
 #include "en/core/toasts.hpp"
 #include "en/core/knowledge.hpp"
+#include "en/core/light_check.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/prompt.hpp"
 #include "en/core/situation.hpp"
@@ -167,6 +168,9 @@ struct ConversationWorld {
   const KnowledgeView* knowledge = nullptr;
   bool chat = true;
   bool self_awareness = true;
+  // The light check's keys (light_check.hpp; O224), given while `features.light_check` is on: each reply's lint gets
+  // its persona's keys that the reply's own prompt silences none of. None: the check is off.
+  const LightList* light = nullptr;
   // `reactions.news.cooldown_s` in milliseconds of play (O30; behaviour.hpp): an item cued within it is not cued again.
   std::int64_t news_cooldown_ms = 60000;
   // Named chat held (MEM §9.1: the rollback choice waits): the talk key opens nothing and toasts these words.

@@ -171,6 +171,8 @@ std::string_view reminder_name(const std::optional<HardList>& r) {
       return "promise";
     case HardList::Safety:
       return "safety";
+    case HardList::Light:
+      return "light";
   }
   return "";
 }
