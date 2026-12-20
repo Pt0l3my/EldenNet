@@ -269,3 +269,8 @@ What the run changes for the nine:
   shows it: the queen's local pair sits where the castle lord's does.
 - **The order of evenings**, for this save: the academy's queen, if her flag is unset; then the general and the star
   in one evening; the castle's lord only in a new journey.
+
+**Later the same day (K283):** the watch had the queen's flag (9118) on its list; the game answered for it, and it
+was unset from the first reading to the last, with no change. So in this save the academy's queen has not fallen:
+the row seen under 9117 is another foe's, as read above, and hers is the next rise to watch. FACT, for what the
+watch read; what 9118 is stays our lead until that rise.
