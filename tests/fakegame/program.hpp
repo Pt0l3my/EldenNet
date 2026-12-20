@@ -192,6 +192,9 @@ struct Options {
   // left, clear of the panel, and before the world (the title) it lies where the first span says the world's
   // first moment does. For the pictures' rule that a covered window gets none (K268).
   std::vector<std::uint32_t> window_under;
+  // window_width: how wide --window-under makes the game's window, frame and all (its height is 320). Wider than
+  // sixteen to nine, the launcher's picture is of the middle alone (K279: the game's drawn image).
+  std::uint32_t window_width = 520;
   std::uint64_t title_frames = 30;
   std::uint64_t load_frames = 10;
   bool stay_title = false;

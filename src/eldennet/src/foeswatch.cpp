@@ -256,15 +256,17 @@ namespace pw = proto::watch;
 static_assert(WorldFoes::kMomentKinds == pw::kMomentKinds);
 }  // namespace
 
-void FoesMoments::add(std::uint32_t kind, std::uint32_t what, std::uint64_t ms, WorldFoes& out) {
+std::uint16_t FoesMoments::add(std::uint32_t kind, std::uint32_t what, std::uint64_t ms, WorldFoes& out) {
+  static_assert(WorldFoes::kMoments < WorldFoes::kNoRow);
   const bool told = tell_ == pw::kMomentNone;
   if (told) tell_ = kind;
   ++out.moments_by[kind];
   if (told) ++out.moments_told[kind];
   if (out.moment_n >= out.moments.size()) {
     ++out.moments_more;
-    return;
+    return WorldFoes::kNoRow;
   }
+  const auto row = static_cast<std::uint16_t>(out.moment_n);
   WorldFoes::Moment& m = out.moments[out.moment_n++];
   m.ms = ms;
   m.kind = static_cast<std::uint8_t>(kind);
@@ -280,6 +282,38 @@ void FoesMoments::add(std::uint32_t kind, std::uint32_t what, std::uint64_t ms, 
   m.hp = self_.hp_read ? self_.hp : 0;
   m.near_n = std::min<std::uint8_t>(scene_.near_n, static_cast<std::uint8_t>(m.nearest.size()));
   for (std::size_t i = 0; i < m.near_n; ++i) m.nearest[i] = scene_.nearest[i];
+  return row;
+}
+
+void FoesMoments::follow(std::uint16_t row, std::uint64_t ms) {
+  if (!after_due_) {
+    after_due_ = true;
+    after_at_ = ms + kAfterMs;
+    after_of_ = row;
+    again_due_ = false;
+  } else if (ms + kAfterMs >= after_at_ + kAfterApartMs) {
+    // A later moment of the same run: one more, two seconds on from the last of them.
+    again_due_ = true;
+    again_at_ = ms + kAfterMs;
+    again_of_ = row;
+  }
+}
+
+void FoesMoments::picture(const Picture& p, WorldFoes& out) {
+  pictures_on_ = p.on;
+  if (p.count == pictures_seen_) return;
+  pictures_seen_ = p.count;
+  pictured_ = true;
+  for (std::uint32_t i = std::min<std::uint32_t>(out.moment_n, static_cast<std::uint32_t>(out.moments.size()));
+       i-- > 0;) {
+    WorldFoes::Moment& m = out.moments[i];
+    if (m.ms < p.moment_ms) break;  // rows are in time's order
+    if (m.ms != p.moment_ms || m.kind != p.kind || !m.told || m.pictured) continue;
+    m.pictured = true;
+    m.copy_us = p.copy_us;
+    m.encode_us = p.encode_us;
+    break;
+  }
 }
 
 FoesMoments::Scene FoesMoments::scene_of(std::span<const Near> list) {
@@ -320,7 +354,7 @@ std::uint32_t FoesMoments::flags(const FoesWatch::Happened& h, std::uint64_t ms,
       continue;
     }
     ++flag_times_[flag];
-    add(pw::kMomentFlag, flag, ms, out);
+    follow(add(pw::kMomentFlag, flag, ms, out), ms);
   }
   return tell_;
 }
@@ -348,7 +382,8 @@ std::uint32_t FoesMoments::look(const FoesWatch::Happened& h, const FoesWatch::S
         continue;
       }
       ++used[place];
-      add(kind, place, ms, out);
+      const std::uint16_t row = add(kind, place, ms, out);
+      if (kind == pw::kMomentEpisodeClose) follow(row, ms);
       any = true;
     }
     return any;
@@ -374,6 +409,46 @@ std::uint32_t FoesMoments::look(const FoesWatch::Happened& h, const FoesWatch::S
         any = true;
       }
       if (!any) ++out.moments_held[pw::kMomentEpisode];
+    }
+  }
+  // The system page, by the menus' number as this look read it, and for a second after its bit went (the page
+  // may still be drawn, going); a look that did not read the number keeps the last answer.
+  if (menus.open_kinds) {
+    if (menus.system_bit != 0 && (*menus.open_kinds & menus.system_bit) != 0) {
+      system_ = true;
+      system_until_ = ms + kSystemGoneMs;
+    } else if (system_ && ms >= system_until_) {
+      system_ = false;
+    }
+  }
+  // Two seconds on from a flag's change or an episode's end: told by a look that tells nothing else, so that the
+  // launcher's picture is this moment's own; a look that tells another leaves it to the next.
+  if (after_due_ && ms >= after_at_ && tell_ == pw::kMomentNone) {
+    if (afters_ >= kAftersARun) {
+      ++out.moments_held[pw::kMomentAfter];
+    } else {
+      ++afters_;
+      add(pw::kMomentAfter, after_of_, ms, out);
+    }
+    after_due_ = again_due_;
+    after_at_ = again_at_;
+    after_of_ = again_of_;
+    again_due_ = false;
+  }
+  // Half a minute with no picture, where the launcher takes pictures, with a save loaded and no system page:
+  // counted from the last picture the launcher took, from the last steady moment told (the launcher may have had
+  // its reasons to take none), and from the last look that read no health of the main player.
+  if (!steady_started_ || pictured_ || !self.hp_read || !pictures_on_) {
+    steady_started_ = true;
+    pictured_ = false;
+    steady_from_ = ms;
+  } else if (tell_ == pw::kMomentNone && !system_ && ms - steady_from_ >= kSteadyMs) {
+    steady_from_ = ms;
+    if (steadies_ >= kSteadiesARun) {
+      ++out.moments_held[pw::kMomentSteady];
+    } else {
+      ++steadies_;
+      add(pw::kMomentSteady, 0, ms, out);
     }
   }
   return tell_;

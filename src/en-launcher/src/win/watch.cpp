@@ -1,8 +1,10 @@
 // The crash watcher (O71) and the development console with the Mark (O90): the watch block's mapping and events, and
 // the loop that watches the game until it ends (win.hpp).
 #include <algorithm>
+#include <array>
 #include <new>
 #include <string>
+#include <vector>
 
 #include <fstream>
 
@@ -239,10 +241,12 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   };
 
 #if defined(EN_LAUNCHER_SHOTS)
-  // The foes watch's pictures (plan 19; O221, K264, K268): the round, in the game, says when a moment asks for one;
-  // this loop, outside the game, takes it or counts why not, and writes its counts into the block for the round's
-  // report. First a test picture at the title, which the tester opens before playing. A picture is taken only
-  // while the game's window is in front, not minimised, and not covered by a plain window of another program.
+  // The foes watch's pictures (plan 19; O221, O222, K264, K268, K279): the round, in the game, says when a moment
+  // asks for one; this loop, outside the game, takes it or counts why not, and writes its counts and each
+  // picture's cost into the block for the round's report. First a test picture at the title, which the tester
+  // opens before playing. A picture is taken only while the game's window is in front, not minimised, not covered
+  // by a plain window of another program, and not while the round's last look read the main menu's system page;
+  // one taken just before that page came up is deleted again when the next look reads it (ShotHold).
   struct Shots {
     ShotPlan plan;
     fs::path dir;
@@ -255,13 +259,23 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     HWND panel_out = nullptr;    // and, where the system agreed, that window
     bool covered_said = false;   // the tester was told once that something lies over the game's window
     bool layered_said = false;
+    bool kept_back_said = false;
+    ShotHold hold;               // pictures written since the round's last look
+    struct HeldFile {
+      std::uint32_t id = 0;
+      std::uint32_t look = 0;
+      fs::path file;
+    };
+    std::vector<HeldFile> held_files;
+    std::uint32_t next_id = 0;
   };
   std::optional<Shots> shots;
   if (plan.read && plan.read_plan == w::kPlanFoes && plan.shots_dir) {
     shots.emplace();
     shots->dir = *plan.shots_dir;
     const std::uint32_t cleared = clear_shots(shots->dir);
-    say("shots on=1 cleared=%u most=%u side=%u", cleared, shots->plan.limits().most, shots->plan.limits().side);
+    say("shots on=1 cleared=%u most=%u side=%u floor_ms=%u", cleared, shots->plan.limits().most,
+        shots->plan.limits().side, shots->plan.limits().gap_ms);
     // A deletion is never silent (K270): the tester is told how many pictures of an earlier run went.
     if (cleared != 0) {
       console_line(std::to_string(cleared) + (cleared == 1 ? " picture" : " pictures") +
@@ -277,9 +291,17 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     b.shots_away.store(c.away, std::memory_order_relaxed);
     b.shots_failed.store(c.failed, std::memory_order_relaxed);
     b.shots_covered.store(c.covered, std::memory_order_relaxed);
+    b.shots_private.store(c.kept_back, std::memory_order_relaxed);
     b.shots_kib.store(static_cast<std::uint32_t>(std::min<std::uint64_t>(c.bytes / 1024, 0xFFFF'FFFFu)),
                       std::memory_order_relaxed);
     b.shots_state.store(shots->state, std::memory_order_release);
+  };
+  // Said once: why a picture was kept back.
+  const auto kept_back_say = [&](Shots& s) {
+    if (s.kept_back_said) return;
+    s.kept_back_said = true;
+    say("shot kept_back=1 said=1");
+    console_line(shot_kept_back_text(), "EldenNet read: ");
   };
   const auto shots_turn = [&](std::uint64_t now, bool window_shown) {
     Shots& s = *shots;
@@ -317,8 +339,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
           s.state = w::kShotsCopy;
           s.plan.took(now, t.bytes);
           s.layered_said = cover == ShotCover::Layered;
-          say("shot test=1 way=copy bytes=%llu tries=%u layered=%d", static_cast<unsigned long long>(t.bytes),
-              s.tries + 1, cover == ShotCover::Layered ? 1 : 0);
+          say("shot test=1 way=copy bytes=%llu tries=%u layered=%d cut=%d copy_us=%u encode_us=%u",
+              static_cast<unsigned long long>(t.bytes), s.tries + 1, cover == ShotCover::Layered ? 1 : 0,
+              t.cut ? 1 : 0, t.copy_us, t.encode_us);
           console_line(shot_test_text(cover == ShotCover::Layered), "EldenNet read: ");
         } else if (++s.tries >= 20) {
           s.tested = true;
@@ -336,13 +359,35 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       shots_tell();
       return;
     }
+    // What the round's last look read. Pictures written since an earlier look are settled by it: deleted again if
+    // it read the system page, let go otherwise.
+    const w::Look look = w::last_look(b);
+    const bool system_page = (look.bits & w::kLookSystem) != 0;
+    {
+      std::array<ShotHeld, ShotHold::kMost> gone{};
+      const std::size_t n = s.hold.settle(look.looks, system_page, gone);
+      for (std::size_t i = 0; i < n; ++i) {
+        for (const Shots::HeldFile& f : s.held_files) {
+          if (f.id != gone[i].id) continue;
+          const bool removed = remove_shot(f.file);
+          s.plan.untook(gone[i].bytes);
+          say("shot kept_back=1 removed=%d", removed ? 1 : 0);
+        }
+      }
+      std::erase_if(s.held_files, [&](const Shots::HeldFile& f) { return f.look != look.looks; });
+      if (n != 0) {
+        kept_back_say(s);
+        shots_tell();
+      }
+    }
     if (m.count == s.seen) return;
     const std::uint32_t more = m.count - s.seen - 1;
     s.seen = m.count;
     if (more != 0) s.plan.missed(more);
+    ShotVerdict verdict = ShotVerdict::Failed;
     if (s.state == w::kShotsFailed) {
       s.plan.failed();
-    } else if (s.plan.ask(m.kind, now, window_in_front(game)) == ShotVerdict::Take) {
+    } else if ((verdict = s.plan.ask(m.kind, now, window_in_front(game), system_page)) == ShotVerdict::Take) {
       const ShotCover cover = window_cover(game, s.panel_out);
       if (cover == ShotCover::Covered) {
         s.plan.covered();
@@ -353,14 +398,21 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         }
       } else if (const ShotTaken t = take_shot(game, s.dir / widen(shot_name(m.ms, m.kind)), side, false); t.ok) {
         s.plan.took(now, t.bytes);
+        w::add_shot_cost(b, m.ms, m.kind, t.copy_us, t.encode_us);
+        const std::uint32_t id = ++s.next_id;
+        if (s.hold.add(id, look.looks, t.bytes)) {
+          s.held_files.push_back({id, look.looks, s.dir / widen(shot_name(m.ms, m.kind))});
+        }
         const std::string label(w::moment_label(m.kind));
-        say("shot n=%u kind=%s ms=%llu bytes=%llu blank=%d layered=%d", s.plan.counts().taken, label.c_str(),
-            static_cast<unsigned long long>(m.ms), static_cast<unsigned long long>(t.bytes), t.blank ? 1 : 0,
-            cover == ShotCover::Layered ? 1 : 0);
+        say("shot n=%u kind=%s ms=%llu bytes=%llu blank=%d layered=%d copy_us=%u encode_us=%u",
+            s.plan.counts().taken, label.c_str(), static_cast<unsigned long long>(m.ms),
+            static_cast<unsigned long long>(t.bytes), t.blank ? 1 : 0, cover == ShotCover::Layered ? 1 : 0,
+            t.copy_us, t.encode_us);
       } else {
         s.plan.failed();
       }
     }
+    if (verdict == ShotVerdict::Private) kept_back_say(s);
     shots_tell();
   };
 #endif
@@ -380,6 +432,12 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         }
       }
     }
+#if defined(EN_LAUNCHER_SHOTS)
+    // With pictures on, the loop turns four times as often: the round tells one moment a look, five looks a
+    // second, and each is to have its picture while what it is about is still on screen (K279: no limit by the
+    // second).
+    if (shots && turn_ms > 50) turn_ms = 50;
+#endif
     const DWORD woke = MsgWaitForMultipleObjects(2, handles, FALSE, turn_ms, QS_ALLINPUT);
     if (woke == WAIT_OBJECT_0) {
       // The round's last word, where it came within this loop's last wait.
@@ -606,9 +664,14 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
 #if defined(EN_LAUNCHER_SHOTS)
   if (shots) {
     const ShotCounts& c = shots->plan.counts();
-    say("shots taken=%u rate=%u cap=%u away=%u failed=%u covered=%u kib=%llu state=%u moments=%u", c.taken, c.rate,
-        c.cap, c.away, c.failed, c.covered, static_cast<unsigned long long>(c.bytes / 1024), shots->state,
-        b.probe_moments.load(std::memory_order_acquire));
+    say("shots taken=%u rate=%u cap=%u away=%u failed=%u covered=%u kept_back=%u kib=%llu state=%u moments=%u "
+        "costs=%u copy_us=%llu encode_us=%llu copy_most_us=%u encode_most_us=%u",
+        c.taken, c.rate, c.cap, c.away, c.failed, c.covered, c.kept_back,
+        static_cast<unsigned long long>(c.bytes / 1024), shots->state,
+        b.probe_moments.load(std::memory_order_acquire), b.shots_costs.load(std::memory_order_acquire),
+        static_cast<unsigned long long>(b.shots_copy_us.load(std::memory_order_relaxed)),
+        static_cast<unsigned long long>(b.shots_encode_us.load(std::memory_order_relaxed)),
+        b.shots_copy_most_us.load(std::memory_order_relaxed), b.shots_encode_most_us.load(std::memory_order_relaxed));
   }
 #endif
   r.ms = end - t0;

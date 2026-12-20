@@ -26,8 +26,9 @@ namespace en::proto::watch {
 
 inline constexpr std::uint32_t kMagic = 0x42574E45u;  // "ENWB"
 // 2: probe_plan appended; 3: probe_gathered (both 2026-11-24); 4: the round's moments for a picture and the
-// launcher's counts of them (2026-12-19).
-inline constexpr std::uint32_t kVersion = 4;
+// launcher's counts of them (2026-12-19); 5: the round's looks and their bits, and the launcher's pictures kept
+// back and their cost (2026-12-20).
+inline constexpr std::uint32_t kVersion = 5;
 // The read round's plans (Block::probe_plan): which tasks the launcher's panel lists, and so what the tester's marks
 // mean to the round. 0: the rounds up to the seventeenth (two characters; a stand, a walk, a hit, a heal). 1: the
 // character survey (one character; a stand, a look around, a kill). 2: the sheet (one character; a stand, a ride
@@ -103,14 +104,21 @@ inline constexpr std::uint32_t kMomentHealthZero = 5;    // the main player's he
 inline constexpr std::uint32_t kMomentEpisode = 6;       // ten seconds on inside an open episode of falling health
 inline constexpr std::uint32_t kMomentMenu = 7;          // the menus' number changed (its subtitle bit apart)
 inline constexpr std::uint32_t kMomentLead = 8;          // one of the three kept leads of the menus changed
-inline constexpr std::uint32_t kMomentKinds = 9;
+// Engine's K279 (the owner's O222): two seconds on from a watched flag's change or an episode's end, for what
+// follows the moment; and half a minute with no picture of any kind while a save is loaded.
+inline constexpr std::uint32_t kMomentAfter = 9;
+inline constexpr std::uint32_t kMomentSteady = 10;
+inline constexpr std::uint32_t kMomentKinds = 11;
 // Our own label for a kind, as a picture's name carries it; "moment" for a number that is no kind.
 [[nodiscard]] constexpr std::string_view moment_label(std::uint32_t kind) noexcept {
   constexpr std::string_view labels[kMomentKinds] = {"moment",        "test",        "flag",    "episode_open",
                                                      "episode_close", "health_zero", "episode", "menu",
-                                                     "lead"};
+                                                     "lead",          "after",       "steady"};
   return kind < kMomentKinds ? labels[kind] : labels[0];
 }
+// What a look of the round's read that the launcher's pictures go by (Block::probe_look_bits). kLookSystem: the
+// menus' number has the bit of the main menu's system page, which shows the Tarnished's name: no picture (K279).
+inline constexpr std::uint32_t kLookSystem = 1u << 0;
 // How the launcher's pictures stand (Block::shots_state).
 inline constexpr std::uint32_t kShotsNone = 0;     // none asked for, or the launcher takes none
 inline constexpr std::uint32_t kShotsCopy = 1;     // the test picture was taken: the copy that sends nothing
@@ -301,6 +309,25 @@ struct Block {
   std::atomic<std::uint32_t> shots_covered;
   std::atomic<std::uint32_t> shots_kib;
   std::atomic<std::uint32_t> shots_state;
+  // Appended (version 5; K279). The DLL's: the round's looks so far and what the last one read (kLook*), written
+  // bits first (set_look). The launcher's: pictures it took and deleted again because the next look read the system
+  // page; and the picture path's own cost, so that a stutter can be laid against the pictures: how many pictures'
+  // cost was written, the last one's moment (its time by the round's clock and its kind) with its copy and its
+  // encode in microseconds (add_shot_cost; the round reads it at each look, last_shot_cost), and both summed, with
+  // the longest of each.
+  std::atomic<std::uint32_t> probe_looks;
+  std::atomic<std::uint32_t> probe_look_bits;
+  std::atomic<std::uint32_t> shots_private;
+  std::atomic<std::uint32_t> shots_costs;
+  std::atomic<std::uint64_t> shots_cost_ms;
+  std::atomic<std::uint32_t> shots_cost_kind;
+  std::atomic<std::uint32_t> shots_cost_copy_us;
+  std::atomic<std::uint32_t> shots_cost_encode_us;
+  std::atomic<std::uint32_t> shots_copy_most_us;
+  std::atomic<std::uint64_t> shots_copy_us;
+  std::atomic<std::uint64_t> shots_encode_us;
+  std::atomic<std::uint32_t> shots_encode_most_us;
+  std::uint32_t reserved5;
 };
 
 static_assert(std::atomic<std::uint32_t>::is_always_lock_free && std::atomic<std::uint64_t>::is_always_lock_free,
@@ -317,7 +344,12 @@ static_assert(offsetof(Block, probe_moments) == 472);
 static_assert(offsetof(Block, probe_moment_ms) == 480);
 static_assert(offsetof(Block, shots_taken) == 488);
 static_assert(offsetof(Block, shots_state) == 516);
-static_assert(sizeof(Block) == 520);
+static_assert(offsetof(Block, probe_looks) == 520);
+static_assert(offsetof(Block, shots_private) == 528);
+static_assert(offsetof(Block, shots_cost_ms) == 536);
+static_assert(offsetof(Block, shots_copy_us) == 560);
+static_assert(offsetof(Block, shots_encode_most_us) == 576);
+static_assert(sizeof(Block) == 584);
 static_assert(sizeof(Block) <= kBlockSize);
 
 // The creator's part, on memory it has just mapped (zero-filled): every field zero, then the header, magic last.
@@ -344,6 +376,28 @@ struct Moment {
   std::uint64_t ms = 0;
 };
 [[nodiscard]] Moment last_moment(const Block& b) noexcept;
+
+// A look of the round's: the DLL's alone. `bits`: kLook*.
+void set_look(Block& b, std::uint32_t looks, std::uint32_t bits) noexcept;
+// The launcher's reading of it: the count and the bits as they stood with that count.
+struct Look {
+  std::uint32_t looks = 0;
+  std::uint32_t bits = 0;
+};
+[[nodiscard]] Look last_look(const Block& b) noexcept;
+
+// A picture's cost: the launcher's alone. Its moment (the round's time and the kind) and the two times.
+void add_shot_cost(Block& b, std::uint64_t moment_ms, std::uint32_t kind, std::uint32_t copy_us,
+                   std::uint32_t encode_us) noexcept;
+// The round's reading of the last one: how many were written, and that one as it stood with that count.
+struct ShotCost {
+  std::uint32_t count = 0;
+  std::uint64_t moment_ms = 0;
+  std::uint32_t kind = kMomentNone;
+  std::uint32_t copy_us = 0;
+  std::uint32_t encode_us = 0;
+};
+[[nodiscard]] ShotCost last_shot_cost(const Block& b) noexcept;
 
 // Adds a Mark; answers its number (from 1). Only the writer `source` names calls it.
 std::uint32_t add_mark(Marks& m, std::uint64_t at_ms) noexcept;

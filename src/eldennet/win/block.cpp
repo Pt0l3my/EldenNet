@@ -227,7 +227,27 @@ Shots shots() noexcept {
   s.failed = b->shots_failed.load(std::memory_order_relaxed);
   s.covered = b->shots_covered.load(std::memory_order_relaxed);
   s.kib = b->shots_kib.load(std::memory_order_relaxed);
+  s.system_page = b->shots_private.load(std::memory_order_relaxed);
+  s.timed = b->shots_costs.load(std::memory_order_acquire);
+  s.copy_us = b->shots_copy_us.load(std::memory_order_relaxed);
+  s.encode_us = b->shots_encode_us.load(std::memory_order_relaxed);
+  s.copy_most_us = b->shots_copy_most_us.load(std::memory_order_relaxed);
+  s.encode_most_us = b->shots_encode_most_us.load(std::memory_order_relaxed);
   return s;
+}
+
+void probe_look(std::uint32_t looks, std::uint32_t bits) noexcept {
+  if (w::Block* b = opened()) w::set_look(*b, looks, bits);
+}
+
+bool shots_on() noexcept {
+  const w::Block* b = opened();
+  return b != nullptr && b->shots_state.load(std::memory_order_acquire) == w::kShotsCopy;
+}
+
+w::ShotCost shot_cost() noexcept {
+  const w::Block* b = opened();
+  return b == nullptr ? w::ShotCost{} : w::last_shot_cost(*b);
 }
 
 void probe_answer(w::ProbeRequest answer) noexcept {

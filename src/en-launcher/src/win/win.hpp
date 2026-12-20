@@ -55,12 +55,15 @@ void console_line(std::string_view text, std::string_view who);
 #if defined(EN_LAUNCHER_SHOTS)
 // ---- The foes watch's pictures (probe/shots.cpp; only where the probe option is on) ----
 
-// A picture is a copy of the composed desktop within the game window's own client rectangle: the window is sent
-// nothing.
+// A picture is a copy of the composed desktop where the game's drawn image lies within its window's own client
+// rectangle (shot_image): the window is sent nothing.
 struct ShotTaken {
   bool ok = false;     // a file was written
   bool blank = false;  // the picture was of one colour throughout
+  bool cut = false;    // the window is wider than the game's image: its empty sides were left out
   std::uint64_t bytes = 0;
+  std::uint32_t copy_us = 0;    // the copy of the screen, timed
+  std::uint32_t encode_us = 0;  // the encode and the file's writing
 };
 // The game's window is the one in front and not minimised: the only time a picture is taken.
 [[nodiscard]] bool window_in_front(HWND game);
@@ -71,6 +74,8 @@ struct ShotTaken {
 // One picture of the game's window into `file`, its longer side at most `side`. `refuse_blank`: a picture of one
 // colour is not written (the test picture's rule).
 [[nodiscard]] ShotTaken take_shot(HWND game, const fs::path& file, std::uint32_t side, bool refuse_blank);
+// Deletes one picture of this run again (ShotHold: the round's next look read the system page).
+bool remove_shot(const fs::path& file);
 // Makes the pictures' folder and removes the pictures of an earlier run from it (files with our own names only);
 // answers how many went.
 std::uint32_t clear_shots(const fs::path& folder);

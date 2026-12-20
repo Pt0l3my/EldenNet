@@ -172,8 +172,17 @@ void probe_moment(std::uint32_t kind, std::uint64_t at_ms) noexcept;
 struct Shots {
   bool read = false;  // a block is there
   std::uint32_t state = 0, taken = 0, rate = 0, cap = 0, away = 0, failed = 0, covered = 0, kib = 0;
+  // K279: kept back for the system page, and the picture path's own cost (watch.hpp's shots_*).
+  std::uint32_t system_page = 0, timed = 0, copy_most_us = 0, encode_most_us = 0;
+  std::uint64_t copy_us = 0, encode_us = 0;
 };
 [[nodiscard]] Shots shots() noexcept;
+// K279: a look of the round's and what it read (watch.hpp's kLook*), written before the look's moment, so that the
+// launcher takes no picture under the main menu's system page; and the launcher's last picture's cost, for the
+// moment's row. Nothing, and a count of nothing, with no block.
+void probe_look(std::uint32_t looks, std::uint32_t bits) noexcept;
+[[nodiscard]] en::proto::watch::ShotCost shot_cost() noexcept;
+[[nodiscard]] bool shots_on() noexcept;  // the launcher takes pictures (its state says a copy)
 // The Marks: the block's ring, or EldenNet's own with no block. The launcher's Pause stamps them until EldenNet's own
 // Mark, a GraceUI hotkey on the same key, takes the ring over (watch.hpp's MarkSource).
 [[nodiscard]] std::uint32_t marks() noexcept;

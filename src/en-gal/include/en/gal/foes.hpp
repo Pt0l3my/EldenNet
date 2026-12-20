@@ -183,8 +183,12 @@ struct WorldFoes {
   // main player's health as the look's frame read them, and the nearest characters of that frame's list, nearest
   // first, each by the game's own two numbers for it, its distance in tenths of a metre and its on-screen and
   // dead bits. Never a position, a handle or an address. Values of the game as it ran: the report's alone (O211).
+  // Since Engine's K279 (the owner's O222): two more kinds (two seconds on from a flag's change or an episode's
+  // end, whose row names the row it follows; and half a minute with no picture), and, where the launcher took the
+  // moment's picture, what the picture cost it outside the game: its copy and its encode, in microseconds.
   static constexpr std::size_t kMoments = 1024;
-  static constexpr std::size_t kMomentKinds = 9;  // proto::watch::kMomentKinds
+  static constexpr std::size_t kMomentKinds = 11;  // proto::watch::kMomentKinds
+  static constexpr std::uint16_t kNoRow = 0xFFFF;
   static constexpr std::size_t kMomentNear = 6;
   static constexpr std::uint16_t kNoDistance = 0xFFFF;
   struct MomentNear {
@@ -204,6 +208,8 @@ struct WorldFoes {
     bool hp_read = false;
     std::uint32_t hp = 0;
     std::uint8_t near_n = 0;
+    bool pictured = false;  // the launcher wrote this moment's picture's cost
+    std::uint32_t copy_us = 0, encode_us = 0;
     std::array<MomentNear, kMomentNear> nearest{};
   };
   // The launcher's own counts of the pictures, as the block held them when the report was written (the launcher
@@ -212,6 +218,11 @@ struct WorldFoes {
     bool read = false;
     std::uint32_t state = 0;  // proto::watch::kShots*
     std::uint32_t taken = 0, rate = 0, cap = 0, away = 0, failed = 0, covered = 0, kib = 0;
+    // K279: the moments with no picture because a look read the main menu's system page (those taken and deleted
+    // again among them), and the picture path's own cost: how many were timed, and the copy's and the encode's
+    // time summed and at their longest, in microseconds.
+    std::uint32_t system_page = 0, timed = 0, copy_most_us = 0, encode_most_us = 0;
+    std::uint64_t copy_us = 0, encode_us = 0;
   };
 
   bool on = false;

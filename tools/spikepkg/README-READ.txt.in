@@ -8,17 +8,48 @@ so on), without knowing which is which. This round starts the game with EldenNet
 the game as it runs, which of those places holds which of the eleven managers EldenNet needs. Then it tries, for a few
 minutes, the way EldenNet v1 will read the game: from a thread of its own, about ten times a second.
 
-This is the thirty-sixth round, and it is not like the others: THERE ARE NO TASKS AND THERE IS NO TIME LIMIT. You
-load your character and play your own game, for an hour or an evening, and EldenNet watches quietly. You allowed
-this on 19 December ("Allow passive watch"). Nothing is to be pressed, held or timed.
+This is the thirty-seventh round, the same quiet watch as the thirty-sixth: THERE ARE NO TASKS AND THERE IS NO
+TIME LIMIT. You load your character and play your own game, for an hour or an evening, and EldenNet watches
+quietly. You allowed this on 19 December ("Allow passive watch"). Nothing is to be pressed, held or timed.
 
-THIS PACKAGE REPLACES 0.1.0-lodestar.46, the same round without pictures, which was held back and is not to be
-run: delete its folder if you unzipped it.
+THIS PACKAGE REPLACES 0.1.0-lodestar.47, the one you ran on 20 December: delete its folder.
 
-NEW IN THIS PACKAGE: PICTURES OF THE GAME'S WINDOW, as you allowed on 19 December ("Allow pictures"), so that I
-can see what was on screen at the moments that matter and you need not describe them.
+WHAT IS NEW SINCE PACKAGE 47, from what you said on 20 December ("I think you could take better quality pictures
+from now on", "Add steady pictures", "lift that limit") and from what the thirty-sixth round's pictures showed:
+  - LARGER PICTURES: the longer side up to 1,920 pixels (it was 960), and a little less compressed.
+  - NO LIMIT BY THE SECOND: every moment gets its picture (the limit of one a second lost the picture at a great
+    foe's fall). Only a floor of a tenth of a second stays, as a guard against a fault of ours.
+  - MORE OF THEM: up to 1,200 pictures and 300 MB in a run (it was 400 and 100 MB).
+  - A SECOND PICTURE TWO SECONDS AFTER a watched flag changes or a health bar goes, labelled "after": what the
+    game shows once the moment has passed.
+  - STEADY PICTURES: where half a minute passes with no picture at all while your save is loaded, one is taken,
+    labelled "steady" (240 a run at most), with the same reference in the report as any other.
+  - ONLY THE GAME'S OWN IMAGE: where the game's window is wider than the game draws, the launcher now pictures
+    the middle alone, where the game's image is, and leaves the empty sides out. (A notification of Windows's
+    lay there in two of the last round's pictures. I deleted both at once.)
+  - NO PICTURE WHILE THE MAIN MENU'S SYSTEM PAGE IS UP: that page shows your character's name. The round reads
+    one bit of the menus' number that says the page is up; while it is, and for a second after, no picture is
+    taken, and one taken in the fifth of a second before the page came up is deleted again by the launcher. The
+    console says so once. Each such moment is counted in the report.
+  - WHAT THE PICTURES COST: the launcher times each picture (the copy of the screen, and the writing of the
+    JPEG) and the report has both times for each picture, with their average and their longest, so that if the
+    game stutters we can lay it against the pictures. YOU SAID THE LAST RUN DID NOT STUTTER AT ALL: PLEASE SAY
+    AGAIN AFTER THIS ONE, since the pictures are four times the size and come more often. If it stutters, the
+    limit of one a second comes back before anything else changes.
+
+ONE THING THE LAUNCHER CANNOT SEE: WINDOWS'S OWN NOTIFICATIONS. Before each picture the launcher asks Windows
+which windows lie over the game's (below), but a notification that Windows itself draws does not show up in that
+list, so the launcher cannot hold the picture back for it. Cutting the picture to the game's image keeps out what
+lies beside the image, not what lies over it. So, BEFORE YOU START: TURN ON "DO NOT DISTURB" IN WINDOWS (the
+bell at the right end of the taskbar, or Settings, System, Notifications), AND turn notifications off in any
+program that shows its own. If a picture shows a notification all the same, delete it before you send the folder;
+if I find one, I delete it before I look further.
+
+THE PICTURES OF THE GAME'S WINDOW, as you allowed on 19 December ("Allow pictures"), so that I can see what was
+on screen at the moments that matter and you need not describe them.
   - WHO TAKES THEM: the launcher, from outside the game. Nothing in the game takes, holds or knows of a picture;
-    EldenNet in the game only tells the launcher "now", with one of eight labels of our own.
+    EldenNet in the game only tells the launcher "now", with one of ten labels of our own, and, five times a
+    second, whether the system page is up.
   - WHEN, each within an allowance so that one busy thing cannot use up the pictures:
       * one of the watched flags changes (16 times a flag at most);
       * a place begins to name a character, or stops (6 starts and 6 ends a place);
@@ -26,14 +57,20 @@ can see what was on screen at the moments that matter and you need not describe 
       * every ten seconds while a character that a place names is losing health (20 times a place);
       * the menus' number changes otherwise than by its subtitle bit alone, or one of the three kept leads for
         the menus does (below), once the new state has stood for half a second (3 times a state). A subtitle
-        coming or going takes no picture.
-  - HOW MANY AND HOW LARGE: at most one a second; at most 400 pictures and 100 MB in a run, whichever comes
-    first, with the last 60 kept back for a flag's change and for your health at zero; the longer side at most
-    960 pixels; JPEG, written by Windows's own encoder (no library of ours).
-  - HOW: the launcher copies the part of the screen where the inside of the game's window lies, and only while
-    the game's window is in front and not minimised. This sends the game's window nothing and reads nothing of
-    the game. At any other time the moment is counted in the report ("window not in front") and no picture is
-    taken: never the rest of the screen, never another window.
+        coming or going takes no picture;
+      * two seconds after a flag's change or a bar's going that was itself a moment ("after"; 200 a run);
+      * half a minute after the last picture of any kind, while your save is loaded ("steady"; 240 a run).
+  - HOW MANY AND HOW LARGE: at most 1,200 pictures and 300 MB in a run, whichever comes first, with the last 60
+    kept back for a flag's change and for your health at zero; never two within a tenth of a second; the longer
+    side at most 1,920 pixels, never enlarged; JPEG, written by Windows's own encoder (no library of ours).
+  - HOW: the launcher copies the part of the screen where the game's image lies inside the game's window, and
+    only while the game's window is in front and not minimised. This sends the game's window nothing and reads
+    nothing of the game. At any other time the moment is counted in the report ("window not in front") and no
+    picture is taken: never the rest of the screen, never another window.
+    THE GAME'S IMAGE: the game draws sixteen wide to nine high. Where the inside of its window is wider than
+    that, the picture is of the middle, as wide as the height asks for; where it is not wider, the picture is
+    of the whole inside (I have not seen what the game does in a window taller than its image: if the test
+    picture shows empty bands above and below, tell me).
   - NO PICTURE WHILE ANOTHER WINDOW LIES OVER THE GAME'S (Engine's rule): before each picture the launcher asks
     Windows about every window in front of the game's: where it lies, whether it is shown, minimised or hidden
     by Windows, whether it is of the see-through kind, and whether it belongs to the game. It asks for no title
@@ -43,8 +80,8 @@ can see what was on screen at the moments that matter and you need not describe 
     A SEE-THROUGH WINDOW (an overlay: a frame counter, a recording tool's or a chat program's layer) does not
     stop the picture, because most of them draw nothing over the game most of the time; but WHAT AN OVERLAY
     DRAWS OVER THE GAME MAY BE IN THE PICTURE. If one lies over the game's window, the console says so at the
-    test picture. So please TURN WINDOWS'S NOTIFICATIONS OFF for the run (Do not disturb) and CLOSE ANY OVERLAY
-    you would not want pictured.
+    test picture. So please CLOSE ANY OVERLAY you would not want pictured, besides turning on Do not disturb
+    (above: Windows's own notifications are not in the list the launcher asks for).
     The launcher's own panel is an ordinary window. The launcher asks Windows to leave the panel out of every
     copy of the screen (a setting on the launcher's own window; Windows 10 of 2020 or later knows it), and then
     it neither shows in a picture nor stops one. Where Windows will not, the panel counts as any other window:
@@ -58,10 +95,10 @@ can see what was on screen at the moments that matter and you need not describe 
     and tell me.
     If the copy gives a picture of one colour throughout (some full-screen modes do that), the launcher tries
     again every three seconds; after a minute of that at the title the run takes no pictures and says so on the
-    console, and the round is a full round all the same, as package 46 would have been. If that happens, you
-    may quit and start again with the game set to borderless or windowed, or play on; tell me either way. There
-    is no second way of taking a picture in this package: the one that asks the game's window to draw itself
-    would send the game's window a message, and Engine keeps that out until it is shown to be harmless.
+    console, and the round is a full round all the same, without pictures. If that happens, you may quit and
+    start again with the game set to borderless or windowed, or play on; tell me either way. There is no second
+    way of taking a picture in this package: the one that asks the game's window to draw itself would send the
+    game's window a message, and Engine keeps that out until it is shown to be harmless.
   - WHERE THEY GO: %APPDATA%\EldenNet\probe\shots\. A picture's name holds the watch's time in thousandths
     of a second and our label for the moment (shot-000123456-flag.jpg), nothing else, and no other file is
     written beside them. The start of a run deletes the pictures of the run before (files with such names in that
@@ -73,12 +110,15 @@ can see what was on screen at the moments that matter and you need not describe 
     CHARACTERS NEAREST TO YOU, each by THE GAME'S OWN TWO NUMBERS FOR IT (its entity number and its kind
     number), with ITS DISTANCE FROM YOU in tenths of a metre and whether the game had it on screen and whether
     it was dead. From the kind numbers I can tell which characters stood by, without a name being written
-    anywhere. The row holds no name and no text, not where you stand and not where they stand.
+    anywhere. The row holds no name and no text, not where you stand and not where they stand. New: a row whose
+    picture was taken also has the two times the picture cost the launcher, and an "after" row says which row
+    it follows.
   - WHAT A PICTURE CAN SHOW: whatever the game showed: your character, your character's name where the game
-    writes it (the status screen, a summon sign), subtitles and other text of the game's, the map. This is the
-    first time anything with the game's text or your character's name can leave your PC in a file of ours.
+    writes it (the status screen, a summon sign; the system page is the one place the launcher knows to keep
+    out, and I add others as the pictures show them), subtitles and other text of the game's, the map.
     LOOK THROUGH THE FOLDER BEFORE YOU SEND IT, AND DELETE ANY PICTURE YOU LIKE: a missing picture breaks
-    nothing.
+    nothing. With steady pictures there are more to look through than last time: a quick scroll through the
+    folder's thumbnails is enough.
   - WHERE THEY END UP: in my scratch folder, in a folder of their own outside every repository. I alone look at
     them: no other model, service or person. They are deleted after the review. What I keep and tell Engine is
     times, counts and our own labels: no text of the game's, no name, and nothing else a picture shows of yours.
@@ -110,6 +150,9 @@ WHAT TO DO: play as you usually do. Fight any great foe you come to, and the mor
 one you beat, one that beats you, one you walk away from. Ordinary enemies, travelling, talking, menus and
 resting are all fine and all useful: they show what the places hold when no great foe is about. If you only have
 half an hour, half an hour is a full run.
+TWO THINGS THE LAST ROUND DID NOT HAVE, if your game brings you to them (do not go out of your way): a fight with
+TWO great foes at once, which shows whether a second bar has a place of its own; and a great foe you LOSE TO or
+WALK AWAY FROM, which shows what the bar and the flags do when the foe is not felled.
 
 AFTERWARDS, in the chat, far less than before, since the pictures tell most of it: whether the game stuttered;
 whether you rested at a grace or loaded your save again after a win; and anything you think the pictures
@@ -192,9 +235,12 @@ NEW IN THE REPORT, with their values, as you allowed on 6 December ("Yes, values
     character; this one names the six nearest at each moment, whoever they are, by those two numbers. Nothing
     new is read for it: the looks read all of it already, and until now only counted it.
   - THE PICTURES' COUNTS, as the launcher counted them: how many were taken, their size together, and how many
-    moments got none, by the reason: one was taken within the second before, the run's cap was reached, the
-    game's window was not in front, another window lay over it, or the copy gave nothing. No picture's content
-    is in the report, and the report names no file and no window.
+    moments got none, by the reason: one was taken within the tenth of a second before, the run's cap was
+    reached, the game's window was not in front, another window lay over it, the system page was up (those
+    taken and deleted again among them), or the copy gave nothing. And WHAT THE PICTURES COST THE LAUNCHER,
+    outside the game: how many were timed, and the copy's and the JPEG's time in millionths of a second, each
+    on average and at its longest; the same two times stand in the row of each moment whose picture was taken.
+    No picture's content is in the report, and the report names no file and no window.
   - Counts: the looks, those that read the HUD, the most bytes of it a look read, the most objects behind it,
     what a look had to leave unread, what did not fit the lists above, how often the text rule took something
     out, what the looks cost (their time all together and the longest, their bytes and copies), and the time
@@ -269,8 +315,9 @@ Before you start
   - Close the game, and start Steam.
   - Unzip this package into a folder of its own, anywhere but the game's folder (and not the folder of an older
     package).
-  - Turn Windows's notifications off for the run (Do not disturb), and close any overlay or small always-on-top
-    window you would not want in a picture of the game's window.
+  - Turn on Do not disturb in Windows for the run, and notifications off in any program that shows its own
+    (the launcher cannot see a notification that Windows draws: see the top), and close any overlay or small
+    always-on-top window you would not want in a picture of the game's window.
   - The launcher backs up your saves before it starts the game (in %APPDATA%\EldenNet\save-backups), and the round
     does not run without that backup. If you want a copy of your own as well, copy the folder %APPDATA%\EldenRing
     somewhere first.
@@ -331,7 +378,7 @@ The steps
 
    (Type %APPDATA%\EldenNet into Explorer's address bar to open the folder.) There is no tape in this round: if a
    lodestar-tape.bin lies in that folder, it is an older round's, and need not be sent. Pack the files with 7-Zip
-   into one archive and send it. The pictures can come to 100 MB and do not pack smaller: if that is too much to
+   into one archive and send it. The pictures can come to 300 MB and do not pack smaller: if that is too much to
    upload at once, send the report, the table and the logs in one archive and the pictures in a second. You can
    check the report yourself:
 
@@ -374,21 +421,28 @@ What it does
     while the round runs (a system hotkey: Pause goes to the launcher and not to the game meanwhile) and gives it
     back at the end; in this round a press does nothing. The launcher writes into the small block of memory it
     shares with EldenNet, before the game starts, which list of tasks this run follows (read.cmd names it:
-    --read-plan 19). The round writes there one bit, that it has left (below), and, for the pictures, three
-    numbers: how many moments there have been, the kind of the last (one of eight labels of ours) and its time.
-    The launcher writes there its own counts of the pictures (taken, not taken by each reason, their size, and
-    whether the test picture was got), which the round copies into its report. Nothing else passes between the
-    two.
-  - The pictures, by the launcher alone, a few times a second while the game runs: it reads the three numbers
-    above; when the count has risen it asks Windows which window is in front and whether the game's is
-    minimised; if the game's window is in front, it asks Windows where the inside of that window lies on the
-    screen; then, for each window that Windows lists in front of the game's, its rectangle, whether it is
-    shown, minimised, hidden by Windows (cloaked) or see-through (layered), and the number of the process it
-    belongs to, which is compared with the game's and not kept; if no ordinary window of another program
-    overlaps, it copies that part of the screen at 960 pixels at most on its longer side, and has Windows's own
-    imaging component write it as a JPEG. It asks the game's window nothing and sends it nothing. Of the other
-    windows it writes into its log only a yes or no (covered, or a see-through window above): no title, no
-    program, no rectangle. No picture is ever read back, sent anywhere or shown by the launcher.
+    --read-plan 19). The round writes there one bit, that it has left (below), and, for the pictures, five
+    numbers: how many moments there have been, the kind of the last (one of ten labels of ours) and its time;
+    and how many looks it has made, with one bit of the last look: whether the menus' number said that the
+    system page is up (or was within the last second).
+    The launcher writes there its own counts of the pictures (taken, not taken by each reason, their size,
+    whether the test picture was got, and what the pictures cost it: the last one's moment and its two times,
+    their sums and their longest), which the round copies into its report. Nothing else passes between the two.
+  - The pictures, by the launcher alone, twenty times a second while the game runs (five times a second in the
+    rounds before; the rest of the launcher's work in a turn is a few readings of its own): it reads the five
+    numbers above; a picture it wrote since the look before is deleted again if the new look says the system
+    page is up; when the moments' count has risen and the system page is not up, it asks Windows which window
+    is in front and whether the game's is minimised; if the game's window is in front, it asks Windows where
+    the inside of that window lies on the screen; then, for each window that Windows lists in front of the
+    game's, its rectangle, whether it is shown, minimised, hidden by Windows (cloaked) or see-through
+    (layered), and the number of the process it belongs to, which is compared with the game's and not kept; if
+    no ordinary window of another program overlaps, it copies the part of the screen where the game's image
+    lies (the middle of the window's inside where that is wider than sixteen to nine), at 1,920 pixels at most
+    on its longer side, and has Windows's own imaging component write it as a JPEG. It asks the game's window
+    nothing and sends it nothing. Of the other windows it writes into its log only a yes or no (covered, or a
+    see-through window above): no title, no program, no rectangle. No picture is ever read back, sent anywhere
+    or shown by the launcher; the only thing it does with one after writing it is to delete it, for the system
+    page.
     Each time it opens its panel, the launcher asks Windows once to leave that window of its own out of copies
     of the screen (the window's display setting). This is asked of the launcher's window, never of the game's;
     it also keeps the panel out of screenshots you take yourself while the launcher runs.
@@ -504,8 +558,9 @@ What it never does
   - It never writes a character of any text, your character's name or your account's number into the report, the
     table or a log. The pictures are pictures: they show what the game's window showed (see the top), and they
     are the only files of this round that can.
-  - It never takes a picture of anything but the part of the screen where the game's window lies, and none while
-    the game's window is not in front.
+  - It never takes a picture of anything but the part of the screen where the game's image lies in the game's
+    window, none while the game's window is not in front, and none while the round reads that the main menu's
+    system page is up.
 
 
 If the game crashes or freezes

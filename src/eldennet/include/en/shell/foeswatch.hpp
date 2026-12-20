@@ -80,6 +80,15 @@ class FoesWatch {
 // (WorldFoes::moments_held) and not told. A look tells the launcher one moment at most, the first of this order:
 // the main player's health at nothing, an episode's end, an episode's start, the menus' number, a lead, ten
 // seconds on in an episode of falling health; the others of the same look are rows all the same.
+//
+// Since Engine's K279 (the owner's O222), two kinds more, each told only by a look that tells nothing else:
+// - "after": two seconds on from a watched flag's change or an episode's end that was a moment, for what follows
+//   it (the first of a run of them, and once more for the last where that came half a second or more later);
+// - "steady": half a minute with no picture of any kind, while the launcher takes pictures, a save is loaded (the
+//   main player's health reads) and the menus' number has not the system page's bit.
+// And the look says whether the menus' number has that bit (system_page), for the launcher to take no picture by:
+// that page shows the Tarnished's name. It says so for a second longer than the bit stands: a page may still be
+// drawn, going, when its bit has gone.
 class FoesMoments {
  public:
   static constexpr std::uint32_t kOpensAPlace = 6;    // an episode's start, for one place
@@ -89,14 +98,33 @@ class FoesMoments {
   static constexpr std::uint32_t kTimesAState = 3;    // a state of the menus coming
   static constexpr std::uint64_t kStoodMs = 500;      // a state of the menus counts once it stood this long
   static constexpr std::uint64_t kEveryMs = 10'000;
+  static constexpr std::uint64_t kAfterMs = 2'000;     // "after": this long on from a flag's change or an end
+  static constexpr std::uint64_t kAfterApartMs = 500;  // a second one, for a later moment this far from the first
+  static constexpr std::uint32_t kAftersARun = 200;
+  static constexpr std::uint64_t kSteadyMs = 30'000;   // "steady": this long with no picture
+  static constexpr std::uint32_t kSteadiesARun = 240;
+  static constexpr std::uint64_t kSystemGoneMs = 1'000;  // the system page counts as up this long after its bit
 
   // What the look's frame read of the menus, as read: the three kept leads in the catalogue's order, the open
-  // kinds, and the open kinds' bit for a talk's subtitle by the layout's own table (0: the table names none).
+  // kinds, and the open kinds' bits for a talk's subtitle and for the main menu's system page by the layout's own
+  // table (0: the table names none).
   struct Menus {
     bool asked = false, failed = false;
     std::array<std::optional<std::uint64_t>, 3> leads{};
     std::optional<std::uint32_t> open_kinds;
     std::uint32_t subtitle_bit = 0;
+    std::uint32_t system_bit = 0;
+  };
+
+  // The launcher's pictures as the shared block holds them: whether it takes any (its state says a copy), and
+  // the last one (proto::watch::last_shot_cost): how many pictures' cost it has written, and the last one's moment
+  // (the round's time and the kind) with its two times.
+  struct Picture {
+    bool on = false;
+    std::uint32_t count = 0;
+    std::uint64_t moment_ms = 0;
+    std::uint32_t kind = 0;
+    std::uint32_t copy_us = 0, encode_us = 0;
   };
 
   // Who is near in the look's frame, nearest first (WorldFoes::kMomentNear at most): a moment's reference.
@@ -125,14 +153,22 @@ class FoesMoments {
   // After FoesWatch::look: the moments of that look, and the menus' tally.
   std::uint32_t look(const FoesWatch::Happened& h, const FoesWatch::Self& self, const Scene& scene,
                      const Menus& menus, std::uint64_t ms, gal::WorldFoes& out);
+  // Before a look or a reading of the flags: the launcher's last picture. A new one (its count moved) puts its
+  // cost in its moment's row (the last told row of that time and kind), and the steady pictures count from the
+  // next look.
+  void picture(const Picture& p, gal::WorldFoes& out);
+  // Whether the system page is up, or was within the last second: by the last look that read the menus' number.
+  [[nodiscard]] bool system_page() const noexcept { return system_; }
 
  private:
   struct State {
     std::uint32_t kinds = 0, menu_up = 0, npc_menu = 0, hud_state = 0;
     [[nodiscard]] bool operator==(const State&) const noexcept = default;
   };
-  // Adds a moment; the first of a call is the one told.
-  void add(std::uint32_t kind, std::uint32_t what, std::uint64_t ms, gal::WorldFoes& out);
+  // Adds a moment; the first of a call is the one told. Returns its row (kNoRow: counted, not kept).
+  std::uint16_t add(std::uint32_t kind, std::uint32_t what, std::uint64_t ms, gal::WorldFoes& out);
+  // A flag's change or an episode's end that was a moment, at `ms`, in `row`: an "after" is due.
+  void follow(std::uint16_t row, std::uint64_t ms);
   void menus(const Menus& menus, std::uint64_t ms, gal::WorldFoes& out);
 
   std::uint32_t tell_ = 0;  // the kind this call tells (kMomentNone: none yet)
@@ -146,6 +182,18 @@ class FoesMoments {
   State cur_, settled_;
   bool cur_valid_ = false, cur_done_ = false, settled_valid_ = false;
   std::uint64_t cur_since_ = 0;
+  // "after": the one due, and one more for a later moment of the same run.
+  bool after_due_ = false, again_due_ = false;
+  std::uint64_t after_at_ = 0, again_at_ = 0;
+  std::uint16_t after_of_ = gal::WorldFoes::kNoRow, again_of_ = gal::WorldFoes::kNoRow;
+  std::uint32_t afters_ = 0;
+  // "steady": counted from the last picture, the last one told, or the last look without a save.
+  bool steady_started_ = false, pictured_ = false, pictures_on_ = false;
+  std::uint64_t steady_from_ = 0;
+  std::uint32_t steadies_ = 0;
+  std::uint32_t pictures_seen_ = 0;
+  bool system_ = false;
+  std::uint64_t system_until_ = 0;
 };
 
 }  // namespace en::shell

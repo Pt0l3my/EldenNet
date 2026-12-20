@@ -458,6 +458,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--families") ok = p.numbers(o.families) && o.families.size() % 3 == 0;
     else if (n == L"--paint-window") o.paint_window = true;
     else if (n == L"--window-under") ok = p.numbers(o.window_under) && o.window_under.size() % 2 == 0;
+    else if (n == L"--window-width") ok = p.number(o.window_width) && o.window_width >= 200 && o.window_width <= 4000;
     else if (n == L"--prompt-spans") ok = p.numbers(o.prompt_spans) && o.prompt_spans.size() % 2 == 0;
     else if (n == L"--close-window-at") ok = p.number(o.close_window_at);
     else if (n == L"--talk-who") ok = p.numbers(o.talk_who);
@@ -874,7 +875,7 @@ int run(HINSTANCE instance) {
       if (lies != (under ? 1 : 0)) {
         lies = under ? 1 : 0;
         const int wide = GetSystemMetrics(SM_CXSCREEN), high = GetSystemMetrics(SM_CYSCREEN);
-        const int width = 520, height = 320;
+        const int width = static_cast<int>(o.window_width), height = 320;
         SetWindowPos(window, nullptr, under ? wide - width : 0, under ? 0 : high - height, width, height,
                      SWP_NOZORDER | SWP_NOACTIVATE);
         status("window under=%d frame=%llu", lies, static_cast<unsigned long long>(frame));

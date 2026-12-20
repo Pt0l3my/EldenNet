@@ -869,7 +869,8 @@ constexpr std::array<std::string_view, 4> kFoeOutcome = {"open", "felled", "died
 // The foes watch's moments, by the launcher's own labels for them (proto::watch::moment_label), and the way its
 // pictures were taken (proto::watch::kShots*).
 constexpr std::array<std::string_view, proto::watch::kMomentKinds> kFoeMoments = {
-    "moment", "test", "flag", "episode_open", "episode_close", "health_zero", "episode", "menu", "lead"};
+    "moment", "test",    "flag", "episode_open", "episode_close", "health_zero",
+    "episode", "menu", "lead", "after",        "steady"};
 static_assert([] {
   for (std::uint32_t i = 0; i < proto::watch::kMomentKinds; ++i) {
     if (kFoeMoments[i] != proto::watch::moment_label(i)) return false;
@@ -1163,10 +1164,15 @@ constexpr auto kKeys = std::to_array<Key>({
     U("self_hp"), AU("near_entities"), AU("near_kind_ids"), AU("near_dm"), U("near_on_screen"), U("near_dead"),
     O("pictures"), W("pictures_by", kFoePictures), U("taken"), U("no_rate"), U("no_cap"), U("no_front"),
     U("no_capture"), U("no_cover"), U("kib"),
+    // Since Engine's K279 (the owner's O222; schema 39): the row an "after" follows; a pictured moment's cost
+    // outside the game (its copy and its encode, in microseconds); and, of the pictures, the moments that got
+    // none for the main menu's system page, how many pictures were timed, and each time's mean and longest.
+    U("of_row"), U("copy_us"), U("encode_us"), U("no_system"), U("timed"), U("copy_us_mean"), U("copy_us_most"),
+    U("encode_us_mean"), U("encode_us_most"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 38, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 39, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -3066,10 +3072,16 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
         if (m.what < flags) w.number("flag", found.foe_flags[m.what].id);
       } else if (kind == proto::watch::kMomentMenu || kind == proto::watch::kMomentLead) {
         w.number("state_row", m.what);
-      } else if (kind != proto::watch::kMomentHealthZero) {
+      } else if (kind == proto::watch::kMomentAfter) {
+        if (m.what < f.moment_n) w.number("of_row", m.what);
+      } else if (kind != proto::watch::kMomentHealthZero && kind != proto::watch::kMomentSteady) {
         w.number("place", m.what);
       }
       w.boolean("told", m.told);
+      if (m.pictured) {
+        w.number("copy_us", m.copy_us);
+        w.number("encode_us", m.encode_us);
+      }
       if (m.block != 0) w.number("block_id", m.block);
       if (m.hour != WorldFoes::kNoTime) {
         w.number("hour", m.hour);
@@ -3120,6 +3132,14 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.number("no_capture", p.failed);
       w.number("no_cover", p.covered);
       w.number("kib", p.kib);
+      w.number("no_system", p.system_page);
+      w.number("timed", p.timed);
+      if (p.timed != 0) {
+        w.number("copy_us_mean", p.copy_us / p.timed);
+        w.number("copy_us_most", p.copy_most_us);
+        w.number("encode_us_mean", p.encode_us / p.timed);
+        w.number("encode_us_most", p.encode_most_us);
+      }
       w.end_object();
     }
     w.end_object();
