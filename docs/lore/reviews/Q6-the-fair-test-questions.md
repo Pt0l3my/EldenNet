@@ -53,8 +53,9 @@ question that names a thing pulls in whatever lore the character may already kno
   in by the Tarnished's own word. This is the same hole L1 section 4 names, and it is widest exactly when the
   player names the thing. The fair test is to show what it costs.
 - Each known question's prompt holds a key.
-- The guide's two states are rendered before the Engine session moves her test state back a step (its S1): they
-  are rendered again when that lands.
+- Rendered again at feat/engine 17b286ef, where the guide's test state stands a step earlier (she is still at
+  the Tarnished's side): only her two prompts at that state changed, both questions stand as written, and the
+  same key is still silenced in her named question.
 
 ## What the second reading found (batch 42)
 
