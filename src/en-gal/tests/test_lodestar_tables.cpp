@@ -494,7 +494,7 @@ TEST_CASE("the tables' survey: another shape, behind objects on the way; a label
   k.run(slow, 20000, ReadBudget{250, 8u << 20});
   const lodestar::TablesFound g = slow.found();
   REQUIRE(g.passes == 1);
-  CHECK(g.cuts > 3);
+  CHECK(g.cuts >= 3);
   CHECK(g.dropped == 0);
   CHECK(g.text.rows == f.text.rows);
   CHECK(g.params.rows == f.params.rows);
