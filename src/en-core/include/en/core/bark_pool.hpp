@@ -9,7 +9,8 @@
 //   2, 4, 6, 7, 8, 11 the card's rules, as its seeds' (bark_lint.hpp), the key deciding rules 3 and 7: a `vs:other` key
 //     or `greet_npc` never names the Tarnished, an idle key's time and weather buckets allow their words, and a
 //     frostbite status key allows "frost" and "frosty" (the Lore session's sheet G1);
-//   3 the lint's hard lists (hard_hit) at the player's safety level;
+//   3 the lint's hard lists (hard_hit) at the player's safety level, and for a persona's key the light check's keys
+//     its prompt left live (O224: hard, light, after safety and before the rest);
 //   5 not the Tarnished's name as the game shows it, whole or any of its words of four letters or more, and
 //     "Tarnished" in at most a quarter of the accepted lines (the later ones go);
 //   9 no meta text: JSON or markup characters left, an enumerator or a list marker at the start, the words "bark",
@@ -39,6 +40,8 @@
 #include "en/proto/llm.hpp"
 
 namespace en::core {
+
+struct LightKeys;
 
 inline constexpr std::size_t kPoolBatchLines = 16;     // asked of each job
 inline constexpr std::size_t kPoolBatchAcceptMin = 8;  // a batch's least passing lines
@@ -112,6 +115,7 @@ struct PoolChecks {
   Safety safety = Safety::Faithful;
   std::span<const std::string> player_names;  // the Tarnished's name as the game shows it
   std::span<const std::string> key_lines;     // the key's kept lines
+  const LightKeys* light = nullptr;           // a persona's keys its prompt left live (light_for); null: none
 };
 
 [[nodiscard]] PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> lines,

@@ -26,6 +26,8 @@
 
 namespace en::core {
 
+struct LightKeys;
+
 // The memory job's own range of request ids (the conversation's starts at 2^48).
 inline constexpr proto::RequestId kMemoryRequests = proto::RequestId{1} << 50;
 
@@ -117,6 +119,7 @@ struct ValidateCtx {
   std::vector<std::string> aliases;              // the catalogue's, which never enter a journal (MEM §7.6)
   std::function<bool(std::string_view)> proved;  // a check key holds now (MEM §2.5), in Unlock mode
   proto::Pt now = 0;
+  const LightKeys* light = nullptr;  // the persona's keys the job's prompt left live (O224): a sentence holding one is unfit
 };
 
 struct Validated {

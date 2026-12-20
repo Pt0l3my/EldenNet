@@ -165,6 +165,14 @@ TEST_CASE("light_prompt_text: every message's lines but those that quote the Tar
   CHECK(light_for(one, "keeper", m) == nullptr);  // every key silenced
 }
 
+TEST_CASE("light_prompt_text: a memory job's talk lines of the Tarnished are left out, its own and the rest kept") {
+  const std::vector<en::proto::Message> m = {en::proto::Message::user(
+      "Talk:\nL3 The Tarnished: \"The glimmerstone, then.\"\nL4 Kale: \"The vexillum.\"\nL12 The Tarnished: \"Two.\"\n"
+      "L The Tarnished: \"lamp\"\nL3x The Tarnished: \"lantern\"")};
+  CHECK(light_prompt_text(m) ==
+        "Talk:\nL4 Kale: \"The vexillum.\"\nL The Tarnished: \"lamp\"\nL3x The Tarnished: \"lantern\"\n");
+}
+
 TEST_CASE("parse_light and write_light: a round trip, and the reader's errors") {
   LightList list;
   list.set("iron-warden", invented());

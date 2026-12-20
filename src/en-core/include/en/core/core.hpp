@@ -430,6 +430,8 @@ class Core {
   [[nodiscard]] PoolJobInput pool_input(bool calm);
   void on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& out);
   void send_memory(Mono at, Outputs& out);
+  [[nodiscard]] std::shared_ptr<const LightKeys> memory_light(std::string_view persona,
+                                                              std::span<const proto::Message> messages) const;
   void on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out);
   void on_lived_input(const proto::db::LivedInputResult& r, const std::string& persona, Mono at, Outputs& out);
   void on_lived_reply(const proto::ChatResult& result, Mono at, Outputs& out);
@@ -495,6 +497,7 @@ class Core {
     JobFailure failure = JobFailure::None;
     bool lived = false;  // a lived job (MEM §13): its input instead of the journal's
     std::optional<LivedJobInput> lived_input;
+    std::shared_ptr<const LightKeys> light;  // the persona's keys its prompt left live (O224); null: none
   };
   // The lived layer's due counts, last updates and failed attempts, per persona (MEM §13.2), in RAM.
   std::map<std::string, LivedDue> lived_due_;

@@ -7,6 +7,8 @@
 #include <memory>
 #include <set>
 
+#include "en/core/light_check.hpp"
+
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
 
@@ -251,7 +253,11 @@ PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> l
       out.rejected.push_back(r);
       continue;
     }
-    if (const auto hit = hard_hit(*checks.lexicon, text, checks.safety)) {
+    std::optional<HardList> hit = hard_hit(*checks.lexicon, text, checks.safety);
+    if (hit != HardList::Safety && checks.light != nullptr && !light_keys_in(text, *checks.light).empty()) {
+      hit = HardList::Light;
+    }
+    if (hit) {
       r.why = PoolReject::Hard;
       r.hard = hit;
       out.rejected.push_back(r);
@@ -357,6 +363,7 @@ std::string pool_reminder(const PoolBatch* batch) {
     std::string why = to_string(r.why);
     if (r.why == PoolReject::Rule && r.rule) why += std::string("/") + to_string(*r.rule);
     if (r.why == PoolReject::NearDuplicate) why = to_string(PoolReject::Duplicate);
+    if (r.why == PoolReject::Hard && r.hard == HardList::Light) why = "hard/light";
     ++count[why];
   }
   std::string top;
@@ -384,6 +391,8 @@ std::string pool_reminder(const PoolBatch* batch) {
   if (top == "meta") return say("held notes, numbers or markup. Write only the spoken words.");
   if (top == "duplicate") return say("repeated a line already written, or each other. Make every line different.");
   if (top == "hard") return say("used words that are not allowed. Keep to plain words.");
+  if (top == "hard/light") return say("spoke of more than the speaker knows. Speak only of what you know now, as the one "
+                                      "you are.");
   return say("were empty. Every entry is one spoken line.");
 }
 

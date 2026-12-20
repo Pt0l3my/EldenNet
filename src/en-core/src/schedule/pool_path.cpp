@@ -285,7 +285,7 @@ void PoolPath::step(Mono at, const PoolJobInput& in, std::vector<proto::LlmReque
   } else {
     ++jobs_;
   }
-  run_ = Run{std::move(*key), 0, std::string(), std::nullopt, std::nullopt, prebake_};
+  run_ = Run{std::move(*key), 0, std::string(), std::nullopt, std::nullopt, prebake_, nullptr};
   call(in, out);
 }
 
@@ -314,6 +314,7 @@ void PoolPath::call(const PoolJobInput& in, std::vector<proto::LlmRequest>& out)
   proto::ChatRequest c;
   c.slot = std::string(proto::kBarkPool);
   c.purpose = proto::Purpose::Background;
+  run.light = in.light != nullptr && pin.persona != nullptr ? light_for(*in.light, pin.persona->id, *messages) : nullptr;
   c.messages = std::move(*messages);
   c.json_schema = pool_schema();
   ++run.tries;
@@ -361,6 +362,7 @@ void PoolPath::on_llm(const proto::LlmEvent& e, Mono at, const PoolJobInput& in)
       checks.safety = Safety::Faithful;
       checks.player_names = in.player_names;
       checks.key_lines = kept;
+      checks.light = run.light.get();
       batch = validate_pool_batch(run.key, *lines, checks);
       if (batch->ok()) {
         proto::db::PoolPut put{run.key.card, run.key.card_hash, run.key.variant, run.key.trigger, run.key.ctx, {},

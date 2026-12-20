@@ -90,8 +90,9 @@ struct LightKey {
 [[nodiscard]] LightKeys light_without(const LightKeys& keys, std::span<const std::string> silenced);
 
 // What silences a turn's keys: the text of the turn's own prompt, every message, with each line that quotes the
-// Tarnished left out (a line that begins kTarnishedQuote, as the templates' quote() writes the Tarnished's words), so
-// that the player's own words never silence a key (L1 §2, §9). Lines are joined by '\n'.
+// Tarnished left out (a line that begins kTarnishedQuote, as the templates' quote() writes the Tarnished's words, or a
+// memory job's talk line, its id first: `L3 The Tarnished: "..."`), so that the player's own words never silence a key
+// (L1 §2, §9). Lines are joined by '\n'.
 inline constexpr std::string_view kTarnishedQuote = "The Tarnished: \"";
 [[nodiscard]] std::string light_prompt_text(std::span<const proto::Message> messages);
 

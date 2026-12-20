@@ -10,6 +10,7 @@
 #include "../identity/who_rig.hpp"
 #include "en/core/bark_pool.hpp"
 #include "en/core/core.hpp"  // builtin_content
+#include "en/core/light_check.hpp"
 #include "en/core/speech_sanitizer.hpp"
 
 using namespace en;
@@ -170,6 +171,29 @@ TEST_CASE("bark pool: the key's kept lines are not repeated, and a near copy of 
   CHECK(rejection(b, 0)->why == PoolReject::Duplicate);
   CHECK(rejection(b, 1)->why == PoolReject::NearDuplicate);
   CHECK(b.accepted == std::vector<std::string>{kGood[1]});
+}
+
+TEST_CASE("bark pool: a persona's live light key refuses its line as hard, light, and the retry says so (O224)") {
+  const Rig r;
+  const std::vector<std::string> lines = {"The vexillum is ours, wanderer.", kGood[1], kGood[2]};
+  CHECK(r.run(r.key("engaged", "vs:tarnished"), lines).rejected.empty());  // no keys: unchecked
+  LightKeys keys;
+  keys.words = {light_key("vexillum")->fingerprint};
+  PoolChecks c = r.checks();
+  c.light = &keys;
+  const PoolBatch b = validate_pool_batch(r.key("engaged", "vs:tarnished"), lines, c);
+  REQUIRE(rejection(b, 0));
+  CHECK(rejection(b, 0)->why == PoolReject::Hard);
+  CHECK(rejection(b, 0)->hard == HardList::Light);
+  CHECK(b.accepted == std::vector<std::string>{kGood[1], kGood[2]});
+  CHECK(pool_reminder(&b) ==
+        "Too many lines of the last batch spoke of more than the speaker knows. Speak only of what you know now, as "
+        "the one you are.");
+  // A line with a key and a banned word is light's: only safety comes before it.
+  const std::vector<std::string> banned_too = {"The vexillum, time to level up."};
+  const PoolBatch both = validate_pool_batch(r.key("engaged", "vs:tarnished"), banned_too, c);
+  REQUIRE(rejection(both, 0));
+  CHECK(rejection(both, 0)->hard == HardList::Light);
 }
 
 TEST_CASE("bark pool: the Tarnished is named in at most a quarter of the kept lines, the later ones going") {

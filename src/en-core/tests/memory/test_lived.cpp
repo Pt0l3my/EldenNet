@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "en/core/core.hpp"
+#include "en/core/light_check.hpp"
 #include "en/core/lived.hpp"
 
 using namespace en;
@@ -148,6 +149,16 @@ TEST_CASE("lived: MEM §13.5's rules, each with a fixture that just fails it") {
   CHECK(validate_lived(reply(json::array({toward("wary", {"k3"}, "He is quick to strike.")})), "stop", in, check)
             ->towards.empty());
   CHECK(validate_lived("no", "stop", in, check).error() == JobFailure::Parse);
+  // An entry holding a light key its prompt left live drops (O224); with no keys it stands.
+  LightKeys keys;
+  keys.words = {light_key("vexillum")->fingerprint};
+  const std::string vex = reply(json::array({toward("wary", {"k3"}, "The Tarnished carries the vexillum.")}));
+  CHECK(validate_lived(vex, "stop", in, check)->towards.size() == 1);
+  check.light = &keys;
+  const std::uint32_t before = check.dropped;
+  CHECK(validate_lived(vex, "stop", in, check)->towards.empty());
+  CHECK(check.dropped == before + 1);
+  CHECK(validate_lived(reply(json::array({toward("wary", {"k3"})})), "stop", in, check)->towards.size() == 1);
 }
 
 TEST_CASE("lived: block 8's lines, the Tarnished's first, within 100 tokens") {

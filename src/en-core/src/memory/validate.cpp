@@ -7,6 +7,8 @@
 
 #include "en/core/memory_job.hpp"
 
+#include "en/core/light_check.hpp"
+
 namespace en::core {
 
 namespace {
@@ -138,6 +140,7 @@ bool unfit(std::string_view s, const ValidateCtx& ctx) {
   }
   if (cjk(s)) return true;
   if (ctx.banned && ctx.banned(s)) return true;
+  if (ctx.light != nullptr && !light_keys_in(s, *ctx.light).empty()) return true;
   for (const std::string& a : ctx.aliases) {
     if (!a.empty() && l.find(lower(a)) != std::string::npos) return true;
   }

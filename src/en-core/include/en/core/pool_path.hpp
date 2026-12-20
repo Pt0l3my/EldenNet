@@ -40,6 +40,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <span>
@@ -81,6 +82,7 @@ struct PoolJobInput {
   std::uint32_t max_jobs = 0;                 // Behaviour::pools.max_jobs_per_session; 0 is off
   bool calm = false;                          // the core's calm (above), held kPoolCalmMs
   bool rest = false;                          // "Prepare lines now"'s: the title, or the calm without its hold
+  const LightList* light = nullptr;           // the light check's keys (O224); null while features.light_check is off
 };
 
 class PoolCache {
@@ -166,6 +168,7 @@ class PoolPath {
     std::optional<proto::RequestId> request;
     std::optional<Mono> retry_at;
     bool prebake = false;  // started by "Prepare lines now", outside the cap
+    std::shared_ptr<const LightKeys> light;  // a persona's keys its prompt left live (light_for); null: none
   };
 
   void send(proto::DbRequest::Op op, std::string what);

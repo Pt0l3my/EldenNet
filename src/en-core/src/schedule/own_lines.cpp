@@ -161,6 +161,7 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
   lc.names = names;
   lc.self_names = self;
   lc.tic_max = tic_max;
+  lc.light = l.light;
   auto lint = in.parts->lint.open(lc);
   std::vector<Sentence> kept;
   for (Sentence& s : sentences) {
@@ -340,6 +341,7 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
     return true;
   }
   line_->request = r.id;
+  if (in.light != nullptr) line_->light = light_for(*in.light, p.id, prompt->messages);
   proto::ChatRequest chat = dialogue_request(std::move(*prompt));
   // Own-initiative dialogue (ARCH §6.8): it yields to a reply, the input epoch cancels it, and past the call bound
   // the client answers BudgetSpent, which falls back to the seed.

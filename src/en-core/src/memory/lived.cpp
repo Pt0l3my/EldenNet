@@ -7,6 +7,7 @@
 #include <map>
 #include <set>
 
+#include "en/core/light_check.hpp"
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
 
@@ -297,6 +298,7 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
   // 5's text caps: over by up to a quarter, cut at a clause boundary; more, dropped.
   const auto capped = [&](std::string t, std::size_t cap) -> std::optional<std::string> {
     if (t.empty() || words(t) > cap + cap / 4) return std::nullopt;
+    if (check.light != nullptr && !light_keys_in(t, *check.light).empty()) return std::nullopt;
     if (words(t) > cap) {
       const auto comma = t.rfind(',');
       if (comma == std::string::npos) return std::nullopt;

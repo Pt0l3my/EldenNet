@@ -83,7 +83,8 @@ struct LivedJobInput {
 struct LivedCheck {
   std::int8_t disposition = 0;  // the Tarnished's trust
   proto::Pt now = 0;
-  std::uint32_t dropped = 0;  // entries left out (citations, tiers, agreement, caps)
+  std::uint32_t dropped = 0;  // entries left out (citations, tiers, agreement, caps, the light check)
+  const LightKeys* light = nullptr;  // the persona's keys the job's prompt left live (O224): an entry holding one drops
 };
 [[nodiscard]] proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::string_view finish,
                                                                 const LivedJobInput& in, LivedCheck& check);

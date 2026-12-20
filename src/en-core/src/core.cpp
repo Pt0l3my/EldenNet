@@ -810,6 +810,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.decisions_bound_ms = net_.decisions_first_token_ms;
   in.own.decision_prompts = decision_prompts_;
   in.own.heard = &heard_;  // NPC §9.8: the lines of earlier steps, each an `answer`'s moment
+  in.own.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
   ctx.types = identity_.loaded() ? &identity_.types() : nullptr;
@@ -1392,7 +1393,16 @@ PoolJobInput Core::pool_input(bool calm) {
   in.idle_ctx = pool_idle_ctx_;
   in.max_jobs = behaviour_.pools.max_jobs_per_session;
   in.calm = calm;
+  in.light = behaviour_.features.light_check ? light_.get() : nullptr;  // O224
   return in;
+}
+
+// The keys a memory or lived job's reply is checked against (O224): the persona's, less those its prompt holds a form
+// of outside the Tarnished's talk lines; none while features.light_check is off.
+std::shared_ptr<const LightKeys> Core::memory_light(std::string_view persona,
+                                                    std::span<const proto::Message> messages) const {
+  if (!behaviour_.features.light_check || !light_) return nullptr;
+  return light_for(*light_, persona, messages);
 }
 
 void Core::send_memory(Mono at, Outputs& out) {
@@ -1406,6 +1416,7 @@ void Core::send_memory(Mono at, Outputs& out) {
       memory_run_.reset();
       return;
     }
+    run.light = memory_light(run.job.persona, *messages);
     proto::ChatRequest c;
     c.slot = std::string(proto::kMemory);
     c.purpose = proto::Purpose::Background;
@@ -1424,6 +1435,7 @@ void Core::send_memory(Mono at, Outputs& out) {
     memory_run_.reset();
     return;
   }
+  run.light = memory_light(run.job.persona, *messages);
   proto::ChatRequest c;
   c.slot = std::string(proto::kMemory);
   c.purpose = proto::Purpose::Background;
@@ -1455,6 +1467,7 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   for (const CatalogueFlag& f : knowledge_.catalogue().flags) vctx.aliases.push_back(f.alias);
   vctx.proved = [this, idx](std::string_view key) { return idx && claim_holds(*idx, key); };
   vctx.now = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  vctx.light = run.light.get();
   proto::Expected<Validated, JobFailure> v = proto::Unexpected{JobFailure::Provider};
   if (result.error == proto::ErrorClass::None && run.input) {
     v = validate_reply(result.text, result.finish_reason, *run.input, vctx);
@@ -1793,6 +1806,7 @@ void Core::on_lived_reply(const proto::ChatResult& result, Mono at, Outputs& out
   LivedCheck check;
   check.disposition = run.lived_input ? run.lived_input->journal.disposition : 0;
   check.now = pt;
+  check.light = run.light.get();
   proto::Expected<Lived, JobFailure> l = proto::Unexpected{JobFailure::Provider};
   if (result.error == proto::ErrorClass::None && run.lived_input) {
     l = validate_lived(result.text, result.finish_reason, *run.lived_input, check);

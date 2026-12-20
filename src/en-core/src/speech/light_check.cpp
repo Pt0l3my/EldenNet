@@ -2,6 +2,7 @@
 #include "en/core/light_check.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <iterator>
 #include <memory>
 #include <utility>
@@ -130,6 +131,20 @@ LightKeys light_without(const LightKeys& keys, std::span<const std::string> sile
   return out;
 }
 
+namespace {
+
+// A line that quotes the Tarnished: kTarnishedQuote at its start, or after a memory job's talk id ("L3 ").
+bool tarnished_line(std::string_view line) {
+  if (line.size() > 1 && line[0] == 'L' && std::isdigit(static_cast<unsigned char>(line[1])) != 0) {
+    std::size_t i = 1;
+    while (i < line.size() && std::isdigit(static_cast<unsigned char>(line[i])) != 0) ++i;
+    if (i < line.size() && line[i] == ' ') line.remove_prefix(i + 1);
+  }
+  return line.substr(0, kTarnishedQuote.size()) == kTarnishedQuote;
+}
+
+}  // namespace
+
 std::string light_prompt_text(std::span<const proto::Message> messages) {
   std::string out;
   for (const proto::Message& m : messages) {
@@ -138,7 +153,7 @@ std::string light_prompt_text(std::span<const proto::Message> messages) {
     while (!rest.empty()) {
       const std::size_t end = rest.find('\n');
       const std::string_view line = rest.substr(0, end);
-      if (line.substr(0, kTarnishedQuote.size()) != kTarnishedQuote) {
+      if (!tarnished_line(line)) {
         out.append(line);
         out += '\n';
       }

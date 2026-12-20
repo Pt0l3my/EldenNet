@@ -65,6 +65,7 @@ struct Road {
   std::vector<proto::BarkView> views;
   Heard heard;                     // NPC §9.8: the lines of earlier steps
   std::vector<UnaskedTask> tasks;  // each live line's task, as its prompt got it
+  const LightList* light = nullptr;  // the light check's keys (O224); null: off
   std::uint64_t next_event = 1;
 
   Road() {
@@ -200,6 +201,7 @@ struct Road {
     in.own.decisions_bound_ms = decisions_bound;
     heard.expire(now);
     in.own.heard = &heard;
+    in.own.light = light;
     BarksOut out = barks.step(std::move(in), ctx);
     for (proto::DecisionPick& d : out.own.decided) decided.push_back(std::move(d));
     for (proto::LlmRequest& r : out.own.requests) requests.push_back(std::move(r));
@@ -351,6 +353,52 @@ TEST_CASE("own lines: a live greeting on the dialogue slot; its answer paged to 
   CHECK(s.count(BarkNote::What::Dropped, "silence") == 1);
   CHECK_FALSE(s.page);
   CHECK(s.barks.pacer().key_free("greet_player|p:keeper_test", 1000));
+}
+
+TEST_CASE("own lines: a live line holding a light key its prompt left live: the seed, or the line ends before it (O224)") {
+  LightKeys k;
+  k.words = {light_key("vexillum")->fingerprint};
+  LightList list;
+  list.set("keeper_test", k);
+  // In the first sentence: the seed of `greet`.
+  Road r;
+  r.live = true;
+  r.light = &list;
+  r.dist = 15.0f;
+  r.at(1000);
+  REQUIRE(r.requests.size() == 1);
+  r.answer("The vexillum burns tonight. Sit, if you will.");
+  r.dist = 6.0f;
+  r.at(2000, {r.came_near()});
+  REQUIRE(r.page);
+  CHECK(r.page->text == "Well met, traveller.");
+  r.ack_page();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].seed);
+  // In a later sentence: the line ends before it.
+  Road s;
+  s.live = true;
+  s.light = &list;
+  s.dist = 15.0f;
+  s.at(1000);
+  s.answer("Ah, a traveller at last. The vexillum burns tonight.");
+  s.dist = 6.0f;
+  s.at(2000, {s.came_near()});
+  REQUIRE(s.page);
+  CHECK(s.page->text == "Ah, a traveller at last.");
+  // A key the prompt holds a form of is silenced: the line stands whole.
+  Road t;
+  t.live = true;
+  t.light = &list;
+  t.beckon = Beckon{"base", "you would like a word about the vexillum"};
+  t.dist = 15.0f;
+  t.at(1000);
+  REQUIRE(t.requests.size() == 1);
+  t.answer("The vexillum burns tonight.");
+  t.dist = 7.0f;
+  t.at(1500, {t.came_near()});
+  REQUIRE(t.page);
+  CHECK(t.page->text == "The vexillum burns tonight.");
 }
 
 TEST_CASE("own lines: quest business before a greeting, under its stage's key, its seed `beckon` the fallback") {

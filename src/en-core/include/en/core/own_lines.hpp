@@ -18,7 +18,8 @@
 // - **The answer** is sanitized and linted as a reply, without regeneration or deflection: a lone "." is silence; a
 //   hard hit in its first sentence, a provider failure or a timeout (20 s, impl) gives the motive's seed (`greet`,
 //   `beckon`), or silence for autonomy; a hit later ends the line at the previous sentence. One page, at most
-//   min(20, reply_words_max) words.
+//   min(20, reply_words_max) words. The hard hits include the light check's (O224): a key of the persona's that the
+//   line's own prompt holds no form of, the Tarnished's quoted lines left out (light_for, worked out at the request).
 // - **A prepared line** stays valid 30 s once ready while its motive holds and the Tarnished stays in the prepare ring;
 //   it shows when `CameNear` fires, or at once within `range.talk_m` once `CameNear` has fired and not re-armed (talk_m
 //   + 4 m). Autonomy shows at once. The gates are checked again at display, and the gap (pacer.shown). Otherwise it is
@@ -60,6 +61,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <span>
@@ -120,6 +122,9 @@ struct OwnIn {
   Mono decisions_bound_ms = 0;
   std::span<const ContentFile> decision_prompts;
   const Heard* heard = nullptr;  // the heard lines (NPC §9.8): each an `answer`'s moment once
+  // The light check's keys (O224), by persona; null while features.light_check is off. A live line that holds a key its
+  // prompt holds no form of is a hard hit: in its first sentence the seed, later the line ends before it.
+  const LightList* light = nullptr;
 };
 
 // A line the Tarnished may answer for 10 s (NPC §5.9): the talk key opens a conversation with its speaker by target
@@ -199,6 +204,7 @@ class OwnLines {
     bool seed = false;
     std::uint32_t hold_ms = 0;
     std::uint32_t view = 0;
+    std::shared_ptr<const LightKeys> light;  // the keys its prompt left live (light_for); null: none
     bool to_player = false;                 // a page to the Tarnished; else a label and a feed line
     std::optional<augur::ActorRef> to_npc;  // an answer's or a greeting's NPC addressee
     Mono expires = 0;  // an answer's: 8 s after the line it answers; a greeting's: 8 s after the arrival (0: 30 s alone)
