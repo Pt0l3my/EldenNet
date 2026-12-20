@@ -3450,6 +3450,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-19, WHY§1391): part (d1) built (engine 31ec4d43): each batch is a row of the Requests page ("pool
     filled" or "not shown"), no batch runs while a conversation is open on a local model (one running is given back),
     and the prompt takes the Lore session's two wordings. Next: the card's setting, state and "Prepare lines now" (d2).
+    Later (2026-12-20, WHY§1392): part (d2) built (engine 14f85564): the Prepared lines card's batches per session,
+    the pools' state in words with every kind counted and no line shown, and "Prepare lines now", which fills every
+    kind's moments at the title or at rest, outside the session's cap. Next: the persona and character keys (e).
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read

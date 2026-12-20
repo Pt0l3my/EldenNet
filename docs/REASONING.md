@@ -1414,6 +1414,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1389 | 2026-12-19 | By the reader, the menus' number tells the families: subtitle in a talk, modal with held in an NPC's menu, main, map | FACT | `#lodestar` `#menus` |
 | 1390 | 2026-12-19 | Round 36 takes pictures of the game's window at its own moments (O221), in the probe build's launcher alone | DECIDED | `#lodestar` `#pictures` `#privacy` |
 | 1391 | 2026-12-19 | Bark pools part (d1): each batch a row of the Requests page, the job yields to a conversation on a local model, and the Lore session's two wordings | DECIDED | `#barks` `#pools` `#llm` |
+| 1392 | 2026-12-20 | Bark pools part (d2): the Prepared lines card's batches per session, the pools' state in words, and Prepare lines now | DECIDED | `#barks` `#pools` `#pages` |
 
 ## Entries
 
@@ -19881,6 +19882,14 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   and nothing is sent to the game's window. A copy from the window's own device context is black for a DX12 surface.
   The print call on the window's handle (which sends the window a message, through GraceUI's window-procedure hook) is
   not in package 47; if the title's test picture is blank, the round takes no pictures and runs as package 46 would.
+- Later (2026-12-20): package 47's README read and given the go (K270), once the Lodestar session's whole
+  verification passes. A see-through (layered) window over the game's does not stop a picture: the log says yes or
+  no for it on each picture, the console warns at the test picture, and the README asks in capitals that overlays be
+  closed, as K264's provision on an overlay already allowed; an overlay's drawing is the owner's and goes into no
+  record. Each moment's row of the report carries its picture's reference, at the owner's request: the map block's
+  number, the game's clock, the main player's health, and the six nearest characters by the game's entity and kind
+  numbers with distance and the on-screen and dead bits (no position); wider than K264 knew, and said in the README.
+  A run's start deletes the pictures of the run before, by their names alone, and the README says so.
 
 ### 1391. Bark pools part (d1): each batch a row of the Requests page, the job yields to a conversation on a local model, and the Lore session's two wordings
 
@@ -19900,3 +19909,33 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   fall reads "one of their own was cut down", and an answer to an idle line has its own moment, a comrade at their post
   muttering something that the speaker answers, instead of the general answered phrase.
 - Next, part (d2): the Prepared lines card's own setting, the pool's state in words, and "Prepare lines now".
+
+### 1392. Bark pools part (d2): the Prepared lines card's batches per session, the pools' state in words, and Prepare lines now
+
+`2026-12-20` · DECIDED · `#barks` `#pools` `#pages` · refs: WHY§1391; NPC§9.5; PAGES§4.5; PAGES§4.6.2; engine 14f85564
+
+- `pools.max_jobs_per_session` (0 to 600, 60 at first) has its home on the Prepared lines card, a behaviour key the
+  pages change and the core takes at its next step, as the feature switches are; 0 stops new batches and ends a run of
+  Prepare lines now.
+- The card's sentence names the first state that holds, in this order: closed (memory not open yet), unavailable (the
+  pools file off: seeds serve), off (the cap at 0), preparing (a batch in flight, named by its kind, before any pause,
+  so that a batch that started is never hidden), paused with the AI, held (no call allowed), waiting while a
+  conversation runs on a local model, paused in a fight, Prepare lines now running, ready (nothing wanted), the
+  session's batches used, away from the world, and waiting for the minute of calm. Then the batches used of the cap,
+  and the moments that failed twice and wait an hour.
+- Every kind of character that may speak is a row (G5's rule for counts), met this session or not. Its moments and
+  lines are counted from the variants read this session, so a kind not read says "Not met yet" rather than nought,
+  which would be false. No line, key or prompt reaches the page: pool lines are never listed before they play.
+- Prepare lines now reads every variant of each card that may speak and fills their wanted keys one batch at a time
+  at rest, which is the title or the world's calm without its minute's hold, never in a fight or while a conversation
+  runs on a local model. Its batches are counted apart, outside the session's cap: the player asked for them, behind
+  a confirmation that says what they cost. It ends when nothing it read is wanted, at a content load, with the cap at
+  0, or when the pools go off. The space refuses it in words when it could not start, and answers busy while it runs;
+  the core refuses it again if the cap is 0, AI is paused or no content is loaded, and the DLL's log says whether it
+  started.
+- The confirmation's "about 200 model calls" is the shipped cards' count: 7 cards, 17 variants, 12 combat keys each,
+  and an idle key for a card with ambient lines. It is static page data, so it is checked again when the cards change.
+- The in-game Docs page on what is sent had said that Quick lines, Prepared lines and Memory send nothing; Decisions,
+  Memory and Prepared lines have sent since earlier parts, and it now says so. The Lore session reads the card's
+  words as a player would (K271); its changes go into the next commit.
+- Next, part (e): the persona and character keys NPC §9.5 names.

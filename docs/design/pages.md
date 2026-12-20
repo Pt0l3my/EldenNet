@@ -437,6 +437,11 @@ dialog and Related card of GraceUI §4.2.4.
   Retries), "Same as Conversation" first in that list for a job that borrows. The Jobs table is gone; the cards are
   open. Not built: Decisions and Profile drafts (0.4, 0.6), Advice, Apply and Reset to preset, Prepared lines' own row,
   state and "Prepare lines now" (a section action, with the pool). EldenNet's GraceUI floor is 0.2.12.
+- *2026-12-20, as built (S13.2.a slice 9 part d2; WHY§1392):* the Prepared lines card holds
+  `pools.max_jobs_per_session`, the pools' state in words and a table of every kind of character that may speak, met
+  this session or not, with its moments ready and their lines (`ai.pools`; "Not met yet" for a kind not read this
+  session; never a line), and "Prepare lines now" as its section action (`pools.prebake`, confirmed, refused in words
+  away from rest), its batches outside the session's cap.
 
 **Self-test** (`ai.selftest`; 0.2).
 
