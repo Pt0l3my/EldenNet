@@ -228,6 +228,17 @@ branch does not have the line until whoever keeps it takes it.
    the list of characters reads empty or far (11 times), and the six-nearest reference misses the great foe in
    half its rows. A picture's copy cost 67 ms on average. The owner's answer (2026-12-20): "No stutter", so
    package 49 keeps package 48's picture pace. Still owed: Engine's word on the two faults.
+   **The owner changed the direction of the rounds** (2026-12-20, with the Groundwork page's tiles: 55 of 116
+   fields confirmed): "have we proven our pack design? can we start focusing on these: simply telling me to
+   play isn't focused on anything, we may haphazardly find useful data addresses but really we should focus on
+   these targets." By `roles.cpp` against the layout that day: 116 fields, 55 confirmed, 15 leads in the table,
+   46 not in the table (Text 8, Params 7, Ui 12, Player 7, Combat 5, Session 5, Place 1, Camera 1). Put to
+   Engine (221), not yet ruled: package 49 is not sent as another free-play round, its code stays and the
+   contact sheet rides in the first focused package; then short rounds with tasks, a picture at each press,
+   every target field read through the table by EldenNet's own reader: A the text and param tables at rest,
+   B a great foe by the table with the combat fields, C the sheet and the settings, D the place, the camera,
+   one talk and the summons and menus leads; the five Session fields need Engine's ruling, since no offline
+   round can exercise them.
    **Package 49, written; its whole verification under way when this was written** (`feat/lodestar` at
    2606dd7e, 2026-12-20): the contact sheet as below (`eldennet-engine foes-sheet`, compiled only where the probe
    option is on; the pictures' name rule now en-proto's `shot_parts`, one function for the launcher and the
