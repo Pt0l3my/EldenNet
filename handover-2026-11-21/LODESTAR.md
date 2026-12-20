@@ -193,6 +193,30 @@ branch does not have the line until whoever keeps it takes it.
    launcher from outside the game at the round's moments, to leave the PC in the upload to the scratch folder
    alone. Package 46 is not to be run; package 47 (plan 19 with pictures) replaces it once Engine has ruled
    (Lodestar's 201 and 202; no O-number yet when this was written). Nothing of it is built before the ruling.
+   **Package 47, built, checked and sent** (2026-12-20; package 0.1.0-lodestar.47, `feat/lodestar` at
+   bbfe7d25; O221; Engine's K264, K268 and K270, WHY 1390; the record's "Pictures for the thirty-sixth round").
+   Plan 19 as in package 46, and the launcher takes pictures of the game's own window from outside the game at
+   the round's moments: a copy of the screen within the window's inside, never while another program's window
+   lies over it, at most one a second, 400 and 100 MB a run, the longer side 960 pixels. Each moment's row in
+   the report (schema 38) is the picture's reference: what it is about, the map block's number, the game's
+   clock, the main player's health and the six nearest characters by the game's two numbers, distance and two
+   bits (the owner's request of 2026-12-19; not widened further without asking, K270). Checked whole on every
+   toolchain; the figures went to Engine (207) and the package to the owner as "RUN THIS ONE", replacing 46.
+   Untried on a real Windows: the copy in the owner's screen mode (a blank test picture means no pictures and
+   the round runs as 46 would), and whether the launcher's panel is left out of the copy.
+   **The tests' pace since K260** (`feat/lodestar` 809a68af, feffd712, 380bb2b2, cec6b9d9, bbfe7d25; tests only,
+   a round the tester runs has none): a paced task counts from when the one before was due; `--read-pace-ms`
+   adds milliseconds to every paced task and every paced case asks for 100 (marks 8.1 s apart, what the cases
+   were timed for); the launcher's loop wakes when the paced task is due; the tour case alone runs at 9.1 s
+   tasks, because its last verdict counts eight once-a-second calls in a span. The whole Release set found each
+   of these in turn: a change to what every case shares is checked on every case before its head is named.
+   **When round 36 comes back with pictures**: unpack into a folder of its own in the scratchpad, outside every
+   checkout; lint the report; the pictures are looked at by Lodestar alone, by no other model or service, and
+   deleted with the folder when the review is done. Records and messages keep to times, counts and our own
+   labels: no game text from a picture, and nothing of the owner's that a picture shows (an overlay's drawing,
+   a notification, the Tarnished's name). Read each picture beside its row in the report (the same time and
+   label), then go on as the paragraph above says. Engine merges `feat/lodestar` into `feat/engine` after its
+   own full check, once the files read well.
    **Round 35 came back** (2026-12-19; the record's "The thirty-fifth round in game"): the menus' number tells
    the families by the reader; the thirty-fourth round's "no bit for an NPC's menu" was the tape's text rule
    and is withdrawn; `menus.lead_d`, `menus.lead_e` and the HUD's lead are the leads worth keeping. Review
