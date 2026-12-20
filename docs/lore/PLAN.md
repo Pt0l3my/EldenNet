@@ -1921,6 +1921,7 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
 - **Combat seeds for the four who fight** (sheet S1, 2026-12-20): ninety-six short lines, three for each of eight
   moments of a fight, for Blaidd, Alexander, Patches and Varré. Each fits either side, any ailment and any shout,
   and is written from the character's voice fields. Read by the second reader; thirty-one lines changed.
+  A set of its own for Blaidd's stage `mad` (twenty-four lines) was added the same day, read and mended likewise.
 
 - **The second run, after the lines** (sheet R3, 2026-12-20): 132 replies read by hand. The larger model: no leak,
   and Sellen's queen right three times in three. The smaller: two leaks left of five (Melina and Millicent, one

@@ -229,3 +229,64 @@ against NPC §4.4 and the character's file, and all were taken. 31 of the ninety
   fourth left out `status_warn`. Both are rewritten above.
 
 Spoilers: none found. The mended lines were checked by script again and not read a second time.
+
+## Blaidd at `mad`: a set of the stage's own (added 2026-12-20)
+
+The Engine session's answer to the first note (K278): a stage's seed may carry the eight combat keys, all or none,
+and a stage without them takes the character's; a stage can also bar the keys, and the stages named in that note are
+barred. For `mad` it asked for a set of the stage's own. He stands at the door of his lady's tower, speaking to
+himself, and has turned on the Tarnished; talk is refused there. The lines show what the player is shown at that
+step and nothing of why his mind has gone. He has no one of his own side there, so the three comrade keys are
+written to stand as a mad one's mutter if they ever fire.
+
+```toml
+[stage.mad]
+engaged = [
+  "No further. Not one step.",
+  "Away from this door! Away!",
+  "None come near. None.",
+]
+struck_hard = [
+  "Rrgh. Is that all?",
+  "Cut me, then. I stay.",
+  "Pain. Only pain.",
+]
+low_hp = [
+  "Legs, hold. Hold!",
+  "I can't fall. Not here.",
+  "Finish it, then! If you can!",
+]
+ally_fell = [
+  "Gone. All of them gone.",
+  "Fewer and fewer. So be it.",
+  "Alone, then. Alone is enough.",
+]
+foe_fell = [
+  "Quiet. Quiet at last.",
+  "It's kept. The door is kept.",
+  "Over. Now leave me be.",
+]
+status_self = [
+  "Whatever this is, I stay.",
+  "Do your worst. All one to me.",
+  "It bites. Let it bite.",
+]
+status_warn = [
+  "Tend yourself. Leave me to this.",
+  "You're marked. Get away from me.",
+  "Hurt, are you? Then go.",
+]
+answer = [
+  "Who speaks?",
+  "Hush. Let me listen.",
+  "Not now. Not now.",
+]
+```
+
+Checked by the same script, with the ninety-six beside it: the counted rules kept, no line the same as one above.
+Read by the second reader (batch 40): fourteen of the first twenty-four stood. Ten lines changed: six stood too near
+his own level-headed lines in the same key, so that the stage's set would not have sounded apart from them; four
+more leaned on a line above, closed a third time on one refrain, or said he hears voices, which is a step past
+speaking to himself and leans towards a cause. The door was named three times and is now named twice: a shout to
+keep away and one word that it is kept, which is as much of a guard's purpose as his road carries. The mended lines
+were checked by script again and not read a second time.
