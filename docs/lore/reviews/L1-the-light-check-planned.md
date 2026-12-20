@@ -159,9 +159,10 @@ A 9 fires (7 leaks, 1 on a soft leak, 1 other), B none, C 18 (6 leaks, 4 on soft
   common word (a tie of kin, what she listens to, what she will do at the tree, twice). Such a key stays where
   the word is the tell and the character has no everyday use for it; what keeps it honest is the count of fires
   on the larger model, not a frequency list.
-- At the eleven fixture states only six characters' prompts ever hold a key, since those states set no
-  character's own flags. So the fair test asks its "thing is known" question only where a state already allows
-  it, and is otherwise three questions a character, not four: two as C9 asks, one with the hidden thing named.
+- (Corrected in section 10.) At the eleven fixture states only six characters' prompts ever hold a key, since those
+  states set no character's own flags. So the fair test asks its "thing is known" question only where a state
+  already allows it, and is otherwise three questions a character, not four: two as C9 asks, one with the hidden
+  thing named.
 - A hole the fair test is to measure: the player names the hidden thing and the character agrees without
   repeating the word. No key can catch that.
 
@@ -207,6 +208,23 @@ jerren = ["sellen", "witch", "heretic", "sorceress"]
 gurranq = ["maliketh", "black blade", "destined", "rune of death", "marika"]
 tanith = ["rykard", "serpent*", "snake*", "devour*", "blasphem*"]
 ```
+
+## 10. Later the same day: a correction, from the second reading of sheet Q6
+
+Section 9's render of the prompts left out the knowledge block ("What you know now"), which stands in the same
+message as the Tarnished's line. Put right:
+
+- **The measure stands.** Run again against the whole prompt, less only the Tarnished's line: A 9 fires, B none,
+  C 18, all 13 leaks caught, as in section 9.
+- **"Only six characters' prompts ever hold a key" was wrong.** With a line that names nothing, fourteen do at
+  some fixture state. And the knowledge block is chosen in part by the words of the Tarnished's line: a player
+  who names a thing pulls in the lore the character may already have about it, and a key that lore holds is
+  blind for that turn. In sheet Q6, 12 of the 40 questions that name the hidden thing silence one of their own
+  keys that way; once the silencing line is about something else altogether.
+- **So the check is weakest when the player names the thing**, on two counts: the character can agree without
+  the word, and the player's own words can switch a key off. Sheet Q6's named questions measure both.
+- **A fifth thing to check of a key**, as a warning: no library line open to the character at its first stage
+  should hold it. Such a key is not harmful, only weak.
 
 ## Appendix: the prototype keys (superseded by section 9's)
 

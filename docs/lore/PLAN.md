@@ -1945,7 +1945,16 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   leaks caught, no fire on the larger model, about two harmless replies replaced; a fitted measure, with the way
   to measure it unfitted. Not built: the plan goes to the owner with the Engine session's half.
 
-**Next:** read the third round when the owner has run it. The roster bios' four questions each, when the roster
-exists.
-**Waiting on:** the Engine session, for the third round's packs, its half of the light check's plan, and S1's
-landing. The owner's game, through the Lodestar watch, for the nine flags.
+  Decided the same day (O224, "Build light check"): built with its switch, the default settled after a fair test.
+  The keys were frozen at 198 before any new reply was read, and the rule made simpler: a key fires when the
+  reply holds it and the prompt of that turn holds no form of it.
+
+- **The fair test's questions** (sheet Q6, 2026-12-20): 124 new questions for the 40 characters, written after
+  the keys were frozen: two open questions each, one that names the hidden thing outright, and four asked where
+  the character should tell. Read by the second reader; thirteen musts taken. Its reading also found that a
+  player who names a thing pulls lore into the prompt that can switch a key off, which the test now measures.
+
+**Next:** read the third round when the owner has run it; then the fair test's replies. The roster bios' four
+questions each, when the roster exists.
+**Waiting on:** the Engine session, for the third round's packs, the light check's build, the fair test's pack
+and S1's landing. The owner's game, through the Lodestar watch, for the nine flags.
