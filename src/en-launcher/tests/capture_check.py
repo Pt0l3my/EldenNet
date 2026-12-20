@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""The launcher and the pictures of the game's window (plan 19; the owner's O221, Engine's K264), run by CTest in the
-Windows builds: only the launcher of a tree with the probe option on can take a picture.
+"""The launcher and the pictures of the game's window (plan 19; the owner's O221, Engine's K264 and K268), run by
+CTest in the Windows builds: only the launcher of a tree with the probe option on can take a picture, and no launcher
+holds the call that would send the game's window a message for one.
 
 - The sources: the capture's functions and the system's picture encoder are named in src/win/probe alone, and the
   CMake file adds that folder only under `if(EN_PROBE)`.
 - The built launcher's imports, read with llvm-objdump: with --capture off (a release tree) it imports none of the
   capture's functions; with --capture on (the probe option's tree) it imports every one, so that the list here stays
-  the capture's true list.
+  the capture's true list. With either, it does not import the print call, and no source names it.
 
     capture_check.py --source src/en-launcher --objdump llvm-objdump --exe eldennet-launcher.exe --capture on|off
 """
@@ -16,10 +17,14 @@ import re
 import subprocess
 import sys
 
-# What only the capture calls: the copy and the print call, the picture in memory, and the window in front.
-CAPTURE = ("StretchBlt", "PrintWindow", "CreateDIBSection", "CreateCompatibleDC", "CreateCompatibleBitmap",
-           "GetForegroundWindow", "SetWindowDisplayAffinity")
+# What only the capture calls: the copy, the picture in memory, the window in front, the windows above it, and the
+# launcher's own panel left out of copies.
+CAPTURE = ("StretchBlt", "CreateDIBSection", "CreateCompatibleDC", "GetForegroundWindow", "SetWindowDisplayAffinity",
+           "DwmGetWindowAttribute")
+# The call that would send the game's window a message (K268): in no launcher, with the option or without.
+NEVER = ("PrintWindow",)
 NAMED = re.compile(r"\b(%s|wincodec|IWIC\w+|BitBlt)\b" % "|".join(CAPTURE))
+NEVER_NAMED = re.compile(r"\b(%s)\b" % "|".join(NEVER))
 
 
 def strip_comments(text):
@@ -36,7 +41,10 @@ def check_sources(source):
             if not name.endswith((".cpp", ".hpp", ".h")):
                 continue
             path = os.path.join(folder, name)
-            found = sorted(set(NAMED.findall(strip_comments(open(path, encoding="utf-8").read()))))
+            code = strip_comments(open(path, encoding="utf-8").read())
+            found = sorted(set(NAMED.findall(code)))
+            for never in sorted(set(NEVER_NAMED.findall(code))):
+                failures.append("%s names %s, which no launcher may call" % (os.path.relpath(path, source), never))
             if os.path.commonpath([probe, path]) == probe:
                 seen += len(found)
             elif found:
@@ -80,6 +88,9 @@ def main():
     held = [n for n in CAPTURE if n in names]
     if args.capture == "off" and held:
         failures.append("a launcher without the probe option imports %s" % ", ".join(held))
+    for never in NEVER:
+        if never in names:
+            failures.append("the launcher imports %s, which no launcher may call" % never)
     if args.capture == "on" and len(held) != len(CAPTURE):
         failures.append("the probe option's launcher does not import %s: the list here is not the capture's" % ", ".join(
             n for n in CAPTURE if n not in names))

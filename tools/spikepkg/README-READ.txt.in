@@ -34,24 +34,34 @@ can see what was on screen at the moments that matter and you need not describe 
     the game's window is in front and not minimised. This sends the game's window nothing and reads nothing of
     the game. At any other time the moment is counted in the report ("window not in front") and no picture is
     taken: never the rest of the screen, never another window.
-    WHAT STANDS OVER THE GAME'S WINDOW AT THAT MOMENT IS IN THE PICTURE: a notification, an overlay, a small
-    window of another program. So please TURN WINDOWS'S NOTIFICATIONS OFF for the run (Do not disturb) and close
-    any overlay you would not want pictured.
-    The launcher's own panel is such a window. The launcher asks Windows to leave the panel out of every copy
-    of the screen (a setting on the launcher's own window; Windows 10 of 2020 or later knows it), and its log
-    says whether Windows agreed. I could not try this on a real Windows here, so look at the test picture: if
-    the panel is in it, drag the panel off the game's window by its top line.
+  - NO PICTURE WHILE ANOTHER WINDOW LIES OVER THE GAME'S (Engine's rule): before each picture the launcher asks
+    Windows about every window in front of the game's: where it lies, whether it is shown, minimised or hidden
+    by Windows, whether it is of the see-through kind, and whether it belongs to the game. It asks for no title
+    and no program's name. If an ordinary window of another program overlaps the inside of the game's window
+    (a notification, a chat window, a small tool), no picture is taken and the moment is counted ("covered").
+    The console says so once; move that window off the game's or close it.
+    A SEE-THROUGH WINDOW (an overlay: a frame counter, a recording tool's or a chat program's layer) does not
+    stop the picture, because most of them draw nothing over the game most of the time; but WHAT AN OVERLAY
+    DRAWS OVER THE GAME MAY BE IN THE PICTURE. If one lies over the game's window, the console says so at the
+    test picture. So please TURN WINDOWS'S NOTIFICATIONS OFF for the run (Do not disturb) and CLOSE ANY OVERLAY
+    you would not want pictured.
+    The launcher's own panel is an ordinary window. The launcher asks Windows to leave the panel out of every
+    copy of the screen (a setting on the launcher's own window; Windows 10 of 2020 or later knows it), and then
+    it neither shows in a picture nor stops one. Where Windows will not, the panel counts as any other window:
+    while it lies over the game's window no picture is taken, and the console tells you to drag it off the
+    game's window by its top line. I could not try this on a real Windows here.
   - THE TEST PICTURE: at the title screen, as soon as the game's window is in front, the launcher takes one test
     picture and says so on its console:
         %APPDATA%\EldenNet\probe\shots\shot-000000000-test.jpg
     OPEN IT BEFORE YOU LOAD YOUR CHARACTER (Alt+Tab to Explorer) and see that it shows the game's title screen
     and nothing else. If it is black, shows another window or shows anything you would not send, quit the game
     and tell me.
-    If the copy gives a picture of one colour throughout (some full-screen modes do that), the launcher tries a
-    second way, at the title only: it asks Windows to have the game's window draw itself into a picture (the
-    print call). That way sends the game's window one message for each picture, where the first sends none; the
-    console, the launcher's log and the report say which way the run used. If neither gives a picture after a
-    minute at the title, the run takes none and says so, and the round is a full round all the same.
+    If the copy gives a picture of one colour throughout (some full-screen modes do that), the launcher tries
+    again every three seconds; after a minute of that at the title the run takes no pictures and says so on the
+    console, and the round is a full round all the same, as package 46 would have been. If that happens, you
+    may quit and start again with the game set to borderless or windowed, or play on; tell me either way. There
+    is no second way of taking a picture in this package: the one that asks the game's window to draw itself
+    would send the game's window a message, and Engine keeps that out until it is shown to be harmless.
   - WHERE THEY GO: %APPDATA%\EldenNet\probe\shots\. A picture's name holds the watch's time in thousandths
     of a second and our label for the moment (shot-000123456-flag.jpg), nothing else, and no other file is
     written beside them. The start of a run deletes the pictures of the run before (files with such names in that
@@ -181,10 +191,10 @@ NEW IN THE REPORT, with their values, as you allowed on 6 December ("Yes, values
     WIDER THAN BEFORE: earlier reports named a character near you only where the round was about that
     character; this one names the six nearest at each moment, whoever they are, by those two numbers. Nothing
     new is read for it: the looks read all of it already, and until now only counted it.
-  - THE PICTURES' COUNTS, as the launcher counted them: how many were taken and by which way, their size
-    together, and how many moments got none, by the reason: one was taken within the second before, the run's
-    cap was reached, the game's window was not in front, or the copy gave nothing. No picture's content is in
-    the report, and the report names no file.
+  - THE PICTURES' COUNTS, as the launcher counted them: how many were taken, their size together, and how many
+    moments got none, by the reason: one was taken within the second before, the run's cap was reached, the
+    game's window was not in front, another window lay over it, or the copy gave nothing. No picture's content
+    is in the report, and the report names no file and no window.
   - Counts: the looks, those that read the HUD, the most bytes of it a look read, the most objects behind it,
     what a look had to leave unread, what did not fit the lists above, how often the text rule took something
     out, what the looks cost (their time all together and the longest, their bytes and copies), and the time
@@ -270,8 +280,8 @@ Before you start
   - Windowed, borderless or full screen: as you like; the test picture tells whether the pictures work in the mode
     you chose. The panel has nothing to tell you after the title screen, so it does not matter if a full-screen
     game covers it. In a window, the panel sits at the top right of the screen the game is on. The launcher asks
-    Windows to leave it out of the pictures; if the test picture shows it all the same, drag it off the game's
-    window by its top line.
+    Windows to leave it out of the pictures; if the console says that a window lies over the game's, drag the
+    panel off the game's window by its top line.
   - The launcher's messages also appear in a console window behind the game, as before.
   - Windows or your security software may warn about an unsigned program. Allow it only if the SHA-256 values match
     (below); otherwise stop and tell us.
@@ -290,8 +300,10 @@ The steps
    Meanwhile the launcher takes its test picture and says so on the console. Open the folder
    %APPDATA%\EldenNet\probe\shots (type that into Explorer's address bar) and look at shot-000000000-test.jpg:
    it must show the game's title screen and nothing else. If it does, go back to the game and go on. If it is
-   black or shows anything else, quit the game and tell me. If the console says that no picture could be taken,
-   you may play on all the same: the round then runs without pictures.
+   black or shows anything else, quit the game and tell me. If the console says that another window lies over
+   the game's window, move that window (the launcher's panel, if it is the one) off the game's and wait a few
+   seconds for the test picture. If the console says that no picture could be taken, you may play on all the
+   same: the round then runs without pictures.
 
 3. The panel has two rows:
 
@@ -365,15 +377,18 @@ What it does
     --read-plan 19). The round writes there one bit, that it has left (below), and, for the pictures, three
     numbers: how many moments there have been, the kind of the last (one of eight labels of ours) and its time.
     The launcher writes there its own counts of the pictures (taken, not taken by each reason, their size, and
-    which way took them), which the round copies into its report. Nothing else passes between the two.
+    whether the test picture was got), which the round copies into its report. Nothing else passes between the
+    two.
   - The pictures, by the launcher alone, a few times a second while the game runs: it reads the three numbers
     above; when the count has risen it asks Windows which window is in front and whether the game's is
     minimised; if the game's window is in front, it asks Windows where the inside of that window lies on the
-    screen, copies that part of the screen at 960 pixels at most on its longer side, and has Windows's own
-    imaging component write it as a JPEG. It asks the game's window nothing and sends it nothing, in this first
-    way. The second way, used for a whole run only where the first gave a blank test picture at the title, asks
-    Windows to have the window draw itself (the print call), which sends the game's window a message that its
-    own thread answers. No picture is ever read back, sent anywhere or shown by the launcher.
+    screen; then, for each window that Windows lists in front of the game's, its rectangle, whether it is
+    shown, minimised, hidden by Windows (cloaked) or see-through (layered), and the number of the process it
+    belongs to, which is compared with the game's and not kept; if no ordinary window of another program
+    overlaps, it copies that part of the screen at 960 pixels at most on its longer side, and has Windows's own
+    imaging component write it as a JPEG. It asks the game's window nothing and sends it nothing. Of the other
+    windows it writes into its log only a yes or no (covered, or a see-through window above): no title, no
+    program, no rectangle. No picture is ever read back, sent anywhere or shown by the launcher.
     Each time it opens its panel, the launcher asks Windows once to leave that window of its own out of copies
     of the screen (the window's display setting). This is asked of the launcher's window, never of the game's;
     it also keeps the panel out of screenshots you take yourself while the launcher runs.

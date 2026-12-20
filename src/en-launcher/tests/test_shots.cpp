@@ -12,13 +12,12 @@ namespace w = en::proto::watch;
 TEST_CASE("shots: at most one picture a second, and a moment inside the second is counted as the rate's") {
   ShotPlan plan;
   CHECK(plan.ask(w::kMomentFlag, 10'000, true) == ShotVerdict::Take);
-  plan.took(10'000, 50'000, false);
+  plan.took(10'000, 50'000);
   CHECK(plan.ask(w::kMomentEpisodeClose, 10'400, true) == ShotVerdict::Rate);
   CHECK(plan.ask(w::kMomentMenu, 10'999, true) == ShotVerdict::Rate);
   CHECK(plan.ask(w::kMomentMenu, 11'000, true) == ShotVerdict::Take);
-  plan.took(11'000, 60'000, true);
+  plan.took(11'000, 60'000);
   CHECK(plan.counts().taken == 2);
-  CHECK(plan.counts().printed == 1);
   CHECK(plan.counts().rate == 2);
   CHECK(plan.counts().bytes == 110'000);
   plan.missed(3);
@@ -43,7 +42,7 @@ TEST_CASE("shots: the run's cap in number, with a reserve kept for a flag's chan
   for (int i = 0; i < 3; ++i) {
     now += 2'000;
     REQUIRE(plan.ask(w::kMomentEpisodeOpen, now, true) == ShotVerdict::Take);
-    plan.took(now, 1'000, false);
+    plan.took(now, 1'000);
   }
   now += 2'000;
   CHECK(plan.ask(w::kMomentEpisodeOpen, now, true) == ShotVerdict::Cap);  // the kind's own: three of five
@@ -51,10 +50,10 @@ TEST_CASE("shots: the run's cap in number, with a reserve kept for a flag's chan
   CHECK(plan.ask(w::kMomentLead, now, true) == ShotVerdict::Cap);
   CHECK(plan.ask(w::kMomentEpisode, now, true) == ShotVerdict::Cap);
   CHECK(plan.ask(w::kMomentFlag, now, true) == ShotVerdict::Take);
-  plan.took(now, 1'000, false);
+  plan.took(now, 1'000);
   now += 2'000;
   CHECK(plan.ask(w::kMomentHealthZero, now, true) == ShotVerdict::Take);
-  plan.took(now, 1'000, false);
+  plan.took(now, 1'000);
   now += 2'000;
   CHECK(plan.ask(w::kMomentFlag, now, true) == ShotVerdict::Cap);  // the run's: five of five
   CHECK(plan.ask(w::kMomentFlag, now, false) == ShotVerdict::Cap);  // the cap is said before the window
@@ -68,9 +67,9 @@ TEST_CASE("shots: the run's cap in size, whichever comes first") {
   limits.bytes_most = 2'500;
   ShotPlan plan(limits);
   CHECK(plan.ask(w::kMomentFlag, 1'000, true) == ShotVerdict::Take);
-  plan.took(1'000, 1'500, false);
+  plan.took(1'000, 1'500);
   CHECK(plan.ask(w::kMomentFlag, 3'000, true) == ShotVerdict::Take);
-  plan.took(3'000, 1'500, false);
+  plan.took(3'000, 1'500);
   CHECK(plan.ask(w::kMomentFlag, 5'000, true) == ShotVerdict::Cap);
   CHECK(plan.counts().bytes == 3'000);
 }
@@ -87,7 +86,7 @@ TEST_CASE("shots: the limits Engine ruled (K264): 400 and 100 MiB a run, one a s
 TEST_CASE("shots: the test picture keeps to the caps but not to the rate, and a failed one is counted") {
   ShotPlan plan;
   CHECK(plan.ask(w::kMomentTest, 5'000, true) == ShotVerdict::Take);
-  plan.took(5'000, 1'000, false);
+  plan.took(5'000, 1'000);
   CHECK(plan.ask(w::kMomentTest, 5'100, true) == ShotVerdict::Take);
   plan.failed();
   CHECK(plan.counts().failed == 1);
@@ -149,8 +148,66 @@ TEST_CASE("shots: the tester is told where the test picture is by the system's o
   const std::string text = shot_test_text(false);
   CHECK(text.find("%APPDATA%\\EldenNet\\probe\\shots\\shot-000000000-test.jpg") != std::string::npos);
   CHECK(text.find("Open it before you play") != std::string::npos);
-  CHECK(text.find("second way") == std::string::npos);
-  CHECK(shot_test_text(true).find("second way") != std::string::npos);
+  CHECK(text.find("overlay") == std::string::npos);
+  CHECK(shot_test_text(true).find("overlay") != std::string::npos);
   CHECK(shot_none_text().find("without pictures") != std::string::npos);
+  CHECK(shot_covered_text().find("no picture is taken while it does") != std::string::npos);
   CHECK(text.find(":\\") == std::string::npos);  // no drive, no path of anyone's
+}
+
+TEST_CASE("shots: another window over the game's means no picture; an overlay is told apart (K268)") {
+  const ShotRect inside{100, 50, 740, 410};
+  const auto above = [](ShotRect r) {
+    ShotAbove a;
+    a.rect = r;
+    a.shown = true;
+    return a;
+  };
+  CHECK(shot_cover(inside, {}) == ShotCover::Clear);
+  // Beside the game's window, or touching its edge: not over it.
+  const std::vector<ShotAbove> beside = {above({740, 0, 1024, 300}), above({0, 0, 100, 768}),
+                                         above({100, 410, 740, 500}), above({0, 0, 1024, 50})};
+  CHECK(shot_cover(inside, beside) == ShotCover::Clear);
+  // One pixel of it is enough.
+  CHECK(shot_cover(inside, std::vector<ShotAbove>{above({739, 409, 900, 600})}) == ShotCover::Covered);
+  CHECK(shot_cover(inside, std::vector<ShotAbove>{above({0, 0, 1024, 768})}) == ShotCover::Covered);
+  // A window that is not drawn covers nothing: not shown, cloaked, minimised, of no size.
+  ShotAbove hidden = above({0, 0, 1024, 768});
+  hidden.shown = false;
+  ShotAbove cloaked = above({0, 0, 1024, 768});
+  cloaked.cloaked = true;
+  ShotAbove small = above({0, 0, 1024, 768});
+  small.minimised = true;
+  const ShotAbove none = above({300, 300, 300, 400});
+  CHECK(shot_cover(inside, std::vector<ShotAbove>{hidden, cloaked, small, none}) == ShotCover::Clear);
+  // The game's own windows are the game's; the launcher's panel, once the system leaves it out of copies, is in none.
+  ShotAbove own = above({0, 0, 1024, 768});
+  own.games_own = true;
+  ShotAbove panel = above({594, 0, 1024, 200});
+  panel.left_out = true;
+  CHECK(shot_cover(inside, std::vector<ShotAbove>{own, panel}) == ShotCover::Clear);
+  panel.left_out = false;  // the system would not: the panel covers like any other window
+  CHECK(shot_cover(inside, std::vector<ShotAbove>{own, panel}) == ShotCover::Covered);
+  // A layered window (an overlay) does not stop the picture, and is told; a plain one beside it still stops it.
+  ShotAbove overlay = above({0, 0, 1024, 768});
+  overlay.layered = true;
+  CHECK(shot_cover(inside, std::vector<ShotAbove>{overlay}) == ShotCover::Layered);
+  CHECK(shot_cover(inside, std::vector<ShotAbove>{overlay, beside[0]}) == ShotCover::Layered);
+  CHECK(shot_cover(inside, std::vector<ShotAbove>{overlay, above({0, 0, 200, 200})}) == ShotCover::Covered);
+  CHECK(shot_cover(inside, std::vector<ShotAbove>{above({0, 0, 200, 200}), overlay}) == ShotCover::Covered);
+  // A window of the game's of no size has no inside to cover or to picture.
+  CHECK(shot_cover({10, 10, 10, 10}, std::vector<ShotAbove>{above({0, 0, 1024, 768})}) == ShotCover::Clear);
+}
+
+TEST_CASE("shots: a moment before the test picture is counted by what the test picture waits for") {
+  ShotPlan plan;
+  plan.waited(2, ShotVerdict::Away);
+  plan.waited(3, ShotVerdict::Covered);
+  plan.waited(4, ShotVerdict::Failed);
+  plan.covered();
+  CHECK(plan.counts().away == 2);
+  CHECK(plan.counts().covered == 4);
+  CHECK(plan.counts().failed == 4);
+  CHECK(plan.counts().taken == 0);
+  CHECK(plan.ask(w::kMomentFlag, 500, true) == ShotVerdict::Take);  // none was taken: the rate holds nothing
 }

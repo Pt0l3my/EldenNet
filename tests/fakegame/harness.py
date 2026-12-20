@@ -8860,9 +8860,15 @@ def check_foes_pictures(result, foes, folder):
     need(1 <= len(out) <= 4 and all(e.get("panel_out") in ("0", "1") for e in out),
          "the panel asked out of the pictures: %s" % out, failures)
     tests = result.events("LAUNCHER", "shot")
+    # The test picture (K268): the fake game's window lies under the launcher's panel at first (--window-under),
+    # and Wine does not know how to leave the panel out of a copy of the screen, so the launcher says once that the
+    # window is covered and takes nothing; once the window lies clear, the test picture is taken by the copy.
     test = [e for e in tests if "test" in e]
-    need(len(test) == 1 and test[0].get("test") == "1" and test[0].get("way") == "copy",
-         "the test picture: %s" % test, failures)
+    need(len(test) == 2 and test[0].get("test") == "0" and test[0].get("covered") == "1" and
+         test[1].get("test") == "1" and test[1].get("way") == "copy" and test[1].get("layered") == "0",
+         "the test picture, first covered and then taken: %s" % test, failures)
+    need(all(e.get("panel_out") == "0" for e in out), "Wine leaves the panel in a copy of the screen: %s" % out,
+         failures)
     lines = [e for e in tests if "n" in e]
     pictures = foes.get("pictures")
     need(isinstance(pictures, dict), "the report has the pictures' counts: %s" % sorted(foes), failures)
@@ -8870,13 +8876,22 @@ def check_foes_pictures(result, foes, folder):
         return failures
     total = sum(told.values())
     answered = (pictures.get("taken", 0) - 1 + pictures.get("no_rate", 0) + pictures.get("no_cap", 0) +
-                pictures.get("no_front", 0) + pictures.get("no_capture", 0))
-    need(pictures.get("pictures_by") == "copy" and pictures.get("printed") == 0 and pictures.get("no_cap") == 0 and
+                pictures.get("no_front", 0) + pictures.get("no_capture", 0) + pictures.get("no_cover", 0))
+    # Covered: the map's coming and its going (the window lies under the panel from the world's 61st second to its
+    # 69th), and what the menus did before the test picture (the title's state and the world's first, at most).
+    need(pictures.get("pictures_by") == "copy" and "printed" not in pictures and pictures.get("no_cap") == 0 and
          pictures.get("no_capture") == 0 and pictures.get("no_front") == 0 and answered == total and
-         pictures.get("taken", 0) - 1 == len(lines) and pictures.get("taken", 0) >= total - 3 and
-         pictures.get("kib", 0) >= 1,
+         2 <= pictures.get("no_cover", 0) <= 6 and
+         pictures.get("taken", 0) - 1 == len(lines) and
+         pictures.get("taken", 0) >= total - 3 - pictures.get("no_cover", 0) and pictures.get("kib", 0) >= 1,
          "the pictures' counts: %s against %d moments told and %d lines of the launcher's" % (
              pictures, total, len(lines)), failures)
+    # No picture is of a moment at which the window was covered: the map's state came and went unpictured.
+    if (256, 2, 0, 0) in by_state:
+        span = by_state[(256, 2, 0, 0)]
+        inside = [e for e in lines if re.fullmatch(r"\d+", e.get("ms", "")) and
+                  span["first_ms"] - 300 <= int(e["ms"]) <= span["last_ms"] + 300]
+        need(not inside, "a picture while the window was covered: %s" % inside, failures)
     shots = os.path.join(folder, "shots")
     names = sorted(os.listdir(shots)) if os.path.isdir(shots) else []
     need(len(names) == pictures.get("taken") and "shot-000000000-test.jpg" in names,
@@ -8889,20 +8904,21 @@ def check_foes_pictures(result, foes, folder):
         size += len(data)
         dims = jpeg_size(data)
         fit = re.fullmatch(r"shot-(\d{9})-([a-z_]+)\.jpg", name)
-        # The fake game's window is 640 by 360 with its frame: the picture is of its inside, not enlarged.
-        need(dims is not None and 400 <= dims[0] <= 640 and 200 <= dims[1] <= 360 and len(data) >= 600,
+        # The fake game's window is 520 by 320 with its frame: the picture is of its inside, not enlarged.
+        need(dims is not None and 400 <= dims[0] <= 520 and 200 <= dims[1] <= 320 and len(data) >= 600,
              "the picture %s: %s, %d bytes" % (name, dims, len(data)), failures)
         need(fit is not None and (name == "shot-000000000-test.jpg" or (int(fit.group(1)), fit.group(2)) in told_at),
              "the picture %s is of no moment the round told" % name, failures)
     need(abs(size // 1024 - pictures.get("kib", 0)) <= 1, "the pictures' size: %d bytes against %s KiB" % (
         size, pictures.get("kib")), failures)
-    need(all(re.fullmatch(r"\d+", e.get("ms", "")) and e.get("kind") in kinds and e.get("blank") == "0"
-             for e in lines), "the launcher's lines of its pictures: %s" % lines[:4], failures)
+    need(all(re.fullmatch(r"\d+", e.get("ms", "")) and e.get("kind") in kinds and e.get("blank") == "0" and
+             e.get("layered") == "0" for e in lines), "the launcher's lines of its pictures: %s" % lines[:4], failures)
     end = [e for e in result.events("LAUNCHER", "shots") if "taken" in e]
     need(len(end) == 1 and int(end[0]["taken"]) == pictures.get("taken") and int(end[0]["moments"]) == total,
          "the launcher's last count: %s" % end, failures)
-    print("    the pictures: %d moments (%d told), %d pictures in %d KiB, %s within the second" % (
-        len(moments), total, pictures.get("taken", 0), pictures.get("kib", 0), pictures.get("no_rate")))
+    print("    the pictures: %d moments (%d told), %d pictures in %d KiB, %s within the second, %s covered" % (
+        len(moments), total, pictures.get("taken", 0), pictures.get("kib", 0), pictures.get("no_rate"),
+        pictures.get("no_cover")))
     return failures
 
 
@@ -9067,7 +9083,7 @@ case("launcher-eldennet-read-foes", LBASE + ["--no-steam-check", "--game", "{gam
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors", "8", "--wide-leads",
           "--camera-follow", "--bar-span", "20,40,0,50,60,1,70,77,2", "--kill-at-s", "30", "--die-at-s", "74",
           "--foe-flag", "9290,25,45", "--wide-hud", "1100", "--families", "4,35,45,5,62,68",
-          "--menu-spans", "35,45,62,68", "--menu-kinds", "16,256", "--paint-window",
+          "--menu-spans", "35,45,62,68", "--menu-kinds", "16,256", "--paint-window", "--window-under", "0,8,61,69",
           "--close-window-at", "6600", frames=6720),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
      # No marks. The fake game's world begins twelve seconds in; its first bar names the first character from the

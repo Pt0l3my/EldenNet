@@ -28,9 +28,29 @@ ShotVerdict ShotPlan::ask(std::uint32_t kind, std::uint64_t now_ms, bool in_fron
   return ShotVerdict::Take;
 }
 
-void ShotPlan::took(std::uint64_t now_ms, std::uint64_t bytes, bool printed) noexcept {
+void ShotPlan::waited(std::uint32_t n, ShotVerdict why) noexcept {
+  switch (why) {
+    case ShotVerdict::Away: counts_.away += n; break;
+    case ShotVerdict::Covered: counts_.covered += n; break;
+    case ShotVerdict::Cap: counts_.cap += n; break;
+    case ShotVerdict::Rate: counts_.rate += n; break;
+    default: counts_.failed += n; break;
+  }
+}
+
+ShotCover shot_cover(const ShotRect& inside, std::span<const ShotAbove> above) noexcept {
+  ShotCover cover = ShotCover::Clear;
+  for (const ShotAbove& a : above) {
+    if (!a.shown || a.cloaked || a.minimised || a.games_own || a.left_out) continue;
+    if (!a.rect.overlaps(inside)) continue;
+    if (!a.layered) return ShotCover::Covered;
+    cover = ShotCover::Layered;
+  }
+  return cover;
+}
+
+void ShotPlan::took(std::uint64_t now_ms, std::uint64_t bytes) noexcept {
   ++counts_.taken;
-  counts_.printed += printed ? 1 : 0;
   counts_.bytes += bytes;
   last_ms_ = now_ms;
   any_ = true;
@@ -97,20 +117,29 @@ bool shot_blank(std::span<const std::uint8_t> pixels, std::uint32_t width, std::
   return true;
 }
 
-std::string shot_test_text(bool printed) {
+std::string shot_test_text(bool layered) {
   std::string text =
       "A test picture of the game's window was taken. Open it before you play: "
       "%APPDATA%\\EldenNet\\probe\\shots\\" +
       shot_name(0, w::kMomentTest) +
       " . It must show the game and nothing of yours. If it shows anything else, close the game, delete the picture "
       "and tell Lodestar.";
-  if (printed) text += " (It was taken the second way: the first gave a blank picture.)";
+  if (layered) {
+    text += " A see-through window of another program (an overlay) lies over the game's window: what it draws may "
+            "be in the pictures. Close it if you would not send that.";
+  }
   return text;
 }
 
 std::string shot_none_text() {
-  return "No picture of the game's window could be taken: both ways gave a blank picture. The round goes on without "
-         "pictures. Next time, set the game to borderless or windowed, and tell Lodestar.";
+  return "No picture of the game's window could be taken: the copy of the screen gave a blank picture. The round "
+         "goes on without pictures. Next time, set the game to borderless or windowed, and tell Lodestar.";
+}
+
+std::string shot_covered_text() {
+  return "Another window lies over the game's window, so no picture is taken while it does. Move it off the game's "
+         "window or close it (the launcher's own panel too: drag it by its top line). If you cannot tell what it "
+         "is, play on and tell Lodestar: the round runs without pictures.";
 }
 
 }  // namespace en::launcher

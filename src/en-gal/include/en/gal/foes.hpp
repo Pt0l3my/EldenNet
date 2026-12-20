@@ -211,7 +211,7 @@ struct WorldFoes {
   struct Pictures {
     bool read = false;
     std::uint32_t state = 0;  // proto::watch::kShots*
-    std::uint32_t taken = 0, rate = 0, cap = 0, away = 0, failed = 0, printed = 0, kib = 0;
+    std::uint32_t taken = 0, rate = 0, cap = 0, away = 0, failed = 0, covered = 0, kib = 0;
   };
 
   bool on = false;

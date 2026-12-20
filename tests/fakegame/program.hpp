@@ -187,6 +187,11 @@ struct Options {
   // paint_window: the game's window draws four bands of colour of its own, so that a picture of the window is of
   // more than one colour (the launcher's pictures in the foes watch).
   bool paint_window = false;
+  // window_under: spans of the world's seconds (from, to, ...) in which the game's window lies at the top right of
+  // the screen, where the launcher's panel stands over it; at every other time in the world it lies at the bottom
+  // left, clear of the panel, and before the world (the title) it lies where the first span says the world's
+  // first moment does. For the pictures' rule that a covered window gets none (K268).
+  std::vector<std::uint32_t> window_under;
   std::uint64_t title_frames = 30;
   std::uint64_t load_frames = 10;
   bool stay_title = false;
@@ -415,6 +420,8 @@ void world_create_singletons();  // every singleton, published in its static
 void world_register_tasks();     // the program's own four tasks, through the program's own call sites
 void world_frame_begin(std::uint64_t frame);  // phases, loading screens, moves, the session's turn online
 Phase world_phase();
+// The seconds the world has run (0 before it begins).
+float world_seconds();
 void world_move_all();
 void world_publish_hinstance(HINSTANCE instance);
 void world_build_for_describe();  // the actors and props, so that each class has a live vtable

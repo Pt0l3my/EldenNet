@@ -55,9 +55,8 @@ void console_line(std::string_view text, std::string_view who);
 #if defined(EN_LAUNCHER_SHOTS)
 // ---- The foes watch's pictures (probe/shots.cpp; only where the probe option is on) ----
 
-// The first way copies the composed desktop within the game window's own client rectangle and sends the window
-// nothing; the second is the print call on the window's handle, which may send it a message.
-enum class ShotWay : std::uint8_t { Copy, Print };
+// A picture is a copy of the composed desktop within the game window's own client rectangle: the window is sent
+// nothing.
 struct ShotTaken {
   bool ok = false;     // a file was written
   bool blank = false;  // the picture was of one colour throughout
@@ -65,10 +64,13 @@ struct ShotTaken {
 };
 // The game's window is the one in front and not minimised: the only time a picture is taken.
 [[nodiscard]] bool window_in_front(HWND game);
+// Whether another window lies over the inside of the game's (shot_cover, on every top-level window above the game's
+// in the system's order). `left_out`: the launcher's own panel, where the system agreed to leave it out of copies
+// of the screen; null where it did not. A game's window that cannot be found in that order counts as covered.
+[[nodiscard]] ShotCover window_cover(HWND game, HWND left_out);
 // One picture of the game's window into `file`, its longer side at most `side`. `refuse_blank`: a picture of one
-// colour is not written (the test picture's rule, which chooses the way).
-[[nodiscard]] ShotTaken take_shot(HWND game, const fs::path& file, std::uint32_t side, ShotWay way,
-                                  bool refuse_blank);
+// colour is not written (the test picture's rule).
+[[nodiscard]] ShotTaken take_shot(HWND game, const fs::path& file, std::uint32_t side, bool refuse_blank);
 // Makes the pictures' folder and removes the pictures of an earlier run from it (files with our own names only);
 // answers how many went.
 std::uint32_t clear_shots(const fs::path& folder);

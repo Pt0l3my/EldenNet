@@ -171,7 +171,7 @@ void probe_gathered(std::uint32_t word) noexcept;
 void probe_moment(std::uint32_t kind, std::uint64_t at_ms) noexcept;
 struct Shots {
   bool read = false;  // a block is there
-  std::uint32_t state = 0, taken = 0, rate = 0, cap = 0, away = 0, failed = 0, printed = 0, kib = 0;
+  std::uint32_t state = 0, taken = 0, rate = 0, cap = 0, away = 0, failed = 0, covered = 0, kib = 0;
 };
 [[nodiscard]] Shots shots() noexcept;
 // The Marks: the block's ring, or EldenNet's own with no block. The launcher's Pause stamps them until EldenNet's own

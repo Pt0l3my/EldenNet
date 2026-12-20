@@ -876,8 +876,8 @@ static_assert([] {
   }
   return true;
 }());
-constexpr std::array<std::string_view, 4> kFoePictures = {"none", "copy", "print", "failed"};
-static_assert(proto::watch::kShotsCopy == 1 && proto::watch::kShotsPrint == 2 && proto::watch::kShotsFailed == 3);
+constexpr std::array<std::string_view, 3> kFoePictures = {"none", "copy", "failed"};
+static_assert(proto::watch::kShotsCopy == 1 && proto::watch::kShotsFailed == 2);
 constexpr std::array<std::string_view, 5> kFoeFlagKinds = {"defeated", "encountered", "global", "bar_in_use",
                                                            "world"};
 // The leads for the game's menus that the thirty-fifth round kept, in the catalogue's order (roles.hpp, from
@@ -1162,7 +1162,7 @@ constexpr auto kKeys = std::to_array<Key>({
     // (bit i: the i-th).
     U("self_hp"), AU("near_entities"), AU("near_kind_ids"), AU("near_dm"), U("near_on_screen"), U("near_dead"),
     O("pictures"), W("pictures_by", kFoePictures), U("taken"), U("no_rate"), U("no_cap"), U("no_front"),
-    U("no_capture"), U("printed"), U("kib"),
+    U("no_capture"), U("no_cover"), U("kib"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
@@ -3108,7 +3108,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.end_array();
     if (f.pictures.read) {
       // The launcher's own counts, from outside the game: the pictures taken, and the moments that got none, by
-      // the reason (one within the second, the run's cap, the game's window not in front, the capture failing).
+      // the reason (one within the second, the run's cap, the game's window not in front, the capture failing,
+      // another window lying over the game's).
       const WorldFoes::Pictures& p = f.pictures;
       w.begin_object("pictures");
       w.word("pictures_by", kFoePictures[p.state < kFoePictures.size() ? p.state : 0]);
@@ -3117,7 +3118,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.number("no_cap", p.cap);
       w.number("no_front", p.away);
       w.number("no_capture", p.failed);
-      w.number("printed", p.printed);
+      w.number("no_cover", p.covered);
       w.number("kib", p.kib);
       w.end_object();
     }

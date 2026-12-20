@@ -457,6 +457,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--offer") o.offer = true;
     else if (n == L"--families") ok = p.numbers(o.families) && o.families.size() % 3 == 0;
     else if (n == L"--paint-window") o.paint_window = true;
+    else if (n == L"--window-under") ok = p.numbers(o.window_under) && o.window_under.size() % 2 == 0;
     else if (n == L"--prompt-spans") ok = p.numbers(o.prompt_spans) && o.prompt_spans.size() % 2 == 0;
     else if (n == L"--close-window-at") ok = p.number(o.close_window_at);
     else if (n == L"--talk-who") ok = p.numbers(o.talk_who);
@@ -861,6 +862,23 @@ int run(HINSTANCE instance) {
     if (!saw_world && world_phase() == Phase::World) {
       saw_world = true;
       load_dlls(LoadMoment::World);
+    }
+    if (!o.window_under.empty() && window != nullptr) {
+      // --window-under: under the launcher's panel (the screen's top right) in the spans, clear of it otherwise.
+      const float s = world_seconds();
+      bool under = false;
+      for (std::size_t i = 0; i + 1 < o.window_under.size(); i += 2) {
+        under = under || (s >= static_cast<float>(o.window_under[i]) && s < static_cast<float>(o.window_under[i + 1]));
+      }
+      static int lies = -1;  // -1: not yet placed
+      if (lies != (under ? 1 : 0)) {
+        lies = under ? 1 : 0;
+        const int wide = GetSystemMetrics(SM_CXSCREEN), high = GetSystemMetrics(SM_CYSCREEN);
+        const int width = 520, height = 320;
+        SetWindowPos(window, nullptr, under ? wide - width : 0, under ? 0 : high - height, width, height,
+                     SWP_NOZORDER | SWP_NOACTIVATE);
+        status("window under=%d frame=%llu", lies, static_cast<unsigned long long>(frame));
+      }
     }
     hub_run_frame(frame, static_cast<float>(dt_s > 0.25 ? 0.25 : dt_s));
     if (o.d3d12) present_frame();

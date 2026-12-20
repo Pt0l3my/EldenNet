@@ -3,17 +3,19 @@
 // option is on (EN_LAUNCHER_SHOTS): a release launcher holds none of this, and CTest's launcher_capture_check holds
 // it to that by its imports.
 //
-// Two ways. The first sends the game's window nothing: it copies the composed desktop, limited to the window's own
-// client rectangle, and is used only while that window is the one in front and not minimised (the caller's rule), so
-// what it copies is what the screen shows where the game's window lies: the game's window, and whatever the system
-// draws over it at that moment (a notification, another program's overlay), which is why the README asks the tester
-// to turn notifications off; nothing outside the rectangle is read. The second is the print call on the window's
-// handle with its full-content flag, which may send the window a message: it is used only where the first gave
-// nothing at the test picture, and each picture says which way took it.
+// One way (K264, K268). It sends the game's window nothing: it copies the composed desktop, limited to the window's
+// own client rectangle, and only while that window is the one in front and not minimised and no plain window of
+// another program lies over that rectangle (shot_cover: the caller's rule, on what windows_above tells), so that
+// what it copies is the game's own. A layered window over it (an overlay) does not stop the picture, since most draw
+// nothing there; what one does draw may be in the picture, which the tester is told at the test picture and in the
+// README. Nothing outside the rectangle is read. The print call on the window's handle, which would send the window
+// a message, is not here at all.
+#include <dwmapi.h>
 #include <wincodec.h>
 
 #include <algorithm>
 #include <system_error>
+#include <vector>
 
 #include "en/launcher/shots.hpp"
 #include "../win.hpp"
@@ -27,7 +29,6 @@ constexpr GUID kWicFactory = {0xcacaf262, 0x9370, 0x4615, {0xa1, 0x3b, 0x9f, 0x5
 constexpr GUID kWicJpeg = {0x19e4a5aa, 0x5662, 0x4fc5, {0xa0, 0xc0, 0x17, 0x58, 0x02, 0x8e, 0x10, 0x57}};
 constexpr GUID kWicBgr24 = {0x6fddc324, 0x4e03, 0x4bfe, {0xb1, 0x85, 0x3d, 0x77, 0x76, 0x8d, 0xc9, 0x0c}};
 constexpr GUID kWicFactoryIid = {0xec5ec8a9, 0xc395, 0x4314, {0x9c, 0x77, 0x54, 0xd7, 0xa9, 0x35, 0xff, 0x70}};
-constexpr UINT kPrintClient = 0x1, kPrintFull = 0x2;  // PW_CLIENTONLY, PW_RENDERFULLCONTENT
 constexpr float kQuality = 0.6f;
 
 template <class T>
@@ -95,7 +96,7 @@ struct Picture {
   return out.right > out.left && out.bottom > out.top;
 }
 
-// The first way: the composed desktop within `from`, scaled into the picture. The game's window is sent nothing.
+// The composed desktop within `from`, scaled into the picture. The game's window is sent nothing.
 [[nodiscard]] bool copy_desktop(const RECT& from, Picture& into) {
   const HDC desktop = GetDC(nullptr);
   if (desktop == nullptr) return false;
@@ -104,28 +105,6 @@ struct Picture {
   ReleaseDC(nullptr, desktop);
   GdiFlush();
   return ok != 0;
-}
-
-// The second way: the print call on the window's handle, at the window's own size, then scaled into the picture.
-[[nodiscard]] bool print_window(HWND game, const RECT& from, Picture& into) {
-  const int width = from.right - from.left, height = from.bottom - from.top;
-  const HDC desktop = GetDC(nullptr);
-  if (desktop == nullptr) return false;
-  const HDC whole = CreateCompatibleDC(desktop);
-  const HBITMAP bitmap = CreateCompatibleBitmap(desktop, width, height);
-  ReleaseDC(nullptr, desktop);
-  bool ok = false;
-  if (whole != nullptr && bitmap != nullptr) {
-    const HGDIOBJ before = SelectObject(whole, bitmap);
-    ok = PrintWindow(game, whole, kPrintClient | kPrintFull) != 0 &&
-         StretchBlt(into.dc, 0, 0, static_cast<int>(into.width), static_cast<int>(into.height), whole, 0, 0, width,
-                    height, SRCCOPY) != 0;
-    SelectObject(whole, before);
-  }
-  if (bitmap != nullptr) DeleteObject(bitmap);
-  if (whole != nullptr) DeleteDC(whole);
-  GdiFlush();
-  return ok;
 }
 
 // The picture as a JPEG file, by the system's encoder. False where any step refuses; the file is then removed.
@@ -175,7 +154,40 @@ struct Picture {
 
 bool window_in_front(HWND game) { return game != nullptr && IsIconic(game) == 0 && GetForegroundWindow() == game; }
 
-ShotTaken take_shot(HWND game, const fs::path& file, std::uint32_t side, ShotWay way, bool refuse_blank) {
+ShotCover window_cover(HWND game, HWND left_out) {
+  RECT from{};
+  if (game == nullptr || !client_on_desktop(game, from)) return ShotCover::Covered;
+  DWORD games = 0;
+  GetWindowThreadProcessId(game, &games);
+  // The top-level windows from the front to the game's own: those are the ones above it. A walk that never comes
+  // to the game's window (the order changed under it, or it is no top-level window) pictures nothing.
+  std::vector<ShotAbove> above;
+  bool reached = false;
+  for (HWND h = GetTopWindow(nullptr); h != nullptr && above.size() < 4096; h = GetWindow(h, GW_HWNDNEXT)) {
+    if (h == game) {
+      reached = true;
+      break;
+    }
+    ShotAbove a;
+    RECT r{};
+    if (GetWindowRect(h, &r) == 0) continue;
+    a.rect = {r.left, r.top, r.right, r.bottom};
+    a.shown = IsWindowVisible(h) != 0;
+    a.minimised = IsIconic(h) != 0;
+    a.layered = (GetWindowLongPtrW(h, GWL_EXSTYLE) & WS_EX_LAYERED) != 0;
+    DWORD cloak = 0;
+    a.cloaked = SUCCEEDED(DwmGetWindowAttribute(h, DWMWA_CLOAKED, &cloak, sizeof(cloak))) && cloak != 0;
+    DWORD owner = 0;
+    GetWindowThreadProcessId(h, &owner);
+    a.games_own = games != 0 && owner == games;
+    a.left_out = left_out != nullptr && h == left_out;
+    above.push_back(a);
+  }
+  if (!reached) return ShotCover::Covered;
+  return shot_cover({from.left, from.top, from.right, from.bottom}, above);
+}
+
+ShotTaken take_shot(HWND game, const fs::path& file, std::uint32_t side, bool refuse_blank) {
   ShotTaken taken;
   RECT from{};
   if (game == nullptr || !client_on_desktop(game, from)) return taken;
@@ -183,8 +195,7 @@ ShotTaken take_shot(HWND game, const fs::path& file, std::uint32_t side, ShotWay
                                   static_cast<std::uint32_t>(from.bottom - from.top), side);
   Picture picture;
   if (size.width == 0 || !picture.make(size)) return taken;
-  const bool got = way == ShotWay::Print ? print_window(game, from, picture) : copy_desktop(from, picture);
-  if (!got) return taken;
+  if (!copy_desktop(from, picture)) return taken;
   taken.blank = shot_blank(picture.pixels(), picture.width, picture.height, picture.stride);
   if (taken.blank && refuse_blank) return taken;
   if (!write_jpeg(picture, file)) return taken;

@@ -601,7 +601,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       pictured->moments_by[pw::kMomentFlag] = 12;
       pictured->moments_told[pw::kMomentMenu] = 13;
       pictured->moments_held[pw::kMomentEpisode] = 14;
-      pictured->pictures = {true, pw::kShotsCopy, 21, 22, 23, 24, 25, 0, 2600};
+      pictured->pictures = {true, pw::kShotsCopy, 21, 22, 23, 24, 25, 26, 2600};
       with.foes = pictured;
       const auto shown = lodestar::write_report(with);
       if (!shown.has_value()) MESSAGE(report::describe(shown.error()));
@@ -625,7 +625,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
             "\"near_dm\": [18, 240, 65535]", "\"near_on_screen\": 5", "\"near_dead\": 6",
             "\"near_entities\": []", "\"near_on_screen\": 0",
             "\"pictures\"", "\"pictures_by\": \"copy\"", "\"taken\": 21", "\"no_rate\": 22", "\"no_cap\": 23",
-            "\"no_front\": 24", "\"no_capture\": 25", "\"printed\": 0", "\"kib\": 2600"}) {
+            "\"no_front\": 24", "\"no_capture\": 25", "\"no_cover\": 26", "\"kib\": 2600"}) {
         CAPTURE(word);
         CHECK(shown->find(word) != std::string::npos);
       }

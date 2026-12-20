@@ -1,7 +1,7 @@
-// The foes watch's pictures (plan 19; the owner's O221, Engine's K264): which moment of the round gets a picture of
-// the game's window, how many a run takes, how large one is and what its file is called. Pure: the capture itself is
-// the Windows launcher's, compiled only where the probe option is on (src/win/shots.cpp); this is built and tested
-// in every build.
+// The foes watch's pictures (plan 19; the owner's O221, Engine's K264 and K268): which moment of the round gets a
+// picture of the game's window, how many a run takes, how large one is, what its file is called, and when another
+// window covers the game's. Pure: the capture itself is the Windows launcher's, compiled only where the probe
+// option is on (src/win/probe/shots.cpp); this is built and tested in every build.
 #pragma once
 
 #include <cstddef>
@@ -21,7 +21,7 @@ struct ShotLimits {
   std::uint32_t reserve = 60;
 };
 
-enum class ShotVerdict : std::uint8_t { Take, Rate, Cap, Away };
+enum class ShotVerdict : std::uint8_t { Take, Rate, Cap, Away, Covered, Failed };
 
 struct ShotCounts {
   std::uint32_t taken = 0;
@@ -30,7 +30,7 @@ struct ShotCounts {
   std::uint32_t cap = 0;      // the run's cap, in number or in size, or the kind's own
   std::uint32_t away = 0;     // the game's window was not in front, or minimised
   std::uint32_t failed = 0;   // the capture gave nothing
-  std::uint32_t printed = 0;  // of the taken: by the second way
+  std::uint32_t covered = 0;  // another window lay over the game's
   std::uint64_t bytes = 0;
 };
 
@@ -41,10 +41,14 @@ class ShotPlan {
   // Whether the moment of `kind` (proto::watch::kMoment*) gets a picture now, by the launcher's clock; a moment
   // that gets none is counted here by its reason. The test picture keeps to the caps and not to the rate.
   [[nodiscard]] ShotVerdict ask(std::uint32_t kind, std::uint64_t now_ms, bool in_front) noexcept;
-  // The picture asked for was written: its size, and whether the second way took it.
-  void took(std::uint64_t now_ms, std::uint64_t bytes, bool printed) noexcept;
+  // The picture asked for was written: its size.
+  void took(std::uint64_t now_ms, std::uint64_t bytes) noexcept;
   // It was not.
   void failed() noexcept { ++counts_.failed; }
+  // It was not taken: another window lay over the game's (shot_cover).
+  void covered() noexcept { ++counts_.covered; }
+  // Moments before the test picture: none of them is pictured, each counted by what the test picture waits for.
+  void waited(std::uint32_t n, ShotVerdict why) noexcept;
   // Moments the launcher never saw singly: the round's count rose by `n` more than the one it was told of.
   void missed(std::uint32_t n) noexcept { counts_.rate += n; }
 
@@ -78,9 +82,36 @@ struct ShotSize {
 [[nodiscard]] bool shot_blank(std::span<const std::uint8_t> pixels, std::uint32_t width, std::uint32_t height,
                               std::size_t stride) noexcept;
 
+// Whether another window covers the game's (K268): a picture is a copy of the screen where the inside of the game's
+// window lies, so it is the game's own only while nothing else is drawn there. Every top-level window above the
+// game's in the system's order is looked at: one that is shown, not cloaked, not minimised and not the game's own
+// or one the system leaves out of copies, and that overlaps the inside of the game's window, covers it. A plain
+// window that does so means no picture (Covered). A layered one (an overlay, which may draw nothing or little)
+// does not stop the picture and is told apart (Layered), so that the tester can be told that what it draws may
+// be in the pictures.
+struct ShotRect {
+  std::int32_t left = 0, top = 0, right = 0, bottom = 0;
+  [[nodiscard]] bool overlaps(const ShotRect& o) const noexcept {
+    return left < right && top < bottom && o.left < o.right && o.top < o.bottom && left < o.right &&
+           o.left < right && top < o.bottom && o.top < bottom;
+  }
+};
+struct ShotAbove {
+  ShotRect rect;
+  bool shown = false;      // the system's visible bit
+  bool cloaked = false;    // the system's cloak: there, and not drawn
+  bool minimised = false;
+  bool layered = false;
+  bool games_own = false;  // of the game's own process
+  bool left_out = false;   // a window of ours that the system leaves out of copies of the screen
+};
+enum class ShotCover : std::uint8_t { Clear, Layered, Covered };
+[[nodiscard]] ShotCover shot_cover(const ShotRect& inside, std::span<const ShotAbove> above) noexcept;
+
 // What the launcher tells the tester about the pictures, in plain words, on the console alone. The test picture's
 // place is written with the system's own name for the folder, so that no path of the tester's is in any line.
-[[nodiscard]] std::string shot_test_text(bool printed);
+[[nodiscard]] std::string shot_test_text(bool layered);
 [[nodiscard]] std::string shot_none_text();
+[[nodiscard]] std::string shot_covered_text();
 
 }  // namespace en::launcher

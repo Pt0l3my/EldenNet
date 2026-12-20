@@ -488,6 +488,7 @@ const char* phase_name(Phase p) {
 }
 
 Phase world_phase() { return state().phase; }
+float world_seconds() { return state().phase == Phase::World ? state().world_s : 0.0f; }
 WorldStats world_stats() { return state().stats; }
 
 void world_publish_hinstance(HINSTANCE instance) { (void)fg_boot_publish_instance(instance); }

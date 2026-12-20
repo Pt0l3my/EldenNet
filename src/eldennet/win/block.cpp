@@ -225,7 +225,7 @@ Shots shots() noexcept {
   s.cap = b->shots_cap.load(std::memory_order_relaxed);
   s.away = b->shots_away.load(std::memory_order_relaxed);
   s.failed = b->shots_failed.load(std::memory_order_relaxed);
-  s.printed = b->shots_printed.load(std::memory_order_relaxed);
+  s.covered = b->shots_covered.load(std::memory_order_relaxed);
   s.kib = b->shots_kib.load(std::memory_order_relaxed);
   return s;
 }

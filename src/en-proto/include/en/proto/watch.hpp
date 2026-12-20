@@ -113,9 +113,8 @@ inline constexpr std::uint32_t kMomentKinds = 9;
 }
 // How the launcher's pictures stand (Block::shots_state).
 inline constexpr std::uint32_t kShotsNone = 0;     // none asked for, or the launcher takes none
-inline constexpr std::uint32_t kShotsCopy = 1;     // the test picture was taken by the first way (nothing sent)
-inline constexpr std::uint32_t kShotsPrint = 2;    // by the second (the print call), after the first gave nothing
-inline constexpr std::uint32_t kShotsFailed = 3;   // neither gave a picture: the run takes none
+inline constexpr std::uint32_t kShotsCopy = 1;     // the test picture was taken: the copy that sends nothing
+inline constexpr std::uint32_t kShotsFailed = 2;   // the copy gave no picture at the title: the run takes none
 
 // The verdict for the mark `n` (1 the first) in the word; kGatherUntold past the word's room.
 [[nodiscard]] constexpr std::uint32_t gathered_of(std::uint32_t word, std::uint32_t n) noexcept {
@@ -292,14 +291,14 @@ struct Block {
   std::atomic<std::uint32_t> probe_moment_kind;
   std::atomic<std::uint64_t> probe_moment_ms;
   // The launcher's answer, for the round's report: pictures taken, moments with none by their reason (the rate, the
-  // run's cap, the game's window not in front or minimised, a failed capture), how many of the taken went by the
-  // second way, their size together in KiB, and kShots*. Nothing else crosses here.
+  // run's cap, the game's window not in front or minimised, a failed capture, another window over the game's),
+  // their size together in KiB, and kShots*. Nothing else crosses here.
   std::atomic<std::uint32_t> shots_taken;
   std::atomic<std::uint32_t> shots_rate;
   std::atomic<std::uint32_t> shots_cap;
   std::atomic<std::uint32_t> shots_away;
   std::atomic<std::uint32_t> shots_failed;
-  std::atomic<std::uint32_t> shots_printed;
+  std::atomic<std::uint32_t> shots_covered;
   std::atomic<std::uint32_t> shots_kib;
   std::atomic<std::uint32_t> shots_state;
 };

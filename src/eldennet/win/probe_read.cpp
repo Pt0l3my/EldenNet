@@ -4522,7 +4522,7 @@ class Round {
       tally->pictures.cap = shots.cap;
       tally->pictures.away = shots.away;
       tally->pictures.failed = shots.failed;
-      tally->pictures.printed = shots.printed;
+      tally->pictures.covered = shots.covered;
       tally->pictures.kib = shots.kib;
       found_.foes = std::move(tally);
     }

@@ -238,10 +238,10 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   };
 
 #if defined(EN_LAUNCHER_SHOTS)
-  // The foes watch's pictures (plan 19; O221, K264): the round, in the game, says when a moment asks for one; this
-  // loop, outside the game, takes it or counts why not, and writes its counts into the block for the round's report.
-  // First a test picture at the title, which chooses the way (the first sends the game's window nothing; the second,
-  // the print call, is tried only where the first gave a blank picture) and which the tester opens before playing.
+  // The foes watch's pictures (plan 19; O221, K264, K268): the round, in the game, says when a moment asks for one;
+  // this loop, outside the game, takes it or counts why not, and writes its counts into the block for the round's
+  // report. First a test picture at the title, which the tester opens before playing. A picture is taken only
+  // while the game's window is in front, not minimised, and not covered by a plain window of another program.
   struct Shots {
     ShotPlan plan;
     fs::path dir;
@@ -250,7 +250,10 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     bool tested = false;
     std::uint64_t test_at = 0;
     std::uint32_t tries = 0;
-    HWND panel_out = nullptr;  // the panel's window that was last asked out of the pictures
+    HWND panel_asked = nullptr;  // the panel's window that was last asked out of the pictures
+    HWND panel_out = nullptr;    // and, where the system agreed, that window
+    bool covered_said = false;   // the tester was told once that something lies over the game's window
+    bool layered_said = false;
   };
   std::optional<Shots> shots;
   if (plan.read && plan.read_plan == w::kPlanFoes && plan.shots_dir) {
@@ -266,7 +269,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     b.shots_cap.store(c.cap, std::memory_order_relaxed);
     b.shots_away.store(c.away, std::memory_order_relaxed);
     b.shots_failed.store(c.failed, std::memory_order_relaxed);
-    b.shots_printed.store(c.printed, std::memory_order_relaxed);
+    b.shots_covered.store(c.covered, std::memory_order_relaxed);
     b.shots_kib.store(static_cast<std::uint32_t>(std::min<std::uint64_t>(c.bytes / 1024, 0xFFFF'FFFFu)),
                       std::memory_order_relaxed);
     b.shots_state.store(shots->state, std::memory_order_release);
@@ -275,38 +278,57 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     Shots& s = *shots;
     const HWND game = main_window(pid);
     const std::uint32_t side = s.plan.limits().side;
-    // The launcher's own panel lies over the game's window: the system is asked to leave it out of every picture.
-    if (panel.is_open() && panel.window() != s.panel_out) {
-      s.panel_out = panel.window();
-      say("shots panel_out=%d", keep_out_of_pictures(s.panel_out) ? 1 : 0);
+    // The launcher's own panel lies over the game's window: the system is asked to leave it out of every copy of
+    // the screen. Where it will not, the panel covers the game's window like any other.
+    if (panel.is_open() && panel.window() != s.panel_asked) {
+      s.panel_asked = panel.window();
+      s.panel_out = keep_out_of_pictures(s.panel_asked) ? s.panel_asked : nullptr;
+      say("shots panel_out=%d", s.panel_out != nullptr ? 1 : 0);
     }
+    if (!panel.is_open()) s.panel_asked = s.panel_out = nullptr;
+    const w::Moment m = w::last_moment(b);
     if (!s.tested) {
-      // Every three seconds while the game's window is in front, until a picture that is not blank is got; twenty
-      // blank tries end it, and the run then takes none.
-      if (!window_shown || game == nullptr || now < s.test_at || !window_in_front(game)) return;
-      s.test_at = now + 3000;
-      const fs::path file = s.dir / widen(shot_name(0, w::kMomentTest));
-      for (const ShotWay way : {ShotWay::Copy, ShotWay::Print}) {
-        const ShotTaken t = take_shot(game, file, side, way, true);
-        if (!t.ok) continue;
-        s.tested = true;
-        s.state = way == ShotWay::Copy ? w::kShotsCopy : w::kShotsPrint;
-        s.plan.took(now, t.bytes, way == ShotWay::Print);
-        say("shot test=1 way=%s bytes=%llu tries=%u", way == ShotWay::Copy ? "copy" : "print",
-            static_cast<unsigned long long>(t.bytes), s.tries + 1);
-        console_line(shot_test_text(way == ShotWay::Print), "EldenNet read: ");
-        break;
+      // Every three seconds while the game's window is in front and nothing covers it, until a picture that is not
+      // blank is got; twenty blank tries end it, and the run then takes none. A moment that comes before the test
+      // picture gets none, and is counted by what the test picture is waiting for.
+      ShotVerdict waits = ShotVerdict::Failed;
+      if (!window_shown || game == nullptr || !window_in_front(game)) {
+        waits = ShotVerdict::Away;
+      } else if (now >= s.test_at) {
+        s.test_at = now + 3000;
+        const ShotCover cover = window_cover(game, s.panel_out);
+        if (cover == ShotCover::Covered) {
+          waits = ShotVerdict::Covered;
+          if (!s.covered_said) {
+            s.covered_said = true;
+            say("shot test=0 covered=1");
+            console_line(shot_covered_text(), "EldenNet read: ");
+          }
+        } else if (const ShotTaken t = take_shot(game, s.dir / widen(shot_name(0, w::kMomentTest)), side, true);
+                   t.ok) {
+          s.tested = true;
+          s.state = w::kShotsCopy;
+          s.plan.took(now, t.bytes);
+          s.layered_said = cover == ShotCover::Layered;
+          say("shot test=1 way=copy bytes=%llu tries=%u layered=%d", static_cast<unsigned long long>(t.bytes),
+              s.tries + 1, cover == ShotCover::Layered ? 1 : 0);
+          console_line(shot_test_text(cover == ShotCover::Layered), "EldenNet read: ");
+        } else if (++s.tries >= 20) {
+          s.tested = true;
+          s.state = w::kShotsFailed;
+          say("shot test=0 tries=%u", s.tries);
+          console_line(shot_none_text(), "EldenNet read: ");
+        }
+      } else if (s.covered_said && s.tries == 0) {
+        waits = ShotVerdict::Covered;  // between two tries of a covered window
       }
-      if (!s.tested && ++s.tries >= 20) {
-        s.tested = true;
-        s.state = w::kShotsFailed;
-        say("shot test=0 tries=%u", s.tries);
-        console_line(shot_none_text(), "EldenNet read: ");
+      if (m.count != s.seen) {
+        s.plan.waited(m.count - s.seen, waits);
+        s.seen = m.count;
       }
       shots_tell();
       return;
     }
-    const w::Moment m = w::last_moment(b);
     if (m.count == s.seen) return;
     const std::uint32_t more = m.count - s.seen - 1;
     s.seen = m.count;
@@ -314,13 +336,20 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     if (s.state == w::kShotsFailed) {
       s.plan.failed();
     } else if (s.plan.ask(m.kind, now, window_in_front(game)) == ShotVerdict::Take) {
-      const ShotWay way = s.state == w::kShotsPrint ? ShotWay::Print : ShotWay::Copy;
-      const ShotTaken t = take_shot(game, s.dir / widen(shot_name(m.ms, m.kind)), side, way, false);
-      if (t.ok) {
-        s.plan.took(now, t.bytes, way == ShotWay::Print);
+      const ShotCover cover = window_cover(game, s.panel_out);
+      if (cover == ShotCover::Covered) {
+        s.plan.covered();
+        if (!s.covered_said) {
+          s.covered_said = true;
+          say("shot covered=1");
+          console_line(shot_covered_text(), "EldenNet read: ");
+        }
+      } else if (const ShotTaken t = take_shot(game, s.dir / widen(shot_name(m.ms, m.kind)), side, false); t.ok) {
+        s.plan.took(now, t.bytes);
         const std::string label(w::moment_label(m.kind));
-        say("shot n=%u kind=%s ms=%llu bytes=%llu blank=%d", s.plan.counts().taken, label.c_str(),
-            static_cast<unsigned long long>(m.ms), static_cast<unsigned long long>(t.bytes), t.blank ? 1 : 0);
+        say("shot n=%u kind=%s ms=%llu bytes=%llu blank=%d layered=%d", s.plan.counts().taken, label.c_str(),
+            static_cast<unsigned long long>(m.ms), static_cast<unsigned long long>(t.bytes), t.blank ? 1 : 0,
+            cover == ShotCover::Layered ? 1 : 0);
       } else {
         s.plan.failed();
       }
@@ -557,8 +586,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
 #if defined(EN_LAUNCHER_SHOTS)
   if (shots) {
     const ShotCounts& c = shots->plan.counts();
-    say("shots taken=%u rate=%u cap=%u away=%u failed=%u printed=%u kib=%llu state=%u moments=%u", c.taken, c.rate,
-        c.cap, c.away, c.failed, c.printed, static_cast<unsigned long long>(c.bytes / 1024), shots->state,
+    say("shots taken=%u rate=%u cap=%u away=%u failed=%u covered=%u kib=%llu state=%u moments=%u", c.taken, c.rate,
+        c.cap, c.away, c.failed, c.covered, static_cast<unsigned long long>(c.bytes / 1024), shots->state,
         b.probe_moments.load(std::memory_order_acquire));
   }
 #endif
