@@ -2011,7 +2011,7 @@ Common lines, shorts and lexicons (our own words; the castle's, the manor's and 
 | Stage | `line` | `short` | `lexicon` |
 |---|---|---|---|
 | `castle_fallen` | "The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head." | the castle on the cliffs left masterless | Godrick, Stormveil |
-| `queen_fallen` | "The queen who kept to the great library by the lake has been brought low in her own hall." | the queen of the academy brought low | Rennala |
+| `queen_fallen` | "The academy's queen, who keeps to its great library by the lake, has been brought low in her own hall." | the queen of the academy brought low | Rennala |
 | `general_fallen` | "The red general who held the eastern wastes has fallen at last." | the fall of the red general | Radahn |
 | `star_fallen` | "A star came down out of the sky and struck the land, and the shock of it was felt far and wide." | a star come down out of the sky | — |
 | `manor_lord_fallen` | "Inside the burning mountain, the one the manor served has been slain." | a slaying in the burning mountain's manor | Rykard |

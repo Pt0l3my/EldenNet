@@ -1066,7 +1066,7 @@ In the land, you have heard: The red general who held the eastern wastes has fal
 As things stand now:
 Your own road: You've settled in at the manor, and you've handed the Tarnished a little gift to carry to the lady of the house.
 Tied to your road, you know: The talk in the manor is that the master of the house has met his end inside his own mountain. The lady of the manor has shut herself away with the body of the one she served.
-In the land, you have heard: The queen who kept to the great library by the lake has been brought low in her own hall. The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+In the land, you have heard: The academy's queen, who keeps to its great library by the lake, has been brought low in her own hall. The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
 ```
 
 **Since-lines and cues** (the first lines of block 7, MEM §12.6 and §12.13; the since-line ≤ 55 tokens, the cue ≤ 35). Kalé, last met at `after_godrick` with the castle's fall held, now at `after_radahn` (≈ 40 tokens). No reaction fires: neither item touches his affairs, he holds no proved claim about them, and neither came by his own ground.

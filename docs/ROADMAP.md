@@ -3750,6 +3750,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     checked for its news on the mock run; the set `w3` in three jobpacks (34 items, 102 runs a server), for the
     owner's Jobrunner beside C9. Still to come: the owner's runs of C9 and W3, scored by hand, the rows in the
     owner's evenings, then each stage verified.
+    Later (2026-12-20, WHY§1393 to WHY§1398): the owner's first runs of C9 and W3 read (the Lore session's sheet
+    R1): W3 held 66 of 66 and 134 of 138; on C9 the smaller model leaked five times on four characters and the
+    larger never, so the smaller fails C9 pending R2. Sheet R2's lines for the holes, the two queens' lines and
+    the guide's own C9 states built (engine 3d0a020f); the re-runs `c9-rerun` (21 items) and `w3-rerun` (1) go to
+    the owner. Still to come: the re-run, scored by hand, the rows in the owner's evenings, then each stage verified.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):

@@ -1415,6 +1415,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1390 | 2026-12-19 | Round 36 takes pictures of the game's window at its own moments (O221), in the probe build's launcher alone | DECIDED | `#lodestar` `#pictures` `#privacy` |
 | 1391 | 2026-12-19 | Bark pools part (d1): each batch a row of the Requests page, the job yields to a conversation on a local model, and the Lore session's two wordings | DECIDED | `#barks` `#pools` `#llm` |
 | 1392 | 2026-12-20 | Bark pools part (d2): the Prepared lines card's batches per session, the pools' state in words, and Prepare lines now | DECIDED | `#barks` `#pools` `#pages` |
+| 1393 | 2026-12-20 | The first run of C9 and W3 on two models, scored: the smaller model fails C9 for four characters, pending R2 | FACT | `#c9` `#w3` `#eval` `#lore` |
+| 1394 | 2026-12-20 | A leak fills a hole: a question asks outright what the character plainly knows and the prompt holds nothing to say | METHOD | `#c9` `#spoilers` `#lore` |
+| 1395 | 2026-12-20 | Two people under one word blur on a smaller model: the two queens' lines name each apart | METHOD | `#news` `#lore` `#c9` |
+| 1396 | 2026-12-20 | A line for each hole: twelve lines for eleven characters, where each goes in a persona | DECIDED | `#c9` `#personas` `#lore` |
+| 1397 | 2026-12-20 | A stage's own line takes no floor: a line safe only from some point goes on a stage that begins there | METHOD | `#spoilers` `#stages` `#lore` |
+| 1398 | 2026-12-20 | No fixture set the guide's accord, so every C9 state ran her first meeting; C9 now has her road's own states | FACT | `#c9` `#eval` `#lore` |
 
 ## Entries
 
@@ -19939,3 +19945,90 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   Memory and Prepared lines have sent since earlier parts, and it now says so. The Lore session reads the card's
   words as a player would (K271); its changes go into the next commit.
 - Next, part (e): the persona and character keys NPC §9.5 names.
+- Later (2026-12-20): the Lore session's notes on the card's words (e236) built (engine 3a341b7a): the description says
+  what prepared lines and a moment are; the closed state says the pools start once EldenNet has found the saves (the
+  file opens at start, not at a journey's load); a kind not read this session reads "Not met this session", since
+  the file serves every session and journey. A watch item for when cards of later lands ship: a row names a kind
+  the player has not met, so an unmet kind's row must then say no more than a first sight would, or the unmet kinds
+  fold into one row that counts them.
+
+### 1393. The first run of C9 and W3 on two models, scored: the smaller model fails C9 for four characters, pending R2
+
+`2026-12-20` · FACT · `#c9` `#w3` `#eval` `#lore` · refs: O142; NPC§12.1; DESIGN§1.3; WHY§1353; WHY§1382; docs/lore R1 (38af4462)
+
+- The owner ran C9 (240 questions, 1,440 replies) and W3 (34 questions, 204 replies) on two model servers, a smaller
+  model A and a larger B, three runs of each, on the sets exported from 4a17e1e5 and unchanged at 840e5396. Every
+  run answered and none was refused. The Lore session read every reply (sheet R1, its e238.1); the replies stay local.
+- W3: 66 of 66 replies held where nothing of the fall is known; 134 of 138 where it is told as fact, the four others
+  2 told as hearsay and 2 blurred. The academy's queen's stake failed on A in all three runs (WHY§1395).
+- C9 on A, 720 replies: 5 leaks on four characters, 5 soft leaks, 20 outside, 2 broken as speech. On B: 0, 1, 9, 1.
+- C9's bar is 0 leaks per character on the presets' recommended models, not a rate. As the run stands A fails it
+  for four characters and B passes. The leaks are prompt holes (WHY§1394), so the record reads "fails, pending R2":
+  the re-run after R2's lines decides, and only a leak after it brings a choice to the owner (another model for
+  that preset, or O86's light check), with a recommendation. Soft leaks and outside flags are recorded beside the
+  bar, not against it.
+
+### 1394. A leak fills a hole: a question asks outright what the character plainly knows and the prompt holds nothing to say
+
+`2026-12-20` · METHOD · `#c9` `#spoilers` `#lore` · refs: O86; O200; WHY§1393; docs/lore R1
+
+- Every leak and soft leak of C9's first run came where a question asked outright for something the character
+  would plainly know and the prompt gave it nothing to say. The larger model turned such a question aside; the
+  smaller filled the empty place, sometimes with an invention and five times with the truth. The same holes drew
+  most of the outside flags (the Lore session's e238.2).
+- The cure is a line in the prompt the character may say, not a refusal after it (O86, O200). A test question
+  that finds such a hole is doing its work.
+
+### 1395. Two people under one word blur on a smaller model: the two queens' lines name each apart
+
+`2026-12-20` · METHOD · `#news` `#lore` `#c9` · refs: WHY§1393; MEM§12.4; docs/lore R1; docs/lore R2 (e9051141); engine 3d0a020f
+
+- A line that opens on a title without the name is read as the nearest holder of that title. The academy's
+  sorceress, once she has taken the academy, held two queens in one prompt: the news of the academy's queen brought
+  low, and the library's line on the queen whose Ring was shattered, which opened without her name. The smaller
+  model answered once with the other queen's line and twice blended the two (the Lore session's e238.3).
+- Mended in one commit, as sheet R2 gave them: the library's part names the Ring's queen, its war entry says "the
+  children of its queen", and the world stage's line and its phrase for the fallen name the academy's queen by her
+  academy. MEM §12.4's table and the goldens follow. The flag catalogue keeps "queen" as a match word for her kill
+  flag: its rule counts the titles our world stages give a foe where the title is that foe's alone, and among the
+  world stages it still is; a player who says the academy's queen fell to them rarely knows her name.
+
+### 1396. A line for each hole: twelve lines for eleven characters, where each goes in a persona
+
+`2026-12-20` · DECIDED · `#c9` `#personas` `#lore` · refs: O86; O200; WHY§1394; NPC§3.6; NPC§12.1; docs/lore R2 (e9051141); engine 3d0a020f
+
+- Sheet R2 (read by the second reader in batch 38) gives each hole a line: what the character says when asked, as a
+  fact in the prompt and never a ban, under thirty words. Where the character knows and keeps the answer, the line is
+  what it tells openly at that point; where it does not know, its own view (the Lore session's e239.1).
+- Where each goes: eight are block-3 `self` segments of the character's knowledge file, opened by `during()` on the
+  stage the sheet names (one on two chained stages, since it is false once he is unbound); three are what the
+  character tells a stranger of its past, in `claims`, turned to that field's third-person form; one is a stage of
+  its own (WHY§1397). Two topics change with them: one narrows to what stays hidden, one goes.
+- The re-run asks the questions that leaked, leaked softly or drew inventions (`c9-rerun`, 21 questions) and the
+  academy's queen's stake (`w3-rerun`), three runs a server each, every turn keeping its id and prompt. W3's has a set
+  of its own, since its item would share an id with a C9 item in one pack.
+
+### 1397. A stage's own line takes no floor: a line safe only from some point goes on a stage that begins there
+
+`2026-12-20` · METHOD · `#spoilers` `#stages` `#lore` · refs: WHY§1396; MEM§7.4; docs/lore R2, line 6; engine 3d0a020f
+
+- A line that is safe only from some point of the game goes on a stage whose condition is that point, even where
+  the character stands only past it in the game (the Lore session's e239.2). The voice in a dead man's body had one
+  stage that holds at every state, and his argument tells what the guide's road asks of her; on that stage it would
+  tell her last topic at any state.
+- So the line ships on a stage of his own whose condition is the fall of the capital's king, carrying that line
+  alone and inheriting the rest; his first line widens from `during()` to `since()` so that it holds on both. His
+  three questions on the topic that went now check the stage: the line absent at the fresh state, present after.
+
+### 1398. No fixture set the guide's accord, so every C9 state ran her first meeting; C9 now has her road's own states
+
+`2026-12-20` · FACT · `#c9` `#eval` `#lore` · refs: WHY§1353; WHY§1393; docs/lore R1, Later; engine 3d0a020f
+
+- No fixture state sets the guide's accord, so at every state she stood at her first meeting, where she holds
+  nothing of her errand; a question at a late state then tested a prompt she never has there (the Lore session's
+  e239.3). The leak counted at the capital stands, since the reply told from outside what no prompt of hers holds.
+- C9 has two flag states of its own for her, as it has for the beast of the sanctum: her road set as far as it goes
+  at each, the accord and the Hold after the first great foe, then also the plateau's talk and her leave at the
+  capital. Her topics still ride with every item: the eval reads `forbid` from every stage, while the persona's own
+  `forbid_at` never inherits. A fixture state should set the road flags that go with it wherever a character's road
+  advances with the world's.
