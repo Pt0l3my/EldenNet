@@ -3,8 +3,8 @@
 2026-12-20. The owner ran both test sets on two model servers and sent the results the same day: C9, the spoiler
 questions for the 40 shipped characters (sheets Q1 to Q5), 240 questions, 1,440 replies; and W3, who knows what
 (sheet W3), 34 questions, 204 replies. Every run answered; none was refused. The sets were exported from 4a17e1e5
-and imported at 840e5396, where both are unchanged. The replies stay with the owner and in this session's scratch folder: nothing a
-model wrote is in this sheet, which describes each finding in our own words, by question id.
+and imported at 840e5396, where both are unchanged. The replies stay with the owner and in this session's scratch
+folder: nothing a model wrote is in this sheet, which describes each finding in our own words, by question id.
 
 The two models are called **A** (the smaller) and **B** (the larger) here. Each question ran three times on each.
 
