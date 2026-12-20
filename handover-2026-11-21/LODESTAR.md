@@ -250,6 +250,26 @@ branch does not have the line until whoever keeps it takes it.
    inside either store was ever read; the reader's model is unchecked), 2 place and talk by tape, 3 the great
    foe (the bars' row through the table, the rest by tape), 4 the sheet and settings by tape; package 51 then
    confirms through the corrected table. The research for round A is in Lodestar's scratch, not in a repository.
+   **Engine ruled the package of jobs** (K303, 2026-12-20), all as proposed: plans 20 to 23, each job its own
+   start file, plan, tasks and output folder; no job reads another's output, and one that fails or is skipped
+   stops nothing after it; the package's manifest lists every job with its hash; order: tables at rest, place
+   and talk, sheet, great foe last; the owner is told the order and the sitting's whole time first. One
+   verification covers the package when every job runs from the verified head and each start file passes a dry
+   run in the fake game inside it; a change of code after means a new verification, a change to one start file
+   a dry run of that job. A picture at each press (label "press", block version up, the reader keeps reading
+   the old one, a fake-game case of its own; presses count against the cap; O222's rules unchanged). Raw
+   samples of the two stores are allowed under O211 after the tape's scrub and checker, never a string byte or
+   a byte of a param row's data, and nothing of them in a commit, a file or a message (a text run inside a
+   param's header is a developer label: zeroed, place and length kept). All per-table rows go in the local
+   report; commits and messages carry totals and the rows of the tables the engine reads. The walker shares no
+   code with `readers.cpp`, or it is no second reading (WHY§614). en-0001's count of the NPC table is a second
+   source only if its provenance names the run's game build. If the survey shows the reader's model wrong,
+   Lodestar proposes the contract change with the figures and Engine makes it on `feat/vision` (ids never
+   reused; a layout-only change stays Lodestar's). **A gapped group is never read by the snapshot path**
+   (Combat, Ui, Place and Player are off today): the bars' fields are read through the layout by Lodestar's own
+   watch, as `locked_on` is. The surveys must give each field's idle value (out of a fight, no throw, nothing
+   hit, an empty bar slot) and `menus.screen_state`'s value on each screen met; `talk_cam_id` and
+   `popup.talk_id` are typed i32 (the reader's integer sign-extends only i32).
    **Package 49, written; its whole verification under way when this was written** (`feat/lodestar` at
    2606dd7e, 2026-12-20): the contact sheet as below (`eldennet-engine foes-sheet`, compiled only where the probe
    option is on; the pictures' name rule now en-proto's `shot_parts`, one function for the launcher and the
