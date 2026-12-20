@@ -92,8 +92,11 @@ struct LightKey {
 // What silences a turn's keys: the text of the turn's own prompt, every message, with each line that quotes the
 // Tarnished left out (a line that begins kTarnishedQuote, as the templates' quote() writes the Tarnished's words, or a
 // memory job's talk line, its id first: `L3 The Tarnished: "..."`), so that the player's own words never silence a key
-// (L1 §2, §9). Lines are joined by '\n'.
+// (L1 §2, §9). A memory job's checks block is left out too, its kChecksHeader line and the "- " lines under it: each
+// check rewords a claim of the Tarnished's, and a kept sentence would carry the key into every later prompt as memory
+// (the Lore session's e269). Lines are joined by '\n'.
 inline constexpr std::string_view kTarnishedQuote = "The Tarnished: \"";
+inline constexpr std::string_view kChecksHeader = "CHECKS YOU MAY ATTACH TO A \"said\" KEEPSAKE";  // 05_checks.j2
 [[nodiscard]] std::string light_prompt_text(std::span<const proto::Message> messages);
 
 // The keys of `persona` that may fire in a reply to `messages`: its keys without those the prompt's text silences.

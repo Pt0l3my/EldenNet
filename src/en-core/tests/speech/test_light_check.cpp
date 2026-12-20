@@ -185,6 +185,15 @@ TEST_CASE("light_prompt_text: a memory job's talk lines of the Tarnished are lef
         "Talk:\nL4 Kale: \"The vexillum.\"\nL The Tarnished: \"lamp\"\nL3x The Tarnished: \"lantern\"\n");
 }
 
+TEST_CASE("light_prompt_text: a memory job's checks block is left out, header and lines, and what follows kept") {
+  const std::vector<en::proto::Message> m = {
+      en::proto::Message::user("Journal:\n- the vexillum stands\nCHECKS YOU MAY ATTACH TO A \"said\" KEEPSAKE\n"
+                               "- slew:warden: the Tarnished says they killed the warden\n- gave:lamp: a lamp\nTASK"),
+      en::proto::Message::user("CHECKS YOU MAY ATTACH TO A \"said\" KEEPSAKE\n- slew:moth: the moth"),
+      en::proto::Message::user("- a line of its own")};
+  CHECK(light_prompt_text(m) == "Journal:\n- the vexillum stands\nTASK\n- a line of its own\n");
+}
+
 TEST_CASE("parse_light and write_light: a round trip, and the reader's errors") {
   LightList list;
   list.set("iron-warden", invented());

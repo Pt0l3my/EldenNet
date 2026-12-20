@@ -271,8 +271,8 @@ TEST_CASE("memory job: steps 3 and 5, the summary's hygiene and caps") {
   CHECK(validate_reply(reply(json::array(), ""), "stop", in, ctx).error() == JobFailure::Summary);
 }
 
-TEST_CASE("memory job: a sentence holding a light key its prompt left live is unfit; the Tarnished's talk lines leave "
-          "a key live (O224)") {
+TEST_CASE("memory job: a sentence holding a light key its prompt left live is unfit; the Tarnished's talk lines "
+          "and the checks block leave a key live (O224)") {
   const Shipped s;
   JobInput in = s.input(evidence());
   const auto m = memory_messages(s.prompts, in, retry_reminder(JobFailure::Parse));
@@ -281,12 +281,13 @@ TEST_CASE("memory job: a sentence holding a light key its prompt left live is un
   LightKeys k;
   k.words = {light_key("vexillum")->fingerprint, light_key("killed")->fingerprint};
   list.set("kale", k);
-  // "killed" stands only on the Tarnished's line (L3) and in the checks' "they killed": that one silences it, and the
-  // talk line alone would not; "vexillum" stands nowhere.
+  // "killed" stands only on the Tarnished's line (L3) and in the checks' "they killed", and neither silences it: a
+  // check rewords the Tarnished's claim (the Lore session's e269). "vexillum" stands nowhere.
+  REQUIRE(light_prompt_text(*m).find("they killed") == std::string::npos);
   const auto live = light_for(list, "kale", *m);
   REQUIRE(live);
   CHECK(light_keys_in("the vexillum", *live).size() == 1);
-  CHECK(light_keys_in("killed", *live).empty());
+  CHECK(light_keys_in("killed", *live).size() == 1);
   ValidateCtx ctx;
   ctx.light = live.get();
   const auto v = validate_reply(reply(json::array(), "Wren came by. Wren spoke of the vexillum."), "stop", in, ctx);

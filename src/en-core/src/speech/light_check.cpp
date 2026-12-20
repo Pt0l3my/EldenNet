@@ -148,12 +148,14 @@ bool tarnished_line(std::string_view line) {
 std::string light_prompt_text(std::span<const proto::Message> messages) {
   std::string out;
   for (const proto::Message& m : messages) {
+    bool checks = false;  // inside a memory job's checks block: its header, then its "- " lines, within one message
     const std::string text = m.joined();
     std::string_view rest = text;
     while (!rest.empty()) {
       const std::size_t end = rest.find('\n');
       const std::string_view line = rest.substr(0, end);
-      if (!tarnished_line(line)) {
+      checks = line == kChecksHeader || (checks && line.substr(0, 2) == "- ");
+      if (!checks && !tarnished_line(line)) {
         out.append(line);
         out += '\n';
       }
