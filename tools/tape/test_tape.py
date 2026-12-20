@@ -48,6 +48,10 @@ def changes(fields, k=0):
     return struct.pack("<BHH", tape.CHANGES, k, len(fields)) + b"".join(struct.pack("<HI", f, v) for f, v in fields)
 
 
+def runs(found, k=0):
+    return struct.pack("<BHH", tape.RUNS, k, len(found)) + b"".join(struct.pack("<HHB", *one) for one in found)
+
+
 def noisy(field, k=0):
     return struct.pack("<BHH", tape.NOISY, k, field)
 
@@ -204,6 +208,50 @@ class Spared(unittest.TestCase):
         self.assertEqual(records[0][0], tape.NEAR)
         self.assertEqual(records[0][1][0][4:], (2.5, 1))
         self.assertEqual(records[1][0], tape.END)
+
+
+class Field(unittest.TestCase):
+    """The `field` command: a field under a run of the text rule is taken, not nothing."""
+
+    def tape(self):
+        # A small number between two neighbours. While both of its halves are set the three read as a run of text
+        # from an odd byte, and the round takes them whole: the tape then holds nothing in all three, and says so.
+        return (head() + at() + look(0) + changes([(6, 0x00010101), (7, 0x00000020), (8, 0x00000101)]) +
+                look(100) + changes([(7, 0)]) +
+                look(200) + changes([(6, 0), (8, 0)]) + runs([(23, 6, 1)]) +
+                look(300) +
+                look(400) + changes([(6, 0x00010101), (8, 0x00000101)]) + runs([]) +
+                look(500) + changes([(7, 0x00000010)]) + end(600))
+
+    def test_a_field_under_a_run_is_taken_and_its_nothing_is_no_reading(self):
+        rows = tape.field_series(self.tape(), 0, 0x1C)
+        self.assertEqual(rows, [(0, 0, 0x20, None, False), (1, 100, 0, None, False), (2, 200, 0, (23, 6, 1), False),
+                                (4, 400, 0, None, False), (5, 500, 0x10, None, False)])
+
+    def test_the_neighbours_under_the_same_run_are_taken_too_and_a_field_beside_it_is_not(self):
+        self.assertEqual([r[3] for r in tape.field_series(self.tape(), 0, 0x18)], [None, (23, 6, 1), None])
+        self.assertEqual([r[3] for r in tape.field_series(self.tape(), 0, 0x20)], [None, (23, 6, 1), None])
+        self.assertEqual(tape.field_series(self.tape(), 0, 0x24), [])
+        # The run begins at an odd byte, the last of the field before: that field is under it too, by one byte.
+        self.assertEqual([r[3] for r in tape.field_series(self.tape(), 0, 0x14)], [(23, 6, 1), None])
+        self.assertEqual(tape.field_series(self.tape(), 0, 0x10), [])
+
+    def test_an_ascii_run_counts_its_length_in_bytes(self):
+        data = head() + at() + look(0) + changes([(2, 7)]) + runs([(4, 6, 0)]) + end(100)
+        self.assertEqual([r[3] for r in tape.field_series(data, 0, 0x8)], [(4, 6, 0)])
+        self.assertEqual(tape.field_series(data, 0, 0xC), [])
+
+    def test_a_field_given_up_as_noise_says_so(self):
+        data = head() + at() + look(0) + changes([(3, 5)]) + look(100) + noisy(3) + end(200)
+        self.assertEqual(tape.field_series(data, 0, 0xC), [(0, 0, 5, None, False), (1, 100, 5, None, True)])
+
+    def test_a_field_that_is_no_field_is_refused(self):
+        with self.assertRaises(tape.TapeError):
+            tape.field_series(self.tape(), 0, 0x1D)
+        with self.assertRaises(tape.TapeError):
+            tape.field_series(self.tape(), 0, 0x40)
+        with self.assertRaises(tape.TapeError):
+            tape.field_series(self.tape(), 9, 0)
 
 
 if __name__ == "__main__":

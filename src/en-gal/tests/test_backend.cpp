@@ -3,6 +3,7 @@
 // breakers on real faults, the inert task, the commands and the render feed. Everything in the world is invented.
 #include <doctest.h>
 
+#include <array>
 #include <cmath>
 #include <limits>
 #include <memory>
@@ -1409,13 +1410,13 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   }
 }
 
-TEST_CASE("backend: the leads for the menus by family are read through the layout only where asked, a pointer "
-          "told as there or not, and the HUD's lead through a class of its own") {
+TEST_CASE("backend: the three kept leads for the menus are read through the layout only where asked, the far one "
+          "by a copy of its own and the HUD's through a class of its own") {
   FakeWorld w;
   w.world();
   std::string layout = w.layout;
-  // The menus' class is copied further and gains the leads: six numbers and three pointers, three of them past
-  // the copy. The HUD's lead stands in a class of its own, and each object behind a pointer has one.
+  // The menus' class is copied further and gains two leads, one of them past the copy. The HUD's lead stands in
+  // a class of its own.
   const auto change = [&](const std::string& from, const std::string& to) {
     const std::size_t at = layout.find(from);
     REQUIRE(at != std::string::npos);
@@ -1424,22 +1425,10 @@ TEST_CASE("backend: the leads for the menus by family are read through the layou
   change("singleton = \"Menus\"\ncopy_size = 0x20", "singleton = \"Menus\"\ncopy_size = 0x60");
   change("open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" } }",
          "open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" }, "
-         "lead_a = { off = 0x20, ty = \"u64\", group = \"ui\" }, lead_b = { off = 0x28, ty = \"u64\", group = \"ui\" }, "
-         "lead_c = { off = 0x30, ty = \"u32\", group = \"ui\" }, lead_d = { off = 0x34, ty = \"u32\", group = \"ui\" }, "
-         "child_a = { off = 0x40, ty = \"ptr\", group = \"ui\" }, child_b = { off = 0x48, ty = \"ptr\", group = \"ui\" }, "
-         "lead_e = { off = 0x200, ty = \"u32\", far = true, group = \"ui\" }, "
-         "lead_f = { off = 0x204, ty = \"u32\", far = true, group = \"ui\" }, "
-         "child_c = { off = 0x208, ty = \"ptr\", far = true, group = \"ui\" } }");
+         "menu_up = { off = 0x34, ty = \"u32\", group = \"ui\" }, "
+         "npc_menu = { off = 0x200, ty = \"u32\", far = true, group = \"ui\" } }");
   layout += "\n[class.hud_leads]\ncopy_size = 0x80\nstatus = \"confirmed\"\n[class.hud_leads.fields]\n"
-            "lead_a = { off = 0x78, ty = \"u32\", group = \"ui\" }\n"
-            "\n[class.menu_child_a]\ncopy_size = 0x60\nstatus = \"confirmed\"\n[class.menu_child_a.fields]\n"
-            "lead_a = { off = 0x58, ty = \"u32\", group = \"ui\" }\n"
-            "\n[class.menu_child_b]\ncopy_size = 0x90\nstatus = \"confirmed\"\n[class.menu_child_b.fields]\n"
-            "lead_a = { off = 0x48, ty = \"u32\", group = \"ui\" }\n"
-            "lead_b = { off = 0x8C, ty = \"u32\", group = \"ui\" }\n"
-            "\n[class.menu_child_c]\ncopy_size = 0\nstatus = \"confirmed\"\n[class.menu_child_c.fields]\n"
-            "lead_a = { off = 0x660, ty = \"u32\", far = true, group = \"ui\" }\n"
-            "lead_b = { off = 0x664, ty = \"u32\", far = true, group = \"ui\" }\n";
+            "hud_state = { off = 0x78, ty = \"u32\", group = \"ui\" }\n";
   auto gated = gate_image(*w.sys, w.builds);
   REQUIRE(gated.has_value());
   DiscoveryOptions options;
@@ -1458,82 +1447,57 @@ TEST_CASE("backend: the leads for the menus by family are read through the layou
     return now;
   };
   const std::uint64_t menus = longer("menus", 0x20, 0x400), hud = longer("hud", 0x50, 0x100);
-  const std::uint64_t child_a = w.mem.alloc(0x100), child_b = w.mem.alloc(0x100), child_c = w.mem.alloc(0x700);
-  w.mem.put<std::uint64_t>(menus + 0x20, 0x101);
-  w.mem.put<std::uint64_t>(menus + 0x28, 0x5'0000'0002ull);
-  w.mem.put<std::uint32_t>(menus + 0x30, 1);
-  w.mem.put<std::uint32_t>(menus + 0x34, 0);
-  w.mem.put<std::uint64_t>(menus + 0x40, child_a);
-  w.mem.put<std::uint64_t>(menus + 0x48, 0);  // nothing behind the second word yet
+  w.mem.put<std::uint32_t>(menus + 0x34, 0x0100'0000u);
   w.mem.put<std::uint32_t>(menus + 0x200, 0xFFFF'FFFFu);
-  w.mem.put<std::uint32_t>(menus + 0x204, 16);
-  w.mem.put<std::uint64_t>(menus + 0x208, child_c);
-  w.mem.put<std::uint32_t>(hud + 0x78, 2);
-  w.mem.put<std::uint32_t>(child_a + 0x58, 11);
-  w.mem.put<std::uint32_t>(child_b + 0x48, 7);
-  w.mem.put<std::uint32_t>(child_b + 0x8C, 0xFFFF'FFFFu);
-  w.mem.put<std::uint32_t>(child_c + 0x660, 21);
-  w.mem.put<std::uint32_t>(child_c + 0x664, 22);
+  w.mem.put<std::uint32_t>(hud + 0x78, 3);
   ErBackend backend(*w.sys, *d);
   const auto gt = en::proto::GameThread::issue();
   (void)backend.first_tick(gt, false);
   using WA = ErBackend::WorldAlone;
   using F = roles::Fld;
-  const auto at = [](F f) { return roles::index(f) - roles::index(F::MenusLeadA); };
-  // Not asked: nothing of the leads is read, and no copy is spent on the far ones or on the HUD's second reading.
+  static_assert(roles::kMenuLeadCount == 3);
+  const auto at = [](F f) { return roles::index(f) - roles::index(F::MenuUp); };
+  // Not asked: nothing of the leads is read, and no copy is spent on the far one or on the HUD's second reading.
   const WA plain = backend.world_alone(gt);
   CHECK_FALSE(plain.menu_leads.asked);
   for (const auto& v : plain.menu_leads.values) CHECK_FALSE(v.has_value());
   const std::uint64_t plain_copies = backend.reader().copies();
-  // Asked: each lead by its row; a pointer reads one where an object stands behind it and nothing where none does,
-  // never the address; what stands behind a word that is nothing has no value.
+  // Asked: each lead by its row, as read.
   backend.set_menu_leads(true);
   const WA asked = backend.world_alone(gt);
   CHECK(asked.menu_leads.asked);
   CHECK_FALSE(asked.menu_leads.failed);
   const auto& v = asked.menu_leads.values;
-  CHECK(v[at(F::MenusLeadA)] == std::optional<std::uint64_t>(0x101));
-  CHECK(v[at(F::MenusLeadB)] == std::optional<std::uint64_t>(0x5'0000'0002ull));
-  CHECK(v[at(F::MenusLeadC)] == std::optional<std::uint64_t>(1));
-  CHECK(v[at(F::MenusLeadD)] == std::optional<std::uint64_t>(0));
-  CHECK(v[at(F::MenusLeadE)] == std::optional<std::uint64_t>(0xFFFF'FFFFu));
-  CHECK(v[at(F::MenusLeadF)] == std::optional<std::uint64_t>(16));
-  CHECK(v[at(F::HudLeadA)] == std::optional<std::uint64_t>(2));
-  CHECK(v[at(F::MenusChildA)] == std::optional<std::uint64_t>(1));
-  CHECK(v[at(F::MenusChildB)] == std::optional<std::uint64_t>(0));
-  CHECK(v[at(F::MenusChildC)] == std::optional<std::uint64_t>(1));
-  CHECK(v[at(F::ChildALeadA)] == std::optional<std::uint64_t>(11));
-  CHECK_FALSE(v[at(F::ChildBLeadA)].has_value());
-  CHECK_FALSE(v[at(F::ChildBLeadB)].has_value());
-  CHECK(v[at(F::ChildCLeadA)] == std::optional<std::uint64_t>(21));
-  CHECK(v[at(F::ChildCLeadB)] == std::optional<std::uint64_t>(22));
-  // Three far leads, the HUD's static and its object, one object behind a word and two far fields of another.
-  CHECK(backend.reader().copies() == plain_copies + 8);
-  // The second word holds an object now; the HUD's lead and a far lead change.
-  w.mem.put<std::uint64_t>(menus + 0x48, child_b);
+  CHECK(v[at(F::MenuUp)] == std::optional<std::uint64_t>(0x0100'0000u));
+  CHECK(v[at(F::NpcMenu)] == std::optional<std::uint64_t>(0xFFFF'FFFFu));
+  CHECK(v[at(F::HudLeadState)] == std::optional<std::uint64_t>(3));
+  // The far lead, the HUD's static and its object.
+  CHECK(backend.reader().copies() == plain_copies + 3);
+  // They change.
+  w.mem.put<std::uint32_t>(menus + 0x34, 0x0200'0000u);
+  w.mem.put<std::uint32_t>(menus + 0x200, 1);
   w.mem.put<std::uint32_t>(hud + 0x78, 0);
-  w.mem.put<std::uint32_t>(menus + 0x200, 0);
   const WA later = backend.world_alone(gt);
-  CHECK(later.menu_leads.values[at(F::MenusChildB)] == std::optional<std::uint64_t>(1));
-  CHECK(later.menu_leads.values[at(F::ChildBLeadA)] == std::optional<std::uint64_t>(7));
-  CHECK(later.menu_leads.values[at(F::ChildBLeadB)] == std::optional<std::uint64_t>(0xFFFF'FFFFu));
-  CHECK(later.menu_leads.values[at(F::HudLeadA)] == std::optional<std::uint64_t>(0));
-  CHECK(later.menu_leads.values[at(F::MenusLeadE)] == std::optional<std::uint64_t>(0));
-  // A word that is no address is followed nowhere: told as nothing there, no read, no fault.
-  w.mem.put<std::uint64_t>(menus + 0x40, 0x1234);
-  const WA odd = backend.world_alone(gt);
-  CHECK_FALSE(odd.menu_leads.failed);
-  CHECK(odd.menu_leads.values[at(F::MenusChildA)] == std::optional<std::uint64_t>(0));
-  CHECK_FALSE(odd.menu_leads.values[at(F::ChildALeadA)].has_value());
-  // An object behind a word whose memory cannot be read: that part has no value, the look says that it failed,
-  // and the others are read as before.
-  w.mem.put<std::uint64_t>(menus + 0x40, 0x7000'0000'0000ull);
+  CHECK(later.menu_leads.values[at(F::MenuUp)] == std::optional<std::uint64_t>(0x0200'0000u));
+  CHECK(later.menu_leads.values[at(F::NpcMenu)] == std::optional<std::uint64_t>(1));
+  CHECK(later.menu_leads.values[at(F::HudLeadState)] == std::optional<std::uint64_t>(0));
+  // A HUD that is not there (the title, a load) is no fault: its lead has no value, the menus' are read as before.
+  const std::uint64_t hud_static = w.at("st_hud");
+  w.mem.put<std::uint64_t>(hud_static, 0);
+  const WA none = backend.world_alone(gt);
+  CHECK(none.menu_leads.asked);
+  CHECK_FALSE(none.menu_leads.failed);
+  CHECK_FALSE(none.menu_leads.values[at(F::HudLeadState)].has_value());
+  CHECK(none.menu_leads.values[at(F::MenuUp)] == std::optional<std::uint64_t>(0x0200'0000u));
+  // A HUD whose memory cannot be read: its lead has no value, the look says that it failed, and the others are
+  // read as before.
+  w.mem.put<std::uint64_t>(hud_static, 0x7000'0000'0000ull);
   const WA gone = backend.world_alone(gt);
   CHECK(gone.menu_leads.failed);
-  CHECK_FALSE(gone.menu_leads.values[at(F::ChildALeadA)].has_value());
-  CHECK(gone.menu_leads.values[at(F::ChildCLeadA)] == std::optional<std::uint64_t>(21));
-  CHECK(gone.menu_leads.values[at(F::MenusLeadA)] == std::optional<std::uint64_t>(0x101));
-  // The snapshot is none the worse: the HUD's own class and the ui group read as before.
+  CHECK_FALSE(gone.menu_leads.values[at(F::HudLeadState)].has_value());
+  CHECK(gone.menu_leads.values[at(F::NpcMenu)] == std::optional<std::uint64_t>(1));
+  // The snapshot is none the worse with the HUD back: the HUD's own class and the ui group read as before.
+  w.mem.put<std::uint64_t>(hud_static, hud);
   en::proto::WorldSnapshot snap;
   REQUIRE(backend.snapshot(gt, snap).has_value());
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
@@ -1662,3 +1626,156 @@ TEST_CASE("backend: the game's talk record is read through the layout only where
   CHECK_FALSE(title.talk.failed);
 }
 
+
+TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an object one word behind it, names a "
+          "character near by, by its handle, its address or its entity number") {
+  FakeWorld w;
+  w.world();
+  auto gated = gate_image(*w.sys, w.builds);
+  REQUIRE(gated.has_value());
+  DiscoveryOptions options;
+  options.frame = FrameProvider::OwnThread;
+  options.partial = true;
+  const auto d = discover(*w.sys, *gated, w.patterns, w.layout, options);
+  REQUIRE(d.has_value());
+  ErBackend backend(*w.sys, *d);
+  const auto gt = en::proto::GameThread::issue();
+  (void)backend.first_tick(gt, false);
+  REQUIRE(w.npcs.size() >= 3);
+  using en::gal::FoesLook;
+  // The HUD's object, a longer one in the old one's place, with unmapped room after it: one whole copy of the
+  // head and one sixteenth of the next are read. Its old bar names the farthest character by its handle.
+  const std::uint64_t old = w.instance("hud"), hud = w.mem.alloc(0x1100);
+  for (std::uint64_t at = 0; at < 0x50; at += 8) w.mem.put<std::uint64_t>(hud + at, w.mem.get<std::uint64_t>(old + at));
+  w.mem.put<std::uint64_t>(w.at("st_hud"), hud);
+  const std::uint64_t far_handle = w.mem.get<std::uint64_t>(w.npcs.back() + 0x8);
+  REQUIRE(w.mem.get<std::uint64_t>(hud + 0x10) == far_handle);
+  // One character has an entity number large enough to look for.
+  w.mem.put<std::uint32_t>(w.npcs[1] + 0x18, 14000800);
+  // Behind the head: an object that names one character by its entity number and another by its address (named
+  // by two of the head's words, and read once); a short one that names the main player; one that cannot be read.
+  const std::uint64_t child = w.mem.alloc(0x400), small = w.mem.alloc(0x100), gone = w.mem.alloc(0x40);
+  w.mem.release(gone);
+  w.mem.put<std::uint64_t>(hud + 0x200, child);
+  w.mem.put<std::uint64_t>(hud + 0x208, child);
+  w.mem.put<std::uint64_t>(hud + 0x300, small);
+  w.mem.put<std::uint64_t>(hud + 0x500, gone);
+  w.mem.put<std::uint32_t>(child + 0x44, 14000800);
+  w.mem.put<std::uint64_t>(child + 0x80, w.npcs[0]);
+  w.mem.put<std::uint64_t>(small + 0x10, w.mem.get<std::uint64_t>(w.player + 0x8));
+  // In the head itself: a word that is a character's address (the character's own object is not searched for
+  // itself), and, in the last sixteenth, the main player's.
+  w.mem.put<std::uint64_t>(hud + 0x400, w.npcs[2]);
+  w.mem.put<std::uint64_t>(hud + 0x1008, w.player);
+  // Text beside two of the hits (invented, as all of this world is): a label before the entity number behind the
+  // head, and the main player's own name before the address in the head. The text rule takes both out.
+  w.mem.put_utf16(child + 0x20, u"Loud Ox");
+  w.mem.put_utf16(hud + 0x3D0, u"Tess Wayfarer");
+
+  const ErBackend::WorldAlone world = backend.world_alone(gt, true);
+  REQUIRE(world.near_one_n >= 3);
+  const std::uint64_t dead_handle = w.mem.get<std::uint64_t>(w.npcs[2] + 0x8);
+  const std::array<std::uint64_t, 2> watched = {dead_handle, 0x1234};
+  auto look = std::make_unique<FoesLook>();
+  backend.foes_look(gt, world, watched, *look);
+  CHECK(look->asked);
+  REQUIRE(look->read);
+  CHECK(look->head_bytes == 0x1100);
+  CHECK(look->children == 2);
+  CHECK(look->children_more == 0);
+  CHECK(look->self_hits == 2);
+  CHECK(look->more == 0);
+  REQUIRE(look->hit_n == 4);
+  // The text rule ran over the hits' words: one run of text and one name went, and nothing of an account.
+  CHECK(look->words_guarded);
+  CHECK(look->words_text == 1);
+  CHECK(look->words_name == 1);
+  CHECK(look->words_account == 0);
+  const std::size_t last = w.npcs.size() - 1;
+  // The head's bar: by handle, with the words around it (the name's number two words on), and its health.
+  const FoesLook::Hit& bar = look->hits[0];
+  CHECK(bar.behind == -1);
+  CHECK(bar.at == 0x10);
+  CHECK(bar.kind == FoesLook::kHandle);
+  CHECK(bar.handle == far_handle);
+  CHECK(bar.entity == 30000 + static_cast<std::uint32_t>(last) + 1);
+  CHECK(bar.hp_read);
+  CHECK(bar.hp == 380 + 150 * static_cast<std::uint32_t>(last));
+  CHECK(bar.hp_max == 400 + 150 * static_cast<std::uint32_t>(last));
+  CHECK(bar.words_have == 0xFFFF'F000u);  // the object starts 0x10 before the hit
+  CHECK(bar.words[16] == static_cast<std::uint32_t>(far_handle));
+  CHECK(bar.words[18] == 9100);
+  CHECK(bar.words_out == 0);
+  // The head's word that is a character's address.
+  const FoesLook::Hit& by_address = look->hits[1];
+  CHECK(by_address.behind == -1);
+  CHECK(by_address.at == 0x400);
+  CHECK(by_address.kind == FoesLook::kAddress);
+  CHECK(by_address.handle == dead_handle);
+  CHECK(by_address.dead);
+  CHECK(by_address.hp_read);
+  CHECK(by_address.hp == 0);
+  CHECK(by_address.words_have == 0xFFFF'FFFFu);
+  // The name stood from 0x3D0 (the words' fifth) for thirteen letters: seven words read nothing now, and say so;
+  // the address itself, the hit's own word, stays.
+  CHECK(by_address.words_out == 0x0000'07F0u);
+  for (std::size_t i = 4; i <= 10; ++i) CHECK(by_address.words[i] == 0);
+  CHECK(by_address.words[16] == static_cast<std::uint32_t>(w.npcs[2]));
+  CHECK(by_address.words[17] == static_cast<std::uint32_t>(w.npcs[2] >> 32));
+  // Behind the head's word at 0x200: one by its entity number, one by its address.
+  const FoesLook::Hit& by_entity = look->hits[2];
+  CHECK(by_entity.behind == 0x200);
+  CHECK(by_entity.at == 0x44);
+  CHECK(by_entity.kind == FoesLook::kEntity);
+  CHECK(by_entity.handle == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
+  CHECK(by_entity.entity == 14000800);
+  CHECK(by_entity.words[16] == 14000800);
+  // The label stood from 0x20 of the object, the words' eighth: seven letters, four words.
+  CHECK(by_entity.words_out == 0x0000'0780u);
+  for (std::size_t i = 7; i <= 10; ++i) CHECK(by_entity.words[i] == 0);
+  const FoesLook::Hit& behind = look->hits[3];
+  CHECK(behind.behind == 0x200);
+  CHECK(behind.at == 0x80);
+  CHECK(behind.kind == FoesLook::kAddress);
+  CHECK(behind.handle == w.mem.get<std::uint64_t>(w.npcs[0] + 0x8));
+  // The characters asked about: one near, dead, with no health; one that is not near.
+  REQUIRE(look->watched_n == 2);
+  CHECK(look->watched[0].nearby);
+  CHECK(look->watched[0].dead);
+  CHECK(look->watched[0].hp_read);
+  CHECK(look->watched[0].hp == 0);
+  CHECK_FALSE(look->watched[1].nearby);
+
+  // Nothing of it charged a group, and nothing is read where the walk read no fields (no character to name).
+  CHECK_FALSE(backend.inert());
+  const ErBackend::WorldAlone bare = backend.world_alone(gt, false);
+  backend.foes_look(gt, bare, {}, *look);
+  CHECK(look->read);
+  CHECK(look->hit_n == 0);
+  CHECK(look->self_hits == 0);
+  CHECK(look->children == 2);
+  // Where the sheet gives no name, the text rule cannot run: the hits are told, and none keeps a word.
+  const std::uint64_t save_at = w.instance("save_data"), sheet_at = w.mem.get<std::uint64_t>(save_at + 0x20);
+  w.mem.put<std::uint64_t>(save_at + 0x20, 0);
+  const ErBackend::WorldAlone unnamed = backend.world_alone(gt, true);
+  backend.foes_look(gt, unnamed, watched, *look);
+  CHECK(look->read);
+  REQUIRE(look->hit_n == 4);
+  CHECK_FALSE(look->words_guarded);
+  for (std::uint32_t i = 0; i < look->hit_n; ++i) {
+    CHECK(look->hits[i].words_have == 0);
+    CHECK(look->hits[i].words_out == 0);
+    CHECK(look->hits[i].words[16] == 0);
+  }
+  CHECK(look->hits[0].handle == far_handle);
+  w.mem.put<std::uint64_t>(save_at + 0x20, sheet_at);
+  // No HUD (the title, a load): asked, and nothing read.
+  w.mem.put<std::uint64_t>(w.at("st_hud"), 0);
+  const ErBackend::WorldAlone again = backend.world_alone(gt, true);
+  backend.foes_look(gt, again, watched, *look);
+  CHECK(look->asked);
+  CHECK_FALSE(look->read);
+  CHECK(look->hit_n == 0);
+  REQUIRE(look->watched_n == 2);
+  CHECK(look->watched[0].nearby);  // the characters asked about are still told
+}

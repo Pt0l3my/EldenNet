@@ -78,6 +78,7 @@ struct NpcMotion {
 };
 
 struct WorldState {
+  std::uint8_t* hud_kid = nullptr;  // --wide-hud: the block behind the board that names the first bar's character
   Phase phase = Phase::Boot;
   std::uint64_t phase_frames = 0;
   std::uint64_t world_frames = 0;
@@ -103,7 +104,8 @@ struct WorldState {
   FG::MotionTask* motion_task = nullptr;
   FG::SettleTask settle_task;
   FG::MenuTask menu_task;
-  std::uint8_t* flag_blocks[3] = {nullptr, nullptr, nullptr};  // groups 0, 7 and 4321
+  // Groups 0, 7 and 4321, and --foe-flag's group where the option is given.
+  std::uint8_t* flag_blocks[4] = {nullptr, nullptr, nullptr, nullptr};
 };
 
 WorldState& state() {
@@ -198,10 +200,14 @@ constexpr std::uint32_t kFlagGroups[3] = {0, 7, 4321};
 constexpr std::uint32_t kFlagsAlways[] = {100, 4321010};
 constexpr std::uint32_t kFlagWorld = 7005;  // set while in the world
 
+// --foe-flag's group (the flag's number over a thousand); nothing without the option.
+std::uint32_t foe_flag_group() { return options().foe_flag.empty() ? 0 : options().foe_flag[0] / 1000; }
+
 void set_flag(std::uint32_t id, bool on) {
   WorldState& w = state();
-  for (int g = 0; g < 3; ++g) {
-    if (id / 1000 != kFlagGroups[g] || w.flag_blocks[g] == nullptr) continue;
+  for (int g = 0; g < 4; ++g) {
+    const std::uint32_t group = g < 3 ? kFlagGroups[g] : foe_flag_group();
+    if ((g == 3 && group == 0) || id / 1000 != group || w.flag_blocks[g] == nullptr) continue;
     std::uint8_t& byte = w.flag_blocks[g][(id % 1000) / 8];
     const auto bit = static_cast<std::uint8_t>(1u << (7 - id % 8));
     byte = on ? static_cast<std::uint8_t>(byte | bit) : static_cast<std::uint8_t>(byte & ~bit);
@@ -241,8 +247,20 @@ FG::MarkLedgerImp* make_flag_store() {
     n4321->right = &extra[0];
     head->right = &extra[more - 1];
   }
+  // --foe-flag: one record more, for the flag's group, with a block of its own: the left of the last record (its
+  // number lies between 7 and 4321).
+  std::uint32_t foe = 0;
+  if (const std::uint32_t group = foe_flag_group(); group != 0) {
+    auto* block = static_cast<std::uint8_t*>(alloc_block(125));
+    auto* n = make<FG::FlagNode>();
+    // SAFETY: the block's address kept as a number, as a mode-2 descriptor holds it.
+    *n = FG::FlagNode{head, n4321, head, group, 2, reinterpret_cast<std::uintptr_t>(block)};
+    n4321->left = n;
+    w.flag_blocks[3] = block;
+    foe = 1;
+  }
   marks->map_head = head;
-  marks->map_count = 3 + more;
+  marks->map_count = 3 + more + foe;
   marks->holder = holder;
   w.flag_blocks[0] = holder;
   w.flag_blocks[1] = holder + 125 * 3;
@@ -470,6 +488,7 @@ const char* phase_name(Phase p) {
 }
 
 Phase world_phase() { return state().phase; }
+float world_seconds() { return state().phase == Phase::World ? state().world_s : 0.0f; }
 WorldStats world_stats() { return state().stats; }
 
 void world_publish_hinstance(HINSTANCE instance) { (void)fg_boot_publish_instance(instance); }
@@ -487,7 +506,22 @@ void world_create_singletons() {
   fg_static_roster = roster;
   fg_static_lobby = make<FG::LobbyWardenImp>();
   fg_static_marks = make_flag_store();
-  fg_static_gauges = make<FG::GaugeBoardImp>();
+  if (const std::uint32_t wide = options().wide_hud; wide != 0) {
+    // --wide-hud: the board at the start of a block of 64 KiB; from 0x1000 on, words that point to blocks of 1 KiB.
+    auto* room = static_cast<std::uint8_t*>(alloc_block(0x10000));
+    fg_static_gauges = new (room) FG::GaugeBoardImp();
+    auto* kids = static_cast<std::uint8_t*>(alloc_block(std::size_t{wide} * 0x400));
+    for (std::uint32_t i = 0; i < wide; ++i) {
+      // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
+      const auto at = reinterpret_cast<std::uintptr_t>(kids + std::size_t{i} * 0x400);
+      std::memcpy(room + 0x1000 + std::size_t{8} * i, &at, sizeof at);
+      const std::uint32_t number = 7 + i;  // something small in each
+      std::memcpy(kids + std::size_t{i} * 0x400 + 0x10, &number, sizeof number);
+    }
+    state().hud_kid = kids + 5 * 0x400;
+  } else {
+    fg_static_gauges = make<FG::GaugeBoardImp>();
+  }
   auto* menu = make<FG::MenuDeskImp>();
   menu->popup = make<FG::PopupState>();
   fg_static_menu = menu;
@@ -724,6 +758,12 @@ void FG::ClockTask::run(const FrameInfo* frame) {
       if (before < 26.0f && w.world_s >= 26.0f) w.clock_s += 3.0f * 3600.0f;
     }
     if (fakegame::options().flag_set && before < 30.0f && w.world_s >= 30.0f) fakegame::set_late_flag();
+    // --foe-flag ID,S[,E]: the flag is set at the world's second S and, where given, cleared at E.
+    if (const auto& foe = fakegame::options().foe_flag; foe.size() >= 2) {
+      const auto at = [&](std::uint32_t s) { return before < static_cast<float>(s) && w.world_s >= static_cast<float>(s); };
+      if (at(foe[1])) fakegame::set_flag(foe[0], true);
+      if (foe.size() == 3 && at(foe[2])) fakegame::set_flag(foe[0], false);
+    }
     // --hit-at-s, --heal-at-s: the player loses 200 of its health, and has it back.
     const auto crossed = [&](std::uint32_t at) {
       return at != 0 && before < static_cast<float>(at) && w.world_s >= static_cast<float>(at);
@@ -892,14 +932,17 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             put64(desk, 0x20, list ? 0u : 0x101u);
             put64(desk, 0x38, family != 0 ? (std::uint64_t{5} << 32) | (std::uint64_t{1} << family) : 0u);
             put(desk, 0x48, family);
-            put(desk, 0x4C, system ? 1u : 0u);
-            put64(desk, 0x58, reinterpret_cast<std::uint64_t>(blocks[0]));
-            put64(desk, 0x60, list ? reinterpret_cast<std::uint64_t>(blocks[1]) : 0u);
-            put(desk, 0x100, npc ? 0xFFFF'FFFFu : 0u);
+            // The three the thirty-fifth round kept, as the game's own read there (program.hpp).
+            put(desk, 0x4C, ((family != 0 ? 2u : 1u) << 24) | (system ? 1u : 0u));
+            put64(desk, 0x80, reinterpret_cast<std::uint64_t>(blocks[0]));
+            put64(desk, 0x88, list ? reinterpret_cast<std::uint64_t>(blocks[1]) : 0u);
+            put(desk, 0x100, family == 1 ? 0xFFFF'FFFFu : family == 2 ? 1u : 0u);
             put(desk, 0x104, family * 16);
             put64(desk, 0x108, reinterpret_cast<std::uint64_t>(blocks[2]));
           }
-          if (auto* gauges = static_cast<FG::GaugeBoardImp*>(fg_get_gauges())) put(gauges, 0x78, family != 0 ? 0u : 2u);
+          if (auto* gauges = static_cast<FG::GaugeBoardImp*>(fg_get_gauges())) {
+            put(gauges, 0x78, 0x40u | (family == 0 ? 3u : family == 4 ? 1u : 0u));
+          }
         }
         if (t.prompt) {
           // --prompt: who a talk is offered with (before a talk, after it, and over --prompt-spans), in the gauge
@@ -1230,12 +1273,23 @@ void FG::SettleTask::run(const FrameInfo* frame) {
   auto& w = fakegame::state();
   auto* gauges = static_cast<GaugeBoardImp*>(fg_get_gauges());
   if (gauges == nullptr) return;
-  if (w.phase == Phase::World && !w.npcs.empty() && !fakegame::options().calm) {
+  if (const auto& spans = fakegame::options().bar_span; !spans.empty()) {
+    // --bar-span: the first bar names a character only within a span, and no one outside every span.
+    gauges->bars[0] = GaugeBar{0, -1, 0};
+    for (std::size_t i = 0; i + 2 < spans.size() && w.phase == Phase::World; i += 3) {
+      if (w.world_s < static_cast<float>(spans[i]) || w.world_s >= static_cast<float>(spans[i + 1])) continue;
+      if (spans[i + 2] >= w.npcs.size()) continue;
+      gauges->bars[0] = GaugeBar{w.npcs[spans[i + 2]]->a.handle, 9100 + static_cast<std::int32_t>(spans[i + 2]),
+                                 static_cast<std::int32_t>(frame->frame % 500)};
+    }
+  } else if (w.phase == Phase::World && !w.npcs.empty() && !fakegame::options().calm) {
     gauges->bars[0] = GaugeBar{w.npcs.back()->a.handle, 9100, static_cast<std::int32_t>(frame->frame % 500)};
     if (frame->frame % 120 == 0) w.npcs.front()->a.last_hit_by = w.player != nullptr ? w.player->a.handle : 0;
   } else {
     gauges->bars[0] = GaugeBar{0, -1, 0};
   }
+  // --wide-hud: the block behind the board names the first bar's character too, with its name's number.
+  if (w.hud_kid != nullptr) std::memcpy(w.hud_kid + 0x48, &gauges->bars[0], 12);
 }
 
 void FG::MenuTask::run(const FrameInfo* frame) {

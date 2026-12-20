@@ -97,7 +97,7 @@ const char* read_word(ReadStep s) noexcept {
   return "asked";
 }
 
-std::string read_text(ReadStep s, std::uint32_t named, std::uint32_t of) {
+std::string read_text(ReadStep s, std::uint32_t named, std::uint32_t of, bool tasks) {
   const std::string count = std::to_string(named) + " of " + std::to_string(of);
   switch (s) {
     case ReadStep::Asked:
@@ -109,11 +109,19 @@ std::string read_text(ReadStep s, std::uint32_t named, std::uint32_t of) {
     case ReadStep::Reading:
       return "EldenNet is reading the game as it is loaded. This takes about a minute. Stay at the title screen.";
     case ReadStep::LoadSave:
+      if (!tasks) {
+        return "Now load your save. " + count + " managers are named so far; the rest exist only in the world. Then "
+               "play as you like: this round has no tasks and no time limit. Quit the game when you have had enough.";
+      }
       return "Now load your save. " + count + " managers are named so far; the rest exist only in the world. Then "
              "follow the panel beside the game: it lists the tasks in order, each with its timer. Confirm a task "
              "of yours with the Pause key, or by a click on the panel's button.";
     case ReadStep::Done:
       // Every manager may exist at the title already: the reader is to be tried in the world all the same.
+      if (!tasks) {
+        return "All " + std::to_string(of) + " managers are named. If you have not loaded your save yet, load it now, "
+               "and play as you like: this round has no tasks and no time limit.";
+      }
       return "All " + std::to_string(of) + " managers are named. If you have not loaded your save yet, load it now, "
              "and follow the panel beside the game to its last task.";
     case ReadStep::Stopped:

@@ -25,7 +25,9 @@
 namespace en::proto::watch {
 
 inline constexpr std::uint32_t kMagic = 0x42574E45u;  // "ENWB"
-inline constexpr std::uint32_t kVersion = 3;  // 2: probe_plan appended; 3: probe_gathered (both 2026-11-24)
+// 2: probe_plan appended; 3: probe_gathered (both 2026-11-24); 4: the round's moments for a picture and the
+// launcher's counts of them (2026-12-19).
+inline constexpr std::uint32_t kVersion = 4;
 // The read round's plans (Block::probe_plan): which tasks the launcher's panel lists, and so what the tester's marks
 // mean to the round. 0: the rounds up to the seventeenth (two characters; a stand, a walk, a hit, a heal). 1: the
 // character survey (one character; a stand, a look around, a kill). 2: the sheet (one character; a stand, a ride
@@ -72,7 +74,8 @@ inline constexpr std::uint32_t kPlanBody = 15;
 inline constexpr std::uint32_t kPlanReader = 16;
 inline constexpr std::uint32_t kPlanEvents = 17;
 inline constexpr std::uint32_t kPlanFamilies = 18;
-inline constexpr std::uint32_t kPlanCount = 19;
+inline constexpr std::uint32_t kPlanFoes = 19;
+inline constexpr std::uint32_t kPlanCount = 20;
 // What the round says of a task that ended with a mark (Block::probe_gathered, the owner's wish of 2026-11-24: "a
 // per task feedback that what was needed did gather"): two bits a mark, the first mark's the lowest.
 inline constexpr std::uint32_t kGatherUntold = 0;  // the round has not said (or cannot tell)
@@ -88,6 +91,31 @@ inline constexpr std::uint32_t kGatherReportFailed = 1u << 31;
 // operator new is counted after that. The marks' bits end below it.
 inline constexpr std::uint32_t kGatherLeft = 1u << 30;
 static_assert(kGatherMarks * 2 <= 30);
+// The moments of the foes watch (plan 19) that ask for a picture of the game's window (the owner's O221, Engine's
+// K264): the round says which kind and when by its own clock; the launcher, outside the game, takes the picture or
+// counts why it did not. These numbers are the kinds; a file's name carries the label.
+inline constexpr std::uint32_t kMomentNone = 0;
+inline constexpr std::uint32_t kMomentTest = 1;          // the launcher's own, at the title: no moment of the round's
+inline constexpr std::uint32_t kMomentFlag = 2;          // a watched flag changed
+inline constexpr std::uint32_t kMomentEpisodeOpen = 3;   // a place began to name a character
+inline constexpr std::uint32_t kMomentEpisodeClose = 4;  // a place stopped naming one
+inline constexpr std::uint32_t kMomentHealthZero = 5;    // the main player's health read nothing
+inline constexpr std::uint32_t kMomentEpisode = 6;       // ten seconds on inside an open episode of falling health
+inline constexpr std::uint32_t kMomentMenu = 7;          // the menus' number changed (its subtitle bit apart)
+inline constexpr std::uint32_t kMomentLead = 8;          // one of the three kept leads of the menus changed
+inline constexpr std::uint32_t kMomentKinds = 9;
+// Our own label for a kind, as a picture's name carries it; "moment" for a number that is no kind.
+[[nodiscard]] constexpr std::string_view moment_label(std::uint32_t kind) noexcept {
+  constexpr std::string_view labels[kMomentKinds] = {"moment",        "test",        "flag",    "episode_open",
+                                                     "episode_close", "health_zero", "episode", "menu",
+                                                     "lead"};
+  return kind < kMomentKinds ? labels[kind] : labels[0];
+}
+// How the launcher's pictures stand (Block::shots_state).
+inline constexpr std::uint32_t kShotsNone = 0;     // none asked for, or the launcher takes none
+inline constexpr std::uint32_t kShotsCopy = 1;     // the test picture was taken: the copy that sends nothing
+inline constexpr std::uint32_t kShotsFailed = 2;   // the copy gave no picture at the title: the run takes none
+
 // The verdict for the mark `n` (1 the first) in the word; kGatherUntold past the word's room.
 [[nodiscard]] constexpr std::uint32_t gathered_of(std::uint32_t word, std::uint32_t n) noexcept {
   return n == 0 || n > kGatherMarks ? kGatherUntold : (word >> ((n - 1) * 2)) & 3u;
@@ -255,6 +283,24 @@ struct Block {
   // Appended (version 3): what the round gathered, task by task (kGather*, two bits a mark). Written by the DLL as
   // the round judges each mark's task, read by the launcher's panel. Nothing else crosses here.
   std::atomic<std::uint32_t> probe_gathered;
+  // Appended (version 4): the round's moments for a picture (plan 19 alone; kMoment*). The DLL writes the last
+  // moment's kind and its time by the round's own clock, then the count (add_moment); the launcher reads the count,
+  // the two, and the count again (last_moment). Moments between two of the launcher's turns show as a count that
+  // rose by more than one: only the last is told.
+  std::atomic<std::uint32_t> probe_moments;
+  std::atomic<std::uint32_t> probe_moment_kind;
+  std::atomic<std::uint64_t> probe_moment_ms;
+  // The launcher's answer, for the round's report: pictures taken, moments with none by their reason (the rate, the
+  // run's cap, the game's window not in front or minimised, a failed capture, another window over the game's),
+  // their size together in KiB, and kShots*. Nothing else crosses here.
+  std::atomic<std::uint32_t> shots_taken;
+  std::atomic<std::uint32_t> shots_rate;
+  std::atomic<std::uint32_t> shots_cap;
+  std::atomic<std::uint32_t> shots_away;
+  std::atomic<std::uint32_t> shots_failed;
+  std::atomic<std::uint32_t> shots_covered;
+  std::atomic<std::uint32_t> shots_kib;
+  std::atomic<std::uint32_t> shots_state;
 };
 
 static_assert(std::atomic<std::uint32_t>::is_always_lock_free && std::atomic<std::uint64_t>::is_always_lock_free,
@@ -267,7 +313,11 @@ static_assert(offsetof(Block, crash) == 104);
 static_assert(offsetof(Block, marks) == 200);
 static_assert(offsetof(Block, probe_plan) == 464);
 static_assert(offsetof(Block, probe_gathered) == 468);
-static_assert(sizeof(Block) == 472);
+static_assert(offsetof(Block, probe_moments) == 472);
+static_assert(offsetof(Block, probe_moment_ms) == 480);
+static_assert(offsetof(Block, shots_taken) == 488);
+static_assert(offsetof(Block, shots_state) == 516);
+static_assert(sizeof(Block) == 520);
 static_assert(sizeof(Block) <= kBlockSize);
 
 // The creator's part, on memory it has just mapped (zero-filled): every field zero, then the header, magic last.
@@ -284,6 +334,16 @@ void set_module_name(Crash& c, const wchar_t* name, std::size_t length) noexcept
 [[nodiscard]] constexpr std::uint64_t mono_ms(std::uint64_t counter, std::uint64_t frequency) noexcept {
   return frequency == 0 ? 0 : (counter / frequency) * 1000 + (counter % frequency) * 1000 / frequency;
 }
+
+// A moment for a picture: the DLL's alone. Answers the count.
+std::uint32_t add_moment(Block& b, std::uint32_t kind, std::uint64_t at_ms) noexcept;
+// The launcher's reading of it: the count, and the last moment's kind and time as they stood with that count.
+struct Moment {
+  std::uint32_t count = 0;
+  std::uint32_t kind = kMomentNone;
+  std::uint64_t ms = 0;
+};
+[[nodiscard]] Moment last_moment(const Block& b) noexcept;
 
 // Adds a Mark; answers its number (from 1). Only the writer `source` names calls it.
 std::uint32_t add_mark(Marks& m, std::uint64_t at_ms) noexcept;

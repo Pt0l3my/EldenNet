@@ -52,6 +52,7 @@ set(EN_GAL_GAME_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/roles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/discovery.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_foes.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/readers.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/task.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/lodestar_trial.cpp

@@ -37,6 +37,7 @@
 
 #include "en/gal/builds.hpp"
 #include "en/gal/derive.hpp"
+#include "en/gal/foes.hpp"
 #include "en/gal/ids.hpp"
 #include "en/gal/layout.hpp"
 #include "en/gal/pe.hpp"
@@ -893,7 +894,7 @@ struct WorldEvent {
 // beside them, as one row for each different value a lead took in a span: the lead, the span, the value, the
 // frames it stood, and the time since the span's mark at its first and at its last frame. Fixed rows.
 struct WorldMenuLeads {
-  static constexpr std::size_t kLeads = 16;   // the fifteen leads, then the menus' open kinds
+  static constexpr std::size_t kLeads = 4;    // the three leads kept (K264), then the menus' open kinds
   static constexpr std::size_t kRows = 512;
   struct Row {
     std::uint8_t lead = 0, span = 0;
@@ -1619,6 +1620,11 @@ struct Found {
   std::vector<KindTold> subtitle_talk, subtitle_event;  // the subtitles' two states, as kinds are told
   std::optional<CostFound> cost;
   std::vector<InvariantFound> invariants;
+  // The foes watch (the thirty-sixth round, en/gal/foes.hpp): the round's tally, the flags it watched in the
+  // tally's order, and whether the episodes' words were left out so that the report could be written.
+  std::shared_ptr<const WorldFoes> foes;
+  std::vector<FoeFlagTold> foe_flags;
+  bool foes_words_cut = false;
 };
 
 // Runs the offline recipes on an image read from its file. `builds` may be null (the build is then unknown). With

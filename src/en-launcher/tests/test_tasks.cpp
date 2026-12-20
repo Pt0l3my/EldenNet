@@ -161,6 +161,93 @@ TEST_CASE("tasks: with a pace every wait is that long and the tester's tasks con
   CHECK(list.finished());
 }
 
+TEST_CASE("tasks: a pace keeps to its own schedule however late each turn of the loop comes") {
+  std::vector<Task> tasks;
+  for (int i = 0; i < 6; ++i) tasks.push_back({TaskKind::Wait, "wait", "", 30, true, ""});
+  tasks.push_back({TaskKind::End, "quit", "", 0, false, ""});
+  TaskList list(tasks);
+  list.set_pace(8);
+  list.start(1'000);
+  // Every turn comes 130 ms after the task was due: the n-th task still ends at n paces from the start, not at
+  // n paces and n lates.
+  for (std::uint64_t n = 1; n <= 6; ++n) {
+    const std::uint64_t due = 1'000 + n * 8'000;
+    CHECK_FALSE(list.tick(due - 1).changed);
+    const auto c = list.tick(due + 130);
+    CHECK(c.changed);
+    CHECK(c.mark);
+    CHECK(c.task == n - 1);
+  }
+  CHECK_FALSE(list.tick(900'000).changed);  // the last task waits for the watch's end
+}
+
+TEST_CASE("tasks: a pace's milliseconds more lengthen every paced task, on the same schedule") {
+  std::vector<Task> tasks;
+  for (int i = 0; i < 6; ++i) tasks.push_back({i % 2 == 0 ? TaskKind::Wait : TaskKind::Do, "t", "", 30, true, ""});
+  tasks.push_back({TaskKind::End, "quit", "", 0, false, ""});
+  TaskList list(tasks);
+  list.set_pace(8, 100);
+  list.start(1'000);
+  // The n-th task ends 8.1 s times n after the start, waits and the tester's tasks alike, however late the turn.
+  for (std::uint64_t n = 1; n <= 6; ++n) {
+    const std::uint64_t due = 1'000 + n * 8'100;
+    CHECK_FALSE(list.tick(due - 1).changed);
+    CHECK(list.tick(due + (n % 2 == 0 ? 0 : 190)).changed);
+  }
+  CHECK(list.rows(60'000).front().seconds == 8);  // the panel's figure stays the pace's whole seconds
+  // No pace, no more: the milliseconds count for nothing without one.
+  TaskList plain({{TaskKind::Wait, "one", "", 10, false, ""}, {TaskKind::End, "quit", "", 0, false, ""}});
+  plain.set_pace(0, 100);
+  plain.start(0);
+  CHECK_FALSE(plain.tick(9'999).changed);
+  CHECK(plain.tick(10'000).changed);
+}
+
+TEST_CASE("tasks: a paced task tells when it is due, and nothing is due without a pace or for the round's own") {
+  TaskList list({{TaskKind::Round, "round", "", 0, false, ""},
+                 {TaskKind::Do, "do", "", 0, true, ""},
+                 {TaskKind::Wait, "wait", "", 30, true, ""},
+                 {TaskKind::End, "quit", "", 0, false, ""}});
+  CHECK(list.paced_due_ms() == 0);  // not started
+  list.set_pace(8, 100);
+  list.start(1'000);
+  CHECK(list.paced_due_ms() == 0);  // the round's own task: the pace does not end it
+  CHECK(list.round_step(5'000).changed);
+  CHECK(list.paced_due_ms() == 13'100);
+  CHECK_FALSE(list.tick(13'099).changed);
+  CHECK(list.tick(13'100).changed);  // woken at its time: no lateness
+  CHECK(list.paced_due_ms() == 21'200);
+  CHECK(list.tick(21'205).changed);
+  CHECK(list.paced_due_ms() == 0);  // the last task waits for the watch's end
+  TaskList plain({{TaskKind::Wait, "one", "", 10, false, ""}, {TaskKind::End, "quit", "", 0, false, ""}});
+  plain.start(0);
+  CHECK(plain.paced_due_ms() == 0);  // no pace: the loop keeps its own turns
+}
+
+TEST_CASE("tasks: a pace whose turn comes more than half a pace late lets the schedule slip, with no burst") {
+  std::vector<Task> tasks;
+  for (int i = 0; i < 3; ++i) tasks.push_back({TaskKind::Wait, "wait", "", 30, true, ""});
+  tasks.push_back({TaskKind::End, "quit", "", 0, false, ""});
+  TaskList list(tasks);
+  list.set_pace(8);
+  list.start(0);
+  CHECK(list.tick(8'000 + 4'000).changed);        // half a pace late, to the millisecond: still on schedule
+  CHECK_FALSE(list.tick(15'999).changed);
+  CHECK(list.tick(16'000 + 20'000).changed);      // twenty seconds late: the third counts from now
+  CHECK_FALSE(list.tick(36'000 + 7'999).changed);
+  CHECK(list.tick(36'000 + 8'000).changed);
+}
+
+TEST_CASE("tasks: without a pace a wait's next task counts from when the wait was seen to end") {
+  TaskList list({{TaskKind::Wait, "one", "", 10, false, ""},
+                 {TaskKind::Wait, "two", "", 10, false, ""},
+                 {TaskKind::End, "quit", "", 0, false, ""}});
+  list.start(0);
+  CHECK(list.tick(10'400).changed);
+  CHECK_FALSE(list.tick(20'399).changed);
+  CHECK(list.tick(20'400).changed);
+}
+
 TEST_CASE("tasks: the survey's list (plan 1): one character, a stand, a look around, a kill; five marks") {
   const std::vector<Task> tasks = read_tasks(1);
   REQUIRE(tasks.size() == 7);
@@ -915,6 +1002,18 @@ TEST_CASE("tasks: the families (plan 18): one talk, then each family of menu hel
   CHECK(holds == 5);   // the NPC's menu, a page of it, the shop, the main menu, the map
   CHECK(tasks[3].title == "Talk to the smith");
   CHECK(tasks[4].button == "His menu is open");
+}
+
+TEST_CASE("tasks: the foes watch (plan 19): no task but the wait at the title and the end, and no mark") {
+  const std::vector<Task> tasks = read_tasks(19);
+  REQUIRE(tasks.size() == 2);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  for (const Task& t : tasks) {
+    CHECK_FALSE(t.mark);
+    CHECK(t.seconds == 0);
+  }
+  CHECK(tasks.back().detail.find("no time limit") != std::string::npos);
 }
 
 TEST_CASE("tasks: the reader (plan 16): three talks, the third with subtitles off, eight marks, nothing after") {

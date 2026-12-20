@@ -76,9 +76,35 @@ void load_dlls(LoadMoment moment) {
 std::atomic<std::uint32_t> g_game_keys{0};
 std::atomic<std::uint32_t> g_game_chars{0};
 
+// --paint-window: four bands of colour over the window's client area.
+void paint_bands(HWND window, HDC dc) {
+  RECT client{};
+  GetClientRect(window, &client);
+  const COLORREF colours[4] = {RGB(200, 40, 40), RGB(40, 160, 60), RGB(40, 70, 200), RGB(220, 200, 60)};
+  for (int i = 0; i < 4; ++i) {
+    RECT band = client;
+    band.left = client.right * i / 4;
+    band.right = client.right * (i + 1) / 4;
+    HBRUSH brush = CreateSolidBrush(colours[i]);
+    FillRect(dc, &band, brush);
+    DeleteObject(brush);
+  }
+}
+
 LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
   if (message == WM_KEYDOWN || message == WM_SYSKEYDOWN) g_game_keys.fetch_add(1, std::memory_order_relaxed);
   if (message == WM_CHAR) g_game_chars.fetch_add(1, std::memory_order_relaxed);
+  if (g_options.paint_window && message == WM_PAINT) {
+    PAINTSTRUCT ps{};
+    HDC dc = BeginPaint(window, &ps);
+    paint_bands(window, dc);
+    EndPaint(window, &ps);
+    return 0;
+  }
+  if (g_options.paint_window && message == WM_PRINTCLIENT) {
+    paint_bands(window, reinterpret_cast<HDC>(wparam));
+    return 0;
+  }
   if (message == WM_CLOSE) {
     g_quit = true;
     DestroyWindow(window);
@@ -430,6 +456,8 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--talk-record") o.talk_record = true;
     else if (n == L"--offer") o.offer = true;
     else if (n == L"--families") ok = p.numbers(o.families) && o.families.size() % 3 == 0;
+    else if (n == L"--paint-window") o.paint_window = true;
+    else if (n == L"--window-under") ok = p.numbers(o.window_under) && o.window_under.size() % 2 == 0;
     else if (n == L"--prompt-spans") ok = p.numbers(o.prompt_spans) && o.prompt_spans.size() % 2 == 0;
     else if (n == L"--close-window-at") ok = p.number(o.close_window_at);
     else if (n == L"--talk-who") ok = p.numbers(o.talk_who);
@@ -439,6 +467,10 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--retitle-for-s") ok = p.number(o.retitle_for_s);
     else if (n == L"--day-book") o.day_book = true;
     else if (n == L"--flag-set") o.flag_set = true;
+    else if (n == L"--bar-span") ok = p.numbers(o.bar_span) && o.bar_span.size() % 3 == 0;
+    else if (n == L"--wide-hud") ok = p.number(o.wide_hud) && o.wide_hud >= 6 && o.wide_hud <= 7680;
+    else if (n == L"--foe-flag") ok = p.numbers(o.foe_flag) && (o.foe_flag.size() == 2 || o.foe_flag.size() == 3) &&
+                                      o.foe_flag[0] / 1000 > 7 && o.foe_flag[0] / 1000 < 4321;
     else if (n == L"--title-frames") ok = p.number(o.title_frames);
     else if (n == L"--load-frames") ok = p.number(o.load_frames);
     else if (n == L"--stay-title") o.stay_title = true;
@@ -702,6 +734,7 @@ void print_usage() {
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
       "  --foe-actor I  --hit-foe-at F  --no-camera  --one-block  --near-ring  --block-at-frame F",
+      "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --cursor-once",
       "  --describe  --verbose"};
   for (const char* line : kUsage) status("usage %s", line);
@@ -829,6 +862,23 @@ int run(HINSTANCE instance) {
     if (!saw_world && world_phase() == Phase::World) {
       saw_world = true;
       load_dlls(LoadMoment::World);
+    }
+    if (!o.window_under.empty() && window != nullptr) {
+      // --window-under: under the launcher's panel (the screen's top right) in the spans, clear of it otherwise.
+      const float s = world_seconds();
+      bool under = false;
+      for (std::size_t i = 0; i + 1 < o.window_under.size(); i += 2) {
+        under = under || (s >= static_cast<float>(o.window_under[i]) && s < static_cast<float>(o.window_under[i + 1]));
+      }
+      static int lies = -1;  // -1: not yet placed
+      if (lies != (under ? 1 : 0)) {
+        lies = under ? 1 : 0;
+        const int wide = GetSystemMetrics(SM_CXSCREEN), high = GetSystemMetrics(SM_CYSCREEN);
+        const int width = 520, height = 320;
+        SetWindowPos(window, nullptr, under ? wide - width : 0, under ? 0 : high - height, width, height,
+                     SWP_NOZORDER | SWP_NOACTIVATE);
+        status("window under=%d frame=%llu", lies, static_cast<unsigned long long>(frame));
+      }
     }
     hub_run_frame(frame, static_cast<float>(dt_s > 0.25 ? 0.25 : dt_s));
     if (o.d3d12) present_frame();

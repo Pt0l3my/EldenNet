@@ -12,6 +12,12 @@ alone, with nothing of the round's code, so that the two can be held against eac
     python3 -I tools/tape/tape.py info <tape>     the tape's counts
     python3 -I tools/tape/tape.py spared <tape>   check, and then for each target the words spared as pointers and
                                                   the fields the layout names: counts only
+    python3 -I tools/tape/tape.py field <tape> <target> <offset>
+                                                  one 32-bit field of a target, look by look where it changed: its
+                                                  value, or "taken" where a run of the round's text rule lay over
+                                                  it (the tape then holds nothing there, which is no reading of
+                                                  the game's nothing); a number of the game's state, for the
+                                                  tester's PC and the review's own folder alone
 
 The checker's rule is the round's: text is UTF-16 of three units or more with a letter among them, ASCII of six bytes
 or more with three letters, eight digits on end in either, or four units or more of the far-eastern ranges or of
@@ -467,7 +473,76 @@ def check(data, most=20, spared=None):
     return findings, counts
 
 
+def field_series(data, target, offset):
+    """One 32-bit field of a target, look by look: rows of (look, ms, value, run, noise), one for each look in which
+    any of the three changed. `value`: what the tape holds there, or None before the target was first read and after
+    it moved. `run`: the (offset, length, kind) of a run of the round's text rule that lies over any of the field's
+    four bytes in that look, or None: under a run the tape holds nothing whatever the game held, so the value is
+    then no reading. `noise`: the round gave the field up as noise, and its value is its last written one."""
+    if offset % 4 != 0:
+        raise TapeError("a field's offset is a multiple of four")
+    tape = Tape(data)
+    field = offset // 4
+    rows = []
+    look, ms = -1, 0
+    state = (None, None, False)
+    told = state
+
+    def close():
+        nonlocal told
+        if state != told and look >= 0:
+            rows.append((look, ms) + state)
+            told = state
+
+    def over(runs):
+        for at, length, kind in runs:
+            size = length if kind == 0 else length * 2
+            if at < offset + 4 and offset < at + size:
+                return (at, length, kind)
+        return None
+
+    for record in tape.records():
+        kind = record[0]
+        if kind == LOOK:
+            close()
+            look, ms = look + 1, record[1]
+        elif kind == END:
+            close()
+        elif kind == AT and record[1] == target:
+            t = tape.targets[target]
+            if offset + 4 > t.span:
+                raise TapeError("a field past its target")
+            if not t.runs and not any(t.data):  # a new address: nothing of the old one stands
+                state = (None, None, field in t.noisy)
+        elif kind == CHANGES and record[1] == target:
+            for f, value in record[2]:
+                if f == field:
+                    state = (value, state[1], state[2])
+        elif kind == RUNS and record[1] == target:
+            state = (state[0], over(record[2]), state[2])
+        elif kind == NOISY and record[1] == target and record[2] == field:
+            state = (state[0], state[1], True)
+    close()
+    if target >= len(tape.targets):
+        raise TapeError("no such target")
+    return rows
+
+
 def main(argv):
+    if len(argv) == 5 and argv[1] == "field":
+        try:
+            with open(argv[2], "rb") as f:
+                rows = field_series(f.read(), int(argv[3], 0), int(argv[4], 0))
+        except (OSError, TapeError, ValueError) as e:
+            print("tape: %s" % e, file=sys.stderr)
+            return 1
+        for look, ms, value, run, noise in rows:
+            what = "not read" if value is None else "0x%08X" % value
+            if run is not None:
+                what = "taken (a run of the text rule at offset 0x%X, length %d, kind %d): no reading" % run
+            print("tape: look %d, %d ms: %s%s" % (look, ms, what, ", given up as noise" if noise else ""))
+        print("tape: %d row(s)" % len(rows))
+        return 0
     if len(argv) != 3 or argv[1] not in ("check", "info", "spared"):
         print(__doc__.strip(), file=sys.stderr)
         return 2

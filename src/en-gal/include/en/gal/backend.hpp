@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "en/gal/discovery.hpp"
+#include "en/gal/foes.hpp"
 #include "en/gal/guarded.hpp"
 #include "en/gal/health.hpp"
 #include "en/gal/roles.hpp"
@@ -236,12 +237,11 @@ class ErBackend final : public proto::GameBackend {
       std::optional<std::uint64_t> at_hand_handle, at_hand_spoken;
     };
     OfferRead offer;
-    // The leads for the game's menus by family (the thirty-fifth round), read only where the caller asks
+    // The leads for the game's menus that the thirty-fifth round kept, read only where the caller asks
     // (set_menu_leads) and the layout binds a row: roles::kMenuLeadCount values in the catalogue's order from
-    // Fld::MenusLeadA, each as read (a pointer's as one where an object's address stands there, nothing where
-    // none does: no address is given), empty where its row is not bound or its object was not reached. `asked`:
-    // a read was tried; `failed`: an object asked for was not there or its copy was refused. Leads: the caller
-    // tells them in the round's report alone.
+    // Fld::MenuUp, each as read, empty where its row is not bound or its object was not reached. `asked`: a read
+    // was tried; `failed`: an object asked for was not there or its copy was refused. Leads: the caller tells
+    // them in the round's report alone.
     struct MenuLeads {
       bool asked = false, failed = false;
       std::array<std::optional<std::uint64_t>, roles::kMenuLeadCount> values{};
@@ -303,6 +303,13 @@ class ErBackend final : public proto::GameBackend {
   };
   // `fields`: the list's characters' other fields too (one copy of a character each; the round asks every other call).
   WorldAlone world_alone(const proto::GameThread& gt, bool fields = false);
+  // The foes watch's look (the thirty-sixth round; en/gal/foes.hpp, backend_foes.cpp): where the HUD's object, or
+  // an object one word behind it, names one of `world`'s near characters by its handle, its address or its entity
+  // number, and the health of each one named and of each of `watched` (handles; FoesLook::kWatched at most).
+  // `world` is the reading world_alone has just made, with the fields. Guarded copies only, within a tick's budget
+  // of its own; a refused copy charges no group. Read only where a round asks.
+  void foes_look(const proto::GameThread& gt, const WorldAlone& world, std::span<const std::uint64_t> watched,
+                 FoesLook& out);
   // The game's talk record through the layout, as world_alone and snapshot() read it: three guarded copies at the
   // most, and nothing asked where the build places no static for it or the layout binds no row.
   WorldAlone::TalkRead talk_record(const proto::GameThread& gt);
@@ -460,6 +467,14 @@ class ErBackend final : public proto::GameBackend {
   bool flag_frame_due_ = false;
   bool summons_ = false;
   bool menu_leads_ = false;
+  // The main player's handle and address as world_alone last read them (0: not read), for foes_look to count the
+  // words that name the main player apart; and foes_look's copies. Told to no caller.
+  std::uint64_t self_handle_seen_ = 0;
+  std::uint64_t self_at_seen_ = 0;
+  std::vector<std::byte> foes_bytes_;
+  // The account's number as the foes watch's text rule has learned it (TapeSeek::Accounts' own shape).
+  std::array<std::uint32_t, 4> foes_accounts_{};
+  std::size_t foes_account_n_ = 0;
   std::uint32_t walk_ = kWalkEntries;
   ReadMode mode_ = ReadMode::Dormant;
   std::uint32_t phase_a_ticks_ = 0;

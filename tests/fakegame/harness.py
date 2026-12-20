@@ -433,6 +433,11 @@ APPID = "1245620"
 LEFTOVER_SPIKE_DIR = {"ELDENNET_SPIKE_DIR": "C:\\no-such-folder\\spike"}
 LBASE = ["--no-dialogs", "--appdata", "{appdata}", "--gal", "{galdir}"]
 LGAME = LBASE + ["--no-steam-check", "--game", "{game}", "--no-backup"]
+# The read rounds' paced cases: each paced task lasts the tests' pace and a tenth of a second. Their timings were
+# written when the launcher's loop, five turns a second, ended each task a tenth late on average and the lateness
+# added up (the marks' times in their comments); the pace now keeps to its own schedule (tasks.hpp), so the cases
+# ask for that tenth outright, and the n-th mark comes n times 8.1 s after the first in every build.
+PACE_MS = ["--read-pace-ms", "100"]
 GALTEST_ENV = {"EN_GALTEST_DIR": "{galdir}", "EN_GALTEST_STATUS": "{status}"}
 LNEEDS = ("launcher",)
 LGAL_NEEDS = ("launcher", "engine", "leads", "galtest", "gallayout")
@@ -523,6 +528,21 @@ def with_stale_record(paths):
     with open(os.path.join(cfg, "launcher-state.toml"), "w") as f:
         f.write('schema = 1\n[appid]\nfile = "%s"\ncreated_by_us = true\ncreated_at = "20261116-101500"\n'
                 % paths["as_windows"](target).replace("\\", "\\\\"))
+
+
+def with_old_pictures(paths):
+    # Two pictures of an earlier run of the foes watch, and a file of the tester's own beside them: a new run
+    # deletes the two, says so, and leaves the other.
+    shots = os.path.join(paths["appdata"], "EldenNet", "probe", "shots")
+    os.makedirs(shots, exist_ok=True)
+    for name in ("shot-000000000-test.jpg", "shot-000123456-menu.jpg", "notes.txt"):
+        with open(os.path.join(shots, name), "wb") as f:
+            f.write(b"an earlier run's")
+
+
+def with_saves_and_old_pictures(paths):
+    with_saves(paths)
+    with_old_pictures(paths)
 
 
 def with_foreign_appid(paths):
@@ -5538,7 +5558,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 36, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 38, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -6045,7 +6065,7 @@ def check_read_chars(result):
 
 
 case("launcher-eldennet-read-state", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-pace-s", "8"] +
+                                              "--read", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--slot-by-state", "--slot-copy", "--first-slot", "6", "--title-frames", "840",
           "--retitle-at-s", "16", "--retitle-for-s", "18", frames=4020),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
@@ -6064,7 +6084,7 @@ case("launcher-eldennet-read-state", LBASE + ["--no-steam-check", "--game", "{ga
 
 
 case("launcher-eldennet-read-chars", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-pace-s", "12"] +
+                                              "--read", "--read-pace-s", "12"] + PACE_MS +
      game("--field-mirror", "--slot-by-state", "--first-slot", "6", "--title-frames", "720", "--retitle-at-s", "30",
           "--retitle-for-s", "20", "--walk-from-s", "65", "--walk-to-s", "72", "--hit-at-s", "90", "--heal-at-s", "103",
           frames=10200),
@@ -6102,7 +6122,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 38,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -6183,7 +6203,7 @@ def check_read_survey(result):
 
 
 case("launcher-eldennet-read-survey", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                               "--read", "--read-plan", "1", "--read-pace-s", "12"] +
+                                               "--read", "--read-plan", "1", "--read-pace-s", "12"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--screen-from-s", "24", "--screen-to-s", "32",
           "--kill-at-s", "40", "--retitle-at-s", "56", "--retitle-for-s", "100", frames=4800),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
@@ -6229,7 +6249,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 38,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -6321,7 +6341,7 @@ def check_read_sheet(result):
 
 
 case("launcher-eldennet-read-sheet", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-plan", "2", "--read-pace-s", "12"] +
+                                              "--read", "--read-plan", "2", "--read-pace-s", "12"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--walk-from-s", "25", "--walk-to-s", "32", "--block-at-s", "28",
           "--die-at-s", "38", "--wide-sheet", "--retitle-at-s", "63", "--retitle-for-s", "100", frames=5400),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
@@ -6367,7 +6387,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 38,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -6436,7 +6456,7 @@ def check_read_stay(result):
 
 
 case("launcher-eldennet-read-stay", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "3", "--read-pace-s", "12"] +
+                                             "--read", "--read-plan", "3", "--read-pace-s", "12"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--walk-from-s", "37", "--walk-to-s", "44", "--die-at-s", "27",
           "--wide-sheet", "--retitle-at-s", "70", "--retitle-for-s", "100", frames=5700),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
@@ -6501,7 +6521,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 38,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -6599,19 +6619,23 @@ def check_read_tour(result):
 
 
 case("launcher-eldennet-read-tour", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "4", "--read-pace-s", "8"] +
-     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--tour-noise", "--menu-from-s", "27", "--menu-to-s", "43",
-          "--exert-from-s", "46", "--exert-to-s", "53", "--mount-from-s", "59", "--mount-to-s", "75",
-          "--travel-at-s", "83", "--travel-back-at-s", "99", "--lock-from-s", "115", "--lock-to-s", "131",
-          "--die-at-s", "136", "--retitle-at-s", "165", "--retitle-for-s", "100", frames=11400),
+                                             "--read", "--read-plan", "4", "--read-pace-s", "9"] + PACE_MS +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--tour-noise",
+          "--menu-from-s", "30", "--menu-to-s", "48", "--exert-from-s", "52", "--exert-to-s", "60",
+          "--mount-from-s", "67", "--mount-to-s", "85", "--travel-at-s", "94", "--travel-back-at-s", "112",
+          "--lock-from-s", "130", "--lock-to-s", "149", "--die-at-s", "155", "--retitle-at-s", "186",
+          "--retitle-for-s", "100", frames=12700),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=420,
-     # The fake game's seconds of the world against the launcher's tasks at eight seconds each. The round is ready
-     # some 10.5 s in and the world begins 12.9 s in, so a mark's second of the world is its second of the launcher
-     # less 12.9. The marks, in the world's seconds: the load 5.6; the menu open 29.6 (open from 27 to 43) and
-     # closed 45.6; the sprints' end 53.6 (spent from 46 to 53); mounted 61.6 (from 59 to 75) and on foot 77.6; the
-     # other place 85.6 (there from 83) and back 101.6 (from 99); locked on 117.6 (from 115 to 131) and released
-     # 133.6; the death 141.6 (it dies at 136 and is back at 139); the stay's end 149.6. Each state begins two
-     # seconds or more before its mark and holds for the nine seconds after it in which the scan copies.
+     # The fake game's seconds of the world against the launcher's tasks at 9.1 s each (PACE_MS). Nine, not eight
+     # as in the other cases: the last task's verdict needs eight of the reader's once-a-second calls between its
+     # two marks, and with marks 8.1 s apart the eighth came a few hundredths of a second before the mark, so that
+     # a small hitch left seven (two runs in eighteen). The first mark comes about 7.6 s into the world (measured;
+     # a second and a half either way from run to run), so the marks, in the world's seconds: the load 7.6; the
+     # menu open 34.9 (open from 30 to 48) and closed 53.1; the sprints' end 62.2 (spent from 52 to 60); mounted
+     # 71.3 (from 67 to 85) and on foot 89.5; the other place 98.6 (there from 94) and back 116.8 (from 112);
+     # locked on 135.0 (from 130 to 149) and released 153.2; the death 162.3 (it dies at 155 and is back at 158);
+     # the stay's end 171.4. Each state begins three seconds or more before its mark and holds for the nine
+     # seconds after it in which the scan copies, with four to spare.
      prepare=install_eldennet(None, probe=True, gal_change=read_state_gal, then=with_saves),
      check=check_read_tour,
      what="the twenty-second round: the tour's plan. The scan by phases tells where the menu's state, the mount, the "
@@ -6652,7 +6676,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 38,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -6736,14 +6760,14 @@ def check_read_twice(result):
 
 
 case("launcher-eldennet-read-twice", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-plan", "5", "--read-pace-s", "8"] +
+                                              "--read", "--read-plan", "5", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--level-at-s", "14", "--menu-spans", "34,50,67,84", "--mount-spans", "89,107,123,140",
           "--travels", "146,164,180,197", "--lock-spans", "213,229,235,255", "--exert-spans", "242,249",
           "--die-at-s", "250", "--retitle-at-s", "272", "--retitle-for-s", "100", frames=17400),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
-     # The fake game's seconds of the world against the launcher's tasks. A task of eight seconds takes the launcher
-     # some 8.1 (it looks five times a second), the same in every build, so the marks come, in the world's seconds,
+     # The fake game's seconds of the world against the launcher's tasks. A paced task lasts 8.1 s here
+     # (PACE_MS: the pace and a tenth), the same in every build, so the marks come, in the world's seconds,
      # at about 5.6, 21.7, 37.8, 54.4, 70.6, 94.8, 111.0, 127.2, 151.4, 167.5, 184.2, 200.4, 216.5, 240.8 and 256.9.
      # The scan copies a phase from 1.5 to 7.5 s after its mark, so each state changes in the middle of the time
      # between the last copy of one phase and the first of the next: the level at 14; the menu open at 34, closed
@@ -6791,7 +6815,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 38,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -6920,14 +6944,14 @@ def check_read_menus(result):
 
 
 case("launcher-eldennet-read-menus", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-plan", "6", "--read-pace-s", "8"] +
+                                              "--read", "--read-plan", "6", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--level-at-s", "14", "--level-both", "--menu-spans", "34,50,67,83,99,115",
           "--menu-kinds", "1,2,4", "--mount-spans", "132,148,164,181", "--travels", "186,205",
           "--lock-spans", "221,235", "--exert-spans", "227,234", "--die-at-s", "235",
           "--retitle-at-s", "256", "--retitle-for-s", "100", frames=16500),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
-     # A task of eight seconds takes the launcher some 8.1 (see the states twice above), so the fifteen marks come,
+     # A paced task lasts 8.1 s here (PACE_MS; see the states twice above), so the fifteen marks come,
      # in the fake game's seconds of the world, at about 5.6, 21.8, 38.0, 54.3, 70.5, 86.7, 102.9, 119.1, 135.4,
      # 151.6, 167.8, 192.1, 208.4, 224.6 and 240.8. A phase's last pass may begin nine seconds after its mark, so
      # each state holds ten seconds past its mark and changes before the next phase's first copy: the levels at
@@ -6976,7 +7000,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 38,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -7088,14 +7112,14 @@ def check_read_camera(result):
 
 
 case("launcher-eldennet-read-camera", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                               "--read", "--read-plan", "7", "--read-pace-s", "8"] +
+                                               "--read", "--read-plan", "7", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--menu-spans", "18,34,42,58,66,82", "--menu-kinds", "16,256,80",
           "--mount-spans", "91,106,115,131", "--camera-follow", "--cam-turn", "154,159", "--cam-look", "162,167",
           "--walk-from-s", "171", "--walk-to-s", "175", "--summon-span", "181,198", "--invader-span", "196,214",
           "--retitle-at-s", "230", "--retitle-for-s", "100", frames=15000),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
-     # A task of eight seconds takes the launcher some 8.1, so the thirteen marks come, in the fake game's seconds
+     # A paced task lasts 8.1 s here (PACE_MS), so the thirteen marks come, in the fake game's seconds
      # of the world, at about 5.6, 21.8, 46.2, 70.5, 94.8, 119.1, 143.5, 151.6, 159.7, 167.8, 175.9, 184.0 and
      # 200.3. The three menus are open from 18, 42 and 66 for sixteen seconds each; the player is mounted from 91
      # and from 115 for fifteen. The marks come up to a second and a half later than that from run to run (more in
@@ -7143,7 +7167,7 @@ def check_read_sets(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 38,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
     # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
@@ -7237,14 +7261,14 @@ def check_read_sets(result):
 
 
 case("launcher-eldennet-read-sets", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "8", "--read-pace-s", "8"] +
+                                             "--read", "--read-plan", "8", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--cam-turn", "32,37", "--cam-look", "41,45",
           "--walk-from-s", "49", "--walk-to-s", "53", "--summon-span", "58,75", "--mount-spans", "91,106",
           "--talk-spans", "115,131,139,155", "--invader-span", "164,182",
           "--retitle-at-s", "196", "--retitle-for-s", "100", frames=13000),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
-     # A task of eight seconds takes the launcher some 8.1, so the fifteen marks come, in the fake game's seconds
+     # A paced task lasts 8.1 s here (PACE_MS), so the fifteen marks come, in the fake game's seconds
      # of the world, at about 5.6, 21.8, 29.9, 38.0, 46.2, 54.3, 62.4, 70.5, 78.6, 86.7, 94.8, 119.1, 143.5, 167.8
      # and 175.9, and up to a second and a half later. The camera turns from 32 to 37, looks up and down from 41
      # to 45, and the player walks from 49 to 53: each well inside its span. The sixth character is a summon from
@@ -7309,7 +7333,7 @@ def check_read_talk(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 38,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     zero = [0] * 16
     # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
@@ -7439,13 +7463,13 @@ def check_read_talk(result):
 
 
 case("launcher-eldennet-read-talk", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "9", "--read-pace-s", "8"] +
+                                             "--read", "--read-plan", "9", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "19,36,51,68,83,100", "--talk-lines", "--talk-mute", "3",
           "--far-lists", "--summon-span", "124,140", "--invader-span", "173,194",
           "--retitle-at-s", "204", "--retitle-for-s", "100", frames=13500),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=560,
-     # A task of eight seconds takes the launcher some 8.1, so the twelve marks come, in the fake game's seconds of
+     # A paced task lasts 8.1 s here (PACE_MS), so the twelve marks come, in the fake game's seconds of
      # the world, at about 5.6, 21.8, 38.0, 54.2, 70.4, 86.6, 110.9, 127.1, 143.3, 159.5, 175.7 and 183.8, and up to
      # a second and a half later. The talks run from 19 to 36, from 51 to 68 and from 83 to 100, a line spoken up
      # to two seconds before each one's end: each is on at its mark and through its phase's copies, and over
@@ -7527,7 +7551,7 @@ def check_read_voice(result, plan=10):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 38,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
               if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -7666,13 +7690,13 @@ def check_read_voice(result, plan=10):
 
 
 case("launcher-eldennet-read-voice", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-plan", "10", "--read-pace-s", "8"] +
+                                              "--read", "--read-plan", "10", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104,115,128", "--talk-lines",
           "--talk-who", "0,1,0,0,1", "--talk-mutes", "4,5", "--voice", "--summon-span", "155,172",
           "--retitle-at-s", "204", "--retitle-for-s", "100", frames=13500),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=560,
-     # A task of eight seconds takes the launcher some 8.1, so the fifteen marks come, in the fake game's seconds of
+     # A paced task lasts 8.1 s here (PACE_MS), so the fifteen marks come, in the fake game's seconds of
      # the world, at about 5.6, 21.8, 29.9, 46.1, 54.2, 70.4, 78.5, 94.7, 102.8, 119.0, 127.1, 143.3, 159.5, 175.7
      # and 183.8, and up to a second and a half later. Each talk begins some four seconds before its first mark and
      # ends within the two seconds either side of its second: on through every look the follow counts as the
@@ -7818,7 +7842,7 @@ def check_read_tape(result):
 
 
 case("launcher-eldennet-read-tape", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "11", "--read-pace-s", "8"] +
+                                             "--read", "--read-plan", "11", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104,115,128", "--talk-lines",
           "--talk-who", "0,1,0,0,1", "--talk-mutes", "4,5", "--voice", "--tape", "--summon-span", "155,172",
@@ -7924,7 +7948,7 @@ def check_read_narrow(result, plan=12):
         d = json.load(f)
     with open(path, "rb") as f:
         data = f.read()
-    need(d["report"] == "lodestar" and d["schema"] == 36,
+    need(d["report"] == "lodestar" and d["schema"] == 38,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states",
                           "talk", "follow") if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -8082,7 +8106,7 @@ def check_read_narrow(result, plan=12):
 
 
 case("launcher-eldennet-read-narrow", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                               "--read", "--read-plan", "12", "--read-pace-s", "8"] +
+                                               "--read", "--read-plan", "12", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104", "--talk-lines",
           "--talk-who", "0,1,0,1", "--talk-mutes", "3,4", "--voice", "--tape", "--tape-page", "--summon-span",
@@ -8195,7 +8219,7 @@ def check_read_speaker(result, plan=13):
 
 
 case("launcher-eldennet-read-speaker", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                                "--read", "--read-plan", "13", "--read-pace-s", "8"] +
+                                                "--read", "--read-plan", "13", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104", "--talk-lines",
           "--talk-who", "0,1,0,1", "--talk-mutes", "3,4", "--voice", "--tape", "--tape-page", "--summon-span",
@@ -8327,7 +8351,7 @@ def check_read_body(result):
 
 
 case("launcher-eldennet-read-lines", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-plan", "14", "--read-pace-s", "8"] +
+                                              "--read", "--read-plan", "14", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104", "--talk-lines",
           "--talk-who", "0,1,0,1", "--talk-mutes", "3,4", "--voice", "--tape", "--tape-page", "--summon-span",
@@ -8345,7 +8369,7 @@ case("launcher-eldennet-read-lines", LBASE + ["--no-steam-check", "--game", "{ga
           "within three metres told one by one by span")
 
 case("launcher-eldennet-read-body", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "15", "--read-pace-s", "8"] +
+                                             "--read", "--read-plan", "15", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "14,21", "--talk-lines", "--talk-who", "0", "--voice",
           "--tape", "--tape-page", "--prompt", "--talk-record",
@@ -8416,7 +8440,7 @@ def check_read_reader(result, plan=16):
 
 
 case("launcher-eldennet-read-reader", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                               "--read", "--read-plan", "16", "--read-pace-s", "8"] +
+                                               "--read", "--read-plan", "16", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79", "--talk-lines",
           "--talk-who", "0,1,0", "--talk-mutes", "3", "--voice", "--tape", "--tape-page", "--prompt",
@@ -8519,9 +8543,14 @@ def check_read_events(result):
          "the leads' counts by span: %s" % {k: len(v) for k, v in ev.items() if k.endswith("_by")}, failures)
     if failures:
         return failures
-    need(by("fade_full_by")[2] >= 30 and by("fade_full_by")[2] == by("fade_read_by")[2] and
+    # (The marks are the launcher's, by its own clock: each paced task lasts 8.1 s (PACE_MS), so the third mark
+    # may land up to a second after the first talk's end. Span 2 is then the talk and, at its end, the offer come
+    # back: every look of it has the full fade or the offer, and the offer in ten looks at the most.)
+    edge = by("offer_shown_by")[2]
+    need(by("fade_full_by")[2] >= 30 and by("fade_full_by")[2] + edge >= by("fade_read_by")[2] - 1 and edge <= 10 and
          by("fade_full_by")[0] == 0 and sum(by("fade_part_by")) == 0,
-         "the fade: read %s, at one %s" % (by("fade_read_by"), by("fade_full_by")), failures)
+         "the fade: read %s, at one %s, the offer %s" % (by("fade_read_by"), by("fade_full_by"), by("offer_shown_by")),
+         failures)
     need(by("spoken_read_by")[2] >= 10 and by("spoken_self_by") == by("spoken_read_by") and
          sum(by("spoken_other_by")) == 0,
          "whom the speaker speaks to: read %s, the main player %s, another %s" % (
@@ -8529,8 +8558,8 @@ def check_read_events(result):
     # (The reader looks while the fake game runs: a look that falls on a talk's first or last frame may read the
     # character at hand a frame before the offer, or its speech part a frame after: one look a talk at the most.)
     need(ev.get("offer_asked") == world.get("calls") and ev.get("offer_failed") == 0 and
-         by("offer_read_by") == calls and by("offer_shown_by")[1] >= 20 and by("offer_shown_by")[2] == 0 and
-         by("at_hand_by")[1] >= 20 and by("at_hand_by")[2] == 0 and sum(by("at_hand_spoken_by")) <= 3 and
+         by("offer_read_by") == calls and by("offer_shown_by")[1] >= 20 and by("offer_shown_by")[2] <= 10 and
+         by("at_hand_by")[1] >= 20 and by("at_hand_by")[2] <= 10 and sum(by("at_hand_spoken_by")) <= 3 and
          all(abs(a - b) <= 1 for a, b in zip(by("offer_shown_by"), by("at_hand_by"))),
          "the offer: asked %s of %s (refused %s), read %s of %s, shown %s, at hand %s, who speak to someone %s" % (
              ev.get("offer_asked"), world.get("calls"), ev.get("offer_failed"), by("offer_read_by"), calls,
@@ -8553,7 +8582,7 @@ def check_read_events(result):
 
 
 case("launcher-eldennet-read-events", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                               "--read", "--read-plan", "17", "--read-pace-s", "8"] +
+                                               "--read", "--read-plan", "17", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79", "--talk-lines",
           "--talk-who", "0,1,0", "--talk-mutes", "3", "--voice", "--tape", "--tape-page", "--prompt",
@@ -8570,9 +8599,9 @@ case("launcher-eldennet-read-events", LBASE + ["--no-steam-check", "--game", "{g
 
 
 def read_families_gal(gal):
-    """The families' gal/: the events', with the leads for the menus by family bound at the fake game's places
-    (--families): six numbers and three pointers of the menu desk (three of them past its copy), the gauge board's
-    number in a class of its own, and a class for each block behind the desk's three words."""
+    """The families' gal/: the events', with the three leads for the menus that the thirty-fifth round kept bound
+    at the fake game's places (--families): two numbers of the menu desk (one of them past its copy) and the gauge
+    board's number in a class of its own."""
     read_events_gal(gal)
     layout = os.path.join(gal, "layouts", "fakegame.toml")
     with open(layout) as f:
@@ -8580,25 +8609,10 @@ def read_families_gal(gal):
     kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui", bits = "open_kinds" }'
     assert body.count(kinds) == 1, "the layout's open_kinds was not found"
     body = body.replace(kinds, kinds + ', '
-                        'lead_a = { off = 0x20, ty = "u64", group = "ui", status = "lead" }, '
-                        'lead_b = { off = 0x38, ty = "u64", group = "ui", status = "lead" }, '
-                        'lead_c = { off = 0x48, ty = "u32", group = "ui", status = "lead" }, '
-                        'lead_d = { off = 0x4C, ty = "u32", group = "ui", status = "lead" }, '
-                        'child_a = { off = 0x58, ty = "ptr", group = "ui", status = "lead" }, '
-                        'child_b = { off = 0x60, ty = "ptr", group = "ui", status = "lead" }, '
-                        'lead_e = { off = 0x100, ty = "u32", far = true, group = "ui", status = "lead" }, '
-                        'lead_f = { off = 0x104, ty = "u32", far = true, group = "ui", status = "lead" }, '
-                        'child_c = { off = 0x108, ty = "ptr", far = true, group = "ui", status = "lead" }', 1)
+                        'menu_up = { off = 0x4C, ty = "u32", group = "ui", status = "lead" }, '
+                        'npc_menu = { off = 0x100, ty = "u32", far = true, group = "ui", status = "lead" }', 1)
     body += ('\n[class.hud_leads]\ncopy_size = 0x80\nstatus = "lead"\n[class.hud_leads.fields]\n'
-             'lead_a = { off = 0x78, ty = "u32", group = "ui" }\n'
-             '\n[class.menu_child_a]\ncopy_size = 0x60\nstatus = "lead"\n[class.menu_child_a.fields]\n'
-             'lead_a = { off = 0x58, ty = "u32", group = "ui" }\n'
-             '\n[class.menu_child_b]\ncopy_size = 0x90\nstatus = "lead"\n[class.menu_child_b.fields]\n'
-             'lead_a = { off = 0x48, ty = "u32", group = "ui" }\n'
-             'lead_b = { off = 0x8C, ty = "u32", group = "ui" }\n'
-             '\n[class.menu_child_c]\ncopy_size = 0x68\nstatus = "lead"\n[class.menu_child_c.fields]\n'
-             'lead_a = { off = 0x60, ty = "u32", group = "ui" }\n'
-             'lead_b = { off = 0x64, ty = "u32", group = "ui" }\n')
+             'hud_state = { off = 0x78, ty = "u32", group = "ui" }\n')
     with open(layout, "w") as f:
         f.write(body)
 
@@ -8612,7 +8626,7 @@ def check_read_families(result):
     failures = check_read_lines(result, plan=18)
     failures += any_line(result, "ELDENNET", "read", stage="talk_static", placed=1)
     failures += any_line(result, "ELDENNET", "read", stage="events", line_rule=1, offer_a=1, offer_b=1)
-    failures += any_line(result, "ELDENNET", "read", stage="families", leads_bound=15, leads=15)
+    failures += any_line(result, "ELDENNET", "read", stage="families", leads_bound=3, leads=3)
     failures += any_line(result, "ELDENNET", "read", stage="tape_families", behind=6, hud=1)
     folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
     report, path = os.path.join(folder, "lodestar-found.json"), os.path.join(folder, "lodestar-tape.bin")
@@ -8647,16 +8661,14 @@ def check_read_families(result):
     need(len(shown) == 16 and shown[1] >= 20 and shown[2] == 0 and shown[3] == 0 and shown[4] == 0 and
          shown[5] == 0 and shown[6] >= 10 and shown[7] >= 10,
          "the offer on screen by span: %s" % shown, failures)
-    # The leads: every frame asked, none failed, every reading has a row; each lead was read (the fields of the
-    # block behind the desk's second word only while that block stood there).
+    # The leads: every frame asked, none failed, every reading has a row; each lead was read.
     m = ev.get("menu_leads")
     need(isinstance(m, dict), "the report has the leads for the menus", failures)
     if not isinstance(m, dict):
         return failures
     read = m.get("leads_read") or []
     need(m.get("leads_asked") == world.get("calls") and m.get("leads_failed") == 0 and m.get("leads_more") == 0 and
-         len(read) == 16 and all(10 * read[i] > 9 * m["leads_asked"] for i in range(16) if i not in (11, 12)) and
-         0 < read[11] == read[12] < m["leads_asked"],
+         len(read) == 4 and all(10 * n > 9 * m["leads_asked"] for n in read),
          "the leads' counts: asked %s of %s, failed %s, without a row %s, read %s" % (
              m.get("leads_asked"), world.get("calls"), m.get("leads_failed"), m.get("leads_more"), read), failures)
     took = {}
@@ -8667,37 +8679,32 @@ def check_read_families(result):
     # What each lead reads in a span that lies wholly within one family's hold (the spans after the marks 3, 5, 8,
     # 11 and 13), and in the span before the talk (after the first mark, up to the talk: no menu).
     want = {
-        # span: (lead_a, lead_b, lead_c, lead_d, lead_e, lead_f, hud, child_a, child_b, child_c, a.a, b.a, b.b, c.a, c.b)
-        3: (0, (5 << 32) | 2, 1, 0, ones, 16, 0, 1, 1, 1, 1, 7, ones, 1, 0),
-        5: (0, (5 << 32) | 4, 2, 0, ones, 32, 0, 1, 1, 1, 2, 7, ones, 2, 0),
-        8: (0, (5 << 32) | 8, 3, 0, 0, 48, 0, 1, 1, 1, 3, 7, 0, 3, 0),
-        11: (0x101, (5 << 32) | 16, 4, 1, 0, 64, 0, 1, 0, 1, 4, None, None, 4, 1),
-        13: (0x101, (5 << 32) | 32, 5, 1, 0, 80, 0, 1, 0, 1, 5, None, None, 5, 1),
-        0: (0x101, 0, 0, 0, 0, 0, 2, 1, 0, 1, 0, None, None, 0, 0),
+        # span: (menu_up, npc_menu, hud_state)
+        3: (0x02000000, ones, 0x40),
+        5: (0x02000000, 1, 0x40),
+        8: (0x02000000, 0, 0x40),
+        11: (0x02000001, 0, 0x41),
+        13: (0x02000001, 0, 0x40),
+        0: (0x01000000, 0, 0x43),
     }
-    labels = ("menus.lead_a", "menus.lead_b", "menus.lead_c", "menus.lead_d", "menus.lead_e", "menus.lead_f",
-              "hud_leads.lead_a", "menus.child_a", "menus.child_b", "menus.child_c", "menu_child_a.lead_a",
-              "menu_child_b.lead_a", "menu_child_b.lead_b", "menu_child_c.lead_a", "menu_child_c.lead_b")
+    labels = ("menus.menu_up", "menus.npc_menu", "hud_leads.hud_state")
     wrong = []
     for span, values in want.items():
         for label, value in zip(labels, values):
             got = took.get((label, span))
             # (Before the first mark the fake game's world has not yet set its places in the first frames: nothing
             # may stand there beside the usual value.)
-            if value is None:
-                if got is not None:
-                    wrong.append((label, span, sorted(got)))
-            elif span == 0:
+            if span == 0:
                 if got is None or not {value} <= got <= {value, 0}:
                     wrong.append((label, span, sorted(got or [])))
             elif got != {value}:
                 wrong.append((label, span, sorted(got or [])))
     need(not wrong, "the leads' values by span: %s" % wrong[:8], failures)
-    # The menus' open kinds beside them, as the sixteenth lead: a row in every span.
+    # The menus' open kinds beside them, as the last lead: a row in every span.
     need(all(("menus.open_kinds", k) in took for k in range(16)),
          "the open kinds by span: %s" % sorted(k for l, k in took if l == "menus.open_kinds"), failures)
-    # The tape: six roots behind words of the menus' static (the layout's three and three more), and the gauge
-    # board's object, each read at every look; the block behind the desk's first word was read.
+    # The tape: six roots behind words of the menus' static (the round's own list), and the gauge board's object,
+    # each read at every look; the block behind the desk's word at 0x80 was read.
     tool, _ = load_tape_tool()
     with open(path, "rb") as f:
         data = f.read()
@@ -8708,14 +8715,14 @@ def check_read_families(result):
         behind = {r["offset"]: i for i, r in enumerate(tape.roots) if r["kind"] == 4 and r["id"] == 1010}
         # (In the fake game the gauge board is also the lead speech_b's static: the lead's root stands for it.)
         board = [i for i, r in enumerate(tape.roots) if r["kind"] == 0 and r["id"] in (1009, 1021)]
-        need(sorted(behind) == [0x58, 0x60, 0x108, 0x708, 0x3C88, 0x3CA8] and
+        need(sorted(behind) == [0x80, 0x88, 0x708, 0x31E8, 0x3C88, 0x3CA8] and
              all(tape.roots[i].get("hot") for i in behind.values()) and len(board) == 1 and
              tape.roots[board[0]].get("hot"),
              "the tape's roots for the families: behind %s, the board %s" % ([hex(o) for o in sorted(behind)], board),
              failures)
-        if 0x58 in behind:
-            need(tape.targets[behind[0x58]].got >= 0x60,
-                 "the block behind the desk's first word on the tape: %d bytes" % tape.targets[behind[0x58]].got,
+        if 0x80 in behind:
+            need(tape.targets[behind[0x80]].got >= 0x60,
+                 "the block behind the desk's first word on the tape: %d bytes" % tape.targets[behind[0x80]].got,
                  failures)
     except tool.TapeError as e:
         failures.append("the tape does not read: %s" % e)
@@ -8725,7 +8732,7 @@ def check_read_families(result):
 
 
 case("launcher-eldennet-read-families", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                                 "--read", "--read-plan", "18", "--read-pace-s", "8"] +
+                                                 "--read", "--read-plan", "18", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,27", "--talk-lines", "--talk-who", "0", "--voice",
           "--tape", "--tape-page", "--prompt", "--prompt-spans", "27,66", "--talk-record", "--offer",
@@ -8742,6 +8749,384 @@ case("launcher-eldennet-read-families", LBASE + ["--no-steam-check", "--game", "
           "main menu and the map held between marks; the leads for the menus read through the layout and told "
           "value by value and span by span, the objects behind the desk's words and the gauge board on the tape "
           "at every look, and the talk told over twice (the record's rest, the offer's return)")
+
+
+def jpeg_size(data):
+    """The width and the height of a JPEG, from its first frame header; None where the bytes are no JPEG that ends
+    as one."""
+    if data[:3] != b"\xff\xd8\xff" or data[-2:] != b"\xff\xd9":
+        return None
+    at = 2
+    while at + 9 < len(data):
+        if data[at] != 0xFF:
+            return None
+        marker = data[at + 1]
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[at + 7:at + 9], "big"), int.from_bytes(data[at + 5:at + 7], "big")
+        at += 2 + int.from_bytes(data[at + 2:at + 4], "big")
+    return None
+
+
+def check_foes_pictures(result, foes, folder):
+    """The foes watch's menus, moments and pictures. The fake game opens its main menu from the world's 35th second
+    to its 45th and its map from the 62nd to the 68th; two places open and close three episodes each; one flag is
+    set and cleared; and the main player dies once. Every moment the round told the launcher has its answer in the
+    launcher's counts, and every picture is a JPEG of the fake game's window named by a moment's time and label."""
+    failures = []
+    # The menus by value: every look asked, each of the four read in nearly all of them.
+    menus = foes.get("foe_menus")
+    need(isinstance(menus, dict), "the report has the menus beside the foes", failures)
+    if not isinstance(menus, dict):
+        return failures
+    looks = foes.get("foe_looks", 0)
+    read = menus.get("menus_read") or []
+    need(menus.get("menus_asked") == looks and menus.get("menus_failed") == 0 and
+         menus.get("menu_rows_more") == 0 and menus.get("menu_states_more") == 0 and len(read) == 4 and
+         all(10 * n > 8 * looks for n in read),
+         "the menus' counts: %s of %s looks, read %s" % (menus.get("menus_asked"), looks, read), failures)
+    took = {}
+    for r in menus.get("menu_rows") or []:
+        took.setdefault(r["menu_lead"], set()).add(r["value"] | (r["value_high"] << 32))
+        need(r["looks_found"] >= 1 and r["first_ms"] <= r["last_ms"], "a row of the menus: %s" % r, failures)
+    # (Before the world begins the fake game has not yet set its places: nothing may stand there besides.)
+    need(took.get("menus.menu_up", set()) - {0} == {0x01000000, 0x02000001} and
+         took.get("menus.npc_menu") == {0} and
+         took.get("hud_leads.hud_state", set()) - {0} == {0x43, 0x41, 0x40} and
+         {0, 16, 256} <= took.get("menus.open_kinds", set()),
+         "the menus by value: %s" % {k: sorted(v) for k, v in took.items()}, failures)
+    states = menus.get("menu_states") or []
+    by_state = {(r["kinds_kept"], r["menu_up_byte"], r["npc_menu"], r["hud_bits"]): r for r in states}
+    need({(0, 1, 0, 3), (16, 2, 0, 1), (256, 2, 0, 0)} <= set(by_state) and
+         all(r["first_ms"] <= r["last_ms"] and r["told_n"] <= min(r["stood"], 3) for r in states),
+         "the menus' states: %s" % states, failures)
+    if {(0, 1, 0, 3), (16, 2, 0, 1), (256, 2, 0, 0)} <= set(by_state):
+        # The main menu and the map each came once and stood, and the plain state came back after each.
+        need(by_state[(16, 2, 0, 1)]["told_n"] == 1 and by_state[(256, 2, 0, 0)]["told_n"] == 1 and
+             by_state[(0, 1, 0, 3)]["told_n"] >= 2 and
+             8500 <= by_state[(16, 2, 0, 1)]["last_ms"] - by_state[(16, 2, 0, 1)]["first_ms"] <= 11000 and
+             4500 <= by_state[(256, 2, 0, 0)]["last_ms"] - by_state[(256, 2, 0, 0)]["first_ms"] <= 7000,
+             "the main menu and the map as states: %s" % states, failures)
+    # The moments, in the order they came: a row for each, one told for each look that had any.
+    kinds = ("moment", "test", "flag", "episode_open", "episode_close", "health_zero", "episode", "menu", "lead")
+    moments = foes.get("foe_moments") or []
+    by = dict(zip(kinds, foes.get("moments_by") or []))
+    told = dict(zip(kinds, foes.get("moments_told") or []))
+    held = dict(zip(kinds, foes.get("moments_held") or []))
+    need(len(by) == 9 and len(told) == 9 and len(held) == 9 and foes.get("moments_more") == 0 and
+         sum(held.values()) == 0 and sum(by.values()) == len(moments) and
+         all(by[k] == len([m for m in moments if m["moment"] == k]) for k in kinds) and
+         all(told[k] == len([m for m in moments if m["moment"] == k and m["told"]]) for k in kinds) and
+         [m["at_ms"] for m in moments] == sorted(m["at_ms"] for m in moments),
+         "the moments' counts: by %s, told %s, held %s, more %s, %d rows" % (
+             by, told, held, foes.get("moments_more"), len(moments)), failures)
+    # Two flags' changes; six starts and six ends (two places, three episodes each; the two places' share a look,
+    # so three of each are told); the main player's health at nothing once; the menus four times or a few more
+    # (the title's state before the world's); and the wait of ten seconds in an episode of falling health at most
+    # once (the first character dies ten seconds before its bar lets go of it: the two may fall in one look).
+    need(by.get("flag") == 2 and told.get("flag") == 2 and by.get("episode_open") == 6 and
+         by.get("episode_close") == 6 and told.get("episode_open") == 3 and told.get("episode_close") >= 2 and
+         by.get("health_zero") == 1 and told.get("health_zero") == 1 and by.get("episode", 0) <= 1 and
+         by.get("menu", 0) >= 4 and 4 <= by.get("menu", 0) + by.get("lead", 0) <= 6 and
+         by.get("test") == 0 and by.get("moment") == 0,
+         "the moments by kind: %s, told %s" % (by, told), failures)
+    places = len(foes.get("foe_places") or [])
+    flags = {r["flag"] for r in foes.get("flag_rows") or []}
+    need(all((m["moment"] == "flag") == ("flag" in m) and
+             (m["moment"] in ("menu", "lead")) == ("state_row" in m) and
+             (m["moment"] in ("episode_open", "episode_close", "episode")) == ("place" in m) and
+             m.get("place", 0) < max(places, 1) and m.get("state_row", 0) < max(len(states), 1) and
+             m.get("flag", 9290) in flags for m in moments),
+         "what each moment is about: %s" % moments, failures)
+    # Each moment's reference (the owner, 2026-12-19): where and when it was and who was near. The nearest
+    # characters, six at most and nearest first, by the game's two numbers, with the distance in tenths of a metre
+    # and the two bits; never a place, a handle or an address.
+    def reference(m):
+        e, k, d = m.get("near_entities"), m.get("near_kind_ids"), m.get("near_dm")
+        if not (isinstance(e, list) and isinstance(k, list) and isinstance(d, list)):
+            return False
+        if not (len(e) == len(k) == len(d) <= 6 and d == sorted(d)):
+            return False
+        return (m.get("near_on_screen", -1) in range(1 << len(e)) and m.get("near_dead", -1) in range(1 << len(e))
+                and set(m) <= {"at_ms", "moment", "flag", "state_row", "place", "told", "block_id", "hour", "minute",
+                               "self_hp", "near_entities", "near_kind_ids", "near_dm", "near_on_screen", "near_dead"})
+    need(all(reference(m) for m in moments), "each moment's reference: %s" % moments, failures)
+    # The fake world's characters stand on rings round the main player, the i-th at 4 m and 3 m more each, with the
+    # entity number 20001 + i and the kind number 81100 + 100 i (world.cpp); the fourth is dead from the start. A
+    # look that opened an episode, or saw the main player's health at nothing, read all of that; the look that ends
+    # the last episode, after the fall, may have read no frame, and its row then says nothing of it.
+    in_world = [m for m in moments if m["moment"] in ("episode_open", "health_zero")]
+    need(bool(in_world) and all(
+        m.get("block_id", 0) != 0 and "self_hp" in m and m.get("hour") in range(24) and m.get("minute") in range(60) and
+        m["near_entities"] == [20001 + i for i in range(6)] and
+        m["near_kind_ids"] == [81100 + 100 * i for i in range(6)] and
+        m["near_dm"] == [40 + 30 * i for i in range(6)] and m["near_dead"] & 8 and m["near_on_screen"] < 64
+        for m in in_world),
+         "a moment in the world names its block, the clock, the health and who is near: %s" % in_world, failures)
+    need(all(("block_id" in m) == (len(m["near_entities"]) > 0) for m in moments if m["moment"] == "episode_close"),
+         "a close's reference is whole or bare: %s" % [m for m in moments if m["moment"] == "episode_close"],
+         failures)
+    need(all(m["self_hp"] == 0 for m in moments if m["moment"] == "health_zero"),
+         "the main player's health at its fall: %s" % in_world, failures)
+    zero = [m for m in moments if m["moment"] == "health_zero"]
+    eps = foes.get("foe_episodes") or []
+    if len(zero) == 1 and len(eps) == 6:
+        # The main player dies four seconds into the third episode.
+        need(2500 <= zero[0]["at_ms"] - eps[4]["first_ms"] <= 5500,
+             "the main player's fall against the third episode: %s and %s" % (zero[0]["at_ms"], eps[4]["first_ms"]),
+             failures)
+    # The pictures. The launcher's log: the folder cleared, the test picture by the first way, a line a picture
+    # (no path in any), and the counts at the end; the round's report holds the same counts.
+    failures += any_line(result, "LAUNCHER", "shots", on=1, cleared=2, most=400, side=960)
+    # The two pictures of an earlier run (with_old_pictures) went, and the console said so; the tester's own file
+    # beside them stayed.
+    need(any(l.startswith("EldenNet read: 2 pictures of an earlier run deleted") for l in result.lines),
+         "the console says that the earlier run's pictures were deleted", failures)
+    # The launcher's own panel is asked out of the pictures, each time it opens a window (whether the system knows
+    # how is its own word).
+    out = [e for e in result.events("LAUNCHER", "shots") if "panel_out" in e]
+    need(1 <= len(out) <= 4 and all(e.get("panel_out") in ("0", "1") for e in out),
+         "the panel asked out of the pictures: %s" % out, failures)
+    tests = result.events("LAUNCHER", "shot")
+    # The test picture (K268): the fake game's window lies under the launcher's panel at first (--window-under),
+    # and Wine does not know how to leave the panel out of a copy of the screen, so the launcher says once that the
+    # window is covered and takes nothing; once the window lies clear, the test picture is taken by the copy.
+    test = [e for e in tests if "test" in e]
+    need(len(test) == 2 and test[0].get("test") == "0" and test[0].get("covered") == "1" and
+         test[1].get("test") == "1" and test[1].get("way") == "copy" and test[1].get("layered") == "0",
+         "the test picture, first covered and then taken: %s" % test, failures)
+    need(all(e.get("panel_out") == "0" for e in out), "Wine leaves the panel in a copy of the screen: %s" % out,
+         failures)
+    lines = [e for e in tests if "n" in e]
+    pictures = foes.get("pictures")
+    need(isinstance(pictures, dict), "the report has the pictures' counts: %s" % sorted(foes), failures)
+    if not isinstance(pictures, dict):
+        return failures
+    total = sum(told.values())
+    answered = (pictures.get("taken", 0) - 1 + pictures.get("no_rate", 0) + pictures.get("no_cap", 0) +
+                pictures.get("no_front", 0) + pictures.get("no_capture", 0) + pictures.get("no_cover", 0))
+    # Covered: the map's coming and its going (the window lies under the panel from the world's 61st second to its
+    # 69th), and what the menus did before the test picture (the title's state and the world's first, at most).
+    need(pictures.get("pictures_by") == "copy" and "printed" not in pictures and pictures.get("no_cap") == 0 and
+         pictures.get("no_capture") == 0 and pictures.get("no_front") == 0 and answered == total and
+         2 <= pictures.get("no_cover", 0) <= 6 and
+         pictures.get("taken", 0) - 1 == len(lines) and
+         pictures.get("taken", 0) >= total - 3 - pictures.get("no_cover", 0) and pictures.get("kib", 0) >= 1,
+         "the pictures' counts: %s against %d moments told and %d lines of the launcher's" % (
+             pictures, total, len(lines)), failures)
+    # No picture is of a moment at which the window was covered: the map's state came and went unpictured.
+    if (256, 2, 0, 0) in by_state:
+        span = by_state[(256, 2, 0, 0)]
+        inside = [e for e in lines if re.fullmatch(r"\d+", e.get("ms", "")) and
+                  span["first_ms"] - 300 <= int(e["ms"]) <= span["last_ms"] + 300]
+        need(not inside, "a picture while the window was covered: %s" % inside, failures)
+    shots = os.path.join(folder, "shots")
+    names = sorted(os.listdir(shots)) if os.path.isdir(shots) else []
+    need("notes.txt" in names, "a file that is not a picture of ours stays in the folder: %s" % names, failures)
+    names = [n for n in names if n != "notes.txt"]
+    need(len(names) == pictures.get("taken") and "shot-000000000-test.jpg" in names,
+         "the pictures' folder: %s" % names, failures)
+    told_at = {(m["at_ms"], m["moment"]) for m in moments if m["told"]}
+    size = 0
+    for name in names:
+        with open(os.path.join(shots, name), "rb") as f:
+            data = f.read()
+        size += len(data)
+        dims = jpeg_size(data)
+        fit = re.fullmatch(r"shot-(\d{9})-([a-z_]+)\.jpg", name)
+        # The fake game's window is 520 by 320 with its frame: the picture is of its inside, not enlarged.
+        need(dims is not None and 400 <= dims[0] <= 520 and 200 <= dims[1] <= 320 and len(data) >= 600,
+             "the picture %s: %s, %d bytes" % (name, dims, len(data)), failures)
+        need(fit is not None and (name == "shot-000000000-test.jpg" or (int(fit.group(1)), fit.group(2)) in told_at),
+             "the picture %s is of no moment the round told" % name, failures)
+    need(abs(size // 1024 - pictures.get("kib", 0)) <= 1, "the pictures' size: %d bytes against %s KiB" % (
+        size, pictures.get("kib")), failures)
+    need(all(re.fullmatch(r"\d+", e.get("ms", "")) and e.get("kind") in kinds and e.get("blank") == "0" and
+             e.get("layered") == "0" for e in lines), "the launcher's lines of its pictures: %s" % lines[:4], failures)
+    end = [e for e in result.events("LAUNCHER", "shots") if "taken" in e]
+    need(len(end) == 1 and int(end[0]["taken"]) == pictures.get("taken") and int(end[0]["moments"]) == total,
+         "the launcher's last count: %s" % end, failures)
+    print("    the pictures: %d moments (%d told), %d pictures in %d KiB, %s within the second, %s covered" % (
+        len(moments), total, pictures.get("taken", 0), pictures.get("kib", 0), pictures.get("no_rate"),
+        pictures.get("no_cover")))
+    return failures
+
+
+def check_read_foes(result):
+    """The foes watch (--read-plan 19; the thirty-sixth read-only round): no tasks of the tester's and no marks. The
+    reader looks at the HUD's object five times a second and notes where it names a character near by; the round
+    tells each stretch a place named one character as an episode, with the outcome it saw (felled, the main player
+    died, or the foe left), and how the flags of the great foes' sheet moved. The fake game's first bar names three
+    characters in turn (--bar-span): the first dies while it is named, the second is let go, and the main player
+    dies while the third is named; one flag of the sheet is set and cleared (--foe-flag); and the board is as wide
+    as a look reads, with more objects behind it than a look takes (--wide-hud), one of which names the bar's
+    character too. Since the pictures (O221, K264): the main menu and the map are opened once each (--families,
+    --menu-spans), the three kept leads for the menus are read in every look and tallied by value, the round tells
+    its moments, and the launcher takes a picture of the fake game's window (--paint-window) at each, after its
+    test picture."""
+    failures = any_line(result, "LAUNCHER", "tasks", count=2, plan=19)
+    failures += any_line(result, "ELDENNET", "read", stage="foes_menus", leads_bound=3, leads=3, pictures=1)
+    failures += any_line(result, "ELDENNET", "read", stage="plan", plan=19, known=1)
+    failures += any_line(result, "ELDENNET", "read", stage="searches", foes=1)
+    failures += any_line(result, "ELDENNET", "read", stage="foes", places=2, episodes=6, changes=2, dropped=0)
+    failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1, tape_waiting=0)
+    events = result.events("ELDENNET", "read")
+    stages = {e.get("stage") for e in events}
+    need(not stages & {"phase_scan", "sets", "talk", "survey", "sheet", "seeks", "stay_ways", "tape", "voice",
+                       "watch_ways", "tree", "sweep", "events", "families"},
+         "parts of other plans were made: %s" % sorted(stages), failures)
+    need(not [e for e in events if "mark" in e and e.get("stage") != "gathered"],
+         "the round took a mark: %s" % [e for e in events if "mark" in e][:3], failures)
+    need(not [e for e in events if e.get("report") in ("refused", "lost", "foes_words_cut")],
+         "the report was refused or cut", failures)
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+    report = os.path.join(folder, "lodestar-found.json")
+    need(not os.path.exists(os.path.join(folder, "lodestar-tape.bin")), "the round made a tape", failures)
+    if not os.path.exists(report):
+        return failures + ["no report in the probe folder"]
+    code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
+    need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
+    with open(report) as f:
+        d = json.load(f)
+    need(d["report"] == "lodestar" and d["schema"] == 38,
+         "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
+    need(not [k for k in ("watch", "sweep", "tree", "tape", "phase_scan", "survey", "sheet", "lists_seek",
+                          "player_set", "camera_read", "ride_states", "talk", "follow", "field_watch") if k in d],
+         "the report holds parts of other plans: %s" % sorted(d), failures)
+    cost = d.get("cost") or {}
+    need(cost.get("left") is True and cost.get("session_s", 0) >= 90,
+         "the report's leaving: left %s after %s s" % (cost.get("left"), cost.get("session_s")), failures)
+    foes = d.get("foes")
+    need(isinstance(foes, dict), "the report has the foes watch: %s" % sorted(d), failures)
+    if not isinstance(foes, dict):
+        return failures
+    # The looks: five a second for the hundred seconds or so the round was ready, nearly all of them read. The fake
+    # game's board lies in a block of 64 KiB, which is read whole, and 1,100 of its words point to blocks of 1 KiB:
+    # 1,024 of them are read at each look, and 76 are left.
+    looks = foes.get("foe_looks", 0)
+    need(looks >= 350 and foes.get("foe_looks_read", 0) >= looks - 60 and
+         foes.get("head_most") == 0x10000 and foes.get("children_most") == 1024 and
+         foes.get("children_more_most") == 76 and foes.get("places_dropped") == 0 and
+         foes.get("episodes_dropped") == 0 and foes.get("hits_more") == 0 and foes.get("words_cut") is False and
+         foes.get("words_unguarded") == 0 and foes.get("name_hits") == 0 and foes.get("account_hits") == 0,
+         "the looks: %s" % {k: v for k, v in foes.items() if not isinstance(v, list)}, failures)
+    # What a look costs: the head and the 1,024 blocks behind it in 1,040 copies or a few more, a little over a
+    # megabyte, within the look's own budget (8,192 copies, 4 MiB).
+    whole = 0x10000 + 1024 * 0x400
+    need(whole <= foes.get("look_bytes_most", 0) <= whole + 0x4000 and
+         1040 * (looks - 60) <= foes.get("look_copies", 0) <= 1100 * looks and
+         0 < foes.get("look_us", 0) and foes.get("look_most_us", 0) >= foes.get("look_us", 0) // max(looks, 1),
+         "a look's cost: %s" % {k: foes.get(k) for k in ("look_us", "look_most_us", "look_bytes", "look_bytes_most",
+                                                         "look_copies")}, failures)
+    # The time between two looks: one is due every 200 ms; the run stays in the world, so none is a stretch away.
+    need(180 <= foes.get("gap_most_ms", 0) <= 5000 and foes.get("gaps_away") == 0 and
+         foes.get("gaps_one_s", -1) <= foes.get("gaps_half_s", -2) <= looks,
+         "the time between two looks: %s" % {k: foes.get(k) for k in ("gap_most_ms", "gaps_half_s", "gaps_one_s",
+                                                                      "gaps_away")}, failures)
+    places, eps = foes.get("foe_places") or [], foes.get("foe_episodes") or []
+    # Two places name the bar's character: the board's own first bar, and the block behind the board's word at
+    # 0x1028, 0x48 in. Three episodes at each, the same three.
+    spots = sorted((p.get("behind", -1), p.get("at"), p.get("named_by"), p.get("episodes_kept"), p.get("dropped"))
+                   for p in places)
+    need(spots == [(-1, 0x10, "handle", 3, 0), (0x1028, 0x48, "handle", 3, 0)] and
+         all(p.get("in_head") is ("behind" not in p) for p in places), "the places: %s" % places, failures)
+    need(len(eps) == 6, "six episodes: %s" % [{k: v for k, v in e.items() if k != "near_words"} for e in eps],
+         failures)
+    for at in range(len(places) if len(eps) == 6 and len(places) == 2 else 0):
+        mine = [e for e in eps if e["place"] == at]
+        if len(mine) != 3:
+            failures.append("the episodes at place %d: %d" % (at, len(mine)))
+            continue
+        felled, left, died = mine
+        span = [e["last_ms"] - e["first_ms"] for e in mine]
+        need([e["outcome"] for e in mine] == ["felled", "left", "died"],
+             "the outcomes at place %d: %s" % (at, [e["outcome"] for e in mine]), failures)
+        # The first is named from the world's 20th second to its 40th and dies at the 30th: its health reads
+        # nothing at the end and its dead bit was seen. The second is named for ten seconds and keeps its health.
+        # The third is named from the 70th; the main player dies at the 74th and the world goes at the 77th.
+        need(18000 <= span[0] <= 21500 and felled.get("dead_seen") is True and felled.get("hp_last") == 0 and
+             felled.get("hp_least") == 0 and felled.get("hp_first", 0) > 0 and
+             felled.get("hp_most", 0) >= felled.get("hp_first", 0) and "self_zero_seen" not in felled,
+             "the felled one: %s over %s ms" % ({k: v for k, v in felled.items() if k != "near_words"}, span[0]),
+             failures)
+        need(8500 <= span[1] <= 11000 and "dead_seen" not in left and left.get("hp_first", 0) > 0 and
+             left.get("hp_last") == left.get("hp_first") and left.get("hp_gone") == left.get("hp_first") and
+             "self_zero_seen" not in left and left.get("self_hp_gone", 0) > 0,
+             "the one let go: %s over %s ms" % ({k: v for k, v in left.items() if k != "near_words"}, span[1]),
+             failures)
+        need(5000 <= span[2] <= 8000 and "dead_seen" not in died and died.get("self_zero_seen") is True and
+             died.get("hp_last", 0) > 0,
+             "the one that won: %s over %s ms" % ({k: v for k, v in died.items() if k != "near_words"}, span[2]),
+             failures)
+        need(28500 <= left["first_ms"] - felled["first_ms"] <= 31500 and
+             48500 <= died["first_ms"] - felled["first_ms"] <= 51500 and
+             all(e.get("gone_ms", 0) >= e["last_ms"] for e in mine),
+             "the episodes' times: %s" % [(e["first_ms"], e["last_ms"], e.get("gone_ms")) for e in mine], failures)
+        need(len({e["entity_id"] for e in mine}) == 3 and
+             all(e["looks_found"] >= s // 250 for e, s in zip(mine, span)),
+             "the three characters, look by look: %s" % [(e["entity_id"], e["looks_found"]) for e in mine], failures)
+        # The words round the spot, after the text rule, which took none out: the name's number stands two words
+        # after the handle's first.
+        need(all(len(e.get("near_words") or []) == 32 and e.get("words_have", 0) > 0 and e.get("words_out") == 0 and
+                 9100 <= e["near_words"][18] <= 9102 for e in mine),
+             "the words around the place: %s" % [(e.get("words_have"), e.get("words_out"), e.get("near_words"))
+                                                 for e in mine], failures)
+    # The flags: the sheet's 104 and the world's 104 (110 to 112, 118, 300 to 399). The fake game has the sheet's
+    # group of the flags from 9000 to 9999 (9290 and 9291 among them) and the group of the flags below 1000, where
+    # the world's lie, and answers for no other; 9290 is set at the world's 25th second and cleared at its 45th, and
+    # the round tells both, twenty seconds apart, and counts them with the flag.
+    rows = {r["flag"]: r for r in foes.get("flag_rows") or []}
+    answered = sorted(f for f, r in rows.items() if r.get("answered"))
+    world = sorted(f for f, r in rows.items() if r.get("flag_kind") == "world")
+    need(foes.get("flags_asked") == 208 and len(rows) == 208 and foes.get("flag_reads", 0) >= 60 and
+         9290 in answered and 9291 in answered and answered == sorted(f for f in rows if f // 1000 in (0, 9)) and
+         world == [110, 111, 112, 118] + list(range(300, 400)) and all(f in answered for f in world) and
+         all(rows[f].get("flag_kind") == "bar_in_use" for f in (9290, 9291)) and
+         rows[9290].get("changes_seen") == 2 and
+         all(rows[f].get("changes_seen") == 0 for f in answered if f != 9290) and
+         all(rows[f].get("set_first") is False and rows[f].get("set_now") is False for f in answered),
+         "the flags: asked %s, read %s times, answered %s" % (
+             foes.get("flags_asked"), foes.get("flag_reads"), [(f, rows[f].get("set_now")) for f in answered]),
+         failures)
+    changes = foes.get("flag_changes") or []
+    need([(c["flag"], c["set"]) for c in changes] == [(9290, True), (9290, False)] and
+         not [c for c in changes if c.get("first_answer")] and
+         18000 <= changes[1]["at_ms"] - changes[0]["at_ms"] <= 22000 and foes.get("changes_dropped") == 0,
+         "the flag's two changes: %s" % changes, failures)
+    if len(eps) == 6 and len(changes) == 2:
+        # The flag is set five seconds after the first bar names its character.
+        need(3500 <= changes[0]["at_ms"] - eps[0]["first_ms"] <= 6500,
+             "the flag against the first episode: %s and %s" % (changes[0]["at_ms"], eps[0]["first_ms"]), failures)
+    failures += check_foes_pictures(result, foes, folder)
+    print("    the foes: %s looks (%s read), %d places, %d episodes, %d changes; a look %d us on average and %s at "
+          "most, %s bytes at most, %d copies on average; the reader busy %s ms of %s s; the report %d bytes" % (
+              looks, foes.get("foe_looks_read"), len(places), len(eps), len(changes),
+              foes.get("look_us", 0) // max(looks, 1), foes.get("look_most_us"), foes.get("look_bytes_most"),
+              foes.get("look_copies", 0) // max(looks, 1), cost.get("reader_busy_ms"), cost.get("session_s"),
+              os.path.getsize(report)))
+    failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
+    return failures + ready_no_call(result) + no_store(result) + en_log_is_clean(result)
+
+
+case("launcher-eldennet-read-foes", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                             "--read", "--read-plan", "19"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors", "8", "--wide-leads",
+          "--camera-follow", "--bar-span", "20,40,0,50,60,1,70,77,2", "--kill-at-s", "30", "--die-at-s", "74",
+          "--foe-flag", "9290,25,45", "--wide-hud", "1100", "--families", "4,35,45,5,62,68",
+          "--menu-spans", "35,45,62,68", "--menu-kinds", "16,256", "--paint-window", "--window-under", "0,8,61,69",
+          "--close-window-at", "6600", frames=6720),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
+     # No marks. The fake game's world begins twelve seconds in; its first bar names the first character from the
+     # world's 20th second to its 40th (it dies at the 30th), the second from the 50th to the 60th, and the third
+     # from the 70th, with the main player dying at the 74th and the world loading again at the 77th. The main
+     # menu is up from the 35th second to the 45th and the map from the 62nd to the 68th. The window closes at
+     # about the world's 97th second.
+     prepare=install_eldennet(None, probe=True, gal_change=read_families_gal, then=with_saves_and_old_pictures),
+     check=check_read_foes,
+     what="the thirty-sixth round: the foes watch: no tasks and no marks; the reader looks at the HUD's object five "
+          "times a second (64 KiB of it and 1,024 objects behind it), finds the two places that name a character "
+          "near by, and tells three episodes at each with their outcomes (felled, let go, the main player died), "
+          "and the set and the clearing of one flag of the great foes' sheet; with the three kept leads for the "
+          "menus tallied by value, the round's moments, and the launcher's pictures of the game's window")
 
 
 def report_in_the_way(paths):
@@ -8771,7 +9156,7 @@ def check_read_report_lost(result):
 
 
 case("launcher-eldennet-read-report-lost", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                                    "--read", "--read-plan", "3", "--read-pace-s", "6"] +
+                                                    "--read", "--read-plan", "3", "--read-pace-s", "6"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--retitle-at-s", "30", "--retitle-for-s", "100", frames=3000),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
      prepare=install_eldennet(None, probe=True, gal_change=read_state_gal, then=report_in_the_way),
@@ -8807,7 +9192,7 @@ def check_read_graceui(result):
 
 
 case("launcher-eldennet-read-graceui", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                                "--read", "--read-pace-s", "8"] +
+                                                "--read", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--slot-by-state", "--first-slot", "6", "--title-frames", "840", "--retitle-at-s", "16",
           "--retitle-for-s", "18", frames=4020),
      program="{launcher}", needs=EN_PROBE_NEEDS + ("graceui",), toolchains=("clang-cl",), env=EN_ENV, timeout=240,
@@ -8859,7 +9244,7 @@ def check_read_owner(result):
 
 
 case("launcher-eldennet-read-owner", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-pace-s", "5"] +
+                                              "--read", "--read-pace-s", "5"] + PACE_MS +
      game("--statics-delay-ms", "20000", "--field-mirror", "--flag-set", frames=7200),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
      prepare=install_eldennet(None, probe=True, gal_change=read_round_gal, then=with_saves),

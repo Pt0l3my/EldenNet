@@ -94,6 +94,12 @@ DWORD WINAPI selftest_thread(void*) {
     status("selftest no-hub");
     return 1;
   }
+  // The registration's rack is made by the first call, from the hub that call names; the game's own first
+  // registration makes it a moment after the hub's static is set. A call of this thread's that came before it
+  // made the rack itself: a swapped one from the block, with no shelf, and was then answered 0 with no fault and
+  // no rejection (a race at the start, seen under load on 2026-12-19). So the rack is waited for as well, for up
+  // to two seconds; without one by then the call is made all the same.
+  for (int i = 0; i < 200 && fg_static_rack == nullptr; ++i) Sleep(10);
   Body& b = body();
   const std::size_t size = 8 + b.object_size + 8;
   auto* block = static_cast<std::byte*>(VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));

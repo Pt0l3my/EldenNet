@@ -1003,6 +1003,9 @@ struct TalkSeek::Impl {
   std::vector<Cut> cuts;  // kMaxLong reserved
   std::size_t cut_now = 0;
   bool marked_search = false;  // this search began without the bit, in a span the round names
+  // The span this search began in: a search that ends in the same step as a mark is the span's it began in, by
+  // both counts (searches_by and searches_marked_by), not the next one's by one of them.
+  std::uint32_t search_span = 0;
   std::size_t object_now = 0, deep_now = 0;
   std::uint32_t objects_read = 0, deeps_read = 0;  // of them, those something was read of
   std::uint32_t pass = 0;  // the search's number, from 1
@@ -1206,13 +1209,12 @@ struct TalkSeek::Impl {
   }
 
   void end_search(bool cut) {
-    const std::uint32_t span = span_now();
     const std::lock_guard lock(mutex);
     if (cut) {
       ++told.searches_cut;
     } else {
       ++told.searches;
-      ++told.searches_by[span];
+      if (search_span < told.searches_by.size()) ++told.searches_by[search_span];
       told.objects = objects_read;
       told.deep_objects = deeps_read;
     }
@@ -1274,10 +1276,10 @@ void TalkSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uin
     m.objects_read = m.deeps_read = 0;
     ++m.pass;
     m.marked_search = line != 2;
+    m.search_span = m.span_now();
     if (m.marked_search) {
-      const std::uint32_t span = m.span_now();
       const std::lock_guard lock(m.mutex);
-      ++m.told.searches_marked_by[span];
+      ++m.told.searches_marked_by[m.search_span];
     }
     m.phase = Phase::Own;
   } else if (m.marked_search ? !by_span : line != 2) {

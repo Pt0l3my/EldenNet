@@ -51,7 +51,8 @@ enum class ReadStep : std::uint8_t {
 };
 [[nodiscard]] const char* read_word(ReadStep s) noexcept;  // "asked", "refused", ..., "reports_missing"
 // `named` of `of`: the managers named so far (LoadSave and Done).
-[[nodiscard]] std::string read_text(ReadStep s, std::uint32_t named = 0, std::uint32_t of = 0);
+// `tasks`: the round has tasks of the tester's (false: the foes watch, which has none, and says so).
+[[nodiscard]] std::string read_text(ReadStep s, std::uint32_t named = 0, std::uint32_t of = 0, bool tasks = true);
 // The step the console shows for EldenNet's answer, T1's state and the status's items (named, asked, passes).
 [[nodiscard]] std::optional<ReadStep> read_step(proto::watch::ProbeRequest answer, proto::watch::InitState init,
                                                 std::uint32_t named, std::uint32_t of, std::uint32_t passes) noexcept;

@@ -162,7 +162,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   const auto read_tell = [&](ReadStep step, std::uint32_t named, std::uint32_t of) {
     read_said = step;
     say("read step=%s named=%u of=%u", read_word(step), named, of);
-    console_line(read_text(step, named, of), "EldenNet read: ");
+    console_line(read_text(step, named, of, plan.read_plan != w::kPlanFoes), "EldenNet read: ");
   };
   if (plan.read) read_tell(ReadStep::Asked, 0, 0);
   // The tester's tasks (--read; an S0 run's, s0.hpp; a run of GraceUI's observer, observer_tasks.hpp): the list, its
@@ -205,10 +205,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   };
   if (plan.read) {
     tasks.emplace(read_tasks(plan.read_plan));
-    tasks->set_pace(plan.read_pace_s);
+    tasks->set_pace(plan.read_pace_s, plan.read_pace_ms);
     tasks->start(mono_ms());
     const bool opened = panel.open(nullptr);
-    say("tasks count=%zu panel=%d pace_s=%u plan=%u", tasks->size(), opened ? 1 : 0, plan.read_pace_s, plan.read_plan);
+    say("tasks count=%zu panel=%d pace_s=%u plan=%u pace_ms=%u", tasks->size(), opened ? 1 : 0, plan.read_pace_s,
+        plan.read_plan, plan.read_pace_ms);
   } else if (s0 || observer) {
     // The S0 kind's own list (s0.hpp), or the observer's runs' (observer_tasks.hpp); Lodestar's read round keeps its
     // list.
@@ -237,9 +238,149 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     close_game(process, pid, 10000);
   };
 
+#if defined(EN_LAUNCHER_SHOTS)
+  // The foes watch's pictures (plan 19; O221, K264, K268): the round, in the game, says when a moment asks for one;
+  // this loop, outside the game, takes it or counts why not, and writes its counts into the block for the round's
+  // report. First a test picture at the title, which the tester opens before playing. A picture is taken only
+  // while the game's window is in front, not minimised, and not covered by a plain window of another program.
+  struct Shots {
+    ShotPlan plan;
+    fs::path dir;
+    std::uint32_t seen = 0;   // the round's moments this loop has answered
+    std::uint32_t state = w::kShotsNone;
+    bool tested = false;
+    std::uint64_t test_at = 0;
+    std::uint32_t tries = 0;
+    HWND panel_asked = nullptr;  // the panel's window that was last asked out of the pictures
+    HWND panel_out = nullptr;    // and, where the system agreed, that window
+    bool covered_said = false;   // the tester was told once that something lies over the game's window
+    bool layered_said = false;
+  };
+  std::optional<Shots> shots;
+  if (plan.read && plan.read_plan == w::kPlanFoes && plan.shots_dir) {
+    shots.emplace();
+    shots->dir = *plan.shots_dir;
+    const std::uint32_t cleared = clear_shots(shots->dir);
+    say("shots on=1 cleared=%u most=%u side=%u", cleared, shots->plan.limits().most, shots->plan.limits().side);
+    // A deletion is never silent (K270): the tester is told how many pictures of an earlier run went.
+    if (cleared != 0) {
+      console_line(std::to_string(cleared) + (cleared == 1 ? " picture" : " pictures") +
+                       " of an earlier run deleted from the pictures' folder.",
+                   "EldenNet read: ");
+    }
+  }
+  const auto shots_tell = [&] {
+    const ShotCounts& c = shots->plan.counts();
+    b.shots_taken.store(c.taken, std::memory_order_relaxed);
+    b.shots_rate.store(c.rate, std::memory_order_relaxed);
+    b.shots_cap.store(c.cap, std::memory_order_relaxed);
+    b.shots_away.store(c.away, std::memory_order_relaxed);
+    b.shots_failed.store(c.failed, std::memory_order_relaxed);
+    b.shots_covered.store(c.covered, std::memory_order_relaxed);
+    b.shots_kib.store(static_cast<std::uint32_t>(std::min<std::uint64_t>(c.bytes / 1024, 0xFFFF'FFFFu)),
+                      std::memory_order_relaxed);
+    b.shots_state.store(shots->state, std::memory_order_release);
+  };
+  const auto shots_turn = [&](std::uint64_t now, bool window_shown) {
+    Shots& s = *shots;
+    const HWND game = main_window(pid);
+    const std::uint32_t side = s.plan.limits().side;
+    // The launcher's own panel lies over the game's window: the system is asked to leave it out of every copy of
+    // the screen. Where it will not, the panel covers the game's window like any other.
+    if (panel.is_open() && panel.window() != s.panel_asked) {
+      s.panel_asked = panel.window();
+      s.panel_out = keep_out_of_pictures(s.panel_asked) ? s.panel_asked : nullptr;
+      say("shots panel_out=%d", s.panel_out != nullptr ? 1 : 0);
+    }
+    if (!panel.is_open()) s.panel_asked = s.panel_out = nullptr;
+    const w::Moment m = w::last_moment(b);
+    if (!s.tested) {
+      // Every three seconds while the game's window is in front and nothing covers it, until a picture that is not
+      // blank is got; twenty blank tries end it, and the run then takes none. A moment that comes before the test
+      // picture gets none, and is counted by what the test picture is waiting for.
+      ShotVerdict waits = ShotVerdict::Failed;
+      if (!window_shown || game == nullptr || !window_in_front(game)) {
+        waits = ShotVerdict::Away;
+      } else if (now >= s.test_at) {
+        s.test_at = now + 3000;
+        const ShotCover cover = window_cover(game, s.panel_out);
+        if (cover == ShotCover::Covered) {
+          waits = ShotVerdict::Covered;
+          if (!s.covered_said) {
+            s.covered_said = true;
+            say("shot test=0 covered=1");
+            console_line(shot_covered_text(), "EldenNet read: ");
+          }
+        } else if (const ShotTaken t = take_shot(game, s.dir / widen(shot_name(0, w::kMomentTest)), side, true);
+                   t.ok) {
+          s.tested = true;
+          s.state = w::kShotsCopy;
+          s.plan.took(now, t.bytes);
+          s.layered_said = cover == ShotCover::Layered;
+          say("shot test=1 way=copy bytes=%llu tries=%u layered=%d", static_cast<unsigned long long>(t.bytes),
+              s.tries + 1, cover == ShotCover::Layered ? 1 : 0);
+          console_line(shot_test_text(cover == ShotCover::Layered), "EldenNet read: ");
+        } else if (++s.tries >= 20) {
+          s.tested = true;
+          s.state = w::kShotsFailed;
+          say("shot test=0 tries=%u", s.tries);
+          console_line(shot_none_text(), "EldenNet read: ");
+        }
+      } else if (s.covered_said && s.tries == 0) {
+        waits = ShotVerdict::Covered;  // between two tries of a covered window
+      }
+      if (m.count != s.seen) {
+        s.plan.waited(m.count - s.seen, waits);
+        s.seen = m.count;
+      }
+      shots_tell();
+      return;
+    }
+    if (m.count == s.seen) return;
+    const std::uint32_t more = m.count - s.seen - 1;
+    s.seen = m.count;
+    if (more != 0) s.plan.missed(more);
+    if (s.state == w::kShotsFailed) {
+      s.plan.failed();
+    } else if (s.plan.ask(m.kind, now, window_in_front(game)) == ShotVerdict::Take) {
+      const ShotCover cover = window_cover(game, s.panel_out);
+      if (cover == ShotCover::Covered) {
+        s.plan.covered();
+        if (!s.covered_said) {
+          s.covered_said = true;
+          say("shot covered=1");
+          console_line(shot_covered_text(), "EldenNet read: ");
+        }
+      } else if (const ShotTaken t = take_shot(game, s.dir / widen(shot_name(m.ms, m.kind)), side, false); t.ok) {
+        s.plan.took(now, t.bytes);
+        const std::string label(w::moment_label(m.kind));
+        say("shot n=%u kind=%s ms=%llu bytes=%llu blank=%d layered=%d", s.plan.counts().taken, label.c_str(),
+            static_cast<unsigned long long>(m.ms), static_cast<unsigned long long>(t.bytes), t.blank ? 1 : 0,
+            cover == ShotCover::Layered ? 1 : 0);
+      } else {
+        s.plan.failed();
+      }
+    }
+    shots_tell();
+  };
+#endif
+
   for (;;) {
     const HANDLE handles[2] = {process, wb.crash_event()};
-    const DWORD woke = MsgWaitForMultipleObjects(2, handles, FALSE, 200, QS_ALLINPUT);
+    // Five turns a second; under the tests' pace the turn ends when the task under way is due, so a paced mark
+    // comes at its time and not up to a turn late (tasks.hpp).
+    DWORD turn_ms = 200;
+    if (tasks) {
+      if (const std::uint64_t due = tasks->paced_due_ms()) {
+        const std::uint64_t at = mono_ms();
+        if (due <= at) {
+          turn_ms = 0;
+        } else if (due - at < turn_ms) {
+          turn_ms = static_cast<DWORD>(due - at);
+        }
+      }
+    }
+    const DWORD woke = MsgWaitForMultipleObjects(2, handles, FALSE, turn_ms, QS_ALLINPUT);
     if (woke == WAIT_OBJECT_0) {
       // The round's last word, where it came within this loop's last wait.
       if (plan.read) tell_left(b.probe_gathered.load(std::memory_order_acquire));
@@ -368,6 +509,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     } else if (window_seen && main_window(pid) != nullptr) {
       window_last = now;
     }
+#if defined(EN_LAUNCHER_SHOTS)
+    if (shots) shots_turn(now, window_seen);
+#endif
     if (!appid_done && (window_seen || now - t0 >= 120000)) {
       appid_done = true;
       say("appid removal=%s at=window", to_string(remove_if_ours(*plan.appid, plan.appid_value)));
@@ -459,6 +603,14 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   DWORD code = 0;
   GetExitCodeProcess(process, &code);
   r.exit_code = code;
+#if defined(EN_LAUNCHER_SHOTS)
+  if (shots) {
+    const ShotCounts& c = shots->plan.counts();
+    say("shots taken=%u rate=%u cap=%u away=%u failed=%u covered=%u kib=%llu state=%u moments=%u", c.taken, c.rate,
+        c.cap, c.away, c.failed, c.covered, static_cast<unsigned long long>(c.bytes / 1024), shots->state,
+        b.probe_moments.load(std::memory_order_acquire));
+  }
+#endif
   r.ms = end - t0;
   if (hotkey) UnregisterHotKey(nullptr, kMarkHotkey);
   panel.close();

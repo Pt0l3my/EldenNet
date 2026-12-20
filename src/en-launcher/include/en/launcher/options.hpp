@@ -40,6 +40,7 @@ struct Options {
   std::uint32_t read_plan = 0;              // --read-plan N: the read round's plan (watch.hpp's kPlan*), with --read
   bool read_plan_given = false;
   std::uint32_t read_pace_s = 0;            // --read-pace-s S: the tests' pace for the round's tasks (tasks.hpp)
+  std::uint32_t read_pace_ms = 0;           // --read-pace-ms MS: each paced task so much longer (with --read-pace-s)
   std::uint32_t spike_pace_s = 0;           // --spike-pace-s S: the tests' pace for an S0 run's tasks (s0.hpp)
   bool no_dialogs = false;                  // --no-dialogs: lines instead of dialogs; every question answered no
   bool yes = false;                         // --yes: with --no-dialogs, questions answered yes instead
