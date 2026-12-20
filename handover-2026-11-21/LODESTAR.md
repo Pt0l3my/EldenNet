@@ -217,6 +217,17 @@ branch does not have the line until whoever keeps it takes it.
    owner was asked for Do not disturb before the run and for the stutter answer after it (if there is stutter,
    the one-a-second limit comes back first), and told the two fights that would help most if they come up: two
    great foes at once, and one lost to or left.
+   **The thirty-seventh round came back** (2026-12-20; the record's "The thirty-seventh round in game"): 1,765 s,
+   8,421 looks, 212 rows of moments, 169 pictures, clean. The great foe's pair of places held for two more great
+   foes and showed the three outcomes not seen before: left, lost to ("died") and felled; 9290 ("bar_in_use")
+   moves with the great bar and nothing else; "defeated" rose 2.3 s after the bar's close, its number again the
+   foe's entity number. The system page's rule held (2 moments kept back, no picture deleted); no picture shows
+   the Tarnished's name, a notification or an overlay. New leads: the thirteenth slot of the bars' row (one
+   look, a helper); three places behind a pointer of the head at pick-ups; the bit named grace is the page
+   where a level is bought. Two faults of our own reading: an episode is cut in two by a single look in which
+   the list of characters reads empty or far (11 times), and the six-nearest reference misses the great foe in
+   half its rows. A picture's copy cost 67 ms on average. Still owed: the owner's word on stutter (asked), and
+   Engine's word on the two faults.
    **Package 49, written; its whole verification under way when this was written** (`feat/lodestar` at
    2606dd7e, 2026-12-20): the contact sheet as below (`eldennet-engine foes-sheet`, compiled only where the probe
    option is on; the pictures' name rule now en-proto's `shot_parts`, one function for the launcher and the
