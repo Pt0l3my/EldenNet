@@ -1451,6 +1451,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1426 | 2026-12-20 | The foes watch gets a contact sheet on the owner's PC, written by the probe tree's tool after the game closes | DECIDED | `#lodestar` `#probe` `#pictures` |
 | 1427 | 2026-12-20 | A player who names a guarded thing can pull in lore holding its key, and blind the check that turn | FACT | `#spoilers` `#lightcheck` `#prompts` |
 | 1428 | 2026-12-20 | A dialogue turn's prompt is both its messages, less the Tarnished's line, with the units that line chose | METHOD | `#eval` `#prompts` `#lightcheck` |
+| 1429 | 2026-12-20 | Jobrunner's source moves into this repository, under `tools/jobrunner`, without its old history | DECIDED | `#jobrunner` `#privacy` |
 
 ## Entries
 
@@ -16381,6 +16382,8 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   URLs, each jobpack under the 2 MB default, and the import matches a result's picture by its SHA-256. Proposal 0011
   §7's jobpack/2, with the pictures beside the jobpack, is not built. It would change only where the bytes sit. And
   with the pictures inline, no version can send a run without them, which was the reason for its new number.
+- Later (2026-12-20, WHY§1429): "never in this public one" was our own choice, not the owner's. At the owner's request
+  the source now lives in this repository, under `tools/jobrunner`, and the private branch is deleted.
 
 ### 1140. A field the tape gives up as noise keeps its last value, so the checker counted 117 stale mixtures as text
 
@@ -20423,3 +20426,16 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   six, hold a key at some fixture state.
 - For the engine: the light check's silencing render blanks the Tarnished's lines but keeps the knowledge units their
   words selected, so the check reads the turn's prompt as the model reads it, less the player's own words.
+
+### 1429. Jobrunner's source moves into this repository, under `tools/jobrunner`, without its old history
+
+`2026-12-20` · DECIDED · `#jobrunner` `#privacy` · refs: WHY§1139; roadmap S7.4.h, S7.4.j
+
+- The owner, 2026-12-20: "can we bring jobrunner to eldennet repo and clean up". Version 1.9's files are copied in as
+  one commit, without the private branch's nine commits, and that branch is deleted once this one is pushed.
+- The launcher (`LLMJobrunner.exe`) stays out: this repository keeps no binaries, and its `.gitignore` refuses every
+  `.exe`. It is built from `launcher-src` as BUILD.md says, and release zips carry it as before.
+- Checked before the move: the sweep is clean on all 60 files (binaries through their strings); the 11 screenshots in
+  `samples/`, looked at one by one, show only invented data (loopback addresses, example models, our own jobpacks);
+  and the 225 tests pass from the new place, 3 skipped (DPAPI, on Windows alone).
+- It stays a tool of the owner's PC for our research: nothing in EldenNet's build, its checks or its releases uses it.

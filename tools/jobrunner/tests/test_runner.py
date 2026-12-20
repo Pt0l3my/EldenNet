@@ -1,0 +1,356 @@
+"""Jobs run on fake llama-servers: the review's items on the run path - 1 (no address or port in results, the zip or
+run.log), 2 (a stream cut short is never a success), 3 (no thread dies), 5 (a server no longer set), 6 (a lone
+surrogate in a file's name), 9 (the parameters sent, after a restart), 10 (the time limit before the first byte),
+11 (Pause while I play frees the server), 12 (usage), 14 (device names), 16 (two drops at once), 17 (folders that
+do not load), 18 (one name for card, folder and zip) and 23 (time and size caps on a reply)."""
+import io
+import json
+import os
+import threading
+import time
+import unittest
+import zipfile
+
+from _harness import Fake, Home, cfg_with, finish, jr, runner, wait
+
+
+def pack(server="writer", n=1, name="t", **item):
+    return json.dumps({"format": "jobpack/1", "name": name, "server": server,
+                       "items": [dict({"id": "p%d" % i, "prompt": "hello %d" % i}, **item) for i in range(1, n + 1)]}).encode()
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.h = Home()
+        self.fakes = []
+        self.R = None
+
+    def tearDown(self):
+        if self.R:
+            self.R.quit()
+        for f in self.fakes:
+            f.stop()
+        self.h.cleanup()
+
+    def fake(self, **kw):
+        f = Fake(**kw)
+        self.fakes.append(f)
+        return f
+
+    def start(self, servers, **kw):
+        self.R = runner(cfg_with([(f.url, n) for f, n in servers], **kw))
+        return self.R
+
+    def run_pack(self, raw, fname="t.jobpack.json", t=20):
+        j, _ = self.R.add(fname, raw)
+        self.R.act(j["id"], "start")
+        self.assertTrue(finish(self.R, j, t), [(r["state"], r["error"]) for r in j["runs"]])
+        return j
+
+    def files(self, j):
+        out = {}
+        for n in ("results.jsonl", "run.log", "payloads.jsonl"):
+            with open(os.path.join(j["dir"], n), encoding="utf-8") as fh:
+                out[n] = fh.read()
+        data, _ = self.R.zip_bytes(j["id"])
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            for n in z.namelist():
+                out["zip:" + n] = z.read(n).decode("utf-8")
+        return out
+
+
+class Faults(Base):
+    def test_item1_no_address_or_port_after_six_faults(self):
+        early = self.fake(cut="clean")
+        closes = self.fake(close_on_post=True, alias="judge")
+        slow = self.fake(header_delay=2.5, alias="seer")
+        oom = self.fake(error_event=True, alias="sage")
+        R = self.start([(early, "writer"), (closes, "judge"), (slow, "seer"), (oom, "sage")])
+        R.cfg["caps"]["timeout_s"] = 1
+        raw = json.dumps({"format": "jobpack/1", "name": "f", "items": [
+            {"id": "a", "server": "writer", "prompt": "x"}, {"id": "b", "server": "judge", "prompt": "x"},
+            {"id": "c", "server": "seer", "prompt": "x"}, {"id": "d", "server": "sage", "prompt": "x"}]}).encode()
+        j = self.run_pack(raw, t=40)
+        err = {r["id"]: r["error"] for r in j["runs"]}
+        self.assertEqual(err["a"], "it met 6 faults: the stream ended early")
+        self.assertEqual(err["b"], "it met 6 faults: the connection broke")
+        self.assertEqual(err["c"], "stopped at 1 s")
+        self.assertTrue(err["d"].startswith("the server said: out of memory at"), err["d"])
+        self.assertEqual(len(early.requests), 6)
+        self.assertEqual(len(slow.requests), 1)                 # sent once: a slow prompt is never sent again
+        text = "\n".join(self.files(j).values())
+        for f in (early, closes, slow, oom):
+            self.assertNotIn(":%d" % f.port, text)
+            self.assertNotIn(str(f.port), text)
+        self.assertNotIn("127.0.0.1", text)
+        self.assertNotIn("models", text)                         # the error's path was cut, as any path is
+        self.assertIn("127.0.0.1:%d" % closes.port, R.srv["127.0.0.1:%d" % closes.port]["error"] or
+                      "127.0.0.1:%d" % closes.port)              # the card alone may say where
+
+    def test_item2_a_stream_cut_short_is_never_a_success(self):
+        for mode in ("between", "inside", "clean"):          # each reads as an early end or a broken connection
+            with self.subTest(mode=mode):
+                f = self.fake(cut=mode)
+                self.R = runner(cfg_with([(f.url, "writer")]))
+                j = self.run_pack(pack(name=mode), "%s.json" % mode)
+                r = j["runs"][0]
+                self.assertEqual(r["state"], "failed")
+                self.assertIn("it met 6 faults", r["error"])
+                with open(os.path.join(j["dir"], "results.jsonl"), encoding="utf-8") as fh:
+                    self.assertFalse(json.loads(fh.readline())["ok"])
+                self.R.quit()
+
+    def test_item2_a_cut_stream_is_sent_again_and_then_succeeds(self):
+        f = self.fake(fail_first=2)
+        self.start([(f, "writer")])
+        j = self.run_pack(pack())
+        r = j["runs"][0]
+        self.assertEqual((r["state"], r["attempts"], r["res"]["reply"]), ("done", 3, "Hello there, traveller."))
+        with open(os.path.join(j["dir"], "run.log"), encoding="utf-8") as fh:
+            log = fh.read()
+        self.assertIn("p1#1 writer tried again: the stream ended early", log)   # a cut between chunks reads as an end
+        self.assertNotIn(str(f.port), log)
+
+    def test_item10_and_23_time_limits(self):
+        drip = self.fake(drip=True)
+        self.start([(drip, "writer")])
+        self.R.cfg["caps"]["timeout_s"] = 1
+        t0 = time.time()
+        j = self.run_pack(pack())
+        self.assertEqual(j["runs"][0]["error"], "stopped at 1 s")
+        self.assertLess(time.time() - t0, 8)
+        self.assertEqual(len(drip.requests), 1)
+
+    def test_item23_the_size_cap(self):
+        f = self.fake(tokens=["x" * 2000 + " " for _ in range(100)])
+        self.start([(f, "writer")])
+        old = jr.REPLY_MAX
+        jr.REPLY_MAX = 64 << 10
+        try:
+            j = self.run_pack(pack())
+        finally:
+            jr.REPLY_MAX = old
+        self.assertEqual(j["runs"][0]["error"], "the reply passed 0 MB")
+        self.assertEqual(len(f.requests), 1)
+
+    def test_stop_cuts_the_stream_upstream(self):
+        f = self.fake(delay=0.1, tokens=["w%d " % i for i in range(100)])
+        self.start([(f, "writer")])
+        j, _ = self.R.add("t.json", pack())
+        self.R.act(j["id"], "start")
+        wait(lambda: self.R.srv["127.0.0.1:%d" % f.port].get("live") and
+             self.R.srv["127.0.0.1:%d" % f.port]["live"]["tokens"] > 2, 5)
+        self.R.act(j["id"], "cancel")
+        self.assertTrue(wait(lambda: f.stopped == 1, 5))
+        self.assertTrue(finish(self.R, j))
+        self.assertEqual((j["state"], j["runs"][0]["state"]), ("cancelled", "skipped"))
+
+
+class Survival(Base):
+    def test_item3_odd_answers_and_a_lone_surrogate(self):
+        f = self.fake(odd=True, tokens=["ok ", "\ud83d", " end"])
+        self.start([(f, "writer")])
+        s = self.R.srv["127.0.0.1:%d" % f.port]
+        self.assertTrue(s["up"])
+        self.assertIsNone(s["slots"])                              # total_slots: true is not a number (item 20)
+        j = self.run_pack(pack("*"))                               # 1.8: no model read, so no tag: "*" reaches it
+        r = j["runs"][0]
+        self.assertEqual((r["state"], r["res"]["reply"]), ("done", "ok \ufffd end"))
+        for o in (self.R.state(), self.R.detail(j["id"], 0), self.R.feed_rows(-1), self.R.payload(j["id"], 0)):
+            jr.jbytes(o).decode("utf-8")
+        self.R.zip_bytes(j["id"])
+
+    def test_item3_the_monitor_and_the_workers_carry_on(self):
+        f = self.fake()
+        self.start([(f, "writer")])
+        key = "127.0.0.1:%d" % f.port
+        real = jr.read_info
+
+        def boom(*a):
+            raise RuntimeError("an answer of a shape never seen")
+        jr.read_info = boom
+        try:
+            self.R.srv[key]["info_at"] = 0
+            self.R.srv[key]["model"] = ""
+            self.R.probe(key)
+        finally:
+            jr.read_info = real
+        self.assertIn("did not read", self.R.srv[key]["error"])
+        self.assertTrue(wait(lambda: self.R.srv[key]["model"], 5))   # the monitor's next round reads it again
+        calls = []
+        real_exec = self.R.execute
+
+        def once(*a):
+            if not calls:
+                calls.append(1)
+                raise KeyError("a fault no one foresaw")
+            return real_exec(*a)
+        self.R.execute = once
+        j = self.run_pack(pack())
+        self.assertEqual(j["runs"][0]["state"], "done")
+        self.assertTrue(self.R.workers[key].is_alive())
+
+    def test_item12_usage_from_the_servers_own_counts(self):
+        f = self.fake(usage=False)
+        self.start([(f, "writer")])
+        j = self.run_pack(pack())
+        self.assertEqual(j["runs"][0]["res"]["usage"], {"prompt_tokens": 12, "completion_tokens": 3, "total_tokens": 15})
+        self.assertTrue(f.requests[0]["stream_options"]["include_usage"])
+        f2 = self.fake()
+        self.R.quit()
+        self.start([(f2, "writer")])
+        j = self.run_pack(pack(name="u"), "u.json")
+        self.assertNotIn("cache_n", json.dumps(j["runs"][0]["res"]))
+
+    def test_item11_pause_while_i_play_frees_the_server(self):
+        f = self.fake(delay=0.05, tokens=["w%d " % i for i in range(60)])
+        self.start([(f, "writer")])
+        key = "127.0.0.1:%d" % f.port
+        j, _ = self.R.add("t.json", pack())
+        self.R.act(j["id"], "start")
+        wait(lambda: (self.R.srv[key].get("live") or {}).get("tokens", 0) > 3, 5)
+        self.R.set_play(True)
+        self.assertTrue(wait(lambda: f.stopped == 1, 5))
+        r = j["runs"][0]
+        self.assertTrue(wait(lambda: r["state"] == "queued", 5))
+        self.assertEqual(r["attempts"], 0)                         # not counted against it
+        time.sleep(0.5)
+        self.assertEqual(len(f.requests), 1)                       # nothing new while paused
+        self.R.set_play(False)
+        self.assertTrue(finish(self.R, j))
+        self.assertEqual((r["state"], r["attempts"]), ("done", 1))
+
+
+class Folders(Base):
+    def test_item5_a_server_no_longer_set_waits_and_says_so(self):
+        f = self.fake()
+        self.start([(f, "writer")])
+        j, _ = self.R.add("t.json", pack(n=2))
+        s = jr.settings_check(dict(self.R.cfg, servers=[]))
+        with self.R.lock:
+            self.R.cfg = s
+        self.R.sync_servers()
+        self.assertEqual([r["hold"] for r in j["runs"]], [jr._wait_words("writer")] * 2)   # 1.8: named by its model
+        self.assertEqual(self.R.state()["jobs"][0]["holds"], 2)
+        self.R.act(j["id"], "start")
+        time.sleep(0.5)
+        self.assertEqual(f.requests, [])
+        with self.R.lock:
+            self.R.cfg = jr.settings_check(dict(s, servers=[{"url": f.url, "name": "writer"}]))
+        self.R.sync_servers()
+        for k in self.R.srv:
+            self.R.probe(k)
+        self.assertTrue(finish(self.R, j))
+        self.assertEqual([r["state"] for r in j["runs"]], ["done", "done"])
+
+    def test_item9_the_parameters_sent_survive_a_restart(self):
+        f = self.fake()
+        self.start([(f, "writer")], defaults={"max_tokens": 100, "temperature": 0.8, "thinking": False})
+        j = self.run_pack(pack(n=2))
+        self.R.quit()
+        cfg = cfg_with([(f.url, "writer")], defaults={"max_tokens": 50, "temperature": 0.3, "thinking": True})
+        R2 = self.R = runner(cfg)
+        R2.load_folder()
+        j2 = R2.jobs[j["id"]]
+        done = [r for r in j2["runs"] if r["state"] == "done"]
+        self.assertTrue(done)
+        self.assertEqual((done[0]["params"]["temperature"], done[0]["params"]["max_tokens"]), (0.8, 100))
+        data, _ = R2.zip_bytes(j2["id"])
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            line = json.loads(z.read("results.jsonl").decode().splitlines()[0])
+        self.assertEqual(line["params"]["temperature"], 0.8)
+
+    def test_item8_resume_keys_on_the_item(self):
+        f = self.fake()
+        self.start([(f, "writer")])
+        raw = json.dumps({"format": "jobpack/1", "name": "d", "server": "writer", "items": [
+            {"id": "a", "prompt": "first"}, {"id": "a", "prompt": "second"}, {"id": "b", "prompt": "third"}]}).encode()
+        j, _ = self.R.add("d.json", raw)                             # the refused duplicate is written at once
+        self.R.quit()
+        R2 = self.R = runner(cfg_with([(f.url, "writer")]))
+        R2.load_folder()
+        j2 = R2.jobs[j["id"]]
+        self.assertEqual([(r["item"], r["state"]) for r in j2["runs"]], [(1, "queued"), (2, "failed"), (3, "queued")])
+        R2.act(j2["id"], "resume")
+        self.assertTrue(finish(R2, j2))
+        self.assertEqual([r["state"] for r in j2["runs"]], ["done", "failed", "done"])
+        self.assertEqual(j2["runs"][0]["res"]["reply"], "You said: first")
+
+    def test_item14_device_names(self):
+        for t, want in (("nul.jobpack 2026-11-16", "_nul.jobpack 2026-11-16"), ("CON", "_CON"),
+                        ("com1.v2 2026", "_com1.v2 2026"), ("LPT\u00b9.log", "_LPT\u00b9.log"), ("aux .x", "_aux .x"),
+                        ("console 2026", "console 2026"), ("a:b*c?", "a-b-c")):
+            with self.subTest(t=t):
+                self.assertEqual(jr.safe_name(t), want)
+        f = self.fake()
+        self.start([(f, "writer")])
+        j, _ = self.R.add("nul.v2.json", pack())
+        self.assertTrue(os.path.basename(j["dir"]).startswith("_nul.v2 "))
+
+    def test_item16_two_drops_at_once(self):
+        f = self.fake()
+        self.start([(f, "writer")])
+        raw, got = pack(), []
+        ts = [threading.Thread(target=lambda: got.append(self.R.add("same.json", raw))) for _ in range(4)]
+        for t in ts:
+            t.start()
+        for t in ts:
+            t.join()
+        self.assertEqual(len({id(j) for j, _ in got}), 1)
+        self.assertEqual(sum(1 for _, again in got if not again), 1)
+        self.assertEqual(self.R.order.count(got[0][0]["id"]), 1)
+        got2 = []
+        raws = [pack(name="x%d" % i) for i in range(3)]
+        ts = [threading.Thread(target=lambda b=b: got2.append(self.R.add("stem.json", b))) for b in raws]
+        for t in ts:
+            t.start()
+        for t in ts:
+            t.join()
+        titles = sorted(j["title"] for j, _ in got2)
+        day = time.strftime("%Y-%m-%d")
+        self.assertEqual(titles, ["stem %s" % day, "stem %s (2)" % day, "stem %s (3)" % day])
+
+    def test_item17_folders_that_do_not_load_are_said_and_jobs_are_kept(self):
+        f = self.fake()
+        self.start([(f, "writer")])
+        j, _ = self.R.add("big.json", pack(n=3))
+        out = self.R.cfg["output_dir"]
+        os.makedirs(os.path.join(out, "stray"))
+        self.R.quit()
+        cfg = cfg_with([(f.url, "writer")], caps={"file_mb": 1, "items": 1, "runs": 1, "max_tokens": 64, "timeout_s": 10},
+                       defaults={"max_tokens": 50, "temperature": 0.8, "thinking": False})
+        R2 = self.R = runner(cfg)
+        R2.load_folder()
+        self.assertEqual(len(R2.jobs[j["id"]]["runs"]), 3)          # read with the caps that let it in
+        with open(jr.STARTLOG, encoding="utf-8") as fh:
+            self.assertIn("stray", fh.read())
+        p = os.path.join(out, "x.json")
+        real = os.replace
+
+        def fail(*a):
+            raise OSError("the disk is full")
+        jr.os.replace = fail
+        try:
+            with self.assertRaises(OSError):
+                jr.write_atomic(p, b"data")
+        finally:
+            jr.os.replace = real
+        self.assertEqual([n for n in os.listdir(out) if n.endswith(".tmp")], [])
+
+    def test_item6_and_18_names(self):
+        f = self.fake()
+        self.start([(f, "writer")])
+        j, _ = self.R.add("probe\ud83d\u202e\u200b\x7f.json", pack())
+        self.assertIn("\ufffd", j["title"])
+        for c in ("\u202e", "\u200b", "\x7f", "\ud83d"):
+            self.assertNotIn(c, j["title"])
+        jr.jbytes(self.R.state()).decode("utf-8")
+        j2, _ = self.R.add("Ranni\u2019s probes.json", pack(name="r"))
+        data, name = self.R.zip_bytes(j2["id"])
+        self.assertEqual(name, j2["title"])
+        self.assertEqual(os.path.basename(j2["dir"]), j2["title"])
+        self.assertIn("\u2019", name)
+
+
+if __name__ == "__main__":
+    unittest.main()

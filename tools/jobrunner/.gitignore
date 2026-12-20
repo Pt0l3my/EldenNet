@@ -1,0 +1,9 @@
+# What LLM Jobrunner writes beside itself when it runs: settings, keys, results and logs. Never committed.
+llm_jobrunner.config.json
+llm_jobrunner.keys.json
+llm_jobrunner.port
+llm_jobrunner-start.log
+jobrunner-out/
+update/
+__pycache__/
+*.pyc
