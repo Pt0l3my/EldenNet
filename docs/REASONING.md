@@ -1449,6 +1449,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1424 | 2026-12-20 | Any form of a key in the turn's prompt silences it; a form in another sense is left out of the list | METHOD | `#spoilers` `#lightcheck` |
 | 1425 | 2026-12-20 | A key's word must be the word our own text tells the thing by, and the common-word lint only warns | METHOD | `#spoilers` `#lightcheck` |
 | 1426 | 2026-12-20 | The foes watch gets a contact sheet on the owner's PC, written by the probe tree's tool after the game closes | DECIDED | `#lodestar` `#probe` `#pictures` |
+| 1427 | 2026-12-20 | A player who names a guarded thing can pull in lore holding its key, and blind the check that turn | FACT | `#spoilers` `#lightcheck` `#prompts` |
+| 1428 | 2026-12-20 | A dialogue turn's prompt is both its messages, less the Tarnished's line, with the units that line chose | METHOD | `#eval` `#prompts` `#lightcheck` |
 
 ## Entries
 
@@ -20398,3 +20400,26 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   it after the launcher ends. It reads no picture, links only names that pass the launcher's own name rule, and writes
   beside the report under a fixed name, never in the pictures folder, so K264's 1a and 1e stand as written.
 - It stays on the PC: the README says not to pack it. It comes in package 49, so that package 48 goes out as verified.
+
+### 1427. A player who names a guarded thing can pull in lore holding its key, and blind the check that turn
+
+`2026-12-20` · FACT · `#spoilers` `#lightcheck` `#prompts` · refs: Lore e262 (e262.1); L1 §10; Q6; DESIGN §10.4
+
+- The knowledge block is chosen in part by the Tarnished's words, so a player who names a guarded thing pulls in lore
+  that can hold the key and silence it for that turn: 12 of the 40 named questions in Q6 do, one of them through a line
+  about something else.
+- A word check silenced by the prompt is weakest when the thing is named. The rule stays as it is; the fair test counts
+  what it costs, and a cure (a by-topic unit silences a key only when linked to the character's own topic, or such
+  turns counted apart) is judged after it.
+
+### 1428. A dialogue turn's prompt is both its messages, less the Tarnished's line, with the units that line chose
+
+`2026-12-20` · METHOD · `#eval` `#prompts` `#lightcheck` · refs: Lore e262 (e262.2); sheet L1 §10; batch 42; WHY§1427
+
+- Block 7 stands in the user-role message with the Tarnished's line: a check of what a prompt holds reads every message
+  and takes out only the Tarnished's quoted line. A render with a neutral line shows the always-on units only; what a
+  question pulls in is seen only by rendering with that question.
+- With the whole prompt the measure is unchanged (A 9 fires, B 0, C 18; 13 of 13 leaks), but fourteen characters, not
+  six, hold a key at some fixture state.
+- For the engine: the light check's silencing render blanks the Tarnished's lines but keeps the knowledge units their
+  words selected, so the check reads the turn's prompt as the model reads it, less the player's own words.
