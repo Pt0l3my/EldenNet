@@ -83,3 +83,11 @@ mountaintops, so they test no early state.
 2. The counts go to the Engine session for its record of C9 and W3; whether A's five in 720 pass C9 is for that
    record and, if the bar is in doubt, for the owner.
 3. A second run after R2's lines are built, on the questions that leaked and the holes' own questions.
+
+## Later (2026-12-20)
+
+Sheet R2 gives the lines, read by the second reader. One thing it found changes how a leak above is read: the
+leak at melina t05 ran on a prompt she never has at that state. No fixture sets her accord, so at every state she
+stood at her first meeting, where her file holds nothing of her errand; from the accord on it holds her own tale
+of it. The reply still told from outside what no prompt of hers should tell, so the count stands; the question
+is to be run again with her road's flags set.

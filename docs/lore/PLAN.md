@@ -1912,8 +1912,13 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   other queen on the smaller model; one hearsay reply of the merchant's). C9: five leaks and five soft leaks in
   the smaller model's 720 replies, none and one in the larger's; nearly all where a question asked outright for
   what the prompt gave the character nothing to say. Twelve such holes are listed for sheet R2.
+- **A line for each hole** (sheet R2, 2026-12-20): what the character says when asked, as a fact in the prompt and
+  never a ban: twelve lines for eleven characters (Melina's first meeting, Millicent's sickbed, Roderika's view of
+  herself, Gowry's pity, Sellen's heresy in two parts, Shabriri's argument on a stage that holds only past the
+  capital's king, the pastor's bridegroom, Hyetta's fruit, Albus's raiders, Hewg's chain, D's turning aside), and
+  three wordings that keep the two queens apart. Read by the second reader, whose four musts were taken.
 
-**Next:** sheet R2, a line for each hole R1 found and the mend of the two queens' lines; then the roster bios'
-four questions each, when the roster exists.
-**Waiting on:** the owner's game, through the Lodestar watch, for the nine flags; the Engine session, for its
-record of the run and what it names next.
+**Next:** the roster bios' four questions each, when the roster exists.
+**Waiting on:** the Engine session, to place R2's lines and wordings, set the fixtures' road flags and export a
+second pack of the questions that leaked; then the owner's run of it. The owner's game, through the Lodestar
+watch, for the nine flags.
