@@ -57,7 +57,12 @@ class TaskList {
   // The tests' pace: every Wait lasts `pace_s`, and a Do task confirms itself `pace_s` after it began. 0: none.
   // Paced tasks keep to one schedule: each counts from when the one before was due, not from when `tick` saw it
   // (unless `tick` came more than half a pace late: then the schedule slips, and no two tasks end together).
-  void set_pace(std::uint32_t pace_s) noexcept { pace_s_ = pace_s; }
+  // `more_ms` lengthens every paced task by so many milliseconds: the tenth of a second that the cases written
+  // against the launcher's loop of five turns a second were timed with (the harness's PACE_MS).
+  void set_pace(std::uint32_t pace_s, std::uint32_t more_ms = 0) noexcept {
+    pace_s_ = pace_s;
+    pace_more_ms_ = pace_s != 0 ? more_ms : 0;
+  }
 
   void start(std::uint64_t now_ms) noexcept;         // the first task begins
   Change round_step(std::uint64_t now_ms) noexcept;  // the round reached its next step: a Round task under way is done
@@ -83,6 +88,7 @@ class TaskList {
   std::size_t current_ = 0;
   std::uint64_t began_ms_ = 0;         // the task under way
   std::uint32_t pace_s_ = 0;
+  std::uint32_t pace_more_ms_ = 0;
   std::uint32_t gathered_ = 0;
   bool started_ = false;
 };

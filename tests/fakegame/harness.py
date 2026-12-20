@@ -433,6 +433,11 @@ APPID = "1245620"
 LEFTOVER_SPIKE_DIR = {"ELDENNET_SPIKE_DIR": "C:\\no-such-folder\\spike"}
 LBASE = ["--no-dialogs", "--appdata", "{appdata}", "--gal", "{galdir}"]
 LGAME = LBASE + ["--no-steam-check", "--game", "{game}", "--no-backup"]
+# The read rounds' paced cases: each paced task lasts the tests' pace and a tenth of a second. Their timings were
+# written when the launcher's loop, five turns a second, ended each task a tenth late on average and the lateness
+# added up (the marks' times in their comments); the pace now keeps to its own schedule (tasks.hpp), so the cases
+# ask for that tenth outright, and the n-th mark comes n times 8.1 s after the first in every build.
+PACE_MS = ["--read-pace-ms", "100"]
 GALTEST_ENV = {"EN_GALTEST_DIR": "{galdir}", "EN_GALTEST_STATUS": "{status}"}
 LNEEDS = ("launcher",)
 LGAL_NEEDS = ("launcher", "engine", "leads", "galtest", "gallayout")
@@ -6060,7 +6065,7 @@ def check_read_chars(result):
 
 
 case("launcher-eldennet-read-state", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-pace-s", "8"] +
+                                              "--read", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--slot-by-state", "--slot-copy", "--first-slot", "6", "--title-frames", "840",
           "--retitle-at-s", "16", "--retitle-for-s", "18", frames=4020),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
@@ -6079,7 +6084,7 @@ case("launcher-eldennet-read-state", LBASE + ["--no-steam-check", "--game", "{ga
 
 
 case("launcher-eldennet-read-chars", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-pace-s", "12"] +
+                                              "--read", "--read-pace-s", "12"] + PACE_MS +
      game("--field-mirror", "--slot-by-state", "--first-slot", "6", "--title-frames", "720", "--retitle-at-s", "30",
           "--retitle-for-s", "20", "--walk-from-s", "65", "--walk-to-s", "72", "--hit-at-s", "90", "--heal-at-s", "103",
           frames=10200),
@@ -6198,7 +6203,7 @@ def check_read_survey(result):
 
 
 case("launcher-eldennet-read-survey", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                               "--read", "--read-plan", "1", "--read-pace-s", "12"] +
+                                               "--read", "--read-plan", "1", "--read-pace-s", "12"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--screen-from-s", "24", "--screen-to-s", "32",
           "--kill-at-s", "40", "--retitle-at-s", "56", "--retitle-for-s", "100", frames=4800),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
@@ -6336,7 +6341,7 @@ def check_read_sheet(result):
 
 
 case("launcher-eldennet-read-sheet", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-plan", "2", "--read-pace-s", "12"] +
+                                              "--read", "--read-plan", "2", "--read-pace-s", "12"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--walk-from-s", "25", "--walk-to-s", "32", "--block-at-s", "28",
           "--die-at-s", "38", "--wide-sheet", "--retitle-at-s", "63", "--retitle-for-s", "100", frames=5400),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
@@ -6451,7 +6456,7 @@ def check_read_stay(result):
 
 
 case("launcher-eldennet-read-stay", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "3", "--read-pace-s", "12"] +
+                                             "--read", "--read-plan", "3", "--read-pace-s", "12"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--walk-from-s", "37", "--walk-to-s", "44", "--die-at-s", "27",
           "--wide-sheet", "--retitle-at-s", "70", "--retitle-for-s", "100", frames=5700),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
@@ -6614,7 +6619,7 @@ def check_read_tour(result):
 
 
 case("launcher-eldennet-read-tour", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "4", "--read-pace-s", "8"] +
+                                             "--read", "--read-plan", "4", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--tour-noise", "--menu-from-s", "27", "--menu-to-s", "43",
           "--exert-from-s", "46", "--exert-to-s", "53", "--mount-from-s", "59", "--mount-to-s", "75",
           "--travel-at-s", "83", "--travel-back-at-s", "99", "--lock-from-s", "115", "--lock-to-s", "131",
@@ -6751,14 +6756,14 @@ def check_read_twice(result):
 
 
 case("launcher-eldennet-read-twice", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-plan", "5", "--read-pace-s", "8"] +
+                                              "--read", "--read-plan", "5", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--level-at-s", "14", "--menu-spans", "34,50,67,84", "--mount-spans", "89,107,123,140",
           "--travels", "146,164,180,197", "--lock-spans", "213,229,235,255", "--exert-spans", "242,249",
           "--die-at-s", "250", "--retitle-at-s", "272", "--retitle-for-s", "100", frames=17400),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
-     # The fake game's seconds of the world against the launcher's tasks. A task of eight seconds takes the launcher
-     # some 8.1 (it looks five times a second), the same in every build, so the marks come, in the world's seconds,
+     # The fake game's seconds of the world against the launcher's tasks. A paced task lasts 8.1 s here
+     # (PACE_MS: the pace and a tenth), the same in every build, so the marks come, in the world's seconds,
      # at about 5.6, 21.7, 37.8, 54.4, 70.6, 94.8, 111.0, 127.2, 151.4, 167.5, 184.2, 200.4, 216.5, 240.8 and 256.9.
      # The scan copies a phase from 1.5 to 7.5 s after its mark, so each state changes in the middle of the time
      # between the last copy of one phase and the first of the next: the level at 14; the menu open at 34, closed
@@ -6935,14 +6940,14 @@ def check_read_menus(result):
 
 
 case("launcher-eldennet-read-menus", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-plan", "6", "--read-pace-s", "8"] +
+                                              "--read", "--read-plan", "6", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--level-at-s", "14", "--level-both", "--menu-spans", "34,50,67,83,99,115",
           "--menu-kinds", "1,2,4", "--mount-spans", "132,148,164,181", "--travels", "186,205",
           "--lock-spans", "221,235", "--exert-spans", "227,234", "--die-at-s", "235",
           "--retitle-at-s", "256", "--retitle-for-s", "100", frames=16500),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
-     # A task of eight seconds takes the launcher some 8.1 (see the states twice above), so the fifteen marks come,
+     # A paced task lasts 8.1 s here (PACE_MS; see the states twice above), so the fifteen marks come,
      # in the fake game's seconds of the world, at about 5.6, 21.8, 38.0, 54.3, 70.5, 86.7, 102.9, 119.1, 135.4,
      # 151.6, 167.8, 192.1, 208.4, 224.6 and 240.8. A phase's last pass may begin nine seconds after its mark, so
      # each state holds ten seconds past its mark and changes before the next phase's first copy: the levels at
@@ -7103,14 +7108,14 @@ def check_read_camera(result):
 
 
 case("launcher-eldennet-read-camera", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                               "--read", "--read-plan", "7", "--read-pace-s", "8"] +
+                                               "--read", "--read-plan", "7", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--menu-spans", "18,34,42,58,66,82", "--menu-kinds", "16,256,80",
           "--mount-spans", "91,106,115,131", "--camera-follow", "--cam-turn", "154,159", "--cam-look", "162,167",
           "--walk-from-s", "171", "--walk-to-s", "175", "--summon-span", "181,198", "--invader-span", "196,214",
           "--retitle-at-s", "230", "--retitle-for-s", "100", frames=15000),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
-     # A task of eight seconds takes the launcher some 8.1, so the thirteen marks come, in the fake game's seconds
+     # A paced task lasts 8.1 s here (PACE_MS), so the thirteen marks come, in the fake game's seconds
      # of the world, at about 5.6, 21.8, 46.2, 70.5, 94.8, 119.1, 143.5, 151.6, 159.7, 167.8, 175.9, 184.0 and
      # 200.3. The three menus are open from 18, 42 and 66 for sixteen seconds each; the player is mounted from 91
      # and from 115 for fifteen. The marks come up to a second and a half later than that from run to run (more in
@@ -7252,14 +7257,14 @@ def check_read_sets(result):
 
 
 case("launcher-eldennet-read-sets", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "8", "--read-pace-s", "8"] +
+                                             "--read", "--read-plan", "8", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--cam-turn", "32,37", "--cam-look", "41,45",
           "--walk-from-s", "49", "--walk-to-s", "53", "--summon-span", "58,75", "--mount-spans", "91,106",
           "--talk-spans", "115,131,139,155", "--invader-span", "164,182",
           "--retitle-at-s", "196", "--retitle-for-s", "100", frames=13000),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
-     # A task of eight seconds takes the launcher some 8.1, so the fifteen marks come, in the fake game's seconds
+     # A paced task lasts 8.1 s here (PACE_MS), so the fifteen marks come, in the fake game's seconds
      # of the world, at about 5.6, 21.8, 29.9, 38.0, 46.2, 54.3, 62.4, 70.5, 78.6, 86.7, 94.8, 119.1, 143.5, 167.8
      # and 175.9, and up to a second and a half later. The camera turns from 32 to 37, looks up and down from 41
      # to 45, and the player walks from 49 to 53: each well inside its span. The sixth character is a summon from
@@ -7454,13 +7459,13 @@ def check_read_talk(result):
 
 
 case("launcher-eldennet-read-talk", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "9", "--read-pace-s", "8"] +
+                                             "--read", "--read-plan", "9", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "19,36,51,68,83,100", "--talk-lines", "--talk-mute", "3",
           "--far-lists", "--summon-span", "124,140", "--invader-span", "173,194",
           "--retitle-at-s", "204", "--retitle-for-s", "100", frames=13500),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=560,
-     # A task of eight seconds takes the launcher some 8.1, so the twelve marks come, in the fake game's seconds of
+     # A paced task lasts 8.1 s here (PACE_MS), so the twelve marks come, in the fake game's seconds of
      # the world, at about 5.6, 21.8, 38.0, 54.2, 70.4, 86.6, 110.9, 127.1, 143.3, 159.5, 175.7 and 183.8, and up to
      # a second and a half later. The talks run from 19 to 36, from 51 to 68 and from 83 to 100, a line spoken up
      # to two seconds before each one's end: each is on at its mark and through its phase's copies, and over
@@ -7681,13 +7686,13 @@ def check_read_voice(result, plan=10):
 
 
 case("launcher-eldennet-read-voice", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-plan", "10", "--read-pace-s", "8"] +
+                                              "--read", "--read-plan", "10", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104,115,128", "--talk-lines",
           "--talk-who", "0,1,0,0,1", "--talk-mutes", "4,5", "--voice", "--summon-span", "155,172",
           "--retitle-at-s", "204", "--retitle-for-s", "100", frames=13500),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=560,
-     # A task of eight seconds takes the launcher some 8.1, so the fifteen marks come, in the fake game's seconds of
+     # A paced task lasts 8.1 s here (PACE_MS), so the fifteen marks come, in the fake game's seconds of
      # the world, at about 5.6, 21.8, 29.9, 46.1, 54.2, 70.4, 78.5, 94.7, 102.8, 119.0, 127.1, 143.3, 159.5, 175.7
      # and 183.8, and up to a second and a half later. Each talk begins some four seconds before its first mark and
      # ends within the two seconds either side of its second: on through every look the follow counts as the
@@ -7833,7 +7838,7 @@ def check_read_tape(result):
 
 
 case("launcher-eldennet-read-tape", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "11", "--read-pace-s", "8"] +
+                                             "--read", "--read-plan", "11", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104,115,128", "--talk-lines",
           "--talk-who", "0,1,0,0,1", "--talk-mutes", "4,5", "--voice", "--tape", "--summon-span", "155,172",
@@ -8097,7 +8102,7 @@ def check_read_narrow(result, plan=12):
 
 
 case("launcher-eldennet-read-narrow", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                               "--read", "--read-plan", "12", "--read-pace-s", "8"] +
+                                               "--read", "--read-plan", "12", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104", "--talk-lines",
           "--talk-who", "0,1,0,1", "--talk-mutes", "3,4", "--voice", "--tape", "--tape-page", "--summon-span",
@@ -8210,7 +8215,7 @@ def check_read_speaker(result, plan=13):
 
 
 case("launcher-eldennet-read-speaker", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                                "--read", "--read-plan", "13", "--read-pace-s", "8"] +
+                                                "--read", "--read-plan", "13", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104", "--talk-lines",
           "--talk-who", "0,1,0,1", "--talk-mutes", "3,4", "--voice", "--tape", "--tape-page", "--summon-span",
@@ -8342,7 +8347,7 @@ def check_read_body(result):
 
 
 case("launcher-eldennet-read-lines", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-plan", "14", "--read-pace-s", "8"] +
+                                              "--read", "--read-plan", "14", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104", "--talk-lines",
           "--talk-who", "0,1,0,1", "--talk-mutes", "3,4", "--voice", "--tape", "--tape-page", "--summon-span",
@@ -8360,7 +8365,7 @@ case("launcher-eldennet-read-lines", LBASE + ["--no-steam-check", "--game", "{ga
           "within three metres told one by one by span")
 
 case("launcher-eldennet-read-body", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                             "--read", "--read-plan", "15", "--read-pace-s", "8"] +
+                                             "--read", "--read-plan", "15", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "14,21", "--talk-lines", "--talk-who", "0", "--voice",
           "--tape", "--tape-page", "--prompt", "--talk-record",
@@ -8431,7 +8436,7 @@ def check_read_reader(result, plan=16):
 
 
 case("launcher-eldennet-read-reader", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                               "--read", "--read-plan", "16", "--read-pace-s", "8"] +
+                                               "--read", "--read-plan", "16", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79", "--talk-lines",
           "--talk-who", "0,1,0", "--talk-mutes", "3", "--voice", "--tape", "--tape-page", "--prompt",
@@ -8574,7 +8579,7 @@ def check_read_events(result):
 
 
 case("launcher-eldennet-read-events", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                               "--read", "--read-plan", "17", "--read-pace-s", "8"] +
+                                               "--read", "--read-plan", "17", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79", "--talk-lines",
           "--talk-who", "0,1,0", "--talk-mutes", "3", "--voice", "--tape", "--tape-page", "--prompt",
@@ -8724,7 +8729,7 @@ def check_read_families(result):
 
 
 case("launcher-eldennet-read-families", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                                 "--read", "--read-plan", "18", "--read-pace-s", "8"] +
+                                                 "--read", "--read-plan", "18", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--camera-follow", "--talk-spans", "18,27", "--talk-lines", "--talk-who", "0", "--voice",
           "--tape", "--tape-page", "--prompt", "--prompt-spans", "27,66", "--talk-record", "--offer",
@@ -9148,7 +9153,7 @@ def check_read_report_lost(result):
 
 
 case("launcher-eldennet-read-report-lost", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                                    "--read", "--read-plan", "3", "--read-pace-s", "6"] +
+                                                    "--read", "--read-plan", "3", "--read-pace-s", "6"] + PACE_MS +
      game("--field-mirror", "--title-frames", "720", "--retitle-at-s", "30", "--retitle-for-s", "100", frames=3000),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
      prepare=install_eldennet(None, probe=True, gal_change=read_state_gal, then=report_in_the_way),
@@ -9184,7 +9189,7 @@ def check_read_graceui(result):
 
 
 case("launcher-eldennet-read-graceui", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                                "--read", "--read-pace-s", "8"] +
+                                                "--read", "--read-pace-s", "8"] + PACE_MS +
      game("--field-mirror", "--slot-by-state", "--first-slot", "6", "--title-frames", "840", "--retitle-at-s", "16",
           "--retitle-for-s", "18", frames=4020),
      program="{launcher}", needs=EN_PROBE_NEEDS + ("graceui",), toolchains=("clang-cl",), env=EN_ENV, timeout=240,
@@ -9236,7 +9241,7 @@ def check_read_owner(result):
 
 
 case("launcher-eldennet-read-owner", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
-                                              "--read", "--read-pace-s", "5"] +
+                                              "--read", "--read-pace-s", "5"] + PACE_MS +
      game("--statics-delay-ms", "20000", "--field-mirror", "--flag-set", frames=7200),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
      prepare=install_eldennet(None, probe=True, gal_change=read_round_gal, then=with_saves),

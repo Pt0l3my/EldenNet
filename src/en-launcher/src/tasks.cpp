@@ -44,7 +44,7 @@ TaskList::Change TaskList::tick(std::uint64_t now_ms) noexcept {
   const std::uint32_t wait = length(t);
   if (t.kind == TaskKind::Round || t.kind == TaskKind::End || wait == 0) return {};
   if (t.kind == TaskKind::Do && pace_s_ == 0) return {};  // a Do task waits for the tester's key
-  const std::uint64_t due = began_ms_ + std::uint64_t{wait} * 1000;
+  const std::uint64_t due = began_ms_ + std::uint64_t{wait} * 1000 + pace_more_ms_;
   if (now_ms < due) return {};
   const Change c = next(now_ms, t.mark);  // a marked wait stamps its Mark when its time is up: the next phase begins
   // The tests' pace keeps to its own schedule: the next task counts from when this one was due, not from the turn

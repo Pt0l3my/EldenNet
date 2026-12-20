@@ -181,6 +181,28 @@ TEST_CASE("tasks: a pace keeps to its own schedule however late each turn of the
   CHECK_FALSE(list.tick(900'000).changed);  // the last task waits for the watch's end
 }
 
+TEST_CASE("tasks: a pace's milliseconds more lengthen every paced task, on the same schedule") {
+  std::vector<Task> tasks;
+  for (int i = 0; i < 6; ++i) tasks.push_back({i % 2 == 0 ? TaskKind::Wait : TaskKind::Do, "t", "", 30, true, ""});
+  tasks.push_back({TaskKind::End, "quit", "", 0, false, ""});
+  TaskList list(tasks);
+  list.set_pace(8, 100);
+  list.start(1'000);
+  // The n-th task ends 8.1 s times n after the start, waits and the tester's tasks alike, however late the turn.
+  for (std::uint64_t n = 1; n <= 6; ++n) {
+    const std::uint64_t due = 1'000 + n * 8'100;
+    CHECK_FALSE(list.tick(due - 1).changed);
+    CHECK(list.tick(due + (n % 2 == 0 ? 0 : 190)).changed);
+  }
+  CHECK(list.rows(60'000).front().seconds == 8);  // the panel's figure stays the pace's whole seconds
+  // No pace, no more: the milliseconds count for nothing without one.
+  TaskList plain({{TaskKind::Wait, "one", "", 10, false, ""}, {TaskKind::End, "quit", "", 0, false, ""}});
+  plain.set_pace(0, 100);
+  plain.start(0);
+  CHECK_FALSE(plain.tick(9'999).changed);
+  CHECK(plain.tick(10'000).changed);
+}
+
 TEST_CASE("tasks: a pace whose turn comes more than half a pace late lets the schedule slip, with no burst") {
   std::vector<Task> tasks;
   for (int i = 0; i < 3; ++i) tasks.push_back({TaskKind::Wait, "wait", "", 30, true, ""});

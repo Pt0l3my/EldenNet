@@ -137,6 +137,13 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
         else
           ok = proto::Unexpected{std::string("--read-pace-s is 1 to 600 seconds")};
       }
+    } else if (arg == "--read-pace-ms") {
+      if ((ok = need())) {
+        if (const auto n = number(v, 1, 999))
+          o.read_pace_ms = *n;
+        else
+          ok = proto::Unexpected{std::string("--read-pace-ms is 1 to 999 milliseconds")};
+      }
     } else if (arg == "--spike-pace-s") {
       if ((ok = need())) {
         if (const auto n = number(v, 1, 600))
@@ -250,6 +257,9 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
   } else if (o.read_plan_given) {
     return proto::Unexpected{std::string("--read-plan goes with --read")};
   }
+  if (o.read_pace_ms != 0 && o.read_pace_s == 0) {
+    return proto::Unexpected{std::string("--read-pace-ms goes with --read-pace-s")};
+  }
   if (o.spike_pace_s != 0 && !run_folder(o.spike)) {
     return proto::Unexpected{std::string("--spike-pace-s goes with --spike s0a, s0b, s0c, s0d, s0d-crash, s0e, "
                                          "s0e_alone or s4")};
@@ -278,7 +288,8 @@ std::string usage_text() {
          "  --read               the read-only round, with the probe build of eldennet.dll: the console; EldenNet\n"
          "                       names the managers it reads and tries its reader, and calls nothing in the game;\n"
          "                       a panel beside the game lists the tester's tasks, each with its timer, and the\n"
-         "                       Pause key confirms the task under way (--read-pace-s S: the tests' pace;\n"
+         "                       Pause key confirms the task under way (--read-pace-s S: the tests' pace, and\n"
+         "                       --read-pace-ms MS: so much longer a task;\n"
          "                       --read-plan N: which tasks, 0 the rounds up to the seventeenth, 1 the survey,\n"
          "                       2 the sheet, 3 the stay, 4 the tour, 5 the states twice, 6 the menus,\n"
          "                       7 the camera, 8 the sets, 9 the talk, 10 the voice, 11 the tape,\n"

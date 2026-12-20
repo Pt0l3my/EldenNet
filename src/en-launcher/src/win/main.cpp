@@ -413,6 +413,7 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.console = c.o.console;
   plan.read = c.o.read && inject_dll;
   plan.read_pace_s = c.o.read_pace_s;
+  plan.read_pace_ms = c.o.read_pace_ms;
   plan.read_plan = c.o.read_plan;
 #if defined(EN_LAUNCHER_SHOTS)
   // The foes watch's pictures (plan 19 alone; O221): beside the round's files.

@@ -183,6 +183,14 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
   CHECK(parse_ok({"--read", "--read-pace-s", "5"}).read_pace_s == 5);
   CHECK(rd.read_pace_s == 0);
   CHECK(parse_error({"--read-pace-s", "5"}) == "--read-pace-s goes with --read");
+  // Its milliseconds more a task go with the pace alone, and are 1 to 999.
+  CHECK(parse_ok({"--read", "--read-pace-s", "8", "--read-pace-ms", "100"}).read_pace_ms == 100);
+  CHECK(rd.read_pace_ms == 0);
+  CHECK(parse_error({"--read", "--read-pace-ms", "100"}) == "--read-pace-ms goes with --read-pace-s");
+  CHECK(parse_error({"--read", "--read-pace-s", "8", "--read-pace-ms", "0"}) ==
+        "--read-pace-ms is 1 to 999 milliseconds");
+  CHECK(parse_error({"--read", "--read-pace-s", "8", "--read-pace-ms", "1000"}) ==
+        "--read-pace-ms is 1 to 999 milliseconds");
   // The round's plan: 0 where none is given, 0 or 1 with --read, and nothing else.
   CHECK(rd.read_plan == 0);
   CHECK_FALSE(rd.read_plan_given);
