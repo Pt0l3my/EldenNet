@@ -217,6 +217,15 @@ branch does not have the line until whoever keeps it takes it.
    a notification, the Tarnished's name). Read each picture beside its row in the report (the same time and
    label), then go on as the paragraph above says. Engine merges `feat/lodestar` into `feat/engine` after its
    own full check, once the files read well.
+   **Round 36 came back** (2026-12-20; the record's "The thirty-sixth round in game"): the great foe's bar is
+   found as a lead (the HUD's head, 7064 with 23544, the ninth of a row of bar slots 296 apart whose first two
+   are ordinary enemies' bars), and its row's three flags in the bars sheet rose as the sheet says; the 104
+   world flags showed nothing. The pictures worked on a real Windows and matched their rows. Open with Engine
+   (Lodestar's 209): the cover walk does not see the system's own notifications; no picture while the system
+   page stands (it shows the Tarnished's name); a larger picture by the owner's word; a second picture two
+   seconds after a flag's change or a bar's going. In doubt since this round: the bit named grace (0x1000),
+   and `menus.menu_up`. Next in game: two great foes at once, and one left or lost to. Engine merges
+   `feat/lodestar` bbfe7d25 after its own full check.
    **Round 35 came back** (2026-12-19; the record's "The thirty-fifth round in game"): the menus' number tells
    the families by the reader; the thirty-fourth round's "no bit for an NPC's menu" was the tape's text rule
    and is withdrawn; `menus.lead_d`, `menus.lead_e` and the HUD's lead are the leads worth keeping. Review
