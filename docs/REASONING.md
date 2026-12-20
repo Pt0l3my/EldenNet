@@ -1457,6 +1457,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1432 | 2026-12-20 | Package 48 goes to the owner as built; its ten points are taken; a capture of the game's window is a spike | DECIDED | `#lodestar` `#pictures` `#privacy` |
 | 1433 | 2026-12-20 | The light check in conversation: after safety, asked again once, then deflected, and on for now | DECIDED | `#spoilers` `#lightcheck` `#dialogue` |
 | 1434 | 2026-12-20 | Round 37 came back clean; a close waits for a second look, and told rows name the bars' entities | DECIDED | `#lodestar` `#foes` `#pictures` `#privacy` |
+| 1435 | 2026-12-20 | The light check on own lines, pool lines and what the memory jobs store | DECIDED | `#spoilers` `#lightcheck` `#memory` `#barks` |
 
 ## Entries
 
@@ -20549,3 +20550,21 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   told one look (about 0.2 s) later. (b) The six-nearest list missed the great foe in 18 of 37 rows inside its bar's
   stretch; each told row also names the entities the bars' places name at that look (schema 40). These are numbers
   the watch already holds, so no reading is widened (K270); a fuller list of nearby characters is not proposed.
+
+### 1435. The light check on own lines, pool lines and what the memory jobs store
+
+`2026-12-20` · DECIDED · `#spoilers` `#lightcheck` `#memory` `#barks` · refs: O224; WHY§1421; WHY§1433; Lore e264
+
+- Part (c) of S7.13.d (engine 704f6c53). Each check takes the persona's keys less those its own prompt holds a form
+  of, worked out once when the prompt is rendered (light_for), and only while `features.light_check` is on.
+- A persona's own line (greeting, quest business, remark, answer): a key in its first sentence gives the seed, as any
+  hard hit does, and a key in a later sentence ends the line before it. A card's line has no keys.
+- A persona's pool line: refused as hard, light (after safety, before the other lists); when most of a batch goes for
+  it, the retry says "spoke of more than the speaker knows. Speak only of what you know now, as the one you are."
+- The memory job: a summary or keepsake sentence holding a live key is unfit and left out, as a banned word's is. The
+  lived job: an entry holding one drops and is counted.
+- The memory job's prompt shows the talk as `L3 The Tarnished: "..."`, so the silencing text leaves out such lines as
+  well as the dialogue's. Its checks block words a check in the Tarnished's own terms ("says they killed the one they
+  called ..."), so a key named there is silenced and a claim of that kind may be kept as said; any other key the
+  player alone named is not, and the sentence that holds it is left out (asked of the Lore session).
+- The stub lint honours the keys, so the own lines' rig tests them as the real lint would.

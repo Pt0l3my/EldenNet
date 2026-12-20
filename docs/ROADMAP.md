@@ -859,6 +859,11 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     hard check, after safety and before promise and banned, asked again once with its reminder, then turned aside; the
     silencing text is the turn's prompt less the Tarnished's quoted lines; features.light_check on for now. Next,
     part (c): own lines, pool lines and what is stored; then (d): the Requests row, the harness's counts, the measure.
+    Later (2026-12-20, engine 704f6c53, WHY§1435): part (c) built. A persona's own line, its pool lines and what the
+    memory and lived jobs store are checked against the keys their own prompt left live: the own line gives its seed
+    or ends before the key, a pool line is refused as hard, light, and a stored sentence or entry is left out. The
+    memory job's talk lines that quote the Tarnished silence nothing; a key its checks block names is silenced (asked
+    of the Lore session). Part (d) next: the Requests row, the harness's counts and the measure.
 
 ## S8 Our own engine, on SkyrimNet's logic (O84)
 
