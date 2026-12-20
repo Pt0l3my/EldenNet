@@ -85,6 +85,17 @@ std::pair<std::string, std::span<const LineRef>> PoolCache::idle(std::string_vie
   return {std::string(key), {}};
 }
 
+std::pair<std::size_t, std::size_t> PoolCache::counts(std::string_view prefix) const {
+  std::size_t keys = 0;
+  std::size_t lines = 0;
+  for (auto it = by_key_.lower_bound(prefix); it != by_key_.end() && it->first.starts_with(prefix); ++it) {
+    if (it->second.empty()) continue;
+    ++keys;
+    lines += it->second.size();
+  }
+  return {keys, lines};
+}
+
 void PoolCache::clear() noexcept {
   by_key_.clear();
   lines_held_ = 0;
@@ -102,10 +113,12 @@ void PoolPath::attach(bool pools) noexcept {
 void PoolPath::set_cards(std::span<const Card> cards) {
   cache_.clear();
   asked_.clear();
+  unread_.clear();
   variants_.clear();
   states_.clear();
   skip_.clear();
   run_.reset();  // its reply, if one comes, finds no run
+  prebake_ = false;  // a new content load ends "Prepare lines now"; the player may ask again
   cards_.clear();
   cards_.reserve(cards.size());
   for (const Card& c : cards) cards_.emplace_back(c.id, c.hash);
@@ -119,12 +132,30 @@ void PoolPath::saw(const Card& card, std::string_view variant) {
   what.pop_back();  // "{card}@{hash}/{variant}"
   if (asked_.contains(what)) return;
   asked_.insert(what);
+  unread_.insert(what);
   send(proto::db::PoolQuery{card.id, card.hash, std::string(variant)}, std::move(what));
+}
+
+bool PoolPath::prebake(std::span<const Card> cards) {
+  if (!attached_ || off_) return false;
+  for (const Card& c : cards) {
+    if (!c.may_speak()) continue;
+    for (const CardVariant& v : c.variants) saw(c, v.id);
+  }
+  prebake_ = true;
+  return true;
+}
+
+bool PoolPath::met(std::string_view card, std::string_view hash) const {
+  std::string prefix = std::string(card).append("@").append(hash).append("/");
+  const auto it = asked_.lower_bound(prefix);
+  return it != asked_.end() && it->starts_with(prefix);
 }
 
 bool PoolPath::on_result(const proto::DbResult& r, Mono at) {
   const auto it = in_flight_.find(r.seq);
   if (it == in_flight_.end()) return false;
+  if (!it->second.empty()) unread_.erase(it->second);  // a read answered, whatever its answer
   in_flight_.erase(it);
   std::visit(
       [&](const auto& v) {
@@ -149,6 +180,7 @@ bool PoolPath::on_result(const proto::DbResult& r, Mono at) {
         } else if constexpr (std::is_same_v<T, proto::db::PoolsOff>) {
           off_ = v.cause;
           run_.reset();
+          prebake_ = false;
           drop_queue();
         } else if constexpr (std::is_same_v<T, proto::db::Failed>) {
           // No pools file (NotOpen) is off for the session; a request's own fault (Invalid, Busy) is not, and the
@@ -156,6 +188,7 @@ bool PoolPath::on_result(const proto::DbResult& r, Mono at) {
           if (v.fault == proto::db::Fault::NotOpen || v.fault == proto::db::Fault::TooNew) {
             off_ = v.fault;
             run_.reset();
+            prebake_ = false;
             drop_queue();
           }
         }
@@ -208,15 +241,27 @@ void PoolPath::step(Mono at, const PoolJobInput& in, std::vector<proto::LlmReque
       in.sanitizer == nullptr) {
     return;
   }
+  if (in.max_jobs == 0) prebake_ = false;  // pools off ends "Prepare lines now" too
+  // A batch of "Prepare lines now" runs at rest (the title, or the calm without its hold); the job's own, calm.
+  const bool may = in.calm || (prebake_ && in.rest);
   if (run_) {
-    if (!run_->request && run_->retry_at && at >= *run_->retry_at && in.calm) call(in, out);
+    if (!run_->request && run_->retry_at && at >= *run_->retry_at && (in.calm || (run_->prebake && in.rest))) {
+      call(in, out);
+    }
     return;
   }
-  if (!in.calm || in.max_jobs == 0 || jobs_ >= in.max_jobs) return;
+  if (!may || in.max_jobs == 0 || (!prebake_ && jobs_ >= in.max_jobs)) return;
   std::optional<PoolKey> key = next_key(at, in);
-  if (!key) return;
-  ++jobs_;
-  run_ = Run{std::move(*key), 0, std::string(), std::nullopt, std::nullopt};
+  if (!key) {
+    if (prebake_ && unread_.empty()) prebake_ = false;  // every variant read and none wanted: done
+    return;
+  }
+  if (prebake_) {
+    ++prebake_jobs_;
+  } else {
+    ++jobs_;
+  }
+  run_ = Run{std::move(*key), 0, std::string(), std::nullopt, std::nullopt, prebake_};
   call(in, out);
 }
 
@@ -255,8 +300,10 @@ void PoolPath::call(const PoolJobInput& in, std::vector<proto::LlmRequest>& out)
 void PoolPath::yield(std::vector<proto::RequestId>& cancels) {
   if (!run_) return;
   if (run_->request) cancels.push_back(*run_->request);
+  const bool prebake = run_->prebake;
   run_.reset();  // its late end finds no job
-  if (jobs_ > 0) --jobs_;
+  std::uint32_t& given = prebake ? prebake_jobs_ : jobs_;
+  if (given > 0) --given;
 }
 
 void PoolPath::notes(std::vector<CallNote>& out) {
@@ -350,7 +397,12 @@ void PoolPath::send(proto::DbRequest::Op op, std::string what) {
 }
 
 void PoolPath::drop_queue() noexcept {
-  for (const proto::DbRequest& req : queue_) in_flight_.erase(req.seq);
+  for (const proto::DbRequest& req : queue_) {
+    if (const auto it = in_flight_.find(req.seq); it != in_flight_.end()) {
+      if (!it->second.empty()) unread_.erase(it->second);
+      in_flight_.erase(it);
+    }
+  }
   queue_.clear();
 }
 

@@ -669,6 +669,15 @@ behind its in-game check, as the shipped checks record holds nothing.
   (`PoolPath::yield`); each call is a row of the Requests page (`CallNote::Batch`, the card's label as its speaker),
   read pool filled when its lines went in (`Filled`) and not shown when they were refused (`Withheld` by request).
   An answer to an idle mutter is a mutter's (the Lore session's e231).
+- **Prepare lines now and the Prepared lines card** (part d2; PAGES §4.6.2; `pool_path.hpp`, en-proto's `pools.hpp`).
+  `CoreInput::Prebake` (the pages' `pools.prebake`, refused while `pools.max_jobs_per_session` is 0, AI is paused or no
+  content is loaded) has `PoolPath::prebake` read every variant of each card that may speak, met or not, and fill
+  their wanted keys one batch at a time at rest (`PoolJobInput::rest`: the title, or the world's calm without its
+  minute's hold), its batches counted apart (`prebake_jobs`), outside the session's cap; it ends when nothing it read
+  is wanted, or at a content load, the cap set to 0 or the pools going off. `Core::pools_view` is the card's
+  projection: its `PoolState`, the first that holds in `run_pools`' order (Closed, Unavailable, Off, Preparing,
+  Paused, Held, Talk, Fight, Prebake, Ready, Spent, Away, Calming), the session's batches, and a row per card that
+  may speak with its moments and lines as read this session (`PoolCache::counts`), never a line.
 - **Idle remarks** (the Ambient class; O14, O44): Augur's `idle_near` rule (content/eldenring/augur/ambient.toml)
   makes a card's `IdleNear` once every 30 s in its phase second, while it is unengaged, on screen and 8 to 30 m away;
   the `idle` trigger's gates hold it to `range.hear_m`, to the card's `ambient`, to no engaged hostile within 25 m and,

@@ -276,6 +276,7 @@ SpaceState& space_state(const Shell& s) {
     sp.set_value("debug.record_sessions", s.settings.record_sessions);
     sp.set_value("debug.log_level", en::shell::to_string(s.settings.log_level));
     sp.set_value("journey.pictures", s.settings.journey_pictures);
+    sp.set_value(en::shell::kPoolJobsKey, s.settings.behaviour.pools.max_jobs_per_session);
     const en::shell::ChatBoxSettings& c = s.settings.chat;
     g_space->chat = c;
     sp.set_value("chat.width", c.width);
@@ -838,6 +839,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (o.view_ready()) fill_view(s, core, latest, tripped, o, view);
     en::overlay::SpaceFacts facts;
     en::proto::PerfView perf;
+    en::proto::PoolsView pools;
     std::string banner_words;
     const bool pages = o.pages() && space != nullptr;
     if (pages) {
@@ -856,6 +858,9 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.traces = &ai_traces(s);
       fill_perf(s, core, perf);
       facts.perf = &perf;
+      // AI › Models' Prepared lines card (PAGES §4.6.2): the pools' state and counts, as the core holds them now.
+      pools = core.pools_view();
+      facts.pools = &pools;
       // Tools › Workshop (workshop.cpp): null while Developer views are off.
       facts.workshop = workshop_tick(s, core, latest, space->space, now);
     }

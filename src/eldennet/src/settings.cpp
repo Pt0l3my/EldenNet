@@ -450,7 +450,7 @@ bool is_behaviour_key(std::string_view key) noexcept {
   core::Behaviour b;
   if (key.rfind("features.", 0) == 0) return feature(b.features, key.substr(9)) != nullptr;
   if (key.rfind("range.", 0) == 0) return range_key(b.range, key.substr(6)).has_value();
-  return false;
+  return key == kPoolJobsKey;
 }
 
 bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e) {
@@ -465,6 +465,13 @@ bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e) {
     const std::optional<RangeKey> rk = range_key(b.range, key.substr(6));
     if (!rk || !e.is_number) return false;
     *rk->value = static_cast<float>(e.number);
+    return true;
+  }
+  // The Prepared lines card's batches per session (PAGES §4.5, §4.6.2): a whole number; check_behaviour holds its
+  // bounds. The core reads it at its next step, so the next batch is held to it (NPC §9.5).
+  if (key == kPoolJobsKey) {
+    if (!e.is_number || !(e.number >= 0) || e.number != std::floor(e.number) || e.number > 1e9) return false;
+    b.pools.max_jobs_per_session = static_cast<std::uint32_t>(e.number);
     return true;
   }
   return false;

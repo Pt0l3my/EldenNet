@@ -41,7 +41,7 @@ settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
             "providers.key", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
-            "chat.reset"]
+            "chat.reset", "pools.prebake"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
 slow_commands = ["profile.draft"]
 # From this PC alone, never a paired device (G9, D221; S11.4.e): a provider of one's own with its address, a provider's
@@ -122,6 +122,13 @@ shape = "state"
 
 [[topic]]
 id = "ai.budgets"
+shape = "state"
+
+# AI › Models' Prepared lines card (PAGES §4.6.2; NPC §9.5): the pools' state in words and a row per kind of character
+# that may speak, met or not (G5), its moments and lines counted; never a line (pool lines are never listed before they
+# play).
+[[topic]]
+id = "ai.pools"
 shape = "state"
 
 [[topic]]
@@ -774,6 +781,22 @@ home = "ai.models"
 effect = "next_request"
 availability = "live"
 
+# The Prepared lines card's own (PAGES §4.5, §4.6.2; NPC §9.5): settings.toml's `[pools] max_jobs_per_session`, a
+# behaviour key the core takes at its next step. "Prepare lines now" is outside it.
+[[setting]]
+key = "pools.max_jobs_per_session"
+type = "integer"
+default = 60
+min = 0
+max = 600
+step = 10
+label = "Prepared-line batches per session"
+help = "How many batches of prepared lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 nothing is prepared, and characters say their written lines. Prepare lines now is not counted. Changes from the next batch."
+synonyms = ["prepared lines", "pool", "pools", "batches", "barks", "limit", "calls"]
+home = "ai.models"
+effect = "next_request"
+availability = "live"
+
 [[setting]]
 key = "slots.memory.provider"
 type = "text"
@@ -1239,9 +1262,10 @@ status = { topic = "ai.jobs", field = "bark_live" }
 id = "bark_pool"
 title = "Prepared lines"
 description = "Lines prepared ahead of time, in batches, while nothing waits for them. Its limits are the same in every preset."
-blocks = [{ kind = "settings", keys = ["slots.bark_pool.provider", "slots.bark_pool.model", "slots.bark_pool.fallback_provider", "slots.bark_pool.fallback"] }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "bark_pool" } }]
+blocks = [{ kind = "settings", keys = ["slots.bark_pool.provider", "slots.bark_pool.model", "slots.bark_pool.fallback_provider", "slots.bark_pool.fallback", "pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "bark_pool" } }]
 chip = "bark_pool"
 status = { topic = "ai.jobs", field = "bark_pool" }
+actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on Prepared lines' model, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?" }]
 
 [[page.sections]]
 id = "memory"

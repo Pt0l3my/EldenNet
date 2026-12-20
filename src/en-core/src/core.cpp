@@ -651,6 +651,12 @@ Outputs Core::step(CoreInput input, Mono now) {
                    }
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
+                 [&](CoreInput::Prebake&) {
+                   // The space refused it unless the pools may run; the core holds it to the same: pools on, no
+                   // Pause AI. The cards are this content load's.
+                   if (behaviour_.pools.max_jobs_per_session == 0 || state_.ai_paused || !content_loaded_) return;
+                   (void)pools_.prebake(identity_.cards().cards);
+                 },
                  [&](CoreInput::StoreBacklog& b) {
                    if (b.behind && !backlog_.behind) {
                      conversation_.notice(ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kMemoryBehind),
@@ -1283,16 +1289,76 @@ void Core::run_pools(Mono at, Outputs& out) {
   // then gives way.
   const bool local_talk = net_.dialogue_local && conversation_.state() != proto::ConvState::Closed;
   if (local_talk) pools_.yield(out.cancels);
-  const bool calm = state_.phase == Phase::InWorld && out.ai_allowed && !state_.ai_paused && engaged_.empty() &&
-                    !(last_ && !last_->boss.bars.empty()) && !local_talk;
+  const bool allowed = out.ai_allowed && !state_.ai_paused;
+  const bool fight = !engaged_.empty() || (last_ && !last_->boss.bars.empty());
+  const bool calm = state_.phase == Phase::InWorld && allowed && !fight && !local_talk;
   if (!calm) {
     pool_calm_since_.reset();
   } else if (!pool_calm_since_) {
     pool_calm_since_ = at;
   }
-  pools_.step(at, pool_input(pool_calm_since_ && at >= *pool_calm_since_ + kPoolCalmMs), out.requests);
+  // "Prepare lines now"'s rest (PAGES §4.6.2: at rest or at the title only): the title screen, or the calm in the world
+  // without its minute's hold.
+  const bool rest = allowed && !local_talk && (state_.phase == Phase::Title || calm);
+  PoolJobInput in = pool_input(pool_calm_since_ && at >= *pool_calm_since_ + kPoolCalmMs);
+  in.rest = rest;
+  pools_.step(at, in, out.requests);
   pools_.pump(out.db);
   pools_.notes(out.calls);  // after the conversation's, which the step set first
+  // The Prepared lines card's state, the first that holds (proto::PoolState's order).
+  using S = proto::PoolState;
+  const std::uint32_t max_jobs = behaviour_.pools.max_jobs_per_session;
+  if (!pools_.attached()) {
+    pool_state_ = pools_.off() ? S::Unavailable : S::Closed;
+  } else if (pools_.off()) {
+    pool_state_ = S::Unavailable;
+  } else if (max_jobs == 0) {
+    pool_state_ = S::Off;
+  } else if (!pools_.running().empty()) {
+    pool_state_ = S::Preparing;
+  } else if (state_.ai_paused) {
+    pool_state_ = S::Paused;
+  } else if (!out.ai_allowed) {
+    pool_state_ = S::Held;
+  } else if (local_talk) {
+    pool_state_ = S::Talk;
+  } else if (state_.phase == Phase::InWorld && fight) {
+    pool_state_ = S::Fight;
+  } else if (pools_.prebaking()) {
+    pool_state_ = S::Prebake;
+  } else if (!pools_.wanted(at, in)) {
+    pool_state_ = S::Ready;
+  } else if (pools_.jobs() >= max_jobs) {
+    pool_state_ = S::Spent;
+  } else if (state_.phase != Phase::InWorld) {
+    pool_state_ = S::Away;
+  } else {
+    pool_state_ = S::Calming;
+  }
+}
+
+proto::PoolsView Core::pools_view() const {
+  proto::PoolsView v;
+  v.state = pool_state_;
+  v.prebake = pools_.prebaking();
+  v.jobs = pools_.jobs();
+  v.prebake_jobs = pools_.prebake_jobs();
+  v.max_jobs = behaviour_.pools.max_jobs_per_session;
+  v.filled = pools_.filled();
+  v.failed = pools_.failed();
+  if (!content_loaded_) return v;
+  const std::string running = pools_.running();
+  for (const Card& c : identity_.cards().cards) {
+    if (!c.may_speak()) continue;
+    const std::string prefix = c.id + "@" + c.hash + "/";
+    if (!running.empty() && running.starts_with(prefix)) v.preparing = c.label_fallback;
+    proto::PoolCardRow row;
+    row.label = c.label_fallback;
+    row.met = pools_.met(c.id, c.hash);
+    std::tie(row.moments, row.lines) = pools_.cache().counts(prefix);
+    v.cards.push_back(std::move(row));
+  }
+  return v;
 }
 
 PoolJobInput Core::pool_input(bool calm) {

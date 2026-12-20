@@ -292,6 +292,14 @@ DWORD WINAPI core_main(void* param) noexcept {
       step(en::core::CoreInput{en::core::CoreInput::Pause{on}}, now);
       ai_pause_taken(s, core->state().ai_paused);
     };
+    // "Prepare lines now" (PAGES §4.6.2): the pages' ask, for the core at once; it refuses while the pools are off,
+    // AI is paused or no content is loaded, and the line says whether it started.
+    const auto take_prebake = [&](std::uint64_t now) {
+      if (!s.prebake_asked) return;
+      s.prebake_asked = false;
+      step(en::core::CoreInput{en::core::CoreInput::Prebake{}}, now);
+      log(Line("pools_prebake").flag("started", core->pools_view().prebake));
+    };
     for (;;) {
       // One wake signal, and GraceUI's wait handle once connected (ABI 1.5, D212): its events (the talk key, the box's
       // typing) wake T6 at once, so the box opens within NPC §5.1's 50 ms; 100 ms is the fallback either way.
@@ -424,8 +432,9 @@ DWORD WINAPI core_main(void* param) noexcept {
         if (en::shell::edit_behaviour(b, e)) behaviour(b, "pages");
       }
       s.behaviour_edits.clear();
-      take_pause(now);  // asked by a command of this wake's
-      take_record();    // likewise Workshop's Record this session
+      take_pause(now);    // asked by a command of this wake's
+      take_prebake(now);  // likewise AI › Models' Prepare lines now
+      take_record();      // and Workshop's Record this session
       profiles_tick(s, *core);  // the profile editor's writes answered, and the content loaded again after one
       // What the player did goes to the core in the same wake, and the newest model to the surfaces; what they raise
       // (PageShown, Close) goes to the core at once, and the model is drawn again (a few rounds at most).

@@ -239,6 +239,8 @@ struct Shell {
   en::shell::Payloads payloads;
   std::optional<bool> pause_asked;
   bool ai_paused = false;
+  // T6's: AI › Models' "Prepare lines now" (the space's pools.prebake, PAGES §4.6.2), for the core's next step.
+  bool prebake_asked = false;
   // T6's: each step of the core, timed in µs (System › Performance's; en-gal's C13 histogram), T6 alone writing it.
   en::gal::Histogram core_us;
   // T6's: the memory pages' forgets the space took (memory.cpp), for the core after overlay_tick.

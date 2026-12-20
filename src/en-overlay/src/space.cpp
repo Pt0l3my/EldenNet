@@ -746,6 +746,84 @@ json budgets_body(const SpaceFacts& f) {
   return b;
 }
 
+// A count with its noun, "1 file" or "3 files".
+std::string counted(std::size_t n, std::string_view one, std::string_view many) {
+  return std::to_string(n) + " " + std::string(n == 1 ? one : many);
+}
+
+// AI › Models' Prepared lines card (kPoolsTopic): the pools' state in words, then a row per kind of character that may
+// speak, its moments and lines counted. Never a line, a key or a prompt; nothing before the DLL fills the facts.
+json pools_body(const SpaceFacts& f) {
+  if (f.pools == nullptr) return json::object();  // absence is silent
+  const proto::PoolsView& p = *f.pools;
+  using S = proto::PoolState;
+  std::string s;
+  switch (p.state) {
+    case S::Closed:
+      s = "Prepared lines start once EldenNet's memory has opened.";
+      break;
+    case S::Unavailable:
+      s = "Prepared lines are unavailable this session, and characters say their written lines instead. System › Logs "
+          "says why.";
+      break;
+    case S::Off:
+      s = "Prepared lines are off, and characters say their written lines. Set Prepared-line batches per session above "
+          "0 to prepare them.";
+      break;
+    case S::Preparing:
+      s = p.preparing.empty() ? std::string("Preparing lines.") : "Preparing lines for " + p.preparing + ".";
+      break;
+    case S::Paused:
+      s = "Paused with the AI: nothing is prepared until you resume it.";
+      break;
+    case S::Held:
+      s = "Held: no model call may go out now. System › Status says why.";
+      break;
+    case S::Talk:
+      s = "Waiting while you talk: your local model serves the conversation alone.";
+      break;
+    case S::Fight:
+      s = "Paused in a fight: preparing resumes after a minute of calm.";
+      break;
+    case S::Prebake:
+      s = "Prepare lines now is running: each kind of character's lines are prepared in turn.";
+      break;
+    case S::Ready:
+      s = "Ready: every kind of character met so far has its lines.";
+      break;
+    case S::Spent:
+      s = "This session's " + counted(p.max_jobs, "batch is", "batches are") +
+          " used: the rest wait for the next session, or for Prepare lines now.";
+      break;
+    case S::Away:
+      s = "Batches start in the world after a minute of calm, or at once with Prepare lines now.";
+      break;
+    case S::Calming:
+      s = "Waiting for a minute of calm before the next batch.";
+      break;
+  }
+  if (p.prebake && p.state == S::Preparing) {
+    s += " Prepare lines now has started " + counted(p.prebake_jobs, "batch", "batches") + " so far.";
+  }
+  if (p.state != S::Closed && p.state != S::Unavailable && p.state != S::Off && p.state != S::Spent && p.jobs > 0) {
+    s += " " + std::to_string(p.jobs) + " of " + counted(p.max_jobs, "batch", "batches") + " used this session.";
+  }
+  if (p.failed > 0) {
+    s += " " + counted(p.failed, "moment", "moments") + " failed twice and will be tried again in an hour.";
+  }
+  json rows = json::array();
+  for (const proto::PoolCardRow& c : p.cards) {
+    rows.push_back(c.met ? json{{"kind", c.label}, {"moments", std::to_string(c.moments)},
+                                {"lines", std::to_string(c.lines)}}
+                         : json{{"kind", c.label}, {"moments", "Not met yet"}, {"lines", ""}});
+  }
+  return json{{"sentence", std::move(s)},
+              {"columns", json::array({json{{"id", "kind"}, {"label", "Kind of character"}},
+                                       json{{"id", "moments"}, {"label", "Moments ready"}, {"numeric", true}},
+                                       json{{"id", "lines"}, {"label", "Lines"}, {"numeric", true}}})},
+              {"rows", std::move(rows)}};
+}
+
 json selftest_body(const SpaceFacts& f) {
   if (f.ai == nullptr || !f.ai->selftest.ran) return json::object();  // absence is silent: nothing before a run
   const AiSelfTest& st = f.ai->selftest;
@@ -1374,11 +1452,6 @@ json report_part(std::string_view id, std::string_view label, bool optional, boo
               {"fields", std::move(fields)}};
 }
 
-// A count with its noun, "1 file" or "3 files".
-std::string counted(std::size_t n, std::string_view one, std::string_view many) {
-  return std::to_string(n) + " " + std::string(n == 1 ? one : many);
-}
-
 // Words joined as a list is read: "a", "a and b", "a, b and c".
 std::string listed(const std::vector<std::string>& words) {
   std::string out;
@@ -1547,6 +1620,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kPerformanceTopic) return 1000;  // its steps' counts move at every wake
   if (topic == kTracesTopic) return 500;        // as `calls`: a line's first token, its first page and its end
   if (topic == kPayloadsTopic) return 500;      // as `calls`: the list's rows follow the record's
+  if (topic == kPoolsTopic) return 1000;        // its state and counts, filled each wake: at most once a second
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
   if (topic == kWorkshopWorld || topic == kWorkshopKnown || topic == kWorkshopUnknown || topic == kWorkshopKinds) {
@@ -1555,7 +1629,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 29> kStates = {
+constexpr std::array<std::string_view, 30> kStates = {
     "settings",
     "status",
     "errors",
@@ -1565,6 +1639,7 @@ constexpr std::array<std::string_view, 29> kStates = {
     "health",
     kJobStates,
     kBudgets,
+    kPoolsTopic,
     "selftest",
     "space.state",
     "ai.choices.dialogue",
@@ -2007,6 +2082,36 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
     return take(std::move(r));
   }
 
+  if (name == kPrebakeCommand) {
+    // "Prepare lines now" (PAGES §4.6.2): at the title or at rest only, with the pools open and on; the core starts it
+    // at the next step, and `ai.pools` follows.
+    using S = proto::PoolState;
+    if (facts.ai_paused) return refuse("not_now", "Pause AI is on: resume it to prepare lines.");
+    if (ai->providers.empty()) {
+      return refuse("not_now", "Add a provider first: on Providers, add the preset's provider or one of your own.");
+    }
+    if (!facts.gate_open) {
+      return refuse("not_now", "Model calls wait until EldenNet has confirmed that this session is offline and solo.");
+    }
+    if (facts.pools == nullptr || facts.pools->state == S::Closed) {
+      return refuse("not_now", "Prepared lines start once EldenNet's memory has opened.");
+    }
+    const proto::PoolsView& p = *facts.pools;
+    if (p.state == S::Unavailable) {
+      return refuse("not_now", "Prepared lines are unavailable this session. System › Logs says why.");
+    }
+    if (p.state == S::Off) return refuse("not_now", "Set Prepared-line batches per session above 0 first.");
+    if (p.prebake) return refuse("busy", "");
+    if (p.state == S::Held) return refuse("not_now", "No model call may go out now. System › Status says why.");
+    if (p.state == S::Talk) {
+      return refuse("not_now", "Not while you talk on a local model: try again when the conversation ends.");
+    }
+    if (p.state == S::Fight) return refuse("not_now", "Not in a fight: try again at rest, or at the title.");
+    AiRequest r;
+    r.kind = AiRequest::Kind::Prebake;
+    return take(std::move(r));
+  }
+
   if (name == "providers.add") {
     // The header action sends nothing: the chosen preset's providers. The form sends its two fields: one's own.
     const bool own = args.is_object() && (args.contains("name") || args.contains("base_url"));
@@ -2260,7 +2365,7 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
     if (name == "settings.set") return set(id, args, facts);
     if (name == "settings.reset") return reset(id, args, facts);
     if (name == "selftest.run" || name == "models.list" || name == "providers.add" || name == "providers.remove" ||
-        name == "providers.key") {
+        name == "providers.key" || name == kPrebakeCommand) {
       return ai_command(id, name, args, facts);
     }
     if (name == kReportBuild || name == kReportPart) return report_command(id, name, args);
@@ -2440,6 +2545,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == "health") return health_body(facts);
   if (topic == kJobStates) return jobs_body(facts);
   if (topic == kBudgets) return budgets_body(facts);
+  if (topic == kPoolsTopic) return pools_body(facts);
   if (topic == "selftest") return selftest_body(facts);
   if (topic == "space.state") return space_state_body(facts);
   if (topic == kContentTopic) return content_body(facts);

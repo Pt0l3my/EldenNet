@@ -5,6 +5,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <set>
 #include <string>
 #include <variant>
 #include <vector>
@@ -402,4 +403,126 @@ TEST_CASE("pool job: its notes for the Requests page, and a conversation on a lo
   y.path.yield(cancels);
   CHECK(cancels.empty());
   CHECK(y.path.running().empty());
+}
+
+TEST_CASE("pool job: Prepare lines now reads every variant that may speak and fills it at rest, outside the cap") {
+  Rig r;
+  r.idle = "";  // at the title: no idle key
+  r.max_jobs = 1;
+  CHECK_FALSE(r.path.prebake(r.cards));  // not attached: nothing asked
+  CHECK_FALSE(r.path.prebaking());
+  r.path.attach(true);
+  r.path.set_cards(r.cards);
+  r.path.pump(r.db);
+  r.db.clear();  // the load's retirements
+  // A card that may not speak is not asked for.
+  for (Card& c : r.cards) {
+    if (c.id == "demi_human") c.speech = CardSpeech::Silent;
+  }
+  REQUIRE(r.path.prebake(r.cards));
+  CHECK(r.path.prebaking());
+  r.path.pump(r.db);
+  std::size_t variants = 0;
+  for (const Card& c : r.cards) {
+    if (c.may_speak()) variants += c.variants.size();
+  }
+  REQUIRE(r.db.size() == variants);
+  CHECK(std::all_of(r.db.begin(), r.db.end(),
+                    [](const proto::DbRequest& q) { return std::holds_alternative<db::PoolQuery>(q.op); }));
+  CHECK(std::none_of(r.db.begin(), r.db.end(), [](const proto::DbRequest& q) {
+    return std::get<db::PoolQuery>(q.op).card == "demi_human";
+  }));
+  CHECK(r.path.met("vulgar_militia", r.militia().hash));
+  CHECK_FALSE(r.path.met("demi_human", "any"));
+  // Not at rest: nothing starts, and it waits for its reads before it can end.
+  PoolJobInput away = r.in(false);
+  r.path.step(0, away, r.llm);
+  CHECK(r.llm.empty());
+  PoolJobInput rest = r.in(false);
+  rest.rest = true;
+  r.path.step(0, rest, r.llm);
+  CHECK(r.llm.empty());  // no variant read yet: no key known
+  CHECK(r.path.prebaking());
+  for (const proto::DbRequest& q : r.db) {
+    const auto& ask = std::get<db::PoolQuery>(q.op);
+    db::PoolRows rows;
+    rows.card = ask.card;
+    rows.card_hash = ask.card_hash;
+    rows.variant = ask.variant;
+    rows.now_ms = static_cast<std::int64_t>(r.now_ms);
+    REQUIRE(r.path.on_result(proto::DbResult{q.seq, rows}, 0));
+  }
+  r.db.clear();
+  // At rest, a batch starts though the session's cap is 1, and is counted apart from it.
+  r.path.step(1000, rest, r.llm);
+  REQUIRE(r.llm.size() == 1);
+  CHECK(r.path.prebake_jobs() == 1);
+  CHECK(r.path.jobs() == 0);
+  // Given back by a conversation on a local model, as the job's own (NPC §9.5).
+  std::vector<proto::RequestId> cancels;
+  r.path.yield(cancels);
+  CHECK(cancels.size() == 1);
+  CHECK(r.path.prebake_jobs() == 0);
+  // Run to its end: every key of every variant read, each batch at rest, until none is wanted.
+  std::set<std::string> keys;
+  Mono at = 2000;
+  for (int i = 0; i < 2000 && r.path.prebaking(); ++i) {
+    r.path.step(at, rest, r.llm);
+    if (const std::string k = r.path.running(); !k.empty() && !r.llm.empty() && r.llm.back().id >= kPoolRequests) {
+      keys.insert(k);
+      r.answer(at + 1, reply_of(kGood));
+    }
+    r.db.clear();
+    at += 6000;  // past a retry's wait
+  }
+  CHECK_FALSE(r.path.prebaking());
+  CHECK(r.path.running().empty());
+  CHECK(r.path.prebake_jobs() == keys.size());
+  CHECK(r.path.jobs() == 0);
+  // The six speaking cards' variants at the title: every combat key of each (the militia's cutthroat has twelve).
+  CHECK(keys.size() == (variants * 12));
+  // A second ask with nothing wanted ends at the next step at rest, with no call.
+  const std::size_t calls = r.llm.size();
+  REQUIRE(r.path.prebake(r.cards));
+  r.path.pump(r.db);
+  CHECK(r.db.empty());  // every variant already asked this session
+  r.path.step(at, rest, r.llm);
+  CHECK_FALSE(r.path.prebaking());
+  CHECK(r.llm.size() == calls);
+  // The pools set to 0 end it at once; so does a new content load.
+  REQUIRE(r.path.prebake(r.cards));
+  PoolJobInput off = rest;
+  off.max_jobs = 0;
+  r.path.step(at, off, r.llm);
+  CHECK_FALSE(r.path.prebaking());
+  REQUIRE(r.path.prebake(r.cards));
+  r.path.set_cards(r.cards);
+  CHECK_FALSE(r.path.prebaking());
+}
+
+TEST_CASE("pool job: the cache's counts by card, for the Prepared lines card") {
+  Rig r;
+  r.ready();
+  db::PoolRows rows;
+  rows.card = "vulgar_militia";
+  rows.card_hash = r.militia().hash;
+  rows.variant = "cutthroat";
+  for (std::int64_t i = 0; i < 9; ++i) {
+    rows.lines.push_back(db::PoolLineRow{i + 1, r.key(i < 5 ? "player_fell" : "ally_fell", "vs:tarnished"),
+                                         kGood[static_cast<std::size_t>(i)]});
+  }
+  r.path.on_result(proto::DbResult{999, rows}, 0);  // not the path's request: not taken
+  CHECK(r.path.cache().size() == 0);
+  r.path.saw(r.militia(), "veteran");
+  r.path.pump(r.db);
+  REQUIRE(r.db.size() == 1);
+  rows.variant = "veteran";
+  for (db::PoolLineRow& l : rows.lines) {
+    l.key = "vulgar_militia@" + r.militia().hash + "/veteran/" + l.key.substr(l.key.rfind("/cutthroat/") + 11);
+  }
+  REQUIRE(r.path.on_result(proto::DbResult{r.db[0].seq, rows}, 0));
+  const auto [moments, lines] = r.path.cache().counts("vulgar_militia@" + r.militia().hash + "/");
+  CHECK(moments == 2);
+  CHECK(lines == 9);
+  CHECK(r.path.cache().counts("demi_human@x/") == std::pair<std::size_t, std::size_t>{0, 0});
 }

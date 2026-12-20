@@ -218,6 +218,33 @@ TEST_CASE("settings: a pages' change of a behaviour key, on the behaviour held; 
         "result_refused");
 }
 
+TEST_CASE("settings: the Prepared lines card's batches per session, a behaviour key of whole numbers") {
+  using en::core::Behaviour;
+  CHECK(is_behaviour_key("pools.max_jobs_per_session"));
+  CHECK_FALSE(is_behaviour_key("pools"));
+  CHECK_FALSE(is_behaviour_key("pools.prebake"));
+  Behaviour b;
+  CHECK(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, 120.0}));
+  CHECK(b.pools.max_jobs_per_session == 120);
+  CHECK(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, 0.0}));
+  CHECK(b.pools.max_jobs_per_session == 0);  // 0 turns the pools off (NPC §9.5)
+  // Not a whole number, below 0, or not a number: false, and nothing changed.
+  const Behaviour before = b;
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, 2.5}));
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, -10.0}));
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", true, false, "60"}));
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, true, {}}));
+  CHECK(b == before);
+  // Above its bounds: taken here and refused by the core's check, by its key.
+  CHECK(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, 601.0}));
+  CHECK(en::core::check_behaviour(b) == std::optional<std::string>("pools.max_jobs_per_session"));
+  // Written to settings.toml as a whole number, and read back.
+  const auto written =
+      edit_settings("schema = 2\n", {SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, 30.0}}, false);
+  REQUIRE(written.ok);
+  CHECK(parse_settings(written.text, false).settings.behaviour.pools.max_jobs_per_session == 30);
+}
+
 TEST_CASE("settings: overlay.connect is GraceUI's connect, a boolean; overlay holds no other key") {
   LoadedSettings s = parse_settings("overlay = { connect = true }\n", false);
   CHECK_FALSE(s.refused);

@@ -235,12 +235,13 @@ game's own text entry is not read in v0.1.
   writable from the third on GraceUI 0.2.8's protocol 1.2: D192 to D196; the fourth on GraceUI 0.2.9's D197 and D198;
   the fifth, AI › Models as one card per job, on GraceUI 0.2.12's protocol 1.3: D202), its topics (`settings`,
   `status`, `errors`, `system.status`, `logs`; `ai.status`, `providers`, `health`, `selftest`, `ai.jobs` for each
-  card's live status and `ai.budgets` for its fixed budgets, a member per job, `ai.choices.<slot>` for each job's model
+  card's live status and `ai.budgets` for its fixed budgets, a member per job, `ai.pools` for the Prepared lines card's
+  state and kinds, `ai.choices.<slot>` for each job's model
   picker, `ai.choices.<slot>.fallback` for its fallback's and `ai.choices.providers` for every provider picker), its
   commands (`settings.set`, `settings.reset`, `selftest.run`, `models.list`, `providers.add`, `providers.remove`,
-  `providers.key`) and the settings whose home is there (`debug.panel`, `debug.record_sessions`, `debug.log_level`;
-  `ai.preset` and each job's provider, model and fallback, `slots.<slot>.provider`, `.model`, `.fallback_provider` and
-  `.fallback`, on the job's card). The page data says `"minor": 3`. `python3 -I tools/pages/build.py` writes `pages/pages.json`, `pages/settings.json` and `src/space_data.cpp` from it (`--check` in
+  `providers.key`, `pools.prebake`) and the settings whose home is there (`debug.panel`, `debug.record_sessions`,
+  `debug.log_level`; `ai.preset` and each job's provider, model and fallback, `slots.<slot>.provider`, `.model`,
+  `.fallback_provider` and `.fallback`, on the job's card, and `pools.max_jobs_per_session` on Prepared lines'). The page data says `"minor": 3`. `python3 -I tools/pages/build.py` writes `pages/pages.json`, `pages/settings.json` and `src/space_data.cpp` from it (`--check` in
   CTest); every page ships in the increment EldenNet registers or an earlier one, `0.2` since the AI pages (D173).
   Every word a player reads there is a draft for review.
 - **Registered at the connect** (T1, eldennet-changes §23 item 1): `Options::space_views`, both views on the main path,
@@ -276,6 +277,13 @@ game's own text entry is not read in v0.1.
   (ember: every model of the job cooling) or Ready (moss), and no frame at all before the DLL has its facts;
   `ai.budgets` each card's key-value list, a member per job: "Same as Conversation" for one that borrows, then its fixed
   budgets from en-llm's slot table (the reserved slots get no card until their features exist, PAGES §4.5);
+  `ai.pools` the Prepared lines card's (PAGES §4.6.2; en-proto's `pools.hpp`, from `Core::pools_view`): its state in
+  words (the first that holds of the core's order, then the session's batches and the moments that failed twice) and a
+  table of every kind of character that may speak, met or not (G5), with its moments ready and their lines, "Not met
+  yet" for one not read this session; never a line, a key or a prompt, and nothing before the DLL fills the facts.
+  `pools.prebake` is its "Prepare lines now", refused (not_now, in words) while AI is paused, with no provider, the
+  gate shut, the pools closed, unavailable or off, or not at rest (held, a conversation on a local model, a fight),
+  busy while it runs, else handed to the DLL (`AiRequest::Kind::Prebake`), which gives it to the core in that wake;
   `selftest` the verdict, the steps, the figures and this session's earlier runs, nothing before the first run;
   `ai.choices.<slot>` a job's model picker's choices (D193), what the job's provider (one chosen for it and waiting,
   else its own) listed last, in its order, at most 256, any id that looks like a path left out (`pickable`: a

@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "749815923285ed82"
+    "hash": "b23c910a31aa7721"
   },
   "settings": [
     {
@@ -466,6 +466,29 @@
         "prepared lines",
         "pool",
         "batches"
+      ],
+      "home": "ai.models",
+      "effect": "next_request",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "pools.max_jobs_per_session",
+      "type": "integer",
+      "default": 60,
+      "min": 0,
+      "max": 600,
+      "step": 10,
+      "label": "Prepared-line batches per session",
+      "help": "How many batches of prepared lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 nothing is prepared, and characters say their written lines. Prepare lines now is not counted. Changes from the next batch.",
+      "synonyms": [
+        "prepared lines",
+        "pool",
+        "pools",
+        "batches",
+        "barks",
+        "limit",
+        "calls"
       ],
       "home": "ai.models",
       "effect": "next_request",

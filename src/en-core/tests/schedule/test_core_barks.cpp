@@ -593,11 +593,34 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   while (f.t < t0 + 50000) f.snaps(1);
   CHECK(f.core.pools().answered() == 1);
   CHECK(calls().empty());  // not 60 s of calm yet
+  const Card& c = *f.core.identity().cards().find("godrick_soldier");
+  // The Prepared lines card (part d2): waiting for a minute of calm; every card that may speak listed, the one met
+  // with no moment ready yet, the others not met.
+  const auto card_row = [&](const proto::PoolsView& v) {
+    const auto it = std::find_if(v.cards.begin(), v.cards.end(),
+                                 [&](const proto::PoolCardRow& row) { return row.label == c.label_fallback; });
+    REQUIRE(it != v.cards.end());
+    return *it;
+  };
+  proto::PoolsView view = f.core.pools_view();
+  CHECK(view.state == proto::PoolState::Calming);
+  CHECK(view.max_jobs == 60);
+  CHECK(view.jobs == 0);
+  CHECK(view.cards.size() == static_cast<std::size_t>(std::count_if(
+                                 f.core.identity().cards().cards.begin(), f.core.identity().cards().cards.end(),
+                                 [](const Card& k) { return k.may_speak(); })));
+  CHECK(card_row(view).met);
+  CHECK(card_row(view).moments == 0);
+  CHECK(std::count_if(view.cards.begin(), view.cards.end(), [](const proto::PoolCardRow& row) { return row.met; }) ==
+        1);
   while (calls().empty() && f.t < t0 + 62000) f.snaps(1);
   REQUIRE(calls().size() == 1);
   const proto::LlmRequest call = calls()[0];
   CHECK(std::get<proto::ChatRequest>(call.body).slot == "bark_pool");
-  const Card& c = *f.core.identity().cards().find("godrick_soldier");
+  view = f.core.pools_view();
+  CHECK(view.state == proto::PoolState::Preparing);
+  CHECK(view.preparing == c.label_fallback);
+  CHECK(view.jobs == 1);
   const std::string key = f.core.pools().running();
   CHECK(key.starts_with("godrick_soldier@" + c.hash + "/"));
   CHECK(key.ends_with("/player_fell/vs:tarnished"));
@@ -632,6 +655,9 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
       st.handle(proto::DbRequest{proto::db::kPoolSeq + 5000, proto::db::PoolQuery{c.id, c.hash, parsed->variant}});
   REQUIRE(std::holds_alternative<proto::db::PoolRows>(q.result));
   CHECK(std::get<proto::db::PoolRows>(q.result).lines.size() == lines.size());
+  CHECK(card_row(f.core.pools_view()).moments == 1);
+  CHECK(card_row(f.core.pools_view()).lines == lines.size());
+  CHECK(f.core.pools_view().filled == 1);
   // Still calm: the next key's call at the next step.
   f.snaps(1);
   REQUIRE(calls().size() == 2);
@@ -647,6 +673,46 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   REQUIRE(f.cancels.size() == 1);
   CHECK(f.cancels[0] == calls()[1].id);
   CHECK(f.core.pools().running().empty());
+  CHECK(f.core.pools_view().state == proto::PoolState::Talk);
   for (int i = 0; i < 70; ++i) f.snaps(1);
   CHECK(calls().size() == 2);  // the conversation is still open: nothing new
+}
+
+TEST_CASE("core barks: Prepare lines now: every variant read, its batches at rest without the minute's hold") {
+  TempDir dir;
+  store::StoreCore st(pools_config(dir.path()));
+  Field f;
+  f.store = &st;
+  (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
+  f.start(awake_content());
+  const auto calls = [&] {
+    return std::count_if(f.requests.begin(), f.requests.end(),
+                         [](const proto::LlmRequest& r) { return r.id >= kPoolRequests; });
+  };
+  f.snaps(2);
+  CHECK(f.core.pools_view().state == proto::PoolState::Ready);  // no card met yet: nothing wanted
+  // Under Pause AI the core refuses it, as the space does.
+  (void)f.feed(CoreInput{CoreInput::Pause{true}});
+  (void)f.feed(CoreInput{CoreInput::Prebake{}});
+  CHECK_FALSE(f.core.pools().prebaking());
+  CHECK(f.core.pools_view().state == proto::PoolState::Paused);
+  (void)f.feed(CoreInput{CoreInput::Pause{false}});
+  (void)f.feed(CoreInput{CoreInput::Prebake{}});
+  CHECK(f.core.pools().prebaking());
+  std::size_t speaking = 0;
+  for (const Card& c : f.core.identity().cards().cards) {
+    if (c.may_speak()) speaking += c.variants.size();
+  }
+  CHECK(f.core.pools().asked() == speaking);
+  // Calm, but far short of a minute: the store reads the variants, and the first batch starts at once.
+  const Mono t0 = f.t;
+  while (calls() == 0 && f.t < t0 + 5000) f.snaps(1);
+  CHECK(calls() == 1);
+  CHECK(f.t < t0 + 5000);
+  CHECK(f.core.pools().prebake_jobs() == 1);
+  CHECK(f.core.pools().jobs() == 0);
+  proto::PoolsView view = f.core.pools_view();
+  CHECK(view.state == proto::PoolState::Preparing);
+  CHECK(view.prebake);
+  CHECK(std::all_of(view.cards.begin(), view.cards.end(), [](const proto::PoolCardRow& r) { return r.met; }));
 }

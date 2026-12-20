@@ -928,6 +928,11 @@ void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& r) 
     ai_pause(s, r.on);
     return;
   }
+  // "Prepare lines now" (the space's pools.prebake, PAGES §4.6.2): for the core, in this wake; it reads no AI file.
+  if (r.kind == ov::AiRequest::Kind::Prebake) {
+    s.prebake_asked = true;
+    return;
+  }
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     // A key's value, taken out of the request at once and the request's copy overwritten.
     std::optional<llm::Secret> key;
@@ -1033,7 +1038,8 @@ void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& r) 
         if (provider == nullptr || provider->key_ref.rfind("secrets:", 0) != 0) return;
         (void)edit_key(*st, provider->key_ref.substr(8), nullptr);
         return;
-      case ov::AiRequest::Kind::Pause: return;  // taken above
+      case ov::AiRequest::Kind::Pause: return;    // taken above
+      case ov::AiRequest::Kind::Prebake: return;  // likewise
     }
   });
 }

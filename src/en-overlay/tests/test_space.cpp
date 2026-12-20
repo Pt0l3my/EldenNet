@@ -291,6 +291,50 @@ void feed(Space& s, std::string_view state) {
 
 const char* const kStates[] = {"starting", "title", "world", "multiplayer", "banner"};
 
+// AI › Models' Prepared lines card (en-proto's pools.hpp): three invented kinds of character; closed while starting and
+// under the banner, away at the title (none met yet), a batch in flight in the world, held in multiplayer.
+const en::proto::PoolsView* pools_fixture(std::string_view state) {
+  using en::proto::PoolCardRow;
+  using en::proto::PoolState;
+  using en::proto::PoolsView;
+  const auto cards = [](bool met) {
+    return std::vector<PoolCardRow>{{"Gate warden", met, met ? 2u : 0u, met ? 18u : 0u},
+                                    {"Lamp pilgrim", met, met ? 1u : 0u, met ? 9u : 0u},
+                                    {"Reed scavenger", false, 0, 0}};
+  };
+  static const PoolsView closed = [] {
+    PoolsView p;
+    p.max_jobs = 60;
+    return p;
+  }();
+  static const PoolsView title = [&] {
+    PoolsView p = closed;
+    p.state = PoolState::Away;
+    p.cards = cards(false);
+    return p;
+  }();
+  static const PoolsView world = [&] {
+    PoolsView p = closed;
+    p.state = PoolState::Preparing;
+    p.preparing = "Lamp pilgrim";
+    p.jobs = 4;
+    p.filled = 3;
+    p.failed = 1;
+    p.cards = cards(true);
+    return p;
+  }();
+  static const PoolsView multiplayer = [&] {
+    PoolsView p = world;
+    p.state = PoolState::Held;
+    p.preparing.clear();
+    return p;
+  }();
+  if (state == "title") return &title;
+  if (state == "world") return &world;
+  if (state == "multiplayer") return &multiplayer;
+  return &closed;
+}
+
 SpaceFacts facts_of(std::string_view state) {
   SpaceFacts f = state == "starting" ? starting()
                  : state == "title"  ? title()
@@ -306,6 +350,7 @@ SpaceFacts facts_of(std::string_view state) {
   f.traces = en::overlay::test::traces_fixture(state);          // System › Traces (system_fixture.hpp)
   f.workshop = en::overlay::test::workshop_fixture(state);      // Tools › Workshop (workshop_fixture.hpp)
   f.memory = en::overlay::test::memory_fixture(state);          // the memory pages (memory_fixture.hpp)
+  f.pools = pools_fixture(state);                               // AI › Models' Prepared lines card
   return f;
 }
 
@@ -314,6 +359,7 @@ const char* const kAiTopics[] = {"ai.status",
                                  "health",
                                  "ai.jobs",
                                  "ai.budgets",
+                                 "ai.pools",
                                  "selftest",
                                  "space.state",
                                  "ai.choices.dialogue",
@@ -413,7 +459,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "providers.add", "providers.remove", "providers.key", "profile.check",
                                           "profile.save", "profile.reset", "profile.restore", "profile.draft",
                                           "report.build", "report.part", "ai.pause", "recording.set",
-                                          "memory.forget_npc", "memory.forget_journey", "chat.reset"}));
+                                          "memory.forget_npc", "memory.forget_journey", "chat.reset",
+                                          "pools.prebake"}));
   // The floor's minor, GraceUI 0.2.137's (D264: register_pages refuses a newer one): 1.31's node image (D370), on
   // 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's category icons (D277), on
   // 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share
@@ -512,7 +559,8 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   REQUIRE(s.valid());
   json defaults{{"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
                 {"ai.preset", "cloud-budget"}, {"journey.pictures", 300}, {"chat.width", 46}, {"chat.rows", 6},
-                {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true}};
+                {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true},
+                {"pools.max_jobs_per_session", 60}};
   for (const char* slot : {"dialogue", "bark_live", "bark_pool", "memory", "selftest"}) {
     for (const char* row : {"provider", "model", "fallback_provider", "fallback"}) {
       defaults[std::string("slots.") + slot + "." + row] = "";  // each job's four rows: the preset's (GraceUI D199)
@@ -521,11 +569,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 30);
+  CHECK(s.values().size() == 31);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 30);
+  CHECK(body["description"].size() == 31);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -1475,14 +1523,28 @@ TEST_CASE("space: AI › Models is one card per job, each with exactly its own r
     CHECK((*card)["title"] == title);
     CHECK((*card)["chip"] == slot);
     CHECK((*card)["status"] == json{{"topic", "ai.jobs"}, {"field", slot}});
-    CHECK_FALSE(card->contains("actions"));  // "Prepare lines now" waits for the pool
-    REQUIRE((*card)["blocks"].size() == 2);
+    // Prepared lines' card alone also holds its batches per session, the pools' state and kinds, and "Prepare lines
+    // now" (PAGES §4.6.2), its confirmation saying what it costs.
+    const bool pool = slot == "bark_pool";
+    CHECK(card->contains("actions") == pool);
+    REQUIRE((*card)["blocks"].size() == (pool ? 4u : 2u));
     const std::string base = "slots." + slot + ".";
-    CHECK((*card)["blocks"][0] == json{{"kind", "settings"},
-                                       {"keys", json::array({base + "provider", base + "model", base + "fallback_provider",
-                                                             base + "fallback"})}});
-    CHECK((*card)["blocks"][1] == json{{"kind", "component"}, {"component", "key_value_list"}, {"topic", "ai.budgets"},
-                                       {"props", json{{"field", slot}}}});
+    json keys = json::array({base + "provider", base + "model", base + "fallback_provider", base + "fallback"});
+    if (pool) keys.push_back("pools.max_jobs_per_session");
+    CHECK((*card)["blocks"][0] == json{{"kind", "settings"}, {"keys", keys}});
+    if (pool) {
+      CHECK((*card)["blocks"][1] == json{{"kind", "component"}, {"component", "computed_sentence"}, {"topic", "ai.pools"}});
+      CHECK((*card)["blocks"][2]["component"] == "table");
+      CHECK((*card)["blocks"][2]["topic"] == "ai.pools");
+      REQUIRE((*card)["actions"].size() == 1);
+      const json& a = (*card)["actions"][0];
+      CHECK(a["command"] == "pools.prebake");
+      CHECK(a["label"] == "Prepare lines now");
+      CHECK(a["tone"] == "secondary");
+      CHECK(a["confirm"].get<std::string>().find("about 200 model calls") != std::string::npos);
+    }
+    CHECK((*card)["blocks"][pool ? 3 : 1] == json{{"kind", "component"}, {"component", "key_value_list"},
+                                                  {"topic", "ai.budgets"}, {"props", json{{"field", slot}}}});
   }
   // One home per setting: every setting is in exactly one settings block of one page, and that page is its home; a job's
   // four rows are its card's alone.
@@ -3003,5 +3065,118 @@ TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset
   const auto notes = s.take_notes();
   REQUIRE_FALSE(notes.empty());
   CHECK(notes.back().topic == "chat.reset");
+  CHECK(notes.back().result == "not_now");
+}
+
+TEST_CASE("space: the Prepared lines card's state in words and every kind counted, never a line (PAGES §4.6.2)") {
+  using en::proto::PoolState;
+  Space s;
+  SpaceFacts f = facts_of("world");
+  CHECK(s.body("ai.pools", title()).empty());  // nothing before the DLL fills the facts (absence is silent)
+  en::proto::PoolsView p = *f.pools;
+  f.pools = &p;
+  const auto sentence = [&] { return s.body("ai.pools", f)["sentence"].get<std::string>(); };
+  // A batch in flight, named by its kind; the session's batches and the moments that failed twice counted.
+  CHECK(sentence() == "Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and "
+                      "will be tried again in an hour.");
+  // Every kind listed (G5), met or not, with counts alone: three columns, no line.
+  const json b = s.body("ai.pools", f);
+  REQUIRE(b["columns"].size() == 3);
+  CHECK(b["columns"][1]["numeric"] == true);
+  REQUIRE(b["rows"].size() == 3);
+  CHECK(b["rows"][0] == json{{"kind", "Gate warden"}, {"moments", "2"}, {"lines", "18"}});
+  CHECK(b["rows"][2] == json{{"kind", "Reed scavenger"}, {"moments", "Not met yet"}, {"lines", ""}});
+  // "Prepare lines now" running: its own batches, outside the cap.
+  p.prebake = true;
+  p.prebake_jobs = 2;
+  p.failed = 0;
+  CHECK(sentence() == "Preparing lines for Lamp pilgrim. Prepare lines now has started 2 batches so far. 4 of 60 "
+                      "batches used this session.");
+  p.prebake = false;
+  // Each state in its own words, the first that holds (the core's order).
+  const std::pair<PoolState, std::string_view> words[] = {
+      {PoolState::Closed, "Prepared lines start once EldenNet's memory has opened."},
+      {PoolState::Unavailable, "Prepared lines are unavailable this session, and characters say their written lines"},
+      {PoolState::Off, "Prepared lines are off, and characters say their written lines."},
+      {PoolState::Paused, "Paused with the AI: nothing is prepared until you resume it. 4 of 60"},
+      {PoolState::Held, "Held: no model call may go out now."},
+      {PoolState::Talk, "Waiting while you talk: your local model serves the conversation alone."},
+      {PoolState::Fight, "Paused in a fight: preparing resumes after a minute of calm."},
+      {PoolState::Prebake, "Prepare lines now is running: each kind of character's lines are prepared in turn."},
+      {PoolState::Ready, "Ready: every kind of character met so far has its lines."},
+      {PoolState::Away, "Batches start in the world after a minute of calm, or at once with Prepare lines now."},
+      {PoolState::Calming, "Waiting for a minute of calm before the next batch."},
+  };
+  for (const auto& [state, said] : words) {
+    CAPTURE(static_cast<int>(state));
+    p.state = state;
+    CHECK(sentence().rfind(said, 0) == 0);
+  }
+  // Off and the file's states say nothing of batches; Spent says the cap once.
+  p.state = PoolState::Off;
+  CHECK(sentence().find("batches used") == std::string::npos);
+  p.state = PoolState::Spent;
+  p.jobs = 60;
+  CHECK(sentence() == "This session's 60 batches are used: the rest wait for the next session, or for Prepare lines "
+                      "now.");
+  p.max_jobs = 1;
+  p.jobs = 1;
+  CHECK(sentence().rfind("This session's 1 batch is used", 0) == 0);
+}
+
+TEST_CASE("space: Prepare lines now, at the title or at rest, handed to the DLL (PAGES §4.6.2)") {
+  using en::proto::PoolState;
+  Space s;
+  AiFacts ai = ai_ready();
+  SpaceFacts f = title();
+  f.ai = &ai;
+  en::proto::PoolsView p = *pools_fixture("title");
+  f.pools = &p;
+  const auto answer_of = [&] { return frame(s.command(cmd(json::object(), "pools.prebake"), f)); };
+  const auto detail = [&] {
+    const json a = answer_of();
+    CHECK(a["error"] == "not_now");
+    return a["detail"].get<std::string>();
+  };
+  CHECK(answer_of()["ok"] == true);
+  CHECK(s.take_requests() == std::vector<AiRequest>{request(AiRequest::Kind::Prebake)});
+  // Already running: busy; at rest in the world, waiting for the minute, after the cap, or with a batch in flight: taken.
+  p.prebake = true;
+  CHECK(answer_of()["error"] == "busy");
+  p.prebake = false;
+  for (const PoolState taken : {PoolState::Calming, PoolState::Spent, PoolState::Ready, PoolState::Preparing}) {
+    p.state = taken;
+    CHECK(answer_of()["ok"] == true);
+  }
+  CHECK(s.take_requests().size() == 4);
+  // Refused, each in its own words: not at rest, the pools shut or off, the AI paused, no provider, the gate shut.
+  p.state = PoolState::Fight;
+  CHECK(detail() == "Not in a fight: try again at rest, or at the title.");
+  p.state = PoolState::Talk;
+  CHECK(detail().rfind("Not while you talk on a local model", 0) == 0);
+  p.state = PoolState::Held;
+  CHECK(detail().rfind("No model call may go out now.", 0) == 0);
+  p.state = PoolState::Off;
+  CHECK(detail() == "Set Prepared-line batches per session above 0 first.");
+  p.state = PoolState::Unavailable;
+  CHECK(detail().rfind("Prepared lines are unavailable this session.", 0) == 0);
+  p.state = PoolState::Closed;
+  CHECK(detail() == "Prepared lines start once EldenNet's memory has opened.");
+  f.pools = nullptr;
+  CHECK(detail() == "Prepared lines start once EldenNet's memory has opened.");
+  f.pools = &p;
+  p.state = PoolState::Away;
+  f.ai_paused = true;
+  CHECK(detail() == "Pause AI is on: resume it to prepare lines.");
+  f.ai_paused = false;
+  f.gate_open = false;
+  CHECK(detail().rfind("Model calls wait until", 0) == 0);
+  f.gate_open = true;
+  ai.providers.clear();
+  CHECK(detail().rfind("Add a provider first", 0) == 0);
+  CHECK(s.take_requests().empty());
+  const auto notes = s.take_notes();
+  REQUIRE_FALSE(notes.empty());
+  CHECK(notes.back().topic == "pools.prebake");
   CHECK(notes.back().result == "not_now");
 }

@@ -81,6 +81,10 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
   builds and en-overlay's space publishes: never a prompt, an unshown answer, a key, a base URL or a server's message.
   `Usage` carries `cost` (-1: not reported) since the record came. A row also holds System › Traces' two times, its
   queue and a line's first page shown, which AI › Requests does not show.
+- **AI › Models' Prepared lines card** (`pools.hpp`; PAGES §4.6.2; NPC §9.5): `PoolsView`, the bark pools' state
+  (`PoolState`, the first that holds in the core's order), the batch in flight's kind, whether Prepare lines now runs,
+  the session's batches within the cap and outside it, the batches filled and the moments that failed twice, and a
+  `PoolCardRow` per card that may speak, met this session or not, with its moments and lines counted; never a line.
 - **System › Traces and Performance** (`traces.hpp`, `perf.hpp`; PAGES §4.6.7; DESIGN §1.3's C3 and C5): `TracesView`,
   each line's call (`TraceRow`: its kind, slot, queue, first token, first page shown, total and verdict, every time from
   its send, and no text) newest first, and `TraceSummary` (the session's calls for a line, the lines shown and those

@@ -26,6 +26,11 @@
 //
 // The calls' record (part d): each call is a row of the Requests page (CallNote::Batch, the card's label as its
 // speaker), read "pool filled" once its lines went in and "not shown" when they were refused.
+//
+// "Prepare lines now" (part d2; PAGES §4.6.2; NPC §9.5's pre-bake): the player asks for every variant of every card
+// that may speak to be read and filled now. Its batches start at rest, which is the title screen, or the calm in the
+// world without its minute's hold, and they are counted apart from the session's cap. It ends when no key is wanted
+// and every variant it asked for has been read; the cap set to 0 ends it, as does a new content load.
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -67,6 +72,7 @@ struct PoolJobInput {
   std::string_view idle_ctx;                  // `{region}:{time}:-` where the Tarnished is; empty: no idle key
   std::uint32_t max_jobs = 0;                 // Behaviour::pools.max_jobs_per_session; 0 is off
   bool calm = false;                          // the core's calm (above), held kPoolCalmMs
+  bool rest = false;                          // "Prepare lines now"'s: the title, or the calm without its hold
 };
 
 class PoolCache {
@@ -79,6 +85,8 @@ class PoolCache {
   // {r}:{t}:- and {r}:-:- with lines, and its lines; the key itself and nothing when none has.
   [[nodiscard]] std::pair<std::string, std::span<const LineRef>> idle(std::string_view key) const;
   [[nodiscard]] std::size_t size() const noexcept { return lines_held_; }
+  // The keys starting with `prefix` that hold lines, and their lines (the Prepared lines card's counts).
+  [[nodiscard]] std::pair<std::size_t, std::size_t> counts(std::string_view prefix) const;
   void clear() noexcept;
 
  private:
@@ -95,6 +103,9 @@ class PoolPath {
   void set_cards(std::span<const Card> cards);
   // A card variant in the world: its lines are read the first time in the session.
   void saw(const Card& card, std::string_view variant);
+  // "Prepare lines now": every variant of each card that may speak is read (as saw()), and its keys are filled at
+  // rest, outside the session's cap. False, and nothing done, while the path is not attached or is off.
+  bool prebake(std::span<const Card> cards);
   // Whether a result is the pools' (by its sequence number), and if so taken. A key's wait is the store's time to
   // its next try, counted from `at`.
   bool on_result(const proto::DbResult& r, Mono at);
@@ -123,6 +134,13 @@ class PoolPath {
   [[nodiscard]] std::size_t failed() const noexcept { return failed_; }
   // The key of the job in flight or waiting for its retry; empty when none.
   [[nodiscard]] std::string running() const;
+  // "Prepare lines now" runs, and the batches it started.
+  [[nodiscard]] bool prebaking() const noexcept { return prebake_; }
+  [[nodiscard]] std::uint32_t prebake_jobs() const noexcept { return prebake_jobs_; }
+  // Whether a key is wanted now (the job would start one, calm and within its cap).
+  [[nodiscard]] bool wanted(Mono at, const PoolJobInput& in) const { return next_key(at, in).has_value(); }
+  // Whether a variant of the card was asked for this session.
+  [[nodiscard]] bool met(std::string_view card, std::string_view hash) const;
 
  private:
   struct KeyState {
@@ -139,6 +157,7 @@ class PoolPath {
     std::string reminder;
     std::optional<proto::RequestId> request;
     std::optional<Mono> retry_at;
+    bool prebake = false;  // started by "Prepare lines now", outside the cap
   };
 
   void send(proto::DbRequest::Op op, std::string what);
@@ -163,6 +182,9 @@ class PoolPath {
   std::optional<Run> run_;
   std::vector<CallNote> notes_;
   proto::RequestId next_id_ = kPoolRequests;
+  bool prebake_ = false;
+  std::set<std::string, std::less<>> unread_;  // "{card}@{hash}/{variant}" asked for and not yet answered
+  std::uint32_t prebake_jobs_ = 0;
   std::uint32_t jobs_ = 0;
   std::size_t filled_ = 0;
   std::size_t failed_ = 0;

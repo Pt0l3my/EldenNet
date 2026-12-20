@@ -838,8 +838,22 @@
                 "slots.bark_pool.provider",
                 "slots.bark_pool.model",
                 "slots.bark_pool.fallback_provider",
-                "slots.bark_pool.fallback"
+                "slots.bark_pool.fallback",
+                "pools.max_jobs_per_session"
               ]
+            },
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "ai.pools"
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "ai.pools",
+              "props": {
+                "empty": "Each kind of character appears here once the content has loaded."
+              }
             },
             {
               "kind": "component",
@@ -854,7 +868,16 @@
           "status": {
             "topic": "ai.jobs",
             "field": "bark_pool"
-          }
+          },
+          "actions": [
+            {
+              "id": "prebake",
+              "label": "Prepare lines now",
+              "command": "pools.prebake",
+              "tone": "secondary",
+              "confirm": "This prepares lines for every kind of character, about 200 model calls on Prepared lines' model, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?"
+            }
+          ]
         },
         {
           "id": "memory",
@@ -2069,6 +2092,10 @@
       "shape": "state"
     },
     {
+      "id": "ai.pools",
+      "shape": "state"
+    },
+    {
       "id": "selftest",
       "shape": "state"
     },
@@ -2286,7 +2313,8 @@
     "recording.set",
     "memory.forget_npc",
     "memory.forget_journey",
-    "chat.reset"
+    "chat.reset",
+    "pools.prebake"
   ],
   "slow_commands": [
     "profile.draft"

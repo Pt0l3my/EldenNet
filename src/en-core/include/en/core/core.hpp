@@ -49,6 +49,7 @@
 #include "en/core/heard.hpp"
 #include "en/core/own_lines.hpp"
 #include "en/core/pool_path.hpp"
+#include "en/proto/pools.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/situation.hpp"
 #include "en/core/speak.hpp"
@@ -166,13 +167,16 @@ struct CoreInput {
     std::uint32_t width = 0;
     std::uint32_t height = 0;
   };
+  // AI › Models' "Prepare lines now" (PAGES §4.6.2; NPC §9.5's pre-bake; pool_path.hpp), through the space's one
+  // command path, which refused it unless the pools may run. Never stored: it lasts until done or the session ends.
+  struct Prebake {};
   // C1's snapshot, C2's lifecycle message, T1's banner, the tick; then the surfaces' event (C7), the model client's
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
   // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
-  // forget the pages asked, and a picture GraceUI took.
+  // forget the pages asked, a picture GraceUI took, and "Prepare lines now".
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, Picture>
+               Forget, Picture, Prebake>
       payload;
 };
 
@@ -328,6 +332,9 @@ class Core {
   // The store's side (store_path.hpp): its mode, the choice's summary while it waits, the journey's facts.
   [[nodiscard]] const StorePath& store() const noexcept { return store_; }
   [[nodiscard]] const PoolPath& pools() const noexcept { return pools_; }
+  // AI › Models' Prepared lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts per card
+  // that may speak; never a line.
+  [[nodiscard]] proto::PoolsView pools_view() const;
   // Whether a forget may go now: the file open on the journey, and no conversation open (its rows would go under it).
   [[nodiscard]] bool can_forget(std::uint16_t journey) const noexcept;
   // The personas perceived in the newest snapshot (SP7), alive, by profile id: Home's Nearby and Playthrough's "Here
@@ -503,6 +510,7 @@ class Core {
   std::vector<std::string> pool_names_;          // the Tarnished's name, as the job's input holds it
   std::string pool_idle_ctx_;                    // the idle key where the Tarnished is, as the last step's barks read it
   std::optional<Mono> pool_calm_since_;
+  proto::PoolState pool_state_ = proto::PoolState::Closed;  // as run_pools last found it
   proto::NetHealth net_;
   bool optional_tripped_ = false;   // an optional group tripped: L3 at most (ARCH §6.8)
   std::unique_ptr<proto::WorldSnapshot> last_;  // the newest snapshot, for the conversation

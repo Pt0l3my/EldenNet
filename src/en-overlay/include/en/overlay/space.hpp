@@ -31,6 +31,7 @@
 #include "en/proto/llm.hpp"
 #include "en/proto/payloads.hpp"
 #include "en/proto/perf.hpp"
+#include "en/proto/pools.hpp"
 #include "en/proto/snapshot.hpp"
 #include "en/proto/traces.hpp"
 #include "en/proto/watch.hpp"
@@ -262,7 +263,19 @@ struct SpaceFacts {
   // while they are off (Workshop's topics publish nothing). The space publishes none of it while its own `debug.panel`
   // is off, whatever the facts hold.
   const proto::WorkshopView* workshop = nullptr;
+  // AI › Models' Prepared lines card (en-proto's pools.hpp, PAGES §4.6.2): the pools' state and counts, filled by the
+  // DLL from the core each wake; null before it does (the topic publishes nothing).
+  const proto::PoolsView* pools = nullptr;
 };
+
+// ---- AI › Models' Prepared lines card (PAGES §4.6.2; NPC §9.5): the topic `ai.pools`, {sentence, columns, rows}: the
+// pools' state in words and a row per kind of character that may speak, met this session or not (G5: every kind
+// listed), with its moments ready and their lines, counted; never a line, a key or a prompt (PAGES §4.6.2's rule: pool
+// lines are never listed before they play). And "Prepare lines now", `pools.prebake` (no args): answered at once, at
+// the title or at rest only, for the DLL to hand to the core; its progress follows on `ai.pools`. Not sensitive: a
+// paired device may start it as it may run the self-test, and it writes nothing of the player's.
+inline constexpr std::string_view kPoolsTopic = "ai.pools";
+inline constexpr std::string_view kPrebakeCommand = "pools.prebake";
 
 // ---- AI › Requests and Home's Model calls card (PAGES §4.6.1, §4.6.2): the topic `calls`, a member per table (GraceUI
 // D185's props.field), {columns, rows}: `requests`, every row kept (20, or 200 with Developer views), each with its
@@ -325,9 +338,9 @@ inline constexpr std::size_t kReportWhatMax = 2000;  // characters: the form's p
 inline constexpr std::size_t kReportLogLines = 30;   // the log's newest lines in the preview
 
 // A long command the space took (selftest.run, models.list) or a change of providers.toml or secrets.toml it asked for
-// (providers.add, providers.remove, providers.key), or Pause AI (ai.pause): answered `ok` at once, for the DLL to make;
-// its progress and its outcome reach the views through the facts. A key's value travels in `key` alone, for the DLL to
-// store and overwrite.
+// (providers.add, providers.remove, providers.key), Pause AI (ai.pause) or Prepare lines now (pools.prebake): answered
+// `ok` at once, for the DLL to make; its progress and its outcome reach the views through the facts. A key's value
+// travels in `key` alone, for the DLL to store and overwrite.
 struct AiRequest {
   enum class Kind : std::uint8_t {
     SelfTest,
@@ -338,6 +351,7 @@ struct AiRequest {
     SetKey,     // `id`'s key: `key`
     ClearKey,   // `id`'s key, cleared
     Pause,      // Pause AI for this session (kPauseCommand): `on`
+    Prebake,    // "Prepare lines now" (kPrebakeCommand)
   };
   Kind kind = Kind::SelfTest;
   std::string id;
