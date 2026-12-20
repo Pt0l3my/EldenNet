@@ -203,6 +203,27 @@ TEST_CASE("tasks: a pace's milliseconds more lengthen every paced task, on the s
   CHECK(plain.tick(10'000).changed);
 }
 
+TEST_CASE("tasks: a paced task tells when it is due, and nothing is due without a pace or for the round's own") {
+  TaskList list({{TaskKind::Round, "round", "", 0, false, ""},
+                 {TaskKind::Do, "do", "", 0, true, ""},
+                 {TaskKind::Wait, "wait", "", 30, true, ""},
+                 {TaskKind::End, "quit", "", 0, false, ""}});
+  CHECK(list.paced_due_ms() == 0);  // not started
+  list.set_pace(8, 100);
+  list.start(1'000);
+  CHECK(list.paced_due_ms() == 0);  // the round's own task: the pace does not end it
+  CHECK(list.round_step(5'000).changed);
+  CHECK(list.paced_due_ms() == 13'100);
+  CHECK_FALSE(list.tick(13'099).changed);
+  CHECK(list.tick(13'100).changed);  // woken at its time: no lateness
+  CHECK(list.paced_due_ms() == 21'200);
+  CHECK(list.tick(21'205).changed);
+  CHECK(list.paced_due_ms() == 0);  // the last task waits for the watch's end
+  TaskList plain({{TaskKind::Wait, "one", "", 10, false, ""}, {TaskKind::End, "quit", "", 0, false, ""}});
+  plain.start(0);
+  CHECK(plain.paced_due_ms() == 0);  // no pace: the loop keeps its own turns
+}
+
 TEST_CASE("tasks: a pace whose turn comes more than half a pace late lets the schedule slip, with no burst") {
   std::vector<Task> tasks;
   for (int i = 0; i < 3; ++i) tasks.push_back({TaskKind::Wait, "wait", "", 30, true, ""});

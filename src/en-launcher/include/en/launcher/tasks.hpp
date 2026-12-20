@@ -70,6 +70,12 @@ class TaskList {
   Change confirm(std::uint64_t now_ms) noexcept;     // the tester's key: a Do task under way is done
   Change end(std::uint64_t now_ms) noexcept;         // the round's watch ended: an End task under way is done
 
+  // When the task under way ends by the tests' pace, or 0 where no pace ends it (no pace; the round's own task;
+  // the last). The launcher's loop wakes at that time, not at its next turn up to a fifth of a second later, so
+  // the time between two paced marks is the pace to within the system's timer and never shorter by a turn (a case
+  // that counts a second's readings between two marks needs every span whole).
+  [[nodiscard]] std::uint64_t paced_due_ms() const noexcept;
+
   [[nodiscard]] bool started() const noexcept { return started_; }
   [[nodiscard]] bool finished() const noexcept { return started_ && current_ >= tasks_.size(); }
   [[nodiscard]] std::size_t current() const noexcept { return current_; }

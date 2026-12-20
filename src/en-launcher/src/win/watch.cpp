@@ -367,7 +367,20 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
 
   for (;;) {
     const HANDLE handles[2] = {process, wb.crash_event()};
-    const DWORD woke = MsgWaitForMultipleObjects(2, handles, FALSE, 200, QS_ALLINPUT);
+    // Five turns a second; under the tests' pace the turn ends when the task under way is due, so a paced mark
+    // comes at its time and not up to a turn late (tasks.hpp).
+    DWORD turn_ms = 200;
+    if (tasks) {
+      if (const std::uint64_t due = tasks->paced_due_ms()) {
+        const std::uint64_t at = mono_ms();
+        if (due <= at) {
+          turn_ms = 0;
+        } else if (due - at < turn_ms) {
+          turn_ms = static_cast<DWORD>(due - at);
+        }
+      }
+    }
+    const DWORD woke = MsgWaitForMultipleObjects(2, handles, FALSE, turn_ms, QS_ALLINPUT);
     if (woke == WAIT_OBJECT_0) {
       // The round's last word, where it came within this loop's last wait.
       if (plan.read) tell_left(b.probe_gathered.load(std::memory_order_acquire));

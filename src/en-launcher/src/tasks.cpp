@@ -38,6 +38,12 @@ TaskList::Change TaskList::round_step(std::uint64_t now_ms) noexcept {
   return next(now_ms, false);
 }
 
+std::uint64_t TaskList::paced_due_ms() const noexcept {
+  if (!started_ || finished() || pace_s_ == 0) return 0;
+  const std::uint32_t wait = length(tasks_[current_]);
+  return wait == 0 ? 0 : began_ms_ + std::uint64_t{wait} * 1000 + pace_more_ms_;
+}
+
 TaskList::Change TaskList::tick(std::uint64_t now_ms) noexcept {
   if (!started_ || finished()) return {};
   const Task& t = tasks_[current_];
