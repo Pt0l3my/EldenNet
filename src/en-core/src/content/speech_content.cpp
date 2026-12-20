@@ -255,6 +255,14 @@ proto::Expected<SpeechContent, std::vector<ContentError>> load_speech(const Cont
     }
   }
 
+  if (const ContentFile* lf = other(pack, kLightPath); lf == nullptr) {
+    errors.push_back(ContentError{std::string(kLightPath), 0, "is missing"});
+  } else if (auto light = parse_light(lf->text); !light) {
+    errors.push_back(ContentError{std::string(kLightPath), light.error().line, light.error().problem});
+  } else {
+    out.light = std::make_shared<const LightList>(std::move(*light));  // a persona the index lacks: its keys unused
+  }
+
   if (out.prompt) lint_identity_blocks(pack, *out.prompt, errors, out.warnings);
   if (out.prompt) lint_unasked_tasks(pack, *out.prompt, errors, out.warnings);
   if (out.lint) lint_persona_wording(pack, out.lint->lexicon(), errors, out.warnings);

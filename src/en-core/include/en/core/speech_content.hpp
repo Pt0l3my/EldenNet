@@ -17,6 +17,7 @@
 
 #include "en/core/content.hpp"
 #include "en/core/dialogue_prompt.hpp"
+#include "en/core/light_check.hpp"
 #include "en/core/speech_lint.hpp"
 #include "en/proto/expected.hpp"
 
@@ -24,10 +25,13 @@ namespace en::core {
 
 inline constexpr std::string_view kBannedPath = "lexicon/banned.toml";
 inline constexpr std::string_view kSafetyPath = "lexicon/safety.toml";
+// The light check's keys, fingerprints only (DESIGN §10.4; O224); a persona the index has no row for has them unused.
+inline constexpr std::string_view kLightPath = "lexicon/lightcheck.toml";
 
 struct SpeechContent {
   std::shared_ptr<const DialoguePrompt> prompt;
   std::shared_ptr<const SpeechLint> lint;
+  std::shared_ptr<const LightList> light;  // the light check's keys, by persona id
   std::vector<ContentError> warnings;  // the player's own records whose block 2 passes its cap: they still render
 };
 

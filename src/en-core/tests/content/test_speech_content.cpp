@@ -129,6 +129,19 @@ TEST_CASE("a pack whose prompts or lexicon fail is refused, and the core keeps i
   e = refused(files);
   REQUIRE(e.size() == 1);
   CHECK(e[0].file == "lexicon/banned.toml");
+  // The light check's keys missing or malformed (O224).
+  files = content_with_overrides();
+  files.erase(std::remove_if(files.begin(), files.end(), [](const ContentFile& f) { return f.path == kLightPath; }),
+              files.end());
+  e = refused(files);
+  REQUIRE(e.size() == 1);
+  CHECK(e[0].file == "lexicon/lightcheck.toml");
+  CHECK(e[0].problem == "is missing");
+  files = content_with_overrides();
+  files.push_back(ContentFile{std::string(kLightPath), "format = 2\n", ContentOrigin::Override});
+  e = refused(files);
+  REQUIRE(e.size() == 1);
+  CHECK(e[0].problem == "format must be 1");
   // And a good pack loads again.
   CHECK(core.load_content(content_with_overrides(), Realm::Eval).empty());
 }
@@ -226,4 +239,21 @@ TEST_CASE("O193: block 2 says what it is, in the summary's place; block 3 whom i
   CHECK(text.find("What you are:") == std::string::npos);
   CHECK(text.find("Whom you serve:") == std::string::npos);
   CHECK(text.find("A patient fisher of the river bend.") != std::string::npos);
+}
+
+TEST_CASE("the shipped light check's keys: every persona a row of the shipped index, each with a key (O224)") {
+  const std::vector<ContentFile> files = builtin_content();
+  const auto light = std::find_if(files.begin(), files.end(), [](const ContentFile& f) { return f.path == kLightPath; });
+  REQUIRE(light != files.end());
+  const auto list = parse_light(light->text);
+  REQUIRE(list.has_value());
+  CHECK(list->personas.size() >= 40);
+  const auto index = std::find_if(files.begin(), files.end(),
+                                  [](const ContentFile& f) { return f.path == "identity/personas.toml"; });
+  REQUIRE(index != files.end());
+  for (const auto& [id, keys] : list->personas) {
+    CAPTURE(id);
+    CHECK(index->text.find("id = \"" + id + "\"") != std::string::npos);
+    CHECK_FALSE(keys.empty());
+  }
 }
