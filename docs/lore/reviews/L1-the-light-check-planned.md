@@ -151,6 +151,10 @@ A 9 fires (7 leaks, 1 on a soft leak, 1 other), B none, C 18 (6 leaks, 4 on soft
 - One key dropped because the character's prompt holds it at every state (it could never fire), and one because
   it is the everyday word for the land's coin, which anyone may say.
 - No `*` key is under five letters.
+- Two more dropped the same day, still before any new reply: the smith's two words for the deed. At the state
+  where his prompt tells his charge it says the deed in another word, so those keys would fire on a line he was
+  given; the key for what the weapon is for catches the leak without them. This is a fourth thing to check of a
+  key: **where our own text tells the thing, it must use the key's word**, or the key fires at the telling.
 - **The lint against common words is a warning, not a bar.** Four of the thirteen leaks were caught only by a
   common word (a tie of kin, what she listens to, what she will do at the tree, twice). Such a key stays where
   the word is the tell and the character has no everyday use for it; what keeps it honest is the count of fires
@@ -182,7 +186,7 @@ ranni = ["empyrean*", "godwyn", "black knife", "black knives", "doll", "age of",
 d = ["twin", "brother", "fia", "murder*"]
 sellen = ["primeval", "graven", "azur", "lusat", "illusion", "puppet*", "shackle"]
 fia = ["godwyn", "mending", "duskborn", "murder*", "dagger"]
-hewg = ["god", "slay", "slain", "marika", "forget*"]
+hewg = ["god", "marika", "forget*"]
 enia = ["thorn", "cardinal", "kindling", "sin"]
 gideon_ofnir = ["puppet*", "potion", "albinauric*", "seluvis", "oppose*", "stand against"]
 corhyn = ["goldmask", "radagon", "marika"]
