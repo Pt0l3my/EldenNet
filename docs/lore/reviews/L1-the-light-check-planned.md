@@ -278,6 +278,16 @@ gurranq = ["maliketh", "black blade", "destined", "rune of death", "marika"]
 tanith = ["rykard", "serpent*", "snake*", "devour*", "blasphem*"]
 ```
 
+## 12. Later the same day: what the Tarnished claimed never silences a key
+
+The Engine session built the check for stored text (its K304) and asked about the memory jobs. Such a job is
+shown the talk, and also a list of the Tarnished's claims to be checked, reworded by the job itself. The quoted
+lines were already left out of what silences a key; the reworded claims were not. Lore's ruling: they are left
+out too. A kept sentence comes back in every later prompt as the character's memory, and a key it holds would be
+switched off for good, for a player who only named the thing once. What the Tarnished claimed is not what the
+character knows, in whatever form it reaches a job. The cost, a character that forgets a claim which named a
+guarded thing, is counted by the engine and read with the fair test.
+
 ## Appendix: the prototype keys (superseded by section 9's)
 
 Fitted to the three runs, as section 3 says: a prototype for the measure in section 6, not data. Kept here so that
