@@ -894,6 +894,24 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             kind = i / 2 < t.menu_kinds.size() ? t.menu_kinds[i / 2] : 1;
           }
         }
+        // --system-on-file: the main menu's system page for three seconds from each frame that finds more files
+        // matching the pattern than the frame before did.
+        if (!t.system_on_file.empty()) {
+          static float system_from = -1.0f;
+          static int files_before = -1;  // -1: not yet counted
+          int files = 0;
+          WIN32_FIND_DATAW found;
+          const HANDLE search = FindFirstFileW(t.system_on_file.c_str(), &found);
+          if (search != INVALID_HANDLE_VALUE) {
+            do {
+              ++files;
+            } while (files < 4096 && FindNextFileW(search, &found) != 0);
+            FindClose(search);
+          }
+          if (files_before >= 0 && files > files_before) system_from = w.world_s;
+          files_before = files;
+          if (system_from >= 0.0f && w.world_s < system_from + 3.0f) kind = 0x8010;
+        }
         bool talking = false;
         std::size_t talk_n = 0;  // which talk is on, from 1
         float talk_from = 0.0f, talk_to = 0.0f;

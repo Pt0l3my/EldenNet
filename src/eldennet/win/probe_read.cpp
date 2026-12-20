@@ -871,7 +871,8 @@ class Body final : public en::gal::TaskBody {
           // system page's bit, and deletes one it took since the look before. A layout that names no such bit
           // cannot say when the page is up: then every look says it is, and no picture is taken at all.
           block::probe_look(++foes_looks_told_,
-                            foes_moments_.system_page() || menus.system_bit == 0 ? w::kLookSystem : 0);
+                            menus.system_bit == 0 ? w::kLookSystem | w::kLookBlind
+                                                  : foes_moments_.system_page() ? w::kLookSystem : 0);
           if (kind != w::kMomentNone) block::probe_moment(kind, foes_ms);
           share_foes(frame.qpc_now_us, false);
         }

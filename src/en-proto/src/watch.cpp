@@ -1,6 +1,8 @@
 // The watch block's helpers (watch.hpp; O71, O90).
 #include "en/proto/watch.hpp"
 
+#include <cstdio>
+
 namespace en::proto::watch {
 
 const char* to_string(InitState s) noexcept {
@@ -251,6 +253,40 @@ std::uint32_t add_mark(Marks& m, std::uint64_t at_ms) noexcept {
   m.mono_ms[(n - 1) % kMarkRing].store(at_ms, std::memory_order_relaxed);
   m.count.store(n, std::memory_order_release);
   return n;
+}
+
+std::string shot_name(std::uint64_t round_ms, std::uint32_t kind) {
+  char head[40];
+  std::snprintf(head, sizeof(head), "shot-%09llu-", static_cast<unsigned long long>(round_ms));
+  std::string name = head;
+  name += moment_label(kind);
+  name += ".jpg";
+  return name;
+}
+
+std::optional<ShotParts> shot_parts(std::string_view name) noexcept {
+  constexpr std::string_view head = "shot-", tail = ".jpg";
+  if (name.size() < head.size() + 9 + 1 + 1 + tail.size()) return std::nullopt;
+  if (name.substr(0, head.size()) != head || name.substr(name.size() - tail.size()) != tail) return std::nullopt;
+  std::size_t i = head.size();
+  std::size_t digits = 0;
+  ShotParts parts;
+  while (i < name.size() && name[i] >= '0' && name[i] <= '9') {
+    if (digits >= 19) return std::nullopt;  // more than a 64-bit time holds: none of ours
+    parts.ms = parts.ms * 10 + static_cast<std::uint64_t>(name[i] - '0');
+    ++i;
+    ++digits;
+  }
+  if (digits < 9 || i >= name.size() || name[i] != '-') return std::nullopt;
+  const std::string_view label = name.substr(i + 1, name.size() - tail.size() - i - 1);
+  if (label.empty()) return std::nullopt;
+  for (std::uint32_t kind = 0; kind < kMomentKinds; ++kind) {
+    if (label == moment_label(kind)) {
+      parts.kind = kind;
+      return parts;
+    }
+  }
+  return std::nullopt;
 }
 
 }  // namespace en::proto::watch

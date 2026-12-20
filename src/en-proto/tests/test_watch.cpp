@@ -121,6 +121,7 @@ TEST_CASE("watch block: the looks' bits and the pictures' cost are appended, and
   l = last_look(*b);
   CHECK(l.looks == 7);
   CHECK(l.bits == kLookSystem);
+  CHECK((kLookSystem & kLookBlind) == 0);
   set_look(*b, 8, 0);
   CHECK(last_look(*b).looks == 8);
   CHECK(last_look(*b).bits == 0);
@@ -282,4 +283,29 @@ TEST_CASE("watch block: names") {
   CHECK(std::string(to_string(ProbeRequest::RetiredR1)) == "retired");
   CHECK(std::string(to_string(ProbeRequest::RetiredAbsent)) == "retired");
   CHECK(std::string(to_string(ThreadKind::Reader)) == "reader");
+}
+
+TEST_CASE("watch block: a picture's name is the time and our label, and nothing else passes the rule") {
+  using namespace en::proto::watch;
+  CHECK(shot_name(12'345, kMomentFlag) == "shot-000012345-flag.jpg");
+  CHECK(shot_name(1'234'567'890'123ull, kMomentSteady) == "shot-1234567890123-steady.jpg");
+  for (std::uint32_t kind = 0; kind < kMomentKinds; ++kind) {
+    const auto parts = shot_parts(shot_name(98'765, kind));
+    REQUIRE(parts.has_value());
+    CHECK(parts->ms == 98'765);
+    CHECK(parts->kind == kind);
+  }
+  CHECK(shot_parts("shot-0000000000000012-after.jpg")->ms == 12);  // more noughts than we write: still ours
+  CHECK(is_shot_name("shot-9999999999999999999-menu.jpg"));         // nineteen digits
+  CHECK_FALSE(is_shot_name("shot-10000000000000000000-menu.jpg"));  // twenty: more than a time holds
+  for (const char* name : {"shot-000012345-flag.png", "shot-12345-flag.jpg", "shot-000012345-holiday.jpg",
+                           "shot-000012345-.jpg", "photo-000012345-flag.jpg", "lodestar-found.json", "",
+                           "../shot-000012345-flag.jpg", "shots/shot-000012345-flag.jpg",
+                           "shot-000012345-flag.jpg/", "shot-000012345-..jpg", "shot-000012345-flag.jpg ",
+                           " shot-000012345-flag.jpg", "shot-000012345-flag\\x.jpg", "shot-000012345-FLAG.jpg",
+                           "shot-00001234a-flag.jpg", "shot-000012345-flag.jpg.exe", "shot-000012345-flag\".jpg",
+                           "shot-000012345-<b>.jpg"}) {
+    CAPTURE(name);
+    CHECK_FALSE(is_shot_name(name));
+  }
 }

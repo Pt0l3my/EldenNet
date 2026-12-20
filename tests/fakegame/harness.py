@@ -8973,7 +8973,7 @@ def check_foes_pictures(result, foes, folder):
     system = [r for r in states if r["kinds_kept"] & 0x8000]
     said = [e for e in tests if e.get("kept_back") == "1" and "said" in e]
     need(len(system) == 1 and system[0]["told_n"] == 1 and 1 <= pictures.get("no_system", 0) <= 3 + removed and
-         len(said) == 1 and all(e.get("removed") == "1" for e in tests if "removed" in e) and
+         len(said) == 1 and said[0].get("blind") == "0" and all(e.get("removed") == "1" for e in tests if "removed" in e) and
          any(l.startswith("EldenNet read: No picture is taken while the main menu's system page is up")
              for l in result.lines),
          "the system page: %s, %s kept back, %d deleted again, said %s" % (
@@ -9042,6 +9042,164 @@ def check_foes_pictures(result, foes, folder):
               pictures.get("no_cover"), pictures.get("no_system"), removed, pictures.get("copy_us_mean"),
               pictures.get("copy_us_most"), pictures.get("encode_us_mean"), pictures.get("encode_us_most")))
     return failures
+
+
+def check_foes_sheet(result, foes, folder):
+    """The contact sheet (K289): the tool's foes-sheet command, as read.cmd runs it after the launcher has ended,
+    writes one page beside the report from the report's moment rows and the names in the pictures' folder. Every
+    told row whose picture is there has it beside it; the file that is no picture of ours is nowhere on the page;
+    the page has no script and names nothing outside the shots folder. A tool built without the probe option has
+    no such command."""
+    failures = []
+    code, out, err = run_engine(result.args, result.env, [])
+    has = "foes-sheet" in out + err
+    page = os.path.join(folder, "foes-sheet.html")
+    if not has:
+        code, out, err = run_engine(result.args, result.env, ["foes-sheet", "--folder", result.as_win(folder)])
+        need(code == 2 and not os.path.exists(page), "a tool without the probe option ran foes-sheet: exit %s" % code,
+             failures)
+        return failures
+    with open(page, "w") as f:
+        f.write("the page of a run before")
+    code, out, err = run_engine(result.args, result.env, ["foes-sheet", "--folder", result.as_win(folder)])
+    line = [l for l in out.splitlines() if l.startswith("foes-sheet: ")]
+    need(code == 0 and len(line) == 1 and "page=foes-sheet.html " in line[0],
+         "foes-sheet: exit %s %s %s" % (code, out[-300:], err[-300:]), failures)
+    if failures:
+        return failures
+    counts = {k: int(v) for k, v in (w.split("=") for w in line[0].split()[2:])}
+    with open(page, encoding="utf-8") as f:
+        html = f.read()
+    moments = foes.get("foe_moments") or []
+    names = sorted(os.listdir(os.path.join(folder, "shots")))
+    ours = [n for n in names if re.fullmatch(r"shot-\d{9,19}-[a-z_]+\.jpg", n)]
+    row_names = {"shot-%09d-%s.jpg" % (m["at_ms"], m["moment"]) for m in moments if m.get("told")}
+    linked = sorted(n for n in ours if n in row_names)
+    need(counts.get("rows") == len(moments) and counts.get("told") == sum(1 for m in moments if m.get("told")) and
+         counts.get("linked") == len(linked) and counts.get("names") == len(names) and
+         counts.get("refused") == len(names) - len(ours) and counts.get("loose") == len(ours) - len(linked) and
+         counts.get("bare") == counts.get("told", 0) - len(linked) and counts.get("more") == 0 and
+         counts.get("bytes") == len(html.encode("utf-8")),
+         "the sheet's counts %s against %d rows, %d names, %d of ours, %d linked" % (
+             counts, len(moments), len(names), len(ours), len(linked)), failures)
+    need(len(linked) >= 10 and "shot-000000000-test.jpg" in ours and "shot-000000000-test.jpg" not in linked,
+         "the sheet's pictures: %d linked of %s" % (len(linked), ours), failures)
+    hrefs = re.findall(r'(?:href|src)="([^"]*)"', html)
+    pictures = [h for h in hrefs if not h.startswith("#r")]
+    need(sorted(set(pictures)) == ["shots/" + n for n in ours] and len(pictures) == 2 * len(ours),
+         "the sheet's links: %s" % sorted(set(pictures))[:6], failures)
+    need(all(re.fullmatch(r"#r\d+", h) and int(h[2:]) < len(moments) for h in hrefs if h.startswith("#r")),
+         "the sheet's links to rows", failures)
+    low = html.lower()
+    need("notes" not in low and "<script" not in low and "http:" not in low and "https:" not in low and "javascript" not in low and
+         " on" + "error" not in low and "default-src 'none'" in html,
+         "the sheet names something it may not", failures)
+    need(os.path.basename(os.path.dirname(page)) == "probe" and not os.path.exists(
+        os.path.join(folder, "shots", "foes-sheet.html")), "the sheet's place", failures)
+    # The same again gives the same page; and as read.cmd runs it, with no folder named, it finds the round's own
+    # folder by the system (the Wine prefix's, where no run of ours wrote) and says there is no report.
+    code, out, _ = run_engine(result.args, result.env, ["foes-sheet", "--folder", result.as_win(folder)])
+    with open(page, encoding="utf-8") as f:
+        need(code == 0 and f.read() == html, "foes-sheet twice: exit %s" % code, failures)
+    code, out, _ = run_engine(result.args, result.env, ["foes-sheet"])
+    need(code == 1 and "page=none reason=no_report" in out, "foes-sheet with no folder: exit %s %s" % (code, out[-200:]),
+         failures)
+    print("    the sheet: %d rows, %d with their picture, %d names of which %d left out, %d bytes" % (
+        counts.get("rows", 0), counts.get("linked", 0), counts.get("names", 0), counts.get("refused", 0),
+        counts.get("bytes", 0)))
+    return failures
+
+
+def check_read_foes_held(result):
+    """K279, 5, end to end (Engine's K296): a picture taken just before the system page came up is deleted again.
+    The fake game's first bar names a character three times, and one watched flag is set and cleared: eight moments
+    five seconds apart or more, each with its picture. The fake game raises the main menu's system page for three
+    seconds whenever a new picture of the launcher's is there (--system-on-file), so that the round's next look
+    after a picture reads the page's bit. The launcher then deletes the picture it took since the look before,
+    says so, and counts it with the moments held back. Whether the page is up by the very next look is a race of
+    some tens of milliseconds under Wine, so the case asks for one such picture at least, of eight; a picture that
+    stayed was taken before the page came up, as the rule allows."""
+    failures = []
+    failures += any_line(result, "ELDENNET", "read", stage="foes_menus", system_bit=1, pictures=1)
+    failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1, tape_waiting=0)
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+    report = os.path.join(folder, "lodestar-found.json")
+    if not os.path.exists(report):
+        return failures + ["no report in the probe folder"]
+    code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
+    need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
+    with open(report) as f:
+        d = json.load(f)
+    foes = d.get("foes")
+    need(isinstance(foes, dict) and isinstance(foes.get("pictures"), dict), "the report has the pictures' counts",
+         failures)
+    if failures:
+        return failures
+    pictures, moments = foes["pictures"], foes.get("foe_moments") or []
+    shots = result.events("LAUNCHER", "shot")
+    taken = [e for e in shots if "n" in e and re.fullmatch(r"\d+", e.get("ms", ""))]
+    removed = [e for e in shots if "removed" in e]
+    names = sorted(os.listdir(os.path.join(folder, "shots")))
+    ours = [n for n in names if re.fullmatch(r"shot-(\d{9})-([a-z_]+)\.jpg", n)]
+    gone = [e for e in taken if "shot-%09d-%s.jpg" % (int(e["ms"]), e.get("kind")) not in ours]
+    need(len(taken) >= 5, "the launcher's pictures of the round's moments: %s" % [
+        (e.get("kind"), e.get("ms")) for e in taken], failures)
+    need(len(removed) >= 1 and all(e.get("kept_back") == "1" and e.get("removed") == "1" for e in removed) and
+         len(gone) == len(removed),
+         "the launcher deleted a picture again when the next look read the system page: %d lines, %s gone of %s" % (
+             len(removed), [(e.get("kind"), e.get("ms")) for e in gone], [(e.get("kind"), e.get("ms")) for e in taken]),
+         failures)
+    need(any(l.startswith("EldenNet read: No picture is taken while the main menu's system page is up")
+             for l in result.lines), "the console says why", failures)
+    # The counts: a deleted picture is counted with the moments held back and not with the pictures taken, and
+    # the folder holds what the counts say.
+    need(pictures.get("no_system", 0) >= len(removed) + 1 and
+         pictures.get("taken", 0) - 1 == len(taken) - len(removed) and
+         len(ours) == pictures.get("taken") and "shot-000000000-test.jpg" in ours,
+         "the counts: %s against %d lines, %d deleted, and the folder %s" % (
+             pictures, len(taken), len(removed), names), failures)
+    # Each deleted picture's moment has its row, told; and the page was read: one state of the menus with its bit.
+    told_at = {(m["at_ms"], m["moment"]) for m in moments if m["told"]}
+    need(all((int(e["ms"]), e.get("kind")) in told_at for e in gone), "the deleted pictures' rows", failures)
+    system = [r for r in (foes.get("foe_menus") or {}).get("menu_states", []) if r["kinds_kept"] & 0x8000]
+    need(len(system) == 1 and system[0]["looks_found"] >= 10, "the system page's state: %s" % system, failures)
+    # The sheet of such a run: a deleted picture is not linked, and its row says that it has none.
+    code, out, err = run_engine(result.args, result.env, [])
+    if "foes-sheet" in out + err:
+        code, out, _ = run_engine(result.args, result.env, ["foes-sheet", "--folder", result.as_win(folder)])
+        page = os.path.join(folder, "foes-sheet.html")
+        html = ""
+        if os.path.exists(page):
+            with open(page, encoding="utf-8") as f:
+                html = f.read()
+        need(code == 0 and html and "no picture: not taken" in html and
+             not [e for e in gone if "shot-%09d-%s.jpg" % (int(e["ms"]), e.get("kind")) in html] and
+             all(("shots/" + n) in html for n in ours),
+             "the sheet of a run with a deleted picture: exit %s" % code, failures)
+    print("    held back: %d pictures of moments, %d deleted again at the next look (%s); %s moments held back, %s "
+          "pictures kept" % (len(taken), len(removed), ", ".join("%s at %s ms" % (e.get("kind"), e.get("ms"))
+                                                                 for e in gone), pictures.get("no_system"),
+                             pictures.get("taken")))
+    return failures
+
+
+case("launcher-eldennet-read-foes-held", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                                  "--read", "--read-plan", "19"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors", "8", "--wide-leads",
+          "--camera-follow", "--bar-span", "15,25,0,35,45,1,55,60,2", "--foe-flag", "9290,20,40",
+          "--paint-window", "--window-under", "500,501",
+          "--system-on-file", "{appdata}\\EldenNet\\probe\\shots\\shot-*.jpg",
+          "--close-window-at", "4680", frames=4800),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
+     # The fake game's world begins twelve seconds in. Its first bar names a character from the world's 15th second
+     # to its 25th, from the 35th to the 45th and from the 55th to the 60th; its one watched flag is set in the 20th
+     # and cleared in the 40th (the round first answers the flags about eight seconds into the world, and a first
+     # answer is no change): eight moments five seconds apart or more. The system page comes up as soon as a new
+     # picture is there and stays three seconds; the window closes at the world's 66th second.
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_saves_and_old_pictures),
+     check=check_read_foes_held,
+     what="the foes watch's pictures: one taken just before the main menu's system page came up is deleted again "
+          "by the launcher at the round's next look (K279, 5), end to end")
 
 
 def check_read_foes(result):
@@ -9191,6 +9349,7 @@ def check_read_foes(result):
         need(3500 <= changes[0]["at_ms"] - eps[0]["first_ms"] <= 6500,
              "the flag against the first episode: %s and %s" % (changes[0]["at_ms"], eps[0]["first_ms"]), failures)
     failures += check_foes_pictures(result, foes, folder)
+    failures += check_foes_sheet(result, foes, folder)
     print("    the foes: %s looks (%s read), %d places, %d episodes, %d changes; a look %d us on average and %s at "
           "most, %s bytes at most, %d copies on average; the reader busy %s ms of %s s; the report %d bytes" % (
               looks, foes.get("foe_looks_read"), len(places), len(eps), len(changes),

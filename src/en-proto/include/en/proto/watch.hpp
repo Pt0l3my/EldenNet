@@ -19,6 +19,8 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
+#include <string>
 #include <string_view>
 #include <type_traits>
 
@@ -116,9 +118,24 @@ inline constexpr std::uint32_t kMomentKinds = 11;
                                                      "lead",          "after",       "steady"};
   return kind < kMomentKinds ? labels[kind] : labels[0];
 }
+// A picture's file name: the round's time in milliseconds (nine digits or more) and our own label for the moment's
+// kind, nothing else: "shot-000012345-flag.jpg". One rule for whoever writes, clears or links a picture: the
+// launcher (its folder's clearing), and the contact sheet of the command-line tool (K289), which links no other name.
+struct ShotParts {
+  std::uint64_t ms = 0;
+  std::uint32_t kind = kMomentNone;
+};
+[[nodiscard]] std::string shot_name(std::uint64_t round_ms, std::uint32_t kind);
+// The name's two parts if it is one of ours: no separator, no dot but the ending's, nothing else can pass.
+[[nodiscard]] std::optional<ShotParts> shot_parts(std::string_view name) noexcept;
+[[nodiscard]] inline bool is_shot_name(std::string_view name) noexcept { return shot_parts(name).has_value(); }
 // What a look of the round's read that the launcher's pictures go by (Block::probe_look_bits). kLookSystem: the
 // menus' number has the bit of the main menu's system page, which shows the Tarnished's name: no picture (K279).
 inline constexpr std::uint32_t kLookSystem = 1u << 0;
+// kLookBlind, beside kLookSystem: the layout names no bit for that page, so the round cannot tell when it is up and
+// says that it is at every look (no picture at all in such a run). The launcher tells the tester which of the two
+// it is (Engine's K296, 6).
+inline constexpr std::uint32_t kLookBlind = 1u << 1;
 // How the launcher's pictures stand (Block::shots_state).
 inline constexpr std::uint32_t kShotsNone = 0;     // none asked for, or the launcher takes none
 inline constexpr std::uint32_t kShotsCopy = 1;     // the test picture was taken: the copy that sends nothing

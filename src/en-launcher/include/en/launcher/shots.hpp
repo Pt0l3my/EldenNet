@@ -98,6 +98,7 @@ class ShotHold {
 
 // A picture's file name: the round's time in milliseconds and our own label for the moment's kind, nothing else.
 // "shot-000012345-flag.jpg".
+// The rule itself is en-proto's (watch.hpp), which the command-line tool's contact sheet shares (K289).
 [[nodiscard]] std::string shot_name(std::uint64_t round_ms, std::uint32_t kind);
 // Whether a file name is one of ours (so that a new run clears only its own pictures).
 [[nodiscard]] bool is_shot_name(std::string_view name) noexcept;
@@ -155,5 +156,7 @@ enum class ShotCover : std::uint8_t { Clear, Layered, Covered };
 [[nodiscard]] std::string shot_none_text();
 [[nodiscard]] std::string shot_covered_text();
 [[nodiscard]] std::string shot_kept_back_text();
+// The same verdict where the layout names no bit for the system page (proto::watch::kLookBlind): no picture at all.
+[[nodiscard]] std::string shot_blind_text();
 
 }  // namespace en::launcher

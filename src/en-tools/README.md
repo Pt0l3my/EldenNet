@@ -222,6 +222,25 @@ with a value; on success one line, `lint: gal/ is clean: builds 1, layouts 1, pa
 leads.toml read`. Exit codes as above, 2 for a folder without a readable builds.toml. ARCH §6.3's check that no
 pattern holds a byte string quoted in `docs/research/` needs the design branch's research folder beside it, and waits.
 
+## foes-sheet (probe builds only)
+
+```
+eldennet-engine foes-sheet [--folder <the folder of lodestar-found.json>]
+```
+
+The contact sheet of a run of the foes watch (plan 19): one static page, `foes-sheet.html`, written beside the
+round's report, that lays each picture of the game's window beside the report's row of the moment it was taken
+for. It reads the report, which must pass `lint --report` first, and the names of the files in the `shots` folder
+beside it; it opens no picture. The page holds numbers and our own labels only (every number written anew, every
+label one of our own list), has no script and no outside resource, and links only to a file whose name passes the
+pictures' own rule (`en::proto::watch::shot_parts`); other names are counted and left out. The page of an earlier
+run is removed first, so a run that gives none leaves none behind. Without `--folder` (Windows) it finds the
+read-only round's folder as the launcher does. Exit 0 with the page written, 1 with none, 2 for a wrong call.
+
+The command and its page writer (`probe/`) are compiled into the tool only where `EN_PROBE` is on, as the
+launcher's capture is; `tools_foes_sheet_check` holds every built tool to that by its bytes. The page stays on the
+tester's PC.
+
 ## rec-stats, replay and spike-report (the first in-game build's part 9)
 
 ```text

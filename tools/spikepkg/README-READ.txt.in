@@ -8,14 +8,30 @@ so on), without knowing which is which. This round starts the game with EldenNet
 the game as it runs, which of those places holds which of the eleven managers EldenNet needs. Then it tries, for a few
 minutes, the way EldenNet v1 will read the game: from a thread of its own, about ten times a second.
 
-This is the thirty-seventh round, the same quiet watch as the thirty-sixth: THERE ARE NO TASKS AND THERE IS NO
-TIME LIMIT. You load your character and play your own game, for an hour or an evening, and EldenNet watches
-quietly. You allowed this on 19 December ("Allow passive watch"). Nothing is to be pressed, held or timed.
+This is the thirty-eighth round, the same quiet watch as the thirty-sixth and thirty-seventh: THERE ARE NO TASKS
+AND THERE IS NO TIME LIMIT. You load your character and play your own game, for an hour or an evening, and
+EldenNet watches quietly. You allowed this on 19 December ("Allow passive watch"). Nothing is to be pressed, held
+or timed.
 
-THIS PACKAGE REPLACES 0.1.0-lodestar.47, the one you ran on 20 December: delete its folder.
+THIS PACKAGE REPLACES 0.1.0-lodestar.48: delete its folder. (If you have not run 48 yet, run this instead.)
 
-WHAT IS NEW SINCE PACKAGE 47, from what you said on 20 December ("I think you could take better quality pictures
-from now on", "Add steady pictures", "lift that limit") and from what the thirty-sixth round's pictures showed:
+WHAT IS NEW SINCE PACKAGE 48:
+  - A PAGE THAT LAYS EACH PICTURE BESIDE WHAT IT WAS TAKEN FOR (you said "Propose contact sheet" on 20 December,
+    and Engine allowed it). When the game has closed and the launcher has ended, read.cmd runs one more command
+    of ours, and it writes
+        %APPDATA%\EldenNet\probe\foes-sheet.html
+    Open it in your browser (double-click it). For every moment of the run it shows the picture, the time, our
+    label for the moment, and the same reference the report has: the map block's number, the game's clock, your
+    health, the six nearest characters by the game's two numbers, and what the picture cost. Click a picture to
+    see it at its full size. It is there so that you can look through a run's pictures in one place before you
+    send them, and see why each was taken. THE PAGE STAYS ON YOUR PC: PLEASE DO NOT PACK IT ("The page of the
+    run's pictures", below).
+  - IF THE LAYOUT OF YOUR GAME'S VERSION NAMES NO BIT FOR THE SYSTEM PAGE, the console now says so in its own
+    words (no picture is taken in such a run). With your version it does name it; this is for a later patch.
+
+WHAT WAS NEW IN PACKAGE 48 AND STAYS, from what you said on 20 December ("I think you could take better quality
+pictures from now on", "Add steady pictures", "lift that limit") and from what the thirty-sixth round's pictures
+showed:
   - LARGER PICTURES: the longer side up to 1,920 pixels (it was 960), and a little less compressed.
   - NO LIMIT BY THE SECOND: every moment gets its picture (the limit of one a second lost the picture at a great
     foe's fall). Only a floor of a tenth of a second stays, as a guard against a fault of ours.
@@ -103,6 +119,19 @@ on screen at the moments that matter and you need not describe them.
     of a second and our label for the moment (shot-000123456-flag.jpg), nothing else, and no other file is
     written beside them. The start of a run deletes the pictures of the run before (files with such names in that
     folder, nothing else) and says on the console how many went, so pack them before you start again.
+  - THE PAGE OF THE RUN'S PICTURES (foes-sheet.html, beside the report, not in the pictures' folder): written
+    after the game has closed, by eldennet-engine.exe, from two things only: the report's rows of moments and
+    the NAMES of the files in the shots folder. It opens no picture and reads nothing else. It holds numbers
+    and our own labels, no word of the game and no name; it has no script, loads nothing from outside your PC
+    and links only to the pictures in the shots folder (a file in that folder that is not a picture of ours
+    is counted and left out). It is written anew after each run, over the one before.
+    PLEASE DO NOT PACK IT. I do not need it (I have the report and the pictures), and if it comes all the same
+    it holds nothing the report does not.
+    TO KEEP A PICTURE OUT OF WHAT YOU SEND: delete its file in the shots folder. (The page then shows that
+    picture as missing; to write the page anew, run "eldennet-engine.exe foes-sheet" in this package's
+    folder.) The same command makes the page for a run that is already there, such as one made with package 48.
+    If the console says "foes-sheet: page=none", no page was written (the report was missing or did not pass
+    its check): tell me what it said; the run's files are worth sending all the same.
   - EACH PICTURE'S REFERENCE, as you asked on 19 December ("saved with references"): it is in the report, not
     in a file beside the pictures. The report has a row for every moment, with the same time and label as the
     picture's name, and in that row: what the moment is about (which place of the HUD, which flag, which state
@@ -296,7 +325,8 @@ What is in it
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, and watches the game until it ends.
   eldennet.dll            EldenNet in the game: the probe build, which runs this round and nothing else.
-  eldennet-engine.exe     EldenNet's command-line tool, here to check the report (its lint command).
+  eldennet-engine.exe     EldenNet's command-line tool, here to check the report (its lint command) and to write
+                          the page of the run's pictures (its foes-sheet command, which read.cmd runs).
   gal\                    What the round works from: the build's fingerprint (builds.toml), how a manager's place is
                           recognised (recipes.toml, with its note in derivations\), EldenNet's own numbers and labels
                           for the places it needs (ids.toml), what to look for (leads.toml), and the table of
@@ -361,14 +391,15 @@ The steps
    From here on there is nothing to follow. Play. Fight whatever great foes you meet.
 
 4. When you have had enough, quit the game as you usually do. The console then says whether the report and the table
-   passed their check, and the launcher ends. The panel does not judge this run ("Got it." belongs to rounds with
-   tasks): the files tell.
+   passed their check, and the launcher ends. read.cmd then writes the page of the run's pictures and says where.
+   The panel does not judge this run ("Got it." belongs to rounds with tasks): the files tell.
 
 5. Send these files back to us:
 
      %APPDATA%\EldenNet\probe\lodestar-found.json   required
      %APPDATA%\EldenNet\probe\lodestar-table.toml   required
-     %APPDATA%\EldenNet\probe\shots\               the pictures: look through them first, and delete any
+     %APPDATA%\EldenNet\probe\shots\               the pictures: look through them first (open
+                                                    foes-sheet.html beside the report), and delete any
                                                     you like
      %APPDATA%\EldenNet\logs\eldennet.log           helpful
      %APPDATA%\EldenNet\logs\launcher.log           helpful
@@ -376,7 +407,8 @@ The steps
                                                     code (a short record: the code, the module and the
                                                     time, never a dump; see the end of "What it does")
 
-   (Type %APPDATA%\EldenNet into Explorer's address bar to open the folder.) There is no tape in this round: if a
+   (Type %APPDATA%\EldenNet into Explorer's address bar to open the folder.) NOT to be sent: foes-sheet.html in
+   the probe folder, the page for your own look. There is no tape in this round: if a
    lodestar-tape.bin lies in that folder, it is an older round's, and need not be sent. Pack the files with 7-Zip
    into one archive and send it. The pictures can come to 300 MB and do not pack smaller: if that is too much to
    upload at once, send the report, the table and the logs in one archive and the pictures in a second. You can

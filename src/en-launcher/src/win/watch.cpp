@@ -297,11 +297,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     b.shots_state.store(shots->state, std::memory_order_release);
   };
   // Said once: why a picture was kept back.
-  const auto kept_back_say = [&](Shots& s) {
+  const auto kept_back_say = [&](Shots& s, bool blind) {
     if (s.kept_back_said) return;
     s.kept_back_said = true;
-    say("shot kept_back=1 said=1");
-    console_line(shot_kept_back_text(), "EldenNet read: ");
+    say("shot kept_back=1 said=1 blind=%d", blind ? 1 : 0);
+    console_line(blind ? shot_blind_text() : shot_kept_back_text(), "EldenNet read: ");
   };
   const auto shots_turn = [&](std::uint64_t now, bool window_shown) {
     Shots& s = *shots;
@@ -376,7 +376,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       }
       std::erase_if(s.held_files, [&](const Shots::HeldFile& f) { return f.look != look.looks; });
       if (n != 0) {
-        kept_back_say(s);
+        kept_back_say(s, (look.bits & w::kLookBlind) != 0);
         shots_tell();
       }
     }
@@ -412,7 +412,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         s.plan.failed();
       }
     }
-    if (verdict == ShotVerdict::Private) kept_back_say(s);
+    if (verdict == ShotVerdict::Private) kept_back_say(s, (look.bits & w::kLookBlind) != 0);
     shots_tell();
   };
 #endif

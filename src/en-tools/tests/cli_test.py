@@ -605,8 +605,41 @@ def check_golden_tools(a, work, recording):
         need(code == 2 and work not in so + se, "%s: exit %s %r" % (argv, code, se[-200:]))
 
 
+def check_foes_sheet(a):
+    """The foes watch's contact sheet (K289) is a command of a tool built with the probe option, and of no other."""
+    code, so, se = run(a.engine)
+    listed = "foes-sheet" in so + se
+    with open(a.engine, "rb") as f:
+        carried = b"foes-sheet" in f.read()
+    if a.foes_sheet == "off":
+        need(not listed and not carried, "a tool without the probe option names foes-sheet (usage %s, file %s)"
+             % (listed, carried))
+        code, so, se = run(a.engine, "foes-sheet", "--folder", a.work)
+        need(code == 2 and "usage: eldennet-engine <command>" in se, "foes-sheet without the option: exit %s" % code)
+        return
+    need(listed and carried, "a tool with the probe option does not name foes-sheet")
+    folder = os.path.join(a.work, "foes-sheet")
+    os.makedirs(os.path.join(folder, "shots"), exist_ok=True)
+    page = os.path.join(folder, "foes-sheet.html")
+    with open(page, "w") as f:
+        f.write("a page of the run before")
+    code, so, se = run(a.engine, "foes-sheet", "--folder", folder)
+    need(code == 1 and "page=none reason=no_report" in so and not os.path.exists(page) and folder not in so + se,
+         "foes-sheet on a folder with no report: exit %s %r" % (code, so))
+    with open(os.path.join(folder, "lodestar-found.json"), "w") as f:
+        f.write('{"report": "lodestar", "schema": 39, "foes": {"foe_moments": [], "holiday": "x"}}')
+    code, so, se = run(a.engine, "foes-sheet", "--folder", folder)
+    need(code == 1 and "reason=report_refused" in so and not os.path.exists(page),
+         "foes-sheet on a report its lint refuses: exit %s %r" % (code, so))
+    for argv in (["foes-sheet", "--folder"], ["foes-sheet", "--frob"], ["foes-sheet", folder]):
+        code, so, se = run(a.engine, *argv)
+        need(code == 2, "%s: exit %s" % (argv, code))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--foes-sheet", choices=("on", "off"), default="off",
+                   help="whether this tool was built with the probe option (the contact sheet's command)")
     p.add_argument("--engine", required=True)
     p.add_argument("--writer", required=True)
     p.add_argument("--gal", help="the repository's gal/ folder, which lint --gal must pass")
@@ -796,6 +829,7 @@ def main():
     check_lodestar(a, exe, leads)
     if a.recordings:
         check_spike_tools(a)
+    check_foes_sheet(a)
 
     for f in FAILURES:
         print("FAIL: %s" % f)

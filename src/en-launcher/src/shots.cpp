@@ -99,33 +99,9 @@ ShotRect shot_image(std::uint32_t width, std::uint32_t height) noexcept {
   return whole;
 }
 
-std::string shot_name(std::uint64_t round_ms, std::uint32_t kind) {
-  char head[40];
-  std::snprintf(head, sizeof(head), "shot-%09llu-", static_cast<unsigned long long>(round_ms));
-  std::string name = head;
-  name += w::moment_label(kind);
-  name += ".jpg";
-  return name;
-}
+std::string shot_name(std::uint64_t round_ms, std::uint32_t kind) { return w::shot_name(round_ms, kind); }
 
-bool is_shot_name(std::string_view name) noexcept {
-  constexpr std::string_view head = "shot-", tail = ".jpg";
-  if (name.size() < head.size() + 9 + 1 + 1 + tail.size()) return false;
-  if (name.substr(0, head.size()) != head || name.substr(name.size() - tail.size()) != tail) return false;
-  std::size_t i = head.size();
-  std::size_t digits = 0;
-  while (i < name.size() && name[i] >= '0' && name[i] <= '9') {
-    ++i;
-    ++digits;
-  }
-  if (digits < 9 || i >= name.size() || name[i] != '-') return false;
-  const std::string_view label = name.substr(i + 1, name.size() - tail.size() - i - 1);
-  if (label.empty()) return false;
-  for (std::uint32_t kind = 0; kind < w::kMomentKinds; ++kind) {
-    if (label == w::moment_label(kind)) return true;
-  }
-  return false;
-}
+bool is_shot_name(std::string_view name) noexcept { return w::is_shot_name(name); }
 
 ShotSize shot_size(std::uint32_t width, std::uint32_t height, std::uint32_t side) noexcept {
   if (width == 0 || height == 0 || side == 0) return {};
@@ -182,6 +158,12 @@ std::string shot_none_text() {
 std::string shot_kept_back_text() {
   return "No picture is taken while the main menu's system page is up: it shows your character's name. A picture "
          "taken just before it came up is deleted again.";
+}
+
+std::string shot_blind_text() {
+  return "This build's layout names no bit for the main menu's system page, so EldenNet cannot tell when that page "
+         "(which shows your character's name) is up. No picture is taken in this run. The round is a full round "
+         "all the same; play on if you like, and tell Lodestar.";
 }
 
 std::string shot_covered_text() {

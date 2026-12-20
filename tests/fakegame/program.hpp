@@ -83,6 +83,13 @@ struct Options {
   // nothing (bit 4 of 0x53B). level_both: the level gained is two, and the most of the stamina is eight more too.
   bool wide_leads = false, level_both = false;
   std::vector<std::uint32_t> menu_kinds;
+  // system_on_file (--system-on-file PATTERN, with --wide-leads): from each frame of the world that finds more files
+  // matching the pattern (the system's own wildcards in its last part) than the frame before, the menus' kinds read
+  // 0x8010 for three seconds of the world: the main menu with its system page. With the pattern on the launcher's
+  // pictures (shots\shot-*.jpg) the page comes up between a picture and the round's next look, which is what the
+  // launcher's rule "taken, then deleted" (K279, 5) waits for; the fake game knows nothing of the launcher but its
+  // files' names.
+  std::wstring system_on_file;
   // The camera (the twenty-fifth round). camera_follow: the eye rig's view holds the camera's own transform as
   // rows (right, up, forward, position; y up), five metres behind the player and looking at it; over cam_turn
   // (from, to) it turns once round to the right and a little more, over cam_look it looks up, then down, then

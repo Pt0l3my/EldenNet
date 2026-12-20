@@ -419,16 +419,23 @@ READ_PLAN = 19
 
 
 def read_cmd(label, plan=READ_PLAN, what="the read-only round"):
-    """read.cmd: from the package's own folder, the launcher with --read and the run's plan, then a pause so that its console stays readable. It names nothing outside the package's folder."""
+    """read.cmd: from the package's own folder, the launcher with --read and the run's plan; once the launcher has
+    ended, the tool's contact sheet of the run's pictures (K289: a page beside the report, from the report's rows
+    and the pictures' names; the tool finds the round's folder itself); then a pause so that its console stays
+    readable. It names nothing outside the package's folder."""
     return crlf("\n".join([
         "@echo off",
         "rem EldenNet's package %s: %s. README-READ.txt has the steps." % (label, what),
         "rem It starts the game offline with EldenNet loaded. EldenNet only reads: it calls nothing in the game.",
+        "rem When the game has closed, a page that lays the run's pictures beside the report's rows is written.",
         "setlocal",
         "cd /d \"%~dp0\"",
         "eldennet-launcher.exe --read --read-plan %d" % plan,
+        "set \"EN_LAUNCHER=%ERRORLEVEL%\"",
         "echo.",
-        "echo The run has ended (the launcher's exit code: %ERRORLEVEL%). README-READ.txt says what to send back.",
+        "eldennet-engine.exe foes-sheet",
+        "echo.",
+        "echo The run has ended (the launcher's exit code: %EN_LAUNCHER%). README-READ.txt says what to send back.",
         "pause", ""]))
 
 
@@ -466,6 +473,8 @@ def read(a):
             fail("eldennet.dll has no read-only round")
         if name == "eldennet-launcher.exe" and (b"--read" not in data or b"--read-plan" not in data):
             fail("eldennet-launcher.exe has no --read with --read-plan")
+        if name == "eldennet-engine.exe" and b"foes-sheet" not in data:
+            fail("eldennet-engine.exe has no foes-sheet command (read.cmd runs it; the probe option's tool has it)")
         launcher_checks(name, data, label)
         files.append((name, data))
     files.append(("read.cmd", read_cmd(label)))
