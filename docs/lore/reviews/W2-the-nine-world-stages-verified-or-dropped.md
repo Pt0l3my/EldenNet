@@ -274,3 +274,6 @@ What the run changes for the nine:
 was unset from the first reading to the last, with no change. So in this save the academy's queen has not fallen:
 the row seen under 9117 is another foe's, as read above, and hers is the next rise to watch. FACT, for what the
 watch read; what 9118 is stays our lead until that rise.
+
+**Later the same day (K299):** the watch's next round read all 104 world flags again: every one answered, none
+set and none changed. Nothing new: no great foe fell while it watched, so no rise is shown yet. FACT.
