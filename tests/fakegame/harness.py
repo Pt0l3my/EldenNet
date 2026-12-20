@@ -6629,13 +6629,13 @@ case("launcher-eldennet-read-tour", LBASE + ["--no-steam-check", "--game", "{gam
      # The fake game's seconds of the world against the launcher's tasks at 9.1 s each (PACE_MS). Nine, not eight
      # as in the other cases: the last task's verdict needs eight of the reader's once-a-second calls between its
      # two marks, and with marks 8.1 s apart the eighth came a few hundredths of a second before the mark, so that
-     # a small hitch left seven (two runs in eighteen). The first mark comes about 6 s into the world, give or
-     # take a second and a half, so the marks, in the world's seconds: the load 6.0; the menu open 33.3 (open from
-     # 30 to 48) and closed 51.5; the sprints' end 60.6 (spent from 52 to 60); mounted 69.7 (from 67 to 85) and on
-     # foot 87.9; the other place 97.0 (there from 94) and back 115.2 (from 112); locked on 133.4 (from 130 to
-     # 149) and released 151.6; the death 160.7 (it dies at 155 and is back at 158); the stay's end 169.8. Each
-     # state begins two seconds or more before its mark and holds for the nine seconds after it in which the scan
-     # copies.
+     # a small hitch left seven (two runs in eighteen). The first mark comes about 7.6 s into the world (measured;
+     # a second and a half either way from run to run), so the marks, in the world's seconds: the load 7.6; the
+     # menu open 34.9 (open from 30 to 48) and closed 53.1; the sprints' end 62.2 (spent from 52 to 60); mounted
+     # 71.3 (from 67 to 85) and on foot 89.5; the other place 98.6 (there from 94) and back 116.8 (from 112);
+     # locked on 135.0 (from 130 to 149) and released 153.2; the death 162.3 (it dies at 155 and is back at 158);
+     # the stay's end 171.4. Each state begins three seconds or more before its mark and holds for the nine
+     # seconds after it in which the scan copies, with four to spare.
      prepare=install_eldennet(None, probe=True, gal_change=read_state_gal, then=with_saves),
      check=check_read_tour,
      what="the twenty-second round: the tour's plan. The scan by phases tells where the menu's state, the mount, the "
