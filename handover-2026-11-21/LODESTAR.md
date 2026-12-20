@@ -226,8 +226,8 @@ branch does not have the line until whoever keeps it takes it.
    look, a helper); three places behind a pointer of the head at pick-ups; the bit named grace is the page
    where a level is bought. Two faults of our own reading: an episode is cut in two by a single look in which
    the list of characters reads empty or far (11 times), and the six-nearest reference misses the great foe in
-   half its rows. A picture's copy cost 67 ms on average. Still owed: the owner's word on stutter (asked), and
-   Engine's word on the two faults.
+   half its rows. A picture's copy cost 67 ms on average. The owner's answer (2026-12-20): "No stutter", so
+   package 49 keeps package 48's picture pace. Still owed: Engine's word on the two faults.
    **Package 49, written; its whole verification under way when this was written** (`feat/lodestar` at
    2606dd7e, 2026-12-20): the contact sheet as below (`eldennet-engine foes-sheet`, compiled only where the probe
    option is on; the pictures' name rule now en-proto's `shot_parts`, one function for the launcher and the
@@ -240,6 +240,11 @@ branch does not have the line until whoever keeps it takes it.
    where the system allows; the owner's system asked in chat and never written; the pinned SDK's headers first,
    a new dependency to Engine first; the four unknowns are its report; the build figures stay LIKELY until
    checked on Microsoft's pages.
+   Checked on Microsoft's pages on 2026-12-20 (the owner allowed the host for this): the capture session and
+   item from 10.0.17134; the interop's call that makes an item for a window from build 18362; the pointer's
+   switch from 10.0.19041; the border's switch from 10.0.20348. The pinned SDK carries the capture interop and
+   Direct3D interop headers and the C++/WinRT ones: no new dependency for clang-cl. Open still: MinGW's
+   headers, the border on the owner's system (chat only), a blank first frame, exclusive full screen.
    **The contact sheet's ruling** (the owner's "Propose contact sheet", 2026-12-20; Engine's K289, WHY
    1426): one static page a run, written by a pure command of the command-line tool from the report's moment
    rows and the pictures folder's names, called by read.cmd after the launcher ends; beside the report under a
