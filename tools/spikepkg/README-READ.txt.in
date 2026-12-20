@@ -65,7 +65,7 @@ can see what was on screen at the moments that matter and you need not describe 
   - WHERE THEY GO: %APPDATA%\EldenNet\probe\shots\. A picture's name holds the watch's time in thousandths
     of a second and our label for the moment (shot-000123456-flag.jpg), nothing else, and no other file is
     written beside them. The start of a run deletes the pictures of the run before (files with such names in that
-    folder, nothing else), so pack them before you start again.
+    folder, nothing else) and says on the console how many went, so pack them before you start again.
   - EACH PICTURE'S REFERENCE, as you asked on 19 December ("saved with references"): it is in the report, not
     in a file beside the pictures. The report has a row for every moment, with the same time and label as the
     picture's name, and in that row: what the moment is about (which place of the HUD, which flag, which state

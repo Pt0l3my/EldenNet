@@ -525,6 +525,21 @@ def with_stale_record(paths):
                 % paths["as_windows"](target).replace("\\", "\\\\"))
 
 
+def with_old_pictures(paths):
+    # Two pictures of an earlier run of the foes watch, and a file of the tester's own beside them: a new run
+    # deletes the two, says so, and leaves the other.
+    shots = os.path.join(paths["appdata"], "EldenNet", "probe", "shots")
+    os.makedirs(shots, exist_ok=True)
+    for name in ("shot-000000000-test.jpg", "shot-000123456-menu.jpg", "notes.txt"):
+        with open(os.path.join(shots, name), "wb") as f:
+            f.write(b"an earlier run's")
+
+
+def with_saves_and_old_pictures(paths):
+    with_saves(paths)
+    with_old_pictures(paths)
+
+
 def with_foreign_appid(paths):
     with open(os.path.join(paths["gamedir"], "steam_appid.txt"), "w") as f:
         f.write("4242")  # someone else's file: never ours to touch
@@ -8853,7 +8868,11 @@ def check_foes_pictures(result, foes, folder):
              failures)
     # The pictures. The launcher's log: the folder cleared, the test picture by the first way, a line a picture
     # (no path in any), and the counts at the end; the round's report holds the same counts.
-    failures += any_line(result, "LAUNCHER", "shots", on=1, most=400, side=960)
+    failures += any_line(result, "LAUNCHER", "shots", on=1, cleared=2, most=400, side=960)
+    # The two pictures of an earlier run (with_old_pictures) went, and the console said so; the tester's own file
+    # beside them stayed.
+    need(any(l.startswith("EldenNet read: 2 pictures of an earlier run deleted") for l in result.lines),
+         "the console says that the earlier run's pictures were deleted", failures)
     # The launcher's own panel is asked out of the pictures, each time it opens a window (whether the system knows
     # how is its own word).
     out = [e for e in result.events("LAUNCHER", "shots") if "panel_out" in e]
@@ -8894,6 +8913,8 @@ def check_foes_pictures(result, foes, folder):
         need(not inside, "a picture while the window was covered: %s" % inside, failures)
     shots = os.path.join(folder, "shots")
     names = sorted(os.listdir(shots)) if os.path.isdir(shots) else []
+    need("notes.txt" in names, "a file that is not a picture of ours stays in the folder: %s" % names, failures)
+    names = [n for n in names if n != "notes.txt"]
     need(len(names) == pictures.get("taken") and "shot-000000000-test.jpg" in names,
          "the pictures' folder: %s" % names, failures)
     told_at = {(m["at_ms"], m["moment"]) for m in moments if m["told"]}
@@ -9091,7 +9112,7 @@ case("launcher-eldennet-read-foes", LBASE + ["--no-steam-check", "--game", "{gam
      # from the 70th, with the main player dying at the 74th and the world loading again at the 77th. The main
      # menu is up from the 35th second to the 45th and the map from the 62nd to the 68th. The window closes at
      # about the world's 97th second.
-     prepare=install_eldennet(None, probe=True, gal_change=read_families_gal, then=with_saves),
+     prepare=install_eldennet(None, probe=True, gal_change=read_families_gal, then=with_saves_and_old_pictures),
      check=check_read_foes,
      what="the thirty-sixth round: the foes watch: no tasks and no marks; the reader looks at the HUD's object five "
           "times a second (64 KiB of it and 1,024 objects behind it), finds the two places that name a character "

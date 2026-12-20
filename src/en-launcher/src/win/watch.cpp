@@ -261,6 +261,12 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     shots->dir = *plan.shots_dir;
     const std::uint32_t cleared = clear_shots(shots->dir);
     say("shots on=1 cleared=%u most=%u side=%u", cleared, shots->plan.limits().most, shots->plan.limits().side);
+    // A deletion is never silent (K270): the tester is told how many pictures of an earlier run went.
+    if (cleared != 0) {
+      console_line(std::to_string(cleared) + (cleared == 1 ? " picture" : " pictures") +
+                       " of an earlier run deleted from the pictures' folder.",
+                   "EldenNet read: ");
+    }
   }
   const auto shots_tell = [&] {
     const ShotCounts& c = shots->plan.counts();
