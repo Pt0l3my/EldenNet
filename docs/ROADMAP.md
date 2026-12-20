@@ -4690,6 +4690,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     picture, counted and said once on the console; the reader case's last line is the last of the read's own kind
     (Lodestar's aff45fe3). Merged into the engine at 625e3259. A capture of the game's window alone is allowed as
     a spike after round 37, test pictures only. Package 49 (the foes' sheet from the probe's tool) follows.
+    Later (2026-12-20, Lodestar's 219, K300; WHY§1434): round 37 ran clean (1,765 s, 8,421 looks, report clean). The
+    great foe's pair held for two more foes, and the outcomes left, lost to and felled at a second try were seen; a
+    bar-in-use flag follows the great bar alone; the defeated flag rose 2.3 s after the bar closed. No picture showed
+    the Tarnished's name. The owner saw no stutter, so package 49 keeps the pace. For the package after it, a close
+    is told only after two looks running, and each told row names the entities the bars' places name (schema 40).
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
   - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217

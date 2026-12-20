@@ -1456,6 +1456,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1431 | 2026-12-20 | The light check's keys as shipped: fingerprints, a key's forms grouped, the file written from the plain list | DECIDED | `#spoilers` `#lightcheck` |
 | 1432 | 2026-12-20 | Package 48 goes to the owner as built; its ten points are taken; a capture of the game's window is a spike | DECIDED | `#lodestar` `#pictures` `#privacy` |
 | 1433 | 2026-12-20 | The light check in conversation: after safety, asked again once, then deflected, and on for now | DECIDED | `#spoilers` `#lightcheck` `#dialogue` |
+| 1434 | 2026-12-20 | Round 37 came back clean; a close waits for a second look, and told rows name the bars' entities | DECIDED | `#lodestar` `#foes` `#pictures` `#privacy` |
 
 ## Entries
 
@@ -20526,3 +20527,25 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
 - `features.light_check` is on until the owner settles it after the fair test (O224). Off, the reply is not checked.
 - The speech tap counts light as a fourth kind of hard hit, and prompt fixtures accept it. The Requests page's row for
   a light hit waits for part (d): it needs a field of the page protocol's.
+
+### 1434. Round 37 came back clean; a close waits for a second look, and told rows name the bars' entities
+
+`2026-12-20` · DECIDED · `#lodestar` `#foes` `#pictures` `#privacy` · refs: O216; O222; WHY§1432; Lodestar 219; K300
+
+- Lodestar's 219: round 37 (package 48) ran 1,765 s with no fault and a clean report on both lints (schema 39); 8,421
+  looks at 4.8 a second, each about three times round 36's cost (15.2 ms on average, 39.5 ms at most). No name or
+  account hits. The record is in docs/lodestar (5eb7869c).
+- Leads made firmer, still leads (S14.3.f): the great foe's pair held for two more great foes, and the outcomes
+  round 36 lacked were seen: left (bar gone, both alive, no flag moved), lost to, and felled at the second try. A
+  bar-in-use flag rose and fell with the great bar alone. The defeated flag rose 2.3 s after the felled foe's bar
+  closed, and the foe's entity number was again its flag's number. The 104 world flags answered and none changed:
+  nothing for the world stages again.
+- Pictures (O222): 170 taken, none refused, each matched to its row. The system page was opened once, at the quit:
+  its moments told, not pictured. Lodestar looked at all 170: no page shows the Tarnished's name, so nothing joins the
+  system-page rule. Copying a picture costs about 67 ms on the launcher's side. "After" and "steady" both showed
+  something no other moment does. The owner saw no stutter (Lodestar 220), so package 49 keeps this round's pace.
+- Two faults of the watch's own reading, both taken for the package after 49 (K300). (a) A single look in which the
+  pair names nobody cut 11 episodes in two; a close is now told only after two such looks running, so a true close is
+  told one look (about 0.2 s) later. (b) The six-nearest list missed the great foe in 18 of 37 rows inside its bar's
+  stretch; each told row also names the entities the bars' places name at that look (schema 40). These are numbers
+  the watch already holds, so no reading is widened (K270); a fuller list of nearby characters is not proposed.
