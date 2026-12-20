@@ -204,7 +204,8 @@ branch does not have the line until whoever keeps it takes it.
    toolchain; the figures went to Engine (207) and the package to the owner as "RUN THIS ONE", replacing 46.
    Untried on a real Windows: the copy in the owner's screen mode (a blank test picture means no pictures and
    the round runs as 46 would), and whether the launcher's panel is left out of the copy.
-   **Package 48, built and checked; with Engine for its README's reading** (2026-12-20; package
+   **Package 48, built, checked and sent** (2026-12-20; Engine's go on its README and yes to the ten points beside
+   K279 in K296; sent to the owner as "RUN THIS ONE", replacing 47; package
    0.1.0-lodestar.48, `feat/lodestar` at bbc4fee1; O222; Engine's K279 and K280, WHY 1405; the record's "What was
    changed for the thirty-seventh round"). Plan 19 as before with the pictures changed: the longer side 1,920,
    no limit by the second (a floor of 100 ms), 1,200 and 300 MiB a run with the last 60 kept back; two kinds of
@@ -212,10 +213,23 @@ branch does not have the line until whoever keeps it takes it.
    picture); no picture while the system page is up or within a second of it, and none at all where a layout
    names no such bit; the picture is of the game's drawn image; each picture's cost is in its row (schema 39).
    Checked whole on every toolchain (two single failures in the whole runs, each three of three alone, told to
-   Engine in 217 with a proposed mend of the reader case's last-line check, not applied). The owner gets it as
-   "RUN THIS ONE", replacing 47, only after Engine's go on the README; ask for Do not disturb before the run
-   and for the stutter answer after it (if there is stutter, the one-a-second limit comes back first).
-   **Next, package 49: the contact sheet** (the owner's "Propose contact sheet", 2026-12-20; Engine's K289, WHY
+   Engine in 217; the reader case's last-line check is mended in `feat/lodestar` aff45fe3, as K296 allowed). The
+   owner was asked for Do not disturb before the run and for the stutter answer after it (if there is stutter,
+   the one-a-second limit comes back first), and told the two fights that would help most if they come up: two
+   great foes at once, and one lost to or left.
+   **Package 49, written; its whole verification under way when this was written** (`feat/lodestar` at
+   2606dd7e, 2026-12-20): the contact sheet as below (`eldennet-engine foes-sheet`, compiled only where the probe
+   option is on; the pictures' name rule now en-proto's `shot_parts`, one function for the launcher and the
+   sheet); a new fake-game case, `launcher-eldennet-read-foes-held`, for "taken, then deleted" end to end (the
+   fake game raises the system page whenever a new picture is there, `--system-on-file`); the console's own line
+   for a layout that names no system bit (`kLookBlind`). Its README is written for the thirty-eighth round and
+   is to be gone over once the thirty-seventh has come back; Engine reads it before the owner gets the package.
+   The spike for a capture of the window alone is allowed after round 37, as a second test picture only, on
+   Engine's six conditions (K296, 4): nothing into the game's process or to its window; pointer and border off
+   where the system allows; the owner's system asked in chat and never written; the pinned SDK's headers first,
+   a new dependency to Engine first; the four unknowns are its report; the build figures stay LIKELY until
+   checked on Microsoft's pages.
+   **The contact sheet's ruling** (the owner's "Propose contact sheet", 2026-12-20; Engine's K289, WHY
    1426): one static page a run, written by a pure command of the command-line tool from the report's moment
    rows and the pictures folder's names, called by read.cmd after the launcher ends; beside the report under a
    fixed name, never in the pictures folder; links relative and only to names that pass the launcher's own
