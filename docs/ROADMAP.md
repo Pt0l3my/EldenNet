@@ -1649,6 +1649,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     menus' bits for the map, its travel question, the main menu and its page, and the system page and its question; a
     grace's own menu read as a list does, and the bit named for a grace was never seen, so that name is in doubt.
     menus.npc_menu at all ones means a list is up; menus.menu_up is a weak lead now. Leads still.
+    Later (2026-12-20, Lodestar's 221, K301; WHY§1436): the owner turned the rounds to the table's open fields (55 of
+    116 confirmed, 15 leads, 46 not in the table). Focused rounds with tasks and a picture at each press, in the
+    engine's order: the text and param tables at rest, then place and talk, the great foe with the combat fields, the
+    sheet and settings, and the rest. The session fields are confirmed at their offline values only.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -4700,6 +4704,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     bar-in-use flag follows the great bar alone; the defeated flag rose 2.3 s after the bar closed. No picture showed
     the Tarnished's name. The owner saw no stutter, so package 49 keeps the pace. For the package after it, a close
     is told only after two looks running, and each told row names the entities the bars' places name (schema 40).
+    Later (2026-12-20, Lodestar's 221, K301; WHY§1436): package 49 does not go out as a free-play round after all;
+    its contact sheet and the two fixes ride in the first focused package (S10.1.m). The great foe's fields by the
+    table come third in the focused order, after the text tables and place and talk.
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
   - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217

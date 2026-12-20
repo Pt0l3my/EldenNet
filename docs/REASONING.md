@@ -1458,6 +1458,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1433 | 2026-12-20 | The light check in conversation: after safety, asked again once, then deflected, and on for now | DECIDED | `#spoilers` `#lightcheck` `#dialogue` |
 | 1434 | 2026-12-20 | Round 37 came back clean; a close waits for a second look, and told rows name the bars' entities | DECIDED | `#lodestar` `#foes` `#pictures` `#privacy` |
 | 1435 | 2026-12-20 | The light check on own lines, pool lines and what the memory jobs store | DECIDED | `#spoilers` `#lightcheck` `#memory` `#barks` |
+| 1436 | 2026-12-20 | The rounds aim at the table's open fields now, in the order the engine needs them | DECIDED | `#lodestar` `#layout` `#gates` |
 
 ## Entries
 
@@ -20568,3 +20569,22 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   called ..."), so a key named there is silenced and a claim of that kind may be kept as said; any other key the
   player alone named is not, and the sentence that holds it is left out (asked of the Lore session).
 - The stub lint honours the keys, so the own lines' rig tests them as the real lint would.
+
+### 1436. The rounds aim at the table's open fields now, in the order the engine needs them
+
+`2026-12-20` · DECIDED · `#lodestar` `#layout` `#gates` · refs: S10.1.m; WHY§460; WHY§1434; Lodestar 221; K301
+
+- The owner asked for the rounds to aim at targets rather than free play: "have we proven our pack design? can we
+  start focusing on these: simply telling me to play isn't focused on anything". Rounds 36 and 37 proved the watch
+  and its pictures, but no row of the table changed its status. By the layout today there are 116 fields: 55
+  confirmed, 15 in the table as leads, 46 not in it.
+- Ruled in K301: package 49 does not go out as a free-play round. Its contact sheet and the two watch fixes (WHY§1434)
+  ride in the first focused package. Each round is short, with tasks, presses and a picture at each press, and a
+  reading counts as confirmed only when EldenNet's own reader reads it through the table.
+- The order is by what the engine needs, not by yield. First the text and param tables at rest (every name shown
+  comes through them; counts and ids only, checked against DataPiler's counts while the devkit is unbuilt). Then
+  place and talk, the conversation's core, which the O219 guard reads. Then the great foe with the combat fields,
+  then the sheet and settings, then the camera and the summons and menus leads.
+- The five session fields are confirmed at their offline values only. EldenNet is inactive whenever the game could be
+  online (DESIGN §3.4), so the online values are out of reach by design. The session gate keeps failing closed on any
+  other value or an unreadable field.
