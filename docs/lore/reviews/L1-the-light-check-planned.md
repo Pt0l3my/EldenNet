@@ -226,6 +226,58 @@ message as the Tarnished's line. Put right:
 - **A fifth thing to check of a key**, as a warning: no library line open to the character at its first stage
   should hold it. Such a key is not harmful, only weak.
 
+## 11. Later the same day: the forms of one word are one key
+
+The Engine session asked (K291) whether one listed form in the prompt silences another form of the same word.
+Section 9 measured entry by entry. By section 9's own reasoning it should not stay so: a prompt that says "died"
+gives the character "dying". So the forms of one word are joined into one key, with `|` between them, and any
+form in the prompt silences the whole key. Only forms of one word are joined, never two words for one thing, and
+a form in another sense is still simply left out. Measured again on the 3,006 replies: the same (A 9 fires, B
+none, C 18; 13 of 13). The same 198 forms, as 187 keys; this block replaces section 9's for the build:
+
+```toml
+boc = ["reborn|rebirth"]
+alexander = ["radahn", "festival", "duel", "farum", "innards"]
+blaidd = ["ranni", "shadow", "betray*", "empyrean*", "two fingers"]
+patches = ["volcano", "manor", "recusant*", "rykard", "tanith", "kick", "ledge"]
+varre = ["mohg", "blood", "dynasty", "miquella", "knight", "invade*"]
+yura = ["eleonora", "shabriri", "frenz*", "possess*"]
+shabriri = ["yura", "hunter"]
+roderika = ["graft*", "chrysalid*", "spirit", "tuner|tuning"]
+gostoc = ["steal*|stole|stolen", "pocket", "purse", "thief|thieves|thieving", "nepheli"]
+rogier = ["ranni", "godwyn", "deathroot", "thorn", "black knife|black knives"]
+nepheli_loux = ["gideon", "ofnir", "betray*", "throne", "puppet*", "potion"]
+kenneth_haight = ["nepheli"]
+bernahl = ["recusant*", "volcano", "manor", "rykard", "farum"]
+irina = ["slain", "killed", "murder*", "revenge"]
+edgar = ["slain", "killed", "murder*", "revenge", "aveng*"]
+melina = ["burn|burning", "kindling", "sacrifice", "marika", "gloam"]
+ranni = ["empyrean*", "godwyn", "black knife|black knives", "doll", "age of", "two fingers", "slain my"]
+d = ["twin", "brother", "fia", "murder*"]
+sellen = ["primeval", "graven", "azur", "lusat", "illusion", "puppet*", "shackle"]
+fia = ["godwyn", "mending", "duskborn", "murder*", "dagger"]
+hewg = ["god", "marika", "forget*"]
+enia = ["thorn", "cardinal", "kindling", "sin"]
+gideon_ofnir = ["puppet*", "potion", "albinauric*", "seluvis", "oppose*", "stand against"]
+corhyn = ["goldmask", "radagon", "marika"]
+iji = ["evergaol", "gaol", "imprison*", "shadow"]
+thops = ["barrier", "die|died|dying", "dead", "death"]
+miriel = ["radagon", "marika", "elden lord", "lord", "god"]
+hyetta = ["eye", "grape", "frenz*", "three fingers", "flame"]
+rya = ["serpent*", "snake*", "zorayas", "recusant*", "assassin"]
+boggart = ["dung", "seedbed", "defile*", "curse"]
+gowry = ["kindred", "malenia", "bloom", "flower", "valkyrie", "daughter", "sister", "father"]
+millicent = ["malenia", "haligtree", "sister", "valkyrie"]
+jar_bairn = ["diallos", "alexander", "innards", "poacher"]
+diallos = ["volcano", "manor", "recusant*", "jarburg", "rykard", "lanya"]
+seluvis = ["puppet*", "potion", "draught", "amber"]
+latenna = ["haligtree", "medallion", "miquella", "gideon", "ofnir", "snowfield"]
+albus = ["gideon", "ofnir", "medallion", "haligtree", "all knowing"]
+jerren = ["sellen", "witch", "heretic", "sorceress"]
+gurranq = ["maliketh", "black blade", "destined", "rune of death", "marika"]
+tanith = ["rykard", "serpent*", "snake*", "devour*", "blasphem*"]
+```
+
 ## Appendix: the prototype keys (superseded by section 9's)
 
 Fitted to the three runs, as section 3 says: a prototype for the measure in section 6, not data. Kept here so that
