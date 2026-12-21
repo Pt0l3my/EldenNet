@@ -270,6 +270,21 @@ branch does not have the line until whoever keeps it takes it.
    watch, as `locked_on` is. The surveys must give each field's idle value (out of a fight, no throw, nothing
    hit, an empty bar slot) and `menus.screen_state`'s value on each screen met; `talk_cam_id` and
    `popup.talk_id` are typed i32 (the reader's integer sign-extends only i32).
+   **Package 50, the four focused jobs, built** (`feat/lodestar` at 4e9eba15, 2026-12-21; its whole verification
+   under way when this was written). Engine's order since K306: 1 the tables (plan 20), 2 the place (21), 3 the
+   great foe (23), 4 the settings (22) last, because that job ends on another character; with one character only,
+   its last step is to quit instead. The plans' numbers did not move, the folders did (`job3-great`,
+   `job4-settings`). The rule for a job's folder is `job_folder` in en-proto's `watch.hpp`; the packer reads it
+   from there and refuses a list of jobs that differs. Start files `1-tables.cmd` to `4-settings.cmd` and
+   `JOBS.json` (each start file's SHA-256, plan and folder). **The dry run is the start file itself**: the four
+   fake-game cases `launcher-eldennet-read-job1` to `-job4` take the launcher's and the sheet's arguments out of the
+   text the packer writes. Beyond the plan: a watch of small numbers (`SmallWatch`; the report's `small_watch`) in
+   job 2, since the tape makes no look where no character's name can be read, so that the title and the loading
+   screen had no reader of `menus.screen_state`: three objects ten times a second, a value kept only below 32 or
+   all ones, which no letter is. The two stores have no tape at all: job 1 keeps the walker's scrubbed samples
+   only. In the fake game the survey finds the two invented stores whole and both passes alike; a press under the
+   menus' system page has no picture. The old container was lost on 2026-12-21 with its build trees and scripts;
+   nothing of the work was, but the scripts were written anew.
    **Package 49, written; its whole verification under way when this was written** (`feat/lodestar` at
    2606dd7e, 2026-12-20): the contact sheet as below (`eldennet-engine foes-sheet`, compiled only where the probe
    option is on; the pictures' name rule now en-proto's `shot_parts`, one function for the launcher and the
