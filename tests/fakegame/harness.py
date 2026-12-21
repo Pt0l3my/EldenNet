@@ -13,6 +13,7 @@ Under Wine the process's exit status keeps only the low 8 bits of the Windows ex
 Every name and number the cases check is the fake game's own, invented (README.md).
 """
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -10905,6 +10906,211 @@ def cmd_run(args, rerun=False):
         print("FAIL: %s" % f)
     print("PASS" if not failures else "FAILED")
     return 0 if not failures else 1
+
+
+# ---- the package of focused jobs (plans 20 to 23; Engine's K303, K306) ----
+
+def read_package():
+    """The package builder (tools/spikepkg/build.py), for the jobs and their start files as the package holds them."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools", "spikepkg",
+                        "build.py")
+    spec = importlib.util.spec_from_file_location("spikepkg_build", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+READ_JOBS = {plan: (name, folder, read_package().read_cmd("0.1.0-test", name, plan, folder, what).decode())
+             for name, plan, folder, what in read_package().READ_JOBS}
+
+
+def start_file_line(plan, program):
+    """The arguments a job's start file gives one of the package's programs: the text the owner runs, not a copy."""
+    lines = [l.strip() for l in READ_JOBS[plan][2].splitlines() if l.strip().startswith(program + " ")]
+    assert len(lines) == 1, "the start file of plan %d runs %s %d times" % (plan, program, len(lines))
+    return lines[0].split()[1:]
+
+
+def job_leads(paths):
+    lines_leads(paths)
+    with_old_pictures(paths)
+
+
+JOB_MARKS = {20: 4, 21: 11, 22: 7, 23: 5}
+
+
+def check_read_job(plan, more):
+    """A focused job, run with its start file's own arguments: its tasks and its marks; its report (clean by lint),
+    its tape (but the tables' job, which has none), its pictures and its logs in the job's own folder and nothing of
+    it in the probe's; a moment for each press, with a picture of it where the system page was not up; and the
+    contact sheet by the start file's own second command. `more`: the job's own checks."""
+    def check(result):
+        name, job, _ = READ_JOBS[plan]
+        marks = JOB_MARKS[plan]
+        failures = any_line(result, "ELDENNET", "read", stage="plan", plan=plan, known=1)
+        failures += any_line(result, "ELDENNET", "read", stage="searches", foes=1)
+        failures += any_line(result, "ELDENNET", "read", stage="mark", n=marks)
+        failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1, tape_waiting=0)
+        events = result.events("ELDENNET", "read")
+        stages = {e.get("stage") for e in events}
+        need(not stages & {"phase_scan", "sets", "talk", "survey", "sheet", "seeks", "stay_ways", "voice", "watch_ways",
+                           "tree", "sweep", "events", "families"},
+             "parts of other plans were made: %s" % sorted(filter(None, stages)), failures)
+        need(not [e for e in events if e.get("report") in ("refused", "lost", "foes_words_cut")],
+             "the report was refused or cut", failures)
+        probe = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+        folder = os.path.join(probe, job)
+        # Nothing of the job's in the probe's folder itself; what an older round left there stays.
+        need(sorted(os.listdir(probe)) == sorted([job, "shots"]) and
+             sorted(os.listdir(os.path.join(probe, "shots"))) ==
+             ["notes.txt", "shot-000000000-test.jpg", "shot-000123456-menu.jpg"],
+             "the probe's folder: %s" % sorted(os.listdir(probe)), failures)
+        report = os.path.join(folder, "lodestar-found.json")
+        if not os.path.exists(report):
+            return failures + ["no report in the job's folder: %s" % (os.listdir(folder) if os.path.isdir(folder) else "none")]
+        want_files = {"lodestar-found.json", "lodestar-table.toml", "eldennet.log", "launcher.log", "shots"}
+        if plan != 20:
+            want_files.add("lodestar-tape.bin")
+        need(set(os.listdir(folder)) == want_files, "the job's folder: %s" % sorted(os.listdir(folder)), failures)
+        code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
+        need(code == 0, "lint --report: exit %s %s" % (code, out[-400:]), failures)
+        with open(report) as f:
+            d = json.load(f)
+        need(d["report"] == "lodestar" and d["schema"] == 40, "the report's kind", failures)
+        need((d.get("cost") or {}).get("left") is True, "the round left: %s" % d.get("cost"), failures)
+        foes = d.get("foes") or {}
+        need(foes.get("foe_looks_read", 0) >= 100, "the foes watch's looks: %s" % foes.get("foe_looks_read"), failures)
+        # A moment for each press, in order, each told or sharing its look's; and its picture.
+        presses = [m for m in foes.get("foe_moments") or [] if m.get("moment") == "press"]
+        need([m.get("press") for m in presses] == list(range(1, marks + 1)),
+             "the presses' moments: %s" % [(m.get("press"), m.get("at_ms")) for m in presses], failures)
+        shots = sorted(os.listdir(os.path.join(folder, "shots")))
+        pictured = [m["press"] for m in presses if "shot-%09d-press.jpg" % m["at_ms"] in shots]
+        need("shot-000000000-test.jpg" in shots and
+             all(re.fullmatch(r"shot-\d{9,19}-[a-z_]+\.jpg", n) for n in shots), "the pictures: %s" % shots[:8], failures)
+        if plan == 20:
+            need("tape" not in d and "tape" not in stages, "the tables' job made a tape", failures)
+        else:
+            tape = d.get("tape") or {}
+            by = tape.get("tape_looks_by") or []
+            need(len(by) > marks - 1 and all(n > 0 for n in by[1:marks]) and tape.get("tape_held") == 0 and
+                 tape.get("tape_full") is False and tape.get("tape_done") is True and tape.get("guards_broken") == 0,
+                 "the tape: looks %s held %s done %s" % (by, tape.get("tape_held"), tape.get("tape_done")), failures)
+        # The contact sheet, by the start file's second command: the job's folder by its plan. (Here the folder of
+        # the probe is named: the launcher's is the case's own, not the prefix's.)
+        code, out, err = run_engine(result.args, result.env,
+                                    start_file_line(plan, "eldennet-engine.exe") + ["--folder", result.as_win(probe)])
+        page = os.path.join(folder, "foes-sheet.html")
+        html = ""
+        if os.path.exists(page):
+            with open(page, encoding="utf-8") as f:
+                html = f.read()
+        need(code == 0 and "page=foes-sheet.html" in out and
+             all("shots/shot-%09d-press.jpg" % m["at_ms"] in html for m in presses if m["press"] in pictured),
+             "the job's sheet: exit %s %s %s" % (code, out[-200:], err[-200:]), failures)
+        print("    %s: presses pictured %s of %d, %d pictures, tape %d bytes" % (
+            job, pictured, marks, len(shots),
+            os.path.getsize(os.path.join(folder, "lodestar-tape.bin")) if plan != 20 and
+            os.path.exists(os.path.join(folder, "lodestar-tape.bin")) else 0))
+        failures += more(result, d, foes, pictured, folder)
+        failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
+        return failures + ready_no_call(result) + no_store(result) + en_log_is_clean(result)
+    return check
+
+
+def rows_by(flat, n):
+    return [flat[i:i + n] for i in range(0, len(flat) - n + 1, n)]
+
+
+def job_tables(result, d, foes, pictured, folder):
+    """The tables' survey over the fake game's two stores: every table found, in both passes alike, with no word of
+    any text and no byte of a row in the samples; a near character's kind is found by its row's id."""
+    failures = []
+    t = d.get("tables") or {}
+    text, params = t.get("text_store") or {}, t.get("param_store") or {}
+    need(t.get("table_passes", 0) >= 2 and t.get("differ") == 0 and t.get("capped") is False and
+         t.get("table_dropped") == 0, "the walks: %s" % {k: v for k, v in t.items() if not isinstance(v, (list, dict))},
+         failures)
+    # The stores as world.cpp makes them: seven text tables (three of one group), six sheets of rows.
+    need(text.get("there") is True and text.get("tables_found") == 7 and text.get("failed") == 0,
+         "the text's store: %s" % {k: v for k, v in text.items() if k != "samples"}, failures)
+    need(params.get("there") is True and params.get("tables_found") == 6 and params.get("failed") == 0 and
+         params.get("items") == 12 + 200 + 9 + 64 + 12 + 700,
+         "the params' store: %s" % {k: v for k, v in params.items() if k != "samples"}, failures)
+    looked = rows_by(t.get("param_lookups") or [], 3)
+    need(any(81100 <= r[0] <= 81600 for r in looked), "the near characters' kinds looked up: %s" % looked[:6], failures)
+    need(t.get("text_wanted", 0) >= 1, "a line's number was asked for: %s" % t.get("text_wanted"), failures)
+    # No text: no two units of the invented strings stand together in any sample's words.
+    letters = {ord(a) | (ord(b) << 16) for a, b in zip("Invented phrase", "nvented phrase")}
+    kept = {w for store in (text, params) for x in store.get("samples") or [] for w in x.get("sample_words") or []}
+    need(not (kept & letters), "a sample holds text", failures)
+    need(pictured == [1, 2, 3, 4], "the presses' pictures: %s" % pictured, failures)
+    print("    tables: %d passes, ends %s ms, copies %s, %d cuts; text %d groups %d ids %d with a string" % (
+        t.get("table_passes", 0), t.get("pass_ms"), t.get("pass_copies"), t.get("table_cuts", 0), text.get("items", 0),
+        text.get("strings", 0), text.get("present", 0)))
+    return failures
+
+
+def job_place(result, d, foes, pictured, folder):
+    """The place: the watch of small numbers saw the screen's number at the title, while loading, in the world and
+    under the menus, from the menus' desk's own word."""
+    failures = []
+    small = d.get("small_watch") or {}
+    at = result.paths["truth"]["layout"]["MenuDeskImp"]["screen_state"]["off"]
+    events = [e for e in rows_by(small.get("small_events") or [], 6) if e[2] == 0]
+    offsets = {e[3] for e in events}
+    states = {o: [e[5] for e in events if e[3] == o] for o in offsets}
+    whole = [o for o in offsets if {2, 4, 8} <= set(states[o])]
+    need(small.get("small_looks", 0) >= 300 and whole == [at],
+         "the screen's number: %s of %s looks (rows %d)" % (states, small.get("small_looks"), len(events)), failures)
+    need(pictured == list(range(1, 12)), "the presses' pictures: %s" % pictured, failures)
+    print("    small numbers: %s looks, %d rows, the screen's %s" % (small.get("small_looks"), len(events),
+                                                                   states.get(whole[0]) if whole else None))
+    return failures
+
+
+def job_great(result, d, foes, pictured, folder):
+    """The great foe: a bar that names a character between two presses is one episode or more, told while the tape
+    reads the board whole."""
+    failures = []
+    need(len(foes.get("foe_episodes") or []) >= 1, "the bar's episode: %s" % foes.get("foe_episodes"), failures)
+    need(pictured == [1, 2, 3, 4, 5], "the presses' pictures: %s" % pictured, failures)
+    return failures
+
+
+def job_settings(result, d, foes, pictured, folder):
+    """The settings: the second press falls while the main menu's system page is up, and has no picture; the others
+    have theirs. The page is held back in the counts too."""
+    failures = []
+    need(pictured == [1, 3, 4, 5, 6, 7], "the presses' pictures: %s (the second is under the system page)" % pictured,
+         failures)
+    need((foes.get("pictures") or {}).get("no_system", 0) >= 1, "the system page held nothing back: %s"
+         % foes.get("pictures"), failures)
+    return failures
+
+
+JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors", "8", "--wide-leads",
+            "--camera-follow", "--tape", "--talk-record", "--offer", "--paint-window",
+            # Bottom left and narrow, clear of the launcher's panel at the top right: Wine cannot leave the panel out
+            # of a copy as Windows does, and a job's panel is as tall as the screen.
+            "--window-width", "560", "--window-under", "9000,9001"]
+# Each job: its number, plan, pace in seconds, the game's own happenings, the frame its window closes at, its checks.
+# The world begins twelve seconds in; a job's marks come one pace apart, waits and tasks alike, from the title's row on.
+for number, plan, pace, happen, close_at, more in (
+        (1, 20, "6", ["--talk-spans", "18,30", "--talk-lines", "--talk-who", "0", "--voice"], 3300, job_tables),
+        (2, 21, "5", ["--talk-spans", "46,52", "--talk-lines", "--talk-who", "0", "--voice",
+                      "--families", "1,52,61,4,66,76", "--menu-spans", "52,61,66,76"], 6300, job_place),
+        (3, 23, "5", ["--bar-span", "31,38,0", "--wide-hud", "1100"], 3900, job_great),
+        (4, 22, "5", ["--families", "4,10,16", "--menu-spans", "10,16", "--menu-kinds", "32784"], 5400, job_settings)):
+    case("launcher-eldennet-read-job%d" % number,
+         LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
+         start_file_line(plan, "eldennet-launcher.exe") + ["--read-pace-s", pace] + PACE_MS +
+         game(*JOB_GAME, *happen, "--close-window-at", str(close_at), frames=close_at + 120),
+         program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
+         prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=job_leads),
+         check=check_read_job(plan, more),
+         what="the package's job %d (%s), with its start file's own arguments: %s" % (
+             number, READ_JOBS[plan][1], " ".join(more.__doc__.split())))
 
 
 def main():

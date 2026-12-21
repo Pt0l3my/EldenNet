@@ -4470,7 +4470,8 @@ class Round {
       }
       found_.parts = std::move(f);
     }
-    if (plan_ != w::kPlanRounds && !voice_plan() && survey_ == nullptr && marks_seen_ >= kSurveyMark) {
+    if (plan_ != w::kPlanRounds && !voice_plan() && !job_plan() && survey_ == nullptr &&
+        marks_seen_ >= kSurveyMark) {
       make_survey();
     }
     if (scan_like() && phase_ == nullptr && marks_seen_ >= kSurveyMark) {

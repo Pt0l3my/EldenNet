@@ -229,7 +229,9 @@ void keep_job_logs(const Paths& p, const fs::path& folder) {
   static constexpr std::size_t kMost = std::size_t{16} << 20;
   for (const char* name : {"eldennet.log", "launcher.log"}) {
     const auto text = read_text(p.logs / name, kMost);
-    const bool kept = text && write_text(folder / name, *text);
+    std::error_code ec;
+    if (text) write_text(folder / name, *text);
+    const bool kept = text && fs::file_size(folder / name, ec) == text->size() && !ec;
     say("read job_log=%s kept=%d bytes=%zu", name, kept ? 1 : 0, text ? text->size() : std::size_t{0});
   }
 }
