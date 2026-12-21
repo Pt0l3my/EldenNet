@@ -270,7 +270,7 @@ branch does not have the line until whoever keeps it takes it.
    watch, as `locked_on` is. The surveys must give each field's idle value (out of a fight, no throw, nothing
    hit, an empty bar slot) and `menus.screen_state`'s value on each screen met; `talk_cam_id` and
    `popup.talk_id` are typed i32 (the reader's integer sign-extends only i32).
-   **Package 50, the four focused jobs, built** (`feat/lodestar` at 4e9eba15, 2026-12-21; its whole verification
+   **Package 50, the four focused jobs, built** (`feat/lodestar` at 4e9eba12, 2026-12-21; its whole verification
    under way when this was written). Engine's order since K306: 1 the tables (plan 20), 2 the place (21), 3 the
    great foe (23), 4 the settings (22) last, because that job ends on another character; with one character only,
    its last step is to quit instead. The plans' numbers did not move, the folders did (`job3-great`,
