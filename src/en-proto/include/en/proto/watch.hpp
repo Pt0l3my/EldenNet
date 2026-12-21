@@ -102,8 +102,8 @@ inline constexpr std::uint32_t kPlanCount = 24;
   switch (plan) {
     case kPlanTables: return "job1-tables";
     case kPlanPlace: return "job2-place";
-    case kPlanSettings: return "job3-settings";
-    case kPlanGreat: return "job4-great";
+    case kPlanSettings: return "job4-settings";
+    case kPlanGreat: return "job3-great";
     default: return {};
   }
 }

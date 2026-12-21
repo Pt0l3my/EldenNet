@@ -1173,6 +1173,19 @@ constexpr auto kKeys = std::to_array<Key>({
     // or another, for one look); whom the places name at a moment's look (each place's row, and the game's own
     // number for its character); and, of a focused job's moment at a press, which press it was (1: the first).
     U("held_over"), AU("named_places"), AU("named_entities"), U("press"),
+    // The tables' survey (plan 20, Engine's K303): the two stores' lists, shapes and counts as flat rows of numbers
+    // (lodestar.hpp's TablesStore names each row's columns), the walker's own costs, and samples of headers and of
+    // the ways to them under the tape's text rule: no string's byte, and no byte of a param row's data.
+    O("tables"), U("table_passes"), AU("pass_ms"), AU("pass_copies"), U("table_copies"), U("table_cuts"),
+    U("table_dropped"), U("differ"), U("ids_kept"), O("text_store"), O("param_store"), AU("text_lookups"),
+    AU("param_lookups"), U("text_wanted"), U("param_wanted"), AU("table_lists"), AU("counts"), AU("shapes"),
+    AU("paths"), AU("stored"), AU("rows"), U("rows_more"), AO("samples"), U("what"), U("list"),
+    AU("sample_words"), AU("runs"), U("tables_found"), U("nulls"), U("failed"), U("strings"), U("present"),
+    U("shape_searches"),
+    // The watch of small numbers (plan 21): rows of words and of their changes (lodestar.hpp's SmallFound); a
+    // value only where it reads below 32 or all ones.
+    O("small_watch"), U("small_looks"), U("small_absent"), AU("small_looks_by"), AU("small_words"), AU("small_events"),
+    U("small_events_more"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
@@ -2878,6 +2891,73 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("hand_changes", f.hand_changes);
     w.number("hand_drops", f.hand_drops);
     w.number("hand_held", f.hand_held);
+    w.end_object();
+  }
+  if (found.small) {
+    const SmallFound& f = *found.small;
+    w.begin_object("small_watch");
+    w.number("small_looks", f.looks);
+    w.number("small_absent", f.absent);
+    numbers(w, "small_looks_by", f.looks_by);
+    numbers(w, "small_words", f.words);
+    numbers(w, "small_events", f.events);
+    w.number("small_events_more", f.events_more);
+    w.end_object();
+  }
+  if (found.tables) {
+    // The tables' survey. Rows of numbers only: places, counts, ids and our own labels; the samples are what the
+    // walker kept of headers and ways after the tape's text rule took every run of text out.
+    const TablesFound& f = *found.tables;
+    const auto store = [&](std::string_view key, const TablesStore& t) {
+      w.begin_object(key);
+      w.boolean("there", t.there);
+      w.number("span", t.span);
+      numbers(w, "table_lists", t.lists);
+      numbers(w, "counts", t.counts);
+      numbers(w, "shapes", t.shapes);
+      numbers(w, "paths", t.paths);
+      numbers(w, "stored", t.stored);
+      numbers(w, "rows", t.rows);
+      w.number("rows_more", t.rows_more);
+      w.begin_array("samples");
+      for (const TablesSample& x : t.samples) {
+        w.begin_object();
+        w.number("what", x.what);
+        w.number("list", x.list);
+        w.number("slot", x.slot);
+        numbers(w, "sample_words", x.words);
+        numbers(w, "runs", x.runs);
+        w.end_object();
+      }
+      w.end_array();
+      w.number("tables_found", t.tables);
+      w.number("nulls", t.nulls);
+      w.number("failed", t.failed);
+      w.number("items", t.items);
+      w.number("strings", t.strings);
+      w.number("present", t.present);
+      w.number("searches", t.searches);
+      w.number("shape_searches", t.shape_searches);
+      w.end_object();
+    };
+    w.begin_object("tables");
+    w.number("table_passes", f.passes);
+    w.number("asked", f.asked);
+    numbers(w, "pass_ms", f.pass_ms);
+    numbers(w, "pass_copies", f.pass_copies);
+    w.number("table_copies", f.copies);
+    w.number("table_refused", f.refused);
+    w.number("table_cuts", f.cuts);
+    w.number("table_dropped", f.dropped);
+    w.number("differ", f.differ);
+    w.boolean("capped", f.capped);
+    w.number("ids_kept", f.ids_kept);
+    store("text_store", f.text);
+    store("param_store", f.params);
+    numbers(w, "text_lookups", f.text_lookups);
+    numbers(w, "param_lookups", f.param_lookups);
+    w.number("text_wanted", f.text_wanted);
+    w.number("param_wanted", f.param_wanted);
     w.end_object();
   }
 

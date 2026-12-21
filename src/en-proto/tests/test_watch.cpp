@@ -71,8 +71,8 @@ TEST_CASE("watch block: the read round's plan is appended, zero until the launch
 TEST_CASE("watch block: a focused job has a folder of its own label, and the other plans have none") {
   CHECK(job_folder(kPlanTables) == "job1-tables");
   CHECK(job_folder(kPlanPlace) == "job2-place");
-  CHECK(job_folder(kPlanSettings) == "job3-settings");
-  CHECK(job_folder(kPlanGreat) == "job4-great");
+  CHECK(job_folder(kPlanSettings) == "job4-settings");
+  CHECK(job_folder(kPlanGreat) == "job3-great");
   for (std::uint32_t plan = 0; plan < kPlanTables; ++plan) {
     CHECK(job_folder(plan).empty());
     CHECK_FALSE(is_job(plan));

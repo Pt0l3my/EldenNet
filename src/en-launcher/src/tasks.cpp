@@ -1249,7 +1249,7 @@ std::vector<Task> place_tasks() {
   };
 }
 
-// Job 3, "the settings" (plan 22): the character's sheet and the game's settings, each changed once and put back:
+// Job 4, "the settings" (plan 22), the last of a sitting since it ends on another character (Engine's K306): the character's sheet and the game's settings, each changed once and put back:
 // the subtitles off and on, the first right-hand weapon off and on; then another character of the tester's, so
 // that what a character is made with (and never changes) differs once in the run. Seven marks: in the world;
 // subtitles off; on; the weapon off; on; the other character in the world; the last stand's end.
@@ -1277,14 +1277,17 @@ std::vector<Task> settings_tasks() {
       {K::Do, "Load another character",
        "Use the game's own menu to quit to the title screen, not out of the game. There choose Load Game, not "
        "Continue, and take another character than your usual one: if you can, one that began as another class. "
-       "(With one character only, load the same again.) When you stand in the world and can move, press Pause.",
+       "(With one character only, this part is not needed: quit the game now instead.) When you stand in the world and can move, press Pause.",
        0, true, "I am in the world"},
       {K::Wait, "Stand still", kStill, 20, true, ""},
-      {K::End, "Stand a few seconds, then quit the game", kJobEnd, 0, false, ""},
+      {K::End, "Stand a few seconds, then quit the game",
+       "Stand still for about five seconds, then quit the game as you usually do. That was the last job: send the "
+       "files as the package's note says.",
+       0, false, ""},
   };
 }
 
-// Job 4, "the great foe" (plan 23), the last of a sitting: what the game keeps of a fight. A critical hit from
+// Job 3, "the great foe" (plan 23): what the game keeps of a fight. A critical hit from
 // behind, one hit taken, then a great foe, won or lost. Five marks: in the world; the critical hit done; the hit
 // taken; before the great foe; the fight over. No press inside a fight: the round reads all the while.
 std::vector<Task> great_tasks() {
@@ -1313,10 +1316,7 @@ std::vector<Task> great_tasks() {
        "has fallen, or you stand in the world again after falling), press Pause.",
        0, true, "The fight is over"},
       {K::Wait, "Stand still", kStill, 15, false, ""},
-      {K::End, "Stand a few seconds, then quit the game",
-       "Stand still for about five seconds, then quit the game as you usually do. That was the last job: send the "
-       "files as the package's note says.",
-       0, false, ""},
+      {K::End, "Stand a few seconds, then quit the game", kJobEnd, 0, false, ""},
   };
 }
 

@@ -34,9 +34,9 @@ It holds no launcher and no DLL: nothing in it starts or enters the game.
 
 `read` is Lodestar's read-only round in game (proposal 0005, step L5): the clang-cl Release tree's
 eldennet-launcher.exe, the probe build of eldennet.dll (EN_PROBE on, a 0.1.0-lodestar.N label) and
-eldennet-engine.exe, gal/ (with recipes.toml and ids.toml and no patterns.toml), read.cmd, which starts the launcher
-with --read and the round's plan (READ_PLAN), and README-READ.txt, in one folder, EldenNet-Read/. The round calls
-nothing in the game.
+eldennet-engine.exe, gal/ (with recipes.toml and ids.toml and no patterns.toml), a start file for each focused job
+(READ_JOBS), which starts the launcher with --read and the job's plan, JOBS.json (each start file with its SHA-256),
+and README-READ.txt, in one folder, EldenNet-Read/. The round calls nothing in the game.
 
 Nothing is read from outside the repository and the build trees (GraceUI's commit from its own source tree), and the
 package holds nothing personal: no path of this PC (each text file is checked), no key. The privacy sweep still runs
@@ -44,6 +44,7 @@ on the zip before it leaves.
 """
 import argparse
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -411,37 +412,65 @@ def find(a):
     return pack(files, "EldenNet-Find", a.out, label)
 
 
-# The read round's plan this package's read.cmd names (the launcher's --read-plan; watch.hpp's kPlan*): 19, the
-# foes watch (the thirty-sixth round: no tasks and no marks; the reader looks at the HUD's object five times a
-# second for where it names a character near by, and the round tells the episodes at those places and how the
-# flags of the great foes' sheet move, for as long as the tester plays).
-READ_PLAN = 19
+# The read package's jobs (Engine's K303 and K306), in the order the owner runs them: each a start file of its own
+# with its plan (the launcher's --read-plan; watch.hpp's kPlan*), its tasks and its own folder inside the round's.
+# No job reads another's output, and a job that fails or is left out stops none after it. The settings come last:
+# that job ends on another character of the owner's.
+READ_JOBS = [
+    ("1-tables.cmd", 20, "job1-tables", "the game's tables"),
+    ("2-place.cmd", 21, "job2-place", "the place and the screens"),
+    ("3-great-foe.cmd", 23, "job3-great", "the great foe"),
+    ("4-settings.cmd", 22, "job4-settings", "the settings and the character's sheet"),
+]
 
 
-def read_cmd(label, plan=READ_PLAN, what="the read-only round"):
-    """read.cmd: from the package's own folder, the launcher with --read and the run's plan; once the launcher has
-    ended, the tool's contact sheet of the run's pictures (K289: a page beside the report, from the report's rows
-    and the pictures' names; the tool finds the round's folder itself); then a pause so that its console stays
-    readable. It names nothing outside the package's folder."""
+def job_folders():
+    """The jobs' folders by plan, as the code has them (watch.hpp's job_folder): the one rule the DLL, the launcher
+    and the tool follow, read here from its source so that this package cannot name another."""
+    with open(os.path.join(REPO, "src", "en-proto", "include", "en", "proto", "watch.hpp"), encoding="utf-8") as f:
+        source = f.read()
+    plans = {n: int(v) for n, v in re.findall(r"constexpr std::uint32_t (kPlan\w+) = (\d+);", source)}
+    return {plans[n]: folder for n, folder in re.findall(r"case (kPlan\w+): return \"(job\d-[a-z]+)\";", source)}
+
+
+def read_cmd(label, name, plan, folder, what):
+    """One job's start file: from the package's own folder, the launcher with --read and the job's plan; once the
+    launcher has ended, the tool's contact sheet of the job's pictures (K289; it finds the job's folder by the same
+    plan); then a pause so that its console stays readable. It names nothing outside the package's folder."""
     return crlf("\n".join([
         "@echo off",
-        "rem EldenNet's package %s: %s. README-READ.txt has the steps." % (label, what),
+        "rem EldenNet's package %s, %s: %s. README-READ.txt has the steps." % (label, name[:-4], what),
         "rem It starts the game offline with EldenNet loaded. EldenNet only reads: it calls nothing in the game.",
-        "rem When the game has closed, a page that lays the run's pictures beside the report's rows is written.",
+        "rem When the game has closed, a page that lays the job's pictures beside the report's rows is written.",
         "setlocal",
         "cd /d \"%~dp0\"",
         "eldennet-launcher.exe --read --read-plan %d" % plan,
         "set \"EN_LAUNCHER=%ERRORLEVEL%\"",
         "echo.",
-        "eldennet-engine.exe foes-sheet",
+        "eldennet-engine.exe foes-sheet --plan %d" % plan,
         "echo.",
-        "echo The run has ended (the launcher's exit code: %EN_LAUNCHER%). README-READ.txt says what to send back.",
+        "echo This job has ended (the launcher's exit code: %EN_LAUNCHER%). Its files are in the probe folder's",
+        "echo %s. Go on with the next job: README-READ.txt has the order." % folder,
         "pause", ""]))
+
+
+def read_job_files(label):
+    """The jobs' start files, and JOBS.json: each job's start file with its SHA-256, plan and folder, in order."""
+    if job_folders() != {plan: folder for _, plan, folder, _ in READ_JOBS}:
+        fail("READ_JOBS names other plans or folders than watch.hpp's job_folder: %s" % job_folders())
+    files, rows = [], []
+    for name, plan, folder, what in READ_JOBS:
+        data = read_cmd(label, name, plan, folder, what)
+        files.append((name, data))
+        rows.append({"job": len(rows) + 1, "start_file": name, "sha256": hashlib.sha256(data).hexdigest(),
+                     "plan": plan, "folder": folder, "what": what})
+    files.append(("JOBS.json", (json.dumps({"label": label, "jobs": rows}, indent=2) + "\n").encode()))
+    return files
 
 
 def read(a):
     """The package for Lodestar's read-only round in game (proposal 0005, step L5): the launcher, the probe build of
-    the DLL, the engine, gal/, read.cmd and its README."""
+    the DLL, the engine, gal/, a start file for each job, their list and the README."""
     c = cache(a.build)
     label = c.get("EN_VERSION_LABEL", "")
     if c.get("CMAKE_BUILD_TYPE") != "Release" or c.get("EN_PROBE") != "ON" or not FIND_LABEL.fullmatch(label):
@@ -474,17 +503,18 @@ def read(a):
         if name == "eldennet-launcher.exe" and (b"--read" not in data or b"--read-plan" not in data):
             fail("eldennet-launcher.exe has no --read with --read-plan")
         if name == "eldennet-engine.exe" and b"foes-sheet" not in data:
-            fail("eldennet-engine.exe has no foes-sheet command (read.cmd runs it; the probe option's tool has it)")
+            fail("eldennet-engine.exe has no foes-sheet command (the start files run it; the probe option's tool has it)")
         launcher_checks(name, data, label)
         files.append((name, data))
-    files.append(("read.cmd", read_cmd(label)))
+    files += read_job_files(label)
     files += gal_files()
     with open(os.path.join(HERE, "README-READ.txt.in"), encoding="utf-8") as f:
         title = "EldenNet, the read-only round (package %s)" % label
         readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", disclosure()))
-    if "--read --read-plan %d)" % READ_PLAN not in readme:
-        fail("README-READ.txt.in does not name the start file's plan (--read --read-plan %d)" % READ_PLAN)
+    for name, plan, folder, _ in READ_JOBS:
+        if name not in readme or "--read --read-plan %d" % plan not in readme or folder not in readme:
+            fail("README-READ.txt.in does not name %s, its plan %d and its folder %s" % (name, plan, folder))
     if re.search(r"@[A-Z]+@", readme):
         fail("README-READ.txt has a placeholder left")
     files.append(("README-READ.txt", crlf(readme)))

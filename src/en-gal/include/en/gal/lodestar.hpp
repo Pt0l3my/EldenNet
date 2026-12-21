@@ -1522,6 +1522,21 @@ struct TablesFound {
   std::uint32_t text_wanted = 0, param_wanted = 0;
 };
 
+// The watch of small numbers (plan 21, the place's job; lodestar_trial.hpp's SmallWatch). Of a few statics' objects,
+// their first bytes as 32-bit words, looked at from the round's start, the title and the loading screens among them,
+// where the tape may not look (no name to take out). Only a word that reads below kSmall, or all ones, is told:
+// no letter of any text is such a number, so nothing of a name or of the game's text can stand in a row.
+//   words: rows of 6: the object (its place among the round's), the word's offset, the values seen (bit n: n),
+//     whether it read all ones, its changes, and the looks in which it read anything else (never told what).
+//   events: rows of 6: milliseconds since the first look, the marks passed, the object, the offset, from, to
+//     (all ones as it is). A word's changes beyond its share, and all beyond the cap, are counted in `events_more`.
+struct SmallFound {
+  std::uint32_t looks = 0, absent = 0;  // looks; and an object that was not there or did not read, each time
+  std::vector<std::uint32_t> looks_by;  // looks, by the marks passed
+  std::vector<std::uint32_t> words, events;
+  std::uint32_t events_more = 0;
+};
+
 struct TapeFound {
   std::uint32_t looks = 0;          // looks taken
   std::uint32_t held = 0;           // looks not taken: the name was not read (fail closed)
@@ -1674,7 +1689,8 @@ struct Found {
   std::optional<TalkFound> talk;               // the talk's number and the line's text
   std::optional<FollowFound> follow;           // the follow (the twenty-eighth round)
   std::optional<TapeFound> tape;               // the tape (the twenty-ninth round)
-  std::optional<TablesFound> tables;           // the survey of the two stores of tables (plan 20)
+  std::optional<TablesFound> tables;
+  std::optional<SmallFound> small;   // the watch of small numbers (plan 21)           // the survey of the two stores of tables (plan 20)
   std::optional<SummonsFound> summons;         // the summoned spirits through the layout
   std::vector<KindTold> subtitle_talk, subtitle_event;  // the subtitles' two states, as kinds are told
   std::optional<CostFound> cost;

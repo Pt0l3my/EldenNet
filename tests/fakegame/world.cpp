@@ -2,6 +2,7 @@
 // loading, world), the program's own four tasks, and the moves of statics on request (ARCH §6.6's R5 has something to
 // meet). All values are invented.
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <iterator>
@@ -293,12 +294,52 @@ FG::PhraseTable* make_phrases(std::int32_t first, std::initializer_list<const ch
   return table;  // the last id's offset stays 0: no string
 }
 
+// A text table of several groups (for the tables' survey, --read-plan 20, which learns a table's shape from its
+// groups): each a first id and how many; every seventh id has no string, the others an invented one.
+FG::PhraseTable* make_phrase_groups(std::initializer_list<std::pair<std::int32_t, std::int32_t>> groups) {
+  std::size_t ids = 0;
+  for (const auto& [first, n] : groups) ids += static_cast<std::size_t>(n);
+  const auto text_of = [](std::int32_t id) {
+    std::u16string s = u"Invented phrase";
+    for (std::int32_t i = 0; i < id % 5; ++i) s += u" and more";
+    return s;
+  };
+  const std::size_t offsets_off = (0x20 + sizeof(FG::PhraseGroup) * groups.size() + 7) & ~std::size_t{7};
+  std::size_t at = offsets_off + 8 * ids;
+  std::size_t size = at;
+  for (const auto& [first, n] : groups) {
+    for (std::int32_t id = first; id < first + n; ++id) size += 2 * (text_of(id).size() + 1);
+  }
+  auto* base = static_cast<std::uint8_t*>(alloc_block(size));
+  auto* table = new (base) FG::PhraseTable{0, static_cast<std::uint32_t>(groups.size()), 0x20, offsets_off, 0};
+  std::int32_t index = 0;
+  std::size_t g = 0;
+  for (const auto& [first, n] : groups) {
+    const FG::PhraseGroup group{index, first, first + n - 1};
+    std::memcpy(base + 0x20 + sizeof group * g++, &group, sizeof group);
+    for (std::int32_t id = first; id < first + n; ++id, ++index) {
+      if (id % 7 == 0) continue;  // its offset stays 0: no string
+      const std::uint64_t off = at;
+      std::memcpy(base + offsets_off + 8 * static_cast<std::size_t>(index), &off, 8);
+      const std::u16string s = text_of(id);
+      std::memcpy(base + at, s.data(), 2 * s.size());
+      at += 2 * (s.size() + 1);
+    }
+  }
+  return table;
+}
+
 FG::PhraseBookImp* make_phrase_book() {
   auto* book = make<FG::PhraseBookImp>();
   auto** tables = static_cast<FG::PhraseTable**>(alloc_block(sizeof(void*) * FG::kPhraseTables));
   tables[FG::kNpcNameTable] = make_phrases(1100, {u"Ash Warden", u"Brine Keeper", u"Cinder Monk"});
   tables[FG::kPlaceNameTable] = make_phrases(6100100, {u"Quiet Vale"});
   tables[3] = make_phrases(500, {u"Lantern Oil"});
+  // Four more, for the tables' survey alone: nothing else reads them.
+  tables[1] = make_phrase_groups({{100, 12}, {200, 1}, {300, 40}, {1000, 3}});
+  tables[4] = make_phrase_groups({{10, 5}, {20, 5}, {90, 20}});
+  tables[12] = make_phrase_groups({{5000, 2}, {5010, 2}, {5020, 2}, {5030, 300}, {9000, 1}});
+  tables[20] = make_phrase_groups({{7000, 64}, {8000, 64}, {9000, 64}});
   book->tables = tables;
   book->count = static_cast<std::int32_t>(FG::kPhraseTables);
   return book;
@@ -318,6 +359,18 @@ FG::TableVaultImp* make_table_vault() {
   *sheet = FG::ParamSheet{rows, static_cast<std::uint16_t>(kRows), static_cast<std::uint16_t>(sizeof(FG::NpcRow)), 0, 0};
   auto** tables = static_cast<FG::ParamSheet**>(alloc_block(sizeof(void*) * 8));
   tables[FG::kNpcSheetSlot] = sheet;
+  // Five more, for the tables' survey alone (--read-plan 20): invented rows of a constant size, by rising ids.
+  const std::array<std::array<std::uint32_t, 4>, 5> more{{
+      {0, 12, 0x20, 10}, {1, 200, 0x40, 1000}, {2, 9, 0x18, 70000}, {4, 64, 0x30, 1}, {7, 700, 0x10, 500000}}};
+  for (const auto& [slot, n, size, first] : more) {
+    auto* refs = static_cast<FG::ParamRowRef*>(alloc_block(sizeof(FG::ParamRowRef) * n));
+    auto* bytes = static_cast<std::uint8_t*>(alloc_block(std::size_t{size} * n));
+    for (std::uint32_t i = 0; i < n; ++i) refs[i] = FG::ParamRowRef{first + i * (1 + i % 3), 0, bytes + std::size_t{size} * i};
+    for (std::uint32_t i = 1; i < n; ++i) refs[i].id = std::max(refs[i].id, refs[i - 1].id + 1);
+    auto* one = make<FG::ParamSheet>();
+    *one = FG::ParamSheet{refs, static_cast<std::uint16_t>(n), static_cast<std::uint16_t>(size), 0, 0};
+    tables[slot] = one;
+  }
   vault->tables = tables;
   vault->table_count = 8;
   return vault;

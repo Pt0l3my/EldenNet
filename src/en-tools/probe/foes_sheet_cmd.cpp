@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -15,6 +16,7 @@
 
 #include "en/gal/lodestar.hpp"
 #include "en/gal/report.hpp"
+#include "en/proto/watch.hpp"
 #include "foes_sheet.hpp"
 
 #ifdef _WIN32
@@ -27,7 +29,8 @@ namespace {
 namespace fs = std::filesystem;
 
 int usage() {
-  std::fputs("usage: eldennet-engine foes-sheet [--folder <the folder of lodestar-found.json>]\n"
+  std::fputs("usage: eldennet-engine foes-sheet [--plan <the run's plan>] [--folder <the folder of lodestar-found.json>]\n"
+             "  a focused job's plan (20 to 23) names the job's own folder, inside the probe's\n"
              "  writes foes-sheet.html there from the report's moment rows and the names in its shots folder\n",
              stderr);
   return 2;
@@ -74,9 +77,18 @@ std::string plain_name(const fs::path& file) {
 
 int run_foes_sheet(int argc, char** argv) {
   std::optional<fs::path> folder;
+  std::string job;  // a focused job's own folder (Engine's K303), by the one rule of whoever writes there
   for (int i = 1; i < argc; ++i) {
     if (std::strcmp(argv[i], "--folder") == 0 && i + 1 < argc) {
       folder = fs::path(argv[++i]);
+    } else if (std::strcmp(argv[i], "--plan") == 0 && i + 1 < argc) {
+      char* end = nullptr;
+      const unsigned long plan = std::strtoul(argv[++i], &end, 10);
+      if (end == argv[i] || *end != '\0' || !en::proto::watch::is_job(static_cast<std::uint32_t>(plan)) ||
+          plan >= en::proto::watch::kPlanCount) {
+        return usage();
+      }
+      job = std::string(en::proto::watch::job_folder(static_cast<std::uint32_t>(plan)));
     } else {
       return usage();
     }
@@ -84,6 +96,7 @@ int run_foes_sheet(int argc, char** argv) {
   const bool by_default = !folder.has_value();
   if (by_default) folder = round_folder();
   if (!folder) return usage();
+  if (!job.empty()) *folder /= job;
 
   // The page of the run before goes first: a run that gives no page leaves none of an older run behind.
   const fs::path page = *folder / fs::path(std::string(en::tools::kFoesSheetFile));
@@ -137,8 +150,8 @@ int run_foes_sheet(int argc, char** argv) {
               std::string(en::tools::kFoesSheetFile).c_str(), c.rows, c.told, c.linked, c.bare, c.names, c.refused,
               c.loose, c.more + unread, sheet.html.size());
   if (by_default) {
-    std::puts("The run's pictures, each beside what it was taken for (it stays on your PC; do not pack it):\n"
-              "  %APPDATA%\\EldenNet\\probe\\foes-sheet.html");
+    std::printf("The run's pictures, each beside what it was taken for (it stays on your PC; do not pack it):\n"
+                "  %%APPDATA%%\\EldenNet\\probe\\%s%sfoes-sheet.html\n", job.c_str(), job.empty() ? "" : "\\");
   }
   return 0;
 }

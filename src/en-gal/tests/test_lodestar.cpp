@@ -672,6 +672,82 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       with.foes = foes;
     }
 
+    {
+      // The tables' survey (K303): rows of numbers and the walker's costs; a store that was not there says so.
+      lodestar::TablesFound t;
+      t.passes = 2;
+      t.asked = 3;
+      t.pass_ms = {900, 2100};
+      t.pass_copies = {41'000, 40'950};
+      t.copies = 81'950;
+      t.refused = 4;
+      t.cuts = 5;
+      t.dropped = 6;
+      t.differ = 7;
+      t.capped = true;
+      t.ids_kept = 3'900'000;
+      t.text.there = true;
+      t.text.span = 0x4000;
+      t.text.lists = {0, 0x10, 8, 24, 0x18, 24, 4, 0};
+      t.text.counts = {0x18, 4, 24};
+      t.text.shapes = {1, 4, 8, 12, 0, 0x10, 0, 0, 3};
+      t.text.paths = {1, 0xFFFFFFFFu, 0xFFFFFFFFu, 4};
+      t.text.stored = {1, 4, 4, 4};
+      t.text.rows = {0, 3, 1, 0, 0, 2, 40, 100, 139, 38};
+      t.text.rows_more = 8;
+      t.text.samples.push_back({2, 0, 3, {2, 0, 0x30, 0}, {12, 9, 1}});
+      t.text.tables = 4;
+      t.text.nulls = 19;
+      t.text.failed = 1;
+      t.text.items = 9;
+      t.text.strings = 5'000'000'000ull;
+      t.text.present = 4'999'999'000ull;
+      t.text.searches = 10;
+      t.text.shape_searches = 11;
+      t.text_lookups = {1, 9000, 0, 7, 2, 1};
+      t.param_lookups = {81'100, 6, 0};
+      t.text_wanted = 12;
+      t.param_wanted = 13;
+      with.tables = t;
+      lodestar::SmallFound small;
+      small.looks = 700;
+      small.absent = 2;
+      small.looks_by = {600, 100};
+      small.words = {0, 0xC0, 10, 1, 3, 0};
+      small.events = {200, 0, 0, 0xC0, 1, 3};
+      small.events_more = 9;
+      with.small = small;
+      const auto shown = lodestar::write_report(with);
+      if (!shown.has_value()) MESSAGE(report::describe(shown.error()));
+      REQUIRE(shown.has_value());
+      const auto fine = report::lint(*shown, known);
+      if (!fine.has_value()) {
+        for (const report::Problem& p : fine.error()) MESSAGE(report::describe(p));
+      }
+      CHECK(fine.has_value());
+      for (const std::string_view word :
+           {"\"tables\"", "\"table_passes\": 2", "\"asked\": 3", "\"pass_ms\": [900, 2100]",
+            "\"pass_copies\": [41000, 40950]", "\"table_copies\": 81950", "\"table_refused\": 4",
+            "\"table_cuts\": 5", "\"table_dropped\": 6", "\"differ\": 7", "\"capped\": true",
+            "\"ids_kept\": 3900000", "\"text_store\"", "\"there\": true", "\"span\": 16384",
+            "\"table_lists\": [0, 16, 8, 24, 24, 24, 4, 0]", "\"counts\": [24, 4, 24]",
+            "\"shapes\": [1, 4, 8, 12, 0, 16, 0, 0, 3]", "\"paths\": [1, 4294967295, 4294967295, 4]",
+            "\"stored\": [1, 4, 4, 4]", "\"rows\": [0, 3, 1, 0, 0, 2, 40, 100, 139, 38]", "\"rows_more\": 8",
+            "\"what\": 2", "\"list\": 0", "\"slot\": 3", "\"sample_words\": [2, 0, 48, 0]",
+            "\"runs\": [12, 9, 1]", "\"tables_found\": 4", "\"nulls\": 19", "\"failed\": 1", "\"items\": 9",
+            "\"strings\": 5000000000", "\"present\": 4999999000", "\"searches\": 10",
+            "\"shape_searches\": 11", "\"param_store\"", "\"there\": false",
+            "\"text_lookups\": [1, 9000, 0, 7, 2, 1]", "\"param_lookups\": [81100, 6, 0]",
+            "\"text_wanted\": 12", "\"param_wanted\": 13", "\"small_watch\"", "\"small_looks\": 700",
+            "\"small_absent\": 2", "\"small_looks_by\": [600, 100]", "\"small_words\": [0, 192, 10, 1, 3, 0]",
+            "\"small_events\": [200, 0, 0, 192, 1, 3]", "\"small_events_more\": 9"}) {
+        CAPTURE(word);
+        CHECK(shown->find(word) != std::string::npos);
+      }
+      with.tables.reset();
+      with.small.reset();
+    }
+
     // Every row filled, every number at its longest.
     auto full = std::make_shared<en::gal::WorldFoes>();
     full->on = true;

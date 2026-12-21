@@ -1381,6 +1381,37 @@ class HandleSeek {
   std::unique_ptr<Impl> impl_;
 };
 
+// The watch of small numbers (lodestar.hpp's SmallFound; plan 21). Every kEveryUs one copy of each object's first
+// bytes; of each 32-bit word only what reads below kSmall or all ones is kept. Everything is allocated when it is
+// made; every read is the guarded reader's.
+class SmallWatch {
+ public:
+  static constexpr std::size_t kMaxObjects = 4, kMaxEvents = 4096;
+  static constexpr std::uint32_t kSpan = 0x1000, kSmall = 32, kSpans = 16, kWordEvents = 64;
+  static constexpr std::uint64_t kEveryUs = 100'000;
+  struct Object {
+    std::uint32_t rva = 0;       // the static
+    std::uint32_t span = kSpan;  // bytes of its object, a multiple of 8 up to kSpan
+  };
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::vector<Object> objects;  // kMaxObjects at most
+  };
+  explicit SmallWatch(Options options);
+  ~SmallWatch();
+  SmallWatch(const SmallWatch&) = delete;
+  SmallWatch& operator=(const SmallWatch&) = delete;
+
+  void mark() noexcept;  // the next span begins; any thread
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] SmallFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
 // The survey of the game's two stores of tables (lodestar.hpp's TablesFound; plan 20, the first focused job;
 // Engine's K303). A walker of the probe's own, which shares no code with EldenNet's reader of text and params: it
 // assumes no shape and finds one by strict checks of the numbers themselves, so that what it finds is a second
