@@ -9,7 +9,7 @@ rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.report
-rail: Settings (icon gear): settings.developer
+rail: Settings (icon gear): settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -193,8 +193,9 @@ page ai.models:
   None
   PREPARED LINES
   bark_pool
+  Prepare lines now
   Cooling down
-  Lines prepared ahead of time, in batches, while nothing waits for them. Its limits are the same in every preset.
+  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.
   Prepared lines' provider
   From the next request
   Default
@@ -219,6 +220,14 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
+  Prepared-line batches per session
+  From the next request
+  60
+  Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
+  KIND OF CHARACTER MOMENTS READY LINES
+  Gate warden 2 18
+  Lamp pilgrim 1 9
+  Reed scavenger Not met this session
   Longest answer
   600 tokens
   Temperature
@@ -547,6 +556,7 @@ page system.traces: present
 page system.logs: present
 page tools.report: present
 page tools.workshop: absent
+page settings.interface: present
 page settings.developer:
   Developer
   Options for testing EldenNet and reporting its problems.
@@ -579,7 +589,7 @@ rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.report
-rail: Settings (icon gear): settings.developer
+rail: Settings (icon gear): settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -763,8 +773,9 @@ page ai.models:
   None
   PREPARED LINES
   bark_pool
+  Prepare lines now
   Cooling down
-  Lines prepared ahead of time, in batches, while nothing waits for them. Its limits are the same in every preset.
+  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.
   Prepared lines' provider
   From the next request
   Default
@@ -789,6 +800,14 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
+  Prepared-line batches per session
+  From the next request
+  60
+  Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
+  KIND OF CHARACTER MOMENTS READY LINES
+  Gate warden 2 18
+  Lamp pilgrim 1 9
+  Reed scavenger Not met this session
   Longest answer
   600 tokens
   Temperature
@@ -1117,6 +1136,7 @@ page system.traces: present
 page system.logs: present
 page tools.report: present
 page tools.workshop: absent
+page settings.interface: present
 page settings.developer:
   Developer
   Options for testing EldenNet and reporting its problems.
@@ -1149,7 +1169,7 @@ rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.report, tools.workshop
-rail: Settings (icon gear): settings.developer
+rail: Settings (icon gear): settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -1333,8 +1353,9 @@ page ai.models:
   None
   PREPARED LINES
   bark_pool
+  Prepare lines now
   Cooling down
-  Lines prepared ahead of time, in batches, while nothing waits for them. Its limits are the same in every preset.
+  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.
   Prepared lines' provider
   From the next request
   Default
@@ -1359,6 +1380,14 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
+  Prepared-line batches per session
+  From the next request
+  60
+  Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
+  KIND OF CHARACTER MOMENTS READY LINES
+  Gate warden 2 18
+  Lamp pilgrim 1 9
+  Reed scavenger Not met this session
   Longest answer
   600 tokens
   Temperature
@@ -1848,6 +1877,7 @@ page tools.workshop:
   What a bug report would hold: your own words, EldenNet's versions and state, and its recent log.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
+page settings.interface: present
 page settings.developer:
   Developer
   Options for testing EldenNet and reporting its problems.
