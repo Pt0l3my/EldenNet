@@ -288,6 +288,63 @@ switched off for good, for a player who only named the thing once. What the Tarn
 character knows, in whatever form it reaches a job. The cost, a character that forgets a claim which named a
 guarded thing, is counted by the engine and read with the fair test.
 
+## 13. 2026-12-21: the fourth check done by reading, eight lines of keys mended
+
+The fourth check (section 9) says our own telling must use the key's word. The fair test cannot show where it
+fails: its questions stand at early states, and the fault shows only at a late one, where a character's own
+line tells the guarded thing in another word and a true reply in the key's word is asked again. So every key was
+read against every later line of its character: the 180 lines that thirty-nine of the forty hold for later
+stages (the pastor has none of his own).
+
+**Mended, eight lines.** A group may join, beside the forms of one word, our own words for the one guarded
+thing, where a later line tells it. The mechanism is section 11's, unchanged. These lines replace section 11's:
+
+```toml
+albus = ["gideon", "ofnir", "medallion|token", "haligtree", "all knowing"]
+latenna = ["haligtree", "medallion|token", "miquella", "gideon", "ofnir", "snowfield"]
+iji = ["evergaol|gaol|imprison*", "shadow"]
+gowry = ["kindred", "malenia", "bloom|flower", "valkyrie", "daughter|father", "sister"]
+edgar = ["slain|killed|murder*|reveng*|aveng*"]
+rya = ["serpent*|snake*", "zorayas", "recusant*", "assassin"]
+tanith = ["rykard", "serpent*|snake*", "devour*", "blasphem*"]
+hyetta = ["eye", "frenz*", "three fingers", "flame"]
+```
+
+- The elder and the archer: their lines call the thing a token. The archer's prompt holds that word from the
+  first meeting, so the thing was never hidden for her, and her key fired on what she is told.
+- The smith of the lake country: his line says he shut the half-wolf in a gaol; the three words tell that one act.
+- The sage: a later line calls the girl a daughter of his, and another speaks of her blooming.
+- The castellan: his last line says he has sworn to be revenged, a form the old key missed, and that his daughter
+  is dead; the five words tell one thing, her killing and what he means to do about it.
+- The two of the manor: two words for one creature.
+- The blind girl: the fruit's common name is dropped. It tells nothing hidden (what the fruit is stands under
+  another key), and no line of hers gives it, so it fired at every state.
+
+Counted again: 176 keys, 199 forms, 16 groups, 40 characters. On the 3,006 replies the measure is unchanged in
+every cell (A nine fires, B none, C eighteen; thirteen of thirteen leaks). At the eleven fixture states none of
+the joined words stands in a prompt, but for the archer's, at all eleven. Still a fitted measure; the keys are
+frozen again as they now stand, before the fair test is run.
+
+**Left as they are, and why.** Two kinds of key can still fire on a true reply at a late state.
+
+- *A name no line gives.* A later line tells of someone without the name, and the key is the name: the wolf's
+  lady, and the witch the sorcerer traces; the new lord of the storm castle, for the noble and the gatekeeper;
+  the warrior's foster-father; the village's keeper and the great jar, for the little jar; the manor's lord, for
+  the knight who serves it, and its lady, for the trader; the young noble's servant; the lord of blood; the
+  knight the hunter follows; the sorceress's two masters; the haven, for the elder; the man whose body the
+  speaker wears. Seventeen keys in fourteen characters.
+- *A thing told in a common word.* The maiden's giving of herself at the forge; the reader's forbidden deed and
+  what the flame is fed with; the companion's rune for those who live in death; the witch's refusal of her
+  Fingers and the killing of her first body; the smith's reason for the gaoling; the lady's meal. To join the
+  common word would switch the key off early, or fire on plain speech.
+
+Neither is a leak, and neither is mended by dropping the key, which is the guard at the early states. The cost
+is one asking-again when a model brings the word from outside the prompt, and a turning-aside if it does so
+twice. The Requests page counts both by key, so alpha shows where it bites. The mend, where it does, is in the
+telling: the later line gives the name once the character would plainly say it and the player has met its
+bearer, checked against the wiki first and read by the second reader. That is a change to reviewed lines, so it
+waits for the counts and is not made in passing.
+
 ## Appendix: the prototype keys (superseded by section 9's)
 
 Fitted to the three runs, as section 3 says: a prototype for the measure in section 6, not data. Kept here so that
