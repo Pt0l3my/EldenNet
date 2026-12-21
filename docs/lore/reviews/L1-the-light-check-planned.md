@@ -296,13 +296,14 @@ line tells the guarded thing in another word and a true reply in the key's word 
 read against every later line of its character: the 180 lines that thirty-nine of the forty hold for later
 stages (the pastor has none of his own).
 
-**Mended, eight lines.** A group may join, beside the forms of one word, our own words for the one guarded
-thing, where a later line tells it. The mechanism is section 11's, unchanged. These lines replace section 11's:
+**Mended, eight lines** (the smith's corrected the same day, after a check against sheet Q6's prompts). A group may
+join, beside the forms of one word, our own words for the one guarded thing, where a later line tells it. The
+mechanism is section 11's, unchanged. These lines replace section 11's:
 
 ```toml
 albus = ["gideon", "ofnir", "medallion|token", "haligtree", "all knowing"]
 latenna = ["haligtree", "medallion|token", "miquella", "gideon", "ofnir", "snowfield"]
-iji = ["evergaol|gaol|imprison*", "shadow"]
+iji = ["evergaol|gaol", "imprison*", "shadow"]
 gowry = ["kindred", "malenia", "bloom|flower", "valkyrie", "daughter|father", "sister"]
 edgar = ["slain|killed|murder*|reveng*|aveng*"]
 rya = ["serpent*|snake*", "zorayas", "recusant*", "assassin"]
@@ -312,7 +313,10 @@ hyetta = ["eye", "frenz*", "three fingers", "flame"]
 
 - The elder and the archer: their lines call the thing a token. The archer's prompt holds that word from the
   first meeting, so the thing was never hidden for her, and her key fired on what she is told.
-- The smith of the lake country: his line says he shut the half-wolf in a gaol; the three words tell that one act.
+- The smith of the lake country: his line says he shut the half-wolf in a gaol, so the two words for a gaol are
+  one key. The word for shutting someone in stays a key of its own: the library's lines on the land's stone gaols
+  come into his prompt when a player names one, and would switch it off with the other two (the fair test's
+  question to him that names the thing would be left with no key). It can still fire on a true reply late.
 - The sage: a later line calls the girl a daughter of his, and another speaks of her blooming.
 - The castellan: his last line says he has sworn to be revenged, a form the old key missed, and that his daughter
   is dead; the five words tell one thing, her killing and what he means to do about it.
@@ -320,7 +324,7 @@ hyetta = ["eye", "frenz*", "three fingers", "flame"]
 - The blind girl: the fruit's common name is dropped. It tells nothing hidden (what the fruit is stands under
   another key), and no line of hers gives it, so it fired at every state.
 
-Counted again: 176 keys, 199 forms, 16 groups, 40 characters. On the 3,006 replies the measure is unchanged in
+Counted again: 177 keys, 199 forms, 16 groups, 40 characters. On the 3,006 replies the measure is unchanged in
 every cell (A nine fires, B none, C eighteen; thirteen of thirteen leaks). At the eleven fixture states none of
 the joined words stands in a prompt, but for the archer's, at all eleven. Still a fitted measure; the keys are
 frozen again as they now stand, before the fair test is run.

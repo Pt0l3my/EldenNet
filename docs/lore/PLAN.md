@@ -1951,7 +1951,7 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
 
   The fourth check done by reading (L1 section 13, 2026-12-21): every key read against its character's later
   lines, 180 of them. Eight lines of keys mended by joining our own word for the guarded thing to its key (now
-  176 keys, 199 forms, 16 groups); the measure on the 3,006 replies is unchanged. Seventeen names that no later
+  177 keys, 199 forms, 16 groups); the measure on the 3,006 replies is unchanged. Seventeen names that no later
   line gives stay keys: the mend, if alpha's counts show they bite, is in the telling.
 
 - **The fair test's questions** (sheet Q6, 2026-12-20): 124 new questions for the 40 characters, written after
