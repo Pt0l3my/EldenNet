@@ -569,9 +569,15 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
   bus_.run(std::move(batch), now, augur_, view_, out.events);
   // What each persona perceived lately (proposal 0010 §2.2 point 4), from this step's events; nothing outlives a world.
   if (content_loaded_) {
-    for (std::size_t i = from; i < out.events.size(); ++i) recent_.note(out.events[i], directory_);
+    for (std::size_t i = from; i < out.events.size(); ++i) {
+      recent_.note(out.events[i], directory_);
+      seen_log_.note(out.events[i], directory_, identity_.cards().cards);
+    }
   }
-  if (state_.phase != Phase::InWorld && state_.phase != Phase::Loading) recent_.clear();
+  if (state_.phase != Phase::InWorld && state_.phase != Phase::Loading) {
+    recent_.clear();
+    seen_log_.clear();
+  }
 }
 
 Outputs Core::step(CoreInput input, Mono now) {
@@ -1008,6 +1014,11 @@ std::vector<std::pair<std::string, bool>> Core::present() const {
     if (std::none_of(out.begin(), out.end(), same)) out.emplace_back(id, c.dead);
   }
   return out;
+}
+
+proto::SeenEvents Core::seen(Mono now) const {
+  if (!content_loaded_ || state_.phase != Phase::InWorld) return {};
+  return seen_log_.view(augur_.kstore(), now, directory_, identity_.cards().cards);
 }
 
 std::optional<Core::Framing> Core::framing(std::string_view persona) const {

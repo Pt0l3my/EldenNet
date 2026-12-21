@@ -48,6 +48,74 @@ std::string cut(const std::string& s, std::size_t most) {
   return s.substr(0, starts[most - 1]) + "…";
 }
 
+// Home's two event cards (S13.3.b; proto/seen.hpp). An actor in the page's words: "You", a person by name once met on
+// this journey, a character with a card by its card's words, and anyone else, a person not met among them, "Someone".
+std::string seen_name(const proto::SeenActor& a, const JourneyFacts* journey) {
+  using Kind = proto::SeenActor::Kind;
+  if (a.kind == Kind::Tarnished) return "You";
+  if (a.kind == Kind::Persona && journey != nullptr) {
+    for (const MemberFacts& m : journey->members) {
+      if (m.persona == a.persona && m.met != 0) return m.name;
+    }
+  }
+  if (a.kind == Kind::Other && !a.label.empty()) return a.label;
+  return "Someone";
+}
+
+// Who and what, or an empty `who` for an event that is not told: one only a person with a profile has, of one not met.
+std::pair<std::string, std::string> seen_words(const proto::SeenEvent& e, const JourneyFacts* journey) {
+  using Kind = proto::SeenKind;
+  using Actor = proto::SeenActor::Kind;
+  const std::string who = seen_name(e.who, journey);
+  const auto person = [&](std::string what) -> std::pair<std::string, std::string> {
+    if (who == "Someone") return {};
+    return {who, std::move(what)};
+  };
+  switch (e.kind) {
+    case Kind::Struck:
+      if (e.who.kind == Actor::Tarnished) {
+        return {e.other.kind == Actor::None ? "Something unseen" : seen_name(e.other, journey),
+                e.hard ? "Struck you hard" : "Struck you"};
+      }
+      return {who, e.other.kind == Actor::Tarnished ? "Struck by you" : "Was struck"};
+    case Kind::LowHp: return {who, "Badly hurt"};
+    case Kind::Engaged: return {who, e.other.kind == Actor::Tarnished ? "Turned on you" : "Began a fight"};
+    case Kind::Disengaged: return {who, e.fled ? "Fled the fight" : "Gave up the fight"};
+    case Kind::Fell: return {who, "Fell"};
+    case Kind::CritLanded: return {who, "Took a critical hit from you"};
+    case Kind::Mounted: return {who, "Mounted"};
+    case Kind::Dismounted: return {who, "Dismounted"};
+    case Kind::GraceRested: return {"You", "Rested at a grace"};
+    case Kind::GraceLit: return {"You", "Found a new grace"};
+    case Kind::GreatFightBegan: return {"You", "Began a great fight"};
+    case Kind::GreatFightWon: return {"You", "Won a great fight"};
+    case Kind::GreatFightLeft: return {"You", "Left a great fight"};
+    case Kind::PersonaSeen: return person("First seen");
+    case Kind::PersonaAttacked: return person("Attacked by you");
+    case Kind::PersonaDied: return person(e.by_tarnished ? "Died by your hand" : "Died");
+    case Kind::FoughtBeside: return person("Fought beside you");
+    case Kind::NativeTalk: return person("Spoke with you");
+    case Kind::PlayerDied: return {"You", "Died"};
+  }
+  return {};
+}
+
+// The newest `most` that are told, of the open journey alone.
+json seen_rows(const std::vector<proto::SeenEvent>& events, std::size_t most, const MemoryFacts& f, bool when) {
+  json rows = json::array();
+  const JourneyFacts* journey = f.journey(f.current);
+  for (const proto::SeenEvent& e : events) {
+    if (rows.size() >= most) break;
+    if (e.journey != f.current) continue;
+    auto [who, what] = seen_words(e, journey);
+    if (who.empty()) continue;
+    json r = {{"id", std::to_string(rows.size())}, {"who", std::move(who)}, {"what", std::move(what)}};
+    if (when) r["when"] = play_clock(e.t_play_ms);
+    rows.push_back(std::move(r));
+  }
+  return rows;
+}
+
 // A persona's id as a graph's node id may hold it: 1 to 62 of a-z, 0-9 and '_'.
 bool graph_word(const std::string& s) {
   if (s.empty() || s.size() > 62) return false;
@@ -787,7 +855,10 @@ std::vector<FoeFacts> foes_of(std::span<const FightEvent> fights, const FoeEntri
 }
 
 bool MemoryPages::owns(std::string_view topic) noexcept {
-  if (topic == kJourneysTopic || topic == kMemoryStateTopic || topic == kNearbyTopic) return true;
+  if (topic == kJourneysTopic || topic == kMemoryStateTopic || topic == kNearbyTopic || topic == kNowTopic ||
+      topic == kRecentTopic) {
+    return true;
+  }
   for (const std::string_view f : {kPlaythroughFamily, kMetFamily, kConversationsFamily, kConversationFamily,
                                    kMemoriesFamily, kJournalFamily, kJourneyGraphFamily,
                                    kJourneyGraphPartFamily, kJourneyStepFamily}) {
@@ -840,6 +911,14 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     }
     return table(json::array({column("name", "Name"), column("state", "Now"), column("disposition", "Disposition")}),
                  std::move(rows));
+  }
+  if (topic == kNowTopic) {
+    return table(json::array({column("who", "Who"), column("what", "What")}),
+                 loaded ? seen_rows(f->seen.now, kNowRows, *f, false) : json::array());
+  }
+  if (topic == kRecentTopic) {
+    return table(json::array({column("when", "Play time"), column("who", "Who"), column("what", "What")}),
+                 loaded ? seen_rows(f->seen.recent, kRecentRows, *f, true) : json::array());
   }
   if (const auto j = member_of(topic, kPlaythroughFamily)) {
     json rows = json::array();

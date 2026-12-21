@@ -1378,6 +1378,23 @@
   "errors": {
     "checks": []
   },
+  "events.recent": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": []
+  },
   "health": {
     "columns": [
       {
@@ -2323,6 +2340,19 @@
       }
     ],
     "sentence": "Quick: the first words of a reply come in about 0.67 s."
+  },
+  "shortlived": {
+    "columns": [
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": []
   },
   "space.state": {
     "greyed": {

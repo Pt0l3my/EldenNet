@@ -235,21 +235,35 @@ text    ink.faint    1842,1394    8x25   clip1 glyphs 1 "-"
 text    ink.mute      365,1419  380x25   clip1 glyphs 36 "The people you have met who are near you now."
 line    rule          365,1454 1490x1    clip1
 text    ink.mute      365,1469  304x25   clip1 glyphs 29 "Nobody you have met is near you now."
-fill    ground.2      340,1549 1540x230  r5 clip1
-stroke  rule          340,1549 1540x230  r5 w1 clip1
-text    gold          365,1569   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1599 1490x1    clip1
-text    ink.hi        380,1613   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      862,1614  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-text    gold         1820,1613    9x28   clip1 glyphs 1 "→"
-line    rule          365,1654 1490x1    clip1
-text    ink.hi        380,1668   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute      862,1669  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
-text    gold         1820,1668    9x28   clip1 glyphs 1 "→"
-line    rule          365,1709 1490x1    clip1
-text    ink.hi        380,1723   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862,1724  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-text    gold         1820,1723    9x28   clip1 glyphs 1 "→"
+fill    ground.2      340,1549 1540x155  r5 clip1
+stroke  rule          340,1549 1540x155  r5 w1 clip1
+text    gold          365,1569  125x20   clip1 glyphs 12 "Happening now"
+text    ink.faint    1842,1569    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365,1594  591x25   clip1 glyphs 57 "What you have just seen or felt. Each goes once its moment has passed."
+line    rule          365,1629 1490x1    clip1
+text    ink.mute      365,1644  152x25   clip1 glyphs 16 "Nothing right now."
+fill    ground.2      340,1724 1540x155  r5 clip1
+stroke  rule          340,1724 1540x155  r5 w1 clip1
+text    gold          365,1744  125x20   clip1 glyphs 12 "Recent events"
+text    ink.faint    1842,1744    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365,1769  515x25   clip1 glyphs 50 "The last ten events you saw for yourself since you loaded in."
+line    rule          365,1804 1490x1    clip1
+text    ink.mute      365,1819  270x25   clip1 glyphs 27 "Nothing yet since you loaded in."
+fill    ground.2      340,1899 1540x230  r5 clip1
+stroke  rule          340,1899 1540x230  r5 w1 clip1
+text    gold          365,1919   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1949 1490x1    clip1
+text    ink.hi        380,1963   56x28   clip1 glyphs 6 "Status"
+text    ink.mute      862,1964  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
+text    gold         1820,1963    9x28   clip1 glyphs 1 "→"
+line    rule          365,2004 1490x1    clip1
+text    ink.hi        380,2018   75x28   clip1 glyphs 8 "Requests"
+text    ink.mute      862,2019  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
+text    gold         1820,2018    9x28   clip1 glyphs 1 "→"
+line    rule          365,2059 1490x1    clip1
+text    ink.hi        380,2073   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      862,2074  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+text    gold         1820,2073    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

@@ -18,6 +18,30 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     m.current = 2;
     m.backups = 3;
     m.backup_times = {LocalTime{2026, 11, 27, 14, 5}, LocalTime{2026, 11, 26, 9, 40}, LocalTime{2026, 11, 25, 21, 2}};
+    // What the Tarnished perceived lately on journey 2 (S13.3.b): the lamplighter is met there, the ferry warden not.
+    {
+      using proto::SeenActor;
+      using proto::SeenEvent;
+      using proto::SeenKind;
+      const SeenActor me{SeenActor::Kind::Tarnished, "", ""};
+      const SeenActor keeper{SeenActor::Kind::Persona, "lantern_keeper", ""};
+      const SeenActor warden{SeenActor::Kind::Persona, "ferry_warden", ""};
+      const SeenActor guard{SeenActor::Kind::Other, "", "Marsh guard"};
+      const auto ev = [](SeenKind k, SeenActor who, SeenActor other, std::uint64_t pt) {
+        SeenEvent e;
+        e.kind = k;
+        e.who = std::move(who);
+        e.other = std::move(other);
+        e.journey = 2;
+        e.t_play_ms = pt;
+        return e;
+      };
+      m.seen.now = {ev(SeenKind::Struck, me, guard, 725000), ev(SeenKind::Engaged, warden, me, 724000),
+                    ev(SeenKind::LowHp, keeper, {}, 723000), ev(SeenKind::Mounted, me, {}, 722000)};
+      m.seen.recent = {ev(SeenKind::NativeTalk, keeper, {}, 720000), ev(SeenKind::PersonaSeen, warden, {}, 710000),
+                       ev(SeenKind::FoughtBeside, keeper, {}, 690000), ev(SeenKind::GreatFightWon, {}, {}, 690000),
+                       ev(SeenKind::PlayerDied, me, {}, 640000)};
+    }
     JourneyFacts first;
     first.journey = 1;
     MemberFacts keeper;

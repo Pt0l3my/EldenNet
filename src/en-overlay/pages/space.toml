@@ -305,6 +305,14 @@ shape = "state"
 id = "nearby"
 shape = "state"
 
+[[topic]]
+id = "shortlived"
+shape = "state"
+
+[[topic]]
+id = "events.recent"
+shape = "state"
+
 # Content packs (PAGES §4.6.9): one topic, a member per section (GraceUI D185's props.field).
 
 [[topic]]
@@ -962,6 +970,30 @@ kind = "component"
 component = "table"
 topic = "nearby"
 props = { empty = "Nobody you have met is near you now." }
+
+# Home's two event cards (PAGES §4.6.1; SP5, SP7; S13.3.b): only what the Tarnished perceived, in our own words; someone
+# not met reads as any stranger.
+[[page.sections]]
+id = "now"
+title = "Happening now"
+description = "What you have just seen or felt. Each goes once its moment has passed."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "shortlived"
+props = { empty = "Nothing right now." }
+
+[[page.sections]]
+id = "events"
+title = "Recent events"
+description = "The last ten events you saw for yourself since you loaded in."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "events.recent"
+props = { empty = "Nothing yet since you loaded in." }
 
 [[page]]
 id = "system.status"

@@ -795,6 +795,23 @@
   "errors": {
     "checks": []
   },
+  "events.recent": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": []
+  },
   "health": {
     "columns": [
       {
@@ -1042,6 +1059,19 @@
     ]
   },
   "selftest": {},
+  "shortlived": {
+    "columns": [
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": []
+  },
   "space.state": {
     "greyed": {
       "characters.playthrough": "Load a character to see this.",

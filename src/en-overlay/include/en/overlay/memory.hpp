@@ -35,6 +35,10 @@
 //   and the newest stretch's last run, and names the parts. Within GraceUI's limits, the newest moments are kept.
 // - **Home's Nearby** (`nearby`): the met NPCs perceived now (SP7), by name as the game shows it, "speaking" while in a
 //   conversation, and the disposition word once a journal holds one; no distance, no number.
+// - **Home's Happening now and Recent events** (`shortlived`, `events.recent`; S13.3.b): what the Tarnished perceived
+//   (proto/seen.hpp; SP7), who and what in our own words, the short-lived ones while they last and the last
+//   kRecentRows stored ones of this session with their play time. Someone not met on this journey reads as any
+//   stranger, and an event only a person with a profile has is left out for them, uncounted (SP5).
 // - **Commands** (the space's one command path): `memory.forget_npc` {key, confirm} and `memory.forget_journey`
 //   {confirm}, each confirmed, its second press counting after 1 s (`confirm_after_ms`, D274), and refused unless the
 //   journey is the open one and nothing is talking (a backup first, MEM §9.5). The DLL makes them (MemoryRequest).
@@ -52,6 +56,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/proto/seen.hpp"
+
 namespace en::overlay {
 
 inline constexpr std::string_view kJourneysTopic = "journeys";
@@ -63,6 +69,10 @@ inline constexpr std::string_view kMemoriesFamily = "memories";
 inline constexpr std::string_view kJournalFamily = "journal";
 inline constexpr std::string_view kMemoryStateTopic = "memory.state";
 inline constexpr std::string_view kNearbyTopic = "nearby";
+inline constexpr std::string_view kNowTopic = "shortlived";
+inline constexpr std::string_view kRecentTopic = "events.recent";
+inline constexpr std::size_t kNowRows = 8;
+inline constexpr std::size_t kRecentRows = 10;
 inline constexpr std::string_view kForgetNpc = "memory.forget_npc";
 inline constexpr std::string_view kForgetJourney = "memory.forget_journey";
 inline constexpr std::string_view kJourneyGraphFamily = "journey.graph";
@@ -268,6 +278,7 @@ struct MemoryFacts {
   std::map<std::uint64_t, std::vector<LineFacts>> transcripts;  // the conversations read, by id
   std::uint32_t backups = 0;
   std::vector<LocalTime> backup_times;  // newest first, in the PC's own time zone (the DLL converts them, O148)
+  proto::SeenEvents seen;  // what the Tarnished perceived lately, from the core at each wake
   [[nodiscard]] const JourneyFacts* journey(std::uint16_t j) const noexcept;
 };
 

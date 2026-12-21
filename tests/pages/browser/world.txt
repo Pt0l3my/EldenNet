@@ -52,6 +52,20 @@ page home:
   The people you have met who are near you now.
   NAME NOW DISPOSITION
   Oswin the Lamplighter Here
+  HAPPENING NOW
+  What you have just seen or felt. Each goes once its moment has passed.
+  WHO WHAT
+  Marsh guard Struck you
+  Someone Turned on you
+  Oswin the Lamplighter Badly hurt
+  You Mounted
+  RECENT EVENTS
+  The last ten events you saw for yourself since you loaded in.
+  PLAY TIME WHO WHAT
+  0:12 Oswin the Lamplighter Spoke with you
+  0:11 Oswin the Lamplighter Fought beside you
+  0:11 You Won a great fight
+  0:10 You Died
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
@@ -632,6 +646,20 @@ page home:
   The people you have met who are near you now.
   NAME NOW DISPOSITION
   Oswin the Lamplighter Here
+  HAPPENING NOW
+  What you have just seen or felt. Each goes once its moment has passed.
+  WHO WHAT
+  Marsh guard Struck you
+  Someone Turned on you
+  Oswin the Lamplighter Badly hurt
+  You Mounted
+  RECENT EVENTS
+  The last ten events you saw for yourself since you loaded in.
+  PLAY TIME WHO WHAT
+  0:12 Oswin the Lamplighter Spoke with you
+  0:11 Oswin the Lamplighter Fought beside you
+  0:11 You Won a great fight
+  0:10 You Died
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
@@ -1212,6 +1240,20 @@ page home:
   The people you have met who are near you now.
   NAME NOW DISPOSITION
   Oswin the Lamplighter Here
+  HAPPENING NOW
+  What you have just seen or felt. Each goes once its moment has passed.
+  WHO WHAT
+  Marsh guard Struck you
+  Someone Turned on you
+  Oswin the Lamplighter Badly hurt
+  You Mounted
+  RECENT EVENTS
+  The last ten events you saw for yourself since you loaded in.
+  PLAY TIME WHO WHAT
+  0:12 Oswin the Lamplighter Spoke with you
+  0:11 Oswin the Lamplighter Fought beside you
+  0:11 You Won a great fight
+  0:10 You Died
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.

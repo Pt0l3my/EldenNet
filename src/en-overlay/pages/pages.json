@@ -204,6 +204,36 @@
               }
             }
           ]
+        },
+        {
+          "id": "now",
+          "title": "Happening now",
+          "description": "What you have just seen or felt. Each goes once its moment has passed.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "shortlived",
+              "props": {
+                "empty": "Nothing right now."
+              }
+            }
+          ]
+        },
+        {
+          "id": "events",
+          "title": "Recent events",
+          "description": "The last ten events you saw for yourself since you loaded in.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "events.recent",
+              "props": {
+                "empty": "Nothing yet since you loaded in."
+              }
+            }
+          ]
         }
       ],
       "live": true
@@ -2238,6 +2268,14 @@
     },
     {
       "id": "nearby",
+      "shape": "state"
+    },
+    {
+      "id": "shortlived",
+      "shape": "state"
+    },
+    {
+      "id": "events.recent",
       "shape": "state"
     },
     {

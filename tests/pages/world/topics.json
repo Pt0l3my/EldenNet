@@ -1472,6 +1472,48 @@
       }
     ]
   },
+  "events.recent": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": [
+      {
+        "id": "0",
+        "what": "Spoke with you",
+        "when": "0:12",
+        "who": "Oswin the Lamplighter"
+      },
+      {
+        "id": "1",
+        "what": "Fought beside you",
+        "when": "0:11",
+        "who": "Oswin the Lamplighter"
+      },
+      {
+        "id": "2",
+        "what": "Won a great fight",
+        "when": "0:11",
+        "who": "You"
+      },
+      {
+        "id": "3",
+        "what": "Died",
+        "when": "0:10",
+        "who": "You"
+      }
+    ]
+  },
   "health": {
     "columns": [
       {
@@ -3119,6 +3161,40 @@
       }
     ],
     "sentence": "Quick: the first words of a reply come in about 0.67 s."
+  },
+  "shortlived": {
+    "columns": [
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": [
+      {
+        "id": "0",
+        "what": "Struck you",
+        "who": "Marsh guard"
+      },
+      {
+        "id": "1",
+        "what": "Turned on you",
+        "who": "Someone"
+      },
+      {
+        "id": "2",
+        "what": "Badly hurt",
+        "who": "Oswin the Lamplighter"
+      },
+      {
+        "id": "3",
+        "what": "Mounted",
+        "who": "You"
+      }
+    ]
   },
   "space.state": {
     "greyed": {}

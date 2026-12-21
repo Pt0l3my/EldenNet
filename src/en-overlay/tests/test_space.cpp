@@ -2897,9 +2897,9 @@ json fixture_topics(const char* state) {
   }
   // The memory pages (memory_fixture.hpp): two journeys in the world, the first read only; nothing at the title. The
   // Journey's step family has a member of each shape: a person's card, a talk, and a step that is no talk.
-  for (const char* topic : {"journeys", "nearby", "memory.state", "playthrough/1", "playthrough/2",
-                            "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper", "conversations/1",
-                            "conversations/2", "conversation/12", "memories/1", "memories/2",
+  for (const char* topic : {"journeys", "nearby", "shortlived", "events.recent", "memory.state", "playthrough/1",
+                            "playthrough/2", "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper",
+                            "conversations/1", "conversations/2", "conversation/12", "memories/1", "memories/2",
                             "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper",
                             "journey.graph/1", "journey.graph/2", "journey.step/1.p.ferry_warden",
                             "journey.step/1.e.105", "journey.step/1.e.103"}) {

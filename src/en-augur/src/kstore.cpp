@@ -66,6 +66,7 @@ void KStore::freeze(const Event& ev) {
     if (e.key == *ev.key && e.event.t_mono_ms == ev.t_mono_ms) {
       e.event.id = ev.id;
       e.event.audience = ev.audience;
+      e.event.seen = ev.seen;
     }
   }
 }
