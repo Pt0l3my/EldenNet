@@ -2516,7 +2516,11 @@ class Round {
       if (job_plan()) job_roots(o, player, root);
       narrow_roots(o, player, root);
       o.first_span = 0;
-      o.last_span = job_plan() ? w::job_marks(plan_) : body_plan() ? kBodyMarks : reader_plan() ? reader_marks() : lines_plan() ? kLinesMarks : kTapeLastSpan;
+      o.last_span = job_plan()      ? w::job_marks(plan_)
+                    : body_plan()   ? kBodyMarks
+                    : reader_plan() ? reader_marks()
+                    : lines_plan()  ? kLinesMarks
+                                    : kTapeLastSpan;
       o.hold_us = kTapeHoldUs;
       o.every_us = kNarrowEveryUs;
       o.look_us = kNarrowLookUs;

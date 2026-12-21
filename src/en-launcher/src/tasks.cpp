@@ -1277,7 +1277,8 @@ std::vector<Task> settings_tasks() {
       {K::Do, "Load another character",
        "Use the game's own menu to quit to the title screen, not out of the game. There choose Load Game, not "
        "Continue, and take another character than your usual one: if you can, one that began as another class. "
-       "(With one character only, this part is not needed: quit the game now instead.) When you stand in the world and can move, press Pause.",
+       "(With one character only, this part is not needed: quit the game now instead.) When you stand in the world "
+       "and can move, press Pause.",
        0, true, "I am in the world"},
       {K::Wait, "Stand still", kStill, 20, true, ""},
       {K::End, "Stand a few seconds, then quit the game",
