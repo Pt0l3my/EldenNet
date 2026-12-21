@@ -869,6 +869,8 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     never a word; the harness's counts by model and character were in place and are now tested; and `lexicon measure`
     repeats the check over any Jobrunner results file with the engine's own matcher. A first local run over the
     owner's two O208 runs caught one reply in 156 checked. Left: the fair test (Q6), then the owner's default.
+    Later (2026-12-21, engine 1ed907c7, WHY§1440): the memory job's checks block silences no key either (the Lore
+    session's e269), so a stored sentence naming one is left out and counted; that one catch is a fair one.
 
 ## S8 Our own engine, on SkyrimNet's logic (O84)
 

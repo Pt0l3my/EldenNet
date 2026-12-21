@@ -1462,6 +1462,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1437 | 2026-12-20 | The first focused package: surveys of the open fields as jobs of one package, one verification for all | DECIDED | `#lodestar` `#layout` `#probe` `#privacy` |
 | 1438 | 2026-12-20 | A light check catch on its call's row, and the measure over Jobrunner's results | DECIDED | `#spoilers` `#lightcheck` `#pages` `#eval` |
 | 1439 | 2026-12-20 | An all-ones handle is no one: not who last struck, and not a boss bar | FACT | `#gal` `#combat` `#gates` |
+| 1440 | 2026-12-21 | What the Tarnished claimed silences no key, as a quoted line or reworded as a check | METHOD | `#spoilers` `#lightcheck` `#memory` |
 
 ## Entries
 
@@ -20571,6 +20572,7 @@ e211, K234, e212; NPC§12.1, DESIGN§10.4, O86, O142, O208; S14.1.b
   well as the dialogue's. Its checks block words a check in the Tarnished's own terms ("says they killed the one they
   called ..."), so a key named there is silenced and a claim of that kind may be kept as said; any other key the
   player alone named is not, and the sentence that holds it is left out (asked of the Lore session).
+- Later (2026-12-21, WHY§1440): the Lore session ruled otherwise (e269): the checks block silences nothing either.
 - The stub lint honours the keys, so the own lines' rig tests them as the real lint would.
 
 ### 1436. The rounds aim at the table's open fields now, in the order the engine needs them
@@ -20656,3 +20658,22 @@ round)
 - Now one rule for all three (engine 31df5998): nothing and all ones are no handle; a backend test pins both.
 - Left for the survey: throw_state's idle value. A raw -1 there faults the combat group today; if the game's idle
   value is -1, the reader maps it to "no throw" instead of faulting.
+
+### 1440. What the Tarnished claimed silences no key, as a quoted line or reworded as a check
+
+`2026-12-21` · METHOD · `#spoilers` `#lightcheck` `#memory` · refs: O224; WHY§1435; WHY§1438; Lore e256.2, e269; sheet
+L1 §4; K304, K305
+
+- The Lore session's e269.1, on WHY§1435's open point: what the Tarnished claimed must not silence a key, in whatever
+  form it reaches a job, a quoted line or reworded by the job's own checks. A kept sentence that holds the key comes
+  back in every later prompt as the character's memory, where it is plain prompt text, and would switch the key off
+  for good, for a player who named the thing once, perhaps as a guess: the leak written to memory of e256.2 by
+  another door.
+- So the memory job's checks block (its header and the lines under it, within one message) is left out of the
+  silencing text, as the Tarnished's quoted lines are (engine 1ed907c7). A sentence naming such a key is left out of
+  what the job keeps and counted on its call's row ("left out", with the key's short id), so that the cost shows
+  beside the fair test. The cost: a character forgets a claim that named a guarded thing; when the claim is true and
+  the news reaches the character by its own road, the prompt gives the word anyway.
+- The one catch of the first measure (WHY§1438) is fair by the Lore session's test: the reply gives the word as the
+  man's own deed, a thing he does to people, not as an oath or a figure of speech, and the turn's prompt holds no form
+  of it. The reply stays local (O142).
