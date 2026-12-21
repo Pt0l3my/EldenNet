@@ -65,6 +65,7 @@ struct BarksOut {
   std::vector<proto::BarkView> views;  // every line admitted and not let go, oldest first
   std::vector<augur::Event> said;      // NpcSaid (K) for the lines shown on this step, without ids or audiences
   std::vector<BarkNote> notes;
+  std::vector<Refused> refused;  // the reactions a rule refused on this step (the own lines' are in `own`)
   OwnOut own;  // the own lines', and in `own.said` every persona's line shown (a bark's too)
 };
 
@@ -114,7 +115,7 @@ class Barks {
     std::string kind_key;
   };
   void request(const Trigger& t, const augur::Event& ev, std::uint32_t order, const BarkWorld& w,
-               const BarkContext& ctx);
+               const BarkContext& ctx, BarksOut& out);
   void admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& ctx, BarksOut& out);
   void answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out);
   void sweep(const BarkWorld& w, const BarkContext& ctx, bool new_epoch, BarksOut& out);

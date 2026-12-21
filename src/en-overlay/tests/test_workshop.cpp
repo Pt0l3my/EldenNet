@@ -71,7 +71,7 @@ TEST_CASE("workshop: the page data: Tools › Workshop in the browser alone, sho
   CHECK((*w)["gate"]["words"].get<std::string>().size() <= 256);
   // Tools holds Bug report then Workshop (PAGES §4.2.1).
   for (const json& c : pages["categories"]) {
-    if (c["id"] == "tools") CHECK(c["pages"] == json::array({"tools.report", "tools.workshop"}));
+    if (c["id"] == "tools") CHECK(c["pages"] == json::array({"tools.monitor", "tools.report", "tools.workshop"}));
   }
   // Its header switch: Record this session, recording.set on workshop.status.recording_on (GraceUI D256), sensitive.
   REQUIRE((*w)["actions"].size() == 1);

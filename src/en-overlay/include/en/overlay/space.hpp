@@ -40,7 +40,7 @@
 namespace en::overlay {
 
 // The increment eldennet.dll registers, its release's (GraceUI D173): a page of a later one is absent from both views.
-inline constexpr std::string_view kIncrement = "0.3";  // the memory pages' (PAGES §4.6.4, §4.6.5)
+inline constexpr std::string_view kIncrement = "0.4";  // Tools › Event monitor's (PAGES §4.6.8)
 inline constexpr std::string_view kSpaceId = "eldennet";
 
 // The generated page data and settings description (space_data.cpp, tools/pages/build.py), as the protocol's JSON.

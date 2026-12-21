@@ -209,7 +209,11 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
 std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotive m, const BarkWorld& w,
                                                     const BarkContext& ctx, const OwnIn& in, const Triggers& triggers,
                                                     const Directory& personas, const Pacer& pacer,
-                                                    const Aim* aim) const {
+                                                    const Aim* aim, std::optional<Refused>* no) const {
+  const auto refuse = [&](std::string why, PlayMs until) {
+    if (no != nullptr) *no = Refused{trigger_id(m), a.handle, a.ref, std::move(why), until, w.now.mono, a.on_screen};
+    return std::nullopt;
+  };
   const Trigger* t = triggers.find(trigger_id(m));
   if (t == nullptr || t->lines != LineSource::LiveThenSeed || a.persona >= personas.size()) return std::nullopt;
   const bool answer = m == OwnMotive::Answer;
@@ -235,7 +239,7 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
     }
   }
   const LineAsk ask{t, 1.0f, w.epoch, to_player};
-  if (gate(ask, a, w, ctx) != Held::None) return std::nullopt;
+  if (const Held h = gate(ask, a, w, ctx); h != Held::None) return refuse(std::string("gate:") + to_string(h), 0);
   Prepared out;
   out.trigger = t;
   out.key = trigger_id(m);
@@ -259,14 +263,15 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
   const PlayMs cooldown = m == OwnMotive::Autonomy ? PlayMs{b.autonomy.period_s} * 1000
                                                     : PlayMs{b.reactions.at(*t->reaction).cooldown_s} * 1000;
   if (in.host.spoke) {
-    if (const auto pt = in.host.spoke(a.persona, out.key); pt && *pt + cooldown > w.now.play) return std::nullopt;
+    if (const auto pt = in.host.spoke(a.persona, out.key); pt && *pt + cooldown > w.now.play) {
+      return refuse(why_word(PaceHold::Cooldown), *pt + cooldown);
+    }
     if (greet) {
       if (const auto pt = in.host.spoke(aim->to->persona, reverse); pt && *pt + cooldown > w.now.play) {
-        return std::nullopt;
+        return refuse(why_word(PaceHold::Cooldown), *pt + cooldown);
       }
     }
   }
-  if (!pacer.key_free(out.pace_key, w.now.play)) return std::nullopt;
   PaceRequest& r = out.pace;
   r.cls = LineClass::Autonomous;
   r.priority = t->priority;
@@ -279,14 +284,17 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
   r.cooldown_ms = cooldown;
   r.speaker = a.handle.raw;
   r.epoch = w.epoch;
-  if (!pacer.admissible(r, w.now)) return std::nullopt;  // step 3: what reserve() would refuse
+  // Step 3: what reserve() would refuse, the cooldown key first.
+  if (const PaceWhy why = pacer.why(r, w.now); why.hold != PaceHold::None) {
+    return refuse(why_word(why.hold), why.until);
+  }
   return out;
 }
 
 bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, const BarkContext& ctx, const OwnIn& in,
                        const Triggers& triggers, const Directory& personas, Pacer& pacer, OwnOut& out,
-                       const Aim* aim) {
-  std::optional<Prepared> pr = prepare(a, m, w, ctx, in, triggers, personas, pacer, aim);
+                       const Aim* aim, std::optional<Refused>* no) {
+  std::optional<Prepared> pr = prepare(a, m, w, ctx, in, triggers, personas, pacer, aim, no);
   if (!pr) return false;
   PaceRequest& r = pr->pace;
   r.id = kOwnLineRequests + next_++;
@@ -322,6 +330,8 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
   }
   line_ = std::move(l);
   out.notes.push_back(note(BarkNote::What::Admitted, w.now.mono));
+  out.notes.back().who = a.ref;
+  out.notes.back().on_screen = a.on_screen;
   // The subject the autonomy task offers (NPC §4.6's rotation).
   std::string subject;
   if (m == OwnMotive::Autonomy) {
@@ -368,13 +378,17 @@ void OwnLines::greetings(const OwnIn& in, const BarkWorld& w, const BarkContext&
       it = arrivals_.erase(it);
       continue;
     }
+    std::optional<Refused> first;  // X's refusal: the arrival waits while it lives
     for (const auto& [a, to] : {std::pair{x, y}, std::pair{y, x}}) {
       const Aim aim{nullptr, false, to, named(*to), it->at};
-      if (request(*a, OwnMotive::GreetNpc, w, ctx, in, triggers, personas, pacer, out, &aim)) {
+      std::optional<Refused> no;
+      if (request(*a, OwnMotive::GreetNpc, w, ctx, in, triggers, personas, pacer, out, &aim, &no)) {
         arrivals_.erase(it);
         return;
       }
+      if (!first) first = std::move(no);
     }
+    if (first) out.refused.push_back(std::move(*first));
     ++it;
   }
 }
@@ -482,12 +496,13 @@ void OwnLines::answers(const OwnIn& in, const BarkWorld& w, const BarkContext& c
       });
     }
     std::vector<Pair> pairs;
+    std::optional<Refused> first;  // the rules' pair's refusal, or the next one's
     for (std::size_t i = 0; i < answerers.size(); ++i) {
       const BarkActor& a = *answerers[i];
       const float from = sp != nullptr ? dist3(a.pos, sp->pos) : 0.0f;
       const auto legal = [&](Aim aim, int order, float dist) {
         aim.heard = &hl;
-        if (prepare(a, OwnMotive::Answer, w, ctx, in, triggers, personas, pacer, &aim)) {
+        if (prepare(a, OwnMotive::Answer, w, ctx, in, triggers, personas, pacer, &aim, first ? nullptr : &first)) {
           pairs.push_back(Pair{&a, std::move(aim), order, dist, i});
         }
       };
@@ -499,7 +514,10 @@ void OwnLines::answers(const OwnIn& in, const BarkWorld& w, const BarkContext& c
         legal(Aim{nullptr, false, &o, named(o)}, 2, dist3(o.pos, a.pos));
       }
     }
-    if (pairs.empty()) continue;  // nothing admits a line now (the gap, say): the line waits while it lives
+    if (pairs.empty()) {  // nothing admits a line now (the gap, say): the line waits while it lives
+      if (first) out.refused.push_back(std::move(*first));
+      continue;
+    }
     heard_seen_.insert(hl.ev.id);
     std::stable_sort(pairs.begin(), pairs.end(), [](const Pair& x, const Pair& y) {
       if (x.order != y.order) return x.order < y.order;
@@ -901,13 +919,19 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
         }
         motives.push_back(OwnMotive::Autonomy);
       }
+      std::vector<Refused> refused;  // each motive refused, told only when none of them was admitted
+      bool picked_one = false;
       for (const OwnMotive m : motives) {
         if (blocked_for(m)) continue;
-        if (prepare(a, m, w, ctx, in, *triggers, *personas, pacer)) {
+        std::optional<Refused> no;
+        if (prepare(a, m, w, ctx, in, *triggers, *personas, pacer, nullptr, &no)) {
           picks.emplace_back(&a, m);
+          picked_one = true;
           break;
         }
+        if (no) refused.push_back(std::move(*no));
       }
+      if (!picked_one) std::move(refused.begin(), refused.end(), std::back_inserter(out.refused));
     }
     const auto greeters = std::count_if(picks.begin(), picks.end(),
                                         [](const auto& p) { return p.second == OwnMotive::GreetPlayer; });

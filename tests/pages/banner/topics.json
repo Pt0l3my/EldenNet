@@ -991,6 +991,52 @@
     "can_forget": false,
     "items": []
   },
+  "monitor.decisions": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "moment",
+        "label": "Moment"
+      },
+      {
+        "id": "result",
+        "label": "Result"
+      },
+      {
+        "id": "why",
+        "label": "Why"
+      },
+      {
+        "id": "source",
+        "label": "Source"
+      }
+    ],
+    "rows": []
+  },
+  "monitor.events": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": []
+  },
   "named.list": {
     "columns": [
       {

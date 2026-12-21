@@ -313,6 +313,14 @@ shape = "state"
 id = "events.recent"
 shape = "state"
 
+[[topic]]
+id = "monitor.decisions"
+shape = "state"
+
+[[topic]]
+id = "monitor.events"
+shape = "state"
+
 # Content packs (PAGES §4.6.9): one topic, a member per section (GraceUI D185's props.field).
 
 [[topic]]
@@ -466,7 +474,7 @@ pages = ["system.status", "system.performance", "system.traces", "system.logs"]
 id = "tools"
 name = "Tools"
 icon = "tools"
-pages = ["tools.report", "tools.workshop"]
+pages = ["tools.monitor", "tools.report", "tools.workshop"]
 
 [[category]]
 id = "settings"
@@ -1730,6 +1738,55 @@ kind = "component"
 component = "table"
 topic = "content"
 props = { field = "reloads", empty = "EldenNet has not loaded its content yet." }
+
+# ---- Tools › Event monitor (PAGES §4.6.8; S13.3.a), increment 0.4: what became of each line somebody had a mind to say,
+# with the rule that held it back, and every event the Tarnished perceived this session. Two tables, the decisions first
+# (the question this page is for); SP5 and SP7 bind both (monitor.hpp). Its words are drafts for the owner's review.
+
+[[page]]
+id = "tools.monitor"
+live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
+category = "tools"
+name = "Event monitor"
+description = "What EldenNet noticed around you and what it decided: why a line did or did not play."
+increment = "0.4"
+related = ["ai.requests", "system.logs"]
+help.purpose = "Find out why somebody spoke, or why they stayed quiet."
+help.steps = [
+  "Read Decisions from the top: the newest moment somebody might have said something.",
+  "Why names the rule that held a line back, and how long it still had to run then.",
+  "Narrow the table to one result, moment or speaker.",
+  "Under Events, see what you have seen and felt yourself since you loaded in: what others know stays theirs.",
+]
+
+[[page.sections]]
+id = "decisions"
+title = "Decisions"
+description = "Newest first, the last 100. Only moments that called for a line are here, and only for people you have met."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "monitor.decisions"
+props = { empty = "Nobody has had anything to say yet." }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "result", label = "Result" }, { column = "moment", label = "Moment" },
+           { column = "who", label = "Who" }]
+
+[[page.sections]]
+id = "events"
+title = "Events"
+description = "Newest first, the last 100 you saw or felt yourself."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "monitor.events"
+props = { empty = "Nothing yet since you loaded in." }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "what", label = "What" }, { column = "who", label = "Who" }]
 
 # ---- Tools › Bug report (PAGES §4.6.8; S11.4.a), increment 0.2: what happened in the player's own words, a form whose
 # one prose field (GraceUI D251) the space keeps in memory for the preview alone (never logged, recorded, published to

@@ -1884,7 +1884,7 @@ def check_graceui_pages(r):
     # The browser: the welcome names EldenNet's space at its increment; every topic watched came back, built by
     # EldenNet from what it knows, in its own words; each command answered once, by EldenNet's one command path.
     spaces = {s.get("id"): s for s in d.get("welcome", {}).get("spaces", [])}
-    need(spaces.get("eldennet", {}).get("increment") == "0.3" and spaces["eldennet"].get("version") == "0.1.0",
+    need(spaces.get("eldennet", {}).get("increment") == "0.4" and spaces["eldennet"].get("version") == "0.1.0",
          "the welcome named %s" % sorted(spaces), failures)
     status = body("status")
     items = {i.get("label"): i.get("value") for i in status.get("items", [])}
@@ -2068,15 +2068,16 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down 15 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
+# Page Down 16 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
 # to Settings › Developer, whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the
 # menu has closed, the browser turns Developer views off: each watched Workshop state topic is published empty, the
 # events stream cleared by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is
 # off. The page and its topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor
 # case's paired device checks that the device sees none of it. The gate drawn before the page and the ribbon at its top
 # are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
-# Fifteen Page Downs from Home to Tools › Bug report: AI's five, Characters' three, History's two and System's four.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 30 * i) for i in range(15)) + ",1200:next,1230:next,1320:f5"
+# Sixteen Page Downs from Home to Tools › Bug report: AI's five, Characters' three, History's two, System's four and
+# Tools' Event monitor.
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (670 + 30 * i) for i in range(16)) + ",1200:next,1230:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -2164,7 +2165,7 @@ def check_workshop(r):
                                                                  "ribbon")},
          failures)
     tools = next((c for c in pages.get("categories", []) if c.get("id") == "tools"), {})
-    need(tools.get("pages") == ["tools.report", "tools.workshop"] and pages.get("minor") == pages_minor(),
+    need(tools.get("pages") == ["tools.monitor", "tools.report", "tools.workshop"] and pages.get("minor") == pages_minor(),
          "Tools' pages: %s (minor %s)" % (tools.get("pages"), pages.get("minor")), failures)
     action = (page.get("actions") or [{}])[0]
     need(action.get("command") == "recording.set" and action.get("label") == "Record this session" and
@@ -2617,7 +2618,7 @@ def check_graceui_ai(r):
     body = lambda name: d.get(name) or {}
     row_of = lambda b, pid: next((x for x in b.get("rows", []) if x.get("id") == pid), {})
     spaces = {s.get("id"): s for s in d.get("welcome", {}).get("spaces", [])}
-    need(spaces.get("eldennet", {}).get("increment") == "0.3", "the welcome named %s" % sorted(spaces), failures)
+    need(spaces.get("eldennet", {}).get("increment") == "0.4", "the welcome named %s" % sorted(spaces), failures)
     # AI › Models as the browser view has it (GraceUI's pages topic, D169): one card per job, in PAGES' order, each with
     # its slot as its chip and its live status from ai.jobs (D202), and no Jobs table.
     models = next((pg for pg in body("pages").get("pages", []) if pg.get("id") == "ai.models"), {})

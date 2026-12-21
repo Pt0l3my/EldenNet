@@ -41,6 +41,22 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
       m.seen.recent = {ev(SeenKind::NativeTalk, keeper, {}, 720000), ev(SeenKind::PersonaSeen, warden, {}, 710000),
                        ev(SeenKind::FoughtBeside, keeper, {}, 690000), ev(SeenKind::GreatFightWon, {}, {}, 690000),
                        ev(SeenKind::PlayerDied, me, {}, 640000)};
+      // Tools › Event monitor (S13.3.a): both kinds in one list, and what became of each line somebody had a mind to say.
+      m.seen.all = {m.seen.now[0], m.seen.now[1], m.seen.recent[0], m.seen.recent[1], m.seen.recent[4]};
+      using Fate = proto::LineFate;
+      const auto fate = [](std::string trigger, SeenActor who, bool own, Fate::Result res, Fate::Source src,
+                           std::string why, std::uint64_t until, std::uint32_t times, std::uint64_t pt) {
+        return Fate{std::move(trigger), std::move(who), own, res, src, std::move(why), until, times, 2, pt};
+      };
+      m.fates = {
+          fate("greet_player", keeper, true, Fate::Result::Waiting, Fate::Source::None, "", 0, 1, 726000),
+          fate("struck_hard", guard, false, Fate::Result::Played, Fate::Source::Prepared, "", 0, 1, 725000),
+          fate("engaged", warden, false, Fate::Result::Refused, Fate::Source::None, "pace:gap", 727200, 1, 724000),
+          fate("greet_player", warden, true, Fate::Result::Played, Fate::Source::Live, "", 0, 1, 722000),
+          fate("stage_talk", keeper, true, Fate::Result::Refused, Fate::Source::None, "gate:fight", 0, 1, 715000),
+          fate("autonomy", keeper, true, Fate::Result::Refused, Fate::Source::None, "pace:cooldown", 900000, 3, 710000),
+          fate("idle", guard, false, Fate::Result::Dropped, Fate::Source::None, "gate:fight", 0, 1, 700000),
+          fate("stage_talk", keeper, true, Fate::Result::Played, Fate::Source::Written, "", 0, 1, 640000)};
     }
     JourneyFacts first;
     first.journey = 1;

@@ -15,6 +15,7 @@ set(EN_OVERLAY_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/view.cpp ${CMAKE_CURRENT_
   ${CMAKE_CURRENT_SOURCE_DIR}/src/surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/choice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/barks.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/monitor.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/docs_data.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/pictures.cpp)
 if(WIN32)
@@ -65,7 +66,7 @@ if(EN_BUILD_TESTS)
   set(EN_OVERLAY_TESTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_view.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_world.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_space.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_characters.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memory.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memory.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_monitor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_barks.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pictures.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/alloc_count.cpp)

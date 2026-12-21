@@ -48,6 +48,8 @@ bool own_allowed(const BarkActor& sp, const Trigger& t, const Behaviour& b, cons
 
 }  // namespace
 
+std::string why_word(PaceHold h) { return std::string("pace:") + to_string(h); }
+
 const char* to_string(Held h) noexcept { return kHeldNames[static_cast<std::size_t>(h)].data(); }
 
 float dist3(const std::array<float, 3>& a, const std::array<float, 3>& b) noexcept {

@@ -2222,6 +2222,132 @@
       }
     ]
   },
+  "monitor.decisions": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "moment",
+        "label": "Moment"
+      },
+      {
+        "id": "result",
+        "label": "Result"
+      },
+      {
+        "id": "why",
+        "label": "Why"
+      },
+      {
+        "id": "source",
+        "label": "Source"
+      }
+    ],
+    "rows": [
+      {
+        "id": "0",
+        "moment": "Greeting you",
+        "result": "Waiting",
+        "source": "",
+        "when": "0:12",
+        "who": "Oswin the Lamplighter",
+        "why": ""
+      },
+      {
+        "id": "1",
+        "moment": "Struck hard",
+        "result": "Played",
+        "source": "Prepared",
+        "when": "0:12",
+        "who": "Marsh guard",
+        "why": ""
+      },
+      {
+        "id": "2",
+        "moment": "A fight began",
+        "result": "Held back",
+        "source": "",
+        "when": "0:12",
+        "who": "Someone",
+        "why": "Too soon after the last line (4 s left)"
+      },
+      {
+        "id": "3",
+        "moment": "A thought aloud",
+        "result": "Held back",
+        "source": "",
+        "when": "0:11",
+        "who": "Oswin the Lamplighter",
+        "why": "Said too lately (4 min left), 3 times"
+      },
+      {
+        "id": "4",
+        "moment": "A quiet moment",
+        "result": "Not shown",
+        "source": "",
+        "when": "0:11",
+        "who": "Marsh guard",
+        "why": "A fight was on"
+      },
+      {
+        "id": "5",
+        "moment": "Something to tell you",
+        "result": "Played",
+        "source": "Written",
+        "when": "0:10",
+        "who": "Oswin the Lamplighter",
+        "why": ""
+      }
+    ]
+  },
+  "monitor.events": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": [
+      {
+        "id": "0",
+        "what": "Struck you",
+        "when": "0:12",
+        "who": "Marsh guard"
+      },
+      {
+        "id": "1",
+        "what": "Turned on you",
+        "when": "0:12",
+        "who": "Someone"
+      },
+      {
+        "id": "2",
+        "what": "Spoke with you",
+        "when": "0:12",
+        "who": "Oswin the Lamplighter"
+      },
+      {
+        "id": "3",
+        "what": "Died",
+        "when": "0:10",
+        "who": "You"
+      }
+    ]
+  },
   "named.list": {
     "columns": [
       {

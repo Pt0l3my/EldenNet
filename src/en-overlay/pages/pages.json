@@ -76,6 +76,7 @@
       "name": "Tools",
       "icon": "tools",
       "pages": [
+        "tools.monitor",
         "tools.report",
         "tools.workshop"
       ]
@@ -1694,6 +1695,87 @@
       ]
     },
     {
+      "id": "tools.monitor",
+      "category": "tools",
+      "name": "Event monitor",
+      "description": "What EldenNet noticed around you and what it decided: why a line did or did not play.",
+      "help": {
+        "purpose": "Find out why somebody spoke, or why they stayed quiet.",
+        "steps": [
+          "Read Decisions from the top: the newest moment somebody might have said something.",
+          "Why names the rule that held a line back, and how long it still had to run then.",
+          "Narrow the table to one result, moment or speaker.",
+          "Under Events, see what you have seen and felt yourself since you loaded in: what others know stays theirs."
+        ]
+      },
+      "related": [
+        "ai.requests",
+        "system.logs"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "decisions",
+          "title": "Decisions",
+          "description": "Newest first, the last 100. Only moments that called for a line are here, and only for people you have met.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "monitor.decisions",
+              "props": {
+                "empty": "Nobody has had anything to say yet."
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "result",
+                    "label": "Result"
+                  },
+                  {
+                    "column": "moment",
+                    "label": "Moment"
+                  },
+                  {
+                    "column": "who",
+                    "label": "Who"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "events",
+          "title": "Events",
+          "description": "Newest first, the last 100 you saw or felt yourself.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "monitor.events",
+              "props": {
+                "empty": "Nothing yet since you loaded in."
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "what",
+                    "label": "What"
+                  },
+                  {
+                    "column": "who",
+                    "label": "Who"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "live": true
+    },
+    {
       "id": "tools.report",
       "category": "tools",
       "name": "Bug report",
@@ -2276,6 +2358,14 @@
     },
     {
       "id": "events.recent",
+      "shape": "state"
+    },
+    {
+      "id": "monitor.decisions",
+      "shape": "state"
+    },
+    {
+      "id": "monitor.events",
       "shape": "state"
     },
     {

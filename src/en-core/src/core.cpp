@@ -577,6 +577,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
   if (state_.phase != Phase::InWorld && state_.phase != Phase::Loading) {
     recent_.clear();
     seen_log_.clear();
+    fates_.clear();
   }
 }
 
@@ -863,6 +864,18 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
     augur_.resolve_audience(e, view_);
     out.events.push_back(std::move(e));
   }
+  // The event monitor's Decisions, before the notes move on.
+  FateAt when;
+  if (last_ && last_->player) {
+    when.journey = last_->player->ng_lvl;
+    when.play = static_cast<PlayMs>(last_->player->play_time_ms);
+  }
+  when.cast = &directory_;
+  when.cards = identity_.cards().cards;
+  for (const BarkNote& n : b.notes) fates_.note(n, false, when);
+  for (const BarkNote& n : b.own.notes) fates_.note(n, true, when);
+  for (const Refused& r : b.refused) fates_.refused(r, false, when);
+  for (const Refused& r : b.own.refused) fates_.refused(r, true, when);
   out.barks = std::move(b.notes);
   for (BarkNote& n : b.own.notes) out.barks.push_back(std::move(n));
 }
@@ -1014,6 +1027,10 @@ std::vector<std::pair<std::string, bool>> Core::present() const {
     if (std::none_of(out.begin(), out.end(), same)) out.emplace_back(id, c.dead);
   }
   return out;
+}
+
+std::vector<proto::LineFate> Core::fates() const {
+  return state_.phase == Phase::InWorld ? fates_.view() : std::vector<proto::LineFate>{};
 }
 
 proto::SeenEvents Core::seen(Mono now) const {

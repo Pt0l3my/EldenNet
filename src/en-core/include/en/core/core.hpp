@@ -53,6 +53,7 @@
 #include "en/core/predicates.hpp"
 #include "en/core/situation.hpp"
 #include "en/core/seen.hpp"
+#include "en/core/fates.hpp"
 #include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
 #include "en/core/triggers.hpp"
@@ -344,6 +345,9 @@ class Core {
   // What the Tarnished perceived lately (seen.hpp; SP7), for Home's Happening now and Recent events: the short-lived
   // events still live at `now`, and this session's stored ones; nothing outside a world.
   [[nodiscard]] proto::SeenEvents seen(Mono now) const;
+  // What became of each line somebody had a mind to say (fates.hpp), for Tools › Event monitor: newest first, in a
+  // world alone.
+  [[nodiscard]] std::vector<proto::LineFate> fates() const;
   // What a crop of the journey's pictures frames a persona by (S14.3.e; WHY§1164): its position in the newest snapshot
   // (the nearest character bound to it, at its feet) and that snapshot's camera; none outside a world, before the
   // content, without the camera, or with no character of it there.
@@ -526,6 +530,7 @@ class Core {
   std::vector<std::uint64_t> engaged_;          // the opponents the Tarnished is engaged with (Augur's events)
   RecentEvents recent_;                         // what each persona perceived lately (situation.hpp)
   SeenLog seen_log_;                            // what the Tarnished perceived lately (seen.hpp)
+  FateLog fates_;                               // what became of each line lately (fates.hpp)
   std::vector<std::uint8_t> hostile_teams_;
 
   // Quest and world awareness, and the behaviour settings.

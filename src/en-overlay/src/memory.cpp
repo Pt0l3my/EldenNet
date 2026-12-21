@@ -7,6 +7,7 @@
 #include <set>
 #include <utility>
 
+#include "en/overlay/monitor.hpp"
 #include "en/overlay/pictures.hpp"
 
 namespace en::overlay {
@@ -47,6 +48,8 @@ std::string cut(const std::string& s, std::size_t most) {
   if (starts.size() <= most || most == 0) return s;
   return s.substr(0, starts[most - 1]) + "…";
 }
+
+}  // namespace
 
 // Home's two event cards (S13.3.b; proto/seen.hpp). An actor in the page's words: "You", a person by name once met on
 // this journey, a character with a card by its card's words, and anyone else, a person not met among them, "Someone".
@@ -99,6 +102,8 @@ std::pair<std::string, std::string> seen_words(const proto::SeenEvent& e, const 
   }
   return {};
 }
+
+namespace {
 
 // The newest `most` that are told, of the open journey alone.
 json seen_rows(const std::vector<proto::SeenEvent>& events, std::size_t most, const MemoryFacts& f, bool when) {
@@ -856,7 +861,7 @@ std::vector<FoeFacts> foes_of(std::span<const FightEvent> fights, const FoeEntri
 
 bool MemoryPages::owns(std::string_view topic) noexcept {
   if (topic == kJourneysTopic || topic == kMemoryStateTopic || topic == kNearbyTopic || topic == kNowTopic ||
-      topic == kRecentTopic) {
+      topic == kRecentTopic || topic == kDecisionsTopic || topic == kEventsTopic) {
     return true;
   }
   for (const std::string_view f : {kPlaythroughFamily, kMetFamily, kConversationsFamily, kConversationFamily,
@@ -912,6 +917,8 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     return table(json::array({column("name", "Name"), column("state", "Now"), column("disposition", "Disposition")}),
                  std::move(rows));
   }
+  if (topic == kDecisionsTopic) return decisions_body(loaded ? f : nullptr);
+  if (topic == kEventsTopic) return events_body(loaded ? f : nullptr);
   if (topic == kNowTopic) {
     return table(json::array({column("who", "Who"), column("what", "What")}),
                  loaded ? seen_rows(f->seen.now, kNowRows, *f, false) : json::array());

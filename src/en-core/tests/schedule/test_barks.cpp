@@ -42,6 +42,7 @@ struct Fight {
   bool native_talk = false;
   bool ack = true;  // the stand-in surface acknowledges each new view on the next step
   std::vector<BarkNote> notes;
+  std::vector<Refused> refused;  // of the last step alone
   std::vector<augur::Event> said;
   std::vector<proto::BarkView> views;
   std::vector<std::uint32_t> to_ack;
@@ -167,6 +168,7 @@ struct Fight {
       if (n.what == BarkNote::What::Admitted && ack) to_ack.push_back(n.id);
     }
     for (augur::Event& e : out.said) said.push_back(std::move(e));
+    refused = std::move(out.refused);
     views = std::move(out.views);
   }
   void run_to(Mono until) {
@@ -273,6 +275,66 @@ TEST_CASE("barks: the input epoch drops a waiting request and a line on screen; 
   f.now = 50000;
   f.step({f.event(augur::Engaged{card_ref(0x103, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 4}, 0.9f)});
   CHECK(f.admitted().size() == 2);
+}
+
+TEST_CASE("barks: a line nobody said names the nearest speaker held back, and the rule (the event monitor)") {
+  Fight f;
+  f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
+  f.card(0x102, "godrick_soldier", {9, 0, 0}, 2);
+  const auto engaged = [&](std::uint64_t h) {
+    return f.event(augur::Engaged{card_ref(h, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1}, 0.9f);
+  };
+  f.step({engaged(0x101)});
+  REQUIRE(f.admitted().size() == 1);
+  CHECK(f.refused.empty());  // it spoke: nothing to tell
+  CHECK(f.notes.front().who == card_ref(0x101, 0));
+  // The same card's cooldown, with when it lets go.
+  f.now = 400;
+  f.step({engaged(0x101)});
+  REQUIRE(f.refused.size() == 1);
+  CHECK(f.refused[0].trigger == "engaged");
+  CHECK(f.refused[0].speaker == proto::ChrHandle{0x101});
+  CHECK(f.refused[0].who == card_ref(0x101, 0));
+  CHECK(f.refused[0].why == "pace:cooldown");
+  CHECK(f.refused[0].until > f.now);
+  CHECK(f.refused[0].at == f.now);
+  // A gate, with no time of its own.
+  f.now = 500;
+  f.conversation_open = true;
+  f.step({engaged(0x101)});
+  REQUIRE(f.refused.size() == 1);
+  CHECK(f.refused[0].why == "gate:conversation");
+  CHECK(f.refused[0].until == 0);
+  // An event that is no trigger's tells nothing.
+  f.step({f.event(augur::MountChanged{true})});
+  CHECK(f.refused.empty());
+}
+
+TEST_CASE("barks: a request the pacer lets go tells why: held by the gap past its deadline, or its gate closed") {
+  for (const bool gate_closes : {false, true}) {
+    CAPTURE(gate_closes);
+    Fight f;
+    f.behaviour.pacing.gap_s = 10.0f;  // longer than the trigger's own 3 s, so the second one's line grows late
+    f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
+    f.card(0x201, "vulgar_militia", {8, 0, 0}, 2);
+    f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1}, 0.9f)});
+    f.now = 500;
+    f.step({f.event(augur::Engaged{card_ref(0x201, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 2}, 0.9f)});
+    REQUIRE(f.barks.pacer().waiting() == 1);
+    CHECK(f.refused.empty());  // still waiting
+    if (gate_closes) f.conversation_open = true;
+    std::vector<Refused> told;
+    while (told.empty() && f.now < 10000) {
+      f.now += 100;
+      f.step();
+      told = f.refused;
+    }
+    REQUIRE(told.size() == 1);
+    CHECK(told[0].speaker == proto::ChrHandle{0x201});
+    CHECK(told[0].why == (gate_closes ? "gate:conversation" : "pace:gap"));
+    CHECK(f.barks.pacer().waiting() == 0);
+    CHECK(f.admitted().size() == 1);
+  }
 }
 
 TEST_CASE("barks: a pool-only trigger asks for nothing until pools exist, and lock-on alone says nothing (#771)") {

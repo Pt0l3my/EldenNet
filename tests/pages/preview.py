@@ -69,7 +69,7 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("history.memories", "title"), ("history.memories", "world"), ("characters.journey", "title"),
          ("characters.journey", "world"))
 SIZE = "1920x1080"
-INCREMENT = "0.3"  # en-overlay's kIncrement: the memory pages'
+INCREMENT = "0.4"  # en-overlay's kIncrement: the event monitor's
 
 
 def free_port():

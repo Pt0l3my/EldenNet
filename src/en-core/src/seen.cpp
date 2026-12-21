@@ -7,12 +7,10 @@
 
 namespace en::core {
 
-namespace {
-
 using proto::SeenActor;
 using proto::SeenKind;
 
-SeenActor actor(const augur::ActorRef& a, const Directory& cast, std::span<const Card> cards) {
+SeenActor seen_actor(const augur::ActorRef& a, const Directory& cast, std::span<const Card> cards) {
   SeenActor out;
   switch (a.kind) {
     case augur::ActorRef::Kind::Player:
@@ -36,14 +34,12 @@ SeenActor actor(const augur::ActorRef& a, const Directory& cast, std::span<const
   return out;
 }
 
-}  // namespace
-
 std::optional<proto::SeenEvent> seen_event(const augur::Event& e, const Directory& cast, std::span<const Card> cards) {
   if (!e.seen || e.event_class == augur::Class::T) return std::nullopt;
   proto::SeenEvent out;
   out.journey = e.journey;
   out.t_play_ms = e.t_play_ms;
-  const auto act = [&](const augur::ActorRef& a) { return actor(a, cast, cards); };
+  const auto act = [&](const augur::ActorRef& a) { return seen_actor(a, cast, cards); };
   const auto persona = [&](augur::PersonaId p) {
     return act(augur::ActorRef{augur::ActorRef::Kind::Persona, {}, p.index, 0});
   };
@@ -116,8 +112,12 @@ std::optional<proto::SeenEvent> seen_event(const augur::Event& e, const Director
 }
 
 void SeenLog::note(const augur::Event& e, const Directory& cast, std::span<const Card> cards) {
+  const auto s = seen_event(e, cast, cards);
+  if (!s) return;
+  all_.push_back(*s);
+  while (all_.size() > kSeenAllKept) all_.pop_front();
   if (e.event_class != augur::Class::P) return;
-  if (auto s = seen_event(e, cast, cards)) kept_.push_back(std::move(*s));
+  kept_.push_back(*s);
   while (kept_.size() > kSeenKept) kept_.pop_front();
 }
 
@@ -134,6 +134,7 @@ proto::SeenEvents SeenLog::view(const augur::KStore& live, Mono now, const Direc
     if (auto s = seen_event(e->event, cast, cards)) out.now.push_back(std::move(*s));
   }
   out.recent.assign(kept_.rbegin(), kept_.rend());
+  out.all.assign(all_.rbegin(), all_.rend());
   return out;
 }
 

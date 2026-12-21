@@ -56,6 +56,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/proto/fates.hpp"
 #include "en/proto/seen.hpp"
 
 namespace en::overlay {
@@ -279,6 +280,7 @@ struct MemoryFacts {
   std::uint32_t backups = 0;
   std::vector<LocalTime> backup_times;  // newest first, in the PC's own time zone (the DLL converts them, O148)
   proto::SeenEvents seen;  // what the Tarnished perceived lately, from the core at each wake
+  std::vector<proto::LineFate> fates;  // what became of each line lately, from the core at each wake (monitor.hpp)
   [[nodiscard]] const JourneyFacts* journey(std::uint16_t j) const noexcept;
 };
 
@@ -296,6 +298,10 @@ struct MemoryRequest {
 [[nodiscard]] std::string_view disposition_word(int d) noexcept;
 // Play time as the pages write it: "1:02" (hours and minutes).
 [[nodiscard]] std::string play_clock(std::uint64_t ms);
+// An event's actor in the page's words, and who and what it was; an empty `who` is an event that is not told (S13.3.b;
+// SP5): shared by Home's cards and Tools › Event monitor.
+[[nodiscard]] std::string seen_name(const proto::SeenActor& a, const JourneyFacts* journey);
+[[nodiscard]] std::pair<std::string, std::string> seen_words(const proto::SeenEvent& e, const JourneyFacts* journey);
 
 class MemoryPages {
  public:

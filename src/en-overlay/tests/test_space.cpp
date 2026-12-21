@@ -428,7 +428,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                         "settings.interface", "settings.developer", "ai.providers", "ai.models", "ai.selftest",
                                         "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
                                         "characters.named", "history.conversations", "history.memories", "content",
-                                        "tools.report", "tools.workshop", "docs"});
+                                        "tools.monitor", "tools.report", "tools.workshop", "docs"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
   std::vector<std::string> rail;
   for (const json& c : pages["categories"]) rail.push_back(c["id"].get<std::string>());
@@ -475,15 +475,15 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                         {"state", {{"topic", "status"}, {"field", "ai_paused"}}}, {"home", "home"}}}));
   CHECK(std::find(pages["sensitive_commands"].begin(), pages["sensitive_commands"].end(), "ai.pause") ==
         pages["sensitive_commands"].end());
-  // Home, Performance, Traces, Requests, Payloads, Workshop and the memory pages are live (D252): their topics move by
-  // themselves; no other page is.
+  // Home, Performance, Traces, Requests, Payloads, Event monitor, Workshop and the memory pages are live (D252): their
+  // topics move by themselves; no other page is.
   std::vector<std::string> live;
   for (const json& p : pages["pages"]) {
     if (p.value("live", false)) live.push_back(p["id"].get<std::string>());
   }
   CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.requests", "ai.payloads",
                                          "characters.journey", "characters.playthrough", "history.conversations",
-                                         "history.memories", "tools.workshop"});
+                                         "history.memories", "tools.monitor", "tools.workshop"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -2897,7 +2897,8 @@ json fixture_topics(const char* state) {
   }
   // The memory pages (memory_fixture.hpp): two journeys in the world, the first read only; nothing at the title. The
   // Journey's step family has a member of each shape: a person's card, a talk, and a step that is no talk.
-  for (const char* topic : {"journeys", "nearby", "shortlived", "events.recent", "memory.state", "playthrough/1",
+  for (const char* topic : {"journeys", "nearby", "shortlived", "events.recent", "monitor.decisions", "monitor.events",
+                            "memory.state", "playthrough/1",
                             "playthrough/2", "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper",
                             "conversations/1", "conversations/2", "conversation/12", "memories/1", "memories/2",
                             "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper",

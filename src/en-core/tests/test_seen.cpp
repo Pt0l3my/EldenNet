@@ -128,14 +128,26 @@ TEST_CASE("SeenLog: the stored ones newest first and bounded, the short-lived on
   REQUIRE(v.recent.size() == kSeenKept);
   CHECK(v.recent.front().t_play_ms == kSeenKept + 4);
   CHECK(v.recent.back().t_play_ms == 5);
+  REQUIRE(v.all.size() == kSeenKept + 6);  // both kinds, the newest first; the one not perceived never
+  CHECK(v.all.front().kind == SeenKind::Mounted);
+  CHECK(v.all.back().t_play_ms == 0);
   REQUIRE(v.now.size() == 2);
   CHECK(v.now[0].kind == SeenKind::LowHp);  // the newest first
   CHECK(v.now[1].kind == SeenKind::Mounted);
   v = log.view(live, 12000, rig.cast(), c);  // the wound's 10 s are over
   REQUIRE(v.now.size() == 1);
   CHECK(v.now[0].kind == SeenKind::Mounted);
+  // A long fight's short-lived ones fill the whole list, never the stored ones' own.
+  for (std::uint64_t i = 0; i < kSeenAllKept + 5; ++i) {
+    log.note(event(augur::MountChanged{true}, true, augur::Class::K, 1000 + i), rig.cast(), c);
+  }
+  v = log.view(live, 12000, rig.cast(), c);
+  CHECK(v.all.size() == kSeenAllKept);
+  CHECK(v.recent.size() == kSeenKept);
   log.clear();
-  CHECK(log.view(live, 12000, rig.cast(), c).recent.empty());
+  v = log.view(live, 12000, rig.cast(), c);
+  CHECK(v.recent.empty());
+  CHECK(v.all.empty());
 }
 
 }  // namespace en::core::test
