@@ -1071,7 +1071,7 @@ TEST_CASE("tasks: a package's focused jobs (plans 20 to 23): each its own list, 
   }
   CHECK(fights == 2);
   // Each job has a folder of its own name, and no two share one.
-  CHECK(w::job_folder(w::kPlanTables) != w::job_folder(w::kPlanPlace));
+  CHECK((w::job_folder(w::kPlanTables) != w::job_folder(w::kPlanPlace)));
   CHECK(read_tasks(w::kPlanCount).size() == read_tasks(0).size());  // an unknown plan is the first rounds'
 }
 
