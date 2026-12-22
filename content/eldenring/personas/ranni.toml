@@ -133,7 +133,7 @@ where = "in the ruined church, by night"
 mood = "regal, aloof"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The witch at the church"
-journey = "By night a witch sat on the wall of a ruined church in Limgrave, asked whether the Tarnished could call the horned steed, and gave them a bell that calls spirits."
+journey = "By night a witch sat on the wall of a ruined church in Limgrave, asked whether the Tarnished could call Torrent, the horned steed, and gave them a bell that calls spirits."
 
 # Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §18, §20 and §26). No research gives her steps a number
 # yet, so her aliases are at id 0 and never read in game (O209). Each road holds her state and each `self` line what was

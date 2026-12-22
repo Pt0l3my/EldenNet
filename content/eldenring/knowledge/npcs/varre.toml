@@ -4,6 +4,7 @@
 # castle's fall (block 5b), each opened by his persona's track (S14.1.c). His lord stays unnamed (WHY§945), and enters
 # nothing before `rose_church` (O193). His tie to the blood lord's fall waits for a played record (W8), so it is not
 # here yet.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "varre"
 drafted = "assisted"
@@ -41,14 +42,16 @@ id      = "cloth"
 block   = "self"
 when    = ["during('last_trial')"]
 spoiler = 2
-text    = "You have given this Tarnished a white cloth to be stained with a maiden's blood. When they bring it back you will make them a knight of your lord."
+lexicon = ["Mohg"]
+text    = "You have given this Tarnished a white cloth to be stained with a maiden's blood. When they bring it back you will make them a knight of your lord, Mohg."
 
 [[segment]]
 id      = "knighted"
 block   = "self"
 when    = ["during('knighted')"]
 spoiler = 2
-text    = "You have anointed this Tarnished a knight of your lord and given them the token that carries its bearer to his court. You counsel them to wait until they are ready for it."
+lexicon = ["Mohg"]
+text    = "You have anointed this Tarnished a knight of your lord, Mohg, and given them the token that carries its bearer to his court. You counsel them to wait until they are ready for it."
 
 [[segment]]
 id      = "beaten"

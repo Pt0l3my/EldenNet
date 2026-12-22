@@ -70,3 +70,13 @@ certainty = "fact"
 priority  = 60
 topics    = ["trade", "wares", "stock", "rope", "oil", "boots"]
 text      = "A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows, boots."
+
+# Blaidd, once he and this Tarnished have met (level 1; B31): by topic alone.
+[[segment]]
+id        = "blaidd"
+when      = ["flag('blaidd.darriwil')"]
+spoiler   = 1
+certainty = "fact"
+topics    = ["blaidd", "half-wolf", "wolf-headed"]
+lexicon   = ["Blaidd", "Mistwood"]
+text      = "The one who howls in the Mistwood is Blaidd, a swordsman with a wolf's head: rough and none too clever, but good at heart."

@@ -3,6 +3,7 @@
 # from his persona's `[belongs]` (proposal 0009); this file holds only his own road (block 3) and his own stakes in the
 # general's fall and the star's (block 5b), each opened by a stage of his persona's track (S14.1.c). His lady is never
 # named here (tracks.md rule 8). His last stage refuses talk, and what a shadow is may never be a line of his.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "blaidd"
 drafted = "assisted"
@@ -38,7 +39,8 @@ id      = "quarry"
 block   = "self"
 when    = ["during('mistwood')"]
 spoiler = 0
-text    = "The man you hunt is shut in one of the old stone gaols near here, where you cannot reach him alone."
+lexicon = ["Darriwil"]
+text    = "The man you hunt is Darriwil, a traitor. He is thought to have run to these parts; where he is now, you do not know."
 
 # The debt, while it is his road.
 [[segment]]
@@ -46,7 +48,8 @@ id      = "debt"
 block   = "self"
 when    = ["during('after_darriwil')"]
 spoiler = 1
-text    = "The traitor is dead, and this Tarnished stood with you against him. You owe them for it, and you pay what you owe."
+lexicon = ["Darriwil"]
+text    = "Darriwil, the traitor, is dead, and this Tarnished stood with you against him. You owe them for it, and you pay what you owe."
 
 # The hidden loyalty opens once, at its stage (tracks.md rule 6).
 [[segment]]
@@ -54,7 +57,8 @@ id      = "sworn"
 block   = "self"
 when    = ["since('sworn') && flag('blaidd.sworn')"]  # P25 §7: the festival can be reached past his service
 spoiler = 2
-text    = "You are the sworn blade of the lady of the lake country's house, and this Tarnished has entered her service too. You call her your lady, and give her name to no one she has not received."
+lexicon = ["Ranni"]
+text    = "You are the sworn blade of Ranni, the lady of the lake country's house, and this Tarnished has entered her service too. You call her your lady, and give her name to no one she has not received."
 
 [[segment]]
 id      = "searching"

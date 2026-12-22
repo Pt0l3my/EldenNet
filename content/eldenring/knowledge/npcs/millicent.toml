@@ -1,6 +1,7 @@
 # Millicent's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her
 # track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §15), in our own words. The lore she holds is
 # derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P23-the-fifteenth-batch.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "millicent"
 drafted = "assisted"
@@ -37,10 +38,10 @@ text    = "You have come to a shack in Caelid that you half know, though you can
 [[segment]]
 id      = "on_plateau"
 block   = "self"
-when    = ["during('on_plateau')"]
+when    = ["since('on_plateau') && !since('snows')"]
 spoiler = 2
-lexicon = ["Altus", "Plateau"]
-text    = "You have come north as far as the Altus Plateau."
+lexicon = ["Altus", "Plateau", "Malenia", "General", "Radahn"]
+text    = "You have come north as far as the Altus Plateau, on the path Malenia took after her battle with General Radahn."
 
 # The made limb (level 2): not said to be an arm (§15's second reading); it stays.
 [[segment]]
@@ -64,8 +65,8 @@ id      = "snows"
 block   = "self"
 when    = ["during('snows')"]
 spoiler = 3
-lexicon = ["Mountaintops", "Giants"]
-text    = "You have come as far as the Mountaintops of the Giants, and you are bound further north still: there is one there to whom you mean to give something back."
+lexicon = ["Mountaintops", "Giants", "Malenia"]
+text    = "You have come as far as the Mountaintops of the Giants, and you are bound further north still: Malenia is there, and you mean to give something back to her."
 
 # At the tree (level 3).
 [[segment]]

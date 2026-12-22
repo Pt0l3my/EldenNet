@@ -1,6 +1,7 @@
 # D's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, behind a later stage of his track
 # (S14.1.c's second batch, 2026-12-11; the way marked since tracks.md §32). Lore's line (docs/authoring/lore/tracks.md §10), in our own words. The lore he
 # holds is derived from his persona's `[belongs]` (proposal 0009). The line was read on Lore's sheet P12.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "d"
 drafted = "assisted"
@@ -15,5 +16,5 @@ id      = "deathroot"
 block   = "self"
 when    = ["flag('d.way_marked')"]
 spoiler = 1
-lexicon = ["Deathroot"]
-text    = "This Tarnished has brought you Deathroot, and you have shown them the way to the one who takes it, at the far sanctum."
+lexicon = ["Deathroot", "Gurranq"]
+text    = "This Tarnished has brought you Deathroot, and you have shown them the way to Gurranq, the beast who takes it, at the far sanctum."

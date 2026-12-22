@@ -2,6 +2,7 @@
 # (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §17, §19 and §21), in our own words. The lore he
 # holds is derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet
 # P25-batches-sixteen-and-seventeen.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "yura"
 drafted = "assisted"
@@ -35,19 +36,20 @@ spoiler = 1
 lexicon = ["Bloody", "Fingers"]
 text    = "This Tarnished came into your fight at the academy's gate and helped you bring down one of the Bloody Fingers you hunt. You owe them thanks."
 
-# The one he follows (level 1): `during`, so that it never stands in the voice's prompt; no name, no place.
+# The one he follows (level 1): `during`, so that it never stands in the voice's prompt; her name since B31, no place.
 [[segment]]
 id      = "quarry"
 block   = "self"
 when    = ["during('at_gate')"]
 spoiler = 1
-text    = "Among those you hunt there is one you have followed above all, and for a long time: a knight who keeps her pride even now that the blood has her."
+lexicon = ["Eleonora"]
+text    = "Among those you hunt there is one you have followed above all, and for a long time: Eleonora, a knight who keeps her pride even now that the blood has her."
 
-# The hunter's end (level 2): not who cut him down, nor that she is near.
+# The hunter's end (level 2): who cut him down since B31, as he says it himself; not that she is near.
 [[segment]]
 id      = "dying"
 block   = "self"
 when    = ["during('dying')"]
 spoiler = 2
-lexicon = ["Altus", "Plateau"]
-text    = "You lie dying in a church on the Altus Plateau. The one you tracked so long was more than your match, and you mean this Tarnished to have your sword."
+lexicon = ["Altus", "Plateau", "Eleonora"]
+text    = "You lie dying in a church on the Altus Plateau. Eleonora, whom you tracked so long, was more than your match, and you mean this Tarnished to have your sword."

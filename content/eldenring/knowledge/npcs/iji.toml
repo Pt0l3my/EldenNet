@@ -2,6 +2,7 @@
 # (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §17, §19 and §21), in our own words. The lore he
 # holds is derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet
 # P25-batches-sixteen-and-seventeen.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "iji"
 drafted = "assisted"
@@ -23,7 +24,8 @@ id      = "in_service"
 block   = "self"
 when    = ["since('in_service') && flag('iji.in_service')"]      # P25 §7: the half-wolf is gaoled on any path
 spoiler = 2
-text    = "This Tarnished has entered your lady's service, and you no longer hide from them that you are her war counsellor, one of her three."
+lexicon = ["Ranni"]
+text    = "This Tarnished serves your lady Ranni now, and you no longer hide from them that you are her war counsellor, one of her three."
 
 # Why the gaol (level 3): the stage's road, for §21's line, which beside his two open lines came to 90 words.
 [[segment]]

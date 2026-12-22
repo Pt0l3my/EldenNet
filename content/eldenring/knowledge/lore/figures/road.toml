@@ -211,3 +211,20 @@ content = "base"
 drafted = "assisted"
 review  = "B30-people-met-on-the-road"
 text    = "Albus is an old albinauric who hid in the ruins of his village after it was destroyed."
+
+# B31: Sellen, as her academy remembers her. Thops, who studied there with her, holds the version from inside. What the
+# charge was is not told.
+[[entry]]
+id      = "lore.figures.road.sellen"
+about   = "sellen"
+audience = ["faction:academy"]
+when    = ["reached('liurnia')"]
+spoiler = 1
+topics  = ["sellen", "sorceress"]
+src     = ["lore-note:figures.road.sellen"]
+lexicon = ["Sellen"]
+content = "base"
+drafted = "assisted"
+review  = "B31-the-names-they-say"
+text    = "Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge."
+inside  = "Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under a foul charge, and you do not believe she did it."
