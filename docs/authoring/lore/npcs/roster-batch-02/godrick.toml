@@ -36,7 +36,7 @@ engaged     = ["What crawls into my court uncalled?", "Bow, wretch, or be made t
 struck_hard = ["Thou darest? Thou darest!", "My arm! One of my finest!", "For that I shall have both thy hands!"]
 low_hp      = ["This cannot be. Not me!", "I am of the golden line! Obey!", "No, no! I forbid it!"]
 foe_fell    = ["A poor trophy, this one.", "Weak! Not one limb worth the keeping.", "So fall all who come uncalled."]
-player_fell = ["On thy knees at last!", "So much for thy courage, worm!", "See, all of you? See how they fall!"]
+player_fell = ["There! Who is the greater now?", "Such is the price of insolence!", "Ha! It is done, and by mine own hand!"]
 answer      = ["Silence, until I bid thee speak!", "Hold thy tongue and strike!", "I need no counsel!"]
 
 [awareness]

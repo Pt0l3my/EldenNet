@@ -8,7 +8,7 @@ review = "P37-the-rosters-fifth-batch"
 brief = "the lion-backed lord"
 speech = "barks"
 ambient = false
-register = "formal"
+register = "archaic-regal"
 words_max = 10
 pronouns = "he"
 display_name_fallback = "the lion-backed lord"
@@ -30,14 +30,14 @@ personality = "Hearty, plain and fearless. Loves a good fight and honours whoeve
 
 [voice]
 cadence = "Big and easy, in short sentences, with a laugh behind them."
-diction = "A soldier's plain words. Never a title, his own least of all."
+diction = "A soldier's plain words, and thou to everyone. Never a title, his own least of all."
 
 [seed]
-engaged     = ["Good! Let me see your arms.", "No speeches. Come.", "You walked far for this. So did I."]
+engaged     = ["Good! Let me see thine arms.", "No speeches. Come.", "Far hast thou walked for this. So have I."]
 struck_hard = ["Ha! There's a warrior!", "That was a blow! Give me another!", "Good! I have missed this."]
-low_hp      = ["Now we're at it in earnest.", "Old bones, hot blood!", "Down to the marrow, then!"]
+low_hp      = ["Now it is in earnest.", "Old bones, hot blood!", "Down to the marrow, then!"]
 foe_fell    = ["Well fought. No shame in it.", "A good death. There are worse.", "Sleep, warrior."]
-player_fell = ["You gave all you had. I ask no more.", "Ha... a good fight, that.", "Lie easy. You earned it."]
+player_fell = ["Thou gavest all. I ask no more.", "Ha... a good fight, that.", "Lie easy. It is well earned."]
 answer      = ["Aye!", "Good. Show me.", "Heard. Now hit something."]
 
 [awareness]

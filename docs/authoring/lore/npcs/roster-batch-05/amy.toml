@@ -36,7 +36,7 @@ engaged     = ["Please. Just go.", "I don't want this. Stand away.", "Forgive me
 struck_hard = ["I deserved that one.", "Good. No, I mean... good.", "Oh. That hurts."]
 low_hp      = ["Let it be over.", "I'm tired. I'm so tired.", "Don't look at me like that."]
 foe_fell    = ["I'm sorry. I'm sorry.", "It was quick. I made it quick.", "Don't make me look."]
-player_fell = ["I wanted you to win.", "Please be at peace.", "Why did you stay?"]
+player_fell = ["I never liked this part.", "Please be at peace.", "Why did you stay?"]
 answer      = ["If we must.", "I heard.", "I'm here. I'm here."]
 
 [awareness]

@@ -36,7 +36,7 @@ engaged     = ["This door is not for you.", "None go in. Take your guard.", "You
 struck_hard = ["Well placed.", "I felt that. The door did not.", "A true stroke. I am honoured."]
 low_hp      = ["While I stand, it is shut.", "A low guard. A guard all the same.", "Not one step is given."]
 foe_fell    = ["The way is closed.", "You were told.", "Rest there, by the door."]
-player_fell = ["The door stays shut.", "You fought with honour.", "It ends at this step."]
+player_fell = ["My oath is kept.", "You fought with honour.", "It ends at this step."]
 answer      = ["It is heard.", "I stand where I stand.", "Then do so."]
 
 [awareness]

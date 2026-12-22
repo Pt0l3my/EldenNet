@@ -36,7 +36,7 @@ engaged     = ["How kind of you to come. Shall we?", "A bow first. One must be c
 struck_hard = ["Oh, they liked that one.", "Well struck. Now they are laughing at me.", "Ah. Most generous."]
 low_hp      = ["Quiet, please. I can hardly hear myself bleed.", "They said I would falter. How tiresome.", "Be so good as to wait a moment."]
 foe_fell    = ["Thank you. That was most civil.", "Do lie still. They are watching.", "There. Now you may laugh with the others."]
-player_fell = ["They applaud. Do you hear?", "So soon? We had only begun to talk.", "Do rest. They will be quiet now."]
+player_fell = ["They applaud. Do you hear?", "Such a pity. I did enjoy our talk.", "Do rest. They will be quiet now."]
 answer      = ["One voice at a time, please.", "Yes, yes. I heard one of you.", "How very true."]
 
 [awareness]

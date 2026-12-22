@@ -12,9 +12,11 @@ may move into the content, one commit after the last.
 
 **The festival.** Lore built the prompts of the people who can be met calm and read them whole. The three fighters
 stand in the festival's own courtyard, and the library speaks of it only once it is past. Each now knows it in two
-short lines: that it is a fight with the general Radahn, whose mind the rot has taken, and what they came for. The
-herald tells everyone there as much. They are met calm nowhere else, so the lines need no criterion.
+short lines, told while the festival is on and the general lives (`story.festival_on`, level 2): that it is a fight
+with the general Radahn, whose mind the rot has taken, and what they came for.
 
 **The Tarnished's fall.** After the reading, everyone here who fights the Tarnished was given three lines for the
-moment the Tarnished falls (`player_fell`), a key a profile may have and none had. They are new, and not yet read by
-a second reader. No one crows about an earlier fight, since each meets every foe for the first time.
+moment the Tarnished falls (`player_fell`), a key a profile may have and none had. The second reader went over all
+eighty-seven (batch 46) and marked twenty-six of them. Lines that stood near what the game itself says at that moment
+are gone, and so is what mocks the player, tells the fallen to stay down, or takes a short or an earlier fight for
+granted.

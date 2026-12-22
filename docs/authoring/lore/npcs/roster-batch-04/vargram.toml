@@ -37,7 +37,7 @@ engaged     = ["Who let this pup in?", "Ha! Come on, then, all of you!", "Right.
 struck_hard = ["Argh! Now I'm angry!", "Hah! You'll lose the hand for that!", "Mind the pelt!"]
 low_hp      = ["I've been worse off, and laughed!", "Come and finish it, if you've the belly!", "Don't you dare pity me!"]
 foe_fell    = ["Howl for that one!", "Down, pup!", "Ha! Who else?"]
-player_fell = ["Ha! Sleep it off!", "Good fight! Bad end!", "That's how the pack does it!"]
+player_fell = ["Ha! Sleep it off!", "Good fight! Bad end!", "Down you go!"]
 answer      = ["I heard! I heard!", "Then stop talking and hit it!", "With you!"]
 
 [awareness]

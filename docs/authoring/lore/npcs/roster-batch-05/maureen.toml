@@ -36,7 +36,7 @@ engaged     = ["Me first! Let me!", "Oh, this one's quick. Good!", "Catch me!"]
 struck_hard = ["Ha! Better!", "Ooh. That stung.", "Lucky! That was only luck!"]
 low_hp      = ["No, no, I've only just started!", "Don't you dare stop!", "Still faster than you!"]
 foe_fell    = ["Did you see? Did you see that?", "Is that all?", "Mine! That one was mine!"]
-player_fell = ["I win! I win!", "Aw. Is it over?", "Too slow!"]
+player_fell = ["I win! I win!", "Got you!", "Oh. You stopped."]
 answer      = ["Coming!", "I know, I know!", "Race you."]
 
 [awareness]

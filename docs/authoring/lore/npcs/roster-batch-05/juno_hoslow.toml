@@ -36,7 +36,7 @@ engaged     = ["You have my attention. Be brief.", "On guard. I shall not say it
 struck_hard = ["Acceptable.", "You have marked the silver.", "I stand corrected."]
 low_hp      = ["I do not kneel.", "Armour can be cleaned.", "The name does not fall with me."]
 foe_fell    = ["That concludes it.", "You were outmatched. It is no disgrace.", "See that the body is treated decently."]
-player_fell = ["The matter is settled.", "You kept your form to the end.", "My respects to your house."]
+player_fell = ["The matter is settled.", "You kept your form to the end.", "You will be spoken of with respect."]
 answer      = ["Quite.", "I had noticed.", "Then see to it."]
 
 [awareness]

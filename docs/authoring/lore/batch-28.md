@@ -41,13 +41,15 @@ Consecrated Snowfield stands Ordina, an empty town, set there to bar the way bey
 
 `places.caelid.redmane_castle#festival` (level 2) gains a first version, before the one that tells of it as past:
 
-- "Fighters from every road are gathering at Redmane Castle for a festival of war, to give the general Radahn his
-  last battle."
-- Opens on `runes >= 2 && reached('caelid') && flag('jerren.herald')`. The flag has no id yet (tracks.md §29), so
-  the line sleeps until the Lodestar watch brings one.
-- Held as fact in Caelid; in Dragonbarrow, among warriors and among those who wander far, as rumour.
-- It waits for the Engine session's new test state (the festival open): until then the lint rightly warns that no
-  state ever reads it. The landmarks do not wait.
+- "Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle."
+- Opens on `flag('story.festival_on') && reached('caelid')`: the festival under way, and the Tarnished once in that
+  country. (First drafted on the herald's flag, which has no id yet; the second reading found the festival's own in
+  the catalogue.) Once the general has fallen the second version takes its place, whatever the flag then says.
+- Held as fact in Caelid; in Dragonbarrow, among warriors and among those who wander far, as rumour. The three
+  fighters who stand in the festival's courtyard know it by two lines of their own while it is on, so their profiles
+  keep this one back. Alexander and Blaidd, whose own stages bring them there, get a plain tie for those stages.
+- It waits for the festival's test state, which comes with run V2's scenarios: until then the lint rightly warns
+  that no state ever reads it. The landmarks do not wait.
 
 ## Weighed, and not written
 

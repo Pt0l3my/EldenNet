@@ -35,7 +35,7 @@ engaged     = ["I was dreaming. No matter.", "You came a long way to meet this b
 struck_hard = ["Good. I felt that.", "That was a true cut.", "Few have ever reached me."]
 low_hp      = ["I am awaited. I cannot fall.", "This body is used to failing. I am not.", "One breath. One more stroke."]
 foe_fell    = ["Sleep. You fought well.", "Be still, now. It is over.", "You stood well. Rest."]
-player_fell = ["It is finished. Dream well.", "You came very far. It is far enough.", "You struck well, to the last."]
+player_fell = ["It is finished.", "Be still now. I keep my watch.", "There is honour in such an end."]
 answer      = ["I hear you.", "Let it be so.", "Say no more. Watch."]
 
 [awareness]

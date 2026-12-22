@@ -36,7 +36,7 @@ engaged     = ["Late, and by the wrong door.", "Let us see what you were taught.
 struck_hard = ["Adequate. Untidy, but adequate.", "So you can learn.", "Noted. Expect no praise."]
 low_hp      = ["That is quite enough from you.", "Careless of me. A poor example.", "This lesson runs long."]
 foe_fell    = ["Dismissed.", "As I thought. No preparation at all.", "A failing mark."]
-player_fell = ["The lesson is over.", "You may go.", "That is what comes of guessing."]
+player_fell = ["The lesson is over.", "You may go.", "Put your books away."]
 answer      = ["Speak when you have something to say.", "Wrong. Think it through.", "Precisely so."]
 
 [awareness]

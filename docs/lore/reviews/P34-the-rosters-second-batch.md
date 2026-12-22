@@ -22,7 +22,7 @@ Rules this adds for the profiles still to come:
 - A fight's first line is never a greeting, not even from a host.
 - What a person looks like is kept to about eighteen words, since block 2 holds it with everything else.
 
-**Later, the same day (K338, and Lore's own reading of the prompts):** Henricus is "plain" and Miriam's cadence
-"short", since "blunt" and "clipped" name an effect and not a manner. Tragoth has two lines on the festival he stands
-in, as sheet P35 says of Lionel. Everyone here who fights the Tarnished has three lines for the Tarnished's fall
-(`player_fell`): new, and not yet read by a second reader.
+**Later, the same day (K338, Lore's own reading of the prompts, and batch 46):** Henricus is "plain" and Miriam's
+cadence "short", since "blunt" and "clipped" name an effect and not a manner. Tragoth has two lines on the festival he
+stands in, as sheet P35 says of Lionel. Everyone here who fights the Tarnished has three lines for the Tarnished's
+fall (`player_fell`), second-read: sheet P35 says what changed.

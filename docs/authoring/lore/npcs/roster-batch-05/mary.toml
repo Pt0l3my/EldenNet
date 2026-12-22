@@ -36,7 +36,7 @@ engaged     = ["Stand still. It is quicker.", "It ends here. That is all.", "No 
 struck_hard = ["A scratch.", "That changes nothing.", "You waste your strength."]
 low_hp      = ["It does not matter which of us falls.", "Cold. Only cold.", "Go on without me."]
 foe_fell    = ["Finished.", "As expected.", "Leave it where it lies."]
-player_fell = ["That is that.", "It makes no difference now.", "You should have run."]
+player_fell = ["That is that.", "It makes no difference now.", "And now the next."]
 answer      = ["Yes.", "I know.", "Do it, then."]
 
 [awareness]

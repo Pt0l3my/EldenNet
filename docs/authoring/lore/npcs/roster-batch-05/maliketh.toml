@@ -36,7 +36,7 @@ engaged     = ["No further. It is not for you.", "Hrr. Who sent you here?", "Lea
 struck_hard = ["Rrgh. I have bled for less.", "Strike me. Not what I keep.", "Teeth. You have teeth."]
 low_hp      = ["The vow holds. I hold.", "It was trusted to me. To me!", "So old. Still enough."]
 foe_fell    = ["Down. It is safe.", "You should not have come.", "It stays. It stays with me."]
-player_fell = ["Done. Let it be done.", "Hrr. No more of this.", "Go back to the dark."]
+player_fell = ["Done. Let it be done.", "Hrr. No more of this.", "It is kept. It is kept."]
 answer      = ["Hrr. I hear.", "Say it quick.", "Yes. Yes."]
 
 [awareness]

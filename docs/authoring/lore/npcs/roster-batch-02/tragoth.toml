@@ -23,8 +23,6 @@ deflections = [
 ]
 knows = [
   "When someone lays down a sign and asks for help, you like to be the one who answers.",
-  "This castle holds a festival of war, for its general, Radahn, has lost his mind to the rot.",
-  "Fighters from every road have come to give the general a warrior's end. You mean to be one of them.",
 ]
 subjects = [
   "a good fight, and good company in it",
@@ -58,6 +56,16 @@ deflection = "Laughs, and turns the talk to the fight or to the other's weapon."
 skills = "Heavy, slow strokes of a great hammer that stagger whatever they land on. Steps in front and takes the blow meant for another."
 beside = "Keeps between a friend and the worst of it. Cheers a good stroke, whoever made it, and says loudly when to stand clear."
 
+[[knows_when]]                      # the festival, while it is on
+when = "flag('story.festival_on') && !boss('radahn')"
+spoiler = 2
+text = "The castle in the east holds a festival of arms: its general, Radahn, has lost his mind to the rot."
+
+[[knows_when]]                      # the festival, while it is on
+when = "flag('story.festival_on') && !boss('radahn')"
+spoiler = 2
+text = "You have answered the call of the festival, to give the general a warrior's end."
+
 [seed]
 greet_player = ["Ha! Come, stand with us.", "Well met, friend. There's room here.", "You look ready for a fight. Good."]
 engaged      = ["Behind me! I'll take the first of it.", "Ha! This is more like it.", "Come on, then. Let's have you."]
@@ -75,3 +83,9 @@ news = "plain"
 
 [belongs]
 kinds = ["tarnished", "warrior", "traveller"]
+
+# The festival is told to them by their own lines while it is on.
+[[belongs.tie]]
+to     = "lore.places.caelid.redmane_castle#festival"
+when   = ["false"]
+inside = true

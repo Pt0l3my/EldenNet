@@ -36,7 +36,7 @@ engaged     = ["You find us unprepared to receive you.", "Forgive the state of t
 struck_hard = ["Ah. That was uncalled for.", "It is only flesh.", "You strike like a creditor."]
 low_hp      = ["I feel my beloved near.", "How thick the air grows.", "My beloved must not be kept waiting."]
 foe_fell    = ["Do see yourself out.", "Another caller gone.", "That will please the one I serve, I think."]
-player_fell = ["I am so sorry. Was it something I said?", "How quiet it is, all at once.", "We close early today."]
+player_fell = ["I am so sorry. How clumsy of me.", "How quiet it is, all at once.", "The house regrets your trouble."]
 answer      = ["As you like.", "Yes, yes. Do go on.", "Not so loud, please."]
 
 [awareness]

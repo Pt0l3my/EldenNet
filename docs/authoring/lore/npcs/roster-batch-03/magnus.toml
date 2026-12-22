@@ -36,7 +36,7 @@ engaged     = ["Who's there? Who let you in?", "Hunting me, are you? Good!", "My
 struck_hard = ["Grah! That's the way!", "Oh, you bite back.", "Takes more than that to break this hide."]
 low_hp      = ["Cornered's when I'm worst.", "Come closer. I dare you.", "Not skinned yet."]
 foe_fell    = ["So much for the hunter.", "Should've kept off my ground.", "Hah! Whose pelt now?"]
-player_fell = ["That's one hunter less.", "Stay down, if you know what's good.", "Told you. My ground."]
+player_fell = ["That's one hunter less.", "My ground. Still is.", "Good scrap, that."]
 answer      = ["What?", "I smell it too.", "Shh. Listen."]
 
 [awareness]

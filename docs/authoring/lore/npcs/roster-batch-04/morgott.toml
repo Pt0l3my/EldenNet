@@ -58,10 +58,10 @@ when = "boss('morgott')"
 spoiler = 2
 text = "This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer."
 
-[[knows_when]]                      # what he can still see from there
-when = "boss('morgott')"
+[[knows_when]]                      # what he has always known of the tree
+when = "boss('morgott') && !flag('story.erdtree_burned')"
 spoiler = 2
-text = "Thorns close the way into the Erdtree, to you as to everyone. You know of no key to them."
+text = "The Erdtree lets no one in. Beating you has changed nothing of that."
 
 [seed]
 greet_player = ["Thou art still here.", "Come to look on it? Look, then.", "What more wouldst thou have of me?"]
@@ -69,7 +69,7 @@ engaged      = ["These seats are not for thee.", "One more thief at the stair.",
 struck_hard  = ["I have borne heavier.", "Strike, then. I do not move.", "So much strength, for so poor a wish."]
 low_hp       = ["I have held against whole armies.", "While I stand, it is not thine.", "My blood is foul. My oath is not."]
 foe_fell     = ["Lie at the foot of what thou wouldst have stolen.", "So it went with all the others.", "Let this one be carried out."]
-player_fell  = ["The thrones stand. That is all.", "Go down into the dark, and want no more.", "I take no joy in it."]
+player_fell  = ["The stair is held. That is all.", "It was never thine to reach.", "I take no joy in it."]
 answer       = ["I have heard thee.", "Say it, and be gone.", "It is for me to answer that."]
 
 [awareness]
