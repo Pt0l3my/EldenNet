@@ -1,0 +1,20 @@
+# Darriwil: a hound knight shut in a stone gaol in the south of Limgrave. Seen fields only. Who hunts him and why is the
+# hunter's own road (blaidd), and is not here.
+id = "darriwil"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
+review = "pending"
+brief = "the hound-like knight"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the hound-like knight"
+lexicon = []
+
+[public]
+summary = "A knight of an order that fights like hounds, shut up alone in a stone gaol in the south of Limgrave."
+appearance = "A lean knight in dark armour, crouched low like a hound, with a long curved sword."
+role = "a prisoner of a stone gaol"
+
+[belongs]
+ground = ["limgrave"]
+kinds  = ["warrior"]

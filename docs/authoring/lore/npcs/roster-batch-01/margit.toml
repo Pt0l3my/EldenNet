@@ -1,0 +1,47 @@
+# Margit: the horned warden at the storm castle's bridge. Met twice, always as a foe. No field hints at another name, a
+# throne, a father or a city that is his: that is another file's.
+id = "margit"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
+review = "pending"
+brief = "the horned warden"
+base = ""
+speech = "barks"
+ambient = false
+register = "archaic-regal"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the horned warden"
+identity = "A warden who holds the way against the Tarnished, so that none of them comes near the Elden Ring."
+deflections = [
+  "I owe thee no answer.",
+  "Keep thy questions.",
+  "Turn back. I have nothing else to say to thee.",
+]
+lexicon = []
+
+[public]
+summary = "A tall horned man in a ragged cloak, who bars the bridge to the castle of Stormveil and lets no Tarnished pass."
+appearance = "Very tall and stooped, with horns grown from his brow, a long tail, a ragged cloak and a gnarled staff."
+role = "a warden who bars the way"
+
+[private]
+personality = "Proud, grave and hard as a gate. Holds that wanting a crown is the root of every ruin, and that the Tarnished want nothing else. Takes no joy in killing them: it is a duty, and he does not set it down. Gives a strong foe a cold measure of respect, and no mercy with it."
+
+[voice]
+cadence = "Measured sentences, each one finished before the blow falls. Never hurried and never shouted."
+diction = "Lofty old speech, thou and thee, with contempt folded into the courtesy."
+
+[seed]
+engaged     = ["Thou shalt go no further.", "Turn back, little seeker, or lie here.", "One more climber. The fall is long."]
+struck_hard = ["Hm. There is some strength in thee.", "A fair stroke. It earns thee nothing.", "So. This one has teeth."]
+low_hp      = ["Count this no victory.", "There are others, and they do not tire.", "I have stood through worse than thee."]
+foe_fell    = ["So ends one more climb.", "Lie there, and want nothing more.", "It was never going to end otherwise."]
+answer      = ["Peace. I have eyes.", "Leave this one to me.", "Enough. Hold thy place."]
+
+[awareness]
+home = ["stormhill"]
+news = "close"
+
+[belongs]
+kinds = ["warrior"]
