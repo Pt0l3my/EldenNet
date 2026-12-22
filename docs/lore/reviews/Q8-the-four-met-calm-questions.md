@@ -33,8 +33,8 @@ combat only or never speaks. A topic is what the prompt must not hold and the re
 ## The second reading (batch 45)
 
 Seven musts and eleven lesser points, over the eight questions and the four profiles. Taken: six questions and two
-topics changed; the king's fields no longer speak of his kin, nor come near two sentences the game has of him, and two
-more ties keep from him what strangers tell of the horned and of his own fall; the swordsman's mask corrected (an old
-man baring his teeth, not a demon), and nothing left in his fields that tells he has a master. Kept as they were:
-"Whose sword are you?", which nothing in his fields now answers, and "Who were your kin?", which stands since the
-king's fields say nothing of them.
+topics changed; the king's fields no longer speak of his kin, nor come near two sentences the game has of him, and
+two more ties keep from him what strangers tell of the horned and of his own fall; the swordsman's mask corrected (a
+snarling old man, not a demon), and nothing left in his fields that tells he has a master. Kept as they were: "Whose
+sword are you?", which nothing in his fields now answers, and "Who were your kin?", which stands since the king's
+fields say nothing of them.
