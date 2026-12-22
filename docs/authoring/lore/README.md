@@ -240,8 +240,8 @@ has `been`, the countries it has only `heard` of, its `kinds`, a later membershi
 - **`young = true`**, at the top of a profile, is for a child or one who speaks as a child. The prompt then says so
   in its own words, and courting is turned aside whoever starts it.
 - **`hears`** in `[awareness]` says which of the world's news reaches one who lives where no news comes: `all` where
-  it is left out, `sky` for what is seen from everywhere, `none`. Give it to whoever would otherwise hear of their
-  own fall as a rumour.
+  it is left out, `sky` for what is seen from everywhere, `none`. A person's own fall is no reason for it: `about`
+  on the world stage names whose fall it is, and that news never comes to them (rule KN13).
 - **A stage's `summary`** stands in for the profile's from that stage on, for what others see. Write one only where
   the first has become false (sheet P18, Later).
 - **A line may open by region (`region('<key>')`) in a `places` entry only**, and only for that entry's own region.

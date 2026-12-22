@@ -37,3 +37,7 @@ One pack, 42 prompts, three replies each, on models A and B: 126 replies a model
   otherwise, chosen by the engine, so that the share is the engine's and not the model's.
 - Neither: the line goes, and the openings with it.
 - A mend that misses is mended again, and said so.
+
+*Later, 2026-12-22, still before any reply:* the Engine session has a better form for the second case. The line stands
+after the talk's history, where a change costs a local server no second reading of the prompt: on one reply in three at
+most, never two in a row, and never with the opening used last.
