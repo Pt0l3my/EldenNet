@@ -968,7 +968,9 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         float heading = 0.4f, pitch = 0.0f;
         if (const float x = part(t.cam_turn); x >= 0.0f) heading += x * 2.2f * fakegame::kPi;
         if (const float x = part(t.cam_look); x >= 0.0f && x < 1.0f) {
-          pitch = x < 1.0f / 3 ? 1.8f * x : x < 2.0f / 3 ? 0.6f - 3.6f * (x - 1.0f / 3) : -0.6f + 1.8f * (x - 2.0f / 3);
+          // Up over a quarter of the span, down over half of it, and back: at a look a second, and up to a fifth
+          // later, two looks at least fall within the way down of five seconds' swing (check_read_camera).
+          pitch = x < 0.25f ? 2.4f * x : x < 0.75f ? 0.6f - 2.4f * (x - 0.25f) : -0.6f + 2.4f * (x - 0.75f);
         }
         if (auto* eye = static_cast<FG::EyeRigImp*>(fg_static_eye); eye != nullptr && eye->view != nullptr) {
           const float* pp = w.player->a.parts->motion->pos;

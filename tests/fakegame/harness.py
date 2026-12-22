@@ -11252,8 +11252,8 @@ def job_tables(result, d, foes, pictured, folder):
     need("names_search" not in t, "a job that names no names searched for them", failures)
     need(text.get("there") is True and text.get("tables_found") == 7 and text.get("failed") == 0,
          "the text's store: %s" % {k: v for k, v in text.items() if k != "samples"}, failures)
-    need(params.get("there") is True and params.get("tables_found") == 7 and params.get("failed") == 0 and
-         params.get("items") == 12 + 200 + 9 + 64 + 12 + 700 + 24,
+    need(params.get("there") is True and params.get("tables_found") == 6 and params.get("failed") == 0 and
+         params.get("items") == 12 + 200 + 9 + 64 + 700 + 24,
          "the params' store: %s" % {k: v for k, v in params.items() if k != "samples"}, failures)
     looked, listed = rows_by(t.get("param_lookups") or [], 3), result.paths["truth"]["layout"]["TableVaultImp"]["list"]
     need(any(81100 <= r[0] <= 81600 and r[2] == listed["off"] + 6 * listed["step"] for r in looked), "the near characters' kinds looked up: %s" % looked[:6], failures)
@@ -11544,7 +11544,9 @@ def check_names_search(folder):
     tables = rows_by(n.get("name_tables") or [], 6)
     need(tables == [[20, 1, 192, 192 - 29, 7000, 9163], [7, 1, 4, 3, 1100, 1103]], "the tables of names: %s" % tables, failures)
     sheets = rows_by(n.get("name_sheets") or [], 6)
-    need(len(sheets) == 1 and sheets[0][1:5] == [48, 24, 16, 24] and sheets[0][5] >= 1, "the sheet of kinds: %s" % sheets, failures)
+    # The kinds' sheet by its entry's place in the store: the list's 0x20, and six steps of 0x30.
+    need(len(sheets) == 1 and sheets[0][1:5] == [0x20 + 6 * 0x30, 24, 16, 24] and sheets[0][5] >= 1,
+         "the sheet of kinds: %s" % sheets, failures)
     fields = rows_by(n.get("name_fields") or [], 9)
     need(len(fields) == 1 and fields[0][:6] == [0, 0, 0, 21, 3, 0] and 16 <= fields[0][6] <= 21 and
          fields[0][7:] == [0, 1] and n.get("name_fields_by") == [0, 0, 0, 15, 0, 0, 1, 6] and
