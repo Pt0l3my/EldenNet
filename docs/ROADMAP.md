@@ -663,6 +663,8 @@ the player's game, and optionally opened by the map key.
   - gives: the research (e to i) found the sources: the tiles and masks, the areas, the world-to-map fit, and the
     terrain with its floor rule. Left: their run-time read, through the devkit's first version (S7.11.d, O74); their
     checks in game, which need EldenNet in the game (O73); and catching the map key, with spike S4.
+    Later (2026-12-22, O231): only the map's area is drawn, nothing outside it. The devkit's reader hands over tiles
+    already cut to the map, from its library's interface 4 on (Quarry's QY48).
     The map key's input side is GraceUI's proposal 0017 (2026-11-29), a page key, answered in WHY§739: the game's own
     map key by default (G by the wiki, provisional until the game's key assignments are read), no pad chord, the
     Map page opened on its map block. Its in-game check: does the game read a key unmasked mid-hold as a press?
@@ -790,6 +792,9 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     Later (2026-12-22; engine 4dad5338; Quarry's QY39): the second run read the expansion's placement files (WHY§1574), and the decoder is written
     (WHY§1582). Left: the 218 maps in a form the reader doesn't know (WHY§1581), the talk lines against the tables, and the
     pictures of the real tiles.
+    Later (2026-12-22; Quarry's QY48, its log y1.35 and y1.36): all 3,710 tiles of the levels the game draws are the
+    exported ones in every pixel, and no map file is refused, the 218 older ones among them. Left: the talk lines
+    against the tables, and the tiles cut to the map (O231), which the job en-0056 draws on the owner's PC.
 - e DataPiler reads through the devkit (its DP35, amending its DP28) and keeps a local index of the game's data [active]
   - needs: d
   - refs: O74, O75, O79, WHY§1556
@@ -799,6 +804,8 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     with their row and talk number, then the map's tiles.
     Later (2026-12-22, WHY§1578): the first two slices agree with Smithbox's reading on the owner's PC, 20,278 of 20,278
     texts and 543 of 543 characters. Left: the unread maps (d), then the tiles.
+    Later (2026-12-22, QY48): the third slice too: every tile and every map file read on the owner's PC. Left: the
+    pictures with nothing round the map (O231, job en-0056).
 - f DataPiler imports EldenNet's play recordings [planned]
   - needs: S10.1.a
   - refs: O73

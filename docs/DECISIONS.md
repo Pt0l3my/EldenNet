@@ -5350,3 +5350,23 @@ Seamless Co-op loaded gets no conversations, even when alone.
 **Owner's words.** "both approved" (chat, 2026-12-22; O229 and this one).
 
 **Follows from.** DESIGN §3.4; WHY§460; Lodestar 244.
+
+## O231
+
+**Every map we draw shows the map alone** · *2026-12-22 · Decided by the owner*
+
+**Question.** The game's own map tiles hold more than the map: a dark ground round the base map and the expansion's,
+and a flat shade round the maps underground, cut off in the squares of the tiles. DataPiler's first pictures of all
+three sheets (job en-0055) showed them. Is any of it drawn?
+
+**Decision.** No. Only the map's area is drawn, and nothing outside it. It holds for every place where one of our
+programs draws the map: DataPiler, the menu's map in the game and the browser's (GraceUI), and any page. It is done at
+the source: the devkit's reader cuts each tile to the map before it hands it over, what lies outside is wholly
+see-through, what is map is opaque, and a tile with none of the map in it is left out. A program that draws such a tile
+keeps what is see-through clear: no ground, frame or relief of its own behind it. The game's whole tile is for checks.
+
+**Owner's words.** "we just need to make sure we don't render those squares and other artifacts", then "yes the maps
+themselves look right, but we need to ensure we only render the map area and nothing outside" (both to Quarry,
+2026-12-22, on en-0055's pictures; relayed in QY48).
+
+**Follows from.** G21, G26, G27; Quarry's log y1.35 and y1.36, which holds the measurements.
