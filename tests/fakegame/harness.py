@@ -12155,8 +12155,10 @@ def check_names_search(folder):
     with open(os.path.join(folder, "lodestar-found.json")) as f:
         t = json.load(f).get("tables") or {}
     n = t.get("names_search") or {}
-    # The bar's number is looked for in every table of the store besides.
-    need([r[2] for r in rows_by(t.get("text_lookups") or [], 6) if r[0] == 9101] == [20], "the bar among all tables", failures)
+    # The bar's number is looked for in every table of the store besides. (The store leads to a list of one, whose entry
+    # is the list of tables: the row's third number is the outer entry, its fourth the inner one, counted from one.)
+    need([r[2:4] for r in rows_by(t.get("text_lookups") or [], 6) if r[0] == 9101] == [[0, 21]], "the bar among all tables",
+         failures)
     tables = rows_by(n.get("name_tables") or [], 6)
     need(tables == [[20, 1, 192, 192 - 29, 7000, 9163], [7, 1, 4, 3, 1100, 1103]], "the tables of names: %s" % tables, failures)
     sheets = rows_by(n.get("name_sheets") or [], 6)
