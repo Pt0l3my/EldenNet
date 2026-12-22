@@ -196,6 +196,27 @@ TEST_CASE("personas: a death is witnessed within 30 m, the dead persona never pe
   CHECK(audience_of(died[0]) == std::vector<std::pair<std::uint32_t, How>>{{1, How::Witnessed}});
 }
 
+TEST_CASE("personas: a phantom of one called to a fight falls: no death of theirs, and no place they were last seen") {
+  const auto run = [](std::uint8_t kind) {
+    Rig rig;
+    rig.ctx.persona(kKale, 0);
+    rig.ctx.persona(kKeeper, 1);
+    auto kale = chr(kKale, {3, 0, 0}, 1);
+    kale.kind = kind;
+    const auto keeper = chr(kKeeper, {3, 5, 0}, 1);
+    Mono t = 0;
+    for (; t <= 4000; t += 250) rig.step(with(t, {kale, keeper}));
+    kale.dead = true;
+    kale.hp = {0, 1000};
+    rig.step(with(t, {kale, keeper}));
+    std::size_t placed = 0;
+    for (const Event& e : rig.of<PersonaSeen>()) placed += e.spot && std::get<PersonaSeen>(e.kind).persona == PersonaId{0};
+    return std::pair{rig.of<PersonaDied>().size(), placed};
+  };
+  CHECK(run(0) == std::pair<std::size_t, std::size_t>{1, 1});
+  CHECK(run(proto::kChrTypeWhiteSummonNpc) == std::pair<std::size_t, std::size_t>{0, 0});
+}
+
 TEST_CASE("personas: one that may not perceive (asleep, muted) is in no audience") {
   Rig rig;
   rig.ctx.persona(kKale, 0);

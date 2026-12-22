@@ -265,6 +265,9 @@ struct Boss {
   friend constexpr bool operator==(const Boss&, const Boss&) = default;
 };
 
+// Chr::kind of an NPC called to a fight by its sign (ER01 §5.2): a phantom of them, not the body they live in.
+inline constexpr std::uint8_t kChrTypeWhiteSummonNpc = 19;
+
 struct Chr {
   ChrHandle handle;
   std::uint32_t param = 0;  // its NpcParam row

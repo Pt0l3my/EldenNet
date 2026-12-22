@@ -491,6 +491,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       break;
     case PayloadId::PersonaDied: {
       if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
+      if (tr->chr.kind == proto::kChrTypeWhiteSummonNpc) return false;  // its phantom fell: the person lives
       const bool by_player = pl.ever && tr->chr.last_hit_by && *tr->chr.last_hit_by == pl.p.handle;
       ev.kind = PersonaDied{tr->subject.persona, by_player};
       if (by_player) ev.object = ActorRef::player();
@@ -692,9 +693,12 @@ std::vector<PersonaId> Augur::in_hearing(const ActorRef& partner, const AugurCtx
 
 void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   ev.audience.clear();
-  // Where the persona it names stands, if present (MEM §2.2's last-seen point): its subject's.
+  // Where the persona it names stands, if present (MEM §2.2's last-seen point): its subject's. Not where a phantom of
+  // it was called to: nobody would look for it there.
   ev.spot.reset();
-  if (ev.subject && ev.subject->kind == ActorRef::Kind::Persona) {
+  const Tracker* named = ev.subject ? world_.find(ev.subject->handle) : nullptr;
+  if (ev.subject && ev.subject->kind == ActorRef::Kind::Persona &&
+      (named == nullptr || named->chr.kind != proto::kChrTypeWhiteSummonNpc)) {
     const auto pos = world_.position(*ev.subject);
     const auto block = world_.block(*ev.subject);
     if (pos && block) ev.spot = Spot{*pos, *block};

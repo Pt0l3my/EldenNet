@@ -34,7 +34,7 @@
 namespace en::core {
 
 inline constexpr std::uint32_t kMountModel = 8000;  // the player's mount's character id (ER05 §3)
-inline constexpr std::uint8_t kChrTypeWhiteSummonNpc = 19;  // ER01 §5.2: a summoned NPC
+using proto::kChrTypeWhiteSummonNpc;
 
 enum class Realm : std::uint8_t {
   Game,  // the DLL in the game: test_only personas never resolve
