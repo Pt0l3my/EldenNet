@@ -54,3 +54,7 @@ of a conversation would begin with the same "Ah". The prompt is the Engine sessi
 Pidia, Rennala and Aureliette are narrow, not thin: each has one thing on their mind and comes back to it, which is who
 they are. Rennala answers past the question in most replies, as her profile asks. Whether that is too little to talk to
 is the owner's to judge.
+
+*Later, 2026-12-22:* the owner judged: "Give them more to say". Rennala and Aureliette are widened, and
+`V5-more-to-say-planned.md` tries it. Part of the circling was in their profiles: Rennala answered "a gentler
+question than the one she was asked", and Aureliette's way out of any question was her sister.

@@ -1976,9 +1976,10 @@ and V3 settled the one wording left (`reviews/V3-said-to-their-face-result.md`).
 the seven who can be met calm, is read too (`reviews/V2-first-meetings-result.md`): nobody gives anything away and
 all are told apart; four profiles are mended. It showed that nearly every reply of nearly everyone opens with a set
 word, and V4 (`reviews/V4-openings-and-mends-planned.md`), which is with the owner, tries two ways out and the
-mends. Building V2 showed that a prompt read whole finds holes no check does: three fighters stood in a festival
-they knew nothing of, and a beaten king heard of his own fall as news. The landing showed one more: a landmark hung
-on an entry that any talk draws on takes the place of better lines, so it stands as an entry of its own. Then the
-third round's replies when the owner has run it, and the fair test's.
+mends. Rennala and Aureliette get more to say, as the owner asked, and V5 (`reviews/V5-more-to-say-planned.md`)
+tries the old profiles beside the new. Building V2 showed that a prompt read whole finds holes no check does: three
+fighters stood in a festival they knew nothing of, and a beaten king heard of his own fall as news. The landing
+showed one more: a landmark hung on an entry that any talk draws on takes the place of better lines, so it stands as
+an entry of its own. Then the third round's replies when the owner has run it, and the fair test's.
 **Waiting on:** the Engine session, for its check of the landing, the third round's packs and the fair test's pack
 (its questions are re-rendered and handed over). The owner's game, through the Lodestar watch, for the nine flags.
