@@ -1954,6 +1954,9 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   177 keys, 199 forms, 16 groups); the measure on the 3,006 replies is unchanged. Seventeen names that no later
   line gives stay keys: the mend, if alpha's counts show they bite, is in the telling.
 
+  Built and landed on 2026-12-22 (feat/engine 1ed907c7): conversation, own lines, pool lines and what the memory
+  jobs store; on until the owner settles the default. The eight mended lines come with the Engine's next batch.
+
 - **The fair test's questions** (sheet Q6, 2026-12-20): 124 new questions for the 40 characters, written after
   the keys were frozen: two open questions each, one that names the hidden thing outright, and four asked where
   the character should tell. Read by the second reader; thirteen musts taken. Its reading also found that a
@@ -1961,5 +1964,6 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
 
 **Next:** read the third round when the owner has run it; then the fair test's replies. The roster bios' four
 questions each, when the roster exists.
-**Waiting on:** the Engine session, for the third round's packs, the rest of the light check's build and the
-fair test's pack (S1 has landed). The owner's game, through the Lodestar watch, for the nine flags.
+**Waiting on:** the Engine session, for the third round's packs (being built) and the fair test's pack, which needs
+the eight mended lines of keys first. Then the owner, to run them. The owner's game, through the Lodestar watch, for
+the nine flags.
