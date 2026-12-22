@@ -345,3 +345,22 @@ y1.20, Lore's e316
   132002.
 - So every person of the list has a number whose name fits, but the one the list put at 147000. This was the last of these
   jobs; the answers are in `docs/research/eldenring/leads/name-check.json`, under `third`.
+
+### y1.24 The reader as a library, and DataPiler reading the game's text through it
+
+`2026-12-22` · METHOD (tested on invented installs; not yet run on the owner's files) · `#devkit` `#datapiler` `#text` ·
+refs: O73, O75, O79, DP39, 0002§2.4, DataPiler's design 0003 and S101, K389, y1.20
+
+- **The library** is `eldennet-devkit.dll` (feat/quarry 7f00b3b6): five plain C calls. None takes a path within the
+  archives, gives a file or lists one. Only its own package's script builds it. The default build leaves it out, and
+  every other package refuses it by its name and by what it holds.
+- **DataPiler 0.2.44** loads it in a second Python process, by its full path, with the search for other DLLs held to its
+  own folder and System32. An exception in the callback can't pass through native code: ctypes prints it and answers 0,
+  which here means "go on". So the helper catches everything, keeps the first exception and answers "stop".
+- **A path with a letter outside ASCII** is where the first Windows check failed: a program's `argv` comes in the ANSI
+  code page. The library takes UTF-8 alone and answers a wrong call for anything else.
+- **The newest binder is enough.** The second layer's binders hold every table of the base game and of the first layer
+  as well (78 and 50 tables), so DataPiler imports those two and no older one. An older one could bring back a name that
+  the game no longer shows.
+- **The check on the owner's PC** is the import itself: Smithbox's export gives way only when every text is the same. The
+  file that comes back holds counts for each table.
