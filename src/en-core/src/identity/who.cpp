@@ -322,9 +322,9 @@ Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::s
     r.hint = d.hint;
     r.brief = d.brief;
   }
-  // A character's binding ranks with a persona_row entry for the NPCs it binds, so no entry stands over it.
-  const SpeechEntry* e =
-      character == nullptr ? speech_.find(SpeechKey{persona_id, form, c.param, c.model}) : nullptr;
+  // A character's binding ranks with a persona_row entry for the NPCs it binds, so none stands over it but its form's.
+  const SpeechEntry* e = character == nullptr ? speech_.find(SpeechKey{persona_id, form, c.param, c.model})
+                                              : speech_.find_form(persona_id, form);
   if (e != nullptr) {
     r.perceivable = e->perceivable;
     r.may_speak = e->may_speak && (card == nullptr || card->may_speak());
