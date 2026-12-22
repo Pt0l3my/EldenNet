@@ -8,5 +8,7 @@ namespace en::dk::cmd {
 
 // The report `devkit keys` writes, of the kind `devkit_keys`.
 [[nodiscard]] const gal::report::Vocabulary& keys_vocabulary() noexcept;
+// The report `devkit check` writes, of the kind `devkit_check`.
+[[nodiscard]] const gal::report::Vocabulary& check_vocabulary() noexcept;
 
 }  // namespace en::dk::cmd

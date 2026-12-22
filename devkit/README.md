@@ -8,11 +8,15 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 
 | Part | Where | What it does |
 |---|---|---|
-| `en_devkit` | `include/en/dk`, `src` | The RSA public operation, the quick searches for the archives' keys, an index's blocks and a survey of its format |
+| `en_devkit` | `include/en/dk`, `src` | The reader: finds the archives' keys, looks a path up in them, decrypts a file, unpacks it with the player's own Oodle library and opens a binder. `install.hpp` is the way in |
 | `en_devkit_trial` | `include/en/dk/trial.hpp`, `src/trial.cpp` | The key trial. Only the command links it |
-| `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check, and its report of the kind `devkit_keys` |
+| `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check, and `eldennet-engine devkit check`, which compares what the reader gives with files that another tool unpacked. Their reports are of the kinds `devkit_keys` and `devkit_check` |
 
-Reading a file out of an archive is not built yet. It waits for the key check's result on the owner's PC.
+The key check passed on the owner's PC on 2026-12-22: the keys, the indexes and their layout are facts. How a path
+becomes its hash, how a file is encrypted and what its digest covers are leads until `devkit check` has run there.
+
+A look-up opens only the few blocks of an index it needs, and reading waits for the disk, so neither belongs on a
+thread of the game's.
 
 ## The rules it keeps
 
@@ -25,7 +29,9 @@ Reading a file out of an archive is not built yet. It waits for the key check's 
 ## Tests
 
 `ctest -R devkit` runs `en_devkit_tests`; in the Linux builds also `en_devkit_power` (the RSA operation against Python's
-arithmetic) and `en_devkit_cli` (the command on an invented game folder that Python writes).
+arithmetic) and `en_devkit_cli` (the commands on an invented game folder that Python writes). `en_devkit_reading` is the
+second half of `en_devkit_tests`, so that the two run side by side. Under Wine, `cli_test.py` with `--wine`, `--game`
+and `--oodle` also plays the part of `devkit check` that runs beside the game.
 
 The package for the owner's PC is `python3 -I tools/spikepkg/build.py devkit`, from a clang-cl Release tree labelled
 `0.1.0-devkit.N`.
