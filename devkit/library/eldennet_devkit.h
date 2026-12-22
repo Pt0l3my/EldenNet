@@ -1,9 +1,9 @@
 /* The devkit's reader behind a plain C interface: eldennet-devkit.dll, for DataPiler's own helper process on the
  * player's PC and for nothing else (EldenNet O75 and O79; DataPiler DP39 and its design 0003).
  *
- *   It hands over what a reader made of a file: a text by its table and its number. It never hands over a file, takes
- *   no path within the archives and lists none. What it hands over is the game's: it is for the player's own PC, and
- *   the caller's own rules keep it there.
+ *   It hands over what a reader made of a file: a text by its table and its number, or the numbers of what stands in a
+ *   map. It never hands over a file, takes no path within the archives and lists none. What it hands over is the
+ *   game's: it is for the player's own PC, and the caller's own rules keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
  *   executable at each en_dk_open, stay in memory and are never handed over. The Oodle library is the one in the
  *   game's folder.
@@ -19,7 +19,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 1u
+#define EN_DK_ABI 2u
 
 #ifdef __cplusplus
 extern "C" {
@@ -68,6 +68,28 @@ typedef struct en_dk_text_count {
  * is cut there. Answer 0 to go on, anything else to stop. */
 typedef int32_t (*en_dk_take_text)(void* context, uint32_t table, int32_t number, const char* text, uint32_t bytes);
 
+/* Something that stands in a map, as the map's placement file has it. */
+typedef struct en_dk_place {
+  uint32_t type;      /* the game's own number for the kind: 2 a character, 10 a character set aside */
+  int32_t model;      /* a character's model, 1234 for "c1234"; -1 for none and for any other kind of model */
+  uint32_t entity;    /* 0 for none */
+  uint32_t character; /* 1 when the two numbers below were read: the types 2 and 10 alone have them */
+  int32_t row;        /* in the table of characters; -1 or 0 may stand for none, as in the file */
+  int32_t talk;       /* likewise */
+  float position[3];  /* in the map's own frame, in metres; a file may hold a number that is no finite one */
+  float turn[3];
+} en_dk_place;
+
+typedef struct en_dk_place_count {
+  uint32_t version; /* of the file */
+  uint32_t parts;   /* in it, of every type */
+  uint32_t given;   /* handed over */
+  uint32_t odd;     /* of them, characters whose block begins as no other's does: their row and talk may be wrong */
+} en_dk_place_count;
+
+/* `place` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_place)(void* context, const en_dk_place* place);
+
 #ifndef EN_DK_API
 #define EN_DK_API
 #endif
@@ -88,6 +110,12 @@ EN_DK_API void en_dk_close(en_dk_game* game);
  * whatever the answer. */
 EN_DK_API int32_t en_dk_text(en_dk_game* game, const char* language, uint32_t binder, uint32_t layer,
                              en_dk_take_text take, void* context, en_dk_text_count* count);
+
+/* Hands over what stands in one map, in the file's order. `map` is the map's four numbers written as one, 60433900 for
+ * m60_43_39_00. `types` asks for the kinds wanted: bit n for type n, so 1 << 2 for characters; a type above 31 is never
+ * handed over. A map there is none of answers EN_DK_NOT_FOUND, and that takes about a millisecond. `count` as above. */
+EN_DK_API int32_t en_dk_places(en_dk_game* game, uint32_t map, uint32_t types, en_dk_take_place take, void* context,
+                               en_dk_place_count* count);
 
 #ifdef __cplusplus
 }

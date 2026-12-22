@@ -16,6 +16,8 @@ struct MapId {
 };
 
 [[nodiscard]] std::string placement_path(MapId map);
+// A character's number, out of the name a placement file gives its model: "c" and four digits.
+[[nodiscard]] std::optional<std::uint16_t> character_number(std::string_view model) noexcept;
 // The binder of one model of a map, by the name its placement file gives it: "m" and 4 to 10 digits. None for any other
 // name: a model of another kind lies elsewhere.
 [[nodiscard]] std::optional<std::string> piece_path(MapId map, std::string_view model);

@@ -22,6 +22,7 @@
 #include "en/dk/limits.hpp"
 #include "en/dk/oodle.hpp"
 #include "en/dk/paths.hpp"
+#include "en/dk/placement.hpp"
 #include "en/dk/text.hpp"
 #include "en/gal/pe.hpp"
 
@@ -133,6 +134,39 @@ std::int32_t texts(const en_dk_game& game, const char* language, TextBinder bind
   return EN_DK_OK;
 }
 
+void copy(const Point& from, float (&to)[3]) noexcept { to[0] = from.x, to[1] = from.y, to[2] = from.z; }
+
+std::int32_t places(const en_dk_game& game, std::uint32_t map, std::uint32_t types, en_dk_take_place take,
+                    void* context, en_dk_place_count& count) {
+  const auto two = [map](std::uint32_t unit) { return static_cast<std::uint8_t>(map / unit % 100); };
+  const MapId id{two(1'000'000), two(10'000), two(100), two(1)};
+  const auto bytes = GameFiles(game.install, game.oodle.get()).read(placement_path(id));
+  if (!bytes) return number_of(bytes.error().kind);
+  const auto placement = read_placement(*bytes);
+  if (!placement) return number_of(placement.error().kind);
+  count.version = placement->version;
+  count.parts = static_cast<std::uint32_t>(placement->parts.size());
+  for (const Placement::Part& p : placement->parts) {
+    if (p.type > 31 || (types >> p.type & 1) == 0) continue;
+    en_dk_place out{};
+    out.type = p.type;
+    out.model = -1;
+    if (p.model >= 0) {
+      const auto number = character_number(placement->models[static_cast<std::size_t>(p.model)].name);
+      if (number) out.model = *number;
+    }
+    out.entity = p.entity;
+    if (p.character) {
+      out.character = 1, out.row = p.character->row, out.talk = p.character->talk;
+      count.odd += p.character->odd ? 1 : 0;
+    }
+    copy(p.position, out.position), copy(p.turn, out.turn);
+    ++count.given;
+    if (take(context, &out) != 0) return EN_DK_STOPPED;
+  }
+  return EN_DK_OK;
+}
+
 }  // namespace
 
 extern "C" {
@@ -165,6 +199,16 @@ std::int32_t en_dk_text(en_dk_game* game, const char* language, std::uint32_t bi
                                         : TextLayer::Second,
                  take, context, seen);
   });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_places(en_dk_game* game, std::uint32_t map, std::uint32_t types, en_dk_take_place take,
+                          void* context, en_dk_place_count* count) {
+  en_dk_place_count seen{};
+  const bool right = game != nullptr && map < 100'000'000 && types != 0 && take != nullptr;
+  const std::int32_t answer =
+      !right ? EN_DK_WRONG_CALL : guarded([&] { return places(*game, map, types, take, context, seen); });
   if (count != nullptr) *count = seen;
   return answer;
 }

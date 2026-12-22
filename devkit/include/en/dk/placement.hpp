@@ -8,11 +8,14 @@
 //   a model    where its name lies, counted from the record, its type and its number
 //   a part     where its name lies, its number, its type, its number within the type, its model's place in the list of
 //              models, then position, turn and scale, and where its other blocks lie: the third begins with the entity
-//              number
+//              number, and of a character the fourth holds two zeros, a number that is passed over, the character's row
+//              and its talk's number
 //
+// The fourth block is a lead (ER08 §4.1) until it is compared with what was read of the same maps in another way.
 // The events, the points and the routes are passed over. A part's own name is not read.
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -34,12 +37,20 @@ struct Placement {
     std::uint32_t type = 0;
     std::string name;  // UTF-8
   };
+  // As they are written: -1 or 0 may stand for none.
+  struct Character {
+    std::int32_t row = 0;   // in the table of characters
+    std::int32_t talk = 0;  // its conversation
+    bool odd = false;       // the block doesn't begin with two zeros, so it may be no such block
+    friend constexpr bool operator==(const Character&, const Character&) = default;
+  };
   struct Part {
-    std::uint32_t type = 0;   // the game's own number: 0 a piece of the map, 2 a character
+    std::uint32_t type = 0;   // the game's own number: 0 a piece of the map, 2 a character, 10 one set aside
     std::int32_t model = -1;  // its place in `models`, which is there, or -1 for none
     // As they are written: a number may be no finite one, and which way a turn goes is the caller's to know.
     Point position, turn, scale;
     std::uint32_t entity = 0;  // 0 for none
+    std::optional<Character> character;  // of the types 2 and 10, when the part has the block
   };
   std::uint32_t version = 0;  // the first list's
   std::vector<Model> models;

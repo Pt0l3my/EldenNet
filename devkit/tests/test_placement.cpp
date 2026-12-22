@@ -29,7 +29,10 @@ invented::PlacementSpec some(invented::Rng& rng, std::size_t models, std::size_t
   for (std::size_t i = 0; i < parts; ++i) {
     s.parts.push_back({static_cast<std::uint32_t>(rng() % 14), static_cast<std::int32_t>(rng() % (models + 1)) - 1,
                        {one(), one(), one()}, {one(), one(), one()}, {1, one(), 1}, static_cast<std::uint32_t>(rng()),
-                       rng() % 4 != 0});
+                       rng() % 4 != 0, std::nullopt});
+    if (rng() % 3 != 0) {
+      s.parts.back().character = {static_cast<std::int32_t>(rng()), static_cast<std::int32_t>(rng()), rng() % 8 == 0};
+    }
   }
   return s;
 }
@@ -60,6 +63,7 @@ TEST_CASE("placement: the models and every part, whatever lists stand around the
       CHECK(have.turn == want.turn);
       CHECK(have.scale == want.scale);
       CHECK(have.entity == (want.block ? want.entity : 0));
+      CHECK(have.character == (want.type == 2 || want.type == 10 ? want.character : std::nullopt));
     }
   }
 }
@@ -67,10 +71,11 @@ TEST_CASE("placement: the models and every part, whatever lists stand around the
 TEST_CASE("placement: a file that is none, is cut short, goes in a circle or asks for too much") {
   invented::Rng rng(311);
   invented::PlacementSpec s = some(rng, 3, 5);
-  s.parts[4].block = true;
+  s.parts[4].type = 10;
+  s.parts[4].character = {21'000'000, 100'001'000, false};
   const Bytes whole = invented::placement(s);
   CHECK(looks_like_placement(whole));
-  // The last record ends the file with its entity block of eight bytes; the reader takes four of them.
+  // The last record ends the file with a character's block of 24 bytes; the reader takes twenty of them.
   for (std::size_t n = 0; n < whole.size() - 4; ++n) {
     CHECK(refused(Bytes(whole.begin(), whole.begin() + static_cast<std::ptrdiff_t>(n))) == FaultKind::Malformed);
   }

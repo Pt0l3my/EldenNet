@@ -19,6 +19,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   }
   for (const auto& p : map->parts) {
     if (p.model < -1 || (p.model >= 0 && static_cast<std::size_t>(p.model) >= map->models.size())) std::abort();
+    if (p.character && p.type != 2 && p.type != 10) std::abort();  // another part's block is another thing
   }
   return 0;
 }

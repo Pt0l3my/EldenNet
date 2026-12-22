@@ -1,10 +1,12 @@
-// Loads the devkit's library as another program does, reads one text binder twice, lets go of it, and says what it met
-// in numbers. A line a call:
+// Loads the devkit's library as another program does, reads one text binder twice, or one map's places, lets go of it,
+// and says what it met in numbers. A line a call:
 //   library_check <library> <executable> <language> <binder> <layer> [stop after so many]
+//   library_check <library> <executable> places <map> <types> [stop after so many]
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <string_view>
 
 #include "eldennet_devkit.h"
 
@@ -35,6 +37,13 @@ std::int32_t take(void* context, std::uint32_t table, std::int32_t number, const
   return ++s.calls == s.stop_after ? 1 : 0;
 }
 
+std::int32_t take_place(void* context, const en_dk_place* place) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(place, sizeof *place);  // it has no gaps: twelve numbers of four bytes
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_place) == 48);
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -63,7 +72,11 @@ int main(int argc, char** argv) {
   const auto open = reinterpret_cast<decltype(&en_dk_open)>(call("en_dk_open"));
   const auto close = reinterpret_cast<decltype(&en_dk_close)>(call("en_dk_close"));
   const auto text = reinterpret_cast<decltype(&en_dk_text)>(call("en_dk_text"));
-  if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr) return 4;
+  const auto places = reinterpret_cast<decltype(&en_dk_places)>(call("en_dk_places"));
+  if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
+      places == nullptr) {
+    return 4;
+  }
   std::printf("abi %u label %s\n", abi(), label());
   en_dk_game* game = nullptr;
   en_dk_about about{};
@@ -77,6 +90,16 @@ int main(int argc, char** argv) {
   for (int i = 0; i < 2 && game != nullptr; ++i) {
     Seen seen;
     seen.stop_after = argc > 6 ? std::strtoull(argv[6], nullptr, 10) : 0;
+    if (std::string_view(argv[3]) == "places") {
+      en_dk_place_count n{};
+      const std::int32_t answer = places(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)),
+                                         static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10)), take_place,
+                                         &seen, &n);
+      std::printf("places %d version %u parts %u given %u odd %u calls %llu sum %016llx\n", answer, n.version, n.parts,
+                  n.given, n.odd, static_cast<unsigned long long>(seen.calls),
+                  static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
     en_dk_text_count n{};
     const std::int32_t answer = text(game, argv[3], static_cast<std::uint32_t>(std::atoi(argv[4])),
                                      static_cast<std::uint32_t>(std::atoi(argv[5])), take, &seen, &n);
