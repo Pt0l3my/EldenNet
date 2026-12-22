@@ -277,6 +277,11 @@ bindings = []
 boss = true
 
 [[character]]
+id = "greyoll"
+file = "characters/greyoll.toml"
+bindings = []
+
+[[character]]
 id = "ekzykes"
 file = "characters/ekzykes.toml"
 bindings = []
@@ -504,6 +509,11 @@ bindings = [
   { param = 523470000, form = "default", expect_name_id = 134700, verified = true },
   { param = 523470050, form = "default", expect_name_id = 134700, verified = true },
 ]
+
+[[character]]
+id = "arghanthy"
+file = "characters/arghanthy.toml"
+bindings = []
 
 [[character]]
 id = "niall"
