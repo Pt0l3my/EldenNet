@@ -107,6 +107,10 @@ end the steps that were not gathered by number, with a second run of the job, wh
   own clock and step. A number is told as it is; a handle only by whom it names (no one, the main player himself, one
   who stood near, by the number of their kind, another), and a pointer only as there or not. The character's name can't
   be asked for. The fields of the character's sheet, their things and the save need the owner's word (`--allow-sheet`).
+- `character.felled_by` among the `fields` asks two things: the player's own, as any field, and the same field of every
+  character near, five times a second. The report's `felled_rows` then hold a row for each state of each character:
+  alive or dead, whom the field names (no one, the player, one near by its kind's number, another), and from when to
+  when. A character that lives again has a new row. Their handles are compared in memory and written nowhere.
 - `field:N` in `expect`: the job's N-th field changed in this step's span. `looks` asks for looks at the fields too,
   where the job has some.
 - `behind = true` on a watch of `player` or `parts` (since package 51): what stands a step further, behind each word
