@@ -1,0 +1,20 @@
+# Fortissax: a dragon met only within a dead man's dream, among the roots. Seen fields only. Whose dream it is, and
+# what the dragon did for him, are told by no field.
+id = "fortissax"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P36-the-rosters-fourth-batch"
+brief = "the dream's dragon"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the dream's dragon"
+tags = { race = "dragon" }
+
+[public]
+summary = "A black, four-winged dragon, half dead, that is met only inside a dream."
+appearance = "A vast black dragon with four ragged wings, red lightning about its claws and a grey blight on its hide."
+role = "a dragon in a dream"
+
+[belongs]
+ground = []
+kinds = []

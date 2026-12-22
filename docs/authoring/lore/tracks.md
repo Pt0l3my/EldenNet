@@ -2828,8 +2828,8 @@ brother, the armour and the roots are in his `road` and `self` lines alone.
 
 | Combat seed | Lines |
 |---|---|
-| `engaged` | "I have slept long enough!" / "Stand and face me!" / "For my brother!" |
-| `struck_hard` | "That will not stop me!" / "I still stand!" / "Again, if you can!" |
+| `engaged` | "I have slept long enough!" / "Stand and face me!" / "For my own blood!" |
+| `struck_hard` | "That will not stop me!" / "I still stand!" / "Strike harder, if you can!" |
 | `low_hp` | "Not yet. I have one more to find!" / "I will not fall here!" / "My arm still holds!" |
 | `ally_fell` | "Then I fight for two!" / "Another loss. They will answer for it!" / "Down? I am still here!" |
 | `foe_fell` | "Lie there!" / "It is ended for that one." / "One the fewer!" |

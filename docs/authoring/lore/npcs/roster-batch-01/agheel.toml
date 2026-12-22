@@ -1,0 +1,19 @@
+# Agheel: the dragon of the lake in Limgrave. Seen fields only.
+id = "agheel"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
+review = "P33-the-rosters-first-nine"
+brief = "the lake's dragon"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the lake's dragon"
+tags = { race = "dragon" }
+
+[public]
+summary = "A dragon that hunts over the lake in Limgrave and comes down in fire on those who cross the shallows."
+appearance = "A vast winged dragon with a ragged hide, breathing fire."
+role = "a dragon that hunts over a lake"
+
+[belongs]
+ground = ["limgrave"]
+kinds  = ["wild"]

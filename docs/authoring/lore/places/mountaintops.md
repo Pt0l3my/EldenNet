@@ -25,6 +25,8 @@ The giants' war is `peoples/giants`'.
   giant; the frozen lake, the castle in the north and the hidden snowfield (a later batch).
 - **Test questions:** what the forge's flame can do; who set the giant to keep it.
 - **Lexicon:** Mountaintops, Giants (the map's name); Leyndell.
+- **Later (B28, 2026-12-22):** [W] From the great lift the way onto the Mountaintops leads through Zamor, an old
+  town in ruins, and its knights hold it yet.
 
 ### north: the frozen lake and the castle (B25)
 - **Held to be so:**

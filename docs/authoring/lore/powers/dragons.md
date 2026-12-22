@@ -36,3 +36,6 @@ are `beasts/dragons`.
   mounted sentinels' belief.
 - **Test questions:** the priestess's name; where the dragonlord is now.
 - **Lexicon:** Leyndell; Lord (in Elden Lord).
+
+- **Later (2026-12-22, library batch B27):** `communion#wyrms`. The facts, their audience and the reading are in
+  `docs/authoring/lore/batch-27.md`.

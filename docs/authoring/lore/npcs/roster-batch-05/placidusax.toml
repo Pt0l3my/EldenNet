@@ -1,0 +1,26 @@
+# Placidusax: a vast old dragon asleep at the heart of a storm. Seen fields only. What he was lord of is a level 3
+# line of the library (powers.dragons.ancient) and is told by no field.
+id = "placidusax"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P37-the-rosters-fifth-batch"
+brief = "the storm's old dragon"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the storm's old dragon"
+tags = { race = "dragon" }
+
+[public]
+summary = "A dragon of immense age, asleep at the still heart of a storm above a falling city."
+appearance = "A colossal, stone-scaled dragon with two heads, and the stumps of more, its necks crossed in sleep."
+role = "a dragon asleep in a storm"
+
+[belongs]
+ground = []
+kinds = []
+
+# What the learned say of the dragons' lord is kept out of his file.
+[[belongs.tie]]
+to     = "lore.powers.dragons.ancient#lord"
+when   = ["false"]
+inside = true

@@ -1,0 +1,20 @@
+# Radahn: the general of the Redmanes, whose mind the rot has taken. Seen fields only, and those not before he can be
+# seen: the game gives him no word, so neither do we (O217). His story lines are tracks.md §25's.
+id = "radahn"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "P35-the-rosters-third-batch"
+brief = "the red-maned giant"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the red-maned giant"
+tags = { faction = "redmanes" }
+
+[public]
+summary = "A giant of a man, red-maned, in golden armour, who roams a field of blades in Caelid with nothing left in his eyes."
+appearance = "A huge armoured man with a red mane, on a thin horse far too small for him."
+role = "a warrior who has lost his mind"
+
+[belongs]
+ground = ["caelid"]
+kinds = ["warrior"]

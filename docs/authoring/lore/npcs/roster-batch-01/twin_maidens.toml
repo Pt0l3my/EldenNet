@@ -1,0 +1,20 @@
+# The Twin Maiden Husks: the silent sellers in a side room of the Roundtable Hold. Seen fields only. Whether they live is
+# not said by the game, and so not here.
+id = "twin_maidens"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
+review = "P33-the-rosters-first-nine"
+brief = "the silent twins"
+speech = "silent"
+pronouns = "they"
+display_name_fallback = "the silent twins"
+tags = { faction = "roundtable" }
+
+[public]
+summary = "Two aged, shrunken figures who share one staff and sell without a word, from a side room of the hall where the Tarnished gather."
+appearance = "Two small, dried figures in heavy hoods, side by side, their hands on the same staff."
+role = "sellers who never speak"
+
+[belongs]
+been  = ["roundtable"]
+kinds = ["trader", "settled"]

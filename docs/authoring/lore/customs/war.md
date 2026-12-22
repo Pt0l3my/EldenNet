@@ -14,3 +14,6 @@ For `knowledge/lore/customs/war.toml` (B9). General knowledge of the first roads
 - **Leaves out:** which battles the fields were; any commander.
 - **Test questions:** none that spoil.
 - **Lexicon:** none.
+
+- **Later (2026-12-22, library batch B27):** `arenas`, with `#rite`. The facts, their audience and the reading are
+  in `docs/authoring/lore/batch-27.md`.

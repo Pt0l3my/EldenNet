@@ -1,0 +1,47 @@
+# Magnus: a Tarnished whose own world can be invaded from the Altus Plateau. A quarry, not a hunter. The game gives
+# him no word; the gruffness is ours.
+id = "magnus"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "P35-the-rosters-third-batch"
+brief = "the beast-clawed man"
+speech = "barks"
+ambient = false
+register = "colloquial"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the beast-clawed man"
+tags = { race = "human" }
+identity = "A Tarnished who learned to fight from beasts, and keeps to ground of your own."
+deflections = [
+  "None of yours.",
+  "Don't know. Don't care.",
+  "Quiet. I'm listening.",
+]
+
+[public]
+summary = "A rough, burly Tarnished with a great spiked mace, who calls up the claws of a beast when he strikes."
+appearance = "A burly man with a great spiked mace in one hand, and beast's claws of light about the other."
+role = "a Tarnished who fights like a beast"
+
+[private]
+personality = "Loud, quick to bristle and quick to enjoy it. Startled at being hunted on his own ground, then rather glad. Trusts his nose over anyone's word."
+
+[voice]
+cadence = "Barks and grunts, with a sentence now and then."
+diction = "Rough and short. Hides, scents, dens, teeth."
+
+[seed]
+engaged     = ["Who's there? Who let you in?", "Hunting me, are you? Good!", "My ground. My claws."]
+struck_hard = ["Grah! That's the way!", "Oh, you bite back.", "Takes more than that to break this hide."]
+low_hp      = ["Cornered's when I'm worst.", "Come closer. I dare you.", "Not skinned yet."]
+foe_fell    = ["So much for the hunter.", "Should've kept off my ground.", "Hah! Whose pelt now?"]
+player_fell = ["That's one hunter less.", "My ground. Still is.", "Good scrap, that."]
+answer      = ["What?", "I smell it too.", "Shh. Listen."]
+
+[awareness]
+home = ["altus"]
+news = "close"
+
+[belongs]
+kinds = ["tarnished", "warrior"]
