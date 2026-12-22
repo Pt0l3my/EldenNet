@@ -1476,6 +1476,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1451 | 2026-12-22 | The AI pages' fake-game case had failed for four days, on two old scripts, and the short run never showed it | METHOD | `#tests` `#pages` `#fakegame` |
 | 1452 | 2026-12-22 | A trial of one number as an RSA key takes about 24 µs, so trying every number in the executable is affordable | FACT, LIKELY | `#devkit` |
 | 1453 | 2026-12-22 | The DCX and BND4 layouts are confirmed by DataPiler's jobs; the archives' layouts are leads | FACT | `#devkit` `#datapiler` |
+| 1454 | 2026-12-22 | The quick search for keys finds the ordinary ones in a real program, in a third of a second | FACT | `#devkit` |
 
 ## Entries
 
@@ -20880,6 +20881,10 @@ S13.3.a; NPC§9.1
   all of 2^2048 passes about once in 185 on average.
 - An 80 MB file has about 40 million numbers that are odd and have their top bit set, over both byte orders: about 16
   minutes of one core, before empty stretches are skipped. The owner's PC and our own arithmetic will differ.
+- Later (2026-12-22, Quarry y1.1 as completed): the exponents 3, 5, 17, 257 and 65537 share one chain of squarings,
+  so all five take 30.0 µs with OpenSSL, against 22.8 µs for one (537 of 20,000 then pass the first block by chance).
+  A real key's number has no small factor: dropping what divides by a prime below 1,000 leaves 16% (319 of 2,000),
+  about 6.5 million trials, three to four minutes of one core.
 
 ### 1453. The DCX and BND4 layouts are confirmed by DataPiler's jobs; the archives' layouts are leads
 
@@ -20888,3 +20893,13 @@ S13.3.a; NPC§9.1
 - DataPiler's own reader (0.2.31 on) opened DCX files and their BND4 binders on the owner's PC: the map masks (KRAK,
   with the game's Oodle), the 72 map-information binders and the ground models. The devkit writes its own from those
   facts. Nobody of ours has yet read an archive's index, its path hash or its encrypted ranges.
+
+### 1454. The quick search for keys finds the ordinary ones in a real program, in a third of a second
+
+`2026-12-22` · FACT · `#devkit` · refs: Quarry y1.3; WHY§1452; O74, O225, proposal 0013 §5
+
+- Over a 197 MB browser binary in the container, `en_devkit`'s searches took 0.3 s and found 205 RSA public keys in
+  their binary form (195 different ones), as a program that carries certificates should have. So "none found" in the
+  game's executable would say something about the game, not about a search that finds nothing anywhere.
+- Our own arithmetic takes about 65 µs for the five exponents, against 30 µs with OpenSSL's: twice as slow, and fast
+  enough. It agreed with OpenSSL on 15,000 results and with Python on 1,240.
