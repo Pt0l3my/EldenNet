@@ -34,7 +34,8 @@ file you change by hand takes effect the next time the game starts.
 Every file is read strictly: a key EldenNet does not know, a value of the wrong kind, or one past its limit is an
 error. What happens then depends on the file:
 
-- An error in your notes on a character refuses that file alone. The character keeps EldenNet's profile.
+- An error in your notes on a character refuses that file alone. The character keeps EldenNet's profile. So does an
+  error in a character of your own, or in your words on yourself: that file alone is left out.
 - An error in any other file refuses the whole load. If EldenNet had loaded its content earlier in the session, that
   stays in use; at the start of the game, no content is in use, and no character speaks.
 - A warning loads the file, and names what to improve.
@@ -85,6 +86,13 @@ like to talk about. **Save**, and you can talk with them.
 They are recognised by where and as whom you met them. If you find the same person somewhere else, the page says so:
 save again, and they keep your profile there too. **Reset** takes your character away, and the file with it.
 
+### Yourself, as others see you
+
+**You, the Tarnished** stand first in the same list. Under **Your notes**, write who you appear to be, in up to 60
+words, and how you look, in up to 40: "A wanderer who talks little and pays in full." Write only what a stranger would
+see, for everyone you talk with sees you so, from the first meeting on. It is no place for your name, your past or your
+deeds: people learn those from you, or from the news. While both fields are empty, nobody is told how you look.
+
 ### By hand
 
 The editor writes `layers/persona-<id>.toml` in the overrides folder, where `<id>` is the character's id; you may
@@ -105,6 +113,17 @@ For a type of fighter, the file is `layers/card-<id>.toml`, its target is `card:
 
 A character of your own is `characters/<id>.toml`, and holds the whole of them. Its `id` and its `seen` are the game's
 own numbers for somebody, which only a meeting gives you, so let the editor write the first one.
+
+Your words on yourself are in `tarnished.toml`, at the overrides folder's top:
+
+```
+schema = 1
+rev = 1
+
+[public]
+summary = "A wanderer who talks little and pays in full."
+appearance = "Tall, in a patched grey cloak."
+```
 
 `schema` is 1, `target` names the character's id, and `rev` is a number the editor raises at each save. The editor
 also writes `base_hash`, which tells it whether EldenNet's profile has changed since, and `drafted`, once you have

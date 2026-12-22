@@ -141,11 +141,14 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   // What the persona heard said lately (MEM §1.4): an answer's heard line among them (NPC §9.8).
   ctx.scene.just_now = heard_.just_now(augur::PersonaId{static_cast<std::uint32_t>(persona)}, heard_at_);
   std::optional<TarnishedBlock> tarnished;
+  const std::string& looks = directory_.pack().tarnished_seen;
+  if (!looks.empty()) tarnished.emplace().looks = looks;  // without the store: the player's own words of them alone
   if (store_.mode() == StorePath::Mode::Open) {
     const auto f = store_.facts().find(p.id);
     const MemoryBundle* bundle = store_.bundle(p.id);
     BlockNow at;
     at.pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+    at.looks = looks;
     at.proved = [this, persona](std::string_view key) { return claim_holds(persona, key); };
     std::vector<std::string> lived;
     if (bundle != nullptr && bundle->lived) {
@@ -161,8 +164,8 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
         if (w.boss == std::string_view(l.check_key).substr(5)) l.fallen = w.fallen;
       }
     }
-    ctx.tarnished = &*tarnished;
   }
+  ctx.tarnished = tarnished ? &*tarnished : nullptr;
   if (persona < known_.personas.size()) {
     ctx.tied = known_.personas[persona].tied;
     ctx.land = known_.personas[persona].land;

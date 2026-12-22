@@ -741,7 +741,7 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
   // The player's layers (profile.hpp): read and held to their schema here, merged by the core once the speech parts
   // are loaded. A layer's errors refuse that layer alone; only the overrides hold one.
   for (const auto& [path, f] : by_path) {
-    if (path.rfind(kLayerFolder, 0) != 0) continue;
+    if (path.rfind(kLayerFolder, 0) != 0 && path != kTarnishedPath) continue;
     if (f->origin != ContentOrigin::Override) {
       errors.add(path, 0, "is a player's layer: only the overrides folder holds one");
       continue;
@@ -750,7 +750,7 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
     if (auto layer = read_layer(*f, pack.layer_findings)) pack.layers.push_back(std::move(*layer));
   }
   for (const auto& [path, f] : by_path) {
-    if (path.rfind(kLayerFolder, 0) == 0) continue;
+    if (path.rfind(kLayerFolder, 0) == 0 || path == kTarnishedPath) continue;
     if (path != kPersonaIndexPath && path.rfind("personas/", 0) != 0 && path != kDisablePath &&
         path != kCharacterIndexPath && path.rfind(kCharacterFolder, 0) != 0) {
       // The knowledge files (units.hpp) change what a prompt holds, as a persona file does: in the hash, by path.

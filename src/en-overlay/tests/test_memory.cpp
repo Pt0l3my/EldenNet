@@ -357,10 +357,43 @@ TEST_CASE("memory pages: the forgets, confirmed, on the open journey only, throu
   CHECK(r[1] == MemoryRequest{MemoryRequest::Kind::ForgetJourney, 2, "", 0});
 }
 
+TEST_CASE("memory pages: World tells the changes that hold, and who met on this journey has heard of each") {
+  const json b = MemoryPages::body(kWorldTopic, world());
+  REQUIRE(b["changes"]["items"].size() == 2);
+  CHECK(b["changes"]["items"][0]["label"] == "The fall of the tower's keeper");
+  CHECK(b["changes"]["items"][0]["value"] == "The one who kept the old tower is dead, and its door stands open.");
+  // The ferry's warden has heard too, and is not met on this journey: neither named nor counted (SP4, SP5).
+  const json rows = b["heard"]["rows"];
+  REQUIRE(rows.size() == 2);
+  for (const json& r : rows) CHECK(r["who"] == "Oswin the Lamplighter");
+  CHECK(rows[0]["sure"] == "Believes it");
+  CHECK(rows[1]["sure"] == "Has heard talk of it");
+  CHECK(b.dump().find("Merrit") == std::string::npos);
+  CHECK(world()->heard_of() == std::vector<std::string>{"lantern_keeper"});
+  // On their own card, of the journey being played alone: an earlier one's news is not today's.
+  const json now = MemoryPages::body("met/2.lantern_keeper", world());
+  REQUIRE(now["heard"]["items"].size() == 2);
+  CHECK(now["heard"]["items"][1] == json{{"label", "The marsh road under water"}, {"value", "Has heard talk of it"}});
+  CHECK(MemoryPages::body("met/1.lantern_keeper", world())["heard"]["items"].empty());
+  // Someone seen to fall hears nothing more, and nothing is told before a character is loaded.
+  MemoryFacts f = *world();
+  for (JourneyFacts& j : f.journeys) {
+    for (MemberFacts& m : j.members) m.fell = true;
+  }
+  CHECK(MemoryPages::body(kWorldTopic, &f)["heard"]["rows"].empty());
+  CHECK(f.heard_of().empty());
+  CHECK(MemoryPages::body(kWorldTopic, nullptr)["changes"]["items"].empty());
+}
+
 TEST_CASE("memory pages: through the space: greyed at the title, and the forget answered") {
   Space s;
   SpaceFacts title;
   CHECK(s.body("space.state", title)["greyed"]["history.memories"] == "Load a character to see this.");
+  // With They remember you off, loading a character would show nothing: the words name the setting.
+  s.set_value("features.memory", false);
+  const std::string off = s.body("space.state", title)["greyed"]["history.memories"].get<std::string>();
+  CHECK(off == "They remember you is off, on Behaviour › Awareness. Turn it on, then load your character.");
+  s.set_value("features.memory", true);
   SpaceFacts f;
   f.memory = world();
   CHECK_FALSE(s.body("space.state", f)["greyed"].contains("history.memories"));
@@ -963,7 +996,7 @@ TEST_CASE("memory pages: a step's details: a person's card, a step's card, its t
   CHECK(MemoryPages::owns("journey.step/1.e.105"));
   // A person's card, as the met card's items; nobody not met on the journey.
   const json card = MemoryPages::body("journey.step/1.p.ferry_warden", world());
-  CHECK(card == json{{"card", MemoryPages::body("met/1.ferry_warden", world())}});
+  CHECK(card == json{{"card", json{{"items", MemoryPages::body("met/1.ferry_warden", world())["items"]}}}});
   CHECK(MemoryPages::body("journey.step/2.p.ferry_warden", world()) == json::object());
   // A step that is no talk: its card alone.
   CHECK(MemoryPages::body("journey.step/1.e.102", world()) ==

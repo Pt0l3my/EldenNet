@@ -58,6 +58,13 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
           fate("idle", guard, false, Fate::Result::Dropped, Fate::Source::None, "gate:fight", 0, 1, 700000),
           fate("stage_talk", keeper, true, Fate::Result::Played, Fate::Source::Written, "", 0, 1, 640000)};
     }
+    // History › World (S14.3.a): two changes hold on journey 2, and the lamplighter has heard of both; the ferry's
+    // warden, not met on it, has heard of one, which no page tells (SP4).
+    m.world.changes = {{"The fall of the tower's keeper", "The one who kept the old tower is dead, and its door stands open."},
+                       {"The marsh road under water", "The road through the marsh has gone under, and nobody walks it."}};
+    m.world.heard = {{"ferry_warden", "The fall of the tower's keeper", proto::HeardAs::Fact},
+                     {"lantern_keeper", "The fall of the tower's keeper", proto::HeardAs::Belief},
+                     {"lantern_keeper", "The marsh road under water", proto::HeardAs::Rumour}};
     JourneyFacts first;
     first.journey = 1;
     MemberFacts keeper;

@@ -188,6 +188,7 @@ std::optional<std::size_t> protected_keepsake(const Journal& j) noexcept {
 
 std::uint32_t block_tokens(const TarnishedBlock& b) noexcept {
   std::size_t bytes = std::string_view("[The Tarnished, as you know them]\n").size();
+  if (!b.looks.empty()) bytes += b.looks.size() + std::string_view("As anyone sees them: \n").size();
   for (const std::string& f : b.facts) bytes += f.size() + 1;
   if (!b.disposition.empty()) bytes += b.disposition.size() + 1;
   if (!b.lived.empty()) bytes += std::string_view("Since then, in your own words:\n").size();
@@ -207,6 +208,7 @@ std::uint32_t block_tokens(const TarnishedBlock& b) noexcept {
 TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* journal, const BlockNow& now,
                                std::vector<std::string> lived) {
   TarnishedBlock b;
+  b.looks = now.looks;
   b.lived = std::move(lived);
   std::size_t kept_core = 0;
   b.facts = fact_words(facts, journal, now, kept_core);

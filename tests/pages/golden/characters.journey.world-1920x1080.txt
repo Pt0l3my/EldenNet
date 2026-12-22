@@ -279,8 +279,8 @@ text    ink.mute      862,1524  692x25   clip1 glyphs 65 "The people you have me
 text    gold         1820,1523    9x28   clip1 glyphs 1 "→"
 line    rule          365,1564 1490x1    clip1
 text    ink.hi        380,1585   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862,1574  928x25   clip1 glyphs 90 "Every named character EldenNet voices, and the people you have met: who they appear to be, and what you write "
-text    ink.mute      862,1599   68x25   clip1 glyphs 7 "of them."
+text    ink.mute      862,1574  937x25   clip1 glyphs 92 "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what "
+text    ink.mute      862,1599  152x25   clip1 glyphs 15 "you write of them."
 text    gold         1820,1585    9x28   clip1 glyphs 1 "→"
 line    rule          365,1634 1490x1    clip1
 text    ink.hi        380,1648  122x28   clip1 glyphs 13 "Conversations"

@@ -83,9 +83,10 @@ std::string_view member_key(std::string_view topic, std::string_view family) {
 
 json state_of(const ProfileRow& r) {
   // A persona's notes stand in its next prompt; a kind's in the lines a model prepares for it from now on.
-  const std::string used = r.card  ? "Your notes shape the lines a model prepares for them from now on."
-                           : r.own ? "They talk with you by these words from their next line."
-                                   : "Your notes are used from their next line.";
+  const std::string used = r.card        ? "Your notes shape the lines a model prepares for them from now on."
+                           : r.own       ? "They talk with you by these words from their next line."
+                           : r.tarnished ? "Everyone you talk with sees you so from their next line."
+                                         : "Your notes are used from their next line.";
   if (r.newer) {
     return {{"word", "Newer file"},
             {"tone", "rot"},
@@ -94,7 +95,8 @@ json state_of(const ProfileRow& r) {
   if (r.refused) {
     return {{"word", "Not loaded"},
             {"tone", "rot"},
-            {"line", r.own ? "Your file holds a problem, so they have no profile for now. Check shows what to fix."
+            {"line", r.own         ? "Your file holds a problem, so they have no profile for now. Check shows what to fix."
+                     : r.tarnished ? "Your file holds a problem, so nobody reads it for now. Check shows what to fix."
                            : "Your file holds a problem, so EldenNet uses its own profile alone. Check shows what to "
                              "fix."}};
   }
@@ -102,6 +104,11 @@ json state_of(const ProfileRow& r) {
     return {{"word", "Not written yet"},
             {"tone", "glint"},
             {"line", "EldenNet has no profile for them. Write who they are and save, and you can talk with them."}};
+  }
+  if (!r.layer && r.tarnished) {
+    return {{"word", "Not written yet"},
+            {"tone", "glint"},
+            {"line", "People know you by what you say and do. Write how you look to a stranger, and they see that too."}};
   }
   if (!r.layer) {
     return {{"word", "Not written yet"},
@@ -160,7 +167,9 @@ json Characters::list_body(const CharacterFacts* facts) {
   bool tagged = false;
   if (facts != nullptr) {
     for (const ProfileRow& r : facts->rows) {
-      json row{{"id", r.key}, {"name", r.name}, {"role", r.own ? std::string(own_role(r)) : r.role}};
+      json row{{"id", r.key},
+               {"name", r.name},
+               {"role", r.tarnished ? "What any stranger sees of you" : r.own ? std::string(own_role(r)) : r.role}};
       if (r.own) {
         row["tag"] = written(r) ? "Yours" : "Met";
         tagged = true;
@@ -191,6 +200,16 @@ json Characters::general_body(const CharacterFacts* facts, std::string_view key)
   const auto item = [&](std::string_view label, const std::string& value) {
     if (!value.empty()) items.push_back(json{{"label", label}, {"value", value}});
   };
+  if (r->tarnished) {
+    const auto words = [&](std::string_view id) {
+      const json v = value_of(*r, id);
+      return v.is_string() ? v.get<std::string>() : std::string();
+    };
+    item("Profile", "Yourself, as anyone sees you");
+    item("Who you appear to be", words("summary"));
+    item("How you look", words("appearance"));
+    return json{{"items", std::move(items)}};
+  }
   if (r->own) item("Profile", std::string(own_role(*r)));
   item("Title", r->title);  // O196: shown apart from the name, as the prompt keeps it
   item("What they are", r->what_they_are);  // O193: as a stranger sees it; whom they serve is private, never here
@@ -217,11 +236,29 @@ json register_choices() {
   return choices;
 }
 
+json prose_field(const ProfileRow& r, std::string_view id, std::string_view label, std::string_view help, int words,
+                 int chars) {
+  return json{{"id", id},       {"label", label},     {"kind", "prose"},     {"help", help}, {"value", value_of(r, id)},
+              {"max_words", words}, {"max_chars", chars}, {"nullable", true}};
+}
+
+// The document of the Tarnished's own bio, in kTarnishedDocFields' order. Its caps are en-core's.
+json tarnished_fields(const ProfileRow& r) {
+  return json::array({
+      prose_field(r, "summary", "Who you appear to be",
+                  "As a stranger would tell it: \"A wanderer who talks little and pays in full.\" Everyone you talk with "
+                  "reads it.",
+                  60, 420),
+      prose_field(r, "appearance", "How you look",
+                  "Your build, your face and what you wear, in the same manner: \"Tall, in a patched grey cloak.\"", 40,
+                  280),
+  });
+}
+
 // The document of a character of the player's own: the whole of it, in kOwnDocFields' order. Its caps are en-core's.
 json own_fields(const ProfileRow& r) {
   const auto prose = [&](std::string_view id, std::string_view label, std::string_view help, int words, int chars) {
-    return json{{"id", id},       {"label", label},     {"kind", "prose"},     {"help", help}, {"value", value_of(r, id)},
-                {"max_words", words}, {"max_chars", chars}, {"nullable", true}};
+    return prose_field(r, id, label, help, words, chars);
   };
   const auto list = [&](std::string_view id, std::string_view label, std::string_view help, int items, int words,
                         int chars) {
@@ -285,7 +322,7 @@ json own_fields(const ProfileRow& r) {
 json Characters::document_body(const CharacterFacts* facts, std::string_view key) {
   const ProfileRow* r = row_of(facts, key);
   if (r == nullptr) return json::object();
-  json fields = r->own ? own_fields(*r) : json::array({
+  json fields = r->tarnished ? tarnished_fields(*r) : r->own ? own_fields(*r) : json::array({
       json{{"id", "instructions"},
            {"label", "Your notes on how they speak"},
            {"kind", "prose"},
@@ -348,7 +385,10 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
     doc["draft_blocked"] = facts->draft_blocked;
   } else if (facts != nullptr && !facts->draft_provider.empty()) {
     doc["draft_help"] = std::string("Sends your rough notes, and ") +
-                        (r->own ? "what you have written of them" : "your notes") + " when you revise, to " +
+                        (r->own         ? "what you have written of them"
+                         : r->tarnished ? "what you have written of yourself"
+                                        : "your notes") +
+                        " when you revise, to " +
                         facts->draft_provider + ", and nothing of the game.";
   }
   return doc;
@@ -366,9 +406,10 @@ std::string Characters::command(std::string_view name, std::uint64_t id, const j
   const std::string key = target->get<std::string>();
   const ProfileRow* row = row_of(facts, key);
   if (row == nullptr) return refuse("invalid_value", "That character has no profile here.");
-  const std::span<const std::string_view> may = row->own    ? std::span<const std::string_view>(kOwnDocFields)
-                                                : row->card ? std::span<const std::string_view>(kCardFields)
-                                                            : std::span<const std::string_view>(kFields);
+  const std::span<const std::string_view> may = row->own         ? std::span<const std::string_view>(kOwnDocFields)
+                                                : row->tarnished ? std::span<const std::string_view>(kTarnishedDocFields)
+                                                : row->card      ? std::span<const std::string_view>(kCardFields)
+                                                                 : std::span<const std::string_view>(kFields);
   if (reply == 0) return refuse("internal", "");  // never: GraceUI gives every command its handle
   ProfileRequest r;
   r.reply = reply;

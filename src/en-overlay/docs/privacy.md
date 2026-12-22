@@ -10,7 +10,7 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | Folder | What it holds |
 |---|---|
 | config | Your settings, your providers and your keys, and the launcher's own two files |
-| overrides | Your own content and your notes on characters, if you write any |
+| overrides | Your own content, and your notes on characters and on yourself, if you write any |
 | logs | EldenNet's and the launcher's logs: the newest of each, and one older |
 | crashes | A record of each time the game ended badly: the newest 20 |
 | save-backups | Copies of your saves: the newest 10 |
@@ -65,7 +65,8 @@ shows there: a mark stands in for its value, and for anything shaped like a file
 
 Each character's file in saves holds what the people you met remember of you, on this PC alone. History › Memories
 shows it, and its Forget makes one person, or everyone, forget a journey. Forgetting takes a backup first: that
-backup keeps the forgotten memories until three newer backups replace it.
+backup keeps the forgotten memories until three newer backups replace it. With **They remember you** off, under
+Behaviour › Awareness, nothing more is written to the file or read from it, and it stays on this PC.
 
 ## Your character's name
 

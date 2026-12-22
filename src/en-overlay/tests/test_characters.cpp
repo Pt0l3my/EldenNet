@@ -209,10 +209,10 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   Space s;
   const SpaceFacts f = facts_with(test::characters_fixture("world"));
   const json list = Characters::list_body(f.characters);
-  REQUIRE(list["rows"].size() == 4);
-  CHECK(list["rows"][1] ==
-        json{{"id", "mine.p70100"}, {"name", "Reed Cutter"}, {"role", "A character of your own"}, {"tag", "Yours"}});
+  REQUIRE(list["rows"].size() == 5);
   CHECK(list["rows"][2] ==
+        json{{"id", "mine.p70100"}, {"name", "Reed Cutter"}, {"role", "A character of your own"}, {"tag", "Yours"}});
+  CHECK(list["rows"][3] ==
         json{{"id", "mine.p70200"}, {"name", "Tollhouse Maud"}, {"role", "Someone you have met"}, {"tag", "Met"}});
   // Only met: that alone, never a word of theirs or ours on who they are.
   CHECK(Characters::general_body(f.characters, "mine.p70200")["items"] ==
@@ -237,13 +237,13 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   CHECK(doc_of(mine, "knows")["value"].size() == 2);
   CHECK(doc_of(mine, "pronouns")["value"] == "she");
   CharacterFacts odd = *f.characters;
-  odd.rows[1].again = false;
+  odd.rows[2].again = false;
   CHECK(Characters::document_body(&odd, "mine.p70100")["state"]["word"] == "Saved");
-  odd.rows[1].layer = false;
-  odd.rows[1].refused = true;
+  odd.rows[2].layer = false;
+  odd.rows[2].refused = true;
   CHECK(Characters::document_body(&odd, "mine.p70100")["state"]["line"] ==
         "Your file holds a problem, so they have no profile for now. Check shows what to fix.");
-  CHECK(Characters::list_body(&odd)["rows"][1]["tag"] == "Yours");
+  CHECK(Characters::list_body(&odd)["rows"][2]["tag"] == "Yours");
   // The commands take all of its fields, each of its kind, and nothing else; there is nothing to reset before a save.
   const auto error_of = [&](std::string_view name, json args) {
     const std::string r = s.command(cmd(name, args), f, 77);
@@ -269,6 +269,44 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   CHECK(rs[0].doc["knows"] == json::array({"The toll is a coin.", "The bridge is old."}));
 }
 
+TEST_CASE("characters: the Tarnished's own bio: the list's first row, its two fields and its commands (O46)") {
+  Space s;
+  const SpaceFacts f = facts_with(test::characters_fixture("world"));
+  CHECK(Characters::list_body(f.characters)["rows"][0] ==
+        json{{"id", "tarnished"}, {"name", "You, the Tarnished"}, {"role", "What any stranger sees of you"}});
+  CHECK(Characters::general_body(f.characters, "tarnished")["items"] ==
+        json::array({json{{"label", "Profile"}, {"value", "Yourself, as anyone sees you"}},
+                     json{{"label", "Who you appear to be"},
+                          {"value", "A wanderer who talks little and pays in full."}}}));
+  const json doc = s.body("profiles/tarnished", f);
+  CHECK(doc["state"]["word"] == "Saved");
+  CHECK(doc["state"]["line"] == "Everyone you talk with sees you so from their next line.");
+  std::vector<std::string> ids;
+  for (const json& field : doc["fields"]) {
+    ids.push_back(field["id"]);
+    CHECK(field["nullable"] == true);
+    CHECK_FALSE(field.contains("reference"));
+  }
+  CHECK(ids == std::vector<std::string>(kTarnishedDocFields.begin(), kTarnishedDocFields.end()));
+  CHECK(doc_of(doc, "summary")["max_words"] == 60);
+  CHECK(doc_of(doc, "appearance")["max_words"] == 40);
+  CHECK(doc_of(doc, "appearance")["value"].is_null());
+  CharacterFacts odd = *f.characters;
+  odd.rows[0].layer = false;
+  CHECK(Characters::document_body(&odd, "tarnished")["state"]["word"] == "Not written yet");
+  odd.rows[0].refused = true;
+  CHECK(Characters::document_body(&odd, "tarnished")["state"]["line"] ==
+        "Your file holds a problem, so nobody reads it for now. Check shows what to fix.");
+  const auto save = [&](const json& d) {
+    const std::string r =
+        s.command(cmd("profile.save", {{"target", "tarnished"}, {"rev", 1}, {"doc", d}}), f, 78);
+    return r.empty() ? std::string("deferred") : json::parse(r).value("error", std::string("ok"));
+  };
+  CHECK(save({{"summary", nullptr}, {"appearance", "Tall."}}) == "deferred");
+  CHECK(save({{"identity", "You are tall."}}) == "invalid_value");  // a character's own field, never theirs
+  CHECK(save({{"instructions", "Speaks low."}}) == "invalid_value");
+}
+
 TEST_CASE("characters: a kind's notes: its own document on NPC types, and why any other row takes none") {
   Space s;
   SpaceFacts f = facts_with(test::characters_fixture("world"));
@@ -288,7 +326,7 @@ TEST_CASE("characters: a kind's notes: its own document on NPC types, and why an
   CHECK(words["min"] == 6);
   CHECK(words["max"] == 12);
   // A kind's card is no named NPC: it stands in neither of that page's lists.
-  CHECK(Characters::list_body(f.characters)["rows"].size() == 4);
+  CHECK(Characters::list_body(f.characters)["rows"].size() == 5);
   CHECK(Characters::notes_body(f.characters, "persona.ferryman").empty());
   // Every other row: no field, and why.
   for (const auto& [key, why] : std::vector<std::pair<std::string, std::string>>{

@@ -53,7 +53,8 @@
       "pages": [
         "history.events",
         "history.conversations",
-        "history.memories"
+        "history.memories",
+        "history.world"
       ]
     },
     {
@@ -554,9 +555,9 @@
       "id": "settings.interface",
       "category": "settings",
       "name": "Interface",
-      "description": "How EldenNet's chat box looks in game: its size, its text and its ground.",
+      "description": "How EldenNet looks in game: its chat box, and where people's lines show.",
       "help": {
-        "purpose": "Set how the chat box looks in game: how wide it is, how many rows of the conversation it shows, the size of its text, how dark its ground is, and whether each line shows its time.",
+        "purpose": "Set how the chat box looks in game: how wide it is, how many rows of the conversation it shows, the size of its text, how dark its ground is, and whether each line shows its time. Choose too where the lines people say unasked show.",
         "steps": [
           "Choose how wide the chat box is, as a share of the screen, and how many rows of the conversation it shows.",
           "Choose the size of its text and how dark its ground is; turn Times off to leave the time out of each line.",
@@ -589,6 +590,18 @@
                 "chat.text_size",
                 "chat.opacity",
                 "chat.times"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lines",
+          "title": "Lines said unasked",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.labels"
               ]
             }
           ]
@@ -1374,6 +1387,22 @@
               "topic": "met"
             }
           ]
+        },
+        {
+          "id": "heard",
+          "title": "Has heard of",
+          "description": "What has changed in the land, as far as word of it has come to them. History › World tells each change.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "met",
+              "props": {
+                "field": "heard",
+                "empty": "None of the land's news."
+              }
+            }
+          ]
         }
       ],
       "live": true,
@@ -1383,15 +1412,15 @@
       "id": "characters.named",
       "category": "characters",
       "name": "Named NPCs",
-      "description": "Every named character EldenNet voices, and the people you have met: who they appear to be, and what you write of them.",
+      "description": "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.",
       "help": {
         "purpose": "See who each character appears to be at a first meeting, and add notes of your own on how they speak.",
         "steps": [
-          "Choose a character in the list.",
-          "Read their general profile: what anyone would see on meeting them.",
+          "Choose a character in the list, and read their general profile: what anyone would see on meeting them.",
           "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.",
           "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.",
-          "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them."
+          "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them.",
+          "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."
         ]
       },
       "related": [
@@ -1678,7 +1707,8 @@
       "related": [
         "history.conversations",
         "characters.named",
-        "characters.playthrough"
+        "characters.playthrough",
+        "behaviour.awareness"
       ],
       "increment": "0.3",
       "actions": [
@@ -1785,6 +1815,73 @@
       ],
       "live": true,
       "scoped": true
+    },
+    {
+      "id": "history.world",
+      "category": "history",
+      "name": "World",
+      "description": "What has changed in the land on this journey, and who among the people you have met has heard of it.",
+      "help": {
+        "purpose": "See what has changed in the land, and who may speak of it.",
+        "steps": [
+          "Read What has changed from the top: the weightiest first.",
+          "Under Who has heard, see who knows of each change, and how sure of it they are.",
+          "Narrow the list to one person or to one change.",
+          "Speak with them to hear what they make of it."
+        ]
+      },
+      "related": [
+        "characters.named",
+        "behaviour.speaking",
+        "history.events"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "changes",
+          "title": "What has changed",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "world",
+              "props": {
+                "field": "changes",
+                "empty": "No great change to tell of."
+              }
+            }
+          ]
+        },
+        {
+          "id": "heard",
+          "title": "Who has heard",
+          "description": "The people you have met on this journey. Word travels by who they are and where they live.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "world",
+              "props": {
+                "field": "heard",
+                "empty": "Nobody you have met has news of it."
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "who",
+                    "label": "Who"
+                  },
+                  {
+                    "column": "what",
+                    "label": "Of what"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "live": true
     },
     {
       "id": "content",
@@ -2105,11 +2202,12 @@
       "id": "behaviour.awareness",
       "category": "behaviour",
       "name": "Awareness",
-      "description": "What people know of their own state, and of the statuses they and others suffer.",
+      "description": "What people know of their own state, of you, and of the statuses they and others suffer.",
       "help": {
-        "purpose": "Choose whether people take notice of wounds and statuses.",
+        "purpose": "Choose whether people take notice of wounds and statuses, and whether named characters remember you.",
         "steps": [
           "They know how they are lets a character you talk with speak of their wounds.",
+          "They remember you keeps what named characters learn of you; History › Memories shows it.",
           "They know of statuses, with the rows beneath it, lets people speak of poison, frost and the rest.",
           "Those rows wait on a game check: they do nothing until EldenNet can read statuses on your version of the game."
         ]
@@ -2129,6 +2227,18 @@
               "kind": "settings",
               "keys": [
                 "features.self_awareness"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "memory",
+          "title": "Their memory",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.memory"
               ]
             }
           ]
@@ -3103,6 +3213,10 @@
     },
     {
       "id": "monitor.events",
+      "shape": "state"
+    },
+    {
+      "id": "world",
       "shape": "state"
     },
     {
