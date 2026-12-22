@@ -1790,6 +1790,13 @@ def shipped_cast():
         return sum(1 for row in tomllib.load(f).get("persona", []) if not row.get("test_only"))
 
 
+def shipped_characters():
+    """The characters of the shipped index (identity/characters.toml, NPC §4.5), which the engine loads as personas beside
+    a case's own, each unbound until its id has been read in game."""
+    with open(source_path("content", "eldenring", "identity", "characters.toml"), "rb") as f:
+        return len(tomllib.load(f).get("character", []))
+
+
 def shipped_but(keep):
     """The shipped cast's ids but `keep`, for a disable.toml that leaves a case's list of Named NPCs one row long."""
     with open(source_path("content", "eldenring", "identity", "personas.toml"), "rb") as f:
@@ -2931,7 +2938,7 @@ def check_talk(r):
                                                    "EBGaramond-Regular"}),
                             ("ELDENNET", "realm", {"asked": "eval", "accepted": 1}),
                             ("ELDENNET", "content", {"overrides": 1, "files": 1, "realm": "eval"}),
-                            ("ELDENNET", "content_load", {"ok": 1, "personas": 1, "bound": 1}),
+                            ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "net", dialogue=1)
     # B: GraceUI's hotkey, the box opened by the core, its first frame submitted, input held with the holder's events.
@@ -2989,7 +2996,7 @@ def check_talk_paused(r):
     failures = check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main"}),
                            ("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
                            ("ELDENNET", "realm", {"asked": "eval", "accepted": 1}),
-                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1, "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "ai_pause", asked="test", accepted=1)
     failures += any_line(r, "ELDENNET", "ai_pause", on=1, changed=1)
@@ -3312,7 +3319,7 @@ def check_talk_workshop(r):
     failures = []
     if "error" in d:
         failures.append("the browser: %s" % d["error"])
-    failures += check_lines(("ELDENNET", "content_load", {"ok": 1, "personas": 1, "bound": 1}),
+    failures += check_lines(("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
     failures += any_line(r, "ELDENNET", "workshop", on=1)
@@ -3701,7 +3708,7 @@ def check_store_open(r):
                            ("ELDENNET", "account", {"why": "newest", "folders": 2}),
                            ("ELDENNET", "store_open", {"rollback": "clean", "journey": 1, "created": 1,
                                                        "restored_backup": 0, "low_disk": 0, "closed": 0}),
-                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1, "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     need(not r.events("ELDENNET", "store_failed") and not r.events("ELDENNET", "store_tripped"),
          "the store failed: %s" % (r.events("ELDENNET", "store_failed") + r.events("ELDENNET", "store_tripped")),
