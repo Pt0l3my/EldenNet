@@ -77,15 +77,18 @@ bool IdentityIndex::silenced(const proto::Chr& chr) const {
 std::optional<Binding> IdentityIndex::resolve(const proto::Chr& chr) const {
   if (silenced(chr)) return std::nullopt;
   const bool row_ok = chr.param != 0 && !has(refused_, chr.param);
-  if (const auto it = by_param_.find(chr.param); row_ok && it != by_param_.end()) return it->second;
-  if (const auto it = by_entity_.find(chr.entity); chr.entity != 0 && it != by_entity_.end()) return it->second;
-  if (chr.model == kMountModel) return std::nullopt;  // rule (f): no character profile binds the mount
   std::optional<Binding> b;
-  if (const auto it = character_by_param_.find(chr.param); row_ok && it != character_by_param_.end()) {
+  if (const auto it = by_param_.find(chr.param); row_ok && it != by_param_.end()) {
     b = it->second;
-  } else if (const auto en = character_by_entity_.find(chr.entity);
-             chr.entity != 0 && en != character_by_entity_.end()) {
+  } else if (const auto en = by_entity_.find(chr.entity); chr.entity != 0 && en != by_entity_.end()) {
     b = en->second;
+  } else if (chr.model == kMountModel) {
+    return std::nullopt;  // rule (f): no character profile binds the mount
+  } else if (const auto c = character_by_param_.find(chr.param); row_ok && c != character_by_param_.end()) {
+    b = c->second;
+  } else if (const auto ce = character_by_entity_.find(chr.entity);
+             chr.entity != 0 && ce != character_by_entity_.end()) {
+    b = ce->second;
   }
   // Summoned, whatever its row's form: its summon form, which holds no conversation (built-in rule (c), who.hpp).
   if (b && chr.kind == kChrTypeWhiteSummonNpc) b->form = "summon";

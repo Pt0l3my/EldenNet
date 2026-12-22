@@ -123,6 +123,12 @@ TEST_CASE("a character binds by its row, else by a non-zero entity id; nothing e
   CHECK(by_entity->path == Binding::Path::Entity);
   CHECK_FALSE(ix.resolve(chr(5555)).has_value());
   CHECK_FALSE(ix.resolve(chr(0, 0)).has_value());
+  // Called to a fight, a persona is its summon form, whatever its row says (built-in rule (c)).
+  for (proto::Chr called : {chr(4100), chr(5555, 77001)}) {
+    called.kind = kChrTypeWhiteSummonNpc;
+    REQUIRE(ix.resolve(called).has_value());
+    CHECK(ix.resolve(called)->form == "summon");
+  }
 }
 
 // A body for some of its stages alone (NPC §2.1; WHY§1193): what is no one's yet, or no more, is silent.
