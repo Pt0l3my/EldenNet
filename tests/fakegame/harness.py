@@ -2107,18 +2107,19 @@ WORKSHOP_GATE = ("Workshop shows EldenNet's raw workings: the text sent to the m
 
 # First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow; en-overlay's setup.hpp), on a PC with neither a
 # providers file nor the mark in settings.toml: at the title EldenNet's invitation is posted once, and F5 opens GraceUI's
-# menu on the setup instead of Home. Then the browser walks it as a player would: Next and Next, Next refused in words on
-# the provider's step, the three steps that may wait skipped, Next past the reading, Finish; the mark is in settings.toml,
-# the player's own keys kept, and the setup asks no more.
-SETUP_KEYS = "700:f5,1900:f5"
-SETUP_REPORTS = "360,660,840,1980"
+# menu on the setup instead of Home. F5 closes it, and the browser walks the setup as a player would: Next and Next, Next
+# refused in words on the provider's step, the three steps that may wait skipped, Finish; the mark is in settings.toml,
+# the player's own keys kept, and the setup asks no more. (The browser comes once the menu is closed: GraceUI 0.2.145
+# gives a view that watches a topic the menu watches already nothing until the topic changes; told to GraceUI in K386.)
+SETUP_KEYS = "700:f5,960:f5"
+SETUP_REPORTS = "360,660,840,1080"
 SETUP_WALK = (("notices", "next"), ("status", "next"), ("provider", "next"), ("provider", "skip"), ("selftest", "skip"),
               ("lines", "skip"), ("ready", "done"))
 
 
 def browse_setup(paths, out):
-    """The browser's part: once the fake game's report shows the menu open on the setup, the flow walked to its end,
-    each answer and the state after it kept in `out`."""
+    """The browser's part: once the fake game's reports show the menu open on the setup and then closed, the flow walked
+    to its end, each answer and the state after it kept in `out`."""
     deadline = time.monotonic() + 120
     port = None
     while time.monotonic() < deadline and port is None:
@@ -2127,8 +2128,8 @@ def browse_setup(paths, out):
                 text = f.read()
         except OSError:
             text = ""
-        for line in text.splitlines():
-            if "menu_page=setup" not in line:
+        for line in text.partition("menu_page=setup")[2].splitlines()[1:]:
+            if "menu_open=0" not in line:
                 continue
             m = re.search(r"^FAKEGAME grace .* server=1 port=([0-9]+) spaces=([1-9])", line)
             if m:
@@ -2136,7 +2137,7 @@ def browse_setup(paths, out):
         if port is None:
             time.sleep(0.25)
     if port is None:
-        out["error"] = "no report showed the menu on the setup with the server running"
+        out["error"] = "no report showed the menu on the setup and then closed, with the server running"
         return
     view = None
     try:
@@ -2154,7 +2155,7 @@ def browse_setup(paths, out):
                 after = None
             out["walk"].append((step, go, answer, after))
     except (browser.BrowserError, OSError, ValueError, KeyError) as e:
-        out["error"] = repr(e)
+        out["error"] = "%r, the frames before: %s" % (e, [f[:160] for f in view.received[-4:]] if view else None)
     finally:
         if view is not None:
             view.close()
@@ -2180,7 +2181,7 @@ def check_graceui_setup(r):
     need(last.get("step") == "ready" and last.get("done") == ["notices", "status", "ready"] and
          last.get("start") is False, "the setup at its end: %s" % last, failures)
     failures += (want_grace(r, 360, eldennet=1, server=1, spaces=1, menu_open=0) +
-                 want_grace(r, 840, menu_open=1, menu_page="setup") + want_grace(r, 1980, menu_open=0))
+                 want_grace(r, 840, menu_open=1, menu_page="setup") + want_grace(r, 1080, menu_open=0))
     failures += check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main", "pages": 0}),
                             ("ELDENNET", "notice", {"what": "setup", "status": 0}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
@@ -3304,11 +3305,11 @@ case("launcher-eldennet-graceui-pause", LGAME + ["--dll", "{eldennetdll}", "--co
 # pages within seconds: a good one shown; one with a mistake in it said in words, with what EldenNet had still in use and
 # a change from the pages refused; one mended, taken. Last, a change from the pages goes into the file beside the
 # player's own lines and their comment.
-HAND_REPORTS = "300,600,900,1200,1800,2400"
-HAND_FRAMES = 3000
-HAND_NOTE = "# An invented note of the player's own."
-HAND_KEPT = "Your settings file has a problem, so EldenNet keeps the settings it had."
-HAND_AI_KEPT = "Your providers file has a problem, so EldenNet keeps the providers it had."
+CONFIG_REPORTS = "300,600,900,1200,1800,2400"
+CONFIG_FRAMES = 3000
+CONFIG_NOTE = "# An invented note of the player's own."
+CONFIG_KEPT = "Your settings file has a problem, so EldenNet keeps the settings it had."
+CONFIG_AI_KEPT = "Your providers file has a problem, so EldenNet keeps the providers it had."
 
 
 def browse_by_hand(paths, out):
@@ -3327,7 +3328,7 @@ def browse_by_hand(paths, out):
             f.write(text)
 
     settings = lambda rows: TALK_SETTINGS + "%s\n[setup]\ndone = true\n[chat]\nrows = %d\n[features]\ncallout = false\n" % (
-        HAND_NOTE, rows)
+        CONFIG_NOTE, rows)
     labels = lambda b: [c.get("label") for c in b.get("checks", [])]
     shows = lambda key, value: lambda b: b.get("values", {}).get(key) == value
     try:
@@ -3338,21 +3339,28 @@ def browse_by_hand(paths, out):
         save("settings.toml", settings(9))
         out["edited"] = view.wait(E, "settings", shows("chat.rows", 9), timeout=20)["values"]
         save("settings.toml", settings(900))
-        out["refused"] = labels(view.wait(E, "errors", lambda b: HAND_KEPT in labels(b), timeout=20))
+        out["refused"] = labels(view.wait(E, "errors", lambda b: CONFIG_KEPT in labels(b), timeout=20))
         out["not_now"] = view.command(E, "settings.set", {"key": "chat.rows", "value": 4})
         out["held"] = dict((view.latest.get((E, "settings")) or {}).get("values", {}))
         save("settings.toml", settings(10))
         out["mended"] = view.wait(E, "settings", shows("chat.rows", 10), timeout=20)["values"]
-        out["mended_errors"] = labels(view.wait(E, "errors", lambda b: HAND_KEPT not in labels(b), timeout=20))
+        out["mended_errors"] = labels(view.wait(E, "errors", lambda b: CONFIG_KEPT not in labels(b), timeout=20))
         other = providers.replace('model = "invented-lantern-a"', 'model = "invented-lantern-b"')
         save("providers.toml", other)
         out["model"] = view.wait(E, "settings", shows("slots.dialogue.model", "invented-lantern-b"), timeout=20)["values"]
         save("providers.toml", other.replace("http://", "ftp://"))
-        out["ai_refused"] = labels(view.wait(E, "errors", lambda b: HAND_AI_KEPT in labels(b), timeout=20))
+        out["ai_refused"] = labels(view.wait(E, "errors", lambda b: CONFIG_AI_KEPT in labels(b), timeout=20))
         save("providers.toml", other)
-        out["ai_mended"] = labels(view.wait(E, "errors", lambda b: HAND_AI_KEPT not in labels(b), timeout=20))
+        out["ai_mended"] = labels(view.wait(E, "errors", lambda b: CONFIG_AI_KEPT not in labels(b), timeout=20))
         out["set"] = view.command(E, "settings.set", {"key": "journey.pictures", "value": 120})
-        time.sleep(4.0)  # the pages' change written, and that write read again
+        view.wait(E, "settings", shows("journey.pictures", 120), timeout=20)
+        until = time.monotonic() + 4.0  # the pages' change written, and that write read again: nothing comes of it
+        while time.monotonic() < until:
+            try:
+                view.frame(max(0.1, until - time.monotonic()))
+            except browser.BrowserError as e:
+                if "timed out" not in str(e):
+                    raise
         out["after"] = dict((view.latest.get((E, "settings")) or {}).get("values", {}))
         out["errors_after"] = labels(view.latest.get((E, "errors")) or {})
         with open(os.path.join(folder, "settings.toml"), encoding="utf-8") as f:
@@ -3383,20 +3391,21 @@ def check_graceui_by_hand(r):
     need(got("after", "chat.rows", "journey.pictures", "slots.dialogue.model") ==
          {"chat.rows": 10, "journey.pictures": 120, "slots.dialogue.model": "invented-lantern-b"},
          "the settings at the end: %s" % got("after", "chat.rows", "journey.pictures", "slots.dialogue.model"), failures)
-    need(HAND_KEPT not in d["errors_after"] and HAND_AI_KEPT not in d["errors_after"],
+    need(CONFIG_KEPT not in d["errors_after"] and CONFIG_AI_KEPT not in d["errors_after"],
          "a problem left at the end: %s" % d["errors_after"], failures)
     try:
         kept = tomllib.loads(d["file"])
     except tomllib.TOMLDecodeError as e:
         kept = {"error": repr(e)}
-    need(HAND_NOTE in d["file"] and kept.get("chat") == {"rows": 10} and kept.get("features") == {"callout": False} and
+    need(CONFIG_NOTE in d["file"] and kept.get("chat") == {"rows": 10} and kept.get("features") == {"callout": False} and
          kept.get("journey") == {"pictures": 120}, "settings.toml at the end: %s" % kept, failures)
-    failures += check_lines(("ELDENNET", "setting", {"key": "chat.rows", "effect": "now", "by": "hand"}),
-                            ("ELDENNET", "setting", {"key": "features.callout", "effect": "next_step", "by": "hand"}),
-                            ("ELDENNET", "settings_again", {"refused": 1, "taken": 0}),
-                            ("ELDENNET", "ai_again", {"result": "ready"}),
-                            ("ELDENNET", "ai_again", {"result": "refused", "in_use": 1}),
-                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    for event, kv in (("setting", {"key": "chat.rows", "effect": "now", "by": "hand"}),
+                      ("setting", {"key": "features.callout", "effect": "next_step", "by": "hand"}),
+                      ("settings_again", {"refused": 0, "taken": 2}), ("settings_again", {"refused": 1, "taken": 0}),
+                      ("settings_again", {"refused": 0, "taken": 1}), ("ai_again", {"result": "ready"}),
+                      ("ai_again", {"result": "refused", "in_use": 1}), ("ai_again", {"result": "taken_back"})):
+        failures += any_line_kv(r, "ELDENNET", event, kv)
+    failures += check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
     # The pages' own write is no hand edit: nothing is taken from it.
     need(not any(e.get("key") == "journey.pictures" and e.get("by") == "hand" for e in r.events("ELDENNET", "setting")),
          "the pages' own change taken as a hand edit", failures)
@@ -3404,7 +3413,7 @@ def check_graceui_by_hand(r):
 
 
 case("launcher-eldennet-graceui-by-hand", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--stay-title", "--grace-report", HAND_REPORTS, frames=HAND_FRAMES),
+     game("--d3d12", "--stay-title", "--grace-report", CONFIG_REPORTS, frames=CONFIG_FRAMES),
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, then=install_pause), during=browse_by_hand, check=check_graceui_by_hand,
      what="settings.toml and providers.toml edited by hand while the game runs: each good edit on the pages within "
