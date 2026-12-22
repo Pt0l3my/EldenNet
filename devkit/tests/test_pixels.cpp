@@ -235,3 +235,19 @@ TEST_CASE("pixels: a whole image, also one whose sides are no multiples of four"
   image.format = PixelFormat::Bc3;
   CHECK(to_rgba(image).error().kind == FaultKind::Unsupported);
 }
+
+TEST_CASE("pixels: a picture made smaller, each colour counted by its alpha") {
+  // Four by two: a black and a white half, one pixel that can't be seen, and one that is half seen.
+  const std::vector<std::uint8_t> in = {0, 0, 0, 255, 0, 0,   0, 255, 200, 100, 50, 255, 9, 9, 9, 0,
+                                        0, 0, 0, 255, 255, 255, 255, 255, 200, 100, 50, 255, 10, 20, 30, 128};
+  const auto half = shrink_rgba(in, 4, 2, 2);
+  REQUIRE(half);
+  // 255 / 4 is 63.75; (2 * 255 * 200 + 128 * 10) / 638 is 161.9; the alpha is 638 / 4, 159.5.
+  CHECK(*half == std::vector<std::uint8_t>{64, 64, 64, 255, 162, 84, 46, 160});
+  CHECK(*shrink_rgba(in, 4, 2, 1) == in);
+  CHECK(*shrink_rgba(std::vector<std::uint8_t>(16, 0), 2, 2, 2) == std::vector<std::uint8_t>(4, 0));
+  CHECK(shrink_rgba({}, 0, 0, 2)->empty());
+  for (const std::uint32_t by : {0u, 3u, 4u}) CHECK(shrink_rgba(in, 4, 2, by).error().kind == FaultKind::Malformed);
+  CHECK(shrink_rgba(std::span(in).first(31), 4, 2, 2).error().kind == FaultKind::Malformed);
+  CHECK(shrink_rgba(std::span(in).first(28), 4, 2, 2).error().kind == FaultKind::Malformed);
+}

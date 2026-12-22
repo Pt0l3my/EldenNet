@@ -236,4 +236,34 @@ proto::Expected<std::vector<std::uint8_t>, Fault> to_rgba(const Image& image, co
   return out;
 }
 
+proto::Expected<std::vector<std::uint8_t>, Fault> shrink_rgba(std::span<const std::uint8_t> pixels,
+                                                              std::uint32_t width, std::uint32_t height,
+                                                              std::uint32_t by) {
+  const std::uint64_t bytes = std::uint64_t{width} * height;  // of a quarter
+  if (by == 0 || width % by != 0 || height % by != 0 || pixels.size() % 4 != 0 || pixels.size() / 4 != bytes) {
+    return proto::Unexpected{Fault{FaultKind::Malformed, 0, pixels.size(), by}};
+  }
+  if (by == 1) return std::vector<std::uint8_t>(pixels.begin(), pixels.end());
+  const std::size_t across = width / by, down = height / by;
+  std::vector<std::uint8_t> out(across * down * 4);
+  const std::uint64_t each = std::uint64_t{by} * by;
+  for (std::size_t y = 0; y < down; ++y) {
+    for (std::size_t x = 0; x < across; ++x) {
+      std::uint64_t sum[3] = {}, seen = 0;
+      for (std::size_t row = 0; row < by; ++row) {
+        const std::uint8_t* p = pixels.data() + ((y * by + row) * width + x * by) * 4;
+        for (std::size_t i = 0; i < by; ++i, p += 4) {
+          for (std::size_t part = 0; part < 3; ++part) sum[part] += std::uint64_t{p[part]} * p[3];
+          seen += p[3];
+        }
+      }
+      std::uint8_t* const to = out.data() + (y * across + x) * 4;
+      if (seen == 0) continue;
+      for (std::size_t part = 0; part < 3; ++part) to[part] = static_cast<std::uint8_t>((sum[part] + seen / 2) / seen);
+      to[3] = static_cast<std::uint8_t>((seen + each / 2) / each);
+    }
+  }
+  return out;
+}
+
 }  // namespace en::dk

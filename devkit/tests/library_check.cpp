@@ -1,12 +1,15 @@
-// Loads the devkit's library as another program does, reads one text binder twice, or one map's places, lets go of it,
-// and says what it met in numbers. A line a call:
+// Loads the devkit's library as another program does, reads one text binder, one map's places, every sheet's masks or one
+// tile twice, lets go of it, and says what it met in numbers. A line a call:
 //   library_check <library> <executable> <language> <binder> <layer> [stop after so many]
 //   library_check <library> <executable> places <map> <types> [stop after so many]
+//   library_check <library> <executable> masks 0 0 [stop after so many]
+//   library_check <library> <executable> tile <sheet, level, column and row, as 1 02 03 04 05> <pieces> [shrink]
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "eldennet_devkit.h"
 
@@ -44,6 +47,13 @@ std::int32_t take_place(void* context, const en_dk_place* place) {
 }
 static_assert(sizeof(en_dk_place) == 48);
 
+std::int32_t take_mask(void* context, const en_dk_mask* mask) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(mask, sizeof *mask);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_mask) == 24);
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -73,8 +83,10 @@ int main(int argc, char** argv) {
   const auto close = reinterpret_cast<decltype(&en_dk_close)>(call("en_dk_close"));
   const auto text = reinterpret_cast<decltype(&en_dk_text)>(call("en_dk_text"));
   const auto places = reinterpret_cast<decltype(&en_dk_places)>(call("en_dk_places"));
+  const auto masks = reinterpret_cast<decltype(&en_dk_masks)>(call("en_dk_masks"));
+  const auto tile = reinterpret_cast<decltype(&en_dk_tile)>(call("en_dk_tile"));
   if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
-      places == nullptr) {
+      places == nullptr || masks == nullptr || tile == nullptr) {
     return 4;
   }
   std::printf("abi %u label %s\n", abi(), label());
@@ -97,6 +109,31 @@ int main(int argc, char** argv) {
                                          &seen, &n);
       std::printf("places %d version %u parts %u given %u odd %u calls %llu sum %016llx\n", answer, n.version, n.parts,
                   n.given, n.odd, static_cast<unsigned long long>(seen.calls),
+                  static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "masks") {
+      en_dk_mask_count n{};
+      const std::int32_t answer = masks(game, take_mask, &seen, &n);
+      std::printf("masks %d sheets %u refused %u why %u given %u calls %llu sum %016llx\n", answer, n.sheets, n.refused,
+                  n.why, n.given, static_cast<unsigned long long>(seen.calls),
+                  static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "tile") {
+      const unsigned long place = std::strtoul(argv[4], nullptr, 10), pieces = std::strtoul(argv[5], nullptr, 10);
+      const auto part = [&](unsigned long by) { return static_cast<std::uint32_t>(place / by % 100); };
+      const auto shrink = argc > 6 ? static_cast<std::uint32_t>(std::atoi(argv[6])) : 1u;
+      const auto ask = [&](std::uint8_t* pixels, std::uint32_t room, en_dk_picture& p) {
+        return tile(game, part(1'000'000), part(10'000), part(100), part(1), static_cast<std::uint32_t>(pieces), shrink,
+                    pixels, room, &p);
+      };
+      en_dk_picture p{};
+      const std::int32_t size = ask(nullptr, 0, p);  // the size alone
+      std::vector<std::uint8_t> pixels(p.bytes, 0xAA);
+      const std::int32_t answer = ask(pixels.data(), p.bytes, p);
+      seen.add(pixels.data(), pixels.size());
+      std::printf("tile %d then %d size %ux%u bytes %u sum %016llx\n", size, answer, p.width, p.height, p.bytes,
                   static_cast<unsigned long long>(seen.sum));
       continue;
     }

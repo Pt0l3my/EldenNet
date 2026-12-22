@@ -1,9 +1,9 @@
 /* The devkit's reader behind a plain C interface: eldennet-devkit.dll, for DataPiler's own helper process on the
  * player's PC and for nothing else (EldenNet O75 and O79; DataPiler DP39 and its design 0003).
  *
- *   It hands over what a reader made of a file: a text by its table and its number, or the numbers of what stands in a
- *   map. It never hands over a file, takes no path within the archives and lists none. What it hands over is the
- *   game's: it is for the player's own PC, and the caller's own rules keep it there.
+ *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
+ *   map, or a map tile's pixels. It never hands over a file, takes no path within the archives and lists none. What
+ *   it hands over is the game's: it is for the player's own PC, and the caller's own rules keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
  *   executable at each en_dk_open, stay in memory and are never handed over. The Oodle library is the one in the
  *   game's folder.
@@ -19,7 +19,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 2u
+#define EN_DK_ABI 3u
 
 #ifdef __cplusplus
 extern "C" {
@@ -90,6 +90,30 @@ typedef struct en_dk_place_count {
 /* `place` is valid for this call alone. Answer 0 to go on, anything else to stop. */
 typedef int32_t (*en_dk_take_place)(void* context, const en_dk_place* place);
 
+/* A place on one of the game's map sheets, and the pieces of the map that touch it. The game draws there the tile whose
+ * `pieces` are these, less those that the player hasn't found. */
+typedef struct en_dk_mask {
+  uint32_t sheet, level;
+  uint32_t column, row; /* the row counted from below */
+  uint32_t exists;      /* 0 when the game draws nothing there */
+  uint32_t pieces;      /* one bit each */
+} en_dk_mask;
+
+typedef struct en_dk_mask_count {
+  uint32_t sheets;  /* read */
+  uint32_t refused; /* sheets whose list is none this reader knows */
+  uint32_t why;     /* the first refusal's EN_DK_ number, EN_DK_OK for none */
+  uint32_t given;   /* handed over */
+} en_dk_mask_count;
+
+/* `mask` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_mask)(void* context, const en_dk_mask* mask);
+
+typedef struct en_dk_picture {
+  uint32_t width, height; /* in pixels, after it was made smaller */
+  uint32_t bytes;         /* 4 for each pixel */
+} en_dk_picture;
+
 #ifndef EN_DK_API
 #define EN_DK_API
 #endif
@@ -120,6 +144,18 @@ EN_DK_API int32_t en_dk_text(en_dk_game* game, const char* language, uint32_t bi
  * and for nothing else. */
 EN_DK_API int32_t en_dk_places(en_dk_game* game, uint32_t map, uint32_t types, en_dk_take_place take, void* context,
                                en_dk_place_count* count);
+
+/* Hands over every place of every map sheet, sheet by sheet and in the file's order. `count` as above. */
+EN_DK_API int32_t en_dk_masks(en_dk_game* game, en_dk_take_mask take, void* context, en_dk_mask_count* count);
+
+/* One tile's picture, `shrink` times smaller each way (1, 2, 4 or 8): written to `pixels`, which has room for `room`
+ * bytes, as red, green, blue and alpha, a byte each, row by row from the top. `picture` is filled in as soon as the
+ * size is known. With too little room nothing is written, and the answer is EN_DK_TOO_LARGE; `pixels` may be NULL when
+ * `room` is 0. A tile there is none of answers EN_DK_NOT_FOUND. The game reads the list of its tiles at the first call,
+ * and keeps it. */
+EN_DK_API int32_t en_dk_tile(en_dk_game* game, uint32_t sheet, uint32_t level, uint32_t column, uint32_t row,
+                             uint32_t pieces, uint32_t shrink, uint8_t* pixels, uint32_t room,
+                             en_dk_picture* picture);
 
 #ifdef __cplusplus
 }

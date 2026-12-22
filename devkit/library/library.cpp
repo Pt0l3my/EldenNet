@@ -10,6 +10,7 @@
 #include <iterator>
 #include <memory>
 #include <new>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -20,10 +21,13 @@
 #include "en/dk/game_files.hpp"
 #include "en/dk/install.hpp"
 #include "en/dk/limits.hpp"
+#include "en/dk/map_tiles.hpp"
 #include "en/dk/oodle.hpp"
 #include "en/dk/paths.hpp"
+#include "en/dk/pixels.hpp"
 #include "en/dk/placement.hpp"
 #include "en/dk/text.hpp"
+#include "en/dk/tile_mask.hpp"
 #include "en/gal/pe.hpp"
 
 using namespace en::dk;
@@ -31,6 +35,7 @@ using namespace en::dk;
 struct en_dk_game {
   Install install;
   std::unique_ptr<Unpacker> oodle;  // none when the player's library can't be used
+  std::optional<MapTiles> tiles;    // once one was asked for
 };
 
 namespace {
@@ -91,7 +96,7 @@ std::int32_t open(const char* executable, en_dk_game** game, en_dk_about& about)
   for (std::size_t i = 0; i < install->archives(); ++i) about.usable += install->fault(i) ? 0 : 1;
   auto oodle = load_oodle(path.parent_path());
   about.oodle = static_cast<std::uint32_t>(oodle ? EN_DK_OK : number_of(oodle.error().kind));
-  *game = new en_dk_game{std::move(*install), oodle ? std::move(*oodle) : nullptr};
+  *game = new en_dk_game{std::move(*install), oodle ? std::move(*oodle) : nullptr, std::nullopt};
   return EN_DK_OK;
 }
 
@@ -174,6 +179,53 @@ std::int32_t places(const en_dk_game& game, std::uint32_t map, std::uint32_t typ
   return unknown ? EN_DK_UNSUPPORTED : EN_DK_OK;
 }
 
+std::int32_t masks(const en_dk_game& game, en_dk_take_mask take, void* context, en_dk_mask_count& count) {
+  const auto bytes = GameFiles(game.install, game.oodle.get()).read(kTileMasksPath);
+  if (!bytes) return number_of(bytes.error().kind);
+  const auto binder = open_binder(*bytes);
+  if (!binder) return number_of(binder.error().kind);
+  for (const Binder::File& f : binder->files()) {
+    const auto sheet = mask_sheet(binder->name(f));
+    if (!sheet) continue;
+    const auto list = read_tile_masks(f.bytes);
+    if (!list) {
+      if (count.refused++ == 0) count.why = static_cast<std::uint32_t>(number_of(list.error().kind));
+      continue;
+    }
+    ++count.sheets;
+    for (const TileMask& m : list->tiles) {
+      const en_dk_mask out{*sheet, m.level, m.column, m.row, m.exists ? 1u : 0u, m.pieces};
+      ++count.given;
+      if (take(context, &out) != 0) return EN_DK_STOPPED;
+    }
+  }
+  return EN_DK_OK;
+}
+
+std::int32_t tile(en_dk_game& game, const TileName& name, std::uint32_t shrink, std::uint8_t* pixels,
+                  std::uint32_t room, en_dk_picture& picture) {
+  const GameFiles files(game.install, game.oodle.get());
+  if (!game.tiles) {
+    auto tiles = MapTiles::open(files);
+    if (!tiles) return number_of(tiles.error().kind);
+    game.tiles.emplace(std::move(*tiles));
+  }
+  const auto read = game.tiles->read(files, name);
+  if (!read) return number_of(read.error().kind);
+  const Image& image = read->image;
+  if (image.width % shrink != 0 || image.height % shrink != 0) return EN_DK_UNSUPPORTED;
+  const std::uint64_t width = image.width / shrink, height = image.height / shrink, bytes = width * height * 4;
+  if (bytes > 0xffff'ffff) return EN_DK_TOO_LARGE;
+  picture = {static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(height), static_cast<std::uint32_t>(bytes)};
+  if (bytes > room) return EN_DK_TOO_LARGE;
+  auto plain = to_rgba(image);
+  if (!plain) return number_of(plain.error().kind);
+  plain = shrink_rgba(*plain, image.width, image.height, shrink);
+  if (!plain) return number_of(plain.error().kind);
+  std::copy(plain->begin(), plain->end(), pixels);
+  return EN_DK_OK;
+}
+
 }  // namespace
 
 extern "C" {
@@ -217,6 +269,30 @@ std::int32_t en_dk_places(en_dk_game* game, std::uint32_t map, std::uint32_t typ
   const std::int32_t answer =
       !right ? EN_DK_WRONG_CALL : guarded([&] { return places(*game, map, types, take, context, seen); });
   if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_masks(en_dk_game* game, en_dk_take_mask take, void* context, en_dk_mask_count* count) {
+  en_dk_mask_count seen{};
+  const std::int32_t answer = game == nullptr || take == nullptr
+                                  ? EN_DK_WRONG_CALL
+                                  : guarded([&] { return masks(*game, take, context, seen); });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_tile(en_dk_game* game, std::uint32_t sheet, std::uint32_t level, std::uint32_t column,
+                        std::uint32_t row, std::uint32_t pieces, std::uint32_t shrink, std::uint8_t* pixels,
+                        std::uint32_t room, en_dk_picture* picture) {
+  en_dk_picture seen{};
+  const bool right = game != nullptr && sheet <= 99 && level <= 9 && column <= 99 && row <= 99 &&
+                     (shrink == 1 || shrink == 2 || shrink == 4 || shrink == 8) && (pixels != nullptr || room == 0);
+  const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
+    const TileName name{static_cast<std::uint8_t>(sheet), static_cast<std::uint8_t>(level),
+                        static_cast<std::uint8_t>(column), static_cast<std::uint8_t>(row), pieces};
+    return tile(*game, name, shrink, pixels, room, seen);
+  });
+  if (picture != nullptr) *picture = seen;
   return answer;
 }
 

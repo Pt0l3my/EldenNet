@@ -32,4 +32,11 @@ struct PixelLimits {
 [[nodiscard]] proto::Expected<std::vector<std::uint8_t>, Fault> to_rgba(const Image& image,
                                                                         const PixelLimits& limits = {});
 
+// The same picture `by` times smaller each way: every pixel the mean of `by` times `by`, a colour counted by its alpha,
+// so that what can't be seen doesn't darken an edge. Faults: Malformed, when `by` is 0 or doesn't divide both sides, or
+// `pixels` is of another length.
+[[nodiscard]] proto::Expected<std::vector<std::uint8_t>, Fault> shrink_rgba(std::span<const std::uint8_t> pixels,
+                                                                            std::uint32_t width, std::uint32_t height,
+                                                                            std::uint32_t by);
+
 }  // namespace en::dk

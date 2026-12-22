@@ -10,7 +10,8 @@
 # en_gal_game.
 add_library(en_devkit STATIC src/fault.cpp src/rsa.cpp src/keys.cpp src/index.cpp src/aes.cpp src/sha256.cpp
   src/file.cpp src/archive.cpp src/install.cpp src/dcx.cpp src/oodle.cpp src/bnd4.cpp src/model.cpp src/placement.cpp
-  src/texture.cpp src/pixels.cpp src/tile_mask.cpp src/text.cpp src/paths.cpp src/game_files.cpp)
+  src/texture.cpp src/pixels.cpp src/tile_mask.cpp src/text.cpp src/paths.cpp src/game_files.cpp
+  src/map_tiles.cpp)
 en_dll_module(en_devkit)
 target_include_directories(en_devkit PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_devkit PUBLIC en_proto en_gal)
@@ -69,12 +70,12 @@ if(EN_BUILD_TESTS)
     tests/test_index.cpp tests/test_trial.cpp tests/test_key_check.cpp tests/test_ciphers.cpp tests/test_archive.cpp
     tests/test_install.cpp tests/test_dcx.cpp tests/test_bnd4.cpp tests/test_match.cpp tests/invented_map.cpp
     tests/test_model.cpp tests/test_placement.cpp tests/test_texture.cpp tests/test_tile_mask.cpp tests/test_text.cpp
-    tests/test_paths.cpp tests/test_looks.cpp tests/test_pixels.cpp)
+    tests/test_paths.cpp tests/test_looks.cpp tests/test_pixels.cpp tests/test_map_tiles.cpp)
   target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests)
   target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit en_doctest)
   # Two halves, so that they run side by side: finding the keys, and reading files with them.
   set(_en_devkit_reading "*test_ciphers*,*test_archive*,*test_install*,*test_dcx*,*test_bnd4*,*test_match*")
-  string(APPEND _en_devkit_reading ",*test_model*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*")
+  string(APPEND _en_devkit_reading ",*test_model*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*")
   add_test(NAME en_devkit_tests COMMAND en_devkit_tests --source-file-exclude=${_en_devkit_reading})
   add_test(NAME en_devkit_reading COMMAND en_devkit_tests --source-file=${_en_devkit_reading})
   if(WIN32)
