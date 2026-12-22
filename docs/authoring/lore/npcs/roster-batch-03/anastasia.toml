@@ -4,7 +4,7 @@
 id = "anastasia"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
-review = "pending"
+review = "P35-the-rosters-third-batch"
 brief = "the cleaver woman"
 speech = "barks"
 ambient = false
@@ -37,6 +37,7 @@ engaged     = ["Ooh, fresh!", "Come here, supper.", "Hold still. It spoils the c
 struck_hard = ["Tough one! That'll want longer in the pot.", "Ow. Mind the cook!", "Ha! I do like some spirit in a joint."]
 low_hp      = ["Quite off my food, I am.", "You'd never waste a good cook!", "Oof. I'm all out of puff."]
 foe_fell    = ["Lovely. That'll keep.", "Into the larder with you.", "And not a bit wasted."]
+player_fell = ["Supper's ready!", "There. Tender as you like.", "Waste not, I always say."]
 answer      = ["Save me some!", "Don't play with your food.", "Coming, coming."]
 
 [awareness]

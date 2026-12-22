@@ -4,7 +4,7 @@
 id = "maliketh"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
-review = "pending"
+review = "P37-the-rosters-fifth-batch"
 brief = "the vow-bound beast"
 speech = "barks"
 ambient = false
@@ -36,6 +36,7 @@ engaged     = ["No further. It is not for you.", "Hrr. Who sent you here?", "Lea
 struck_hard = ["Rrgh. I have bled for less.", "Strike me. Not what I keep.", "Teeth. You have teeth."]
 low_hp      = ["The vow holds. I hold.", "It was trusted to me. To me!", "So old. Still enough."]
 foe_fell    = ["Down. It is safe.", "You should not have come.", "It stays. It stays with me."]
+player_fell = ["Done. Let it be done.", "Hrr. No more. No more.", "Go back to the dark."]
 answer      = ["Hrr. I hear.", "Say it quick.", "Yes. Yes."]
 
 [awareness]

@@ -37,6 +37,7 @@ engaged     = ["Stay back... or burn.", "Not you as well.", "Stand. Be done with
 struck_hard = ["Good. Harder.", "It burns. All of it.", "I hold. I hold!"]
 low_hp      = ["Let it... be enough.", "So much light. Too much.", "Still standing. Why still?"]
 foe_fell    = ["Out. Like a candle.", "Forgive... no. Nothing.", "Another gone quiet."]
+player_fell = ["You too. You too.", "Ash, then.", "At least... it is quiet."]
 answer      = ["Don't look at me.", "Too loud. Too many.", "Yes... or no."]
 
 [awareness]

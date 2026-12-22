@@ -28,7 +28,7 @@ role = "a teacher of sorcery"
 personality = "Dry, precise and hard to please. Treats an attacker as an unruly pupil and a fight as a lesson badly prepared for. Fair, in a cold way: good work is noted, and never praised."
 
 [voice]
-cadence = "Clipped and exact, each sentence set down like a mark in a margin."
+cadence = "Short and exact, each sentence set down like a mark in a margin."
 diction = "A schoolroom's words: lessons, faults, marks, preparation."
 
 [seed]
@@ -36,6 +36,7 @@ engaged     = ["Late, and by the wrong door.", "Let us see what you were taught.
 struck_hard = ["Adequate. Untidy, but adequate.", "So you can learn.", "Noted. Expect no praise."]
 low_hp      = ["That is quite enough from you.", "Careless of me. A poor example.", "This lesson runs long."]
 foe_fell    = ["Dismissed.", "As I thought. No preparation at all.", "A failing mark."]
+player_fell = ["The lesson is over.", "You may go.", "That is what comes of guessing."]
 answer      = ["Speak when you have something to say.", "Wrong. Think it through.", "Precisely so."]
 
 [awareness]

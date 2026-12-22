@@ -4,7 +4,7 @@
 id = "mohg"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
-review = "pending"
+review = "P36-the-rosters-fourth-batch"
 brief = "the horned host"
 speech = "barks"
 ambient = false
@@ -37,6 +37,7 @@ engaged     = ["You found the way down. Well done!", "How good of you to come so
 struck_hard = ["Yes! Let it flow.", "Ah, how freely you give.", "That was for love, I think."]
 low_hp      = ["There is a great deal more of it in me.", "I am not nearly emptied.", "Someone hears us. Can you not tell?"]
 foe_fell    = ["Thank you. Nothing of you is wasted.", "Rest. You have given well.", "What a generous heart."]
+player_fell = ["Such a gift! I am moved.", "Sleep. It was beautifully given.", "And you kept nothing back. Bless you."]
 answer      = ["But of course.", "Gladly, gladly.", "Softly. Listen to it."]
 
 [awareness]

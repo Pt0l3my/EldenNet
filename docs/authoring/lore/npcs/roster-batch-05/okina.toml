@@ -3,7 +3,7 @@
 id = "okina"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
-review = "pending"
+review = "P37-the-rosters-fifth-batch"
 brief = "the masked swordsman"
 speech = "barks"
 register = "formal"
@@ -21,8 +21,10 @@ deflections = [
 ]
 knows = [
   "In the Land of Reeds you were taught that a sword is drawn once, and that the rest is manners.",
+  "The festival here is one great fight, with the general Radahn, whom the rot has left without his mind.",
+  "You came to this festival to see the great fight, and to draw in it.",
 ]
-lexicon = ["Land", "Reeds"]
+lexicon = ["Land", "Reeds", "Radahn"]
 subjects = [
   "a perfect cut, and how seldom it is seen",
   "good steel, and the keeping of it",
@@ -62,6 +64,7 @@ struck_hard  = ["Beautiful.", "Yes. Like that.", "A clean line. My thanks."]
 low_hp       = ["The edge is still good.", "A little red. It suits the white.", "Come. One stroke each."]
 ally_fell    = ["A fine end. Do not hurry to yours.", "That was bravely done.", "I will finish the cut."]
 foe_fell     = ["Clean.", "Thank you. That was well done.", "Wipe the blade. Always."]
+player_fell  = ["A quiet end. I am grateful.", "The cut was true. Be content.", "Stillness. At last."]
 status_self  = ["My wrist is slow. How interesting.", "Something foul. The hand is still mine.", "Breathe. Let it pass through."]
 status_warn  = ["Step back. That is an ugly way to die.", "Not there.", "Mind the ground."]
 answer       = ["So be it.", "I am listening.", "When you cut, I cut."]

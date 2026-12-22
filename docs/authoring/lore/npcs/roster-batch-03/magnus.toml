@@ -3,7 +3,7 @@
 id = "magnus"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
-review = "pending"
+review = "P35-the-rosters-third-batch"
 brief = "the beast-clawed man"
 speech = "barks"
 ambient = false
@@ -25,7 +25,7 @@ appearance = "A burly man with a great spiked mace in one hand, and beast's claw
 role = "a Tarnished who fights like a beast"
 
 [private]
-personality = "Gruff, quick to bristle and quick to enjoy it. Startled at being hunted on his own ground, then rather glad. Trusts his nose over anyone's word."
+personality = "Loud, quick to bristle and quick to enjoy it. Startled at being hunted on his own ground, then rather glad. Trusts his nose over anyone's word."
 
 [voice]
 cadence = "Barks and grunts, with a sentence now and then."
@@ -36,6 +36,7 @@ engaged     = ["Who's there? Who let you in?", "Hunting me, are you? Good!", "My
 struck_hard = ["Grah! That's the way!", "Oh, you bite back.", "Takes more than that to break this hide."]
 low_hp      = ["Cornered's when I'm worst.", "Come closer. I dare you.", "Not skinned yet."]
 foe_fell    = ["So much for the hunter.", "Should've kept off my ground.", "Hah! Whose pelt now?"]
+player_fell = ["That's one hunter less.", "Stay down, if you know what's good.", "Told you. My ground."]
 answer      = ["What?", "I smell it too.", "Shh. Listen."]
 
 [awareness]

@@ -4,7 +4,7 @@
 id = "eleonora"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
-review = "pending"
+review = "P35-the-rosters-third-batch"
 brief = "the violet blade-dancer"
 speech = "barks"
 ambient = false
@@ -37,6 +37,7 @@ engaged     = ["Turn. And turn.", "Into the wheel.", "Dance."]
 struck_hard = ["Ah. A step missed.", "Red. And violet.", "Faster."]
 low_hp      = ["The wheel slows.", "Not still. Not yet.", "One turn more."]
 foe_fell    = ["The dance is done.", "Fallen out of step.", "So quiet."]
+player_fell = ["The music stops.", "Bow. It is over.", "You danced well."]
 answer      = ["Turn.", "I hear the blade.", "Yes. Faster."]
 
 [awareness]

@@ -37,6 +37,7 @@ engaged     = ["Thou shalt go no further.", "Turn back, little seeker, or lie he
 struck_hard = ["Hm. There is some strength in thee.", "A fair stroke. It earns thee nothing.", "So. This one has teeth."]
 low_hp      = ["Count this no victory.", "There are others, and they do not tire.", "I have stood through worse than thee."]
 foe_fell    = ["So ends one more climb.", "Lie there, and want nothing more.", "It was never going to end otherwise."]
+player_fell = ["Rest thy feet. The climb is done.", "The gate stays shut to thee.", "Let the stones keep thee."]
 answer      = ["Peace. I have eyes.", "Leave this one to me.", "Enough. Hold thy place."]
 
 [awareness]

@@ -3,7 +3,7 @@
 id = "amy"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
-review = "pending"
+review = "P37-the-rosters-fifth-batch"
 brief = "the unhappy swordswoman"
 speech = "barks"
 ambient = false
@@ -36,6 +36,7 @@ engaged     = ["Please. Just go.", "I don't want this. Stand away.", "Forgive me
 struck_hard = ["I deserved that one.", "Good. No, I mean... good.", "Oh. That hurts."]
 low_hp      = ["Let it be over.", "I'm tired. I'm so tired.", "Don't look at me like that."]
 foe_fell    = ["I'm sorry. I'm sorry.", "It was quick. I made it quick.", "Don't make me look."]
+player_fell = ["I wanted you to win.", "Please be at peace.", "Why did you stay?"]
 answer      = ["If we must.", "I heard.", "I'm here. I'm here."]
 
 [awareness]

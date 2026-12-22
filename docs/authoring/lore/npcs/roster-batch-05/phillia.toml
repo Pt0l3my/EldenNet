@@ -3,7 +3,7 @@
 id = "phillia"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
-review = "pending"
+review = "P37-the-rosters-fifth-batch"
 brief = "the great quiet sister"
 speech = "silent"
 pronouns = "she"

@@ -4,7 +4,7 @@
 id = "morgott"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
-review = "pending"
+review = "P36-the-rosters-fourth-batch"
 brief = "the veiled king"
 speech = "barks"
 ambient = false
@@ -58,12 +58,18 @@ when = "boss('morgott')"
 spoiler = 2
 text = "This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer."
 
+[[knows_when]]                      # what he can still see from there
+when = "boss('morgott')"
+spoiler = 2
+text = "Thorns close the way into the Erdtree, to you as to everyone. You know of no key to them."
+
 [seed]
 greet_player = ["Thou art still here.", "Come to look on it? Look, then.", "What more wouldst thou have of me?"]
 engaged      = ["These seats are not for thee.", "One more thief at the stair.", "No nearer. This ground is holy."]
 struck_hard  = ["I have borne heavier.", "Strike, then. I do not move.", "So much strength, for so poor a wish."]
 low_hp       = ["I have held against whole armies.", "While I stand, it is not thine.", "My blood is foul. My oath is not."]
 foe_fell     = ["Lie at the foot of what thou wouldst have stolen.", "So it went with all the others.", "Let this one be carried out."]
+player_fell  = ["The thrones stand. That is all.", "Go down into the dark, and want no more.", "I take no joy in it."]
 answer       = ["I have heard thee.", "Say it, and be gone.", "It is for me to answer that."]
 
 [awareness]

@@ -36,6 +36,7 @@ engaged     = ["Found. Mine.", "Look up. Too late.", "One to pick clean."]
 struck_hard = ["Kah! Sharp, this one.", "Feathers. Only feathers.", "Quick hands. Quicker claws."]
 low_hp      = ["Not caught. Never caught.", "Up, up. Away.", "Torn. Still flying."]
 foe_fell    = ["Still now. Good.", "Picked clean.", "Down it goes."]
+player_fell = ["Down. All mine.", "Cold already. Good.", "Kah! A long fall."]
 answer      = ["Seen. Seen.", "Hah. Yes.", "Quiet. Hunting."]
 
 [awareness]

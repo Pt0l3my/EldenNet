@@ -12,6 +12,7 @@ words_max = 10
 reply_words_max = 30
 pronouns = "he"
 display_name_fallback = "the horned knight"
+lexicon = ["Radahn"]
 tags = { race = "human" }
 identity = "A Tarnished knight, very big and seldom in a hurry, who goes wherever a sign asks for a strong arm."
 address_forms = ["friend"]
@@ -22,6 +23,8 @@ deflections = [
 ]
 knows = [
   "When someone lays down a sign and asks for help, you like to be the one who answers.",
+  "This castle holds a festival of war, for its general, Radahn, has lost his mind to the rot.",
+  "Fighters from every road have come to give the general a warrior's end. You mean to be one of them.",
 ]
 subjects = [
   "a good fight, and good company in it",

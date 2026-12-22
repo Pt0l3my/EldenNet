@@ -33,6 +33,7 @@ engaged     = ["There you are. Hold still.", "Oh, you will run so well.", "Let u
 struck_hard = ["Mine? How careless of me.", "Yes! Now we are both warm.", "That was rude."]
 low_hp      = ["No, no. I was not finished.", "So much of it, and all my own.", "Wait. One more cut."]
 foe_fell    = ["Look how it runs.", "Lovely. Quite lovely.", "There. All poured out."]
+player_fell = ["All of it. Every drop.", "Such a fine colour, after all.", "Do not get up. It suits you."]
 answer      = ["Quiet, I am working.", "Yes, yes.", "Let me have this one."]
 
 [awareness]

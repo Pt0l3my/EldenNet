@@ -3,7 +3,7 @@
 id = "rileigh"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
-review = "pending"
+review = "P35-the-rosters-third-batch"
 brief = "the drawling bowman"
 speech = "barks"
 ambient = false
@@ -36,6 +36,7 @@ engaged     = ["Must we? Oh, very well.", "I was comfortable, you know.", "Let u
 struck_hard = ["Ow. How rude.", "Now I shall have to stand up properly.", "There was no call for that."]
 low_hp      = ["I ought to have stayed lying down.", "So much effort. For what?", "I could simply... stop."]
 foe_fell    = ["Finally.", "There. Now may I sit?", "Lie down. It's very pleasant."]
+player_fell = ["You could have stayed at home.", "At last. A little peace.", "You see? Lying down is best."]
 answer      = ["If I must.", "Mm.", "You do it."]
 
 [awareness]

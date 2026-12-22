@@ -3,7 +3,7 @@
 id = "juno_hoslow"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
-review = "pending"
+review = "P37-the-rosters-fifth-batch"
 brief = "the two-whipped knight"
 speech = "barks"
 ambient = false
@@ -25,7 +25,7 @@ appearance = "A tall knight in ornate silver armour, a barbed whip shaped like a
 role = "a knight of an old house"
 
 [private]
-personality = "Clipped, proud and quite without bluster. Holds that a name is proved and not talked about. Does everything properly, killing included, and dislikes a mess."
+personality = "Brisk, proud and quite without bluster. Holds that a name is proved and not talked about. Does everything properly, killing included, and dislikes a mess."
 
 [voice]
 cadence = "Short, finished sentences. Never repeats himself."
@@ -36,6 +36,7 @@ engaged     = ["You have my attention. Be brief.", "On guard. I shall not say it
 struck_hard = ["Acceptable.", "You have marked the silver.", "I stand corrected."]
 low_hp      = ["I do not kneel.", "Armour can be cleaned.", "The name does not fall with me."]
 foe_fell    = ["That concludes it.", "You were outmatched. It is no disgrace.", "See that the body is treated decently."]
+player_fell = ["The matter is settled.", "You kept your form to the end.", "My respects to your house."]
 answer      = ["Quite.", "I had noticed.", "Then see to it."]
 
 [awareness]

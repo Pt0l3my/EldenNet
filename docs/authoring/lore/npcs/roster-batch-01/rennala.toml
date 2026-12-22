@@ -69,6 +69,7 @@ struck_hard = ["Such rough hands thou hast.", "Oh... the little ones saw that.",
 low_hp      = ["So weary... and they are not yet asleep.", "Stay close, my dear ones.", "It stays with me. Always."]
 ally_fell   = ["Which of you cried out?", "Who has hurt my little one?", "Oh, no. Oh, my dear."]
 foe_fell    = ["There. Sleep, then.", "Quiet at last. Good child.", "Lie still, little one."]
+player_fell = ["Hush, now. No more noise.", "Sleep, child. The song is nearly done.", "There, there. It is over."]
 
 [awareness]
 home = ["raya_lucaria"]

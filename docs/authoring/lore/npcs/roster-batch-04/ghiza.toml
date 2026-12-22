@@ -3,7 +3,7 @@
 id = "ghiza"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
-review = "pending"
+review = "P36-the-rosters-fourth-batch"
 brief = "the masked inquisitor"
 speech = "barks"
 ambient = false
@@ -35,6 +35,7 @@ engaged     = ["Your name? It is written down already.", "We shall begin with a 
 struck_hard = ["That was not an answer.", "Noted. In full.", "Resistance. There is a column for that."]
 low_hp      = ["The inquiry is... suspended.", "This page will have to be copied out fair.", "Strike that from the record."]
 foe_fell    = ["The answer was yes, then.", "Thank you. That will be all.", "Case closed."]
+player_fell = ["Inquiry concluded.", "Nothing further to ask.", "Sign here. No? As you like."]
 answer      = ["Clearly, please, for the record.", "Yes or no will do.", "Noted."]
 
 [awareness]

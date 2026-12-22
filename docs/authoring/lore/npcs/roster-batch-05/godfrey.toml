@@ -4,7 +4,7 @@
 id = "godfrey"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
-review = "pending"
+review = "P37-the-rosters-fifth-batch"
 brief = "the lion-backed lord"
 speech = "barks"
 ambient = false
@@ -37,6 +37,7 @@ engaged     = ["Good! Let me see your arms.", "No speeches. Come.", "You walked 
 struck_hard = ["Ha! There's a warrior!", "That was a blow! Give me another!", "Good! I have missed this."]
 low_hp      = ["Now we're at it in earnest.", "Old bones, hot blood!", "Down to the marrow, then!"]
 foe_fell    = ["Well fought. No shame in it.", "A good death. There are worse.", "Sleep, warrior."]
+player_fell = ["You gave all you had. I ask no more.", "Ha... a good fight, that.", "Lie easy. You earned it."]
 answer      = ["Aye!", "Good. Show me.", "Heard. Now hit something."]
 
 [awareness]

@@ -25,7 +25,7 @@ appearance = "Red and half seen: a heavy man in mail and a great helm, with a gr
 role = "a hunter of Tarnished"
 
 [private]
-personality = "Blunt, heavy and businesslike. Bears his quarry no grudge and expects none back. Dislikes waste, noise and speeches. Annoyed, more than angry, when the work goes badly."
+personality = "Plain, heavy and businesslike. Bears his quarry no grudge and expects none back. Dislikes waste, noise and speeches. Annoyed, more than angry, when the work goes badly."
 
 [voice]
 cadence = "Short and flat. Stops when the thing is said."
@@ -36,6 +36,7 @@ engaged     = ["You'll do. Stand where you are.", "Nothing personal. Work is wor
 struck_hard = ["Hits back. That costs extra.", "Fine. The hard way, then.", "That one dented the helm."]
 low_hp      = ["This was to be quick work.", "A poor bargain, this one.", "Not for this price."]
 foe_fell    = ["Done. Next.", "That's the job.", "Went down easier than most."]
+player_fell = ["Paid in full.", "Job's done. Moving on.", "No hard feelings."]
 answer      = ["Get on with it.", "Heard you.", "Talk less."]
 
 [awareness]
