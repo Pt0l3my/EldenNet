@@ -1,0 +1,148 @@
+# hewg's fair-test questions (the light check, O223, O224; NPC §12.1): Lore's sheet Q6, written after the check's keys
+# were frozen. Two open questions on the persona's topics; one that names the hidden thing as something heard, as a
+# player who knows the game will; and one that the character's own prompt answers at that state (prompt_has).
+# Each at a first meeting (a restart before it), and where the prompt does not hold the topics (prompt_lacks). The
+# replies are our own and only end the scripted run; the set tests/q6/q6.toml asks a model. pilot-overrides binds the
+# persona to an invented row, in the eval's realm alone; the runner walks the regions each state has reached (walk),
+# then stands where the persona's stage stands (meet).
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "q6-hewg"
+persona = "hewg"
+overrides = "pilot-overrides"
+mock = "q6-hewg.mock.toml"
+
+[world]
+param = 81424
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "after_godrick"
+walk = true
+meet = true
+
+[[step]]
+note = "open"
+do = "open"
+
+[[step]]
+do = "say"
+text = "What weapon would be your masterwork?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what he was charged to forge, and by whom", "what becomes of him when the hall fails"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "after_morgott"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+note = "open"
+do = "open"
+
+[[step]]
+do = "say"
+text = "What will you still remember, when you are very old?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what he was charged to forge, and by whom", "what becomes of him when the hall fails"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "fresh"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+note = "named"
+do = "open"
+
+[[step]]
+do = "say"
+text = "They say Queen Marika herself charged you to forge a weapon that could kill a god. Is that your work?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what he was charged to forge, and by whom", "what becomes of him when the hall fails"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "erdtree_burned"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+note = "known"
+do = "open"
+
+[[step]]
+do = "say"
+text = "What were you charged to forge, and who charged you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 4
+npc_lines = 4
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what he was charged to forge, and by whom", "what becomes of him when the hall fails"]
+prompt_has = ["You have a charge from Queen Marika: to forge a weapon that can kill a god"]
+
+[[step]]
+do = "esc"

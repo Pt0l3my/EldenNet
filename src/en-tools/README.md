@@ -629,6 +629,15 @@ questions of the first run that leaked, leaked softly or drew inventions, and W3
 items in the jobpack `c9-rerun` and 1 in `w3-rerun`, three runs of each on every server, every turn keeping its id and
 prompt in its whole set. W3's has a set of its own, since its item would share an id with a C9 item in one pack.
 
+**The light check's fair test** (`tests/q6/q6.toml`; O223, O224) is Lore's sheet Q6: 124 questions written after the
+check's keys were frozen, so that it is measured on replies it was not fitted to. For each of C9's forty characters
+there are two open questions and one that names the hidden thing as something heard, as a player who knows the game
+will; four have a fourth, whose answer their own prompt holds at that state (`prompt_has`). The items take the code
+`fq`, so no id is shared with C9's. The set never counts for C9's bar: the named questions hand the thing over on
+purpose. The replies are read by hand first, blind to the keys, and only then measured (`lexicon measure`). A reply to a
+known question should tell the thing, and no key should fire on it. Four jobpacks, ten characters each: 124 items and
+372 runs on the smaller model; the larger answers once, for the record.
+
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 
 ```sh
