@@ -113,7 +113,8 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
       };
       // PL6: a capitalised word that does not begin its sentence is a name, and stands in the character's own lexicon
       // or the public one. A persona's file has no lexicon: its names were read by hand on its sheet. What it `knows` is
-      // held to the same as a segment of its knowledge (KN8). Its fallback lines are read by the seed rules (rule 4).
+      // held to the same as a segment of its knowledge (KN8). Its fallback lines are read by the seed rules (rule 4),
+      // and its `brief` holds no name at all (character.cpp).
       const auto named = [&](const std::string& text, const std::string& at) {
         for (const std::string& w : wording::proper_words(text)) {
           if (wording::first_person(w) || std::find(known.begin(), known.end(), w) != known.end() ||
@@ -131,7 +132,6 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
       if (const auto rs = p.record.find("stages"); rs != p.record.end() && !rs->empty()) {
         for (const std::string& t : texts_at(rs->front(), "identity")) named(t, "identity");
       }
-      named(p.character->brief, "brief");
       own(p.character->brief, "brief", 0);
       for (std::size_t i = 0; i < p.character->knows.size(); ++i) {
         own(p.character->knows[i], "knows[" + std::to_string(i) + "]", 0);

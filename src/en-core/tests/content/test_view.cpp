@@ -159,7 +159,7 @@ TEST_CASE("content view: a refused load: the file and line, the rest waiting, th
   CHECK_FALSE(none.loaded);
   CHECK_FALSE(none.reloads[0].earlier);
   CHECK(none.off_personas.empty());
-  CHECK(none.personas == 42);  // the shipped cast, whatever was refused
+  CHECK(none.personas == 43);  // the shipped cast, whatever was refused
 }
 
 TEST_CASE("content view: problems on no file of the folder, an unfit path, the left-out files, the reloads' cap") {

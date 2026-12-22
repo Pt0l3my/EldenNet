@@ -335,13 +335,13 @@ TEST_CASE("PL6: a name in a character's file stands in its lexicon or the public
     REQUIRE_MESSAGE(!speech.has_value(), words);
     CHECK_MESSAGE(has_problem(speech.error(), words), words);
   };
-  wrong("brief = \"an armoured toll-keeper\"", "brief = \"an armoured Quill of tolls\"",
-        "brief: a capitalised word is in neither its lexicon nor the public one (PL6)");
-  wrong("home = \"the bridge and its gatehouse\"", "home = \"the Quill bridge\"", "private.ground: a capitalised word");
+  const std::string home = "home = \"the bridge and its gatehouse\"";
+  wrong(home, "home = \"the Quill bridge\"",
+        "private.ground: a capitalised word is in neither its lexicon nor the public one (PL6)");
   // A public word, a persona's name, or "I" and its contractions, needs no lexicon of its own.
-  CHECK(speech_of("home = \"the bridge and its gatehouse\"", "home = \"the bridge I'm set to keep\"").has_value());
-  CHECK(speech_of("brief = \"an armoured toll-keeper\"", "brief = \"an armoured Tarnished\"").has_value());
-  CHECK(speech_of("brief = \"an armoured toll-keeper\"", "brief = \"a guard of Roderika\"").has_value());
+  CHECK(speech_of(home, "home = \"the bridge I'm set to keep\"").has_value());
+  CHECK(speech_of(home, "home = \"the bridge the Tarnished cross\"").has_value());
+  CHECK(speech_of(home, "home = \"the bridge Roderika crossed\"").has_value());
 }
 
 TEST_CASE("PL4: no two subjects of a profile share four words in a row") {
@@ -352,10 +352,11 @@ TEST_CASE("PL4: no two subjects of a profile share four words in a row") {
   const auto speech_of = [&](std::string_view list) {
     return load_speech(pack_of(with_characters(kWarden, own, list)));
   };
-  const auto twice = speech_of("subjects = [\"the tolls of the old bridge\", \"who built the tolls of the old mill\"]");
+  const auto twice = speech_of(
+      "subjects = [\"the tolls of the old bridge\", \"who built the tolls of the old mill\", \"travellers\"]");
   REQUIRE_FALSE(twice.has_value());
   CHECK(has_problem(twice.error(), "subjects[1]: shares four words in a row with an earlier one (PL4)"));
-  CHECK(speech_of("subjects = [\"the tolls of the bridge\", \"the tolls of the mill\"]").has_value());  // three
+  CHECK(speech_of("subjects = [\"the tolls of the bridge\", \"the tolls of the mill\", \"travellers\"]").has_value());
 }
 
 TEST_CASE("the player's layer over a character: its own file, merged as a persona's, and refused under the wrong kind") {
