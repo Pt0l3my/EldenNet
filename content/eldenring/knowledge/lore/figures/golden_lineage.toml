@@ -2,8 +2,9 @@
 # the research note docs/authoring/lore/figures/golden_lineage.md and never from the game's text. What others hold of
 # the queen and of her first line, by plain name (O196): a title is the data's and the speaker's. The queen's name and
 # the castle's lord's are spoiler 0, as the game gives both in its first minutes; the first lord and the first of the
-# dead are spoiler 1 and wait until the journey is under way (one Great Rune held). No entry is `about` a profile yet:
-# none of these is a persona or a character of the content. Reviewed by Lore, as the owner delegated (O194).
+# dead are spoiler 1 and wait until the journey is under way (one Great Rune held). An entry about
+# someone who has a profile names them in its `about`, so that it is not told to them. Reviewed by Lore, as the owner
+# delegated (O194).
 schema = 1
 
 [[entry]]
@@ -34,6 +35,7 @@ text    = "Marika is the name of the queen who bore the Elden Ring."
 # when it has that news. The name alone at first; what he holds and how he came there are not here.
 [[entry]]
 id      = "lore.figures.golden_lineage.godrick"
+about   = "godrick"
 audience = ["kind:soldier", "kind:noble", "kind:learned", "home:stormveil", "home:stormhill", "kind:guided~rumour", "kind:folk~rumour"]
 subjects = ["boss:godrick", "w:castle_fallen", "region:stormveil", "region:stormhill"]
 when    = ["true"]
@@ -80,6 +82,7 @@ review  = "B10-the-queens-house"
 # Tells where the Tarnished come from by name, so it waits until the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.figures.golden_lineage.godfrey"
+about   = "godfrey"
 audience = ["kind:learned", "kind:far~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
@@ -139,6 +142,7 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
 # level 3 and are not here.
 [[entry]]
 id      = "lore.figures.golden_lineage.malenia"
+about   = "malenia"
 audience = ["home:caelid", "kind:warrior~rumour", "kind:learned~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1

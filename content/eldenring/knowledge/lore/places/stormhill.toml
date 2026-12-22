@@ -40,6 +40,13 @@ text    = "North of the Stormgate the road climbs through Stormhill, bare and wi
   topics  = ["carriage", "wagon", "chained"]
   text    = "Great carriages are hauled along the Stormhill road by chained trolls, under guard."
 
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "warmaster"
+  topics  = ["warmaster", "arts of war"]
+  lexicon = ["Warmaster", "Shack"]
+  text    = "The Warmaster's Shack stands on Stormhill, east of the castle, and is known as a place to learn the arts of war."
+
 [[entry]]
 id      = "lore.places.stormhill.tower"
 when    = ["true"]

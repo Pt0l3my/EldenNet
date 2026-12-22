@@ -78,6 +78,11 @@ when    = ["since('at_the_door')"]
 inside  = true
 spoiler = 3
 
+[[belongs.tie]]                     # the burning tower of the lake country: never told to her, whose road goes there (B28)
+to     = "lore.places.liurnia.frenzy_tower"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "by_the_cliffs"
 when = "true"

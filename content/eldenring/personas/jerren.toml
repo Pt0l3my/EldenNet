@@ -73,8 +73,10 @@ to = "lore.peoples.sorcerers.academy_folk"
 [[belongs.tie]]                     # what he heralded: his general's fate, his own fact once it holds (P27)
 to = "lore.figures.redmane.radahn#fate"
 
-[[belongs.tie]]                     # the festival he heralded, as fact (P27)
+[[belongs.tie]]                     # the festival he heralded, as fact (P27), once it is over
 to = "lore.places.caelid.redmane_castle#festival"
+when = ["since('after_festival')"]
+inside = true
 
 [[stages]]
 id = "at_the_castle"

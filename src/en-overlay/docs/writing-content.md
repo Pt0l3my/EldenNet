@@ -74,6 +74,17 @@ EldenNet ships for them stay as they are. In place of the longest reply, a type 
 If EldenNet's profile of the character has changed since you saved, the editor says so. A file written by a newer
 EldenNet is shown, and locked.
 
+### A character of your own
+
+Once you have met somebody whom EldenNet has no profile for, they are in the same list, tagged **Met**, by the name the
+game gives them. A soldier has no name there, and somebody you only ever fought is not offered. Under **Your notes**,
+write who they are, said to them: "You cut reeds by the lake, as your mother did." That field alone must be there; the
+others are how they look, what others call them, their temper, the rhythm of their speech, what they know and what they
+like to talk about. **Save**, and you can talk with them.
+
+They are recognised by where and as whom you met them. If you find the same person somewhere else, the page says so:
+save again, and they keep your profile there too. **Reset** takes your character away, and the file with it.
+
 ### By hand
 
 The editor writes `layers/persona-<id>.toml` in the overrides folder, where `<id>` is the character's id; you may
@@ -91,6 +102,9 @@ reply_words_max = 30
 
 For a type of fighter, the file is `layers/card-<id>.toml`, its target is `card:<id>`, and `bark_words_max` stands in
 `reply_words_max`'s place.
+
+A character of your own is `characters/<id>.toml`, and holds the whole of them. Its `id` and its `seen` are the game's
+own numbers for somebody, which only a meeting gives you, so let the editor write the first one.
 
 `schema` is 1, `target` names the character's id, and `rev` is a number the editor raises at each save. The editor
 also writes `base_hash`, which tells it whether EldenNet's profile has changed since, and `drafted`, once you have

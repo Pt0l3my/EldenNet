@@ -95,6 +95,7 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
     for (std::string& w : wording::proper_words(p.display_name_fallback, true)) known.push_back(std::move(w));
   }
   for (const Persona& p : pack.personas) {
+    if (p.character && p.character->own) continue;  // the player's own: read as a layer is (layer.cpp's apply_own)
     const PersonaRow* row = pack.row(p.id);
     const bool strict = p.origin == ContentOrigin::Shipped || (row != nullptr && row->test_only);
     auto& hard = strict ? errors : warnings;
@@ -199,6 +200,7 @@ void lint_identity_blocks(const ContentPack& pack, const DialoguePrompt& prompt,
                           std::vector<ContentError>& warnings) {
   const std::uint16_t cap = kBlocks[kIdentity].cap;
   for (const Persona& p : pack.personas) {
+    if (p.character && p.character->own) continue;  // measured with its own words by apply_layers
     const PersonaRow* row = pack.row(p.id);
     // Shipped content and test personas are held to the cap; the player's own records are warned of.
     const bool strict = p.origin == ContentOrigin::Shipped || (row != nullptr && row->test_only);

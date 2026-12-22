@@ -306,6 +306,9 @@ Result<db::Opened> StoreCore::finish_open(db::Opened opened) {
   auto stood = reached(pt_->db, pt_->journey);
   if (!stood) return Unexpected{stood.error()};
   opened.reached = std::move(*stood);
+  auto met = sightings(pt_->db, pt_->journey);
+  if (!met) return Unexpected{met.error()};
+  opened.sightings = std::move(*met);
   auto lines = events::recent_lines(pt_->db, pt_->journey, kRecentLines);
   if (!lines) return Unexpected{lines.error()};
   opened.recent_lines = std::move(*lines);
@@ -560,6 +563,7 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                         [&](const db::PutFacts& f) { return write([&] { return put_facts(*pt_, f); }); },
                         [&](const db::PutFirstFrame& f) { return write([&] { return put_first_frame(*pt_, f); }); },
                         [&](const db::PutReached& r) { return write([&] { return put_reached(*pt_, r); }); },
+                        [&](const db::PutSighting& p) { return write([&] { return put_sighting(*pt_, p); }); },
                         [&](const db::PutPicture& p) { return write([&] { return put_picture(*pt_, p); }); },
                         [&](const db::PutDecision& d) { return write([&] { return put_decision(*pt_, d); }); },
                         [&](const db::Forget& f) -> proto::DbResult {

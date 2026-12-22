@@ -767,9 +767,84 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
   }
   if (!pack_done_) {
     for (const CheckedRow& r : directory_.index().checks()) names_.want_row(r.param);
+    for (const PersonaRow& row : directory_.pack().rows) {  // the player's own, whom a page names (shown_name)
+      for (const SeenRecord& r : row.seen) {
+        if (r.bar != 0) names_.want_id(r.bar);
+        if (r.param != 0) names_.want(r.param);
+      }
+    }
   }
+  run_met(s, now);
   names_.step(s, now, out.game);
   if (!pack_done_) check_identity(now);
+}
+
+// Whom the Tarnished meets (met.hpp; S15.1.c): each kept with the journey the first time, and their names asked for.
+void Core::run_met(const proto::WorldSnapshot& s, Mono now) {
+  mute_near_ = false;
+  if (!s.player || !identity_.loaded()) return;
+  const auto journey = static_cast<std::uint16_t>(s.player->ng_lvl + 1);
+  const auto pt = static_cast<proto::Pt>(s.player->play_time_ms);
+  const auto keep = [&](const proto::Chr& c, std::uint32_t bar, bool foe) {
+    store_.note_sighting(
+        journey, proto::SightingRow{c.param, c.entity, names_.name_id_of(c.param).value_or(0), bar, pt, foe});
+  };
+  for (const augur::Tracker& tr : augur_.world().trackers()) {
+    const proto::Chr& c = tr.chr;
+    if (!tr.present || c.dead) continue;
+    Sighting seen;
+    for (const proto::BossBar& b : s.boss.bars) {
+      if (b.handle == c.handle) {
+        seen.bar_holder = true;
+        seen.bar_name_id = b.name_id;
+      }
+    }
+    seen.has_name = !names_.of_row(c.param).empty();
+    const Resolved r = identity_.resolve(c, seen, view_.build, id_cache_);
+    if (r.rule == Rule::SpiritOrMount) continue;
+    if (seen.bar_holder) {
+      if (seen.bar_name_id <= 0) continue;
+      names_.want(c.param);
+      // Its row's own name id goes with it, so the row waits for the answer, where one can come.
+      if (names_.readable() && names_.known(c.param) == NpcNames::Known::Waiting) continue;
+      keep(c, static_cast<std::uint32_t>(seen.bar_name_id), true);
+      continue;
+    }
+    const bool invader = r.slots.live == NpcKind::Invader;
+    if (invader ? !augur::WorldModel::combatant(tr)
+                : augur_.world().hostile(c) || !(c.dist_m <= MeetWatch::kReachM)) {
+      continue;
+    }
+    mute_near_ = mute_near_ || (r.hint == Hint::NothingToSay && c.on_screen);
+    names_.want(c.param);
+    const bool here = invader || meet_.stayed(c.handle, now);
+    if (here && !names_.of_row(c.param).empty()) keep(c, 0, invader);
+  }
+  meet_.swept(now);
+  // The names of those met in earlier sessions, once for each: a page shows them by the game's own.
+  const std::vector<proto::SightingRow>& all = store_.sightings();
+  if (all.size() == met_named_) return;
+  for (const proto::SightingRow& m : all) {
+    if (m.bar != 0) names_.want_id(m.bar);
+    if (m.param != 0) names_.want(m.param);
+  }
+  met_named_ = all.size();
+}
+
+std::vector<MetPerson> Core::met() const {
+  std::vector<MetPerson> out;
+  for (const proto::SightingRow& m : store_.sightings()) {
+    std::string_view name = names_.of_id(m.bar);
+    if (name.empty()) name = names_.of_row(m.param);
+    if (name.empty()) continue;
+    proto::Chr c;
+    c.param = m.param;
+    c.entity = m.entity;
+    auto b = directory_.index().resolve(c);
+    if (!b && m.bar != 0) b = directory_.index().resolve_bar(c, static_cast<std::int32_t>(m.bar));
+    out.push_back(MetPerson{m, std::string(name), b ? std::optional<std::size_t>(b->persona) : std::nullopt});
+  }
+  return out;
 }
 
 void Core::set_name_tables(NameTables t) {
@@ -805,6 +880,14 @@ std::string Core::shown_name(std::size_t persona) const {
   const ShownBy by = persona < shown_by_.size() ? shown_by_[persona] : ShownBy{};
   std::string_view name = names_.of_id(by.bar);
   if (name.empty()) name = names_.of_row(by.row);
+  if (name.empty()) {  // the player's own: by whom they wrote it for, seen in this session or not
+    if (const PersonaRow* row = directory_.pack().row(directory_.persona(persona).id); row != nullptr && row->own) {
+      for (const SeenRecord& r : row->seen) {
+        if (name.empty()) name = names_.of_id(r.bar);
+        if (name.empty()) name = names_.of_row(r.param);
+      }
+    }
+  }
   return name.empty() ? directory_.persona(persona).display_name_fallback : std::string(name);
 }
 
@@ -1064,14 +1147,17 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.allows = [this](std::size_t persona, Allow key) {
       if (persona >= directory_.size()) return true;
       const Persona& p = directory_.persona(persona);
-      return allowed(identity_.types(), behaviour_.allow, p.character ? character_slots(p.id) : persona_slots(p.id), key,
-                     std::nullopt);
+      const AllowSlots who = !p.character ? persona_slots(p.id)
+                             : p.character->own ? own_slots(p.id)
+                                                : character_slots(p.id);
+      return allowed(identity_.types(), behaviour_.allow, who, key, std::nullopt);
     };
   }
   w.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
   w.news = behaviour_.reactions.at(Reaction::News).on;  // O30
   w.news_cooldown_ms = std::int64_t{behaviour_.reactions.at(Reaction::News).cooldown_s} * 1000;
   if (store_.mode() == StorePath::Mode::Choice) w.chat_held = kChoicePending;
+  w.mute_near = w.in_world && mute_near_;
   w.pages_held = backlog_.pages_held;
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
   if (content_loaded_) {
@@ -1780,6 +1866,8 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   ++state_.playthroughs;
   forget_flags();  // MEM §6.6: every alias Unknown until this playthrough's first frame
   std::fill(shown_by_.begin(), shown_by_.end(), ShownBy{});  // another life's sightings name no one in this one (SP3)
+  meet_.clear();
+  met_named_ = 0;
   conversation_.start_playthrough();
   enter(Phase::Playthrough, s.mono_ms, out);
   // ARCH §9: the key, then Open; the world waits for the answer. Without a store (none attached, or memory off) there

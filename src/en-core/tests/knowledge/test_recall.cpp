@@ -40,7 +40,7 @@ std::vector<ContentFile> with_segment(const std::string& path, const std::string
 
 std::vector<std::string> lint_of(const UnitsWorld& w) {
   std::vector<LintState> states;
-  for (const char* name : {"fresh", "after_godrick", "two_runes", "after_radahn", "ashen"}) {
+  for (const char* name : {"fresh", "after_godrick", "two_runes", "festival", "after_radahn", "ashen"}) {
     states.push_back(LintState{name, units_state(w, name)});
   }
   std::vector<std::string> out;

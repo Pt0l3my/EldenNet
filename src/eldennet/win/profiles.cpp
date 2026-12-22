@@ -18,6 +18,7 @@
 
 #include "dll.hpp"
 #include "en/core/content_view.hpp"
+#include "en/core/own_list.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/speech_content.hpp"
 #include "en/core/speech_lint.hpp"
@@ -35,6 +36,7 @@ namespace {
 
 constexpr std::string_view kPersonaKey = "persona.";
 constexpr std::string_view kCharacterKey = "character.";  // a character profile's (NPC §4.5)
+constexpr std::string_view kOwnKey = "mine.";  // a character of the player's own, or somebody met who has none yet
 constexpr std::string_view kCardKey = "card.";            // an archetype card's, on NPC types: its row's own key there
 
 struct PendingWrite {
@@ -51,12 +53,26 @@ struct PendingDraft {
   ec::DraftInput input;
 };
 
+// What the check of one of the player's files found, kept while no file changes: a check is a whole load, and the rows
+// are worked out again whenever somebody is met.
+struct LayerRead {
+  std::uint32_t rev = 0, warnings = 0;
+  bool newer = false, refused = false, layer = false;
+  std::string base_hash;
+  nlohmann::json fields = nlohmann::json::object();
+};
+
 // T6's own, made at the first content load and never destroyed (R14).
 struct ProfilesState {
   std::vector<ec::ContentFile> files;  // the shipped pack's, then the overrides folder's, as loaded (writes applied)
   ec::Realm realm = ec::Realm::Game;
   std::optional<ec::Lexicon> lexicon;  // the pack's, for a draft's safety check
   ov::CharacterFacts facts;
+  std::vector<ec::MetPerson> met;        // the journey's people, as last looked at (kMetEveryMs)
+  std::uint64_t met_at = 0;
+  std::vector<ec::OwnListed> own;        // the player's own characters and whom one may be written for, by the rows
+  std::map<std::string, LayerRead> reads;  // by path, while no file changes
+  std::optional<std::map<std::string, ec::LayerCheck>> checks;  // one load's answer for all of them
   ov::TypeFacts types;                   // NPC types', worked out again when either of the next two moves on
   ec::AllowTable types_allow;            // the player's [allow] they were worked out from
   std::uint64_t types_revision = 0;      // and the characters' revision; 0: not yet
@@ -72,19 +88,28 @@ struct ProfilesState {
   bool gate_open = false;
 };
 constinit ProfilesState* g_profiles = nullptr;
+constexpr std::uint64_t kMetEveryMs = 1000;
 
 // The profile a row's key names, a persona's, a character's or a card's; an empty id: none of them.
 ec::LayerTarget profile_of(std::string_view key) {
   if (key.rfind(kPersonaKey, 0) == 0) return {std::string(key.substr(kPersonaKey.size())), ec::LayerOf::Persona};
   if (key.rfind(kCharacterKey, 0) == 0) return {std::string(key.substr(kCharacterKey.size())), ec::LayerOf::Character};
+  if (key.rfind(kOwnKey, 0) == 0) return {std::string(key.substr(kOwnKey.size())), ec::LayerOf::Own};
   if (key.rfind(kCardKey, 0) == 0) return {std::string(key.substr(kCardKey.size())), ec::LayerOf::Card};
   return {};
 }
 
 ec::LayerOf kind_of(const ec::Persona& p) { return p.character ? ec::LayerOf::Character : ec::LayerOf::Persona; }
 
-// The loaded profile a layer stands over: its shipped record's hash, or nothing while it is not loaded.
-std::optional<std::string> shipped_hash(const ec::Core& core, const ec::LayerTarget& t) {
+const ec::OwnListed* listed(const ProfilesState& st, std::string_view id) {
+  const auto it = std::find_if(st.own.begin(), st.own.end(), [&](const ec::OwnListed& o) { return o.id == id; });
+  return it == st.own.end() ? nullptr : &*it;
+}
+
+// The loaded profile a layer stands over: its shipped record's hash, or nothing while it is not loaded. A character of
+// the player's own stands over none: an empty one, while the page lists it.
+std::optional<std::string> shipped_hash(const ProfilesState& st, const ec::Core& core, const ec::LayerTarget& t) {
+  if (t.of == ec::LayerOf::Own) return listed(st, t.id) != nullptr ? std::optional<std::string>("") : std::nullopt;
   if (t.of == ec::LayerOf::Card) {
     const ec::CardSet& set = core.identity().cards();
     const auto at = set.index(t.id);
@@ -109,6 +134,8 @@ void put_file(ProfilesState& st, const std::string& path, const std::string* tex
     return f.path == path && f.origin == ec::ContentOrigin::Override;
   });
   if (text != nullptr) st.files.push_back(ec::ContentFile{path, *text, ec::ContentOrigin::Override});
+  st.reads.clear();
+  st.checks.reset();
   st.rows_dirty = true;
 }
 
@@ -128,27 +155,44 @@ std::string string_at(const nlohmann::json& j, std::initializer_list<const char*
   return v->is_string() ? v->get<std::string>() : std::string();
 }
 
-// The row's part from the player's own layer file, as it stands.
-void own_layer(ov::ProfileRow& r, const ProfilesState& st, const ec::LayerTarget& t, std::string_view hash) {
-  const ec::ContentFile* f = file_at(st, ec::layer_path(t.id, t.of));
-  if (f == nullptr) return;
+LayerRead read_file(ProfilesState& st, const ec::ContentFile& f) {
+  LayerRead r;
   std::vector<ec::LayerFinding> read;
-  const auto layer = ec::read_layer(*f, read);
-  r.rev = ec::layer_rev(f->text);
+  const auto layer = ec::read_layer(f, read);
+  r.rev = ec::layer_rev(f.text);
   r.newer = std::any_of(read.begin(), read.end(),
                         [](const ec::LayerFinding& x) { return x.problem == ec::LayerProblem::NewerSchema; });
   if (!layer) {
     r.refused = !r.newer;
-    return;
+    return r;
   }
   r.fields = layer->fields;
-  r.updated = !layer->base_hash.empty() && layer->base_hash != hash;
+  r.base_hash = layer->base_hash;
   // The same load the core runs, for its warnings, and for an error the speech parts find (a template mark).
-  const ec::LayerCheck c = ec::check_layer(st.files, *f);
+  if (!st.checks) st.checks = ec::check_layers(st.files);
+  const ec::LayerCheck& c = (*st.checks)[f.path];
   r.refused = !c.ok();
   r.layer = c.ok();
   r.warnings = static_cast<std::uint32_t>(
       std::count_if(c.findings.begin(), c.findings.end(), [](const ec::LayerFinding& x) { return !x.error; }));
+  return r;
+}
+
+// The row's part from the player's own layer file, as it stands.
+void own_layer(ov::ProfileRow& r, ProfilesState& st, const ec::LayerTarget& t, std::string_view hash) {
+  const std::string path = ec::layer_path(t.id, t.of);
+  const ec::ContentFile* f = file_at(st, path);
+  if (f == nullptr) return;
+  auto it = st.reads.find(path);
+  if (it == st.reads.end()) it = st.reads.emplace(path, read_file(st, *f)).first;
+  const LayerRead& read = it->second;
+  r.rev = read.rev;
+  r.newer = read.newer;
+  r.refused = read.refused;
+  r.layer = read.layer;
+  r.warnings = read.warnings;
+  r.fields = read.fields;
+  r.updated = !read.base_hash.empty() && read.base_hash != hash;
 }
 
 // A record's subjects, as written.
@@ -163,7 +207,7 @@ std::vector<std::string> subjects_of(const nlohmann::json& record) {
 }
 
 // The kinds that have lines, for Characters › NPC types' notes: each archetype card as shipped, with the player's layer.
-std::vector<ov::ProfileRow> card_rows(const ProfilesState& st, const ec::Core& core) {
+std::vector<ov::ProfileRow> card_rows(ProfilesState& st, const ec::Core& core) {
   std::vector<ov::ProfileRow> rows;
   for (const ec::Card& c : core.identity().cards().cards) {
     if (!c.may_speak()) continue;
@@ -181,12 +225,35 @@ std::vector<ov::ProfileRow> card_rows(const ProfilesState& st, const ec::Core& c
   return rows;
 }
 
+// The player's own characters, and somebody met whom one may be written for (own_list.hpp), by the game's own name for
+// them where it is known, else by the player's words.
+void own_rows(ProfilesState& st, const ec::Core& core, std::vector<ov::ProfileRow>& rows) {
+  st.met = core.met();  // as the content loaded now binds them
+  st.own = ec::own_list(st.files, st.met, core.directory());
+  for (const ec::OwnListed& o : st.own) {
+    ov::ProfileRow r;
+    r.own = true;
+    r.key = std::string(kOwnKey) + o.id;
+    r.again = o.again;
+    own_layer(r, st, {o.id, ec::LayerOf::Own}, {});
+    r.name = o.name;
+    if (const auto i = core.directory().find(o.id); r.name.empty() && i) r.name = core.shown_name(*i);
+    if (r.name.empty()) r.name = string_at(r.fields, {"brief"});
+    if (r.name.empty()) r.name = "Someone you have met";
+    r.summary = string_at(r.fields, {"summary"});
+    r.subjects = subjects_of(r.fields);
+    r.register_id = string_at(r.fields, {"register"});
+    rows.push_back(std::move(r));
+  }
+}
+
 // The rows of Named NPCs: every persona and character of the loaded content that the realm voices (a test one only in the
 // tests' realm), by its first-meeting name, with its first-meeting fields and the player's own layer file as it stands.
 void work_out_rows(ProfilesState& st, const ec::Core& core) {
   std::vector<ov::ProfileRow> rows;
   const ec::ContentPack& pack = core.directory().pack();
   for (const ec::Persona& p : pack.personas) {
+    if (p.character && p.character->own) continue;  // from the player's files, below
     const ec::PersonaRow* index = pack.row(p.id);
     if (index != nullptr && index->test_only && st.realm != ec::Realm::Eval) continue;
     ov::ProfileRow r;
@@ -204,6 +271,7 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     own_layer(r, st, {p.id, kind_of(p)}, p.hash);
     rows.push_back(std::move(r));
   }
+  own_rows(st, core, rows);
   std::stable_sort(rows.begin(), rows.end(), [](const ov::ProfileRow& a, const ov::ProfileRow& b) { return a.name < b.name; });
   std::vector<ov::ProfileRow> cards = card_rows(st, core);
   if (rows != st.facts.rows || cards != st.facts.cards) {
@@ -229,10 +297,11 @@ ov::ProfileAnswer refusal(std::string code, std::string words = {}) {
 }
 
 // The candidate layer a check or a save makes of the view's doc: the fields set (null and an empty note leave a field to
-// the shipped profile), at revision `rev`, over the shipped record's hash. A number that is no whole number is said in
-// `bad`.
+// the shipped profile), at revision `rev`, over the shipped record's hash; a character of the player's own, for whom
+// they were met as (`seen`). A number that is no whole number is said in `bad`.
 ec::PersonaLayer layer_of(const ov::ProfileRequest& r, const ec::LayerTarget& t, const std::string& hash,
-                          std::uint32_t rev, bool assisted, std::vector<ov::ProfileMessage>& bad) {
+                          std::vector<ec::SeenRecord> seen, std::uint32_t rev, bool assisted,
+                          std::vector<ov::ProfileMessage>& bad) {
   ec::PersonaLayer l;
   l.persona = t.id;
   l.of = t.of;
@@ -240,9 +309,11 @@ ec::PersonaLayer layer_of(const ov::ProfileRequest& r, const ec::LayerTarget& t,
   l.rev = rev;
   l.base_hash = hash;
   l.assisted = assisted;
+  l.seen = std::move(seen);
   for (const auto& [k, v] : r.doc.items()) {
     if (v.is_null()) continue;
-    if (k == "instructions" && v.is_string()) {
+    if (t.of == ec::LayerOf::Own && v.is_array() && v.empty()) continue;
+    if ((k == "instructions" || t.of == ec::LayerOf::Own) && v.is_string()) {
       const std::string text = v.get<std::string>();
       if (text.find_first_not_of(" \t\r\n") != std::string::npos) l.fields[k] = text;
     } else if ((k == "reply_words_max" || k == "bark_words_max") && v.is_number()) {
@@ -275,7 +346,7 @@ bool post(ProfilesState& st, Shell& s, const PendingWrite& w, ProfileWrite::Op o
 void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, ov::ProfileRequest r) {
   using K = ov::ProfileRequest::Kind;
   const ec::LayerTarget target = profile_of(r.key);
-  const std::optional<std::string> hash = target.id.empty() ? std::nullopt : shipped_hash(core, target);
+  const std::optional<std::string> hash = target.id.empty() ? std::nullopt : shipped_hash(st, core, target);
   const char* what = r.kind == K::Check ? "check" : r.kind == K::Save ? "save" : r.kind == K::Reset ? "reset"
                      : r.kind == K::Restore ? "restore" : "draft";
   if (!hash || s.paths.data.empty()) {
@@ -304,7 +375,9 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
       }
     }
     std::vector<ov::ProfileMessage> bad;
-    ec::PersonaLayer layer = layer_of(r, target, *hash, current + 1, assisted, bad);
+    const ec::OwnListed* own = target.of == ec::LayerOf::Own ? listed(st, target.id) : nullptr;
+    ec::PersonaLayer layer = layer_of(r, target, *hash, own != nullptr ? own->seen : std::vector<ec::SeenRecord>{},
+                                      current + 1, assisted, bad);
     const std::string text = ec::layer_text(layer);
     const ec::LayerCheck c = ec::check_layer(st.files, ec::ContentFile{path, text, ec::ContentOrigin::Override});
     std::vector<ov::ProfileMessage> messages = messages_of(c.findings);
@@ -350,6 +423,7 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
   }
   ec::DraftInput in;
   in.notes = r.notes;
+  in.own = target.of == ec::LayerOf::Own;
   // NPC §4.7's fixed phrases, by what the profile is.
   if (target.of == ec::LayerOf::Card) {
     in.kind_phrase = "a common fighter";
@@ -359,8 +433,8 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
   if (now != nullptr) {
     std::vector<ec::LayerFinding> ignored;
     if (const auto old = ec::read_layer(*now, ignored)) {
-      for (const char* k : {"instructions", "subjects"}) {
-        if (old->fields.contains(k)) in.current[k] = old->fields[k];
+      for (const std::string_view f : ec::draft_fields(in.own)) {
+        if (const auto it = old->fields.find(std::string(f)); it != old->fields.end()) in.current[std::string(f)] = *it;
       }
     }
   }
@@ -374,8 +448,8 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
   chat.slot = std::string(en::proto::kDraft);
   chat.purpose = en::proto::Purpose::Reply;  // the player asked: not own-initiative (NPC §4.7)
   chat.messages = std::move(*messages);
-  chat.max_tokens = ec::kDraftMaxTokens;
-  chat.json_schema = ec::draft_schema();
+  chat.max_tokens = in.own ? ec::kDraftOwnMaxTokens : ec::kDraftMaxTokens;
+  chat.json_schema = ec::draft_schema(in.own);
   const en::proto::RequestId rid = st.next_draft++;
   if (!ai_submit(s, en::proto::LlmRequest::chat(rid, std::move(chat)))) {
     answer(space, r, refusal("not_now", "No draft: no model is ready for it."), what);
@@ -441,6 +515,8 @@ void profiles_loaded(Shell& s, const ec::Core& core, std::vector<ec::ContentFile
     if (g_profiles == nullptr) g_profiles = new ProfilesState();
     ProfilesState& st = *g_profiles;
     st.files = std::move(files);
+    st.reads.clear();
+    st.checks.reset();
     st.realm = realm;
     // The pack's lexicon, for a draft's safety check (the pack the core loaded: its others).
     std::string banned;
@@ -458,6 +534,14 @@ const ov::CharacterFacts* profiles_facts(Shell& s, const ec::Core& core, bool ga
   return en::proto::ffi_guard(en::proto::Component::DllMain, static_cast<const ov::CharacterFacts*>(nullptr), [&] {
     ProfilesState* st = g_profiles;
     if (st == nullptr) return static_cast<const ov::CharacterFacts*>(nullptr);
+    // Whom the Tarnished has met since the last look, and whose names the game has given since.
+    if (const std::uint64_t now = since_ms(); now - st->met_at >= kMetEveryMs) {
+      st->met_at = now;
+      if (std::vector<ec::MetPerson> met = core.met(); met != st->met) {
+        st->met = std::move(met);
+        st->rows_dirty = true;
+      }
+    }
     if (st->rows_dirty) work_out_rows(*st, core);
     // The draft helper's provider, and why it cannot run now (draft words, for the owner's review).
     st->gate_open = gate_open;
@@ -490,7 +574,8 @@ const ov::TypeFacts* types_facts(const ec::Core& core) noexcept {
     if (st->types_revision != st->facts.revision || st->types_allow != allow) {
       std::vector<en::shell::NamedSlot> named;
       for (const ov::ProfileRow& r : st->facts.rows) {
-        if (ec::LayerTarget t = profile_of(r.key); !t.id.empty()) named.push_back({std::move(t.id), r.name, t.of == ec::LayerOf::Character});
+        if (r.own && !r.layer) continue;  // nobody speaks for them yet, so there is nothing to allow
+        if (ec::LayerTarget t = profile_of(r.key); !t.id.empty()) named.push_back({std::move(t.id), r.name, t.of});
       }
       st->types = en::shell::type_facts(*table, allow, named);
       st->types_allow = allow;

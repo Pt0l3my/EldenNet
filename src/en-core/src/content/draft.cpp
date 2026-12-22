@@ -2,12 +2,14 @@
 // messages from the pack's own template, and the reply held to the layer's fields and caps, its invented names dropped
 // and the whole draft discarded on a word of the safety list.
 #include <algorithm>
+#include <array>
 #include <map>
 #include <memory>
 
 #include "en/core/profile.hpp"
 #include "en/core/speech_lint.hpp"
 #include "en/prompt/environment.hpp"
+#include "own.hpp"
 #include "schema.hpp"
 #include "wording.hpp"
 
@@ -100,11 +102,90 @@ std::string trimmed(std::string s) {
   return s.substr(i);
 }
 
-bool within(std::string_view s, std::size_t words, std::size_t chars) {
-  return schema::words_of(s) <= words && schema::chars_of(s) <= chars;
+// Within a field's caps (0: none).
+bool within(std::string_view s, const OwnCaps& c) {
+  return (c.words == 0 || schema::words_of(s) <= c.words) && (c.chars == 0 || schema::chars_of(s) <= c.chars);
+}
+
+constexpr std::array<std::string_view, 2> kLayerDraft = {"instructions", "subjects"};
+constexpr std::array<std::string_view, 8> kOwnDraft = {"brief",   "summary", "identity", "personality",
+                                                       "cadence", "knows",   "subjects", "instructions"};
+
+// The fields and their lengths, as the prompt gives them.
+std::string field_spec(bool own) {
+  const auto n = [](std::string_view id) { return std::to_string(own_caps(id).words); };
+  std::string s;
+  if (own) {
+    s = "brief: what a stranger would call this person, in a few plain words of at most " +
+        std::to_string(own_caps("brief").chars) + " letters together; summary: what anyone sees of them, at most " +
+        n("summary") + " words; identity: who they are, said to them as \"you\", at most " + n("identity") +
+        " words; personality: what they are like, at most " + n("personality") +
+        " words; cadence: the rhythm of their speech, at most " + n("cadence") +
+        " words; knows: up to four things they know to be true, each one sentence of at most " + n("knows") +
+        " words; ";
+  }
+  return s + "instructions: one paragraph of at most " + std::to_string(kLayerInstructionWords) +
+         " words, how this person speaks and behaves; subjects: three to " + std::to_string(kLayerSubjectsMax) +
+         " short phrases of at most " + std::to_string(kLayerSubjectWords) +
+         " words each, what this person likes to talk about, never a question or an order.";
+}
+
+// A text held to its caps, cut at a sentence's end; its invented names' sentences left out.
+std::string text_kept(const std::string& text, const OwnCaps& caps, std::string_view given, DraftResult& out) {
+  std::string kept;
+  for (const std::string& s : sentences_of(text)) {
+    if (invents_a_name(s, given)) {
+      ++out.dropped;
+      continue;
+    }
+    const std::string next = kept + s;
+    if (!within(trimmed(next), caps)) {
+      ++out.cut;  // the rest is cut at this sentence's start
+      if (kept.empty()) {
+        // One sentence past the caps alone: cut at the last word within them.
+        std::string part;
+        for (const std::string_view w : words_in(s)) {
+          const std::string longer = part.empty() ? std::string(w) : part + " " + std::string(w);
+          if (!within(longer, caps)) break;
+          part = longer;
+        }
+        kept = part;
+      }
+      break;
+    }
+    kept = next;
+  }
+  kept = trimmed(kept);
+  for (char& c : kept) {
+    if (c == '\n' || c == '\r' || c == '\t') c = ' ';
+  }
+  return kept;
+}
+
+nlohmann::json list_kept(const nlohmann::json& list, const OwnCaps& caps, std::string_view given, DraftResult& out) {
+  nlohmann::json items = nlohmann::json::array();
+  for (const auto& v : list) {
+    if (!v.is_string()) continue;
+    const std::string s = trimmed(v.get<std::string>());
+    if (s.empty()) continue;
+    if (invents_a_name(s, given)) {
+      ++out.dropped;
+      continue;
+    }
+    if (!within(s, caps) || items.size() >= caps.items) {
+      ++out.cut;
+      continue;
+    }
+    items.push_back(s);
+  }
+  return items;
 }
 
 }  // namespace
+
+std::span<const std::string_view> draft_fields(bool own) noexcept {
+  return own ? std::span<const std::string_view>(kOwnDraft) : std::span<const std::string_view>(kLayerDraft);
+}
 
 proto::Expected<std::vector<proto::Message>, std::string> draft_messages(std::span<const ContentFile> others,
                                                                          const DraftInput& in) {
@@ -115,16 +196,12 @@ proto::Expected<std::vector<proto::Message>, std::string> draft_messages(std::sp
         std::map<std::string, std::string>{{std::string(kDraftPromptPath), file->text}});
     const prompt::Environment env(source);
     nlohmann::json current = nlohmann::json::object();
-    if (in.current.contains("instructions")) current["instructions"] = in.current["instructions"];
-    if (in.current.contains("subjects")) current["subjects"] = in.current["subjects"];
-    const std::string spec = "instructions: one paragraph of at most " + std::to_string(kLayerInstructionWords) +
-                             " words, how this person speaks and behaves; subjects: three to " +
-                             std::to_string(kLayerSubjectsMax) + " short phrases of at most " +
-                             std::to_string(kLayerSubjectWords) +
-                             " words each, what this person likes to talk about, never a question or an order";
+    for (const std::string_view f : draft_fields(in.own)) {
+      if (const auto it = in.current.find(std::string(f)); it != in.current.end()) current[std::string(f)] = *it;
+    }
     const nlohmann::json context = {
         {"kind_phrase", std::string(in.kind_phrase)},
-        {"field_spec", spec + "."},
+        {"field_spec", field_spec(in.own)},
         {"notes", in.notes.substr(0, kDraftNotesMax)},
         {"current_json", current.empty() ? std::string() : current.dump()},
     };
@@ -136,11 +213,14 @@ proto::Expected<std::vector<proto::Message>, std::string> draft_messages(std::sp
   }
 }
 
-nlohmann::json draft_schema() {
-  return {{"type", "object"},
-          {"properties",
-           {{"instructions", {{"type", "string"}}}, {"subjects", {{"type", "array"}, {"items", {{"type", "string"}}}}}}},
-          {"additionalProperties", false}};
+nlohmann::json draft_schema(bool own) {
+  nlohmann::json properties = nlohmann::json::object();
+  for (const std::string_view f : draft_fields(own)) {
+    properties[std::string(f)] = own_caps(f).items == 0
+                                     ? nlohmann::json{{"type", "string"}}
+                                     : nlohmann::json{{"type", "array"}, {"items", {{"type", "string"}}}};
+  }
+  return {{"type", "object"}, {"properties", std::move(properties)}, {"additionalProperties", false}};
 }
 
 DraftResult read_draft(std::string_view reply, const DraftInput& in, const Lexicon& lexicon) {
@@ -170,60 +250,27 @@ DraftResult read_draft(std::string_view reply, const DraftInput& in, const Lexic
     }
   };
   bool unsafe = false;
-  for (const char* k : {"instructions", "subjects"}) {
-    if (j.contains(k)) texts(j[k], [&](const std::string& t) { unsafe = unsafe || wording::safety_hit(lexicon, t); });
+  for (const std::string_view f : draft_fields(in.own)) {
+    if (const auto it = j.find(std::string(f)); it != j.end()) {
+      texts(*it, [&](const std::string& t) { unsafe = unsafe || wording::safety_hit(lexicon, t); });
+    }
   }
   if (unsafe) {
     out.discarded = true;
     return out;
   }
-  if (const auto it = j.find("instructions"); it != j.end() && it->is_string()) {
-    std::string kept;
-    for (const std::string& s : sentences_of(it->get<std::string>())) {
-      if (invents_a_name(s, given)) {
-        ++out.dropped;
-        continue;
+  for (const std::string_view f : draft_fields(in.own)) {
+    const std::string id(f);
+    const auto it = j.find(id);
+    if (it == j.end()) continue;
+    const OwnCaps caps = own_caps(f);  // a layer's two have the same caps (profile.hpp's kLayer…)
+    if (caps.items == 0 && it->is_string()) {
+      if (std::string kept = text_kept(it->get<std::string>(), caps, given, out); !kept.empty()) {
+        out.draft[id] = std::move(kept);
       }
-      const std::string next = kept + s;
-      if (!within(trimmed(next), kLayerInstructionWords, kLayerInstructionChars)) {
-        ++out.cut;  // the rest is cut at this sentence's start
-        if (kept.empty()) {
-          // One sentence past the caps alone: cut at the last word within them.
-          std::string part;
-          for (const std::string_view w : words_in(s)) {
-            const std::string longer = part.empty() ? std::string(w) : part + " " + std::string(w);
-            if (!within(longer, kLayerInstructionWords, kLayerInstructionChars)) break;
-            part = longer;
-          }
-          kept = part;
-        }
-        break;
-      }
-      kept = next;
+    } else if (caps.items != 0 && it->is_array()) {
+      if (nlohmann::json items = list_kept(*it, caps, given, out); !items.empty()) out.draft[id] = std::move(items);
     }
-    kept = trimmed(kept);
-    for (char& c : kept) {
-      if (c == '\n' || c == '\r' || c == '\t') c = ' ';
-    }
-    if (!kept.empty()) out.draft["instructions"] = kept;
-  }
-  if (const auto it = j.find("subjects"); it != j.end() && it->is_array()) {
-    nlohmann::json subjects = nlohmann::json::array();
-    for (const auto& v : *it) {
-      if (!v.is_string()) continue;
-      const std::string s = trimmed(v.get<std::string>());
-      if (s.empty()) continue;
-      if (invents_a_name(s, given)) {
-        ++out.dropped;
-        continue;
-      }
-      if (!within(s, kLayerSubjectWords, kLayerSubjectChars) || subjects.size() >= kLayerSubjectsMax) {
-        ++out.cut;
-        continue;
-      }
-      subjects.push_back(s);
-    }
-    if (!subjects.empty()) out.draft["subjects"] = std::move(subjects);
   }
   return out;
 }

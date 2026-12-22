@@ -15,6 +15,9 @@
 // by the boss bar it holds now; an unverified binding of a character's binds no one, as if there were no profile
 // (nothing speaks on an unverified binding). The player's mount is never one (built-in rule (f), who.hpp).
 //
+// A character of the player's own (profile.hpp; S15.1.c) comes between the two: after every persona and before a shipped
+// character, and only for one who agrees with every number its `seen` records hold.
+//
 // A row that names its `expect_name_id` is held to the live row's (pack_check.hpp, NPC §2.6): one that misses binds no
 // one, and one not answered yet leaves its character silent. The name on screen is the game's own (names.hpp, §2.7).
 #include <cstddef>
@@ -88,7 +91,7 @@ class IdentityIndex {
   [[nodiscard]] Realm realm() const noexcept { return realm_; }
   [[nodiscard]] std::size_t rows() const noexcept {
     return by_param_.size() + by_entity_.size() + character_by_param_.size() + character_by_entity_.size() +
-           by_bar_.size();
+           by_bar_.size() + own_.size();
   }
 
  private:
@@ -103,6 +106,14 @@ class IdentityIndex {
     Binding binding;
   };
   std::vector<Bar> by_bar_;  // in the index's order
+  struct Own {  // the player's own characters, a record each, in the files' order
+    SeenRecord seen;
+    Binding binding;
+  };
+  std::vector<Own> own_;
+  std::vector<CheckedRow> own_refused_;
+  // The first of the player's own whom `chr`, holding the bar `bar` (0: none), agrees with.
+  [[nodiscard]] const Binding* own_of(const proto::Chr& chr, std::uint32_t bar) const;
   std::vector<CheckedRow> checks_;
   std::vector<std::uint32_t> refused_;  // sorted: rows that bind no one
   std::vector<std::uint32_t> held_;     // sorted: rows whose answer is awaited

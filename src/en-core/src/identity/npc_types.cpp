@@ -469,6 +469,7 @@ AllowSlots profile_slots(std::string_view head, std::string_view id) {
 
 AllowSlots persona_slots(std::string_view id) { return profile_slots("persona:", id); }
 AllowSlots character_slots(std::string_view id) { return profile_slots("character:", id); }
+AllowSlots own_slots(std::string_view id) { return profile_slots("mine:", id); }
 
 AllowAnswer allow_answer(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
                          std::optional<Reaction> reaction) {

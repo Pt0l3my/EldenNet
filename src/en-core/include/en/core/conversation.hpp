@@ -185,6 +185,9 @@ struct ConversationWorld {
   std::int64_t news_cooldown_ms = 60000;
   // Named chat held (MEM §9.1: the rollback choice waits): the talk key opens nothing and toasts these words.
   std::string_view chat_held;
+  // Somebody mute with nothing to say stands in the talk key's reach (who.hpp's Hint; NPC §5.1): with no one to open on,
+  // the key says so rather than nothing.
+  bool mute_near = false;
   // The store's spill ring is full (MEM §8.6): no new page shows; what waits is held as for a hidden overlay (§5.8).
   bool pages_held = false;
   // Memory (v0.3; MEM §4): the store path while its file is open, whose facts and bundles give block 8 and block 6 (a);

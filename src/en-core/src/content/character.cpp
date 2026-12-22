@@ -222,14 +222,18 @@ void read_character_index(const ContentFile& file, std::vector<PersonaRow>& rows
 }
 
 std::optional<Persona> read_character(const ContentFile& file, const PersonaRow& row, Errors& errors) {
+  const auto table = parse(file, kCharacterFileMaxBytes, errors);
+  return table ? read_character(*table, file, row, errors) : std::nullopt;
+}
+
+std::optional<Persona> read_character(const toml::table& t, const ContentFile& file, const PersonaRow& row,
+                                      Errors& errors) {
   const std::size_t before = errors.count();
-  auto table = parse(file, kCharacterFileMaxBytes, errors);
-  if (!table) return std::nullopt;
-  Checker(file.path, errors).check(*table, kCharacterSpec, "");
+  Checker(file.path, errors).check(t, kCharacterSpec, "");
   if (errors.count() != before) return std::nullopt;
-  const toml::table& t = *table;
   Persona p;
   CharacterFields c;
+  c.own = row.own;
   c.brief = t["brief"].value_or(std::string());
   c.base = t["base"].value_or(std::string());
   c.speech = enum_of<CharacterSpeech>(t["speech"].value_or(std::string()), kSpeech, CharacterSpeech::Barks);
@@ -251,7 +255,7 @@ std::optional<Persona> read_character(const ContentFile& file, const PersonaRow&
   p.character = std::move(c);
   read_shared(t, file, row, kCharacterIndexPath, p, errors);
   const std::size_t top = line_of(*t.get("id"));
-  if (names_someone(p.character->brief)) {
+  if (!row.own && names_someone(p.character->brief)) {  // the player may name whom they please
     errors.add(file.path, line_of(*t.get("brief")), "brief: our own words with no name in them, in lower case (O43)");
   }
   if (!p.character->base.empty() && !is_slug(p.character->base, 32)) {

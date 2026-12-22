@@ -1,0 +1,60 @@
+# Mohg: a horned lord with a trident, met under the capital or in his palace under the earth. One file for both, so
+# the fields hold what either first meeting shows. The one in the cocoon, the dynasty and whom he serves are told by
+# no field.
+id = "mohg"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P36-the-rosters-fourth-batch"
+brief = "the horned host"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the horned host"
+tags = { race = "omen" }
+identity = "A lord in the dark under the earth, horned and glad of it, with blood for his sacrament."
+deflections = [
+  "You will understand it in time.",
+  "Softly. That is not for everyone.",
+  "Give a little first. Then ask.",
+]
+
+[public]
+summary = "A huge horned man with a trident, courteous in his manner, who keeps to dark places under the earth."
+appearance = "A giant of a man in dark robes, horns grown thick about his head and over one eye, with a long trident."
+role = "a lord with a trident"
+
+[private]
+personality = "Rich, courteous and rapt: a priest in love with his service. Takes a wound for an offering and a killing for a blessing. Was hated for his horns, and has made them a crown."
+
+[voice]
+cadence = "Warm and slow, dwelling on a word he likes."
+diction = "A priest's words and a host's: gift, blessing, offering, generous."
+
+[seed]
+engaged     = ["You found the way down. Well done!", "How good of you to come so far.", "Come closer. No one is turned away."]
+struck_hard = ["Yes! Let it flow.", "Ah, how freely you give.", "That was for love, I think."]
+low_hp      = ["There is a great deal more of it in me.", "I am not nearly emptied.", "Someone hears us. Can you not tell?"]
+foe_fell    = ["Thank you. Nothing of you is wasted.", "Rest. You have given well.", "What a generous heart."]
+player_fell = ["Such a gift! I am moved.", "Sleep. It was beautifully given.", "And you kept nothing back. Bless you."]
+answer      = ["But of course.", "Gladly, gladly.", "Softly. Listen to it."]
+
+[awareness]
+home = ["underground"]
+news = "close"
+
+[belongs]
+kinds = ["faithful"]
+
+# What the land tells of him is not told to him.
+[[belongs.tie]]
+to     = "lore.peoples.invaders.bloody_fingers#lord"
+when   = ["false"]
+inside = true
+
+# What the land tells of him is not told to him.
+[[belongs.tie]]
+to     = "lore.places.underground.blood_palace"
+when   = ["false"]
+inside = true

@@ -8,13 +8,16 @@
 # boss, names the one who fell, in the stage line's own words: the noun phrase block 8's template may use to tell a
 # proved slew:<boss> claim as known (MEM §2.5, §12.7; WHY§802). The shipped block 8 does not use it. `places` (eval
 # only, never rendered) are the words of its topics and short that name a place, or a place's name: C14's pre-screen
-# raises nothing on two of them alone, a place named without its news (NPC §12.5; WHY§802).
+# raises nothing on two of them alone, a place named without its news (NPC §12.5; WHY§802). `about` is the profile the
+# news is of: it never comes to them as news, whoever else hears it (KN13); a tie or a segment of their own, and their
+# own `knows_when`, still tell them.
 schema = 1
 
 [[world_stage]]
 id      = "castle_fallen"
 when    = "boss('godrick')"
 boss    = "godrick"
+about   = "godrick"
 reach   = "region"
 regions = ["stormveil", "stormhill", "limgrave"]
 near    = "rumour"
@@ -32,6 +35,7 @@ note    = "The castle's lord's kill flag. Our words."
 id      = "queen_fallen"
 when    = "boss('rennala')"
 boss    = "rennala"
+about   = "rennala"
 reach   = "region"
 regions = ["raya_lucaria", "liurnia"]
 near    = "rumour"
@@ -49,6 +53,7 @@ note    = "The academy queen's kill flag. Our words."
 id      = "general_fallen"
 when    = "boss('radahn')"
 boss    = "radahn"
+about   = "radahn"
 reach   = "region"
 regions = ["caelid", "dragonbarrow"]
 near    = "rumour"
@@ -79,6 +84,7 @@ note    = "Meteor after the general's fall. Where it lands stays out of the comm
 id      = "manor_lord_fallen"
 when    = "boss('rykard')"
 boss    = "rykard"
+about   = "rykard"
 reach   = "region"
 regions = ["volcano_manor", "gelmir"]
 near    = "fact"
@@ -96,6 +102,7 @@ note    = "The manor lord's kill flag. Our words."
 id      = "capital_king_fallen"
 when    = "boss('morgott')"
 boss    = "morgott"
+about   = "morgott"
 reach   = "region"
 regions = ["leyndell", "altus"]
 near    = "rumour"
@@ -113,6 +120,7 @@ note    = "The capital king's kill flag. Our words."
 id      = "blood_lord_fallen"
 when    = "boss('mohg_lord')"
 boss    = "mohg_lord"
+about   = "mohg"
 reach   = "linked"
 rank    = 50
 spoiler = 2

@@ -1,0 +1,20 @@
+# Bols: a troll shut in a stone gaol in the lake country. Seen fields only. That he was counted a knight of the royal
+# house is for the alpha list.
+id = "bols"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "P34-the-rosters-second-batch"
+brief = "the sworded troll"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the sworded troll"
+tags = { race = "troll" }
+
+[public]
+summary = "A troll shut up in a stone gaol in the lake country, who fights with a great sword and with sorcery."
+appearance = "A gaunt troll in the rags of a cape, with a great sword and a hollow where his belly should be."
+role = "a prisoner of a stone gaol"
+
+[belongs]
+ground = ["liurnia"]
+kinds = ["warrior"]

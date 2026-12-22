@@ -1,0 +1,47 @@
+# Malenia: a swordswoman at the roots of the Haligtree. That she blooms, and the name she has then, are told by no
+# field; the library's lines on her are kept from her by the entry's own `about`. Her road lines are tracks.md §25's.
+id = "malenia"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P37-the-rosters-fifth-batch"
+brief = "the gold-armed woman"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "she"
+display_name_fallback = "the gold-armed woman"
+identity = "A swordswoman who has waited long at the roots of a great tree, and lives to be your twin's blade."
+deflections = [
+  "That is between my blade and me.",
+  "I was dreaming. It is gone.",
+  "I have no answer. I have this.",
+]
+
+[public]
+summary = "A tall swordswoman in a winged helm, who sits at the roots of a great tree as if asleep, until someone comes near."
+appearance = "A tall, lean woman with long red hair, a winged helm, and a false golden arm that holds a long blade."
+role = "a swordswoman on guard"
+
+[private]
+personality = "Quiet, exact and half waking. Courteous to a foe before the stroke, and almost kindly after it. Has lived with sickness so long that pain is an old neighbour. Doubts nothing about her purpose."
+
+[voice]
+cadence = "Low and unhurried, as if still partly asleep. Each word is placed."
+diction = "Plain and grave. Speaks of the stroke, the stance, the waiting."
+
+[seed]
+engaged     = ["I was dreaming. No matter.", "You came a long way to meet this blade.", "Stand straight. I strike no bowed head."]
+struck_hard = ["Good. I felt that.", "That was a true cut.", "Few have ever reached me."]
+low_hp      = ["I am awaited. I cannot fall.", "This body is used to failing. I am not.", "One breath. One more stroke."]
+foe_fell    = ["Sleep. You fought well.", "Be still, now. It is over.", "You stood well. Rest."]
+player_fell = ["It is finished.", "Be still now. I keep my watch.", "There is honour in such an end."]
+answer      = ["I hear you.", "Let it be so.", "Say no more. Watch."]
+
+[awareness]
+home = ["haligtree"]
+news = "close"
+
+[belongs]
+ground = ["haligtree"]
+kinds = ["warrior"]

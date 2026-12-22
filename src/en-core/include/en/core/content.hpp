@@ -108,16 +108,27 @@ struct FlagBlockRef {
   friend bool operator==(const FlagBlockRef&, const FlagBlockRef&) = default;
 };
 
-// A profile's row: a persona's of identity/personas.toml, or a character's of identity/characters.toml.
+// A live NPC a character of the player's own is of (NPC §4.5, §4.7's `[[seen]]`), as they were met in the player's own
+// game: it binds one that agrees with every number here that is not 0.
+struct SeenRecord {
+  std::uint32_t param = 0, name_id = 0, entity = 0, bar = 0;
+
+  friend bool operator==(const SeenRecord&, const SeenRecord&) = default;
+};
+
+// A profile's row: a persona's of identity/personas.toml, a character's of identity/characters.toml, or a character's
+// of the player's own, whose file is its own row.
 struct PersonaRow {
   std::string id;    // slug, at most 32 bytes: the memory key, unique across both indexes
   std::string file;  // "personas/<name>.toml", "characters/<name>.toml"
   bool character = false;  // a character's (NPC §4.5): it binds by its verified bindings alone, and may bind a bar
+  bool own = false;        // a character of the player's own (profile.hpp): it binds by `seen` alone
   std::optional<std::uint16_t> talk_code;  // metadata only, never used to resolve
   std::optional<FlagBlockRef> flag_block;
   std::vector<NpcParamRow> npc_params;
   std::vector<EntityRow> entity_ids;
   std::vector<BarRow> bars;  // a character's only
+  std::vector<SeenRecord> seen;  // of the player's own only
   bool enabled = true;
   bool test_only = false;  // never put in the game's index (NPC §2.1): the self-test, the eval and tests only
   bool boss = false;       // the game never shows them calm before their fight: Named NPCs tags them "Boss" (D67)
@@ -128,16 +139,19 @@ struct PersonaRow {
 
 // ---- The player's own layer over a shipped profile (NPC §4.5, §4.7; profile.hpp reads, checks and writes it) ----
 
-// What a layer stands over: a persona, a character's bio or an archetype card.
-enum class LayerOf : std::uint8_t { Persona, Character, Card };
+// What a layer stands over: a persona, a character's bio or an archetype card; or nothing, a character of the player's
+// own (S15.1.c), whose file is read, checked and written as a layer is, and is then a profile by itself.
+enum class LayerOf : std::uint8_t { Persona, Character, Card, Own };
 
 struct PersonaLayer {
-  std::string file;     // its path, "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml"
+  std::string file;     // its path, "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml";
+                        // "characters/<id>.toml" for the player's own character
   std::string persona;  // the profile's id
   LayerOf of = LayerOf::Persona;
   std::uint32_t rev = 0;  // +1 on every save
   std::string base_hash;  // the shipped record's hash when it was saved; empty: not known
   bool assisted = false;  // drafted = "assisted": a draft of the helper's was taken (PL12)
+  std::vector<SeenRecord> seen = {};  // whom the player's own character is of; empty for the others
   // What it sets, by layer_fields' ids: "instructions" a string, "subjects" an array of strings, "register" one of
   // register_names(), "reply_words_max" or a card's "bark_words_max" a whole number. A field it does not set is absent.
   nlohmann::json fields = nlohmann::json::object();
@@ -166,6 +180,8 @@ enum class LayerProblem : std::uint8_t {
   Effect,        // an effect adjective (PL5; NPC §3.3): a warning
   NounPhrase,    // a subject that is no noun phrase (PL4): a warning
   Block4,        // block 4 with the layer's instructions past its cap (WHY§472): a warning; `value` the estimate
+  Block2,        // who the player's own character is and how it looks, past block 2's cap: a warning; `value` as above
+  Seen,          // the player's own character with no usable `seen`: it is of no one
   ContentDown,   // the content itself does not load, so nothing can be checked now
 };
 
@@ -250,6 +266,7 @@ struct KnowsWhen {
 };
 
 struct CharacterFields {
+  bool own = false;   // the player's own (S15.1.c), not a file of EldenNet's
   std::string brief;  // how others' prompts name it, in our own words
   std::string base;   // the card whose fields stand where it sets none; empty: none
   CharacterSpeech speech = CharacterSpeech::Barks;
@@ -343,7 +360,8 @@ struct ContentPack {
   // The overrides' layer files (`layers/persona-<id>.toml`) that passed their schema (PL1), not yet merged: the core
   // merges them once the speech parts are loaded (profile.hpp's apply_layers). In the hash.
   std::vector<PersonaLayer> layers;
-  // What reading them found (PL1's errors refuse a layer, never the pack).
+  // The player's own characters that read are layers of theirs here too (LayerOf::Own), each with its row and record
+  // above. What reading them found (PL1's errors refuse a layer, never the pack).
   std::vector<LayerFinding> layer_findings;
 
   [[nodiscard]] const Persona* persona(std::string_view id) const noexcept;

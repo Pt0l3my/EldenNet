@@ -272,7 +272,7 @@ TEST_CASE("one load names every error: a prompt's cap and a seed's rule together
   CHECK(names("archetypes/demi_human.toml", "seed rule 6"));
 }
 
-TEST_CASE("the shipped child says so in its own prompt, and no other shipped persona does") {
+TEST_CASE("the shipped child says so in its own prompt, and of the others only the young one on her ruin does") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());
   const Persona* bairn = pack->persona("jar_bairn");
@@ -280,7 +280,7 @@ TEST_CASE("the shipped child says so in its own prompt, and no other shipped per
   CHECK(bairn->resolved(0).value("young", false));
   for (const Persona& p : pack->personas) {
     CAPTURE(p.id);
-    CHECK(p.resolved(0).value("young", false) == (p.id == "jar_bairn"));
+    CHECK(p.resolved(0).value("young", false) == (p.id == "jar_bairn" || p.id == "aureliette"));
   }
 }
 

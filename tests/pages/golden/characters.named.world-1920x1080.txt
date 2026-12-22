@@ -157,18 +157,22 @@ fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  199x45   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      340, 136  751x25   clip1 glyphs 74 "Every named character EldenNet voices: who they appear to be, and your own notes on them."
+text    ink.mute      340, 136  996x25   clip1 glyphs 97 "Every named character EldenNet voices, and the people you have met: who they appear to be, and what you write of them."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201  524x205  r5 clip1
-stroke  rule          340, 201  524x205  r5 w1 clip1
+fill    ground.2      340, 201  524x345  r5 clip1
+stroke  rule          340, 201  524x345  r5 w1 clip1
 text    gold          365, 221   96x20   clip1 glyphs 9 "Named NPCs"
 fill    tint.select   350, 251  504x70   clip1
 fill    gold          350, 251    3x70   clip1
 text    gold.hi       365, 260   75x28   clip1 glyphs 7 "Old Bram"
 text    ink.mute      365, 288  236x25   clip1 glyphs 23 "a ferryman on the grey river"
-text    ink.hi        365, 330   56x28   clip1 glyphs 6 "Ysolde"
-text    ink.mute      365, 358  202x25   clip1 glyphs 20 "a weaver of fishing nets"
+text    ink.hi        365, 330  103x28   clip1 glyphs 10 "Reed Cutter"
+text    ink.mute      365, 358  194x25   clip1 glyphs 19 "A character of your own"
+text    ink.hi        365, 400  131x28   clip1 glyphs 13 "Tollhouse Maud"
+text    ink.mute      365, 428  169x25   clip1 glyphs 17 "Someone you have met"
+text    ink.hi        365, 470   56x28   clip1 glyphs 6 "Ysolde"
+text    ink.mute      365, 498  202x25   clip1 glyphs 20 "a weaver of fishing nets"
 text    gold.hi       894, 201   68x22   clip1 glyphs 7 "Profile"
 fill    gold          894, 232   67x3    clip1
 line    rule          894, 235  986x1    clip1
@@ -176,7 +180,7 @@ fill    ground.2      894, 260  986x420  r5 clip1
 stroke  rule          894, 260  986x420  r5 w1 clip1
 text    gold          919, 280  144x20   clip1 glyphs 14 "General profile"
 text    ink.faint    1842, 280    8x25   clip1 glyphs 1 "-"
-text    ink.mute      919, 305  532x25   clip1 glyphs 53 "What anyone would see on meeting them, in EldenNet's own words."
+text    ink.mute      919, 305  321x25   clip1 glyphs 32 "What anyone would see on meeting them."
 line    rule          919, 340  936x1    clip1
 text    ink.hi        919, 356  197x28   clip1 glyphs 17 "Who they appear to be"
 text    ink.body     1231, 358  608x25   clip1 glyphs 57 "A stooped man in an oilskin coat who poles a flat boat across the river "
@@ -197,7 +201,7 @@ fill    ground.2      894, 700  986x1046 r5 clip1
 stroke  rule          894, 700  986x1046 r5 w1 clip1
 text    gold          919, 720   96x20   clip1 glyphs 9 "Your notes"
 text    ink.faint    1842, 720    8x25   clip1 glyphs 1 "-"
-text    ink.mute      919, 745  886x25   clip1 glyphs 87 "Your own layer over EldenNet's profile, kept in a file of your own. Left unset, a field keeps EldenNet's."
+text    ink.mute      919, 745  928x25   clip1 glyphs 90 "What you write, kept in a file of your own. Over a profile of EldenNet's, a field left unset keeps EldenNet's."
 circle  glint         919, 788   10x10   clip1
 text    ink.body      939, 780  127x25   clip1 glyphs 13 "Not written yet"
 text    ink.mute     1081, 780  650x25   clip1 glyphs 63 "Your notes go in a file of your own; EldenNet's own profile is never changed."
@@ -277,4 +281,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 236 items, 8482 vertices, 24765 indices, 4 commands; check_draw_list: passes
+# 240 items, 8738 vertices, 25149 indices, 4 commands; check_draw_list: passes

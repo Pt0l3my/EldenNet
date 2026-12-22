@@ -1,0 +1,21 @@
+# Tricia: a perfumer in a tomb of the Altus Plateau, with a misbegotten at her side. Seen fields only. Whom she tended
+# is the note's, and told by no field.
+id = "tricia"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "P35-the-rosters-third-batch"
+brief = "the hooded perfumer"
+speech = "silent"
+pronouns = "she"
+display_name_fallback = "the hooded perfumer"
+tags = { race = "human" }
+lexicon = ["Altus", "Plateau"]
+
+[public]
+summary = "A hooded perfumer who keeps a tomb of the Altus Plateau, with a red-maned misbegotten beside her."
+appearance = "A woman in a perfumer's hood and long coat, bottles at her belt, a small shield on her arm."
+role = "a perfumer in a tomb"
+
+[belongs]
+ground = ["altus"]
+kinds = ["learned"]

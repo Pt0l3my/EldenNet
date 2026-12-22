@@ -988,6 +988,54 @@ TEST_CASE("store path (O207): a region stood in is kept for the journey, held wh
   CHECK(p.reached().empty());
 }
 
+TEST_CASE("store path (S15.1.c): whom the Tarnished meets is kept for the journey, held while the file opens, written once") {
+  const auto met = [](std::uint32_t param, std::uint32_t bar, proto::Pt at) {
+    return proto::SightingRow{param, 0, param == 0 ? 0 : param + 1, bar, at, bar != 0};
+  };
+  StorePath p;
+  p.note_sighting(1, met(9, 0, 1000));  // before the open: the open forgets it
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  CHECK(p.sightings().empty());
+  std::vector<proto::DbRequest> out;
+  p.pump(0, out);
+  REQUIRE(out.size() == 1);
+  p.note_sighting(1, met(5, 0, 610000));  // while the file opens: kept, and held
+  p.note_sighting(1, met(5, 0, 620000));
+  p.note_sighting(1, met(7, 0, 630000));
+  p.note_sighting(1, met(0, 0, 630000));  // no one
+  CHECK(p.sightings() == std::vector<proto::SightingRow>{met(5, 0, 610000), met(7, 0, 630000)});
+  db::Opened opened;
+  opened.sightings = {met(3, 0, 1000), met(7, 0, 2000)};
+  (void)p.on_result(proto::DbResult{out[0].seq, opened});
+  // The file's own stand, the first met first; the one met while it opened comes after them.
+  CHECK(p.sightings() == std::vector<proto::SightingRow>{met(3, 0, 1000), met(7, 0, 2000), met(5, 0, 610000)});
+  out.clear();
+  p.pump(1, out);
+  REQUIRE(out.size() == 1);  // the refold; nothing is written before the file is open
+  (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+  REQUIRE(p.mode() == StorePath::Mode::Open);
+  p.note_sighting(1, met(7, 905000, 700000));  // the same row behind a bar is another meeting
+  p.note_sighting(1, met(3, 0, 710000));       // the file has it
+  out.clear();
+  p.pump(900, out);
+  std::vector<proto::SightingRow> put;
+  for (const proto::DbRequest& r : out) {
+    if (const auto* w = std::get_if<db::PutSighting>(&r.op)) {
+      CHECK(w->journey == 1);
+      put.push_back(w->seen);
+    }
+  }
+  CHECK(put == std::vector<proto::SightingRow>{met(5, 0, 610000), met(7, 905000, 700000)});
+  p.note_sighting(2, met(3, 0, 900000));  // a later journey starts empty, and waits for the file to reach it
+  CHECK(p.sightings() == std::vector<proto::SightingRow>{met(3, 0, 900000)});
+  out.clear();
+  p.pump(1200, out);
+  CHECK(out.empty());
+  p.close();
+  CHECK(p.sightings().empty());
+}
+
 TEST_CASE("store path: the choice's panel: up when calm, asked again after a close, answered by the player alone") {
   TempDir dir;
   const fs::path saves = dir.path() / "saves";

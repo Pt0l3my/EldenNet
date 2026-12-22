@@ -75,3 +75,10 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   spoiler = 2
   topics  = ["sewers", "under the capital", "beneath leyndell"]
   text    = "Beneath Leyndell run old sewers, and omens are met in them."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "towers"
+  topics  = ["divine tower", "divine towers", "tower of altus"]
+  lexicon = ["Divine", "Towers"]
+  text    = "Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east."

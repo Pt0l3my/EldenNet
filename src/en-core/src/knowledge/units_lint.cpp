@@ -501,6 +501,21 @@ struct UnitLint {
       if (!foe.faced.empty()) wording(foe.faced, 'f', foe.lexicon, file, foe.line, at + ".faced");
       if (!foe.felled.empty()) wording(foe.felled, 'f', foe.lexicon, file, foe.line, at + ".felled");
     }
+    // KN13: news of a great foe who has a profile says so (`about`), or their own fall would come to them as news. A
+    // foe's key is its profile's id, or that id and what tells this form of them apart ("<id>_lord").
+    for (std::size_t i = 0; i < k.stages().size(); ++i) {
+      const WorldStage& w = k.stages()[i];
+      if (w.boss.empty() || !w.about.empty()) continue;
+      std::string_view who = w.boss;
+      while (!who.empty() && !k.subject(who)) {
+        const std::size_t cut = who.rfind('_');
+        who = cut == who.npos ? std::string_view() : who.substr(0, cut);
+      }
+      if (who.empty()) continue;
+      add("KN13", LintLevel::Warn, std::string(kWorldStagesPath), w.source_line,
+          "world_stage[" + std::to_string(i) + "].about: missing, so the news of this fall comes to the one who fell: \"" +
+              std::string(who) + "\"");
+    }
     // KN10 (release): a review still to come is no review record (PL12): nothing ships on a draft's word.
     if (options.release) {
       const auto pending = [](const std::string& review) { return review.empty() || review == "pending"; };

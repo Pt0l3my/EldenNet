@@ -344,6 +344,12 @@ Result<std::uint64_t> trim(Playthrough& pt, const CutPlan& plan) {
       !r) {
     return Unexpected{r.error()};
   }
+  // Whom the Tarnished had met (S15.1.c), by the same rule. Not counted either: numbers alone, met again in play.
+  if (auto r = run_counting(pt.db, "DELETE FROM sightings WHERE first_pt > " + cut +
+                                       " OR journey NOT IN (SELECT journey FROM epochs)");
+      !r) {
+    return Unexpected{r.error()};
+  }
   // The facts are a cache of the events' fold: the core refolds them (WHY§689). Event ids are never reused: the
   // counter stays where it was.
   if (auto r = meta_set(pt.db, "facts_stale", "1"); !r) return Unexpected{r.error()};
@@ -425,6 +431,10 @@ Result<std::uint64_t> forget(Playthrough& pt, std::uint16_t journey, const std::
       if (!r) return Unexpected{r.error()};
       rows += *r;
     }
+    // Whom the Tarnished met on it (S15.1.c; MEM §8.7).
+    auto met = run_counting(pt.db, "DELETE FROM sightings WHERE journey = " + j);
+    if (!met) return Unexpected{met.error()};
+    rows += *met;
   } else {
     for (const char* table :
          {"npc_journal", "npc_lived", "npc_facts", "memory_progress", "memory_jobs", "conversations", "npc_intents"}) {

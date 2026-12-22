@@ -80,6 +80,7 @@ struct AllowSlots {
 [[nodiscard]] AllowSlots persona_slots(std::string_view id);
 // A character profile's, across every NPC it binds (NPC §4.7): its own slot, of the kind `named` too.
 [[nodiscard]] AllowSlots character_slots(std::string_view id);
+[[nodiscard]] AllowSlots own_slots(std::string_view id);  // "mine:<id>", a character of the player's own
 
 // identity/types.toml's `[tags]` (O193): the words a `race` or a `faction` tag may take, each a list of distinct words.
 // The one reader of that table: TypeTable reads its own through it, and the knowledge model reads it alone (proposal

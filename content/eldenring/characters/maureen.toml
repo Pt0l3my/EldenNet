@@ -1,0 +1,47 @@
+# Maureen: one of three red-haired swordswomen met together under the Haligtree. The game gives them no word; hers is
+# the eager temper. Who reared them and who sent them are told by no field.
+id = "maureen"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P37-the-rosters-fifth-batch"
+brief = "the eager swordswoman"
+speech = "barks"
+ambient = false
+register = "colloquial"
+words_max = 8
+pronouns = "she"
+display_name_fallback = "the eager swordswoman"
+tags = { race = "human" }
+identity = "A swordswoman, the quickest of all of you, and sure of it."
+deflections = [
+  "Boring! Fight!",
+  "Tell you after. Maybe.",
+  "Can't stop. Can't talk.",
+]
+
+[public]
+summary = "A red-haired swordswoman, one of several with the same face, who fights as though it were a race."
+appearance = "A slender red-haired woman in a light dress, already moving, a curved blade over her shoulder."
+role = "a swordswoman"
+
+[private]
+personality = "Bright, eager and vain of her speed. Takes a fight for a game and wants to be watched winning it. It has not come home to her that anyone dies of it."
+
+[voice]
+cadence = "Quick and breathless, one thing on top of another."
+diction = "A braggart's short boasts: first, faster, mine."
+
+[seed]
+engaged     = ["Me first! Let me!", "Oh, this one's quick. Good!", "Catch me!"]
+struck_hard = ["Ha! Better!", "Ooh. That stung.", "Lucky! That was only luck!"]
+low_hp      = ["No, no, I've only just started!", "Don't you dare stop!", "Still faster than you!"]
+foe_fell    = ["Did you see? Did you see that?", "Is that all?", "Mine! That one was mine!"]
+player_fell = ["I win! I win!", "Got you!", "Oh. You stopped."]
+answer      = ["Coming!", "I know, I know!", "Race you."]
+
+[awareness]
+home = ["haligtree"]
+news = "close"
+
+[belongs]
+kinds = ["warrior"]

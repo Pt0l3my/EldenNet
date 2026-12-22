@@ -1,0 +1,20 @@
+# Loretta: a mounted knight, met first as a spirit behind the royal manor, and much later in the flesh. One file for
+# both. What she sought, and what some say she is, are level 3 and told by no field.
+id = "loretta"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "P34-the-rosters-second-batch"
+brief = "the silver rider"
+speech = "silent"
+pronouns = "she"
+display_name_fallback = "the silver rider"
+tags = { faction = "carian" }
+
+[public]
+summary = "A rider in pale silver who keeps watch over still water behind the royal manor of the lake country."
+appearance = "A knight in pale silver plate on an armoured horse, with a great curved polearm."
+role = "a mounted knight"
+
+[belongs]
+ground = ["liurnia"]
+kinds = ["warrior"]

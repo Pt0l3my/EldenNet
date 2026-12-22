@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdio>
 #include <limits>
+#include <map>
 
 #include <toml.hpp>
 
@@ -12,6 +13,8 @@
 #include "en/core/profile.hpp"
 #include "en/core/speech_content.hpp"
 #include "en/core/speech_lint.hpp"
+#include "layer_read.hpp"
+#include "own.hpp"
 #include "schema.hpp"
 #include "wording.hpp"
 
@@ -19,7 +22,11 @@ namespace en::core {
 
 namespace {
 
-constexpr std::array<std::string_view, 5> kRegisterNames = {"archaic-regal", "formal", "colloquial", "broken", "chant"};
+using layer_read::Findings;
+using layer_read::text_caps;
+using layer_read::toml_string;
+using layer_read::wording_of;
+using layer_read::kRegisterNames;
 constexpr std::string_view kTomlSuffix = ".toml";
 
 constexpr std::string_view kind_word(LayerOf of) {
@@ -27,78 +34,16 @@ constexpr std::string_view kind_word(LayerOf of) {
     case LayerOf::Persona: return "persona";
     case LayerOf::Character: return "character";
     case LayerOf::Card: return "card";
+    case LayerOf::Own: return "mine";
   }
   return "persona";
 }
 
-// What `target` holds: "persona:<id>", "character:<id>" or "card:<id>".
+// What `target` holds: "persona:<id>", "character:<id>" or "card:<id>" (an own character's file has its `id` instead).
 std::string target_of(std::string_view id, LayerOf of) { return std::string(kind_word(of)) + ":" + std::string(id); }
 
 bool is_hex16(std::string_view s) {
   return s.size() == 16 && std::all_of(s.begin(), s.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
-}
-
-// One value written as a TOML basic string: quotes, backslashes and control characters escaped, a line break or a tab
-// a space (a layer's text is one paragraph).
-std::string toml_string(std::string_view s) {
-  std::string out = "\"";
-  for (const char c : s) {
-    switch (c) {
-      case '"': out += "\\\""; break;
-      case '\\': out += "\\\\"; break;
-      case '\n':
-      case '\r':
-      case '\t': out += ' '; break;
-      default:
-        if (static_cast<unsigned char>(c) < 0x20 || c == 0x7F) {
-          char buf[8];
-          std::snprintf(buf, sizeof buf, "\\u%04X", static_cast<unsigned>(static_cast<unsigned char>(c)));
-          out += buf;
-        } else {
-          out += c;
-        }
-    }
-  }
-  return out + "\"";
-}
-
-class Findings {
- public:
-  Findings(std::string file, std::vector<LayerFinding>& out) : file_(std::move(file)), out_(out) {}
-  void add(std::string_view field, int item, bool error, LayerProblem problem, std::uint32_t limit = 0,
-           std::uint32_t value = 0) {
-    errors_ = errors_ || error;
-    out_.push_back(LayerFinding{file_, std::string(field), item, error, problem, limit, value});
-  }
-  [[nodiscard]] bool errors() const noexcept { return errors_; }
-
- private:
-  std::string file_;
-  std::vector<LayerFinding>& out_;
-  bool errors_ = false;
-};
-
-// PL1: a text field's caps.
-void text_caps(Findings& f, std::string_view field, int item, std::string_view s, std::size_t words, std::size_t chars) {
-  if (s.empty()) {
-    f.add(field, item, true, LayerProblem::Empty);
-    return;
-  }
-  if (schema::words_of(s) > words) f.add(field, item, true, LayerProblem::TooManyWords, static_cast<std::uint32_t>(words));
-  if (schema::chars_of(s) > chars) f.add(field, item, true, LayerProblem::TooManyChars, static_cast<std::uint32_t>(chars));
-}
-
-// The wording of the player's text (PL4, PL5): errors for template marks and the safety list, warnings for the rest.
-void wording_of(Findings& f, const Lexicon& lexicon, std::string_view field, int item, std::string_view text, bool subject) {
-  if (wording::has_template_mark(text)) f.add(field, item, true, LayerProblem::Template);
-  if (wording::safety_hit(lexicon, text)) f.add(field, item, true, LayerProblem::Safety);
-  if (wording::banned(lexicon, text)) f.add(field, item, false, LayerProblem::Banned);
-  if (subject) {
-    if (!wording::noun_phrase(text)) f.add(field, item, false, LayerProblem::NounPhrase);
-    return;
-  }
-  if (wording::has_quote(text)) f.add(field, item, false, LayerProblem::Quote);
-  if (wording::has_effect_word(text)) f.add(field, item, false, LayerProblem::Effect);
 }
 
 std::string field_place(const LayerFinding& f) {
@@ -111,15 +56,23 @@ std::string field_place(const LayerFinding& f) {
 std::span<const std::string_view> register_names() noexcept { return kRegisterNames; }
 
 std::span<const std::string_view> layer_fields(LayerOf of) noexcept {
+  if (of == LayerOf::Own) return kOwnFields;
   return of == LayerOf::Card ? std::span<const std::string_view>(kCardLayerFields)
                              : std::span<const std::string_view>(kLayerFields);
 }
 
 std::string layer_path(std::string_view id, LayerOf of) {
+  if (of == LayerOf::Own) return std::string(kCharacterFolder) + std::string(id) + std::string(kTomlSuffix);
   return std::string(kLayerFolder) + std::string(kind_word(of)) + "-" + std::string(id) + std::string(kTomlSuffix);
 }
 
 std::optional<LayerTarget> layer_target(std::string_view path) {
+  if (path.starts_with(kCharacterFolder) && path.ends_with(kTomlSuffix)) {
+    const std::string_view id =
+        path.substr(kCharacterFolder.size(), path.size() - kCharacterFolder.size() - kTomlSuffix.size());
+    if (is_own_id(id)) return LayerTarget{std::string(id), LayerOf::Own};
+    return std::nullopt;
+  }
   for (const LayerOf of : {LayerOf::Persona, LayerOf::Character, LayerOf::Card}) {
     const std::string prefix = std::string(kLayerFolder) + std::string(kind_word(of)) + "-";
     if (path.size() <= prefix.size() + kTomlSuffix.size() || path.substr(0, prefix.size()) != prefix ||
@@ -145,6 +98,9 @@ std::string record_hash(std::string_view text) {
 
 std::string record_hash(const Card& card) { return record_hash(card.shipped_record().dump()); }
 
+// Of the player's own character, not of a layer over one of EldenNet's.
+static bool own_file(const LayerFinding& f) { return f.file.starts_with(kCharacterFolder); }
+
 std::string words(const LayerFinding& f) {
   const std::string n = std::to_string(f.limit);
   switch (f.problem) {
@@ -153,6 +109,7 @@ std::string words(const LayerFinding& f) {
     case LayerProblem::BadSchema: return "This file does not say which version of the format it follows.";
     case LayerProblem::Target: return "This file names no profile of EldenNet's, so it was not loaded.";
     case LayerProblem::UnknownKey:
+      if (own_file(f)) return "This file sets something a character of your own may not: only what the editor shows.";
       return "This file sets something a layer may not: only your notes, the subjects, the way of speaking and the "
              "longest reply (for a kind of fighter, the longest line).";
     case LayerProblem::WrongType: return "This value is of the wrong kind.";
@@ -166,8 +123,13 @@ std::string words(const LayerFinding& f) {
       }
       return "Must be a whole number from " + std::to_string(kLayerReplyWordsMin) + " to " +
              std::to_string(kLayerReplyWordsMax) + ".";
-    case LayerProblem::NotAChoice: return "Not one of the ways of speaking EldenNet knows.";
-    case LayerProblem::Empty: return "Empty: write something here, or leave it to the shipped profile.";
+    case LayerProblem::NotAChoice:
+      if (f.field == "pronouns") return "Not one of he, she, they and it.";
+      return "Not one of the ways of speaking EldenNet knows.";
+    case LayerProblem::Empty:
+      if (f.field == "identity") return "Say who they are: they speak from this, so it cannot be left out.";
+      if (own_file(f)) return "Empty: write something here, or leave it out.";
+      return "Empty: write something here, or leave it to the shipped profile.";
     case LayerProblem::Template: return "Holds {{, {% or {#, which EldenNet's prompts would read as their own: take it out.";
     case LayerProblem::Safety: return "Holds a word EldenNet never sends to a model: take it out.";
     case LayerProblem::Banned:
@@ -181,6 +143,12 @@ std::string words(const LayerFinding& f) {
     case LayerProblem::Block4:
       return "With your notes, the voice part of their prompt comes to about " + std::to_string(f.value) +
              " tokens, past its " + n + ": keep your notes short.";
+    case LayerProblem::Block2:
+      return "Who they are and what anyone can see come to about " + std::to_string(f.value) +
+             " tokens together, past their " + n + ": keep both short.";
+    case LayerProblem::Seen:
+      return "This file does not say whom it is of, so it was not loaded: write a profile from the list of those you "
+             "have met.";
     case LayerProblem::ContentDown: return "EldenNet's content does not load just now, so your notes cannot be checked.";
   }
   return "This file could not be read.";
@@ -191,61 +159,30 @@ ContentError to_content_error(const LayerFinding& f) {
 }
 
 std::optional<PersonaLayer> read_layer(const ContentFile& file, std::vector<LayerFinding>& findings) {
-  Findings f(file.path, findings);
   const std::optional<LayerTarget> target = layer_target(file.path);
+  if (target && target->of == LayerOf::Own) return read_own(file, target->id, findings);
+  Findings f(file.path, findings);
   if (!target) {
     f.add("", -1, true, LayerProblem::Target);
     return std::nullopt;
   }
-  if (file.text.size() > kLayerFileMaxBytes) {
-    f.add("", -1, true, LayerProblem::NotRead, static_cast<std::uint32_t>(kLayerFileMaxBytes >> 10));
-    return std::nullopt;
-  }
-  if (proto::unsafe_for_toml(file.text, proto::TomlText::Player)) {
-    f.add("", -1, true, LayerProblem::NotRead);
-    return std::nullopt;
-  }
-  toml::parse_result parsed = toml::parse(file.text);
-  if (!parsed) {
-    f.add("", -1, true, LayerProblem::NotRead);
-    return std::nullopt;
-  }
-  const toml::table& t = parsed.table();
+  const std::optional<toml::table> parsed = layer_read::table_of(f, file);
+  if (!parsed) return std::nullopt;
+  const toml::table& t = *parsed;
   PersonaLayer layer;
   layer.file = file.path;
   layer.persona = target->id;
   layer.of = target->of;
-  // The file's own keys: its version, target, revision, the shipped record's hash and its provenance.
-  const auto s = t["schema"].value<std::int64_t>();
-  if (!s || *s < kLayerSchema) {
-    f.add("", -1, true, LayerProblem::BadSchema);
-  } else if (*s > kLayerSchema) {
-    f.add("", -1, true, LayerProblem::NewerSchema);
-  }
+  // The file's own keys: its version, revision and provenance, its target and the shipped record's hash.
+  layer_read::read_head(f, t, layer);
   if (t["target"].value<std::string>() != target_of(target->id, target->of)) {
     f.add("", -1, true, LayerProblem::Target);
-  }
-  if (const toml::node* n = t.get("rev")) {
-    const auto rev = n->value<std::int64_t>();
-    if (!n->is_integer() || !rev || *rev < 0 || *rev > std::numeric_limits<std::uint32_t>::max()) {
-      f.add("", -1, true, LayerProblem::WrongType);
-    } else {
-      layer.rev = static_cast<std::uint32_t>(*rev);
-    }
   }
   if (const toml::node* n = t.get("base_hash")) {
     if (const auto* h = n->as_string(); h != nullptr && is_hex16(h->get())) {
       layer.base_hash = h->get();
     } else {
       f.add("", -1, true, LayerProblem::WrongType);
-    }
-  }
-  if (const toml::node* n = t.get("drafted")) {
-    const auto d = n->value<std::string>();
-    if (!n->is_string() || (d != "hand" && d != "assisted")) {
-      f.add("", -1, true, LayerProblem::WrongType);
-    } else {
-      layer.assisted = d == "assisted";
     }
   }
   // The fields a layer may set (NPC §4.5), each held to NPC §3.1's caps.
@@ -318,6 +255,7 @@ std::uint32_t layer_rev(std::string_view text) {
 }
 
 std::string layer_text(const PersonaLayer& layer) {
+  if (layer.of == LayerOf::Own) return own_text(layer);
   std::string out;
   out += "# Your own layer over EldenNet's profile \"" + layer.persona +
          "\", written by EldenNet's profile editor (NPC §4.7). EldenNet's own file is never changed.\n";
@@ -363,11 +301,50 @@ static void layer_wording(Findings& f, const Lexicon& lexicon, const PersonaLaye
   }
 }
 
+// The player's own characters (S15.1.c): the wording of all they hold, and the two blocks of the prompt they fill
+// themselves. One with an error leaves the pack, its row with it.
+static void apply_own(ContentPack& pack, const DialoguePrompt& prompt, const Lexicon& lexicon,
+                      std::vector<LayerFinding>& findings) {
+  for (const PersonaLayer& layer : pack.layers) {
+    if (layer.of != LayerOf::Own) continue;
+    const auto persona = std::find_if(pack.personas.begin(), pack.personas.end(),
+                                      [&](const Persona& p) { return p.id == layer.persona; });
+    if (persona == pack.personas.end()) continue;
+    Findings f(layer.file, findings);
+    for (const auto& [key, value] : layer.fields.items()) {
+      if (key == "pronouns" || key == "register") continue;  // one of a closed list
+      if (value.is_string()) wording_of(f, lexicon, key, -1, value.get<std::string>(), false);
+      if (!value.is_array()) continue;
+      for (std::size_t i = 0; i < value.size(); ++i) {
+        wording_of(f, lexicon, key, static_cast<int>(i), value[i].get<std::string>(), key == "subjects");
+      }
+    }
+    if (f.errors()) {
+      std::erase_if(pack.rows, [&](const PersonaRow& r) { return r.id == layer.persona; });
+      pack.personas.erase(persona);
+      continue;
+    }
+    const nlohmann::json record = persona->resolved(0);
+    DialogueContext c;
+    c.persona = persona->id;
+    c.record = &record;
+    c.name = persona->display_name_fallback;
+    const auto measure = [&](Block b, std::string_view field, LayerProblem problem) {
+      const std::uint32_t cap = kBlocks[static_cast<std::size_t>(b)].cap;
+      if (const auto tokens = prompt.block_tokens(c, b); tokens && *tokens > cap) {
+        f.add(field, -1, false, problem, cap, *tokens);
+      }
+    };
+    measure(Block::Identity, "identity", LayerProblem::Block2);
+    measure(Block::Voice, "instructions", LayerProblem::Block4);
+  }
+}
+
 void apply_layers(ContentPack& pack, const DialoguePrompt& prompt, const Lexicon& lexicon,
                   std::vector<LayerFinding>& findings) {
   constexpr std::size_t kVoice = static_cast<std::size_t>(Block::Voice);
   for (const PersonaLayer& layer : pack.layers) {
-    if (layer.of == LayerOf::Card) continue;  // apply_card_layers'
+    if (layer.of == LayerOf::Card || layer.of == LayerOf::Own) continue;  // apply_card_layers', and below
     Findings f(layer.file, findings);
     const auto persona = std::find_if(pack.personas.begin(), pack.personas.end(),
                                       [&](const Persona& p) {
@@ -402,6 +379,7 @@ void apply_layers(ContentPack& pack, const DialoguePrompt& prompt, const Lexicon
     }
     *persona = std::move(merged);
   }
+  apply_own(pack, prompt, lexicon, findings);
 }
 
 void apply_card_layers(CardSet& cards, std::span<const PersonaLayer> layers, const Lexicon& lexicon,
@@ -443,45 +421,76 @@ bool LayerCheck::ok() const noexcept {
   return std::none_of(findings.begin(), findings.end(), [](const LayerFinding& f) { return f.error; });
 }
 
+std::map<std::string, LayerCheck> check_layers(std::span<const ContentFile> files) {
+  std::map<std::string, LayerCheck> out;
+  bool of_cards = false;
+  for (const ContentFile& f : files) {
+    const auto target = f.origin == ContentOrigin::Override ? layer_target(f.path) : std::nullopt;
+    if (!target) continue;
+    out.try_emplace(f.path);
+    of_cards = of_cards || target->of == LayerOf::Card;
+  }
+  if (out.empty()) return out;
+  const auto down = [&](bool cards_only) {
+    for (auto& [path, check] : out) {
+      if (cards_only && layer_target(path)->of != LayerOf::Card) continue;
+      check = LayerCheck{};
+      check.findings.push_back(LayerFinding{path, "", -1, true, LayerProblem::ContentDown, 0, 0});
+    }
+  };
+  const auto place = [&](std::vector<LayerFinding>&& found) {
+    for (LayerFinding& f : found) {
+      if (const auto it = out.find(f.file); it != out.end()) it->second.findings.push_back(std::move(f));
+    }
+  };
+  const auto keep = [&](const PersonaLayer& l) {
+    if (const auto it = out.find(l.file); it != out.end()) it->second.layer = l;
+  };
+  auto pack = load_content(files);
+  if (!pack) {
+    down(false);
+    return out;
+  }
+  auto speech = load_speech(*pack);
+  if (!speech || !speech->prompt || !speech->lint) {
+    down(false);
+    return out;
+  }
+  std::vector<LayerFinding> found = pack->layer_findings;
+  apply_layers(*pack, *speech->prompt, speech->lint->lexicon(), found);
+  place(std::move(found));
+  for (const Persona& p : pack->personas) {
+    if (p.layer) keep(*p.layer);
+  }
+  for (const PersonaLayer& l : pack->layers) {  // the player's own characters, where still among the profiles
+    if (l.of == LayerOf::Own && pack->persona(l.persona) != nullptr) keep(l);
+  }
+  if (!of_cards) return out;
+  std::vector<ContentError> ignored;  // disable.toml's and the like: the load's own to say
+  auto cards = load_cards(pack->others, speech->lint->lexicon(), pack->rows, pack->disabled_cards, ignored);
+  if (!cards) {
+    down(true);
+    return out;
+  }
+  std::vector<LayerFinding> of_a_card;
+  apply_card_layers(*cards, pack->layers, speech->lint->lexicon(), of_a_card);
+  place(std::move(of_a_card));
+  for (const Card& c : cards->cards) {
+    if (c.layer) keep(*c.layer);
+  }
+  return out;
+}
+
 LayerCheck check_layer(std::span<const ContentFile> files, const ContentFile& candidate) {
-  LayerCheck out;
   std::vector<ContentFile> all;
   all.reserve(files.size() + 1);
   for (const ContentFile& f : files) {
     if (f.path != candidate.path) all.push_back(f);
   }
   all.push_back(ContentFile{candidate.path, candidate.text, ContentOrigin::Override});
-  const auto down = [&] {
-    out.findings.push_back(LayerFinding{candidate.path, "", -1, true, LayerProblem::ContentDown, 0, 0});
-    return out;
-  };
-  auto pack = load_content(all);
-  if (!pack) return down();
-  auto speech = load_speech(*pack);
-  if (!speech || !speech->prompt || !speech->lint) return down();
-  std::vector<LayerFinding> found = pack->layer_findings;
-  apply_layers(*pack, *speech->prompt, speech->lint->lexicon(), found);
-  const auto target = layer_target(candidate.path);
-  std::optional<CardSet> cards;
-  if (target && target->of == LayerOf::Card) {
-    std::vector<ContentError> ignored;  // disable.toml's and the like: the load's own to say
-    auto set = load_cards(pack->others, speech->lint->lexicon(), pack->rows, pack->disabled_cards, ignored);
-    if (!set) return down();
-    apply_card_layers(*set, pack->layers, speech->lint->lexicon(), found);
-    cards = std::move(*set);
-  }
-  for (LayerFinding& f : found) {
-    if (f.file == candidate.path) out.findings.push_back(std::move(f));
-  }
-  for (const Persona& p : pack->personas) {
-    if (p.layer && p.layer->file == candidate.path) out.layer = p.layer;
-  }
-  if (cards) {
-    for (const Card& c : cards->cards) {
-      if (c.layer && c.layer->file == candidate.path) out.layer = c.layer;
-    }
-  }
-  return out;
+  auto checked = check_layers(all);
+  const auto it = checked.find(candidate.path);
+  return it != checked.end() ? std::move(it->second) : LayerCheck{};
 }
 
 }  // namespace en::core

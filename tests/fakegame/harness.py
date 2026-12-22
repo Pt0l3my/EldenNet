@@ -1794,6 +1794,13 @@ def shipped_cast():
         return sum(1 for row in tomllib.load(f).get("persona", []) if not row.get("test_only"))
 
 
+def shipped_characters():
+    """The characters of the shipped index (identity/characters.toml, NPC §4.5), which the engine loads as personas beside
+    a case's own, each unbound until its id has been read in game."""
+    with open(source_path("content", "eldenring", "identity", "characters.toml"), "rb") as f:
+        return len(tomllib.load(f).get("character", []))
+
+
 def shipped_but(keep):
     """The shipped cast's ids but `keep`, for a disable.toml that leaves a case's list of Named NPCs one row long."""
     with open(source_path("content", "eldenring", "identity", "personas.toml"), "rb") as f:
@@ -2935,7 +2942,7 @@ def check_talk(r):
                                                    "EBGaramond-Regular"}),
                             ("ELDENNET", "realm", {"asked": "eval", "accepted": 1}),
                             ("ELDENNET", "content", {"overrides": 1, "files": 1, "realm": "eval"}),
-                            ("ELDENNET", "content_load", {"ok": 1, "personas": 1, "bound": 1}),
+                            ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "net", dialogue=1)
     # B: GraceUI's hotkey, the box opened by the core, its first frame submitted, input held with the holder's events.
@@ -2993,7 +3000,7 @@ def check_talk_paused(r):
     failures = check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main"}),
                            ("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
                            ("ELDENNET", "realm", {"asked": "eval", "accepted": 1}),
-                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1, "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "ai_pause", asked="test", accepted=1)
     failures += any_line(r, "ELDENNET", "ai_pause", on=1, changed=1)
@@ -3316,7 +3323,7 @@ def check_talk_workshop(r):
     failures = []
     if "error" in d:
         failures.append("the browser: %s" % d["error"])
-    failures += check_lines(("ELDENNET", "content_load", {"ok": 1, "personas": 1, "bound": 1}),
+    failures += check_lines(("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
     failures += any_line(r, "ELDENNET", "workshop", on=1)
@@ -3705,7 +3712,7 @@ def check_store_open(r):
                            ("ELDENNET", "account", {"why": "newest", "folders": 2}),
                            ("ELDENNET", "store_open", {"rollback": "clean", "journey": 1, "created": 1,
                                                        "restored_backup": 0, "low_disk": 0, "closed": 0}),
-                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1, "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     need(not r.events("ELDENNET", "store_failed") and not r.events("ELDENNET", "store_tripped"),
          "the store failed: %s" % (r.events("ELDENNET", "store_failed") + r.events("ELDENNET", "store_tripped")),
@@ -4970,6 +4977,136 @@ case("launcher-eldennet-graceui-editor", LGAME + ["--also", "{gracedll}", "--dll
           "checked, saved as a layer of the player's own, a stale save and an out-of-range length refused, and a draft "
           "from a local model server; in game, the notes typed and saved from F5's menu; a device paired at home "
           "refused EldenNet's sensitive commands and settings")
+# A character of the player's own (S15.1.c; NPC §4.5, §4.7), end to end, on a PC with no overrides folder and the
+# shipped content alone. The fake game's row 81100, Brine Keeper by the game's own table, is nobody EldenNet has a
+# profile for: the talk key says they have nothing to say (rule (e)), and Characters › Named NPCs lists them as somebody
+# met. A browser of the tests' own then writes who they are (a document of the whole character; first refused, with
+# nothing under Who they are), and the save makes characters/p81100.toml in the overrides folder, with this journey's
+# sighting in it. The content loads again, the talk key opens the chat box, and the line typed is answered from a prompt
+# that holds the player's words. No word of the character's, of the line or of the reply is in the log.
+OWN_ID = "mine.p81100"
+OWN_IDENTITY = "You boil brine at the grey pans, and you have never left them for long."
+OWN_KNOWS = "The pans were deeper in your mother's day."
+OWN_TYPED = "Who tends these pans"
+OWN_KEYS = "1200:b,2700:b,2900:return,3600:escape"
+OWN_REPORTS = "360,1140,1260,2640,2760,3660"
+OWN_REPLY = ["I do. ", "Somebody has to keep the fires in."]
+
+
+def install_own(paths):
+    """The first conversation's set-up without its overrides folder: the save is what makes the player's."""
+    install_talk(paths)
+    shutil.rmtree(os.path.join(paths["appdata"], "EldenNet", "overrides"))
+    TALK_RUNS[paths["case"]].scripted[:] = [list(OWN_REPLY)]
+
+
+def key_downs(paths, key):
+    """How often the fake game has pressed `key` so far."""
+    try:
+        with open(paths["status"], encoding="utf-8", errors="replace") as f:
+            return len(re.findall(r"^FAKEGAME key_down .*key=%s\b" % key, f.read(), re.M))
+    except OSError:
+        return 0
+
+
+def browse_own(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    row = lambda b: next((x for x in b.get("rows", []) if x.get("id") == OWN_ID), None)
+    try:
+        view = browser.Browser(port, timeout=10)
+        view.sub("eldennet", "named.list")
+        out["met"] = row(view.wait("eldennet", "named.list", lambda b: row(b) is not None, timeout=90))
+        view.sub("eldennet", "profiles/" + OWN_ID)
+        out["doc0"] = view.wait("eldennet", "profiles/" + OWN_ID, lambda b: "fields" in b, timeout=10)
+        # The first press of the talk key comes before anything is written.
+        until = time.monotonic() + 90
+        while key_downs(paths, "0x42") < 1 and time.monotonic() < until:
+            time.sleep(0.1)
+        time.sleep(1.5)
+        doc = {f["id"]: None for f in out["doc0"]["fields"]}
+        doc["identity"] = ""
+        out["empty"] = view.command("eldennet", "profile.save", {"target": OWN_ID, "rev": 0, "doc": doc})
+        doc["identity"] = OWN_IDENTITY
+        doc["knows"] = [OWN_KNOWS]
+        out["save"] = view.command("eldennet", "profile.save", {"target": OWN_ID, "rev": 0, "doc": doc})
+        out["saved_before"] = key_downs(paths, "0x42")
+        out["doc1"] = view.wait("eldennet", "profiles/" + OWN_ID, lambda b: b.get("rev") == 1, timeout=20)
+        out["yours"] = row(view.wait("eldennet", "named.list", lambda b: (row(b) or {}) != out["met"], timeout=20))
+        view.sub("eldennet", "types.list")
+        out["types"] = view.wait("eldennet", "types.list", lambda b: any(
+            x.get("id") == OWN_ID for x in b.get("rows", [])), timeout=20)
+    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_graceui_own(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    prompts = server.prompts_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    d = r.during
+    failures = []
+    if "error" in d:
+        failures.append("the browser: %s" % d["error"])
+    field = lambda doc, fid: next((f for f in (doc or {}).get("fields", []) if f.get("id") == fid), {})
+    # Met, under the game's own name for them; the document is a whole character's, and nothing is written yet.
+    need("Brine Keeper" in json.dumps(d.get("met")), "the row of somebody met: %s" % d.get("met"), failures)
+    ids = [f.get("id") for f in (d.get("doc0") or {}).get("fields", [])]
+    need(len(ids) == 11 and ids[0] == "identity" and (d.get("doc0") or {}).get("rev") == 0,
+         "the document of somebody met: %s" % ids, failures)
+    need((d.get("empty") or {}).get("ok") is not True, "a character with nothing under Who they are was saved", failures)
+    need((d.get("save") or {}).get("ok") is True, "the save: %s" % d.get("save"), failures)
+    need(d.get("saved_before") == 1, "the save came after the second press: %s" % d.get("saved_before"), failures)
+    need(field(d.get("doc1"), "identity").get("value") == OWN_IDENTITY, "the document at 1: %s" %
+         json.dumps(d.get("doc1"))[:300], failures)
+    need(d.get("yours") and d.get("yours") != d.get("met"), "the row once written: %s" % d.get("yours"), failures)
+    path = os.path.join(r.paths["appdata"], "EldenNet", "overrides", "characters", "p81100.toml")
+    try:
+        with open(path, "rb") as f:
+            own = tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        own = {}
+        failures.append("the character's file: %s" % e)
+    seen = own.get("seen", [])
+    need(own.get("identity") == OWN_IDENTITY and own.get("knows") == [OWN_KNOWS] and own.get("rev") == 1 and
+         len(seen) == 1 and seen[0].get("param") == 81100 and seen[0].get("name_id") == 1101,
+         "the character's file: %s" % {k: own.get(k) for k in ("rev", "seen", "knows")}, failures)
+    # The talk key: no box before, a notice in its place; a box after, and the line answered.
+    keys = [int(e["qpc_ms"]) for e in r.events("FAKEGAME", "key_down") if e.get("key") == "0x42"]
+    opened = [int(e["submitted_ms"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
+    need(len(keys) == 2 and len(opened) == 1 and opened[0] >= keys[-1], "the talk key at %s, the box at %s" %
+         (keys, opened), failures)
+    count = {e.get("frame"): int(e.get("notices", "0")) for e in r.events("FAKEGAME", "grace")}
+    need(count.get("1260", 0) > count.get("1140", 0), "no notice for the first press: %s" % count, failures)
+    failures += any_line(r, "ELDENNET", "content_load", why="profile", ok=1)
+    failures += any_line(r, "ELDENNET", "commit", kind="player_said", chars=len(OWN_TYPED))
+    failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
+    need(any(OWN_IDENTITY in p and OWN_KNOWS in p for p in prompts), "no prompt held the player's words, of %d" %
+         len(prompts), failures)
+    need(not any("Brine Keeper" in p for p in prompts), "a prompt held the game's own name for them (NPC §2.7)", failures)
+    failures += check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for words in (OWN_IDENTITY, OWN_KNOWS, OWN_TYPED, "Brine Keeper", OWN_REPLY[1].strip()):
+        need(words not in text and words.replace(" ", "_") not in text, "the log holds %r" % words, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-own", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", OWN_KEYS, "--type-at", "2760:" + OWN_TYPED,
+          "--grace-report", OWN_REPORTS, frames=3900),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=300,
+     prepare=install_eldennet(TALK_SETTINGS, then=install_own), during=browse_own, check=check_graceui_own,
+     what="A character of the player's own for somebody met: the talk key says they have nothing to say; Characters › "
+          "Named NPCs lists them under the game's name, and who they are, written in a browser, is saved as a file of "
+          "the player's own, refused while empty; then the talk key opens the chat box and the line typed is answered "
+          "from the player's words, with none of them in the log")
 case("launcher-eldennet-graceui", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--press-f11-at", "420,600", "--press-pause-at", "540", "--grace-report", "360,480,660,900",
           "--grace-probe", VIEW_PROBE, frames=960),
@@ -10833,7 +10970,6 @@ def check_gal(r, kind, own=False):
     need(stores["flag_bits"] in ("0x7", "0x5"), "flag bits %s" % stores["flag_bits"], failures)
     need(stores["texts"] == "3" and stores["text_named"] == "2" and stores["text_empty"] == "1", "texts %s" % stores,
          failures)
-    # Both rows asked for are answered: one with its fields, and one that the table lacks with none.
     need(stores["params"] == "2" and stores["param_name_id"] == "1101", "params %s" % stores, failures)
     need(int(stores["playthroughs"]) >= (2 if kind == "reload" else 1) and stores["name_len"] == "13",
          "playthroughs %s, name %s" % (stores["playthroughs"], stores["name_len"]), failures)

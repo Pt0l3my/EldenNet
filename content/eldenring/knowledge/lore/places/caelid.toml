@@ -45,6 +45,13 @@ drafted = "assisted"
 review  = "B17-the-rot-country-from-within"
 text    = "The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst."
 
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "sages"
+  topics  = ["street of sages", "sages", "ruins in the swamp"]
+  lexicon = ["Street", "Sages", "Ruins", "Aeonia"]
+  text    = "The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms among the stones."
+
 [[entry]]
 id      = "lore.places.caelid.sellia"
 when    = ["runes >= 1", "region('caelid')"]
@@ -76,6 +83,20 @@ drafted = "assisted"
 review  = "B17-the-rot-country-from-within"
 text    = "A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable Greatbridge."
 
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "church"
+  topics  = ["smoldering church", "church on the border"]
+  lexicon = ["Smoldering", "Church", "Limgrave"]
+  text    = "The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "fort"
+  topics  = ["fort gael", "fort in the west"]
+  lexicon = ["Fort", "Gael", "Redmanes", "Limgrave"]
+  text    = "Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it."
+
 [[entry]]
 id      = "lore.places.caelid.redmane_castle"
 subjects = ["boss:radahn", "w:general_fallen"]
@@ -99,11 +120,17 @@ text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Imp
   # B18: the festival, told as past once the general's fall is news. Level 2: it tells what was done to a demigod.
   [[entry.part]]
   id      = "festival"
-  when    = ["world('general_fallen')"]
+  audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:warrior~rumour", "kind:far~rumour"]
+  when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')", "world('general_fallen')"]
   spoiler = 2
   topics  = ["festival", "festival of arms", "radahn festival", "champions gathered"]
   lexicon = ["Radahn"]
-  text    = "A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death."
+    [[entry.part.version]]
+    when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+    text    = "Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle."
+    [[entry.part.version]]
+    when    = ["world('general_fallen')"]
+    text    = "A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death."
 
 [[entry]]
 id      = "lore.places.caelid.cathedral"
@@ -117,3 +144,17 @@ content = "base"
 drafted = "assisted"
 review  = "B17-the-rot-country-from-within"
 text    = "The Cathedral of Dragon Communion stands in ruins on Caelid's south coast."
+
+# B27: the jar before the arena; the arenas themselves are customs/war's.
+[[entry]]
+id      = "lore.places.caelid.arena"
+audience = ["home:caelid", "home:dragonbarrow~rumour", "kind:warrior~rumour"]
+when    = ["runes >= 1", "region('caelid')"]
+spoiler = 1
+topics  = ["great jar", "huge jar", "arena in caelid", "colosseum"]
+see     = ["lore.customs.war.arenas"]
+src     = ["lore-note:places.caelid.arena"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof."

@@ -180,17 +180,18 @@ text    gold          365, 721   67x20   clip1 glyphs 7 "Reloads"
 text    ink.faint    1842, 721    8x25   clip1 glyphs 1 "-"
 text    ink.mute      365, 746  548x25   clip1 glyphs 56 "Each time EldenNet loaded its content this session, newest first."
 text    ink.mute      365, 796  338x25   clip1 glyphs 34 "EldenNet has not loaded its content yet."
-fill    ground.2      340, 876 1540x175  r5 clip1
-stroke  rule          340, 876 1540x175  r5 w1 clip1
+fill    ground.2      340, 876 1540x190  r5 clip1
+stroke  rule          340, 876 1540x190  r5 w1 clip1
 text    gold          365, 896   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 926 1490x1    clip1
-text    ink.hi        380, 940   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862, 941  751x25   clip1 glyphs 74 "Every named character EldenNet voices: who they appear to be, and your own notes on them."
-text    gold         1820, 940    9x28   clip1 glyphs 1 "→"
-line    rule          365, 981 1490x1    clip1
-text    ink.hi        380, 995   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862, 996  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-text    gold         1820, 995    9x28   clip1 glyphs 1 "→"
+text    ink.hi        380, 947   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      862, 936  928x25   clip1 glyphs 90 "Every named character EldenNet voices, and the people you have met: who they appear to be, and what you write "
+text    ink.mute      862, 961   68x25   clip1 glyphs 7 "of them."
+text    gold         1820, 947    9x28   clip1 glyphs 1 "→"
+line    rule          365, 996 1490x1    clip1
+text    ink.hi        380,1010   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      862,1011  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+text    gold         1820,1010    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -200,5 +201,5 @@ fill    ground.well   466,1044   42x28   r3
 stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       362, 218 1496x26   r5 w3 clip1
-# 202 items, 7364 vertices, 22566 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
+# 203 items, 7456 vertices, 22704 indices, 4 commands; check_draw_list: passes

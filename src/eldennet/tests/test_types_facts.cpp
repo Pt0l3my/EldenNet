@@ -4,9 +4,12 @@
 // the choices are invented.
 #include <doctest.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
+#include "en/core/profile.hpp"
+#include "en/overlay/characters.hpp"
 #include "en/overlay/space.hpp"
 #include "en/shell/types_facts.hpp"
 
@@ -134,7 +137,10 @@ TEST_CASE("types facts: a character profile's row stands beside the personas', o
   const core::TypeTable t = catalogue();
   core::AllowTable player;
   player["character:warden"].keys[static_cast<std::size_t>(Allow::Dialogue)] = false;
-  const std::vector<shell::NamedSlot> named = {{"bram", "Old Bram"}, {"warden", "a toll-keeper", true}};
+  player["mine:p70100"].keys[static_cast<std::size_t>(Allow::Dialogue)] = false;
+  const std::vector<shell::NamedSlot> named = {{"bram", "Old Bram"},
+                                               {"warden", "a toll-keeper", core::LayerOf::Character},
+                                               {"p70100", "Reed Cutter", core::LayerOf::Own}};
   const overlay::TypeFacts f = shell::type_facts(t, player, named);
   const overlay::TypeRow& w = row(f, "character.warden");
   CHECK(w.slot == "character:warden");
@@ -142,6 +148,12 @@ TEST_CASE("types facts: a character profile's row stands beside the personas', o
   CHECK(w.profile);
   CHECK(may(w, "dialogue") == overlay::TypeValue{"dialogue", false, true, ""});
   CHECK(may(row(f, "persona.bram"), "dialogue").own == std::nullopt);
+  // One of the player's own, on a slot of its own as well, and nothing of it is locked or left out.
+  const overlay::TypeRow& mine = row(f, "mine.p70100");
+  CHECK(mine.slot == "mine:p70100");
+  CHECK(mine.profile);
+  CHECK(may(mine, "dialogue") == overlay::TypeValue{"dialogue", false, true, ""});
+  CHECK(may(mine, "news").shown);
 }
 
 TEST_CASE("types facts: what is set, what is inherited and from which row") {
@@ -249,4 +261,29 @@ TEST_CASE("types facts: every moment set alike is one switch in the file, and va
   SettingsEdit stray = *e;
   stray.key = "features.chat";
   CHECK_FALSE(shell::edit_behaviour(b, stray));
+}
+
+TEST_CASE("named facts: the document of a character of the player's own holds the core's fields, by the core's caps") {
+  // The two libraries know nothing of each other: the page's list and limits are checked here against the core's.
+  REQUIRE(overlay::kOwnDocFields.size() == core::kOwnFields.size());
+  overlay::CharacterFacts f;
+  overlay::ProfileRow r;
+  r.key = "mine.p70100";
+  r.name = "Reed Cutter";
+  r.own = true;
+  f.rows.push_back(r);
+  const json body = overlay::Characters::document_body(&f, r.key);
+  REQUIRE(body.at("fields").size() == core::kOwnFields.size());
+  for (const std::string_view id : core::kOwnFields) {
+    CAPTURE(id);
+    CHECK(std::count(overlay::kOwnDocFields.begin(), overlay::kOwnDocFields.end(), id) == 1);
+    const auto& fields = body.at("fields");
+    const auto at = std::find_if(fields.begin(), fields.end(),
+                                 [&](const json& x) { return x.at("id").get<std::string>() == id; });
+    REQUIRE(at != fields.end());
+    const core::OwnCaps caps = core::own_caps(id);
+    CHECK(at->value("max_words", 0U) == caps.words);
+    CHECK(at->value("max_items", 0U) == caps.items);
+    if (caps.chars != 0) CHECK(at->value("max_chars", 0U) == caps.chars);
+  }
 }

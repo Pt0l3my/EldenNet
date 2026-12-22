@@ -25,3 +25,21 @@ text    = "The hosts hold their ground behind stakes and barricades, with great 
   id      = "fields"
   topics  = ["battlefield", "sword graves", "old battle"]
   text    = "Old battlefields lie as they were left, thick with swords standing in the ground."
+
+# B27: the great arenas. The jar before Caelid's is places/caelid's.
+[[entry]]
+id      = "lore.customs.war.arenas"
+audience = ["kind:warrior", "kind:folk~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["arena", "colosseum", "duel"]
+src     = ["lore-note:customs.war.arenas"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "A great round arena stands in the north of Limgrave, and there are others in the lands beyond."
+
+  [[entry.part]]
+  id      = "rite"
+  topics  = ["rite of battle", "fights in the arena"]
+  text    = "The fights once held in the great arenas were a rite as much as a contest."

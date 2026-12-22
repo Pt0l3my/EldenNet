@@ -96,6 +96,21 @@ struct ForgotRow {
   friend bool operator==(const ForgotRow&, const ForgotRow&) = default;
 };
 
+// Someone the Tarnished has met (NPC §4.7; MEM §8.7's `sightings`): the character's NpcParam row, its row's name id, its
+// event entity and the name id of the boss bar it held (0: none), and the play time of the first meeting in the journey.
+// Numbers only, never a name.
+struct SightingRow {
+  std::uint32_t param = 0, entity = 0, name_id = 0, bar = 0;
+  Pt first_pt = 0;
+  bool foe = false;  // met in a fight alone: behind a boss bar, or an invader
+  // Whom it is of: the same three are one row, whatever its name id read.
+  [[nodiscard]] bool same(const SightingRow& o) const noexcept {
+    return param == o.param && entity == o.entity && bar == o.bar;
+  }
+  friend bool operator==(const SightingRow&, const SightingRow&) = default;
+};
+inline constexpr std::size_t kMaxSightings = 1024;  // a journey's; past them no new one is kept
+
 // A conversation's row (MEM §8.7's `conversations`).
 struct ConversationRow {
   RowId id = 0;  // the core's ConvId, unique in the file
@@ -264,6 +279,12 @@ struct PutReached {
   std::string region;  // a key of regions.toml
   Pt pt = 0;
 };
+// Someone met for the first time in the journey (S15.1.c), into `sightings`. The first one written stands; one with
+// neither a row nor a bar, and one past kMaxSightings, is never written.
+struct PutSighting {
+  std::uint16_t journey = 1;
+  SightingRow seen;
+};
 // A picture GraceUI took for a moment (S14.3.e; WHY§1129; GraceUI D369): its size in pixels, kept in `pictures` while
 // its event lives. One for an event that is not the journey's, or a size outside 1 to 512, is never written; the same
 // event again replaces its size (a key captured again replaces its picture).
@@ -361,7 +382,7 @@ struct DbRequest {
   using Op = std::variant<db::Open, db::Resolve, db::Close, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
-                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutPicture,
+                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutSighting, db::PutPicture,
                           db::PutDecision, db::PoolPut, db::PoolKeyState, db::PoolRetire, db::PoolQuery>;
   std::uint64_t seq = 0;
   Op op;
@@ -459,6 +480,7 @@ struct Opened {
   std::optional<FirstFrame> first_frame;    // the current journey's, as kept (PutFirstFrame)
   std::vector<ForgotRow> forgotten;         // the current journey's, the latest per persona, in persona order
   std::vector<std::string> reached;         // the current journey's regions stood in, sorted (PutReached)
+  std::vector<SightingRow> sightings;       // whom the Tarnished has met on it, the first met first (PutSighting)
   // The chat box's history (proposal 0012 §3.3): the current journey's newest 200 conversation lines, oldest first,
   // without audiences; once the timeline is settled (none while a Choice waits).
   std::vector<StoredEvent> recent_lines;

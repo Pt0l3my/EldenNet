@@ -84,6 +84,11 @@ to      = "lore.peoples.jars.living_jars"
 when    = ["since('jar_keeper')"]
 spoiler = 2
 
+[[belongs.tie]]                     # his own house (B27)
+to     = "lore.peoples.nobles.hoslow"
+when   = ["true"]
+inside = true
+
 [[stages]]
 id = "at_the_hold"
 when = "true"

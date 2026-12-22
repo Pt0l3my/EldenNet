@@ -10,6 +10,8 @@
 //   its role. `named/<key>`, a family: the row's general profile, what a first meeting shows and nothing else (SP1:
 //   the title, `public.what_they_are`, `public.summary`, `public.role` and `subjects`; our labels for its way of
 //   speaking and its news temperament).
+//   A character of the player's own (S15.1.c), `mine.<id>`, is there once somebody without a profile of EldenNet's was
+//   met: what the player wrote of them, all of it theirs, and before that only that they were met.
 //   `profiles/<key>`, a family: the editor's document over the player's own layer (GraceUI D217): the four fields a
 //   layer may set (NPC §4.5), each with the shipped value beside it as its reference, null where the layer leaves it to
 //   the shipped profile; a state line; the draft's help or why it cannot run now. Never a private field, a stage, a
@@ -21,6 +23,7 @@
 //   `answer`, when the DLL has it (a save once the file is written, a draft when the model answers), and goes to GraceUI
 //   with the request's reply handle.
 // - **Words.** Every word a player reads here is a draft for the owner's review (the slice's notes list them).
+#include <array>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -63,6 +66,10 @@ struct ProfileRow {
   // `reply_words_max`'s place; its live lines turn to its `subjects` (NPC §9.9).
   bool card = false;
   int bark_words_max = 10;
+  // A character of the player's own, "mine.<id>" (S15.1.c): somebody met whom no profile of EldenNet's binds. Its file is
+  // the whole profile, so `fields` holds all of it (kOwnDocFields), and nothing above is EldenNet's.
+  bool own = false;
+  bool again = false;  // met since the last save where the file does not name them: a save adds that
   // The player's own layer (NPC §4.7):
   bool layer = false;          // a layer file of the player's is loaded and merged
   std::uint32_t rev = 0;       // its revision; 0 with none
@@ -93,8 +100,8 @@ struct ProfileRequest {
   std::uint64_t id = 0;     // the command's id, which the result names
   std::string key;          // the row's key: "persona.kale"
   std::uint32_t rev = 0;    // check, save: the revision the player's first unsaved edit was made on
-  // check, save: the four fields, each null (left to the shipped profile) or of its kind: a string, a list of strings
-  // (a list's items as their text), a register's id, a whole number.
+  // check, save: the document's fields, each null (left to the shipped profile) or of its kind: a string, a list of
+  // strings (a list's items as their text), a choice's id, a whole number.
   nlohmann::json doc = nlohmann::json::object();
   std::string notes;        // draft: the player's rough notes, at most 400 characters
 
@@ -111,6 +118,11 @@ struct ProfileAnswer {
   nlohmann::json draft = nlohmann::json::object();  // a draft: {field: value}
   std::string notice;  // a draft: what was left out, in words
 };
+
+// The fields of the document of one of the player's own, in its order: en-core's kOwnFields, each once.
+inline constexpr std::array<std::string_view, 11> kOwnDocFields = {
+    "identity", "summary",      "brief", "pronouns", "personality",    "cadence",
+    "register", "instructions", "knows", "subjects", "reply_words_max"};
 
 class Characters {
  public:

@@ -26,6 +26,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <span>
 #include <string>
@@ -64,6 +65,16 @@ inline constexpr std::array<std::string_view, 4> kLayerFields = {"instructions",
                                                                  "reply_words_max"};
 inline constexpr std::array<std::string_view, 4> kCardLayerFields = {"instructions", "subjects", "register",
                                                                      "bark_words_max"};
+// What a character of the player's own holds (S15.1.c), by the editor's ids: its bio's fields (NPC §4.5) a player
+// writes, of which `identity` alone must be there.
+inline constexpr std::array<std::string_view, 11> kOwnFields = {
+    "pronouns", "brief",    "summary",      "identity", "personality",    "cadence",
+    "knows",    "subjects", "instructions", "register", "reply_words_max"};
+// A field's caps (kOwnFields' ids), 0 for none: words and characters of a text or of a list's item, and a list's items.
+struct OwnCaps {
+  std::uint32_t words = 0, chars = 0, items = 0;
+};
+[[nodiscard]] OwnCaps own_caps(std::string_view id) noexcept;
 [[nodiscard]] std::span<const std::string_view> layer_fields(LayerOf of) noexcept;
 // The registers, in NPC §3.3's order, as a layer's `register` names them.
 [[nodiscard]] std::span<const std::string_view> register_names() noexcept;
@@ -76,10 +87,25 @@ struct LayerTarget {
   friend bool operator==(const LayerTarget&, const LayerTarget&) = default;
 };
 
-// "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml", and the profile such a path names
-// (nothing for any other path).
+// "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml", "characters/<id>.toml" for the
+// player's own character, and the profile such a path names (nothing for any other path).
 [[nodiscard]] std::string layer_path(std::string_view id, LayerOf of = LayerOf::Persona);
 [[nodiscard]] std::optional<LayerTarget> layer_target(std::string_view path);
+
+// ---- The player's own characters (NPC §4.5, §4.7; S15.1.c) ----
+//
+// `characters/<id>.toml` of the overrides folder, one file a character, never shipped: a profile for someone the
+// Tarnished has met and EldenNet has none for. `id` is "p" and the NpcParam row they were first met by, or "b" and the
+// boss bar's name id where there was no row, so no index names the file. `seen` says whom it is of: one to eight
+// records of numbers, each {param, name_id, entity, bar}, and it binds a live NPC only while they agree with every one
+// that is not 0 (identity.hpp). `rev`, `drafted` and kOwnFields are the rest, in the bio's own places (`[public]`,
+// `[private]`, `[voice]`); what a bio needs and the player left out comes from kOwnDefaultsPath. An error refuses that
+// file alone.
+inline constexpr std::string_view kOwnDefaultsPath = "identity/own.toml";
+inline constexpr std::size_t kOwnFilesMax = 256;
+inline constexpr std::size_t kOwnSeenMax = 8;
+[[nodiscard]] std::string own_id(const SeenRecord& met);  // empty for one with neither a row nor a bar
+[[nodiscard]] bool is_own_id(std::string_view id) noexcept;
 
 // A shipped record's hash as a layer's `base_hash` holds it: FNV-1a 64 of the file's text, 16 lower-case hex digits.
 [[nodiscard]] std::string record_hash(std::string_view text);
@@ -111,7 +137,8 @@ struct LayerTarget {
 // `pack.layers`, its persona (a layer whose persona the pack lacks is a Target warning and is left out), the wording of
 // its instructions and subjects against `lexicon` (template marks and safety errors; banned words, quotes, effect words
 // and noun phrases warnings) and block 4 rendered with it (a warning past the cap). A layer with no error is merged into
-// its persona; its findings join `findings`. A card's layer is left to apply_card_layers.
+// its persona; its findings join `findings`. A card's layer is left to apply_card_layers. A character of the player's
+// own has all it holds checked the same way, with block 2 measured too, and one with an error leaves the pack.
 void apply_layers(ContentPack& pack, const DialoguePrompt& prompt, const Lexicon& lexicon,
                   std::vector<LayerFinding>& findings);
 
@@ -129,6 +156,8 @@ struct LayerCheck {
   [[nodiscard]] bool ok() const noexcept;  // no error among the findings
 };
 [[nodiscard]] LayerCheck check_layer(std::span<const ContentFile> files, const ContentFile& candidate);
+// The same of every such file of the player's among `files` at once, by its path: one load, however many there are.
+[[nodiscard]] std::map<std::string, LayerCheck> check_layers(std::span<const ContentFile> files);
 
 // ---- The "draft with AI" helper (NPC §4.7) ----
 
@@ -136,6 +165,7 @@ inline constexpr std::string_view kDraftPromptPath = "prompts/draft/10_profile.j
 inline constexpr std::size_t kDraftNotesMax = 400;  // characters of the player's notes
 inline constexpr int kDraftsPerSession = 20;
 inline constexpr int kDraftMaxTokens = 500;  // the slot's own budget (en-llm's draft slot)
+inline constexpr int kDraftOwnMaxTokens = 900;  // a character of the player's own: eight fields, not two
 
 // What a draft of a layer reads: the player's notes, the fixed phrase of the profile's kind (our words), and the
 // player's own current text of the fields drafted, when revising. Never the runtime name, game text, a shipped profile's
@@ -143,14 +173,19 @@ inline constexpr int kDraftMaxTokens = 500;  // the slot's own budget (en-llm's 
 struct DraftInput {
   std::string notes;
   std::string_view kind_phrase = "a named person";
-  nlohmann::json current = nlohmann::json::object();  // "instructions" and "subjects", as the player has them
+  nlohmann::json current = nlohmann::json::object();  // the drafted fields alone, as the player has them
+  bool own = false;  // a character of the player's own: its draft is of draft_fields(true)
 };
+
+// The fields a draft proposes: "instructions" and "subjects" for a layer; for a character of the player's own, all of
+// kOwnFields the player writes in words.
+[[nodiscard]] std::span<const std::string_view> draft_fields(bool own) noexcept;
 
 // The request's messages, from the pack's prompts/draft/10_profile.j2 (among `others`), or why they could not be made.
 [[nodiscard]] proto::Expected<std::vector<proto::Message>, std::string> draft_messages(
     std::span<const ContentFile> others, const DraftInput& in);
 // The reply's JSON schema, for providers that take one: the drafted fields alone.
-[[nodiscard]] nlohmann::json draft_schema();
+[[nodiscard]] nlohmann::json draft_schema(bool own = false);
 
 // A draft read: each proposal by field id (GraceUI's {draft: {field: value}}), and what was done to it.
 struct DraftResult {
