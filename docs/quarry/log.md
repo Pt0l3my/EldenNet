@@ -492,3 +492,33 @@ Lore's e333, en-0053, en-0054
 - **For Aureliette's question:** a talk number that ends in 6000 is in the open world. Two unnamed creature rows with a
   talk group of their own fit that, 44920040 (221006000) and 41809050 (227006000). en-0054 asks where all 119 stand.
 - All of this is of the maps that were read (y1.31).
+
+### y1.33 Who the unnamed talkers are: Aureliette and the Great-Jar very likely among them
+
+`2026-12-22` · FACT (the numbers), LIKELY (who they are) · `#roster` `#datapiler` · refs: O59, DP40, Lore's e339, y1.32,
+en-0054, `leads/unnamed-speakers.json`
+
+- **Not people.** 836 of the 996 placements belong to five rows with a talk number below 100000000. Row 10000000 with
+  talk 1000 stands 467 times on 292 maps, row 10001000 with talk 2000 348 times on 236: fixtures, the first very likely
+  the sites of grace. Whatever lists "characters who can talk" has to leave these out.
+- **The rest:** 145 pairs of row and talk number, 115 rows, 160 placements. 29 pairs are only ever set aside, so they
+  may never show.
+- **Aureliette is very likely row 41809050** (talk 227006000, entity 1051560700, model 4180, map 60515600). On the
+  Mountaintops and the snowfield the other unnamed talkers are the five regional voices below, two rows of 122800's
+  family (one on the same map, 108 metres away) and a plain body with talk 610006000. This row alone has a creature's
+  model, and no other row uses its talk group. Nobody named stands within 8 metres.
+- **The Great-Jar is very likely row 44920040** (talk 221006000, entity 1047410700, model 4492, map 60232001, Caelid):
+  a creature's model again, with a talk group of its own. The roster lists it as never speaking, and this row has
+  a talk number, so that needs a look.
+- **Voices of the regions:** 52 pairs in talk groups 700 to 706. Each group keeps to one region: Limgrave with
+  Stormveil 700, Liurnia 701, Altus with Gelmir 702, Caelid 703, the Mountaintops 704, the underground 705, Leyndell
+  with the graveyard 706. They share models 3660, 3661 and 4300, which no named row uses. The expansion has the same in
+  group 450 (19 pairs, models 5240, 5830, 5840). LIKELY the ghosts who say a few lines: people without a name who do
+  have lines of their own.
+- **Group 430** (6 pairs, model 5740, expansion): each stands within 4 metres of a row named 141501.
+- **Seven places with model 4450** (talk group 603, as 160300 has): not a person each. One stands on the same map as
+  160300 and has the same talk number.
+- **Bosses:** 17 pairs are rows we have from the boss slots. 21300033 and 36608033 stand on one spot with one talk
+  number, so one is LIKELY the other's second shape.
+- **Still nameless:** talk groups 303, 332, 607, 620, 621, 622 and 623, and 502010024, who stands where 131600 and
+  120000 do.
