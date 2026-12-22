@@ -3,8 +3,8 @@
 // the game starts, `Game\GraceUI\graceui.toml` must be readable, every file it lists must match its size and SHA-256,
 // its ABI major must be the one EldenNet speaks and its version at least EldenNet's floor (en-proto's graceui_pin.hpp).
 // What fails is told to the player in E12, E08's manner, and the game starts all the same: EldenNet runs with nothing
-// shown in game (headless, L2 at most; ARCH §10.3) until GraceUI is installed again. Installing the GraceUI release
-// EldenNet carries waits until EldenNet carries one (D53).
+// shown in game (headless, L2 at most; ARCH §10.3) until GraceUI is installed again. Before the check, the launcher puts
+// the GraceUI that EldenNet carries in place, where it may (graceui_install.hpp).
 //
 // graceui.toml's form is GraceUI's DESIGN §2.7 (D52), as GraceUI's own writer, tools/release/manifest.py, lays it out
 // in every build's `GraceUI/` folder (D165): `graceui = "a.b.c"`, `abi = [major, minor]`, and a `[files]` table of
@@ -37,6 +37,9 @@ struct GraceManifest {
 
 inline constexpr std::size_t kGraceTomlMaxBytes = 1u << 20;
 inline constexpr std::size_t kGraceFilesMax = 4096;
+
+// The path of a listed file, whose name has '/' between its parts, in GraceUI's folder.
+[[nodiscard]] std::filesystem::path grace_path(const std::filesystem::path& folder, std::string_view name);
 
 // graceui.toml's text: the manifest, or what is wrong with it (fixed words, never a value of the file).
 [[nodiscard]] proto::Expected<GraceManifest, std::string> read_graceui_toml(std::string_view text);

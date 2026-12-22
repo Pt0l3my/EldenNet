@@ -13,6 +13,7 @@ Under Wine the process's exit status keeps only the low 8 bits of the Windows ex
 Every name and number the cases check is the fake game's own, invented (README.md).
 """
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -1568,6 +1569,26 @@ def install_graceui(paths):
     paths["gracedll"] = os.path.join(folder, "graceui.dll")
 
 
+GRACE_OLD = "0.2.1"
+
+
+def install_old_graceui(paths):
+    """An invented older GraceUI beside the fake game, with settings of the player's and a file of somebody else's, for
+    the launcher to replace by the test build's (graceui_install.hpp)."""
+    folder = os.path.join(paths["gamedir"], "GraceUI")
+    os.makedirs(os.path.join(folder, "user"))
+    old = b"an older GraceUI, not a DLL"
+    for name, data in (("graceui.dll", old), ("gone.txt", old), ("mine.txt", b"theirs"),
+                       (os.path.join("user", "kept.txt"), b"theirs")):
+        with open(os.path.join(folder, name), "wb") as f:
+            f.write(data)
+    with open(os.path.join(folder, "graceui.toml"), "w", encoding="utf-8") as f:
+        f.write('graceui = "%s"\nabi = [1, 0]\n[files]\n' % GRACE_OLD)
+        for name in ("gone.txt", "graceui.dll"):
+            f.write('"%s" = { size = %d, sha256 = "%s" }\n' % (name, len(old), hashlib.sha256(old).hexdigest()))
+    paths["carried"] = os.path.dirname(paths["graceui"])
+
+
 def any_line_kv(result, source, event, kv):
     """any_line, with the values in a dictionary: for a key named as one of its parameters (`source`)."""
     for e in result.events(source, event):
@@ -1641,6 +1662,22 @@ def check_graceui_main(r):
             (["%d Marks for one press" % len(r.events("ELDENNET", "mark"))]
              if len([e for e in r.events("ELDENNET", "mark") if "n" in e]) != 1 else []) +
             en_log_is_clean(r))
+
+
+def check_graceui_carried(r):
+    version, abi = graceui_version(r)
+    game_dir, failures = r.paths["gamedir"], []
+    folder, aside = os.path.join(game_dir, "GraceUI"), os.path.join(game_dir, "GraceUI.eldennet-old")
+    for path, there in ((os.path.join(folder, "user", "kept.txt"), True), (os.path.join(aside, "mine.txt"), True),
+                        (os.path.join(folder, "gone.txt"), False), (os.path.join(aside, "graceui.dll"), False),
+                        (os.path.join(game_dir, "GraceUI.eldennet-new"), False)):
+        need(os.path.exists(path) == there, "%s is %s" % (os.path.relpath(path, game_dir),
+                                                         "missing" if there else "still there"), failures)
+    return failures + check_lines(
+        ("LAUNCHER", "graceui", {"step": "updated", "from": GRACE_OLD, "to": version, "aside": 1, "at": "none"}),
+        ("LAUNCHER", "preflight", {"graceui": "ok", "version": version, "abi": abi}),
+        ("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "graceui": version}),
+        ("LAUNCHER", "end", {"kind": "clean"}))(r)
 
 
 def check_graceui_before(r):
@@ -5519,6 +5556,13 @@ case("launcher-eldennet-graceui", LGAME + ["--dll", "{eldennetdll}", "--console"
           "pre-flight, the connect on T1, the F11 view on Dear ImGui's core shown and hidden through GraceUI's hotkey "
           "and drawn on the game's frame, the world-state provider, and the Mark on GraceUI's hotkey once the "
           "launcher's console hands its ring over")
+case("launcher-eldennet-graceui-carried", LGAME + ["--dll", "{eldennetdll}", "--carried", "{carried}"] +
+     game("--d3d12", frames=420),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=200,
+     prepare=install_eldennet(EN_PANEL, then=install_old_graceui),
+     check=check_graceui_carried,
+     what="An older GraceUI in the game's folder: the launcher puts the one EldenNet carries in its place, with the "
+          "player's settings brought across and somebody's file kept beside it, then checks it, and EldenNet connects")
 case("launcher-eldennet-graceui-events", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--press-f11-at", "720,840", "--grace-report", "660,780,900", "--grace-probe", VIEW_PROBE,
           "--grace-probe", WORLD_PROBE, "--grace-probe", LIFE_PROBE, frames=960),
