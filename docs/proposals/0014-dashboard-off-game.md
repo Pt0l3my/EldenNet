@@ -85,8 +85,9 @@ for a new session by itself (§9).
 - **Looking never changes a file.** A new store request, `Browse`, opens it for reading: no backup, no check for an
   older save, no new epoch, no migration. A file from an older version, which would need one, is listed as "Opens after
   you next play it". Every request that writes is refused by the store while it browses, whatever asked.
-- The chooser says how old what it shows is, since each choice names the last time that character was played: "Slot 3 ·
-  Journey 2 · 20 December 2026, 21:40".
+- The chooser's words are short, "Slot 3 · Journey 2", since the header is as wide as the longest of them. How old what
+  it shows is stands in the panel of the status lamp, which every page has ("Slot 3, last played 20 December 2026,
+  21:40"), and in Home's list.
 
 ## 7. The pages
 
