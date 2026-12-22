@@ -174,13 +174,23 @@ struct CoreInput {
   // AI › Models' "Prepare lines now" (PAGES §4.6.2; NPC §9.5's pre-bake; pool_path.hpp), through the space's one
   // command path, which refused it unless the pools may run. Never stored: it lasts until done or the session ends.
   struct Prebake {};
+  // The dashboard with the game closed (O76; proposal 0014 §4): the first input of a core with no game to read. From
+  // then on it asks no model for anything, says nothing, writes nothing and sends the game nothing. What it still takes
+  // is the account, the saved character to look at, the store's answers, the model client's health, Pause AI and the
+  // tick; any other input is let go. Refused once the core has heard of a game.
+  struct OffGame {};
+  // Off game alone: the saved character whose file the pages show (StorePath::browse); an empty `fp8` closes it.
+  struct Browse {
+    std::uint8_t slot = 0;
+    std::string fp8;
+  };
   // C1's snapshot, C2's lifecycle message, T1's banner, the tick; then the surfaces' event (C7), the model client's
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
   // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
-  // forget the pages asked, a picture GraceUI took, and "Prepare lines now".
+  // forget the pages asked, a picture GraceUI took, and "Prepare lines now". Last, the two of the dashboard off game.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, Picture, Prebake>
+               Forget, Picture, Prebake, OffGame, Browse>
       payload;
 };
 
@@ -193,6 +203,7 @@ struct State {
   bool dormant = true;                  // speech off: the gate is closed, or not in a world (§6.8)
   bool badge = false;                   // "EldenNet paused (multiplayer)" is up
   bool ai_paused = false;               // Pause AI is on (D15): L2 at most, for the reason "AI paused"
+  bool off_game = false;                // the dashboard with the game closed (CoreInput::OffGame): it stays
   std::optional<BannerReason> banner;   // the L1 banner, once shown (it stays)
   std::uint64_t snapshots = 0;          // processed
   std::uint64_t playthroughs = 0;       // entered (a new identity each)
@@ -425,6 +436,7 @@ class Core {
   void forget_flags();
   void on_snapshot(const proto::WorldSnapshot& s, Outputs& out);
   void on_lifecycle(const proto::Lifecycle& l, Mono now, Outputs& out);
+  void step_off_game(CoreInput& input, Mono now, Outputs& out);
   void on_banner(const BootBanner& b, Mono now, Outputs& out);
   void enter(Phase to, Mono at, Outputs& out);
   void set_level(Level to, Mono at, Outputs& out);

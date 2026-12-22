@@ -629,8 +629,35 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
   }
 }
 
+// The whole of a step off game: nothing of the schedule, the conversation, the barks, the memory job or the pools runs.
+void Core::step_off_game(CoreInput& input, Mono now, Outputs& out) {
+  if (auto* r = std::get_if<proto::DbResult>(&input.payload)) {
+    (void)store_.on_result(*r);  // its notices are the game's toasts; the pages say how the file stands
+  } else if (const auto* a = std::get_if<CoreInput::Account>(&input.payload)) {
+    store_.attach(a->steamid64, a->why);
+    no_account_ = a->steamid64 == 0;
+  } else if (const auto* b = std::get_if<CoreInput::Browse>(&input.payload)) {
+    store_.browse(b->slot, b->fp8, now);
+  } else if (const auto* h = std::get_if<proto::NetHealth>(&input.payload)) {
+    net_ = *h;
+  } else if (const auto* p = std::get_if<CoreInput::Pause>(&input.payload)) {
+    state_.ai_paused = p->on;
+  }
+  store_.tick(now);
+  store_.pump(now, out.db);
+  out.state = state_;
+}
+
 Outputs Core::step(CoreInput input, Mono now) {
   Outputs out;
+  if (std::holds_alternative<CoreInput::OffGame>(input.payload) && state_.phase == Phase::Gate &&
+      state_.snapshots == 0) {
+    state_.off_game = true;
+  }
+  if (state_.off_game) {
+    step_off_game(input, now, out);
+    return out;
+  }
   tracked_none_sent_ = false;
   Mono at = now;
   const proto::WorldSnapshot* snapshot = nullptr;
@@ -714,6 +741,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                    }
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
+                 [&](CoreInput::OffGame&) {},  // a game was heard of: too late
+                 [&](CoreInput::Browse&) {},   // off game alone
                  [&](CoreInput::Prebake&) {
                    // The space refused it unless the pools may run; the core holds it to the same: pools on, no
                    // Pause AI. The cards are this content load's.
@@ -1342,7 +1371,7 @@ std::optional<Core::Framing> Core::framing(std::string_view persona) const {
 }
 
 bool Core::can_forget(std::uint16_t journey) const noexcept {
-  return store_.mode() == StorePath::Mode::Open && store_.journey() == journey &&
+  return store_.mode() == StorePath::Mode::Open && !store_.reading() && store_.journey() == journey &&
          conversation_.state() == proto::ConvState::Closed;
 }
 

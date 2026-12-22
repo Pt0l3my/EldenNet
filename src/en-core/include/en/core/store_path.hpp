@@ -92,6 +92,14 @@ class StorePath {
 
   // A playthrough starts: its file is opened (the previous one closed first).
   void open(const proto::PlaythroughKey& key, proto::Pt pt_now, std::uint16_t journey, Mono now);
+  // The dashboard with the game closed (O76; proposal 0014 §6): a saved character's file, opened for reading alone in a
+  // playthrough's place. Once the store has answered, what the pages read is here as in the game (the journey, its
+  // facts, the regions stood in, the people met). Until close() nothing is sent but what reads, whatever asks. An
+  // empty `fp8` opens none: the file open now is closed.
+  void browse(std::uint8_t slot, std::string fp8, Mono now);
+  [[nodiscard]] bool reading() const noexcept { return browse_.has_value(); }
+  // With reading() and the mode Open: the play time at the file's newest record.
+  [[nodiscard]] proto::Pt read_at() const noexcept { return read_at_; }
   // The playthrough ends (the title, another character): what is queued goes out, then Close. Held writes of an
   // unanswered choice are dropped: the next session asks again.
   void close();
@@ -221,6 +229,8 @@ class StorePath {
   std::optional<proto::PlaythroughKey> key_;
   proto::Pt open_pt_ = 0;
   std::uint16_t open_journey_ = 1;
+  std::optional<proto::db::Browse> browse_;  // the file is a saved character's, looked at off game
+  proto::Pt read_at_ = 0;
   std::uint64_t seq_ = 0;
   std::uint64_t open_seq_ = 0;  // the Open or Resolve in flight
   std::uint64_t fold_seq_ = 0;  // the EventsForFold in flight

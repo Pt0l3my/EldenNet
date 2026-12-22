@@ -44,6 +44,10 @@ struct MemoryLink {
   std::uint64_t read = 0;                          // answers taken, for the log
   std::uint64_t world_rev = 0;                     // the core's reading of the flags the land's news was taken at
   std::vector<std::string> news_of;                // and the people it was asked for
+  // Off game (proposal 0014 §6): the account whose saved characters were asked for, and the question's number while it
+  // is out.
+  std::uint64_t saved_of = 0;
+  std::uint64_t saved_seq = 0;
 };
 
 namespace {
@@ -289,11 +293,53 @@ void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept {
   });
 }
 
+void saved_tick(Shell& s) noexcept {
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    if (g_memory == nullptr) g_memory = new MemoryLink();  // lives for the process (R14)
+    MemoryLink& m = *g_memory;
+    const std::uint64_t account = store_account_id();
+    if (account == 0 || account == m.saved_of) return;
+    m.saved_of = account;
+    m.saved_seq = m.next_seq++;
+    std::vector<en::proto::DbRequest> one;
+    one.push_back(en::proto::DbRequest{m.saved_seq, db::Characters{account}});
+    store_send(s, one);
+  });
+}
+
+namespace {
+
+// The list of saved characters: the one played last that opens is asked of the core. Logged as counts alone.
+void take_saved(Shell& s, const en::proto::DbResult& r) {
+  const auto* list = std::get_if<db::CharacterList>(&r.result);
+  if (list == nullptr) {
+    const auto* f = std::get_if<db::Failed>(&r.result);
+    log(Line("saved").word("failed", f != nullptr ? db::to_string(f->fault) : std::string_view("answer")), LogLevel::Warn);
+    return;
+  }
+  using St = db::SavedCharacter::State;
+  const auto of = [&](St st) {
+    return std::count_if(list->rows.begin(), list->rows.end(), [&](const auto& c) { return c.state == st; });
+  };
+  log(Line("saved").num("characters", list->rows.size()).num("ready", static_cast<std::uint64_t>(of(St::Ready)))
+          .num("older", static_cast<std::uint64_t>(of(St::Older))).num("newer", static_cast<std::uint64_t>(of(St::Newer)))
+          .num("damaged", static_cast<std::uint64_t>(of(St::Damaged))));
+  const auto first = std::find_if(list->rows.begin(), list->rows.end(), [](const auto& c) { return c.state == St::Ready; });
+  if (first != list->rows.end()) s.browse_asked = en::core::CoreInput::Browse{first->slot, first->fp8};
+}
+
+}  // namespace
+
 bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r) noexcept {
   if (r.seq < db::kPageSeq) return false;
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     MemoryLink* m = g_memory;
     if (m == nullptr) return;
+    if (r.seq == m->saved_seq) {
+      m->saved_seq = 0;
+      take_saved(s, r);
+      return;
+    }
     const auto it = m->pending.find(r.seq);
     if (it == m->pending.end()) return;  // asked before the file closed
     const db::PageQuery q = it->second;

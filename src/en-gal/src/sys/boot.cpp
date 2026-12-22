@@ -35,6 +35,12 @@ std::uint64_t address_of_module(void* module) noexcept {
   return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(module));
 }
 
+void* program_export(const char* name) noexcept {
+  const HMODULE program = GetModuleHandleW(nullptr);
+  // SAFETY: the export's address alone; nothing is read or called through it here.
+  return program == nullptr ? nullptr : reinterpret_cast<void*>(GetProcAddress(program, name));
+}
+
 std::size_t module_path(std::uint64_t address, wchar_t* path, std::size_t capacity) noexcept {
   if (path == nullptr || capacity < 2 || capacity > 0x8000 || address == 0) return 0;
   HMODULE module = nullptr;

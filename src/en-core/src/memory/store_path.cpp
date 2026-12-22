@@ -247,6 +247,18 @@ void StorePath::open(const proto::PlaythroughKey& key, proto::Pt pt_now, std::ui
   urgent_ = true;
 }
 
+void StorePath::browse(std::uint8_t slot, std::string fp8, Mono now) {
+  close();
+  now_ = now;
+  if (steamid_ == 0 || fp8.empty()) return;
+  browse_ = db::Browse{steamid_, slot, std::move(fp8)};
+  busy_tries_ = 0;
+  mode_ = Mode::Opening;
+  open_seq_ = ++seq_;
+  queued_.push_back(proto::DbRequest{open_seq_, *browse_});
+  urgent_ = true;
+}
+
 void StorePath::close() {
   if (mode_ == Mode::Open || mode_ == Mode::Opening || mode_ == Mode::Choice) {
     queued_.push_back(proto::DbRequest{++seq_, db::Close{}});
@@ -255,6 +267,8 @@ void StorePath::close() {
   mode_ = Mode::Off;
   waiting_open_ = false;
   key_.reset();
+  browse_.reset();
+  read_at_ = 0;
   choice_.reset();
   facts_.clear();
   ++facts_rev_;
@@ -428,7 +442,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     const db::Opened* o = std::get_if<db::Opened>(&r.result);
     if (const auto* res = std::get_if<db::Resolved>(&r.result)) o = &res->opened;
     if (const auto* f = std::get_if<db::Failed>(&r.result)) {
-      if (f->fault == db::Fault::Busy && busy_tries_ < kBusyRetries && key_) {
+      if (f->fault == db::Fault::Busy && busy_tries_ < kBusyRetries && (key_ || browse_)) {
         ++busy_tries_;
         retry_at_ = now_ + kBusyRetryMs;  // the lifecycle waits a little longer
         return e;
@@ -439,6 +453,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     if (o == nullptr) return e;
     next_event_ = o->next_event_id;
     next_conv_ = o->next_conv_id;
+    read_at_ = o->read_at;
     journey_ = o->journey;
     jobs_.clear();
     for (const proto::MemoryJob& j : o->open_jobs) {
@@ -664,10 +679,14 @@ const MemoryBundle* StorePath::bundle(std::string_view persona) const {
 
 void StorePath::tick(Mono now) {
   now_ = now;
-  if (!retry_at_ || now < *retry_at_ || !key_ || mode_ != Mode::Opening) return;
+  if (!retry_at_ || now < *retry_at_ || (!key_ && !browse_) || mode_ != Mode::Opening) return;
   retry_at_.reset();
   open_seq_ = ++seq_;
-  queued_.push_back(proto::DbRequest{open_seq_, db::Open{*key_, open_pt_, open_journey_, account_why_}});
+  if (browse_) {
+    queued_.push_back(proto::DbRequest{open_seq_, *browse_});
+  } else {
+    queued_.push_back(proto::DbRequest{open_seq_, db::Open{*key_, open_pt_, open_journey_, account_why_}});
+  }
   urgent_ = true;
 }
 
@@ -1061,6 +1080,12 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
 
 void StorePath::pump(Mono now, std::vector<proto::DbRequest>& out) {
   now_ = now;
+  if (browse_) {  // the store refuses a write to a file it reads; none is sent it
+    std::erase_if(queued_, [](const proto::DbRequest& r) {
+      return !std::holds_alternative<db::Browse>(r.op) && !std::holds_alternative<db::Close>(r.op) &&
+             !std::holds_alternative<db::EventsForFold>(r.op) && !std::holds_alternative<db::Bundle>(r.op);
+    });
+  }
   if (queued_.empty()) return;
   if (!urgent_ && now < last_flush_ + kCoalesceMs) return;
   for (proto::DbRequest& r : queued_) out.push_back(std::move(r));

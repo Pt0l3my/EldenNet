@@ -37,6 +37,7 @@
 #include "en/proto/content_view.hpp"
 #include "en/proto/lifecycle.hpp"
 #include "en/proto/llm.hpp"
+#include "en/proto/offgame.hpp"
 #include "en/proto/ui.hpp"
 #include "en/proto/watch.hpp"
 #include "en/proto/workshop.hpp"
@@ -71,8 +72,10 @@ void set_start() noexcept;
 // logger starts, so a second copy never writes to the shared log (ARCH §3.2). ----
 void log(const en::shell::Line& line, en::shell::LogLevel level = en::shell::LogLevel::Info) noexcept;
 void set_log_level(en::shell::LogLevel level) noexcept;
-// Starts T11 on `folder`\eldennet.log (rotated past 1 MiB, one older kept).
-bool start_logger(const std::wstring& folder) noexcept;
+// Starts T11 on `folder`\`name`.log (rotated past 1 MiB, one older kept): eldennet in the game, dashboard off game.
+bool start_logger(const std::wstring& folder, const wchar_t* name) noexcept;
+// Whether T11 has something left to write: a line, a setting, a key or a profile's layer.
+[[nodiscard]] bool logger_busy() noexcept;
 [[nodiscard]] std::uint64_t log_dropped() noexcept;
 // T6: the next line T11 wrote, for the pages' logs stream (System › Logs); false when none waits.
 bool take_log_tail(en::shell::LogEntry& out) noexcept;
@@ -142,6 +145,9 @@ bool make_dirs(const std::wstring& path);
 [[nodiscard]] std::optional<std::vector<std::wstring>> module_names();
 [[nodiscard]] std::size_t other_copies(HMODULE ours);
 [[nodiscard]] std::wstring parent_name();
+// The dashboard's program (O76; proposal 0014 §4), when the process is one: what its executable exports for us
+// (offgame.hpp). Null in the game, and in every other program.
+[[nodiscard]] en::proto::offgame::Host* off_game_host() noexcept;
 bool start_process(const std::wstring& exe, std::wstring command_line);
 
 // ---- The watch block (block.cpp): the launcher's crash watcher and its dev console (O71, O90) ----
@@ -214,6 +220,10 @@ struct ContentRead;  // conversation.cpp: the overrides folder and the realm, as
 struct ContentNext;  // watcher.cpp: the overrides folder read again on T10, made into the content's parts
 struct SpikeState;   // spike.cpp: an S0 run's report, made by T1 at Safety in such a run
 struct Shell {
+  // Off game (O76; proposal 0014 §4): the program that loaded EldenNet to serve its dashboard with the game closed; null
+  // in the game. Set by T1 before any other thread starts.
+  en::proto::offgame::Host* host = nullptr;
+  std::optional<en::core::CoreInput::Browse> browse_asked;  // T6's: the saved character to show, for the core's next step
   en::shell::Settings settings;
   Paths paths;
   HMODULE module = nullptr;
@@ -455,12 +465,18 @@ void store_poll(Shell& s, std::vector<en::proto::DbResult>& out) noexcept;
 void store_send(Shell& s, std::vector<en::proto::DbRequest>& requests) noexcept;
 // T6, each wake: the spill ring drained into C8, and its state for the core when it changed.
 [[nodiscard]] std::optional<en::core::CoreInput::StoreBacklog> store_backlog(Shell& s) noexcept;
+// T6, off game: the account the core was told (0: none), and whether every request sent has been answered or taken.
+[[nodiscard]] std::uint64_t store_account_id() noexcept;
+[[nodiscard]] bool store_idle() noexcept;
 // T6, every 10 s: the store's counts in one log line.
 void store_status() noexcept;
 
 // ---- The memory pages (memory.cpp; S12.2.a, S12.2.b; PAGES §4.6.1, §4.6.4, §4.6.5) ----
 // T6, each wake before the space's step: the pages' facts from the core, and the store read again when due.
 void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept;
+// T6, off game, each wake: the account's saved characters asked of the store once, and the one played last asked of the
+// core (Shell::browse_asked) when the list is here (proposal 0014 §6).
+void saved_tick(Shell& s) noexcept;
 // T6: one of T9's answers to the pages' own queries (kPageSeq up), taken into the facts; false for the core's.
 bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r) noexcept;
 // T6, after the space's step: its forgets for the core (Shell::forgets_asked) and its transcripts for T9.

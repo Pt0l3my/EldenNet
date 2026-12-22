@@ -183,7 +183,8 @@ DWORD WINAPI core_main(void* param) noexcept {
     Recorder rec(s);
     // An S0 session (s0b, s0c, s0d) records whatever settings.toml says: its rules read the recording (spike.cpp).
     const bool s0 = en::shell::s0_session(block::spike());
-    const bool record = s.settings.record_sessions || s0;
+    const bool off_game = s.host != nullptr;  // the dashboard with the game closed: there is nothing to record
+    const bool record = (s.settings.record_sessions || s0) && !off_game;
     using Why = en::proto::RecordingWhy;
     s.record.why = Why::Off;
     if (record) {
@@ -198,7 +199,7 @@ DWORD WINAPI core_main(void* param) noexcept {
     // a press that asks for what is already so changes nothing.
     const auto take_record = [&] {
       if (!s.record_asked) return;
-      const bool on = *s.record_asked;
+      const bool on = *s.record_asked && !off_game;
       s.record_asked.reset();
       if (on && !rec.on()) {
         if (rec.open()) {
@@ -267,6 +268,9 @@ DWORD WINAPI core_main(void* param) noexcept {
       store_send(s, out.db);     // its requests to the store (T9), through the spill ring
       ui_model = std::move(out.ui);
     };
+    // Off game, before anything else is told: from here on the core only reads (CoreInput::OffGame).
+    if (off_game) step(en::core::CoreInput{en::core::CoreInput::OffGame{}}, mono_ms());
+    std::uint64_t stop_since = 0;  // when the program asked EldenNet to finish; 0: not yet
     // The store (store.cpp): T9 started, and the account the core opens each playthrough's file under.
     std::vector<en::core::CoreInput> store_in;
     std::vector<en::proto::DbResult> db_in;
@@ -429,6 +433,15 @@ DWORD WINAPI core_main(void* param) noexcept {
       s.record.bytes = rec.on() ? rec.bytes() : 0;
       s.record.rotate_bytes = en::shell::kRecordingRotateBytes;
       ui_in.clear();
+      if (off_game) {
+        saved_tick(s);
+        if (s.browse_asked && stop_since == 0) {
+          const en::core::CoreInput::Browse b = std::move(*s.browse_asked);
+          s.browse_asked.reset();
+          log(Line("browse").num("slot", b.slot));
+          step(en::core::CoreInput{b}, now);
+        }
+      }
       memory_tick(s, *core, now);  // the memory pages' facts, and the store read again when due (memory.cpp)
       overlay_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, tripped, now, ui_in);
       // The memory pages' forgets, through the core alone (MEM §9.5).
@@ -461,6 +474,17 @@ DWORD WINAPI core_main(void* param) noexcept {
         for (en::proto::UiEvent& e : ui_in) step(en::core::CoreInput{std::move(e)}, now);
         ui_in = overlay_show(s, ui_model, now, have_render ? render.get() : nullptr, camera_up);
         if (ui_in.empty()) break;
+      }
+      // The program ends the dashboard (offgame.hpp): the file read is closed, and once the store has nothing left and
+      // T11 has written every setting, or two seconds later, it may end the process.
+      if (off_game && s.host->stop.load(std::memory_order_acquire) != 0) {
+        if (stop_since == 0) {
+          stop_since = now;
+          step(en::core::CoreInput{en::core::CoreInput::Browse{}}, now);
+          log(Line("off_game").word("state", "stopping"));
+        } else if ((store_idle() && !logger_busy()) || now - stop_since >= 2000) {
+          s.host->state.store(static_cast<std::uint32_t>(en::proto::offgame::State::Stopped), std::memory_order_release);
+        }
       }
       if (now - last_status >= 10'000) {
         last_status = now;

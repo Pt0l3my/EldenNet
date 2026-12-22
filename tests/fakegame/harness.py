@@ -4120,6 +4120,82 @@ case("launcher-eldennet-graceui-store", LGAME + ["--dll", "{eldennetdll}", "--co
           "reply written to it as they show; no account, file or chat in the log")
 
 
+# The dashboard with the game closed (O76; proposal 0014): the store case's session, and once the game has ended a program
+# of the tests' own in the place of the dashboard's (off_game_host.cpp), which loads GraceUI and the same DLL over the
+# same %APPDATA%. EldenNet starts with no gate and no reader, finds the account and its one saved character, opens the
+# file for reading alone, puts its pages with GraceUI for the browser, and stops when asked; its log is a file of its
+# own. Every file the game left, the write-ahead log of the session that never closed its store among them, is byte for
+# byte and time for time what it was; a log's index (-shm) is SQLite's scratch, which a reader makes again. A program of
+# another release, and one with no GraceUI, are each told why the dashboard does not open.
+def files_state(folder):
+    out = {}
+    for at, _, names in os.walk(folder):
+        for n in names:
+            if n.endswith("-shm"):
+                continue
+            path = os.path.join(at, n)
+            with open(path, "rb") as f:
+                out[os.path.relpath(path, folder)] = (os.stat(path).st_mtime_ns, hashlib.sha256(f.read()).hexdigest())
+    return out
+
+
+def off_game(r, *more):
+    """The program's exit code and lines, with those of EldenNet's dashboard log (both parsed as a session's are)."""
+    log = os.path.join(r.paths["appdata"], "EldenNet", "logs", "dashboard.log")
+    at = os.path.getsize(log) if os.path.exists(log) else 0
+    argv = [r.paths["off_game_host"], "--dll", r.as_win(r.paths["eldennetdll"])] + list(more)
+    code, out, err, killed = launch(r.args, argv, r.env, 100, None, False, None, None)
+    text = ""
+    if os.path.exists(log):
+        with open(log, encoding="utf-8", errors="replace") as f:
+            f.seek(at)
+            text = f.read()
+    return Result(code, out, err, killed, text)
+
+
+def check_off_game(r):
+    failures = check_store_open(r)
+    data = os.path.join(r.paths["appdata"], "EldenNet")
+    game_log = os.path.join(data, "logs", "eldennet.log")
+    before, log_before = files_state(os.path.join(data, "saves")), os.path.getsize(game_log)
+    need(any(n.endswith(".sqlite") for n in before), "no saved file to look at: %s" % sorted(before), failures)
+    d = off_game(r, "--grace", r.as_win(r.paths["graceui"]), "--seconds", "4")
+    need(d.code == 0 and not d.killed, "the dashboard's program: exit %s, %s" % (d.code, d.out[-600:]), failures)
+    failures += check_lines(("ELDENNET", "safety", {"off_game": 1, "anticheat": 0, "logging": 1}),
+                            ("ELDENNET", "account", {"why": "newest", "folders": 2}),
+                            ("ELDENNET", "saved", {"characters": 1, "ready": 1}),
+                            ("ELDENNET", "browse", {"slot": 2}),
+                            ("ELDENNET", "store_open", {"rollback": "clean", "journey": 1, "created": 0, "closed": 0,
+                                                        "restored_backup": 0, "migrated": 0}),
+                            ("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "off_game", "mark": 0}),
+                            ("ELDENNET", "content_load", {"ok": 1}))(d)
+    failures += any_line(d, "ELDENNET", "off_game", state="open")
+    failures += any_line(d, "ELDENNET", "off_game", state="stopping")
+    for never in ("gate", "discovery", "reader", "commit", "store_failed", "store_tripped", "banner"):
+        need(not d.events("ELDENNET", never), "off game the log has %s" % d.events("ELDENNET", never), failures)
+    need(files_state(os.path.join(data, "saves")) == before, "the look changed a saved file", failures)
+    for why, more in (("version", ("--version", "2")), ("graceui", ())):
+        n = off_game(r, *more)
+        need(n.code == 3 and "failed why=%s" % why in n.out, "wanted a refusal for %s: exit %s, %s" %
+             (why, n.code, n.out[-400:]), failures)
+        failures += any_line(n, "ELDENNET", "off_game", state="failed", why=why)
+        failures += store_log_is_clean(n)
+    need(files_state(os.path.join(data, "saves")) == before, "a refused start changed a saved file", failures)
+    need(os.path.getsize(game_log) == log_before, "the dashboard wrote to the game's log", failures)
+    return failures + store_log_is_clean(d)
+
+
+case("launcher-eldennet-graceui-off-game", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", TALK_KEYS,
+          "--type-at", "1560:" + TALK_TYPED, "--grace-report", TALK_REPORTS, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "off_game_host"), toolchains=("clang-cl",),
+     env=STORE_ENV, timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_store([TALK_REPLY])), check=check_off_game,
+     what="The dashboard with the game closed: after a session with a conversation, a program with no game loads "
+          "GraceUI and the DLL; the saved character is opened for reading alone, the pages are with GraceUI, the "
+          "program ends when asked, and no saved file has changed")
+
+
 # Two sessions of the same save: the first's conversation, then a second session an hour and a bit in, its file found
 # again (not made), the first conversation closed by the open's recovery (the game left with it open), and the second
 # conversation's prompt holding the first's lines (block 6a, the previous conversation's tail): memory across sessions.

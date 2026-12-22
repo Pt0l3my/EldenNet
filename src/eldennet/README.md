@@ -77,6 +77,26 @@ T1 then runs, each state logged and written to the watch block for the launcher'
 13. **Ready**: DataReady went to the core on C2; another module exporting `eldennet_instance_marker` is logged as a
     second copy that idles (the toast comes with GraceUI, ARCH §1.6). T1 ends.
 
+### With no game (O76; proposal 0014 §4)
+
+The dashboard's program loads the same DLL to show EldenNet's pages in the browser while the game is closed. It exports
+one struct, `eldennet_off_game` (en-proto's `offgame.hpp`), which T1 looks for in the process's own executable right
+after Pin; the game's executable exports no such name, so nothing else can take this path. Then:
+
+1. **Safety**: the anti-cheat check as above. The log is a file of its own, `logs\dashboard.log`, so that the last
+   session's stays as the game left it. No watch block, no crash filter, no watcher program.
+2. **Settings**, as above; `enabled = false` does not end it, since turning EldenNet on again is what the player may
+   have come for.
+3. T6, T10 and T11 start, then T7 to T9 as in the game. The core's first input is `CoreInput::OffGame`: it asks no
+   model for anything, says nothing and writes nothing. The store lists the account's saved characters (`saved
+   characters=… ready=…`) and the one played last is opened for reading alone (`browse slot=…`, `store_open`).
+4. **Connect** to the GraceUI the program loaded: the browser's view alone, with no F11 view, no Mark and none of the
+   conversation's surfaces (`connect … path=off_game`), whatever `overlay.connect` says.
+
+The struct holds the answer for the program: `Open`, or `Failed` with the reason (another release's program, anti-cheat,
+no data folder, no GraceUI). When the program sets `stop`, the file read is closed, and once T11 has written every
+setting, or two seconds later, the answer is `Stopped` and the program may end the process.
+
 The watch block's states for this start, `reader` and `first_reading`, were appended to en-proto's list; `register`
 and `first_tick` keep their numbers there for the game's task, which nothing enters now (R1, retired 2026-11-22,
 O106).

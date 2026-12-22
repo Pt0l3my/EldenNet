@@ -6,6 +6,7 @@
 
 #include <algorithm>
 
+#include "en/gal/sys_boot.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/logline.hpp"
 #include "en/shell/names.hpp"
@@ -214,6 +215,10 @@ std::size_t other_copies(HMODULE ours) {
   }
   CloseHandle(snap);
   return n;
+}
+
+en::proto::offgame::Host* off_game_host() noexcept {
+  return static_cast<en::proto::offgame::Host*>(en::gal::sys::boot::program_export(en::proto::offgame::kExport));
 }
 
 std::wstring parent_name() {

@@ -749,22 +749,25 @@ void log_ui(const en::proto::UiEvent& e) {
 
 void connect_overlay(Shell& s, bool banner_path) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
-    if (!s.settings.overlay_connect) {
+    const bool off_game = s.host != nullptr;  // the dashboard alone (proposal 0014 §4): the browser's view, no Mark, no F11
+    if (!s.settings.overlay_connect && !off_game) {
       log(Line("connect").flag("skipped", true).word("why", "off"));
       return;
     }
     const en::overlay::Found found = en::overlay::find();
     en::overlay::Options options;
     options.version = kVersion;
-    options.view = s.settings.debug_panel;
+    options.view = s.settings.debug_panel && !off_game;
     // The Mark's hotkey: in a development session (debug.panel), or when the launcher's console holds Pause, which
     // then hands the Marks over to it (later launchers' consoles are taken up on T6).
-    options.mark = s.settings.debug_panel || block::mark_source() == w::MarkSource::Launcher;
+    options.mark = (s.settings.debug_panel || block::mark_source() == w::MarkSource::Launcher) && !off_game;
     // EldenNet's space for both views; on the banner path (ConnectB, a refused gate or anti-cheat) for the game's view
     // alone, so that the browser never gets it there (PAGES §4.4, GraceUI §7.2 item 1).
-    options.space_views = banner_path ? GRACEUI_VIEW_GAME : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+    options.space_views = off_game      ? GRACEUI_VIEW_BROWSER
+                          : banner_path ? GRACEUI_VIEW_GAME
+                                        : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
-    if (!banner_path && found.api) {
+    if (!banner_path && !off_game && found.api) {
       options.surfaces = true;
       options.fonts = grace_fonts(found.api.table());
     }
@@ -772,7 +775,8 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     en::overlay::Overlay* o = en::overlay::Overlay::connect(found.api, options, r);
     Line l("connect");
     l.flag("ok", o != nullptr).word("outcome", en::overlay::to_string(r.outcome));
-    l.word("path", banner_path ? "banner" : "main").word("how", how_word(found.how)).num("looks", found.attempts);
+    l.word("path", off_game ? "off_game" : banner_path ? "banner" : "main");
+    l.word("how", how_word(found.how)).num("looks", found.attempts);
     l.num("look_ms", found.ms).flag("installed", found.installed).word("graceui", version_word(r.graceui_version));
     l.num("status", r.status).num("reason", r.reason).word("view", r.view).flag("mark", r.mark);
     l.flag("mark_bound", r.mark_bound).flag("world", r.world).num("pages", r.pages);
