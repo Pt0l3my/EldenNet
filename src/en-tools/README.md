@@ -660,6 +660,12 @@ purpose. The replies are read by hand first, blind to the keys, and only then me
 known question should tell the thing, and no key should fire on it. Four jobpacks, ten characters each: 124 items and
 372 runs on the smaller model; the larger answers once, for the record.
 
+**A saying that has had its turn** (`tests/v7/v7.toml`) is Lore's sheet V7: whether the prompt's note keeps a saying,
+allowed once a talk, out of the next reply. Twelve characters, each at the second line of a talk whose first reply, ours,
+holds the saying; arm `positive` is the prompt as it ships and arm `unnoted` the same without the note. One jobpack, 24
+items, four runs of each. The bar was set before any reply was seen: with the note, the saying again in at most 4 of 48
+on each model.
+
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 
 ```sh
