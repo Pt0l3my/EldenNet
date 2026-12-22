@@ -6,7 +6,7 @@ target_include_directories(en_tools_scn PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/lib)
 target_link_libraries(en_tools_scn PUBLIC en_core en_shell en_gal en_llm en_store)  # en_llm: X1's messages and sampling
 file(GLOB EN_TOOLS_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
 add_executable(eldennet-engine ${EN_TOOLS_SOURCES})
-target_link_libraries(eldennet-engine PRIVATE en_prompt en_llm en_gal en_shell en_tools_scn)  # en_shell: the lint's recording vocabulary
+target_link_libraries(eldennet-engine PRIVATE en_prompt en_llm en_gal en_shell en_tools_scn en_devkit_cmd)  # en_shell: the lint's recording vocabulary
 target_compile_definitions(eldennet-engine PRIVATE EN_ENGINE_VERSION="${EN_VERSION_LABEL}")
 # The foes watch's contact sheet (probe/; the owner's word of 2026-12-20, Engine's K289): the command is compiled only
 # into the tool of a tree with the probe option on, as the launcher's capture is, so that no release tool carries a

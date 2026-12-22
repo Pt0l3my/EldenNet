@@ -19,6 +19,7 @@ int run_probe(int argc, char** argv);
 int run_models(int argc, char** argv);
 int run_probe_exe(int argc, char** argv);
 int run_lodestar(int argc, char** argv);
+int run_devkit(int argc, char** argv);  // devkit/cmd
 int run_lint(int argc, char** argv);
 int run_rec_stats(int argc, char** argv);
 int run_replay(int argc, char** argv);
@@ -44,6 +45,7 @@ void usage() {
       "  models         list the models each configured provider offers\n"
       "  probe-exe      read a game's executable file and derive what the game access layer needs (devkit)\n"
       "  lodestar       find where EldenNet's ids lie in a game's executable file, as a report of numbers (devkit)\n"
+      "  devkit         the devkit's reader: whether the keys of a game's archives are found, as a report of numbers\n"
       "  lint           check a numbers-only report (--report), a recording (--recording), gal/ (--gal) or the\n"
       "                 knowledge files (--knowledge)\n"
       "  rec-stats      what a recording holds, as a numbers-only report\n"
@@ -79,6 +81,7 @@ int main(int argc, char** argv) {
   if (cmd == "models") return run_models(argc - 1, argv + 1);
   if (cmd == "probe-exe") return run_probe_exe(argc - 1, argv + 1);
   if (cmd == "lodestar") return run_lodestar(argc - 1, argv + 1);
+  if (cmd == "devkit") return run_devkit(argc - 1, argv + 1);
   if (cmd == "lint") return run_lint(argc - 1, argv + 1);
   if (cmd == "rec-stats") return run_rec_stats(argc - 1, argv + 1);
   if (cmd == "replay") return run_replay(argc - 1, argv + 1);

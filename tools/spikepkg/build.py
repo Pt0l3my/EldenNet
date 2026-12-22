@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Builds a spike package of EldenNet for the owner's PC (the first in-game build's part 10): a development build,
-labelled 0.1.0-spikes.N (GraceUI's spikes) or 0.1.0-lodestar.N (Lodestar's runs) and never shipped to players, zipped
-with gal/, the licences and SHA256SUMS. Run it with `python3 -I`, from anywhere:
+labelled 0.1.0-spikes.N (GraceUI's spikes), 0.1.0-lodestar.N (Lodestar's runs) or 0.1.0-devkit.N (the devkit's), and
+never shipped to players, zipped with gal/ (all but the devkit's), the licences and SHA256SUMS. Run it with `python3 -I`, from anywhere:
 
     build.py s0 --build build-cl-rel --out EldenNet-S0.zip [--engine build/src/en-tools/eldennet-engine]
     build.py s0e-s4 --build build-cl-rel --graceui <graceui>/build-cl-test --out EldenNet-Spikes.zip
     build.py find --build build-cl-rel --out EldenNet-Find.zip [--engine build/src/en-tools/eldennet-engine]
     build.py read --build build-cl-rel --out EldenNet-Read.zip [--engine build/src/en-tools/eldennet-engine]
+    build.py devkit --build build-cl-rel --out EldenNet-Devkit.zip
 
 The build tree must be a clang-cl Release one with its label set (EN_VERSION_LABEL), as its kind asks. `--engine` is a
 Linux eldennet-engine of the same commit, which checks gal/ (lint --gal) before it is packed. The zip is the same for
@@ -38,6 +39,10 @@ eldennet-engine.exe, gal/ (with recipes.toml and ids.toml and no patterns.toml),
 (READ_JOBS), which starts the launcher with --read and the job's plan, JOBS.json (each start file with its SHA-256),
 and README-READ.txt, in one folder, EldenNet-Read/. The round calls nothing in the game.
 
+`devkit` is the devkit's key check (proposal 0013 §9.1): the clang-cl Release tree's eldennet-engine.exe (a
+0.1.0-devkit.N label), keys.cmd, which the owner double-clicks and which asks for the game's executable in a file
+window, and README-DEVKIT.txt, in one folder, EldenNet-Devkit/. It holds no gal/, no launcher and no DLL.
+
 Nothing is read from outside the repository and the build trees (GraceUI's commit from its own source tree), and the
 package holds nothing personal: no path of this PC (each text file is checked), no key. The privacy sweep still runs
 on the zip before it leaves.
@@ -57,6 +62,7 @@ DATE = (2026, 1, 1, 0, 0, 0)
 SPIKES_LABEL = re.compile(r"0\.1\.0-spikes\.[0-9]+")
 S0_LABEL = re.compile(r"0\.1\.0-s0\.[0-9]+")
 FIND_LABEL = re.compile(r"0\.1\.0-lodestar\.[0-9]+")
+DEVKIT_LABEL = re.compile(r"0\.1\.0-devkit\.[0-9]+")
 DISCLOSURE_SOURCE = os.path.join(REPO, "src", "en-tools", "src", "probe_exe.cpp")
 
 
@@ -75,9 +81,10 @@ def cache(build):
     return values
 
 
-def disclosure():
-    """The devkit's disclosure as probe-exe --help prints it, from its source (one text, two places)."""
-    with open(DISCLOSURE_SOURCE, encoding="utf-8") as f:
+def disclosure(source=None):
+    """The devkit's disclosure as probe-exe --help prints it, from its source (one text, two places), or as another
+    source's command does."""
+    with open(source or DISCLOSURE_SOURCE, encoding="utf-8") as f:
         src = f.read()
     start = src.index('"Safe use.')
     end = src.index('";', start) + 1  # the literal's own end: the text holds semicolons of its own
@@ -666,12 +673,72 @@ def s0(a):
     return pack(files, "EldenNet-S0", a.out, label)
 
 
+def keys_cmd(label):
+    """keys.cmd: from the package's own folder, the key check on the executable chosen in the file window (or dropped
+    onto it), then the lint on what it wrote, then a pause. It names nothing outside the package's folder."""
+    return crlf("\n".join([
+        "@echo off",
+        "rem EldenNet's package %s: the devkit's key check. README-DEVKIT.txt has the steps." % label,
+        "rem The game's executable and its archives' indexes are read, never changed, and the game is not started.",
+        "setlocal",
+        "cd /d \"%~dp0\"",
+        "if \"%~1\"==\"\" goto :ask",
+        "eldennet-engine.exe devkit keys \"%~1\" --out devkit-keys.json",
+        "goto :ran",
+        ":ask",
+        "eldennet-engine.exe devkit keys --ask --out devkit-keys.json",
+        ":ran",
+        "set KEYS=%ERRORLEVEL%",
+        "if %KEYS% LEQ 1 eldennet-engine.exe lint --report devkit-keys.json",
+        "echo.",
+        "echo The run has ended (exit code: %KEYS%). README-DEVKIT.txt says what to send back.",
+        "pause",
+        "exit /b %KEYS%", ""]))
+
+
+def devkit(a):
+    """The package for the devkit's key check (proposal 0013 §9.1): the engine, keys.cmd and its README. No gal/, no
+    launcher and no DLL: nothing in it starts or enters the game."""
+    c = cache(a.build)
+    label = c.get("EN_VERSION_LABEL", "")
+    if c.get("CMAKE_BUILD_TYPE") != "Release" or not DEVKIT_LABEL.fullmatch(label):
+        fail("the build tree must be Release, with EN_VERSION_LABEL=0.1.0-devkit.N")
+    if "clang-cl" not in c.get("CMAKE_TOOLCHAIN_FILE", ""):
+        fail("the build tree must be the clang-cl one")
+    with open(os.path.join(a.build, "src", "en-tools", "eldennet-engine.exe"), "rb") as f:
+        engine = f.read()
+    if label.encode() not in engine:
+        fail("eldennet-engine.exe does not carry the label %s" % label)
+    if b"devkit keys" not in engine:
+        fail("eldennet-engine.exe has no devkit command")
+    text = disclosure()
+    if disclosure(os.path.join(REPO, "devkit", "cmd", "devkit.cpp")) != text:
+        fail("the devkit command's disclosure is not the one probe-exe prints")
+    files = [("eldennet-engine.exe", engine), ("keys.cmd", keys_cmd(label))]
+    with open(os.path.join(HERE, "README-DEVKIT.txt.in"), encoding="utf-8") as f:
+        title = "EldenNet, the devkit's key check (package %s)" % label
+        readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
+                  .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", text))
+    if re.search(r"@[A-Z]+@", readme):
+        fail("README-DEVKIT.txt has a placeholder left")
+    files.append(("README-DEVKIT.txt", crlf(readme)))
+    with open(os.path.join(REPO, "LICENSE"), encoding="utf-8") as f:
+        files.append(("LICENSE.txt", crlf(f.read())))
+    with open(os.path.join(REPO, "THIRD_PARTY.md"), encoding="utf-8") as f:
+        files.append(("THIRD_PARTY.md", crlf(f.read())))
+    files.append(("THIRD-PARTY-NOTICES.txt", crlf(notices(a.build))))
+    for name, data in files:
+        if not name.endswith(".exe") and PERSONAL.search(data.decode("utf-8")):
+            fail("%s holds a path of this PC" % name)
+    return pack(files, "EldenNet-Devkit", a.out, label)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("kind", choices=["s0", "s0e-s4", "find", "read"])
+    p.add_argument("kind", choices=["s0", "s0e-s4", "find", "read", "devkit"])
     p.add_argument("--build", required=True, help="the clang-cl Release tree: with EN_PROBE on and a 0.1.0-s0.N label "
-                   "(s0), with EN_PROBE off and a 0.1.0-spikes.N label (s0e-s4), or with a 0.1.0-lodestar.N label "
-                   "(find; read, with EN_PROBE on)")
+                   "(s0), with EN_PROBE off and a 0.1.0-spikes.N label (s0e-s4), with a 0.1.0-lodestar.N label "
+                   "(find; read, with EN_PROBE on), or with a 0.1.0-devkit.N label (devkit)")
     p.add_argument("--graceui", help="s0e-s4: GraceUI's clang-cl Release tree with GRACEUI_TEST_EXPORTS")
     p.add_argument("--out", required=True, help="the zip to write")
     p.add_argument("--engine", help="a Linux eldennet-engine of the same commit, for lint --gal")
@@ -682,6 +749,8 @@ def main():
         return spikes(a)
     if a.kind == "find":
         return find(a)
+    if a.kind == "devkit":
+        return devkit(a)
     return read(a)
 
 
