@@ -117,10 +117,20 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic fact s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic fact s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic fact s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
@@ -150,6 +160,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic fact s2 text lore.places.gelmir.mountain#war
@@ -157,6 +172,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     fighting of that war.
 + known topic fact s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic fact s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic fact s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -198,6 +218,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic fact s2 text lore.places.gelmir.mountain#war
@@ -205,6 +230,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     fighting of that war.
 + known topic fact s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic fact s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic fact s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -237,10 +267,20 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic fact s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic fact s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic fact s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
@@ -270,6 +310,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic fact s2 text lore.places.gelmir.mountain#war
@@ -277,6 +322,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     fighting of that war.
 + known topic fact s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic fact s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic fact s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -309,6 +359,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic fact s2 text lore.places.gelmir.mountain#war
@@ -316,6 +371,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     fighting of that war.
 + known topic fact s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic fact s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic fact s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -357,10 +417,20 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic fact s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic fact s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic fact s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -390,6 +460,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic fact s2 text lore.places.gelmir.mountain#war
@@ -397,6 +472,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     fighting of that war.
 + known topic fact s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic fact s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic fact s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -443,10 +523,20 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic fact s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic fact s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic fact s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen

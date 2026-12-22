@@ -249,6 +249,11 @@ known topic rumour s0 text lore.places.limgrave.summonwater#boatman
     A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
 known topic rumour s0 text lore.places.limgrave.fort_haight
     Fort Haight stands on a cliff in the south-east of Limgrave.
+known topic rumour s0 text lore.places.limgrave.burnt_ruins
+    The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire.
+known topic rumour s0 text lore.places.limgrave.third_church
+    The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
+    in it.
 known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
@@ -313,6 +318,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -321,6 +329,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -386,6 +398,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
@@ -395,12 +412,18 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -493,6 +516,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -501,6 +527,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -603,6 +633,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
@@ -619,6 +654,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -636,6 +675,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, and omens are met in them.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -779,6 +820,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -787,6 +831,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -875,6 +923,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
@@ -884,6 +937,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -901,6 +958,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, and omens are met in them.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -1032,6 +1091,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -1040,6 +1102,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1126,6 +1192,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
@@ -1135,12 +1206,18 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -1258,6 +1335,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -1266,6 +1346,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1350,6 +1434,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
@@ -1359,6 +1448,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -1368,6 +1461,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -1490,6 +1585,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -1498,6 +1596,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1608,6 +1710,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
@@ -1624,6 +1731,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s3 text lore.places.farum_azula.city
@@ -1653,6 +1764,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, and omens are met in them.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -1679,12 +1792,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.places.mountaintops.snows#lake
     A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
 + known topic rumour s2 text lore.places.mountaintops.snows#castle
-    A castle stands in the far north of the Mountaintops; great chains serve that country as bridges.
+    Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
++ known topic rumour s2 text lore.places.mountaintops.snows#zamor
+    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
+    yet.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
     The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the great lift to the
     Mountaintops reaches it only for one who shows a second, secret token.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#town
-    In the north of the Consecrated Snowfield stands an empty town, set there to bar the way beyond it.
+    In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -1806,6 +1922,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -1814,6 +1933,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1898,6 +2021,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
@@ -1907,6 +2035,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.leyndell.capital
@@ -1921,6 +2053,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, and omens are met in them.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -2048,6 +2182,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -2056,6 +2193,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -2166,6 +2307,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
@@ -2182,6 +2328,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -2199,6 +2349,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, and omens are met in them.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -2225,12 +2377,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.places.mountaintops.snows#lake
     A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
 + known topic rumour s2 text lore.places.mountaintops.snows#castle
-    A castle stands in the far north of the Mountaintops; great chains serve that country as bridges.
+    Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
++ known topic rumour s2 text lore.places.mountaintops.snows#zamor
+    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
+    yet.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
     The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the great lift to the
     Mountaintops reaches it only for one who shows a second, secret token.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#town
-    In the north of the Consecrated Snowfield stands an empty town, set there to bar the way beyond it.
+    In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -2355,6 +2510,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -2363,6 +2521,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -2428,6 +2590,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
@@ -2437,12 +2604,18 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord

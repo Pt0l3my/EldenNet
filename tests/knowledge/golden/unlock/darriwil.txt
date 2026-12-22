@@ -98,6 +98,11 @@ known topic fact s0 text lore.places.limgrave.summonwater#boatman
     A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
 known topic fact s0 text lore.places.limgrave.fort_haight
     Fort Haight stands on a cliff in the south-east of Limgrave.
+known topic fact s0 text lore.places.limgrave.burnt_ruins
+    The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire.
+known topic fact s0 text lore.places.limgrave.third_church
+    The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
+    in it.
 known topic fact s0 text lore.powers.erdtree.tree
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -157,6 +162,8 @@ known topic rumour s0 text lore.places.stormhill.hill#giant
     A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic rumour s0 text lore.places.stormhill.hill#carriages
     Great carriages are hauled along the Stormhill road by chained trolls, under guard.
+known topic rumour s0 text lore.places.stormhill.hill#warmaster
+    The Warmaster's Shack stands on Stormhill, east of the castle, and is known as a place to learn the arts of war.
 known topic rumour s0 text lore.places.stormhill.tower
     The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
     in the middle.
@@ -173,6 +180,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
     Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
     The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
+    On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -204,6 +213,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic rumour s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic rumour s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -212,6 +224,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic rumour s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic rumour s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -226,6 +242,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -264,6 +282,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic rumour s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic rumour s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -272,6 +293,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic rumour s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic rumour s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -290,6 +315,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -328,6 +355,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic rumour s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic rumour s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -336,6 +366,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic rumour s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic rumour s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -354,6 +388,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -392,6 +428,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic rumour s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic rumour s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -400,6 +439,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic rumour s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic rumour s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -418,6 +461,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -451,6 +496,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic rumour s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic rumour s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -459,6 +507,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic rumour s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic rumour s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -473,6 +525,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -511,6 +565,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic rumour s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic rumour s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -519,6 +576,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic rumour s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic rumour s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -537,6 +598,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -570,6 +633,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic rumour s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic rumour s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -578,6 +644,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic rumour s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic rumour s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -592,6 +662,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -630,6 +702,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic rumour s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic rumour s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -638,6 +713,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic rumour s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic rumour s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -656,6 +735,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -688,6 +769,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic rumour s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic rumour s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -696,6 +780,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic rumour s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic rumour s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -710,6 +798,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient

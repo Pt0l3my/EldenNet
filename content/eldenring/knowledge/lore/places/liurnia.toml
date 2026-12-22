@@ -108,6 +108,27 @@ text    = "Liurnia's lake is shallow enough to wade or ride across almost anywhe
   topics  = ["lobster", "great lobster", "jet of water", "lake beasts"]
   text    = "Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water."
 
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "irith"
+  topics  = ["church of irith", "church by the cliffs"]
+  lexicon = ["Church", "Irith"]
+  text    = "The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "rose"
+  topics  = ["rose church", "church of roses", "roses", "isle"]
+  lexicon = ["Rose", "Church"]
+  text    = "The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "boilprawn"
+  topics  = ["prawn", "boilprawn", "shack in the lake"]
+  lexicon = ["Boilprawn", "Shack"]
+  text    = "The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns."
+
 [[entry]]
 id      = "lore.places.liurnia.highways"
 when    = ["runes >= 1", "region('liurnia')"]
@@ -135,6 +156,20 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
   id      = "soldiers"
   topics  = ["academy's soldiers", "soldiers of the lake", "camps on the highway", "garrison"]
   text    = "Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take every traveller for an enemy."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "belfries"
+  topics  = ["belfries", "bell towers", "belfry", "waygates"]
+  lexicon = ["Four", "Belfries"]
+  text    = "The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far off."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "study_hall"
+  topics  = ["study hall", "divine tower", "tower of liurnia"]
+  lexicon = ["Carian", "Study", "Hall", "Divine", "Tower"]
+  text    = "The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine Tower of Liurnia."
 
 [[entry]]
 id      = "lore.places.liurnia.church_of_vows"
@@ -229,3 +264,28 @@ content = "base"
 drafted = "assisted"
 review  = "B18-the-middle-of-the-journey"
 text    = "The Three Sisters are three towers on a high shelf of land behind Caria Manor."
+
+[[entry]]
+id      = "lore.places.liurnia.frenzy_tower"
+when    = ["runes >= 1", "region('liurnia')"]
+spoiler = 1
+topics  = ["frenzy-flaming tower", "frenzy tower", "burning tower", "tower with a yellow light"]
+see     = ["lore.places.liurnia.lift", "lore.powers.frenzy.yellow_madness"]
+src     = ["lore-note:places.liurnia.frenzy_tower"]
+lexicon = ["Frenzy-Flaming", "Tower", "Grand", "Lift", "Dectus"]
+content = "base"
+drafted = "assisted"
+review  = "B28-landmarks"
+text    = "South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of whoever stayed in its sight."
+
+  [[entry.part]]
+  id      = "village"
+  topics  = ["frenzied flame village", "mad village", "frenzied village"]
+  lexicon = ["Frenzied", "Flame", "Village"]
+  text    = "Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind."
+
+  [[entry.part]]
+  id      = "church"
+  topics  = ["church of inhibition", "church on the hill"]
+  lexicon = ["Church", "Inhibition", "Frenzied", "Flame", "Village"]
+  text    = "The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village."

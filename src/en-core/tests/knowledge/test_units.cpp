@@ -263,6 +263,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.places.limgrave.fort_haight" ||
                      e.id == "lore.powers.sorcery.first_masters";
     const bool masters = e.id == "lore.powers.sorcery.first_masters";
+    // B28, landmarks: five new entries, and parts on older ones.
+    const bool b28 = e.id == "lore.places.gelmir.fort_laiedd" ||
+                     e.id == "lore.places.gelmir.hermit_village" ||
+                     e.id == "lore.places.limgrave.burnt_ruins" ||
+                     e.id == "lore.places.limgrave.third_church" ||
+                     e.id == "lore.places.liurnia.frenzy_tower";
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
     // a part.
     const bool deep = e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
@@ -300,6 +306,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const char* sheet = a1    ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
+                        : b28 ? "B28-landmarks"
                         : b27 ? "B27-what-the-roster-is-asked"
                         : b26 ? "B26-the-flame-and-the-caravan"
                         : b25 ? "B25-the-far-places"
@@ -374,17 +381,24 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.caelid.arena",
                    "lore.places.depths.roots",
                    "lore.places.dragonbarrow.heights", "lore.places.dragonbarrow.sanctum",
-                   "lore.places.farum_azula.city", "lore.places.gelmir.mountain", "lore.places.haligtree.tree",
+                   "lore.places.farum_azula.city", "lore.places.gelmir.mountain",
+                   "lore.places.gelmir.fort_laiedd",
+                   "lore.places.gelmir.hermit_village",
+                   "lore.places.haligtree.tree",
                    "lore.places.leyndell.capital",
                    "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
                    "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
                    "lore.places.limgrave.summonwater",
                    "lore.places.limgrave.fort_haight",
+                   "lore.places.limgrave.burnt_ruins",
+                   "lore.places.limgrave.third_church",
                    "lore.places.liurnia.lake_country", "lore.places.liurnia.manor", "lore.places.liurnia.lift",
                    "lore.places.liurnia.shallows", "lore.places.liurnia.highways",
                    "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
                    "lore.places.liurnia.jarburg", "lore.places.liurnia.academy_ways",
-                   "lore.places.liurnia.three_sisters", "lore.places.mountaintops.snows",
+                   "lore.places.liurnia.three_sisters",
+                   "lore.places.liurnia.frenzy_tower",
+                   "lore.places.mountaintops.snows",
                    "lore.places.mountaintops.hidden_field", "lore.places.raya_lucaria.academy",
                    "lore.places.roundtable.hold", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",

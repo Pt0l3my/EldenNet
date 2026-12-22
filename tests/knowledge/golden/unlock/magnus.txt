@@ -165,6 +165,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic fact s1 text lore.places.altus.shaded_castle#lords
@@ -203,10 +208,17 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic rumour s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic rumour s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -217,6 +229,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.shallows#irith
+    The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.shallows#rose
+    The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood.
++ known topic rumour s1 text lore.places.liurnia.shallows#boilprawn
+    The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 + known topic rumour s1 text lore.places.liurnia.highways
     A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
 + known topic rumour s1 text lore.places.liurnia.highways#bellum
@@ -227,6 +245,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic rumour s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.highways#belfries
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    off.
++ known topic rumour s1 text lore.places.liurnia.highways#study_hall
+    The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
+    Tower of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -240,6 +264,13 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower
+    South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of
+    whoever stayed in its sight.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#village
+    Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#church
+    The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -262,6 +293,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic fact s1 text lore.places.altus.shaded_castle#lords
@@ -313,6 +349,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     fighting of that war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic rumour s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic rumour s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -321,6 +362,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -331,6 +374,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.shallows#irith
+    The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.shallows#rose
+    The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood.
++ known topic rumour s1 text lore.places.liurnia.shallows#boilprawn
+    The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 + known topic rumour s1 text lore.places.liurnia.highways
     A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
 + known topic rumour s1 text lore.places.liurnia.highways#bellum
@@ -341,6 +390,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic rumour s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.highways#belfries
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    off.
++ known topic rumour s1 text lore.places.liurnia.highways#study_hall
+    The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
+    Tower of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -354,6 +409,13 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower
+    South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of
+    whoever stayed in its sight.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#village
+    Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#church
+    The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -382,6 +444,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic fact s1 text lore.places.altus.shaded_castle#lords
@@ -433,6 +500,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     fighting of that war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic rumour s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic rumour s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -441,6 +513,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -451,6 +525,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.shallows#irith
+    The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.shallows#rose
+    The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood.
++ known topic rumour s1 text lore.places.liurnia.shallows#boilprawn
+    The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 + known topic rumour s1 text lore.places.liurnia.highways
     A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
 + known topic rumour s1 text lore.places.liurnia.highways#bellum
@@ -461,6 +541,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic rumour s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.highways#belfries
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    off.
++ known topic rumour s1 text lore.places.liurnia.highways#study_hall
+    The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
+    Tower of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -474,6 +560,13 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower
+    South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of
+    whoever stayed in its sight.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#village
+    Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#church
+    The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -502,6 +595,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic fact s1 text lore.places.altus.shaded_castle#lords
@@ -550,10 +648,17 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic rumour s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic rumour s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -564,6 +669,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.shallows#irith
+    The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.shallows#rose
+    The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood.
++ known topic rumour s1 text lore.places.liurnia.shallows#boilprawn
+    The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 + known topic rumour s1 text lore.places.liurnia.highways
     A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
 + known topic rumour s1 text lore.places.liurnia.highways#bellum
@@ -574,6 +685,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic rumour s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.highways#belfries
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    off.
++ known topic rumour s1 text lore.places.liurnia.highways#study_hall
+    The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
+    Tower of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -587,6 +704,13 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower
+    South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of
+    whoever stayed in its sight.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#village
+    Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#church
+    The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -609,6 +733,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic fact s1 text lore.places.altus.shaded_castle#lords
@@ -657,10 +786,17 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     fighting of that war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic rumour s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic rumour s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -671,6 +807,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.shallows#irith
+    The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.shallows#rose
+    The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood.
++ known topic rumour s1 text lore.places.liurnia.shallows#boilprawn
+    The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 + known topic rumour s1 text lore.places.liurnia.highways
     A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
 + known topic rumour s1 text lore.places.liurnia.highways#bellum
@@ -681,6 +823,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic rumour s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.highways#belfries
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    off.
++ known topic rumour s1 text lore.places.liurnia.highways#study_hall
+    The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
+    Tower of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -694,6 +842,13 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower
+    South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of
+    whoever stayed in its sight.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#village
+    Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#church
+    The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -716,6 +871,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic fact s1 text lore.places.altus.shaded_castle#lords
@@ -769,6 +929,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     fighting of that war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic rumour s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic rumour s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -779,6 +944,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s3 text lore.places.leyndell.capital#ash
     Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -789,6 +956,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.shallows#irith
+    The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.shallows#rose
+    The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood.
++ known topic rumour s1 text lore.places.liurnia.shallows#boilprawn
+    The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 + known topic rumour s1 text lore.places.liurnia.highways
     A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
 + known topic rumour s1 text lore.places.liurnia.highways#bellum
@@ -799,6 +972,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic rumour s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.highways#belfries
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    off.
++ known topic rumour s1 text lore.places.liurnia.highways#study_hall
+    The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
+    Tower of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -812,6 +991,13 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower
+    South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of
+    whoever stayed in its sight.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#village
+    Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#church
+    The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -840,6 +1026,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic fact s1 text lore.places.altus.shaded_castle#lords
@@ -885,6 +1076,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic rumour s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic rumour s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -893,6 +1089,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -903,6 +1101,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.shallows#irith
+    The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.shallows#rose
+    The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood.
++ known topic rumour s1 text lore.places.liurnia.shallows#boilprawn
+    The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 + known topic rumour s1 text lore.places.liurnia.highways
     A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
 + known topic rumour s1 text lore.places.liurnia.highways#bellum
@@ -913,6 +1117,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic rumour s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.highways#belfries
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    off.
++ known topic rumour s1 text lore.places.liurnia.highways#study_hall
+    The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
+    Tower of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -926,6 +1136,13 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower
+    South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of
+    whoever stayed in its sight.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#village
+    Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#church
+    The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -954,6 +1171,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic fact s1 text lore.places.altus.shaded_castle#lords
@@ -1007,6 +1229,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     fighting of that war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic rumour s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic rumour s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1015,6 +1242,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -1025,6 +1254,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.shallows#irith
+    The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.shallows#rose
+    The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood.
++ known topic rumour s1 text lore.places.liurnia.shallows#boilprawn
+    The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 + known topic rumour s1 text lore.places.liurnia.highways
     A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
 + known topic rumour s1 text lore.places.liurnia.highways#bellum
@@ -1035,6 +1270,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic rumour s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.highways#belfries
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    off.
++ known topic rumour s1 text lore.places.liurnia.highways#study_hall
+    The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
+    Tower of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1048,6 +1289,13 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower
+    South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of
+    whoever stayed in its sight.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#village
+    Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#church
+    The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
@@ -1080,6 +1328,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.shallows#irith
+    The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.shallows#rose
+    The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood.
++ known topic rumour s1 text lore.places.liurnia.shallows#boilprawn
+    The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 + known topic rumour s1 text lore.places.liurnia.highways
     A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
 + known topic rumour s1 text lore.places.liurnia.highways#bellum
@@ -1090,6 +1344,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic rumour s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.highways#belfries
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    off.
++ known topic rumour s1 text lore.places.liurnia.highways#study_hall
+    The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
+    Tower of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1103,6 +1363,13 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower
+    South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of
+    whoever stayed in its sight.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#village
+    Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#church
+    The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 
 == magnus @ two_runes
 = as @ fresh
@@ -1115,6 +1382,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic fact s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
 + known topic fact s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 + known topic fact s1 text lore.places.altus.shaded_castle#lords
@@ -1153,10 +1425,17 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
++ known topic rumour s1 text lore.places.gelmir.fort_laiedd
+    Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
++ known topic rumour s1 text lore.places.gelmir.hermit_village
+    Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
+    in.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -1167,6 +1446,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.shallows#irith
+    The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.shallows#rose
+    The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood.
++ known topic rumour s1 text lore.places.liurnia.shallows#boilprawn
+    The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns.
 + known topic rumour s1 text lore.places.liurnia.highways
     A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
 + known topic rumour s1 text lore.places.liurnia.highways#bellum
@@ -1177,6 +1462,12 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic rumour s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.highways#belfries
+    The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far
+    off.
++ known topic rumour s1 text lore.places.liurnia.highways#study_hall
+    The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
+    Tower of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1190,6 +1481,13 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower
+    South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of
+    whoever stayed in its sight.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#village
+    Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
++ known topic rumour s1 text lore.places.liurnia.frenzy_tower#church
+    The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.

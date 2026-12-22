@@ -52,8 +52,18 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   id      = "castle"
   when    = ["runes >= 2 && reached('mountaintops')"]
   spoiler = 2
-  topics  = ["castle in the north", "chain bridges", "northern castle"]
-  text    = "A castle stands in the far north of the Mountaintops; great chains serve that country as bridges."
+  topics  = ["castle sol", "castle in the north", "chain bridges", "northern castle"]
+  lexicon = ["Castle", "Sol"]
+  text    = "Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "zamor"
+  when    = ["runes >= 2 && reached('mountaintops')"]
+  spoiler = 2
+  topics  = ["zamor", "ruined town", "knights in the snow"]
+  lexicon = ["Zamor"]
+  text    = "From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it yet."
 
 # B25: the hidden snowfield beside the Mountaintops (O207: the capital's king fallen and the snowfield reached). Level 3.
 # Where the second token's halves lie, and what lies past its town, are not here. It stands in this file because the
@@ -74,5 +84,6 @@ text    = "The Consecrated Snowfield lies hidden on the low ground west of the M
 
   [[entry.part]]
   id      = "town"
-  topics  = ["empty town", "sealed town", "town in the snowfield"]
-  text    = "In the north of the Consecrated Snowfield stands an empty town, set there to bar the way beyond it."
+  topics  = ["ordina", "liturgical town", "empty town", "sealed town", "town in the snowfield"]
+  lexicon = ["Ordina"]
+  text    = "In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it."

@@ -135,6 +135,8 @@ known topic fact s0 text lore.places.stormhill.hill#giant
     A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
     Great carriages are hauled along the Stormhill road by chained trolls, under guard.
+known topic fact s0 text lore.places.stormhill.hill#warmaster
+    The Warmaster's Shack stands on Stormhill, east of the castle, and is known as a place to learn the arts of war.
 known topic fact s0 text lore.places.stormhill.tower
     The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
     in the middle.
@@ -248,6 +250,11 @@ known topic rumour s0 text lore.places.limgrave.summonwater#boatman
     A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
 known topic rumour s0 text lore.places.limgrave.fort_haight
     Fort Haight stands on a cliff in the south-east of Limgrave.
+known topic rumour s0 text lore.places.limgrave.burnt_ruins
+    The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire.
+known topic rumour s0 text lore.places.limgrave.third_church
+    The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
+    in it.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -318,6 +325,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -364,6 +373,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -412,6 +423,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -456,6 +469,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -500,6 +515,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -548,6 +565,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -596,6 +615,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -644,6 +665,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -691,6 +714,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.roundtable.hold#errand

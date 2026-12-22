@@ -141,6 +141,11 @@ known topic rumour s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
 known topic rumour s0 text lore.places.limgrave.summonwater#boatman
     A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
+known topic rumour s0 text lore.places.limgrave.burnt_ruins
+    The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire.
+known topic rumour s0 text lore.places.limgrave.third_church
+    The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
+    in it.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -164,6 +169,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     hosts since.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -172,6 +180,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -193,6 +205,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
@@ -221,6 +237,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     hosts since.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -229,6 +248,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -256,6 +279,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
@@ -286,6 +313,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     hosts since.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -294,6 +324,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -321,6 +355,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
@@ -351,6 +389,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     hosts since.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -359,6 +400,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -386,6 +431,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
@@ -413,6 +462,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     hosts since.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -421,6 +473,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -446,6 +502,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
@@ -474,6 +534,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     hosts since.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -482,6 +545,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -509,6 +576,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
@@ -536,6 +607,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     hosts since.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -544,6 +618,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -569,6 +647,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
@@ -597,6 +679,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     hosts since.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -605,6 +690,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -632,6 +721,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
@@ -662,6 +755,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     hosts since.
 + known topic fact s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic fact s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
 + known topic fact s1 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
@@ -670,6 +766,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.caelid.highway
     A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
     Greatbridge.
++ known topic fact s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic fact s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -691,6 +791,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#fort
+    Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#tower
+    The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well

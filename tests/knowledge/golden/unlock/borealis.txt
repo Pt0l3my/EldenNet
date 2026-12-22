@@ -107,7 +107,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.places.mountaintops.snows#lake
     A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
 + known topic fact s2 text lore.places.mountaintops.snows#castle
-    A castle stands in the far north of the Mountaintops; great chains serve that country as bridges.
+    Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
++ known topic fact s2 text lore.places.mountaintops.snows#zamor
+    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
+    yet.
 
 == borealis @ capital_reached
 = as @ fresh
@@ -125,7 +128,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.places.mountaintops.snows#lake
     A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
 + known topic fact s2 text lore.places.mountaintops.snows#castle
-    A castle stands in the far north of the Mountaintops; great chains serve that country as bridges.
+    Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
++ known topic fact s2 text lore.places.mountaintops.snows#zamor
+    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
+    yet.
 
 == borealis @ lake_no_rune
 = as @ fresh

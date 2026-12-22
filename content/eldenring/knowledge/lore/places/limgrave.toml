@@ -210,3 +210,29 @@ drafted = "assisted"
 review  = "B27-what-the-roster-is-asked"
 text    = "Fort Haight stands on a cliff in the south-east of Limgrave."
 inside  = "Fort Haight, on its cliff in the south-east of Limgrave, is your house's."
+
+[[entry]]
+id      = "lore.places.limgrave.burnt_ruins"
+when    = ["true"]
+spoiler = 0
+topics  = ["burnt ruins", "dragon-burnt ruins", "houses in the lake"]
+see     = ["lore.places.limgrave.roads"]
+src     = ["lore-note:places.limgrave.burnt_ruins"]
+lexicon = ["Dragon-Burnt", "Ruins", "Agheel", "Lake"]
+content = "base"
+drafted = "assisted"
+review  = "B28-landmarks"
+text    = "The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire."
+
+[[entry]]
+id      = "lore.places.limgrave.third_church"
+when    = ["true"]
+spoiler = 0
+topics  = ["third church", "church in the woods", "church of marika"]
+see     = ["lore.places.limgrave.east_woods"]
+src     = ["lore-note:places.limgrave.third_church"]
+lexicon = ["Third", "Church", "Marika", "Mistwood"]
+content = "base"
+drafted = "assisted"
+review  = "B28-landmarks"
+text    = "The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing in it."
