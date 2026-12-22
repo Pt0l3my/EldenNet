@@ -71,6 +71,9 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["roundtable"]
 kinds  = ["folk", "hunter", "death_wise", "faithful", "learned", "tarnished", "guided"]
+[[belongs.also]]                    # one of the Hold's own (B29)
+faction = "roundtable"
+when    = ["true"]
 
 [[belongs.tie]]                     # the strict school's two principles: the Order he hunts for, a plain tie (B21)
 to = "lore.powers.golden_order.order#school"

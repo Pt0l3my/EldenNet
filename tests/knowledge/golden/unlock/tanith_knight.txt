@@ -138,6 +138,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_mohg
 = as @ fresh
++ known topic fact s2 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s2 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -179,6 +184,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_morgott
 = as @ fresh
++ known topic fact s2 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s2 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -256,6 +266,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_rykard
 = as @ fresh
++ known topic fact s2 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s2 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -292,6 +307,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ ashen
 = as @ fresh
++ known topic fact s2 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s2 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -364,6 +384,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ erdtree_burned
 = as @ fresh
++ known topic fact s2 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s2 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.

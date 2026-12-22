@@ -698,6 +698,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic fact s2 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s2 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s2 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.

@@ -70,6 +70,11 @@ news = "eager"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 kinds  = ["tarnished", "guided", "learned", "far"]
+[[belongs.tie]]                     # his own ward, from inside (the entry's `inside` text) (B29)
+to     = "lore.figures.the_hold.nepheli#ward"
+when   = ["true"]
+inside = true
+
 
 [[belongs.tie]]                     # with the hidden deed's stage, from outside: from inside it told him he was one (e175)
 to      = "lore.peoples.albinaurics.made_folk"

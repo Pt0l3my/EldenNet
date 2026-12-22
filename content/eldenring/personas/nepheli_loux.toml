@@ -66,6 +66,9 @@ news = "close"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["stormhill", "roundtable"]
 kinds  = ["folk", "warrior", "tarnished", "guided", "soldier"]
+[[belongs.also]]                    # one of the Hold's own (B29)
+faction = "roundtable"
+when    = ["true"]
 
 [[belongs.tie]]                     # the village she has stood in (tracks.md §11; rule 4)
 to      = "lore.places.liurnia.albinauric_village"

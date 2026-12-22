@@ -269,6 +269,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.places.limgrave.burnt_ruins" ||
                      e.id == "lore.places.limgrave.third_church" ||
                      e.id == "lore.places.liurnia.frenzy_tower";
+    // B29, the people beside them: what those who share a roof can say of one another, twenty new entries. The
+    // Hold's are level 1 with parts of level 2; the manor's and the royal house's have nothing to say below level 2.
+    const bool b29_hold = in(".the_hold.");
+    const bool b29_deep = in(".figures.manor.") || (in(".figures.carian.") && e.id != "lore.figures.carian.rennala");
+    const bool b29 = b29_hold || b29_deep;
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
     // a part.
     const bool deep = e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
@@ -281,7 +286,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.powers.death.deathroot" || e.id == "lore.powers.death.sealed" ||
                       e.id == "lore.things.wayside.walking_tombs" || e.id == "lore.peoples.invaders.bloody_fingers" ||
                       e.id == "lore.powers.blood.mother" || e.id == "lore.powers.rot.scarlet_rot" ||
-                      e.id == "lore.powers.dragons.ancient" || b22 || b23 || b24 || b25 || masters ||
+                      e.id == "lore.powers.dragons.ancient" || b22 || b23 || b24 || b25 || masters || b29 ||
                       e.id == "lore.places.underground.rivers" || e.id == "lore.peoples.albinaurics.made_folk" ||
                       e.id == "lore.peoples.giants.trolls" || e.id == "lore.powers.crucible.knights" ||
                       e.id == "lore.peoples.jars.living_jars" || e.id == "lore.peoples.clergy.fire_monks" || b26 ||
@@ -306,6 +311,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const char* sheet = a1    ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
+                        : b29 ? "B29-the-people-beside-them"
                         : b28 ? "B28-landmarks"
                         : b27 ? "B27-what-the-roster-is-asked"
                         : b26 ? "B26-the-flame-and-the-caravan"
@@ -338,7 +344,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     CHECK_MESSAGE(!e.src.empty(), e.id);
     // An entry is level 1 at most, but for the ones named here, which have nothing to say below level 2.
     const bool deep_entry = e.id == "lore.powers.death.sealed" || e.id == "lore.powers.blood.mother" || b23 || b24 ||
-                            masters ||
+                            masters || b29_deep ||
                             e.id == "lore.places.depths.roots";
     // The far places have nothing to say below level 3: each opens only with its place reached (O207).
     const bool late_entry = (b25 && e.id != "lore.places.depths.roots") || b26;
@@ -358,10 +364,18 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.roads.night_roads",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas",
-                   "lore.figures.carian.rennala", "lore.figures.golden_lineage.marika",
+                   "lore.figures.carian.rennala", "lore.figures.carian.iji", "lore.figures.carian.blaidd",
+                   "lore.figures.carian.seluvis", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
                    "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.malenia",
+                   "lore.figures.manor.tanith", "lore.figures.manor.rya", "lore.figures.manor.bernahl",
+                   "lore.figures.manor.patches", "lore.figures.manor.diallos",
                    "lore.figures.redmane.radahn",
+                   "lore.figures.the_hold.hewg", "lore.figures.the_hold.enia", "lore.figures.the_hold.corhyn",
+                   "lore.figures.the_hold.gideon", "lore.figures.the_hold.fia", "lore.figures.the_hold.d",
+                   "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",
+                   "lore.figures.the_hold.roderika", "lore.figures.the_hold.twin_maidens",
+                   "lore.figures.the_hold.ensha",
                    "lore.history.age_of_the_tree.lake_wars",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk",

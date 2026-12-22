@@ -66,6 +66,9 @@ news = "eager"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["liurnia", "raya_lucaria", "roundtable"]
 kinds  = ["folk", "sorcery", "tarnished", "guided", "death_wise", "teacher", "learned"]
+[[belongs.also]]                    # one of the Hold's own (B29)
+faction = "roundtable"
+when    = ["true"]
 
 [[belongs.tie]]                     # his own study of the night the prince was killed, from his time on the balcony
 to      = "lore.figures.golden_lineage.godwyn#knives"

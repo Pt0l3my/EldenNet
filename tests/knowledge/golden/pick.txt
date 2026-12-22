@@ -53,8 +53,8 @@ always  fact    trade
 =3      fact    lore.powers.fingers.two_fingers#maidenless
 =3      fact    lore.powers.fingers.two_fingers#maidens
 =3      fact    lore.powers.fingers.two_fingers#readers
-=2      fact    lore.powers.golden_order.order
-=2      fact    lore.powers.golden_order.order#hunters
+=2      fact    lore.figures.the_hold.corhyn
+=2      fact    lore.figures.the_hold.enia
 
 == gideon_in_the_hold: gideon_ofnir at two_runes
 =9      fact    lore.places.roundtable.hold
@@ -65,8 +65,8 @@ always  fact    trade
 =3      fact    lore.powers.fingers.two_fingers#maidenless
 =3      fact    lore.powers.fingers.two_fingers#maidens
 =3      fact    lore.powers.fingers.two_fingers#readers
-=2      rumour  lore.peoples.misbegotten.servants
-=2      rumour  lore.peoples.misbegotten.servants#punishment
+=2      fact    lore.figures.the_hold.d
+=2      fact    lore.figures.the_hold.enia
 
 == roderika_among_strangers: roderika at after_godrick
 =2      fact    lore.customs.trade.wayside
@@ -84,6 +84,8 @@ always  fact    trade
 
 == rogier_asked_of_the_smith: rogier at after_godrick
 =7      fact    lore.places.roundtable.hold#folk
+=6      fact    lore.figures.the_hold.hewg
+=6      fact    lore.figures.the_hold.hewg#chain
 =6      fact    lore.things.crafts.smithing
 =6      fact    lore.things.crafts.smithing#making
 =6      fact    lore.things.crafts.smithing#miners
@@ -91,8 +93,6 @@ always  fact    trade
 =5      fact    lore.places.roundtable.hold#errand
 =5      fact    lore.places.roundtable.hold#peace
 =4      rumour  lore.places.stormhill.hill#carriages
-=3      fact    lore.powers.fingers.two_fingers
-=3      fact    lore.powers.fingers.two_fingers#maidenless
 
 == irina_after_a_fight_near: irina at fresh
 =3      fact    lore.places.weeping_peninsula.headland#castle
@@ -102,12 +102,12 @@ always  fact    trade
 =7      fact    lore.places.roundtable.hold#errand
 =7      fact    lore.places.roundtable.hold#folk
 =7      fact    lore.places.roundtable.hold#peace
+=4      fact    lore.figures.the_hold.gideon
+=4      fact    lore.figures.the_hold.hewg
+=4      fact    lore.figures.the_hold.hewg#chain
 =4      fact    lore.things.crafts.smithing
 =4      fact    lore.things.crafts.smithing#making
 =4      fact    lore.things.crafts.smithing#miners
-=3      fact    lore.powers.fingers.two_fingers
-=3      fact    lore.powers.fingers.two_fingers#maidenless
-=3      fact    lore.powers.fingers.two_fingers#maidens
 
 == melina_follow_up: melina at after_godrick
 =5      fact    lore.powers.grace.guidance
