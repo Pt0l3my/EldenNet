@@ -2877,7 +2877,8 @@
           "Read Decisions from the top: the newest moment somebody might have said something.",
           "Why names the rule that held a line back, and how long it still had to run then.",
           "Narrow the table to one result, moment or speaker.",
-          "Under Events, see what you have seen and felt yourself since you loaded in: what others know stays theirs."
+          "Under Events, see what you have seen and felt yourself since you loaded in: what others know stays theirs.",
+          "Set Updates at the top to Paused to read in peace: it counts what came meanwhile."
         ]
       },
       "related": [
@@ -2934,12 +2935,16 @@
               "filter_bar": {
                 "filters": [
                   {
-                    "column": "what",
-                    "label": "What"
+                    "column": "sort",
+                    "label": "Sort"
                   },
                   {
                     "column": "who",
                     "label": "Who"
+                  },
+                  {
+                    "column": "what",
+                    "label": "What"
                   }
                 ]
               }

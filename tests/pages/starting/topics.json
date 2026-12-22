@@ -974,6 +974,10 @@
       {
         "id": "when",
         "label": "Play time"
+      },
+      {
+        "id": "sort",
+        "label": "Sort"
       }
     ],
     "rows": []

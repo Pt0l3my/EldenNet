@@ -2548,29 +2548,37 @@
       {
         "id": "when",
         "label": "Play time"
+      },
+      {
+        "id": "sort",
+        "label": "Sort"
       }
     ],
     "rows": [
       {
         "id": "0",
+        "sort": "Fights and deaths",
         "what": "Struck you",
         "when": "0:12",
         "who": "Marsh guard"
       },
       {
         "id": "1",
+        "sort": "Fights and deaths",
         "what": "Turned on you",
         "when": "0:12",
         "who": "Someone"
       },
       {
         "id": "2",
+        "sort": "People",
         "what": "Spoke with you",
         "when": "0:12",
         "who": "Oswin the Lamplighter"
       },
       {
         "id": "3",
+        "sort": "Fights and deaths",
         "what": "Died",
         "when": "0:10",
         "who": "You"
