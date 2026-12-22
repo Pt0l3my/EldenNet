@@ -142,3 +142,17 @@ names its profile and that profile never links it (proposal 0006 §3.1).
 - **Later (2026-12-06, sheet A1, the late-state audit):** `marika#children` says the children of her house and their
   line are called demigods (the least of them is no child of hers); `malenia#carried` no longer says where the knight
   carried her: with the albinaurics' haven line it told where she lies, which is level 3.
+
+## `shardbearers` (B32, 2026-12-22)
+
+- **Facts:** the head of the Hold tells a Tarnished with one Great Rune where five of those who hold one are:
+  Stormveil, Caelid, Mount Gelmir, the capital and the lake's academy; that the academy's queen is no demigod; and
+  that the capital is better left for later. Once the capital is reached he names four whom nobody has found, one of
+  them by title alone, and says that one is said to have cast her Great Rune away. [W Gideon Ofnir, his talk]
+- **Who would know it, and from when:** he alone, from his stage `first_rune`; the four from two Great Runes and the
+  capital reached (O207).
+- **Versions:** the list is told as past; each of the four who can be fought has a later version for the news of the
+  fall.
+- **Leaves out:** what the king was; the second husband's name; who the one with only a title is, and where the four
+  are.
+- **Test questions:** have I met the king of the capital before; what is he hiding.
