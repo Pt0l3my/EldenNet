@@ -54,11 +54,11 @@ def main():
     os.makedirs(a.work)
 
     # The fixtures: no error; the golden agrees. One warning, since the folder's lint runs PL5 as the game's load does: a
-    # word in one of X1's invented personas, which stays as the runs that used it had it. 55 NPC files: the pastor's, derived from his persona's
+    # word in one of X1's invented personas, which stays as the runs that used it had it. 71 NPC files: the pastor's, derived from his persona's
     # `[belongs]`, since C9's set listed him in the pilot's index.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("129 entries, 55 NPC files, 11 states: 0 errors, 1 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    need("129 entries, 71 NPC files, 11 states: 0 errors, 1 warnings" in out, "lint --knowledge, the fixtures: the summary")
     need("warning personas/x1_broken.toml:0: private.personality" in out, "lint --knowledge, the fixtures: the one warning")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
@@ -68,7 +68,7 @@ def main():
 
     # The shipped content: no error; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
-    need(code == 0 and "123 entries, 53 NPC files, 11 states: 0 errors, 0 warnings" in out,
+    need(code == 0 and "123 entries, 69 NPC files, 11 states: 0 errors, 0 warnings" in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
     shipped_golden = os.path.join(a.root, "tests", "knowledge", "golden", "unlock.txt")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
@@ -109,7 +109,7 @@ def main():
     # update keeps the form; a changed file, a file no character has and a character with no file all show as a diff.
     with open(shipped_golden, encoding="utf-8") as f:
         index = [line.rstrip("\n") for line in f if line.startswith("@ ")]
-    need("@ unlock/kale.txt" in index and len(index) == 53, "the shipped golden: an index of fifty-three files")
+    need("@ unlock/kale.txt" in index and len(index) == 69, "the shipped golden: an index of sixty-nine files")
     need(all(os.path.isfile(os.path.join(os.path.dirname(shipped_golden), line[2:])) for line in index),
          "the shipped golden: a file the index names is missing")
     per = os.path.join(a.work, "per", "unlock.txt")

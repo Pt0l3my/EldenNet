@@ -54,3 +54,93 @@ boss = true
 id = "twin_maidens"
 file = "characters/twin_maidens.toml"
 bindings = []
+
+# The second batch (docs/authoring/lore/npcs/roster-batch-02.md): Limgrave, the Hold and the lake country.
+
+[[character]]
+id = "henricus"
+file = "characters/henricus.toml"
+bindings = []
+
+[[character]]
+id = "godrick"
+file = "characters/godrick.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "alberich"
+file = "characters/alberich.toml"
+bindings = []
+
+[[character]]
+id = "ensha"
+file = "characters/ensha.toml"
+bindings = []
+
+[[character]]
+id = "vyke"
+file = "characters/vyke.toml"
+bindings = []
+
+[[character]]
+id = "miriam"
+file = "characters/miriam.toml"
+bindings = []
+
+[[character]]
+id = "moongrum"
+file = "characters/moongrum.toml"
+bindings = []
+
+[[character]]
+id = "ravenmount"
+file = "characters/ravenmount.toml"
+bindings = []
+
+[[character]]
+id = "tragoth"
+file = "characters/tragoth.toml"
+bindings = []
+
+[[character]]
+id = "loretta"
+file = "characters/loretta.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "alecto"
+file = "characters/alecto.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "adan"
+file = "characters/adan.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "bols"
+file = "characters/bols.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "smarag"
+file = "characters/smarag.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "adula"
+file = "characters/adula.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "makar"
+file = "characters/makar.toml"
+bindings = []
+boss = true

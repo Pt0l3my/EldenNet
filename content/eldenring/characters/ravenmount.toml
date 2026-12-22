@@ -1,0 +1,53 @@
+# The Ravenmount assassin: a bloody finger in feathers, met on the lake country's broken bridge. No personal name
+# exists. The game gives no word; the birdlike scraps are ours. The face is never seen, hence the pronoun.
+id = "ravenmount"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "P34-the-rosters-second-batch"
+brief = "the feathered killer"
+speech = "barks"
+ambient = false
+register = "colloquial"
+words_max = 6
+pronouns = "they"
+display_name_fallback = "the feathered killer"
+tags = { race = "human" }
+identity = "A killer in feathers, who drops on the slow from above."
+deflections = [
+  "No words. Claws.",
+  "Hss. Quiet.",
+  "Seen. Not told.",
+]
+
+[public]
+summary = "A killer in black feathers and a beaked mask, who drops on Tarnished from above."
+appearance = "Red and half seen: a crouched figure in black feathers and a beaked mask, with long claws."
+role = "a hunter of Tarnished"
+
+[private]
+personality = "More bird than guest at any table. Quick, greedy and wary. Pleased by stillness, stung by a miss."
+
+[voice]
+cadence = "Scraps. One word, a snap, another word."
+diction = "Hunting words, as a hawk might have them: high, low, soft, still."
+
+[seed]
+engaged     = ["Found. Mine.", "Look up. Too late.", "One to pick clean."]
+struck_hard = ["Kah! Sharp, this one.", "Feathers. Only feathers.", "Quick hands. Quicker claws."]
+low_hp      = ["Not caught. Never caught.", "Up, up. Away.", "Torn. Still flying."]
+foe_fell    = ["Still now. Good.", "Picked clean.", "Down it goes."]
+player_fell = ["Down. All mine.", "Cold already. Good.", "Kah! Easy pickings."]
+answer      = ["Seen. Seen.", "Hah. Yes.", "Quiet. Hunting."]
+
+[awareness]
+home = ["liurnia"]
+news = "close"
+
+[belongs]
+kinds = ["warrior"]
+
+# What others tell of the bloody fingers is not told to one of them.
+[[belongs.tie]]
+to     = "lore.peoples.invaders.bloody_fingers"
+when   = ["false"]
+inside = true
