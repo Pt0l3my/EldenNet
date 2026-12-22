@@ -48,15 +48,21 @@ constexpr std::array<OwnField, kOwnFields.size()> kFields = {{
     {"register", "", "register", K::Choice, 0, 0, 0, layer_read::kRegisterNames},
     {"reply_words_max", "", "reply_words_max", K::Number},
 }};
-constexpr bool in_order() {
-  for (std::size_t i = 0; i < kFields.size(); ++i) {
-    if (kFields[i].id != kOwnFields[i]) return false;
+// The Tarnished's own bio (profile.hpp's kTarnishedFields): what a stranger sees, by the bio's own caps.
+constexpr std::array<OwnField, kTarnishedFields.size()> kTarnished = {{
+    {"summary", "public", "summary", K::Text, 60},
+    {"appearance", "public", "appearance", K::Text, 40},
+}};
+constexpr bool in_order(std::span<const OwnField> fields, std::span<const std::string_view> ids) {
+  for (std::size_t i = 0; i < fields.size(); ++i) {
+    if (fields[i].id != ids[i]) return false;
   }
   return true;
 }
-static_assert(in_order(), "kFields follows profile.hpp's kOwnFields");
+static_assert(in_order(kFields, kOwnFields) && in_order(kTarnished, kTarnishedFields), "in profile.hpp's orders");
 constexpr std::array<std::string_view, 3> kTables = {"public", "private", "voice"};
 constexpr std::array<std::string_view, 5> kHead = {"schema", "id", "rev", "drafted", "seen"};
+constexpr std::array<std::string_view, 3> kTarnishedHead = {"schema", "rev", "drafted"};
 constexpr std::array<std::string_view, 4> kSeenKeys = {"param", "name_id", "entity", "bar"};
 
 void caps(Findings& f, const OwnField& of, int item, std::string_view s) {
@@ -153,11 +159,59 @@ std::string value_text(const nlohmann::json& v) {
   return out + "]";
 }
 
+// A file's fields: every key of `t` but its head's, each of `may` in its own table; any other is refused.
+void read_fields(Findings& f, const toml::table& t, std::span<const OwnField> may,
+                 std::span<const std::string_view> head, PersonaLayer& layer) {
+  const auto read = [&](std::string_view table, std::string_view key, const toml::node& n) {
+    const auto at =
+        std::find_if(may.begin(), may.end(), [&](const OwnField& x) { return x.table == table && x.key == key; });
+    if (at == may.end()) {
+      f.add("", -1, true, LayerProblem::UnknownKey);
+    } else {
+      read_field(f, *at, n, layer.fields);
+    }
+  };
+  for (auto&& [key, node] : t) {
+    const std::string_view k = key.str();
+    if (std::find(head.begin(), head.end(), k) != head.end()) continue;
+    const toml::table* sub = node.as_table();
+    if (sub == nullptr || std::none_of(may.begin(), may.end(), [&](const OwnField& x) { return x.table == k; })) {
+      read("", k, node);
+      continue;
+    }
+    for (auto&& [inner, value] : *sub) read(k, inner.str(), value);
+  }
+}
+
+// The fields as the file has them: those at the top, then each table's.
+std::string fields_text(const PersonaLayer& layer, std::span<const OwnField> may) {
+  const auto fields_of = [&](std::string_view table) {
+    std::string lines;
+    for (const OwnField& f : may) {
+      const auto it = layer.fields.find(std::string(f.id));
+      if (f.table == table && it != layer.fields.end()) lines += std::string(f.key) + " = " + value_text(*it) + "\n";
+    }
+    return lines;
+  };
+  std::string out = fields_of("");
+  for (const std::string_view table : kTables) {
+    if (const std::string lines = fields_of(table); !lines.empty()) out += "\n[" + std::string(table) + "]\n" + lines;
+  }
+  return out;
+}
+
+std::string head_text(const PersonaLayer& layer) {
+  return "rev = " + std::to_string(layer.rev) + "\n" + (layer.assisted ? "drafted = \"assisted\"\n" : "");
+}
+
 }  // namespace
 
 OwnCaps own_caps(std::string_view id) noexcept {
-  for (const OwnField& f : kFields) {
-    if (f.id == id) return {f.words, f.chars, f.items};
+  using Fields = std::span<const OwnField>;
+  for (const Fields fields : {Fields(kFields), Fields(kTarnished)}) {
+    for (const OwnField& f : fields) {
+      if (f.id == id) return {f.words, f.chars, f.items};
+    }
   }
   return {};
 }
@@ -193,28 +247,7 @@ std::optional<PersonaLayer> read_own(const ContentFile& file, const std::string&
   layer_read::read_head(f, *t, layer);
   if (f.errors()) return std::nullopt;  // a newer format's other keys are its own to know
   if ((*t)["id"].value<std::string>() != id || !read_seen(*t, layer.seen)) f.add("", -1, true, LayerProblem::Seen);
-  const auto field_at = [](std::string_view table, std::string_view key) {
-    return std::find_if(kFields.begin(), kFields.end(),
-                        [&](const OwnField& x) { return x.table == table && x.key == key; });
-  };
-  const auto read = [&](std::string_view table, std::string_view key, const toml::node& n) {
-    const auto at = field_at(table, key);
-    if (at == kFields.end()) {
-      f.add("", -1, true, LayerProblem::UnknownKey);
-    } else {
-      read_field(f, *at, n, layer.fields);
-    }
-  };
-  for (auto&& [key, node] : *t) {
-    const std::string_view k = key.str();
-    if (std::find(kHead.begin(), kHead.end(), k) != kHead.end()) continue;
-    const toml::table* sub = node.as_table();
-    if (sub == nullptr || std::find(kTables.begin(), kTables.end(), k) == kTables.end()) {
-      read("", k, node);
-      continue;
-    }
-    for (auto&& [inner, value] : *sub) read(k, inner.str(), value);
-  }
+  read_fields(f, *t, kFields, kHead, layer);
   if (!layer.fields.contains("identity") &&
       std::none_of(findings.begin(), findings.end(),
                    [&](const LayerFinding& x) { return x.file == file.path && x.field == "identity"; })) {
@@ -229,27 +262,35 @@ std::string own_text(const PersonaLayer& layer) {
                     "§4.7).\n# `seen` holds the game's numbers for them: they get this profile only while all agree.\n";
   out += "schema = " + std::to_string(kLayerSchema) + "\n";
   out += "id = " + toml_string(layer.persona) + "\n";
-  out += "rev = " + std::to_string(layer.rev) + "\n";
-  if (layer.assisted) out += "drafted = \"assisted\"\n";
+  out += head_text(layer);
   out += "seen = [\n";
   for (const SeenRecord& s : layer.seen) {
     out += "  { param = " + std::to_string(s.param) + ", name_id = " + std::to_string(s.name_id) +
            ", entity = " + std::to_string(s.entity) + ", bar = " + std::to_string(s.bar) + " },\n";
   }
   out += "]\n";
-  const auto fields_of = [&](std::string_view table) {
-    std::string lines;
-    for (const OwnField& f : kFields) {
-      const auto it = layer.fields.find(std::string(f.id));
-      if (f.table == table && it != layer.fields.end()) lines += std::string(f.key) + " = " + value_text(*it) + "\n";
-    }
-    return lines;
-  };
-  out += fields_of("");
-  for (const std::string_view table : kTables) {
-    if (const std::string lines = fields_of(table); !lines.empty()) out += "\n[" + std::string(table) + "]\n" + lines;
-  }
-  return out;
+  return out + fields_text(layer, kFields);
+}
+
+std::optional<PersonaLayer> read_tarnished(const ContentFile& file, std::vector<LayerFinding>& findings) {
+  Findings f(file.path, findings);
+  const std::optional<toml::table> t = layer_read::table_of(f, file);
+  if (!t) return std::nullopt;
+  PersonaLayer layer;
+  layer.file = file.path;
+  layer.persona = std::string(kTarnishedId);
+  layer.of = LayerOf::Tarnished;
+  layer_read::read_head(f, *t, layer);
+  if (f.errors()) return std::nullopt;
+  read_fields(f, *t, kTarnished, kTarnishedHead, layer);
+  if (f.errors()) return std::nullopt;
+  return layer;
+}
+
+std::string tarnished_text(const PersonaLayer& layer) {
+  return "# You, as anyone sees you, written by EldenNet's profile editor (NPC §4.7). Every character you talk with reads "
+         "it.\nschema = " +
+         std::to_string(kLayerSchema) + "\n" + head_text(layer) + fields_text(layer, kTarnished);
 }
 
 std::optional<OwnCharacter> own_character(const PersonaLayer& layer, const OwnDefaults& defaults,

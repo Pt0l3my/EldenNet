@@ -59,6 +59,7 @@
 #include "en/proto/fates.hpp"
 #include "en/proto/seen.hpp"
 #include "en/proto/store.hpp"
+#include "en/proto/world_news.hpp"
 
 namespace en::overlay {
 
@@ -67,6 +68,8 @@ inline constexpr std::string_view kPlaythroughFamily = "playthrough";
 inline constexpr std::string_view kMetFamily = "met";
 // "events/<journey>": what the Tarnished perceived on it (History › Events), read while a view watches it.
 inline constexpr std::string_view kPastFamily = "events";
+// History › World (PAGES §4.6.5; S14.3.a): what has changed in the land, and who among the people met has heard.
+inline constexpr std::string_view kWorldTopic = "world";
 inline constexpr std::string_view kConversationsFamily = "conversations";
 inline constexpr std::string_view kConversationFamily = "conversation";
 inline constexpr std::string_view kMemoriesFamily = "memories";
@@ -303,7 +306,10 @@ struct MemoryFacts {
   std::vector<LocalTime> backup_times;  // newest first, in the PC's own time zone (the DLL converts them, O148)
   proto::SeenEvents seen;  // what the Tarnished perceived lately, from the core at each wake
   std::vector<proto::LineFate> fates;  // what became of each line lately, from the core at each wake (monitor.hpp)
+  proto::WorldNews world;  // the land's changes that hold now, and who of `heard_of()` has heard, from the core
   [[nodiscard]] const JourneyFacts* journey(std::uint16_t j) const noexcept;
+  // The people the current journey's news is asked for: met on it (SP4), and not seen to fall. Profile ids, by name.
+  [[nodiscard]] std::vector<std::string> heard_of() const;
 };
 
 // What a command or a watch asks the DLL for.

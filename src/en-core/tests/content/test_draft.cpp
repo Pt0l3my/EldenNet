@@ -138,7 +138,7 @@ TEST_CASE("draft: a word of the safety list discards the whole draft") {
 
 TEST_CASE("draft: a character of the player's own is drafted in all the fields they write in words") {
   DraftInput in;
-  in.own = true;
+  in.of = LayerOf::Own;
   in.notes = "a woman who cuts reeds by the lake, owes Old Tam money";
   in.current = {{"identity", "You cut reeds."}, {"register", "formal"}, {"reply_words_max", 20}};
   const auto m = draft_messages(others(), in);
@@ -147,9 +147,9 @@ TEST_CASE("draft: a character of the player's own is drafted in all the fields t
   CHECK(text.find("identity: who they are, said to them as \"you\", at most 40 words") != std::string::npos);
   CHECK(text.find("subjects: three to 8 short phrases") != std::string::npos);
   CHECK(text.find("current text, to improve: {\"identity\":\"You cut reeds.\"}") != std::string::npos);
-  CHECK(draft_schema(true)["properties"].size() == draft_fields(true).size());
-  CHECK(draft_schema(true)["properties"]["knows"]["type"] == "array");
-  for (const std::string_view f : draft_fields(true)) {
+  CHECK(draft_schema(LayerOf::Own)["properties"].size() == draft_fields(LayerOf::Own).size());
+  CHECK(draft_schema(LayerOf::Own)["properties"]["knows"]["type"] == "array");
+  for (const std::string_view f : draft_fields(LayerOf::Own)) {
     CHECK(std::find(kOwnFields.begin(), kOwnFields.end(), f) != kOwnFields.end());
   }
   const DraftResult r = read_draft(

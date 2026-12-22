@@ -90,6 +90,7 @@ struct TarnishedBlock {
     std::string fallen;     // a proved slew:<boss> claim's: its world stage's `fallen`, for the template (MEM §12.7)
     friend bool operator==(const Line&, const Line&) = default;
   };
+  std::string looks;               // how anyone sees them: the player's own bio (ContentPack::tarnished_seen)
   std::vector<std::string> facts;  // the name first, then each fact's sentence
   std::string disposition;
   std::vector<std::string> lived;  // the lived layer's lines (lived.hpp; MEM §13.6), under their fixed lead
@@ -101,6 +102,7 @@ struct TarnishedBlock {
 // The moment block 8 is rendered at.
 struct BlockNow {
   proto::Pt pt = 0;                                // the play time now
+  std::string looks;                               // the block's `looks`, never trimmed: the player's own words
   std::map<std::int32_t, std::string> boss_names;  // runtime NpcName by name id, as the bars showed them
   // MEM §2.5's promotion at render: whether a claim's check key holds now; unset, the `verified:` facts decide.
   std::function<bool(std::string_view)> proved;

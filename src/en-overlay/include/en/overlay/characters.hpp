@@ -69,6 +69,9 @@ struct ProfileRow {
   // A character of the player's own, "mine.<id>" (S15.1.c): somebody met whom no profile of EldenNet's binds. Its file is
   // the whole profile, so `fields` holds all of it (kOwnDocFields), and nothing above is EldenNet's.
   bool own = false;
+  // The Tarnished, "tarnished", the list's first row: the player's own bio of them (NPC §4.7), its `fields`
+  // kTarnishedDocFields. Nothing above but the name is there.
+  bool tarnished = false;
   bool again = false;  // met since the last save where the file does not name them: a save adds that
   // The player's own layer (NPC §4.7):
   bool layer = false;          // a layer file of the player's is loaded and merged
@@ -85,7 +88,7 @@ struct ProfileRow {
 
 struct CharacterFacts {
   std::uint64_t revision = 0;    // changes whenever a row does (a load, a save)
-  std::vector<ProfileRow> rows;  // in the order the list shows them: by name
+  std::vector<ProfileRow> rows;  // in the order the list shows them: the Tarnished's, then by name
   std::vector<ProfileRow> cards;  // the archetype cards, "card.<id>", in the set's order (Characters › NPC types)
   // The draft helper (NPC §4.7): the provider its requests go to, and why one cannot run now (empty: it can).
   std::string draft_provider;
@@ -123,6 +126,9 @@ struct ProfileAnswer {
 inline constexpr std::array<std::string_view, 11> kOwnDocFields = {
     "identity", "summary",      "brief", "pronouns", "personality",    "cadence",
     "register", "instructions", "knows", "subjects", "reply_words_max"};
+
+// The same of the Tarnished's own bio: en-core's kTarnishedFields.
+inline constexpr std::array<std::string_view, 2> kTarnishedDocFields = {"summary", "appearance"};
 
 class Characters {
  public:

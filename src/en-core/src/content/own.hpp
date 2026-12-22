@@ -24,6 +24,10 @@ struct OwnDefaults {
                                                    std::vector<LayerFinding>& findings);
 [[nodiscard]] std::string own_text(const PersonaLayer& layer);  // layer_text's, for the same
 
+// The Tarnished's own bio, the same two (O46; profile.hpp).
+[[nodiscard]] std::optional<PersonaLayer> read_tarnished(const ContentFile& file, std::vector<LayerFinding>& findings);
+[[nodiscard]] std::string tarnished_text(const PersonaLayer& layer);
+
 // The row and the record of one that read, as a character's (character.hpp).
 struct OwnCharacter {
   PersonaRow row;

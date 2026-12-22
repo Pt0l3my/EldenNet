@@ -356,6 +356,11 @@ class Core {
   // What became of each line somebody had a mind to say (fates.hpp), for Tools › Event monitor: newest first, in a
   // world alone.
   [[nodiscard]] std::vector<proto::LineFate> fates() const;
+  // What has changed in the land, and which of `people` (profile ids, the ones met) have heard of it (world_news.hpp;
+  // SP1, SP4, SP6), for History › World: from the flags read now and what each was told before; nothing outside a
+  // world. `world_rev` moves whenever the flags' reading does, so that a caller asks again only then.
+  [[nodiscard]] proto::WorldNews world_news(std::span<const std::string> people) const;
+  [[nodiscard]] std::uint64_t world_rev() const noexcept { return world_rev_; }
   // What a crop of the journey's pictures frames a persona by (S14.3.e; WHY§1164): its position in the newest snapshot
   // (the nearest character bound to it, at its feet) and that snapshot's camera; none outside a world, before the
   // content, without the camera, or with no character of it there.
@@ -530,6 +535,7 @@ class Core {
   // Personas whose active stage moved with the flag frame (persona, from, to): StageChanged at the next Augur run.
   std::vector<std::array<std::uint32_t, 3>> stage_moves_;
   bool flags_read_ = false;  // a frame of this playthrough has been read: a stage that moves after it moved in play
+  std::uint64_t world_rev_ = 0;  // moves whenever flags_ and known_ do (world_rev)
   // The memory job in flight (MEM §3.2): one at a time, its input, its tries and its request.
   struct MemoryRun {
     proto::MemoryJob job;

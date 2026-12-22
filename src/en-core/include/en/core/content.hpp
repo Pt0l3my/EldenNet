@@ -140,12 +140,13 @@ struct PersonaRow {
 // ---- The player's own layer over a shipped profile (NPC §4.5, §4.7; profile.hpp reads, checks and writes it) ----
 
 // What a layer stands over: a persona, a character's bio or an archetype card; or nothing, a character of the player's
-// own (S15.1.c), whose file is read, checked and written as a layer is, and is then a profile by itself.
-enum class LayerOf : std::uint8_t { Persona, Character, Card, Own };
+// own (S15.1.c), whose file is read, checked and written as a layer is, and is then a profile by itself; or the
+// Tarnished, whose file is their own bio (NPC §4.7; O46).
+enum class LayerOf : std::uint8_t { Persona, Character, Card, Own, Tarnished };
 
 struct PersonaLayer {
   std::string file;     // its path, "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml";
-                        // "characters/<id>.toml" for the player's own character
+                        // "characters/<id>.toml" for the player's own character, "tarnished.toml" for their bio
   std::string persona;  // the profile's id
   LayerOf of = LayerOf::Persona;
   std::uint32_t rev = 0;  // +1 on every save
@@ -361,8 +362,11 @@ struct ContentPack {
   // merges them once the speech parts are loaded (profile.hpp's apply_layers). In the hash.
   std::vector<PersonaLayer> layers;
   // The player's own characters that read are layers of theirs here too (LayerOf::Own), each with its row and record
-  // above. What reading them found (PL1's errors refuse a layer, never the pack).
+  // above; so is the Tarnished's own bio. What reading them found (PL1's errors refuse a layer, never the pack).
   std::vector<LayerFinding> layer_findings;
+  // How anyone sees the Tarnished, by the player's own bio of them (NPC §4.7, §7.3): block 8's words, whole sentences.
+  // Empty with none, or before apply_layers.
+  std::string tarnished_seen;
 
   [[nodiscard]] const Persona* persona(std::string_view id) const noexcept;
   [[nodiscard]] const PersonaRow* row(std::string_view id) const noexcept;

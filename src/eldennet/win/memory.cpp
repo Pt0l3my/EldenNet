@@ -42,6 +42,8 @@ struct MemoryLink {
   std::set<std::uint16_t> graphs;                      // the journeys whose graph a view has watched since it opened
   std::set<std::uint16_t> past;                        // and those whose events (History › Events)
   std::uint64_t read = 0;                          // answers taken, for the log
+  std::uint64_t world_rev = 0;                     // the core's reading of the flags the land's news was taken at
+  std::vector<std::string> news_of;                // and the people it was asked for
 };
 
 namespace {
@@ -212,6 +214,8 @@ void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept {
         m.pending.clear();
         m.graphs.clear();
         m.past.clear();
+        m.world_rev = 0;
+        m.news_of.clear();
       }
       m.open = false;
       m.talking = talking;
@@ -268,6 +272,15 @@ void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept {
     if (!(fates == f.fates)) {
       f.fates = std::move(fates);
       changed = true;
+    }
+    // The land's news (History › World): asked again when the flags' reading moved or the people met changed.
+    if (std::vector<std::string> people = f.heard_of(); core.world_rev() != m.world_rev || people != m.news_of) {
+      m.world_rev = core.world_rev();
+      m.news_of = std::move(people);
+      if (en::proto::WorldNews news = core.world_news(m.news_of); !(news == f.world)) {
+        f.world = std::move(news);
+        changed = true;
+      }
     }
     if (changed) ++f.revision;
   });

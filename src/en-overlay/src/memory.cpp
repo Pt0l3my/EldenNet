@@ -543,6 +543,38 @@ json past_body(const JourneyFacts& j) {
                std::move(rows));
 }
 
+// How sure someone is of a piece of the land's news, in our words.
+const char* heard_words(proto::HeardAs as) noexcept {
+  switch (as) {
+    case proto::HeardAs::Fact: return "Knows it for certain";
+    case proto::HeardAs::Belief: return "Believes it";
+    case proto::HeardAs::Rumour: return "Has heard talk of it";
+  }
+  return "";
+}
+
+// History › World: each change that holds, by its title and its line; and who has heard, by the name on their row.
+json world_body(const MemoryFacts* f) {
+  json changes = json::array();
+  json rows = json::array();
+  if (f != nullptr) {
+    for (const proto::WorldChange& c : f->world.changes) changes.push_back(json{{"label", c.title}, {"value", c.line}});
+    const JourneyFacts* j = f->journey(f->current);
+    for (const proto::WorldHeard& h : f->world.heard) {
+      if (j == nullptr) break;
+      const auto m = std::find_if(j->members.begin(), j->members.end(),
+                                  [&](const MemberFacts& x) { return x.persona == h.person; });
+      if (m == j->members.end() || m->met == 0 || m->fell) continue;  // SP4, SP5: the people met, and still about
+      rows.push_back(json{{"id", h.person + "/" + std::to_string(rows.size() + 1)}, {"who", m->name},
+                          {"what", h.title}, {"sure", heard_words(h.as)}});
+    }
+  }
+  return json{{"changes", json{{"items", std::move(changes)}}},
+              {"heard", table(json::array({column("who", "Who"), column("what", "Of what"),
+                                           column("sure", "How sure they are")}),
+                              std::move(rows))}};
+}
+
 const MemberFacts* member(const MemoryFacts* f, std::string_view key) {
   if (f == nullptr) return nullptr;
   const auto k = MemoryPages::member_key(key);
@@ -759,6 +791,16 @@ void add_quest_steps(std::vector<MomentFacts>& moments, const StageLines& lines)
   moments = std::move(out);
 }
 
+std::vector<std::string> MemoryFacts::heard_of() const {
+  std::vector<std::string> out;
+  const JourneyFacts* j = loaded ? journey(current) : nullptr;
+  if (j == nullptr) return out;
+  for (const MemberFacts& m : j->members) {
+    if (m.met > 0 && !m.fell) out.push_back(m.persona);
+  }
+  return out;
+}
+
 const JourneyFacts* MemoryFacts::journey(std::uint16_t j) const noexcept {
   for (const JourneyFacts& f : journeys) {
     if (f.journey == j) return &f;
@@ -959,7 +1001,7 @@ std::vector<FoeFacts> foes_of(std::span<const FightEvent> fights, const FoeEntri
 
 bool MemoryPages::owns(std::string_view topic) noexcept {
   if (topic == kJourneysTopic || topic == kMemoryStateTopic || topic == kNearbyTopic || topic == kNowTopic ||
-      topic == kRecentTopic || topic == kDecisionsTopic || topic == kEventsTopic) {
+      topic == kRecentTopic || topic == kDecisionsTopic || topic == kEventsTopic || topic == kWorldTopic) {
     return true;
   }
   for (const std::string_view f : {kPlaythroughFamily, kMetFamily, kPastFamily, kConversationsFamily,
@@ -1017,6 +1059,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
   }
   if (topic == kDecisionsTopic) return decisions_body(loaded ? f : nullptr);
   if (topic == kEventsTopic) return events_body(loaded ? f : nullptr);
+  if (topic == kWorldTopic) return world_body(loaded ? f : nullptr);
   if (topic == kNowTopic) {
     return table(json::array({column("who", "Who"), column("what", "What")}),
                  loaded ? seen_rows(f->seen.now, kNowRows, *f, false) : json::array());
@@ -1064,7 +1107,14 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
   if (const auto key = member_of(topic, kMetFamily)) {
     const MemberFacts* m = loaded ? member(f, *key) : nullptr;
     if (m == nullptr || m->met == 0) return json::object();
-    return json{{"items", status_items(*m)}};
+    json heard = json::array();
+    const auto k = MemoryPages::member_key(*key);
+    if (k && k->first == f->current && !m->fell) {  // the land's news is the journey's being played
+      for (const proto::WorldHeard& h : f->world.heard) {
+        if (h.person == m->persona) heard.push_back(json{{"label", h.title}, {"value", heard_words(h.as)}});
+      }
+    }
+    return json{{"items", status_items(*m)}, {"heard", json{{"items", std::move(heard)}}}};
   }
   if (const auto j = member_of(topic, kPastFamily)) {
     const auto n = digits(*j);

@@ -187,24 +187,35 @@ text    ink.body     1231, 394  127x25   clip1 glyphs 12 "At 0:12 of play"
 line    rule          919, 436  936x1    clip1
 text    ink.hi        919, 452   84x28   clip1 glyphs 8 "Times met"
 text    ink.body     1231, 454    8x25   clip1 glyphs 1 "1"
-fill    ground.2      894, 531  986x275  r5 clip1
-stroke  rule          894, 531  986x275  r5 w1 clip1
-text    gold          919, 551   67x20   clip1 glyphs 7 "Related"
-line    rule          919, 581  936x1    clip1
-text    ink.hi        934, 602   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1231, 591  572x25   clip1 glyphs 57 "Every named character EldenNet voices, and the people you have met: "
-text    ink.mute     1231, 616  422x25   clip1 glyphs 40 "who they appear to be, and what you write of them."
-text    gold         1820, 602    9x28   clip1 glyphs 1 "→"
-line    rule          919, 651  936x1    clip1
-text    ink.hi        934, 672   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute     1231, 661  540x25   clip1 glyphs 52 "What each NPC with a profile remembers of this journey, and the "
-text    ink.mute     1231, 686  219x25   clip1 glyphs 22 "means to make them forget."
-text    gold         1820, 672    9x28   clip1 glyphs 1 "→"
-line    rule          919, 721  936x1    clip1
-text    ink.hi        934, 742  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute     1231, 731  565x25   clip1 glyphs 54 "Every conversation you had with a named NPC on this journey, as it "
-text    ink.mute     1231, 756   84x25   clip1 glyphs 9 "was shown."
-text    gold         1820, 742    9x28   clip1 glyphs 1 "→"
+fill    ground.2      894, 531  986x215  r5 clip1
+stroke  rule          894, 531  986x215  r5 w1 clip1
+text    gold          919, 551  115x20   clip1 glyphs 10 "Has heard of"
+text    ink.faint    1842, 551    8x25   clip1 glyphs 1 "-"
+text    ink.mute      919, 576  869x25   clip1 glyphs 82 "What has changed in the land, as far as word of it has come to them. History › World tells each change."
+line    rule          919, 611  936x1    clip1
+text    ink.hi        919, 627  281x28   clip1 glyphs 25 "The fall of the tower's keeper"
+text    ink.body     1231, 629   93x25   clip1 glyphs 10 "Believes it"
+line    rule          919, 671  936x1    clip1
+text    ink.hi        919, 687  244x28   clip1 glyphs 22 "The marsh road under water"
+text    ink.body     1231, 689  169x25   clip1 glyphs 16 "Has heard talk of it"
+fill    ground.2      894, 766  986x275  r5 clip1
+stroke  rule          894, 766  986x275  r5 w1 clip1
+text    gold          919, 786   67x20   clip1 glyphs 7 "Related"
+line    rule          919, 816  936x1    clip1
+text    ink.hi        934, 837   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute     1231, 826  572x25   clip1 glyphs 58 "Yourself, every named character EldenNet voices, and the people you "
+text    ink.mute     1231, 851  515x25   clip1 glyphs 49 "have met: who each appears to be, and what you write of them."
+text    gold         1820, 837    9x28   clip1 glyphs 1 "→"
+line    rule          919, 886  936x1    clip1
+text    ink.hi        934, 907   75x28   clip1 glyphs 8 "Memories"
+text    ink.mute     1231, 896  540x25   clip1 glyphs 52 "What each NPC with a profile remembers of this journey, and the "
+text    ink.mute     1231, 921  219x25   clip1 glyphs 22 "means to make them forget."
+text    gold         1820, 907    9x28   clip1 glyphs 1 "→"
+line    rule          919, 956  936x1    clip1
+text    ink.hi        934, 977  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute     1231, 966  565x25   clip1 glyphs 54 "Every conversation you had with a named NPC on this journey, as it "
+text    ink.mute     1231, 991   84x25   clip1 glyphs 9 "was shown."
+text    gold         1820, 977    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -223,4 +234,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 224 items, 7054 vertices, 21915 indices, 4 commands; check_draw_list: passes
+# 235 items, 7862 vertices, 23409 indices, 4 commands; check_draw_list: passes

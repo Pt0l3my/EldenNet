@@ -41,14 +41,15 @@ reply breaks EldenNet's own rules for a reply. When a cloud provider has given n
 the same request goes to the job's fallback as well, which may be at another provider. Each request holds:
 
 - EldenNet's own instructions, the same for every character: how people speak in the game's world, and how to answer.
-- The character's name, as the game shows it.
+- The character's name, as their profile has it.
 - The character's profile, as EldenNet wrote it: who they seem to be, their temperament, what they say of themselves,
   how they speak, and what they know at this point of your journey.
 - Your own notes on the character, if you wrote some.
+- How you appear to a stranger, if you wrote that under **You, the Tarnished**.
 - This conversation so far: the lines you typed, and the character's lines that were shown to you.
 - The last lines of your previous conversation with this character, in the same session.
 - The time of day in the game, and how hurt the character is and whether you struck them in the last few seconds.
-  With `features.self_awareness = false` in your settings file, the character's wounds and the fight are left out.
+  With **They know how they are** off, under Behaviour › Awareness, the character's wounds and the fight are left out.
 - The request's own settings: the model's name, a length limit for the reply and similar settings for the model,
   and any extra headers or settings your providers file names for that provider.
 
@@ -65,8 +66,8 @@ What comes back is kept in your character's file in saves.
 
 Only when you press Draft with AI: your rough notes (400 characters at most), a few words of EldenNet's naming the
 kind of profile, and the notes and subjects you have already written for that character; for a character of your own,
-everything you have written of them. It never holds the private profile of one of EldenNet's characters, the game's
-text, or a name you did not type yourself.
+or for yourself, everything you have written there. It never holds the private profile of one of EldenNet's characters,
+the game's text, or a name you did not type yourself.
 
 ## What the self-test and the model lists send
 

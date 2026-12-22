@@ -1076,8 +1076,10 @@ struct Conversation::Impl {
     if (recap.size() > 3) recap.erase(recap.begin(), recap.end() - 3);
     std::vector<Turn> earlier;
     // Memory (MEM §4): block 8 from the persona's facts and journal, and block 6 (a) from the file's tail of the last
-    // ended conversation, across sessions; without the store, block 8 stays empty and the tail is this session's.
+    // ended conversation, across sessions; without the store, block 8 holds the player's own words of them alone, and
+    // the tail is this session's.
     std::optional<TarnishedBlock> tarnished;
+    const std::string looks = in->world.cast != nullptr ? in->world.cast->pack().tarnished_seen : std::string();
     bool moved_on = false;
     const MemoryBundle* bundle = nullptr;
     if (const StorePath* st = in->world.store) {
@@ -1086,6 +1088,7 @@ struct Conversation::Impl {
       const proto::PersonaFacts* facts = f != st->facts().end() ? &f->second : nullptr;
       BlockNow at;
       at.pt = snap() != nullptr && snap()->player ? static_cast<proto::Pt>(snap()->player->play_time_ms) : 0;
+      at.looks = looks;
       // MEM §2.5 at render: slew:<boss> holds when the boss's flag holds and the persona knows that boss's world stage.
       const Knowledge* model = in->world.world_model;
       const FlagState* fs = in->world.flags;
@@ -1125,6 +1128,7 @@ struct Conversation::Impl {
         moved_on = seen != nullptr && stage < p.stages.size() && seen->value != p.stages[stage].id;
       }
     }
+    if (!tarnished && !looks.empty()) tarnished.emplace().looks = looks;
     if (bundle != nullptr) {
       for (const proto::StoredEvent& e : bundle->prev_tail) {
         if (!e.text) continue;

@@ -35,6 +35,7 @@ constexpr std::string_view kind_word(LayerOf of) {
     case LayerOf::Character: return "character";
     case LayerOf::Card: return "card";
     case LayerOf::Own: return "mine";
+    case LayerOf::Tarnished: return "tarnished";
   }
   return "persona";
 }
@@ -57,16 +58,19 @@ std::span<const std::string_view> register_names() noexcept { return kRegisterNa
 
 std::span<const std::string_view> layer_fields(LayerOf of) noexcept {
   if (of == LayerOf::Own) return kOwnFields;
+  if (of == LayerOf::Tarnished) return kTarnishedFields;
   return of == LayerOf::Card ? std::span<const std::string_view>(kCardLayerFields)
                              : std::span<const std::string_view>(kLayerFields);
 }
 
 std::string layer_path(std::string_view id, LayerOf of) {
+  if (of == LayerOf::Tarnished) return std::string(kTarnishedPath);
   if (of == LayerOf::Own) return std::string(kCharacterFolder) + std::string(id) + std::string(kTomlSuffix);
   return std::string(kLayerFolder) + std::string(kind_word(of)) + "-" + std::string(id) + std::string(kTomlSuffix);
 }
 
 std::optional<LayerTarget> layer_target(std::string_view path) {
+  if (path == kTarnishedPath) return LayerTarget{std::string(kTarnishedId), LayerOf::Tarnished};
   if (path.starts_with(kCharacterFolder) && path.ends_with(kTomlSuffix)) {
     const std::string_view id =
         path.substr(kCharacterFolder.size(), path.size() - kCharacterFolder.size() - kTomlSuffix.size());
@@ -100,6 +104,7 @@ std::string record_hash(const Card& card) { return record_hash(card.shipped_reco
 
 // Of the player's own character, not of a layer over one of EldenNet's.
 static bool own_file(const LayerFinding& f) { return f.file.starts_with(kCharacterFolder); }
+static bool tarnished_file(const LayerFinding& f) { return f.file == kTarnishedPath; }
 
 std::string words(const LayerFinding& f) {
   const std::string n = std::to_string(f.limit);
@@ -110,6 +115,7 @@ std::string words(const LayerFinding& f) {
     case LayerProblem::Target: return "This file names no profile of EldenNet's, so it was not loaded.";
     case LayerProblem::UnknownKey:
       if (own_file(f)) return "This file sets something a character of your own may not: only what the editor shows.";
+      if (tarnished_file(f)) return "This file sets something it may not: only what the editor shows.";
       return "This file sets something a layer may not: only your notes, the subjects, the way of speaking and the "
              "longest reply (for a kind of fighter, the longest line).";
     case LayerProblem::WrongType: return "This value is of the wrong kind.";
@@ -161,6 +167,7 @@ ContentError to_content_error(const LayerFinding& f) {
 std::optional<PersonaLayer> read_layer(const ContentFile& file, std::vector<LayerFinding>& findings) {
   const std::optional<LayerTarget> target = layer_target(file.path);
   if (target && target->of == LayerOf::Own) return read_own(file, target->id, findings);
+  if (target && target->of == LayerOf::Tarnished) return read_tarnished(file, findings);
   Findings f(file.path, findings);
   if (!target) {
     f.add("", -1, true, LayerProblem::Target);
@@ -256,6 +263,7 @@ std::uint32_t layer_rev(std::string_view text) {
 
 std::string layer_text(const PersonaLayer& layer) {
   if (layer.of == LayerOf::Own) return own_text(layer);
+  if (layer.of == LayerOf::Tarnished) return tarnished_text(layer);
   std::string out;
   out += "# Your own layer over EldenNet's profile \"" + layer.persona +
          "\", written by EldenNet's profile editor (NPC §4.7). EldenNet's own file is never changed.\n";
@@ -340,11 +348,32 @@ static void apply_own(ContentPack& pack, const DialoguePrompt& prompt, const Lex
   }
 }
 
+// The Tarnished's own bio: the wording of both its fields, then block 8's words, each field ended as a sentence.
+static void apply_tarnished(ContentPack& pack, const Lexicon& lexicon, std::vector<LayerFinding>& findings) {
+  pack.tarnished_seen.clear();
+  for (const PersonaLayer& layer : pack.layers) {
+    if (layer.of != LayerOf::Tarnished) continue;
+    Findings f(layer.file, findings);
+    std::string seen;
+    for (const std::string_view field : kTarnishedFields) {
+      const auto it = layer.fields.find(std::string(field));
+      if (it == layer.fields.end()) continue;
+      std::string text = it->get<std::string>();
+      wording_of(f, lexicon, field, -1, text, false);
+      while (!text.empty() && (text.back() == ' ' || text.back() == '\t' || text.back() == '\n')) text.pop_back();
+      if (text.empty()) continue;
+      if (std::string_view(".!?\"").find(text.back()) == std::string_view::npos && !text.ends_with("…")) text += '.';
+      seen += (seen.empty() ? "" : " ") + text;
+    }
+    if (!f.errors()) pack.tarnished_seen = std::move(seen);
+  }
+}
+
 void apply_layers(ContentPack& pack, const DialoguePrompt& prompt, const Lexicon& lexicon,
                   std::vector<LayerFinding>& findings) {
   constexpr std::size_t kVoice = static_cast<std::size_t>(Block::Voice);
   for (const PersonaLayer& layer : pack.layers) {
-    if (layer.of == LayerOf::Card || layer.of == LayerOf::Own) continue;  // apply_card_layers', and below
+    if (layer.of != LayerOf::Persona && layer.of != LayerOf::Character) continue;  // apply_card_layers', and below
     Findings f(layer.file, findings);
     const auto persona = std::find_if(pack.personas.begin(), pack.personas.end(),
                                       [&](const Persona& p) {
@@ -380,6 +409,7 @@ void apply_layers(ContentPack& pack, const DialoguePrompt& prompt, const Lexicon
     *persona = std::move(merged);
   }
   apply_own(pack, prompt, lexicon, findings);
+  apply_tarnished(pack, lexicon, findings);
 }
 
 void apply_card_layers(CardSet& cards, std::span<const PersonaLayer> layers, const Lexicon& lexicon,
@@ -464,6 +494,7 @@ std::map<std::string, LayerCheck> check_layers(std::span<const ContentFile> file
   }
   for (const PersonaLayer& l : pack->layers) {  // the player's own characters, where still among the profiles
     if (l.of == LayerOf::Own && pack->persona(l.persona) != nullptr) keep(l);
+    if (l.of == LayerOf::Tarnished && out[l.file].ok()) keep(l);
   }
   if (!of_cards) return out;
   std::vector<ContentError> ignored;  // disable.toml's and the like: the load's own to say

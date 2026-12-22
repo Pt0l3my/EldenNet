@@ -84,6 +84,19 @@ inline ProfileRow net_mender() {
 
 // The facts each fixture state points at: none before the content loads (starting); the two characters otherwise, the
 // weaver's layer saved over an older shipped profile in the world, where AI is paused, so a draft waits.
+// The Tarnished's own bio, the list's first row: in the world's states alone, so that the title's draw a profile of
+// EldenNet's as the page opens.
+inline ProfileRow the_tarnished() {
+  ProfileRow r;
+  r.tarnished = true;
+  r.key = "tarnished";
+  r.name = "You, the Tarnished";
+  r.layer = true;
+  r.rev = 1;
+  r.fields = {{"summary", "A wanderer who talks little and pays in full."}};
+  return r;
+}
+
 inline const CharacterFacts* characters_fixture(std::string_view state) {
   static const CharacterFacts title = [] {
     CharacterFacts f;
@@ -97,7 +110,7 @@ inline const CharacterFacts* characters_fixture(std::string_view state) {
     CharacterFacts f = title;
     f.revision = 2;
     f.rows[1].updated = true;
-    f.rows = {f.rows[0], reed_cutter(), net_mender(), f.rows[1]};  // by name
+    f.rows = {the_tarnished(), f.rows[0], reed_cutter(), net_mender(), f.rows[1]};  // then by name
     f.cards[0].layer = true;
     f.cards[0].rev = 2;
     f.cards[0].fields = {{"instructions", "Speaks low, as though the river might carry it."}, {"bark_words_max", 7}};
