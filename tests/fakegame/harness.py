@@ -11536,12 +11536,16 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
 JOB_CASES = {
     "p51-names": ("5", ["--talk-spans", "36,41", "--talk-lines", "--talk-who", "0", "--voice", "--menu-spans", "41,47,51,57"],
                   5100, job_names),
-    "p51-character": ("5", ["--level-at-s", "17", "--strip-spans", "26,62,1"], 6000, job_character),
+    # (The slot is filled again three seconds and more after the press before: a change within two of a press still counts
+    # for that press's step, jobcheck.hpp's kJobLateMs.)
+    "p51-character": ("5", ["--level-at-s", "17", "--strip-spans", "26,64,1"], 6000, job_character),
     "p51-great": ("5", ["--bar-span", "41,48,0", "--kill-at-s", "26", "--live-at-s", "32"], 4200, job_great_again),
     "p50-tables": ("6", ["--talk-spans", "18,30", "--talk-lines", "--talk-who", "0", "--voice"], 3300, job_tables),
     "p50-place": ("5", ["--talk-spans", "46,52", "--talk-lines", "--talk-who", "0", "--voice",
                         "--families", "1,52,61,4,66,76", "--menu-spans", "52,61,66,76"], 6300, job_place),
-    "p50-great": ("5", ["--bar-span", "31,38,0", "--wide-hud", "1100"], 3900, job_great),
+    # (A hit in the step that strikes, and what it took given back in the next: each finds a change of the player's parts.)
+    "p50-great": ("5", ["--bar-span", "31,38,0", "--wide-hud", "1100", "--hit-at-s", "10", "--heal-at-s", "17"], 3900,
+                  job_great),
     "p50-settings": ("5", ["--families", "4,10,16", "--menu-spans", "10,16", "--menu-kinds", "32784"], 5400,
                      job_settings),
 }
