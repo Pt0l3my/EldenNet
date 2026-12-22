@@ -270,6 +270,9 @@ cmake --build build-cl
   have two more in every build with Python: `en_docs_build` (`--check`: every draft within its Markdown subset and
   GraceUI's limits, its links to documents and headings that exist, and the file what the drafts build) and
   `en_docs_tests` (the converter on invented drafts, each outside the subset in its own way).
+  A third space folder holds the pages of the closed game (`off_game`, from `pages/off_game/`): the preview serves it
+  with no golden of the menu, since no menu shows it, and the space check holds its pages to `off_game.txt`. The
+  builder's own tests are `en_pages_tests` (`tools/pages/test_build.py`).
 - Under Wine a program's exit status keeps only the low 8 bits of its Windows exit code (0xC0000005 arrives as 5).
 - The clang-cl build's harness has 125 tests with every optional part given (the prefix and 124 cases, 55 of them the
   launcher's, 27 of those eldennet.dll's and ten of these with GraceUI, above, and six the spikes' package's; counted

@@ -4157,6 +4157,8 @@ def off_game(r, *more):
 
 def check_off_game(r):
     failures = check_store_open(r)
+    # The build the dashboard names as the one last played is this word of the game's log (saved.hpp's last_game).
+    failures += any_line_kv(r, "ELDENNET", "gate", {"result": "passed", "game": "3.14.15.0"})
     data = os.path.join(r.paths["appdata"], "EldenNet")
     game_log = os.path.join(data, "logs", "eldennet.log")
     before, log_before = files_state(os.path.join(data, "saves")), os.path.getsize(game_log)

@@ -96,6 +96,12 @@ Paths find_paths(HMODULE module) {
   return p;
 }
 
+std::string build_word(const Shell& s) {
+  if (!s.game_version_known) return "unknown";
+  const auto& v = s.game_version;
+  return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]) + "." + std::to_string(v[3]);
+}
+
 std::optional<std::string> read_text(const std::wstring& path, std::size_t max_bytes) {
   HANDLE f = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
                          FILE_ATTRIBUTE_NORMAL, nullptr);

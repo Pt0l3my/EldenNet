@@ -19,6 +19,7 @@
 #include "characters_fixture.hpp"
 #include "types_fixture.hpp"
 #include "memory_fixture.hpp"
+#include "saved_fixture.hpp"
 #include "content_fixture.hpp"
 #include "en/overlay/docs.hpp"
 #include "en/overlay/space.hpp"
@@ -266,11 +267,19 @@ SpaceFacts banner() {
   return f;
 }
 
+// A fixture state: the dashboard with the game closed (off_game.toml), over pages of its own.
+const char* const kClosed = "off_game";
+
 // The log lines a state's session wrote, invented in the log's own vocabulary, each at the level the DLL writes it
 // (the fixtures': their topics.json, compared in the Linux builds alone, and invariant 1's check, in every build).
 void feed(Space& s, std::string_view state) {
   constexpr LogLevel info = LogLevel::Info;
   constexpr LogLevel warning = LogLevel::Warning;
+  if (state == kClosed) {
+    s.log_line("safety off_game=1 anticheat=0 protected_parent=0 modules=31 logging=1", 6, info);
+    s.log_line("off_game state=open ms=95", 95, info);
+    return;
+  }
   s.log_line("boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev", 3, info);
   s.log_line("gate result=" + std::string(state == "banner" ? "unknown_build" : "passed") + " ms=11", 11, info);
   s.log_line("init state=settings", 14, info);
@@ -337,6 +346,21 @@ const en::proto::PoolsView* pools_fixture(std::string_view state) {
 }
 
 SpaceFacts facts_of(std::string_view state) {
+  if (state == kClosed) {  // as the DLL fills them: the core never leaves its start, and no build is known
+    SpaceFacts f = base();
+    f.init = pw::InitState::Ready;
+    f.build_known = f.build_supported = f.launcher = false;
+    f.gate_open = true;
+    f.ai = &ai_fixture("title");
+    f.characters = en::overlay::test::characters_fixture("title");
+    f.types = en::overlay::test::types_fixture("title");
+    f.content = en::overlay::test::content_fixture("title");
+    f.calls = en::overlay::test::calls_fixture("title");
+    f.payloads = en::overlay::test::payloads_fixture("title");
+    f.memory = en::overlay::test::saved_memory_fixture();
+    f.saved = &en::overlay::test::saved_fixture();
+    return f;
+  }
   SpaceFacts f = state == "starting" ? starting()
                  : state == "title"  ? title()
                  : state == "world"  ? world()
@@ -2981,7 +3005,8 @@ json fixture_topics(const char* state) {
   // First light: a step of its own in each state, so that the previews draw several (setup.hpp), each step that may
   // wait skipped on the way.
   const std::string_view at = state;
-  const std::size_t steps = at == "starting" ? 0 : at == "banner" ? 1 : at == "title" ? 2 : at == "world" ? 6 : 3;
+  const std::size_t steps = at == kClosed ? 0
+                            : at == "starting" ? 0 : at == "banner" ? 1 : at == "title" ? 2 : at == "world" ? 6 : 3;
   for (std::size_t i = 0; i < steps; ++i) {
     const std::string_view step = en::overlay::kSetupSteps[i];
     const bool wait = step == "provider" || step == "selftest" || step == "lines";
@@ -2998,6 +3023,17 @@ json fixture_topics(const char* state) {
   }
   topics["report"] = s.body("report", f);
   topics["logs"] = s.log_rows();
+  if (at == kClosed) {
+    topics[std::string(en::overlay::kSavedTopic)] = s.body(en::overlay::kSavedTopic, f);
+    // Its own pages' topics alone; each that is not a family's has a body, or a page would stand empty.
+    std::set<std::string> declared;
+    const json pages = json::parse(en::overlay::off_game_pages());
+    for (const json& t : pages["topics"]) declared.insert(t["id"].get<std::string>());
+    for (auto it = topics.begin(); it != topics.end();) {
+      it = declared.contains(it.key().substr(0, it.key().find('/'))) ? std::next(it) : topics.erase(it);
+    }
+    return topics;
+  }
   // Tools › Workshop: in the world, with Developer views on, its topics from the fixture's facts and three events.
   if (std::string_view(state) == "world") {
     s.set_value("debug.panel", true);
@@ -3035,7 +3071,7 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
   CHECK(true);
 #else
   const bool update = std::getenv("EN_UPDATE_FIXTURES") != nullptr;
-  for (const char* state : kStates) {
+  for (const char* state : {kStates[0], kStates[1], kStates[2], kStates[3], kStates[4], kClosed}) {
     const json topics = fixture_topics(state);
     const std::string text = topics.dump(2) + "\n";
     const std::string path = std::string(EN_PAGES_FIXTURES) + "/" + state + "/topics.json";

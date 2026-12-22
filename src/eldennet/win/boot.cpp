@@ -359,7 +359,10 @@ void run(HMODULE module) {
       }
     }
   }
-  log(Line("gate").word("result", gate_word).num("ms", since_ms()));
+  Line gate("gate");
+  gate.word("result", gate_word);
+  if (s.game_version_known) gate.word("game", build_word(s));  // the dashboard off game reads it (memory.cpp)
+  log(gate.num("ms", since_ms()));
 
   // ---- Safety: the anti-cheat check (ARCH §5.3); R16's mutex was taken at Pin ----
   const Guards guards = look_for_guards(s);

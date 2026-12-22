@@ -245,6 +245,10 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   `.fallback_provider` and `.fallback`, on the job's card, and `pools.max_jobs_per_session` on Prepared lines'). The page data says `"minor": 3`. `python3 -I tools/pages/build.py` writes `pages/pages.json`, `pages/settings.json` and `src/space_data.cpp` from it (`--check` in
   CTest); every page ships in the increment EldenNet registers or an earlier one, `0.2` since the AI pages (D173).
   Every word a player reads there is a draft for review.
+- **With the game closed** (O76; proposal 0014 §7): a second set of page data, `pages/off_game/pages.json`, built from the
+  same source by `pages/off_game.toml`, which names the pages, tabs and sections left out and the words that read
+  otherwise, and adds the saved characters: a table on Home and the scope's choices (`saved.hpp`). `Options::closed`
+  picks it. A name in that file the source no longer has fails the build, and `tools/pages/test_build.py` tests it.
 - **Registered at the connect** (T1, eldennet-changes §23 item 1): `Options::space_views`, both views on the main path,
   the game's alone on the banner path (PAGES §4.4); `Report::pages` is register_pages's answer, and the log's connect
   line says it. Without the `pages` cap, or in the notice-only mode, nothing is registered.

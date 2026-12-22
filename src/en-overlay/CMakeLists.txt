@@ -15,7 +15,7 @@ set(EN_OVERLAY_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/view.cpp ${CMAKE_CURRENT_
   ${CMAKE_CURRENT_SOURCE_DIR}/src/surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/choice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/barks.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/setup.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/types_page.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/saved.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/monitor.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/docs_data.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/pictures.cpp)
@@ -71,6 +71,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memory.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_monitor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_barks.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pictures.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_saved.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/alloc_count.cpp)
   if(WIN32)
     list(APPEND EN_OVERLAY_TESTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/fake_grace.cpp
@@ -97,6 +98,8 @@ if(EN_BUILD_TESTS)
   find_package(Python3 3.11 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
     add_test(NAME en_pages_build COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/pages/build.py --check)
+    # The pages with the game closed (pages/off_game.toml), the same tool's, on invented pages.
+    add_test(NAME en_pages_tests COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/pages/test_build.py)
     # Docs' documents (PAGES §4.6.9; GraceUI D251): tools/docs/build.py --check fails when a draft of docs/ is outside
     # its format or GraceUI's limits, links to a document or a heading that does not exist, or src/docs_data.cpp is not
     # what the drafts build; its tests feed it invented drafts, each outside the format in its own way.

@@ -357,7 +357,7 @@ DWORD WINAPI core_main(void* param) noexcept {
         step(en::core::CoreInput{h}, now);
       }
       llm_in.clear();
-      ai_pump(s, core->state().gate_open, llm_in);
+      ai_pump(s, may_call(s, *core), llm_in);
       for (en::proto::LlmEvent& e : llm_in) step(en::core::CoreInput{std::move(e)}, now);
       // The store's answers (C8), in order, then the spill ring drained and its state, when it changed.
       db_in.clear();
@@ -434,7 +434,7 @@ DWORD WINAPI core_main(void* param) noexcept {
       s.record.rotate_bytes = en::shell::kRecordingRotateBytes;
       ui_in.clear();
       if (off_game) {
-        saved_tick(s);
+        saved_tick(s, *core);
         if (s.browse_asked && stop_since == 0) {
           const en::core::CoreInput::Browse b = std::move(*s.browse_asked);
           s.browse_asked.reset();

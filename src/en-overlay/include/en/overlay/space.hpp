@@ -26,6 +26,7 @@
 #include "en/overlay/characters.hpp"
 #include "en/overlay/memory.hpp"
 #include "en/overlay/payloads.hpp"
+#include "en/overlay/saved.hpp"
 #include "en/overlay/setup.hpp"
 #include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
@@ -48,6 +49,7 @@ inline constexpr std::string_view kSpaceId = "eldennet";
 
 // The generated page data and settings description (space_data.cpp, tools/pages/build.py), as the protocol's JSON.
 [[nodiscard]] std::string_view space_pages() noexcept;
+[[nodiscard]] std::string_view off_game_pages() noexcept;  // the dashboard's with the game closed (pages/off_game.toml)
 [[nodiscard]] std::string_view settings_description() noexcept;
 
 // What EldenNet knows, mirrored in en-overlay's own enums (it links neither en-core nor en-gal, ARCH §2.3): the DLL maps
@@ -275,6 +277,9 @@ struct SpaceFacts {
   // AI › Models' Prepared lines card (en-proto's pools.hpp, PAGES §4.6.2): the pools' state and counts, filled by the
   // DLL from the core each wake; null before it does (the topic publishes nothing).
   const proto::PoolsView* pools = nullptr;
+  // The dashboard with the game closed (saved.hpp): the account's saved characters. Null in the game; not null, the game
+  // is closed, and the bodies say so and nothing of a start, a reading or a session.
+  const SavedFacts* saved = nullptr;
 };
 
 // ---- AI › Models' Prepared lines card (PAGES §4.6.2; NPC §9.5): the topic `ai.pools`, {sentence, columns, rows}: the
@@ -456,6 +461,9 @@ class Space {
   [[nodiscard]] std::vector<std::pair<std::uint64_t, std::string>> take_answers() { return characters_.take_answers(); }
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
+  // The saved character the player chose in a page's header (saved.hpp), by its place in the facts' rows, for the DLL to
+  // open.
+  [[nodiscard]] std::optional<std::size_t> take_pick() noexcept { return std::exchange(pick_, std::nullopt); }
 
   // ---- First light, the first-run setup (setup.hpp): whether settings.toml says it was done (set at the start), and
   // true once, when the setup first asks to be shown, for the DLL's invitation.
@@ -572,6 +580,7 @@ class Space {
   Setup setup_;                // First light: where the player is among its steps (setup.hpp)
   bool setup_invite_ = false;  // it has just asked to be shown
   bool lines_asked_ = false;   // "Prepare lines now" was taken this session
+  std::optional<std::size_t> pick_;  // the saved character asked for
   bool valid_ = false;
 };
 

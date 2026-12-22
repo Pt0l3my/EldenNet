@@ -48,6 +48,21 @@ struct MemoryLink {
   // is out.
   std::uint64_t saved_of = 0;
   std::uint64_t saved_seq = 0;
+  std::vector<db::SavedCharacter> characters;  // the store's list, whose rows `saved` shows in the same order
+  ov::SavedFacts saved;
+
+  // Nothing of the file that was open is kept: not its journeys, and not an answer still on its way.
+  void let_go() {
+    facts = ov::MemoryFacts{};
+    facts.revision = ++read;
+    journeys.clear();
+    pending.clear();
+    graphs.clear();
+    past.clear();
+    world_rev = 0;
+    news_of.clear();
+    open = false;
+  }
 };
 
 namespace {
@@ -214,22 +229,14 @@ void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept {
     const bool open = store.mode() == en::core::StorePath::Mode::Open;
     const bool talking = core.conversation().state() != en::proto::ConvState::Closed;
     if (!open) {
-      if (m.open || m.facts.loaded) {
-        m.facts = ov::MemoryFacts{};
-        m.facts.revision = m.read + 1;
-        m.journeys.clear();
-        m.pending.clear();
-        m.graphs.clear();
-        m.past.clear();
-        m.world_rev = 0;
-        m.news_of.clear();
-      }
+      if (m.open || m.facts.loaded) m.let_go();
       m.open = false;
       m.talking = talking;
       return;
     }
     const bool ended = m.talking && !talking;
-    if (!m.open || core.forgets() != m.forgets || ended || now - m.refreshed >= kRefreshMs) {
+    const bool again = now - m.refreshed >= kRefreshMs && !store.reading();  // a file only looked at never changes
+    if (!m.open || core.forgets() != m.forgets || ended || again) {
       m.forgets = core.forgets();
       refresh(s, m, now);
     }
@@ -293,10 +300,49 @@ void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept {
   });
 }
 
-void saved_tick(Shell& s) noexcept {
+namespace {
+
+// The saved character of that row is asked of the core, and the pages let the one before it go.
+void open_saved(Shell& s, MemoryLink& m, std::size_t row) {
+  m.let_go();
+  m.saved.shown = row;
+  ++m.saved.opened;
+  s.browse_asked = en::core::CoreInput::Browse{m.characters[row].slot, m.characters[row].fp8};
+}
+
+// The first row that opens, the one played last; none: nothing is shown.
+void open_first(Shell& s, MemoryLink& m) {
+  const auto at = std::find_if(m.characters.begin(), m.characters.end(), [](const db::SavedCharacter& c) {
+    return c.state == db::SavedCharacter::State::Ready;
+  });
+  if (at != m.characters.end()) open_saved(s, m, static_cast<std::size_t>(at - m.characters.begin()));
+}
+
+// What the log says of the last time the game ran (en-overlay's saved.hpp), its older file first when there is one.
+ov::LastGame read_last_game(const Shell& s) {
+  constexpr std::size_t kMost = 4u << 20;  // each is moved aside past 1 MiB (logger.cpp)
+  const std::wstring log = s.paths.data + L"\\logs\\eldennet";
+  std::string text = read_text(log + L".1.log", kMost).value_or(std::string());
+  text += read_text(log + L".log", kMost).value_or(std::string());
+  return ov::last_game(text, ov::kReportLogLines);
+}
+
+}  // namespace
+
+void saved_tick(Shell& s, const en::core::Core& core) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
-    if (g_memory == nullptr) g_memory = new MemoryLink();  // lives for the process (R14)
+    if (g_memory == nullptr) {
+      g_memory = new MemoryLink();  // lives for the process (R14)
+      g_memory->saved.last = read_last_game(s);
+    }
     MemoryLink& m = *g_memory;
+    // The one asked for did not open after all: its row says so, and the next is tried.
+    if (m.saved.shown && !s.browse_asked && core.store().mode() == en::core::StorePath::Mode::Down) {
+      const std::size_t row = *m.saved.shown;
+      m.saved.shown.reset();
+      m.characters[row].state = m.saved.rows[row].state = db::SavedCharacter::State::Damaged;
+      open_first(s, m);
+    }
     const std::uint64_t account = store_account_id();
     if (account == 0 || account == m.saved_of) return;
     m.saved_of = account;
@@ -310,7 +356,7 @@ void saved_tick(Shell& s) noexcept {
 namespace {
 
 // The list of saved characters: the one played last that opens is asked of the core. Logged as counts alone.
-void take_saved(Shell& s, const en::proto::DbResult& r) {
+void take_saved(Shell& s, MemoryLink& m, const en::proto::DbResult& r) {
   const auto* list = std::get_if<db::CharacterList>(&r.result);
   if (list == nullptr) {
     const auto* f = std::get_if<db::Failed>(&r.result);
@@ -324,8 +370,14 @@ void take_saved(Shell& s, const en::proto::DbResult& r) {
   log(Line("saved").num("characters", list->rows.size()).num("ready", static_cast<std::uint64_t>(of(St::Ready)))
           .num("older", static_cast<std::uint64_t>(of(St::Older))).num("newer", static_cast<std::uint64_t>(of(St::Newer)))
           .num("damaged", static_cast<std::uint64_t>(of(St::Damaged))));
-  const auto first = std::find_if(list->rows.begin(), list->rows.end(), [](const auto& c) { return c.state == St::Ready; });
-  if (first != list->rows.end()) s.browse_asked = en::core::CoreInput::Browse{first->slot, first->fp8};
+  m.characters = list->rows;
+  m.saved.rows.clear();
+  for (const db::SavedCharacter& c : m.characters) {
+    m.saved.rows.push_back(ov::SavedRow{c.slot, c.journey, c.play_ms > 0 ? static_cast<std::uint64_t>(c.play_ms) : 0,
+                                        local_of(c.last_played), c.state});
+  }
+  m.saved.shown.reset();
+  open_first(s, m);
 }
 
 }  // namespace
@@ -337,7 +389,7 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
     if (m == nullptr) return;
     if (r.seq == m->saved_seq) {
       m->saved_seq = 0;
-      take_saved(s, r);
+      take_saved(s, *m, r);
       return;
     }
     const auto it = m->pending.find(r.seq);
@@ -496,6 +548,11 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
 
 void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    if (const auto row = space.take_pick(); row && g_memory != nullptr && *row < g_memory->characters.size()) {
+      open_saved(s, *g_memory, *row);  // the space's other requests below were for the one let go: none is taken
+      (void)space.take_memory_requests();
+      return;
+    }
     for (const ov::MemoryRequest& r : space.take_memory_requests()) {
       switch (r.kind) {
         case ov::MemoryRequest::Kind::ForgetNpc:
@@ -528,5 +585,8 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
 }
 
 const en::overlay::MemoryFacts* memory_facts() noexcept { return g_memory != nullptr ? &g_memory->facts : nullptr; }
+const en::overlay::SavedFacts* saved_facts(const Shell& s) noexcept {
+  return s.host != nullptr && g_memory != nullptr ? &g_memory->saved : nullptr;
+}
 
 }  // namespace eldennet

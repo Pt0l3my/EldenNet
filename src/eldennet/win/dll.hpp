@@ -412,6 +412,11 @@ void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& req
 void ai_pause(Shell& s, bool on) noexcept;
 // T6: whether AI is paused now, as the core holds it (State::ai_paused): the space's `status.ai_paused`.
 [[nodiscard]] bool ai_paused(const Shell& s) noexcept;
+// Whether a model may be called: the core's gate is open; or the game is closed, where nothing but the player's own
+// press sends a call (the self-test, the model list, a profile's draft) and there is no session to keep apart.
+[[nodiscard]] inline bool may_call(const Shell& s, const en::core::Core& core) noexcept {
+  return s.host != nullptr || core.state().gate_open;
+}
 // T6: the model calls' record and the session's usage (en-proto's calls.hpp): the space's `calls` and `usage`.
 [[nodiscard]] const en::proto::CallsView& ai_calls(const Shell& s) noexcept;
 // T6: the kept rows' payloads (en-proto's payloads.hpp), joined to the record as it stands now: the space's
@@ -472,17 +477,21 @@ void store_send(Shell& s, std::vector<en::proto::DbRequest>& requests) noexcept;
 void store_status() noexcept;
 
 // ---- The memory pages (memory.cpp; S12.2.a, S12.2.b; PAGES §4.6.1, §4.6.4, §4.6.5) ----
+// The game's file version as the banner and the log say it, or "unknown".
+[[nodiscard]] std::string build_word(const Shell& s);
 // T6, each wake before the space's step: the pages' facts from the core, and the store read again when due.
 void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept;
 // T6, off game, each wake: the account's saved characters asked of the store once, and the one played last asked of the
-// core (Shell::browse_asked) when the list is here (proposal 0014 §6).
-void saved_tick(Shell& s) noexcept;
+// core (Shell::browse_asked) when the list is here, or the next when it does not open (proposal 0014 §6).
+void saved_tick(Shell& s, const en::core::Core& core) noexcept;
 // T6: one of T9's answers to the pages' own queries (kPageSeq up), taken into the facts; false for the core's.
 bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r) noexcept;
 // T6, after the space's step: its forgets for the core (Shell::forgets_asked) and its transcripts for T9.
 void memory_requests(Shell& s, en::overlay::Space& space) noexcept;
 // T6: the pages' facts, or null before the first tick.
 [[nodiscard]] const en::overlay::MemoryFacts* memory_facts() noexcept;
+// T6: the saved characters off game; null in the game.
+[[nodiscard]] const en::overlay::SavedFacts* saved_facts(const Shell& s) noexcept;
 // A stage's Journey lines as the content gives them (S14.3.d; K72), for the graph and the pictures; none for a persona
 // or a stage the content does not hold, or a stage with neither its line nor its fell line.
 [[nodiscard]] std::optional<en::overlay::StageLine> stage_line(const en::core::Core& core, std::string_view persona,

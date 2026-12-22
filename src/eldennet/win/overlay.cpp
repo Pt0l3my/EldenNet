@@ -181,12 +181,6 @@ std::string version_word(std::uint32_t v) {
          std::to_string(GRACEUI_VERSION_PATCH(v));
 }
 
-std::string build_word(const Shell& s) {
-  if (!s.game_version_known) return "unknown";
-  const auto& v = s.game_version;
-  return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]) + "." + std::to_string(v[3]);
-}
-
 en::overlay::WorldInputs::Where where_of(en::core::Phase p) noexcept {
   using Where = en::overlay::WorldInputs::Where;
   switch (p) {
@@ -392,7 +386,7 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   banner = cs.banner ? en::core::banner_text(*cs.banner, build_word(s), core.banner_detail()) : std::string();
   f.stop_text = banner;
   f.where = place_of(cs.phase);
-  f.gate_open = cs.gate_open;
+  f.gate_open = may_call(s, core);
   f.gate_why = unclean_of(cs.gate_why);
   f.dormant = cs.dormant;
   f.badge = cs.badge;
@@ -766,6 +760,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     options.space_views = off_game      ? GRACEUI_VIEW_BROWSER
                           : banner_path ? GRACEUI_VIEW_GAME
                                         : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+    options.closed = off_game;
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
     if (!banner_path && !off_game && found.api) {
       options.surfaces = true;
@@ -927,10 +922,11 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       fill_space(s, core, latest, tripped, o.graceui_version(), banner_words, facts);
       facts.settings_kept = space->file_read;
       if (const en::overlay::Surfaces* sf = o.surfaces()) facts.talk_key = sf->key_words();
-      facts.ai = ai_tick(s, cs.gate_open, space->space);
-      facts.characters = profiles_facts(s, core, cs.gate_open);  // Characters › Named NPCs (profiles.cpp)
+      facts.ai = ai_tick(s, facts.gate_open, space->space);
+      facts.characters = profiles_facts(s, core, facts.gate_open);  // Characters › Named NPCs (profiles.cpp)
       facts.types = types_facts(core);  // Characters › NPC types, from the same content and the player's [allow]
       facts.memory = memory_facts();  // the memory pages (memory.cpp), from the store and the core
+      facts.saved = saved_facts(s);   // and, with the game closed, whose they may be
       // Content packs (PAGES §4.6.9): the loads recorded so far (conversation.cpp, profiles.cpp); none before one.
       facts.content = s.content_view.revision != 0 ? &s.content_view : nullptr;
       // AI › Requests and Home's Model calls (the record, ai.cpp), and Pause AI's state as the core holds it (D15).
