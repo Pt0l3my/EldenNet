@@ -24,7 +24,7 @@ are confirmed, and so are those of §12 but for one: a placement file of version
 | Library | `en_devkit`, namespace `en::dk`, under `en_dll_module`'s rules and `en-gal`'s lints (ARCH §2.4): `Expected`, nothing thrown |
 | May link | `en_proto` and `en_gal`'s offline part (the PE reader, the report writer). A configure-time link rule holds it there, so it cannot link `en_gal_game`: "never the game's memory" is a property of the build. Casts only for the Oodle export's address and Win32's own handles |
 | Linked by | `en-tools` now; `eldennet` and `en-launcher` when they use it |
-| Commands | `eldennet-engine devkit keys`, `devkit check`, in the pattern of `lodestar`. This replaces the separate `eldennet-dk` of proposal 0002 §2.5 |
+| Commands | `eldennet-engine devkit keys`, `devkit check`, in the pattern of `lodestar`. This replaces the separate `eldennet-dk` of proposal 0002 §2.5. *Since 2026-12-22:* also `devkit map` and `devkit text` (§12), and each takes `--installed` in place of the executable: the game the launcher would start, found with the launcher's own code. So the commands, and they alone, link `en_launcher_core` (y1.38) |
 
 ## 3. The parts and the interface
 

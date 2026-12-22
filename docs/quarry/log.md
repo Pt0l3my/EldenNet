@@ -600,3 +600,20 @@ en-0055, en-0056
 - **The yardstick on the known versions:** 659,550 parts, none out of turn; 33 characters of 34,852 stand with a model
   that isn't a character's.
 - **Time on the owner's PC:** 47 seconds for all 1,315 maps, 62 for the whole job.
+
+### y1.38 The devkit's commands find the installed game by themselves
+
+`2026-12-22` · DECIDED (Engine, K430) · `#devkit` `#launcher` · refs: O73, O75, 0013§2, c0e41862
+
+- **`--installed`** stands in place of the executable's path or `--ask` on `keys`, `check`, `map` and `text`: the game
+  that `launcher.toml` remembers, else the one in Steam's libraries. That is the launcher's own order, and it is the
+  launcher's own code (`find_in_steam`, `resolve_game_path`, `read_config`), so the two can't come to differ. Only the
+  registry's two values and the settings' folder are read by a few lines of the devkit's own.
+- **Why:** a step that runs a devkit command inside another package (Lodestar's next, for the spoken lines) can't stop to
+  ask for a file in a window.
+- **Kept:** it reads and writes nothing there, opens no window, and says which of the two it was, never where. With no
+  game to find it says so in one line and ends with 8. `en_devkit_cmd` alone links `en_launcher_core`; the reader, the
+  trial and DataPiler's library do not, and the link rules hold it so.
+- **Checked:** on invented settings and an invented Steam folder, on Linux and with both Windows compilers under Wine:
+  every file there is the same afterwards, to the time it was written. Under Wine also the whole command, with the Steam
+  folder's place in the registry and an accent in its name.
