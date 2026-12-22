@@ -1,7 +1,7 @@
 # Package 52's job 2 (JOB-FILES.md on docs/lodestar): round 39's three leads by EldenNet's own reader, which slot each
 # hand uses and who struck the player last; and a great foe's bar, with its name's number looked for in the tables
-# (Engine's K336, K387). Some fields are of the character's sheet and the save data, so it needs the owner's word
-# (--allow-sheet).
+# (Engine's K336, K387). Some fields are of the character's sheet and the save data, which the owner has
+# allowed (--allow-sheet).
 schema = 1
 id = "p52-fight"
 what = "the hands and the fight"

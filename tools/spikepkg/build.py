@@ -424,9 +424,9 @@ def find(a):
 
 # The read package's jobs (Engine's K303, K306 and K315), in the order the owner runs them: a start file of its own and
 # a job file each (jobs/<id>.toml: what the job watches and what it asks of the owner, as data that the package's
-# programs read; handover-2026-11-21/JOB-FILES.md on docs/lodestar). The last word says whether the owner has allowed
-# this package's job to read the character's sheet or the save data: only then does its start file carry
-# --allow-sheet. No job reads another's output, and a job that fails or is left out stops none after it.
+# programs read; handover-2026-11-21/JOB-FILES.md on docs/lodestar). The last word says whether the job reads the
+# character's sheet or the save data, which the owner has allowed (on 2026-12-22 for every job from then on; before,
+# package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job that fails or is left out stops none after it.
 READ_JOBS = [
     ("1-names.cmd", "p52-names", False),
     ("2-fight.cmd", "p52-fight", True),
