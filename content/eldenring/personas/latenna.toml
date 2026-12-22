@@ -76,6 +76,11 @@ when    = ["runes >= 2 && reached('altus')"]
 inside  = true
 spoiler = 2
 
+[[belongs.tie]]                     # the old man who kept half of the token (B30)
+to      = "lore.figures.road.albus"
+when    = ["true"]
+spoiler = 1
+
 [[stages]]
 id = "in_the_shack"
 when = "true"

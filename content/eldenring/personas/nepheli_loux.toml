@@ -75,6 +75,11 @@ to      = "lore.places.liurnia.albinauric_village"
 when    = ["since('village')"]
 spoiler = 1
 
+[[belongs.tie]]                     # the new court at the castle (B30)
+to      = "lore.figures.road.nepheli_court"
+when    = ["since('lord_of_castle')"]
+spoiler = 3
+
 [[stages]]
 id = "in_the_castle"
 when = "true"
