@@ -4167,8 +4167,9 @@ TEST_CASE("in game: the talk's watch tells the number, matches it with a near ch
   // Text by its shape.
   {
     const auto run = [](std::u16string_view text, bool nul, bool& to_end) {
-      std::vector<std::byte> bytes((text.size() + (nul ? 1 : 0)) * 2);
-      std::memcpy(bytes.data(), text.data(), text.size() * 2);
+      std::vector<std::byte> bytes;
+      for (const char16_t c : text) bytes.insert(bytes.end(), {std::byte(c & 0xFF), std::byte(c >> 8)});
+      if (nul) bytes.insert(bytes.end(), 2, std::byte{0});
       return Seek::text_run(bytes, 0, to_end);
     };
     bool to_end = false;

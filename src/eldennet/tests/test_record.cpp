@@ -41,6 +41,7 @@ std::unique_ptr<proto::WorldSnapshot> full_snapshot() {
   s->build.index = 1;
   for (auto& g : s->health.groups) g = proto::GroupHealth{proto::GroupState::Ok, true, 2};
   s->health.task_us_p99 = 310;
+  s->health.strikers_known = false;
   s->session = proto::Session{proto::MultiplayRole::Host, true, proto::LobbyState::None, 1, false, false};
   s->life = proto::Life{true, proto::Screen::InGame, 7};
   s->ui.hud = proto::HudState::Default;
@@ -59,6 +60,7 @@ std::unique_ptr<proto::WorldSnapshot> full_snapshot() {
   p.statuses = proto::bit_of(proto::Status::Poison);
   p.pos = {1.5f, -2.25f, 1234.567f};
   p.locked_on = proto::ChrHandle{5};
+  p.felled_by = proto::ChrHandle{6};
   s->player = p;
   s->place = proto::Place{6100100, {}, false, true};
   s->clock = proto::Clock{13, 37};

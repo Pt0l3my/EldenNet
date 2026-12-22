@@ -73,6 +73,19 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     const GroupWhy why = discovery.report().groups[g];
     if (why != GroupWhy::None) book_.trip(static_cast<Group>(g), why);
   }
+  params_.reserve(discovery.layout().params().size());
+  for (const ParamLayout& p : discovery.layout().params()) {
+    params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
+  }
+  if (const auto& fmg = discovery.layout().fmg()) {
+    for (const auto* tables : {&fmg->npc_names, &fmg->place_names}) {
+      for (const std::uint32_t t : *tables) {
+        if (std::none_of(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.table == t; })) {
+          texts_.push_back(TextProof{t, 0, 0, 0, false});
+        }
+      }
+    }
+  }
 }
 
 ErBackend::~ErBackend() = default;
@@ -93,6 +106,11 @@ void ErBackend::fault(Group g) noexcept {
     return;
   }
   count_fault(g);
+}
+
+void ErBackend::fill_health(proto::ReadHealth& out) const noexcept {
+  book_.fill(out);
+  out.strikers_known = b_.field(Fld::ChrLastHit) != nullptr;
 }
 
 void ErBackend::count_fault(Group g) noexcept {
@@ -260,7 +278,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     ++counter;
     building_ = false;
     faulted_before_ = 0;  // the next reading is judged on its own
-    book_.fill(out.health);
+    fill_health(out.health);
     return Unexpected{proto::ReadError::Unsteady};
   };
   out.session = proto::Session{};
@@ -351,7 +369,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     }
     faulted_before_ = faulted_now_;
   }
-  book_.fill(out.health);
+  fill_health(out.health);
   if (reader_.spent()) return Unexpected{proto::ReadError::BudgetSpent};
   if (inert_) return Unexpected{proto::ReadError::Faulted};
   return {};
@@ -526,6 +544,7 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
     if (const auto h = p->u64(b_.field(Fld::PlayerLockedOn)); h && is_handle(*h)) pl.locked_on = proto::ChrHandle{*h};
     if (const auto h = p->u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) pl.last_hit_by = proto::ChrHandle{*h};
   }
+  if (const auto h = p->u64(b_.field(Fld::ChrFelledBy)); h && is_handle(*h)) pl.felled_by = proto::ChrHandle{*h};
   if (const auto* ride = b_.table(Enum::Ride)) {
     if (const auto raw = p->integer(b_.field(Fld::PlayerRide))) pl.riding = ride->name_of(*raw) == std::optional<std::string_view>("Riding");
   }
@@ -590,7 +609,7 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   if (const FieldLayout* gear = b_.field(Fld::Gear); gear != nullptr && b_.field(Fld::ItemValue) != nullptr) {
     std::array<std::uint32_t, 6> ids{};
     for (std::uint32_t k = 0; k < std::min<std::uint32_t>(gear->len, 6); ++k) {
-      const std::size_t at = std::size_t{gear->off} + std::size_t{k} * gear->stride;
+      const std::size_t at = std::size_t{gear->at()} + std::size_t{k} * gear->stride;
       if (at + gear->stride > pd->bytes().size()) break;
       const ObjView elem(pd->bytes().subspan(at, gear->stride));
       ids[k] = static_cast<std::uint32_t>(std::clamp<std::int64_t>(elem.integer(b_.field(Fld::ItemValue)).value_or(0),
@@ -704,6 +723,7 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
     ch.block = proto::BlockId{static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrBlock)).value_or(0))};
     ch.on_screen = c->bit(b_.field(Fld::ChrOnScreen)).value_or(false);
     ch.dead = c->bit(b_.field(Fld::ChrDead)).value_or(false);
+    if (const auto h = c->u64(b_.field(Fld::ChrFelledBy)); h && is_handle(*h)) ch.felled_by = proto::ChrHandle{*h};
     if (combat) {
       if (const auto h = c->u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) ch.last_hit_by = proto::ChrHandle{*h};
     }
@@ -761,7 +781,7 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
     }
     if (const FieldLayout* bars = b_.field(Fld::BossBars)) {
       for (std::uint32_t k = 0; k < std::min<std::uint32_t>(bars->len, 3); ++k) {
-        const std::size_t at = std::size_t{bars->off} + std::size_t{k} * bars->stride;
+        const std::size_t at = std::size_t{bars->at()} + std::size_t{k} * bars->stride;
         if (at + bars->stride > hud->bytes().size()) break;
         const ObjView bar(hud->bytes().subspan(at, bars->stride));
         const auto h = bar.u64(b_.field(Fld::BarHandle)).value_or(0);
@@ -946,13 +966,15 @@ PhaseA ErBackend::phase_a(const GameThread& gt) {
     settle(Group::Place, !a || !b ? std::nullopt : std::optional<bool>(*a && *b));
   }
   if (book_.state(Group::Camera) == proto::GroupState::Untested) settle(Group::Camera, inst_ok(Group::Camera, Item::Camera));
-  // text: at least 20 tables; params: the known rows found, their sizes the layout's.
+  // text: at least 20 tables; params: each table proved the layout's, and the known rows found.
   if (book_.state(Group::Text) == proto::GroupState::Untested) {
     const PhaseA t = text_phase_a(gt);
+    if (text_miss() != TextMiss::None) trip(Group::Text, GroupWhy::Proof);
     settle(Group::Text, t == PhaseA::Running ? std::nullopt : std::optional<bool>(t == PhaseA::Passed));
   }
   if (book_.state(Group::Params) == proto::GroupState::Untested) {
     const PhaseA t = params_phase_a(gt);
+    if (param_miss() != ParamMiss::None) trip(Group::Params, GroupWhy::Proof);
     settle(Group::Params, t == PhaseA::Running ? std::nullopt : std::optional<bool>(t == PhaseA::Passed));
   }
   if (inert_) {
@@ -1136,6 +1158,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
   const FieldLayout* const screen_field = b_.field(Fld::ChrOnScreen);
   const FieldLayout* const type_field = b_.field(Fld::ChrType);
   const FieldLayout* const block_field = b_.field(Fld::ChrBlock);
+  const FieldLayout* const felled_field = b_.field(Fld::ChrFelledBy);
   // The round's shape for a block's id: its lowest byte nothing and its highest an area's number.
   const auto block_of = [](std::optional<std::int64_t> v) -> std::optional<std::uint32_t> {
     if (!v || *v <= 0 || *v > 0xFFFF'FFFFLL) return std::nullopt;
@@ -1473,7 +1496,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
         if (reader_.copy_into(gt, Group::World, *begin, list, 8)) {
           float last = -1.0f;
           // What the fields' counts need of each character, for this call only: nothing of it leaves the function.
-          std::array<std::uint64_t, kWalkMost> handles{}, params{}, entities{}, teams{}, types{};
+          std::array<std::uint64_t, kWalkMost> handles{}, params{}, entities{}, teams{}, types{}, felled{};
           std::size_t handle_n = 0, param_n = 0, entity_n = 0, team_n = 0, type_n = 0;
           for (std::uint32_t k = 0; k < count && !reader_.spent(); ++k) {
             const ObjView entry(list.subspan(std::size_t{k} * stride, stride));
@@ -1537,6 +1560,10 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
               if (dist && std::isfinite(*dist) && *dist >= 0.0f && *dist <= 1.0e6f) one.distance = *dist;
               one.dead = c->bit(dead_field).value_or(false);
               one.on_screen = c->bit(screen_field).value_or(false);
+              if (const auto by = felled_field != nullptr ? c->u64(felled_field) : std::nullopt) {
+                one.felled = WorldAlone::NearOne::kByAnother;  // (told apart below, once every handle is known)
+                felled[done.near_one_n - 1] = *by;
+              }
             }
             if (const auto block = block_of(c->integer(block_field))) {
               ++done.near_block;
@@ -1556,6 +1583,25 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
             }
             return distinct;
           };
+          // Whom each one's felled_by names, by the handles of this call: the number itself stays here.
+          for (std::uint32_t i = 0; i < done.near_one_n; ++i) {
+            WorldAlone::NearOne& one = done.near_ones[i];
+            const std::uint64_t by = felled[i];
+            if (one.felled == WorldAlone::NearOne::kNotRead) continue;
+            if (!is_handle(by)) {
+              one.felled = WorldAlone::NearOne::kByNoOne;
+            } else if (by == self_handle) {
+              one.felled = WorldAlone::NearOne::kBySelf;
+            } else {
+              const auto end = done.near_ones.begin() + static_cast<std::ptrdiff_t>(done.near_one_n);
+              const auto who = std::find_if(done.near_ones.begin(), end,
+                                            [&](const WorldAlone::NearOne& n) { return n.handle == by; });
+              if (who != end) {
+                one.felled = WorldAlone::NearOne::kByNear;
+                one.felled_kind = who->param;
+              }
+            }
+          }
           if (done.fields) {
             if (self_team) {
               done.self_team_alone = true;

@@ -1,0 +1,83 @@
+# Package 51's job 1 (JOB-FILES.md on docs/lodestar): the text's store, which package 50 did not reach, the field of
+# the kinds' rows that holds their name's number (Engine's K336, K345), the ids of the tables of places, and the
+# screens' numbers read by EldenNet's own reader.
+schema = 1
+id = "p51-names"
+what = "the names"
+
+[seek]
+tables = true
+names = [428, 328, 18]
+ranges = [429, 329, 19]
+fields = ["menus.screen_state", "menus.open_kinds", "hud.hud_state", "talk_record.speaker", "talk_record.line",
+          "characters.player_set_len", "player_slot.chr[0]", "character.handle"]
+
+[[step]]
+wait = 60
+title = "Stay at the title screen"
+detail = "EldenNet walks the game's tables for the first time. Do not load a save until the time is up."
+
+[[step]]
+do = "Go to the smith in the Roundtable Hold"
+detail = "Load your usual character and walk up to the smith, close enough to talk, but do not talk yet. Then press Pause."
+button = "I stand by the smith"
+expect = ["looks", "field:1"]
+
+[[step]]
+wait = 90
+title = "Stand still"
+detail = "EldenNet walks the tables a second time, and looks for the names' numbers. Hands off until the time is up."
+
+[[step]]
+do = "Walk up to someone else in the Hold"
+detail = "Go to any other person there who has a name of their own, close enough to talk, but do not talk. Then press Pause."
+button = "I stand by another"
+expect = ["looks"]
+
+[[step]]
+wait = 20
+title = "Stand still"
+
+[[step]]
+do = "Walk up to a third person in the Hold"
+detail = "As before: close enough to talk, but do not talk. Then press Pause."
+button = "I stand by a third"
+expect = ["looks"]
+
+[[step]]
+wait = 20
+title = "Stand still"
+
+[[step]]
+do = "Talk to the smith"
+detail = "Go back to the smith and start talking to him. The moment he starts speaking, press Pause."
+button = "He is speaking"
+expect = ["field:4"]
+
+[[step]]
+do = "Let him finish, and leave his menu open"
+detail = "Let every line play to its end: skip nothing. When his own menu opens, choose nothing: press Pause."
+button = "His menu is open"
+expect = ["field:2", "field:3"]
+
+[[step]]
+do = "Close his menu"
+detail = "Close it without changing anything. When you can move again, press Pause."
+button = "Closed, I can move"
+expect = ["field:3"]
+
+[[step]]
+do = "Open the map"
+detail = "When the map shows, choose nothing on it: press Pause."
+button = "The map is open"
+expect = ["field:2"]
+
+[[step]]
+do = "Travel to a site of grace out in the open"
+detail = "Choose any site of grace under the open sky on the map, and travel there. When you can move again, press Pause."
+button = "I have arrived"
+expect = ["field:1"]
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. This job's files are kept in its own folder: go on with the next job."

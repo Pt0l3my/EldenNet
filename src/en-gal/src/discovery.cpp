@@ -382,6 +382,12 @@ Expected<Discovery, SchemaErrors> discover(SysLayer& sys, const Gated& gated, st
       continue;
     }
     // A class of the group whose RTTI the layout names but the image does not hold: its objects cannot be checked.
+    for (const Item i : roles::items_of(group)) {
+      if (const auto c = roles::class_of(i); c && rtti_missing[static_cast<std::size_t>(*c)]) {
+        r.groups[g] = GroupWhy::NotDiscovered;
+        r.group_detail[g] = "an item's class names RTTI the image does not hold";
+      }
+    }
     for (std::size_t f = 0; f < roles::kFldCount; ++f) {
       const roles::FieldSpec& s = roles::spec(static_cast<roles::Fld>(f));
       if (s.use.boot || s.use.group != group) continue;

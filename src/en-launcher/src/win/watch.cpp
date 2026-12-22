@@ -206,7 +206,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     tell_task(at);
   };
   if (plan.read) {
-    tasks.emplace(read_tasks(plan.read_plan));
+    tasks.emplace(plan.job != nullptr ? job_tasks(*plan.job) : read_tasks(plan.read_plan));
     tasks->set_pace(plan.read_pace_s, plan.read_pace_ms);
     tasks->start(mono_ms());
     const bool opened = panel.open(nullptr);

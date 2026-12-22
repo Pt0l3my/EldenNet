@@ -177,6 +177,7 @@ on_screen = { off = 0x21, ty = "bit", bit = 1, group = "world" }
 dead = { off = 0x21, ty = "bit", bit = 5, group = "world" }
 block_id = { off = 0x24, ty = "u32", group = "world" }
 last_hit_by = { off = 0x28, ty = "handle", group = "combat" }
+felled_by = { off = 0x60, ty = "handle", group = "world" }
 parts = { off = 0x30, ty = "ptr", group = "world" }
 
 [class.player_character]
@@ -356,12 +357,12 @@ status = "confirmed"
 fields = { tables = { off = 0x8, ty = "ptr", group = "text" }, count = { off = 0x10, ty = "i32", group = "text" } }
 
 [class.fmg]
-copy_size = 0x20
+copy_size = 0x28
 status = "confirmed"
-fields = { group_count = { off = 0x4, ty = "u32", group = "text" }, groups_off = { off = 0x8, ty = "u64", group = "text" }, offsets_off = { off = 0x10, ty = "u64", group = "text" } }
+fields = { size = { off = 0x4, ty = "u32", group = "text" }, group_count = { off = 0xC, ty = "u32", group = "text" }, offsets_off = { off = 0x18, ty = "u64", group = "text" } }
 
 [class.fmg_group]
-stride = 0xC
+stride = 0x10
 status = "confirmed"
 fields = { offset_index = { off = 0x0, ty = "i32", group = "text" }, first_id = { off = 0x4, ty = "i32", group = "text" }, last_id = { off = 0x8, ty = "i32", group = "text" } }
 
@@ -370,17 +371,25 @@ rtti = "W::Tables"
 singleton = "Tables"
 copy_size = 0x20
 status = "confirmed"
-fields = { tables = { off = 0x8, ty = "ptr", group = "params" }, count = { off = 0x10, ty = "u32", group = "params" } }
+fields = {}
 
 [class.param_table]
-copy_size = 0x18
+copy_size = 0x28
 status = "confirmed"
-fields = { rows = { off = 0x0, ty = "ptr", group = "params" }, row_count = { off = 0x8, ty = "u16", group = "params" }, row_size = { off = 0xA, ty = "u16", group = "params" } }
+fields = { row_count = { off = 0x6, ty = "u16", group = "params" }, data_off = { off = 0x14, ty = "u32", group = "params" }, data_end = { off = 0x18, ty = "u64", group = "params" }, type = { off = 0x8, ty = "u64", group = "params" } }
 
 [class.param_row]
-stride = 0x10
+stride = 0x18
 status = "confirmed"
-fields = { id = { off = 0x0, ty = "u32", group = "params" }, data = { off = 0x8, ty = "ptr", group = "params" } }
+fields = { id = { off = 0x0, ty = "u32", group = "params" }, data = { off = 0x8, ty = "u64", group = "params" } }
+
+[param_list]
+off = 0x20
+step = 0x18
+len = 8
+hops = [0x10, 0x8]
+refs_off = 0x28
+status = "confirmed"
 
 [enum.lobby]
 values = { 0 = "None", 1 = "Hosting", 2 = "Joined" }
@@ -397,13 +406,17 @@ values = { 0 = "OnFoot", 7 = "Riding" }
 
 [param.NpcParam]
 slot = 3
+rows = 3
 row_size = 0x10
+type_mark = 0x52F66625
 status = "confirmed"
 fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" } }
 
 [fmg]
-indexing = "flat"
-group_stride = 12
+indexing = "loaded"
+hops = [0x8]
+groups_at = 0x28
+group_stride = 16
 npc_names = [5, 1]
 place_names = [6]
 status = "confirmed"
@@ -426,6 +439,26 @@ std::uint64_t handle_of(std::uint32_t index, std::uint32_t generation) {
 }
 
 }  // namespace
+
+// A param table's block: its header, its rows' references by rising ids (4000, 4100 and on), and the rows' data one
+// after another, and its own name.
+std::uint64_t FakeWorld::make_params(std::uint32_t rows) {
+  const std::uint32_t refs = 0x28, data = refs + rows * 0x18, end = data + rows * 0x10;
+  constexpr std::string_view kName = "KIND_ROWS_ST";
+  const std::uint64_t block = mem.alloc(end + 0x50);
+  mem.write(block + end, std::as_bytes(std::span<const char>(kName.data(), kName.size())));
+  mem.put<std::uint64_t>(block + 0x8, end);
+  for (std::uint32_t i = 0; i < rows; ++i) {
+    mem.put<std::uint32_t>(block + refs + 0x18 * i, 4000 + 100 * i);
+    mem.put<std::uint64_t>(block + refs + 0x18 * i + 0x8, data + 0x10 * i);
+    mem.put<std::int32_t>(block + data + 0x10 * i, static_cast<std::int32_t>(9000 + i));
+    mem.put<std::uint8_t>(block + data + 0x10 * i + 0x4, static_cast<std::uint8_t>(10 + i));
+  }
+  mem.put<std::uint16_t>(block + 0x6, static_cast<std::uint16_t>(rows));
+  mem.put<std::uint32_t>(block + 0x14, data);
+  mem.put<std::uint64_t>(block + 0x18, end);
+  return block;
+}
 
 FakeWorld::FakeWorld(const WorldOptions& options) {
   build_image(options);
@@ -551,6 +584,14 @@ void FakeWorld::build_image(const WorldOptions& options) {
         std::string(kProvenance) + "\n";
   patterns = pt;
   layout = kLayout;
+  if (!options.strikers) {
+    constexpr std::string_view hit = "last_hit_by = { off = 0x28, ty = \"handle\", group = \"combat\" }\n";
+    layout.erase(layout.find(hit), hit.size());
+  }
+  if (options.param_rows != 3) {
+    constexpr std::string_view rows = "rows = 3\n";
+    layout.replace(layout.find(rows), rows.size(), "rows = " + std::to_string(options.param_rows) + "\n");
+  }
   if (options.clock_bits) {
     const std::string bytes = "fields = { hour = { off = 0x10, ty = \"u8\", group = \"place\" }, "
                               "minute = { off = 0x11, ty = \"u8\", group = \"place\" } }";
@@ -709,44 +750,43 @@ void FakeWorld::build_heap(const WorldOptions& options) {
   const std::uint64_t words = obj("messages", 0x20, "words");
   if (options.texts) {
     const std::uint64_t tables = mem.alloc(24 * 8);
-    const auto fmg = [&](std::uint32_t first, std::u16string_view text) {
-      const std::uint64_t f = mem.alloc(0x200);
-      mem.put<std::uint32_t>(f + 0x4, 1);      // one group
-      mem.put<std::uint64_t>(f + 0x8, 0x40);   // groups at +0x40
-      mem.put<std::uint64_t>(f + 0x10, 0x60);  // offsets at +0x60
-      mem.put<std::int32_t>(f + 0x40, 0);
-      mem.put<std::int32_t>(f + 0x44, static_cast<std::int32_t>(first));
-      mem.put<std::int32_t>(f + 0x48, static_cast<std::int32_t>(first + 1));
-      mem.put<std::int64_t>(f + 0x60, 0x100);  // first's string; first + 1 has none (0)
-      mem.put<std::int64_t>(f + 0x68, 0);
-      mem.put_utf16(f + 0x100, text);
+    // One table: its length at +4, groups of two ids from +0x28, sixteen bytes each, and behind them an entry an id. The
+    // header's word at +0x18 and the entries are addresses; the first id of a group has a string, the second none.
+    const auto put = [&](std::uint32_t table, std::uint32_t first, std::u16string_view text, std::uint32_t groups = 1) {
+      const std::uint64_t entries = 0x28 + 0x10 * std::uint64_t{groups}, strings = entries + 0x10 * std::uint64_t{groups};
+      const std::uint64_t f = mem.alloc(strings + 0x100);
+      mem.put<std::uint32_t>(f + 0x4, static_cast<std::uint32_t>(strings + 2 * (text.size() + 1)));
+      mem.put<std::uint32_t>(f + 0xC, groups);
+      mem.put<std::uint64_t>(f + 0x18, f + entries);
+      for (std::uint32_t g = 0; g < groups; ++g) {
+        mem.put<std::int32_t>(f + 0x28 + g * 0x10ull, static_cast<std::int32_t>(2 * g));
+        mem.put<std::int32_t>(f + 0x28 + g * 0x10ull + 4, static_cast<std::int32_t>(first + 10 * g));
+        mem.put<std::int32_t>(f + 0x28 + g * 0x10ull + 8, static_cast<std::int32_t>(first + 10 * g + 1));
+        mem.put<std::uint64_t>(f + entries + g * 0x10ull, f + strings);
+      }
+      mem.put_utf16(f + strings, text);
+      mem.put<std::uint64_t>(tables + 8ull * table, f);
       return f;
     };
-    mem.put<std::uint64_t>(tables + 8 * 5, fmg(7001, u"Odd Lantern"));
-    mem.put<std::uint64_t>(tables + 8 * 1, fmg(7101, u"Other Lantern"));
-    mem.put<std::uint64_t>(tables + 8 * 6, fmg(8001, u"Quiet Vale"));
-    mem.put<std::uint64_t>(words + 0x8, tables);
+    text_block = put(5, 7001, u"Odd Lantern", options.text_groups);
+    put(1, 7101, u"Other Lantern");
+    put(6, 8001, u"Quiet Vale");
+    // The store's word leads to a small object, whose word at +8 leads to the list.
+    text_list = mem.alloc(0x20);
+    mem.put<std::uint64_t>(text_list + 0x8, tables);
+    mem.put<std::uint64_t>(words + 0x8, text_list);
     mem.put<std::int32_t>(words + 0x10, 24);
   }
-  // The param tables: slot 3 holds three rows, sorted by id.
-  const std::uint64_t vault = obj("param_store", 0x20, "tables");
+  // The param tables: a list of eight entries in the store itself, and two pointers on from an entry's word the table's
+  // block (make_params). Entry 3 has one.
+  vault = obj("param_store", 0x20 + 8 * 0x18, "tables");
   if (options.params) {
-    const std::uint64_t tables = mem.alloc(8 * 8);
-    const std::uint64_t table = mem.alloc(0x18);
-    const std::uint64_t rows = mem.alloc(3 * 0x10);
-    for (std::uint32_t i = 0; i < 3; ++i) {
-      const std::uint64_t data = mem.alloc(0x10);
-      mem.put<std::int32_t>(data + 0x0, static_cast<std::int32_t>(9000 + i));
-      mem.put<std::uint8_t>(data + 0x4, static_cast<std::uint8_t>(10 + i));
-      mem.put<std::uint32_t>(rows + 0x10 * i, 4000 + 100 * i);
-      mem.put<std::uint64_t>(rows + 0x10 * i + 0x8, data);
-    }
-    mem.put<std::uint64_t>(table + 0x0, rows);
-    mem.put<std::uint16_t>(table + 0x8, 3);
-    mem.put<std::uint16_t>(table + 0xA, 0x10);
-    mem.put<std::uint64_t>(tables + 8 * 3, table);
-    mem.put<std::uint64_t>(vault + 0x8, tables);
-    mem.put<std::uint32_t>(vault + 0x10, 8);
+    param_block = make_params(options.param_rows);
+    param_holder = mem.alloc(0x18);
+    const std::uint64_t entry = mem.alloc(0x18);
+    mem.put<std::uint64_t>(param_holder + 0x8, param_block);
+    mem.put<std::uint64_t>(entry + 0x10, param_holder);
+    mem.put<std::uint64_t>(vault + 0x20 + 3 * 0x18, entry);
   }
 
   // The characters, created at world(): the player and `actors` others.

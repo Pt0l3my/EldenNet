@@ -171,6 +171,9 @@ void init_thread(std::uint32_t tid) noexcept;
 void probe_answer(en::proto::watch::ProbeRequest answer) noexcept;
 // The read round's plan as the launcher wrote it (watch.hpp's kPlan*); 0 with no block. The round reads it once.
 [[nodiscard]] std::uint32_t probe_plan() noexcept;
+// The job of a job file's round (plan kPlanJobFile), as the launcher named it; its id lies in the block. Empty with
+// no block.
+[[nodiscard]] en::proto::watch::Job probe_job() noexcept;
 // What the round gathered, task by task, for the launcher's panel (watch.hpp's kGather*); nothing with no block.
 void probe_gathered(std::uint32_t word) noexcept;
 // The foes watch's moments (plan 19; O221, K264): the round says that a picture of the game's window is asked for

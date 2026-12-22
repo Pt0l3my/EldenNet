@@ -37,8 +37,9 @@ It holds no launcher and no DLL: nothing in it starts or enters the game.
 `read` is Lodestar's read-only round in game (proposal 0005, step L5): the clang-cl Release tree's
 eldennet-launcher.exe, the probe build of eldennet.dll (EN_PROBE on, a 0.1.0-lodestar.N label) and
 eldennet-engine.exe, gal/ (with recipes.toml and ids.toml and no patterns.toml), a start file for each focused job
-(READ_JOBS), which starts the launcher with --read and the job's plan, JOBS.json (each start file with its SHA-256),
-and README-READ.txt, in one folder, EldenNet-Read/. The round calls nothing in the game.
+(READ_JOBS), which starts the launcher with --read and the job's file by its hash, the job files in jobs/, JOBS.json
+(each start file and job file with its SHA-256) and README-READ.txt, in one folder, EldenNet-Read/. The round calls
+nothing in the game.
 
 `devkit` is the devkit's look at the map's files and the text (proposal 0013 §12.3; the key check, §9.1, and the
 match, §9.2, went before it): the clang-cl Release tree's eldennet-engine.exe (a 0.1.0-devkit.N label), check.cmd, which the
@@ -434,59 +435,128 @@ def find(a):
     return pack(files, "EldenNet-Find", a.out, label)
 
 
-# The read package's jobs (Engine's K303 and K306), in the order the owner runs them: each a start file of its own
-# with its plan (the launcher's --read-plan; watch.hpp's kPlan*), its tasks and its own folder inside the round's.
-# No job reads another's output, and a job that fails or is left out stops none after it. The settings come last:
-# that job ends on another character of the owner's.
+# The read package's jobs (Engine's K303, K306 and K315), in the order the owner runs them: a start file of its own and
+# a job file each (jobs/<id>.toml: what the job watches and what it asks of the owner, as data that the package's
+# programs read; handover-2026-11-21/JOB-FILES.md on docs/lodestar). The last word says whether the job reads the
+# character's sheet or the save data, which the owner has allowed (on 2026-12-22 for every job from then on; before,
+# package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
+# that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-tables.cmd", 20, "job1-tables", "the game's tables"),
-    ("2-place.cmd", 21, "job2-place", "the place and the screens"),
-    ("3-great-foe.cmd", 23, "job3-great", "the great foe"),
-    ("4-settings.cmd", 22, "job4-settings", "the settings and the character's sheet"),
+    ("1-names.cmd", "p52-names", False),
+    ("2-fight.cmd", "p52-fight", True),
 ]
+# The jobs of packages 51 and 50, in no package now: the harness still runs them, package 50's four as the proof that a
+# job file does what the compiled job did (JOB-FILES.md, section 7).
+PROOF_JOBS = [
+    ("1-names.cmd", "p51-names", False),
+    ("2-character.cmd", "p51-character", True),
+    ("3-great-foe.cmd", "p51-great", True),
+    ("1-tables.cmd", "p50-tables", False),
+    ("2-place.cmd", "p50-place", False),
+    ("3-great-foe.cmd", "p50-great", False),
+    ("4-settings.cmd", "p50-settings", True),
+]
+JOBS = os.path.join(HERE, "jobs")
+WORD_OBJECTS = {"sheet", "save_data"}  # the objects whose reading needs the owner's word (en-gal's job_file.cpp)
+WORD_CLASSES = {"player_data", "save_data", "item_id"}  # and the classes, for a job's fields (layout_look.cpp)
 
 
-def job_folders():
-    """The jobs' folders by plan, as the code has them (watch.hpp's job_folder): the one rule the DLL, the launcher
-    and the tool follow, read here from its source so that this package cannot name another."""
-    with open(os.path.join(REPO, "src", "en-proto", "include", "en", "proto", "watch.hpp"), encoding="utf-8") as f:
-        source = f.read()
-    plans = {n: int(v) for n, v in re.findall(r"constexpr std::uint32_t (kPlan\w+) = (\d+);", source)}
-    return {plans[n]: folder for n, folder in re.findall(r"case (kPlan\w+): return \"(job\d-[a-z]+)\";", source)}
+def read_job(job):
+    """A job file's bytes as they are, its SHA-256 and its text parsed. The launcher and the DLL hold it to every rule;
+    what is checked here is what the package adds: its name is its id, and the word is asked for where it is needed."""
+    import tomllib  # Python 3.11 and later
+    with open(os.path.join(JOBS, job + ".toml"), "rb") as f:
+        data = f.read()
+    parsed = tomllib.loads(data.decode("ascii"))
+    if parsed.get("id") != job:
+        fail("jobs/%s.toml has another id" % job)
+    return data, hashlib.sha256(data).hexdigest(), parsed
 
 
-def read_cmd(label, name, plan, folder, what):
-    """One job's start file: from the package's own folder, the launcher with --read and the job's plan; once the
-    launcher has ended, the tool's contact sheet of the job's pictures (K289; it finds the job's folder by the same
-    plan); then a pause so that its console stays readable. It names nothing outside the package's folder."""
+def needs_word(parsed):
+    """Whether a job file asks for something that only the owner's word lets it read."""
+    fields = parsed.get("seek", {}).get("fields", [])
+    return any(w["object"] in WORD_OBJECTS for w in parsed.get("watch", [])) or \
+        any(f.split(".")[0] in WORD_CLASSES for f in fields)
+
+
+def read_cmd(label, name, job, word):
+    """One job's start file: from the package's own folder, the launcher with --read and the job's file by its hash;
+    once the launcher has ended, the tool's contact sheet of the job's pictures (K289; it finds the job's last run by
+    the same id); then a pause so that its console stays readable.
+
+    What it does goes into files too, in the probe folder that the owner sends back, so that no line of the console is
+    ever asked for (the owner's word, 2026-12-22): start-files.log has the launcher's exit code and the sheet's own
+    line (its others say where the page lies, and stay on the console). The launcher itself leaves launcher-last.log
+    there, its log with every private line withheld, for a job that ended before it had a folder."""
+    _, sha, parsed = read_job(job)
+    probe = "%APPDATA%\\EldenNet\\probe"
+    if word != needs_word(parsed):
+        fail("%s: the owner's word is %s for a job that %s it" % (name, "given" if word else "missing",
+                                                                 "does not need" if word else "needs"))
     return crlf("\n".join([
         "@echo off",
-        "rem EldenNet's package %s, %s: %s. README-READ.txt has the steps." % (label, name[:-4], what),
+        "rem EldenNet's package %s, %s: %s. README-READ.txt has the steps." % (label, name[:-4], parsed["what"]),
         "rem It starts the game offline with EldenNet loaded. EldenNet only reads: it calls nothing in the game.",
         "rem When the game has closed, a page that lays the job's pictures beside the report's rows is written.",
         "setlocal",
         "cd /d \"%~dp0\"",
-        "eldennet-launcher.exe --read --read-plan %d" % plan,
+        "eldennet-launcher.exe --read --read-job jobs\\%s.toml --read-job-sha256 %s%s" % (
+            job, sha, " --allow-sheet" if word else ""),
         "set \"EN_LAUNCHER=%ERRORLEVEL%\"",
         "echo.",
-        "eldennet-engine.exe foes-sheet --plan %d" % plan,
+        "if not exist \"%s\" mkdir \"%s\"" % (probe, probe),
+        "set \"EN_SHEET=%TEMP%\\eldennet-foes-sheet.txt\"",
+        "eldennet-engine.exe foes-sheet --job %s > \"%%EN_SHEET%%\" 2>&1" % job,
+        "set \"EN_PAGE=%ERRORLEVEL%\"",
+        "type \"%EN_SHEET%\"",
+        ">> \"%s\\start-files.log\" echo %s %s: launcher exit=%%EN_LAUNCHER%% page exit=%%EN_PAGE%%" % (
+            probe, label, name),
+        "\"%%SystemRoot%%\\System32\\find.exe\" \"foes-sheet: \" < \"%%EN_SHEET%%\" >> \"%s\\start-files.log\"" % probe,
+        "del \"%EN_SHEET%\"",
         "echo.",
         "echo This job has ended (the launcher's exit code: %EN_LAUNCHER%). Its files are in the probe folder's",
-        "echo %s. Go on with the next job: README-READ.txt has the order." % folder,
+        "echo job-%s. Go on with the next job: README-READ.txt has the order." % job,
         "pause", ""]))
 
 
+def gal_hash(files):
+    """One SHA-256 for gal/: of its files' own, each with its path, as SHA256SUMS lists them (Engine's K345: a package
+    may differ from the verified one by an addition to gal/, and says which gal/ it carries)."""
+    lines = "".join("%s  %s\n" % (hashlib.sha256(data).hexdigest(), rel) for rel, data in sorted(files))
+    return hashlib.sha256(lines.encode()).hexdigest()
+
+
+def unplaced_fields(parsed, layout):
+    """The fields a job file names that the game's table has no place for: the round would say so of each, too late."""
+    missing = []
+    for text in parsed.get("seek", {}).get("fields", []):
+        owner, name = text.split("[")[0].split(".")
+        if name not in layout.get("class", {}).get(owner, {}).get("fields", {}):
+            missing.append(text)
+    return missing
+
+
 def read_job_files(label):
-    """The jobs' start files, and JOBS.json: each job's start file with its SHA-256, plan and folder, in order."""
-    if job_folders() != {plan: folder for _, plan, folder, _ in READ_JOBS}:
-        fail("READ_JOBS names other plans or folders than watch.hpp's job_folder: %s" % job_folders())
+    """The jobs' start files, their job files, and JOBS.json: each job's two files with their SHA-256, its id and its
+    folder, in order, and gal/'s hash."""
+    import tomllib
+    layouts = [tomllib.loads(data.decode("utf-8")) for rel, data in gal_files() if "layouts/" in rel]
     files, rows = [], []
-    for name, plan, folder, what in READ_JOBS:
-        data = read_cmd(label, name, plan, folder, what)
-        files.append((name, data))
+    for name, job, word in READ_JOBS:
+        data = read_cmd(label, name, job, word)
+        text, sha, parsed = read_job(job)
+        for layout in layouts:
+            if unplaced_fields(parsed, layout):
+                fail("%s names fields that gal/ has no place for: %s" % (job, unplaced_fields(parsed, layout)))
+        files += [(name, data), ("jobs/%s.toml" % job, text)]
         rows.append({"job": len(rows) + 1, "start_file": name, "sha256": hashlib.sha256(data).hexdigest(),
-                     "plan": plan, "folder": folder, "what": what})
-    files.append(("JOBS.json", (json.dumps({"label": label, "jobs": rows}, indent=2) + "\n").encode()))
+                     "id": job, "job_file": "jobs/%s.toml" % job, "job_sha256": sha, "folder": "job-" + job,
+                     "what": parsed["what"], "allow_sheet": word})
+    if len({r["id"] for r in rows}) != len(rows):
+        fail("two of the package's jobs have one id")
+    listed = {"label": label, "gal_sha256": gal_hash(gal_files()), "jobs": rows}
+    files.append(("JOBS.json", (json.dumps(listed, indent=2) + "\n").encode()))
     return files
 
 
@@ -522,8 +592,8 @@ def read(a):
         if name == "eldennet.dll" and b"lodestar-found.json" not in data and \
                 "lodestar-found.json".encode("utf-16-le") not in data:
             fail("eldennet.dll has no read-only round")
-        if name == "eldennet-launcher.exe" and (b"--read" not in data or b"--read-plan" not in data):
-            fail("eldennet-launcher.exe has no --read with --read-plan")
+        if name == "eldennet-launcher.exe" and (b"--read" not in data or b"--read-job" not in data):
+            fail("eldennet-launcher.exe has no --read with --read-job")
         if name == "eldennet-engine.exe" and b"foes-sheet" not in data:
             fail("eldennet-engine.exe has no foes-sheet command (the start files run it; the probe option's tool has it)")
         launcher_checks(name, data, label)
@@ -534,9 +604,9 @@ def read(a):
         title = "EldenNet, the read-only round (package %s)" % label
         readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", disclosure()))
-    for name, plan, folder, _ in READ_JOBS:
-        if name not in readme or "--read --read-plan %d" % plan not in readme or folder not in readme:
-            fail("README-READ.txt.in does not name %s, its plan %d and its folder %s" % (name, plan, folder))
+    for name, job, _ in READ_JOBS:
+        if name not in readme or "job-" + job not in readme:
+            fail("README-READ.txt.in does not name %s and its folder job-%s" % (name, job))
     if re.search(r"@[A-Z]+@", readme):
         fail("README-READ.txt has a placeholder left")
     files.append(("README-READ.txt", crlf(readme)))

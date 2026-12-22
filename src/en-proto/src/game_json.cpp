@@ -181,7 +181,8 @@ void read(const json& j, const At& at, std::array<GroupHealth, kGroupCount>& out
 
 void read(const json& j, const At& at, ReadHealth& out) {
   out = ReadHealth{};
-  Fields(j, at)("groups", out.groups)("task_us_last", out.task_us_last)("task_us_p99", out.task_us_p99).done();
+  Fields(j, at)("groups", out.groups)("task_us_last", out.task_us_last)("task_us_p99", out.task_us_p99)(
+      "strikers_known", out.strikers_known).done();
 }
 
 void read(const json& j, const At& at, Capabilities& out) {
@@ -229,7 +230,7 @@ void read(const json& j, const At& at, Player& out) {
   Fields(j, at)("handle", out.handle)("level", out.level)("archetype", out.archetype)("body", out.body)("hp", out.hp)(
       "fp", out.fp)("stamina", out.stamina)("runes_held", out.runes_held)("deaths", out.deaths)(
       "play_time_ms", out.play_time_ms)("ng_lvl", out.ng_lvl)("save_slot", out.save_slot)("dead", out.dead)(
-      "riding", out.riding)("locked_on", out.locked_on)("last_hit_by", out.last_hit_by)("throw_state", out.throw_state)(
+      "riding", out.riding)("locked_on", out.locked_on)("last_hit_by", out.last_hit_by)("felled_by", out.felled_by)("throw_state", out.throw_state)(
       "roundtable", out.roundtable)("statuses", out.statuses)("block", out.block)("pos", out.pos)("gear", out.gear)(
       "boss_flag", out.boss_flag)
       .done();
@@ -276,7 +277,7 @@ void read(const json& j, const At& at, Boss& out) {
 void read(const json& j, const At& at, Chr& out) {
   out = Chr{};
   Fields(j, at)("handle", out.handle)("param", out.param)("model", out.model)("entity", out.entity)("kind", out.kind)(
-      "team", out.team)("hp", out.hp)("dead", out.dead)("last_hit_by", out.last_hit_by)(
+      "team", out.team)("hp", out.hp)("dead", out.dead)("last_hit_by", out.last_hit_by)("felled_by", out.felled_by)(
       "recv_dmg_type", out.recv_dmg_type)("throw_state", out.throw_state)("dist_m", out.dist_m)(
       "bearing_deg", out.bearing_deg)("on_screen", out.on_screen)("statuses", out.statuses)("asleep", out.asleep)(
       "block", out.block)("pos", out.pos)
@@ -525,7 +526,10 @@ void to_json(json& j, const GroupHealth& v) {
 void from_json(const json& j, GroupHealth& v) { detail::read_root(j, "GroupHealth", v); }
 
 void to_json(json& j, const ReadHealth& v) {
-  j = {{"groups", health_groups(v.groups)}, {"task_us_last", v.task_us_last}, {"task_us_p99", v.task_us_p99}};
+  j = {{"groups", health_groups(v.groups)},
+       {"task_us_last", v.task_us_last},
+       {"task_us_p99", v.task_us_p99},
+       {"strikers_known", v.strikers_known}};
 }
 void from_json(const json& j, ReadHealth& v) { detail::read_root(j, "ReadHealth", v); }
 
@@ -591,6 +595,7 @@ void to_json(json& j, const Player& v) {
        {"riding", v.riding},
        {"locked_on", or_null(v.locked_on)},
        {"last_hit_by", or_null(v.last_hit_by)},
+       {"felled_by", or_null(v.felled_by)},
        {"throw_state", v.throw_state},
        {"roundtable", v.roundtable},
        {"statuses", json(v.statuses)},
@@ -632,6 +637,7 @@ void to_json(json& j, const Chr& v) {
        {"hp", json(v.hp)},
        {"dead", v.dead},
        {"last_hit_by", or_null(v.last_hit_by)},
+       {"felled_by", or_null(v.felled_by)},
        {"recv_dmg_type", v.recv_dmg_type},
        {"throw_state", v.throw_state},
        {"dist_m", number(v.dist_m)},

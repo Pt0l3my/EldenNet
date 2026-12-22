@@ -20,6 +20,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/record.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talkevents.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/foeswatch.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/jobcheck.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikerun.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp
@@ -42,6 +43,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_record.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talkevents.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_foeswatch.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_jobcheck.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spikerun.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp

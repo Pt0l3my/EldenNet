@@ -1,0 +1,80 @@
+# Package 52's job 2 (JOB-FILES.md on docs/lodestar): round 39's three leads by EldenNet's own reader, which slot each
+# hand uses and who struck the player last; and a great foe's bar, with its name's number looked for in the tables
+# (Engine's K336, K387). Some fields are of the character's sheet and the save data, which the owner has
+# allowed (--allow-sheet).
+schema = 1
+id = "p52-fight"
+what = "the hands and the fight"
+
+[seek]
+tables = true
+names = [428, 328, 18]
+fields = ["player_data.left_slot", "player_data.right_slot", "talk_record.player_struck_by", "boss_bar.name_id[0]",
+          "boss_bar.handle[0]", "boss_bar.damage_taken[0]", "save_data.boss_fight", "hud.hud_state", "menus.screen_state",
+          "menus.open_kinds", "character.felled_by", "item_id.id[0]", "item_id.id[1]", "item_id.id[2]", "item_id.id[3]",
+          "item_id.id[4]", "item_id.id[5]"]
+
+[[step]]
+wait = 60
+title = "Stay at the title screen"
+detail = "EldenNet walks the game's tables. Do not load a save until the time is up."
+
+[[step]]
+do = "Load your usual character"
+detail = "Load it somewhere with no enemy near. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks", "field:9"]
+
+[[step]]
+wait = 60
+title = "Stand still"
+detail = "EldenNet walks the tables a second time. Hands off until the time is up."
+
+[[step]]
+do = "Switch the weapon in your right hand"
+detail = "With no menu open, switch to the right hand's next weapon, once. Count to three, then press Pause."
+button = "Right hand switched"
+expect = ["field:2"]
+
+[[step]]
+do = "Switch the weapon in your left hand"
+detail = "The same for the left hand, once. Count to three, then press Pause."
+button = "Left hand switched"
+expect = ["field:1"]
+
+[[step]]
+do = "Switch both back"
+detail = "Switch each hand until it holds what it held at the start. Count to three, then press Pause."
+button = "Both are back"
+expect = ["field:1", "field:2"]
+
+[[step]]
+do = "Take a hit from an enemy"
+detail = "Let an ordinary enemy hit you. When you are safe again, press Pause. Heal as you like afterwards."
+button = "I have been hit"
+expect = ["field:3"]
+
+[[step]]
+do = "Take a hit from another enemy"
+detail = "Let an enemy of another kind hit you. When you are safe again, press Pause."
+button = "Another has hit me"
+expect = ["field:3"]
+
+[[step]]
+do = "Go to a great foe"
+detail = "Go to a great foe, one whose health bar shows across the bottom of the screen: any you can reach will do. Stop before its bar shows, and press Pause."
+button = "I stand before it"
+
+[[step]]
+do = "Fight the great foe"
+detail = "Let it hit you at least once, and win or lose as it comes: there is nothing to press in the fight. When it is over (the foe has fallen, or you stand in the world again after falling), press Pause."
+button = "The fight is over"
+expect = ["bar", "field:4", "field:5"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. That was the last job: send the files as the package's note says."

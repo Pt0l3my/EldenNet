@@ -207,6 +207,7 @@ struct WatchPlan {
   std::uint32_t read_pace_s = 0;  // --read-pace-s: the tests' pace for the tasks (tasks.hpp); 0 none
   std::uint32_t read_pace_ms = 0;  // --read-pace-ms: each paced task so much longer
   std::uint32_t read_plan = 0;    // --read-plan: which of the read round's task lists (watch.hpp's kPlan*)
+  const gal::job::JobFile* job = nullptr;  // --read-job: the job whose steps the panel shows (plan kPlanJobFile)
   proto::watch::Spike spike = proto::watch::Spike::None;
   // A run with a folder of its own (spikes.hpp): the folder, where the launcher says whether the panel was shown. An S0
   // run (s0.hpp): eldennet.dll's report of it there, the S0 kind's tasks for this run of the launcher's runs; a run of

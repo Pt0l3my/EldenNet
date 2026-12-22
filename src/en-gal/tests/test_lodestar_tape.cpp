@@ -1000,6 +1000,111 @@ TEST_CASE(
   CHECK(f.passes_rest >= looks - 20);
 }
 
+TEST_CASE("in game: the name's own field is cut by its place, and a watch is compared over each step") {
+  // Invented objects. The sheet is a root itself, as a job file may ask for it: its name's field is 16 units at 0x9C,
+  // with two units of an older, longer name behind the end of today's, and a number straight after the field. A
+  // world's object has a place at 0x20 and a clock at 0x40 that ticks at every look; a third is never there.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t save = w.mem.alloc(0x100), sheet = w.mem.alloc(0x200), state = w.mem.alloc(0x200);
+  w.mem.put<std::uint64_t>(w.at("st_save_data"), save);
+  w.mem.put<std::uint64_t>(w.at("st_game_state"), state);
+  w.mem.put<std::uint64_t>(save + 0x10, sheet);
+  constexpr std::uint32_t kNameAt = 0x9C, kUnits = 16;
+  w.mem.put_utf16(sheet + kNameAt, u"Ana");
+  w.mem.put<std::uint16_t>(sheet + kNameAt + 5 * 2, u'Q');  // what an older name left
+  w.mem.put<std::uint16_t>(sheet + kNameAt + 6 * 2, u'z');
+  w.mem.put<std::uint32_t>(sheet + kNameAt + kUnits * 2, 0x00020001u);  // the next field: not the name's
+  w.mem.put<std::uint32_t>(sheet + 0x40, 60);
+  w.mem.put<std::uint32_t>(state + 0x20, 11);
+  Tape::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.save_slot = rva(w.at("st_save_data"));
+  o.sheet_word = 0x10;
+  o.name_at = kNameAt;
+  o.name_units = kUnits;
+  o.roots = {{Tape::kBehind, 1001, rva(w.at("st_save_data")), 0, 0x10, 0x200, 0, 0, Tape::kHotAlways},
+             {Tape::kStatic, 1016, rva(w.at("st_game_state")), 0, 0, 0x200, 0, 0, Tape::kHotAlways},
+             {Tape::kBehind, 1016, rva(w.at("st_game_state")), 0, 0x100, 0x80, 0, 0, Tape::kHotAlways}};
+  o.compare = {0, 1, 2};
+  o.late_ms[0] = 2'000;
+  o.late_ms[1] = 3'000;  // two seconds and a wait
+  o.late_ms[2] = 2'000;
+  o.first_span = 0;
+  o.last_span = 5;
+  Tape seek(o);
+  GuardedReader reader(*w.sys, ReadBudget{4096, 8u << 20});
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 70'000'000;
+  std::uint32_t clock = 0;
+  std::vector<std::byte> tape;
+  const auto run = [&](int tenths) {
+    for (int i = 0; i < tenths; ++i) {
+      now += 100'000;
+      w.mem.put<std::uint32_t>(state + 0x40, ++clock);
+      reader.begin_tick();
+      if (seek.due(now)) seek.step(gt, reader, now);
+      const std::vector<std::byte> more = seek.drain();
+      tape.insert(tape.end(), more.begin(), more.end());
+    }
+  };
+  const auto moved = [&](std::size_t watch, std::uint32_t span) { return ((seek.found().moved[watch] >> span) & 1u) != 0; };
+  run(60);  // span 0: the clock becomes noise; nothing else changes
+  seek.mark(now);
+  CHECK_FALSE(moved(1, 0));
+  run(10);
+  w.mem.put<std::uint32_t>(state + 0x20, 12);  // span 1: the place changes
+  run(10);
+  CHECK(moved(1, 1));
+  CHECK_FALSE(moved(0, 1));
+  seek.mark(now);
+  run(10);
+  w.mem.put<std::uint32_t>(state + 0x20, 13);  // span 2: changes, and is back at the press
+  run(10);
+  CHECK(moved(1, 2));
+  w.mem.put<std::uint32_t>(state + 0x20, 12);
+  run(2);
+  CHECK_FALSE(moved(1, 2));
+  seek.mark(now);
+  run(15);
+  CHECK_FALSE(moved(0, 2));
+  w.mem.put<std::uint32_t>(sheet + 0x40, 61);  // a second and a half after the press: still that step's
+  run(2);
+  CHECK(moved(0, 2));
+  CHECK(moved(0, 3));
+  seek.mark(now);
+  run(25);
+  w.mem.put<std::uint32_t>(sheet + 0x40, 62);  // two and a half after it, with none allowed: the next step's alone
+  run(5);
+  CHECK(moved(0, 3));  // (from the change in its own span, which stood at its end)
+  CHECK(moved(0, 4));
+  CHECK_FALSE(moved(1, 3));
+  CHECK_FALSE(moved(1, 4));
+  seek.mark(now);
+  run(30);
+  const lodestar::TapeFound f = seek.found();
+  CHECK(f.done);
+  REQUIRE(f.moved.size() == 3);
+  CHECK(f.moved[2] == 0);  // an object that is never there: never yes
+  // The name: cut at every whole copy of the sheet, and neither it nor what an older one left is on the tape; the
+  // number after the field is, whole.
+  CHECK(f.name_cuts >= 1);
+  CHECK(f.name_hits >= 1);
+  CHECK_FALSE(holds16(tape, u"Ana"));
+  const auto value = [&](std::uint32_t v) {
+    std::array<std::byte, 4> raw{};
+    std::memcpy(raw.data(), &v, 4);
+    return std::search(tape.begin(), tape.end(), raw.begin(), raw.end()) != tape.end();
+  };
+  CHECK(value(0x00020001u));
+  CHECK_FALSE(value((std::uint32_t{u'z'} << 16) | u'Q'));  // (the two share a word where the field starts at 0x9C)
+  CHECK_FALSE(value(std::uint32_t{u'z'}));
+  CHECK_FALSE(value(std::uint32_t{u'Q'} << 16));
+}
+
 TEST_CASE("in game: the tape is held in memory until the main player's object was read, and begins again there") {
   // The account id's lower half stands alone in the menus' object from the start; the main player's object, with
   // the whole id in it, is made a second and a half after the tape. Nothing reaches the file before the time the

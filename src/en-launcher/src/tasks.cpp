@@ -1156,15 +1156,14 @@ std::vector<Task> foes_tasks() {
   };
 }
 
-// ---- A package's focused jobs (plans 20 to 23; the owner, 2026-12-20; Engine's K301 and K303) ----
+// ---- A package's focused jobs (plan 24; the owner, 2026-12-20; Engine's K301, K303 and K315) ----
 //
 // Each is a short run of its own, with its own folder, and each runs the foes watch too: a picture of the game's
 // window goes with every press of Pause (while a save is loaded), so a press says what was on the screen. The
-// marks of each are proto::watch::job_marks. Keyboard and mouse only.
-
-namespace {
+// steps come from the job's file (tools/spikepkg/jobs; en-gal's job_file.hpp). Keyboard and mouse only.
 
 constexpr const char* kStill = "Hands off the keyboard and the mouse until the time is up.";
+constexpr const char* kJobEndTitle = "Stand a few seconds, then quit the game";
 constexpr const char* kJobEnd =
     "Stand still for about five seconds, then quit the game as you usually do. Whatever happened on the way, this "
     "job's files are kept in its own folder: go on with the next job.";
@@ -1176,150 +1175,25 @@ Task title_wait() {
 
 }  // namespace
 
-// Job 1, "the tables" (plan 20): the game's two stores of tables (its text and its parameters) walked whole, by
-// counts, ids and lengths only: once at the title, at rest, and once more in the world; then one talk with the
-// smith, whose lines' ids the walk looks up. Four marks: by the smith; he speaks; his menu is open; closed.
-std::vector<Task> tables_tasks() {
-  using K = TaskKind;
-  return {
-      title_wait(),
-      {K::Wait, "Stay at the title screen",
-       "EldenNet walks the game's tables for the first time. Do not load a save until the time is up.", 60, false,
-       ""},
-      {K::Do, "Go to the smith in the Roundtable Hold",
-       "Load your usual character and walk up to the smith, close enough to talk, but do not talk yet. Then press "
-       "Pause.",
-       0, true, "I stand by the smith"},
-      {K::Wait, "Stand still", "EldenNet walks the tables a second time. Hands off until the time is up.", 60, false,
-       ""},
-      {K::Do, "Talk to the smith", "Start talking to him. The moment he starts speaking, press Pause.", 0, true,
-       "He is speaking"},
-      {K::Do, "Let him finish, and leave his menu open",
-       "Let every line play to its end: skip nothing. When his own menu opens, choose nothing: press Pause.", 0,
-       true, "His menu is open"},
-      {K::Do, "Close his menu", "Close it without changing anything. When you can move again, press Pause.", 0,
-       true, "Closed, I can move"},
-      {K::End, "Stand a few seconds, then quit the game", kJobEnd, 0, false, ""},
-  };
+// A job file's steps (job_file.hpp), between the wait at the title and the closing step, which are the program's own
+// words unless the file has an [end]. A wait with no words of its own is a stand.
+std::vector<Task> job_tasks(const en::gal::job::JobFile& job) {
+  std::vector<Task> tasks;
+  tasks.reserve(job.steps.size() + 2);
+  tasks.push_back(title_wait());
+  for (const en::gal::job::Step& s : job.steps) {
+    if (s.wait) {
+      tasks.push_back({TaskKind::Wait, s.title, s.detail.empty() ? std::string(kStill) : s.detail, s.seconds, s.mark, ""});
+    } else {
+      tasks.push_back({TaskKind::Do, s.title, s.detail, 0, true, s.button});
+    }
+  }
+  tasks.push_back({TaskKind::End, job.end_title.empty() ? std::string(kJobEndTitle) : job.end_title,
+                   job.end_detail.empty() ? std::string(kJobEnd) : job.end_detail, 0, false, ""});
+  return tasks;
 }
 
-// Job 2, "the place" (plan 21): where the main player is and what screen the game shows, across three travels, one
-// talk with the smith and his menu, and the main menu. Eleven marks: in the world; after each of three travels; he
-// speaks; his menu is open; that hold's end; closed; the main menu is open; that hold's end; closed. The job ends
-// at the title screen, so that the title is read once more after a save was loaded.
-std::vector<Task> place_tasks() {
-  using K = TaskKind;
-  const char* const hold = "Leave it as it is: choose nothing, close nothing, hands off, until the time is up.";
-  return {
-      title_wait(),
-      {K::Wait, "Stay at the title screen", "Do not load a save until the time is up.", 20, false, ""},
-      {K::Do, "Load your usual character", "When you stand in the world and can move, press Pause.", 0, true,
-       "I am in the world"},
-      {K::Wait, "Stand still", kStill, 15, false, ""},
-      {K::Do, "Travel to a site of grace out in the open",
-       "Open the map and travel to a site of grace under the open sky, in another region than the one you are in. "
-       "When you can move again, press Pause.",
-       0, true, "I have arrived"},
-      {K::Wait, "Stand still", kStill, 40, false, ""},
-      {K::Do, "Travel to a site of grace indoors or underground",
-       "Travel to a site of grace inside a cave, a catacomb, a castle or below ground. When you can move again, "
-       "press Pause.",
-       0, true, "I have arrived"},
-      {K::Wait, "Stand still", kStill, 40, false, ""},
-      {K::Do, "Travel to the Roundtable Hold", "When you can move again, press Pause.", 0, true, "I have arrived"},
-      {K::Wait, "Stand still", kStill, 40, false, ""},
-      {K::Do, "Talk to the smith",
-       "Walk up to the smith and start talking to him. The moment he starts speaking, press Pause.", 0, true,
-       "He is speaking"},
-      {K::Do, "Let him finish, and leave his menu open",
-       "Let every line play to its end: skip nothing. When his own menu opens, choose nothing: press Pause.", 0,
-       true, "His menu is open"},
-      {K::Wait, "Leave his menu open", hold, 10, true, ""},
-      {K::Do, "Close his menu", "Close it without changing anything. When you can move again, press Pause.", 0,
-       true, "Closed, I can move"},
-      {K::Do, "Open the main menu",
-       "Open the game's main menu with the keyboard (Esc), and open nothing inside it. When it shows, press Pause.",
-       0, true, "The main menu is open"},
-      {K::Wait, "Leave the main menu open", hold, 10, true, ""},
-      {K::Do, "Close the main menu", "When you can move again, press Pause.", 0, true, "Closed, I can move"},
-      {K::End, "Quit to the title screen, then quit the game",
-       "Use the game's own menu to quit to the title screen. Stay at the title for about ten seconds, then quit the "
-       "game. This job's files are kept in its own folder: go on with the next job.",
-       0, false, ""},
-  };
-}
-
-// Job 4, "the settings" (plan 22), the last of a sitting since it ends on another character (Engine's K306): the character's sheet and the game's settings, each changed once and put back:
-// the subtitles off and on, the first right-hand weapon off and on; then another character of the tester's, so
-// that what a character is made with (and never changes) differs once in the run. Seven marks: in the world;
-// subtitles off; on; the weapon off; on; the other character in the world; the last stand's end.
-std::vector<Task> settings_tasks() {
-  using K = TaskKind;
-  const std::string closed = "Close every menu. When you can move again, press Pause.";
-  return {
-      title_wait(),
-      {K::Do, "Load your usual character", "When you stand in the world and can move, press Pause.", 0, true,
-       "I am in the world"},
-      {K::Wait, "Stand still", kStill, 15, false, ""},
-      {K::Do, "Turn the subtitles off",
-       "In the game's settings, under sound and display, set the subtitles to off. " + closed, 0, true,
-       "Subtitles off, menus closed"},
-      {K::Wait, "Stand still", kStill, 15, false, ""},
-      {K::Do, "Turn the subtitles on again", "Set the subtitles back to on. " + closed, 0, true,
-       "Subtitles on, menus closed"},
-      {K::Wait, "Stand still", kStill, 15, false, ""},
-      {K::Do, "Take off your first right-hand weapon",
-       "On the equipment page, empty the first right-hand slot. " + closed, 0, true, "Weapon off, menus closed"},
-      {K::Wait, "Stand still", kStill, 15, false, ""},
-      {K::Do, "Put the same weapon back", "Put it back into the first right-hand slot. " + closed, 0, true,
-       "Weapon on, menus closed"},
-      {K::Wait, "Stand still", kStill, 15, false, ""},
-      {K::Do, "Load another character",
-       "Use the game's own menu to quit to the title screen, not out of the game. There choose Load Game, not "
-       "Continue, and take another character than your usual one: if you can, one that began as another class. "
-       "(With one character only, this part is not needed: quit the game now instead.) When you stand in the world "
-       "and can move, press Pause.",
-       0, true, "I am in the world"},
-      {K::Wait, "Stand still", kStill, 20, true, ""},
-      {K::End, "Stand a few seconds, then quit the game",
-       "Stand still for about five seconds, then quit the game as you usually do. That was the last job: send the "
-       "files as the package's note says.",
-       0, false, ""},
-  };
-}
-
-// Job 3, "the great foe" (plan 23): what the game keeps of a fight. A critical hit from
-// behind, one hit taken, then a great foe, won or lost. Five marks: in the world; the critical hit done; the hit
-// taken; before the great foe; the fight over. No press inside a fight: the round reads all the while.
-std::vector<Task> great_tasks() {
-  using K = TaskKind;
-  return {
-      title_wait(),
-      {K::Do, "Load your usual character",
-       "Load it somewhere with no enemy near. When you stand in the world and can move, press Pause.", 0, true,
-       "I am in the world"},
-      {K::Wait, "Stand still", kStill, 15, false, ""},
-      {K::Do, "Strike an enemy from behind",
-       "Find an ordinary enemy that has not seen you and land a critical hit from behind (a backstab). There is "
-       "nothing to press in the fight: when it is over and you are safe, press Pause.",
-       0, true, "Done, I am safe"},
-      {K::Do, "Take one hit",
-       "Let an ordinary enemy hit you once. When you have lost some health and are safe again, press Pause. Heal "
-       "as you like afterwards.",
-       0, true, "I have been hit"},
-      {K::Wait, "Stand still", kStill, 10, false, ""},
-      {K::Do, "Go to a great foe",
-       "Go to a great foe, one whose health bar shows across the bottom of the screen: any you can reach will do. "
-       "Stop before its bar shows, and press Pause.",
-       0, true, "I stand before it"},
-      {K::Do, "Fight the great foe",
-       "Fight it, and win or lose as it comes: there is nothing to press in the fight. When it is over (the foe "
-       "has fallen, or you stand in the world again after falling), press Pause.",
-       0, true, "The fight is over"},
-      {K::Wait, "Stand still", kStill, 15, false, ""},
-      {K::End, "Stand a few seconds, then quit the game", kJobEnd, 0, false, ""},
-  };
-}
+namespace {
 
 // The body's run (plan 15), a run of its own beside the thirty-second round, on another character: fifteen seconds
 // by a body the game left where a quest's character died, then fifteen beside a living NPC. Plan 14's reading.
@@ -1368,10 +1242,6 @@ std::vector<Task> read_tasks(std::uint32_t plan) {
   if (plan == 17) return events_tasks();
   if (plan == 18) return families_tasks();
   if (plan == 19) return foes_tasks();
-  if (plan == proto::watch::kPlanTables) return tables_tasks();
-  if (plan == proto::watch::kPlanPlace) return place_tasks();
-  if (plan == proto::watch::kPlanSettings) return settings_tasks();
-  if (plan == proto::watch::kPlanGreat) return great_tasks();
   // The fourteenth read-only round. First the save's slot, by the two numbers it must read: the last character of
   // the tester's list is loaded, then the usual one (the owner agreed, 2026-11-23, and the owner's save file gave
   // their slots). Then, with the usual character, the parts watch's phases: standing, walking, standing, one hit,

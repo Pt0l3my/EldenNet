@@ -8,6 +8,8 @@
 #include <string>
 #include <vector>
 
+#include "en/gal/job_file.hpp"
+
 namespace en::launcher {
 
 enum class TaskKind : std::uint8_t {
@@ -120,5 +122,9 @@ class TaskList {
 // The read-only round's tasks (--read), in the order the tester does them.
 // `plan`: watch.hpp's kPlan*. 0: the rounds up to the seventeenth; 1: the character survey.
 [[nodiscard]] std::vector<Task> read_tasks(std::uint32_t plan = 0);
+
+// A focused job's tasks from its file (en-gal's one reader; handover-2026-11-21, JOB-FILES.md): the wait at the title,
+// the file's steps, the closing step.
+[[nodiscard]] std::vector<Task> job_tasks(const en::gal::job::JobFile& job);
 
 }  // namespace en::launcher

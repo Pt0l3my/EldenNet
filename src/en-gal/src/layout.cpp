@@ -169,6 +169,7 @@ bool Layout::has_leads() const noexcept {
   const auto lead = [](LayoutStatus s) { return s == LayoutStatus::Lead; };
   if (task_ && lead(task_->status)) return true;
   if (fmg_ && lead(fmg_->status)) return true;
+  if (param_list_ && lead(param_list_->status)) return true;
   if (dlrf_ && lead(dlrf_->status)) return true;
   // A field's own status counts where it states one: a lead field in a confirmed class is a lead all the same.
   const auto lead_field = [&](const std::vector<FieldLayout>& fields) {
@@ -409,13 +410,14 @@ std::vector<FieldLayout> read_fields(const toml::table& t, const std::string& pa
     std::optional<FieldLayout> field = read_field(*ft, std::string(key.str()), at, errors, param);
     if (!field) continue;
     if (field->is_far) {
-      // Read by a copy of its own: a type of a few bytes, anywhere in the first MiB of its object.
+      // Read by a copy of its own: a type of a few bytes, or a short array, anywhere in the first MiB of its object.
       const bool small = field->type != FieldType::Utf16 && field->type != FieldType::Mat4f &&
-                         field->type != FieldType::Array && field->type != FieldType::DlMap &&
-                         field->size != 0 && field->size <= kMaxFarBytes;
+                         field->type != FieldType::DlMap && field->size != 0 &&
+                         field->size <= (field->type == FieldType::Array ? kMaxFarArray : kMaxFarBytes);
       if (!small) {
         errors.add(at + ".far",
-                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f and dlvector");
+                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, dlvector and an "
+                   "array of at most 1024 bytes");
         continue;
       }
       if (std::uint64_t{field->off} + field->size > kMaxFarOffset) {
@@ -509,8 +511,11 @@ void read_param(const toml::table& t, std::string name, const std::string& path,
   Table p(t, path, errors);
   out.name = std::move(name);
   if (const auto slot = p.integer("slot", true, 0, 1023)) out.slot = static_cast<std::uint32_t>(*slot);
+  // (Two rows at the least: a row's size is measured between neighbours, and a table of one row has none.)
+  if (const auto rows = p.integer("rows", true, 2, 0xFFFF)) out.rows = static_cast<std::uint32_t>(*rows);
   const auto row = p.integer("row_size", true, 1, kMaxCopySize);
   if (row) out.row_size = static_cast<std::uint32_t>(*row);
+  if (const auto mark = p.integer("type_mark", false, 1, 0xFFFF'FFFFLL)) out.type_mark = static_cast<std::uint32_t>(*mark);
   out.status = read_status(p, errors).value_or(LayoutStatus::Lead);
   if (const toml::table* fields = p.table("fields", true)) {
     out.fields = read_fields(*fields, p.where("fields"), errors,
@@ -584,6 +589,21 @@ std::vector<std::uint32_t> read_ids(Table& t, std::string_view key, Errors& erro
             toml_read::integer_of(*ids->get(i), toml_read::indexed(t.where(key), i), errors, 0, 0xFFFFFFFFLL)) {
       out.push_back(static_cast<std::uint32_t>(*id));
     }
+  }
+  return out;
+}
+
+// The places of the pointers on a way through the game's objects, in turn.
+std::vector<std::uint32_t> read_hops(Table& t, Errors& errors) {
+  std::vector<std::uint32_t> out;
+  const toml::array* hops = t.array("hops", true);
+  if (hops == nullptr) return out;
+  if (hops->size() > kMaxHops) errors.add(t.where("hops"), "has more than " + std::to_string(kMaxHops) + " steps");
+  for (std::size_t i = 0; i < hops->size() && i < kMaxHops; ++i) {
+    const std::string where = toml_read::indexed(t.where("hops"), i);
+    const auto hop = toml_read::integer_of(*hops->get(i), where, errors, 0, 0xFFFF);
+    if (hop && *hop % 8 != 0) errors.add(where, "must be a multiple of 8");
+    if (hop) out.push_back(static_cast<std::uint32_t>(*hop));
   }
   return out;
 }
@@ -1068,9 +1088,12 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     Table f(*fmg, "fmg", errors);
     FmgLayout out;
     if (const auto indexing = f.text("indexing", true)) {
-      if (*indexing != "flat") errors.add(f.where("indexing"), "must be flat");
+      if (*indexing != "loaded") errors.add(f.where("indexing"), "must be loaded");
       out.indexing = *indexing;
     }
+    out.hops = read_hops(f, errors);
+    if (const auto at = f.integer("groups_at", true, 0, 0x1000)) out.groups_at = static_cast<std::uint32_t>(*at);
+    if (out.groups_at % 4 != 0) errors.add(f.where("groups_at"), "must be a multiple of 4");
     if (const auto stride = f.integer("group_stride", true, 1, 256))
       out.group_stride = static_cast<std::uint32_t>(*stride);
     out.npc_names = read_ids(f, "npc_names", errors);
@@ -1080,6 +1103,22 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     out.status = read_status(f, errors).value_or(LayoutStatus::Lead);
     f.done();
     layout.fmg_ = std::move(out);
+  }
+  if (const toml::table* list = root.table("param_list", false)) {
+    Table l(*list, "param_list", errors);
+    ParamList out;
+    if (const auto off = l.integer("off", true, 0, kMaxFarOffset - 1)) out.off = static_cast<std::uint32_t>(*off);
+    if (const auto step = l.integer("step", true, 8, 0x1000)) out.step = static_cast<std::uint32_t>(*step);
+    if (const auto len = l.integer("len", true, 1, 4096)) out.len = static_cast<std::uint32_t>(*len);
+    if (const auto refs = l.integer("refs_off", true, 0, 0x1000)) out.refs_off = static_cast<std::uint32_t>(*refs);
+    if (out.off % 8 != 0 || out.step % 8 != 0) errors.add("param_list", "holds pointers: off and step are multiples of 8");
+    out.hops = read_hops(l, errors);
+    out.status = read_status(l, errors).value_or(LayoutStatus::Lead);
+    l.done();
+    layout.param_list_ = std::move(out);
+    for (const ParamLayout& p : layout.params_) {
+      if (p.slot >= layout.param_list_->len) errors.add("param." + p.name + ".slot", "is past the end of param_list");
+    }
   }
   if (const toml::table* dlrf = root.table("dlrf", false)) {
     Table d(*dlrf, "dlrf", errors);
@@ -1186,6 +1225,7 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     const auto refuse = [&](const std::string& path) { errors.add(path, "is a lead, which a release build refuses"); };
     if (layout.task_ && layout.task_->status == LayoutStatus::Lead) refuse("task");
     if (layout.fmg_ && layout.fmg_->status == LayoutStatus::Lead) refuse("fmg");
+    if (layout.param_list_ && layout.param_list_->status == LayoutStatus::Lead) refuse("param_list");
     if (layout.dlrf_ && layout.dlrf_->status == LayoutStatus::Lead) refuse("dlrf");
     // A lead class is refused whole, whatever its fields say of themselves; in a confirmed one, each field that
     // says it is a lead.

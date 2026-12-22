@@ -120,7 +120,8 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
       if ((ok = flag())) o.read = true;
     } else if (arg == "--read-plan") {
       if ((ok = need())) {
-        if (const auto n = number(v, 0, proto::watch::kPlanCount - 1)) {
+        // 24 is told apart below: it is a job file's, and goes with the file.
+        if (const auto n = number(v, 0, proto::watch::kPlanCount - 1); n && proto::watch::is_plan(*n)) {
           o.read_plan = *n;
           o.read_plan_given = true;
         } else {
@@ -129,9 +130,24 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
                           "(the stay), 4 (the tour), 5 (the states twice), 6 (the menus), 7 (the camera), 8 (the sets), 9 "
                           "(the talk), 10 (the voice), 11 (the tape), 12 (the narrow tape), 13 (the "
                           "speaker's tape), 14 (the lines), 15 (the body), 16 (the reader), 17 (the events), 18 "
-                          "(the families), 19 (the foes), 20 (the tables), 21 (the place), 22 (the settings) or 23 "
-                          "(the great foe)")};
+                          "(the families) or 19 (the foes); a package's focused jobs are files (--read-job)")};
         }
+      }
+    } else if (arg == "--read-job") {
+      if ((ok = need())) o.read_job = v;
+    } else if (arg == "--read-job-sha256") {
+      if ((ok = need())) {
+        o.read_job_sha256 = v;
+        if (v.size() != 64 || v.find_first_not_of("0123456789abcdef") != std::string::npos) {
+          ok = proto::Unexpected{std::string("--read-job-sha256 is 64 digits, 0-9 and a-f")};
+        }
+      }
+    } else if (arg == "--allow-sheet") {
+      if ((ok = flag())) o.allow_sheet = true;
+    } else if (arg == "--check-job") {
+      if ((ok = need())) {
+        o.check_job = v;
+        set_action(Action::CheckJob);
       }
     } else if (arg == "--read-pace-s") {
       if ((ok = need())) {
@@ -231,7 +247,8 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
   }
   using proto::watch::Spike;
   if (actions > 1) {
-    return proto::Unexpected{std::string("--backup-only, --cleanup, --print-diagnostics, --watch and --help go alone")};
+    return proto::Unexpected{
+        std::string("--backup-only, --cleanup, --print-diagnostics, --watch, --check-job and --help go alone")};
   }
   if (o.vanilla && (o.dll || !o.also.empty() || o.spike != Spike::None || o.inject_at != InjectAt::Suspended)) {
     return proto::Unexpected{
@@ -259,6 +276,22 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
     return proto::Unexpected{std::string("--read-pace-s goes with --read")};
   } else if (o.read_plan_given) {
     return proto::Unexpected{std::string("--read-plan goes with --read")};
+  }
+  if (o.read_job) {
+    // The hash is asked for always: a package names its job files by theirs, and a run of a file that no package
+    // named would leave data nobody can lay beside its job.
+    if (!o.read || o.read_plan_given || o.read_job_sha256.empty()) {
+      return proto::Unexpected{
+          std::string("--read-job goes with --read and --read-job-sha256, and not with --read-plan")};
+    }
+    o.read_plan = proto::watch::kPlanJobFile;
+  } else if (!o.read_job_sha256.empty()) {
+    return proto::Unexpected{std::string("--read-job-sha256 goes with --read-job")};
+  } else if (o.read_plan == proto::watch::kPlanJobFile) {
+    return proto::Unexpected{std::string("--read-plan 24 is a job file's: give the file with --read-job")};
+  }
+  if (o.allow_sheet && !o.read_job && !o.check_job) {
+    return proto::Unexpected{std::string("--allow-sheet goes with --read-job or --check-job")};
   }
   if (o.read_pace_ms != 0 && o.read_pace_s == 0) {
     return proto::Unexpected{std::string("--read-pace-ms goes with --read-pace-s")};
@@ -298,9 +331,10 @@ std::string usage_text() {
          "                       2 the sheet, 3 the stay, 4 the tour, 5 the states twice, 6 the menus,\n"
          "                       7 the camera, 8 the sets, 9 the talk, 10 the voice, 11 the tape,\n"
          "                       12 the narrow tape, 13 the speaker's tape, 14 the lines, 15 the body,\n"
-         "                       16 the reader, 17 the events, 18 the families, 19 the foes, and a package's\n"
-         "                       focused jobs, each with a folder of its own: 20 the tables, 21 the place,\n"
-         "                       22 the settings, 23 the great foe)\n"
+         "                       16 the reader, 17 the events, 18 the families, 19 the foes)\n"
+         "  --read-job FILE      with --read: a focused job from its file, by the hash its package gives\n"
+         "                       (--read-job-sha256 HEX); --allow-sheet where the job reads the character's sheet\n"
+         "  --check-job FILE     read a job file, say what it asks for or why it is refused, and exit\n"
          "  --spike s0a|s0b|s0c|s0d|s0d-crash  [--runs N] [--run-timeout S]   the S0 spikes: each run's folder\n"
          "                       spikes\\<word>-<n> holds EldenNet's report of it, and a panel beside the game lists\n"
          "                       the tester's tasks (--spike-pace-s S: the tests' pace)\n"

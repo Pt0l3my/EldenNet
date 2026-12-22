@@ -8,6 +8,7 @@
 #include <iterator>
 #include <string>
 #include <new>
+#include <span>
 #include <utility>
 
 #include "program.hpp"
@@ -95,6 +96,7 @@ struct WorldState {
   float world_s = 0.0f;  // seconds in the world
   bool retitled = false; // the game went back to its title once (--retitle-at-s)
   FG::Actor* at_hand = nullptr;  // --prompt: the character a talk is offered or held with now
+  std::array<std::uint32_t, 6> stripped{};  // --strip-spans: what an emptied slot held; 0: it is not emptied
   bool died = false;     // the player died (--die-at-s) and the world has not loaded again yet
   bool reborn = false;   // and it has
   bool levelled = false; // the hero gained its level (--level-at-s): the most of its focus stays ten more
@@ -270,63 +272,58 @@ FG::MarkLedgerImp* make_flag_store() {
   return marks;
 }
 
-// One text table: a group of consecutive ids from `first`, each with its string, and one more id with none.
-FG::PhraseTable* make_phrases(std::int32_t first, std::initializer_list<const char16_t*> names) {
-  const auto n = static_cast<std::uint32_t>(names.size());
+// One text table of groups of consecutive ids from their firsts, with the string `text_of` gives an id (none: its entry
+// stays nothing).
+template <class TextOf>
+FG::PhraseTable* make_phrase_table(std::span<const std::pair<std::int32_t, std::int32_t>> groups, const TextOf& text_of) {
+  std::uint32_t ids = 0;
   std::size_t strings = 0;
-  for (const char16_t* t : names) strings += 2 * (std::char_traits<char16_t>::length(t) + 1);
-  const std::size_t offsets_off = 0x30;
-  const std::size_t strings_off = offsets_off + 8 * (n + 1);
-  auto* base = static_cast<std::byte*>(alloc_block(strings_off + strings));
-  auto* table = new (base) FG::PhraseTable{0, 1, 0x20, offsets_off, 0};
-  const FG::PhraseGroup group{0, first, first + static_cast<std::int32_t>(n)};
-  std::memcpy(base + 0x20, &group, sizeof group);
-  std::size_t at = strings_off;
-  std::uint32_t i = 0;
-  for (const char16_t* t : names) {
-    const std::int64_t off = static_cast<std::int64_t>(at);
-    std::memcpy(base + offsets_off + 8 * i, &off, 8);
-    const std::size_t len = std::char_traits<char16_t>::length(t);
-    std::memcpy(base + at, t, 2 * len);
-    at += 2 * (len + 1);
-    ++i;
-  }
-  return table;  // the last id's offset stays 0: no string
-}
-
-// A text table of several groups (for the tables' survey, --read-plan 20, which learns a table's shape from its
-// groups): each a first id and how many; every seventh id has no string, the others an invented one.
-FG::PhraseTable* make_phrase_groups(std::initializer_list<std::pair<std::int32_t, std::int32_t>> groups) {
-  std::size_t ids = 0;
-  for (const auto& [first, n] : groups) ids += static_cast<std::size_t>(n);
-  const auto text_of = [](std::int32_t id) {
-    std::u16string s = u"Invented phrase";
-    for (std::int32_t i = 0; i < id % 5; ++i) s += u" and more";
-    return s;
-  };
-  const std::size_t offsets_off = (0x20 + sizeof(FG::PhraseGroup) * groups.size() + 7) & ~std::size_t{7};
-  std::size_t at = offsets_off + 8 * ids;
-  std::size_t size = at;
   for (const auto& [first, n] : groups) {
-    for (std::int32_t id = first; id < first + n; ++id) size += 2 * (text_of(id).size() + 1);
+    ids += static_cast<std::uint32_t>(n);
+    for (std::int32_t id = first; id < first + n; ++id) strings += 2 * (text_of(id).size() + 1);
   }
-  auto* base = static_cast<std::uint8_t*>(alloc_block(size));
-  auto* table = new (base) FG::PhraseTable{0, static_cast<std::uint32_t>(groups.size()), 0x20, offsets_off, 0};
+  const std::size_t entries_at = sizeof(FG::PhraseTable) + sizeof(FG::PhraseGroup) * groups.size();
+  const std::size_t size = entries_at + 8 * std::size_t{ids} + strings;
+  auto* base = static_cast<std::byte*>(alloc_block(size));
+  auto** entries = reinterpret_cast<const char16_t**>(base + entries_at);
+  auto* table = new (base) FG::PhraseTable{
+      0, static_cast<std::uint32_t>(size), 0, static_cast<std::uint32_t>(groups.size()), ids, 0, entries, 0};
+  std::byte* at = base + entries_at + 8 * std::size_t{ids};
   std::int32_t index = 0;
   std::size_t g = 0;
   for (const auto& [first, n] : groups) {
-    const FG::PhraseGroup group{index, first, first + n - 1};
-    std::memcpy(base + 0x20 + sizeof group * g++, &group, sizeof group);
+    const FG::PhraseGroup group{index, first, first + n - 1, 0};
+    std::memcpy(base + sizeof(FG::PhraseTable) + sizeof group * g++, &group, sizeof group);
     for (std::int32_t id = first; id < first + n; ++id, ++index) {
-      if (id % 7 == 0) continue;  // its offset stays 0: no string
-      const std::uint64_t off = at;
-      std::memcpy(base + offsets_off + 8 * static_cast<std::size_t>(index), &off, 8);
       const std::u16string s = text_of(id);
-      std::memcpy(base + at, s.data(), 2 * s.size());
+      if (s.empty()) continue;
+      entries[index] = reinterpret_cast<const char16_t*>(at);
+      std::memcpy(at, s.data(), 2 * s.size());
       at += 2 * (s.size() + 1);
     }
   }
   return table;
+}
+
+// A table of one group of consecutive ids from `first`, each with its string, and one more id with none.
+FG::PhraseTable* make_phrases(std::int32_t first, std::initializer_list<const char16_t*> names) {
+  const std::pair<std::int32_t, std::int32_t> group{first, static_cast<std::int32_t>(names.size()) + 1};
+  return make_phrase_table(std::span(&group, 1), [&](std::int32_t id) {
+    const auto i = static_cast<std::size_t>(id - first);
+    return i < names.size() ? std::u16string(names.begin()[i]) : std::u16string();
+  });
+}
+
+// A text table of several groups (for the tables' survey, which learns a table's shape from its
+// groups): each a first id and how many; every seventh id has no string, the others an invented one.
+FG::PhraseTable* make_phrase_groups(std::initializer_list<std::pair<std::int32_t, std::int32_t>> groups) {
+  return make_phrase_table(std::span(groups.begin(), groups.size()), [](std::int32_t id) {
+    std::u16string s;
+    if (id % 7 == 0) return s;
+    s = u"Invented phrase";
+    for (std::int32_t i = 0; i < id % 5; ++i) s += u" and more";
+    return s;
+  });
 }
 
 FG::PhraseBookImp* make_phrase_book() {
@@ -339,40 +336,60 @@ FG::PhraseBookImp* make_phrase_book() {
   tables[1] = make_phrase_groups({{100, 12}, {200, 1}, {300, 40}, {1000, 3}});
   tables[4] = make_phrase_groups({{10, 5}, {20, 5}, {90, 20}});
   tables[12] = make_phrase_groups({{5000, 2}, {5010, 2}, {5020, 2}, {5030, 300}, {9000, 1}});
-  tables[20] = make_phrase_groups({{7000, 64}, {8000, 64}, {9000, 64}});
-  book->tables = tables;
+  tables[20] = make_phrase_groups({{7000, 64}, {8000, 64}, {9100, 64}});  // the last: the bars' numbers (9100 on)
+  book->shelves = static_cast<void**>(alloc_block(sizeof(void*)));
+  book->shelves[0] = tables;
+  book->shelf_count = 1;
   book->count = static_cast<std::int32_t>(FG::kPhraseTables);
   return book;
 }
 
+// One sheet's block, with room for `n` rows of `size` bytes: its header, its references as `id_of` gives the ids, and
+// behind the rows its own name.
+template <class IdOf>
+std::uint8_t* make_sheet(std::uint32_t n, std::uint32_t size, std::string_view name, IdOf&& id_of) {
+  const std::uint32_t data = sizeof(FG::ParamSheet) + n * sizeof(FG::ParamRowRef), end = data + n * size;
+  auto* block = static_cast<std::uint8_t*>(alloc_block(end + name.size() + 1));
+  auto* head = new (block) FG::ParamSheet{};
+  head->row_count = static_cast<std::uint16_t>(n);
+  head->data_end = end;
+  head->type_off = end;
+  std::memcpy(block + end, name.data(), name.size());
+  head->data_off = data;
+  auto* refs = reinterpret_cast<FG::ParamRowRef*>(block + sizeof(FG::ParamSheet));
+  for (std::uint32_t i = 0; i < n; ++i) refs[i] = FG::ParamRowRef{id_of(i), 0, data + std::uint64_t{size} * i, end};
+  return block;
+}
+
 FG::TableVaultImp* make_table_vault() {
   auto* vault = make<FG::TableVaultImp>();
-  constexpr std::uint32_t kRows = 6;
-  auto* rows = static_cast<FG::ParamRowRef*>(alloc_block(sizeof(FG::ParamRowRef) * kRows));
+  const auto put = [&](std::uint32_t slot, const std::uint8_t* block) {
+    auto* inner = make<FG::SheetCase>();
+    inner->next = block;
+    auto* shelf = make<FG::SheetCase>();
+    shelf->next = inner;
+    vault->list[slot].shelf = shelf;
+  };
+  constexpr std::uint32_t kRows = 24;  // six of the actors' kinds (fill_actor), and more that never stand anywhere
+  std::uint8_t* npcs = make_sheet(kRows, sizeof(FG::NpcRow), "ACTOR_KIND_ROWS", [](std::uint32_t i) {
+    return i < 6 ? 81000 + 100 * (i + 1) : 90000 + i;  // the actors' npc_param_ids first
+  });
   for (std::uint32_t i = 0; i < kRows; ++i) {
-    auto* row = make<FG::NpcRow>();
-    row->name_id = static_cast<std::int32_t>(1100 + (i + 1) % 3);
+    auto* row = new (npcs + sizeof(FG::ParamSheet) + kRows * sizeof(FG::ParamRowRef) + i * sizeof(FG::NpcRow)) FG::NpcRow{};
+    row->name_id = static_cast<std::int32_t>(i < 6 ? 1100 + (i + 1) % 3 : 8000 + i);  // (8008, 8015, 8022: no string)
     row->team = static_cast<std::uint8_t>(10 + (i + 1) % 3);
-    rows[i] = FG::ParamRowRef{81000 + 100 * (i + 1), 0, row};  // the actors' npc_param_ids (fill_actor)
   }
-  auto* sheet = make<FG::ParamSheet>();
-  *sheet = FG::ParamSheet{rows, static_cast<std::uint16_t>(kRows), static_cast<std::uint16_t>(sizeof(FG::NpcRow)), 0, 0};
-  auto** tables = static_cast<FG::ParamSheet**>(alloc_block(sizeof(void*) * 8));
-  tables[FG::kNpcSheetSlot] = sheet;
-  // Five more, for the tables' survey alone (--read-plan 20): invented rows of a constant size, by rising ids.
+  put(FG::kNpcSheetSlot, npcs);
+  // Five more, for the tables' survey alone: invented rows of a constant size, by rising ids.
   const std::array<std::array<std::uint32_t, 4>, 5> more{{
       {0, 12, 0x20, 10}, {1, 200, 0x40, 1000}, {2, 9, 0x18, 70000}, {4, 64, 0x30, 1}, {7, 700, 0x10, 500000}}};
   for (const auto& [slot, n, size, first] : more) {
-    auto* refs = static_cast<FG::ParamRowRef*>(alloc_block(sizeof(FG::ParamRowRef) * n));
-    auto* bytes = static_cast<std::uint8_t*>(alloc_block(std::size_t{size} * n));
-    for (std::uint32_t i = 0; i < n; ++i) refs[i] = FG::ParamRowRef{first + i * (1 + i % 3), 0, bytes + std::size_t{size} * i};
-    for (std::uint32_t i = 1; i < n; ++i) refs[i].id = std::max(refs[i].id, refs[i - 1].id + 1);
-    auto* one = make<FG::ParamSheet>();
-    *one = FG::ParamSheet{refs, static_cast<std::uint16_t>(n), static_cast<std::uint16_t>(size), 0, 0};
-    tables[slot] = one;
+    std::uint32_t last = first - 1;
+    put(slot, make_sheet(n, size, "INVENTED_SHEET_ST", [&, begin = first](std::uint32_t i) {
+          return last = std::max(begin + i * (1 + i % 3), last + 1);
+        }));
   }
-  vault->tables = tables;
-  vault->table_count = 8;
+  vault->table_count = FG::kSheets;
   return vault;
 }
 
@@ -823,10 +840,19 @@ void FG::ClockTask::run(const FrameInfo* frame) {
     };
     if (w.player != nullptr && crossed(fakegame::options().hit_at_s)) w.player->a.parts->vitals->hp -= 200;
     if (w.player != nullptr && crossed(fakegame::options().heal_at_s)) w.player->a.parts->vitals->hp += 200;
-    // --kill-at-s: the first character near dies: its health goes to nothing and its dead bit is set.
+    // --kill-at-s: the first character near dies: its health goes to nothing and its dead bit is set, and it names
+    // the player as who struck it last and who felled it. --live-at-s: it lives again and names no one.
     if (!w.npcs.empty() && crossed(fakegame::options().kill_at_s)) {
-      w.npcs[0]->a.parts->vitals->hp = 0;
-      w.npcs[0]->a.flags = static_cast<std::uint8_t>(w.npcs[0]->a.flags | (1u << FG::kActorDeadBit));
+      FG::ActorFields& a = w.npcs[0]->a;
+      a.parts->vitals->hp = 0;
+      a.flags = static_cast<std::uint8_t>(a.flags | (1u << FG::kActorDeadBit));
+      a.last_hit_by = a.felled_by = w.player != nullptr ? w.player->a.handle : 0;
+    }
+    if (!w.npcs.empty() && crossed(fakegame::options().live_at_s)) {
+      FG::ActorFields& a = w.npcs[0]->a;
+      a.parts->vitals->hp = a.parts->vitals->max_hp;
+      a.flags = static_cast<std::uint8_t>(a.flags & ~(1u << FG::kActorDeadBit));
+      a.last_hit_by = a.felled_by = 0;
     }
     // --hit-foe-at F: the player strikes the hostile actor (--foe-actor): its health down a tenth, its last hit the
     // player's (the barks' cases).
@@ -874,6 +900,35 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         w.player->a.parts->vitals->max_fp += 10;
         if (t.level_both) w.player->a.parts->vitals->max_stamina += 8;
         w.levelled = true;
+      }
+      // --strip-spans: a slot of the gear emptied for a while.
+      if (const auto& spans = fakegame::options().strip_spans; !spans.empty()) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          auto& gear = ledger->f.hero->h.gear;
+          for (std::uint32_t k = 0; k < std::size(gear); ++k) {
+            bool off = false;
+            for (std::size_t i = 0; i + 2 < spans.size(); i += 3) {
+              off = off || (spans[i + 2] == k && w.world_s >= static_cast<float>(spans[i]) &&
+                            w.world_s < static_cast<float>(spans[i + 1]));
+            }
+            if (off && w.stripped[k] == 0) {
+              w.stripped[k] = std::exchange(gear[k], 0xFFFF'FFFFu);
+            } else if (!off && w.stripped[k] != 0) {
+              gear[k] = std::exchange(w.stripped[k], 0u);
+            }
+          }
+        }
+      }
+      // --slot-spans: a hand's other slot for a while.
+      if (const auto& spans = fakegame::options().slot_spans; !spans.empty()) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          std::uint32_t slots[2] = {0, 0};
+          for (std::size_t i = 0; i + 2 < spans.size(); i += 3) {
+            if (w.world_s >= static_cast<float>(spans[i]) && w.world_s < static_cast<float>(spans[i + 1])) slots[spans[i + 2] & 1] = 1;
+          }
+          ledger->f.hero->h.left_slot = slots[0];
+          ledger->f.hero->h.right_slot = slots[1];
+        }
       }
       // --summon-span, --invader-span: the near characters' types, and the roster's list of summons.
       if (!t.summon_span.empty() || !t.invader_span.empty()) {
@@ -924,7 +979,9 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         float heading = 0.4f, pitch = 0.0f;
         if (const float x = part(t.cam_turn); x >= 0.0f) heading += x * 2.2f * fakegame::kPi;
         if (const float x = part(t.cam_look); x >= 0.0f && x < 1.0f) {
-          pitch = x < 1.0f / 3 ? 1.8f * x : x < 2.0f / 3 ? 0.6f - 3.6f * (x - 1.0f / 3) : -0.6f + 1.8f * (x - 2.0f / 3);
+          // Up over a quarter of the span, down over half of it, and back: at a look a second, and up to a fifth
+          // later, two looks at least fall within the way down of five seconds' swing (check_read_camera).
+          pitch = x < 0.25f ? 2.4f * x : x < 0.75f ? 0.6f - 2.4f * (x - 0.25f) : -0.6f + 2.4f * (x - 0.75f);
         }
         if (auto* eye = static_cast<FG::EyeRigImp*>(fg_static_eye); eye != nullptr && eye->view != nullptr) {
           const float* pp = w.player->a.parts->motion->pos;
@@ -1075,8 +1132,9 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           static std::uint32_t line_number = 7000;
           static std::uint64_t speaker = ~std::uint64_t{0};
           auto* book = static_cast<FG::PhraseBookImp*>(fg_get_phrases());
-          if (record == nullptr && talking && book != nullptr) {
-            record = static_cast<char*>(fakegame::alloc_block(0x500));
+          const auto& struck = t.struck_at;
+          if (record == nullptr && (talking || !struck.empty()) && book != nullptr) {
+            record = static_cast<char*>(fakegame::alloc_block(struck.empty() ? 0x500 : 0x800));
             const std::uint64_t none = ~std::uint64_t{0};
             std::memcpy(record + 0x4C0, &none, sizeof none);
             std::memcpy(record + 0x4C8, &none, sizeof none);
@@ -1097,6 +1155,15 @@ void FG::ClockTask::run(const FrameInfo* frame) {
               // --offer: no line's number while none is spoken, as the game's record holds it.
               const std::uint32_t no_line = 0xFFFF'FFFFu;
               std::memcpy(record + 0x4D0, &no_line, sizeof no_line);
+            }
+            // --struck-at: who struck the player last, from the hit on.
+            static std::size_t struck_n = 0;
+            while (struck_n + 1 < struck.size() && w.world_s >= static_cast<float>(struck[struck_n])) {
+              const std::size_t by = struck[struck_n + 1];
+              struck_n += 2;
+              if (by >= w.npcs.size() || w.player == nullptr) continue;
+              std::memcpy(record + 0x508, &w.npcs[by]->a.handle, sizeof(std::uint64_t));
+              w.player->a.parts->vitals->hp -= 50;
             }
             const float fade = talking ? 1.0f : 0.0f;
             std::memcpy(record + 0x4E0, &fade, sizeof fade);
@@ -1287,6 +1354,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
     // and the sheet's runes are lost at once; the world loads again three seconds on (step_phase).
     if (w.player != nullptr && crossed(fakegame::options().die_at_s)) {
       w.player->a.parts->vitals->hp = 0;
+      if (!w.npcs.empty()) w.player->a.last_hit_by = w.player->a.felled_by = w.npcs[0]->a.handle;
       if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger)) {
         ++ledger->f.death_count;
         if (ledger->f.hero != nullptr) ledger->f.hero->h.runes = 0;

@@ -6,13 +6,16 @@
 //   text: a list of pointers behind a word of the store's object; behind each entry (straight, or one or two
 //     pointers further, or through one more list) a block whose groups pass the check: each group holds an index, a
 //     first id and a last id; the last is not below the first, each first is above the last before it, and each
-//     index is the sum of the sizes of the groups before it. Then the block's list of string offsets: as many
-//     entries as the groups hold ids, each nothing or a place in the block.
+//     index is the sum of the sizes of the groups before it. Then the block's list of strings: as many entries as
+//     the groups hold ids, each nothing, or a place in the block, or the string's address (the game's own form, as
+//     package 51 showed: it turns a table's places into addresses when it loads one). The list of tables may itself
+//     stand behind the one entry of a list (the same package).
 //   params: pointers in the store's object (or in an object behind one word of it); behind each (straight, or one
 //     or two pointers further) a block with row references: ids strictly rising, each with a reference to its
 //     row's bytes, the references a constant step apart (the row's size), as offsets from the block or as addresses.
 // Of a string only its length is taken (the units before the zero unit), and of a row's bytes nothing: the walk ends
-// at the row references. The raw samples (the store's first bytes, a block's header up to where its first string
+// at the row references. (A job may ask for the names' search besides, lodestar.hpp's TablesNames: that reads rows, and
+// keeps counts of their fields and one number of a kind that stood near.) The raw samples (the store's first bytes, a block's header up to where its first string
 // or its first row may begin, four groups or row references, the objects on the way) go through the tape's own
 // rule against text first (TapeSeek::scrub), so that a label of the developers' in a header is zeroed and only its
 // place and length stay.
@@ -21,6 +24,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cstring>
 #include <deque>
 #include <mutex>
@@ -100,11 +104,33 @@ struct TablesSeek::Impl {
     std::uint32_t list = 0, slot = 0, group = 0;
     std::uint64_t at = 0;
     std::uint32_t offsets_at = 0, width = 8;
+    bool absolute = false;                // the entries of its strings are addresses, not places in the block
     std::vector<Group3> groups;
+    [[nodiscard]] std::uint64_t string_at(std::uint64_t e) const { return absolute ? e : at + e; }
   };
   struct ParamKept {
     std::uint32_t list = 0, slot = 0;
+    std::uint64_t at = 0;                 // the first row's bytes; the rows stand `step` bytes apart
+    std::uint32_t step = 0;
     std::vector<std::uint32_t> ids;
+  };
+  // The names' search: a table of names (which of its ids have a string), a field's counts, and a sheet of rows.
+  struct NameTable {
+    const TextKept* kept = nullptr;       // the pass's own, until the next
+    std::vector<std::uint8_t> there;      // an id's place: a string stands there
+    std::uint32_t ids = 0, present = 0, done = 0;
+  };
+  struct FieldCount {
+    std::uint32_t nothing = 0, named = 0, empty = 0, missing = 0;
+    std::array<std::uint32_t, kMaxNameTables> by{};
+    std::array<std::uint64_t, 16> seen{};  // of 1024 bits, one by each different number
+  };
+  struct Sheet {
+    std::size_t kept = 0;                 // its row in param_kept
+    std::uint32_t kinds = 0, done = 0;    // the kinds near it holds; the rows read
+    bool failed = false;                  // a part of it did not read
+    std::vector<FieldCount> fields;
+    std::vector<std::uint32_t> best;      // the places of the fields that name, best first; when it is read
   };
   struct SampleOf {
     std::uint32_t list = 0, slot = 0, group = 0;
@@ -141,6 +167,17 @@ struct TablesSeek::Impl {
   std::vector<ParamKept> param_kept;
   std::uint64_t ids_kept = 0;
   std::vector<std::uint32_t> text_wanted, param_wanted;   // the stepping thread's
+  std::vector<std::array<std::uint32_t, 2>> bar_wanted;   // a bar's number of a name, and its kind
+  std::vector<NameTable> name_tables;       // one for each of the job's entries, once looked at
+  std::vector<Sheet> sheets;
+  std::size_t sheets_by = 0;                // the kinds wanted when the sheets were last chosen
+  std::size_t bars_answered = 0, kinds_answered = 0;
+  struct Taken {
+    std::uint32_t verdict = kNoField, sheet = 0, at = 0;
+    friend bool operator==(const Taken&, const Taken&) = default;
+  };
+  Taken taken;                              // the field the kinds are answered by
+  std::vector<std::uint32_t> name_answers;
   std::size_t text_answered = 0, param_answered = 0;
   std::vector<std::uint32_t> text_lookups, param_lookups;
   std::vector<std::uint32_t> rows_before[2];
@@ -307,7 +344,8 @@ struct TablesSeek::Impl {
 
   // A string's length in UTF-16 units before its zero unit (kMaxUnits at most; 0xFFFF: no end found, or not
   // readable). Its bytes are looked at here, for the zero unit alone, and kept nowhere.
-  std::uint32_t units_at(std::uint64_t at) {
+  // `marks`: what stands in it besides (kMarkup, kLineEnd, kLowUnit), for the names' search.
+  std::uint32_t units_at(std::uint64_t at, std::uint32_t* marks = nullptr) {
     std::array<std::byte, 64> piece{};
     std::uint32_t units = 0;
     while (units < kMaxUnits) {
@@ -326,7 +364,13 @@ struct TablesSeek::Impl {
       if (got < 2) return 0xFFFF;
       const std::size_t n_read = got;
       for (std::size_t i = 0; i < n_read; i += 2) {
-        if (w_at(piece, i) == 0) return units;
+        const std::uint16_t unit = w_at(piece, i);
+        if (unit == 0) return units;
+        if (marks != nullptr) {
+          if (unit == u'<') *marks |= kMarkup;
+          if (unit == u'\n' || unit == u'\r') *marks |= kLineEnd;
+          else if (unit < 0x20) *marks |= kLowUnit;
+        }
         ++units;
       }
       at += n_read;
@@ -386,34 +430,54 @@ struct TablesSeek::Impl {
     const auto strings = static_cast<std::uint32_t>(sum);
     // The offsets: where they stand, and how wide one is.
     const std::uint32_t after = shape->rows_at + gc * shape->stride;
+    // (`by`: what the header stores of the list, its place in the block or its address.)
     struct Cand {
-      std::uint32_t at, width, stored_at;
+      std::uint32_t at, width, stored_at, by;
+      bool absolute = false;  // the entries' own form, as the look at them tells it
     };
     std::vector<Cand> cands;
+    const auto from_address = [&](std::uint32_t h) -> std::optional<std::uint32_t> {
+      const std::uint64_t v = q_at(head, h);
+      if (!heap_like(v) || v < a + after || v - a >= 0x7FFF'FFFF) return std::nullopt;
+      return static_cast<std::uint32_t>(v - a);
+    };
     for (const auto& v : s.stored) {
       if (v[0] == kStoredOffsets && v[3] >= 2) {
         if (v[1] == kNoPlace) {
-          cands.push_back({v[2] == 8 ? (after + 7) & ~7u : after, v[2], kNoPlace});
+          cands.push_back({v[2] == 8 ? (after + 7) & ~7u : after, v[2], kNoPlace, kStoredOffsets});
         } else {
-          cands.push_back({v[2] == 8 ? static_cast<std::uint32_t>(q_at(head, v[1])) : d_at(head, v[1]), v[2], v[1]});
+          cands.push_back(
+              {v[2] == 8 ? static_cast<std::uint32_t>(q_at(head, v[1])) : d_at(head, v[1]), v[2], v[1], kStoredOffsets});
         }
+      }
+      if (v[0] == kStoredListAt && v[3] >= 2) {
+        if (const auto at = from_address(v[1])) cands.push_back({*at, 8, v[1], kStoredListAt});
       }
     }
     const bool learned = !cands.empty();
     if (!learned) {
-      // A place the header names comes first (a header that stores it says so), then right after the groups.
+      // An address or a place the header names comes first (a header that stores it says so), then right after the
+      // groups.
+      for (std::uint32_t h = 0; h + 8 <= 0x80 && h + 8 <= head.size() && h + 8 <= shape->rows_at; h += 8) {
+        if (const auto at = from_address(h)) cands.push_back({*at, 8, h, kStoredListAt});
+      }
       for (const std::uint32_t width : {8u, 4u}) {
         for (std::uint32_t h = 0; h + 8 <= 0x80 && h + 8 <= head.size(); h += 4) {
           const std::uint64_t v = width == 8 ? q_at(head, h) : d_at(head, h);
-          if (v >= after && v < 0x7FFF'FFFF && v % 4 == 0) cands.push_back({static_cast<std::uint32_t>(v), width, h});
+          if (v >= after && v < 0x7FFF'FFFF && v % 4 == 0) {
+            cands.push_back({static_cast<std::uint32_t>(v), width, h, kStoredOffsets});
+          }
         }
-        cands.push_back({after, width, kNoPlace});
-        if (((after + 7) & ~7u) != after) cands.push_back({(after + 7) & ~7u, width, kNoPlace});
+        cands.push_back({after, width, kNoPlace, kStoredOffsets});
+        if (((after + 7) & ~7u) != after) cands.push_back({(after + 7) & ~7u, width, kNoPlace, kStoredOffsets});
       }
     }
+    // An entry as a string's place in the block, or as its address: whether it may be one. A string has an even place.
+    const auto a_place = [](std::uint64_t e) { return e >= 0x10 && e < 0x7FFF'FFFF && e % 2 == 0; };
+    const auto an_address = [this](std::uint64_t e) { return e % 2 == 0 && heap_like(e & ~std::uint64_t{7}); };
     std::optional<Cand> offsets;
     if (strings == 0) {
-      offsets = Cand{after, 8, kNoPlace};
+      offsets = Cand{after, 8, kNoPlace, kStoredOffsets};
     }
     for (const Cand& c : cands) {
       if (offsets) break;
@@ -425,23 +489,27 @@ struct TablesSeek::Impl {
       }
       std::uint32_t there = 0, rising = 0;
       std::uint64_t before = 0;
-      bool ok = true;
-      for (std::uint32_t i = 0; i < n && ok; ++i) {
+      bool places = true, addresses = c.width == 8;
+      for (std::uint32_t i = 0; i < n && (places || addresses); ++i) {
         const std::uint64_t e = c.width == 8 ? q_at(chunk, std::size_t{i} * 8) : d_at(chunk, std::size_t{i} * 4);
         if (e == 0) continue;
-        if (e < 0x10 || e >= 0x7FFF'FFFF || e % 2 != 0) ok = false;
+        places = places && a_place(e);
+        addresses = addresses && an_address(e);
         ++there;
         if (e > before) ++rising;
         before = e;
       }
       // Nine in ten of the entries that are there rise: strings lie in the order of their ids. A list with none
       // there says nothing, and is taken only where other blocks have already said where the offsets stand.
-      if (ok && (there != 0 ? rising * 10 >= there * 9 : learned)) offsets = c;
+      if ((places || addresses) && (there != 0 ? rising * 10 >= there * 9 : learned)) {
+        offsets = c;
+        offsets->absolute = there != 0 && !places;
+      }
     }
     if (!offsets) return 0;
     // Every offset, in chunks: how many are there, the first and the last of them, and the lowest.
     std::uint32_t present = 0;
-    std::uint64_t first_e = 0, last_e = 0, lowest = ~std::uint64_t{0};
+    std::uint64_t first_e = 0, last_e = 0, lowest = ~std::uint64_t{0}, highest = 0;
     const std::uint32_t per_e = static_cast<std::uint32_t>(kChunk / offsets->width);
     for (std::uint32_t done = 0; done < strings;) {
       const std::uint32_t n = std::min(per_e, strings - done);
@@ -454,20 +522,30 @@ struct TablesSeek::Impl {
         const std::uint64_t e =
             offsets->width == 8 ? q_at(chunk, std::size_t{i} * 8) : d_at(chunk, std::size_t{i} * 4);
         if (e == 0) continue;
-        if (e >= 0x7FFF'FFFF) return 0;
+        if (!offsets->absolute ? e >= 0x7FFF'FFFF : !an_address(e)) return 0;
         ++present;
-        if (first_e == 0) first_e = e;
-        last_e = e;
-        lowest = std::min(lowest, e);
+        // (From here on a string's address, whichever form its entry has.)
+        const std::uint64_t string = offsets->absolute ? e : a + e;
+        if (first_e == 0) first_e = string;
+        last_e = string;
+        highest = std::max(highest, string);
+        if (string > a) lowest = std::min(lowest, string - a);
       }
       done += n;
     }
     std::uint32_t first_units = 0xFFFF, last_units = 0xFFFF;
     if (present != 0) {
-      first_units = units_at(a + first_e);
+      first_units = units_at(first_e);
       if (cut) return -1;
-      last_units = units_at(a + last_e);
+      last_units = units_at(last_e);
       if (cut) return -1;
+    }
+    // Where the table ends, by its last string: a number of the header's just past it may be the table's own length.
+    std::uint64_t past = 0;
+    if (highest > a && highest - a < 0x7FFF'0000) {
+      const std::uint32_t units = highest == last_e ? last_units : units_at(highest);
+      if (cut) return -1;
+      if (units != 0xFFFF) past = highest - a + 2 * (std::uint64_t{units} + 1);
     }
     // It is a table. What the header stores, by the places whose numbers say so.
     for (std::uint32_t h = 0; h + 4 <= 0x80 && h + 4 <= head.size(); h += 4) {
@@ -475,8 +553,10 @@ struct TablesSeek::Impl {
       if (h != shape->count_at && v == gc && gc > 2) add_vote(s.stored, kStoredGroupCount, h, 4);
       if (v == strings && strings > 2 && strings != gc) add_vote(s.stored, kStoredStrings, h, 4);
       if (v == shape->rows_at) add_vote(s.stored, kStoredGroups, h, 4);
+      if (past != 0 && v >= past && v < past + 0x40) add_vote(s.stored, kStoredLength, h, 4);
     }
-    add_vote(s.stored, kStoredOffsets, offsets->stored_at, offsets->width);
+    add_vote(s.stored, offsets->by, offsets->stored_at, offsets->width);
+    if (present != 0) add_vote(s.stored, kStoredEntries, offsets->absolute ? 1 : 0, offsets->width);
     bool voted = false;
     for (auto& k : s.text_shapes) {
       if (k.what == *shape) {
@@ -495,6 +575,7 @@ struct TablesSeek::Impl {
     kept.at = a;
     kept.offsets_at = offsets->at;
     kept.width = offsets->width;
+    kept.absolute = offsets->absolute;
     // A sample's bounds: the header up to its fourth group, and never as far as its first string.
     sample.block = a;
     sample.rows = a + shape->rows_at;
@@ -563,6 +644,39 @@ struct TablesSeek::Impl {
       if (got < bytes) break;
     }
     return out.rows >= least && (most == 0 || out.rows == most);
+  }
+
+  // The mark of a param table's own name (Engine's K358): FNV-1a in 32 bits, of the 3 to 63 letters, digits and _ that a
+  // place of its header leads to, at the end of its rows' data or behind it. The name goes nowhere but into the mark.
+  // 0: none there. Of a table of one row the end is not known: only a place that other tables have shown is asked.
+  std::uint32_t type_of(StoreState& s, std::uint64_t block, std::span<const std::byte> head, const ParamWalk& walk) {
+    const std::uint64_t end = walk.first_ref + std::uint64_t{walk.step} * walk.rows;
+    std::uint32_t mark = 0;
+    for (const bool exact : {true, false}) {
+      for (std::uint32_t h = 0; h < 0x40; h += 4) {
+        const std::uint32_t v = d_at(head, h);
+        if (v < end || v > 0x7FFF'0000 || (walk.step != 0 && (exact ? v != end : v == end || v >= end + 0x10))) continue;
+        if (walk.step == 0 && (!exact || !std::any_of(s.stored.begin(), s.stored.end(), [&](const auto& k) {
+              return k[0] == kStoredType && k[1] == h && k[3] >= kLearned;
+            }))) {
+          continue;
+        }
+        std::array<std::byte, 64> name{};
+        const std::size_t got = copy_most(block + v, name, 1);
+        if (cut) return 0;
+        std::uint32_t hash = 0x811C'9DC5u;
+        std::size_t n = 0;
+        for (; n < got; ++n) {
+          const auto c = std::to_integer<std::uint8_t>(name[n]);
+          if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) break;
+          hash = (hash ^ c) * 0x0100'0193u;
+        }
+        if (n < 3 || n >= got || name[n] != std::byte{0}) continue;
+        if (walk.step != 0) add_vote(s.stored, kStoredType, h, 4);
+        if (mark == 0) mark = hash;
+      }
+    }
+    return mark;
   }
 
   struct ParamBlock {
@@ -909,7 +1023,7 @@ struct TablesSeek::Impl {
       if (got < 0x800) break;
     }
     const auto there = static_cast<std::uint32_t>(std::count_if(entries.begin(), entries.end(), [](auto e) { return e != 0; }));
-    if (entries.size() < 4 || there < 4) return true;
+    if (entries.size() < 4 || there < 4) return u.sub ? true : short_list(u, entries);
     // Trailing nothings are no entries of the list: memory that happens to read nothing after it.
     while (!entries.empty() && entries.back() == 0) entries.pop_back();
     std::uint32_t list = u.list;
@@ -935,6 +1049,51 @@ struct TablesSeek::Impl {
       e.group = u.sub ? static_cast<std::uint32_t>(i) + 1 : 0;
       e.sub = u.sub;
       units.push_back(e);
+    }
+    return true;
+  }
+
+  // Whether a list of tables may stand at `at`: of its first entries (as far as memory goes, 64 at most) every one
+  // nothing or an address, and four or more of them addresses. The game's own begins with a nothing and has three
+  // tables among its first eight entries (package 51). Nothing: the step was cut.
+  std::optional<bool> list_at(std::uint64_t at) {
+    std::array<std::byte, 0x200> first{};
+    const std::size_t got = copy_most(at, first, 0x40);
+    if (cut) return std::nullopt;
+    std::uint32_t there = 0;
+    for (std::size_t i = 0; i + 8 <= got; i += 8) {
+      const std::uint64_t e = q_at(first, i);
+      if (e != 0 && !heap_like(e)) return false;
+      if (e != 0) ++there;
+    }
+    return there >= 4;
+  }
+
+  // Text: a word of the store's that leads to fewer than four pointers. The list of tables may stand behind one of
+  // them: the game's does, behind the one entry of a list whose count the store holds beside it.
+  bool short_list(const Unit& u, std::span<const std::uint64_t> entries) {
+    StoreState& s = st[u.store];
+    std::vector<std::uint32_t> lead;
+    for (std::size_t i = 0; i < entries.size() && i < 4; ++i) {
+      if (entries[i] == 0 || entries[i] == s.at || entries[i] == u.at) continue;
+      const auto is = list_at(entries[i]);
+      if (!is) return false;
+      if (*is) lead.push_back(static_cast<std::uint32_t>(i));
+    }
+    if (lead.empty() || s.lists.size() >= kMaxLists) return true;
+    StoreState::ListNow now;
+    now.behind = u.slot;
+    now.entries = static_cast<std::uint32_t>(entries.size());
+    now.level = 2;
+    s.lists.push_back(now);
+    const auto list = static_cast<std::uint32_t>(s.lists.size() - 1);
+    for (const std::uint32_t i : lead) {
+      add_row(s, list, i, 0, kListRow, 0, 0, 0, 0, 0, 0);
+      Unit sub{uList, kText, entries[i]};
+      sub.list = list;
+      sub.slot = i;
+      sub.sub = true;
+      units.push_back(sub);
     }
     return true;
   }
@@ -971,9 +1130,12 @@ struct TablesSeek::Impl {
       if (walk.rows == 0) return true;
       // What the header stores: a number of two or four bytes equal to the rows.
       std::array<std::byte, 0x80> head{};
+      std::uint32_t type = 0;
       if (!copy(r.block, head)) {
         if (cut) return false;
       } else {
+        if (!r.param.shape.absolute) type = type_of(s, r.block, head, walk);
+        if (cut) return false;
         for (std::uint32_t h = 0; h + 2 <= 0x80; h += 2) {
           if (walk.rows > 2 && walk.rows <= 0xFFFF && w_at(head, h) == walk.rows) add_vote(s.stored, kStoredRows, h, 2);
           if (h % 4 == 0 && walk.rows > 2 && d_at(head, h) == walk.rows) add_vote(s.stored, kStoredRows, h, 4);
@@ -998,10 +1160,11 @@ struct TablesSeek::Impl {
       ++list.tables;
       list.table_at.push_back(u.slot);
       add_row(s, u.list, u.slot, r.path.steps, kTable, walk.rows, walk.step,
-              r.param.rows != 0 ? 1u : 0u, walk.first_id, walk.last_id, 0);
+              r.param.rows != 0 ? 1u : 0u, walk.first_id, walk.last_id, type);
       if (keep) {
         ids_kept += walk.ids.size();
-        param_kept.push_back({u.list, u.slot, std::move(walk.ids)});
+        const std::uint64_t rows_from = r.param.shape.absolute ? walk.first_ref : r.block + walk.first_ref;
+        param_kept.push_back({u.list, u.slot, rows_from, walk.step, std::move(walk.ids)});
       }
       if (s.samples.size() < kMaxSamples && walk.rows >= 64) {
         SampleOf sample;
@@ -1031,7 +1194,7 @@ struct TablesSeek::Impl {
     if (resolve(kText, u.at, r)) {
       vote_path(s, r.path);
       ++list.tables;
-      list.last_table = std::max(list.last_table, u.slot);
+      list.last_table = std::max(list.last_table, u.sub ? u.group - 1 : u.slot);
       add_row(s, u.list, u.slot, u.group, kTable, r.text.groups, r.text.strings, r.text.present, r.text.first_id,
               r.text.last_id, r.text.units);
       if (s.samples.size() < kMaxSamples && r.text_sample.header != 0) {
@@ -1052,27 +1215,17 @@ struct TablesSeek::Impl {
     if (cut) return false;
     if (!u.sub) {
       // One more list behind this entry: the tables by groups. Looked at only where the entry is no table.
-      std::array<std::byte, 0x40> first{};
-      if (copy(u.at, first)) {
-        std::uint32_t there = 0;
-        bool all = true;
-        for (std::size_t at = 0; at < first.size(); at += 8) {
-          const std::uint64_t e = q_at(first, at);
-          if (e != 0 && !heap_like(e)) all = false;
-          if (e != 0) ++there;
-        }
-        if (all && there >= 4) {
-          list.level = 2;
-          add_row(s, u.list, u.slot, 0, kListRow, 0, 0, 0, 0, 0, 0);
-          Unit sub{uList, kText, u.at};
-          sub.list = u.list;
-          sub.slot = u.slot;
-          sub.sub = true;
-          units.push_back(sub);
-          return true;
-        }
-      } else if (cut) {
-        return false;
+      const auto is = list_at(u.at);
+      if (!is) return false;
+      if (*is) {
+        list.level = 2;
+        add_row(s, u.list, u.slot, 0, kListRow, 0, 0, 0, 0, 0, 0);
+        Unit sub{uList, kText, u.at};
+        sub.list = u.list;
+        sub.slot = u.slot;
+        sub.sub = true;
+        units.push_back(sub);
+        return true;
       }
     }
     ++list.failed;
@@ -1164,8 +1317,8 @@ struct TablesSeek::Impl {
     s.told.samples.push_back(std::move(told));
   }
 
-  // Where no table was found in a store: what stands behind its first pointers, two steps deep by values of the
-  // first bytes alone (0x30: before any row or string could begin) and three by the words' classes.
+  // Where no table was found in a store: what stands behind its first pointers, three steps deep, by values of the
+  // first bytes alone (0x30: before any row or string could begin) and by the words' classes.
   bool describe(StoreState& s, std::uint64_t at, std::uint32_t depth, std::uint32_t slot) {
     std::array<std::byte, 0x100> raw{};
     const std::size_t got = copy_most(at, raw, 0x40);
@@ -1173,7 +1326,7 @@ struct TablesSeek::Impl {
     if (got == 0) return true;
     const std::span<const std::byte> bytes(raw.data(), got);
     classes_of(s, depth, slot, bytes);
-    if (depth <= 2) {
+    if (got >= 0x30) {
       std::vector<std::byte> first(raw.begin(), raw.begin() + 0x30);
       (void)sample_of(s, kSampleValues, depth, slot, first);
     }
@@ -1230,6 +1383,11 @@ struct TablesSeek::Impl {
     units.clear();
     text_kept.clear();
     param_kept.clear();
+    name_tables.clear();
+    sheets.clear();
+    name_answers.clear();
+    sheets_by = bars_answered = kinds_answered = 0;
+    taken = Taken{};
     ids_kept = 0;
     pass_copies = 0;
     units.push_back({uStore, kText});
@@ -1237,10 +1395,35 @@ struct TablesSeek::Impl {
     pass_running = true;
   }
 
+  // The kept table of the text's entry `slot`. (In a list of lists the entry within is the one meant, of the first list
+  // that has it.)
+  [[nodiscard]] const TextKept* text_at(std::uint32_t slot) const {
+    const auto it = std::find_if(text_kept.begin(), text_kept.end(), [&](const TextKept& t) {
+      return (t.group == 0 ? t.slot : t.group - 1) == slot && !t.groups.empty();
+    });
+    return it == text_kept.end() ? nullptr : &*it;
+  }
+  void tell_ranges(std::vector<std::uint32_t>& into, std::uint32_t& more) const {
+    for (const std::uint32_t slot : o.ranges) {
+      const TextKept* const t = text_at(slot);
+      if (t == nullptr) continue;
+      for (const Group3& g : t->groups) {
+        if (into.size() >= 3 * kMaxRangeRows) {
+          ++more;
+          continue;
+        }
+        into.insert(into.end(), {slot, static_cast<std::uint32_t>(g.first), static_cast<std::uint32_t>(g.last)});
+      }
+    }
+  }
+
   // The pass's end: the lists, the shapes and what the headers store are told; the look-ups asked for so far are
   // answered again from this pass's tables.
   void end_pass(std::uint64_t now_us) {
     std::uint32_t differ = 0;
+    std::vector<std::uint32_t> ranges;
+    std::uint32_t ranges_more = 0;
+    tell_ranges(ranges, ranges_more);
     for (std::size_t k = 0; k < st.size(); ++k) {
       StoreState& s = st[k];
       TablesStore& t = s.told;
@@ -1338,6 +1521,8 @@ struct TablesSeek::Impl {
     const std::lock_guard lock(mutex);
     found.text = st[kText].told;
     found.params = st[kParams].told;
+    found.text_ranges = std::move(ranges);
+    found.text_ranges_more = ranges_more;
     ++found.passes;
     found.pass_ms.push_back(static_cast<std::uint32_t>((now_us - began_us) / 1000));
     found.pass_copies.push_back(static_cast<std::uint32_t>(std::min<std::uint64_t>(pass_copies, 0xFFFF'FFFFu)));
@@ -1360,7 +1545,7 @@ struct TablesSeek::Impl {
       std::uint32_t units = 0xFFFF;
       if (copy(t.at + t.offsets_at + index * t.width, std::span<std::byte>(raw.data(), t.width))) {
         const std::uint64_t e = t.width == 8 ? q_at(raw, 0) : d_at(raw, 0);
-        units = e == 0 ? 0xFFFE : units_at(t.at + e);  // 0xFFFE: the id is in a group and has no string
+        units = e == 0 ? 0xFFFE : units_at(t.string_at(e));  // 0xFFFE: the id is in a group and has no string
       }
       if (cut) return false;
       ++hits;
@@ -1387,9 +1572,298 @@ struct TablesSeek::Impl {
       for (const std::uint32_t v : {id, kNoPlace, 0u}) param_lookups.push_back(v);
     }
   }
+
+  // ---- names ----
+
+  // The next of the job's tables of names: which of its ids have a string, from its offsets. False: cut.
+  bool load_names() {
+    if (name_tables.empty() || name_tables.back().done == name_tables.back().ids) {
+      NameTable next;
+      if (const TextKept* const t = text_at(o.names[name_tables.size()])) {
+        next.kept = t;
+        const Group3& last = t->groups.back();
+        next.ids = std::min(static_cast<std::uint32_t>(last.index + (last.last - last.first) + 1), kMaxNameIds);
+        next.there.assign(next.ids, 0);
+      }
+      name_tables.push_back(std::move(next));
+    }
+    NameTable& t = name_tables.back();
+    while (t.done < t.ids) {
+      const std::uint32_t width = t.kept->width;
+      const std::uint32_t n = std::min(static_cast<std::uint32_t>(kChunk / width), t.ids - t.done);
+      const std::span<std::byte> chunk(buf.data(), std::size_t{n} * width);
+      if (!copy(t.kept->at + t.kept->offsets_at + std::uint64_t{t.done} * width, chunk)) {
+        if (cut) return false;
+        t.ids = t.done;  // it no longer reads: what was read of it stands
+        break;
+      }
+      for (std::uint32_t i = 0; i < n; ++i) {
+        const std::uint64_t e = width == 8 ? q_at(chunk, std::size_t{i} * 8) : d_at(chunk, std::size_t{i} * 4);
+        if (e == 0) continue;
+        t.there[t.done + i] = 1;
+        ++t.present;
+      }
+      t.done += n;
+    }
+    return true;
+  }
+
+  enum class Named : std::uint8_t { Yes, Empty, Missing };
+  // The first of the job's tables that has a string for `id`: which, and where among its strings.
+  Named name_of(std::int32_t id, std::uint32_t& which, std::uint32_t& index) const {
+    Named out = Named::Missing;
+    for (std::uint32_t k = 0; k < name_tables.size(); ++k) {
+      const NameTable& t = name_tables[k];
+      if (t.kept == nullptr) continue;
+      const auto& groups = t.kept->groups;
+      if (id < groups.front().first || id > groups.back().last) continue;
+      const auto it = std::partition_point(groups.begin(), groups.end(), [&](const Group3& g) { return g.last < id; });
+      if (it == groups.end() || it->first > id) continue;
+      const std::uint32_t place = static_cast<std::uint32_t>(it->index + (id - it->first));
+      if (place >= t.ids) continue;
+      if (t.there[place] == 0) {
+        out = Named::Empty;
+        continue;
+      }
+      which = k;
+      index = place;
+      return Named::Yes;
+    }
+    return out;
+  }
+
+  // The sheets that hold the kinds near: looked for again whenever another kind has come. The one with the most of
+  // them is among the first; a tie goes to the longer, as the sheet of all kinds is a long one.
+  void choose_sheets() {
+    sheets_by = param_wanted.size();
+    std::vector<std::array<std::size_t, 3>> held;  // the kinds held, the rows, the row in param_kept
+    std::size_t most = 0;
+    for (std::size_t i = 0; i < param_kept.size(); ++i) {
+      const ParamKept& t = param_kept[i];
+      if (t.step < 4 || t.ids.size() < 3) continue;
+      const bool twice = std::any_of(held.begin(), held.end(), [&](const auto& h) { return param_kept[h[2]].at == t.at; });
+      if (twice) continue;  // the same rows by another list's word
+      std::size_t n = 0;
+      for (const std::uint32_t id : param_wanted) n += std::binary_search(t.ids.begin(), t.ids.end(), id) ? 1 : 0;
+      for (Sheet& s : sheets) {
+        if (param_kept[s.kept].at == t.at) s.kinds = static_cast<std::uint32_t>(n);
+      }
+      if (n == 0) continue;
+      most = std::max(most, n);
+      held.push_back({n, t.ids.size(), i});
+    }
+    std::sort(held.begin(), held.end(), [](const auto& x, const auto& y) {
+      return x[0] != y[0] ? x[0] > y[0] : x[1] != y[1] ? x[1] > y[1] : x[2] < y[2];
+    });
+    for (std::size_t i = 0; i < held.size() && i < kSheetsAtOnce && sheets.size() < kMaxSheets; ++i) {
+      if (held[i][0] * 4 < most * 3) break;
+      const ParamKept& t = param_kept[held[i][2]];
+      if (std::any_of(sheets.begin(), sheets.end(), [&](const Sheet& s) { return param_kept[s.kept].at == t.at; })) continue;
+      Sheet s;
+      s.kept = held[i][2];
+      s.kinds = static_cast<std::uint32_t>(held[i][0]);
+      s.fields.resize(std::min(t.step, kRowBytes) / 4);
+      sheets.push_back(std::move(s));
+    }
+  }
+
+  // One chunk of a sheet's rows, every field of each counted. False: cut.
+  bool count_rows(Sheet& s) {
+    const ParamKept& t = param_kept[s.kept];
+    const std::uint32_t rows = static_cast<std::uint32_t>(t.ids.size());
+    const std::uint32_t n = std::min(std::max(static_cast<std::uint32_t>(kChunk / t.step), 1u), rows - s.done);
+    const std::span<std::byte> chunk(buf.data(), std::min<std::size_t>(std::size_t{n} * t.step, buf.size()));
+    if (!copy(t.at + std::uint64_t{s.done} * t.step, chunk)) {
+      if (cut) return false;
+      s.failed = true;
+      return true;
+    }
+    for (std::uint32_t r = 0; r < n; ++r) {
+      for (std::size_t f = 0; f < s.fields.size(); ++f) {
+        const auto v = static_cast<std::int32_t>(d_at(chunk, std::size_t{r} * t.step + f * 4));
+        FieldCount& c = s.fields[f];
+        if (v <= 0) {
+          ++c.nothing;
+          continue;
+        }
+        const std::uint32_t bit = (static_cast<std::uint32_t>(v) * 0x9E37'79B1u) >> 22;
+        c.seen[bit / 64] |= std::uint64_t{1} << (bit % 64);
+        std::uint32_t which = 0, index = 0;
+        switch (name_of(v, which, index)) {
+          case Named::Yes: ++c.named; ++c.by[which]; break;
+          case Named::Empty: ++c.empty; break;
+          case Named::Missing: ++c.missing; break;
+        }
+      }
+    }
+    s.done += n;
+    return true;
+  }
+  static std::uint32_t different(const FieldCount& c) {
+    std::uint32_t n = 0;
+    for (const std::uint64_t w : c.seen) n += static_cast<std::uint32_t>(std::popcount(w));
+    return n;
+  }
+  [[nodiscard]] bool read_whole(const Sheet& s) const { return s.failed || s.done >= param_kept[s.kept].ids.size(); }
+  // The fields that name, best first: most different numbers, then most rows.
+  void rank_fields(Sheet& s) const {
+    s.best.clear();
+    for (std::uint32_t f = 0; f < s.fields.size(); ++f) {
+      const FieldCount& c = s.fields[f];
+      if (c.named >= kLeastNamed && c.named >= c.empty + c.missing) s.best.push_back(f * 4);
+    }
+    std::stable_sort(s.best.begin(), s.best.end(), [&](std::uint32_t x, std::uint32_t y) {
+      const FieldCount &a = s.fields[x / 4], &b = s.fields[y / 4];
+      const std::uint32_t da = different(a), db = different(b);
+      return da != db ? da > db : a.named > b.named;
+    });
+    if (s.best.size() > kMaxFieldsTold) s.best.resize(kMaxFieldsTold);
+  }
+
+  // The field that stands out among all the sheets read, if one does.
+  [[nodiscard]] Taken take_field() const {
+    std::uint32_t first = 0, first_named = 0, second = 0;
+    Taken out;
+    bool good = false;
+    for (std::uint32_t k = 0; k < sheets.size(); ++k) {
+      for (const std::uint32_t at : sheets[k].best) {
+        const FieldCount& c = sheets[k].fields[at / 4];
+        const std::uint32_t n = different(c);
+        if (n > first || (n == first && c.named > first_named)) {
+          second = first;
+          first = n;
+          first_named = c.named;
+          out.sheet = k;
+          out.at = at;
+          good = n >= kLeastDifferent && c.named >= 3 * (c.empty + c.missing);
+        } else {
+          second = std::max(second, n);
+        }
+      }
+    }
+    if (!good) return Taken{};
+    if (second * 2 > first) return Taken{kTooClose, 0, 0};
+    out.verdict = kOneField;
+    return out;
+  }
+
+  // One answer: the string `id` names, in the first of the job's tables that has one. False: cut.
+  bool answer_name(std::uint32_t what, std::uint32_t kind, std::uint32_t sheet, std::uint32_t field, std::uint32_t id) {
+    std::uint32_t which = kNoPlace, index = 0, units = 0xFFFF, marks = 0;
+    if (static_cast<std::int32_t>(id) > 0 && name_of(static_cast<std::int32_t>(id), which, index) == Named::Yes) {
+      const TextKept& t = *name_tables[which].kept;
+      std::array<std::byte, 8> raw{};
+      if (copy(t.at + t.offsets_at + std::uint64_t{index} * t.width, std::span<std::byte>(raw.data(), t.width))) {
+        const std::uint64_t e = t.width == 8 ? q_at(raw, 0) : d_at(raw, 0);
+        if (e != 0) units = units_at(t.string_at(e), &marks);
+      }
+      if (cut) return false;
+    }
+    if (name_answers.size() < kMaxNameAnswers * 8) {
+      for (const std::uint32_t v : {what, kind, sheet, field, id, which, units, marks}) name_answers.push_back(v);
+    }
+    return true;
+  }
+  // A kind near, by its row's number in the field taken. False: cut.
+  bool answer_kind(std::uint32_t kind) {
+    const ParamKept& t = param_kept[sheets[taken.sheet].kept];
+    const auto it = std::lower_bound(t.ids.begin(), t.ids.end(), kind);
+    if (it == t.ids.end() || *it != kind) return true;
+    std::array<std::byte, 4> raw{};
+    if (!copy(t.at + static_cast<std::uint64_t>(it - t.ids.begin()) * t.step + taken.at, raw)) return !cut;
+    return answer_name(kAKind, kind, taken.sheet, taken.at, d_at(raw, 0));
+  }
+  // The field taken, once no sheet is left to read; where it is another than before, the kinds are answered anew.
+  void settle_field() {
+    if (std::any_of(sheets.begin(), sheets.end(), [&](const Sheet& s) { return !read_whole(s); })) return;
+    const Taken now = take_field();
+    if (now == taken) return;
+    taken = now;
+    kinds_answered = 0;
+    std::vector<std::uint32_t> bars;
+    for (std::size_t i = 0; i + 8 <= name_answers.size(); i += 8) {
+      if (name_answers[i] != kAKind) bars.insert(bars.end(), &name_answers[i], &name_answers[i] + 8);
+    }
+    name_answers = std::move(bars);
+  }
+
+  // One step's share of the names' search, once a pass has told its tables. True: something new to tell.
+  bool names_step() {
+    if (name_tables.size() < o.names.size() || name_tables.back().done < name_tables.back().ids) return load_names();
+    if (sheets_by != param_wanted.size()) choose_sheets();
+    bool told = false;
+    for (std::size_t n = 0; n < kNameChunks; ++n) {
+      const auto s = std::find_if(sheets.begin(), sheets.end(), [&](const Sheet& x) { return !read_whole(x); });
+      if (s == sheets.end()) break;
+      if (!count_rows(*s)) return told;
+      told = true;
+      if (read_whole(*s)) rank_fields(*s);
+    }
+    if (told) settle_field();
+    std::size_t made = 0;
+    while (taken.verdict == kOneField && kinds_answered < param_wanted.size() && made < 8) {
+      if (!answer_kind(param_wanted[kinds_answered])) return told;
+      ++kinds_answered;
+      ++made;
+      told = true;
+    }
+    while (bars_answered < bar_wanted.size() && made < 8) {
+      const auto& [id, kind] = bar_wanted[bars_answered];
+      if (!answer_name(kABar, kind, kNoPlace, kNoPlace, id)) return told;
+      ++bars_answered;
+      ++made;
+      told = true;
+    }
+    return told;
+  }
+  [[nodiscard]] TablesNames names_told() const {
+    TablesNames t;
+    for (std::size_t k = 0; k < name_tables.size(); ++k) {
+      const NameTable& n = name_tables[k];
+      const bool is = n.kept != nullptr;
+      for (const std::uint32_t v : {o.names[k], is ? 1u : 0u, n.ids, n.present,
+                                    is ? static_cast<std::uint32_t>(n.kept->groups.front().first) : 0u,
+                                    is ? static_cast<std::uint32_t>(n.kept->groups.back().last) : 0u}) {
+        t.tables.push_back(v);
+      }
+    }
+    for (std::uint32_t k = 0; k < sheets.size(); ++k) {
+      const Sheet& s = sheets[k];
+      const ParamKept& p = param_kept[s.kept];
+      for (const std::uint32_t v : {p.list, p.slot, static_cast<std::uint32_t>(p.ids.size()), p.step, s.done, s.kinds}) {
+        t.sheets.push_back(v);
+      }
+      if (!read_whole(s)) ++t.left;
+      for (const std::uint32_t at : s.best) {
+        const FieldCount& c = s.fields[at / 4];
+        std::uint32_t first = kNoPlace, last = kNoPlace;
+        for (std::uint32_t b = 0; b < c.by.size(); ++b) {
+          if (c.by[b] == 0) continue;
+          if (first == kNoPlace) first = b;
+          last = b;
+          for (const std::uint32_t v : {k, at, b, c.by[b]}) t.by.push_back(v);
+        }
+        for (const std::uint32_t v : {k, at, c.nothing, c.named, c.empty, c.missing, different(c), first, last}) {
+          t.fields.push_back(v);
+        }
+      }
+    }
+    t.answers = name_answers;
+    t.verdict = taken.verdict;
+    t.sheet = taken.sheet;
+    t.at = taken.at;
+    if (taken.verdict == kOneField) t.left += static_cast<std::uint32_t>(param_wanted.size() - kinds_answered);
+    t.bars_wanted = static_cast<std::uint32_t>(bar_wanted.size());
+    t.left += static_cast<std::uint32_t>(bar_wanted.size() - bars_answered);
+    return t;
+  }
 };
 
-TablesSeek::TablesSeek(Options options) : impl_(std::make_unique<Impl>(std::move(options))) {}
+TablesSeek::TablesSeek(Options options) : impl_(std::make_unique<Impl>(std::move(options))) {
+  if (impl_->o.names.size() > kMaxNameTables) impl_->o.names.resize(kMaxNameTables);
+  if (impl_->o.ranges.size() > kMaxNameTables) impl_->o.ranges.resize(kMaxNameTables);
+  if (!impl_->o.names.empty()) impl_->found.names.emplace();
+}
 TablesSeek::~TablesSeek() = default;
 
 void TablesSeek::again() noexcept { impl_->again.fetch_add(1, std::memory_order_acq_rel); }
@@ -1403,6 +1877,14 @@ void TablesSeek::want_param(std::uint32_t id) {
   Impl& m = *impl_;
   if (id == 0 || id == 0xFFFF'FFFFu || m.param_wanted.size() >= kMaxWanted) return;
   if (std::find(m.param_wanted.begin(), m.param_wanted.end(), id) == m.param_wanted.end()) m.param_wanted.push_back(id);
+}
+void TablesSeek::want_bar(std::uint32_t id, std::uint32_t kind) {
+  Impl& m = *impl_;
+  const std::array<std::uint32_t, 2> bar{id, kind};
+  if (static_cast<std::int32_t>(id) <= 0 || m.bar_wanted.size() >= kMaxWanted) return;
+  if (std::find(m.bar_wanted.begin(), m.bar_wanted.end(), bar) != m.bar_wanted.end()) return;
+  m.bar_wanted.push_back(bar);
+  want_text(id);  // and in every table of the store: great foes' names may lie in tables of their own
 }
 
 bool TablesSeek::busy() const noexcept {
@@ -1484,6 +1966,12 @@ void TablesSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::u
       const std::lock_guard lock(m.mutex);
       m.found.text_lookups = m.text_lookups;
       m.found.param_lookups = m.param_lookups;
+    }
+    // The names' search, a share of it a step.
+    if (!m.o.names.empty() && !m.cut && m.names_step()) {
+      TablesNames names = m.names_told();
+      const std::lock_guard lock(m.mutex);
+      m.found.names = std::move(names);
     }
   }
   const std::lock_guard lock(m.mutex);

@@ -25,6 +25,7 @@ struct Group {
 
 // An invented line for an id: its length differs by the id, and it is nothing the game says.
 std::u16string line_of(std::int32_t id) {
+  if (id == 27) return u"Invented <i>twice</i>\nover";  // one with markup and two lines, for the names' search
   std::u16string s = u"Invented line";
   for (std::int32_t i = 0; i < id % 7; ++i) s += u" again";
   return s;
@@ -76,7 +77,8 @@ std::uint64_t text_other(FakeWorld& w, const std::vector<Group>& groups) {
     for (std::int32_t id = g.first; id <= g.last; ++id) size += (line_of(id).size() + 1) * 2;
   }
   const std::uint64_t at = w.mem.alloc(std::max<std::uint64_t>(size, 0x480));
-  w.mem.put<std::uint32_t>(at + 4, 1);  // a small number before the count: no count of groups
+  w.mem.put<std::uint32_t>(at + 0, 1);  // a small number before the count: no count of groups
+  w.mem.put<std::uint32_t>(at + 4, static_cast<std::uint32_t>(size));  // the block's length
   w.mem.put<std::uint32_t>(at + 0xC, static_cast<std::uint32_t>(groups.size()));
   w.mem.put<std::uint32_t>(at + 0x10, ids);
   w.mem.put<std::uint64_t>(at + 0x18, offsets_at);
@@ -90,6 +92,23 @@ std::uint64_t text_other(FakeWorld& w, const std::vector<Group>& groups) {
       w.mem.put<std::uint64_t>(at + offsets_at + std::uint64_t{index} * 8, strings_at);
       w.mem.put_utf16(at + strings_at, line_of(id));
       strings_at += (line_of(id).size() + 1) * 2;
+    }
+  }
+  return at;
+}
+
+// The game's own shape, as package 51 showed it: `text_other`'s header and groups, but the header's word at 0x18 is
+// the address of the list of strings, and each of its entries is a string's address or nothing.
+std::uint64_t text_loaded(FakeWorld& w, const std::vector<Group>& groups, std::int32_t skip) {
+  const std::uint64_t at = text_other(w, groups);
+  const std::uint64_t list = at + w.mem.get<std::uint64_t>(at + 0x18);
+  w.mem.put<std::uint64_t>(at + 0x18, list);
+  std::uint32_t index = 0;
+  for (const Group& g : groups) {
+    for (std::int32_t id = g.first; id <= g.last; ++id, ++index) {
+      const std::uint64_t entry = list + std::uint64_t{index} * 8;
+      const bool none = skip != 0 && id % skip == 0;
+      w.mem.put<std::uint64_t>(entry, none ? 0 : at + w.mem.get<std::uint64_t>(entry));
     }
   }
   return at;
@@ -114,10 +133,21 @@ std::uint64_t param_assumed(FakeWorld& w, std::uint32_t first_id, std::uint16_t 
 
 // Another shape: one block. A header of 0x40 bytes with a label of the developers' at 0x10 and the rows' count at
 // 0xA; the row references from 0x40, twenty-four bytes each (the id, a spare, the row's place from the block's
-// start, a spare of eight bytes); the rows right after the references.
+// start, a spare of eight bytes); the rows right after the references; and behind them the table's own name, whose
+// place the header's first word gives.
+std::string name_of(std::uint32_t first_id) { return "INVENTED_ROWS_" + std::to_string(first_id); }
+std::uint32_t mark_of(std::string_view name) {
+  std::uint32_t mark = 0x811C'9DC5u;
+  for (const char c : name) mark = (mark ^ static_cast<std::uint8_t>(c)) * 0x0100'0193u;
+  return mark;
+}
 std::uint64_t param_block(FakeWorld& w, std::uint32_t first_id, std::uint16_t rows, std::uint16_t row_size) {
   const std::uint64_t data_at = 0x40 + std::uint64_t{rows} * 24;
-  const std::uint64_t at = w.mem.alloc(std::max<std::uint64_t>(data_at + std::uint64_t{rows} * row_size, 0x900));
+  const std::uint64_t at = w.mem.alloc(std::max<std::uint64_t>(data_at + std::uint64_t{rows} * row_size + 0x40, 0x900));
+  const std::uint64_t end = data_at + std::uint64_t{rows} * row_size;
+  const std::string name = name_of(first_id);
+  w.mem.put<std::uint32_t>(at, static_cast<std::uint32_t>(end));
+  w.mem.write(at + end, std::as_bytes(std::span<const char>(name.data(), name.size())));
   w.mem.put<std::uint16_t>(at + 0xA, rows);
   const std::string_view label = "INVENTED_PARAM_ST";
   w.mem.write(at + 0x10, std::as_bytes(std::span<const char>(label.data(), label.size())));
@@ -429,13 +459,15 @@ TEST_CASE("the tables' survey: another shape, behind objects on the way; a label
   const auto ppaths = rows_of(f.params.paths, 4);
   REQUIRE(ppaths.size() == 1);
   CHECK(ppaths[0] == std::vector<std::uint32_t>{10, 2, 0x70, 0x68});
-  bool rows_stored = false, data_follows = false;
+  bool rows_stored = false, data_follows = false, named = false;
   for (const auto& v : rows_of(f.params.stored, 4)) {
     if (v[0] == Seek::kStoredRows && v[1] == 0xA && v[2] == 2) rows_stored = v[3] >= 7;
     if (v[0] == Seek::kStoredData && v[1] == Seek::kNoPlace) data_follows = v[3] == 10;
+    if (v[0] == Seek::kStoredType && v[1] == 0) named = v[3] == 9;  // (of the table of one row the end is not known)
   }
   CHECK(rows_stored);
   CHECK(data_follows);
+  CHECK(named);
   std::uint32_t tables = 0;
   for (const auto& r : rows_of(f.params.rows, Seek::kRowColumns)) {
     if (r[0] != 1 || r[3] != Seek::kTable) continue;
@@ -447,6 +479,7 @@ TEST_CASE("the tables' survey: another shape, behind objects on the way; a label
     CHECK(r[5] == (counts[i] > 1 ? 0x10 + 4 * i : 0u));
     CHECK(r[6] == 1);  // the block says its rows itself: its first row begins where its references end
     CHECK(r[7] == 100'000 * (i + 1));
+    CHECK(r[9] == mark_of(name_of(r[7])));  // its own name's mark, and never the name
   }
   CHECK(tables == 10);
   CHECK(f.params.items == 100 + 9 + 30 + 2 + 64 + 2000 + 12 + 1 + 500 + 8);
@@ -507,6 +540,304 @@ TEST_CASE("the tables' survey: another shape, behind objects on the way; a label
   CHECK(h.passes == 1);
   CHECK(h.dropped > 0);
   CHECK(h.text.tables == 0);
+}
+
+TEST_CASE("the tables' survey: the names' search finds a name's field from the rows, and names what stands near") {
+  Walk k;
+  FakeWorld& w = k.w;
+  w.world();
+  const std::uint64_t book = w.mem.alloc(0x400), list = w.mem.alloc(24 * 8);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), book);
+  w.mem.put<std::uint64_t>(book + 0x10, list);
+  w.mem.put<std::uint32_t>(book + 0x18, 24);
+  // Two tables of names, some ids in both, and two more the job does not name.
+  w.mem.put<std::uint64_t>(list + 3 * 8, text_assumed(w, {{100, 104}, {200, 200}, {80000, 80004}, {90000, 90019}}, 0));
+  w.mem.put<std::uint64_t>(list + 7 * 8, text_assumed(w, {{1, 3}, {10, 12}, {20, 29}, {100, 104}}, 5));
+  w.mem.put<std::uint64_t>(list + 9 * 8, text_assumed(w, {{5000, 5001}, {81100, 81101}, {81200, 81200}}, 0));
+  w.mem.put<std::uint64_t>(list + 12 * 8, text_assumed(w, {{6000, 6001}, {6100, 6101}, {6200, 6200}}, 0));
+  const std::uint64_t vault = w.mem.alloc(0x400), sheets = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(w.at("st_game_state"), vault);
+  w.mem.put<std::uint64_t>(vault + 0x10, sheets);
+  w.mem.put<std::uint64_t>(sheets + 1 * 8, param_assumed(w, 505, 300, 0x20));
+  w.mem.put<std::uint64_t>(sheets + 4 * 8, param_assumed(w, 7000, 64, 0x30));
+  // The sheet of kinds: forty rows from 1000 on, a hundred apart, their name's number at 0x10; other fields that hold
+  // a name's number by chance (one number in every row), numbers no table has, and nothing.
+  const std::uint64_t kinds = param_assumed(w, 1000, 40, 0x40);
+  const std::uint64_t data = w.mem.get<std::uint64_t>(w.mem.get<std::uint64_t>(kinds) + 8);
+  std::uint32_t nothing = 0, by_first = 0, by_second = 0;
+  for (std::uint32_t i = 0; i < 40; ++i) {
+    std::int32_t name = 0;
+    if (i % 5 == 0) {
+      name = i % 10 == 0 ? 0 : -1;
+      ++nothing;
+    } else if (i == 7) {
+      name = 25;   // in a group, with no string
+    } else if (i == 9) {
+      name = 777;  // in no table
+    } else if (i % 2 == 1) {
+      name = 90000 + static_cast<std::int32_t>(i % 20);
+      ++by_first;
+    } else {
+      name = 20 + static_cast<std::int32_t>(i % 10);
+      ++by_second;
+    }
+    w.mem.put<std::int32_t>(data + i * 0x40ull + 0x10, name);
+    w.mem.put<std::int32_t>(data + i * 0x40ull + 0x14, static_cast<std::int32_t>(100'000 + i));
+    w.mem.put<std::int32_t>(data + i * 0x40ull + 0x20, 200);
+  }
+  w.mem.put<std::uint64_t>(sheets + 6 * 8, kinds);
+  Seek::Options o = k.options("st_menus", "st_game_state");
+  o.names = {11, 3, 7};  // the first of them is not there
+  o.ranges = {7, 11, 9};  // nor the second of these
+  Seek seek(o);
+  seek.want_param(1300);
+  seek.want_param(1500);  // its row names nothing
+  seek.want_param(999'999);  // no row's
+  seek.want_bar(27, 1700);
+  seek.want_bar(25, 1700);
+  seek.want_bar(102, 1800);     // in both
+  seek.want_bar(102, 1800);     // asked once
+  seek.want_bar(6100, 1800);    // in a table the job does not name
+  seek.want_bar(0xFFFF'FFFFu, 1800);  // nobody: not asked
+  seek.want_bar(0, 1800);
+  for (int pass = 1; pass <= 2; ++pass) {
+    CAPTURE(pass);
+    seek.again();
+    k.run(seek);
+    const lodestar::TablesFound f = seek.found();
+    REQUIRE(f.passes == static_cast<std::uint32_t>(pass));
+    REQUIRE(f.names);
+    const lodestar::TablesNames& n = *f.names;
+    CHECK(n.left == 0);
+    CHECK(n.bars_wanted == 4);
+    // The ids of the tables named for it, by group, in the job's order; one that is not there has none.
+    CHECK(rows_of(f.text_ranges, 3) == std::vector<std::vector<std::uint32_t>>{
+                                           {7, 1, 3}, {7, 10, 12}, {7, 20, 29}, {7, 100, 104},
+                                           {9, 5000, 5001}, {9, 81100, 81101}, {9, 81200, 81200}});
+    CHECK(f.text_ranges_more == 0);
+    const auto tables = rows_of(n.tables, 6);
+    REQUIRE(tables.size() == 3);
+    CHECK(tables[0] == std::vector<std::uint32_t>{11, 0, 0, 0, 0, 0});
+    CHECK(tables[1] == std::vector<std::uint32_t>{3, 1, 31, 31, 100, 90019});
+    CHECK(tables[2] == std::vector<std::uint32_t>{7, 1, 21, 17, 1, 104});  // 10, 20, 25 and 100 have no string
+    // One sheet holds the kinds near: the list's row, the word, the rows, a row's size, the rows read, the kinds held.
+    const auto told = rows_of(n.sheets, 6);
+    REQUIRE(told.size() == 1);
+    CHECK(told[0] == std::vector<std::uint32_t>{1, 6 * 8, 40, 0x40, 40, 2});
+    const auto fields = rows_of(n.fields, 9);
+    REQUIRE(fields.size() == 2);
+    CHECK(fields[0][1] == 0x10);
+    CHECK(fields[0][2] == nothing);
+    CHECK(fields[0][3] == by_first + by_second);
+    CHECK(fields[0][4] == 1);
+    CHECK(fields[0][5] == 1);
+    CHECK(fields[0][6] <= 14);  // its different numbers, a little under at times
+    CHECK(fields[0][6] >= 11);
+    CHECK(fields[0][7] == 1);
+    CHECK(fields[0][8] == 2);
+    CHECK(fields[1] == std::vector<std::uint32_t>{0, 0x20, 0, 40, 0, 0, 1, 1, 1});
+    CHECK(rows_of(n.by, 4) == std::vector<std::vector<std::uint32_t>>{
+                                  {0, 0x10, 1, by_first}, {0, 0x10, 2, by_second}, {0, 0x20, 1, 40}});
+    // It stands out, so the kinds near are answered by it and by nothing else: no value of the field at 0x20, whose
+    // number is a name's by chance.
+    CHECK(n.verdict == Seek::kOneField);
+    CHECK(n.sheet == 0);
+    CHECK(n.at == 0x10);
+    const auto units = [](std::int32_t id) { return static_cast<std::uint32_t>(line_of(id).size()); };
+    constexpr std::uint32_t none = Seek::kNoPlace;
+    const std::vector<std::vector<std::uint32_t>> answers = {
+        {Seek::kAKind, 1300, 0, 0x10, 90003, 1, units(90003), 0},
+        {Seek::kAKind, 1500, 0, 0x10, 0xFFFF'FFFFu, none, 0xFFFF, 0},
+        {Seek::kABar, 1700, none, none, 27, 2, units(27), Seek::kMarkup | Seek::kLineEnd},
+        {Seek::kABar, 1700, none, none, 25, none, 0xFFFF, 0},
+        {Seek::kABar, 1800, none, none, 102, 1, units(102), 0},
+        {Seek::kABar, 1800, none, none, 6100, none, 0xFFFF, 0},
+    };
+    CHECK(rows_of(n.answers, 8) == answers);
+    // A bar's number is looked for in every table besides, the job's or not: 102 stands in two, 6100 in one the job
+    // does not name.
+    std::vector<std::vector<std::uint32_t>> where;
+    for (const auto& r : rows_of(f.text_lookups, 6)) {
+      if (r[0] == 102 || r[0] == 6100) where.push_back({r[0], r[2]});
+    }
+    CHECK(where == std::vector<std::vector<std::uint32_t>>{{102, 3}, {102, 7}, {6100, 12}});
+  }
+  // The search in small steps, each cut where its share of copies ends: the same is told.
+  const lodestar::TablesNames whole = *seek.found().names;
+  Seek slow(o);
+  for (const std::uint32_t id : {1300u, 1500u, 999'999u}) slow.want_param(id);
+  for (const std::uint32_t id : {27u, 25u, 102u, 6100u}) slow.want_bar(id, id < 100 ? 1700 : 1800);
+  slow.again();
+  GuardedReader wide(*w.sys, ReadBudget{8192, 64u << 20}), narrow(*w.sys, ReadBudget{10, 1u << 20});
+  const auto gt = en::proto::GameThread::issue();
+  std::uint32_t steps = 0;
+  while (steps < 2000 && (slow.found().passes == 0 || slow.found().names->left != 0 || slow.found().names->sheets.empty())) {
+    GuardedReader& reader = slow.found().passes == 0 ? wide : narrow;
+    k.now += 30'000;
+    reader.begin_tick();
+    slow.step(gt, reader, k.now);
+    ++steps;
+  }
+  CHECK(steps >= 4);
+  REQUIRE(slow.found().names);
+  const lodestar::TablesNames told = *slow.found().names;
+  CHECK(told.left == 0);
+  CHECK(told.tables == whole.tables);
+  CHECK(told.sheets == whole.sheets);
+  CHECK(told.fields == whole.fields);
+  CHECK(told.by == whole.by);
+  CHECK(told.answers == whole.answers);
+  // Two fields that name as many: both are told with their counts, and no row's value is written. The bars are answered.
+  const auto twin = [&](std::uint32_t every, std::uint32_t verdict) {
+    for (std::uint32_t i = 0; i < 40; ++i) {
+      const auto name = w.mem.get<std::int32_t>(data + i * 0x40ull + 0x10);
+      w.mem.put<std::int32_t>(data + i * 0x40ull + 0x30, i % every == 0 ? name : 0);
+    }
+    Seek two(o);
+    two.want_param(1300);
+    two.want_bar(27, 1700);
+    two.again();
+    k.run(two);
+    const lodestar::TablesNames t = *two.found().names;
+    CHECK(t.left == 0);
+    CHECK(t.verdict == verdict);
+    std::size_t near = 0, bars = 0;
+    for (const auto& r : rows_of(t.answers, 8)) (r[0] == Seek::kAKind ? near : bars) += 1;
+    CHECK(near == (verdict == Seek::kOneField ? 1 : 0));
+    CHECK(bars == 1);
+    bool told_too = false;
+    for (const auto& r : rows_of(t.fields, 9)) told_too = told_too || r[1] == 0x30;
+    CHECK(told_too);
+  };
+  twin(1, Seek::kTooClose);
+  twin(4, Seek::kOneField);
+  // And where the names' tables are not the ones the rows mean, nothing is taken: a number in every row that is a name's
+  // by chance is no name's field.
+  {
+    Seek::Options wrong = o;
+    wrong.names = {12};
+    w.mem.put<std::int32_t>(data + 0x30, 0);
+    for (std::uint32_t i = 0; i < 40; ++i) w.mem.put<std::int32_t>(data + i * 0x40ull + 0x30, 6000);
+    Seek none_of(wrong);
+    none_of.want_param(1300);
+    none_of.again();
+    k.run(none_of);
+    const lodestar::TablesNames t = *none_of.found().names;
+    CHECK(t.verdict == Seek::kNoField);
+    CHECK(t.answers.empty());
+    CHECK(rows_of(t.fields, 9) == std::vector<std::vector<std::uint32_t>>{{0, 0x30, 0, 40, 0, 0, 1, 0, 0}});
+  }
+  // Without the job's word there is no search, and no row is read.
+  Seek plain(k.options("st_menus", "st_game_state"));
+  plain.want_param(1300);
+  plain.want_bar(27, 1700);
+  plain.again();
+  k.run(plain);
+  CHECK_FALSE(plain.found().names);
+  CHECK(plain.found().text_ranges.empty());
+}
+
+TEST_CASE("the tables' survey: the game's own shape: a list of one entry, tables that hold addresses") {
+  Walk k;
+  FakeWorld& w = k.w;
+  w.world();
+  // The store: at 0x08 a list of one entry (its count at 0x10), which leads to the list of 512 tables (its count at
+  // 0x14), most of them nothing, the first of them too.
+  const std::uint64_t book = w.mem.alloc(0x400), outer = w.mem.alloc(0x40), list = w.mem.alloc(512 * 8);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), book);
+  w.mem.put<std::uint64_t>(book + 0x08, outer);
+  w.mem.put<std::uint32_t>(book + 0x10, 1);
+  w.mem.put<std::uint32_t>(book + 0x14, 512);
+  w.mem.put<std::uint64_t>(outer, list);
+  const std::uint32_t slots[] = {10, 11, 12, 13, 18, 19, 40, 328, 429};
+  for (const std::uint32_t slot : slots) {
+    const auto from = static_cast<std::int32_t>(1000 * slot);
+    w.mem.put<std::uint64_t>(list + slot * 8ull,
+                             text_loaded(w, {{from, from + 9}, {from + 20, from + 20}, {from + 30, from + 49}}, 7));
+  }
+  Seek::Options o = k.options("st_menus", "");
+  o.names = {429, 18};
+  o.ranges = {18};
+  Seek seek(o);
+  seek.want_text(18'020);
+  seek.want_text(18'034);
+  seek.want_text(429'003);
+  seek.want_bar(18'031, 1700);
+  for (int pass = 1; pass <= 2; ++pass) {
+    CAPTURE(pass);
+    seek.again();
+    k.run(seek);
+    const lodestar::TablesFound f = seek.found();
+    REQUIRE(f.passes == static_cast<std::uint32_t>(pass));
+    CHECK(f.dropped == 0);
+    CHECK(f.text.tables == 9);
+    CHECK(f.text.failed == 0);
+    // The list stands behind the store's word 0x08, as a list within its one entry.
+    const auto lists = rows_of(f.text.lists, 8);
+    REQUIRE_FALSE(lists.empty());
+    bool behind = false;
+    for (const auto& l : lists) {
+      if (l[5] != 9) continue;
+      behind = l[0] == 0x08 && l[4] == 2;
+    }
+    CHECK(behind);
+    // The number that may be the list's count: 512, at 0x14.
+    bool counted = false;
+    for (const auto& c : rows_of(f.text.counts, 3)) counted = counted || (c[1] == 0x14 && c[2] == 512);
+    CHECK(counted);
+    const auto shapes = rows_of(f.text.shapes, 9);
+    REQUIRE(shapes.size() == 1);
+    CHECK(shapes[0] == std::vector<std::uint32_t>{9, 0xC, 0x28, 0, 16, 0, 0, 0, 0});
+    bool list_stored = false, addresses = false, places = false, length = false;
+    for (const auto& v : rows_of(f.text.stored, 4)) {
+      if (v[0] == Seek::kStoredListAt && v[1] == 0x18 && v[2] == 8) list_stored = v[3] == 9;
+      if (v[0] == Seek::kStoredEntries && v[1] == 1) addresses = v[3] == 9;
+      if (v[0] == Seek::kStoredLength && v[1] == 0x4) length = v[3] == 9;
+      if (v[0] == Seek::kStoredOffsets || (v[0] == Seek::kStoredEntries && v[1] == 0)) places = true;
+    }
+    CHECK(list_stored);
+    CHECK(addresses);
+    CHECK(length);
+    CHECK_FALSE(places);
+    std::vector<std::uint32_t> found_at;
+    for (const auto& r : rows_of(f.text.rows, Seek::kRowColumns)) {
+      if (r[3] != Seek::kTable) continue;
+      REQUIRE(r[2] != 0);
+      found_at.push_back(r[2] - 1);
+      const std::uint32_t from = 1000 * (r[2] - 1);
+      std::uint32_t there = 0;
+      for (std::uint32_t id = from; id <= from + 49; ++id) {
+        if ((id > from + 9 && id < from + 20) || (id > from + 20 && id < from + 30)) continue;
+        if (id % 7 != 0) ++there;
+      }
+      CHECK(r[4] == 3);
+      CHECK(r[5] == 31);
+      CHECK(r[6] == there);
+      CHECK(r[7] == from);
+      CHECK(r[8] == from + 49);
+    }
+    CHECK(found_at == std::vector<std::uint32_t>(std::begin(slots), std::end(slots)));
+    // The look-ups, by the strings' addresses: their lengths are right.
+    std::uint32_t looked = 0;
+    for (const auto& t : rows_of(f.text_lookups, 6)) {
+      REQUIRE(t[1] != Seek::kNoPlace);
+      CHECK(t[5] == line_of(static_cast<std::int32_t>(t[0])).size());
+      ++looked;
+    }
+    CHECK(looked == 4);  // the bar's too
+    // The bar's name, from the second of the job's tables.
+    bool named = false;
+    for (const auto& a : rows_of(f.names->answers, 8)) {
+      if (a[0] == Seek::kABar && a[4] == 18'031) named = a[5] == 1 && a[6] == line_of(18'031).size();
+    }
+    CHECK(named);
+    CHECK(rows_of(f.text_ranges, 3).size() == 3);
+    // No sample holds a unit of a line.
+    for (const lodestar::TablesSample& t : f.text.samples) {
+      if (t.what == Seek::kSampleClasses) continue;
+      for (const std::uint32_t word : t.words) CHECK(word != 0x006E0049u);
+    }
+  }
 }
 
 TEST_CASE("the tables' survey: a store that is not there, or holds no table, is told as that, with what its words are") {

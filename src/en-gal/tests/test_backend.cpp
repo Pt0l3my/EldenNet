@@ -170,6 +170,60 @@ TEST_CASE("backend: the main player's lock is a handle; nothing and all ones are
   CHECK(r.io.last().player->locked_on->raw == 0xFFF0'0000'DEAD'BEEFull);
 }
 
+TEST_CASE("backend: who felled a character is read beside its death, apart from who last struck it") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.run(1.0, 60);
+  const std::uint64_t me = r.w.mem.get<std::uint64_t>(r.w.player + 0x8);
+  const std::uint64_t foe = r.w.mem.get<std::uint64_t>(r.w.npcs.front() + 0x8);
+  const auto front = [&]() -> const en::proto::Chr& {
+    const auto& chars = r.io.last().chars;
+    const auto it = std::find_if(chars.begin(), chars.end(), [&](const en::proto::Chr& c) { return c.handle.raw == foe; });
+    REQUIRE(it != chars.end());
+    return *it;
+  };
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->felled_by.has_value());
+  CHECK_FALSE(front().felled_by.has_value());
+  // A blow alone fills the one, a death the other, and all ones is no one.
+  r.w.mem.put<std::uint64_t>(r.w.npcs.front() + 0x28, me);
+  r.w.mem.put<std::uint64_t>(r.w.player + 0x60, ~std::uint64_t{0});
+  r.run(0.5, 60);
+  CHECK(front().last_hit_by.has_value());
+  CHECK_FALSE(front().felled_by.has_value());
+  CHECK_FALSE(r.io.last().player->felled_by.has_value());
+  r.w.mem.put<std::uint64_t>(r.w.npcs.front() + 0x60, me);
+  r.w.mem.put<std::uint64_t>(r.w.player + 0x60, foe);
+  r.run(0.5, 60);
+  REQUIRE(front().felled_by.has_value());
+  CHECK(front().felled_by->raw == me);
+  REQUIRE(r.io.last().player->felled_by.has_value());
+  CHECK(r.io.last().player->felled_by->raw == foe);
+}
+
+TEST_CASE("backend: a build with no place for who last struck reads the fight, and says that it is not known") {
+  const auto told = [](bool strikers) {
+    WorldOptions o;
+    o.strikers = strikers;
+    Running r(o);
+    r.start();
+    r.w.world();
+    const std::uint64_t me = r.w.mem.get<std::uint64_t>(r.w.player + 0x8);
+    r.w.mem.put<std::uint64_t>(r.w.npcs.front() + 0x28, me);
+    r.w.mem.put<std::uint64_t>(r.w.player + 0x28, me);
+    r.run(1.0, 60);
+    CHECK(state_of(r, Group::Combat) == GroupState::Ok);  // the group reads either way
+    const auto& s = r.io.last();
+    CHECK(s.health.strikers_known == strikers);
+    REQUIRE(s.player.has_value());
+    CHECK(s.player->last_hit_by.has_value() == strikers);
+    CHECK(std::any_of(s.chars.begin(), s.chars.end(), [](const auto& c) { return c.last_hit_by.has_value(); }) == strikers);
+  };
+  told(true);
+  told(false);
+}
+
 TEST_CASE("backend: an all-ones handle is no one: not who last struck, and not a boss bar") {
   // As with the lock (the twenty-third round): all ones is no handle. Who last struck reads as nothing rather than
   // as an attacker unseen, and an empty bar slot reading all ones is no phantom bar holding the boss fight open.
@@ -320,6 +374,171 @@ TEST_CASE("backend: the core's text and param look-ups are answered in the snaps
   }
   CHECK(texts == 3);
   CHECK(rows == 2);
+}
+
+namespace {
+// The param rows of `ids`, asked for and waited for, at most `ticks` of the task.
+std::vector<en::proto::ParamRowInfo> rows_of(Running& r, std::initializer_list<std::uint32_t> ids, int ticks = 60) {
+  GameCommand::ResolveParams ask;
+  for (const std::uint32_t id : ids) REQUIRE(ask.ids.try_push_back(id));
+  r.io.push_command(GameCommand{ask});
+  std::vector<en::proto::ParamRowInfo> out;
+  const std::uint64_t before = r.io.published;
+  std::uint64_t seen = before;
+  for (int i = 0; i < ticks && out.size() < ids.size(); ++i) {
+    r.run(1.0 / 60, 60);
+    if (r.io.published == seen) continue;
+    seen = r.io.published;
+    for (const auto& row : r.io.last().new_params) out.push_back(row);
+  }
+  return out;
+}
+}  // namespace
+
+TEST_CASE("backend: the text tables are proved to be the layout's before the first look-up, or the text is off with a reason") {
+  // Table 5's block: its groups' count, the entries' address, the first two groups (from 0x28, sixteen bytes each).
+  constexpr std::uint64_t kLength = 0x4, kCount = 0xC, kEntries = 0x18, kGroups = 0x28, kStep = 0x10;
+  constexpr std::uint32_t kMany = 300;  // several stretches of groups
+  WorldOptions o;
+  o.text_groups = kMany;
+  const auto started = [&](const auto& change) {
+    auto r = std::make_unique<Running>(o);
+    change(r->w, r->w.text_block);
+    r->start();
+    CHECK(r->task.status().state.load() == TaskState::Running);
+    return r;
+  };
+  const auto off = [&](TextMiss miss, const auto& change, std::uint32_t table = 5) {
+    CAPTURE(to_string(miss));
+    const auto r = started(change);
+    CHECK(state_of(*r, Group::Text) == GroupState::Tripped);  // the text is off alone
+    CHECK(state_of(*r, Group::Params) != GroupState::Tripped);
+    CHECK(r->task.backend().book().why(Group::Text) == GroupWhy::Proof);
+    CHECK(r->task.backend().text_miss() == miss);
+    CHECK(r->task.backend().text_missed() == table);
+  };
+  const auto put32 = [](std::uint64_t at, std::uint32_t v) {
+    return [=](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint32_t>(t + at, v); };
+  };
+  const std::uint64_t entries = kGroups + kStep * kMany;
+  {
+    const auto r = started([](FakeWorld&, std::uint64_t) {});
+    CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
+    CHECK(r->task.backend().text_miss() == TextMiss::None);
+    CHECK(r->task.status().abandoned.load() == 0);
+  }
+  off(TextMiss::Head, put32(kCount, 0x7FFF'FFFF));
+  off(TextMiss::Head, put32(kLength, 0));
+  off(TextMiss::Head, put32(kLength, static_cast<std::uint32_t>(entries - 8)));  // the entries begin past its end
+  off(TextMiss::Head, put32(kLength, static_cast<std::uint32_t>(entries + 16 * kMany - 8)));  // or end there
+  off(TextMiss::Strings, put32(kLength, static_cast<std::uint32_t>(entries + 16 * kMany)));   // the strings do
+  off(TextMiss::Head, put32(kCount, kMany + 1));  // the entries would begin among the groups
+  off(TextMiss::Head, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + kEntries, entries); });  // a place
+  off(TextMiss::Head, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + kEntries, t + entries + 4); });
+  off(TextMiss::Head, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + kEntries, t + 0x8000'0000ull); });
+  off(TextMiss::Order, put32(kGroups + 299 * kStep + 4, 7001 + 2980));  // the last group's first id, among the ones before
+  off(TextMiss::Order, put32(kGroups + 299 * kStep, 599));              // its first entry is not the next one
+  off(TextMiss::Order, put32(kGroups + 8, 7000));                       // a last id below the first
+  off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + entries, entries + 0x1000); });
+  off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + entries, t + entries + 0x20); });
+  off(TextMiss::Count, [](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 3); }, 0);
+  // A table that is not there is passed over: the names' other tables hold. None there at all is not another form.
+  {
+    const auto r = started([](FakeWorld& w, std::uint64_t) {
+      const auto list = w.mem.get<std::uint64_t>(w.text_list + 0x8);
+      w.mem.put<std::uint64_t>(list + 8 * 1, 0);
+    });
+    CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
+  }
+  {
+    const auto r = started([](FakeWorld& w, std::uint64_t) { w.mem.put<std::uint64_t>(w.text_list + 0x8, 0); });
+    CHECK(r->task.backend().book().why(Group::Text) == GroupWhy::PhaseA);
+    CHECK(r->task.backend().text_miss() == TextMiss::None);
+  }
+}
+
+TEST_CASE("backend: a param table is proved the layout's before its first look-up, or the params are off with a reason") {
+  // Where the one block's numbers lie: its count, where the data begin and end, and the second row's reference.
+  constexpr std::uint64_t kCount = 0x6, kName = 0x8, kData = 0x14, kEnd = 0x18, kSecond = 0x28 + 0x18;
+  constexpr std::uint64_t kNameAt = 0x28 + 3 * 0x18 + 3 * 0x10;
+  const auto off = [](ParamMiss miss, const auto& change) {
+    Running r;
+    change(r.w);
+    r.start();
+    CAPTURE(to_string(miss));
+    CHECK(r.task.status().state.load() == TaskState::Running);  // the params are off alone
+    CHECK(state_of(r, Group::Params) == GroupState::Tripped);
+    CHECK(r.task.backend().book().why(Group::Params) == GroupWhy::Proof);
+    CHECK(r.task.backend().param_miss() == miss);
+    CHECK(r.task.backend().param_missed() == 0);
+  };
+  const auto put32 = [](std::uint64_t at, std::uint32_t v) {
+    return [=](FakeWorld& w) { w.mem.put<std::uint32_t>(w.param_block + at, v); };
+  };
+  const auto put64 = [](std::uint64_t at, std::uint64_t v) {
+    return [=](FakeWorld& w) { w.mem.put<std::uint64_t>(w.param_block + at, v); };
+  };
+  off(ParamMiss::Count, [](FakeWorld& w) { w.mem.put<std::uint16_t>(w.param_block + kCount, 4); });
+  off(ParamMiss::Bounds, put32(kData, 0x28 + 3 * 0x18 - 8));        // the data begin among the references
+  off(ParamMiss::Bounds, put64(kEnd, 0x28 + 3 * 0x18 + 3 * 0x10 - 1));  // the last row runs past the end
+  off(ParamMiss::Bounds, put64(kEnd, 0xFFFF'FFFF'FFFF'FFF0ull));
+  off(ParamMiss::Size, put64(kSecond + 8, 0x28 + 3 * 0x18 + 0x18));  // another step between two neighbours
+  off(ParamMiss::Order, put32(kSecond, 4000));                       // an id twice
+  off(ParamMiss::Order, put32(kSecond, 3999));
+  off(ParamMiss::Type, put64(kName, 0));                              // its own name among the rows
+  off(ParamMiss::Type, put64(kName, kNameAt + 1));                    // or another name
+  off(ParamMiss::Type, put32(kNameAt + 4, 0x5359'4F42));
+  off(ParamMiss::Type, [](FakeWorld& w) {  // or none that ends
+    for (std::uint64_t i = 0; i < 64; ++i) w.mem.put<std::uint8_t>(w.param_block + kNameAt + i, 'A');
+  });
+  off(ParamMiss::Known, put32(kSecond, 4101));  // every row in order, and not the one the self-test knows
+  // Nothing there at all is not another table: the first tests run out, as for any group.
+  Running none(WorldOptions{true, 6, false});
+  none.start();
+  CHECK(none.task.backend().book().why(Group::Params) == GroupWhy::PhaseA);
+  CHECK(none.task.backend().param_miss() == ParamMiss::None);
+}
+
+TEST_CASE("backend: a long param table is proved over several ticks, and its rows found") {
+  WorldOptions o;
+  o.param_rows = 7000;
+  Running r(o);
+  r.start();
+  CHECK(state_of(r, Group::Params) != GroupState::Tripped);
+  CHECK(r.task.backend().param_miss() == ParamMiss::None);
+  r.w.world();
+  r.run(0.3, 60);
+  const auto rows = rows_of(r, {4000, 4100, 4000 + 100 * 6999, 4000 + 100 * 3500, 4001, 4000 + 100 * 7000});
+  REQUIRE(rows.size() == 6);
+  CHECK(rows[0].fields[0].value == 9000);
+  CHECK(rows[1].fields[0].value == 9001);
+  CHECK(rows[2].fields[0].value == 9000 + 6999);
+  CHECK(rows[3].fields[0].value == 9000 + 3500);
+  CHECK(rows[4].fields.empty());
+  CHECK(rows[5].fields.empty());
+  CHECK(r.task.status().abandoned.load() == 0);  // the proof keeps to what a tick's budget leaves
+}
+
+TEST_CASE("backend: a param table that moves is proved again; another in its place turns the params off") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.run(0.3, 60);
+  REQUIRE(rows_of(r, {4100}).size() == 1);
+  // The same table elsewhere, with another number in the row asked for: read there.
+  const std::uint64_t moved = r.w.make_params(3);
+  r.w.mem.put<std::int32_t>(moved + 0x28 + 3 * 0x18 + 0x10, 9777);
+  r.w.mem.put<std::uint64_t>(r.w.param_holder + 0x8, moved);
+  const auto again = rows_of(r, {4100});
+  REQUIRE(again.size() == 1);
+  CHECK(again[0].fields[0].value == 9777);
+  CHECK(state_of(r, Group::Params) == GroupState::Ok);
+  // Another table: no row of it is told, and the params are off with the reason.
+  r.w.mem.put<std::uint64_t>(r.w.param_holder + 0x8, r.w.make_params(4));
+  CHECK(rows_of(r, {4100}).empty());
+  CHECK(state_of(r, Group::Params) == GroupState::Tripped);
+  CHECK(r.task.backend().book().why(Group::Params) == GroupWhy::Proof);
+  CHECK(r.task.backend().param_miss() == ParamMiss::Count);
 }
 
 TEST_CASE("backend: while loading only the lifecycle subset is read (R11)") {
@@ -578,7 +797,8 @@ TEST_CASE("backend: the first tick checks the group by name, and phase A's struc
     r.start();
     CHECK(r.task.status().state.load() == TaskState::Running);
     CHECK(state_of(r, Group::Text) == GroupState::Tripped);
-    CHECK(r.task.backend().book().why(Group::Text) == GroupWhy::PhaseA);
+    CHECK(r.task.backend().book().why(Group::Text) == GroupWhy::Proof);
+    CHECK(r.task.backend().text_miss() == TextMiss::Count);
   }
 }
 
@@ -1731,8 +1951,20 @@ TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an ob
   w.mem.put_utf16(child + 0x20, u"Loud Ox");
   w.mem.put_utf16(hud + 0x3D0, u"Tess Wayfarer");
 
+  // Whom three of them name as who felled them: the main player, one near by its kind, and one who isn't here.
+  using One = ErBackend::WorldAlone::NearOne;
+  w.mem.put<std::uint64_t>(w.npcs[0] + 0x60, w.mem.get<std::uint64_t>(w.player + 0x8));
+  w.mem.put<std::uint64_t>(w.npcs[1] + 0x60, w.mem.get<std::uint64_t>(w.npcs[2] + 0x8));
+  w.mem.put<std::uint64_t>(w.npcs[2] + 0x60, 0x1234'5678'9ABC'DEF0ull);
   const ErBackend::WorldAlone world = backend.world_alone(gt, true);
   REQUIRE(world.near_one_n >= 3);
+  std::array<std::uint32_t, 5> felled{};
+  for (std::uint32_t i = 0; i < world.near_one_n; ++i) {
+    const One& one = world.near_ones[i];
+    ++felled[one.felled];
+    CHECK(one.felled_kind == (one.felled == One::kByNear ? w.mem.get<std::uint32_t>(w.npcs[2] + 0x10) : 0));
+  }
+  CHECK(felled == std::array<std::uint32_t, 5>{0, world.near_one_n - 3, 1, 1, 1});
   const std::uint64_t dead_handle = w.mem.get<std::uint64_t>(w.npcs[2] + 0x8);
   const std::array<std::uint64_t, 2> watched = {dead_handle, 0x1234};
   auto look = std::make_unique<FoesLook>();
