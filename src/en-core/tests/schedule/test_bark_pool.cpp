@@ -332,6 +332,15 @@ TEST_CASE("bark pool: the prompt carries the card, its variant and register, the
   CHECK(user.find("{\"lines\":") != std::string::npos);
   for (const std::string& never : r.militia().never) CHECK(sys.find(never) == std::string::npos);  // O36
 
+  // The player's notes over the card (NPC §4.5) close its block, before the names it may use.
+  Card noted = r.militia();
+  noted.instructions = "Spits before every shout.";
+  in.card = &noted;
+  const std::string with_notes = text((*pool_messages(files, in))[0]);
+  CHECK(sys.find("Spits before") == std::string::npos);
+  CHECK(with_notes.find("Spits before every shout.\nThey use no proper names at all.") != std::string::npos);
+  in.card = &r.militia();
+
   in.key = r.key("idle", "-:night:rain");
   in.recent = {};
   in.reminder = "Too many lines went for naming a place.";

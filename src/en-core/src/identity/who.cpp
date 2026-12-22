@@ -5,6 +5,8 @@
 #include <limits>
 #include <utility>
 
+#include "en/core/profile.hpp"
+
 namespace en::core {
 
 namespace {
@@ -197,6 +199,11 @@ proto::Expected<Identity, std::vector<ContentError>> Identity::build(const Conte
 }
 
 // ---- Resolving ----
+
+void Identity::layer_cards(std::span<const PersonaLayer> layers, const Lexicon& lexicon,
+                           std::vector<LayerFinding>& findings) {
+  apply_card_layers(cards_, layers, lexicon, findings);
+}
 
 const Card* Identity::persona_card(std::size_t persona) const noexcept {
   if (persona >= persona_card_of_.size() || persona_card_of_[persona] >= persona_cards_.size()) return nullptr;

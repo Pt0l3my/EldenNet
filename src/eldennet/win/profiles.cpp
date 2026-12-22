@@ -74,12 +74,13 @@ constinit ProfilesState* g_profiles = nullptr;
 
 // The profile a row's key names, a persona's or a character's; an empty id: neither.
 ec::LayerTarget profile_of(std::string_view key) {
-  if (key.rfind(kPersonaKey, 0) == 0) return {std::string(key.substr(kPersonaKey.size())), false};
-  if (key.rfind(kCharacterKey, 0) == 0) return {std::string(key.substr(kCharacterKey.size())), true};
+  if (key.rfind(kPersonaKey, 0) == 0) return {std::string(key.substr(kPersonaKey.size())), ec::LayerOf::Persona};
+  if (key.rfind(kCharacterKey, 0) == 0) return {std::string(key.substr(kCharacterKey.size())), ec::LayerOf::Character};
   return {};
 }
 
-std::string layer_path(const ec::Persona& p) { return ec::layer_path(p.id, p.character.has_value()); }
+ec::LayerOf kind_of(const ec::Persona& p) { return p.character ? ec::LayerOf::Character : ec::LayerOf::Persona; }
+std::string layer_path(const ec::Persona& p) { return ec::layer_path(p.id, kind_of(p)); }
 
 const ec::ContentFile* file_at(const ProfilesState& st, std::string_view path) {
   const ec::ContentFile* found = nullptr;
@@ -187,7 +188,7 @@ ec::PersonaLayer layer_of(const ov::ProfileRequest& r, const ec::Persona& p, std
                             std::vector<ov::ProfileMessage>& bad) {
   ec::PersonaLayer l;
   l.persona = p.id;
-  l.character = p.character.has_value();
+  l.of = kind_of(p);
   l.file = layer_path(p);
   l.rev = rev;
   l.base_hash = p.hash;
@@ -227,7 +228,7 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
   using K = ov::ProfileRequest::Kind;
   const ec::LayerTarget target = profile_of(r.key);
   const ec::Persona* p = core.directory().pack().persona(target.id);
-  if (p != nullptr && p->character.has_value() != target.character) p = nullptr;  // the id is the other kind's
+  if (p != nullptr && kind_of(*p) != target.of) p = nullptr;  // the id is the other kind's
   const char* what = r.kind == K::Check ? "check" : r.kind == K::Save ? "save" : r.kind == K::Reset ? "reset"
                      : r.kind == K::Restore ? "restore" : "draft";
   if (p == nullptr || s.paths.data.empty()) {
@@ -435,7 +436,7 @@ const ov::TypeFacts* types_facts(const ec::Core& core) noexcept {
     if (st->types_revision != st->facts.revision || st->types_allow != allow) {
       std::vector<en::shell::NamedSlot> named;
       for (const ov::ProfileRow& r : st->facts.rows) {
-        if (ec::LayerTarget t = profile_of(r.key); !t.id.empty()) named.push_back({std::move(t.id), r.name, t.character});
+        if (ec::LayerTarget t = profile_of(r.key); !t.id.empty()) named.push_back({std::move(t.id), r.name, t.of == ec::LayerOf::Character});
       }
       st->types = en::shell::type_facts(*table, allow, named);
       st->types_allow = allow;

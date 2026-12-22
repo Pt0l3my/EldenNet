@@ -367,6 +367,7 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   auto identity = Identity::build(*pack, speech->lint->lexicon(), realm, hostile_teams_, content_gen_ + 1,
                                   identity_warnings);
   if (!identity) return identity.error();
+  identity->layer_cards(pack->layers, speech->lint->lexicon(), layer_findings);
   // The own-initiative triggers (triggers.hpp), checked against Augur's registry; errors refuse the pack.
   auto triggers = Triggers::from(pack->others);
   if (!triggers) return triggers.error();

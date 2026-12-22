@@ -116,7 +116,8 @@ struct Card {
   std::string instructions;
   Review review = Review::Pending;
   std::string hash;       // card_hash, 8 hex digits
-  nlohmann::json record;  // the file as it is, tables as objects
+  nlohmann::json record;  // the file as it is, tables as objects; with the player's layer's values once merged
+  std::optional<PersonaLayer> layer;  // the player's own (NPC §4.5), merged by apply_card_layers
 
   [[nodiscard]] bool may_speak() const noexcept { return speech == CardSpeech::Barks; }
   // The seed lines a key of the variant falls back to: the variant's own set where it has one, else the card's.

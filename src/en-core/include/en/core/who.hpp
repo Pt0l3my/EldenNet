@@ -154,6 +154,8 @@ class Identity {
 
   [[nodiscard]] const SpeechTable& speech() const noexcept { return speech_; }
   [[nodiscard]] const CardSet& cards() const noexcept { return cards_; }
+  // The player's layers over the cards, merged after the shipped cards' lints (profile.hpp's apply_card_layers).
+  void layer_cards(std::span<const PersonaLayer> layers, const Lexicon& lexicon, std::vector<LayerFinding>& findings);
   // The cards of the personas who fight (cards.hpp's persona_bark_card), in the pack's persona order, their seeds held
   // to the seed rules at load; and persona P's, if P fights.
   [[nodiscard]] std::span<const Card> persona_cards() const noexcept { return persona_cards_; }

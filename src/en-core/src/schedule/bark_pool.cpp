@@ -452,6 +452,7 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
         {"home", c.home},
         {"knows", strings(c.knows)},
         {"lexicon", strings(c.lexicon)},
+        {"instructions", c.instructions},
         {"words_max", c.bark_words_max}}},
       {"variant",
        {{"id", v != nullptr ? v->id : std::string()},

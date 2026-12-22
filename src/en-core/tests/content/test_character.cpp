@@ -373,8 +373,8 @@ TEST_CASE("the player's layer over a character: its own file, merged as a person
   };
   PersonaLayer layer;
   layer.persona = "test_glassblower";
-  layer.character = true;
-  layer.file = layer_path(layer.persona, true);
+  layer.of = LayerOf::Character;
+  layer.file = layer_path(layer.persona, LayerOf::Character);
   layer.rev = 1;
   layer.fields["instructions"] = "Talks with her eyes on the furnace.";
   layer.fields["reply_words_max"] = 20;
@@ -385,15 +385,15 @@ TEST_CASE("the player's layer over a character: its own file, merged as a person
   CHECK(g->reply_words_max == 20);
   CHECK(g->resolved(0).dump().find("Talks with her eyes on the furnace.") != std::string::npos);
   // One id names one profile: a persona's file over a character, and a character's over a persona, name none.
-  const auto refused = [&](std::string id, bool character) {
+  const auto refused = [&](std::string id, LayerOf of) {
     PersonaLayer wrong = layer;
     wrong.persona = std::move(id);
-    wrong.character = character;
-    const auto found = findings_of(layer_path(wrong.persona, character), layer_text(wrong));
+    wrong.of = of;
+    const auto found = findings_of(layer_path(wrong.persona, of), layer_text(wrong));
     return found.size() == 1 && found[0].problem == LayerProblem::Target && found[0].error;
   };
-  CHECK(refused("test_glassblower", false));
-  CHECK(refused("kale", true));
+  CHECK(refused("test_glassblower", LayerOf::Persona));
+  CHECK(refused("kale", LayerOf::Character));
 }
 
 TEST_CASE("the shipped cast counts the characters beside the personas, whatever the overrides hold") {

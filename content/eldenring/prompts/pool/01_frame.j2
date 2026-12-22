@@ -16,7 +16,8 @@ What they know: {{ join(card.knows, " ") }}
 {% endif %}{% if not empty(variant.yields) %}When the fight turns against them: {{ variant.yields }}
 {% endif %}How they speak:
 {{ render_template("prompts/registers/" + register) }}
-{% if not empty(card.lexicon) %}The only proper names they may use: {{ join(card.lexicon, ", ") }}.{% else %}They use no proper names at all.{% endif %}
+{% if not empty(card.instructions) %}{{ card.instructions }}
+{% endif %}{% if not empty(card.lexicon) %}The only proper names they may use: {{ join(card.lexicon, ", ") }}.{% else %}They use no proper names at all.{% endif %}
 {% else %}You write short spoken lines for one named character in a harsh land of fallen kingdoms, for the moments of a fight: shouts, warnings, gasps of pain. Each line is one breath: one or two short sentences, at most {{ card.words_max }} words.
 Each line speaks of the moment alone, not of an earlier meeting, an earlier fight or a return. The speaker names no one, uses no proper name but those listed below, and speaks of no time of day, weather or place. They speak of anyone else as they or them, or by a word such as comrade, foe or stranger.
 They speak only as someone inside that land would, never of games, numbers, rules or the writing of lines. They promise nothing, offer no bargain and greet no one.
