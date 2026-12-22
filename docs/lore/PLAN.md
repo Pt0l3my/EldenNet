@@ -1982,6 +1982,7 @@ old profiles beside the new; it is with the owner too. Building V2 showed that a
 check does: three fighters stood in a festival they knew nothing of, and a beaten king heard of his own fall as
 news. The landing showed one more: a landmark hung on an entry that any talk draws on takes the place of better
 lines, so it stands as an entry of its own. Then the third round's replies when the owner has run it, and the fair
-test's.
+test's. Sheet Q9 (`reviews/Q9-the-shouted-questions.md`) holds twenty-two shouts for the call-out, with keys and
+bars; the Engine session builds them into a run.
 **Waiting on:** the Engine session, for its check of the landing, the third round's packs and the fair test's pack
 (its questions are re-rendered and handed over). The owner's game, through the Lodestar watch, for the nine flags.
