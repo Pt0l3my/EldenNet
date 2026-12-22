@@ -4664,6 +4664,7 @@ EDITOR_TYPED = " Taps the scales twice before he names a price."
 EDITOR_DRAFT = ['{"instructions": "Hums a road song while he weighs out rope. ', 'Swears by Saint Ombrel of the Hollow. ',
                 'Names a price, then waits.", "subjects": ["rope, oil and their prices", "the songs of the road"]}']
 EDITOR_CHARACTER = "test_glassblower"
+EDITOR_KIND = "card.vulgar_militia"
 EDITOR_RUNS = {}
 
 
@@ -4745,6 +4746,14 @@ def browse_editor(paths, out):
         out["character"] = view.command("eldennet", "profile.save",
                                         {"target": "character." + EDITOR_CHARACTER, "rev": 0,
                                          "doc": dict(doc, instructions="Wipes a clean pane twice while talking.")})
+        # A kind's notes, on Characters > NPC types: its card's own document, its layer, and the document after it.
+        view.sub("eldennet", "types.notes/" + EDITOR_KIND)
+        out["kind0"] = view.wait("eldennet", "types.notes/" + EDITOR_KIND, lambda b: b.get("fields"), timeout=10)
+        out["kind"] = view.command("eldennet", "profile.save",
+                                   {"target": EDITOR_KIND, "rev": 0,
+                                    "doc": {"instructions": "Spits before every shout.", "register": None,
+                                            "bark_words_max": 7}})
+        out["kind1"] = view.wait("eldennet", "types.notes/" + EDITOR_KIND, lambda b: b.get("rev") == 1, timeout=10)
         # A draft waits for the document to offer it (draft_help, its provider named): until EldenNet may call a model
         # (the gate's hold, ARCH §5.1), the document has draft_blocked instead, and a draft asked for is refused.
         try:
@@ -4874,6 +4883,20 @@ def check_graceui_editor(r):
         failures.append("the character's layer: %s" % e)
     need('target = "character:%s"' % EDITOR_CHARACTER in own and "rev = 1" in own and "Wipes a clean pane" in own,
          "the character's layer: %r" % own, failures)
+    # A kind's: its document holds its own three fields, and the save writes a card's layer.
+    ids = [f.get("id") for f in (d.get("kind0") or {}).get("fields", [])]
+    need(ids == ["instructions", "register", "bark_words_max"], "a kind's document: %s" % ids, failures)
+    need(d.get("kind", {}).get("ok") is True, "a kind's save: %s" % d.get("kind"), failures)
+    need((d.get("kind1") or {}).get("state", {}).get("word") in ("Saved", "Saved, with warnings"),
+         "a kind's document once saved: %s" % (d.get("kind1") or {}).get("state"), failures)
+    try:
+        with open(os.path.join(layers, EDITOR_KIND.replace(".", "-") + ".toml"), encoding="utf-8") as f:
+            kind = f.read()
+    except OSError as e:
+        kind = ""
+        failures.append("the kind's layer: %s" % e)
+    need('target = "card:vulgar_militia"' in kind and "bark_words_max = 7" in kind and "Spits before" in kind,
+         "the kind's layer: %r" % kind, failures)
     need("rev = 1" in bak and EDITOR_NOTES in bak and EDITOR_TYPED.strip() not in bak, "its .bak: %r" % bak, failures)
     # The device paired at home: refused EldenNet's sensitive commands and settings by GraceUI, before EldenNet sees
     # them; it reads the pages, sets an unmarked setting and checks a profile as this PC's browser does.
