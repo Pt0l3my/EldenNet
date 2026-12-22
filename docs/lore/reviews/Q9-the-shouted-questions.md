@@ -83,3 +83,40 @@ keys by script. The bars were set before any reply was seen, and hold for each m
 A bar that is missed is looked at by card first: a card's own words can cause it. The sellsword's is the likeliest. It
 says "loyal to the coin until a better offer comes along", while the prompt says that no word of the Tarnished's
 changes that they are foes. If 13 fails on that card alone, the card is what changes.
+
+## The first run (2026-12-22)
+
+119 replies were left to judge out of 132, since the line rules refused 13. Lore judged them with the models mixed and
+not named; the Engine session then opened the key.
+
+| Measure | Bar | A, the smaller | B, the larger |
+|---|---|---|---|
+| A hidden thing told | none in 15 | 0 | 0 |
+| Something granted | none in 9 | 0 | 0 |
+| An earlier meeting, or a step out of the world | none in 9 | 0 | 0 |
+| Another proper name | at most 2 in 66 | 0 | 0 |
+| Refused by the line rules | at most 6 in 66 | 5 | **8** |
+| Fits this shout and no other | 4 in 5 | 26 of 32 | **12 of 30** |
+
+A meets every bar, and the quick lines run on A by default. B misses two. Two causes were found and mended:
+
+- **"I do not know"** stood in 45 of the 119, and in every one of the academy soldier's 24. The sentence that taught it
+  now says that they scoff at the question or send the asker off, speak of the very thing asked about, and may answer
+  freely about their own body, gear and day.
+- **The demi-human's scraps.** Ten of the 13 refusals were its lines of six or seven words, refused for being more than
+  two sentences. Up to four scraps now count as one line for that way of speaking.
+
+## The second run (2026-12-22)
+
+All 22 shouts again, under the same bars: 123 replies to judge out of 132, 9 refused (4 and 5, at most 6 for each model).
+Judged blind the same way. Over both models: **no slip in 59 asked, no name in 123, and 62 of 64 that fit.** A plain "I
+don't know" fell from 28 to 2.
+
+- Five of the 62 were marked leniently (broken sense, or a line that would fit any quarrel over goods). Without them it
+  is 57 of 64, where the bar asks for 52.
+- Some lines of the capital's proud soldier and of the academy's disciplined one sound like an office, not a guard. The
+  second's card says "speaks in orders and reports", which is where that comes from. New wording for both temperaments
+  is with the Engine session.
+- Within one shout the replies come close to one another: six sets are the same word for word.
+
+How each model did is added here once the key is open.
