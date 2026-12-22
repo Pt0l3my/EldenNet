@@ -1,7 +1,7 @@
 // Bark pools, part (c) (pool_path.hpp's job; NPC §9.5; S13.2.a slice 9): the keys of an answered variant in
 // triggers.toml's order, the calm and the cap, one job in flight, a good batch into the store and the variant read
 // again, a failure tried once more with what it missed, and a second failure's key failed for an hour. Every line
-// written here is invented, for the shipped road brigand card.
+// written here is invented, for the shipped militia card.
 #include <doctest.h>
 
 #include <algorithm>

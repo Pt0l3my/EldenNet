@@ -258,8 +258,8 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
                                                    "took_academy", "ruined"});
   CHECK(ids("thops") == std::vector<std::string>{"in_the_church", "key_given"});
   // The Manor's people (tracks.md §14).
-  CHECK(ids("rya") == std::vector<std::string>{"on_the_lake", "invited", "on_plateau", "at_home", "hidden_way",
-                                                "true_shape", "asks_death", "asleep", "forgotten"});
+  CHECK(ids("rya") == std::vector<std::string>{"on_the_lake", "invited", "on_plateau", "at_home", "true_shape",
+                                                "hidden_way", "asks_death", "asleep", "forgotten"});
   CHECK(ids("diallos") == std::vector<std::string>{"at_the_hold", "found_her", "learned", "joined", "jar_keeper",
                                                     "dying"});
   CHECK(ids("bernahl") == std::vector<std::string>{"in_the_shack", "at_manor", "hunt_offered", "hunt_done",

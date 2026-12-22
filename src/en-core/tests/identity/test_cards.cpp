@@ -109,47 +109,49 @@ TEST_CASE("cards: the variant is BLAKE3 over the entity or handle and card_hash,
 }
 
 TEST_CASE("seed rule 1: no gendered word, in a seed or any field") {
-  CHECK(has_problem(problems_of(militia_with("Check the pockets.", "Check her pockets.")),
+  CHECK(has_problem(problems_of(militia_with("Big ones fall just the same.", "Check her pockets.")),
                     "seed.player_fell[0]: uses a gendered word (seed rule 1)"));
-  CHECK(has_problem(problems_of(militia_with("Greedy and loud;", "Greedy, loud, a man of the road;")),
+  CHECK(has_problem(problems_of(militia_with("Vicious and quick;", "Vicious, quick, a man of the watch;")),
                     "variants[0].temperament: uses a gendered word (seed rule 1)"));
 }
 
 TEST_CASE("seed rule 2: nothing implies an earlier meeting") {
-  CHECK(has_problem(problems_of(militia_with("Check the pockets.", "Back for more, are we?")),
+  CHECK(has_problem(problems_of(militia_with("Big ones fall just the same.", "Back for more, are we?")),
                     "seed.player_fell[0]: implies an earlier meeting (seed rule 2)"));
-  CHECK(has_problem(problems_of(militia_with("Slow road. Slow takings.", "I remember this road.")),
+  CHECK(has_problem(problems_of(militia_with("Same ditch. Same stink.", "I remember this road.")),
                     "seed.idle[0]: implies an earlier meeting (seed rule 2)"));
   // "Before" as "earlier", and not where it opens a clause.
-  CHECK(has_problem(problems_of(militia_with("Slow road. Slow takings.", "Seen your sort before.")),
+  CHECK(has_problem(problems_of(militia_with("Same ditch. Same stink.", "Seen your sort before.")),
                     "seed.idle[0]: implies an earlier meeting (seed rule 2)"));
-  CHECK(has_problem(problems_of(militia_with("Slow road. Slow takings.", "Ran before, did you?")),
+  CHECK(has_problem(problems_of(militia_with("Same ditch. Same stink.", "Ran before, did you?")),
                     "seed.idle[0]: implies an earlier meeting (seed rule 2)"));
-  CHECK(problems_of(militia_with("Slow road. Slow takings.", "Eat before I do.")).empty());
+  CHECK(problems_of(militia_with("Same ditch. Same stink.", "Eat before I do.")).empty());
 }
 
 TEST_CASE("seed rule 3: the Tarnished in at most one line of a key, and never in a line that serves any opponent") {
-  CHECK(has_problem(problems_of(militia_with("Nice coat. That's mine now.", "Nice coat, Tarnished.")),
+  CHECK(has_problem(problems_of(militia_with("Got you, big one.", "Nice coat, Tarnished.")),
                     "seed.engaged[1]: names the Tarnished in a line that serves any opponent (seed rule 3)"));
   auto files = shipped_with(
       {over(std::string(kMilitia),
-            with_replaced(with_replaced(shipped_text(kMilitia), "Check the pockets.", "Check the Tarnished's pockets."),
-                          "Told you it was worth it.", "Told you, Tarnished."))});
+            with_replaced(with_replaced(shipped_text(kMilitia), "Big ones fall just the same.",
+                                        "Check the Tarnished's pockets."),
+                          "That's the watch kept.", "Told you, Tarnished."))});
   CHECK(has_problem(problems_of(files), "seed.player_fell: names the Tarnished in more than one of its lines"));
   // One in a key that only ever faces the Tarnished is fine.
-  CHECK(problems_of(militia_with("Check the pockets.", "Check the Tarnished's pockets.")).empty());
+  CHECK(problems_of(militia_with("Big ones fall just the same.", "Check the Tarnished's pockets.")).empty());
 }
 
 TEST_CASE("seed rule 4: a proper noun only from the card's lexicon") {
-  CHECK(has_problem(problems_of(militia_with("Check the pockets.", "Check the pockets, Vexmoor.")),
+  CHECK(has_problem(problems_of(militia_with("Big ones fall just the same.", "Check the pockets, Vexmoor.")),
                     "seed.player_fell[0]: holds a proper noun its card's lexicon does not (seed rule 4)"));
   auto files = shipped_with(
       {over(std::string(kMilitia),
-            with_replaced(with_replaced(shipped_text(kMilitia), "Check the pockets.", "Check the pockets, Vexmoor."),
+            with_replaced(with_replaced(shipped_text(kMilitia), "Big ones fall just the same.",
+                                        "Check the pockets, Vexmoor."),
                           "lexicon = []", "lexicon = [\"Vexmoor\"]"))});
   CHECK(problems_of(files).empty());
   // A sentence's first word and "I" are not proper nouns.
-  CHECK(problems_of(militia_with("Check the pockets.", "Check. I want the pockets.")).empty());
+  CHECK(problems_of(militia_with("Big ones fall just the same.", "Check. I want the pockets.")).empty());
 }
 
 TEST_CASE("seed rule 5: no coined word of the signature list, kept as fingerprints only (O161)") {
@@ -159,7 +161,7 @@ TEST_CASE("seed rule 5: no coined word of the signature list, kept as fingerprin
   CHECK_FALSE(signature_fingerprint("two words").has_value());
   CHECK(*fp != *safety_fingerprint("glimmerwraith"));  // its own domain
   const std::string list = "format = 1\nwords = [\"" + *fp + "\"]\n";
-  auto files = militia_with("Check the pockets.", "Check the pockets, glimmerwraith.");
+  auto files = militia_with("Big ones fall just the same.", "Check the pockets, glimmerwraith.");
   files.push_back(over("lexicon/signature.toml", list));
   CHECK(has_problem(problems_of(files), "seed.player_fell[0]: uses a coined word of the signature list (seed rule 5)"));
   CHECK(problems_of(shipped_with({over("lexicon/signature.toml", list)})).empty());  // no shipped line holds it
@@ -169,12 +171,12 @@ TEST_CASE("seed rule 5: no coined word of the signature list, kept as fingerprin
 
 TEST_CASE("seed rule 6: one breath, at most bark_words_max words, 120 bytes and two sentences") {
   CHECK(has_problem(
-      problems_of(militia_with("Check the pockets.", "Check the pockets and the boots and the belt and the hat.")),
+      problems_of(militia_with("Big ones fall just the same.", "Check the pockets and the boots and the belt and the hat.")),
       "seed.player_fell[0]: is longer than the card's bark_words_max (seed rule 6)"));
-  CHECK(has_problem(problems_of(militia_with("Check the pockets.", "Check. The. Pockets.")),
+  CHECK(has_problem(problems_of(militia_with("Big ones fall just the same.", "Check. The. Pockets.")),
                     "seed.player_fell[0]: holds more than two sentences, or four scraps in the broken register "
                     "(seed rule 6)"));
-  CHECK(problems_of(militia_with("Check the pockets.", "Can't... check... the pockets...")).empty());
+  CHECK(problems_of(militia_with("Big ones fall just the same.", "Can't... check... the pockets...")).empty());
   // The broken register speaks in scraps: four of them are one breath, within the card's eight words.
   const auto raider_with = [](std::string_view to) {
     constexpr std::string_view kRaider = "archetypes/demi_human.toml";
@@ -188,32 +190,32 @@ TEST_CASE("seed rule 6: one breath, at most bark_words_max words, 120 bytes and 
 }
 
 TEST_CASE("seed rule 7: no time, daylight, weather or place word, but a constant of the card's home") {
-  CHECK(has_problem(problems_of(militia_with("Slow road. Slow takings.", "Slow takings by the lake.")),
+  CHECK(has_problem(problems_of(militia_with("Same ditch. Same stink.", "Same stink by the lake.")),
                     "seed.idle[0]: names a time, the daylight, the weather or a place (seed rule 7)"));
-  CHECK(has_problem(problems_of(militia_with("Slow road. Slow takings.", "Slow takings at dusk.")),
+  CHECK(has_problem(problems_of(militia_with("Same ditch. Same stink.", "Same stink at dusk.")),
                     "seed.idle[0]: names a time"));
-  CHECK(has_problem(problems_of(militia_with("Slow road. Slow takings.", "Slow takings in the rain.")),
+  CHECK(has_problem(problems_of(militia_with("Same ditch. Same stink.", "Same stink in the rain.")),
                     "seed.idle[0]: names a time"));
-  // "road" is a constant of the brigands' home (context_words.toml's exemption), not of the sellswords'.
-  CHECK(problems_of(militia_with("Slow road. Slow takings.", "Slow takings on this road.")).empty());
+  // "cave" is a constant of the watchmen's home (context_words.toml's exemption).
+  CHECK(problems_of(militia_with("Same ditch. Same stink.", "Same stink in this cave.")).empty());
 }
 
 TEST_CASE("seed rule 8: no friendly greeting outside greet_npc, no promise, no game word or modern idiom") {
-  CHECK(has_problem(problems_of(militia_with("Check the pockets.", "Hello there, pockets.")),
+  CHECK(has_problem(problems_of(militia_with("Big ones fall just the same.", "Hello there, pockets.")),
                     "seed.player_fell[0]: greets in a friendly way (seed rule 8)"));
-  CHECK(has_problem(problems_of(militia_with("Check the pockets.", "Follow me, quick.")),
+  CHECK(has_problem(problems_of(militia_with("Big ones fall just the same.", "Follow me, quick.")),
                     "seed.player_fell[0]: holds a promise, a game word or a modern idiom (seed rule 8)"));
-  CHECK(has_problem(problems_of(militia_with("Check the pockets.", "Check the pockets, guys.")),
+  CHECK(has_problem(problems_of(militia_with("Big ones fall just the same.", "Check the pockets, guys.")),
                     "seed.player_fell[0]: holds a promise, a game word or a modern idiom (seed rule 8)"));
-  CHECK(problems_of(militia_with("Anything worth taking out there?", "Welcome back to the band.")).empty());
+  CHECK(problems_of(militia_with("Anything come your way?", "Welcome back to the band.")).empty());
 }
 
 TEST_CASE("seed rule 9: three different lines, none under two keys, and no seed shared between cards") {
-  CHECK(has_problem(problems_of(militia_with("Told you it was worth it.", "Check the pockets.")),
+  CHECK(has_problem(problems_of(militia_with("That's the watch kept.", "Big ones fall just the same.")),
                     "seed.player_fell[1]: repeats another line of the same key (seed rule 9)"));
-  CHECK(has_problem(problems_of(militia_with("Told you it was worth it.", "Slow road. Slow takings.")),
+  CHECK(has_problem(problems_of(militia_with("That's the watch kept.", "Same ditch. Same stink.")),
                     "repeats a line of another key (seed rule 9)"));
-  CHECK(has_problem(problems_of(militia_with("Told you it was worth it.", "Somebody else is paying me today.")),
+  CHECK(has_problem(problems_of(militia_with("That's the watch kept.", "Somebody else is paying me today.")),
                     "is a seed of another card (seed rule 9)"));
 }
 
@@ -228,8 +230,8 @@ TEST_CASE("cards: the load lints") {
                     "match: needs a param, a range or a model"));
   CHECK(has_problem(problems_of(militia_with("greet_npc = [", "greet_npx = [")), "is no seeded trigger"));
   CHECK(has_problem(
-      problems_of(militia_with("greet_npc = [\n  \"Anything worth taking out there?\",\n"
-                               "  \"Oi, you're late. Sit down.\",\n  \"Share's waiting for you, if it lasts.\",\n]",
+      problems_of(militia_with("greet_npc = [\n  \"Anything come your way?\",\n"
+                               "  \"Oi, you're late. Get down.\",\n  \"Keep low. Keep quiet.\",\n]",
                                "")),
       "seed.greet_npc: is missing"));
   CHECK(has_problem(problems_of(shipped_with(
