@@ -97,6 +97,24 @@ end the steps that were not gathered by number, with a second run of the job, wh
   answered the same way by its own number, with the kind it stands for: a second reading of the same name that shares
   nothing with the first. A bar's number is looked for in every table besides. Never the string, and no other value of
   a row. A new kind of reading, so it is in the program and verified whole; which entries are searched is data.
+- `ranges`, in `[seek]` with `tables = true` (since package 51): one to eight entries of the text's store whose groups
+  are told as entry, first id and last id: which ids a table has, and nothing of what they say. For the tables that hold
+  the names of places and of people. At most 16,384 groups in the report, and what is over is counted.
+- `fields`, in `[seek]` (since package 51): one to sixty-four fields of the build's table, by class and name, with an
+  element for an array (`"menus.screen_state"`, `"boss_bar.name_id[0]"`). EldenNet's own reader reads each twenty times
+  a second through the table, as the game will read it. The report gives each field's looks (read, nothing there,
+  failed, no place in this build), its changes, and up to 512 stands: from when to when it held one value, by the job's
+  own clock and step. A number is told as it is; a handle only by whom it names (no one, the main player himself, one
+  who stood near, by the number of their kind, another), and a pointer only as there or not. The character's name can't
+  be asked for. The fields of the character's sheet, their things and the save need the owner's word (`--allow-sheet`).
+- `field:N` in `expect`: the job's N-th field changed in this step's span. `looks` asks for looks at the fields too,
+  where the job has some.
+- `behind = true` on a watch of `player` or `parts` (since package 51): what stands a step further, behind each word
+  that leads to an object, in turn (512 objects behind the player's, 128 behind each part), with the watched object
+  itself at every look. `part = N` on `parts`: that part alone, with 64 objects behind it at every look; a watch of all
+  parts leaves out one that is named alone.
+- A picture is taken only where the build's table names both pages of the main menu that show the character's name, the
+  system page and the status page, and neither is up (since package 51).
 - `from` must be 0 for `talk_record`, `save_data`, `sheet`, `player` and `parts`: they are reached by a pointer and
   read from their beginning.
 - A wait with no `detail` has the program's own words for standing still.
