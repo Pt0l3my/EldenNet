@@ -417,7 +417,7 @@ indexing = "loaded"
 hops = [0x8]
 groups_at = 0x28
 group_stride = 16
-npc_names = [5, 1]
+npc_names = [1, 5]
 place_names = [6]
 status = "confirmed"
 

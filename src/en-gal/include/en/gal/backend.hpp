@@ -598,9 +598,12 @@ class ErBackend final : public proto::GameBackend {
     std::int64_t entries = 0;  // the entries that they hold
     std::int32_t last = 0;    // the last one's last id
     bool passed = false;
+    bool refused = false;     // not in the form, and an expansion's: left out of every look-up
+    bool base = false;        // the last of a list in the layout: the game's own table, which must pass
   };
   std::vector<TextProof> texts_;  // one a table of names, made with the backend
   PhaseA miss_text(std::uint32_t table, TextMiss miss) noexcept;
+  [[nodiscard]] bool text_refused(std::uint32_t table) const noexcept;
   std::atomic<std::uint32_t> text_miss_{0};  // the TextMiss, and the table's number above it
   std::array<ParamAsk, 128> param_asks_{};
   std::size_t param_count_ = 0;

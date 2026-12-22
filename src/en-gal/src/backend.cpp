@@ -81,8 +81,13 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     for (const auto* tables : {&fmg->npc_names, &fmg->place_names}) {
       for (const std::uint32_t t : *tables) {
         if (std::none_of(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.table == t; })) {
-          texts_.push_back(TextProof{t, 0, 0, 0, false});
+          texts_.push_back(TextProof{});
+          texts_.back().table = t;
         }
+      }
+      // The layout names an expansion's tables before the game's own.
+      if (!tables->empty()) {
+        std::find_if(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.table == tables->back(); })->base = true;
       }
     }
   }
@@ -968,7 +973,7 @@ PhaseA ErBackend::phase_a(const GameThread& gt) {
   // text: at least 20 tables; params: each table proved the layout's, and the known rows found.
   if (book_.state(Group::Text) == proto::GroupState::Untested) {
     const PhaseA t = text_phase_a(gt);
-    if (text_miss() != TextMiss::None) trip(Group::Text, GroupWhy::Proof);
+    if (t == PhaseA::Failed && text_miss() != TextMiss::None) trip(Group::Text, GroupWhy::Proof);
     settle(Group::Text, t == PhaseA::Running ? std::nullopt : std::optional<bool>(t == PhaseA::Passed));
   }
   if (book_.state(Group::Params) == proto::GroupState::Untested) {

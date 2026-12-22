@@ -91,7 +91,7 @@ struct StoreProofs {
   };
   struct One {
     std::uint8_t state = kUnplaced;
-    std::uint8_t miss = 0;    // TextMiss or ParamMiss
+    std::uint8_t miss = 0;    // TextMiss or ParamMiss; of a text that passed: an expansion's table was left out for it
     std::uint32_t table = 0;  // at which table (a text's number in the game's list; a param's place in the layout)
     friend bool operator==(const One&, const One&) = default;
   };

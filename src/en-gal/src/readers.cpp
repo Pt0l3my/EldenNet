@@ -169,6 +169,10 @@ PhaseA ErBackend::miss_text(std::uint32_t table, TextMiss miss) noexcept {
   return PhaseA::Failed;
 }
 
+bool ErBackend::text_refused(std::uint32_t table) const noexcept {
+  return std::any_of(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.refused && p.table == table; });
+}
+
 std::optional<std::uint64_t> ErBackend::text_table(const GameThread& gt, std::uint32_t table) {
   const auto msgs = item_object(gt, Group::Text, Item::Messages);
   if (!msgs) return std::nullopt;
@@ -221,6 +225,7 @@ std::optional<ErBackend::TextHead> ErBackend::text_head(const GameThread& gt, st
 
 bool ErBackend::text_lookup(const GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out) {
   out.text.reset();
+  if (text_refused(table)) return true;  // answered: nothing of it is used
   const auto block = text_table(gt, table);
   if (!block) return false;
   if (*block == 0) return true;  // answered: no such table
@@ -315,7 +320,15 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
   const std::uint32_t stride = b_.stride_of(Cls::FmgGroup);
   std::uint32_t read = 0;
   bool any = texts_.empty();
+  // A table that is not in the form turns the text off where it is the game's own. An expansion's is left out alone, and
+  // told: package 52 met one there with a single string, which does not lie in the table.
+  const auto miss = [&](TextProof& p, TextMiss why) {
+    (void)miss_text(p.table, why);
+    p.refused = !p.base;
+    return p.refused;
+  };
   for (TextProof& p : texts_) {
+    if (p.refused) continue;
     if (p.passed) {
       any = true;
       continue;
@@ -325,9 +338,14 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
     if (*block == 0) continue;  // the player's game has no such table (one of an expansion, say)
     bool head_read = false;
     const auto head = text_head(gt, *block, head_read);
-    if (!head) return head_read ? miss_text(p.table, TextMiss::Head) : PhaseA::Running;
+    if (!head) {
+      if (!head_read) return PhaseA::Running;
+      if (miss(p, TextMiss::Head)) continue;
+      return PhaseA::Failed;
+    }
     // The groups, a stretch a copy: each one's ids above the last one's, its first entry the one after the last one's.
-    while (p.done < head->groups) {
+    bool order = true;
+    while (order && p.done < head->groups) {
       const std::span<std::byte> room = scratch_->refs();
       const auto take = static_cast<std::uint32_t>(
           std::min<std::int64_t>(static_cast<std::int64_t>(room.size() / stride), head->groups - p.done));
@@ -342,18 +360,23 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
         fault(Group::Text);
         return PhaseA::Running;
       }
-      for (std::uint32_t k = 0; k < take; ++k, ++p.done) {
+      for (std::uint32_t k = 0; order && k < take; ++k) {
         const ObjView g(groups.subspan(std::size_t{k} * stride, stride));
         const auto index = g.integer(b_.field(Fld::FgOffsetIndex));
         const auto first = g.integer(b_.field(Fld::FgFirst)), last = g.integer(b_.field(Fld::FgLast));
         if (!index || !first || !last || *last < *first || (p.done != 0 && *first <= p.last) || *index != p.entries) {
-          return miss_text(p.table, TextMiss::Order);
+          order = false;
+          break;
         }
         p.entries += *last - *first + 1;
         p.last = static_cast<std::int32_t>(*last);
+        ++p.done;
       }
     }
-    if (static_cast<std::uint64_t>(p.entries) > (head->end - head->entries_at) / 8) return miss_text(p.table, TextMiss::Head);
+    if (!order || static_cast<std::uint64_t>(p.entries) > (head->end - head->entries_at) / 8) {
+      if (miss(p, order ? TextMiss::Head : TextMiss::Order)) continue;
+      return PhaseA::Failed;
+    }
     // The first of its entries that is there, among the first 64: the address of a string behind them all.
     if (reader_.bytes() + kProofSpare > opts_.budget.bytes || reader_.copies() + kProofCopies > opts_.budget.copies) {
       return PhaseA::Running;
@@ -365,12 +388,11 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
       return PhaseA::Running;
     }
     const std::uint64_t behind = head->entries_at + 8 * static_cast<std::uint64_t>(p.entries);
-    for (std::size_t i = 0; i < n; ++i) {
-      std::uint64_t entry = 0;
-      std::memcpy(&entry, firsts.data() + i * 8, 8);
-      if (entry == 0) continue;
-      if (!a_string(behind, head->end, entry)) return miss_text(p.table, TextMiss::Strings);
-      break;
+    std::uint64_t entry = 0;
+    for (std::size_t i = 0; entry == 0 && i < n; ++i) std::memcpy(&entry, firsts.data() + i * 8, 8);
+    if (entry != 0 && !a_string(behind, head->end, entry)) {
+      if (miss(p, TextMiss::Strings)) continue;
+      return PhaseA::Failed;
     }
     p.passed = true;
     any = true;

@@ -249,7 +249,7 @@ StoreProofs ErBackend::stores_proof(const GameThread& gt, const StoreProofs& bef
     // (Off since: reads of it were refused, tick after tick.)
     const PhaseA done = book_.live(g) ? proof() : PhaseA::Failed;
     p.state = done == PhaseA::Passed ? StoreProofs::kPassed : done == PhaseA::Failed ? StoreProofs::kFailed : StoreProofs::kLater;
-    if (done == PhaseA::Failed) why(p);
+    if (done != PhaseA::Running) why(p);  // (passed, with a miss: an expansion's table was left out)
   };
   one(now.text, Group::Text, Item::Messages, [&] { return text_phase_a(gt); }, [&](StoreProofs::One& p) {
     p.miss = static_cast<std::uint8_t>(text_miss());
