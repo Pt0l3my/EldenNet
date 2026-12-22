@@ -5,7 +5,7 @@
 //
 // Threads (ARCH §1.2): T1 init (boot.cpp), T2 the reader (boot.cpp: a thread of our own that steps the task; the game's
 // own thread never runs our code in v1, O101), T6 the core
-// (shell.cpp), T10 the watcher (watcher.cpp: the anti-cheat and ersc.dll checks every 60 s) and T11 the log writer
+// (shell.cpp), T10 the watcher (watcher.cpp: the anti-cheat and ersc.dll checks) and T11 the log writer
 // (logger.cpp). No other thread is made. T1 connects to GraceUI (overlay.cpp, en-overlay) and T6 alone calls it after.
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -136,9 +136,10 @@ bool make_dirs(const std::wstring& path);
 [[nodiscard]] bool main_window() noexcept;
 // The thread that owns that window (the game's main thread), or 0 (spike.10, WHY§289).
 [[nodiscard]] DWORD main_window_thread() noexcept;
-// The process's modules' file names, and whether one is ours by its marker (another module exporting
-// eldennet_instance_marker: R16's second copy).
-[[nodiscard]] std::vector<std::wstring> module_names();
+// The process's modules' file names, none where Windows gave no list however often it was asked: whoever looks for a
+// module there must take that as no answer, never as its absence. And whether one is ours by its marker (another module
+// exporting eldennet_instance_marker: R16's second copy).
+[[nodiscard]] std::optional<std::vector<std::wstring>> module_names();
 [[nodiscard]] std::size_t other_copies(HMODULE ours);
 [[nodiscard]] std::wstring parent_name();
 bool start_process(const std::wstring& exe, std::wstring command_line);

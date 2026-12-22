@@ -276,11 +276,18 @@ void run(HMODULE module) {
 
   // ---- Safety: the anti-cheat check (ARCH §5.3); R16's mutex was taken at Pin ----
   bool anticheat = false;
-  for (const std::wstring& m : module_names()) anticheat = anticheat || en::shell::anticheat_module(m);
+  bool ersc = false;  // a co-op mod loaded before EldenNet; one that comes later is the watcher's to find
+  const auto modules = module_names();
+  if (!modules) anticheat = true;  // nothing says it is not there: EldenNet stays off, and `modules=0` says why
+  for (const std::wstring& m : modules.value_or(std::vector<std::wstring>{})) {
+    anticheat = anticheat || en::shell::anticheat_module(m);
+    ersc = ersc || en::shell::ersc_module(m);
+  }
   const std::wstring parent = parent_name();
   const bool protected_parent = en::shell::protected_launcher(parent);
   anticheat = anticheat || protected_parent;
   s.anticheat.store(anticheat, std::memory_order_relaxed);
+  s.ersc.store(ersc, std::memory_order_relaxed);
   const bool logging = !s.paths.data.empty() && start_logger(s.paths.data + L"\\logs");
   bool watched = block::attach();
   bool watcher_started = false;
@@ -292,7 +299,8 @@ void run(HMODULE module) {
   enter(w::InitState::Gate);
   enter(w::InitState::Safety);
   log(Line("safety").flag("first_copy", true).flag("anticheat", anticheat).flag("protected_parent", protected_parent)
-          .flag("logging", logging).flag("watched", watched).flag("watcher_started", watcher_started)
+          .num("modules", modules ? modules->size() : 0).flag("ersc", ersc).flag("logging", logging)
+          .flag("watched", watched).flag("watcher_started", watcher_started)
           .word("spike", w::to_string(block::spike())));
   spike_begin(s);  // an S0 run: its folder and report (spike.cpp)
 

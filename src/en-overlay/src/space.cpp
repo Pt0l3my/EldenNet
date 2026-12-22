@@ -75,6 +75,7 @@ const char* dormant_words(const SpaceFacts& f) noexcept {
     return "EldenNet pauses while you play with others online.";
   }
   if (f.gate_why == Unclean::AntiCheat) return "EldenNet stays off while Easy Anti-Cheat runs.";
+  if (f.gate_why == Unclean::CoopMod) return "EldenNet stays off while a co-op mod is loaded.";
   if (f.gate_why == Unclean::SessionFailed) return "EldenNet could not confirm that this session is offline and solo.";
   if (f.where == Where::Title) return "At the title screen: EldenNet waits until a character is loaded.";
   if (f.where == Where::Loading || f.gate_why == Unclean::Loading) return "Loading: EldenNet waits for the world.";
@@ -614,6 +615,7 @@ std::string ai_cause(const SpaceFacts& f) {
     if (f.badge || f.gate_why == Unclean::NotSolo || f.gate_why == Unclean::Lobby) {
       return "Model calls wait while you play with others online.";
     }
+    if (f.gate_why == Unclean::CoopMod) return "Model calls wait while a co-op mod is loaded.";
     return "Model calls wait until EldenNet has confirmed that this session is offline and solo.";
   }
   if (f.level == Level::Starting) return "EldenNet is still starting.";

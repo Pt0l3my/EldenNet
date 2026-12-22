@@ -187,15 +187,20 @@ DWORD main_window_thread() noexcept {
   return t_window_found ? t_window_thread : 0;
 }
 
-std::vector<std::wstring> module_names() {
-  std::vector<std::wstring> out;
-  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, GetCurrentProcessId());
-  if (snap == INVALID_HANDLE_VALUE) return out;
-  MODULEENTRY32W m{};
-  m.dwSize = sizeof m;
-  for (BOOL ok = Module32FirstW(snap, &m); ok != FALSE; ok = Module32NextW(snap, &m)) out.emplace_back(m.szModule);
-  CloseHandle(snap);
-  return out;
+std::optional<std::vector<std::wstring>> module_names() {
+  constexpr int kTries = 40;  // 200 ms at most: Windows refuses while a module is being loaded, and says to ask again
+  for (int i = 0; i < kTries; ++i) {
+    if (i > 0) Sleep(5);
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, GetCurrentProcessId());
+    if (snap == INVALID_HANDLE_VALUE) continue;
+    std::vector<std::wstring> out;
+    MODULEENTRY32W m{};
+    m.dwSize = sizeof m;
+    for (BOOL ok = Module32FirstW(snap, &m); ok != FALSE; ok = Module32NextW(snap, &m)) out.emplace_back(m.szModule);
+    CloseHandle(snap);
+    if (!out.empty()) return out;  // the program itself is always in it
+  }
+  return std::nullopt;
 }
 
 std::size_t other_copies(HMODULE ours) {

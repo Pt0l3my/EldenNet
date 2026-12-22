@@ -800,7 +800,7 @@
             "text": "Note."
           },
           {
-            "text": " Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you play with others online, EldenNet pauses."
+            "text": " Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you play with others online, EldenNet pauses, and with a co-op mod loaded it stays off, even while you play alone."
           }
         ]
       },

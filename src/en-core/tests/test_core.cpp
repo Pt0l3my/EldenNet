@@ -380,6 +380,32 @@ TEST_CASE("a later anti-cheat hit: banner, L1, the gate closed") {
   CHECK_FALSE(o.state.badge);  // the banner says it; no badge besides
 }
 
+TEST_CASE("a co-op mod: the gate never opens, with no banner or badge, and danger is still claimed (O230)") {
+  Session s;
+  s.to_title();
+  s.to_world();
+  std::uint32_t hp = 900;
+  const auto beside_mod = [&] {
+    auto w = world(s.t + 250);
+    w.session.ersc_loaded = true;
+    w.player->hp.cur = hp;
+    w.player->hp.max = 900;
+    return s.snap(w);
+  };
+  Outputs o;
+  for (int i = 0; i < 40; ++i) o = beside_mod();
+  CHECK_FALSE(o.state.gate_open);
+  CHECK(o.state.gate_why == Unclean::CoopMod);
+  CHECK(o.state.dormant);
+  CHECK_FALSE(o.ai_allowed);
+  CHECK_FALSE(o.state.banner.has_value());
+  CHECK_FALSE(o.state.badge);  // it says "multiplayer", and the player is alone
+  CHECK_FALSE(s.core.conversation().danger());
+  hp -= 200;  // struck: GraceUI's menu must close, whatever EldenNet itself may do
+  beside_mod();
+  CHECK(s.core.conversation().danger());
+}
+
 TEST_CASE("a null snapshot and a tick change nothing") {
   Session s;
   s.to_title();

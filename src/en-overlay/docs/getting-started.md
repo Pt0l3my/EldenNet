@@ -60,7 +60,7 @@ You can leave the setup at any step and come back: **Run setup again**, on Setti
 choices are also on pages of their own: AI › Models, AI › Providers and AI › Self-test.
 
 > **Note.** Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you
-> play with others online, EldenNet pauses.
+> play with others online, EldenNet pauses, and with a co-op mod loaded it stays off, even while you play alone.
 
 ## If something goes wrong
 

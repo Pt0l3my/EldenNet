@@ -1068,6 +1068,31 @@ case("launcher-eldennet-online", LGAME + ["--dll", "{eldennetdll}"] + game("--on
                       any_line(r, "ELDENNET", "change", what="badge", to="up") +
                       want(r, "LAUNCHER", "end", kind="clean")),
      what="the gate: open in a solo world, closed with the badge up when the session turns online")
+
+def check_coopmod(at_start):
+    """A co-op mod's module in a solo world (O230): seen, and the gate never opens, though the player is alone."""
+    def check(r):
+        failures = check_lines(("ELDENNET", "safety", {"anticheat": 0, "ersc": 1 if at_start else 0}),
+                               ("ELDENNET", "init", {"state": "ready"}),
+                               ("LAUNCHER", "end", {"kind": "clean"}))(r)
+        failures += any_line(r, "ELDENNET", "change", what="phase", to="in_world")
+        failures += any_line(r, "ELDENNET", "status", why="coop_mod", gate=0, dormant=1, badge=0)
+        if not at_start:
+            failures += any_line(r, "ELDENNET", "ersc", loaded=1)
+        opened = [e for e in r.events("ELDENNET", "change") if e.get("what") == "gate_opened"]
+        return failures + (["the gate opened beside a co-op mod"] if opened else []) + en_log_is_clean(r)
+    return check
+
+
+case("launcher-eldennet-coopmod", LGAME + ["--also", "{ersc}", "--dll", "{eldennetdll}"] + game(frames=900),
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=dict(EN_ENV, VEHPROBE_MODE="off"), timeout=180,
+     prepare=install_eldennet(copies=(("ersc.dll", "vehprobe"),)), check=check_coopmod(True),
+     what="a co-op mod loaded before EldenNet (a module named ersc.dll): the start's own look finds it, no gate opens")
+case("launcher-eldennet-coopmod-late", LGAME + ["--dll", "{eldennetdll}"] +
+     game("--load", "window:{ersc}", frames=900),
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=dict(EN_ENV, VEHPROBE_MODE="off"), timeout=180,
+     prepare=install_eldennet(copies=(("ersc.dll", "vehprobe"),)), check=check_coopmod(False),
+     what="a co-op mod loaded after EldenNet's start: the watcher's first look finds it before the gate's hold is over")
 case("launcher-eldennet-gate", LGAME + ["--dll", "{eldennetdll}", "--console"] + game(frames=420),
      program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=180,
      prepare=install_eldennet(gal_change=unknown_build_for_dll),

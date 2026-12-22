@@ -347,6 +347,7 @@ en::overlay::Unclean unclean_of(en::core::Unclean u) noexcept {
     case en::core::Unclean::Gap: return U::Gap;
     case en::core::Unclean::SessionFailed: return U::SessionFailed;
     case en::core::Unclean::AntiCheat: return U::AntiCheat;
+    case en::core::Unclean::CoopMod: return U::CoopMod;
     case en::core::Unclean::NotSolo: return U::NotSolo;
     case en::core::Unclean::Lobby: return U::Lobby;
     case en::core::Unclean::Loading: return U::Loading;

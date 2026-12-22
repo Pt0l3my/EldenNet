@@ -199,7 +199,8 @@ void read(const json& j, const At& at, Meter& out) {
 void read(const json& j, const At& at, Session& out) {
   out = Session{};
   Fields(j, at)("role", out.role)("is_my_world", out.is_my_world)("lobby", out.lobby)(
-      "player_set_len", out.player_set_len)("anticheat", out.anticheat)("ersc_loaded", out.ersc_loaded)
+      "player_set_len", out.player_set_len)("anticheat", out.anticheat)("ersc_loaded", out.ersc_loaded)(
+      "carries_role", out.carries_role)("carries_my_world", out.carries_my_world)("carries_lobby", out.carries_lobby)
       .done();
 }
 
@@ -537,6 +538,10 @@ void from_json(const json& j, Meter& v) { detail::read_root(j, "Meter", v); }
 void to_json(json& j, const Session& v) {
   j = {{"role", to_string(v.role)},          {"is_my_world", v.is_my_world}, {"lobby", to_string(v.lobby)},
        {"player_set_len", v.player_set_len}, {"anticheat", v.anticheat},     {"ersc_loaded", v.ersc_loaded}};
+  // Said only where the table does not carry one: left out, it is carried.
+  if (!v.carries_role) j["carries_role"] = false;
+  if (!v.carries_my_world) j["carries_my_world"] = false;
+  if (!v.carries_lobby) j["carries_lobby"] = false;
 }
 void from_json(const json& j, Session& v) { detail::read_root(j, "Session", v); }
 

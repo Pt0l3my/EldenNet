@@ -122,13 +122,16 @@ spikes.
   recorded), hands each change and each of Augur's events of
   the step to the F11 view's rings, and notes a stall (a running task with no snapshot for 5 s; WHY§175). A probe build honours the launcher's
   crash request (S0-D's `s0d-crash`) on this thread.
-- **T10, the watcher** (`watcher.cpp`), repeats the anti-cheat module check every 60 s and notes `ersc.dll` (C14). From
-  T1's read on it watches the overrides folder, and all below it, by Windows' change signal, and the data folder for one
-  made, renamed or deleted later. Half a second after the last change, 5 s after the first at most (`settle.hpp`), it
-  reads the whole folder as T1 did and, where it differs, makes the content's parts (en-core's `content_again.hpp`;
-  `content_again files=… refused=… ok=… ms=…`). T6 takes the newest once no conversation is open and no write of the
-  editor's is on its way (`content_load why=files … held=…`), `held` counting the player's own files refused as they
-  stand, whose versions before stay in use (NPC §4.7). `config\` is read at the start alone.
+- **T10, the watcher** (`watcher.cpp`), repeats the anti-cheat module check and looks for `ersc.dll` (C14), every 5 s
+  in the first two minutes, while other mods are still being loaded, then every 60 s. What it has seen once it never
+  forgets, and a list of modules Windows would not give counts as no answer: at the start EldenNet then stays off
+  (`safety modules=0`), and later the next look asks again. From T1's read on it watches the overrides folder, and all
+  below it, by Windows' change signal, and the data folder for one made, renamed or deleted later. Half a second after
+  the last change, 5 s after the first at most (`settle.hpp`), it reads the whole folder as T1 did and, where it
+  differs, makes the content's parts (en-core's `content_again.hpp`; `content_again files=… refused=… ok=… ms=…`). T6
+  takes the newest once no conversation is open and no write of the editor's is on its way (`content_load why=files …
+  held=…`), `held` counting the player's own files refused as they stand, whose versions before stay in use (NPC §4.7).
+  `config\` is read at the start alone.
 - **Own-initiative lines** (v0.4 slice 3): T2's `push_render` publishes each render feed into a triple buffer
   (en_shell's `Latest`, C3), which T6 takes each wake and hands, with whether the newest snapshot's camera group reads,
   to the surfaces (`overlay_show`), which draw the model's barks in the feed and as labels and answer `BarkShown` and

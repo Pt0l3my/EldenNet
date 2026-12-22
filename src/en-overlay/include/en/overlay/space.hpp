@@ -73,7 +73,7 @@ enum class Stop : std::uint8_t {  // en-core's BannerReason, or none
   SpikeRun,
 };
 enum class Where : std::uint8_t { Starting, Title, Loading, World, Stopped };  // en-core's phase, as the player meets it
-enum class Unclean : std::uint8_t { None, Gap, SessionFailed, AntiCheat, NotSolo, Lobby, Loading };  // the gate's why
+enum class Unclean : std::uint8_t { None, Gap, SessionFailed, AntiCheat, CoopMod, NotSolo, Lobby, Loading };  // the gate's why
 enum class Reading : std::uint8_t { None, Registered, PhaseA, Running, Inert };  // en-gal's task, or none yet
 // A line's level as the logger gave it (the DLL maps its own into these): the logs stream's `level` on each row, which
 // System › Logs' Level filter reads (GraceUI D257), never parsed from the line's text. Trace is the stream's word for

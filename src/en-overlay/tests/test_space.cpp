@@ -819,6 +819,11 @@ TEST_CASE("space: the words: no lamp while starting, the banner's own words, abs
   b = s.body("status", multiplayer());
   CHECK(b["word"] == "Dormant");
   CHECK(b["reason"].get<std::string>().find("online") != std::string::npos);
+  SpaceFacts coop = multiplayer();  // a co-op mod loaded, the player alone: the mod is named as the cause (O230)
+  coop.badge = false;
+  coop.gate_why = Unclean::CoopMod;
+  CHECK(s.body("status", coop)["word"] == "Dormant");
+  CHECK(s.body("status", coop)["reason"] == "EldenNet stays off while a co-op mod is loaded.");
   CHECK(s.body("status", world())["word"] == "Observing");
 
   // Absence is silent: no GraceUI version before one is known, no build that was not read, no read groups before a
