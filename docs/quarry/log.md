@@ -117,7 +117,7 @@ S7.11.c
 
 ### y1.9 DataPiler can ask whether a name holds given words, and no answer can carry the name
 
-`2026-12-22` · DECIDED (DP37), FACT (the tests) · `#datapiler` · refs: DP37, S99 (DataPiler), K340
+`2026-12-22` · DECIDED (DP38), FACT (the tests) · `#datapiler` · refs: DP38, S100 (DataPiler, 0.2.43), K340, WHY§1478
 
 - The step `check_names` answers yes, no or no text for a number and one to three words of the job's own. The table it
   makes has four columns of whole numbers and none for a name or a word, so no later step can write one.
@@ -125,3 +125,17 @@ S7.11.c
   file's own record of the job's sha256 says which list it was.
 - A word may itself be a name of the game's, so a job that breaks a bound is refused by the place in its file, and the
   word is never quoted, on the page or in the log.
+- The job is en-0046 (`docs/research/eldenring/jobs/en-0046-name-check.json`): the 104 questions of Lore's list, 78
+  profiles by 102 numbers. DataPiler 0.2.43's own check of a job file takes it whole. Its answers aren't in yet.
+- The owner decided it as DP37 on a branch cut from DataPiler's `main`. DP37, S99 and version 0.2.42 were already taken
+  by WHY§719's key tables, so it stands as **DP38**, S100 and 0.2.43; WHY§1478 and the roadmap's S7.11 name it DP37.
+
+### y1.10 DataPiler's newest version isn't on its `main`
+
+`2026-12-22` · FACT, METHOD · `#datapiler` · refs: WHY§719, WHY§720, DP37, DP38 (DataPiler)
+
+- `main` and the last release tag are 0.2.41. The version the owner ran on 2026-11-28 is 0.2.42, on `feat/v0.2.42`
+  alone, never merged and never released. A branch cut from `main` misses the key tables and the `key_layout` label,
+  and takes numbers already in use; an update built from it would have taken the key tables away from the owner's copy.
+- 0.2.43 is built on `feat/v0.2.42`. Until that line is on `main`, the newest `feat/v0.2.*` branch is the one to start
+  from, and the numbers in DataPiler's DECISIONS.md and settled.md are read there.
