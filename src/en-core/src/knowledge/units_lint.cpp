@@ -143,7 +143,8 @@ struct UnitLint {
 
   // KN8, for one text. `kind`: 'l' the library's, 'k' a known segment's, 's' a self segment's, 'n' a news line.
   // 'i' is a library text's `inside`: told to one who is in the thing, so it holds the second person. 'f' is a great
-  // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field.
+  // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field. 'b' is a
+  // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
                const std::string& where) {
     const std::string at = kind == 'i' ? where + ".inside" : kind == 'f' ? where : where + ".text";
@@ -318,7 +319,7 @@ struct UnitLint {
     const auto file_of = [&](const Segment& seg) -> const std::string& { return n.file_of(seg); };
     for (const Segment& seg : n.segments) {
       level(seg.when, seg.spoiler, file_of(seg), seg.line, seg.at);
-      const char kind = seg.block == UnitBlock::Known ? 'k' : seg.block == UnitBlock::Self ? 's' : 'n';
+      const char kind = seg.bio ? 'b' : seg.block == UnitBlock::Known ? 'k' : seg.block == UnitBlock::Self ? 's' : 'n';
       parts(seg.parts, seg.when, seg.spoiler, *subject, kind, seg.lexicon, n.file);
       if (seg.block == UnitBlock::News) continue;
       for (const KnPart& p : seg.parts) {

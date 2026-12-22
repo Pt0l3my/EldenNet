@@ -10,6 +10,7 @@
 #include "en/core/profile.hpp"
 #include "en/core/prompt.hpp"
 #include "en/core/speech_content.hpp"
+#include "en/core/units_lint.hpp"
 #include "../identity/who_rig.hpp"
 
 using namespace en;
@@ -287,6 +288,29 @@ TEST_CASE("a character's later truth opens with its criterion, and names no stag
   const auto unknown = Knowledge::build(pack_of(with_characters(kWarden, "knows('castle_fallen')", "knows('nowhere')")));
   REQUIRE_FALSE(unknown.has_value());
   CHECK(has_problem(unknown.error(), "characters/test_tollwarden.toml"));  // its own file, not the knowledge folder
+}
+
+TEST_CASE("KN8: a character's own lines may speak to it, and are held to every other rule of wording") {
+  const auto found = [&](std::string_view text) {
+    const auto k = Knowledge::build(pack_of(
+        with_characters(kWarden, "Word has come up the road that the castle on the cliffs has fallen.", text)));
+    REQUIRE_MESSAGE(k.has_value(), (k ? std::string() : describe(k.error().front())));
+    std::vector<LintState> states;
+    for (const char* name : {"fresh", "after_godrick"}) {
+      auto fs = k->fixture(test_file("tests/fixtures/flagstates/" + std::string(name) + ".toml"));
+      REQUIRE(fs.has_value());
+      states.push_back(LintState{name, std::move(*fs)});
+    }
+    std::string out;
+    for (const UnitFinding& f : lint_units(*k, states)) {
+      const std::string line = describe(f);
+      if (line.find("KN8") != std::string::npos && line.find("test_tollwarden") != std::string::npos) out += line + "\n";
+    }
+    return out;
+  };
+  CHECK(found("The castle on the cliffs has fallen, and you keep its last toll.").empty());
+  CHECK(found("Zorblax the Younger holds the castle now.").find("a capitalised word") != std::string::npos);
+  CHECK(found("The castle on the cliffs still stands.").find("has not happened") != std::string::npos);
 }
 
 TEST_CASE("a character may be cut off from the news: its [awareness] says what reaches it, as a persona's stage does") {
