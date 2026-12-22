@@ -114,4 +114,10 @@ model has answered with these lines yet; they go into the next question pack.
 
 ## The second reading
 
-Waits for the Engine session.
+The Engine session read every changed line and the four new ones on the same day, and asked for no change. Its one
+question was whether Kalé names Blaidd already when he explains the howl. By the wiki he does not: he says that
+there is nothing to fear, tells how to call the howler down, and names him only once the two have met. So the line
+with the name stays as it is, and a second one, without it, answers a question about the howl until then:
+
+> The howling in the Mistwood is no beast's. The one who howls there does no harm to a well-meaning traveller, and
+> comes down to anyone who signals to him from right below.

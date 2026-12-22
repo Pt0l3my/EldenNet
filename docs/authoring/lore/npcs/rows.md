@@ -54,7 +54,7 @@ placed row of her name that was found; the other, 523820000, was on none of the 
 
 **Corrected on 2026-12-22:** this list named 20600079 as the twin maidens' and 524700000 as Lionel's. The first
 carries the Two Fingers' name, the second LIKELY that of the 2026 pack's knight; both now stand below. Lionel's own
-rows are 523290040 and, in the fight, 533290040.
+rows are LIKELY 523290040 and, in the fight, 533290040.
 
 ## Rows to bind to no one
 
@@ -104,8 +104,11 @@ at best, and a character placed is not always a character seen: scripts can hide
 | Diallos | 21 | near each other in the village: before the raid and after it fits |
 | Jerren | 57 and 22 | the third, kept out by the map until something brings it in, stands nearer the first |
 
-- **Lionel.** Settled the same day: the talk number of 523290040, at the festival, and of 533290040, in the fight, leads
-  to the name number 132900, and that name is his. Their own name number and team come with Quarry's next run.
+- **Lionel, LIKELY** (corrected the same day; for a few hours this page called it settled): the talk number of
+  533290040, in the fight, leads to the name number 132900, and that name is his. 523290040, at the festival, has no
+  talk number. Both rows' own digits point to 132900, as they do for 500 of 518 named rows; against it, 533290000, of
+  the same family, has another's name. Both rows have name number 0, and team 0 at the castle and 2 in the fight, so
+  they can be bound by row alone. A look in play settles it.
 - **Not every map was read.** 218 of the 1,315 found could not be, and Quarry is looking for the cause. Whoever was
   found stands where it says; that someone was not found proves nothing yet.
 - **The border stages.** The files give positions, not the name of the place. Blaidd's two rows asked about,

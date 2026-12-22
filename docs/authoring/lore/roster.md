@@ -227,16 +227,16 @@ Every name number of the base game in the census falls in one group, and each is
 | 2 | Kinds, by Quarry's answers: 134310, a kind of noble; 138300, the guardians around `arghanthy` |
 
 49 of the 85 have no number here. 45 are bosses, whose names stand in the bars' band; the other four are the
-Great-Jar, Aureliette, Greyoll and Lionel. Lionel's has since been found, 132900, by the talk number of the one who
-stands at the festival; no character's row carries it, so the table does not count it.
+Great-Jar, Aureliette, Greyoll and Lionel. Lionel's is LIKELY 132900, by the talk number of the one who
+fights beside the player there; no character's row carries it, so the table does not count it.
 
 **Corrected on 2026-12-22** from Quarry's checks of the names, asked word by word. The four sisters' numbers stood
 shifted by one, and `magnus` and `maleigh_marais` were swapped. 138200 was one of three numbers with nobody behind
 them: it is `arghanthy`, the head of the guardians' fort, whom our reading of the wiki's lists had missed; the third
 check found her name's words, her title's among them. 160000 is the Twin Maidens' name: 110400, given to them here
 before, is the Two Fingers'. 147000 is not `lionel`: it answers as a knight's and not as a champion's, so it is
-LIKELY the 2026 pack's knight, who helps at the festival as he does. Lionel's own rows are 523290040 and, in the
-fight, 533290040 ([rows.md](npcs/rows.md)).
+LIKELY the 2026 pack's knight, who helps at the festival as he does. Lionel's own rows are LIKELY 523290040 and, in
+the fight, 533290040 ([rows.md](npcs/rows.md)).
 
 No event script holds the rows of the six placed nowhere by their number. That does not say whether they appear: a
 script can also name a placement or a group.
