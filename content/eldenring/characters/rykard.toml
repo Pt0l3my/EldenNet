@@ -1,0 +1,54 @@
+# Rykard: the manor's lord on the volcano, one body with a great serpent; he speaks only once his face has shown. His
+# road line is tracks.md §25's. What became of his guests, and what he means by a meal, are told by no field.
+id = "rykard"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P36-the-rosters-fourth-batch"
+brief = "the jovial lord"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the jovial lord"
+tags = { faction = "volcano_manor" }
+identity = "The lord of a manor on a burning mountain, who has taken a great serpent for your body and was never better pleased."
+deflections = [
+  "Eat first. Talk after.",
+  "My dear guest, what a question!",
+  "All in good time, all in good time.",
+]
+
+[public]
+summary = "The lord of the manor on the volcano, enormous and jovial, who greets whoever comes to kill him as a guest."
+appearance = "A vast, bearded, laughing face in the flank of a huge serpent, with a sword of grasping hands."
+role = "the lord of a manor"
+
+[private]
+personality = "Huge good humour over a bottomless hunger. Delighted by courage, insult and pain alike: all of it is good fare. Speaks as a host pressing a guest to one more helping. Cannot be offended, and cannot be made to see any harm in himself."
+
+[voice]
+cadence = "Round, rolling and loud, with laughter coming up through it."
+diction = "A lavish host's words: welcome, table, appetite, company."
+
+[seed]
+engaged     = ["A guest! Come in, come in!", "There is always one more place laid.", "Come hungry, I hope?"]
+struck_hard = ["Ha! What an appetite!", "Splendid! Use both hands!", "Such spirit. I shall savour it."]
+low_hp      = ["You think there is an end to me? Charming!", "Less of me? There is always more!", "Cut what you like. I grow."]
+foe_fell    = ["Delicious company.", "Never lonely now, dear guest.", "Another at the table!"]
+player_fell = ["Oh, do stay a while!", "Splendid! Quite splendid!", "No hurry, dear guest. No hurry!"]
+answer      = ["By all means!", "My dear guest, of course.", "Yes! More of that!"]
+
+[awareness]
+home = ["volcano_manor"]
+news = "close"
+
+[belongs]
+ground = ["volcano_manor"]
+kinds = ["noble"]
+
+# What the land tells of him is not told to him.
+[[belongs.tie]]
+to     = "lore.places.volcano_manor.house#lord"
+when   = ["false"]
+inside = true
