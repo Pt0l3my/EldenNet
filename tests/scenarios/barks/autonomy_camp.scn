@@ -2,8 +2,9 @@
 # camp at rest, S8's sleep signal for the card verified by the scenario's own ci: record and both read awake, idle
 # remarks and greetings off. The stand-in model answers each live line from its task: "Ah, " and the first words of the
 # subject it was given. The Tarnished stands 15 m from A, unseen; B stands 6 m beyond, out of range.hear_m, so B has no
-# thoughts of its own, but answers A's. A's ticks come every 120 s, each on the next of its card's subjects; a lone
-# full stop spends the tick. Our own camp and numbers.
+# thoughts of its own and answers none of A's: a line the Tarnished could not overhear is never said (NPC §9.8; the
+# answers themselves are chatter.scn's and the core's tests'). A's ticks come every 120 s, each on the next of its
+# card's subjects; a lone full stop spends the tick. Our own camp and numbers.
 route autonomy-camp
 mode core
 seeds 2
@@ -27,7 +28,7 @@ expect line trigger=autonomy speaker=a count 4
 expect no line trigger=autonomy speaker=b
 expect line trigger=autonomy has=Ah
 expect dropped why=silence trigger=autonomy count 1
-expect line trigger=answer speaker=b count 4
+expect no line trigger=answer
 expect lines gap 100000 trigger=autonomy
 expect lines window 60000 max 4 class=autonomous
 expect lines gap 2500
