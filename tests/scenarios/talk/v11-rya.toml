@@ -64,3 +64,4 @@ state = "open"
 npc_lines = 2
 failures = 0
 prompt_has = ["Tanith is gone from the hall"]
+prompt_lacks = ["lord fell"]

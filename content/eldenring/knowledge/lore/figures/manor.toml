@@ -24,7 +24,7 @@ text    = "Tanith is the lady of Volcano Manor, gracious to its guests and certa
   when    = ["runes >= 2 && reached('volcano_manor') && flag('boss.morgott') && flag('tanith.devouring')"]
   spoiler = 3
   topics  = ["tanith gone", "where tanith went"]
-  text    = "Tanith is gone from the hall where she received Volcano Manor's guests, since its lord fell."
+  text    = "Tanith is gone from the hall where she received Volcano Manor's guests."
 
 [[entry]]
 id      = "lore.figures.manor.rya"
