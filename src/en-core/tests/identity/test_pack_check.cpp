@@ -175,20 +175,18 @@ TEST_CASE("pack check: the index follows it, by row, by entity and as a whole") 
 }
 
 TEST_CASE("pack check: no card speaks for a persona it silences") {
-  // A character of a card's model, in a row that is held: the card is not asked.
-  Identity id = loaded(shipped_with(), Realm::Eval);
-  proto::Chr c = chr(32000000);
-  for (const Card& k : id.cards().cards) {
-    if (!k.match.models.empty() && k.match.verification.holds(Realm::Eval)) c.model = k.match.models.front();
-  }
-  proto::Chr other = c;
-  other.param = 5;
-  REQUIRE(std::holds_alternative<Target::Card>(id.resolve_now(other, Sighting{}, "").target.v));
+  // A row in a card's range (verified here alone) that is held as a persona's: the card is not asked.
+  const std::string path = "archetypes/godrick_soldier.toml";
+  Identity id = loaded(shipped_with({over(path, with_replaced(shipped_text(path), "verified = false, evidence = []",
+                                                              "verified = true, evidence = [\"ci: the test's own\"]"))}),
+                       Realm::Eval);
+  REQUIRE(std::holds_alternative<Target::Card>(id.resolve_now(chr(43110005), Sighting{}, "").target.v));
   PackCheck held;
   held.state = Pack::Checking;
-  held.held = {32000000};
+  held.held = {43110006};
   id.apply(held);
-  const Resolved r = id.resolve_now(c, Sighting{}, "");
+  CHECK(std::holds_alternative<Target::Card>(id.resolve_now(chr(43110005), Sighting{}, "").target.v));
+  const Resolved r = id.resolve_now(chr(43110006), Sighting{}, "");
   CHECK(std::holds_alternative<Target::Unresolved>(r.target.v));
   CHECK_FALSE(r.may_speak);
 }
@@ -196,7 +194,12 @@ TEST_CASE("pack check: no card speaks for a persona it silences") {
 TEST_CASE("pack check: the core holds the row, then speaks, or tells once that the data are another game's") {
   stubs::StubSpeech speech;
   Core core(speech.parts());
-  REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
+  std::vector<ContentFile> files = content_with_overrides();  // whose one persona's row names an id here
+  for (ContentFile& f : files) {
+    if (f.path != "identity/personas.toml" || f.origin != ContentOrigin::Override) continue;
+    f.text = with_replaced(f.text, "expect_name_id = 0", "expect_name_id = 900");
+  }
+  REQUIRE(core.load_content(files, Realm::Eval).empty());
   const auto checks = core.directory().index().checks();
   REQUIRE_FALSE(checks.empty());
   core.set_name_tables(NameTables{{7}, std::uint8_t{0}});
