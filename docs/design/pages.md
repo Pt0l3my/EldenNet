@@ -180,8 +180,8 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `features.npc_to_npc` | NPCs greet and answer each other | Behaviour › Speaking up | Quick switches | Next moment |
 | `features.self_awareness` | NPCs know what they said and how they are | Behaviour › Awareness | Quick switches | Next moment |
 | `features.status_awareness` | NPCs notice statuses | Behaviour › Awareness | Quick switches | Next moment |
-| `features.memory` | Named NPCs remember | History › Memories | Quick switches | Next moment |
-| `features.labels` | Floating labels (else the feed) | Voice › Text and subtitles | Combat, Quick switches | Now |
+| `features.memory` | Named NPCs remember | Behaviour › Awareness (since 2026-12-22, WHY§1505) | Quick switches | Off: next moment; on: next load |
+| `features.labels` | Floating labels (else the feed) | Settings › Interface until Voice › Text and subtitles is built (WHY§1505) | Combat, Quick switches | Next moment |
 | `autonomy.enabled`, `autonomy.period_s` | NPCs speak up on their own; how often | Behaviour › Speaking up | Quick switches (enabled) | Next moment |
 | `range.talk_m` | Speaking-to-you range | Behaviour › Pacing | Conversation | Next moment |
 | `range.hear_m` | Overheard-lines range | Behaviour › Pacing | Speaking up | Next moment |
@@ -552,7 +552,8 @@ named boss (EldenNet O43, as updated; D67).
   seen them.
 - **Layout.** **Tiles**: People met · Stories seen (met people with a story line shown) · Spoken with this session.
   **World now**: a card with the line of the highest-ranked world stage that holds (SP6) and a link to History › World;
-  absent while `ui.show_world = false`. **Filter bar**: names as shown · status · region (regions entered) · sort
+  absent while `ui.show_world = false` (not built, WHY§1506: the page's sections are the chosen person's, and their own
+  **Has heard of** is in). **Filter bar**: names as shown · status · region (regions entered) · sort
   (last met, first met, name). **Master–detail** (D36). The table: the name as the game shows it (SP3), status, last met
   (a place by its runtime name in a region entered, and play time ago), their story as last seen (shortened), since you
   last spoke (the first note). The detail: the name; **Status** (the word, where and when last met, times met, the
@@ -763,7 +764,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 
 - **Purpose.** What each NPC with a profile remembers of the Tarnished and of other NPCs (D68), and the means to make
   them forget.
-- **Header.** `features.memory` (Named NPCs remember), the page's own switch and its home (D45).
+- **Header.** `features.memory` (Named NPCs remember), the page's own switch and its home (D45). *Since 2026-12-22
+  (WHY§1505):* its home is Behaviour › Awareness, which this page's Related card links to.
 - **Tiles.** NPCs met · Keepsakes · Memory work waiting.
 - **Filter bar.** NPC · basis (seen, you told them) · sort (time, weight).
 - **NPC card**, with one NPC chosen: the journal's summary, the disposition word, the name the Tarnished told, when the
@@ -796,6 +798,9 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   for each, the met NPCs who have heard, with a certainty word. No counts, locked rows, "x of n", "not yet", quest
   tracks or NPC stages (D11). EldenNet's knowledge base itself is never shown (SP1).
 - **Data.** Reads `world`. Shown unless `ui.show_world = false`.
+- *As built (2026-12-22, WHY§1506):* two sections, What has changed (each change by its title and its line) and Who has
+  heard (person, change, how sure they are; filters by person and by change). `ui.show_world` is not built: the page
+  holds nothing that has not come to pass.
 - **Related.** Characters › Named NPCs, Behaviour › Speaking up.
 
 #### 4.6.6 Behaviour
@@ -848,6 +853,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 
 - **Purpose.** What NPCs know of themselves and of statuses (O35, O40).
 - **Sections.** **Self-awareness**: `features.self_awareness` (their own recent lines, and how they are now).
+  **Their memory** (since 2026-12-22, WHY§1505): `features.memory`, whose row says that the journey's pages stay empty
+  while it is off.
   **Status awareness**: `features.status_awareness`; the seven statuses in our words (frost, poison, rot, bleeding,
   madness, sleep, blight), each "live" or "waits on the status check" (S8); the Afflictions reaction rows and the
   `status_reactions` and awareness allowances per kind (shortcuts). A later-version line: fleeing, healing, gestures

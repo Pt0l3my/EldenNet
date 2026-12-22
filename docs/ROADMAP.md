@@ -767,6 +767,8 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     Later (2026-12-22, WHY§1481): passed whole on the owner's PC, with the game closed: every archive opened, and the
     index's layout holds. Left: one file's look-up and read on invented files, then the match with Smithbox's copy.
     The key check is merged (engine 3fd172a2).
+    Later (2026-12-22, engine 00236723): the reader and the match are merged, checked on three toolchains and fuzzed.
+    The match's package is with the owner, with the names job of S13.2.e beside it.
 - d The devkit's first version: archives, map models, placement files and map textures (the map's run-time read, S7.9.c), then text [planned]
   - needs: c
   - refs: O74, G27
@@ -3564,7 +3566,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the live game (WHY§1469). Left: the player's own characters made in the editor, and the sightings they start from
     (MEM §8.7).
     Later (2026-12-22, engine cb61beac; WHY§1494, WHY§1495): both built, with S15.1.c. The roster's 82 bios are in (WHY§1498), unbound until
-    the names check. Left: a player's own later truths (`knows_when`), seeds and ties, and the Tarnished's own bio.
+    the names check. Left: a player's own later truths (`knows_when`), seeds and ties.
+    Later (2026-12-22, engine 00236723; WHY§1503): the Tarnished's own bio is in, on the same page.
 - f The roster index, once the census has run [done]
   - needs: S9.2.a, e
   - refs: DESIGN§7.8
@@ -4555,6 +4558,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     which needs the text table read before a world loads (DATA §3.1 gap 1, S2's title case) and an NpcName cache.
     Later (2026-12-22, engine 1a6e31d9; WHY§1468): the names the game shows are read in a loaded world and stand on the
     memory pages, and a foe felled is named on the Journey page. It waits in game for the text tables in the layout.
+    Later (2026-12-22, engine 00236723; WHY§1506): History › World is in, and Has heard of on Playthrough's card. Both
+    stay empty in game until a world stage's flag is verified. Left: names at the title.
 - S14.3.b Playthrough as a 3D graph of the journey, the browser first, then in game [done]
   - refs: O210, WHY§1104, PAGES§4.6.4
   - gives: the owner's ask of 2026-12-06 (O210, the recommended option on all three points). The people met, the

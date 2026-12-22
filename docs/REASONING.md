@@ -1525,6 +1525,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1500 | 2026-12-22 | "You may open with one of these" gives a set opening in nearly every first reply | FACT | `#lore` `#voice` `#eval` |
 | 1501 | 2026-12-22 | A manner of speaking says how the words sound, and names no act | METHOD | `#lore` `#voice` `#profiles` |
 | 1502 | 2026-12-22 | A run that leaves a family of cases out says so, or a stale case goes out green | METHOD | `#tests` `#fakegame` |
+| 1503 | 2026-12-22 | The Tarnished's own bio is one file of the player's, and its words come first in block 8 | DECIDED | `#content` `#prompts` `#pages` |
+| 1504 | 2026-12-22 | The page tests name the GraceUI they draw with, by its version as well as its files | METHOD | `#pages` `#graceui` `#tests` |
+| 1505 | 2026-12-22 | A switch the engine obeys and no page shows is a setting only a file reader has | DECIDED | `#pages` `#settings` `#memory` |
+| 1506 | 2026-12-22 | History › World tells the changes that hold and who met has heard, and stays empty until a flag is verified | DECIDED | `#pages` `#knowledge` `#spoilers` |
+| 1507 | 2026-12-22 | A page kept empty by a setting names the setting, not the remedy that would not help | METHOD | `#pages` `#settings` `#memory` |
+| 1508 | 2026-12-22 | A spare word of the stand-in's memory given a meaning runs every case that surveys that memory | METHOD | `#lodestar` `#tests` `#fakegame` |
 
 ## Entries
 
@@ -21550,3 +21556,71 @@ Lore's e280.1
   asks two rows, so it now counts two answers; its case still wanted one, and 12 of the `gal-*` cases failed.
 - Two sessions found it on their own full suites. The engine's check had passed twice since: its run of the fake game
   took the cases of GraceUI and the DLL, and never the others. It takes `gal-*` too from now on.
+
+### 1503. The Tarnished's own bio is one file of the player's, and its words come first in block 8
+
+`2026-12-22` · DECIDED · `#content` `#prompts` `#pages` · refs: O46; NPC§4.7, §7.3; PAGES§4.6.4; S15.1.c
+
+`tarnished.toml`, at the top of the overrides folder, holds two fields and nothing else: who the Tarnished appears to be
+(60 words) and how they look (40). It is read, checked, saved, restored and drafted by the same code as the player's
+notes, as a third kind of layer; a shipped one is refused, for nobody is given a look by us. Both fields join into one
+paragraph after "As anyone sees them:", which every persona's block 8 opens with, before the facts of their meetings; it
+counts towards the block's 450 tokens and is never trimmed, so a long one costs the lightest keepsakes. Without a store
+the block holds that line alone. On the page it is the list's first row, "You, the Tarnished", so that a player finds it
+without having met anybody.
+
+### 1504. The page tests name the GraceUI they draw with, by its version as well as its files
+
+`2026-12-22` · METHOD · `#pages` `#graceui` `#tests` · refs: WHY§1492; S14.2.a
+
+The Linux tree's page tests went on drawing with GraceUI 0.2.142 through a whole landing pinned at 0.2.143, and passed:
+the five files the page lint holds to their hashes were the same in both, and nothing drawn had changed. At 0.2.144 the
+drawings did change, and 20 of 50 goldens failed for a tree's setting, not a fault. The lint, which takes the same
+checkout as the preview and the browser check, now holds its `CMakeLists.txt` too, where the version is: a tree left on
+an older copy fails there, by that file's name, at the first run after the pin moves.
+
+### 1505. A switch the engine obeys and no page shows is a setting only a file reader has
+
+`2026-12-22` · DECIDED · `#pages` `#settings` `#memory` · refs: PAGES§4.5, §4.6.5, §4.6.6; WHY§1445; NPC§10.4
+
+`features.memory` and `features.labels` worked since they were read and stood on no page. The first is on Behaviour ›
+Awareness, as They remember you, and not on Memories as D45 had it: that page is a list whose sections belong to the
+person chosen, and a header switch wants a command of its own beside the settings' one. Off closes the character's file
+at once, and every page read from it is empty meanwhile, which the row says. On opens the file at the next load and no
+sooner, because a file is opened where a playthrough starts, with its check for an earlier time. The second is on
+Settings › Interface as Lines above heads, below the chat box so that the focus order there is unmoved, until the Voice
+page has more to hold than one switch. The guides still told players to set three keys by hand that have had rows since
+the Behaviour pages; the shell's test that counts the rows now names the two switches left without one.
+
+### 1506. History › World tells the changes that hold and who met has heard, and stays empty until a flag is verified
+
+`2026-12-22` · DECIDED · `#pages` `#knowledge` `#spoilers` · refs: PAGES§4.6.5; MEM§12.6, §12.7; O28, O30; S14.3.a
+
+The core works the page out from the same sets a prompt is made from: the world stages that read true, by rank, less one
+that another holding one makes redundant; and for each person met on the journey what their grounding knows of them,
+what they were told at an earlier meeting included. The page can so never tell of somebody's knowledge what their own
+replies would not. It asks again only when the flags' reading moves or the people met change, since the whole roster's
+knowledge is too much for every wake. Somebody not met is neither named nor counted, though the core was asked about
+them, and somebody seen to fall hears nothing more. The nine stages' flags are leads until play verifies them, so in
+game the page says that there is no great change to tell of. Left out on purpose: the switch `ui.show_world`, which
+would hide a page that holds no spoiler, and Playthrough's World now card, for that page is a list whose sections are
+the chosen person's; that person's own card tells what they have heard of.
+
+### 1507. A page kept empty by a setting names the setting, not the remedy that would not help
+
+`2026-12-22` · METHOD · `#pages` `#settings` `#memory` · refs: PAGES§4.4, §4.6.6; S14.3.a
+
+With They remember you off, the journey's pages were greyed with "Load a character to see this.", which a player with a
+character loaded had already done. The words now follow the cause. The same check is due on every greyed page: for each
+way it can be empty, whether its words name something the player can do about that one.
+
+### 1508. A spare word of the stand-in's memory given a meaning runs every case that surveys that memory
+
+`2026-12-22` · METHOD · `#lodestar` `#tests` `#fakegame` · refs: S10.1.a; engine 985d02f5; WHY§1483
+
+The stand-in enemy began to name who felled it in a word of the character that had been spare. The cases of the feature
+passed; the survey, which looks for whatever changes when a character dies, rightly found the new word and failed a
+check that still wanted one bit alone, hours into the full check of a package. The commit had run the cases thought to
+be touched. A case that surveys or compares a structure's memory is touched by every field given to it, so such a commit
+runs those by rule. The package went out from the same build once the corrected check had passed on it: the check was at
+fault, and the program the same to the byte.
