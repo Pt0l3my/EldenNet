@@ -1891,8 +1891,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     both models again, and no test question leaks (0 of 36 in either). With C11 and C14 (WHY§1149, §1150) the 31B
     model is ahead: it meets C10 and C11 and every C14 gate but judged impossible knowledge, over by one reply; the 26B
     misses C11 by two replies and C14's cued raise. Left: the choice, with V1 (S14.1.o).
-    Later (2026-12-22, engine 4dad5338; WHY§1567): `models.toml` is written on this evidence and ships in the DLL, as a proposal (O229).
-    Left: the owner's word, and the first word's time over OpenRouter with the owner's key before a release.
+    Later (2026-12-22, engine 4dad5338; WHY§1567): `models.toml` is written on this evidence and ships in the DLL; its models are decided (O229).
+    The owner took it the same day. Left: the first word's time over OpenRouter with the owner's key before a release.
 - d X3, latency in game [planned]
   - needs: S10.1.m, S11.1.c
   - refs: O128
