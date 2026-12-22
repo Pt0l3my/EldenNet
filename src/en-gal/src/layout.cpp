@@ -940,47 +940,50 @@ std::vector<std::string> note_layout(const BuildEntry& entry, std::string_view t
   return notes;
 }
 
-std::vector<std::string> group_needs(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
-                                     LayoutMode mode, std::string_view file) {
-  std::vector<std::string> lines;
+std::string describe(const GroupNeeds& n) {
+  const auto list = [](const char* word, const std::vector<std::string>& names) {
+    std::string out;
+    for (const std::string& name : names) out += (out.empty() ? word : ", ") + name;
+    return out;
+  };
+  const std::size_t needed = n.confirmed + n.leads.size() + n.missing.size();
+  std::string line = std::string(proto::to_string(n.group)) + ": ";
+  if (needed != 0) line += std::to_string(n.confirmed) + " of " + std::to_string(needed) + " fields confirmed";
+  line += list("; leads: ", n.leads) + list("; missing: ", n.missing);
+  if (!n.rest.empty()) line += (needed != 0 ? "; " : "") + n.rest;
+  return line + list("; runs without: ", n.without);
+}
+
+std::vector<GroupNeeds> group_needs(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
+                                    LayoutMode mode, std::string_view file) {
+  std::vector<GroupNeeds> out;
   const auto layout = Layout::read(entry, proto::BuildKey{}, text, needs, mode, file);
-  if (!layout) return lines;
+  if (!layout) return out;
   const roles::Bound bound(*layout);
   for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
-    const auto group = static_cast<proto::Group>(g);
-    std::string lacks, leads, spare;
-    std::size_t confirmed = 0, needed = 0;
-    const auto add = [](std::string& list, const std::string& name) { list += (list.empty() ? "" : ", ") + name; };
+    GroupNeeds& n = out.emplace_back();
+    n.group = static_cast<proto::Group>(g);
     for (std::size_t f = 0; f < roles::kFldCount; ++f) {
       const roles::FieldSpec& s = roles::spec(static_cast<roles::Fld>(f));
-      if (s.use.boot || s.use.group != group) continue;
+      if (s.use.boot || s.use.group != n.group) continue;
       const FieldLayout* field = bound.field(static_cast<roles::Fld>(f));
-      const std::string name = std::string(roles::label(s.cls)) + "." + std::string(s.name);
-      if (s.optional) {
-        if (field == nullptr) add(spare, name);
-        continue;
-      }
-      ++needed;
+      std::string name = std::string(roles::label(s.cls)) + "." + std::string(s.name);
       if (field == nullptr) {
-        add(lacks, name);
+        (s.optional ? n.without : n.missing).push_back(std::move(name));
+      } else if (s.optional) {
+        continue;
       } else if (field->status.value_or(bound.cls(s.cls)->status) == LayoutStatus::Lead) {
-        add(leads, name);
+        n.leads.push_back(std::move(name));
       } else {
-        ++confirmed;
+        ++n.confirmed;
       }
     }
-    std::string line = std::string(proto::to_string(group)) + ": ";
-    const auto gap = bound.gap(group);
-    line += needed == 0 && gap ? std::string(gap->where) + " " + gap->problem
-                               : std::to_string(confirmed) + " of " + std::to_string(needed) + " fields confirmed";
-    if (!leads.empty()) line += "; leads: " + leads;
-    if (!lacks.empty()) line += "; missing: " + lacks;
-    // Every field is there, and something else about them keeps the group from running (an enum table, a size).
-    if (needed != 0 && lacks.empty() && gap) line += "; " + std::string(gap->where) + " " + gap->problem;
-    if (!spare.empty()) line += "; runs without: " + spare;
-    lines.push_back(std::move(line));
+    // Every field is there, or none is needed, and something else keeps the group from running.
+    if (const auto gap = bound.gap(n.group); gap && n.missing.empty()) {
+      n.rest = std::string(gap->where) + " " + gap->problem;
+    }
   }
-  return lines;
+  return out;
 }
 
 Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::BuildKey build_key,

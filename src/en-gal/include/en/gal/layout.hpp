@@ -275,12 +275,24 @@ enum class LayoutMode : std::uint8_t { Release, Dev };
                                                    const LayoutNeeds& needs, LayoutMode mode,
                                                    std::string_view file = "layout.toml");
 
-// How far a layout that passes carries each read group (ARCH §6.8's ladder rests on them), a line a group: how many of
-// the fields it needs are confirmed, are leads and are missing, the last two by name, and which it runs without. The
-// items are not counted: one the table doesn't hold is looked for at the start. For the same lint; no Layout is made.
-[[nodiscard]] std::vector<std::string> group_needs(const BuildEntry& entry, std::string_view text,
-                                                   const LayoutNeeds& needs, LayoutMode mode,
-                                                   std::string_view file = "layout.toml");
+// How far a layout that passes carries one read group (ARCH §6.8's ladder rests on them): the fields it needs, by name.
+// The items are not counted: one the table doesn't hold is looked for at the start.
+struct GroupNeeds {
+  proto::Group group{};
+  std::size_t confirmed = 0;
+  std::vector<std::string> leads, missing;  // the fields that are still leads, and those the layout lacks
+  std::vector<std::string> without;         // those it lacks and the group runs without
+  std::string rest;                         // what else keeps it from running: an enum table, a size, a whole class
+  // Whether the group could run on this layout: in a release no lead counts.
+  [[nodiscard]] bool runs(LayoutMode mode) const noexcept {
+    return missing.empty() && rest.empty() && (mode == LayoutMode::Dev || leads.empty());
+  }
+};
+[[nodiscard]] std::string describe(const GroupNeeds& n);
+// Each read group's, in the groups' order; none for a file that does not pass. For the same lint; no Layout is made.
+[[nodiscard]] std::vector<GroupNeeds> group_needs(const BuildEntry& entry, std::string_view text,
+                                                  const LayoutNeeds& needs, LayoutMode mode,
+                                                  std::string_view file = "layout.toml");
 
 class Layout {
  public:
@@ -328,8 +340,8 @@ class Layout {
                                    LayoutMode mode, std::string_view file);
   friend std::vector<std::string> note_layout(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
                                               LayoutMode mode, std::string_view file);
-  friend std::vector<std::string> group_needs(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
-                                              LayoutMode mode, std::string_view file);
+  friend std::vector<GroupNeeds> group_needs(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
+                                             LayoutMode mode, std::string_view file);
 
   std::string build_;
   proto::BuildKey build_key_;

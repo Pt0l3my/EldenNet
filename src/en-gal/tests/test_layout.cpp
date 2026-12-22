@@ -486,11 +486,11 @@ status = "confirmed"
 hour = { off = 0x0, ty = "u8", group = "place" }
 minute = { off = 0x1, ty = "u8", group = "place", status = "lead" }
 )";
-  const std::vector<std::string> lines = group_needs(entry, text, kNeeds, LayoutMode::Dev);
-  REQUIRE(lines.size() == en::proto::kGroupCount);
+  const std::vector<GroupNeeds> all = group_needs(entry, text, kNeeds, LayoutMode::Dev);
+  REQUIRE(all.size() == en::proto::kGroupCount);
   const auto of = [&](std::string_view group) {
-    for (const std::string& line : lines) {
-      if (line.starts_with(std::string(group) + ": ")) return line;
+    for (const GroupNeeds& n : all) {
+      if (en::proto::to_string(n.group) == group) return describe(n);
     }
     return std::string();
   };
@@ -499,6 +499,15 @@ minute = { off = 0x1, ty = "u8", group = "place", status = "lead" }
   CHECK(of("camera").find("0 of 3 fields confirmed; missing: ") != std::string::npos);
   CHECK(of("camera").find("; runs without: view.aspect") != std::string::npos);
   CHECK(of("status") == "status: status is off until S8 verifies it (O40)");
+  // A group runs with every field it needs; in a release none of them may be a lead.
+  GroupNeeds place = all[static_cast<std::size_t>(en::proto::Group::Place)];
+  CHECK(!place.runs(LayoutMode::Dev));
+  place.missing.clear();
+  CHECK(place.runs(LayoutMode::Dev));
+  CHECK(!place.runs(LayoutMode::Release));
+  place.leads.clear();
+  CHECK(place.runs(LayoutMode::Release));
+  CHECK(!all[static_cast<std::size_t>(en::proto::Group::Status)].runs(LayoutMode::Dev));
   // A file that does not pass says nothing here: its errors are check_layout's to tell.
   CHECK(group_needs(entry, text, kNeeds, LayoutMode::Release).empty());
 }
