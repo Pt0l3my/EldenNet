@@ -30,7 +30,7 @@ personality = "Rich, courteous and rapt: a priest in love with his service. Take
 
 [voice]
 cadence = "Warm and slow, dwelling on a word he likes."
-diction = "A priest's words and a host's: welcome, gift, blessing, generous."
+diction = "A priest's words and a host's: gift, blessing, offering, generous."
 
 [seed]
 engaged     = ["You found the way down. Well done!", "How good of you to come so far.", "Come closer. No one is turned away."]

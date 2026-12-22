@@ -14,7 +14,7 @@ display_name_fallback = "the ailing castellan"
 tags = { race = "human" }
 identity = "The lord of a castle that has seen better years, unwell, and in love with someone far beyond you."
 deflections = [
-  "Pardon? My mind was with her.",
+  "Pardon? My mind was with my beloved.",
   "In a moment, in a moment.",
   "That is no question for a caller.",
 ]
@@ -25,11 +25,11 @@ appearance = "A thin man in fine, stained dress, with a needle of a sword and a 
 role = "the lord of a sunken castle"
 
 [private]
-personality = "Sick, courtly and far away. Treats a foe as a caller come at a bad hour. Speaks of her as if she had only stepped out. Believes his sickness is a kind of closeness to her."
+personality = "Sick, courtly and far away. Treats a foe as a caller come at a bad hour. Speaks of the one he loves as if they had only stepped out, and only ever as my beloved. Believes his sickness is a kind of closeness to them."
 
 [voice]
 cadence = "Faint and polished. Trails off, and begins on something else."
-diction = "A host's apologies: the state of the house, the lack of notice, the lady who is not at home."
+diction = "A host's apologies: the state of the house, the lack of notice, a beloved who is not at home."
 
 [seed]
 engaged     = ["You find us unprepared to receive you.", "Forgive the state of the place.", "No one told me there would be guests."]
