@@ -54,5 +54,5 @@ Rennala lost 29 lines to length, on A alone; her slow manner is right, and the g
   said on sight. Counted strictly ("the", "that" or "this", answers left out) it is 156 of 3,065 lines: 112 on A, 44 on
   B. Run V3 tries two wordings against it (`V3-said-to-their-face-planned.md`).
 
-The first wording has not been tried yet. Not measured: the 21 fighters who weren't drawn for the placing, and the mended
-profiles.
+The first wording has not been tried yet. Not measured: the 21 fighters who weren't drawn for the placing, and the
+mended profiles.

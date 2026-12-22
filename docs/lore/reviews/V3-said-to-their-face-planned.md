@@ -5,16 +5,16 @@ check. The plan below was written before any reply was seen.
 
 ## What is run
 
-One pack, `v3-said-to-their-face` (sha256 begins `a55a0cf191ea9300`): 76 requests on each server, sampling and form as in V1,
-in the design's form of the character block ("own" there).
+One pack, `v3-said-to-their-face` (sha256 begins `a55a0cf191ea9300`): 76 requests on each server, sampling and form
+as in V1, in the design's form of the character block ("own" there).
 
-- **Twelve fighters, two moments each** (first sight, a heavy blow), all against the Tarnished, with three wordings of
-  the one sentence about the foe. Nothing else in the prompt differs.
-  - **today**: "The foe in this fight is the Tarnished. At most one line in four uses that word for them; the rest name no
-    one."
+- **Twelve fighters, two moments each** (first sight, a heavy blow), all against the Tarnished, with three wordings
+  of the one sentence about the foe. Nothing else in the prompt differs.
+  - **today**: "The foe in this fight is the Tarnished. At most one line in four uses that word for them; the rest
+    name no one."
   - **added**: the same, and "Said to them it is "Tarnished", never "the Tarnished"."
-  - **reworded**: "The foe in this fight is the Tarnished, and each line is said to their face. At most one line in four
-    calls them "Tarnished"; the rest name no one."
+  - **reworded**: "The foe in this fight is the Tarnished, and each line is said to their face. At most one line in
+    four calls them "Tarnished"; the rest name no one."
 - **Istvan**, four requests in the form "today", with his mended profile.
 
 The twelve are the ones who showed the fault most in V1, and Godfrey. Chosen so, they show it more than the rest would;
