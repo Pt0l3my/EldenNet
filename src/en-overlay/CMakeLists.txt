@@ -13,7 +13,7 @@
 set(EN_OVERLAY_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/view.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/world.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/space.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/space_data.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/choice.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/barks.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/barks.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/setup.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/types_page.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/monitor.cpp

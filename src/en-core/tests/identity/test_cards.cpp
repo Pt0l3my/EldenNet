@@ -196,7 +196,7 @@ TEST_CASE("seed rule 9: three different lines, none under two keys, and no seed 
                     "seed.player_fell[1]: repeats another line of the same key (seed rule 9)"));
   CHECK(has_problem(problems_of(militia_with("Told you it was worth it.", "Slow road. Slow takings.")),
                     "repeats a line of another key (seed rule 9)"));
-  CHECK(has_problem(problems_of(militia_with("Told you it was worth it.", "Got coin? Then we can talk.")),
+  CHECK(has_problem(problems_of(militia_with("Told you it was worth it.", "Somebody else is paying me today.")),
                     "is a seed of another card (seed rule 9)"));
 }
 
