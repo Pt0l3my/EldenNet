@@ -116,7 +116,12 @@ bare "I don't know" and nothing else fell from 28 to 2.
   is 57 of 64, where the bar asks for 52.
 - Some lines of the capital's proud soldier and of the academy's disciplined one sound like an office, not a guard. The
   second's card says "speaks in orders and reports", which is where that comes from. New wording for both temperaments
-  is with the Engine session.
+  went to the Engine session.
 - Within one shout the replies come close to one another: six sets are the same word for word.
 
-How each model did is added here once the key is open.
+**With the key open, both models meet every bar.** They fit 30 of 32 and 32 of 32, with no slip and no name. With the
+five lenient marks counted against them it is 27 and 30, where the bar is 26.
+
+**What follows.** The Engine session takes both temperaments into its next build, and they are run with the next set of
+questions, not on their own. In the same build a soldier's answer repeats neither what one near them has just said nor
+any of the last answers called out.
