@@ -245,8 +245,8 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
   if (facts != nullptr && !facts->draft_blocked.empty()) {
     doc["draft_blocked"] = facts->draft_blocked;
   } else if (facts != nullptr && !facts->draft_provider.empty()) {
-    doc["draft_help"] = "Sends your rough notes, and your notes here when you revise, to " + facts->draft_provider +
-                        ". Nothing of the game goes with them.";
+    doc["draft_help"] = "Sends your rough notes, and your notes when you revise, to " + facts->draft_provider +
+                        ", and nothing of the game.";
   }
   return doc;
 }
