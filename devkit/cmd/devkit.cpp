@@ -211,7 +211,10 @@ int run_keys(int argc, char** argv) {
   std::fflush(stdout);
   if (ask) {
     exe_path = cmd::ask_executable();
-    if (!exe_path) return usage("no executable was chosen");
+    if (!exe_path) {
+      std::fputs("devkit: no file was chosen in the file window, so nothing was read\n", stderr);
+      return 2;
+    }
   }
 
   const auto exe = read_file(*exe_path, kMaxExeBytes);
