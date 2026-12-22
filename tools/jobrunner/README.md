@@ -1,4 +1,4 @@
-# LLM Jobrunner 1.9
+# LLM Jobrunner 1.9.1
 
 LLM Jobrunner runs jobpacks of prompts on your llama-servers, and on cloud models at the providers you add, and lets
 you chat with each of them, from a page in your browser. Since 1.5 it also tells a text model from a decision model
@@ -141,8 +141,9 @@ back, so LLM Jobrunner keeps them apart.
 - **Run from one folder:** the tool keeps its settings, port file, start log and update files beside itself. Keep the
   folder in your own user folder (Downloads, Documents...), which other accounts on the PC cannot read.
 
-## Moving from 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
-- **From 1.8:** drop `LLMJobrunner-1.9.zip` on the Update pop-up. Everything carries over as it is; PandorumLLM's
+## Moving from 1.9, 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
+- **From 1.9:** drop `LLMJobrunner-1.9.1.zip` on the Update pop-up. Everything carries over as it is.
+- **From 1.8:** the same zip, on the Update pop-up. Everything carries over as it is; PandorumLLM's
   server list is blank, and read only once PandorumLLM serves it (above).
 - **From 1.7:** the same zip, on the Update pop-up. The settings, keys and job folders carry over, but
   the names you typed for servers in Settings are let go (the start log says how many): each server is named by its
@@ -242,8 +243,8 @@ back, so LLM Jobrunner keeps them apart.
     you see which model each task went to; a run out of the plan is dimmed.
   - Until it starts, its `"*"` tasks follow the servers' kinds: a kind found, or switched, after the file was dropped
     sends them where they belong.
-- **Queue:** Start, Pause, Resume, Stop (it asks first) and Remove for each file. Pause lets the item in flight finish
-  and holds the rest. Each server takes one request at a time, and servers run side by side.
+- **Queue:** the newest job is at the top; the jobs you start run oldest first. Start, Pause, Resume, Stop (it asks
+  first) and Remove for each file. Pause lets the item in flight finish and holds the rest. Each server takes one request at a time, and servers run side by side.
   - **Retry failed and skipped (N)** (1.5.1), once a job has stopped or finished with failed or skipped runs: exactly
     those runs go back into the same job and start, routed by its Tasks as they are now (change them first: untick a
     server, tick another). Each goes again on its own server if it is still in the plan; else it moves to a server of
@@ -517,12 +518,12 @@ header, the file's name is the jobpack's name and each item names its server.
   (`jobrunner-kinds.png`), a retried job's card with its Tasks and Running now from the redo run
   (`jobrunner-tasks.png`, `jobrunner-running.png`), and `sample-two-items-results.zip` from the two-item sample
   against fake servers: its replies are placeholders that show the format, not model output.
-- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.8.0.0, asInvoker), but
+- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.9.1.0, asInvoker), but
   it has not been started on Windows here.
 - DPAPI has not run here, off Windows. Its calls are checked against stand-ins, and before it keeps a key it must give
   a random probe back from a blob that does not hold it; otherwise no key is kept. `tests/test_keys.py` tests DPAPI
   itself on Windows.
-- The release zip passes 1.8's own update checks, and 1.8 installs it from its Update pop-up and comes up as 1.9.
+- The release zip passes 1.9's own update checks, and 1.9 installs it from its Update pop-up and comes up as 1.9.1.
 - PandorumLLM's server list is read here from a stand-in written to PandorumLLM's answer (format pandorum-fleet/1,
   every value invented): patch60 was not built when 1.9 was, so 1.9 has not read a real one.
 - Not yet run against the real servers or the real providers (NanoGPT, OpenRouter), nor against PandorumLLM's port
