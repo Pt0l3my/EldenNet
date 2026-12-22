@@ -2892,3 +2892,6 @@ Millicent's `on_plateau` and D's `deathroot`. The sheet has each, old against ne
   both.
 - **The 80 words are a hard limit.** Over them the engine leaves a line out: in a draft of this change Varré's
   prompt lost his lord's name. The lint names the stage.
+- **Later (2026-12-22, [sheet V9b](../../lore/reviews/V9b-the-names-again-planned.md)):** Fia's, Millicent's, D's
+  and Yura's lines were reworded once more, and Iji has a new one, `her_childhood`. A name wants the main clause,
+  near the words of the question; and where a line tells what someone does and not why, a model makes up the why.
