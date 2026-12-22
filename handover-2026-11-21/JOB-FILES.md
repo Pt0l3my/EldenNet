@@ -88,11 +88,15 @@ end the steps that were not gathered by number, with a second run of the job, wh
 - A step's question stays open after its press for the timed waits that follow it, and two seconds more: what a step
   causes may come a moment after the press.
 - `names`, in `[seek]` with `tables = true`: one to eight entries of the text's store, in the order EldenNet would
-  search them (Engine's K336). The round then reads the sheets of rows that hold the kinds near, counts for each field how
-  many rows hold a number one of those tables has a string for, and answers by the fields that name: for each kind near
-  and each foe's bar the number of its name, the table that has it, its string's length, and whether the string holds a
-  "<" or a line's end. A bar's number is looked for in every table besides. Never the string, and no other value of a
-  row. A new kind of reading, so it is in the program and verified whole; which entries are searched is data.
+  search them (Engine's K336). The round then reads the sheets of rows that hold the kinds near, and counts for each
+  field how many rows hold nothing, a number one of those tables has a string for, or another number. A field is taken
+  for the name's only where it stands out: at least eight different numbers, three quarters of its numbers names, and
+  twice as many different ones as the next field of any sheet. Where two are close, or none will do, the report gives
+  the counts and no value (Engine's K345). By the field taken, each kind near is answered with the number of its name,
+  the table that has it, its string's length, and whether the string holds a "<" or a line's end. A foe's bar is
+  answered the same way by its own number, with the kind it stands for: a second reading of the same name that shares
+  nothing with the first. A bar's number is looked for in every table besides. Never the string, and no other value of
+  a row. A new kind of reading, so it is in the program and verified whole; which entries are searched is data.
 - `from` must be 0 for `talk_record`, `save_data`, `sheet`, `player` and `parts`: they are reached by a pointer and
   read from their beginning.
 - A wait with no `detail` has the program's own words for standing still.
@@ -169,6 +173,12 @@ files and the compiled jobs):
 ## 8. What still needs a full verification
 
 A new kind of reading, a new label or a new `expect`; a higher limit; any change to the DLL, the launcher or the tool.
+
+A change to `gal/` alone does not, where all of this holds (Engine's K345): the diff only adds, with no line moved,
+retyped or removed; an added field lies inside an extent the verified program already reads for that class; an added
+table of names is one the survey walked, with the reader's bounds and counts agreeing with the walker's; `lint --gal`
+and a dry run of each job pass; and `JOBS.json` carries `gal/`'s hash beside the jobs'. Anything that moves or retypes a
+field, changes a size or a stride, or adds a class, is a new verification.
 
 ## 9. Engine's rulings on the three questions (K315)
 
