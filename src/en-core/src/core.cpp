@@ -768,8 +768,73 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
   if (!pack_done_) {
     for (const CheckedRow& r : directory_.index().checks()) names_.want_row(r.param);
   }
+  run_met(s, now);
   names_.step(s, now, out.game);
   if (!pack_done_) check_identity(now);
+}
+
+// Whom the Tarnished meets (met.hpp; S15.1.c): each kept with the journey the first time, and their names asked for.
+void Core::run_met(const proto::WorldSnapshot& s, Mono now) {
+  if (!s.player || !identity_.loaded()) return;
+  const auto journey = static_cast<std::uint16_t>(s.player->ng_lvl + 1);
+  const auto pt = static_cast<proto::Pt>(s.player->play_time_ms);
+  const auto keep = [&](const proto::Chr& c, std::uint32_t bar) {
+    store_.note_sighting(journey, proto::SightingRow{c.param, c.entity, names_.name_id_of(c.param).value_or(0), bar, pt});
+  };
+  for (const augur::Tracker& tr : augur_.world().trackers()) {
+    const proto::Chr& c = tr.chr;
+    if (!tr.present || c.dead) continue;
+    Sighting seen;
+    for (const proto::BossBar& b : s.boss.bars) {
+      if (b.handle == c.handle) {
+        seen.bar_holder = true;
+        seen.bar_name_id = b.name_id;
+      }
+    }
+    const Resolved r = identity_.resolve(c, seen, view_.build, id_cache_);
+    if (r.rule == Rule::SpiritOrMount) continue;
+    if (seen.bar_holder) {
+      if (seen.bar_name_id <= 0) continue;
+      names_.want(c.param);
+      // Its row's own name id goes with it, so the row waits for the answer, where one can come.
+      if (names_.readable() && names_.known(c.param) == NpcNames::Known::Waiting) continue;
+      keep(c, static_cast<std::uint32_t>(seen.bar_name_id));
+      continue;
+    }
+    const bool invader = r.slots.live == NpcKind::Invader;
+    if (invader ? !augur::WorldModel::combatant(tr)
+                : augur_.world().hostile(c) || !(c.dist_m <= MeetWatch::kReachM)) {
+      continue;
+    }
+    names_.want(c.param);
+    const bool here = invader || meet_.stayed(c.handle, now);
+    if (here && !names_.of_row(c.param).empty()) keep(c, 0);
+  }
+  meet_.swept(now);
+  // The names of those met in earlier sessions, once for each: a page shows them by the game's own.
+  const std::vector<proto::SightingRow>& all = store_.sightings();
+  if (all.size() == met_named_) return;
+  for (const proto::SightingRow& m : all) {
+    if (m.bar != 0) names_.want_id(m.bar);
+    if (m.param != 0) names_.want(m.param);
+  }
+  met_named_ = all.size();
+}
+
+std::vector<MetPerson> Core::met() const {
+  std::vector<MetPerson> out;
+  for (const proto::SightingRow& m : store_.sightings()) {
+    std::string_view name = names_.of_id(m.bar);
+    if (name.empty()) name = names_.of_row(m.param);
+    if (name.empty()) continue;
+    proto::Chr c;
+    c.param = m.param;
+    c.entity = m.entity;
+    auto b = directory_.index().resolve(c);
+    if (!b && m.bar != 0) b = directory_.index().resolve_bar(c, static_cast<std::int32_t>(m.bar));
+    out.push_back(MetPerson{m, std::string(name), b ? std::optional<std::size_t>(b->persona) : std::nullopt});
+  }
+  return out;
 }
 
 void Core::set_name_tables(NameTables t) {
@@ -1780,6 +1845,8 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   ++state_.playthroughs;
   forget_flags();  // MEM §6.6: every alias Unknown until this playthrough's first frame
   std::fill(shown_by_.begin(), shown_by_.end(), ShownBy{});  // another life's sightings name no one in this one (SP3)
+  meet_.clear();
+  met_named_ = 0;
   conversation_.start_playthrough();
   enter(Phase::Playthrough, s.mono_ms, out);
   // ARCH §9: the key, then Open; the world waits for the answer. Without a store (none attached, or memory off) there

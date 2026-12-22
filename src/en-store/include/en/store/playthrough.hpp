@@ -48,6 +48,8 @@ struct Playthrough {
 // when the journey has none, or over it with `replace` (a JourneyChanged's frame).
 [[nodiscard]] Result<void> put_first_frame(Playthrough& pt, const proto::db::PutFirstFrame& f);
 [[nodiscard]] Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r);
+// Someone met for the first time in a journey (S15.1.c): db::PutSighting's rules.
+[[nodiscard]] Result<void> put_sighting(Playthrough& pt, const proto::db::PutSighting& s);
 // A picture taken for a moment (S14.3.e): written only for an event of that journey and a size within 1 to 512.
 [[nodiscard]] Result<void> put_picture(Playthrough& pt, const proto::db::PutPicture& p);
 // A decision call's row (ARCH §11.8): written only when it is whole (db::PutDecision's rules).
@@ -71,6 +73,8 @@ struct Playthrough {
 [[nodiscard]] Result<std::optional<proto::FirstFrame>> first_frame(const Db& db, std::uint16_t journey);
 // The regions a journey's Tarnished stood in (PutReached), sorted.
 [[nodiscard]] Result<std::vector<std::string>> reached(const Db& db, std::uint16_t journey);
+// Whom the Tarnished met on a journey (PutSighting), the first met first.
+[[nodiscard]] Result<std::vector<proto::SightingRow>> sightings(const Db& db, std::uint16_t journey);
 [[nodiscard]] Result<std::vector<proto::ForgotRow>> forgotten_latest(const Db& db, std::uint16_t journey);
 
 // The block 6a tail's length: the last committed direct lines of the most recent ended conversation (MEM §4.2).

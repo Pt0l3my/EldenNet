@@ -263,6 +263,7 @@ void StorePath::close() {
   reached_.clear();
   reached_journey_ = 0;
   unsent_reached_.clear();
+  sightings_of(0);
   convs_.clear();
   replies_.clear();
   bundles_.clear();
@@ -324,6 +325,7 @@ bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto:
   std::erase_if(jobs_, [&](const auto& kv) { return gone(kv.first); });
   std::erase_if(news_, [&](const auto& kv) { return gone(kv.first); });
   std::erase_if(merge_after_, [&](const auto& kv) { return gone(kv.first); });
+  if (persona.empty()) sightings_.clear();  // met again as they stand there again
   return true;
 }
 
@@ -363,6 +365,33 @@ void StorePath::take_reached() {
     for (auto& [region, pt] : unsent_reached_) send(db::PutReached{journey_, std::move(region), pt}, false);
   }
   unsent_reached_.clear();
+}
+
+void StorePath::sightings_of(std::uint16_t journey) {
+  if (journey != 0 && journey == sightings_journey_) return;
+  sightings_.clear();
+  unsent_sightings_.clear();
+  sightings_journey_ = journey;
+}
+
+void StorePath::note_sighting(std::uint16_t journey, const proto::SightingRow& seen) {
+  if (seen.param == 0 && seen.bar == 0) return;
+  sightings_of(journey);
+  const auto same = [&](const proto::SightingRow& r) { return r.same(seen); };
+  if (sightings_.size() >= proto::kMaxSightings || std::any_of(sightings_.begin(), sightings_.end(), same)) return;
+  sightings_.push_back(seen);
+  if (mode_ == Mode::Open && journey == journey_) {
+    send(db::PutSighting{journey, seen}, false);
+  } else if (mode_ == Mode::Opening || mode_ == Mode::Choice) {
+    unsent_sightings_.push_back(seen);
+  }
+}
+
+void StorePath::take_sightings() {
+  if (sightings_journey_ == journey_) {
+    for (const proto::SightingRow& s : unsent_sightings_) send(db::PutSighting{journey_, s}, false);
+  }
+  unsent_sightings_.clear();
 }
 
 std::optional<proto::Pt> StorePath::forgot_at(std::string_view persona) const {
@@ -428,6 +457,18 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
       if (at == reached_.end() || *at != r) reached_.insert(at, r);
       std::erase_if(unsent_reached_, [&](const auto& u) { return u.first == r; });  // the file's own stands
     }
+    // Whom the Tarnished met, likewise: the file's own first, then those met while it opened.
+    sightings_of(journey_);
+    std::vector<proto::SightingRow> met = o->sightings;
+    for (const proto::SightingRow& s : sightings_) {
+      const auto same = [&](const proto::SightingRow& r) { return r.same(s); };
+      if (std::none_of(o->sightings.begin(), o->sightings.end(), same)) {
+        if (met.size() < proto::kMaxSightings) met.push_back(s);
+      } else {
+        std::erase_if(unsent_sightings_, same);
+      }
+    }
+    sightings_ = std::move(met);
     if (o->restored_backup) {
       e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kBackupRestored)});
     }
@@ -467,6 +508,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     lift();
     take_frame();
     take_reached();
+    take_sightings();
     return e;
   }
   if (const auto j = job_seqs_.find(r.seq); j != job_seqs_.end()) {
@@ -730,6 +772,8 @@ void StorePath::emit(Op& op) {
     reached_.clear();  // and so is O207's latch
     unsent_reached_.clear();
     reached_journey_ = journey_;
+    sightings_of(0);  // whom the Tarnished met, likewise: noted again while they stand there
+    sightings_of(journey_);
   }
   db::Append a;
   // Each persona's facts the event moved, as rows; a key the fold cleared goes as a row with no value, which the store

@@ -124,6 +124,11 @@ class StorePath {
   void note_reached(std::uint16_t journey, std::string_view region, proto::Pt pt);
   // The regions stood in this journey, sorted: the file's and this session's.
   [[nodiscard]] const std::vector<std::string>& reached() const noexcept { return reached_; }
+  // Someone the Tarnished meets (met.hpp; S15.1.c), kept and written by the same rules, once per journey and
+  // SightingRow::same(); at most proto::kMaxSightings of them.
+  void note_sighting(std::uint16_t journey, const proto::SightingRow& seen);
+  // Whom the Tarnished has met this journey, the first met first: the file's and this session's.
+  [[nodiscard]] const std::vector<proto::SightingRow>& sightings() const noexcept { return sightings_; }
 
   // What a result means for the core: the world may go on (the open answered, whichever way), and what to toast.
   struct Effect {
@@ -235,6 +240,11 @@ class StorePath {
   std::uint16_t reached_journey_ = 0;                               // the journey they are of; 0: none yet
   std::vector<std::pair<std::string, proto::Pt>> unsent_reached_;  // noted while the file opens
   void take_reached();                                              // writes them once the file is open
+  std::vector<proto::SightingRow> sightings_;        // S15.1.c: whom the Tarnished met on sightings_journey_
+  std::uint16_t sightings_journey_ = 0;              // 0: none yet
+  std::vector<proto::SightingRow> unsent_sightings_;  // noted while the file opens
+  void take_sightings();                             // writes them once the file is open
+  void sightings_of(std::uint16_t journey);          // empties what is of another journey
   void take_frame();                       // writes the noted frame if the open file wants it
   std::map<proto::ConvId, proto::RowId> convs_;
   std::map<std::pair<proto::ConvId, proto::ReplyId>, proto::EventId> replies_;  // each NpcSaid, for its pages

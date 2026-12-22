@@ -46,6 +46,7 @@
 #include "en/core/knowledge.hpp"
 #include "en/core/lived.hpp"
 #include "en/core/memory_job.hpp"
+#include "en/core/met.hpp"
 #include "en/core/names.hpp"
 #include "en/core/heard.hpp"
 #include "en/core/own_lines.hpp"
@@ -401,6 +402,8 @@ class Core {
   [[nodiscard]] const NpcNames& names() const noexcept { return names_; }
   // A bar's name id the Tarnished saw before (a foe felled on the journey), whose name a page shows: read in a world.
   void want_name(std::uint32_t name_id) { names_.want_id(name_id); }
+  // Whom the Tarnished has met on this journey (met.hpp), the first met first: those whose name the game has given.
+  [[nodiscard]] std::vector<MetPerson> met() const;
   // The identity pack's check (pack_check.hpp), made in the first world after a content load and kept from then on.
   [[nodiscard]] const PackCheck& pack_check() const noexcept { return pack_; }
   [[nodiscard]] const std::string& game_build() const noexcept { return view_.build; }
@@ -452,6 +455,7 @@ class Core {
   void check_identity(Mono now);
   void follow_bodies();
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
+  void run_met(const proto::WorldSnapshot& s, Mono now);
   void run_memory(Mono at, Outputs& out);
   // The bark pools' job (pool_path.hpp): its calm, and what it reads.
   void run_pools(Mono at, Outputs& out);
@@ -498,6 +502,8 @@ class Core {
     std::uint32_t bar = 0;
   };
   std::vector<ShownBy> shown_by_;  // by persona; empty before it was seen in this playthrough
+  MeetWatch meet_;
+  std::size_t met_named_ = 0;  // how many of the journey's rows had their names asked for
   PackCheck pack_;
   bool pack_done_ = false;  // every row of the check answered or given up
   bool content_loaded_ = false;

@@ -454,6 +454,21 @@ Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r) {
   return meta_set(pt.db, key, number_text(r.pt));
 }
 
+Result<void> put_sighting(Playthrough& pt, const proto::db::PutSighting& p) {
+  const proto::SightingRow& w = p.seen;
+  if (w.param == 0 && w.bar == 0) return {};
+  auto s = Stmt::prepare(pt.db,
+                         "INSERT INTO sightings (journey, param, entity, bar, name_id, first_pt) "
+                         "SELECT ?1, ?2, ?3, ?4, ?5, ?6 "
+                         "WHERE (SELECT count(*) FROM sightings WHERE journey = ?1) < ?7 "
+                         "ON CONFLICT (journey, param, entity, bar) DO NOTHING");
+  if (!s) return Unexpected{s.error()};
+  s->bind(1, std::int64_t{p.journey}).bind(2, std::int64_t{w.param}).bind(3, std::int64_t{w.entity});
+  s->bind(4, std::int64_t{w.bar}).bind(5, std::int64_t{w.name_id}).bind(6, w.first_pt);
+  s->bind(7, static_cast<std::int64_t>(proto::kMaxSightings));
+  return s->run();
+}
+
 // A picture GraceUI took (S14.3.e; WHY§1129): its event must be the journey's, its size 1 to 512 each way; the same event
 // again replaces the size. The row goes with its event (ON DELETE CASCADE).
 Result<void> put_picture(Playthrough& pt, const proto::db::PutPicture& p) {
@@ -796,6 +811,22 @@ Result<std::vector<std::string>> reached(const Db& db, std::uint16_t journey) {
     if (!r) return Unexpected{r.error()};
     if (!*r) break;
     out.push_back(s->text(0).substr(prefix.size()));
+  }
+  return out;
+}
+
+Result<std::vector<proto::SightingRow>> sightings(const Db& db, std::uint16_t journey) {
+  auto s = Stmt::prepare(db, "SELECT param, entity, name_id, bar, first_pt FROM sightings WHERE journey = ?1 "
+                             "ORDER BY first_pt, param, entity, bar");
+  if (!s) return Unexpected{s.error()};
+  s->bind(1, std::int64_t{journey});
+  std::vector<proto::SightingRow> out;
+  for (;;) {
+    auto r = s->step();
+    if (!r) return Unexpected{r.error()};
+    if (!*r) break;
+    const auto n = [&](int column) { return static_cast<std::uint32_t>(s->i64(column)); };
+    out.push_back(proto::SightingRow{n(0), n(1), n(2), n(3), s->i64(4)});
   }
   return out;
 }

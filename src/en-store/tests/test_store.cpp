@@ -641,6 +641,53 @@ TEST_CASE("store (O207): the regions stood in come back at open, each journey it
   CHECK(rig.value("SELECT count(*) FROM meta WHERE k GLOB 'reached.2.*'") == "0");  // the journey taken back whole
 }
 
+TEST_CASE("store (S15.1.c): whom the Tarnished met comes back at open, each journey its own; a cut and a forget clear it") {
+  Rig rig;
+  const auto met = [](std::uint32_t param, std::uint32_t entity, std::uint32_t name, std::uint32_t bar,
+                      proto::Pt at) {
+    return proto::SightingRow{param, entity, name, bar, at};
+  };
+  CHECK(rig.open_at(kHour).sightings.empty());
+  rig.ok(rig.send(db::PutSighting{1, met(81100, 0, 701, 0, kHour + 2 * kMin)}));
+  rig.ok(rig.send(db::PutSighting{1, met(81100, 0, 999, 0, kHour + 4 * kMin)}));  // the first one written stands
+  rig.ok(rig.send(db::PutSighting{1, met(81100, 12, 701, 0, kHour + 5 * kMin)}));  // the same row at another place
+  rig.ok(rig.send(db::PutSighting{1, met(0, 0, 0, 0, kHour + 5 * kMin)}));         // no one: never written
+  rig.ok(rig.send(db::PutSighting{1, met(90000, 0, 0, 905000, kHour + kMin)}));    // a boss by its bar, unnamed
+  rig.put("PlaceEntered", kHour + 7 * kMin);
+  rig.ok(rig.send(db::Close{}));
+  const std::vector<proto::SightingRow> all = {met(90000, 0, 0, 905000, kHour + kMin),
+                                               met(81100, 0, 701, 0, kHour + 2 * kMin),
+                                               met(81100, 12, 701, 0, kHour + 5 * kMin)};
+  CHECK(rig.open_at(kHour + 8 * kMin).sightings == all);
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened cut = rig.open_at(kHour + 3 * kMin);  // trimmed at the save's time: the last came after it
+  REQUIRE(cut.rollback.kind == db::Rollback::Kind::Trimmed);
+  CHECK(cut.sightings == std::vector<proto::SightingRow>{all[0], all[1]});
+  rig.ok(rig.send(db::Close{}));
+  CHECK(rig.open_at(40 * kHour, 2).sightings.empty());  // each journey has its own
+  rig.ok(rig.send(db::PutSighting{2, met(81100, 0, 701, 0, 40 * kHour + kMin)}));
+  rig.ok(rig.send(db::Close{}));
+  REQUIRE(rig.open_at(41 * kHour, 1).rollback.kind == db::Rollback::Kind::Choice);
+  const db::Opened back = opened_of(rig.send(db::Resolve{db::Choice::Forget}));
+  CHECK(back.sightings == std::vector<proto::SightingRow>{all[0], all[1]});
+  CHECK(rig.value("SELECT count(*) FROM sightings") == "2");  // the later journey taken back whole
+  // A forget of one persona leaves them; a forget of the journey clears them.
+  rig.ok(rig.send(db::Forget{1, "kale", 41 * kHour}));
+  CHECK(rig.value("SELECT count(*) FROM sightings") == "2");
+  rig.ok(rig.send(db::Forget{1, "", 41 * kHour}));
+  CHECK(rig.value("SELECT count(*) FROM sightings") == "0");
+}
+
+TEST_CASE("store (S15.1.c): a journey keeps at most kMaxSightings people met") {
+  Rig rig;
+  rig.open_at(kHour);
+  for (std::uint32_t i = 1; i <= proto::kMaxSightings + 3; ++i) {
+    rig.ok(rig.send(db::PutSighting{1, proto::SightingRow{i, 0, i, 0, kHour + i}}));
+  }
+  CHECK(rig.value("SELECT count(*) FROM sightings") == std::to_string(proto::kMaxSightings));
+  CHECK(rig.value("SELECT max(param) FROM sightings") == std::to_string(proto::kMaxSightings));
+}
+
 TEST_CASE("store: the chat box's history comes back at open: the journey's conversation lines, the newest 200") {
   // Proposal 0012 §3.3: oldest first, with each line's tod; an own line (no conversation) and other events left out.
   Rig rig;
