@@ -415,6 +415,7 @@ void apply_card_layers(CardSet& cards, std::span<const PersonaLayer> layers, con
     layer_wording(f, lexicon, layer);
     if (f.errors()) continue;
     Card& card = cards.cards[*at];
+    card.shipped = card.record;
     for (const auto& [key, value] : layer.fields.items()) card.record[key] = value;
     if (const auto it = layer.fields.find("instructions"); it != layer.fields.end() && it->is_string()) {
       card.instructions = it->get<std::string>();

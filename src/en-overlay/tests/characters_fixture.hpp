@@ -40,6 +40,17 @@ inline ProfileRow weaver() {
   return r;
 }
 
+// An invented kind of fighter, as types_fixture.hpp names it; in the world, with the player's own notes on it.
+inline ProfileRow river_warden() {
+  ProfileRow r;
+  r.card = true;
+  r.key = "card.river_warden";
+  r.name = "River warden";
+  r.register_id = "colloquial";
+  r.bark_words_max = 10;
+  return r;
+}
+
 // The facts each fixture state points at: none before the content loads (starting); the two characters otherwise, the
 // weaver's layer saved over an older shipped profile in the world, where AI is paused, so a draft waits.
 inline const CharacterFacts* characters_fixture(std::string_view state) {
@@ -47,6 +58,7 @@ inline const CharacterFacts* characters_fixture(std::string_view state) {
     CharacterFacts f;
     f.revision = 1;
     f.rows = {ferryman(), weaver()};
+    f.cards = {river_warden()};
     f.draft_provider = "cloud-one";
     return f;
   }();
@@ -54,6 +66,9 @@ inline const CharacterFacts* characters_fixture(std::string_view state) {
     CharacterFacts f = title;
     f.revision = 2;
     f.rows[1].updated = true;
+    f.cards[0].layer = true;
+    f.cards[0].rev = 2;
+    f.cards[0].fields = {{"instructions", "Speaks low, as though the river might carry it."}, {"bark_words_max", 7}};
     f.draft_blocked = std::string(en::proto::kAiPausedDraft);  // the world's AI is paused (calls_fixture.hpp)
     return f;
   }();

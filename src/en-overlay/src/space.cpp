@@ -2623,6 +2623,10 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (types_owns_topic(topic)) {
     const std::size_t slash = topic.find('/');
     const std::string_view family = topic.substr(0, slash), key = topic.substr(slash + 1);
+    if (family == kNotesFamily) {
+      json notes = Characters::notes_body(facts.characters, key);
+      return notes.empty() ? types_no_notes_body(facts.types, key) : notes;
+    }
     std::vector<std::string> off;
     if (family == kMomentsFamily) {
       for (const auto& [setting, value] : values_.items()) {

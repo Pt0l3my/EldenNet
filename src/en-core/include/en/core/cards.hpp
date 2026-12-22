@@ -118,8 +118,10 @@ struct Card {
   std::string hash;       // card_hash, 8 hex digits
   nlohmann::json record;  // the file as it is, tables as objects; with the player's layer's values once merged
   std::optional<PersonaLayer> layer;  // the player's own (NPC §4.5), merged by apply_card_layers
+  nlohmann::json shipped;             // with a layer: the file's record without it; else null
 
   [[nodiscard]] bool may_speak() const noexcept { return speech == CardSpeech::Barks; }
+  [[nodiscard]] const nlohmann::json& shipped_record() const noexcept { return layer ? shipped : record; }
   // The seed lines a key of the variant falls back to: the variant's own set where it has one, else the card's.
   [[nodiscard]] const std::array<std::string, 3>* seed_of(std::string_view variant, std::string_view key) const;
   bool operator==(const Card&) const = default;

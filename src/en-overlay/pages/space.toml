@@ -250,6 +250,14 @@ id = "types.moments"
 shape = "state"
 family = true
 
+# The third: the player's own notes on a kind of fighter (NPC §4.5's layer over an archetype card), with the profile
+# editor's five commands; any other row says why it takes none.
+
+[[topic]]
+id = "types.notes"
+shape = "state"
+family = true
+
 # The memory pages (PAGES §4.6.1, §4.6.4, §4.6.5; S12.2.a, S12.2.b): the scope's journeys; Characters › Playthrough's
 # people met by journey and each one's status; History › Conversations' list by journey and each transcript (private:
 # the Tarnished's and the NPCs' words, PV4, GraceUI D274); History › Memories' NPCs by journey and each one's card,
@@ -2382,6 +2390,7 @@ help.steps = [
   "Choose a kind, a type or a named character in the list.",
   "Under What they may do, set each row on or off, or leave it: a row left alone follows its type, then its kind, then EldenNet's own choice, and says which.",
   "Under What moves them, choose which moments they may react to.",
+  "Under Your notes, write how a type of fighter speaks, in your own words: a model reads it when it prepares their lines.",
   "Save keeps your choices; Reset clears yours for the row chosen.",
 ]
 master = { topic = "types.list", key = "id", detail = "types", label = "NPC types", empty = "No NPC types are loaded yet.", none = "Choose a type to see what it may do." }
@@ -2395,6 +2404,11 @@ sections = [{ id = "about", title = "About this type", blocks = [{ kind = "compo
 id = "moves"
 name = "What moves them"
 sections = [{ id = "moments", title = "What moves them", description = "The moments they may react to. How long each waits is on Behaviour › Reactions.", blocks = [{ kind = "editor", topic = "types.moments", editor = { save = "allow.save", reset = "allow.reset" } }] }]
+
+[[page.tabs]]
+id = "notes"
+name = "Your notes"
+sections = [{ id = "yours", title = "Your notes", description = "Your own layer over EldenNet's words for this type, kept in a file of your own. Left unset, a field keeps EldenNet's.", blocks = [{ kind = "editor", topic = "types.notes", editor = { save = "profile.save", check = "profile.check", reset = "profile.reset", restore = "profile.restore", draft = "profile.draft", notes_label = "Your rough notes for a draft", notes_max = 400 } }] }]
 
 # ---- History › Events (PAGES §4.6.5; S13.3.a), scoped by the Journey: what the Tarnished perceived of what EldenNet
 # recorded (SP7: Augur's `seen` alone), newest first, in Home's own words; plumbing, stages and talk are never here.

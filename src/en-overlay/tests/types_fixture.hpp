@@ -70,13 +70,14 @@ inline const TypeFacts* types_fixture(std::string_view state) {
   return state == "world" || state == "multiplayer" ? &world : &title;
 }
 
-// Every topic of the page the fixtures hold, for a state's facts: the list, then each row's two members.
+// Every topic of the page the fixtures hold, for a state's facts: the list, then each row's members.
 inline std::vector<std::string> types_topics(const TypeFacts* f) {
   std::vector<std::string> out = {std::string(kTypesList)};
   if (f == nullptr) return out;
   for (const TypeRow& r : f->rows) {
     out.push_back(std::string(kTypesFamily) + "/" + r.key);
     if (!r.locked) out.push_back(std::string(kMomentsFamily) + "/" + r.key);
+    out.push_back(std::string(kNotesFamily) + "/" + r.key);
   }
   return out;
 }

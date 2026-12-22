@@ -115,16 +115,18 @@ proto::Expected<std::vector<proto::Message>, std::string> draft_messages(std::sp
         std::map<std::string, std::string>{{std::string(kDraftPromptPath), file->text}});
     const prompt::Environment env(source);
     nlohmann::json current = nlohmann::json::object();
-    for (const char* k : {"instructions", "subjects"}) {
-      if (in.current.contains(k)) current[k] = in.current[k];
+    if (in.current.contains("instructions")) current["instructions"] = in.current["instructions"];
+    if (in.subjects && in.current.contains("subjects")) current["subjects"] = in.current["subjects"];
+    std::string spec = "instructions: one paragraph of at most " + std::to_string(kLayerInstructionWords) +
+                       " words, how this person speaks and behaves";
+    if (in.subjects) {
+      spec += "; subjects: three to " + std::to_string(kLayerSubjectsMax) + " short phrases of at most " +
+              std::to_string(kLayerSubjectWords) +
+              " words each, what this person likes to talk about, never a question or an order";
     }
     const nlohmann::json context = {
         {"kind_phrase", std::string(in.kind_phrase)},
-        {"field_spec",
-         "instructions: one paragraph of at most " + std::to_string(kLayerInstructionWords) +
-             " words, how this person speaks and behaves; subjects: three to " + std::to_string(kLayerSubjectsMax) +
-             " short phrases of at most " + std::to_string(kLayerSubjectWords) +
-             " words each, what this person likes to talk about, never a question or an order."},
+        {"field_spec", spec + "."},
         {"notes", in.notes.substr(0, kDraftNotesMax)},
         {"current_json", current.empty() ? std::string() : current.dump()},
     };
@@ -136,12 +138,10 @@ proto::Expected<std::vector<proto::Message>, std::string> draft_messages(std::sp
   }
 }
 
-nlohmann::json draft_schema() {
-  return {{"type", "object"},
-          {"properties",
-           {{"instructions", {{"type", "string"}}},
-            {"subjects", {{"type", "array"}, {"items", {{"type", "string"}}}}}}},
-          {"additionalProperties", false}};
+nlohmann::json draft_schema(bool subjects) {
+  nlohmann::json properties = {{"instructions", {{"type", "string"}}}};
+  if (subjects) properties["subjects"] = {{"type", "array"}, {"items", {{"type", "string"}}}};
+  return {{"type", "object"}, {"properties", std::move(properties)}, {"additionalProperties", false}};
 }
 
 DraftResult read_draft(std::string_view reply, const DraftInput& in, const Lexicon& lexicon) {
@@ -208,7 +208,7 @@ DraftResult read_draft(std::string_view reply, const DraftInput& in, const Lexic
     }
     if (!kept.empty()) out.draft["instructions"] = kept;
   }
-  if (const auto it = j.find("subjects"); it != j.end() && it->is_array()) {
+  if (const auto it = j.find("subjects"); in.subjects && it != j.end() && it->is_array()) {
     nlohmann::json subjects = nlohmann::json::array();
     for (const auto& v : *it) {
       if (!v.is_string()) continue;
