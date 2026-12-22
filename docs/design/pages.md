@@ -719,7 +719,9 @@ base-game roster by EldenNet v1.0).
   each speaks and how many choices are the player's. A row has two tabs, each GraceUI's editor (D217): What they may do,
   under the type's own profile, and What moves them, the reactions. A field left unset shows what it inherits and from
   which row. `tts`, `actions` and `gestures` are locked with the reason. Not built: how many are near, and slots for
-  named persons with no profile.
+  named persons with no profile. Later the same day (WHY§1466): a third tab, Your notes, the player's own layer over a
+  kind's card, with the profile editor's fields and commands (EldenNet NPC §4.5, §4.7); any other row says why it takes
+  none.
 
 #### 4.6.5 History
 
@@ -978,7 +980,7 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   list, the last 100 in both views. Left out: a speaker off screen until their line shows (SP7), an own line of a
   person not met and a stage's own news held back (SP5). Left for later: Pause view and Clear view, family, confidence,
   who else perceived it and reactions requested (Workshop's Events has them, SP8), and the Related link to History ›
-  Events, which is not built.
+  Events, which is not built. Later (2026-12-22): that page is built, and the link stands.
 
 **Bug report** (`tools.report`; 0.2 preview, 0.6 copy and save).
 

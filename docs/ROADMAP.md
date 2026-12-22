@@ -764,6 +764,8 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
   - gives: begun 2026-12-22 by the session Quarry: a short design first (proposal 0013), then the reader on invented
     files, then the owner's run. Its first unknown is whether the archives' keys can be found in the user's own copy
     of the game, so that is asked first, in a short run of its own (owner, 2026-12-22: "Run key check first").
+    Later (2026-12-22, WHY§1481): passed whole on the owner's PC, with the game closed: every archive opened, and the
+    index's layout holds. Left: one file's look-up and read on invented files, then the match with Smithbox's copy.
 - d The devkit's first version: archives, map models, placement files and map textures (the map's run-time read, S7.9.c), then text [planned]
   - needs: c
   - refs: O74, G27
@@ -3538,11 +3540,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Slice 2 (2026-11-29; WHY§787 to §789): the Combat, Ambient and Autonomous classes on one pacer, read from those
     settings; the reservation rule built and tested, with nothing calling it before slices 4 and 5.
   - refs: O33, O38
-- c Combat for every combatant; generic exchanges and autonomy; boss-fight lines, kind by kind
-  - refs: O34, O42, O217, DESIGN§9.10
+- c Combat for every combatant; generic exchanges and autonomy; boss-fight lines, kind by kind [active]
+  - refs: O34, O42, O217, DESIGN§9.10, WHY§1461, WHY§1467
   - gives: Later (2026-12-11, O217; WHY§1185, §1186): a boss's combat lines only where the game gives it a voice
     sample; a boss the game never voices speaks no line and gets no generated voice, and a conscious one keeps written
     lines as memory and story alone (its journey step, its profile, what others remember).
+    Later (2026-12-22, engine 1a6e31d9; WHY§1461, WHY§1467): one form of a character can be silent while the other
+    speaks (O217), and cards at rest greet and answer each other from their generated lines and seeds, once S8 verifies
+    sleep. No answer in a fight: at the pacing's defaults none could show. A card's own quiet line on the quick model,
+    one call at a time (WHY§1471). Left: the boss fights kind by kind.
 - d Status awareness and reactions as S8 passes; generic calm lines once it verifies sleep; sparse idle remarks
   - refs: O40, O44, O14
 - e Character profiles: bindings, resolution, card layers and the player's own; profiles converse and remember on the test fixtures [active]
@@ -3552,6 +3558,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Named NPCs with the player's layer, and its allowances. Two invented characters prove it, one in a boss fight and
     one in a conversation (scenarios `character_profile`, `roster_talk`). No shipped bio yet: they are S14.2's, and
     the format is ready for them. Left: card layers, and the player's own characters made in the editor (NPC §4.7).
+    Later (2026-12-22, engine 1a6e31d9; WHY§1466, WHY§1462): card layers built, with Your notes on Characters › NPC
+    types; the lints PL4 and PL6; the names the game shows, on screen alone; and the pack's check of each row against
+    the live game (WHY§1469). Left: the player's own characters made in the editor, and the sightings they start from
+    (MEM §8.7).
 - f The roster index, once the census has run [done]
   - needs: S9.2.a, e
   - refs: DESIGN§7.8
@@ -4512,6 +4522,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - needs: S9.2.a, S13.2.e
   - refs: DESIGN§7.8, O163
   - gives: moved from S13.2.f on 2026-11-29 by O163 (a) (audit of 2026-12-05).
+    Later (2026-12-22, WHY§1478): the roster is Lore's list of 83 (O226), and the index is written with the profiles.
+    For 78 of them and the personas together the rows are known by number, so a yes or no on each name, on the owner's
+    PC, can take the place of most captures. The owner allowed it the same day (DataPiler's DP37); it travels with
+    S7.11.c's match.
 - c The first roster captures in game, binding by binding
   - needs: b
   - refs: O163
@@ -4529,6 +4543,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (merged at 38e09959, WHY§1093): the events' `seen` bit (migration 0002) and Fell from a seen death, the last-seen
     point, PersonaAway and Away, and the index's `boss` key with Named NPCs' Boss tag. Left: names at the title,
     which needs the text table read before a world loads (DATA §3.1 gap 1, S2's title case) and an NpcName cache.
+    Later (2026-12-22, engine 1a6e31d9; WHY§1468): the names the game shows are read in a loaded world and stand on the
+    memory pages, and a foe felled is named on the Journey page. It waits in game for the text tables in the layout.
 - S14.3.b Playthrough as a 3D graph of the journey, the browser first, then in game [done]
   - refs: O210, WHY§1104, PAGES§4.6.4
   - gives: the owner's ask of 2026-12-06 (O210, the recommended option on all three points). The people met, the
@@ -4766,6 +4782,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     data's minor stays 31 and the launcher's graceui.toml fixture stays at the floor. The GraceUI family of fake-game
     cases passed on the new build (36, the link's among them; the package's case waits for the owner's package), and
     the three toolchains with the full check.
+    Later (2026-12-22, engine 1a6e31d9; WHY§1470): pinned at 0.2.142 (main edaf53d6), whose menu shows words whole, by
+    way of 0.2.141 with its 128 topics a space, which is the floor.
 
 ### S14.4 v0.5's exit checks
 
