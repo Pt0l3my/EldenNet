@@ -292,6 +292,12 @@ shape = "state"
 family = true
 private = true
 
+# What the Tarnished perceived on a journey, by its number (History › Events): names and our own words, no chat text.
+[[topic]]
+id = "events"
+shape = "state"
+family = true
+
 [[topic]]
 id = "conversations"
 shape = "state"
@@ -479,7 +485,7 @@ pages = []
 id = "history"
 name = "History"
 icon = "history"
-pages = ["history.conversations", "history.memories"]
+pages = ["history.events", "history.conversations", "history.memories"]
 
 [[category]]
 id = "behaviour"
@@ -2389,6 +2395,39 @@ sections = [{ id = "about", title = "About this type", blocks = [{ kind = "compo
 id = "moves"
 name = "What moves them"
 sections = [{ id = "moments", title = "What moves them", description = "The moments they may react to. How long each waits is on Behaviour › Reactions.", blocks = [{ kind = "editor", topic = "types.moments", editor = { save = "allow.save", reset = "allow.reset" } }] }]
+
+# ---- History › Events (PAGES §4.6.5; S13.3.a), scoped by the Journey: what the Tarnished perceived of what EldenNet
+# recorded (SP7: Augur's `seen` alone), newest first, in Home's own words; plumbing, stages and talk are never here.
+[[page]]
+id = "history.events"
+category = "history"
+name = "Events"
+description = "What you saw happen on this journey, as EldenNet recorded it."
+increment = "0.4"
+scoped = true
+live = true
+related = ["history.conversations", "tools.monitor", "behaviour.reactions"]
+help.purpose = "Look back at what happened around you on this journey: the people, the fights and the graces."
+help.steps = [
+  "Choose a journey at the top: the current one shows first; an earlier one is read only.",
+  "Read the table from the top: the newest first, by play time.",
+  "Narrow it to one sort of event, to one person, or to what one of them did.",
+  "Who else knows names the people you have met who were there: they may speak of it.",
+]
+
+[[page.sections]]
+id = "events"
+title = "What happened"
+description = "Newest first, the last 500 you saw or felt yourself. What people said is under Conversations."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "events"
+props = { empty = "Nothing has happened on this journey yet." }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "sort", label = "Sort" }, { column = "who", label = "Who" }, { column = "what", label = "What" }]
 
 # ---- History › Conversations (PAGES §4.6.5; S12.2.b), scoped by the Journey: every conversation with a named NPC,
 # newest first, and the chosen one's lines as they were shown (SP2); chat text on screen alone (PV4: private topics).

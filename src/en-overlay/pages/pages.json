@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 31,
+  "minor": 32,
   "categories": [
     {
       "id": "home",
@@ -51,6 +51,7 @@
       "name": "History",
       "icon": "history",
       "pages": [
+        "history.events",
         "history.conversations",
         "history.memories"
       ]
@@ -1531,6 +1532,62 @@
       ]
     },
     {
+      "id": "history.events",
+      "category": "history",
+      "name": "Events",
+      "description": "What you saw happen on this journey, as EldenNet recorded it.",
+      "help": {
+        "purpose": "Look back at what happened around you on this journey: the people, the fights and the graces.",
+        "steps": [
+          "Choose a journey at the top: the current one shows first; an earlier one is read only.",
+          "Read the table from the top: the newest first, by play time.",
+          "Narrow it to one sort of event, to one person, or to what one of them did.",
+          "Who else knows names the people you have met who were there: they may speak of it."
+        ]
+      },
+      "related": [
+        "history.conversations",
+        "tools.monitor",
+        "behaviour.reactions"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "events",
+          "title": "What happened",
+          "description": "Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "events",
+              "props": {
+                "empty": "Nothing has happened on this journey yet."
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "sort",
+                    "label": "Sort"
+                  },
+                  {
+                    "column": "who",
+                    "label": "Who"
+                  },
+                  {
+                    "column": "what",
+                    "label": "What"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "live": true,
+      "scoped": true
+    },
+    {
       "id": "history.conversations",
       "category": "history",
       "name": "Conversations",
@@ -2957,6 +3014,11 @@
       "shape": "state",
       "family": true,
       "private": true
+    },
+    {
+      "id": "events",
+      "shape": "state",
+      "family": true
     },
     {
       "id": "conversations",

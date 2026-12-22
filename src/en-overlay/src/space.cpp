@@ -1229,7 +1229,7 @@ json space_state_body(const SpaceFacts& f) {
     }
   }
   if (f.memory == nullptr || !f.memory->loaded) {
-    for (const char* page : {"characters.playthrough", "history.conversations", "history.memories"}) {
+    for (const char* page : {"characters.playthrough", "history.events", "history.conversations", "history.memories"}) {
       if (!greyed.contains(page)) greyed[page] = "Load a character to see this.";
     }
   }

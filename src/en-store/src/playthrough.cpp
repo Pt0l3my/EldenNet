@@ -739,6 +739,12 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
     }
     case W::Backups:
       return out;  // the store answers it from the files (files.hpp's backups_of)
+    case W::Seen: {
+      auto e = events::perceived(pt.db, q.journey, proto::db::kPageSeen);
+      if (!e) return Unexpected{e.error()};
+      out.seen = std::move(*e);
+      return out;
+    }
     case W::Graph: {
       auto m = events::moments_of(pt.db, q.journey, proto::db::kPageMoments);
       if (!m) return Unexpected{m.error()};

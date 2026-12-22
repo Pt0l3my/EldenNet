@@ -58,12 +58,15 @@
 
 #include "en/proto/fates.hpp"
 #include "en/proto/seen.hpp"
+#include "en/proto/store.hpp"
 
 namespace en::overlay {
 
 inline constexpr std::string_view kJourneysTopic = "journeys";
 inline constexpr std::string_view kPlaythroughFamily = "playthrough";
 inline constexpr std::string_view kMetFamily = "met";
+// "events/<journey>": what the Tarnished perceived on it (History › Events), read while a view watches it.
+inline constexpr std::string_view kPastFamily = "events";
 inline constexpr std::string_view kConversationsFamily = "conversations";
 inline constexpr std::string_view kConversationFamily = "conversation";
 inline constexpr std::string_view kMemoriesFamily = "memories";
@@ -74,6 +77,7 @@ inline constexpr std::string_view kNowTopic = "shortlived";
 inline constexpr std::string_view kRecentTopic = "events.recent";
 inline constexpr std::size_t kNowRows = 8;
 inline constexpr std::size_t kRecentRows = 10;
+inline constexpr float kPastCertain = 0.9f;  // History › Events: an event this sure reads "Certain", any other "Likely"
 inline constexpr std::string_view kForgetNpc = "memory.forget_npc";
 inline constexpr std::string_view kForgetJourney = "memory.forget_journey";
 inline constexpr std::string_view kJourneyGraphFamily = "journey.graph";
@@ -259,6 +263,20 @@ struct FoeFacts {
 // start read before it stands for its fight alone. A fight with a foe already felled counts nothing more.
 [[nodiscard]] std::vector<FoeFacts> foes_of(std::span<const FightEvent> fights, const FoeEntries& entries);
 
+// A stored event the Tarnished perceived, as History › Events tells it (S13.3.a; PAGES §4.6.5): the event in Home's own
+// words (seen_words), how sure EldenNet was of it, and the people with a profile in its frozen audience.
+struct PastEvent {
+  std::uint64_t id = 0;
+  proto::SeenEvent event;
+  float conf = 1.0f;
+  std::vector<std::string> knew;  // profile ids, sorted
+  bool operator==(const PastEvent&) const = default;
+};
+// From a row the store read (en-store's perceived). None for what is not told: an event nobody marked as seen, a kind
+// that is not listed, a person's event with no person, or a great fight that ended with the Tarnished's death, which
+// that death's own row says.
+[[nodiscard]] std::optional<PastEvent> past_of(const proto::StoredEvent& e);
+
 struct JourneyFacts {
   std::uint16_t journey = 1;
   bool current = false;
@@ -267,6 +285,8 @@ struct JourneyFacts {
   std::vector<MomentFacts> moments;              // oldest first: the graph's, read while a view watches it
   std::vector<FoeFacts> foes;                    // by first facing: the graph's foes (S14.3.f), read with the moments
   bool moments_read = false;
+  std::vector<PastEvent> past;  // newest first: History › Events, read while a view watches it
+  bool past_read = false;
   bool operator==(const JourneyFacts&) const = default;
 };
 
@@ -286,9 +306,9 @@ struct MemoryFacts {
 
 // What a command or a watch asks the DLL for.
 struct MemoryRequest {
-  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript, Graph };
+  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript, Graph, Seen };
   Kind kind = Kind::Transcript;
-  std::uint16_t journey = 1;  // and Graph's journey
+  std::uint16_t journey = 1;  // and Graph's or Seen's journey
   std::string persona;    // ForgetNpc
   std::uint64_t conv = 0;  // Transcript
   bool operator==(const MemoryRequest&) const = default;
@@ -313,8 +333,8 @@ class MemoryPages {
   // One of the two forget commands: its error code and words, or "" with the request queued.
   std::string command(std::string_view name, const nlohmann::json& args, const MemoryFacts* facts);
   // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once, as are the transcripts an
-  // opened `journey.step/<journey>.e.<id>` shows; and a watched `journey.graph/<journey>`, once while the file stays
-  // open (the DLL then reads it again at each refresh).
+  // opened `journey.step/<journey>.e.<id>` shows; and a watched `journey.graph/<journey>` or `events/<journey>`, once
+  // while the file stays open (the DLL then reads it again at each refresh).
   void want(const std::set<std::string>& watched, const MemoryFacts* facts);
   [[nodiscard]] std::vector<MemoryRequest> take_requests();
 
@@ -322,6 +342,7 @@ class MemoryPages {
   std::vector<MemoryRequest> requests_;
   std::set<std::uint64_t> asked_;
   std::set<std::uint16_t> graphs_;
+  std::set<std::uint16_t> past_;
 };
 
 }  // namespace en::overlay

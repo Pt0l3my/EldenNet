@@ -41,8 +41,8 @@ FOLDERS = (("world", "world", False), ("developer", "world", True))
 INCREMENT = "0.4"  # en-overlay's kIncrement, as tests/pages/preview.py welcomes the space in grace-dev
 # The pages whose text the golden holds whole, with AI's: since v0.3 the memory pages too (S12.2), over the world's two
 # journeys, the second in view.
-WHOLE = ("home", "tools.workshop", "settings.developer", "characters.playthrough", "history.conversations",
-         "history.memories")
+WHOLE = ("home", "tools.workshop", "settings.developer", "characters.playthrough", "history.events",
+         "history.conversations", "history.memories")
 
 
 def whole(page):

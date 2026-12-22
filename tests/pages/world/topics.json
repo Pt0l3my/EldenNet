@@ -1547,6 +1547,151 @@
       }
     ]
   },
+  "events/1": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      },
+      {
+        "id": "sort",
+        "label": "Sort"
+      },
+      {
+        "id": "sure",
+        "label": "How sure"
+      },
+      {
+        "id": "knew",
+        "label": "Who else knows"
+      }
+    ],
+    "rows": [
+      {
+        "id": "105",
+        "sort": "People",
+        "sure": "Certain",
+        "what": "Spoke with you",
+        "when": "2:28",
+        "who": "Oswin the Lamplighter"
+      },
+      {
+        "id": "103",
+        "knew": "Merrit of the Ferry",
+        "sort": "Fights and deaths",
+        "sure": "Certain",
+        "what": "Won a great fight",
+        "when": "1:08",
+        "who": "You"
+      },
+      {
+        "id": "102",
+        "sort": "Fights and deaths",
+        "sure": "Likely",
+        "what": "Fought beside you",
+        "when": "1:06",
+        "who": "Merrit of the Ferry"
+      },
+      {
+        "id": "101",
+        "knew": "Merrit of the Ferry",
+        "sort": "Fights and deaths",
+        "sure": "Certain",
+        "what": "Began a great fight",
+        "when": "1:05",
+        "who": "You"
+      },
+      {
+        "id": "100",
+        "knew": "Merrit of the Ferry, Oswin the Lamplighter",
+        "sort": "Fights and deaths",
+        "sure": "Certain",
+        "what": "Died",
+        "when": "0:58",
+        "who": "You"
+      },
+      {
+        "id": "99",
+        "sort": "Journey",
+        "sure": "Certain",
+        "what": "Found a new grace",
+        "when": "0:10",
+        "who": "You"
+      }
+    ]
+  },
+  "events/2": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      },
+      {
+        "id": "sort",
+        "label": "Sort"
+      },
+      {
+        "id": "sure",
+        "label": "How sure"
+      },
+      {
+        "id": "knew",
+        "label": "Who else knows"
+      }
+    ],
+    "rows": [
+      {
+        "id": "204",
+        "knew": "Oswin the Lamplighter",
+        "sort": "Fights and deaths",
+        "sure": "Certain",
+        "what": "Left a great fight",
+        "when": "0:11",
+        "who": "You"
+      },
+      {
+        "id": "202",
+        "knew": "Oswin the Lamplighter",
+        "sort": "Fights and deaths",
+        "sure": "Certain",
+        "what": "Began a great fight",
+        "when": "0:11",
+        "who": "You"
+      },
+      {
+        "id": "201",
+        "sort": "Fights and deaths",
+        "sure": "Likely",
+        "what": "Fought beside you",
+        "when": "0:11",
+        "who": "Oswin the Lamplighter"
+      },
+      {
+        "id": "200",
+        "sort": "Journey",
+        "sure": "Certain",
+        "what": "Rested at a grace",
+        "when": "0:10",
+        "who": "You"
+      }
+    ]
+  },
   "health": {
     "columns": [
       {

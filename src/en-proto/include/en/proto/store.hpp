@@ -309,11 +309,12 @@ struct EventsForFold {  // MEM §9.2: every event of the journey, with every aud
 // core's. Each answers PageRows of its kind: the journeys the file holds, a journey's conversations (newest first, at
 // most kPageConversations), one conversation's shown lines, a journey's memory cards, the backups' count and times, or
 // the journey graph's moments and fights (S14.3.b, S14.3.f; PAGES §4.6.4: the newest kPageMoments and kPageFights,
-// oldest first).
+// oldest first), or what the Tarnished perceived on a journey (History › Events, §4.6.5: the newest kPageSeen, newest
+// first).
 struct PageQuery {
-  enum class What : std::uint8_t { Journeys, Conversations, Transcript, Memories, Backups, Graph };
+  enum class What : std::uint8_t { Journeys, Conversations, Transcript, Memories, Backups, Graph, Seen };
   What what = What::Journeys;
-  std::uint16_t journey = 1;  // Conversations, Memories, Graph
+  std::uint16_t journey = 1;  // Conversations, Memories, Graph, Seen
   RowId conv = 0;             // Transcript
 };
 
@@ -539,11 +540,13 @@ struct PageRows {
   std::vector<std::int64_t> backup_walls;  // newest first
   std::vector<StoredEvent> moments;        // Graph: oldest first, without text or audience (events' moments_of)
   std::vector<StoredEvent> fights;         // Graph: oldest first, without text or audience (events' fights_of)
+  std::vector<StoredEvent> seen;  // Seen: newest first, without text; each with its audience's personas
   std::vector<EventId> pictured;  // Graph: those of its moments and fights with a picture (S14.3.e), ascending
 };
 inline constexpr std::size_t kPageConversations = 200;
 inline constexpr std::size_t kPageMoments = 3000;
 inline constexpr std::size_t kPageFights = 4096;  // a start and an end each: 2,048 fights
+inline constexpr std::size_t kPageSeen = 500;
 inline constexpr std::uint64_t kPageSeq = std::uint64_t{1} << 62;  // the pages' sequence numbers, above the core's
 
 // A pool's line as stored, and a key's state (PoolQuery's answer).
