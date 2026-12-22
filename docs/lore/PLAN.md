@@ -1955,7 +1955,7 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   line gives stay keys: the mend, if alpha's counts show they bite, is in the telling.
 
   Built and landed on 2026-12-22 (feat/engine 1ed907c7): conversation, own lines, pool lines and what the memory
-  jobs store; on until the owner settles the default. The eight mended lines come with the Engine's next batch.
+  jobs store; on until the owner settles the default. The eight mended lines came with 07297b9f.
 
 - **The fair test's questions** (sheet Q6, 2026-12-20): 124 new questions for the 40 characters, written after
   the keys were frozen: two open questions each, one that names the hidden thing outright, and four asked where
@@ -1963,13 +1963,13 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   player who names a thing pulls lore into the prompt that can switch a key off, which the test now measures.
 
 - **The rest of the roster** (O226, 2026-12-22): Lore writes the profile of every named character of the base game
-  who has none. Step 1, the list, is in `docs/authoring/lore/roster.md`: 82 to write beside the 43 written, of whom
-  only four can converse, 50 speak in combat only and 28 never speak; seven can be summoned; one needs stages. All
-  163 name numbers of the census are accounted for but three.
+  who has none. Step 1, the list, is in `docs/authoring/lore/roster.md`, accepted the same day: 83 to write beside
+  the 43 written, of whom only four converse, 48 speak in combat only (four of them are also met calm once) and 31
+  never speak. All 163 name numbers of the census are accounted for but three. The first ten's research notes are in
+  `npcs/roster-batch-01.md` there.
 
-**Next:** the first batch of ten profiles, once the Engine session has read the list and the profile format has
-landed; their research notes come first. Then batches by region. Between them, the third round's replies when the
+**Next:** the first batch of ten profiles, once the profile format has landed (D's twin as a persona, his track
+first); their research notes are written. Then batches by region. Between them, the third round's replies when the
 owner has run it, then the fair test's.
-**Waiting on:** the Engine session, for its reading of the list, the profile format, the third round's packs and
-the fair test's pack (its questions are re-rendered and handed over). The owner's game, through the Lodestar watch,
-for the nine flags.
+**Waiting on:** the Engine session, for the profile format, the third round's packs and the fair test's pack (its
+questions are re-rendered and handed over). The owner's game, through the Lodestar watch, for the nine flags.
