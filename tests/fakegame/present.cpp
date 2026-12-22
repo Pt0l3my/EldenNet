@@ -306,14 +306,17 @@ bool state_of(HMODULE module, GraceUiTestState& st) {
   return get_state != nullptr && get_state(&st) != 0;
 }
 
-// The copy the report reads: the module named graceui.dll, as before, unless it idles behind another copy (D72); then
-// the first copy that does not.
+// The copy the report reads: the module named graceui.dll, as before, unless it idles behind another copy (D72) or no
+// one has asked it for anything yet; then the first copy that hosts, if one does.
 HMODULE reported_copy() {
+  const auto hosts = [](const GraceUiTestState& st) {
+    return st.host != GRACEUI_TEST_HOST_NOT_ASKED && st.host != GRACEUI_TEST_HOST_IDLE_COPY;
+  };
   HMODULE named = GetModuleHandleW(L"graceui.dll");
   GraceUiTestState st{};
-  if (named == nullptr || !state_of(named, st) || st.host != GRACEUI_TEST_HOST_IDLE_COPY) return named;
+  if (named == nullptr || !state_of(named, st) || hosts(st)) return named;
   for (const GraceCopy& c : grace_copies()) {
-    if (state_of(c.module, st) && st.host != GRACEUI_TEST_HOST_IDLE_COPY) return c.module;
+    if (state_of(c.module, st) && hosts(st)) return c.module;
   }
   return named;
 }
