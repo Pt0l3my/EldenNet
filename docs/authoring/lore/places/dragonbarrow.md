@@ -14,6 +14,7 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
   dragon and her brood by name; the beast-priest's hall (questlines).
 - **Test questions:** where the dragons are; what lies north of Caelid.
 - **Lexicon:** Dragonbarrow.
+- **Later (B28, 2026-12-22):** [W] Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead.
 
 ### sanctum: the hall at the far end (B18)
 - **Held to be so:**

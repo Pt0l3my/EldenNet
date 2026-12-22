@@ -24,3 +24,6 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
   waits by the road with a letter, and the castle's keeper and his sword (questlines: irina and edgar).
 - **Test questions:** what is inside the walking tomb; who commands the castle; what became of the castle's lord.
 - **Lexicon:** Weeping Peninsula (public), Castle Morne (the entry's own).
+- **Later (B28, 2026-12-22):** [W] The Church of Pilgrimage stands broken on a cliff at the north end of the Weeping
+  Peninsula. [W] North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their
+  eyes.

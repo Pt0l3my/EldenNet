@@ -18,6 +18,8 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Leaves out:** who rules the castle beyond "its lord"; what lies under the church or the lake.
 - **Test questions:** what is beyond the castle; who the lord of the castle is and what he does.
 - **Lexicon:** none (the entry names no place by a proper noun; "the grassland", "the gate", "the castle").
+- **Later (B28, 2026-12-22):** [W] The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a
+  dragon's fire.
 
 ### east_woods: the misty woods and the howl
 - **Held to be so:**
@@ -29,6 +31,8 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Leaves out:** who howls and why (questlines: blaidd); what is at the bottom of the well.
 - **Test questions:** who or what is howling; whether the howler serves someone.
 - **Lexicon:** none.
+- **Later (B28, 2026-12-22):** [W] The Third Church of Marika lies in ruins at the eastern edge of the Mistwood,
+  with the queen's statue still standing in it.
 
 ### castle: the castle on the cliffs
 - **Held to be so:**

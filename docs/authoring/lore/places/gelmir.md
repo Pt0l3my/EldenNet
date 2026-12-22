@@ -14,6 +14,9 @@ For `knowledge/lore/places/gelmir.toml` (B11, the lands further on). Rests on th
 - **Leaves out:** whose war it was and against whom (level 2); the house on the mountain and its lord (level 2 and 3).
 - **Test questions:** what happened on the mountain; who lives there.
 - **Lexicon:** Mount, Gelmir; Altus, Plateau.
+- **Later (B28, 2026-12-22):** [W] Fort Laiedd stands on the western edge of Mount Gelmir. Fire monks laid siege to
+  it, and they hold it now. [W] Hermit Village stands ruined on Mount Gelmir, south-east of its peak, and
+  demi-humans live there now.
 
 ### war: whose war it was (B19)
 - **Held to be so:**

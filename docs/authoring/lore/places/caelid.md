@@ -33,6 +33,8 @@ question of a region's own ground is in `places/liurnia.md`, B16).
 - **Leaves out:** what flowered there, and who waits in it (level 2 and 3).
 - **Test questions:** what is at the swamp's centre; why the rot is worst there.
 - **Lexicon:** Swamp, Aeonia.
+- **Later (B28, 2026-12-22):** [W] In the north-west of the Swamp of Aeonia lies the Street of Sages, where learned
+  folk lived before the rot came.
 
 ### sellia: the sealed town (B17)
 - **Held to be so:**
@@ -57,6 +59,8 @@ question of a region's own ground is in `places/liurnia.md`, B16).
   rot back); the northern ways.
 - **Test questions:** whether the bridge can be crossed.
 - **Lexicon:** Impassable, Greatbridge.
+- **Later (B28, 2026-12-22):** [W] The Smoldering Church stands in the north-west of Caelid, where the road comes in
+  from Limgrave. [W] Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 
 ### redmane_castle: the castle on the coast (B17)
 - **Held to be so:**

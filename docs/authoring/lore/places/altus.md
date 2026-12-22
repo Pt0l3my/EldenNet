@@ -18,3 +18,5 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 
 - **Later (2026-12-22, library batch B27):** `shaded_castle`, with `#lords`. The facts, their audience and the
   reading are in `docs/authoring/lore/batch-27.md`.
+- **Later (B28, 2026-12-22):** [W] Dominula is a windmill village in the north of the Altus Plateau. Its people
+  dance and laugh without end, and strangers are not safe there.

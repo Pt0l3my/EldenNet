@@ -60,6 +60,10 @@ session, 2026-12-05; a criterion can be added to an entry without touching its t
 - **Leaves out:** why the land sank (the game leaves it open); what waits in the gate town; the lake's islets.
 - **Test questions:** why the towns drowned; what is in the gate town.
 - **Lexicon:** Academy, Gate, Town; Castle (in "Stormveil Castle").
+- **Later (B28, 2026-12-22):** [W] The Church of Irith stands at the south end of the lake country, under the cliffs
+  behind Stormveil Castle. [W] The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown
+  with roses as red as blood. [W] The Boilprawn Shack stands in the south of Liurnia's lake, and has its name from
+  what is cooked there.
 
 ### highways: the lake's roads (B16)
 - **Held to be so:**
@@ -73,6 +77,9 @@ session, 2026-12-05; a criterion can be added to an entry without touching its t
   towers of the west; the ravine and the mad village of the north-east (level 2).
 - **Test questions:** what lies off the highway to the north-east; who keeps the manor's road.
 - **Lexicon:** Castle; Bellum, Highway; Grand, Lift, Dectus; Caria, Manor.
+- **Later (B28, 2026-12-22):** [W] The Four Belfries stand on a hill west of Liurnia's lake. Each has a gate under
+  its bell that leads somewhere far off. [W] South of the Grand Lift of Dectus a tower burns with yellow fire, and
+  whoever stays in its sight is taken by the madness.
 
 ### church_of_vows: the church on the east heights (B16)
 - **Held to be so:**
