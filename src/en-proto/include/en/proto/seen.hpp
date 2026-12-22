@@ -40,7 +40,7 @@ struct SeenEvent {
   bool hard = false;        // Struck: a hard blow
   bool by_tarnished = false;  // PersonaDied: at the Tarnished's hand
   bool fled = false;        // Disengaged: they ran
-  std::uint16_t journey = 0;
+  std::uint16_t journey = 0;  // from 1, as the store and the pages number them; an event of Augur's counts from 0
   std::uint64_t t_play_ms = 0;
 
   friend bool operator==(const SeenEvent&, const SeenEvent&) = default;

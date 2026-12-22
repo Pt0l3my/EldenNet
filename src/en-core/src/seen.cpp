@@ -37,7 +37,7 @@ SeenActor seen_actor(const augur::ActorRef& a, const Directory& cast, std::span<
 std::optional<proto::SeenEvent> seen_event(const augur::Event& e, const Directory& cast, std::span<const Card> cards) {
   if (!e.seen || e.event_class == augur::Class::T) return std::nullopt;
   proto::SeenEvent out;
-  out.journey = e.journey;
+  out.journey = static_cast<std::uint16_t>(e.journey + 1);  // the store's number, from 1
   out.t_play_ms = e.t_play_ms;
   const auto act = [&](const augur::ActorRef& a) { return seen_actor(a, cast, cards); };
   const auto persona = [&](augur::PersonaId p) {

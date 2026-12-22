@@ -168,6 +168,12 @@ TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and
   f.snaps(1);
   CHECK(f.tracked.size() == sent);
   CHECK(f.count(BarkNote::What::Shown) == 1);
+  // Its row on Tools › Event monitor, numbered as the pages number journeys: another number's is never shown.
+  const std::vector<proto::LineFate> fates = f.core.fates();
+  REQUIRE_FALSE(fates.empty());
+  for (const proto::LineFate& x : fates) CHECK(x.journey == f.core.store().journey());
+  CHECK(std::any_of(fates.begin(), fates.end(),
+                    [](const proto::LineFate& x) { return x.result == proto::LineFate::Result::Played; }));
   const auto said = std::find_if(f.events.begin(), f.events.end(),
                                  [](const augur::Event& e) { return std::holds_alternative<augur::NpcSaid>(e.kind); });
   REQUIRE(said != f.events.end());

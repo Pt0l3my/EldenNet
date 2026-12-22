@@ -22,7 +22,7 @@ inline constexpr std::size_t kFatesKept = 100;
 inline constexpr Mono kFateAgainMs = 10'000;  // the same refusal within this counts on its row (impl)
 
 struct FateAt {
-  std::uint16_t journey = 0;
+  std::uint16_t journey = 0;  // from 1
   PlayMs play = 0;
   const Directory* cast = nullptr;
   std::span<const Card> cards;

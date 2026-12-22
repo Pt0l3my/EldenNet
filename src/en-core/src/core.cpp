@@ -873,7 +873,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   // The event monitor's Decisions, before the notes move on.
   FateAt when;
   if (last_ && last_->player) {
-    when.journey = last_->player->ng_lvl;
+    when.journey = static_cast<std::uint16_t>(last_->player->ng_lvl + 1);  // the store's number, from 1
     when.play = static_cast<PlayMs>(last_->player->play_time_ms);
   }
   when.cast = &directory_;
