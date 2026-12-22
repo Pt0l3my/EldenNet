@@ -12,6 +12,9 @@ known always fact s0 text trade
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
+known topic fact s0 text howler
+    The howling in the Mistwood is no beast's. The one who howls there does no harm to a well-meaning traveller, and
+    comes down to anyone who signals to him from right below.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

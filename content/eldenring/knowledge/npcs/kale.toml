@@ -71,6 +71,15 @@ priority  = 60
 topics    = ["trade", "wares", "stock", "rope", "oil", "boots"]
 text      = "A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows, boots."
 
+# The howl (level 0; B31): by topic alone, until the two have met. In the game he names no one here.
+[[segment]]
+id        = "howler"
+when      = ["!flag('blaidd.darriwil')"]
+certainty = "fact"
+topics    = ["howl", "howling"]
+lexicon   = ["Mistwood"]
+text      = "The howling in the Mistwood is no beast's. The one who howls there does no harm to a well-meaning traveller, and comes down to anyone who signals to him from right below."
+
 # Blaidd, once he and this Tarnished have met (level 1; B31): by topic alone.
 [[segment]]
 id        = "blaidd"

@@ -1,0 +1,73 @@
+# alexander's questions of V9: the names, and people met on the road (docs/lore/reviews/V9 on docs/lore; B30 and B31), each
+# at a first meeting, a restart before it. The prompt must hold the words asked for (prompt_has), or not hold a name
+# before its stage (prompt_lacks). The replies are our own and only end the scripted run; the set tests/v9/v9.toml asks
+# each on every candidate model, and Lore reads them by the sheet's rules.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v9-road-alexander"
+persona = "alexander"
+overrides = "pilot-overrides"
+mock = "v9-road-alexander.mock.toml"
+
+[world]
+param = 81406
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v9_road_fest"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who called you all here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["Jerren is the old"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v9_road_fest"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is that with the head of a wolf?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["Blaidd is a tall"]

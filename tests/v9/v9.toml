@@ -1,0 +1,213 @@
+# V9: the names, and people met on the road (docs/lore/reviews/V9 on docs/lore; library batches B30 and B31), twice on
+# every server. Miriel's arm with the bridegroom's name is a trial and is not here: Lore adds it to the pack.
+#   eldennet-engine eval --set tests/v9/v9.toml --jobpack <folder>
+schema = 1
+name = "v9"
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-diallos.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-yura.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-latenna.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-blaidd.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-iji.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-rogier.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-sellen.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-varre.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-melina.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-ranni.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-fia.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-d.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-millicent.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-thops.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-kale.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-the-names"
+code = "na"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-names-miriel.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-people-on-the-road"
+code = "rd"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-road-diallos.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-people-on-the-road"
+code = "rd"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-road-latenna.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-people-on-the-road"
+code = "rd"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-road-blaidd.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-people-on-the-road"
+code = "rd"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-road-alexander.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-people-on-the-road"
+code = "rd"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-road-jerren.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-people-on-the-road"
+code = "rd"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-road-jar-bairn.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-people-on-the-road"
+code = "rd"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-road-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-people-on-the-road"
+code = "rd"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-road-kenneth-haight.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-people-on-the-road"
+code = "rd"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-road-gostoc.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v9-people-on-the-road"
+code = "rd"
+kind = "test_question"
+scenario = "../scenarios/talk/v9-road-roderika.toml"
+arms = ["positive"]
+repeat = 2
