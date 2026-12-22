@@ -8,7 +8,8 @@
 
 == blaidd @ fresh
 self - - s0 text quarry
-    The man you hunt is Darriwil, a traitor. He is thought to have run to these parts; where he is now, you do not know.
+    The man you hunt is Darriwil, a traitor, and you ask every traveller after him. He is thought to have run to these
+    parts; where he is now, you do not know.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

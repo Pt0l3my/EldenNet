@@ -40,7 +40,7 @@ block   = "self"
 when    = ["during('mistwood')"]
 spoiler = 0
 lexicon = ["Darriwil"]
-text    = "The man you hunt is Darriwil, a traitor. He is thought to have run to these parts; where he is now, you do not know."
+text    = "The man you hunt is Darriwil, a traitor, and you ask every traveller after him. He is thought to have run to these parts; where he is now, you do not know."
 
 # The debt, while it is his road.
 [[segment]]
@@ -58,7 +58,7 @@ block   = "self"
 when    = ["since('sworn') && flag('blaidd.sworn')"]  # P25 §7: the festival can be reached past his service
 spoiler = 2
 lexicon = ["Ranni"]
-text    = "You are the sworn blade of Ranni, the lady of the lake country's house, and this Tarnished has entered her service too. You call her your lady, and give her name to no one she has not received."
+text    = "This Tarnished has entered your lady's service too, so you speak her name to them: your lady is Ranni, of the lake country's royal house, and you are her sworn blade."
 
 [[segment]]
 id      = "searching"

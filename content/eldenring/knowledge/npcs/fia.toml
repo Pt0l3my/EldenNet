@@ -42,4 +42,4 @@ block   = "self"
 when    = ["since('at_the_roots')"]
 spoiler = 3
 lexicon = ["Godwyn"]
-text    = "You have come down to the roots where Godwyn, the dead prince, lies, to lie beside him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind."
+text    = "The one who lies here beside you is Godwyn, the dead prince. You have come down to these roots to lie with him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind."

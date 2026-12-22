@@ -51,7 +51,7 @@ block   = "self"
 when    = ["during('knighted')"]
 spoiler = 2
 lexicon = ["Mohg"]
-text    = "You have anointed this Tarnished a knight of your lord, Mohg, and given them the token that carries its bearer to his court. You counsel them to wait until they are ready for it."
+text    = "You have made this Tarnished your lord's knight, and a knight may hear what that lord is called: Mohg. You gave them the token that carries its bearer to his court, and counsel them to wait until they are ready."
 
 [[segment]]
 id      = "beaten"

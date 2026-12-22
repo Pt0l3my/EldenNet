@@ -41,7 +41,7 @@ block   = "self"
 when    = ["since('on_plateau') && !since('snows')"]
 spoiler = 2
 lexicon = ["Altus", "Plateau", "Malenia", "General", "Radahn"]
-text    = "You have come north as far as the Altus Plateau, on the path Malenia took after her battle with General Radahn."
+text    = "You are going north to follow the path Malenia took after her battle with General Radahn, and you have come as far as the Altus Plateau."
 
 # The made limb (level 2): not said to be an arm (§15's second reading); it stays.
 [[segment]]

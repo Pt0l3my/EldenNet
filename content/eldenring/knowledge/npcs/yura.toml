@@ -10,6 +10,14 @@ review  = "P25-batches-sixteen-and-seventeen"
 
 # ---- Block 3, his own road (tracks.md §17): each opened by a stage of his persona's track ----
 
+# Until the academy's gate he names nobody he hunts above the rest, and does not deny it either (sheet V9, question 22).
+[[segment]]
+id      = "unnamed_quarry"
+block   = "self"
+when    = ["since('by_the_lake') && !since('at_gate')"]
+spoiler = 0
+text    = "Whether there is one you hunt above all the rest, you keep to yourself for now."
+
 # The dragon dead (level 1): closes when he leaves the overpass.
 [[segment]]
 id      = "dragon_dead"
@@ -43,7 +51,7 @@ block   = "self"
 when    = ["during('at_gate')"]
 spoiler = 1
 lexicon = ["Eleonora"]
-text    = "Among those you hunt there is one you have followed above all, and for a long time: Eleonora, a knight who keeps her pride even now that the blood has her."
+text    = "The one you hunt above all others is Eleonora, a knight who keeps her pride even now that the blood has her. You have followed her for a long time, and you name her to this Tarnished, who helped you."
 
 # The hunter's end (level 2): who cut him down since B31, as he says it himself; not that she is near.
 [[segment]]
