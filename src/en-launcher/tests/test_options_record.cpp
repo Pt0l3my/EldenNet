@@ -211,7 +211,8 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
                             "stay), 4 (the tour), 5 (the states twice), 6 (the menus), 7 (the camera), 8 (the sets), "
                             "9 (the talk), 10 (the voice), 11 (the tape), 12 (the narrow tape), 13 (the "
                             "speaker's tape), 14 (the lines), 15 (the body), 16 (the reader), 17 (the events), 18 "
-                            "(the families) or 19 (the foes)";
+                            "(the families), 19 (the foes), 20 (the tables), 21 (the place), 22 (the settings) or 23 "
+                            "(the great foe)";
   CHECK(parse_ok({"--read", "--read-plan", "12"}).read_plan == 12);
   CHECK(parse_ok({"--read", "--read-plan", "13"}).read_plan == 13);
   CHECK(parse_ok({"--read", "--read-plan", "14"}).read_plan == 14);
@@ -220,7 +221,9 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
   CHECK(parse_ok({"--read", "--read-plan", "17"}).read_plan == 17);
   CHECK(parse_ok({"--read", "--read-plan", "18"}).read_plan == 18);
   CHECK(parse_ok({"--read", "--read-plan", "19"}).read_plan == 19);
-  CHECK(parse_error({"--read", "--read-plan", "20"}) == plans);
+  CHECK(parse_ok({"--read", "--read-plan", "20"}).read_plan == 20);
+  CHECK(parse_ok({"--read", "--read-plan", "23"}).read_plan == 23);
+  CHECK(parse_error({"--read", "--read-plan", "24"}) == plans);
   CHECK(parse_error({"--read", "--read-plan", "x"}) == plans);
   CHECK(parse_error({"--read-plan", "1"}) == "--read-plan goes with --read");
   CHECK(usage_text().find("--read-plan") != std::string::npos);

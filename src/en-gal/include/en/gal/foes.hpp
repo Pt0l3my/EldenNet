@@ -187,10 +187,19 @@ struct WorldFoes {
   // end, whose row names the row it follows; and half a minute with no picture), and, where the launcher took the
   // moment's picture, what the picture cost it outside the game: its copy and its encode, in microseconds.
   static constexpr std::size_t kMoments = 1024;
-  static constexpr std::size_t kMomentKinds = 11;  // proto::watch::kMomentKinds
+  static constexpr std::size_t kMomentKinds = 12;  // proto::watch::kMomentKinds
   static constexpr std::uint16_t kNoRow = 0xFFFF;
   static constexpr std::size_t kMomentNear = 6;
   static constexpr std::uint16_t kNoDistance = 0xFFFF;
+  // Since Engine's K300 (4b; schema 40): whom the places name at the moment's look, each by its place's row and
+  // the game's own number for the character (0: none read), kMomentNamed at most, in the order the watch holds
+  // them. The nearest list of the frame misses a great foe often (the thirty-seventh round: 18 of 37 rows inside
+  // its bar's stretches); the places name it by its handle, and these are numbers the watch already holds.
+  static constexpr std::size_t kMomentNamed = 6;
+  struct MomentNamed {
+    std::uint16_t place = 0;
+    std::uint32_t entity = 0;
+  };
   struct MomentNear {
     std::uint32_t entity = 0;  // 0: none read
     std::uint32_t param = 0;
@@ -211,6 +220,8 @@ struct WorldFoes {
     bool pictured = false;  // the launcher wrote this moment's picture's cost
     std::uint32_t copy_us = 0, encode_us = 0;
     std::array<MomentNear, kMomentNear> nearest{};
+    std::uint8_t named_n = 0;
+    std::array<MomentNamed, kMomentNamed> named{};
   };
   // The launcher's own counts of the pictures, as the block held them when the report was written (the launcher
   // writes them, outside the game): filled by the report's writer's caller, not by the tally.
@@ -253,6 +264,9 @@ struct WorldFoes {
   std::array<Episode, kEpisodes> episodes{};
   std::uint32_t episode_n = 0;
   std::uint64_t episodes_dropped = 0;
+  // Since Engine's K300 (4a): looks in which a place named nobody (or another) for one look and its character
+  // again at the next: the episode was held open over them, where the thirty-seventh round's watch cut it in two.
+  std::uint64_t held_over = 0;
   // The flags, by their index in the round's list.
   std::uint32_t flags_asked = 0;
   std::uint64_t flag_reads = 0;      // readings that held an answer for at least one flag

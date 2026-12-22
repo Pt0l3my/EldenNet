@@ -36,8 +36,12 @@ class FoesWatch {
     std::uint8_t minute = 0;
   };
 
-  // One look, at `ms` by the reader's clock. A look that did not read the head ends every episode, as a look that
-  // read it and found the place empty does.
+  // One look, at `ms` by the reader's clock. An episode ends when its place has not named its character in two
+  // looks running (Engine's K300, 4a: the thirty-seventh round's list of characters read empty or far for single
+  // looks, and eleven episodes were cut in two): so a true end is told one look later than it came. Its row keeps
+  // the first of the two looks as its end (the time, the clock, the main player's health, and what that look read
+  // of the character still near), and the second adds what it read. A look that did not read the head counts as
+  // one that found the place empty.
   void look(const gal::FoesLook& l, const Self& self, std::uint64_t ms, gal::WorldFoes& out);
 
   // The watched flags' answers, in the list's order (bit 0: answered; bit 1: set), with the time and the clock.
@@ -56,6 +60,10 @@ class FoesWatch {
     std::array<std::uint16_t, kMost> opened{}, closed{}, falling{}, flags{};
     std::uint8_t opened_n = 0, closed_n = 0, falling_n = 0, flags_n = 0;
     std::uint32_t more = 0;  // beyond kMost, of the last look and the last reading together
+    // Whom the places name at the last look (the episodes that are open and hold a row, the ones held over a
+    // look that missed them among them): each by its place's row and the character's entity id (Engine's K300, 4b).
+    std::array<gal::WorldFoes::MomentNamed, gal::WorldFoes::kMomentNamed> named{};
+    std::uint8_t named_n = 0;
   };
   [[nodiscard]] const Happened& happened() const noexcept { return happened_; }
 
@@ -67,8 +75,15 @@ class FoesWatch {
     std::uint32_t episode = kNotKept;
     std::uint64_t handle = 0;
     bool seen = false;
+    std::uint8_t missed = 0;  // looks running in which the place did not name it
+    // The first of them, kept for the end's row.
+    std::uint64_t missed_ms = 0;
+    Self missed_self;
+    gal::FoesLook::Watched missed_near;  // nearby: that look still found the character near
   };
-  void close(const Open& o, const gal::FoesLook& l, const Self& self, std::uint64_t ms, gal::WorldFoes& out);
+  static constexpr std::uint8_t kMissedToClose = 2;
+  static void miss(Open& o, const gal::FoesLook& l, const Self& self, std::uint64_t ms);
+  void close(const Open& o, const gal::FoesLook& l, const Self& self, gal::WorldFoes& out);
 
   std::array<Open, kOpen> open_{};
   std::size_t open_n_ = 0;
@@ -159,6 +174,12 @@ class FoesMoments {
   void picture(const Picture& p, gal::WorldFoes& out);
   // Whether the system page is up, or was within the last second: by the last look that read the menus' number.
   [[nodiscard]] bool system_page() const noexcept { return system_; }
+  // A focused job's presses (Engine's K303, 4): how many marks the round has seen. Each new one is a moment of
+  // the next look that reads the main player's health (a save is loaded), told before any other of that look, with
+  // the mark's number as its row's `what`, and followed by an "after"; a press that no such look comes for within
+  // kPressWaitMs is counted as held and not told (no picture at the title or while a save loads).
+  void presses(std::uint32_t marks) noexcept { presses_ = marks; }
+  static constexpr std::uint64_t kPressWaitMs = 5'000;
 
  private:
   struct State {
@@ -174,6 +195,11 @@ class FoesMoments {
   std::uint32_t tell_ = 0;  // the kind this call tells (kMomentNone: none yet)
   FoesWatch::Self self_;    // the last look's, for a moment's reference
   Scene scene_;
+  std::array<gal::WorldFoes::MomentNamed, gal::WorldFoes::kMomentNamed> named_{};
+  std::uint8_t named_n_ = 0;
+  std::uint32_t presses_ = 0, presses_told_ = 0;  // the marks seen, and those made moments (or given up)
+  bool press_waits_ = false;
+  std::uint64_t press_since_ = 0;
   std::array<std::uint8_t, gal::WorldFoes::kPlaces> opens_{}, closes_{}, every_{};
   std::array<std::uint8_t, gal::WorldFoes::kFlags> flag_times_{};
   bool alive_seen_ = false, was_zero_ = false;

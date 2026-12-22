@@ -870,7 +870,7 @@ constexpr std::array<std::string_view, 4> kFoeOutcome = {"open", "felled", "died
 // pictures were taken (proto::watch::kShots*).
 constexpr std::array<std::string_view, proto::watch::kMomentKinds> kFoeMoments = {
     "moment", "test",    "flag", "episode_open", "episode_close", "health_zero",
-    "episode", "menu", "lead", "after",        "steady"};
+    "episode", "menu", "lead", "after",        "steady", "press"};
 static_assert([] {
   for (std::uint32_t i = 0; i < proto::watch::kMomentKinds; ++i) {
     if (kFoeMoments[i] != proto::watch::moment_label(i)) return false;
@@ -1169,10 +1169,27 @@ constexpr auto kKeys = std::to_array<Key>({
     // none for the main menu's system page, how many pictures were timed, and each time's mean and longest.
     U("of_row"), U("copy_us"), U("encode_us"), U("no_system"), U("timed"), U("copy_us_mean"), U("copy_us_most"),
     U("encode_us_mean"), U("encode_us_most"),
+    // Since Engine's K300 and K303 (schema 40): the looks an episode was held open over (its place named nobody,
+    // or another, for one look); whom the places name at a moment's look (each place's row, and the game's own
+    // number for its character); and, of a focused job's moment at a press, which press it was (1: the first).
+    U("held_over"), AU("named_places"), AU("named_entities"), U("press"),
+    // The tables' survey (plan 20, Engine's K303): the two stores' lists, shapes and counts as flat rows of numbers
+    // (lodestar.hpp's TablesStore names each row's columns), the walker's own costs, and samples of headers and of
+    // the ways to them under the tape's text rule: no string's byte, and no byte of a param row's data.
+    O("tables"), U("table_passes"), AU("pass_ms"), AU("pass_copies"), U("table_copies"), U("table_cuts"),
+    U("table_dropped"), U("differ"), U("ids_kept"), O("text_store"), O("param_store"), AU("text_lookups"),
+    AU("param_lookups"), U("text_wanted"), U("param_wanted"), AU("table_lists"), AU("counts"), AU("shapes"),
+    AU("paths"), AU("stored"), AU("rows"), U("rows_more"), AO("samples"), U("what"), U("list"),
+    AU("sample_words"), AU("runs"), U("tables_found"), U("nulls"), U("failed"), U("strings"), U("present"),
+    U("shape_searches"),
+    // The watch of small numbers (plan 21): rows of words and of their changes (lodestar.hpp's SmallFound); a
+    // value only where it reads below 32 or all ones.
+    O("small_watch"), U("small_looks"), U("small_absent"), AU("small_looks_by"), AU("small_words"), AU("small_events"),
+    U("small_events_more"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 39, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 40, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2876,6 +2893,73 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("hand_held", f.hand_held);
     w.end_object();
   }
+  if (found.small) {
+    const SmallFound& f = *found.small;
+    w.begin_object("small_watch");
+    w.number("small_looks", f.looks);
+    w.number("small_absent", f.absent);
+    numbers(w, "small_looks_by", f.looks_by);
+    numbers(w, "small_words", f.words);
+    numbers(w, "small_events", f.events);
+    w.number("small_events_more", f.events_more);
+    w.end_object();
+  }
+  if (found.tables) {
+    // The tables' survey. Rows of numbers only: places, counts, ids and our own labels; the samples are what the
+    // walker kept of headers and ways after the tape's text rule took every run of text out.
+    const TablesFound& f = *found.tables;
+    const auto store = [&](std::string_view key, const TablesStore& t) {
+      w.begin_object(key);
+      w.boolean("there", t.there);
+      w.number("span", t.span);
+      numbers(w, "table_lists", t.lists);
+      numbers(w, "counts", t.counts);
+      numbers(w, "shapes", t.shapes);
+      numbers(w, "paths", t.paths);
+      numbers(w, "stored", t.stored);
+      numbers(w, "rows", t.rows);
+      w.number("rows_more", t.rows_more);
+      w.begin_array("samples");
+      for (const TablesSample& x : t.samples) {
+        w.begin_object();
+        w.number("what", x.what);
+        w.number("list", x.list);
+        w.number("slot", x.slot);
+        numbers(w, "sample_words", x.words);
+        numbers(w, "runs", x.runs);
+        w.end_object();
+      }
+      w.end_array();
+      w.number("tables_found", t.tables);
+      w.number("nulls", t.nulls);
+      w.number("failed", t.failed);
+      w.number("items", t.items);
+      w.number("strings", t.strings);
+      w.number("present", t.present);
+      w.number("searches", t.searches);
+      w.number("shape_searches", t.shape_searches);
+      w.end_object();
+    };
+    w.begin_object("tables");
+    w.number("table_passes", f.passes);
+    w.number("asked", f.asked);
+    numbers(w, "pass_ms", f.pass_ms);
+    numbers(w, "pass_copies", f.pass_copies);
+    w.number("table_copies", f.copies);
+    w.number("table_refused", f.refused);
+    w.number("table_cuts", f.cuts);
+    w.number("table_dropped", f.dropped);
+    w.number("differ", f.differ);
+    w.boolean("capped", f.capped);
+    w.number("ids_kept", f.ids_kept);
+    store("text_store", f.text);
+    store("param_store", f.params);
+    numbers(w, "text_lookups", f.text_lookups);
+    numbers(w, "param_lookups", f.param_lookups);
+    w.number("text_wanted", f.text_wanted);
+    w.number("param_wanted", f.param_wanted);
+    w.end_object();
+  }
 
   if (found.cost) {
     w.begin_object("cost");
@@ -2927,6 +3011,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("gaps_away", f.gaps_away);
     w.number("places_dropped", f.places_dropped);
     w.number("episodes_dropped", f.episodes_dropped);
+    w.number("held_over", f.held_over);
     w.begin_array("foe_places");
     for (std::uint32_t i = 0; i < f.place_n && i < f.places.size(); ++i) {
       const WorldFoes::Place& p = f.places[i];
@@ -3074,6 +3159,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
         w.number("state_row", m.what);
       } else if (kind == proto::watch::kMomentAfter) {
         if (m.what < f.moment_n) w.number("of_row", m.what);
+      } else if (kind == proto::watch::kMomentPress) {
+        w.number("press", m.what);
       } else if (kind != proto::watch::kMomentHealthZero && kind != proto::watch::kMomentSteady) {
         w.number("place", m.what);
       }
@@ -3105,6 +3192,13 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.end_array();
       w.number("near_on_screen", shown);
       w.number("near_dead", dead);
+      const std::size_t named = std::min<std::size_t>(m.named_n, m.named.size());
+      w.begin_array("named_places");
+      for (std::size_t k = 0; k < named; ++k) w.number(m.named[k].place);
+      w.end_array();
+      w.begin_array("named_entities");
+      for (std::size_t k = 0; k < named; ++k) w.number(m.named[k].entity);
+      w.end_array();
       w.end_object();
     }
     w.end_array();

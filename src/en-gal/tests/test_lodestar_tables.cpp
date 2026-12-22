@@ -1,0 +1,553 @@
+// The survey of the two stores of tables (lodestar_trial.hpp's TablesSeek) on invented stores: that it finds a
+// table's shape from the numbers alone, in the shape EldenNet's reader assumes and in another, counts what it
+// finds, looks ids up, and takes no text into its samples.
+#include <doctest.h>
+
+#include <algorithm>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include "en/gal/lodestar.hpp"
+#include "en/gal/lodestar_trial.hpp"
+#include "rig_gal.hpp"
+
+using namespace en::gal;
+using namespace en::gal::test;
+
+namespace {
+
+using Seek = lodestar::TablesSeek;
+
+struct Group {
+  std::int32_t first = 0, last = 0;
+};
+
+// An invented line for an id: its length differs by the id, and it is nothing the game says.
+std::u16string line_of(std::int32_t id) {
+  std::u16string s = u"Invented line";
+  for (std::int32_t i = 0; i < id % 7; ++i) s += u" again";
+  return s;
+}
+
+// A text table as EldenNet's reader assumes it: a spare number, the groups' count at 4, where the groups begin at
+// 8 and where the offsets begin at 0x10 (eight bytes each); a group is twelve bytes (the index of its first
+// string, its first id, its last id); an offset is eight bytes from the table's start, nothing for an id with no
+// string. `skip`: every id that divides by it has none.
+std::uint64_t text_assumed(FakeWorld& w, const std::vector<Group>& groups, std::int32_t skip) {
+  std::uint32_t ids = 0;
+  for (const Group& g : groups) ids += static_cast<std::uint32_t>(g.last - g.first + 1);
+  const std::uint64_t groups_at = 0x18, offsets_at = (groups_at + groups.size() * 12 + 7) & ~std::uint64_t{7};
+  std::uint64_t strings_at = offsets_at + std::uint64_t{ids} * 8;
+  std::uint64_t size = strings_at;
+  for (const Group& g : groups) {
+    for (std::int32_t id = g.first; id <= g.last; ++id) size += (line_of(id).size() + 1) * 2;
+  }
+  const std::uint64_t at = w.mem.alloc(std::max<std::uint64_t>(size, 0x480));
+  w.mem.put<std::uint32_t>(at + 0, 0x00010000u);
+  w.mem.put<std::uint32_t>(at + 4, static_cast<std::uint32_t>(groups.size()));
+  w.mem.put<std::uint64_t>(at + 8, groups_at);
+  w.mem.put<std::uint64_t>(at + 0x10, offsets_at);
+  std::uint32_t index = 0;
+  for (std::size_t i = 0; i < groups.size(); ++i) {
+    const Group& g = groups[i];
+    w.mem.put<std::uint32_t>(at + groups_at + i * 12, index);
+    w.mem.put<std::int32_t>(at + groups_at + i * 12 + 4, g.first);
+    w.mem.put<std::int32_t>(at + groups_at + i * 12 + 8, g.last);
+    for (std::int32_t id = g.first; id <= g.last; ++id, ++index) {
+      if (skip != 0 && id % skip == 0) continue;
+      w.mem.put<std::uint64_t>(at + offsets_at + std::uint64_t{index} * 8, strings_at);
+      w.mem.put_utf16(at + strings_at, line_of(id));
+      strings_at += (line_of(id).size() + 1) * 2;
+    }
+  }
+  return at;
+}
+
+// Another shape: the groups' count at 0xC, the strings' count at 0x10, where the offsets begin at 0x18, the groups
+// from 0x28, sixteen bytes each (the index, the first id, the last id, a spare), the offsets eight bytes each.
+std::uint64_t text_other(FakeWorld& w, const std::vector<Group>& groups) {
+  std::uint32_t ids = 0;
+  for (const Group& g : groups) ids += static_cast<std::uint32_t>(g.last - g.first + 1);
+  const std::uint64_t groups_at = 0x28, offsets_at = groups_at + groups.size() * 16;
+  std::uint64_t strings_at = offsets_at + std::uint64_t{ids} * 8;
+  std::uint64_t size = strings_at;
+  for (const Group& g : groups) {
+    for (std::int32_t id = g.first; id <= g.last; ++id) size += (line_of(id).size() + 1) * 2;
+  }
+  const std::uint64_t at = w.mem.alloc(std::max<std::uint64_t>(size, 0x480));
+  w.mem.put<std::uint32_t>(at + 4, 1);  // a small number before the count: no count of groups
+  w.mem.put<std::uint32_t>(at + 0xC, static_cast<std::uint32_t>(groups.size()));
+  w.mem.put<std::uint32_t>(at + 0x10, ids);
+  w.mem.put<std::uint64_t>(at + 0x18, offsets_at);
+  std::uint32_t index = 0;
+  for (std::size_t i = 0; i < groups.size(); ++i) {
+    const Group& g = groups[i];
+    w.mem.put<std::uint32_t>(at + groups_at + i * 16, index);
+    w.mem.put<std::int32_t>(at + groups_at + i * 16 + 4, g.first);
+    w.mem.put<std::int32_t>(at + groups_at + i * 16 + 8, g.last);
+    for (std::int32_t id = g.first; id <= g.last; ++id, ++index) {
+      w.mem.put<std::uint64_t>(at + offsets_at + std::uint64_t{index} * 8, strings_at);
+      w.mem.put_utf16(at + strings_at, line_of(id));
+      strings_at += (line_of(id).size() + 1) * 2;
+    }
+  }
+  return at;
+}
+
+// A param table as EldenNet's reader assumes it: a sheet with a pointer to its row references at 0, their count
+// at 8 and a row's size at 0xA (two bytes each); a reference is sixteen bytes (the id, a spare, the row's address).
+std::uint64_t param_assumed(FakeWorld& w, std::uint32_t first_id, std::uint16_t rows, std::uint16_t row_size) {
+  const std::uint64_t sheet = w.mem.alloc(0x100), refs = w.mem.alloc(std::max<std::size_t>(std::size_t{rows} * 16, 0x100));
+  const std::uint64_t data = w.mem.alloc(std::max<std::size_t>(std::size_t{rows} * row_size, 0x100));
+  w.mem.put<std::uint64_t>(sheet, refs);
+  w.mem.put<std::uint16_t>(sheet + 8, rows);
+  w.mem.put<std::uint16_t>(sheet + 0xA, row_size);
+  for (std::uint32_t i = 0; i < rows; ++i) {
+    w.mem.put<std::uint32_t>(refs + i * 16ull, first_id + i * 100);
+    w.mem.put<std::uint64_t>(refs + i * 16ull + 8, data + std::uint64_t{i} * row_size);
+    // A row's bytes, which the walk must never copy: a pattern no sample may hold.
+    for (std::uint32_t b = 0; b + 4 <= row_size; b += 4) w.mem.put<std::uint32_t>(data + std::uint64_t{i} * row_size + b, 0xDA7ADA7Au);
+  }
+  return sheet;
+}
+
+// Another shape: one block. A header of 0x40 bytes with a label of the developers' at 0x10 and the rows' count at
+// 0xA; the row references from 0x40, twenty-four bytes each (the id, a spare, the row's place from the block's
+// start, a spare of eight bytes); the rows right after the references.
+std::uint64_t param_block(FakeWorld& w, std::uint32_t first_id, std::uint16_t rows, std::uint16_t row_size) {
+  const std::uint64_t data_at = 0x40 + std::uint64_t{rows} * 24;
+  const std::uint64_t at = w.mem.alloc(std::max<std::uint64_t>(data_at + std::uint64_t{rows} * row_size, 0x900));
+  w.mem.put<std::uint16_t>(at + 0xA, rows);
+  const std::string_view label = "INVENTED_PARAM_ST";
+  w.mem.write(at + 0x10, std::as_bytes(std::span<const char>(label.data(), label.size())));
+  for (std::uint32_t i = 0; i < rows; ++i) {
+    w.mem.put<std::uint32_t>(at + 0x40 + i * 24ull, first_id + i * 10);
+    w.mem.put<std::uint64_t>(at + 0x40 + i * 24ull + 8, data_at + std::uint64_t{i} * row_size);
+    for (std::uint32_t b = 0; b + 4 <= row_size; b += 4) w.mem.put<std::uint32_t>(at + data_at + std::uint64_t{i} * row_size + b, 0xDA7ADA7Au);
+  }
+  return at;
+}
+
+struct Walk {
+  FakeWorld w;
+  std::uint64_t now = 5'000'000;
+  Seek::Options options(std::string_view text, std::string_view params) {
+    Seek::Options o;
+    o.image = &w.sys->image();
+    o.image_base = w.base;
+    o.image_size = w.sys->image().size();
+    o.text_rva = text.empty() ? 0 : static_cast<std::uint32_t>(w.at(std::string(text)) - w.base);
+    o.params_rva = params.empty() ? 0 : static_cast<std::uint32_t>(w.at(std::string(params)) - w.base);
+    return o;
+  }
+  // Steps until no pass is under way (or `most` steps): the steps made.
+  int run(Seek& seek, int most = 4000, ReadBudget budget = ReadBudget{8192, 64u << 20}) {
+    GuardedReader reader(*w.sys, budget);
+    const auto gt = en::proto::GameThread::issue();
+    int steps = 0;
+    do {
+      now += 30'000;
+      reader.begin_tick();
+      seek.step(gt, reader, now);
+      ++steps;
+    } while (seek.busy() && steps < most);
+    // A few more, for the look-ups.
+    for (int i = 0; i < 8; ++i) {
+      now += 30'000;
+      reader.begin_tick();
+      seek.step(gt, reader, now);
+    }
+    return steps;
+  }
+};
+
+// The rows of a store's flat list, `columns` each.
+std::vector<std::vector<std::uint32_t>> rows_of(const std::vector<std::uint32_t>& flat, std::size_t columns) {
+  std::vector<std::vector<std::uint32_t>> rows;
+  for (std::size_t i = 0; i + columns <= flat.size(); i += columns) {
+    rows.emplace_back(flat.begin() + static_cast<std::ptrdiff_t>(i), flat.begin() + static_cast<std::ptrdiff_t>(i + columns));
+  }
+  return rows;
+}
+
+bool any_word(const lodestar::TablesStore& s, std::uint32_t value) {
+  for (const lodestar::TablesSample& t : s.samples) {
+    if (t.what == Seek::kSampleClasses) continue;
+    if (std::find(t.words.begin(), t.words.end(), value) != t.words.end()) return true;
+  }
+  return false;
+}
+
+}  // namespace
+
+TEST_CASE("the tables' survey: the two stores in the shape EldenNet's reader assumes, found from the numbers alone") {
+  Walk k;
+  FakeWorld& w = k.w;
+  w.world();
+  // The text's store: at 0x10 a list of twenty-four entries, most of them nothing, its count at 0x18.
+  const std::uint64_t book = w.mem.alloc(0x400), list = w.mem.alloc(24 * 8);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), book);
+  w.mem.put<std::uint64_t>(book + 0x10, list);
+  w.mem.put<std::uint32_t>(book + 0x18, 24);
+  const std::vector<Group> talk = {{100, 104}, {200, 200}, {81100, 81105}, {90000, 90019}};
+  w.mem.put<std::uint64_t>(list + 3 * 8, text_assumed(w, talk, 0));
+  w.mem.put<std::uint64_t>(list + 7 * 8, text_assumed(w, {{1, 3}, {10, 12}, {20, 29}}, 5));
+  w.mem.put<std::uint64_t>(list + 9 * 8, text_assumed(w, {{5000, 5001}, {81100, 81101}, {81200, 81200}, {81300, 81340}}, 0));
+  w.mem.put<std::uint64_t>(list + 12 * 8, text_assumed(w, {{7, 7}}, 0));           // one group: by the others' shape
+  w.mem.put<std::uint64_t>(list + 15 * 8, w.mem.alloc(0x480));                     // an object that is no table
+  // The params' store: the tables' count at 8, and at 0x10 a list of the tables' sheets.
+  const std::uint64_t vault = w.mem.alloc(0x400), sheets = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(w.at("st_game_state"), vault);
+  w.mem.put<std::uint32_t>(vault + 8, 12);
+  w.mem.put<std::uint64_t>(vault + 0x10, sheets);
+  const std::uint16_t counts[] = {40, 9, 300, 8, 64, 1200, 12, 2};
+  const std::uint32_t slots[] = {0, 1, 3, 4, 6, 8, 10, 11};
+  for (std::size_t i = 0; i < 8; ++i) {
+    w.mem.put<std::uint64_t>(sheets + slots[i] * 8ull,
+                             param_assumed(w, 1000 * (static_cast<std::uint32_t>(i) + 1), counts[i], static_cast<std::uint16_t>(0x20 + 8 * i)));
+  }
+  Seek seek(k.options("st_menus", "st_game_state"));
+  CHECK_FALSE(seek.busy());
+  seek.again();
+  CHECK(seek.busy());
+  seek.want_text(81100);  // in two tables
+  seek.want_text(4);      // in a group, with a string
+  seek.want_text(10);     // in a group, with none (every fifth id of that table has none)
+  seek.want_text(777);    // in no table
+  seek.want_param(6000 + 300);  // the sixth table's fourth row
+  seek.want_param(5);
+  k.run(seek);
+  const lodestar::TablesFound f = seek.found();
+  REQUIRE(f.passes == 1);
+  CHECK(f.asked == 1);
+  CHECK_FALSE(f.capped);
+  CHECK(f.cuts == 0);
+  REQUIRE(f.pass_ms.size() == 1);
+
+  // ---- text ----
+  const lodestar::TablesStore& t = f.text;
+  REQUIRE(t.there);
+  CHECK(t.tables == 4);
+  CHECK(t.failed == 1);
+  const auto lists = rows_of(t.lists, 8);
+  REQUIRE(lists.size() == 1);
+  CHECK(lists[0][0] == 0x10);  // behind the store's word at 0x10
+  CHECK(lists[0][3] == 16);    // as far as its last entry
+  CHECK(lists[0][5] == 4);
+  CHECK(lists[0][6] == 11);    // the nothings among them
+  // The store's own number that may be the list's count: 24 at 0x18, past the last table's place.
+  CHECK(t.counts == std::vector<std::uint32_t>{0, 0x18, 24});
+  const auto shapes = rows_of(t.shapes, 9);
+  REQUIRE(shapes.size() == 1);
+  CHECK(shapes[0] == std::vector<std::uint32_t>{4, 4, 0x18, 0, 12, 0, 0, 0, 0});
+  const auto paths = rows_of(t.paths, 4);
+  REQUIRE(paths.size() == 1);
+  CHECK(paths[0] == std::vector<std::uint32_t>{4, 0, 0, 0});  // straight behind the entry
+  // What the header stores: where the groups begin, at 8, and where the offsets begin, at 0x10, eight bytes wide.
+  bool groups_stored = false, offsets_stored = false;
+  for (const auto& v : rows_of(t.stored, 4)) {
+    if (v[0] == Seek::kStoredGroups && v[1] == 8) groups_stored = true;
+    if (v[0] == Seek::kStoredOffsets && v[1] == 0x10 && v[2] == 8) offsets_stored = v[3] >= 3;
+  }
+  CHECK(groups_stored);
+  CHECK(offsets_stored);
+  const auto rows = rows_of(t.rows, Seek::kRowColumns);
+  REQUIRE(rows.size() == 16);
+  // (The rows come as the walk made them: the nothings first, then each entry as it was looked at.)
+  const auto row = [&](std::uint32_t slot) {
+    for (const auto& r : rows) {
+      if (r[1] == slot) return r;
+    }
+    return std::vector<std::uint32_t>(Seek::kRowColumns, 0xDEADu);
+  };
+  CHECK(row(0)[3] == Seek::kNull);
+  CHECK(row(15)[3] == Seek::kFailed);
+  // list, entry, group, state, groups, ids, ids with a string, first id, last id, the two lengths.
+  const std::uint32_t first_units = static_cast<std::uint32_t>(line_of(100).size()), last_units = static_cast<std::uint32_t>(line_of(90019).size());
+  CHECK(row(3) == std::vector<std::uint32_t>{0, 3, 0, Seek::kTable, 4, 32, 32, 100, 90019, (first_units << 16) | last_units});
+  CHECK(row(7)[4] == 3);
+  CHECK(row(7)[5] == 16);
+  CHECK(row(7)[6] == 13);  // 10, 20 and 25 have no string
+  CHECK(row(12)[3] == Seek::kTable);
+  CHECK(row(12)[4] == 1);
+  CHECK(t.items == 4 + 3 + 4 + 1);
+  CHECK(t.strings == 32 + 16 + 46 + 1);
+  // The look-ups: id, list, entry, group, which of the table's groups, the string's units.
+  const auto looked = rows_of(f.text_lookups, 6);
+  REQUIRE(looked.size() == 5);
+  CHECK(looked[0] == std::vector<std::uint32_t>{81100, 0, 3, 0, 2, static_cast<std::uint32_t>(line_of(81100).size())});
+  CHECK(looked[1] == std::vector<std::uint32_t>{81100, 0, 9, 0, 1, static_cast<std::uint32_t>(line_of(81100).size())});
+  CHECK(looked[2][0] == 4);
+  CHECK(looked[2][1] == Seek::kNoPlace);  // 4 is in no group: the second table's first group ends at 3
+  CHECK(looked[3] == std::vector<std::uint32_t>{10, 0, 7, 0, 1, 0xFFFE});
+  CHECK(looked[4] == std::vector<std::uint32_t>{777, Seek::kNoPlace, 0, 0, 0, 0});
+
+  // ---- params ----
+  const lodestar::TablesStore& p = f.params;
+  REQUIRE(p.there);
+  const auto plists = rows_of(p.lists, 8);
+  REQUIRE(plists.size() == 2);
+  // The store's own object holds one word that leads to a table (through the list's first entry); the list behind
+  // that word holds them all, eight bytes apart from its first to its last, with nothings between.
+  CHECK(plists[0][0] == Seek::kNoPlace);
+  CHECK(plists[0][5] == 1);
+  CHECK(plists[1][0] == 0x10);
+  CHECK(plists[1][1] == 0);
+  CHECK(plists[1][2] == 8);
+  CHECK(plists[1][5] == 8);
+  // The store's number at 8 is the list's slots from its first table to its last: told as one that fits.
+  REQUIRE(p.counts.size() == 3);
+  CHECK(p.counts == std::vector<std::uint32_t>{1, 8, 12});
+  const auto pshapes = rows_of(p.shapes, 9);
+  REQUIRE(pshapes.size() == 1);
+  // behind the block's first word, sixteen bytes a reference, the row's address at 8, eight bytes wide.
+  CHECK(pshapes[0] == std::vector<std::uint32_t>{9, Seek::kNoPlace, 0, 1, 16, 0, 8, 8, 1});
+  bool rows_stored = false;
+  for (const auto& v : rows_of(p.stored, 4)) {
+    if (v[0] == Seek::kStoredRows && v[1] == 8 && v[2] == 2) rows_stored = v[3] >= 6;
+  }
+  CHECK(rows_stored);
+  std::uint32_t tables = 0;
+  for (const auto& r : rows_of(p.rows, Seek::kRowColumns)) {
+    if (r[0] != 1 || r[3] != Seek::kTable) continue;
+    ++tables;
+    const std::size_t i = static_cast<std::size_t>(std::find(std::begin(slots), std::end(slots), r[1] / 8) - std::begin(slots));
+    REQUIRE(i < 8);
+    CHECK(r[2] == 0);                       // straight behind the entry
+    CHECK(r[4] == counts[i]);
+    CHECK(r[5] == 0x20 + 8 * i);            // a row's size, from the references' step
+    CHECK(r[7] == 1000 * (i + 1));
+    CHECK(r[8] == 1000 * (i + 1) + (counts[i] - 1u) * 100);
+  }
+  CHECK(tables == 8);  // the one of two rows too: its header's count, where the others store theirs, says two
+  const auto plooked = rows_of(f.param_lookups, 3);
+  REQUIRE(plooked.size() >= 2);
+  CHECK(plooked.back() == std::vector<std::uint32_t>{5, Seek::kNoPlace, 0});
+  bool found_row = false;
+  for (const auto& r : plooked) found_row = found_row || (r[0] == 6300 && r[1] == 1 && r[2] == 8 * 8);
+  CHECK(found_row);
+  // No sample holds a byte of a row, and every sample is short.
+  CHECK_FALSE(any_word(p, 0xDA7ADA7Au));
+  CHECK_FALSE(p.samples.empty());
+  for (const lodestar::TablesSample& s : p.samples) CHECK(s.words.size() <= 64);
+  CHECK(f.copies > 0);
+}
+
+TEST_CASE("the tables' survey: another shape, behind objects on the way; a label is taken out; a second pass; small steps") {
+  Walk k;
+  FakeWorld& w = k.w;
+  w.world();
+  const std::uint64_t in_image = w.at("st_menus");  // an address in the image: never followed
+  // Text: at 0x08 of the store a list of eight holders; a holder's word at 0x18 leads to the table.
+  const std::uint64_t book = w.mem.alloc(0x400), list = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), book);
+  w.mem.put<std::uint64_t>(book + 0x08, list);
+  std::vector<std::uint64_t> holders;
+  for (std::uint32_t i = 0; i < 8; ++i) {
+    const std::uint64_t holder = w.mem.alloc(0x100);
+    holders.push_back(holder);
+    w.mem.put<std::uint64_t>(holder, in_image);
+    w.mem.put<std::uint64_t>(list + i * 8ull, holder);
+    if (i == 2 || i == 5) continue;  // two holders hold nothing
+    const std::int32_t from = static_cast<std::int32_t>(1000 * (i + 1));
+    w.mem.put<std::uint64_t>(holder + 0x18, text_other(w, {{from, from + 9}, {from + 20, from + 20}, {from + 30, from + 49},
+                                                            {from + 100, from + 100 + static_cast<std::int32_t>(i)}}));
+  }
+  // Params: at 0x20 of the store the beginning of a list of capsules (and at 0x28 its end); a capsule's word at
+  // 0x70 leads to a file's object, whose word at 0x68 leads to the block.
+  const std::uint64_t vault = w.mem.alloc(0x400), capsules = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(w.at("st_game_state"), vault);
+  w.mem.put<std::uint64_t>(vault + 0x20, capsules);
+  w.mem.put<std::uint64_t>(vault + 0x28, capsules + 10 * 8);
+  const std::uint16_t counts[] = {100, 9, 30, 2, 64, 2000, 12, 1, 500, 8};
+  std::uint64_t third = 0;
+  for (std::uint32_t i = 0; i < 10; ++i) {
+    const std::uint64_t capsule = w.mem.alloc(0x100), file = w.mem.alloc(0x100);
+    const std::uint64_t block = param_block(w, 100'000 * (i + 1), counts[i], static_cast<std::uint16_t>(0x10 + 4 * i));
+    if (i == 2) third = block;
+    w.mem.put<std::uint64_t>(capsule, in_image);
+    w.mem.put<std::uint64_t>(capsule + 0x70, file);
+    w.mem.put<std::uint64_t>(file, in_image);
+    w.mem.put<std::uint64_t>(file + 0x68, block);
+    w.mem.put<std::uint64_t>(capsules + i * 8ull, capsule);
+  }
+  Seek seek(k.options("st_menus", "st_game_state"));
+  seek.again();
+  seek.want_param(600'000 + 10 * 1999);  // the sixth table's last row
+  k.run(seek);
+  lodestar::TablesFound f = seek.found();
+  REQUIRE(f.passes == 1);
+  CHECK(f.dropped == 0);
+
+  // ---- text ----
+  CHECK(f.text.tables == 6);
+  CHECK(f.text.failed == 2);
+  const auto shapes = rows_of(f.text.shapes, 9);
+  REQUIRE(shapes.size() == 1);
+  CHECK(shapes[0] == std::vector<std::uint32_t>{6, 0xC, 0x28, 0, 16, 0, 0, 0, 0});
+  const auto paths = rows_of(f.text.paths, 4);
+  REQUIRE(paths.size() == 1);
+  CHECK(paths[0] == std::vector<std::uint32_t>{6, 1, 0x18, 0});
+  bool strings_stored = false, offsets_stored = false;
+  for (const auto& v : rows_of(f.text.stored, 4)) {
+    if (v[0] == Seek::kStoredStrings && v[1] == 0x10) strings_stored = v[3] == 6;
+    if (v[0] == Seek::kStoredOffsets && v[1] == 0x18 && v[2] == 8) offsets_stored = v[3] == 6;
+  }
+  CHECK(strings_stored);
+  CHECK(offsets_stored);
+  const auto trows = rows_of(f.text.rows, Seek::kRowColumns);
+  REQUIRE(trows.size() == 8);
+  CHECK(trows[2][3] == Seek::kFailed);
+  CHECK(trows[7][3] == Seek::kTable);
+  CHECK(trows[7][4] == 4);
+  CHECK(trows[7][5] == 10 + 1 + 20 + 8);
+  CHECK(trows[7][7] == 8000);
+  CHECK(trows[7][8] == 8107);
+  // The samples hold no unit of a line: the header's sample ends before the first string, and the rule against
+  // text was applied to every one.
+  for (const lodestar::TablesSample& s : f.text.samples) {
+    CAPTURE(s.what);
+    for (std::size_t i = 0; i + 1 < s.words.size(); ++i) {
+      // "In" of "Invented": 0x49, 0x6E as two units in one number.
+      CHECK(s.words[i] != 0x006E0049u);
+    }
+  }
+  CHECK_FALSE(f.text.samples.empty());
+
+  // ---- params ----
+  const auto plists = rows_of(f.params.lists, 8);
+  REQUIRE(plists.size() >= 2);
+  CHECK(plists[0][5] == 0);  // no table three pointers from a word of the store's own
+  CHECK(plists[1][0] == 0x20);
+  CHECK(plists[1][2] == 8);
+  CHECK(plists[1][5] == 10);
+  const auto pshapes = rows_of(f.params.shapes, 9);
+  REQUIRE(pshapes.size() == 1);
+  // in the block from 0x40, twenty-four bytes a reference, the row's place at 8, eight bytes wide, from the block's start.
+  CHECK(pshapes[0] == std::vector<std::uint32_t>{10, Seek::kNoPlace, 0x40, 0, 24, 0, 8, 8, 0});
+  const auto ppaths = rows_of(f.params.paths, 4);
+  REQUIRE(ppaths.size() == 1);
+  CHECK(ppaths[0] == std::vector<std::uint32_t>{10, 2, 0x70, 0x68});
+  bool rows_stored = false, data_follows = false;
+  for (const auto& v : rows_of(f.params.stored, 4)) {
+    if (v[0] == Seek::kStoredRows && v[1] == 0xA && v[2] == 2) rows_stored = v[3] >= 7;
+    if (v[0] == Seek::kStoredData && v[1] == Seek::kNoPlace) data_follows = v[3] == 10;
+  }
+  CHECK(rows_stored);
+  CHECK(data_follows);
+  std::uint32_t tables = 0;
+  for (const auto& r : rows_of(f.params.rows, Seek::kRowColumns)) {
+    if (r[0] != 1 || r[3] != Seek::kTable) continue;
+    const std::size_t i = r[1] / 8;
+    REQUIRE(i < 10);
+    ++tables;
+    CHECK(r[2] == 2);  // two pointers followed
+    CHECK(r[4] == counts[i]);
+    CHECK(r[5] == (counts[i] > 1 ? 0x10 + 4 * i : 0u));
+    CHECK(r[6] == 1);  // the block says its rows itself: its first row begins where its references end
+    CHECK(r[7] == 100'000 * (i + 1));
+  }
+  CHECK(tables == 10);
+  CHECK(f.params.items == 100 + 9 + 30 + 2 + 64 + 2000 + 12 + 1 + 500 + 8);
+  REQUIRE(f.param_lookups.size() == 3);
+  CHECK(f.param_lookups == std::vector<std::uint32_t>{600'000 + 19'990, 1, 5 * 8});
+  // The label in a block's header is taken out of its sample, and told by its place and length alone.
+  bool header = false;
+  for (const lodestar::TablesSample& s : f.params.samples) {
+    if (s.what != Seek::kSampleHeader) continue;
+    header = true;
+    REQUIRE(s.words.size() == 0x40 / 4);
+    for (std::size_t i = 4; i < 9; ++i) CHECK(s.words[i] == 0);
+    REQUIRE(s.runs.size() >= 3);
+    CHECK(s.runs[0] == 0x10);
+    CHECK(s.runs[1] == 17);
+  }
+  CHECK(header);
+  CHECK_FALSE(any_word(f.params, 0xDA7ADA7Au));
+  CHECK_FALSE(any_word(f.params, 0x45564E49u));  // "INVE"
+  // The objects on the way are sampled as far as the pointer that was followed, and no further.
+  for (const lodestar::TablesSample& s : f.params.samples) {
+    if (s.what == Seek::kSampleWay) CHECK(s.words.size() == 0x78 / 4);
+    if (s.what == Seek::kSampleWay + 1) CHECK(s.words.size() == 0x70 / 4);
+  }
+
+  // A second pass over the same memory tells the same rows; a third, after a table changed, one row that differs.
+  seek.again();
+  k.run(seek);
+  f = seek.found();
+  REQUIRE(f.passes == 2);
+  CHECK(f.differ == 0);
+  CHECK(f.text.tables == 6);
+  CHECK(f.params.tables == 10);
+  w.mem.put<std::uint32_t>(third + 0x40 + 29 * 24, 300'000 + 10 * 29 + 5);  // its last row's id
+  seek.again();
+  k.run(seek);
+  f = seek.found();
+  REQUIRE(f.passes == 3);
+  CHECK(f.differ == 1);
+  REQUIRE(f.pass_ms.size() == 3);
+
+  // The same walk in small steps (two hundred and fifty copies a step) finds the same, cut and taken up again many times.
+  Seek slow(k.options("st_menus", "st_game_state"));
+  slow.again();
+  k.run(slow, 20000, ReadBudget{250, 8u << 20});
+  const lodestar::TablesFound g = slow.found();
+  REQUIRE(g.passes == 1);
+  CHECK(g.cuts >= 3);
+  CHECK(g.dropped == 0);
+  CHECK(g.text.rows == f.text.rows);
+  CHECK(g.params.rows == f.params.rows);
+  // With a share no part of the walk fits, the walk still ends: what did not fit is counted, and nothing is told
+  // that was not read.
+  Seek starved(k.options("st_menus", "st_game_state"));
+  starved.again();
+  k.run(starved, 20000, ReadBudget{2, 8u << 20});
+  const lodestar::TablesFound h = starved.found();
+  CHECK(h.passes == 1);
+  CHECK(h.dropped > 0);
+  CHECK(h.text.tables == 0);
+}
+
+TEST_CASE("the tables' survey: a store that is not there, or holds no table, is told as that, with what its words are") {
+  Walk k;
+  FakeWorld& w = k.w;
+  w.world();
+  // The text's static is empty; the params' holds an object with a number and one pointer to an object of numbers.
+  const std::uint64_t vault = w.mem.alloc(0x400), other = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(w.at("st_game_state"), vault);
+  w.mem.put<std::uint32_t>(vault + 8, 77);
+  w.mem.put<std::uint64_t>(vault + 0x10, other);
+  w.mem.put<std::uint32_t>(other, 0x1234);
+  w.mem.put_utf16(other + 0x40, u"Invented words");
+  Seek seek(k.options("st_menus", "st_game_state"));
+  seek.again();
+  k.run(seek);
+  const lodestar::TablesFound f = seek.found();
+  REQUIRE(f.passes == 1);
+  CHECK_FALSE(f.text.there);
+  CHECK(f.text.rows.empty());
+  CHECK(f.text.samples.empty());
+  REQUIRE(f.params.there);
+  CHECK(f.params.tables == 0);
+  // The store's first bytes, then what stands behind its first pointer: its words' classes, and its first bytes.
+  bool store = false, classes = false, values = false;
+  for (const lodestar::TablesSample& s : f.params.samples) {
+    if (s.what == Seek::kSampleStore) store = s.words.size() == 0x80 / 4 && s.words[2] == 77;
+    if (s.what == Seek::kSampleClasses && s.list == 1 && s.slot == 0x10) classes = !s.words.empty() && s.words[0] == 3;  // a small number
+    if (s.what == Seek::kSampleValues && s.list == 1 && s.slot == 0x10) values = s.words.size() == 0x30 / 4 && s.words[0] == 0x1234;
+    for (const std::uint32_t word : s.words) {
+      if (s.what != Seek::kSampleClasses) CHECK(word != 0x006E0049u);
+    }
+  }
+  CHECK(store);
+  CHECK(classes);
+  CHECK(values);
+  // A walker with no static at all does nothing and says so.
+  Seek none(k.options("", ""));
+  none.again();
+  k.run(none);
+  CHECK(none.found().passes == 1);
+  CHECK_FALSE(none.found().params.there);
+  CHECK(none.found().copies == 0);
+}

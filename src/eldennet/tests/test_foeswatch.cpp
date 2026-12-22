@@ -88,8 +88,16 @@ TEST_CASE("the foes watch: a place naming one character is one episode, and its 
   FoesWatch::Self later = self_of(450);
   later.minute = 31;
   watch.look(empty, later, 4000, *out);
-  CHECK(out->looks == 4);
-  CHECK(out->looks_read == 4);
+  // One look that misses it holds it open (K300, 4a); the second ends it, and the first stays its end.
+  CHECK(e.outcome == WorldFoes::kOpen);
+  CHECK(e.gone_ms == 0);
+  REQUIRE(watch.open_handles(ask) == 1);
+  FoesWatch::Self last = self_of(440);
+  last.minute = 32;
+  watch.look(look_of({}), last, 5000, *out);
+  CHECK(out->held_over == 0);
+  CHECK(out->looks == 5);
+  CHECK(out->looks_read == 5);
   CHECK(out->head_most == 0x3000);
   CHECK(out->children_most == 40);
   CHECK(out->places[0].behind == 0x28);
@@ -131,6 +139,7 @@ TEST_CASE("the foes watch: died when the main player's health read nothing, left
   watch.look(look_of({hit_of(kFoe, 0x10, 900), hit_of(kOther, 0x30, 700)}), self_of(500), 1000, *out);
   watch.look(look_of({hit_of(kOther, 0x30, 700)}), self_of(0), 2000, *out);  // the first ends as the player falls
   watch.look(look_of({}), self_of(500), 3000, *out);                         // the second ends on its own
+  watch.look(look_of({}), self_of(500), 3500, *out);                         // (each by its second look)
   REQUIRE(out->episode_n == 2);
   CHECK(out->place_n == 2);
   CHECK(out->episodes[0].outcome == WorldFoes::kDied);
@@ -141,6 +150,7 @@ TEST_CASE("the foes watch: died when the main player's health read nothing, left
 
   watch.look(look_of({hit_of(kOther, 0x30, 700)}), self_of(500), 4000, *out);
   watch.look(look_of({}), self_of(500), 5000, *out);
+  watch.look(look_of({}), self_of(500), 5500, *out);
   REQUIRE(out->episode_n == 3);
   CHECK(out->episodes[2].outcome == WorldFoes::kLeft);
   CHECK(out->places[1].episodes == 2);
@@ -161,10 +171,11 @@ TEST_CASE("the foes watch: the dead bit fells, a look that read nothing ends eve
   FoesLook unread;
   unread.asked = true;
   watch.look(unread, self_of(500), 3000, *out);
+  watch.look(unread, self_of(500), 3500, *out);
   REQUIRE(out->episode_n == 3);
   CHECK(out->place_n == 2);
   CHECK(out->places[1].kind == FoesLook::kEntity);
-  CHECK(out->looks == 4);
+  CHECK(out->looks == 5);
   CHECK(out->looks_read == 3);
   CHECK(out->episodes[0].outcome == WorldFoes::kFelled);
   CHECK_FALSE(out->episodes[0].hp_read);
@@ -309,6 +320,7 @@ TEST_CASE("the foes watch: health that was never read is no zero: such an episod
   after.watched[0].hp = 0;
   after.watched_n = 1;
   watch.look(after, self_of(500), 3000, *out);
+  watch.look(after, self_of(500), 3500, *out);
   REQUIRE(out->episode_n == 1);
   const WorldFoes::Episode& e = out->episodes[0];
   CHECK(e.outcome == WorldFoes::kLeft);
@@ -352,23 +364,39 @@ TEST_CASE("the foes watch: what a look brought is told by the places' rows") {
   CHECK(r.watch.happened().opened_n == 2);
   CHECK(r.watch.happened().closed_n == 0);
   CHECK(r.watch.happened().falling_n == 0);
+  // And whom the places name now, each by its place's row and the character's own number (K300, 4b).
+  REQUIRE(r.watch.happened().named_n == 2);
+  CHECK(r.watch.happened().named[0].place == 0);
+  CHECK(r.watch.happened().named[0].entity == 14000800);
+  CHECK(r.watch.happened().named[1].place == 1);
   (void)r.look(look_of({hit_of(kFoe, 0x10, 900), hit_of(kOther, 0x20, 800)}));
   CHECK(r.watch.happened().opened_n == 0);
   REQUIRE(r.watch.happened().falling_n == 1);
   CHECK(r.watch.happened().falling[0] == 0);
   (void)r.look(look_of({hit_of(kOther, 0x20, 800)}));
+  CHECK(r.watch.happened().closed_n == 0);  // held open over one look that missed it
+  CHECK(r.watch.happened().named_n == 2);   // and still named
+  (void)r.look(look_of({hit_of(kOther, 0x20, 800)}));
   REQUIRE(r.watch.happened().closed_n == 1);
   CHECK(r.watch.happened().closed[0] == 0);
   CHECK(r.watch.happened().falling_n == 0);
+  REQUIRE(r.watch.happened().named_n == 1);
+  CHECK(r.watch.happened().named[0].place == 1);
 }
 
 TEST_CASE("the moments: an episode's start and its end are moments, the end told first, each within its allowance") {
   Round r;
   CHECK(r.look(look_of({hit_of(kFoe, 0x10, 1000)})) == pw::kMomentEpisodeOpen);
-  CHECK(r.look(look_of({hit_of(kFoe, 0x10, 1000)})) == pw::kMomentNone);
+  CHECK(r.look(look_of({})) == pw::kMomentNone);  // one look that misses it: held open
   // One place ends as another starts: two rows, and the end is the one told.
   CHECK(r.look(look_of({hit_of(kOther, 0x20, 800)})) == pw::kMomentEpisodeClose);
   REQUIRE(r.out->moment_n == 3);
+  // The rows name whom the places named at their looks (4b): the first its own, the end's the new one alone.
+  REQUIRE(r.out->moments[0].named_n == 1);
+  CHECK(r.out->moments[0].named[0].place == 0);
+  CHECK(r.out->moments[0].named[0].entity == 14000800);
+  REQUIRE(r.out->moments[1].named_n == 1);
+  CHECK(r.out->moments[1].named[0].place == 1);
   CHECK(r.out->moments[0].kind == pw::kMomentEpisodeOpen);
   CHECK(r.out->moments[0].told);
   CHECK(r.out->moments[0].what == 0);
@@ -387,8 +415,19 @@ TEST_CASE("the moments: an episode's start and its end are moments, the end told
   std::uint32_t opens = 0, closes = 0;
   for (int i = 0; i < 20; ++i) {
     if (busy.look(look_of({hit_of(kFoe, 0x10, 1000)})) == pw::kMomentEpisodeOpen) ++opens;
+    (void)busy.look(look_of({}));
     if (busy.look(look_of({})) == pw::kMomentEpisodeClose) ++closes;
   }
+  CHECK(busy.out->held_over == 0);
+  // A place that loses its character for single looks: one episode, and the looks it was held over are counted.
+  Round flicker;
+  for (int i = 0; i < 20; ++i) {
+    (void)flicker.look(look_of({hit_of(kFoe, 0x10, 1000)}));
+    CHECK(flicker.look(look_of({})) == pw::kMomentNone);
+  }
+  CHECK(flicker.out->episode_n == 1);
+  CHECK(flicker.out->held_over == 19);
+  CHECK(flicker.out->moments_by[pw::kMomentEpisodeClose] == 0);
   CHECK(opens == FoesMoments::kOpensAPlace);
   CHECK(closes == FoesMoments::kClosesAPlace);
   CHECK(busy.out->moments_held[pw::kMomentEpisodeOpen] == 20 - FoesMoments::kOpensAPlace);
@@ -404,12 +443,14 @@ TEST_CASE("the moments: the main player's health at nothing, once each time it c
   CHECK(r.look(look_of({}), 0) == pw::kMomentNone);
   CHECK(r.look(look_of({hit_of(kFoe, 0x10, 1000)}), 500) == pw::kMomentEpisodeOpen);
   CHECK(r.look(look_of({}), 0) == pw::kMomentHealthZero);
-  REQUIRE(r.out->moment_n == 3);
+  REQUIRE(r.out->moment_n == 2);
   CHECK(r.out->moments[1].kind == pw::kMomentHealthZero);
   CHECK(r.out->moments[1].told);
+  // The episode's end comes with the second look that misses it.
+  CHECK(r.look(look_of({}), 0) == pw::kMomentEpisodeClose);
+  REQUIRE(r.out->moment_n == 3);
   CHECK(r.out->moments[2].kind == pw::kMomentEpisodeClose);
-  CHECK_FALSE(r.out->moments[2].told);
-  CHECK(r.look(look_of({}), 0) == pw::kMomentNone);
+  CHECK(r.out->episodes[0].outcome == WorldFoes::kDied);
   CHECK(r.look(look_of({}), 500) == pw::kMomentNone);
   CHECK(r.look(look_of({}), 0) == pw::kMomentHealthZero);
   // Health that was not read is no nothing.
@@ -449,6 +490,7 @@ TEST_CASE("the moments: ten seconds on inside an open episode of falling health,
 
 TEST_CASE("the moments: a watched flag's change, within the flag's allowance") {
   Round r;
+  (void)r.look(look_of({}));  // a save is loaded: the last look read the main player's health
   std::vector<std::uint8_t> states(4, 1);  // answered, not set
   r.watch.flags(states, self_of(500), 100, *r.out);
   CHECK(r.moments.flags(r.watch.happened(), 100, *r.out) == pw::kMomentNone);
@@ -562,6 +604,7 @@ TEST_CASE("the moments: the rows' cap counts what it dropped, by kind all the sa
   Round r;
   // Sixty-four places, each opening and closing six times, is 768 rows; flags fill the rest.
   std::vector<std::uint8_t> states(200, 1);
+  (void)r.look(look_of({}));
   r.watch.flags(states, self_of(500), 100, *r.out);
   (void)r.moments.flags(r.watch.happened(), 100, *r.out);
   std::uint64_t ms = 1000;
@@ -648,9 +691,14 @@ TEST_CASE("the moments: each carries its reference, where and when it was and wh
   Round bare;
   FoesWatch::Self none;
   bare.watch.look(look_of({hit_of(kFoe, 0x10, 1000)}), none, 200, *bare.out);
+  // (and, with no health read, no save is loaded: the row is kept and no picture is asked for)
   REQUIRE(bare.moments.look(bare.watch.happened(), none, bare.scene, bare.menus, 200, *bare.out) ==
-          pw::kMomentEpisodeOpen);
+          pw::kMomentNone);
+  REQUIRE(bare.out->moment_n == 1);
   const WorldFoes::Moment& alone = bare.out->moments[0];
+  CHECK(alone.kind == pw::kMomentEpisodeOpen);
+  CHECK_FALSE(alone.told);
+  CHECK(bare.out->moments_told[pw::kMomentEpisodeOpen] == 0);
   CHECK(alone.block == 0);
   CHECK(alone.hour == WorldFoes::kNoTime);
   CHECK_FALSE(alone.hp_read);
@@ -660,7 +708,8 @@ TEST_CASE("the moments: each carries its reference, where and when it was and wh
 TEST_CASE("the moments: two seconds on from an episode's end or a flag's change, told by a look of its own (K279)") {
   Round r;
   REQUIRE(r.look(look_of({hit_of(kFoe, 0x10, 1000)})) == pw::kMomentEpisodeOpen);  // 200
-  REQUIRE(r.look(look_of({})) == pw::kMomentEpisodeClose);                         // 400: row 1
+  REQUIRE(r.look(look_of({})) == pw::kMomentNone);                                 // 400: held one look
+  REQUIRE(r.look(look_of({})) == pw::kMomentEpisodeClose);                         // 600: row 1
   std::vector<std::uint64_t> at;
   for (int i = 0; i < 20; ++i) {
     const std::uint32_t kind = r.look(look_of({}));
@@ -669,7 +718,7 @@ TEST_CASE("the moments: two seconds on from an episode's end or a flag's change,
     at.push_back(r.ms);
   }
   REQUIRE(at.size() == 1);
-  CHECK(at[0] == 2400);
+  CHECK(at[0] == 2600);
   REQUIRE(r.out->moment_n == 3);
   CHECK(r.out->moments[2].kind == pw::kMomentAfter);
   CHECK(r.out->moments[2].told);
@@ -704,10 +753,11 @@ TEST_CASE("the moments: two seconds on from an episode's end or a flag's change,
   // A look that tells another moment leaves the "after" to the next look.
   Round busy;
   REQUIRE(busy.look(look_of({hit_of(kFoe, 0x10, 1000)})) == pw::kMomentEpisodeOpen);  // 200
-  REQUIRE(busy.look(look_of({})) == pw::kMomentEpisodeClose);                         // 400
-  for (int i = 0; i < 9; ++i) REQUIRE(busy.look(look_of({})) == pw::kMomentNone);     // to 2200
-  CHECK(busy.look(look_of({hit_of(kOther, 0x20, 800)})) == pw::kMomentEpisodeOpen);   // 2400: due, and not told
-  CHECK(busy.look(look_of({hit_of(kOther, 0x20, 800)})) == pw::kMomentAfter);         // 2600
+  REQUIRE(busy.look(look_of({})) == pw::kMomentNone);                                 // 400: held one look
+  REQUIRE(busy.look(look_of({})) == pw::kMomentEpisodeClose);                         // 600
+  for (int i = 0; i < 9; ++i) REQUIRE(busy.look(look_of({})) == pw::kMomentNone);     // to 2400
+  CHECK(busy.look(look_of({hit_of(kOther, 0x20, 800)})) == pw::kMomentEpisodeOpen);   // 2600: due, and not told
+  CHECK(busy.look(look_of({hit_of(kOther, 0x20, 800)})) == pw::kMomentAfter);         // 2800
   CHECK(busy.out->moments_by[pw::kMomentAfter] == 1);
   // The run's allowance: counted and not told beyond it.
   Round many;
@@ -850,7 +900,8 @@ TEST_CASE("the moments: the system page by the menus' number, kept from the last
 TEST_CASE("the moments: a picture's cost goes to the told row of its time and kind, once (K279)") {
   Round r;
   REQUIRE(r.look(look_of({hit_of(kFoe, 0x10, 1000)})) == pw::kMomentEpisodeOpen);  // 200
-  REQUIRE(r.look(look_of({hit_of(kOther, 0x20, 800)})) == pw::kMomentEpisodeClose);  // 400: rows 1 (told) and 2
+  REQUIRE(r.look(look_of({})) == pw::kMomentNone);                                 // 400: held one look
+  REQUIRE(r.look(look_of({hit_of(kOther, 0x20, 800)})) == pw::kMomentEpisodeClose);  // 600: rows 1 (told) and 2
   FoesMoments::Picture p;
   p.on = true;
   // The count stands: nothing.
@@ -858,7 +909,7 @@ TEST_CASE("the moments: a picture's cost goes to the told row of its time and ki
   CHECK_FALSE(r.out->moments[0].pictured);
   // An untold row of the same time gets none: the picture is the told one's.
   p.count = 1;
-  p.moment_ms = 400;
+  p.moment_ms = 600;
   p.kind = pw::kMomentEpisodeOpen;
   p.copy_us = 5;
   p.encode_us = 6;
@@ -886,6 +937,63 @@ TEST_CASE("the moments: a picture's cost goes to the told row of its time and ki
   p.moment_ms = 300;
   r.moments.picture(p, *r.out);
   CHECK_FALSE(r.out->moments[2].pictured);
+}
+
+TEST_CASE("the moments: a focused job's press is a moment of the next look with a save loaded, told first (K303)") {
+  Round r;
+  (void)r.look(look_of({}));  // 200
+  r.moments.presses(1);
+  // The press comes before all else of its look, and an "after" follows it two seconds on.
+  CHECK(r.look(look_of({hit_of(kFoe, 0x10, 1000)})) == pw::kMomentPress);  // 400: rows 0 (the press) and 1
+  REQUIRE(r.out->moment_n == 2);
+  CHECK(r.out->moments[0].kind == pw::kMomentPress);
+  CHECK(r.out->moments[0].told);
+  CHECK(r.out->moments[0].what == 1);
+  CHECK(r.out->moments[0].ms == 400);
+  CHECK(r.out->moments[0].hp == 500);
+  CHECK(r.out->moments[1].kind == pw::kMomentEpisodeOpen);
+  CHECK_FALSE(r.out->moments[1].told);
+  r.moments.presses(1);  // the same count again: nothing
+  std::vector<std::uint64_t> after;
+  for (int i = 0; i < 14; ++i) {
+    const std::uint32_t kind = r.look(look_of({hit_of(kFoe, 0x10, 1000)}));
+    if (kind == pw::kMomentNone) continue;
+    CHECK(kind == pw::kMomentAfter);
+    after.push_back(r.ms);
+  }
+  REQUIRE(after.size() == 1);
+  CHECK(after[0] == 2400);
+  CHECK(r.out->moments[2].what == 0);  // the row it follows
+  CHECK(r.out->moments_by[pw::kMomentPress] == 1);
+  CHECK(r.out->moments_told[pw::kMomentPress] == 1);
+
+  // With no save loaded (no health read) the press waits for a look that reads it, five seconds at most; then
+  // it is counted as held, and no later look tells it.
+  Round title;
+  const FoesWatch::Self none;
+  const auto blind = [&](std::uint64_t ms) {
+    title.watch.look(look_of({}), none, ms, *title.out);
+    return title.moments.look(title.watch.happened(), none, title.scene, title.menus, ms, *title.out);
+  };
+  title.moments.presses(1);
+  CHECK(blind(1000) == pw::kMomentNone);
+  title.ms = 1000;
+  CHECK(title.look(look_of({})) == pw::kMomentPress);  // 1200: a save is loaded now
+  CHECK(title.out->moments[0].ms == 1200);
+  title.moments.presses(2);
+  for (std::uint64_t ms = 2000; ms < 2000 + FoesMoments::kPressWaitMs; ms += 500) CHECK(blind(ms) == pw::kMomentNone);
+  CHECK(title.out->moments_held[pw::kMomentPress] == 0);
+  CHECK(blind(2000 + FoesMoments::kPressWaitMs) == pw::kMomentNone);
+  CHECK(title.out->moments_held[pw::kMomentPress] == 1);
+  title.ms = 8000;
+  CHECK(title.look(look_of({})) == pw::kMomentNone);
+  CHECK(title.out->moments_by[pw::kMomentPress] == 1);
+  // Two presses before one look: two rows, and the first is the one told.
+  title.moments.presses(4);
+  CHECK(title.look(look_of({})) == pw::kMomentPress);
+  CHECK(title.out->moments_by[pw::kMomentPress] == 3);
+  CHECK(title.out->moments_told[pw::kMomentPress] == 2);
+  CHECK(title.out->moments[title.out->moment_n - 1].what == 4);
 }
 
 }  // namespace

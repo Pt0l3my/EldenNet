@@ -473,8 +473,10 @@ python3 -I tools/spikepkg/build.py read --build build-cl-rel --out EldenNet-Read
 ```
 
 The zip's one folder, `EldenNet-Read`, holds `eldennet-launcher.exe`, `eldennet.dll` (the probe build),
-`eldennet-engine.exe`, gal/ (with `recipes.toml`, `ids.toml` and `leads.toml`, and no `patterns.toml`), `read.cmd`
-(the launcher with `--read`, then a pause) and `README-READ.txt`. The fake game's cases `launcher-eldennet-read`,
+`eldennet-engine.exe`, gal/ (with `recipes.toml`, `ids.toml` and `leads.toml`, and no `patterns.toml`), a start
+file for each focused job (`1-tables.cmd` and so on: the launcher with `--read` and the job's plan, the contact sheet,
+then a pause), `JOBS.json` (each start file with its SHA-256, plan and folder) and `README-READ.txt`. The fake game's
+cases `launcher-eldennet-read-job1` to `-job4` run each job with its start file's own arguments. The fake game's cases `launcher-eldennet-read`,
 `launcher-eldennet-read-owner` and `launcher-eldennet-read-release` run the round as the package does. Before it
 leaves: unzip it, `sha256sum -c SHA256SUMS`, and the privacy sweep on the zip.
 
