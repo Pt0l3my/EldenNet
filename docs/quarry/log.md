@@ -139,3 +139,14 @@ S7.11.c
   and takes numbers already in use; an update built from it would have taken the key tables away from the owner's copy.
 - 0.2.43 is built on `feat/v0.2.42`. Until that line is on `main`, the newest `feat/v0.2.*` branch is the one to start
   from, and the numbers in DataPiler's DECISIONS.md and settled.md are read there.
+
+### y1.11 Lore's three unexplained name numbers: one, two and two rows, and none is a bar's number
+
+`2026-12-22` · FACT (from the lead files), open for (b) · `#devkit` `#roster` · refs: K321 item 4, roster.md §8, WHY§47, WHY§32, O59
+
+- (a) In `roster-rows.json`, 134310 is carried by 1 row of NpcParam, 138200 by 2 and 138300 by 2. None of the
+  three equals a number in the bars' band: neither one of the 269 numbers that no row uses, nor one of the 226 bar
+  candidates, both in `boss-leads.json`. No run on the owner's PC was needed.
+- (b) Whether a script sets down 121800, 133500, 135600, 136100, 137000 or 137100 can't be answered from these files.
+  The six are carried by 13 rows, whose ids are what an event script would hold. It waits until the match shows that
+  the reader opens the event scripts correctly; then it is a count, asked with a later run.
