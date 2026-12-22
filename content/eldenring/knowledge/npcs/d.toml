@@ -17,4 +17,4 @@ block   = "self"
 when    = ["flag('d.way_marked')"]
 spoiler = 1
 lexicon = ["Deathroot", "Gurranq"]
-text    = "This Tarnished has brought you Deathroot, and you have shown them the hidden gate that leads to Gurranq, the beast who takes it. He lives at the far sanctum, and lends some of his own might for it."
+text    = "The one who takes Deathroot is Gurranq, a beast who lives at the far sanctum and lends some of his own might for it. This Tarnished has brought you some, and you have shown them the hidden gate that leads to him."

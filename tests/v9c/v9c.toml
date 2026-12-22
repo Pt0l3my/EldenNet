@@ -1,0 +1,45 @@
+# V9c: the last of the names, after the lines were reworded on V9b's answer (docs/lore/reviews/V9c on docs/lore), four times on
+# every server. Its flag states are V9's.
+#   eldennet-engine eval --set tests/v9c/v9c.toml --jobpack <folder>
+schema = 1
+name = "v9c"
+
+[[run]]
+pack = "v9c-the-last-names"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9c-fia.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v9c-the-last-names"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9c-millicent.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v9c-the-last-names"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9c-d.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v9c-the-last-names"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9c-iji.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v9c-the-last-names"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9c-yura.toml"
+arms = ["positive"]
+repeat = 4
