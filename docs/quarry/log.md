@@ -411,8 +411,12 @@ en-0013, en-0050, y1.25
 - **Those who can talk** come to 1,337 placements, 341 of them named. That is over DP40's 1,000, so no job takes them
   all. en-0052 counts how many different characters they are.
 - **Positions** are read from the same record, but no position was ever read through Smithbox's link, so nothing
-  compares them. One spot supports them: two placements of the same person on neighbouring tiles (1044350700 and 1044340710) lie 14 m apart across the tiles'
-  border, at 256 m a tile.
+  compares them. One spot supports them: two placements of the same person on neighbouring tiles (1044350700 and
+  1044340710) lie 14 m apart across the tiles' border, at 256 m a tile.
+- **Later (2026-12-22, y1.31):** the counts above are of the 1,097 maps the reader could read, not of every map: 218
+  more were found and not read. The proof stands, as the 543 lie on maps that were read. Of the three in Smithbox's
+  list alone, 1036532700 is on a map that was not read (60365300), so what it is stays open. The other two are as
+  written.
 
 ### y1.28 The item texts read through the devkit are Smithbox's, letter for letter
 
@@ -438,3 +442,32 @@ en-0013, en-0050, y1.25
   number that shows no name, which fits the 21 rows whose number did not resolve.
 - Not settled: whether the name at 132900 is the one Lore expects, and the two rows' own name number and team. en-0052
   asks both.
+
+### y1.30 The name at 132900 is the festival's person, by both words asked
+
+`2026-12-22` · FACT (the name's words), LIKELY (that the two rows are theirs) · `#roster` `#datapiler` · refs: DP38, O59,
+y1.29, Lore's e321 and e333, en-0052, en-0053
+
+- en-0052 answered before it failed: the text at 132900 holds "lionel", and it holds "lionhearted". With the talk
+  numbers' rule (y1.29) that name belongs to rows 523290040 and 533290040. Their own name number and team are still to
+  be seen.
+- 41 of the 43 unnamed rows on the festival's three maps exist in NpcParam (7,045 rows). Two do not; en-0053 shows which.
+- **Who can talk:** 417 different rows, 451 different pairs of row and talk number, on the maps that were read. Each
+  once, they are within DP40's 1,000, so en-0053 lists them, for Lore's question about rows the roster lacks.
+- **Why it failed:** the job called a table `asked`, and those letters stand inside one of the game's names, so the
+  guard's check 3 refused the share file. The check was right to. DataPiler 0.2.47 checks a job's own names before
+  the first step.
+
+### y1.31 218 of 1,315 maps are not read yet, and the counts given before did not say so
+
+`2026-12-22` · FACT (the count), OPEN (the cause) · `#devkit` `#datapiler` `#map` · refs: DP39, DataPiler's S104, y1.27
+
+- The run behind en-0050 and en-0051 found 1,315 maps. 1,097 were read, and 218 were refused as a form the reader
+  does not know. The log said it; the share files did not, and y1.27 gave its counts as the whole game's.
+- **What is known:** the reader refuses a placement file whose version is neither 73 nor 74, or whose head is another
+  one, and a packed file of an unknown kind. The library gave the kind of fault alone, so the log cannot tell which.
+- **What finds out:** the library 0.1.0-devkit.6 hands back the version, and what the known layout makes of the file.
+  DataPiler 0.2.47 keeps those numbers from every job and logs them by version and area, with a yardstick: on maps
+  that were read, a creature's row begins with its model's number (223 of 223 with a model above 1000 in en-0050 and
+  en-0051), so another share on a new version means a wrong reading.
+- Share files made while maps are unread now carry the note `maps_unread`.
