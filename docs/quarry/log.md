@@ -442,6 +442,8 @@ en-0013, en-0050, y1.25
   number that shows no name, which fits the 21 rows whose number did not resolve.
 - Not settled: whether the name at 132900 is the one Lore expects, and the two rows' own name number and team. en-0052
   asks both.
+- **Later (2026-12-22, y1.32):** the first point is wrong about the talk number. 523290040, in the castle, has none.
+  Only 533290040 has 329006000, on both of its maps. I misread en-0051.
 
 ### y1.30 The name at 132900 is the festival's person, by both words asked
 
@@ -471,3 +473,22 @@ y1.29, Lore's e321 and e333, en-0052, en-0053
   that were read, a creature's row begins with its model's number (223 of 223 with a model above 1000 in en-0050 and
   en-0051), so another share on a new version means a wrong reading.
 - Share files made while maps are unread now carry the note `maps_unread`.
+
+### y1.32 The festival's person has no name number of their own, and 119 rows can talk without a name
+
+`2026-12-22` · FACT (the numbers), LIKELY (who the two rows are) · `#roster` `#datapiler` · refs: DP40, O59, y1.29, y1.30,
+Lore's e333, en-0053, en-0054
+
+- **The two rows.** 523290040 (castle) and 533290040 (fight) both have name number 0. Their teams are 0 and 2, the
+  same as the other people's rows there: 60 of the 258 named rows of 523… have team 0, and 65 of the 66 of 533… have
+  team 2. So the roster can bind them by row alone, never by name number.
+- **Why 132900 still.** Of 518 named nine-digit rows, 500 have the name number their own digits give: 533290040 gives
+  1329, and its talk number, 329, gives the same. Against it: 533290000, of the same family, is named 132601.
+- **Not in NpcParam:** 43741440 and 81000040, of the 43 asked for. The other 38 are creatures and helpers with name
+  number 0, but for 90010000, which has 1500. Nothing there for the roster.
+- **Who can talk:** 417 rows. 298 have a name, and **119 have none**. Those stand in 152 pairs of row and talk number.
+  Some are more rows of people we have, such as eight whose talk and row both point to 110600. Others use one of 33
+  talk groups that no named row uses, 700 to 706 among them.
+- **For Aureliette's question:** a talk number that ends in 6000 is in the open world. Two unnamed creature rows with a
+  talk group of their own fit that, 44920040 (221006000) and 41809050 (227006000). en-0054 asks where all 119 stand.
+- All of this is of the maps that were read (y1.31).
