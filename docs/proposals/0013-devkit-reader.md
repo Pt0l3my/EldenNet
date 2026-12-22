@@ -1,7 +1,7 @@
 # Proposal 0013: the devkit's reader
 
 **Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
-Nothing is built yet.**
+The key check is built, and passed whole on the owner's PC the same day (§9.1).**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48).
 
@@ -95,9 +95,20 @@ end, and whether each index's size is a whole number of 256-byte blocks, which i
 right key gives (a wrong one passes a block about once in 185, for each exponent), the result begins as an index does,
 and every entry lies inside its `.bdt`. We hold no key to compare with, and need none.
 
+*What the key check showed (2026-12-22):* search 1 finds every key. Their exponent is none of the trial's five, so the
+trial would have missed them all: it is no safety net for an update that moves the keys, and "none" from it proves
+less than it seemed.
+
 **When.** `open_install` finds the keys once, by searches 1 and 2, and pairs each with its archive on that index's first
 blocks. An index is opened and proven whole when a path is first looked up in it, and the caller may drop it again.
 Only the commands open them all.
+
+*Proposed 2026-12-22, for Engine:* a look-up opens only the blocks it needs. Opening the largest index whole takes up to
+four seconds of one thread on the owner's PC, and a path that no archive holds would open all seven, ten seconds in all.
+Each block opens by itself, so a look-up can open the header's, the bucket's and the entry's blocks alone, about half a
+dozen, in about a millisecond. Each of those still has to give the leading zero, and the entry still has to lie inside
+its `.bdt`. No opened index then stays in memory, so `drop` goes from the interface (§3). The commands go on opening
+and proving each index whole.
 
 **What happens to a key.** It lives in one object with no way to read, print or copy it out, is wiped when the install
 is closed, and is found again at each start. No file, log or report holds a key, a digest of one, or its place.
@@ -166,6 +177,9 @@ One lead is checked on the way: the index is said to hold a hash of each file's 
 the field is there and whether its shape holds (its size, and its place inside the index), in numbers only. If it
 does, the reader can later prove each read by itself, and the match leans less on Smithbox's copy.
 
+**Result, 2026-12-22: passed.** All seven archives opened whole, by search 1, in ten seconds, and every statement about
+the index holds, the digest's place and shape among them: 80,193 of the 130,873 files name one (Quarry's log, y1.6).
+
 - **Pass:** every archive present opened. The rest of the reader is then built.
 - **Some opened:** I report which searches worked, and we decide on that.
 - **None:** the work stops (§5).
@@ -187,7 +201,7 @@ unpacked folder is still there, and the run says so plainly when it is empty.
 
 ## 10. The order of the work
 
-1. `keys`, `rsa` and the index, their tests and fuzz targets, then the key check (§9.1).
+1. `keys`, `rsa` and the index, their tests and fuzz targets, then the key check (§9.1). *Done 2026-12-22.*
 2. The rest of the reader on invented files, then the match (§9.2). That is the first milestone.
 3. The map's files and the text (S7.11.d), with the log's own measurements as the checks (WHY§62 to §94).
 
