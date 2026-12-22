@@ -15,7 +15,7 @@ import sys
 
 OK, NOT_FOUND, MALFORMED, UNSUPPORTED, NO_OODLE, STOPPED, WRONG_CALL = 0, 1, 4, 7, 9, 10, 100
 MASK = 2 ** 64 - 1
-MAP, BAD_MAP = 60433900, 11000000
+MAP, BAD_MAP, LATER_MAP, OTHER_MAP = 60433900, 11000000, 12050000, 12060000
 
 
 def helpers():
@@ -44,7 +44,7 @@ class PlaceCount(ctypes.Structure):
 TAKE_PLACE = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Place))
 
 
-def placement(models, parts):
+def placement(models, parts, version=73):
     """A placement file with two lists. A part is (type, model, entity, None or (row, talk), position, turn)."""
     def wide(text):
         return text.encode("utf-16-le") + b"\0\0"
@@ -70,7 +70,7 @@ def placement(models, parts):
             places.append(len(out))
             out += piece + bytes(-len(piece) % 8)
         places.append(len(out) if i == 0 else 0)
-        struct.pack_into("<IIQ%dQ" % (len(records) + 1), out, at, 73, len(records) + 1, name_at, *places[1:])
+        struct.pack_into("<IIQ%dQ" % (len(records) + 1), out, at, version, len(records) + 1, name_at, *places[1:])
     return bytes(out)
 
 
@@ -162,6 +162,13 @@ def from_python(library, exe, wants, placed, check):
               (count.version, count.parts, count.given, count.odd) == (73, len(placed), len(want), 0))
     got, rows, count = places(MAP, 1 << 2, stop_after=1)
     check("stops at a place", got == STOPPED and len(rows) == 1 and count.given == 1)
+    # A version nobody checked the reader against: its number, and what it reads as, but never as a good answer. A file
+    # whose head is another's gives nothing.
+    got, rows, count = places(LATER_MAP, 1 << 2 | 1 << 10)
+    check("a later version: %d" % got, got == UNSUPPORTED and rows == [w for w in placed if w[0] in (2, 10)] and
+          (count.version, count.parts, count.given) == (75, len(placed), 3))
+    got, rows, count = places(OTHER_MAP, 1 << 2)
+    check("another head: %d" % got, got == UNSUPPORTED and not rows and (count.version, count.given) == (73, 0))
     for map_, types, want in ((MAP + 1, 4, NOT_FOUND), (BAD_MAP, 4, MALFORMED), (100_000_000, 4, WRONG_CALL),
                               (MAP, 0, WRONG_CALL)):
         got, rows, count = places(map_, types)
@@ -226,6 +233,8 @@ def main():
                  "/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", bytes(bare)), ("Odd.fmg", odd)]),
                  "/map/mapstudio/m60_43_39_00.msb.dcx": placement(models, parts),
                  "/map/mapstudio/m11_00_00_00.msb.dcx": placement(models, parts)[:-0x18],
+                 "/map/mapstudio/m12_05_00_00.msb.dcx": placement(models, parts, 75),
+                 "/map/mapstudio/m12_06_00_00.msb.dcx": b"MSB \2" + placement(models, parts)[5:],
                  "/msg/engus/item_dlc01.msgbnd.dcx": b"no binder at all" * 9,
                  "/msg/engus/item_dlc02.msgbnd.dcx": h.dcx(h.binder([("A.fmg", h.text_table(first))]))}
         bhd, bdt = h.archive(rng, files, key)

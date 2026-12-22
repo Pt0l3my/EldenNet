@@ -73,6 +73,10 @@ std::optional<Fault> read_part(Bytes b, std::uint64_t at, Placement& out) {
 
 bool looks_like_placement(Bytes file) noexcept { return little::begins(file, "MSB "); }
 
+std::uint32_t placement_version(Bytes file) noexcept {
+  return looks_like_placement(file) && fits(file, kHeaderBytes, 1, 4) ? u32(file, kHeaderBytes) : 0;
+}
+
 proto::Expected<Placement, Fault> read_placement(Bytes b, const PlacementLimits& limits) {
   if (b.size() < kHeaderBytes || !looks_like_placement(b)) {
     return proto::Unexpected{Fault{FaultKind::Malformed, 0, b.size(), kHeaderBytes}};
@@ -89,7 +93,7 @@ proto::Expected<Placement, Fault> read_placement(Bytes b, const PlacementLimits&
     if (list == kMostLists) return proto::Unexpected{Fault{FaultKind::TooLarge, at, list, kMostLists}};
     if (!fits(b, at, 1, 0x10)) return proto::Unexpected{Fault{FaultKind::Malformed, at, at, b.size()}};
     const std::uint32_t version = u32(b, at);
-    if (version < kFirstVersion || version > kLastVersion) {
+    if (!limits.any_version && (version < kFirstVersion || version > kLastVersion)) {
       return proto::Unexpected{Fault{FaultKind::Unsupported, at, version, kLastVersion}};
     }
     if (list == 0) out.version = version;

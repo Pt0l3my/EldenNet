@@ -113,7 +113,11 @@ EN_DK_API int32_t en_dk_text(en_dk_game* game, const char* language, uint32_t bi
 
 /* Hands over what stands in one map, in the file's order. `map` is the map's four numbers written as one, 60433900 for
  * m60_43_39_00. `types` asks for the kinds wanted: bit n for type n, so 1 << 2 for characters; a type above 31 is never
- * handed over. A map there is none of answers EN_DK_NOT_FOUND, and that takes about a millisecond. `count` as above. */
+ * handed over. A map there is none of answers EN_DK_NOT_FOUND, and that takes about a millisecond. `count` as above.
+ *
+ * A file of a version this reader was never checked against answers EN_DK_UNSUPPORTED, with the version in the count.
+ * When it reads as the known ones do, its parts are handed over all the same: for finding out whether they are right,
+ * and for nothing else. */
 EN_DK_API int32_t en_dk_places(en_dk_game* game, uint32_t map, uint32_t types, en_dk_take_place take, void* context,
                                en_dk_place_count* count);
 

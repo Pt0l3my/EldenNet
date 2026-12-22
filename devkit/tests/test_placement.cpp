@@ -91,6 +91,18 @@ TEST_CASE("placement: a file that is none, is cut short, goes in a circle or ask
   CHECK(with(kList, 72, 4) == FaultKind::Unsupported);
   CHECK(with(kList, 74, 4) == std::nullopt);
   CHECK(with(kList, 75, 4) == FaultKind::Unsupported);
+  // A caller may ask for a version nobody checked, and learns which one it is either way.
+  Bytes later = whole;
+  invented::set(later, kList, 75, 4);
+  CHECK(placement_version(later) == 75);
+  const Placement tried = good(later, {.any_version = true});
+  CHECK(tried.version == 75);
+  CHECK(tried.parts.size() == s.parts.size());
+  CHECK(tried.parts[4].character == s.parts[4].character);
+  CHECK(placement_version(whole) == 73);
+  CHECK(placement_version(Bytes(whole.begin(), whole.begin() + 0x12)) == 0);
+  later[0] = std::byte{'N'};
+  CHECK(placement_version(later) == 0);
   CHECK(with(kList + 4, 0, 4) == FaultKind::Malformed);
   CHECK(with(kList + 4, 0xffffffff, 4) == FaultKind::Malformed);
   CHECK(with(kList + 8, 0, 8) == FaultKind::Malformed);                  // the models' list has another name: none is there

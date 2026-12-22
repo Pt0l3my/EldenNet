@@ -30,6 +30,9 @@ struct PlacementLimits {
   std::uint32_t max_models = 20'000;
   std::uint32_t max_parts = 100'000;
   std::uint32_t max_name = 256;  // letters of a model's name
+  // Reads a version this reader was never checked against as if it were a known one. What comes out may be wrong: it is
+  // for a caller who wants to find out.
+  bool any_version = false;
 };
 
 struct Placement {
@@ -58,6 +61,9 @@ struct Placement {
 };
 
 [[nodiscard]] bool looks_like_placement(std::span<const std::byte> file) noexcept;
+
+// What the file says of its version, known or not; 0 when it is no placement file.
+[[nodiscard]] std::uint32_t placement_version(std::span<const std::byte> file) noexcept;
 
 // Faults: Malformed; Unsupported, for a byte order or a version this reader doesn't know; TooLarge.
 [[nodiscard]] proto::Expected<Placement, Fault> read_placement(std::span<const std::byte> file,

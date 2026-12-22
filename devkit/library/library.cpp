@@ -142,9 +142,16 @@ std::int32_t places(const en_dk_game& game, std::uint32_t map, std::uint32_t typ
   const MapId id{two(1'000'000), two(10'000), two(100), two(1)};
   const auto bytes = GameFiles(game.install, game.oodle.get()).read(placement_path(id));
   if (!bytes) return number_of(bytes.error().kind);
-  const auto placement = read_placement(*bytes);
+  count.version = placement_version(*bytes);
+  auto placement = read_placement(*bytes);
+  const bool unknown = !placement && placement.error().kind == FaultKind::Unsupported;
+  if (unknown) {
+    PlacementLimits any;
+    any.any_version = true;
+    placement = read_placement(*bytes, any);
+    if (!placement) return EN_DK_UNSUPPORTED;
+  }
   if (!placement) return number_of(placement.error().kind);
-  count.version = placement->version;
   count.parts = static_cast<std::uint32_t>(placement->parts.size());
   for (const Placement::Part& p : placement->parts) {
     if (p.type > 31 || (types >> p.type & 1) == 0) continue;
@@ -164,7 +171,7 @@ std::int32_t places(const en_dk_game& game, std::uint32_t map, std::uint32_t typ
     ++count.given;
     if (take(context, &out) != 0) return EN_DK_STOPPED;
   }
-  return EN_DK_OK;
+  return unknown ? EN_DK_UNSUPPORTED : EN_DK_OK;
 }
 
 }  // namespace
