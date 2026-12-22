@@ -425,7 +425,7 @@ flowchart LR
 
 ### 2.7 Reveals
 
-1. **On-screen name** = the runtime NpcName of the current row's `nameId` (text group). If text is down, it is `display_name_fallback`. It is used in the hint, the header, the page's speaker line and the feed. The overlay therefore reveals a name exactly when vanilla does.
+1. **On-screen name** = the runtime NpcName of the current row's `nameId` (text group). If text is down, it is `display_name_fallback`. It is used in the hint, the header, the page's speaker line and the feed. The overlay therefore reveals a name exactly when vanilla does. *Since 2026-12-22 (WHY§1585):* a name with a character EldenNet's faces lack (any script but Latin), or a mark that turns the text's direction, gives way to `display_name_fallback` too.
 2. **Self-knowledge** = the active stage's `identity` line (block 2, §7.3), or the default "You are {name}.", where the name is the on-screen name less a trailing title (item 1; O196,
    2026-12-04: "Boc the Seamster" with the title "the Seamster" reads "Boc"); a persona with a `title` gets one more
    clause, which names the title as a title and leaves the speaker free to use it or give the name alone. A persona with any `reveal_stage` row must give **every stage before the reveal** an explicit `identity` line, and its `display_name_fallback` must be the pre-reveal name (lint error otherwise).
@@ -1142,42 +1142,47 @@ Card files are ≤ 16 KB. `card_hash = blake3(canonical TOML of every field exce
 
 ### 4.2 Complete card: Vulgar Militia (original)
 
+The shipped file as it stands (rewritten 2026-12-22, WHY§1595: small folk paid to keep the watches nobody else will, never
+robbers). Its range is a lead until S1 (O162), and its lines wait for the owner's sheet (O166).
+
 ```toml
 # content/eldenring/archetypes/vulgar_militia.toml
 id = "vulgar_militia"
 schema = 1
-match = { ranges = [[43210000, 43219999]] }    # family from ER04 §2.7; extent UNVERIFIED (S1)
-label_fallback = "Vulgar Militia"
+review = "pending"
+match = { ranges = [[43210000, 43219999]], verified = false, evidence = [] }  # S1
+label_fallback = "Ragged watchman"
 speech = "barks"
+scripted = "unknown"
 register = "colloquial"
 bark_words_max = 10
 lexicon = []
 ambient = true
 replies = true
 hostile_default = true
-what_they_are = "A road brigand in scavenged rags and a dented helm, one of a loose band living off whoever walks past."
-allegiance = "no lord and no cause; the band, the next meal and whoever leads this week"
-home = "roadsides, ruined camps and cliff paths where travellers must slow down"
-knows = ["Travellers carry runes, and the dead carry them easiest.",
-         "Soldiers pass in numbers; lone wanderers do not.",
-         "The band shares what it takes, mostly.",
-         "Lean seasons outnumber good ones."]
-never = ["remembering the Tarnished from an earlier fight", "naming the Tarnished",
-         "any proper noun", "game words", "pledging loyalty to a lord"]
-subjects = ["the next purse to come down the road", "who leads the band this week",
-            "a share that came up short", "a lean season and how to last it"]
+what_they_are = "A small fighter in filthy armour, one of a band that folk look down on, paid for the watches nobody else will stand."
+allegiance = "no lord and no cause; the band, and whoever pays for the watch"
+home = "undergrowth, caves and lonely paths, lying in wait"
+knows = ["Nobody else wants these posts, so the band is paid to keep them.",
+         "One blow from hiding is worth ten in the open.",
+         "Big folk look over the heads of small ones, and learn too late.",
+         "Nobody thanks those who keep the bad watches."]
+never = ["remembering the Tarnished from an earlier fight", "naming the Tarnished", "any proper noun", "game words",
+         "pledging loyalty to a lord"]
+subjects = ["the best places to lie in wait", "being looked down on, and getting even for it",
+            "pay that came up short again", "the stink of this post, and of the last one"]
 
 [[variants]]
 id = "cutthroat"
 weight = 3
-temperament = "Greedy and loud; treats every fight as a robbery that went wrong."
+temperament = "Vicious and quick; enjoys catching the big ones unawares."
 yields = "Runs once the odds turn."
 
 [[variants]]
 id = "old_hand"
 weight = 2
-temperament = "Wary and slow to commit; talks the others into things, or out of them."
-yields = "Hangs back and lets others die first."
+temperament = "Wary and slow to commit; lets the others spring out first."
+yields = "Slips back into hiding."
 
 [[variants]]
 id = "desperate"
@@ -1185,20 +1190,69 @@ weight = 1
 temperament = "Half-starved and jumpy; swings wildly and mutters to no one."
 yields = "Begs the moment it is hurt."
 
-[seed]                              # v0.4 adds foe_fell, greet_npc, answer, status_self and status_warn (3 each, §9.5)
-engaged     = ["Fresh one on the road. Empty its pockets.", "Nice coat. That's mine now.", "Here's a full purse walking up to us."]
-struck_hard = ["Gah! That's my good arm!", "Hey, that's no way to rob someone!", "It hits harder than it looks!"]
-low_hp      = ["Wait, wait, take the lot!", "I'm done, I'm done...", "Not worth dying over, this."]
-ally_fell   = ["One of ours is down!", "Leave them, grab the purse!", "Who's next? Not me, I hope."]
-player_fell = ["Check the pockets.", "Told you it was worth it.", "Strip it before the crows come."]
-idle        = ["Slow road. Slow takings.", "These boots have more holes than sense.", "Someone always comes along. Always."]
-addressed   = ["The toll is everything you're carrying.", "Keep talking. Walk closer.", "No words needed. Just drop the purse."]
+[seed]
+engaged = [
+  "Now! Out and cut it!",
+  "Got you, big one.",
+  "Nobody comes this way. Nobody.",
+]
+struck_hard = [
+  "Gah! That's my good arm!",
+  "It saw me, it saw me!",
+  "It hits harder than it looks!",
+]
+low_hp = [
+  "Wait, wait, I'm nobody!",
+  "I'm done, I'm done...",
+  "Not worth dying over, this.",
+]
+ally_fell = [
+  "One of ours is down!",
+  "Stay low, stay low!",
+  "Who's next? Not me, I hope.",
+]
+foe_fell = [
+  "Ha! Down you go.",
+  "Never saw us coming.",
+  "Cut down to size, that one.",
+]
+player_fell = [
+  "Big ones fall just the same.",
+  "That's the watch kept.",
+  "Leave it where it lies.",
+]
+answer = [
+  "Yeah, yeah, I heard.",
+  "Shut it and stay hidden.",
+  "Fine by me.",
+]
+status_self = [
+  "Something in me's gone sour...",
+  "My guts are turning!",
+  "Ugh, I've caught something nasty.",
+]
+status_warn = ["You look awful. Keep back.", "Don't breathe on me, you're sick!", "Keep that away from me!"]
+idle = [
+  "Same ditch. Same stink.",
+  "These boots have more holes than sense.",
+  "Nobody comes here. That's the job.",
+]
+addressed = [
+  "You weren't meant to see me.",
+  "Keep talking. Walk closer.",
+  "Turn round. Nothing here for you.",
+]
+greet_npc = [
+  "Anything come your way?",
+  "Oi, you're late. Get down.",
+  "Keep low. Keep quiet.",
+]
 ```
 
 ### 4.3 The fallback card
 
 ```toml
-# content/eldenring/archetypes/nameless_soldier.toml: reached only by resolution step 4
+# content/eldenring/archetypes/nameless_soldier.toml: reached only by resolution step 4 (the file holds today's lines)
 id = "nameless_soldier"
 schema = 1
 match = {}                         # never matched by param; it is the fallback
@@ -1802,6 +1856,11 @@ as hidden. The overlay answers the core's close with the draft, so it is kept wh
 
 *Since 2026-11-22 (O108):* a banner fails the Menu clause for opening the box only. An open box stays open over a
 banner, its pages held, as §10.2's banner row says; danger still closes it at once.
+
+*Since 2026-12-22 (engine ca620b5c, WHY§1584):* the danger EldenNet claims to GraceUI, which closes every view, is narrower and is the
+core's own word: the player dead, a boss, locked on, in combat, an engaged hostile within 25 m while not sheltered, or
+health lost in the last 3 s. Riding and a hostile that is only near close the box and leave the menu alone, since the
+menu is also where a player turns EldenNet off.
 
 ### 5.5 Input capture and release
 
@@ -2886,6 +2945,11 @@ expect none from dead speakers
 | `player_profiles.scn` (new) | A layer edit applies at the next request; a refused file keeps its last good version and names file, field and line; a stale `rev` is refused; reset per field and per slot work; a `[[seen]]` record that disagrees with the live row keeps the NPC unbound; canary strings never appear in logs, toasts or the bundle. *As built (2026-12-22, WHY§1521):* by the fake game's cases `-graceui-editor`, `-graceui-own` and `-graceui-hand` and the content's own tests, not by a scenario of its own |
 
 If a density assertion fails, the fix is in data (pacing values and cooldowns), never in code.
+
+*As built (2026-12-22, engine ca620b5c):* `tests/scenarios/barks/` holds a scenario where the DSL can stage it. These are held by
+unit tests: `conversation_end` and `epoch` (the pacer's, the core's and the conversation's), `busy_fight` (the
+scheduler's), `next_speaker` and `addressee` (own lines', the conversation's). `npc_vs_npc_held.scn` is `npc_vs_npc`
+with S7 unverified. Left: its verified half, `status_edges` (S8) and `no_camera`.
 
 ### 9.7 Call-out (DESIGN §9.6; ships in v0.6)
 

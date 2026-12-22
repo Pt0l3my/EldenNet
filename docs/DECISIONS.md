@@ -319,6 +319,11 @@ prefix still keeps a rename cheap, should one ever be asked for.
 
 **Amends.** O16: settles a game whose text language is not English.
 
+**Later changes.** 2026-12-22 (WHY§1585): on screen, a name in a script EldenNet's faces lack gives way to its English one, so
+an install in Russian, Japanese or Arabic reads well. In a language of Latin letters the names on screen are still the
+game's own, since nothing yet tells EldenNet the language; the prompts were always English. Steam's app manifest names
+the language the game was installed in, and is the likely source.
+
 ## O27
 
 **A derivation note per pattern** · *2026-11-06 · Decided by the owner as recommended*

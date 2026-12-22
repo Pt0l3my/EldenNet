@@ -505,6 +505,11 @@ dialog and Related card of GraceUI §4.2.4.
   the tokens, the times and how it ended). A call past GraceUI's document caps shows the head of each long text with
   the bytes left out counted on the page; the keeper holds every text whole. Forget drops every payload, not only the
   forgotten persona's (WHY§880). The page's words are drafts for the owner.
+  *Later, 2026-12-22 (the owner: "it needs to be more compact and not wasting its own space. Can you display payloads
+  as list with speeds, times, etc?"):* the page becomes a list across its whole width, a line a call with its job,
+  speaker, model, first words, total, tokens, outcome and time, and a line opens its call under it, Sent beside
+  Received. A time is coloured only where §1.4 of DESIGN sets a target, and every colour is said in words too
+  (roadmap S13.2.o; GraceUI 0.2.149).
 - **Related.** Models, System › Traces, System › Logs.
 - *Since 2026-11-24, as built (engine 2f27925; GraceUI D250, D252):* the slot is shown as its job's label ("Job"); the
   row drawer's fields are the table's last two columns, Why and Text shown, until GraceUI has a row drawer; the hour's
@@ -749,8 +754,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   the journey in view, by play time, with who, what, one of three sorts (Fights and deaths, People, Journey), how sure
   EldenNet was (Certain from 0.9, else Likely) and who else knows: the people met on this journey who are in the
   event's frozen audience, three by name and the rest by their number. Words and names are Home's own (SP5). Read from
-  the store when the page is first watched, then again at each refresh. Left: the tiles, the region (once the game's
-  place names are read, S14.3.a), and statuses, which are never stored.
+  the store when the page is first watched, then again at each refresh. Left: the region (once the game's place names
+  are read, S14.3.a), and statuses, which are never stored. The tiles are dropped (WHY§1591).
 
 **Conversations** (`history.conversations`; 0.3).
 
@@ -992,6 +997,9 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   person not met and a stage's own news held back (SP5). Left for later: Pause view and Clear view, family, confidence,
   who else perceived it and reactions requested (Workshop's Events has them, SP8), and the Related link to History ›
   Events, which is not built. Later (2026-12-22): that page is built, and the link stands.
+- *Since 2026-12-22 (engine ca620b5c, WHY§1591):* Events has History › Events' three sorts as a filter, in place of the family filter.
+  Pause view is the top bar's Updates (GraceUI D252). No tiles on either page of events: shown beside total would count
+  what happened unseen (SP7). Clear view is dropped.
 
 **Bug report** (`tools.report`; 0.2 preview, 0.6 copy and save).
 

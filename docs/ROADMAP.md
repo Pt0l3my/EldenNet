@@ -575,7 +575,7 @@ Work beside the engine and the increments, and the owner's housekeeping.
   - gives: picked on 2026-11-16: the public name is EldenNet ("EldenNet is fine"; O1's note). The credits keep
     saying it is its own project, not SkyrimNet, and that the game's name is its makers' mark.
 
-### S7.7 An interactive showcase of the menu [active]
+### S7.7 An interactive showcase of the menu [done]
 
 The owner asked on 2026-11-08 for a showcase of the menu to click through in the browser, beside the static
 showcase; the Skyrizz session advised on how its own is built. The owner chose to wait for Min's blueprint,
@@ -587,12 +587,14 @@ of GraceUI's (d), so no small renderer is written in EldenNet (O87's note, WHY§
 - S7.7.a The owner decides how it is built (G13) [done]
   - refs: G13, GraceUI:DESIGN§2.5
   - gives: decided 2026-11-08: wait for the blueprint; how to build it is asked again once it has arrived.
-- b Build it from EldenNet's page data on GraceUI's showcase build, test it in a headless browser and publish it privately, linked from the static showcase [active]
+- b Build it from EldenNet's page data on GraceUI's showcase build, test it in a headless browser and publish it privately, linked from the static showcase [done]
   - needs: a, c, d
   - refs: G13, O87, WHY§1087, WHY§1094, docs/showcase/showcase.md
   - gives: built on 2026-12-06 from `src/en-overlay/pages` and the invented `tests/pages/world` at increment 0.3 on
     GraceUI 402ab97: its check passed (96 page openings at two widths in both themes), swept, published privately for
     the owner. Left: the link from the static showcase, once the owner shares the page (WHY§1094).
+    Closed on 2026-12-22 (GraceUI's GR73): GraceUI's session builds the page from EldenNet's page data and keeps the
+    owner's private copy current. The link is one line in the static showcase, added if the owner shares the page.
 - c How it is built, asked again in EldenNet now that Min's engine has arrived, and the owner's answer (G13) [done]
   - needs: a
   - refs: G13, O84, O87, WHY§95
@@ -958,13 +960,13 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     another. A witness's own job is built too (engine e6a7ded1, WHY§1515): a blow at another, a death, a boss brought
     down, or two lines of the Tarnished's overheard; `wren_and_kale` plays it to the first talk with the witness
     (WHY§1516). Left here: recall across the roster after v1 (MEM §4.5), and the numbers once play measures them.
-- c The TTS and STT seams, and the bio's file format
+- c The TTS and STT seams, and the bio's file format [done]
   - needs: a
   - refs: DESIGN§13, DESIGN§7.8
   - gives: the template engine and its rules, the LLM client with its job slots and the decision calls, first listed
     here, were built in a and g and folded in f on 2026-11-16 (ARCH §11, ARCH §11.8, NPC §7.1). The bio's file format
     is settled and in use: NPC §3.1's persona record, which every shipped persona file follows (WHY§403). Left: the
-    TTS and STT seams, for v1.5 (DESIGN §12 and §13).
+    TTS and STT seams, for v1.5 (DESIGN §12 and §13). Closed at the audit of 2026-12-22: the seams move to S17.2.a.
 - d The changes folded into DESIGN, ARCH, NPC and MEM, and into GraceUI's pages that show them, with a review pass
   - needs: b, c
   - gives: the event engine, the game-access layer, identity by verified keys, the spoiler
@@ -1044,23 +1046,29 @@ so that a batch's captures share a stretch of play.
 
 ### S9.1 The roster's tools
 
-- S9.1.a The roster scan, draft and verify tools, and the lints PL10 to PL12, built now that O46 is decided
+- S9.1.a The roster scan, draft and verify tools, and the lints PL10 to PL12, built now that O46 is decided [done]
   - needs: S6.2.a
   - refs: NPC§4.8, DESIGN§7.8
   - gives: narrowed by the audit of 2026-12-05: since 2026-12-04 the drafts are written by hand from Lore's notes and
     reviewed on Lore's sheets (S14.1.b, O194), so a draft tool is no longer the route. PL12's provenance check is built
     in the content load. Left: the scan for the census (S9.2.a), the verify tool that matches binding leads to S1's and
     S2's sightings, and PL10 and PL11.
+    Closed at the audit of 2026-12-22: Lore's list of 83 took the scan's place (O226), the names check on the owner's
+    PC and the pack's check in the running game the verify tool's (WHY§1469, WHY§1526), and PL12's review record holds
+    PL11's. PL10, that nobody on the list is without a bio or a reason, moves to S16.1.c, where it decides.
 
 ### S9.2 Each batch, up to its review
 
-- S9.2.a The census on the author's machine: names stay local, and the index gets ids and numbers only
+- S9.2.a The census on the author's machine: names stay local, and the index gets ids and numbers only [done]
   - needs: S9.1.a, S8.1.d
   - gives: its leads earlier, from the game-data research (S6.3, O54).
-- b A research note per NPC in our own words, with the later truths that give its test questions (O86) [active]
+    Closed at the audit of 2026-12-22: superseded by Lore's list (O226), DataPiler's rows and the names check, which
+    gave the index its ids and numbers without a scan (WHY§1478, WHY§1547).
+- b A research note per NPC in our own words, with the later truths that give its test questions (O86) [done]
   - gives: under way since 2026-12-04, ahead of the census: Lore's notes for 31 NPCs (docs/authoring/lore/npcs/;
     WHY§980, §985, §986).
-- c A draft from each note, every field reviewed by hand, and a second reader's spoiler review at first-meeting level [active]
+    Finished on 2026-12-22, for the 83 of the list too, in Lore's five batches (WHY§1498).
+- c A draft from each note, every field reviewed by hand, and a second reader's spoiler review at first-meeting level [done]
   - needs: b
   - gives: bound, evaluated and shipped batch by batch: the first in v0.5 (S14.2), the rest of
     the base game in v0.6 (S15.1.d), all of it verified by v1.0 (S16.1.c).
@@ -1071,6 +1079,8 @@ so that a batch's captures share a stretch of play.
     by region or hub, once the format (S13.2.e) is on the shared branch; the Engine session is the second reader. The
     plan and the format are in docs/authoring/roster.md. The list is in and accepted (2026-12-22; WHY§1455): 83 to
     write. The first ten follow.
+    Finished on 2026-12-22: all 83 are written, reviewed and read a second time (WHY§1498). What is left of each bio,
+    its rows and its evaluation, is S14.2's and S16.1.c's.
 
 ## S10 v0.1 Eyes
 
@@ -3754,10 +3764,19 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     remarks on a deed (`saw_kill`, `saw_victory`), which wait on S7's kills.
     To watch in alpha play: whether answers read as overheard talk or crowd the feed beside barks; the gap and the
     talk window bound them, and `answer` can be switched off on its own.
+- o AI › Payloads as a compact list, a line a call with its speed, times, tokens and outcome [waiting]
+  - needs: k
+  - refs: PAGES§4.6.2
+  - gives: the owner's request of 2026-12-22, made to GraceUI's session: "the payloads page could be improved, it needs
+    to be more compact and not wasting its own space. Can you display payloads as list with speeds, times, etc?"
+    GraceUI 0.2.149 brings the views: a list whose rows are lines across the page, each opening its call under it,
+    colours for a row's words, and a document in two columns. EldenNet's part, once that is on its main: the columns
+    (job, speaker, model, first words, total, tokens, outcome, time), the filter bar of AI › Requests, and colours by
+    the design's own targets, so only where a player waits: a conversation's reply and a quick line.
 
 ### S13.3 GraceUI 0.4
 
-- S13.3.a NPC types; Pacing, Reactions, Speaking up, Combat and Awareness; Events; the event monitor [active]
+- S13.3.a NPC types; Pacing, Reactions, Speaking up, Combat and Awareness; Events; the event monitor [done]
   - refs: G5, PAGES§4.6, WHY§1444, WHY§1445, WHY§1446, WHY§1447, WHY§1448, WHY§1449, WHY§1450, WHY§1459
   - gives: Behaviour's pages, History › Events and Tools › Event monitor.
     The event monitor built on 2026-12-21 (its first part; WHY§1444): Decisions, what became of each line somebody
@@ -3767,8 +3786,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     presets. `safety.level` is read, and has no effect until its list has entries (WHY§1447; O107). NPC types built on
     2026-12-22 (WHY§1449): every allowance by kind, type and named character. The news switch and three allowances
     that were read and never used take effect (WHY§1446). History › Events built on 2026-12-22 (WHY§1459): the newest
-    500 events of the journey that the Tarnished perceived, with who else knows among the people met. Left: the event
-    monitor's Pause view, Clear view and family filter, and the tiles of both pages.
+    500 events of the journey that the Tarnished perceived, with who else knows among the people met.
+    Finished on 2026-12-22 (engine ca620b5c, WHY§1591): a Sort filter on the monitor's events; its pause was GraceUI's Updates already;
+    Clear view and the tiles are dropped.
 - b Home's Happening now and Recent events [done]
   - refs: PAGES§4.6.1, WHY§1442
   - gives: title narrowed (audit of 2026-12-05) from "Home's Happening now and Recent events; settings writable in the
@@ -4884,7 +4904,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - needs: S14.1, S14.2, S14.3
 - S14.4.a Spoilers, voice and world awareness on six personas; release lint on all shipped content
   - gives: the release lint refuses review "pending" in shipped personas and cards (PL12), as lint --knowledge
-    --release does in the knowledge files from M2.
+    --release does in the knowledge files from M2. Built early (2026-12-22, engine ca620b5c, WHY§1592): it reads
+    the characters' files too, and a player's package is refused while anything waits. The seven cards do (O166).
   - refs: DESIGN§16.3
 - b Each new bio's roster eval and checklist; the world, roster and Playthrough goldens
   - refs: NPC§12, PAGES§5
@@ -4982,15 +5003,23 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - S16.1.a The 30-hour soak on three machines
   - gives: planned, not waiting (audit of 2026-12-05): it is not the owner's alone, and there is no build to soak yet.
 - b Docs: install, loaders, authoring, patching and the AI disclosure
-  - refs: O22, WHY§1570
-  - gives: the bundled guides were read against the program on 2026-12-22 and mended (engine 4dad5338); to be read again before a
-    release. Left: loaders, authoring and patching.
+  - refs: O22, WHY§1570, ARCH§6.10
+  - gives: the bundled guides were read against the program on 2026-12-22 and mended (engine 4dad5338); to be read
+    again before a release. The player's guides stand in the menu's Docs, and the package carries a README (audit of
+    2026-12-22): installing, a loader the player already uses, writing content, and what an AI model writes and where a
+    line goes, said in First light, About and the README too. Left: the patching guide, from ARCH §6.10 once the read-only round
+    that names the statics is its last step, and the page for the mirror site (O22).
 - c A bio for every named NPC and named boss of the base game, every binding verified or the bio held with its reason
   - needs: S15.1.d
   - refs: DESIGN§7.8, O43
   - gives: noted on 2026-11-28 (WHY§711): the Tarnished Pack's two invaders are owed bios too, marked as the pack's.
-- d Names in a right-to-left language: Arabic installs (a game language since patch 1.12), supported or with a stated fallback
-  - refs: WHY§711
+    With PL10, moved here from S9.1.a (audit of 2026-12-22): nobody on the list is without a bio or a recorded reason.
+- d Names in a right-to-left language: Arabic installs (a game language since patch 1.12), supported or with a stated fallback [done]
+  - refs: O26, WHY§711, WHY§1585
+  - gives: the fallback, built on 2026-12-22 (engine ca620b5c): a name in any script EldenNet's faces lack is shown as the record's
+    English one, in the hint, the box, the feed and the memory pages, and the guide says so. People met who are nobody
+    of ours keep the game's own name, which the browser draws and the menu in game cannot. Telling the game's language,
+    for the installs in Latin letters, is left with S2's row.
 
 ### S16.2 GraceUI 1.0
 
@@ -5048,7 +5077,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 ### S17.2 v1.5
 
 - S17.2.a Text-to-speech and speech-to-text, with the Voice pages
-  - refs: O8, PAGES§4.6.3, GraceUI:DESIGN§10
+  - refs: O8, DESIGN§13, PAGES§4.6.3, GraceUI:DESIGN§10
+  - gives: with their seams in the engine, moved here from S8.1.c (audit of 2026-12-22).
 
 ### S17.3 Later [idea]
 

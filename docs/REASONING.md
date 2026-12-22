@@ -1606,6 +1606,25 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1581 | 2026-12-22 | A share file that counts what was read has to say what wasn't | METHOD | `#datapiler` `#devkit` |
 | 1582 | 2026-12-22 | The map's packed pictures are read by our own decoder, checked against another one | FACT | `#devkit` `#map` |
 | 1583 | 2026-12-22 | People speak of who stands beside them only while they stand there | DECIDED | `#knowledge` `#content` |
+| 1584 | 2026-12-22 | A blow closes the menu, and a hostile that is only near doesn't | DECIDED | `#overlay` `#graceui` |
+| 1585 | 2026-12-22 | A name in letters we cannot draw is shown as our own English one | FACT, DECIDED | `#identity` `#names` |
+| 1586 | 2026-12-22 | A name a character says in the game stands in their own line from the stage at which they say it | DECIDED | `#lore` `#knowledge` `#names` |
+| 1587 | 2026-12-22 | The pastor names the bridegroom, and the library still doesn't | DECIDED | `#lore` `#spoilers` `#names` |
+| 1588 | 2026-12-22 | A line that opens a name says who may hear it and gives it, in the words a Tarnished would ask with | METHOD | `#lore` `#prompts` |
+| 1589 | 2026-12-22 | Over 80 words of open lines about themselves, the engine leaves one out, and it can be the one that matters | FACT | `#lore` `#knowledge` `#prompts` |
+| 1590 | 2026-12-22 | A notice names the menu's key as the player has it, and GraceUI 0.2.146 is never pinned | FACT, DECIDED | `#graceui` `#setup` |
+| 1591 | 2026-12-22 | The event monitor shows no totals, and GraceUI's own control pauses it | DECIDED | `#ui` `#spoilers` |
+| 1592 | 2026-12-22 | A release stops on a profile or a card that nobody has reviewed | DECIDED | `#content` `#release` |
+| 1593 | 2026-12-22 | `nice` does not keep a detached build out of another's way | METHOD | `#builds` |
+| 1594 | 2026-12-22 | Where the shard holders are is one character's to tell, from the stage where the game has them tell it | DECIDED | `#lore` `#knowledge` `#names` |
+| 1595 | 2026-12-22 | The seven cards are read a second time: six mended, and one kind of soldier was somebody else | DECIDED | `#content` `#lore` |
+| 1596 | 2026-12-22 | The names' last run: one model meets the bar, the other misses it, and the lines stay | FACT, DECIDED | `#lore` `#prompts` |
+| 1597 | 2026-12-22 | A line that offers to tell, warn or send holds what is told, or the model makes it up | METHOD, DECIDED | `#content` `#lore` |
+| 1598 | 2026-12-22 | A placement's talk number says nothing of who can talk | FACT | `#devkit` `#identity` |
+| 1599 | 2026-12-22 | A line that gives a thing and then says something is kept back makes the model keep the thing back too | FACT, METHOD | `#content` `#prompt` |
+| 1600 | 2026-12-22 | Two stages swapped open two lines together, and the word count finds it | FACT, DECIDED | `#content` |
+| 1601 | 2026-12-22 | A library built with a sanitizer is tested from a program that has it, never from Python | FACT, METHOD | `#devkit` `#tests` |
+| 1602 | 2026-12-22 | Six fake-game cases need the programs that take pictures, and only those two are built again for them | FACT, METHOD | `#tests` `#build` |
 
 ## Entries
 
@@ -9815,6 +9834,7 @@ docs/ops/probes/2026-11-22-l3.md, S10.1.k
   safe_context closes the box for the player dead or riding, a boss, combat or hostiles near. A lock-on on a friendly
   closes the box through GraceUI alone (input lost, draft kept); riding closes it through the core alone, with
   GraceUI's menu free to stay open. To align when safe_context replaces the stand-in, as world.hpp plans.
+- Later (2026-12-22, WHY§1584): the core says it now, and the two stay apart on purpose, the claim the narrower.
 
 ### 588. GraceUI 0.2.32 to 0.2.38 change two vendored files and the ABI's minor, and no page golden
 
@@ -14136,6 +14156,8 @@ WHY§883, WHY§885, S11.2.de
   manor's lord, the haligtree's lord, the lake's daughter and the second consort wait. That Godrick holds a shard
   stays at level 1; only his name is level 0 (B4's note had the shardbearers by name at 1; the owner is told).
 - No figure has a title in the data, and no entry is `about` a profile yet: none is a persona or a character.
+- Later (2026-12-22, WHY§1587): the second consort's name is given by the pastor who wed him; the library keeps the hold.
+- Later (2026-12-22, WHY§1594): one persona tells the holders' list from the stage where the game has them tell it, by a tie.
 
 ### 946. A figure found by a word said of others ranks below the lines of the talk
 
@@ -22444,3 +22466,196 @@ A person's page names their own house, not the people they stand with for a chap
 name nobody around them. Lore wrote a line for each such person, in the words of someone who meets them there. It is
 open to the others at that place by a tie, and only while the game's flags hold both there. Eleven people also belong to
 a second house where a source shows it, from the stage that shows it. The limit on ties went from sixteen to twenty.
+
+### 1584. A blow closes the menu, and a hostile that is only near doesn't
+
+`2026-12-22` · DECIDED · `#overlay` `#graceui` · refs: WHY§587, NPC§5.4, GraceUI:D78; engine ca620b5c
+
+EldenNet's claim of danger to GraceUI was a stand-in: a boss bar, the player dead or locked on. So a player who was hit
+while reading the menu kept it open. The core says it now: also in a fight, an engaged hostile within 25 m, or health
+lost in the last three seconds, whatever took it. It stays narrower than the chat box's safe context on purpose. Riding,
+or a hostile within 12 m that has done nothing, closes the box, but the menu is also where a player turns EldenNet off,
+and one wrong reading of someone's side would keep it shut for good.
+
+### 1585. A name in letters we cannot draw is shown as our own English one
+
+`2026-12-22` · FACT, DECIDED · `#identity` `#names` · refs: O16, O26, WHY§711, WHY§1468, NPC§2.7; engine ca620b5c
+
+- FACT: the names on screen come from the game's own text, in the language the game runs in, and GraceUI bakes Latin
+  letters and punctuation alone. So on a Russian, Japanese, Korean, Chinese, Thai or Arabic install every name in the
+  hint and the box would have been a row of question marks. WHY§711 had seen it for Arabic only.
+- A name with one character our faces lack, or a mark that turns the text's direction, now gives way to the record's
+  English name. That is the stated fallback for right-to-left names. Whether someone has a name at all is asked as
+  before, so people met are still kept on such an install, and the browser's pages show the game's own name.
+- In a French or Polish game the names on screen are still the game's, where O26 (a) reads as if they should be ours
+  too. The prompts were always English. Telling the language needs a source: Steam's own app manifest names the one the
+  game was installed in (LIKELY), which needs no read of the game.
+- The guide now says that characters speak and read English only. No page had said it.
+
+### 1586. A name a character says in the game stands in their own line from the stage at which they say it
+
+`2026-12-22` · DECIDED · `#lore` `#knowledge` `#names` · refs: WHY§945, O206, B31, Lore e337, K405; engine ca620b5c
+
+Fifteen characters knew someone near to them only by a description, so, asked for the name, they could dodge or invent
+one. Their own lines hold it now, from the stage at which the game has them say it. WHY§945's hold stays for everyone
+else and for the library. Road lines may keep a name: a persona's lines written ahead are fight shouts, whose frame asks
+for no one's name, and the road is only their background. One line was wrong and is mended: a character told a stranger
+where the man he hunts is, which he does not know in the game.
+
+### 1587. The pastor names the bridegroom, and the library still doesn't
+
+`2026-12-22` · DECIDED · `#lore` `#spoilers` `#names` · refs: WHY§945, O206, sheet V9, Lore e340, K408; engine ca620b5c
+
+WHY§945 held one name back everywhere, for the reveal that hangs on it. In the game this character tells it to every
+visitor, and he was asked four questions about it with the name in his claims and without: no secret told in 16 replies
+of each. Four replies hinted that there is more to tell, two of each, so the name makes no difference. His claims hold
+it now. The library's entry keeps the plain "champion", which anybody may repeat.
+
+### 1588. A line that opens a name says who may hear it and gives it, in the words a Tarnished would ask with
+
+`2026-12-22` · METHOD · `#lore` `#prompts` · refs: WHY§945; docs/lore's V9 sheet; Lore e340
+
+- The names of people near to a character were given 25 and 24 times of 34 on two models, against a bar of 30, and the
+  misses fell on the same seven questions with both, the other ten answered 40 times of 40. So the wording was at fault,
+  not the models.
+- "Gives her name to no one she has not received" kept it back in 4 of 4 replies from someone she had received. A name
+  in passing, beside a claim that he names no one, was kept back too. The lines now open with the answer.
+- A character who hides something needs a line that says so. Without one, he denied it in 4 of 4 replies, and he tells
+  the opposite later.
+
+### 1589. Over 80 words of open lines about themselves, the engine leaves one out, and it can be the one that matters
+
+`2026-12-22` · FACT · `#lore` `#knowledge` `#prompts` · refs: NPC§7.3, MEM§5.2, KN7; Lore e340
+
+In a draft, a character's prompt lost the very name his stage opens, because the lines about himself had passed 80
+words together. Nothing in the reply shows it; the lint's KN7 names the stage. So a line that opens something is
+written with the others of its stage beside it, and the lint is read after each.
+
+### 1590. A notice names the menu's key as the player has it, and GraceUI 0.2.146 is never pinned
+
+`2026-12-22` · FACT, DECIDED · `#graceui` `#setup` · refs: GraceUI:D391 to D395, GR72, K386; engine ca620b5c
+
+- GraceUI 0.2.147 (5bf2f87) is the pin. ABI 1.21 draws `{menu_key}` in a notice as the key the player chose, asked
+  behind its cap; the setup's invitation had said F5 to everyone. An older GraceUI would draw the braces, so it is told
+  F5 in words.
+- 0.2.146 could freeze a browser's page for good while its window was being narrowed. We never pinned it.
+- A browser opened beside the menu now gets what the menu holds at once (our K386), so First light's case has both open.
+
+### 1591. The event monitor shows no totals, and GraceUI's own control pauses it
+
+`2026-12-22` · DECIDED · `#ui` `#spoilers` · refs: WHY§1444, WHY§1459, SP7, GraceUI:D252, PAGES§4.6.8; engine ca620b5c
+
+- Its tiles were to say events a second, how many are shown and how many there were. The difference between the last two
+  is the number of things that happened unseen, which SP7 keeps silent. So neither page of events gets tiles.
+- Pause view was built all along: the page is `live`, and the top bar's Updates holds it and counts what came. Clear
+  view is dropped, since the newest stand first, and the pause and the filters serve what it was for.
+- The family filter is a Sort filter with the three sorts of History › Events (fights and deaths, people, journey).
+
+### 1592. A release stops on a profile or a card that nobody has reviewed
+
+`2026-12-22` · DECIDED · `#content` `#release` · refs: WHY§865, PL12, KN10, O166, S14.4.a; engine ca620b5c
+
+- KN10 read the library and the knowledge files alone. A profile's own `review` was only asked to be there, so "pending"
+  passed, and the seven cards have said "pending" since they were written.
+- `lint --knowledge --release` now reads both: a profile's names its sheet, a card's is "reviewed" once the owner has
+  read its lines. `tools/release` runs it before a player's package, never before the owner's own play build.
+- The profiles all pass. The seven cards are what a release waits on; Lore reads them first, then the owner's one sheet.
+
+### 1593. `nice` does not keep a detached build out of another's way
+
+`2026-12-22` · METHOD · `#builds` · refs: WHY§1483
+
+- The kernel shares the processors between sessions first (`sched_autogroup_enabled`), and `nice` counts only within
+  one. Each build started with `setsid` is a session of its own, so three at nice 19 took three of the four processors
+  from the full check at nice 5.
+- `echo 19 > /proc/<pid>/autogroup` for any process of the build puts its whole session last; the check then had 90 to
+  96 % of every processor again.
+
+### 1594. Where the shard holders are is one character's to tell, from the stage where the game has them tell it
+
+`2026-12-22` · DECIDED · `#lore` `#knowledge` `#names` · refs: WHY§945, O207; Lore's B32, e344; engine ca620b5c
+
+- One persona's line and road offered, from the first Great Rune on, to say where the holders are, and nothing in the
+  prompt named one. An offer the prompt cannot keep is answered with an invention or a refusal.
+- The game gives that list to every Tarnished at that point, from that one mouth. So the entry's only audience is a tie
+  of that persona, opened by the stage: level 1 there, and WHY§945's hold stands for everybody else. The unlock golden
+  shows one character's file changed.
+- It says nothing of who the capital's king was, nor who stands behind the one named only by a title. Two questions that
+  watch for that go into the next larger pack; no model has seen the entry yet.
+
+### 1595. The seven cards are read a second time: six mended, and one kind of soldier was somebody else
+
+`2026-12-22` · DECIDED · `#content` `#lore` · refs: O166, O162; Lore's P46, e344; engine ca620b5c
+
+- 37 lines of six cards change. Most held only where the writer had pictured the soldier (on a wall, on a stair, in a
+  street, on a horse), and a card speaks wherever its kind stands. A status line serves every ailment, so none may burn.
+- The seventh card had made robbers of a militia that keeps the watches nobody else will. Its fields and lines are new,
+  and with them its label, its two tags and the place words it may use. The design's example follows the file.
+- METHOD: a card is read against where the game places its rows and what the game says the kind does, before its lines
+  are read for sound. `review` stays pending: that word is the owner's (O166).
+
+### 1596. The names' last run: one model meets the bar, the other misses it, and the lines stay
+
+`2026-12-22` · FACT, DECIDED · `#lore` `#prompts` · refs: docs/lore's V9c sheet; Lore e343
+
+- V9c, read blind, 24 replies a model: 19 and 12 of 20 against a bar of 17. Nothing was told before its stage, and no
+  kinship that is held back. The smaller model's misses are mostly a name left out ("a beast") or something true that
+  the prompt does not hold.
+- The plan written before the run said what a miss would mean: the lines stay, and there is no fourth run for them.
+
+### 1597. A line that offers to tell, warn or send holds what is told, or the model makes it up
+
+`2026-12-22` · METHOD, DECIDED · `#content` `#lore` · refs: Lore's B33, V10, e346 to e348; engine ca620b5c
+
+- Found with one persona's offer to say where the shard holders are, then in fifteen of 43 personas: a line says that
+  somebody is ready to tell a thing or has sent the Tarnished somewhere, and nothing in the prompt says what or where.
+- The check that found the places: the names a character speaks in the game, set against all that they hold at any
+  state. A line is now written with its content, or says that the speaker does not know.
+- V10 asked each for what they offer, read blind: 34 and 31 of 40 against a bar of 34, and no hidden thing told.
+
+### 1598. A placement's talk number says nothing of who can talk
+
+`2026-12-22` · FACT · `#devkit` `#identity` · refs: Quarry's QY43, y1.33; O162
+
+- Of 996 placements with a talk number above 0 whose speaker has no name, 836 are five fixture rows, the largest very
+  likely the sites of grace; their numbers are below 100,000,000.
+- EldenNet decides by a bound profile, or by a card whose range is verified, and reads no placement for it.
+
+### 1599. A line that gives a thing and then says something is kept back makes the model keep the thing back too
+
+`2026-12-22` · FACT, METHOD · `#content` `#prompt` · refs: Lore's V9b, V9c, V10, V10b, e349; engine ca620b5c
+
+- One persona's line named a place and ended on what had not been told: three of four replies kept the place back.
+- "A beast who" in place of a name gave the larger model a way to leave the name out, in three runs. The line now says
+  what he is in a sentence of its own, after the name.
+- An answer at the end of a long sentence is lost with it: the thing asked for comes first.
+- V10b, read blind, closes it: 32 of 32 on the larger model and 24 of 32 on the smaller, against a bar of 27, with no
+  hidden thing told. Every line did as well as before or better, so all stay; why the smaller misses is not known.
+
+### 1600. Two stages swapped open two lines together, and the word count finds it
+
+`2026-12-22` · FACT, DECIDED · `#content` · refs: Lore's e345, B33; KN7; engine ca620b5c
+
+- One persona's last two stages stood against the road the game takes; swapped, a line of the later stage met one
+  written for the earlier, and the hint was told three times over. KN7 named the stage at the merge.
+- The fuller line stands and the bare one is gone. After a change of stage order, each stage's lines are read together.
+
+### 1601. A library built with a sanitizer is tested from a program that has it, never from Python
+
+`2026-12-22` · FACT, METHOD · `#devkit` `#tests` · refs: engine ca620b5c (found on 4dad5338)
+
+- The devkit's library test loads the library from C++ and from Python. In the build with AddressSanitizer the Python
+  half fails at once, as the sanitizer's own runtime is not in Python's process. CTest now asks for the C++ half alone
+  there; run so, it is clean.
+
+### 1602. Six fake-game cases need the programs that take pictures, and only those two are built again for them
+
+`2026-12-22` · FACT, METHOD · `#tests` `#build` · refs: Quarry's y1.12; engine ca620b5c
+
+- The full check runs every fake-game case since this batch, not a chosen part. Six reading cases look for pictures of
+  the round's moments, which a launcher takes only in a tree with `EN_PROBE` on; in the usual tree they cannot pass.
+- The option changes two programs for them, the launcher and the engine's command, which makes the pictures' sheet.
+  Those two are built in a tree of their own, in minutes, and the cases run with them beside the checked tree's files.
+  The next batch lists them with CTest only where they can pass.
+- One count of the reading round (`spare_waits`) depends on how busy the machine is: it failed in a lane beside two
+  others and passed alone, as the harness's own comment says it may.
