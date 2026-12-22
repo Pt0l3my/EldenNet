@@ -777,6 +777,21 @@ with the label `eval`, on demand only (`ctest -C eval -L eval`, BUILD.md), its r
 `src/en-tools/eval-reports/`; `en_tools_tests` runs every scenario through the runner, mock and recorded, in every
 Linux test run.
 
+## eval --set: the shouted questions, through LLM Jobrunner (`tests/q9/q9.toml`; NPC §9.7)
+
+```sh
+eldennet-engine eval --set tests/q9/q9.toml --jobpack <folder>
+eldennet-engine eval --set tests/q9/q9.toml --jobrunner-results <results.jsonl> --sheet <local.csv>
+eldennet-engine eval --set tests/q9/q9.toml --jobrunner-results <results.jsonl> --score <local.csv>
+```
+
+Lore's sheet Q9: 22 lines called out to the six kinds of common fighter that reply, half of them pressing for a slip.
+Each prompt is made by the core's own `callout_messages`, with the call-out's own sampling (32 tokens, temperature 0.9),
+and each reply goes through the check a call-out's reply goes through in the game, so a refused one is one that a
+written line would replace. Three replies to each on every server: one jobpack, 66 runs a server. The sheet names no
+server and no model and is read by hand first; the score joins the two and holds each model to seven bars set before
+any reply was seen. `lib/eval_callout.hpp` has the set's schema.
+
 ## gal/ for the owner's 2.7.2.0 WW (R0c's leads)
 
 The repository's `gal/` holds what R0c, the second offline run (2026-11-16), gave (its idiom until 2026-11-21 only,
