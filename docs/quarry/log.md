@@ -540,3 +540,42 @@ y1.31, DataPiler's S104 and S108, en-0055
   The library counts what goes against each for every map, so 659,550 parts of the known versions test the rule in the
   same run. It also counts the models that are characters' by name: with none, no character can stand there.
 - **The yardstick on the known versions:** 32,391 of 32,464 rows with a model above 1000 begin with their model's number.
+
+### y1.35 The map's tiles through the devkit are the exported ones, pixel for pixel, and every map file is read
+
+`2026-12-22` · FACT · `#devkit` `#datapiler` `#map` · refs: y1.31, y1.34, WHY§73, DataPiler's S107 and S108, en-0055
+
+- **The tiles.** All 3,710 places where the game draws a tile (sheets 0, 1 and 10 at levels 0 to 2) were read, each in
+  the variant its mask names. The owner still had Smithbox's exports of every one: the largest difference of any pixel,
+  colour or alpha, is 0. So our own unpacking of BC7, the masks' rule and the list of tiles are right.
+- **They meet.** Neighbours differ by about as much as two lines of pixels inside one tile do (base map, level 0, to the
+  right: 9.3 colour steps against 9.1). The owner looked at the three maps drawn from them: they look right.
+- **The older files.** The share file has no `maps_unread`, so no file was refused: the 218 maps of y1.34 bear the form
+  out, and all 1,315 are read. The run's log, with the counts by version, isn't here yet.
+- **What this closes:** S7.11.d's "tiles seen on the real files", and slice 3 of S7.11.e. y1.31's caveat ends for files
+  made with DataPiler 0.2.50 or newer.
+
+### y1.36 Where the map ends: two rectangles, and a shade round the maps underground
+
+`2026-12-22` · FACT (level 1, seen and measured), LIKELY (levels 0 and 2, by WHY§76's scales), DECIDED (nothing outside
+the map is drawn) · `#devkit` `#map` `#graceui` `#datapiler` · refs: WHY§62, WHY§73, WHY§76, G21, S7.12.c, DataPiler's S110,
+en-0055, en-0056
+
+- **The owner,** on en-0055's pictures (2026-12-22): "we just need to make sure we don't render those squares and other
+  artifacts", then "yes the maps themselves look right, but we need to ensure we only render the map area and nothing
+  outside".
+- **What the tiles hold besides the map.** The base map and the expansion's lie on a dark ground: to the right and below
+  on the base map, on all four sides of the expansion's. The base map's frame has a strip of that ground in its lower
+  left corner too, a tile that touches no other at levels 0 and 1. Round the maps underground lies a flat black at an
+  alpha of about 184 (LIKELY there to darken the map above), cut off in the squares of the tiles.
+- **The two rectangles,** in map units from the top left of the frame: the base map from 0, 0 to 9,641, 9,114; the
+  expansion's from 3,037, 1,870 to 7,909, 7,799. The sheet's edge shows in the pixels as a straight line at an alpha of
+  200 to 246 along 80 to 99 per cent of its length, and the numbers lie two units or so inside it.
+- **The rule underground:** a pixel is shade when no colour is above 8 and its alpha is below 230. On the real picture all
+  of it is one area that reaches the picture's edge, but for nine single pixels at the joints of two pieces. Those are
+  part of the map: a patch of at most one 4,096th of the tile counts as drawn.
+- **The joints.** Where two pieces of the map meet, the game's pixels are a little see-through too, and one patch
+  underground is so at 190. Whoever draws the map on anything but black sees them, so what is map is made opaque.
+- **Where the rule lives:** in the devkit's library, so that DataPiler, the pages and GraceUI's map all get the map alone.
+  `en_dk_tile` gives it by default, and says how many pixels there are to draw: 0 means that the tile can be left out.
+  The tile as the game has it is for checks. en-0056 measures the lines at levels 0 and 2.
