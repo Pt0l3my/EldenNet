@@ -1972,11 +1972,13 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
 **Next:** all eighty-two profiles are in the content on `feat/lore` (landed 2026-12-22, read on sheets P33 to P37),
 with library batches B27 and B28 and what is said of the festival while it is on. The Engine session checks and
 merges them. Run V1 (the thirty-three who speak in a fight) is read (`reviews/V1-the-roster-in-a-fight-result.md`),
-and V3 settled the one wording left (`reviews/V3-said-to-their-face-result.md`). Two packs are with the owner: V2, a
-first meeting with each of the seven who can be met calm, and V3b, Eleonora's second mending. Building V2 showed
-that a prompt read whole finds holes no check does: three fighters stood in a festival they knew nothing of, and a
-beaten king heard of his own fall as news. The landing showed one more: a landmark hung on an entry that any talk
-draws on takes the place of better lines, so it stands as an entry of its own. Then the third round's replies when
-the owner has run it, and the fair test's.
+and V3 settled the one wording left (`reviews/V3-said-to-their-face-result.md`). V2, a first meeting with each of
+the seven who can be met calm, is read too (`reviews/V2-first-meetings-result.md`): nobody gives anything away and
+all are told apart; four profiles are mended. It showed that nearly every reply of nearly everyone opens with a set
+word, and V4 (`reviews/V4-openings-and-mends-planned.md`), which is with the owner, tries two ways out and the
+mends. Building V2 showed that a prompt read whole finds holes no check does: three fighters stood in a festival
+they knew nothing of, and a beaten king heard of his own fall as news. The landing showed one more: a landmark hung
+on an entry that any talk draws on takes the place of better lines, so it stands as an entry of its own. Then the
+third round's replies when the owner has run it, and the fair test's.
 **Waiting on:** the Engine session, for its check of the landing, the third round's packs and the fair test's pack
 (its questions are re-rendered and handed over). The owner's game, through the Lodestar watch, for the nine flags.

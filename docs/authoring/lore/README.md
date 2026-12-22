@@ -230,6 +230,11 @@ has `been`, the countries it has only `heard` of, its `kinds`, a later membershi
 - **To keep any other unit from one person**, give them a closed tie to it: `inside = true` with `when = ["false"]`, or
   with the stage from which they may hold it. A plain tie with a later `when` keeps nothing back from someone who hears
   the unit anyway, by their ground or their kind.
+- **A manner of speaking names no act.** `cadence` and `deflection` say how the words sound, or where the talk goes.
+  "A bow, a pause, then the words" was acted out in 18 replies of 24 (V2), and the game strips such a stage
+  direction only when it is marked as one.
+- **A person who tells no lie needs something true to say** about what they keep back, or the refusal itself in
+  their claims. Told only to say nothing of it, they deny it (V2).
 - **`apart = true`** in `[belongs]` is for one who has nothing to do with the land's common talk (the academy's queen,
   a child on a ruin): what everyone knows does not reach them. It says more than leaving out `folk`.
 - **`young = true`**, at the top of a profile, is for a child or one who speaks as a child. The prompt then says so

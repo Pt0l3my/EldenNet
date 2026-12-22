@@ -28,11 +28,13 @@ sight and on a heavy blow; low health and a fallen foe use the same sentence and
 | Mohg | a greeting | 20 of 128 | 4 of 96 | 9 of 96 | 1 in 10 | passes, on B only just |
 | Eleonora | too many sentences | 33 of 128 | 15 of 96 | 0 of 96 | 1 in 10 | misses on A |
 
-Eleonora is mended again. A puts three one-word sentences in a line, so her cadence now says two breaths at most. Her
-word list had four words, and both models did little but change their order (18 more lines were refused as near copies);
-it now has seven things to speak of. This
-second mending matters, since the game would have refused two of her six batches on A, both at first sight. It is not
-tried yet: a few requests for it go along with the next pack.
+Eleonora is mended again. A puts three one-word sentences in a line, so her cadence now says two breaths at most.
+Her word list had four words, and both models did little but change their order (18 more lines were refused as near
+copies); it now has seven things to speak of. This second mending matters, since the game would have refused two of
+her six batches on A, both at first sight. It was not tried in this run.
+
+*Later, the same day (run V3b, six requests a model):* no line over her sentences in 96 on either model, and all six
+batches taken on both. **Eleonora passes.**
 
 Maleigh Marais had one batch refused too, on A in the form "today", for lines over his ten words. That happened once in
 six, and the game asks again when a batch is refused; nothing is changed for it.
