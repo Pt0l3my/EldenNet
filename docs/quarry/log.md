@@ -150,3 +150,17 @@ S7.11.c
 - (b) Whether a script sets down 121800, 133500, 135600, 136100, 137000 or 137100 can't be answered from these files.
   The six are carried by 13 rows, whose ids are what an event script would hold. It waits until the match shows that
   the reader opens the event scripts correctly; then it is a count, asked with a later run.
+
+### y1.12 The reader is tested whole on the newest engine, and what a full run by hand must know
+
+`2026-12-22` · METHOD, FACT · `#tests` `#devkit` · refs: WHY§1480, QY19, K361, S7.11.c
+
+- `feat/quarry` 70a4c9da (feat/engine 3fd172a2 and the reader): GCC 65 of 65, clang-cl 177 of 177, MinGW 89 of 89, the
+  devkit's four fuzz targets clean. The 12 `gal-*` cases that read the stores pass with the harness's count of params
+  at "2", a local change that Engine's next batch carries: since e069d58d a row the table lacks is an answer too.
+- Six cases need `EN_PROBE=ON`, not `launcher-eldennet-read-foes` alone: `read-foes-held` and `read-job1` to `read-job4`
+  as well. With the option off they fail on the pictures or their missing folder.
+- `read-foes` can also fail from the lanes: beside two other cases its run lasted long enough for a third steady picture,
+  one each half minute, where the rule allows two. Alone it passed twice.
+- A case started by hand in a lane needs the lane's folder in its `--prefix` argument. The harness takes that one and
+  not `WINEPREFIX`, so without it the cases share one Wine prefix and stop each other in their first second.
