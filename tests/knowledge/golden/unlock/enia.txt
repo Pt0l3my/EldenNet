@@ -160,6 +160,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.rogier
     Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
     a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
@@ -231,6 +233,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.rogier
     Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
     a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
@@ -302,6 +306,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.rogier
     Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
     a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
@@ -364,6 +370,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.rogier
     Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
     a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
@@ -426,6 +434,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.rogier
     Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
     a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
@@ -500,6 +510,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.rogier
     Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
     a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
@@ -566,6 +578,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.rogier
     Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
     a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
@@ -642,6 +656,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.rogier
     Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
     a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
@@ -704,6 +720,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.rogier
     Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
     a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
@@ -769,6 +787,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.rogier
     Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
     a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward

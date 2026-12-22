@@ -256,3 +256,11 @@ text    = "The Hold has known where five of the shardbearers were to be found: G
   topics  = ["shardbearer", "hidden shardbearer", "miquella", "malenia", "ranni", "lord of blood"]
   lexicon = ["Miquella", "Malenia", "Ranni", "Lord", "Blood", "Great", "Rune"]
   text    = "Four more were long sought and not found: Miquella and his twin sister Malenia, Ranni, who is said to have cast her Great Rune away, and one known only as the Lord of Blood."
+
+  [[entry.part]]
+  id      = "blood_lord"
+  when    = ["runes >= 2 && world('blood_lord_fallen')"]
+  spoiler = 2
+  topics  = ["shardbearer", "hidden shardbearer", "lord of blood"]
+  lexicon = ["Lord", "Blood", "Great", "Rune"]
+  text    = "The one known as the Lord of Blood, who held a Great Rune, is dead."
