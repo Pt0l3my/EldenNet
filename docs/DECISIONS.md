@@ -1328,6 +1328,10 @@ builds of the devkit.
 **Owner's words.** "Same as EldenNet, and shipped as part of it, in EldenNet, the user can toggle Developer mode to use
 its features."
 
+*Later (2026-12-22, WHY§1556):* narrowed for DataPiler. The library that hands it the content of the owner's own files
+comes in a package for the owner's PC alone and never in the one for players; the command-line tool in the install stays
+as decided, counts and checks only.
+
 ## O80
 
 **What does EldenNet adopt from Min's engine?** · *2026-11-15 · Withdrawn the same day (O84)*
@@ -5260,6 +5264,8 @@ query is ready from you, forward the request and plan to Lore."
 *Later (2026-12-22, Lore's e276, WHY§1455):* the list is in. The base game's roster is 126: the 43 written, and 83 to
 write, one of them as a persona with stages. The two characters of the pack that came with the game's 2026 patches wait
 for v1.1 with the expansion's, since O46 puts paid content there.
+
+*Later (2026-12-22, Lore's e317, WHY§1555):* 128, with 85 to write: two that no list by kind had held.
 
 ## O227
 

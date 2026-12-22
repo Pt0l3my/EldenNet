@@ -1550,6 +1550,35 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1525 | 2026-12-22 | Every file read through our reader is the same as Smithbox's copy, with the game closed and running | FACT | `#quarry` `#devkit` |
 | 1526 | 2026-12-22 | Ninety-two of the roster's 102 name numbers hold the name we expected | FACT | `#quarry` `#identity` `#lore` |
 | 1527 | 2026-12-22 | "Friendly names for people" leaves a model room to guess what the Tarnished is | LIKELY | `#lore` `#voice` `#profiles` |
+| 1528 | 2026-12-22 | A call-out is a unit of its own beside the conversation, and keeps nothing | DECIDED | `#core` `#dialogue` `#overlay` |
+| 1529 | 2026-12-22 | The box closes as the line goes, and the camera stays the player's | DECIDED | `#overlay` `#dialogue` |
+| 1530 | 2026-12-22 | A lock-on is danger to both gates, so a call-out finds its target by the camera | FACT | `#overlay` `#core` `#graceui` |
+| 1531 | 2026-12-22 | An answer to a call-out waits for no sleep signal | DECIDED | `#core` `#schedule` |
+| 1532 | 2026-12-22 | A later truth that falls out of a prompt is named by the lint (KN14) | DECIDED | `#core` `#lore` `#lint` |
+| 1533 | 2026-12-22 | The fake game's own searches could start before the statics they look for | FACT | `#gal` `#tests` |
+| 1534 | 2026-12-22 | First light is a flow page whose steps are EldenNet's, and it writes one mark | DECIDED | `#overlay` `#shell` `#pages` |
+| 1535 | 2026-12-22 | The setup asks for itself only where no provider is ready | DECIDED | `#overlay` `#shell` |
+| 1536 | 2026-12-22 | The setup asks for the preset before the key | DECIDED | `#overlay` |
+| 1537 | 2026-12-22 | "Run setup again" is on Settings › Interface, and Home has no Setup card | DECIDED | `#pages` |
+| 1538 | 2026-12-22 | A character's set opening shows in one reply of three at most | DECIDED | `#speech` `#lint` `#voice` |
+| 1539 | 2026-12-22 | Raw replies are not what a player hears | METHOD | `#eval` `#lore` `#speech` |
+| 1540 | 2026-12-22 | More to say was the cure for two calm talkers | FACT | `#lore` `#voice` `#eval` |
+| 1541 | 2026-12-22 | A model repeats a phrase worth repeating, and a truth that answers a question needs the question's words | METHOD | `#lore` `#profiles` `#eval` |
+| 1542 | 2026-12-22 | The setup says that a cloud model costs money, and names the talk key as it is bound | DECIDED | `#pages` `#overlay` |
+| 1543 | 2026-12-22 | A hand edit of settings.toml, providers.toml or secrets.toml is taken while the game runs | DECIDED | `#shell` `#pages` |
+| 1544 | 2026-12-22 | A page's change leaves the player's own notes in settings.toml and providers.toml | DECIDED | `#shell` `#pages` |
+| 1545 | 2026-12-22 | A browser that joins a topic the menu watches already gets nothing until the topic changes | FACT | `#graceui` `#harness` |
+| 1546 | 2026-12-22 | The shouted questions run outside the game as one jobpack with a blind sheet | METHOD | `#eval` `#lore` `#callout` |
+| 1547 | 2026-12-22 | 415 of the 441 confirmed rows are bound, each with the name it must hold | FACT | `#identity` `#content` |
+| 1548 | 2026-12-22 | An opening with no mark after it is not seen by the lint, and one written with its mark was never matched | FACT | `#speech` `#lint` `#profiles` |
+| 1549 | 2026-12-22 | Whether a spent saying stays out of the next reply is measured with and without the note | METHOD | `#eval` `#prompt` `#lore` |
+| 1550 | 2026-12-22 | The devkit's first run over the map and the text files gave the numbers measured before | FACT | `#devkit` `#map` `#text` |
+| 1551 | 2026-12-22 | A text table in the game's memory holds addresses where its file holds places | LIKELY | `#gal` `#text` `#lodestar` |
+| 1552 | 2026-12-22 | Package 51 confirms the screens, the sheet, the gear, a great foe's bar and who felled whom | FACT | `#gal` `#lodestar` |
+| 1553 | 2026-12-22 | At the title the sheet holds a whole default character, and the fight's flag falls after a death too | FACT | `#gal` `#core` `#augur` |
+| 1554 | 2026-12-22 | Who struck last, and which weapon is in hand, have places of their own | LIKELY | `#gal` `#lodestar` |
+| 1555 | 2026-12-22 | A name number with nobody behind it was a person the roster had missed | METHOD | `#roster` `#identity` `#lore` |
+| 1556 | 2026-12-22 | DataPiler reads the game through a small library, in a process of its own | DECIDED | `#quarry` `#datapiler` `#o75` |
 
 ## Entries
 
@@ -5868,6 +5897,7 @@ invariant 10, EldenNet ARCH (T3)
   for the log's detail; System holds none. The space's settings description takes settings.toml's schema number (2).
 - (DECIDED) EldenNet's GraceUI floor rises from 0.2.3 to 0.2.5 with the release that ships the pages, so that no
   player meets a GraceUI without D183's server fixes.
+- Later (2026-12-22, WHY§1544): comments and layout are kept too, since players may now edit the file by hand.
 
 ### 268. A browser of our own joins GraceUI's server from Linux while the fake game runs under Wine
 
@@ -21564,6 +21594,9 @@ Lore's e280.1
   person's commonest first word still returns in about 70 in 100 replies. All of this counts first replies, asked many
   times over. A running talk, with the earlier replies before the model, is not measured yet: run V6 asks. Until then
   nothing changes.
+- Later (2026-12-22, Lore e311; docs/lore's V6 result): in running talks a person opens so in half to nearly all of the
+  raw replies, 31 and 36 of 36 on models A and B. The lint already strips a repeated opening, so a player hears fewer.
+  The lint's rule is tightened, not the prompt (WHY§1538).
 
 ### 1501. A manner of speaking says how the words sound, and names no act
 
@@ -21845,3 +21878,284 @@ from Lore.
 One timid character calls the Tarnished "sir" in 8 of 30 replies on model B and never on A. Nothing in the profile says
 what the Tarnished is; its friendly names for people leave room for a guess. The next batch says instead that everyone
 is a friend to them. Not measured yet: V6's replies will show it.
+
+### 1528. A call-out is a unit of its own beside the conversation, and keeps nothing
+
+`2026-12-22` · DECIDED · `#core` `#dialogue` `#overlay` · refs: NPC§5.2, §7.4, §9.7; DESIGN§9.6; O31, O44; S15.1.a
+
+The talk key asks the conversation first; only when that finds nobody to talk with does it go to the call-out, which has
+its own target, box, draft and one call. So a call-out opens no conversation and no meeting, and leaves no line, memory
+or row in the store: the only traces are two events for the session. It uses the chat box's surface with a flag, and the
+one `OpenChat` event, instead of a surface and an event of its own. What it shares is told apart by numbers: its boxes
+and its calls each have a range of their own, so a late event of one never reaches the other.
+
+### 1529. The box closes as the line goes, and the camera stays the player's
+
+`2026-12-22` · DECIDED · `#overlay` `#dialogue` · refs: NPC§9.7, §10.1; S15.1.a
+
+NPC §9.7's diagram closed the box when the reply came, up to 3 s after Enter, with the keys still held in the open. As
+built it closes with Enter. For the same reason the box takes the keys but not the mouse, though the talk key opened it:
+there is nothing in it to click, and the player can still look round.
+
+### 1530. A lock-on is danger to both gates, so a call-out finds its target by the camera
+
+`2026-12-22` · FACT · `#overlay` `#core` `#graceui` · refs: NPC§5.2; WHY§587; S15.1.a
+
+NPC §5.2's rule 6 takes the target of a lock-on first. But a lock-on engages the character for Augur, which is combat to
+the safe moment, and EldenNet claims danger to GraceUI for it, which refuses the input. Both are right for a fight about
+to start, and neither was loosened: while locked on, no hint shows, and the key says "Not now: danger is near." The
+order stands for the day the two stand-ins are aligned (WHY§587).
+
+### 1531. An answer to a call-out waits for no sleep signal
+
+`2026-12-22` · DECIDED · `#core` `#schedule` · refs: O44; NPC§9.4, §9.7; S15.1.a
+
+A card's calm lines wait until the sleep signal for its kind is proved in game (O44), so that no sleeper mutters. A
+call-out is the player's own act, on one character they look at, as §9.6's gates list it, so its answer asks only that
+the character is not known to be asleep. The pacing does not hold it either, and it leaves the pacing's count alone.
+
+### 1532. A later truth that falls out of a prompt is named by the lint (KN14)
+
+`2026-12-22` · DECIDED · `#core` `#lore` `#lint` · refs: NPC§4.5; MEM§5.4; S9.2.a
+
+A prompt shows the last four of a character's later truths (`knows_when`) that hold. A fifth pushes out the first
+without a word: Lore wrote six for one character, and what fell out was that the Tarnished had overcome her. The lint
+now warns of each that is left out at one of the test states, once, at the first state it happens at. It is a warning:
+an early truth that a later one replaces may well fall out on purpose.
+
+### 1533. The fake game's own searches could start before the statics they look for
+
+`2026-12-22` · FACT · `#gal` `#tests` · refs: ARCH§3.2; WHY§1483
+
+One of the 62 fake-game cases (`gal-own-window`) failed once on a busy machine: the test plugin's three slot searches
+found nothing, while everything EldenNet reads was right. The fake game sets its task hub first and the other statics
+after it, and the plugin took its candidates as soon as the hub was there. It now waits for the three statics as well.
+EldenNet itself makes no such search, and its reader takes a static that is not set yet as absent.
+
+### 1534. First light is a flow page whose steps are EldenNet's, and it writes one mark
+
+`2026-12-22` · DECIDED · `#overlay` `#shell` `#pages` · refs: DESIGN§11.5; PAGES§4.6.10; S15.1.a
+
+The first-run setup is one page outside the rail (`setup`) on GraceUI's flow (its D278), with six steps: before you
+begin, this game, your provider, a short test, prepared lines, ready. EldenNet holds the step, says in one
+sentence why Next has to wait, and lets three steps be skipped: the provider, the test and the prepared lines. Its
+state isn't kept, save for one mark in `settings.toml` (`[setup] done`), written at Finish. A closed menu goes on where
+it was, and a restart of the game begins again at the first step.
+
+### 1535. The setup asks for itself only where no provider is ready
+
+`2026-12-22` · DECIDED · `#overlay` `#shell` · refs: DESIGN§11.5; PAGES§4.6.10; S15.1.a
+
+Judged once a session, when the providers file has been read: no mark, no provider ready, EldenNet not stopped on this
+build, and a settings file that can be written. So a player from before this version, whose key is in place, never
+meets it. The menu opens on it at its next opening, and a notice of 20 s says so at the title or in the world. GraceUI
+never opens the menu by itself.
+
+### 1536. The setup asks for the preset before the key
+
+`2026-12-22` · DECIDED · `#overlay` · refs: DESIGN§11.5; O88; PAGES§4.6.2; S15.1.a
+
+DESIGN §11.5 has the key first, and the preset picked by the form of the key. As built the preset comes first, on Cloud
+budget unless the player changes it, because the preset says whose key is needed: the provider's row, with the field
+for its key, is there only once the preset's provider is added. So nothing has to be guessed from a key's form, and no
+key can go to the wrong provider. The local probe ("Find local servers") isn't built, so a local server is added on AI
+› Providers.
+
+### 1537. "Run setup again" is on Settings › Interface, and Home has no Setup card
+
+`2026-12-22` · DECIDED · `#pages` · refs: PAGES§4.6.1, §4.6.10; S15.1.a
+
+PAGES put it on Home › Setup and in the header of Settings. Home's three setup cards were never built: its status line
+and the pages of AI say the same. The button is a section of Settings › Interface, so that search finds it by its name.
+Running it again begins at the first step and takes nothing back.
+
+### 1538. A character's set opening shows in one reply of three at most
+
+`2026-12-22` · DECIDED · `#speech` `#lint` `#voice` · refs: NPC§3.3; WHY§1500; Lore e311, docs/lore's V6 result
+
+In running talks the raw replies begin with one of the character's set openings in 31 and 36 of 36 on two models. The
+speech lint stripped an opening only when the reply just before had shown the same one, so every second reply could
+have it. Now an opening stays only when neither of the last two replies shown had one, and never the one used last,
+unless the character has no other. The rest are stripped as before; Lore read all 67 such replies without theirs, and
+each stands. A reply that shows nothing is no reply between.
+
+### 1539. Raw replies are not what a player hears
+
+`2026-12-22` · METHOD · `#eval` `#lore` `#speech` · refs: Lore e311; NPC§8.2, §8.3; WHY§1500
+
+Three runs (V2, V4, V6) counted openings and sayings in raw replies and took them for what a player hears. The engine
+strips and drops things on the way: the Recall line, narration, a repeated opening, a repeated sentence. So before a
+count is read as heard, the replies go through the sanitizer and the lint. And a jobpack's seeds are fixed: running
+it again gives the same replies, and more data needs more repeats in the pack.
+
+### 1540. More to say was the cure for two calm talkers
+
+`2026-12-22` · FACT · `#lore` `#voice` `#eval` · refs: O227; Lore e311, e313, e314; WHY§1523, WHY§1524
+
+With more to say (O227), the two answered all 48 open questions with something of their own, and 33 of 36 later turns.
+Two lines were mended after the reading. One character's mend held on both models at once; the other's needed a third
+small run (V5c), which holds on both: the offer is found in 12 of 12, its price is named in 24 of 24, and nobody is
+said to forget (7 of 12 before, on the smaller model).
+
+### 1541. A model repeats a phrase worth repeating, and a truth that answers a question needs the question's words
+
+`2026-12-22` · METHOD · `#lore` `#profiles` `#eval` · refs: Lore e313, e314, docs/lore's V5; NPC§4.5
+
+Two rules for writing profiles. First: a later truth (`knows_when`) that answers a question uses the question's own
+words. Else the smaller model passes it over for an everyday truth that uses them for something else. Second: a catchy
+phrase among a character's claims comes back in reply after reply (one stood in 30 of 36). A claim says what somebody
+feels, not what they might say. The first rule in numbers: the smaller model missed an offer 6 times of 6 in our own
+wording, behind an everyday truth on the same subject, and found it 12 of 12 in the question's words.
+
+### 1542. The setup says that a cloud model costs money, and names the talk key as it is bound
+
+`2026-12-22` · DECIDED · `#pages` `#overlay` · refs: Lore e312; PAGES§4.6.10; S15.1.a
+
+Lore read the setup's words before release, with one must: nothing said that a cloud provider is paid for what is
+used. The step for the key now does, with the page that shows each call's cost. It also says what a provider is, before
+the choice. A step on how lines read was dropped, since it showed no sample: the last step points to the settings
+instead. The last step names the talk key as GraceUI binds it, or says that it has none; it had said B to everybody.
+
+### 1543. A hand edit of settings.toml, providers.toml or secrets.toml is taken while the game runs
+
+`2026-12-22` · DECIDED · `#shell` `#pages` · refs: ARCH§11.6; DESIGN§11.4; WHY§1520, WHY§1521; S15.1.f
+
+T10 watches the config folder as it does the overrides folder, half a second after the last change. The overlay's
+thread compares the settings with those before and applies each changed value as if its page had set it, with the
+same checks and the same moment of effect, and a page's own unsaved change wins. A refused file keeps the version
+before, and the status line says which file has a problem. A new key counts at the next call. EldenNet's own saves
+come back through the same path and change nothing, since nothing differs.
+
+### 1544. A page's change leaves the player's own notes in settings.toml and providers.toml
+
+`2026-12-22` · DECIDED · `#shell` `#pages` · refs: ARCH§11.6; WHY§267, WHY§122; S15.1.f
+
+One setting changed on a page took every comment and the layout of the file, since toml++ writes a table whole. That
+was accepted while settings.toml was EldenNet's own to write (WHY§267); players are now told that they may edit it by
+hand. `toml_keep` (en-proto) changes the text in its place: a value where it stands, a new key after its table's last,
+a new table at the end, a key or a table taken out with its line. The result is read again, and where it does not read
+as the table wanted, the file is written whole, as before. `secrets.toml` is still written whole, so that no copy of a
+key stays in memory. The fake-game case for hand edits found the loss; 1.1 million random changes found no fault.
+
+### 1545. A browser that joins a topic the menu watches already gets nothing until the topic changes
+
+`2026-12-22` · FACT · `#graceui` `#harness` · refs: GraceUI 0.2.145, `grace-spaces/registry.cpp`; K386
+
+GraceUI passes over a second watcher of a topic the in-game menu holds, and its server keeps no state for a topic no
+browser watched. A page opened in the browser beside the same page in the menu stays empty until the next change. Told
+to GraceUI, with a mend: give the state held to the new watcher. The setup's fake-game case joins its browser after the
+menu closes until then.
+
+### 1546. The shouted questions run outside the game as one jobpack with a blind sheet
+
+`2026-12-22` · METHOD · `#eval` `#lore` `#callout` · refs: docs/lore's Q9 sheet; NPC§9.7; S15.1.a
+
+Lore's 22 shouts at a card's character are a set (`tests/q9/q9.toml`). `eval --set` writes the jobpack from the same
+prompt builder as the game's, reads the results through the same line check, writes a sheet that names no model, and
+scores the sheet once it is filled in, against seven bars. It went to the owner on 2026-12-22, with V7's.
+
+### 1547. 415 of the 441 confirmed rows are bound, each with the name it must hold
+
+`2026-12-22` · FACT · `#identity` `#content` · refs: WHY§1526; O163; DESIGN§7.8; S14.2.b; Quarry's QY26
+
+The rows of the confirmed names are in the two indexes, all verified and each with its name number, so a row whose
+name differs in the game binds nobody. 92 numbers came from the first names job and carry 416 rows. The second job
+settled seven more with 25 rows: four sisters whose numbers stood shifted by one, two champions swapped with each
+other, and one persona whose name in the game is only his title. The 26 rows left unbound are on Lore's lists of rows
+to bind to no one, or to leave until they are seen in play. Four numbers still have no fitting word.
+
+### 1548. An opening with no mark after it is not seen by the lint, and one written with its mark was never matched
+
+`2026-12-22` · FACT · `#speech` `#lint` `#profiles` · refs: Lore e314; NPC§3.3, §8.3
+
+The lint reads an opening only where a comma, a stop or a dash follows it. All 67 set openings of V6's talks have one.
+One profile's second opening was the first word of its saying, so no mark followed it, and the prompt offered in every
+reply a saying allowed once a talk; hers was the highest share of all, 21 of 24 and 37 of 42. She has another opening
+now. Two more profiles have such a pair on a word that stands alone often enough, and keep it. The other way round, an
+opening written "Hm." in a profile never matched "Hm" in a reply and was stripped as a foreign one: both are now
+compared without their marks.
+
+### 1549. Whether a spent saying stays out of the next reply is measured with and without the note
+
+`2026-12-22` · METHOD · `#eval` `#prompt` `#lore` · refs: Lore e314, docs/lore's V7 sheet; WHY§388; NPC§7.3
+
+Once a character's saying has had its turn, the next prompts say so. Past that a repeated saying is logged and never
+stripped, and whether the note works had never been measured in a talk. `tests/v7/v7.toml` asks twelve characters
+the second line of a talk whose first reply, ours, holds the saying, with the note and without it, four times each. The
+bar is 4 of 48 with the note on each model. If it is missed, the lint strips a spent saying where it stands by itself.
+
+### 1550. The devkit's first run over the map and the text files gave the numbers measured before
+
+`2026-12-22` · FACT · `#devkit` `#map` `#text` · refs: Quarry's QY26; S7.11.d; S7.9.c; WHY§78, WHY§1525
+
+On the owner's PC, for 2.7.2.0, the devkit's own readers counted what DataPiler had measured: the base map and its
+three levels, the far view, the underground, the tiles, their masks and the text tables. So models, placement files of
+version 73, texture packs, images, masks, text tables and binders in two files are read right. The expansion's three
+placement files are version 74, which the reader takes since engine 3fe945f7; a second run is to show it (LIKELY).
+
+A tile's picture is 256 by 256 with one level, 2,844 of 3,000 in BC7 and the rest in BC1. GraceUI takes neither, so the
+map needs a decoder for both: ours, in the devkit, with a fuzz target. The item and menu text files of the last
+expansion layer hold every table of the layers before, so a reader opens that layer alone.
+
+### 1551. A text table in the game's memory holds addresses where its file holds places
+
+`2026-12-22` · LIKELY · `#gal` `#text` `#lodestar` · refs: Lodestar's 242, K387; WHY§1437, WHY§1525
+
+Package 51 found no text table, as package 50 had: the search took places counted from the table's start, and the
+samples show addresses. The store leads to a list of one, whose entry leads to the array of 512 tables; a table's
+word at +0x18 is the address of its string list, and that list's entries are addresses too (two tables, alike in two
+jobs). EldenNet's reader and the stand-in game had the same wrong shape, so no test failed. Ruled: the layout's table
+takes the hops and the typed address, each string is held inside the table by the length its header gives, a miss turns
+`text` off with its reason, and the old form goes from the reader and the stand-in alike.
+
+### 1552. Package 51 confirms the screens, the sheet, the gear, a great foe's bar and who felled whom
+
+`2026-12-22` · FACT · `#gal` `#lodestar` · refs: Lodestar's 242, K387; WHY§1437; S7.11.d
+
+Read by EldenNet's own reader through the layout's table and held against what was done: the menus' three states on each
+screen met, the talk record's speaker and line (four lines of one talk), the player's level, runes, body, class and
+keepsake on two characters, 21 of 21 changes of the 22 places of gear, a great foe's name number, handle and damage
+through one fight, and felled_by on 12 foes and on the player's own death. A body that lay dead from the first look
+names nobody, which means "not known". The talk and the bar rest on one case each.
+
+### 1553. At the title the sheet holds a whole default character, and the fight's flag falls after a death too
+
+`2026-12-22` · FACT · `#gal` `#core` `#augur` · refs: Lodestar's 242, K387; ARCH§3.3, ARCH§8.5
+
+Both were checked in the engine, and both hold. The sheet is read only while the player's character stands there, and a
+playthrough begins only once the screen says in game, the play time rises and the slot agrees. A fight is lost by the
+player's own death in it, won only by the fall of a bar's holder, and else "left" after ten seconds: the flag's fall,
+2.6 s after the death in this run, decides nothing alone.
+
+### 1554. Who struck last, and which weapon is in hand, have places of their own
+
+`2026-12-22` · LIKELY · `#gal` `#lodestar` · refs: Lodestar's 242, K351, K387
+
+The talk world's object leads to a handle that took the striker's each time the striker changed, 9 of 9 in two packages.
+It stays until the next load and does not move at a second blow by the same foe, so it says who and never when: Augur
+takes the moment from the health. The sheet holds the slot in use of each hand, 0 to 2, changed exactly at the owner's
+presses. Both are leads until the next package reads them through the reader.
+
+### 1555. A name number with nobody behind it was a person the roster had missed
+
+`2026-12-22` · METHOD · `#roster` `#identity` `#lore` · refs: Lore e317, docs/lore's P38; O226, WHY§1455, WHY§1526
+
+Three of the census's name numbers had nobody behind them. Quarry's yes for one held a word of a people's name, and four
+of its placements stand around one of the next number: their chief, who has no bar and no voice, and so stood in none
+of the lists the roster was made from (bosses, invaders, summons, merchants). LIKELY until Quarry's next run answers
+for the name itself. Lore then read the wiki's whole list of foes and people against the roster by script and found one
+more, a creature without a bar. The roster is 128: 43 written before, 85 to write; both newcomers are written and
+read. The rule: check a roster against one whole list of everyone, not only against lists by kind, and take a number
+that fits nobody as a person until shown otherwise.
+
+### 1556. DataPiler reads the game through a small library, in a process of its own
+
+`2026-12-22` · DECIDED · `#quarry` `#datapiler` `#o75` · refs: Quarry's QY31, QY32, K389; O73 to O75, O79; DP35
+
+DataPiler's design 0003, read and passed. A command that wrote game data to a file would be a bulk export under another
+name, and one that answers in numbers can't fill a text database or a map. So a library with a C interface hands over
+what a reader made of a file: a text by its number, a part's numbers, a tile's pixels; no call gives a file's bytes or
+lists paths. It loads into a second Python process by its full path after its hash is checked, holds no key, and comes
+in a package for the owner's PC alone, which the players' package refuses to carry. The replay harness needs no network
+either: `replay` and `golden` call no model, and live runs stay jobpacks for LLM Jobrunner. The first check of the
+placements' character rows is at hand: nearly all of the 441 rows confirmed by name must stand in some map.
