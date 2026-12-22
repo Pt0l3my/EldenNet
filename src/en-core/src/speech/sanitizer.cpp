@@ -521,7 +521,8 @@ class Analyser {
     }
     std::vector<Cp> out(c.begin(), c.begin() + static_cast<std::ptrdiff_t>(first));
     std::size_t depth = 0;
-    std::optional<std::size_t> span_end;  // out's size where the last span closed, while no span is open
+    constexpr auto kNone = static_cast<std::size_t>(-1);
+    std::size_t span_end = kNone;  // out's size where the last span closed, while no span is open
     const auto narration = [&](const Cp& x) {  // one removal for each run of it between spaces
       Found* last = found_.empty() ? nullptr : &found_.back();
       if (last != nullptr && last->what == Removed::Narration && last->at + last->bytes == x.at) {
@@ -562,19 +563,19 @@ class Analyser {
           opens = space_before && i + 1 < n && is_alnum(c[i + 1].cp);
         }
       }
-      if (depth == 0 && span_end) {  // a later span opens: the last one's end by this one's first letter
+      if (depth == 0 && span_end != kNone) {  // a later span opens: the last one's end by this one's first letter
         std::size_t j = i + 1;
         while (j < n && (c[j].cp == ' ' || is_double_quote(c[j].cp))) ++j;
         if (j >= n && open_) return stop(out);
-        end_span(*span_end, j >= n || speech::is_upper(c[j].cp), c[i].at);
+        end_span(span_end, j >= n || speech::is_upper(c[j].cp), c[i].at);
         if (out.empty() || out.back().cp != ' ') out.push_back(Cp{' ', c[i].at, 0});
-        span_end.reset();
+        span_end = kNone;
       }
       found_.push_back({Removed::Quotes, c[i].at, c[i].bytes});
       depth = opens ? depth + 1 : depth - 1;
       if (depth == 0) span_end = out.size();
     }
-    if (span_end && !open_) end_span(*span_end, true, n > 0 ? c[n - 1].at + c[n - 1].bytes : 0);
+    if (span_end != kNone && !open_) end_span(span_end, true, n > 0 ? c[n - 1].at + c[n - 1].bytes : 0);
     return out;
   }
 
