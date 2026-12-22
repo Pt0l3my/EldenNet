@@ -474,3 +474,31 @@ TEST_CASE("check_layout makes load_layout's checks from builds.toml's entry, wit
   CHECK(notes[0] == "layouts/a.toml: bits.kinds: no field names this table");
   CHECK(note_layout(entry, lead, kNeeds, LayoutMode::Release).empty());
 }
+
+TEST_CASE("group_needs tells each read group's confirmed fields, leads and missing ones by name") {
+  BuildEntry entry;
+  entry.key = "9.8.7.0-ww";
+  const std::string text = std::string(kSample) + R"(
+[class.world_clock]
+copy_size = 0x20
+status = "confirmed"
+[class.world_clock.fields]
+hour = { off = 0x0, ty = "u8", group = "place" }
+minute = { off = 0x1, ty = "u8", group = "place", status = "lead" }
+)";
+  const std::vector<std::string> lines = group_needs(entry, text, kNeeds, LayoutMode::Dev);
+  REQUIRE(lines.size() == en::proto::kGroupCount);
+  const auto of = [&](std::string_view group) {
+    for (const std::string& line : lines) {
+      if (line.starts_with(std::string(group) + ": ")) return line;
+    }
+    return std::string();
+  };
+  CHECK(of("place") ==
+        "place: 1 of 3 fields confirmed; leads: world_clock.minute; missing: field_area.place_id");
+  CHECK(of("camera").find("0 of 3 fields confirmed; missing: ") != std::string::npos);
+  CHECK(of("camera").find("; runs without: view.aspect") != std::string::npos);
+  CHECK(of("status") == "status: status is off until S8 verifies it (O40)");
+  // A file that does not pass says nothing here: its errors are check_layout's to tell.
+  CHECK(group_needs(entry, text, kNeeds, LayoutMode::Release).empty());
+}

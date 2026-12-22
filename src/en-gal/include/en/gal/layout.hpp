@@ -275,6 +275,13 @@ enum class LayoutMode : std::uint8_t { Release, Dev };
                                                    const LayoutNeeds& needs, LayoutMode mode,
                                                    std::string_view file = "layout.toml");
 
+// How far a layout that passes carries each read group (ARCH §6.8's ladder rests on them), a line a group: how many of
+// the fields it needs are confirmed, are leads and are missing, the last two by name, and which it runs without. The
+// items are not counted: one the table doesn't hold is looked for at the start. For the same lint; no Layout is made.
+[[nodiscard]] std::vector<std::string> group_needs(const BuildEntry& entry, std::string_view text,
+                                                   const LayoutNeeds& needs, LayoutMode mode,
+                                                   std::string_view file = "layout.toml");
+
 class Layout {
  public:
   [[nodiscard]] const std::string& build() const noexcept { return build_; }
@@ -320,6 +327,8 @@ class Layout {
   friend SchemaErrors check_layout(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
                                    LayoutMode mode, std::string_view file);
   friend std::vector<std::string> note_layout(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
+                                              LayoutMode mode, std::string_view file);
+  friend std::vector<std::string> group_needs(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
                                               LayoutMode mode, std::string_view file);
 
   std::string build_;

@@ -5,7 +5,7 @@
 //
 //   eldennet-engine lint --report <file>
 //   eldennet-engine lint --recording <file>
-//   eldennet-engine lint --gal <folder>
+//   eldennet-engine lint --gal <folder> [--needs]
 //
 // --report reads the file's "report" key and checks the file against that kind's closed vocabulary (en-gal's
 // report.hpp): `derive` (derive.json), `lodestar` (lodestar-found.json), spike.cpp's `rec_stats`, `replay` and
@@ -22,7 +22,8 @@
 // groups need is the DLL's to check at boot); every pattern needs its derivation note, derivations/<id>.md (ARCH §6.3,
 // DESIGN O27), and every build a pattern lists as confirmed must be one builds.toml holds. ids.toml is Lodestar's
 // catalogue (proposal 0005 §4): a layout that holds a table's items (schema 2) is checked against it, each item under
-// the catalogue's label, number and kind, and is refused when the folder has no catalogue.
+// the catalogue's label, number and kind, and is refused when the folder has no catalogue. --needs adds how far each
+// layout carries each read group: its fields confirmed, still leads, or missing.
 //
 // Exit codes: 0 clean; 1 refused (each problem on standard output); 2 a usage error, or the file could not be read or
 // is larger than 256 KiB (a report) or 512 MiB (a recording), or the folder holds no builds.toml.
@@ -53,7 +54,7 @@ const en::gal::report::Vocabulary& spike_vocabulary();
 namespace {
 
 void lint_usage() {
-  std::fputs("usage: eldennet-engine lint --report <file> | --recording <file> | --gal <folder>\n"
+  std::fputs("usage: eldennet-engine lint --report <file> | --recording <file> | --gal <folder> [--needs]\n"
              "       eldennet-engine lint --knowledge <content folder> --states DIR [--release] (knowledge.cpp)\n",
              stderr);
 }
@@ -72,7 +73,7 @@ std::optional<std::string> read_file(const std::filesystem::path& path, std::uin
 }
 
 // gal/: every file read as the engine reads it, every problem printed with its file and place (never a value).
-int lint_gal(const std::filesystem::path& dir) {
+int lint_gal(const std::filesystem::path& dir, bool groups_too) {
   namespace gal = en::gal;
   std::size_t problems = 0;
   const auto say = [&](const std::string& line) {
@@ -117,6 +118,11 @@ int lint_gal(const std::filesystem::path& dir) {
       // A note is no problem: the lint says it and stays clean.
       for (const std::string& note : gal::note_layout(e, *text, needs, gal::LayoutMode::Dev, e.layout)) {
         std::printf("lint: note: %s\n", note.c_str());
+      }
+      if (!groups_too) continue;
+      std::printf("needs of %s, by read group\n", e.key.c_str());
+      for (const std::string& line : gal::group_needs(e, *text, needs, gal::LayoutMode::Dev, e.layout)) {
+        std::printf("  %s\n", line.c_str());
       }
     }
   }
@@ -193,8 +199,13 @@ int run_lint(int argc, char** argv) {
   std::string path;
   bool recording = false;
   bool gal = false;
+  bool groups_too = false;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
+    if (a == "--needs") {
+      groups_too = true;
+      continue;
+    }
     if (a == "--help" || a == "-h") {
       lint_usage();
       return 0;
@@ -212,11 +223,11 @@ int run_lint(int argc, char** argv) {
     lint_usage();
     return 2;
   }
-  if (path.empty()) {
+  if (path.empty() || (groups_too && !gal)) {
     lint_usage();
     return 2;
   }
-  if (gal) return lint_gal(path);
+  if (gal) return lint_gal(path, groups_too);
   std::error_code ec;
   if (!std::filesystem::is_regular_file(path, ec)) {
     std::fputs("lint: the report cannot be read\n", stderr);
