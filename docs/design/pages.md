@@ -775,7 +775,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   `verified:` keys (SP1); "fought beside you" without the boss's name (SP4); a place by its runtime name, and only a
   region entered (SP3).
 - **Table** (keepsakes only, at most 8 per NPC, each one witness's own memory, MEM §2.3). NPC, when, the keepsake,
-  weight (a number and a word), basis ("Seen", or "You told them" for a claim, MEM §2.5), about (you, themselves, the
+  weight (a number and a word), basis ("Seen", "You told them" for a claim, or "Heard from others", MEM §2.5), about
+  (you, themselves, the
   world, or another NPC by the name the game shows, D68), and a mark on the one protected keepsake (the heaviest about
   you with weight 0.7 or more, MEM §2.3).
   A name the Tarnished told is shown on the NPC card, never as a row (MEM §2.5 drops it as a duplicate).

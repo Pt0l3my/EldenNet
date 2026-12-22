@@ -245,12 +245,12 @@ Place names render from the runtime PlaceName cache, or the region phrase of `re
 struct Keepsake {                             // one witness's own memory of a moment (§3.1)
   KeepsakeId id;                              // "k1", "k2", … per (journey, profile), never reused
   SafeText text;                              // ≤ 25 words, ≤ 200 bytes, first person
-  Basis basis;                                // Said | Seen
+  Basis basis;                                // Said | Seen | Heard (another NPC's word, §2.5)
   MemType kind;                               // "type": Talk | Deed | Fight | Death; set by code (below)
   Emotion emotion;                            // the feeling it left; the model picks from the list below
   FixedVector<Tag, 2> tags;                   // the model picks from the list below
   float weight;                               // its importance: 0..1 in steps of 0.05
-  About about;                                // Tarnished | SelfNpc | World | Npc(ProfileId) (O45; roadmap S8.1.b)
+  About about;                                // Tarnished | SelfNpc | World | Npc(ProfileId) (O45), set by code
   std::vector<ActorId> actors;                // set by code: who the cited events involve (below)
   std::optional<PlaceId> place;               // set by code: where the newest cited event happened
   std::optional<CheckKey> check_key;          // §2.5; Said only
@@ -306,6 +306,12 @@ functions (a turn's keys, an event's, a context line's) are unset until it build
 
 **The protected keepsake.** After every validation, the heaviest keepsake with `about = Tarnished` and `weight ≥ 0.7` (ties: the older `since_pt`) is **protected** (DESIGN §10.2; P1 §7.4). If the previous version's protected keepsake is missing from a job's output, code re-inserts it unchanged.
 
+**Keepsakes about other NPCs** (O45; built 2026-12-22, WHY§1509). Beside the 8, at most 6 `about` other profiled NPCs,
+and at most 2 about any one; each room evicts its own, lightest first. The model writes `about = other` alone, and code
+names the NPC from the actors of the lines cited: the only one, else the one the text names, else the first. One about
+another NPC, or on another's word, is never the protected keepsake. A talk between NPCs is one note of several lines, so
+one answer may draw one keepsake from it for each person it is about, where any other event gives one alone.
+
 **Weights.** Clamped to 0..1 and rounded to 0.05. A new keepsake starts at ≤ 0.9. An existing one moves by at most ±0.2 per job, so importance changes gradually and one bad job cannot erase a memory's standing.
 
 **Eviction**, when more than 8 remain: first, new keepsakes beyond 3 per job are dropped, lowest weight first; then unprotected keepsakes are dropped by `(weight ascending, updated_pt ascending)` until 8 remain. The protected keepsake is never evicted.
@@ -333,7 +339,13 @@ A **claim** is a keepsake with `basis = said`: what the Tarnished told the NPC. 
 | `seen` | a non-speech pending note with `how` direct or witnessed; a "just now" context line; or, for `about = self`, a line the NPC itself spoke | downgraded to `said` if it cites a `PlayerSaid` line or an overheard note; dropped if it cites nothing |
 | `said` | a `PlayerSaid` line (direct or overheard) | if it cites only the NPC's own lines, it is corrected to `seen` (the NPC knows what it said); if it cites nothing, dropped |
 
-Code never strengthens a claim: an existing `said` keepsake can never become `seen`.
+Code never strengthens a claim: an existing `said` keepsake can never become `seen`. A rewrite that cites nothing new
+keeps its basis (WHY§1511).
+
+*Another NPC's word (built 2026-12-22, WHY§1509).* A third basis, `heard`, is what one NPC said to another, in the
+keeper's hearing or to it. Code sets it when a talk between NPCs is all a keepsake cites, whatever the model wrote;
+beside a line of the Tarnished's it stands only if the model wrote it. It never becomes `seen`, and takes no `check_key`
+promotion. News of the world on another's word is stored `about` its teller, since a heard line spreads none (O34).
 
 **`check_key`: a closed list in code** (DESIGN §10.3):
 
@@ -417,6 +429,9 @@ assertions `fact`, `journal`, `prompt contains|lacks` (§11).
   the Tarnished) waits for its own next job, since its facts render it at once (§2.2). A job created by a witness
   alone is at most one per NPC per 10 minutes of play (provisional; roadmap S8.1.b), and what it leaves stays above
   the watermark for the next job.
+  *As built (2026-12-22, WHY§1515):* one limit for these and for the jobs of talks between NPCs (below). An overheard
+  conversation makes its witnesses' jobs as it ends; a sight makes one at once, and what follows reaches into it while
+  it waits. A death it saw brings the prompt's rules on others (§3.4).
 - **Merge:** at most one open journal job per `(journey, persona)`. If one is `queued`, `deferred` or `parked`, its
   `upto_event_id` is extended to the new scene's last event, its `conv_id` is updated when a conversation merges in,
   and its attempts are reset. A shorter conversation creates no job, but its lines stay above the watermark and enter
@@ -424,6 +439,10 @@ assertions `fact`, `journal`, `prompt contains|lacks` (§11).
 - **Exchanges** (O45): an NPC-to-NPC exchange (≥ 2 displayed lines) creates or merges a job, by the same merge rule,
   for each profiled NPC that spoke, was addressed or overheard it, with at most one exchange-created job per NPC per 10
   minutes of play; its numbers are provisional until measured (roadmap S8.1.b).
+  *As built (2026-12-22, WHY§1510, WHY§1512):* the job is made for the two who talked, once each has spoken; one who
+  only overheard them keeps the lines for its next job. Two lines are of one talk when the second comes within 30 s of
+  play of the first. A later line moves the waiting job's `upto_event_id`; it does not touch a running one, and does not
+  try again one that is deferred or parked. Lines to a card, and those of cards, make none: a card's are not stored.
 - **Never** for cards, `test_only` personas in game, or while `features.memory = false`.
 
 ### 3.2 Scheduling
@@ -467,6 +486,10 @@ The store answers `LoadJobInput{job}` with the evidence for `(watermark, upto]`,
 
 Input target ≤ 2,800 tokens, hard cap 3,500. If the evidence must be cut, the watermark still advances to `upto` on success. The dropped lines stay in the log for a later backfill and are never deleted (SN00 §4 row 25).
 
+**Talks between NPCs** (built 2026-12-22, WHY§1509). The newest 3 in range, each one note inside the cap of 10: "You
+talked with X." or "You overheard X and Y talking.", then its last 4 lines, quoted, each after its speaker's name (a
+record's own name, never a runtime name, NPC §2.7). A line nobody answered makes no note.
+
 **Grounded inputs** (O86; proposal 0004 §8). Every part comes from what the NPC holds at its state, the same layers its
 dialogue prompt shows: the profile from its first-meeting layer, with nothing of its revealed layer that does not hold
 now and never `stages.forbid`; the stage and world from its active stage and `known(P)` (§12.7); the evidence through
@@ -499,7 +522,11 @@ remembers of one traveller, called the Tarnished.
    story.
 6. Reply with one JSON object alone.
 7. How things stand in the land is kept for {{ name }} elsewhere; keep what was said about it.
-8. What {{ name }} only overheard or saw, {{ name }} remembers as one who overheard or saw it.
+8. The journal also holds a little of what passed between {{ name }} and others who live here.
+   What one of them said is their word: a keepsake drawn from it has basis "heard" and names who said it.
+9. Talk {{ name }} only overheard is remembered as overheard, never as something {{ name }} took part in.
+10. The summary and the feeling are about the Tarnished alone. What passed with others goes in keepsakes about
+   "other", and only what {{ name }} would think of again: most small talk leaves nothing.
 
 [system]
 About {{ name }}: {{ brief }} {{ public_summary }} Honesty: {{ honesty }}.
@@ -534,6 +561,9 @@ Tags: name, boast, plan, kindness, insult, threat, harm, help, trade, loss
  "weight": 0.5, "about": "tarnished", "emotion": "wary", "tags": ["boast"], "refs": ["L3"],
  "check_key": null}], "told_name": null, "disposition_delta": 0}
 ```
+
+Rules 8 to 10, and two lines of the task on `"about": "other"` and `"basis": "heard"`, are in the prompt only when the
+job holds a talk between NPCs or a memory of one (WHY§1509): any other job's prompt is as it was.
 
 Block-5b items, since-line items, world topic offers of block 7 and the cued item (§12.13) appear among the context lines as world `C` lines, `(knew) {{ short }}`, `(heard) {{ short }}` or `(believed) {{ short }}` (§12.7).
 
@@ -587,7 +617,8 @@ tokens still hold a summary and 3 new keepsakes; a reply cut by the limit fails 
    - each item in `keepsakes`: an id that names an existing keepsake rewrites it; otherwise it is new and gets the next `k<n>`;
    - check the enums; text ≤ 25 words (≤ 32 is cut at a clause boundary, more is dropped);
    - an `emotion` outside its list becomes `calm`, and unknown `tags` are removed, at most 2 kept (both counted);
-   - with `about = tarnished`, *he, she, him, her, his, hers, himself, herself* drop the keepsake;
+   - with `about = tarnished`, *he, she, him, her, his, hers, himself, herself* drop the keepsake, except in a `seen`
+     one, after the name of an NPC the cited lines involve: there the word is that NPC's (WHY§1518);
    - validate `refs` and `basis` (§2.5); new keepsakes need ≥ 1 ref; rewritten ones keep their old refs plus any new ones;
    - code sets `type`, `actors` and `place` from the events the `refs` cite (§2.3), never from the model's text;
    - one memory per witness and moment (§2.3): a new keepsake whose event refs equal those of another new keepsake in
@@ -612,6 +643,9 @@ tokens still hold a summary and 3 new keepsakes; a reply cut by the limit fails 
 - **After 2 retries** the job is `deferred` and the watermark stays put (DESIGN §10.3). After 6 attempts in total it is
   `parked`: it costs nothing until a new scene merges into it.
 - **The watermark** `memory_progress.watermark` is the `upto_event_id` of the current journal version. It moves only on a successful commit, back to the current version's value on a trim (§9.2), and to 0 on a forget (§9.5).
+- **A trim and the jobs:** a conversation's job keeps what is left of its evidence (§9.6's T1); one that no
+  conversation made (a witness's, or a talk between NPCs') and that was made after the cut goes, its evidence waiting
+  above the watermark for the next (WHY§1519).
 
 ### 3.8 Crash recovery of open conversations
 
@@ -668,6 +702,7 @@ every background job, it reads only grounded inputs (§3.3).
 | Summary | ~160 | ≤ 120 words by validation |
 | Keepsakes | the 6 heaviest plus the protected one (≤ 7 rendered) | ≤ 25 words each |
 | Facts in words, disposition, `told_name` | ~60 | ≤ 6 short sentences |
+| The others (§4.3) | what the 450 leave, ≤ 4 lines | the first to go in a trim |
 | Lived layer (§13.6) | ≤ 100 | inside this cap, after the disposition; the lowest-weight keepsakes give way to it (§4.4) |
 | **Block 8 cap** | **450** | |
 | Previous-conversation tail (block 6a) | ≤ 6 lines | the last committed direct lines of the most recent *ended* conversation with this persona in this journey |
@@ -691,9 +726,15 @@ The Tarnished told you (their word only, not proof):
 - **Order:** name, facts, disposition, the lived layer (§13.6), summary, then the three keepsake groups: *seen*,
   *said and verified*, *said*. Inside a group: weight descending, then the newer `updated_pt` first. Empty groups are
   omitted.
+- **Another NPC's word and the others** (built 2026-12-22, WHY§1509, WHY§1513). A fourth group, "Others told you of the
+  Tarnished (their word only, not proof):", holds the `heard` keepsakes about the Tarnished, within the 7. Then, under a
+  header of its own, "[Others, as you remember them]", at most 4 lines on the NPCs that are near or that the turn's keys
+  name (`npc:<id>`): how the keeper has come to see each (§13.6), then its keepsakes of them, heaviest first, only in
+  the room the block has left within its cap.
 - **No journal and no meeting:** block 8 is the single line "You have never spoken with this Tarnished." (plus the `seen_count` line if it applies).
 - **A witness's journal and no meeting:** the name line, if any, and that line, then the journal in the order above
-  (§2.8 step G).
+  (§2.8 step G). Until the two have spoken, the *said* groups open "You overheard the Tarnished say" in place of "The
+  Tarnished told you" (2026-12-22, WHY§1516).
 - **Tail header** (block 6a), fixed strings so history stays byte-stable: "Earlier, when you last spoke with the Tarnished:". If `stage_seen` at that conversation differs from the active stage, or the since-line names something (§12.6): "Earlier, when you last spoke with the Tarnished (things have moved on since):". Relative time never goes in the header; the absence phrase lives in block 8.
 - **Own recent lines** (block 6c, O35): under the fixed `user` header "Lately you said, unasked:", up to 3 of the
   persona's own unprompted lines from the last 10 minutes of play outside any conversation, as `assistant` turns, as
@@ -703,7 +744,8 @@ The Tarnished told you (their word only, not proof):
 
 Within the prompt's global trim order (DESIGN §8.3; NPC §7.3 trim priorities 1–2):
 1. block 6a tail lines, oldest first;
-2. block 8: keepsakes by lowest weight, down to the protected one, which always stays; then fact sentences other than name, `met_count` and attacks.
+2. block 8: the lines on the others first (§4.3), then keepsakes by lowest weight, down to the protected one, which
+   always stays; then fact sentences other than name, `met_count` and attacks.
 
 The summary is never cut mid-sentence; at ≤ 160 tokens it always fits.
 
@@ -2670,7 +2712,7 @@ The job sees what the NPC's own dialogue prompt would show it now, and nothing m
 | How things have turned | the current lived version, each entry with its id and refs | 250 |
 | Its memories | the current journal: the summary, and each keepsake with its id, `type`, `emotion`, weight, basis (with "proved" for a claim proved true, §2.5), actors (as people letters) and the protected mark | 450 |
 | Facts and feeling | the facts in words (§2.2) and the disposition in words (§2.4) | 80 |
-| People | the Tarnished and each profiled NPC among its keepsakes' actors, each with a letter (`P1`…) and its label (§13.6) | 60 |
+| People | the Tarnished and each profiled NPC its keepsakes are about, each with a letter (`P1`…) and its name | 60 |
 
 Input target ≤ 1,300 tokens, hard cap 1,800. It never holds a revealed entry that does not hold, `stages.forbid`,
 another NPC's private fields, raw evidence (its memories are its evidence) or anything of an earlier journey; and
@@ -2755,8 +2797,9 @@ events the cited keepsakes cite. The numbers are provisional (EST) until measure
 
 The layer renders in block 8, after the disposition and before the summary (§4.3), under the fixed line "Since then, in
 your own words:", each entry quoted as the NPC wrote it:
-- the `towards` entries, the Tarnished's first, each after its person's label: "the Tarnished", or another NPC's
-  runtime name once the game has shown it, else its `brief` (NPC §2.7);
+- the `towards` entry for the Tarnished, after its label. Another NPC's stands with what the keeper remembers of them
+  (§4.3), "Of X, in your own words:", only while X is near or spoken of, outside these 100 tokens (as built
+  2026-12-22, WHY§1513);
 - then `aims`, `learned`, `self` and `manner`.
 
 It takes at most 100 tokens (EST) of block 8's 450 (§4.2), filled in that order, and the lowest-weight keepsakes give

@@ -2443,7 +2443,7 @@ running out of memory. The caps keep each of these out of reach.
 
 | Resource | Cap (impl unless cited) |
 |---|---|
-| Template rendering | The template engine (en-prompt on inja, built, O84; NPC §7.1): nesting depth ≤ 16 (built); output ≤ 64 KB; a bound on render steps |
+| Template rendering | The template engine (en-prompt on inja, built, O84; NPC §7.1): nesting depth ≤ 16; ≤ 20,000 steps a render, the renders inside it counted in; a value ≤ 256 KB and 32 levels; a template's text ≤ 64 KB; `range` ≤ 10,000 numbers (all built; WHY§1514) |
 | JSON parsing (memory jobs, pools, SSE payloads) | Input ≤ 256 KB; nesting depth ≤ 32 (checked before nlohmann/json parses it; built: en-proto's `parse_json`, on every JSON en-llm parses). A model list, read as it parses and keeping only its ids, has its own bound: 1 MB from a local probe, 8 MB from a provider, and the same depth |
 | SSE | Line ≤ 64 KB; total response ≤ 1 MB; a stream that passes 16 KB of display text is cancelled and ends as `Truncated` with the text that fitted (built) |
 | Sanitizer and splitter | Input per reply ≤ 16 KB; iterative, never recursive; output 600 bytes per reply and 180 per page (DESIGN §8.4) |
@@ -2874,6 +2874,12 @@ rules    = []                   # only rules marked disable_ok = true in their f
    C11. The core swaps it between steps. A save sent on C17 also gets its `Reload::ProfileResult` on C11, saved or
    refused.
 4. Failure keeps the old version and shows a toast with the file and line.
+
+*As built (2026-12-22, WHY§1520, WHY§1521, WHY§1522):* T10 watches the overrides folder, which holds the player's own
+files too, by `FindFirstChangeNotificationW`, and the data folder for one made or renamed later. Half a second after the
+last change it reads the whole folder and makes the content's parts; T6 takes them once no conversation is open. A
+refused file of the player's own keeps its version before, and Content packs says so. The editor's saves are T11's, on
+their own path. Not yet: `config/`, read at the start (roadmap S15.1.f), and `content/` in developer builds.
 
 When each change takes effect:
 
