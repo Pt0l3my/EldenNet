@@ -262,6 +262,10 @@ box. The chat box's own cases (proposal 0012 §6), with `--pointer`, `--hits-fil
  `launcher-eldennet-graceui-callout`: nobody to
 talk with, a common character 15 m ahead (`--foe-ahead`): the hint, T, the call-out's small box with the camera still
 the player's, a line sent and the soldier's answer as a line of its own; then, locked on, T opens nothing and says why.
+ `launcher-eldennet-graceui-setup` (S15.1.a; GraceUI D278):
+a first run, with neither a providers file nor `setup.done` in settings.toml (every other case has the mark): at the
+title the invitation is posted once and F5 opens GraceUI's menu on the setup; a browser then walks it, Next refused in
+words on the provider's step, three steps skipped, and its end is kept in settings.toml beside the player's keys.
  `launcher-eldennet-graceui-talk-danger`: the box open with a draft,
 the player locks on (`--lock-on-at`), which EldenNet claims as danger, and GraceUI ends the box's holder at once
 (danger, which EldenNet takes as input lost and keeps the draft, while its own conversation's rules do not count a

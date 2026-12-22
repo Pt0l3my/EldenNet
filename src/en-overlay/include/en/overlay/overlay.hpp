@@ -37,6 +37,7 @@ inline constexpr std::string_view kName = "EldenNet";
 inline constexpr std::uint32_t kBannerKey = 1;    // the banner's notice (D134)
 inline constexpr std::uint32_t kBadgeKey = 2;     // the pause badge's
 inline constexpr std::uint32_t kContentKey = 5;   // the content's problems (3 and 4 are the toasts', surfaces.hpp)
+inline constexpr std::uint32_t kSetupKey = 6;     // First light's invitation, once on a first run (setup.hpp)
 inline constexpr std::uint32_t kKeyF11 = 0x7A;    // VK_F11: the debug view's default (D155)
 inline constexpr std::uint32_t kKeyPause = 0x13;  // VK_PAUSE: the Mark's, the launcher's own key (O90)
 inline constexpr std::string_view kActionView = "debug-view";

@@ -567,6 +567,23 @@ TEST_CASE("settings: where the player left the chat box, settings.toml's alone (
   CHECK(kChatAttachY[back.settings.chat.attach_y] == "free");
 }
 
+TEST_CASE("settings: setup.done, First light's mark: read, refused when it is no boolean, and written beside the rest") {
+  CHECK_FALSE(Settings{}.setup_done);
+  const LoadedSettings s = parse_settings("schema = 2\n[setup]\ndone = true\n", false);
+  CHECK_FALSE(s.refused);
+  CHECK(s.settings.setup_done);
+  for (const char* bad : {"[setup]\ndone = 1\n", "[setup]\nfinished = true\n", "setup = true\n"}) {
+    INFO(bad);
+    CHECK(parse_settings(bad, false).refused);
+  }
+  const EditedSettings e =
+      edit_settings("schema = 2\n[chat]\nwidth = 50\n", {SettingsEdit{"setup.done", false, true, {}, false, 0}}, false);
+  REQUIRE(e.ok);
+  const LoadedSettings back = parse_settings(e.text, false);
+  CHECK(back.settings.setup_done);
+  CHECK(back.settings.chat.width == 50);
+}
+
 TEST_CASE("settings: journey.pictures, a whole number from 10 to 2000, written back as one (S14.3.e)") {
   CHECK(parse_settings("", false).settings.journey_pictures == 300);
   LoadedSettings s = parse_settings("journey = { pictures = 120 }\n", false);

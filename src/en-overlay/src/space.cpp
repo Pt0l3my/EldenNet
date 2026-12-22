@@ -1665,7 +1665,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 31> kStates = {
+constexpr std::array<std::string_view, 32> kStates = {
     "settings",
     "status",
     "errors",
@@ -1677,6 +1677,7 @@ constexpr std::array<std::string_view, 31> kStates = {
     kBudgets,
     kPoolsTopic,
     kPacingWords,
+    kSetupTopic,
     "selftest",
     "space.state",
     "ai.choices.dialogue",
@@ -2146,6 +2147,7 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
     if (p.state == S::Fight) return refuse("not_now", "Not in a fight: try again at rest, or at the title.");
     AiRequest r;
     r.kind = AiRequest::Kind::Prebake;
+    lines_asked_ = true;  // First light's step for it is done (setup.hpp)
     return take(std::move(r));
   }
 
@@ -2415,6 +2417,23 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
                                : error == "confirm_required" ? "Confirm to forget."
                                                              : std::string_view());
     }
+    if (name == kSetupStep) {  // First light's Back, Skip, Next and Done (setup.hpp)
+      const auto word = [&](const char* key) {
+        const auto at = args.is_object() ? args.find(key) : args.end();
+        return args.is_object() && at != args.end() && at->is_string() ? at->get<std::string>() : std::string();
+      };
+      const Setup::Answer a = setup_.press(word("step"), word("go"), setup_facts(facts));
+      if (a.finished && !facts.settings_refused) changes_.push_back(Change{std::string(kSetupDone), json(true), {}});
+      notes_.back().key = kSetupSteps.end() != std::find(kSetupSteps.begin(), kSetupSteps.end(), word("step"))
+                              ? word("step") : std::string();
+      notes_.back().result = a.error.empty() ? "ok" : std::string(a.error);
+      return answer(id, a.error, a.words);
+    }
+    if (name == kSetupAgain) {  // Run setup again: the page opens it once this is answered (its action's `opens`)
+      setup_.again();
+      notes_.back().result = "ok";
+      return answer(id, "", "");
+    }
     if (name == kChatReset) {
       if (facts.settings_refused) {
         notes_.back().result = "not_now";
@@ -2574,6 +2593,38 @@ void Space::log_line(std::string_view text, std::uint64_t t_ms, LogLevel level) 
   while (rows_.size() > 500) rows_.pop_front();  // the topic's ring (pages/space.toml)
 }
 
+// What First light's steps look at (setup.hpp): conversations' provider and its key, the newest self-test, and how
+// EldenNet stands.
+SetupFacts Space::setup_facts(const SpaceFacts& f) const {
+  SetupFacts s;
+  s.stopped = f.stop != Stop::None || f.level == Level::Inactive;
+  s.runs = f.init == pw::InitState::Ready;
+  s.unkept = f.settings_refused;
+  s.paused = f.ai_paused;
+  s.stands = reason_of(f);
+  s.lines_asked = lines_asked_;
+  if (f.ai == nullptr) return s;
+  s.known = true;
+  const auto job = std::find_if(f.ai->slots.begin(), f.ai->slots.end(), [](const AiSlot& a) { return a.slot == "dialogue"; });
+  if (job != f.ai->slots.end()) {
+    const auto at = std::find_if(f.ai->providers.begin(), f.ai->providers.end(),
+                                 [&](const AiProvider& p) { return p.id == job->provider; });
+    if (at != f.ai->providers.end()) {
+      s.provider = at->id;
+      s.ready = f.ai->files == AiFiles::Ready && (at->key == AiKey::Set || at->key == AiKey::NotNeeded);
+    }
+  }
+  const AiSelfTest& test = f.ai->selftest;
+  if (test.running) {
+    s.test = SetupFacts::Test::Running;
+  } else if (test.ran) {
+    const bool passed = test.latency == AiStep::Passed && test.json != AiStep::Failed;
+    s.test = passed ? SetupFacts::Test::Passed : SetupFacts::Test::Failed;
+    if (passed) s.verdict = verdict_words(test.verdict);
+  }
+  return s;
+}
+
 json Space::settings_body() const {
   // The rows changed from their defaults (GraceUI D198): a job's provider and model rows when providers.toml holds a
   // model of its own for it, its fallback rows when it holds a fallback (their values are the job's now, whose default
@@ -2615,6 +2666,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kBudgets) return budgets_body(facts);
   if (topic == kPoolsTopic) return pools_body(facts);
   if (topic == kPacingWords) return pacing_body();
+  if (topic == kSetupTopic) return setup_.body(setup_facts(facts));
   if (topic == "selftest") return selftest_body(facts);
   if (topic == "space.state") {
     const json& all = values();
@@ -2947,6 +2999,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     synced_once_ = true;
     synced_ = facts.ai->revision;
   }
+  if (setup_.judge(setup_facts(facts))) setup_invite_ = true;
   for (const std::string_view topic : kStates) {
     if (!watching(topic)) continue;
     if (topic == kJobStates && facts.ai == nullptr) continue;  // a card's status: nothing before EldenNet knows it

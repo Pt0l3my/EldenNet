@@ -20,11 +20,13 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "en/overlay/characters.hpp"
 #include "en/overlay/memory.hpp"
 #include "en/overlay/payloads.hpp"
+#include "en/overlay/setup.hpp"
 #include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
 #include "en/proto/calls.hpp"
@@ -449,6 +451,11 @@ class Space {
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
 
+  // ---- First light, the first-run setup (setup.hpp): whether settings.toml says it was done (set at the start), and
+  // true once, when the setup first asks to be shown, for the DLL's invitation.
+  void set_setup_done(bool done) noexcept { setup_.set_kept(done); }
+  [[nodiscard]] bool take_setup_invite() noexcept { return std::exchange(setup_invite_, false); }
+
   // ---- Tools › Workshop (workshop.hpp): whether Developer views are on, as the space publishes `debug.panel` (the page
   // follows it at once, GraceUI D258's shown_with); one of Augur's events for its stream, taken only while they are on;
   // and recording.set's requests, for the DLL.
@@ -518,6 +525,7 @@ class Space {
   std::string reset(const nlohmann::json& id, const nlohmann::json& args, const SpaceFacts& facts);
   std::string ai_command(const nlohmann::json& id, std::string_view name, nlohmann::json& args,
                          const SpaceFacts& facts);
+  [[nodiscard]] SetupFacts setup_facts(const SpaceFacts& facts) const;
   void change(const Setting& s, const nlohmann::json& value);
   nlohmann::json settings_description_json_;
   std::vector<Setting> settings_;
@@ -554,6 +562,9 @@ class Space {
   // last published, go when it is no longer watched (PV4: nothing of a payload is kept past its use).
   std::map<std::string, std::uint64_t> payload_revs_;
   std::vector<RecordingRequest> recording_requests_;
+  Setup setup_;                // First light: where the player is among its steps (setup.hpp)
+  bool setup_invite_ = false;  // it has just asked to be shown
+  bool lines_asked_ = false;   // "Prepare lines now" was taken this session
   bool valid_ = false;
 };
 

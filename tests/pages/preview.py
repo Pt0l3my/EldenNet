@@ -61,6 +61,8 @@ import browser  # noqa: E402
 # Tools › Event monitor (PAGES §4.6.8) over the title (nothing perceived yet: each view's own words) and over the world.
 # Behaviour's six pages (PAGES §4.6.6) over the world alone: settings and shortcuts, the same in every state but for
 # Pacing's words, which follow the pacing keys; of Reactions the first tab, In battle.
+# First light (PAGES §4.6.10), a flow's step in each state: the notices, this game under a banner, the provider's, the
+# self-test's, and the last.
 PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title"), ("settings.developer", "title"),
          ("ai.providers", "title"), ("ai.models", "title"), ("ai.selftest", "title"), ("ai.selftest", "banner"),
          ("ai.providers", "starting"), ("home", "banner"), ("ai.providers", "world"), ("ai.models", "world"),
@@ -77,7 +79,9 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("history.world", "title"), ("history.world", "world"), ("characters.journey", "title"),
          ("characters.journey", "world"), ("tools.monitor", "title"), ("tools.monitor", "world"),
          ("behaviour.conversation", "world"), ("behaviour.speaking", "world"), ("behaviour.combat", "world"),
-         ("behaviour.awareness", "world"), ("behaviour.reactions", "world"), ("behaviour.pacing", "world"))
+         ("behaviour.awareness", "world"), ("behaviour.reactions", "world"), ("behaviour.pacing", "world"),
+         ("settings.interface", "title"), ("setup", "starting"), ("setup", "banner"), ("setup", "title"),
+         ("setup", "multiplayer"), ("setup", "world"))
 SIZE = "1920x1080"
 SCALES = ("1.25", "1.5")  # the menu's own size (GraceUI's ui.scale) and its largest, where words have the least room
 INCREMENT = "0.4"  # en-overlay's kIncrement: the event monitor's

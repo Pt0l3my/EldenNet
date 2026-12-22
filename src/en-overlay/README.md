@@ -605,6 +605,25 @@ and each `workshop.*` topic say `pc_only = true` (D264, protocol 1.20; the owner
 the page out of a paired device's page data and refuses a device's watch of a Workshop topic with not_now, "Only on the
 PC the game runs on.", and `recording.set`, named on Workshop alone, stays sensitive.
 
+## First light, the first-run setup (`setup.hpp`, page `setup`; PAGES §4.6.10; S15.1.a; GraceUI D278)
+
+A flow page outside the rail, its seven tabs its steps, which GraceUI draws in both views with Back, Skip, Next and
+Done: the launcher's four notices, how EldenNet stands and its problems, the preset with its provider and key, the
+self-test, prepared lines, how lines read, and what is ready. Each step shows what the pages show, by their own topics
+and commands, and settings as shortcuts: it homes nothing.
+
+- **`Setup`** is the state machine, without the game: the space gives it `SetupFacts` (whether conversations' provider
+  may answer, the newest self-test, how EldenNet stands), answers `wizard.step` {step, go} from it and publishes
+  `wizard` {step, done, blocked, start, sentence, checks}. A press for a step that is not the one shown is a `conflict`,
+  so one press never moves twice. The provider's, the self-test's and prepared lines' steps wait, in words, for what
+  they ask, and may be skipped; a skipped step is not checked.
+- **It asks to be shown once**, on a first run: no `setup.done` in settings.toml and no provider that may answer,
+  judged once a session when the providers' file has been read, never under the banner nor while settings.toml is
+  refused. `take_setup_invite` is true that one time, and the DLL posts `kSetupInvite` as a notice at the title or in
+  the world, for 20 s: GraceUI opens nothing by itself, and lands the menu's next opening on the flow.
+- **Done** is a change, `setup.done`, which the DLL writes to settings.toml with the session's others. Run setup again
+  (Settings › Interface, `wizard.restart`) goes back to the first step and clears no choice.
+
 ## The journey's pictures (`pictures.hpp`, `overlay.hpp`; S14.3.e; WHY§1129; GraceUI D369)
 
 A picture of the game's whole frame for each step of the Journey's chains, kept by GraceUI under

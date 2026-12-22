@@ -863,10 +863,11 @@ EN_PROBE_NEEDS = EN_NEEDS + ("eldennet_probe",)
 EN_ENV = {"ELDENNET_APPDATA": "{appdata}"}
 
 
-def install_eldennet(settings="", probe=False, gal_change=None, copies=(), then=None):
+def install_eldennet(settings="", probe=False, gal_change=None, copies=(), then=None, setup_done=True):
     """A case's prepare: the DLL and its gal/ in {case}/eldennet, settings.toml in {appdata} (none when `settings` is
     None, as on a PC that never had one), `copies` of files (name, source key) beside the game for --also and --load,
-    and `then`, another prepare, last."""
+    and `then`, another prepare, last. `setup_done`: settings.toml says that First light was finished, as on a PC past
+    its first run, so that the menu opens on Home; the setup's own case leaves it out."""
     def prepare(paths):
         folder = os.path.join(paths["case"], "eldennet")
         os.makedirs(folder)
@@ -884,6 +885,8 @@ def install_eldennet(settings="", probe=False, gal_change=None, copies=(), then=
         if settings is not None:
             with open(os.path.join(cfg, "settings.toml"), "w") as f:
                 f.write(settings)
+                if setup_done:
+                    f.write("%s[setup]\ndone = true\n" % ("" if settings.endswith("\n") or not settings else "\n"))
         paths["eldennetdll"] = dll
         paths["endir"] = folder
         for name, key in copies:
@@ -2101,6 +2104,109 @@ WORKSHOP_STATES = ("workshop.exchange", "workshop.world", "workshop.known", "wor
                    "workshop.kinds")
 WORKSHOP_GATE = ("Workshop shows EldenNet's raw workings: the text sent to the model and its replies, every event, and "
                  "what each character knows. It contains spoilers. Open it for this session?")
+
+# First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow; en-overlay's setup.hpp), on a PC with neither a
+# providers file nor the mark in settings.toml: at the title EldenNet's invitation is posted once, and F5 opens GraceUI's
+# menu on the setup instead of Home. Then the browser walks it as a player would: Next and Next, Next refused in words on
+# the provider's step, the three steps that may wait skipped, Next past the reading, Finish; the mark is in settings.toml,
+# the player's own keys kept, and the setup asks no more.
+SETUP_KEYS = "700:f5,1900:f5"
+SETUP_REPORTS = "360,660,840,1980"
+SETUP_WALK = (("notices", "next"), ("status", "next"), ("provider", "next"), ("provider", "skip"), ("selftest", "skip"),
+              ("lines", "skip"), ("reading", "next"), ("ready", "done"))
+
+
+def browse_setup(paths, out):
+    """The browser's part: once the fake game's report shows the menu open on the setup, the flow walked to its end,
+    each answer and the state after it kept in `out`."""
+    deadline = time.monotonic() + 120
+    port = None
+    while time.monotonic() < deadline and port is None:
+        try:
+            with open(paths["status"], encoding="utf-8", errors="replace") as f:
+                text = f.read()
+        except OSError:
+            text = ""
+        for line in text.splitlines():
+            if "menu_page=setup" not in line:
+                continue
+            m = re.search(r"^FAKEGAME grace .* server=1 port=([0-9]+) spaces=([1-9])", line)
+            if m:
+                port = int(m.group(1))
+        if port is None:
+            time.sleep(0.25)
+    if port is None:
+        out["error"] = "no report showed the menu on the setup with the server running"
+        return
+    view = None
+    try:
+        view = browser.Browser(port, timeout=10)
+        view.sub("eldennet", "wizard")
+        out["first"] = view.state("eldennet", "wizard", timeout=10).get("body")
+        out["walk"] = []
+        for step, go in SETUP_WALK:
+            answer = view.command("eldennet", "wizard.step", {"step": step, "go": go})
+            if answer.get("ok") and go != "done":
+                after = view.wait("eldennet", "wizard", lambda b, s=step: b.get("step") != s, timeout=10)
+            elif go == "done":
+                after = view.wait("eldennet", "wizard", lambda b: b.get("start") is False, timeout=10)
+            else:
+                after = None
+            out["walk"].append((step, go, answer, after))
+    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_graceui_setup(r):
+    d = r.during
+    if "error" in d:
+        return ["the browser: %s" % d["error"]]
+    failures = []
+    first = d.get("first") or {}
+    need(first.get("step") == "notices" and first.get("start") is True and first.get("done") == [],
+         "the setup at first: %s" % first, failures)
+    walk = d.get("walk", [])
+    need(len(walk) == len(SETUP_WALK), "%d steps walked" % len(walk), failures)
+    for step, go, answer, after in walk:
+        if (step, go) == ("provider", "next"):
+            need(answer.get("error") == "not_now" and "provider" in answer.get("detail", ""),
+                 "Next with no provider: %s" % answer, failures)
+        else:
+            need(answer.get("ok") is True, "%s on %s: %s" % (go, step, answer), failures)
+    last = (walk[-1][3] if walk else None) or {}
+    need(last.get("step") == "ready" and last.get("done") == ["notices", "status", "reading", "ready"] and
+         last.get("start") is False, "the setup at its end: %s" % last, failures)
+    failures += (want_grace(r, 360, eldennet=1, server=1, spaces=1, menu_open=0) +
+                 want_grace(r, 840, menu_open=1, menu_page="setup") + want_grace(r, 1980, menu_open=0))
+    failures += check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main", "pages": 0}),
+                            ("ELDENNET", "notice", {"what": "setup", "status": 0}),
+                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    need(sum(1 for e in r.events("ELDENNET", "notice") if e.get("what") == "setup") == 1, "the invitation more than once",
+         failures)
+    failures += any_line_kv(r, "ELDENNET", "page", {"what": "command", "name": "wizard.step", "key": "ready",
+                                                    "result": "ok"})
+    failures += any_line_kv(r, "ELDENNET", "setting", {"key": "setup.done", "effect": "now"})
+    path = os.path.join(r.paths["appdata"], "EldenNet", "config", "settings.toml")
+    try:
+        with open(path, "rb") as f:
+            kept = tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        kept = {"error": repr(e)}
+    need(kept.get("setup") == {"done": True} and kept.get("schema") == 2, "settings.toml after the setup: %s" % kept,
+         failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-setup", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--press-keys", SETUP_KEYS, "--grace-report", SETUP_REPORTS, frames=PAGES_FRAMES),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
+     prepare=install_eldennet("schema = 2\n", then=install_graceui, setup_done=False), during=browse_setup,
+     check=check_graceui_setup,
+     what="First light on a first run: the invitation once at the title, F5's menu on the setup, the flow walked in a "
+          "browser with a step refused in words and three skipped, and its end kept in settings.toml")
 
 
 def status_has(paths, needle, deadline):

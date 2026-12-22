@@ -76,6 +76,7 @@ struct Settings {
   CopyMode copy = CopyMode::Seh;  // gal.copy
   std::uint32_t journey_pictures = 300;  // journey.pictures: kept per journey (en-overlay's pictures.hpp, WHY§1129)
   ChatBoxSettings chat;           // chat.*: the chat box's width, rows, text size, ground and times
+  bool setup_done = false;        // setup.done: First light was finished (setup.hpp); a mark, on no page
   core::Behaviour behaviour;      // features, range, pacing, reactions, autonomy, pools and allow, for set_behaviour
   ProbeSettings probe;
 };

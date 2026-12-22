@@ -510,6 +510,16 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_journey(r, *t, s);
         } else if (key == "chat") {
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
+        } else if (key == "setup") {  // First light's mark (en-overlay's setup.hpp)
+          if (const toml::table* t = r.table(v, key)) {
+            for (const auto& [sk, sv] : *t) {
+              if (sk.str() != "done") {
+                r.problem("setup." + std::string(sk.str()), "is not a key of settings.toml");
+              } else if (const auto b = r.boolean(sv, "setup.done")) {
+                s.setup_done = *b;
+              }
+            }
+          }
         } else if (key == "features") {
           if (const toml::table* t = r.table(v, key)) read_features(r, *t, s);
         } else if (key == "range") {

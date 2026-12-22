@@ -51,6 +51,7 @@ struct OverlayLink {
   bool marks_ours = false;
   bool mark_kept_told = false;  // "the launcher keeps Pause" logged, for an unbound Mark
   bool lost = false;
+  bool invite = false;  // First light has asked to be shown: its invitation waits for the title or the world
   GraceUiStatus refused = GRACEUI_OK;
   GraceUiStatus page_refused = GRACEUI_OK;
   std::uint32_t plain_changes = 0;  // the surfaces' changes of Plain text logged (D268)
@@ -288,6 +289,7 @@ SpaceState& space_state(const Shell& s) {
         sp.set_value(v.key, v.number);
       }
     }
+    sp.set_setup_done(s.settings.setup_done);
     const en::shell::ChatBoxSettings& c = s.settings.chat;
     g_space->chat = c;
     sp.set_value("chat.width", c.width);
@@ -633,7 +635,8 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
     }
     // The journey's pictures (S14.3.e): the next moment's capture reads the limit. The space checked it is a whole
     // number within its bounds; anything else is neither applied nor written.
-    const bool now_key = c.key == "debug.log_level" || c.key == "journey.pictures";
+    const bool now_key =
+        c.key == "debug.log_level" || c.key == "journey.pictures" || c.key == en::overlay::kSetupDone;
     if (c.key == "journey.pictures") {
       if (!e.is_number || e.number < en::shell::kJourneyPictures.lo || e.number > en::shell::kJourneyPictures.hi) {
         log(Line("setting").word("key", c.key).word("effect", "refused"), LogLevel::Warn);
@@ -814,6 +817,17 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     }
     if (o.notices_only()) return true;  // the anti-cheat's notice-only mode: nothing else works (D88)
 
+    // First light's invitation (en-overlay's setup.hpp): once, at the title or in the world, for 20 s, when the setup
+    // asked to be shown. GraceUI's menu then opens on it.
+    using In = en::overlay::WorldInputs::Where;
+    if (link->invite && (where_of(cs.phase) == In::Title || where_of(cs.phase) == In::World)) {
+      const GraceUiStatus st = o.note(en::overlay::kSetupKey, en::overlay::kSetupInvite, 20000);
+      if (st != GRACEUI_FULL) {
+        log(Line("notice").word("what", "setup").num("status", st));
+        link->invite = false;
+      }
+    }
+
     // EldenNet's claims as a world-state provider.
     en::overlay::WorldInputs in;
     in.where = where_of(cs.phase);
@@ -911,6 +925,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
 #endif
     if (space != nullptr) flush_settings(*space, now);
     if (pages) {
+      if (space->space.take_setup_invite()) link->invite = true;
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {
         Line l("page");
         l.word("what", note_word(n.what)).word(n.what == en::overlay::SpaceNote::What::Command ? "name" : "topic",
