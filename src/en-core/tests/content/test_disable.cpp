@@ -36,7 +36,10 @@ TEST_CASE("disable.toml turns a shipped persona off: no record, no index row, no
   REQUIRE(plain.has_value());
   REQUIRE(plain->persona("kale") != nullptr);
   CHECK(plain->disabled_personas.empty());
-  CHECK(IdentityIndex::build(*plain, Realm::Game).rows() == 1);  // the pilot's lead row
+  const std::size_t bound = IdentityIndex::build(*plain, Realm::Game).rows();
+  const std::size_t his = plain->row("kale")->npc_params.size();
+  CHECK(his > 0);
+  CHECK(bound > his);
 
   const auto files = shipped_with_disable("personas = [\"kale\", \"kale\"]\n");
   const auto pack = load_content(files);
@@ -47,7 +50,12 @@ TEST_CASE("disable.toml turns a shipped persona off: no record, no index row, no
   CHECK(pack->disabled_personas == std::vector<std::string>{"kale"});  // once, whatever the file repeats
   CHECK(pack->warnings.empty());
   CHECK(pack->persona("lantern_keeper") != nullptr);  // the rest untouched
-  CHECK(IdentityIndex::build(*pack, Realm::Game).rows() == 0);
+  const IdentityIndex rest = IdentityIndex::build(*pack, Realm::Game);
+  CHECK(rest.rows() == bound - his);  // his rows alone are gone
+  en::proto::Chr one_of_his;
+  one_of_his.param = plain->row("kale")->npc_params[0].param;
+  CHECK(IdentityIndex::build(*plain, Realm::Game).resolve(one_of_his).has_value());
+  CHECK_FALSE(rest.resolve(one_of_his).has_value());
   CHECK(pack->hash != plain->hash);  // a change of what is turned off is a change of the content
   CHECK(std::none_of(pack->others.begin(), pack->others.end(),
                      [](const ContentFile& f) { return f.path == kDisablePath; }));

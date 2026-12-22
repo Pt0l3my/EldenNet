@@ -206,12 +206,15 @@ TEST_CASE("C4: with the gate closed nothing is ever sent, whatever the player do
   CHECK(s.core.log().events().empty());
 }
 
-TEST_CASE("the built-in content loads in the game's realm: the pilot's lead row binds, the test persona's none") {
+TEST_CASE("the built-in content loads in the game's realm: the shipped rows bind, the test persona's none") {
   Core core;
   CHECK(core.load_content(builtin_content(), Realm::Game).empty());
-  // Kalé, forty-two unbound drafts (S14.1.b, no row) and the test persona.
+  // Kalé, forty-two drafts (S14.1.b) and the test persona.
   CHECK(persona_rows(core.directory().pack().rows) == 44);
-  CHECK(core.directory().index().rows() == 1);
+  std::size_t rows = 0;
+  for (const PersonaRow& r : core.directory().pack().rows) rows += r.test_only ? 0 : r.npc_params.size();
+  CHECK(rows > 0);
+  CHECK(core.directory().index().rows() == rows);
   std::vector<ContentFile> broken = builtin_content();
   for (ContentFile& f : broken) {
     if (f.path == "identity/personas.toml") f.text += "\nunknown_key = 1\n";  // the index: always read
