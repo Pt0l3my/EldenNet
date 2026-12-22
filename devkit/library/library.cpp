@@ -1,0 +1,223 @@
+#ifdef _WIN32
+#define EN_DK_API __declspec(dllexport)
+#else
+#define EN_DK_API __attribute__((visibility("default")))
+#endif
+#include "eldennet_devkit.h"
+
+#include <algorithm>
+#include <filesystem>
+#include <iterator>
+#include <memory>
+#include <new>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <utility>
+
+#include "en/dk/bnd4.hpp"
+#include "en/dk/file.hpp"
+#include "en/dk/game_files.hpp"
+#include "en/dk/install.hpp"
+#include "en/dk/limits.hpp"
+#include "en/dk/oodle.hpp"
+#include "en/dk/paths.hpp"
+#include "en/dk/placement.hpp"
+#include "en/dk/text.hpp"
+#include "en/gal/pe.hpp"
+
+using namespace en::dk;
+
+struct en_dk_game {
+  Install install;
+  std::unique_ptr<Unpacker> oodle;  // none when the player's library can't be used
+};
+
+namespace {
+
+constexpr std::int32_t number_of(FaultKind kind) noexcept {
+  switch (kind) {
+    case FaultKind::NotFound: return EN_DK_NOT_FOUND;
+    case FaultKind::Busy: return EN_DK_BUSY;
+    case FaultKind::Io: return EN_DK_IO;
+    case FaultKind::Malformed: return EN_DK_MALFORMED;
+    case FaultKind::Damaged: return EN_DK_DAMAGED;
+    case FaultKind::TooLarge: return EN_DK_TOO_LARGE;
+    case FaultKind::Unsupported: return EN_DK_UNSUPPORTED;
+    case FaultKind::NoKey: return EN_DK_NO_KEY;
+    case FaultKind::NoOodle: return EN_DK_NO_OODLE;
+    case FaultKind::Stopped: return EN_DK_STOPPED;
+  }
+  return EN_DK_FAILED;
+}
+
+// No exception may cross into a caller written in another language.
+template <class Do>
+std::int32_t guarded(const Do& action) noexcept {
+  try {
+    return action();
+  } catch (const std::bad_alloc&) {
+    return EN_DK_NO_MEMORY;
+  } catch (...) {
+    return EN_DK_FAILED;
+  }
+}
+
+std::int32_t open(const char* executable, en_dk_game** game, en_dk_about& about) {
+  std::filesystem::path path;
+  try {
+    const std::string_view text(executable);
+    path = std::u8string(text.begin(), text.end());
+  } catch (const std::system_error&) {  // Windows: these bytes are no UTF-8
+    return EN_DK_WRONG_CALL;
+  }
+  if (!path.is_absolute()) return EN_DK_WRONG_CALL;
+  {
+    const auto exe = open_file(path);
+    if (!exe) return number_of(exe.error().kind);
+    if ((*exe)->size() > kMaxExeBytes) return EN_DK_TOO_LARGE;
+    const auto image = en::gal::read_image(**exe, en::gal::ImageLayout::File);
+    if (!image) return EN_DK_MALFORMED;
+    if (image->version) {
+      about.has_version = 1;
+      std::copy(image->version->file_version.begin(), image->version->file_version.end(), std::begin(about.version));
+    }
+  }
+  auto files = open_game(path);
+  if (!files) return number_of(files.error().kind);
+  auto install = open_install(std::move(*files));
+  if (!install) return number_of(install.error().kind);
+  about.archives = static_cast<std::uint32_t>(install->archives());
+  for (std::size_t i = 0; i < install->archives(); ++i) about.usable += install->fault(i) ? 0 : 1;
+  auto oodle = load_oodle(path.parent_path());
+  about.oodle = static_cast<std::uint32_t>(oodle ? EN_DK_OK : number_of(oodle.error().kind));
+  *game = new en_dk_game{std::move(*install), oodle ? std::move(*oodle) : nullptr};
+  return EN_DK_OK;
+}
+
+bool is_language(const char* language) noexcept {
+  const std::string_view l(language);
+  return l.size() == 5 && std::all_of(l.begin(), l.end(), [](char c) { return c >= 'a' && c <= 'z'; });
+}
+
+std::int32_t texts(const en_dk_game& game, const char* language, TextBinder binder, TextLayer layer,
+                   en_dk_take_text take, void* context, en_dk_text_count& count) {
+  const auto bytes = GameFiles(game.install, game.oodle.get()).read(text_path(language, binder, layer));
+  if (!bytes) return number_of(bytes.error().kind);
+  const auto opened = open_binder(*bytes);
+  if (!opened) return number_of(opened.error().kind);
+  for (const Binder::File& f : opened->files()) {
+    const auto refuse = [&count](FaultKind kind) {
+      if (count.refused++ == 0) count.why = static_cast<std::uint32_t>(number_of(kind));
+    };
+    if (f.id < 0) {  // a table is known by its number alone
+      refuse(FaultKind::Unsupported);
+      continue;
+    }
+    const auto table = TextTable::open(f.bytes);
+    if (!table) {
+      refuse(table.error().kind);
+      continue;
+    }
+    ++count.tables;
+    bool stop = false;
+    table->each([&](std::int32_t number) {
+      if (stop) return;
+      const auto text = table->text(number);
+      ++count.numbers;
+      count.texts += text ? 1 : 0;
+      stop = take(context, static_cast<std::uint32_t>(f.id), number, text ? text->data() : nullptr,
+                  text ? static_cast<std::uint32_t>(text->size()) : 0) != 0;
+    });
+    if (stop) return EN_DK_STOPPED;
+  }
+  return EN_DK_OK;
+}
+
+void copy(const Point& from, float (&to)[3]) noexcept { to[0] = from.x, to[1] = from.y, to[2] = from.z; }
+
+std::int32_t places(const en_dk_game& game, std::uint32_t map, std::uint32_t types, en_dk_take_place take,
+                    void* context, en_dk_place_count& count) {
+  const auto two = [map](std::uint32_t unit) { return static_cast<std::uint8_t>(map / unit % 100); };
+  const MapId id{two(1'000'000), two(10'000), two(100), two(1)};
+  const auto bytes = GameFiles(game.install, game.oodle.get()).read(placement_path(id));
+  if (!bytes) return number_of(bytes.error().kind);
+  count.version = placement_version(*bytes);
+  auto placement = read_placement(*bytes);
+  const bool unknown = !placement && placement.error().kind == FaultKind::Unsupported;
+  if (unknown) {
+    PlacementLimits any;
+    any.any_version = true;
+    placement = read_placement(*bytes, any);
+    if (!placement) return EN_DK_UNSUPPORTED;
+  }
+  if (!placement) return number_of(placement.error().kind);
+  count.parts = static_cast<std::uint32_t>(placement->parts.size());
+  for (const Placement::Part& p : placement->parts) {
+    if (p.type > 31 || (types >> p.type & 1) == 0) continue;
+    en_dk_place out{};
+    out.type = p.type;
+    out.model = -1;
+    if (p.model >= 0) {
+      const auto number = character_number(placement->models[static_cast<std::size_t>(p.model)].name);
+      if (number) out.model = *number;
+    }
+    out.entity = p.entity;
+    if (p.character) {
+      out.character = 1, out.row = p.character->row, out.talk = p.character->talk;
+      count.odd += p.character->odd ? 1 : 0;
+    }
+    copy(p.position, out.position), copy(p.turn, out.turn);
+    ++count.given;
+    if (take(context, &out) != 0) return EN_DK_STOPPED;
+  }
+  return unknown ? EN_DK_UNSUPPORTED : EN_DK_OK;
+}
+
+}  // namespace
+
+extern "C" {
+
+std::uint32_t en_dk_abi(void) { return EN_DK_ABI; }
+
+const char* en_dk_label(void) { return EN_DK_VERSION; }
+
+std::int32_t en_dk_open(const char* executable, en_dk_game** game, en_dk_about* about) {
+  if (game != nullptr) *game = nullptr;
+  en_dk_about seen{};
+  const std::int32_t answer = executable == nullptr || game == nullptr
+                                  ? EN_DK_WRONG_CALL
+                                  : guarded([&] { return open(executable, game, seen); });
+  if (about != nullptr) *about = seen;
+  return answer;
+}
+
+void en_dk_close(en_dk_game* game) { delete game; }
+
+std::int32_t en_dk_text(en_dk_game* game, const char* language, std::uint32_t binder, std::uint32_t layer,
+                        en_dk_take_text take, void* context, en_dk_text_count* count) {
+  en_dk_text_count seen{};
+  const bool right = game != nullptr && language != nullptr && is_language(language) && binder <= EN_DK_MENUS &&
+                     layer <= EN_DK_SECOND && take != nullptr;
+  const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return texts(*game, language, binder == EN_DK_ITEMS ? TextBinder::Items : TextBinder::Menus,
+                 layer == EN_DK_BASE    ? TextLayer::Base
+                 : layer == EN_DK_FIRST ? TextLayer::First
+                                        : TextLayer::Second,
+                 take, context, seen);
+  });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_places(en_dk_game* game, std::uint32_t map, std::uint32_t types, en_dk_take_place take,
+                          void* context, en_dk_place_count* count) {
+  en_dk_place_count seen{};
+  const bool right = game != nullptr && map < 100'000'000 && types != 0 && take != nullptr;
+  const std::int32_t answer =
+      !right ? EN_DK_WRONG_CALL : guarded([&] { return places(*game, map, types, take, context, seen); });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+}  // extern "C"

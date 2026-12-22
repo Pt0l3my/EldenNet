@@ -1,0 +1,128 @@
+/* The devkit's reader behind a plain C interface: eldennet-devkit.dll, for DataPiler's own helper process on the
+ * player's PC and for nothing else (EldenNet O75 and O79; DataPiler DP39 and its design 0003).
+ *
+ *   It hands over what a reader made of a file: a text by its table and its number, or the numbers of what stands in a
+ *   map. It never hands over a file, takes no path within the archives and lists none. What it hands over is the
+ *   game's: it is for the player's own PC, and the caller's own rules keep it there.
+ *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
+ *   executable at each en_dk_open, stay in memory and are never handed over. The Oodle library is the one in the
+ *   game's folder.
+ *   It never looks at the running game, writes and prints nothing, starts no thread, and does nothing when it is loaded
+ *   or unloaded.
+ *
+ * Every string is UTF-8. Every call answers one of the EN_DK_ numbers, and no exception leaves a call. A game that is
+ * open is used by one thread at a time.
+ */
+#ifndef ELDENNET_DEVKIT_H
+#define ELDENNET_DEVKIT_H
+
+#include <stdint.h>
+
+/* Raised with every change to what stands below. A caller refuses a library of another number. */
+#define EN_DK_ABI 2u
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+enum {
+  EN_DK_OK = 0,
+  EN_DK_NOT_FOUND = 1, /* no such file; an expansion that is not installed answers this too */
+  EN_DK_BUSY = 2,      /* another program holds the file */
+  EN_DK_IO = 3,
+  EN_DK_MALFORMED = 4,
+  EN_DK_DAMAGED = 5,
+  EN_DK_TOO_LARGE = 6,
+  EN_DK_UNSUPPORTED = 7,
+  EN_DK_NO_KEY = 8,
+  EN_DK_NO_OODLE = 9,
+  EN_DK_STOPPED = 10,     /* the callback asked for it */
+  EN_DK_WRONG_CALL = 100, /* an argument that can't be */
+  EN_DK_NO_MEMORY = 101,
+  EN_DK_FAILED = 102 /* anything else; a fault of the library's */
+};
+
+enum { EN_DK_ITEMS = 0, EN_DK_MENUS = 1 };                  /* names and descriptions; talk, menus and events */
+enum { EN_DK_BASE = 0, EN_DK_FIRST = 1, EN_DK_SECOND = 2 }; /* the base game, and the expansion's two layers */
+
+typedef struct en_dk_game en_dk_game;
+
+typedef struct en_dk_about {
+  uint32_t has_version; /* 0 or 1 */
+  uint32_t version[4];  /* the executable's file version */
+  uint32_t archives;    /* found beside the executable */
+  uint32_t usable;      /* of them, those that a key opens */
+  uint32_t oodle;       /* EN_DK_OK when the player's library is loaded, or why it is not */
+} en_dk_about;
+
+typedef struct en_dk_text_count {
+  uint32_t tables;  /* read */
+  uint32_t refused; /* files in the binder that are no table this reader knows */
+  uint32_t why;     /* the first refusal's EN_DK_ number, EN_DK_OK for none */
+  uint32_t numbers; /* handed over */
+  uint32_t texts;   /* of them, those with a text, an empty one among them */
+} en_dk_text_count;
+
+/* One number of one table. `text` holds `bytes` bytes of UTF-8, valid for this call alone and with no zero to end it.
+ * It is NULL when the number has no text, which is not the same as an empty text. A text of more than 32,768 letters
+ * is cut there. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_text)(void* context, uint32_t table, int32_t number, const char* text, uint32_t bytes);
+
+/* Something that stands in a map, as the map's placement file has it. */
+typedef struct en_dk_place {
+  uint32_t type;      /* the game's own number for the kind: 2 a character, 10 a character set aside */
+  int32_t model;      /* a character's model, 1234 for "c1234"; -1 for none and for any other kind of model */
+  uint32_t entity;    /* 0 for none */
+  uint32_t character; /* 1 when the two numbers below were read: the types 2 and 10 alone have them */
+  int32_t row;        /* in the table of characters; -1 or 0 may stand for none, as in the file */
+  int32_t talk;       /* likewise */
+  float position[3];  /* in the map's own frame, in metres; a file may hold a number that is no finite one */
+  float turn[3];
+} en_dk_place;
+
+typedef struct en_dk_place_count {
+  uint32_t version; /* of the file */
+  uint32_t parts;   /* in it, of every type */
+  uint32_t given;   /* handed over */
+  uint32_t odd;     /* of them, characters whose block begins as no other's does: their row and talk may be wrong */
+} en_dk_place_count;
+
+/* `place` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_place)(void* context, const en_dk_place* place);
+
+#ifndef EN_DK_API
+#define EN_DK_API
+#endif
+
+EN_DK_API uint32_t en_dk_abi(void);
+/* The build's label, which stays valid while the library is loaded. */
+EN_DK_API const char* en_dk_label(void);
+
+/* Opens the install that `executable` belongs to: its full path, ended by a zero. On EN_DK_OK the game is `*game`, to
+ * be closed with en_dk_close; on anything else it is NULL. `about` may be NULL. It searches the executable for the
+ * keys, so it takes a moment. */
+EN_DK_API int32_t en_dk_open(const char* executable, en_dk_game** game, en_dk_about* about);
+/* NULL does nothing. */
+EN_DK_API void en_dk_close(en_dk_game* game);
+
+/* Hands over every number of every table of one of the text binders, table by table and the lowest number first.
+ * `language` is the game's own five small letters for one, "engus" for English. `count` may be NULL; it is filled in
+ * whatever the answer. */
+EN_DK_API int32_t en_dk_text(en_dk_game* game, const char* language, uint32_t binder, uint32_t layer,
+                             en_dk_take_text take, void* context, en_dk_text_count* count);
+
+/* Hands over what stands in one map, in the file's order. `map` is the map's four numbers written as one, 60433900 for
+ * m60_43_39_00. `types` asks for the kinds wanted: bit n for type n, so 1 << 2 for characters; a type above 31 is never
+ * handed over. A map there is none of answers EN_DK_NOT_FOUND, and that takes about a millisecond. `count` as above.
+ *
+ * A file of a version this reader was never checked against answers EN_DK_UNSUPPORTED, with the version in the count.
+ * When it reads as the known ones do, its parts are handed over all the same: for finding out whether they are right,
+ * and for nothing else. */
+EN_DK_API int32_t en_dk_places(en_dk_game* game, uint32_t map, uint32_t types, en_dk_take_place take, void* context,
+                               en_dk_place_count* count);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* ELDENNET_DEVKIT_H */

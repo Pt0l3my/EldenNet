@@ -19,6 +19,8 @@ constexpr std::uint32_t kFirstVersion = 73, kLastVersion = 74;
 constexpr std::uint32_t kMostLists = 16;     // the game's files are said to have six
 constexpr std::uint64_t kModelBytes = 0x10;  // of a record, as far as it is read
 constexpr std::uint64_t kPartBytes = 0x68;
+constexpr std::uint32_t kCharacter = 2, kSetAside = 10;
+constexpr std::uint64_t kCharacterBytes = 0x14;  // of its block, as far as it is read
 constexpr std::string_view kModels = "MODEL_PARAM_ST", kParts = "PARTS_PARAM_ST";
 
 Point point(Bytes b, std::uint64_t at) noexcept { return {f32(b, at), f32(b, at + 4), f32(b, at + 8)}; }
@@ -33,6 +35,18 @@ std::optional<Fault> read_model(Bytes b, std::uint64_t at, const PlacementLimits
   return std::nullopt;
 }
 
+// The place of one of a part's blocks: 0 for none.
+proto::Expected<std::uint64_t, Fault> block_of(Bytes b, std::uint64_t record, std::uint64_t where,
+                                               std::uint64_t bytes) {
+  if (!fits(b, record + where, 1, 8)) return proto::Unexpected{Fault{FaultKind::Malformed, record, where, b.size()}};
+  const std::uint64_t block = u64(b, record + where);
+  if (block == 0) return std::uint64_t{0};
+  if (block > b.size() - record || !fits(b, record + block, 1, bytes)) {
+    return proto::Unexpected{Fault{FaultKind::Malformed, record + where, block, b.size() - record}};
+  }
+  return record + block;
+}
+
 std::optional<Fault> read_part(Bytes b, std::uint64_t at, Placement& out) {
   Placement::Part p;
   p.type = u32(b, at + 0x0c);
@@ -40,11 +54,16 @@ std::optional<Fault> read_part(Bytes b, std::uint64_t at, Placement& out) {
   p.position = point(b, at + 0x20);
   p.turn = point(b, at + 0x2c);
   p.scale = point(b, at + 0x38);
-  if (const std::uint64_t block = u64(b, at + 0x60); block != 0) {
-    if (block > b.size() - at || !fits(b, at + block, 1, 4)) {
-      return Fault{FaultKind::Malformed, at + 0x60, block, b.size() - at};
+  const auto entity = block_of(b, at, 0x60, 4);
+  if (!entity) return entity.error();
+  if (*entity != 0) p.entity = u32(b, *entity);
+  if (p.type == kCharacter || p.type == kSetAside) {
+    const auto block = block_of(b, at, 0x68, kCharacterBytes);
+    if (!block) return block.error();
+    if (*block != 0) {
+      p.character = {static_cast<std::int32_t>(u32(b, *block + 0x0c)), static_cast<std::int32_t>(u32(b, *block + 0x10)),
+                     u64(b, *block) != 0};
     }
-    p.entity = u32(b, at + block);
   }
   out.parts.push_back(p);
   return std::nullopt;
@@ -53,6 +72,10 @@ std::optional<Fault> read_part(Bytes b, std::uint64_t at, Placement& out) {
 }  // namespace
 
 bool looks_like_placement(Bytes file) noexcept { return little::begins(file, "MSB "); }
+
+std::uint32_t placement_version(Bytes file) noexcept {
+  return looks_like_placement(file) && fits(file, kHeaderBytes, 1, 4) ? u32(file, kHeaderBytes) : 0;
+}
 
 proto::Expected<Placement, Fault> read_placement(Bytes b, const PlacementLimits& limits) {
   if (b.size() < kHeaderBytes || !looks_like_placement(b)) {
@@ -70,7 +93,7 @@ proto::Expected<Placement, Fault> read_placement(Bytes b, const PlacementLimits&
     if (list == kMostLists) return proto::Unexpected{Fault{FaultKind::TooLarge, at, list, kMostLists}};
     if (!fits(b, at, 1, 0x10)) return proto::Unexpected{Fault{FaultKind::Malformed, at, at, b.size()}};
     const std::uint32_t version = u32(b, at);
-    if (version < kFirstVersion || version > kLastVersion) {
+    if (!limits.any_version && (version < kFirstVersion || version > kLastVersion)) {
       return proto::Unexpected{Fault{FaultKind::Unsupported, at, version, kLastVersion}};
     }
     if (list == 0) out.version = version;

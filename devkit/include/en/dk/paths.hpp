@@ -16,12 +16,14 @@ struct MapId {
 };
 
 [[nodiscard]] std::string placement_path(MapId map);
+// A character's number, out of the name a placement file gives its model: "c" and four digits.
+[[nodiscard]] std::optional<std::uint16_t> character_number(std::string_view model) noexcept;
 // The binder of one model of a map, by the name its placement file gives it: "m" and 4 to 10 digits. None for any other
 // name: a model of another kind lies elsewhere.
 [[nodiscard]] std::optional<std::string> piece_path(MapId map, std::string_view model);
 [[nodiscard]] std::string area_image_path(MapId map);  // the binder of an open-world square's area images
 
-// A map's event script, and the two that belong to no map (leads until `devkit map` has found them, O48; ER08 §4.1).
+// A map's event script, and the two that belong to no map (ER08 §4.1; 0013 §12.3).
 [[nodiscard]] std::string script_path(MapId map);
 inline constexpr std::string_view kCommonScriptPath = "/event/common.emevd.dcx";
 inline constexpr std::string_view kSharedScriptPath = "/event/common_func.emevd.dcx";

@@ -8,6 +8,7 @@
 namespace en::dk::cmd {
 
 struct TalkLines {
+  bool place = false;            // the place itself was there
   std::uint64_t files = 0;       // reports that were there
   std::uint64_t refused = 0;     // of them, those that can't be read as one
   std::uint64_t with_lines = 0;  // of them, those that tell a line

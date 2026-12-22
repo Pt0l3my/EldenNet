@@ -68,6 +68,16 @@ struct Walk {
 
 std::string placement_path(MapId map) { return "/map/mapstudio/" + name(map) + ".msb.dcx"; }
 
+std::optional<std::uint16_t> character_number(std::string_view model) noexcept {
+  if (model.size() != 5 || (model[0] != 'c' && model[0] != 'C')) return std::nullopt;
+  std::uint16_t out = 0;
+  for (const char c : model.substr(1)) {
+    if (!digit(c)) return std::nullopt;
+    out = static_cast<std::uint16_t>(out * 10 + (c - '0'));
+  }
+  return out;
+}
+
 std::optional<std::string> piece_path(MapId map, std::string_view model) {
   if (model.size() < 5 || model.size() > 11 || (model[0] != 'm' && model[0] != 'M') ||
       !std::all_of(model.begin() + 1, model.end(), digit)) {

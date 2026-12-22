@@ -157,11 +157,17 @@ Bytes placement(const PlacementSpec& s) {
       r.u64(0);
       r.point(p.position), r.point(p.turn), r.point(p.scale);
       r.u32(0), r.u32(0), r.u32(0);
-      r.u64(0), r.u64(0), r.u64(p.block ? 0xc8 : 0), r.u64(0);
+      r.u64(0), r.u64(0), r.u64(p.block ? 0xc8 : 0), r.u64(p.character ? 0xd0 : 0);
       r.zeros(0xb8 - r.here());
       r.text("part");
       r.zeros(0xc8 - r.here());
       if (p.block) r.u32(p.entity), r.u32(0);
+      if (p.character) {
+        r.zeros(0xd0 - r.here());
+        r.u32(0), r.u32(p.character->odd ? 1 : 0), r.u32(77);
+        r.u32(static_cast<std::uint32_t>(p.character->row));
+        r.u32(static_cast<std::uint32_t>(p.character->talk)), r.u32(0);
+      }
       list.records.push_back(r.b);
     }
     return list;

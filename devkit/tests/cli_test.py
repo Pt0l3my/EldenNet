@@ -204,7 +204,12 @@ def check_looks(a, engine, rng, key, check):
     lines = j["lines"]
     check("text: the spoken lines %s" % lines, (lines["reports"], lines["reports_with_lines"], lines["spoken"],
                                                 lines["with_text"], lines["nowhere"]) == (1, 1, 2, 1, 1))
+    check("text: the place was there", lines["place"] is True)
     check("text: none asked for", "lines" not in json.loads(texts[2]))
+    r = subprocess.run(engine + ["devkit", "text", exe, "--out", alone, "--talk", played + " no"], capture_output=True,
+                       text=True)
+    gone = json.loads(open(alone, encoding="utf-8").read())["lines"]
+    check("text: a place that is not there", (gone["place"], gone["reports"]) == (False, 0) and "is not there" in r.stdout)
     for args in (["map", exe, "--out", alone, "--talk", played], ["map", exe, "--out", alone, "--number", "0"],
                  ["text", exe, "--out", alone, "--number", "5"]):
         bad = subprocess.run(engine + ["devkit"] + args, capture_output=True, text=True)

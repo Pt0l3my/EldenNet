@@ -33,7 +33,7 @@ struct Game {
   static Bytes pack(const Bytes& bytes) {
     return invented::dcx("KRAK", invented::squeeze(bytes), static_cast<std::uint32_t>(bytes.size()));
   }
-  cmd::GameFiles open(bool oodle = true) {
+  GameFiles open(bool oodle = true) {
     invented::Rng rng(330);
     const invented::Packed p = invented::pack(rng, files, 7);
     InstallFiles f;
@@ -43,7 +43,7 @@ struct Game {
     auto game = open_install(std::move(f));
     REQUIRE(game);
     install.emplace(std::move(*game));
-    return cmd::GameFiles(*install, oodle ? &kraken : nullptr);
+    return GameFiles(*install, oodle ? &kraken : nullptr);
   }
 };
 
@@ -162,7 +162,7 @@ bool clean(const std::string& text, const en::gal::report::Vocabulary& vocabular
 
 TEST_CASE("map check: the pieces, how they stand and how their ground meets") {
   Game g = map_game();
-  const cmd::GameFiles files = g.open();
+  const GameFiles files = g.open();
   const cmd::MapCheck m = cmd::check_map(files, plan(), {});
   CHECK(m.complete());
   REQUIRE(m.maps.size() == 5);
@@ -215,7 +215,7 @@ TEST_CASE("map check: the pieces, how they stand and how their ground meets") {
 
 TEST_CASE("map check: the areas' images, the tiles and their masks") {
   Game g = map_game();
-  const cmd::GameFiles files = g.open();
+  const GameFiles files = g.open();
   const cmd::MapCheck m = cmd::check_map(files, plan(), {});
   REQUIRE(m.images.size() == 1);
   CHECK(m.images[0].squares == 1);
@@ -294,7 +294,7 @@ TEST_CASE("map check: tiles that belong side by side meet, and rows count from b
   auto [list, bytes] = invented::split_binder(tiles);
   g.put(std::string(kTilesPath), list, false);
   g.put(std::string(kTileBytesPath), bytes, false);
-  const cmd::GameFiles files = g.open();
+  const GameFiles files = g.open();
   const cmd::TileCheck t = cmd::check_tiles(files, {});
   CHECK_FALSE(t.fault);
   CHECK_FALSE(t.mask_fault);
@@ -318,7 +318,7 @@ TEST_CASE("map check: tiles that belong side by side meet, and rows count from b
 TEST_CASE("map check: what can't be read is counted, and the rest goes on") {
   SUBCASE("no unpacker") {
     Game g = map_game();
-    const cmd::GameFiles files = g.open(false);
+    const GameFiles files = g.open(false);
     const cmd::MapCheck m = cmd::check_map(files, plan(), {});
     CHECK_FALSE(m.complete());
     for (const cmd::MapCount& c : m.maps) {
@@ -342,7 +342,7 @@ TEST_CASE("map check: what can't be read is counted, and the rest goes on") {
     for (invented::Stored& s : g.files) {
       if (s.path == *piece_path(kCave, "m000100")) s.bytes = Game::pack(invented::binder(none));
     }
-    const cmd::GameFiles files = g.open();
+    const GameFiles files = g.open();
     const cmd::MapCheck m = cmd::check_map(files, plan(), {});
     CHECK_FALSE(m.complete());
     CHECK(of(m, kCave).pieces.named == 2);
@@ -370,7 +370,7 @@ TEST_CASE("text check: how many numbers and texts, and never a text") {
   g.put(text_path("engus", TextBinder::Menus, TextLayer::Base), invented::binder(items));
   g.put(text_path("engus", TextBinder::Items, TextLayer::Second), invented::binder(items));
   {
-    const cmd::GameFiles files = g.open();
+    const GameFiles files = g.open();
     const cmd::TextCheck t = cmd::check_text(files);
     CHECK(t.complete());
     REQUIRE(t.binders.size() == 6);
@@ -389,7 +389,7 @@ TEST_CASE("text check: how many numbers and texts, and never a text") {
   items.files.push_back({12, "c.fmg", none, false});
   g.files.clear();
   g.put(text_path("engus", TextBinder::Items, TextLayer::Base), invented::binder(items));
-  const cmd::GameFiles files = g.open();
+  const GameFiles files = g.open();
   const cmd::TextCheck t = cmd::check_text(files);
   CHECK_FALSE(t.complete());
   CHECK(t.binders[0].refused.all() == 1);
@@ -420,7 +420,7 @@ TEST_CASE("scripts: which hold a number, whole and at its place, and which are n
   g.put(std::string(kSharedScriptPath), script({}));
   const std::array<std::uint32_t, 5> numbers = {kTwo, kOne, kNone, kOne, 0};
   const auto check = [&](unsigned threads) {
-    const cmd::GameFiles files = g.open();
+    const GameFiles files = g.open();
     return cmd::check_scripts(*g.install, files, maps, numbers, {kEntity, kEntity, 7, kNone, 0}, threads);
   };
   for (const unsigned threads : {1u, 4u}) {
@@ -545,7 +545,7 @@ TEST_CASE("talk lines: the reports of a folder, and nothing of any other file") 
     g.put(text_path("engus", b, TextLayer::Base), invented::binder(old));
   }
   g.put(text_path("engus", TextBinder::Menus, TextLayer::First), invented::binder(menus));
-  const cmd::GameFiles files = g.open();
+  const GameFiles files = g.open();
   cmd::TalkLines spoken = all;
   spoken.numbers = {5, 6, 905};
   const cmd::TextCheck t = cmd::check_text(files, spoken);

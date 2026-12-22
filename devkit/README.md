@@ -11,12 +11,12 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 | `en_devkit` | `include/en/dk`, `src` | The reader: finds the archives' keys, looks a path up in them, decrypts a file, unpacks it with the player's own Oodle library and opens a binder. `install.hpp` is the way in. Then the map's files and the text, each a pure reader of bytes: `model`, `placement`, `texture`, `tile_mask`, `text`, and `paths` for where they lie; and `pixels`, which makes plain pixels of the two packed formats the map's pictures have, BC1 and BC7 |
 | `en_devkit_trial` | `include/en/dk/trial.hpp`, `src/trial.cpp` | The key trial. Only the command links it |
 | `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check; `devkit check`, which compares what the reader gives with files that another tool unpacked; `devkit map` and `devkit text`, which read some of the map's files and the English text tables and answer in counts and measures; `devkit map` also says which event scripts hold a given number, and `devkit text` how many of the lines that Lodestar's reports tell of have a text. Their reports are of the kinds `devkit_keys`, `devkit_check`, `devkit_map` and `devkit_text`. What a command says also goes into a log beside its report (`say.hpp`) |
+| `en_devkit_library` | `library` | `eldennet-devkit.dll`, the reader behind a plain C interface, for DataPiler's own helper process on the player's PC (DataPiler DP39). It opens an install and hands over texts, each with its table and number, and the characters a map places, each with its numbers and its place; it has no call that gives a file, takes a path within the archives or lists one. `eldennet_devkit.h` is the interface. The default build leaves it out, and no other package may hold it |
 
 The key check and the match passed on the owner's PC on 2026-12-22, on game 2.7.2.0: the keys, the indexes, the paths,
 the encryption, the digests, the packing and the binders are facts for that version (0013 §9). So are the map's models,
 placement files, pictures and masks, the binder in two files and the text tables, since `devkit map` and `devkit text`
-ran there the same day and gave the map research's own measures (0013 §12.3). Still a lead: a placement file of version
-74, which the expansion's maps have.
+ran there the same day and gave the map research's own measures, the expansion's too (0013 §12.3).
 
 A look-up opens only the few blocks of an index it needs, and reading waits for the disk, so neither belongs on a
 thread of the game's.
@@ -34,12 +34,13 @@ thread of the game's.
 
 `ctest -R devkit` runs `en_devkit_tests`; in the Linux builds also `en_devkit_power` (the RSA operation against Python's
 arithmetic), `en_devkit_pixels` (the packed pixels against Pillow's; skipped where Python has no Pillow, which nothing
-else needs) and `en_devkit_cli` (the commands on an invented game folder that Python writes). `en_devkit_reading` is the
-second half of `en_devkit_tests`, so that the two run side by side. Under Wine, `cli_test.py` with `--wine`, `--game`
+else needs), `en_devkit_cli` (the commands on an invented game folder that Python writes) and `en_devkit_library` (the C
+interface on such a folder, from C++ and from Python, in a library built for the tests under a name of its own).
+`en_devkit_reading` is the second half of `en_devkit_tests`, so that the two run side by side. Under Wine, `cli_test.py` with `--wine`, `--game`
 and `--oodle` also plays the part of `devkit check` that runs beside the game.
 
 The package for the owner's PC is `python3 -I tools/spikepkg/build.py devkit`, from a clang-cl Release tree labelled
-`0.1.0-devkit.N`.
+`0.1.0-devkit.N`. `build.py library`, from the same tree, makes DataPiler's.
 
 ## Safe use
 
