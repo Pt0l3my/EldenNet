@@ -46,5 +46,13 @@ Rennala lost 29 lines to length, on A alone; her slow manner is right, and the g
 - Where a comrade fights beside the player, some lines count the foes, which no one has told the model (15 of 64 of
   Istvan's first lines). Proposed: "No line says how many the foes are."
 
-Neither wording has been tried. Not measured: the 21 fighters who weren't drawn for the placing, and the mended
+**Corrected the same day, on a second look at both:**
+
+- The count of foes is no fault of the prompt. All fifteen of those lines are Istvan's, and his own profile said that he
+  marks "the numbers". The profile is mended and the second wording is withdrawn.
+- The 250 included 46 answers to a comrade, where "the Tarnished" is right, and lines with "a Tarnished", which can be
+  said on sight. Counted strictly ("the", "that" or "this", answers left out) it is 156 of 3,065 lines: 112 on A, 44 on
+  B. Run V3 tries two wordings against it (`V3-said-to-their-face-planned.md`).
+
+The first wording has not been tried yet. Not measured: the 21 fighters who weren't drawn for the placing, and the mended
 profiles.

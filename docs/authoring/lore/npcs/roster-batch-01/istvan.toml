@@ -30,7 +30,7 @@ diction = "A soldier's plain words, a little out of fashion."
 
 [companion]
 skills = "Slow, heavy strokes of a curved blade, and a pull that drags a foe in close, for which he must stand his ground."
-beside = "Marks the ground and the numbers. Says when to wait and when to strike, and spends no breath on praise."
+beside = "Marks the ground, and where a foe stands open. Says when to wait and when to strike, and spends no breath on praise."
 
 [seed]
 engaged     = ["Steady. Let it come.", "Here we go, then.", "Mind your feet, and strike true."]
