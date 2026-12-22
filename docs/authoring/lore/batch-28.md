@@ -34,8 +34,8 @@ as the lines beside it do. A part is drawn only when the talk turns to it, so no
 | `places.mountaintops.snows#zamor` | 2 | "From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it yet." |
 
 Four are entries of their own. The entries they would have joined name a person or a boss as their subject, and a
-part takes that over (the second reading's third point); and the tower's must be kept from Hyetta, whose road goes
-there (`about = ["hyetta"]`).
+part takes that over (the second reading's third point). The tower's must be kept from Hyetta, whose road goes
+there. `about` cannot do that, since it stands on figures alone, so she gets a closed tie to it in her own file.
 
 | Unit | Level | Text |
 |---|---|---|
@@ -63,8 +63,9 @@ Snowfield stands Ordina, an empty town, set there to bar the way beyond it.").
   The past version has the same audience from now on: warriors everywhere talk of it, which is meant.
 - The three fighters who stand in the festival's courtyard know it by two lines of their own while it is on, so
   their profiles keep this one back. Alexander and Blaidd, whose own stages bring them there, get a plain tie for
-  those stages (the Engine session agreed, K343). Jerren, its herald, holds it beside his own stage's words; his tie
-  could wait for his last stage, which is the Engine session's to say.
+  those stages (the Engine session agreed, K343). Jerren, its herald, has it in his own stage's words, so his tie is
+  closed until the stage after the festival. (A later `when` alone kept nothing back, since he lives in that
+  country.)
 - It waits for the festival's test state, which comes with run V2's scenarios: until then the lint rightly warns
   that no state ever reads it. The landmarks do not wait.
 
