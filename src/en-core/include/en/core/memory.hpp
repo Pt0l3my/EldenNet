@@ -116,6 +116,7 @@ struct TarnishedBlock {
   std::string disposition;
   std::vector<std::string> lived;  // the lived layer's lines (lived.hpp; MEM §13.6), under their fixed lead
   std::string summary;
+  bool spoken = false;  // the two have talked: if not, what it holds of the Tarnished's words was only overheard
   std::vector<Line> seen, proved, said;
   std::vector<Line> heard;   // what other NPCs said of the Tarnished: their word only
   std::vector<Line> others;  // of the NPCs near or spoken of (add_others)

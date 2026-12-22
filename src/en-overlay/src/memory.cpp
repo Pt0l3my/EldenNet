@@ -1181,7 +1181,9 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     };
     item("Their journal", m->journal ? m->summary : std::string("Nothing written yet."));
     if (m->journal) item("Disposition", std::string(disposition_word(m->disposition)));
-    if (!m->told_name.empty()) item("The name you told them", m->told_name);
+    if (!m->told_name.empty()) {
+      item(m->told_name_heard ? "The name they overheard" : "The name you told them", m->told_name);
+    }
     if (m->written_pt) item("Written", "At " + play_clock(*m->written_pt) + " of play");
     for (json& s : status_items(*m)) {
       if (s["label"] != "Status" && s["label"] != "Disposition") card.push_back(std::move(s));

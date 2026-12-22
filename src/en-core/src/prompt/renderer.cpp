@@ -329,9 +329,11 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
                     {"disposition", ""},
                     {"lived", json::array()},
                     {"summary", ""},  {"seen", json::array()},    {"proved", json::array()},
-                    {"said", json::array()}, {"heard", json::array()}, {"others", json::array()}};
+                    {"said", json::array()}, {"heard", json::array()}, {"others", json::array()},
+                    {"spoken", false}};
   if (const TarnishedBlock* t = context.tarnished) {
     tarnished["looks"] = t->looks;
+    tarnished["spoken"] = t->spoken;
     tarnished["facts"] = t->facts;
     tarnished["disposition"] = t->disposition;
     tarnished["lived"] = t->lived;

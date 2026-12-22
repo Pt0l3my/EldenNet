@@ -110,3 +110,42 @@ text = [
 ]
 first_token_ms = 900
 chunk_ms = 20
+
+# The Lantern-Keeper's own jobs (MEM §2.8 A, E): what it overheard of A, once A has ended; the blow it saw, with C's
+# lines beside it (C came within ten minutes of its first job, so they waited); then F's lines, from which it keeps
+# nothing new. The reload may cut the blow's job off, which then runs again: its reply is known by the note it answers.
+
+[[reply]]
+slot = "memory"
+holds = "N1 You saw the Tarnished strike Kalé."
+text = [
+  "{\"summary\": \"I overheard Wren talking with Kalé at the church more than once, and later saw them strike",
+  "him.\", \"keep\": [\"k1\"], \"keepsakes\": [{\"id\": null, \"text\": \"I saw the Tarnished strike Kalé in his",
+  "own shop.\", \"basis\": \"seen\", \"weight\": 0.6, \"about\": \"tarnished\", \"refs\": [\"N1\"],",
+  "\"check_key\": null}], \"told_name\": null, \"disposition_delta\": 0}",
+]
+first_token_ms = 900
+chunk_ms = 20
+
+[[reply]]
+slot = "memory"
+holds = "for Lantern-Keeper, who lives"
+text = [
+  "{\"summary\": \"I overheard a newcomer, Wren by name, talking with Kalé at the church about the castle on",
+  "the cliffs.\", \"keep\": [], \"keepsakes\": [{\"id\": null, \"text\": \"I overheard the newcomer tell Kalé",
+  "they mean to take the castle on the cliffs.\", \"basis\": \"said\", \"weight\": 0.4, \"about\":",
+  "\"tarnished\", \"refs\": [\"N1\"], \"check_key\": null}], \"told_name\": \"Wren\", \"disposition_delta\": 0}",
+]
+first_token_ms = 900
+chunk_ms = 20
+
+[[reply]]
+slot = "memory"
+holds = "for Lantern-Keeper, who lives"
+text = [
+  "{\"summary\": \"I overheard Wren talking with Kalé at the church more than once, and saw them strike him.",
+  "They told him it was an accident.\", \"keep\": [\"k1\", \"k2\"], \"keepsakes\": [], \"told_name\": null,",
+  "\"disposition_delta\": 0}",
+]
+first_token_ms = 900
+chunk_ms = 20

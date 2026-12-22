@@ -31,8 +31,9 @@ std::vector<std::string> fact_words(const proto::PersonaFacts* f, const Journal*
                                     std::size_t& kept_core) {
   std::vector<std::string> out;
   if (j != nullptr && j->told_name && !j->told_name->empty()) {
-    out.push_back(j->told_name_verified ? "They told you their name is " + *j->told_name + "."
-                                        : "They asked you to call them " + *j->told_name + ".");
+    out.push_back(j->told_name_heard      ? "You heard them give their name as " + *j->told_name + "."
+                  : j->told_name_verified ? "They told you their name is " + *j->told_name + "."
+                                          : "They asked you to call them " + *j->told_name + ".");
   }
   const std::int64_t met = num(f, fact::kMetCount).value_or(0);
   if (met == 0) {
@@ -245,8 +246,10 @@ std::uint32_t block_tokens(const TarnishedBlock& b) noexcept {
     for (const auto& l : g) bytes += l.text.size() + 3;
   };
   group(b.seen, "You saw for yourself:");
-  group(b.proved, "The Tarnished told you, and it has proved true:");
-  group(b.said, "The Tarnished told you (their word only, not proof):");
+  group(b.proved, b.spoken ? "The Tarnished told you, and it has proved true:"
+                           : "You overheard the Tarnished say, and it has proved true:");
+  group(b.said, b.spoken ? "The Tarnished told you (their word only, not proof):"
+                         : "You overheard the Tarnished say (their word only, not proof):");
   group(b.heard, "Others told you of the Tarnished (their word only, not proof):");
   group(b.others, kOthersHead);
   return estimate_tokens(bytes);
@@ -260,6 +263,7 @@ TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* 
   std::size_t kept_core = 0;
   b.facts = fact_words(facts, journal, now, kept_core);
   const std::int64_t met = num(facts, fact::kMetCount).value_or(0);
+  b.spoken = met > 0;
   if (journal != nullptr) {
     b.disposition = disposition_words(journal->disposition, met);
     b.summary = journal->summary;

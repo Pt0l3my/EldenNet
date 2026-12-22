@@ -153,6 +153,7 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
       m.disposition = j->disposition;
       m.written_pt = c.journal->as_of_pt;
       if (c.journal->told_name) m.told_name = *c.journal->told_name;
+      m.told_name_heard = c.journal->told_name_heard;
       const std::optional<std::size_t> kept = en::core::protected_keepsake(*j);
       for (std::size_t i = 0; i < j->keepsakes.size(); ++i) {
         const en::core::Keepsake& k = j->keepsakes[i];

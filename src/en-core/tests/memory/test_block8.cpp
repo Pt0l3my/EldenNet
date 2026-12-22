@@ -223,6 +223,38 @@ TEST_CASE("block 8: the facts' words, the first meeting's line and the sightings
   CHECK(tarnished_block(&long_ago, &j, now).disposition == "You trust the Tarnished, as far as you trust anyone.");
 }
 
+TEST_CASE("block 8: one who only overheard the Tarnished was told nothing: the name and the words say so") {
+  Shipped s;
+  Journal j;
+  j.told_name = "Wren";
+  j.told_name_verified = true;
+  j.told_name_heard = true;
+  j.keepsakes = {keep("k1", "I overheard the newcomer tell Kalé of the castle.", Keepsake::Basis::Said, 0.4, kMin),
+                 keep("k2", "They claim to have crossed the bridge.", Keepsake::Basis::Said, 0.4, 2 * kMin)};
+  j.keepsakes[1].check_key = "ever:invented";
+  BlockNow now;
+  now.pt = 10 * kMin;
+  now.proved = [](std::string_view k) { return k == "ever:invented"; };
+  const proto::PersonaFacts none = facts({});
+  const TarnishedBlock b = tarnished_block(&none, &j, now);
+  CHECK_FALSE(b.spoken);
+  const std::string text = all_text(s.render(&b));
+  CHECK(text.find("You heard them give their name as Wren. You have never spoken with this Tarnished.") !=
+        std::string::npos);
+  CHECK(text.find("You overheard the Tarnished say, and it has proved true:\n- They claim to have crossed the "
+                  "bridge.\n"
+                  "You overheard the Tarnished say (their word only, not proof):\n"
+                  "- I overheard the newcomer tell Kalé of the castle.\n") != std::string::npos);
+  CHECK(text.find("told you") == std::string::npos);
+  // Once the two have talked, it is told as ever; the name stays heard until the Tarnished gives it to the persona.
+  const proto::PersonaFacts once = facts({{"met_count", "1"}});
+  const TarnishedBlock two = tarnished_block(&once, &j, now);
+  const std::string later = all_text(s.render(&two));
+  CHECK(later.find("You heard them give their name as Wren. You have spoken with the Tarnished once before.") !=
+        std::string::npos);
+  CHECK(later.find("The Tarnished told you (their word only, not proof):") != std::string::npos);
+}
+
 TEST_CASE("block 8: within 450 tokens, the lightest keepsakes go first, the protected one never, then the facts") {
   Journal j;
   const std::string long_text(190, 'x');

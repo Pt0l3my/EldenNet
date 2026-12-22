@@ -244,6 +244,20 @@ TEST_CASE("memory pages: Memories' card, keepsakes and work, from MEM 2.2's rend
   };
   CHECK(basis(Learned::Told) == "You told them");
   CHECK(basis(Learned::Heard) == "Heard from others");
+  // The name they hold of yours: told, or only overheard.
+  const auto name_label = [&](bool heard) {
+    MemoryFacts f = *world();
+    for (JourneyFacts& g : f.journeys) {
+      for (MemberFacts& m : g.members) {
+        m.told_name = "Wren";
+        m.told_name_heard = heard;
+      }
+    }
+    const std::string all = MemoryPages::body("journal/1.lantern_keeper", &f).dump();
+    return all.find(heard ? "The name they overheard" : "The name you told them") != std::string::npos;
+  };
+  CHECK(name_label(false));
+  CHECK(name_label(true));
   CHECK(j["forget"]["rows"][0]["id"] == "1.lantern_keeper");
   const std::string text = j.dump();
   for (const char* never : {"stage_seen", "world_seen", "spoke_pt", "verified:", "world_cued"}) {

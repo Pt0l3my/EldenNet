@@ -128,6 +128,7 @@ struct MemberFacts {
   int disposition = 0;  // -2 to 2
   std::optional<std::uint64_t> written_pt;
   std::string told_name;
+  bool told_name_heard = false;  // it only overheard the name
   std::vector<KeepsakeFacts> keepsakes;
   std::uint32_t queued = 0, running = 0;  // its memory work
   std::string last_job;                   // the newest job's state in our word: "done", "parked", ...

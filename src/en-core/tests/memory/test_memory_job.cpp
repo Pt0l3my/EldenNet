@@ -351,6 +351,28 @@ TEST_CASE("memory job: steps 8 and 9, the told name and the feeling; the charact
   CHECK(told->journal.told_name == std::optional<std::string>("Wren"));
   CHECK(told->journal.told_name_verified);
   CHECK(told->journal.disposition == 1);
+  CHECK_FALSE(told->journal.told_name_heard);
+  // Given to another in its hearing, it is heard (DESIGN §8.8); told to the persona itself, it is told from then on,
+  // whatever the reply says of it, and hearing it once more changes nothing.
+  proto::db::JobInputResult by = evidence();
+  by.evidence = {said(11, "PlayerSaid", "Evening. I'm Wren.", proto::How::Overheard, 9),
+                 said(12, "NpcSaid", "Evening, Wren.", proto::How::Overheard, 9, "persona:lantern_keeper")};
+  by.evidence[0].object = "persona:lantern_keeper";
+  const auto heard = validate_reply(reply(json::array(), "Someone came by.", "Wren"), "stop", s.input(by), ctx);
+  REQUIRE(heard.has_value());
+  CHECK(heard->journal.told_name == std::optional<std::string>("Wren"));
+  CHECK(heard->journal.told_name_heard);
+  JobInput again = in;
+  again.journal = heard->journal;
+  const auto now_told = validate_reply(reply(json::array(), "Wren came by."), "stop", again, ctx);
+  REQUIRE(now_told.has_value());
+  CHECK(now_told->journal.told_name == std::optional<std::string>("Wren"));
+  CHECK_FALSE(now_told->journal.told_name_heard);
+  JobInput once_more = s.input(by);
+  once_more.journal = now_told->journal;
+  const auto still = validate_reply(reply(json::array(), "Wren came by.", "Wren"), "stop", once_more, ctx);
+  REQUIRE(still.has_value());
+  CHECK_FALSE(still->journal.told_name_heard);
   // A name never said is refused, and without a told name the character's name is dropped from the journal.
   const auto unsaid = validate_reply(reply(json::array(), "Wren came by. It rained.", "Ash", 5), "stop", in, ctx);
   REQUIRE(unsaid.has_value());
@@ -664,11 +686,20 @@ TEST_CASE("memory job: a death it saw is about the one who died, and asks for th
   CHECK(v->journal.keepsakes[0].basis == Keepsake::Basis::Seen);
   CHECK(v->journal.keepsakes[0].about == "npc:oda");
   CHECK(v->journal.keepsakes[0].type == "death");
-  // A blow it saw the Tarnished strike is the Tarnished's own deed: no rules on others for it alone.
+  // A blow it saw the Tarnished strike is the Tarnished's own deed: no rules on others for it alone, and a "her" after
+  // the name of the one struck is hers, never the Tarnished's.
   r.evidence[0].kind = "PersonaAttacked";
   r.evidence[0].payload = R"({"via":"HpDrop"})";
   const JobInput struck = talks_input(s, r);
   REQUIRE(struck.notes.size() == 1);
   CHECK(struck.notes[0].text == "You saw the Tarnished strike Oda.");
   CHECK(prompt_of(s, struck).find("\"about\": \"other\"") == std::string::npos);
+  const auto kept = [&](const char* text, const char* basis) {
+    const auto w = validate_reply(reply(json::array({keepsake(text, basis, {"N1"})}), ""), "stop", struck, ctx);
+    REQUIRE(w.has_value());
+    return w->journal.keepsakes.size();
+  };
+  CHECK(kept("I saw the Tarnished strike Oda in her own shop.", "seen") == 1);
+  CHECK(kept("I saw him strike Oda in her own shop.", "seen") == 0);
+  CHECK(kept("I saw the Tarnished strike someone in her own shop.", "seen") == 0);
 }

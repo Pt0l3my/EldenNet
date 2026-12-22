@@ -179,6 +179,8 @@ bool gendered(std::string_view s) {
   return false;
 }
 
+std::string first_word(const std::string& name) { return name.substr(0, name.find_first_of(" ,")); }
+
 double round05(double w) { return std::round(std::clamp(w, 0.0, 1.0) * 20.0) / 20.0; }
 
 // Of the other NPCs the cited lines involve, the one a keepsake is about (MEM §2.3): the only one, else the first its
@@ -194,10 +196,25 @@ std::string other_of(const std::vector<const JobLine*>& cited, const JobInput& i
   }
   if (found.empty()) return {};
   for (const auto* o : found) {
-    const std::string first = o->second.substr(0, o->second.find_first_of(" ,"));
-    if (whole(text, o->second) || whole(text, first)) return o->first;
+    if (whole(text, o->second) || whole(text, first_word(o->second))) return o->first;
   }
   return found.front()->first;
+}
+
+// Whether a sight's "he" or "she" is another's, whom the Tarnished met in it: every such word comes after the name of
+// an NPC its lines involve ("I saw the Tarnished strike Ada in her own shop"). A told line has no such pardon: "told
+// Ada he would come" makes a man of the Tarnished.
+bool another_is_meant(const std::vector<const JobLine*>& cited, const JobInput& in, const std::string& text) {
+  for (const JobLine* l : cited) {
+    for (const auto& [id, name] : in.others) {
+      if (std::find(l->actors.begin(), l->actors.end(), "persona:" + id) == l->actors.end()) continue;
+      for (const std::string& n : {name, first_word(name)}) {
+        const std::size_t at = n.empty() ? std::string::npos : text.find(n);
+        if (at != std::string::npos && !gendered(text.substr(0, at))) return true;
+      }
+    }
+  }
+  return false;
 }
 
 }  // namespace
@@ -407,7 +424,8 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
                 : before != nullptr && !about_npc(*before).empty() ? before->about
                                                                    : std::string("tarnished");
     }
-    if (k.about == "tarnished" && gendered(t)) {
+    if (k.about == "tarnished" && gendered(t) &&
+        !(k.basis == Basis::Seen && another_is_meant(cited, in, t))) {
       ++v.dropped;
       continue;
     }
@@ -551,11 +569,17 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
         std::any_of(in.notes.begin(), in.notes.end(),
                     [&](const JobLine& l) { return l.overheard && l.player && whole(l.text, n); });
     if (shape && said && lower(n) != "tarnished" && !(ctx.banned && ctx.banned(n))) {
+      // Told once, it stays told: hearing it given to another later makes no hearsay of it.
+      const bool told = j.told_name && !j.told_name_heard && lower(*j.told_name) == lower(n);
       j.told_name = n;
       j.told_name_verified = !ctx.character.empty() && lower(n) == lower(ctx.character);
-      j.told_name_heard = !std::any_of(in.lines.begin(), in.lines.end(),
-                                       [&](const JobLine& l) { return l.player && whole(l.text, n); });
+      j.told_name_heard = !told;
     }
+  }
+  // A name only heard becomes told once the Tarnished gives it to the persona itself, whatever the reply says of it.
+  if (j.told_name && j.told_name_heard) {
+    j.told_name_heard = !std::any_of(in.lines.begin(), in.lines.end(),
+                                     [&](const JobLine& l) { return l.player && whole(l.text, *j.told_name); });
   }
   (void)name_claimed;
   // Without a told name, the character's name never reaches a prompt through the journal (NPC §11).

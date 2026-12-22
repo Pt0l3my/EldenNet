@@ -24,13 +24,13 @@ You saw for yourself:
 {% endfor %}
 {% endif %}
 {% if not empty(tarnished.proved) %}
-The Tarnished told you, and it has proved true:
+{% if tarnished.spoken %}The Tarnished told you{% else %}You overheard the Tarnished say{% endif %}, and it has proved true:
 {% for k in tarnished.proved %}
 - {{ k.text }}
 {% endfor %}
 {% endif %}
 {% if not empty(tarnished.said) %}
-The Tarnished told you (their word only, not proof):
+{% if tarnished.spoken %}The Tarnished told you{% else %}You overheard the Tarnished say{% endif %} (their word only, not proof):
 {% for k in tarnished.said %}
 - {{ k.text }}
 {% endfor %}

@@ -80,8 +80,9 @@ proto::Expected<MockScript, std::string> parse_mock_script(std::string_view text
   if (replies == nullptr || !replies->is_array_of_tables() || replies->empty()) {
     return proto::Unexpected{std::string("the script needs at least one [[reply]]")};
   }
-  constexpr std::array<std::string_view, 10> kKeys = {"text",     "think",       "trailer", "reset", "first_token_ms",
-                                                      "chunk_ms", "chunk_chars", "end_ms",  "error", "slot"};
+  constexpr std::array<std::string_view, 11> kKeys = {"text",     "think",       "trailer", "reset", "first_token_ms",
+                                                      "chunk_ms", "chunk_chars", "end_ms",  "error", "slot",
+                                                      "holds"};
   for (std::size_t i = 0; i < replies->size(); ++i) {
     const toml::table& t = *replies->get(i)->as_table();
     const std::string where = "reply[" + std::to_string(i) + "]";
@@ -92,6 +93,7 @@ proto::Expected<MockScript, std::string> parse_mock_script(std::string_view text
     }
     MockReply r;
     r.slot = t["slot"].value_or(std::string("dialogue"));
+    r.holds = t["holds"].value_or(std::string());
     r.text = t["text"].value_or(std::string());
     if (const toml::array* parts = t["text"].as_array()) {  // a long text in pieces, joined by one space
       for (const toml::node& n : *parts) {
@@ -147,12 +149,23 @@ void MockModel::submit(const proto::LlmRequest& request, core::Mono now) {
   }
   ++served_;
   const MockReply* reply = nullptr;
-  // The next reply for the request's slot, in the script's order; past the last of its slot, that one again.
-  const std::string slot = std::get<proto::ChatRequest>(request.body).slot;
-  std::size_t& next = next_by_slot_[slot];
+  // The next reply for the request's slot, in the script's order; past the last of them, that one again. A request
+  // whose messages hold some reply's `holds` takes the replies of that `holds` alone; any other, those without one.
+  const auto& chat = std::get<proto::ChatRequest>(request.body);
+  const std::string& slot = chat.slot;
+  std::string all;
+  for (const proto::Message& m : chat.messages) all += m.joined() + "\n";
+  std::string holds;
+  for (const MockReply& r : script_.replies) {
+    if (r.slot == slot && !r.holds.empty() && all.find(r.holds) != std::string::npos) {
+      holds = r.holds;
+      break;
+    }
+  }
+  std::size_t& next = next_[{slot, holds}];
   const MockReply* last = nullptr;
   for (std::size_t i = 0, k = 0; i < script_.replies.size(); ++i) {
-    if (script_.replies[i].slot != slot) continue;
+    if (script_.replies[i].slot != slot || script_.replies[i].holds != holds) continue;
     last = &script_.replies[i];
     if (k++ == next) {
       reply = last;
