@@ -165,7 +165,7 @@ known topic fact s0 text lore.places.roundtable.hold#folk
 known topic fact s0 text lore.places.stormhill.hill
     North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.stormhill.hill#shack
-    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
+    The Stormhill Shack stands by the road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic fact s0 text lore.places.stormhill.hill#wolves
     Wolves come down on the Stormhill road in packs when the wind is up.
 known topic fact s0 text lore.places.stormhill.hill#giant
@@ -470,7 +470,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -566,7 +567,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -829,7 +831,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
@@ -918,7 +921,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -1011,7 +1015,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic rumour s1 text lore.places.stormveil.within#stitched

@@ -143,6 +143,13 @@ drafted = "assisted"
 review  = "B29-the-people-beside-them"
 text    = "Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on a search of his own."
 
+  [[entry.part]]
+  id      = "balcony"
+  when    = ["reached('roundtable') && world('castle_fallen')"]
+  spoiler = 1
+  topics  = ["rogier hurt", "what ails rogier", "where rogier is"]
+  text    = "Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold."
+
 [[entry]]
 id      = "lore.figures.the_hold.nepheli"
 about   = "nepheli_loux"
@@ -173,6 +180,13 @@ text    = "Nepheli Loux is a Tarnished warrior with a pair of axes, steady and s
   topics  = ["what ails nepheli", "nepheli sad"]
   text    = "Nepheli Loux has lost all heart since she came back to the Roundtable Hold."
 
+  [[entry.part]]
+  id      = "left"
+  when    = ["runes >= 2 && reached('roundtable') && flag('boss.morgott') && flag('nepheli.lord')"]
+  spoiler = 3
+  topics  = ["nepheli gone", "where nepheli went"]
+  text    = "Nepheli Loux has left the Roundtable Hold."
+
 [[entry]]
 id      = "lore.figures.the_hold.diallos"
 about   = "diallos"
@@ -187,6 +201,13 @@ content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
 text    = "Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house."
+
+  [[entry.part]]
+  id      = "left"
+  when    = ["runes >= 2 && reached('roundtable') && flag('diallos.joined')"]
+  spoiler = 2
+  topics  = ["diallos gone", "where diallos went"]
+  text    = "Diallos has left the Roundtable Hold."
 
 [[entry]]
 id      = "lore.figures.the_hold.roderika"

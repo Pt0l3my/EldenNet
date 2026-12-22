@@ -186,7 +186,7 @@ text    = "The Church of Vows stands on the heights east of Liurnia's lake, and 
 
   [[entry.part]]
   id      = "wedding"
-  topics  = ["wedding", "vows", "queen's marriage"]
+  topics  = ["wedding", "vows", "queen's marriage", "radagon"]
   text    = "The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows."
 
 [[entry]]

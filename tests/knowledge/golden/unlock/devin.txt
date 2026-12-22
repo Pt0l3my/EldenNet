@@ -376,7 +376,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
@@ -498,7 +499,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
@@ -848,7 +850,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -964,7 +967,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
@@ -1091,7 +1095,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic rumour s1 text lore.powers.crucible.knights

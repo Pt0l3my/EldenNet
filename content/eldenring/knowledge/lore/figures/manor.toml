@@ -19,6 +19,13 @@ drafted = "assisted"
 review  = "B29-the-people-beside-them"
 text    = "Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her guard."
 
+  [[entry.part]]
+  id      = "gone"
+  when    = ["runes >= 2 && reached('volcano_manor') && flag('boss.morgott') && flag('tanith.devouring')"]
+  spoiler = 3
+  topics  = ["tanith gone", "where tanith went"]
+  text    = "Tanith is gone from the hall where she received Volcano Manor's guests, since its lord fell."
+
 [[entry]]
 id      = "lore.figures.manor.rya"
 about   = "rya"

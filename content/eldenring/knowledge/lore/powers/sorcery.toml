@@ -52,7 +52,7 @@ id      = "lore.powers.sorcery.first_masters"
 audience = ["home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour"]
 when    = ["runes >= 2 && reached('gelmir')"]
 spoiler = 2
-topics  = ["source of sorcery", "source of all sorcery", "old masters", "masters of the academy"]
+topics  = ["source of sorcery", "source of all sorcery", "old masters", "masters of the academy", "primeval current", "primeval sorcerer", "azur", "lusat"]
 see     = ["lore.powers.sorcery.glintstone"]
 src     = ["lore-note:powers.sorcery.first_masters"]
 lexicon = ["Azur", "Lusat"]
