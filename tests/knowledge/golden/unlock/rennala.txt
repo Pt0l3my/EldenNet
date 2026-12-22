@@ -10,7 +10,7 @@
 known always fact s0 text bio_knows
     The small ones of the library are young scholars, whom you bring to birth anew.
 known always fact s0 text bio_knows#line_1
-    Each birth leaves something amiss, so they come back to you for another, and each time they forget a little.
+    Each birth leaves something amiss, so they come back to you for another.
 known always fact s0 text bio_knows#line_2
     The small ones learn by singing. When they sing well, books and globes rise from the shelves for them.
 known always fact s0 text bio_knows#line_3
@@ -114,9 +114,9 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
 + known always fact s1 text bio_knows_when_2
-    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -200,9 +200,9 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
 + known always fact s1 text bio_knows_when_2
-    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -343,9 +343,9 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
 + known always fact s1 text bio_knows_when_2
-    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -420,9 +420,9 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
 + known always fact s1 text bio_knows_when_2
-    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -506,9 +506,9 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
 + known always fact s1 text bio_knows_when_2
-    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -580,9 +580,9 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
 + known always fact s1 text bio_knows_when_2
-    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -666,9 +666,9 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
 + known always fact s1 text bio_knows_when_2
-    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -795,9 +795,9 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
+    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
 + known always fact s1 text bio_knows_when_2
-    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
+    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
