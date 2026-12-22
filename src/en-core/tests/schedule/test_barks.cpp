@@ -874,12 +874,15 @@ TEST_CASE("barks: a card's own live line (NPC §9.9): the nearest one's, on bark
   const auto& s = std::get<augur::NpcSaid>(f.said[0].kind);
   CHECK(s.motive == augur::Motive::Autonomy);
   CHECK_FALSE(s.to);
-  // C, the nearest of its own, answers it from its own lines, a gap later.
-  f.run_to(f.now + 6000);
+  // C, the nearest of its own, answers it from its own lines, a gap later; A answers that, and there the talk ends, C's
+  // own answers cooling down (NPC §9.8's table).
+  f.run_to(f.now + 16000);
   const auto lines = f.admitted();
-  REQUIRE(lines.size() == 2);
+  REQUIRE(lines.size() == 3);
   CHECK(lines[1]->trigger == "answer");
   CHECK(lines[1]->speaker.raw == Camp::C);
+  CHECK(lines[2]->trigger == "answer");
+  CHECK(lines[2]->speaker.raw == Camp::A);
 }
 
 TEST_CASE("barks: a card's live line turns to its subjects by the clock, and knows its state, the hour and its lines") {
