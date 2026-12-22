@@ -10,14 +10,14 @@ the profiles are written from research notes, in our own words.
 | Group | To write | Of these, tagged as bosses |
 |---|---|---|
 | Converses | 4 | 1 |
-| Speaks in combat only | 48 | 24 |
-| Never speaks | 31 | 22 |
+| Speaks in combat only | 32 | 8 |
+| Never speaks | 47 | 38 |
 | **All** | **83** | **47** |
 
 **What the count changes in the plan.** Only 4 of those left can hold a conversation: the questline characters and
 the services are all written. So the first batch takes all 4, and the test questions of the plan's section 5 (two or
-three for each who converses) are one small set, not one for each batch. The rest is 48 short files with combat
-lines (4 of them with a short first meeting besides) and 31 with the seen fields alone.
+three for each who converses) are one small set, not one for each batch. The rest is 32 short files with combat
+lines (4 of them with a short first meeting besides) and 47 with the seen fields alone.
 
 ## 2. Where this comes from
 
@@ -54,9 +54,9 @@ whether the game ever shows them calm where the player can stand before them (se
 | `miriam` | Miriam | combat only |  | no | ours | Liurnia |  |  | 135200 |  |
 | `moongrum` | Moongrum | combat only |  | no | ours | Liurnia |  |  | 135900 |  |
 | `ravenmount` | the Ravenmount assassin | combat only |  | no | ours | Liurnia |  |  | 134000 | a title, no personal name; one person |
-| `loretta` | Loretta | combat only | yes | no | ours | Liurnia |  |  |  | a spirit at the manor, herself at the Haligtree: two forms |
-| `alecto` | Alecto | combat only | yes | no | ours | Liurnia |  |  |  |  |
-| `adan` | Adan | combat only | yes | no | ours | Liurnia |  |  |  |  |
+| `loretta` | Loretta | never speaks | yes |  |  | Liurnia |  |  |  | a spirit at the manor, herself at the Haligtree: two forms |
+| `alecto` | Alecto | never speaks | yes |  |  | Liurnia |  |  |  |  |
+| `adan` | Adan | never speaks | yes |  |  | Liurnia |  |  |  |  |
 | `bols` | Bols | never speaks | yes |  |  | Liurnia |  |  |  | a troll of the fighting kind |
 | `smarag` | Smarag | never speaks | yes |  |  | Liurnia |  |  |  | a dragon |
 | `adula` | Adula | never speaks | yes |  |  | Liurnia |  |  |  | a dragon; met twice, one form |
@@ -66,8 +66,8 @@ whether the game ever shows them calm where the player can stand before them (se
 | `lionel` | Lionel | combat only |  | yes: Redmane Castle, while the festival is on | ours | Caelid | yes |  | 147000 | the festival; again among those who guard Fia |
 | `therolina` | Therolina | never speaks |  |  |  | Caelid | yes | yes | 136300 | stands at the festival and only bows; later a puppet in a cellar |
 | `polyanna` | Polyanna | combat only |  | no | ours | Caelid | yes | yes | 139001, 138700~ | one of four sisters; an ally in Caelid, a foe at the Haligtree |
-| `hugues` | Hugues | combat only | yes | no | ours | Caelid |  |  |  | his called spirit is not bound |
-| `oneil` | O'Neil | combat only | yes | no | ours | Caelid |  |  |  |  |
+| `hugues` | Hugues | never speaks | yes |  |  | Caelid |  |  |  | his called spirit is not bound |
+| `oneil` | O'Neil | never speaks | yes |  |  | Caelid |  |  |  |  |
 | `radahn` | Radahn | never speaks | yes |  |  | Caelid |  |  |  | silent in the game, his mind gone |
 | `great_jar` | the Great-Jar | never speaks |  |  |  | Caelid |  |  |  | a title; no name number found |
 | `lusat` | Lusat | never speaks |  |  |  | Caelid |  | yes | 111000 | answers no one; Sellen's quest ends him |
@@ -80,32 +80,32 @@ whether the game ever shows them calm where the player can stand before them (se
 | `eleonora` | Eleonora | combat only |  | no | ours | Altus Plateau |  |  | 132700 |  |
 | `magnus` | Magnus | combat only |  | no | ours | Altus Plateau |  |  | 137200 |  |
 | `maleigh_marais` | Maleigh Marais | combat only |  | no | ours | Altus Plateau |  |  | 139100 |  |
-| `elemer` | Elemer | combat only | yes | no | ours | Altus Plateau |  |  |  |  |
-| `tricia` | Tricia | combat only | yes | no | ours | Altus Plateau |  |  |  | her called spirit is not bound |
-| `garris` | Garris | combat only | yes | no | ours | Altus Plateau |  |  | 137600 |  |
-| `godefroy` | Godefroy | combat only | yes | no | ours | Altus Plateau |  |  |  |  |
-| `gilika` | Gilika | combat only | yes | no | ours | Altus Plateau |  |  |  | a demi-human queen: the kind has a card |
+| `elemer` | Elemer | never speaks | yes |  |  | Altus Plateau |  |  |  |  |
+| `tricia` | Tricia | never speaks | yes |  |  | Altus Plateau |  |  |  | her called spirit is not bound |
+| `garris` | Garris | never speaks | yes |  |  | Altus Plateau |  |  | 137600 |  |
+| `godefroy` | Godefroy | never speaks | yes |  |  | Altus Plateau |  |  |  |  |
+| `gilika` | Gilika | never speaks | yes |  |  | Altus Plateau |  |  |  | a demi-human queen: the kind has a card |
 | `lansseax` | Lansseax | never speaks | yes |  |  | Altus Plateau |  |  |  | a dragon |
 | `goldmask` | Goldmask | never speaks |  |  |  | Altus Plateau |  | yes | 111200 | never speaks; moves with Corhyn's track: see section 5 |
 | `azur` | Azur | never speaks |  |  |  | Mount Gelmir |  | yes | 111100 | answers no one; Sellen's quest ends him |
 | `ghiza` | Ghiza | combat only |  | no | ours | Mount Gelmir |  |  | 138400 |  |
 | `tanith_knight` | Tanith's knight | never speaks |  |  |  | Mount Gelmir |  |  | 123000 | a title, no personal name; stands at her side the whole game without a word |
-| `margot` | Margot | combat only | yes | no | ours | Mount Gelmir |  |  |  | a demi-human queen |
-| `maggie` | Maggie | combat only | yes | no | ours | Mount Gelmir |  |  |  | a demi-human queen |
+| `margot` | Margot | never speaks | yes |  |  | Mount Gelmir |  |  |  | a demi-human queen |
+| `maggie` | Maggie | never speaks | yes |  |  | Mount Gelmir |  |  |  | a demi-human queen |
 | `rykard` | Rykard | combat only | yes | no | own | Mount Gelmir |  |  |  |  |
 | `god_serpent` | the God-Devouring Serpent | never speaks | yes |  |  | Mount Gelmir |  |  |  | a bar of its own before Rykard's |
 | `vargram` | Vargram | combat only |  | no | ours | Leyndell |  |  | 136000~ |  |
 | `wilhelm` | Wilhelm | combat only |  | no | ours | Leyndell |  |  | 138000~ |  |
-| `esgar` | Esgar | combat only | yes | no | ours | Leyndell |  |  |  |  |
-| `ordovis` | Ordovis | combat only | yes | no | ours | Leyndell |  |  |  |  |
+| `esgar` | Esgar | never speaks | yes |  |  | Leyndell |  |  |  |  |
+| `ordovis` | Ordovis | never speaks | yes |  |  | Leyndell |  |  |  |  |
 | `morgott` | Morgott | combat only | yes | yes, once beaten: where he fell | own | Leyndell |  | yes |  | speaks once more where he fell: see section 5 |
 | `mohg` | Mohg | combat only | yes | no | own | Leyndell |  |  |  | the sewers and his own halls: one person, two forms |
 | `godfrey_shade` | Godfrey's golden shade | never speaks | yes |  |  | Leyndell |  |  |  | a likeness, not the man |
-| `siluria` | Siluria | combat only | yes | no | ours | Deeproot Depths |  |  |  |  |
+| `siluria` | Siluria | never speaks | yes |  |  | Deeproot Depths |  |  |  |  |
 | `fortissax` | Fortissax | never speaks | yes |  |  | Deeproot Depths |  |  |  | a dragon |
 | `okina` | Okina | combat only |  | yes: Redmane Castle, while the festival is on | ours | Mountaintops | yes |  | 135500, 135501 | the festival first; an invader here |
 | `juno_hoslow` | Juno Hoslow | combat only |  | no | ours | Mountaintops |  |  | 134700 | a contract's mark; of Diallos's house |
-| `niall` | Niall | combat only | yes | no | ours | Mountaintops |  |  |  |  |
+| `niall` | Niall | never speaks | yes |  |  | Mountaintops |  |  |  |  |
 | `aureliette` | Aureliette | converses |  |  | own | Mountaintops |  |  |  | a jellyfish spirit with lines of her own; no name number found |
 | `borealis` | Borealis | never speaks | yes |  |  | Mountaintops |  |  |  | a dragon |
 | `fire_giant` | the Fire Giant | never speaks | yes |  |  | Mountaintops |  |  |  | a kind's name, and the last of the kind |
@@ -159,6 +159,11 @@ The plan asks for these to be marked, and each case is decided with the Engine s
 | `ensha` | He stands in the hall, then attacks there, once | A character, silent: the game shows him as one who never speaks, so no combat lines either |
 | `therolina`, `polyanna` | An ally at one fight; later a puppet, or a foe | Characters; one later truth each at most |
 | `azur`, `lusat`, `phillia` | Found once, changed or ended by another's quest | Characters, silent; the others' tracks tell it |
+
+**Bosses without a voice (O217).** A boss the game never voices speaks no line of ours, so sixteen first put with the
+combat group are with the silent: `loretta`, `alecto`, `adan`, `hugues`, `oneil`, `elemer`, `tricia`, `garris`,
+`godefroy`, `gilika`, `margot`, `maggie`, `esgar`, `ordovis`, `siluria`, `niall`. Their pages list no voice and no
+line. `vyke` speaks as an invader; as a boss, in his second form, he does not.
 
 ## 5a. Who is ever met calm
 
