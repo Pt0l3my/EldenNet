@@ -173,8 +173,7 @@ def check_match(a, engine, rng, key, check):
         check("check says %r" % word, word not in said)
     check("check: the disclosure is shown", "what we condemn" in said)
     lint = subprocess.run(engine + ["lint", "--report", out], capture_output=True, text=True)
-    if a.lint_check:
-        check("check: lint --report: " + lint.stdout.strip(), lint.returncode == 0)
+    check("check: lint --report: " + lint.stdout.strip(), lint.returncode == 0)
 
     if a.game:
         one = subprocess.Popen(engine + ["devkit", "check", exe, "--unpacked", copy, "--wait-seconds", "60",
@@ -215,7 +214,6 @@ def main():
     p.add_argument("--game", default="", help="a Windows program that keeps running, to play the game")
     p.add_argument("--game-args", default="")
     p.add_argument("--oodle", default="", help="the tests' stand-in for the player's Oodle library")
-    p.add_argument("--lint-check", action="store_true", help="the engine's lint knows devkit_check")
     a = p.parse_args()
     engine = ([a.wine] if a.wine else []) + [a.engine]
     rng = random.Random(7)
