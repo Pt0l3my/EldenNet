@@ -5,9 +5,19 @@ schema = 1
 npc    = "gowry"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P23-the-fifteenth-batch.
-review  = "R2-a-line-for-each-hole"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after R2-a-line-for-each-hole.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, his own road (tracks.md §15): each opened by a stage of his persona's track ----
+
+# The needle he asks for: where it is thought to lie, and what he offers for it (level 0; sheet B33).
+[[segment]]
+id      = "needle_sought"
+block   = "self"
+when    = ["during('in_the_shack')"]
+spoiler = 0
+lexicon = ["Aeonia", "Sellia"]
+text    = "The needle you ask for is of gold, and lost somewhere in the swamp of Aeonia. The girl it is for lies sick in the church on the heights behind Sellia, the town near your shack. For the needle you offer that town's secret."
 
 # What he hopes for the girl, and what she is to him (level 0; sheet R2, line 4): what he says of it.
 [[segment]]
@@ -23,7 +33,8 @@ id      = "needle_mended"
 block   = "self"
 when    = ["during('needle_mended')"]
 spoiler = 1
-text    = "This Tarnished brought you the broken needle. You have told them the sealed town's secret in return, and the needle, mended, is for the sick girl in the church above the town."
+lexicon = ["Sellia"]
+text    = "This Tarnished brought you the broken needle. In return you have told them the secret of Sellia, the sealed town: a fire lit on each of its three candle towers breaks the seal. The needle, mended, is for the sick girl in the church above the town."
 
 # A daughter (level 1): his thanks while the girl has the needle.
 [[segment]]

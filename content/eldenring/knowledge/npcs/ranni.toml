@@ -6,7 +6,8 @@
 schema = 1
 npc    = "ranni"
 drafted = "assisted"
-review  = "P26-the-witch-the-guide-and-the-voice"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P26-the-witch-the-guide-and-the-voice.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
 
@@ -60,7 +61,8 @@ id      = "task"
 block   = "self"
 when    = ["since('in_service') && !since('gone_ahead')"]
 spoiler = 2
-text    = "This Tarnished's task is to find the treasure of a hidden city under the earth. You have not said what it is for."
+lexicon = ["Nokron", "Eternal", "City"]
+text    = "The treasure you want lies in Nokron, the Eternal City, under the earth; to find it is this Tarnished's task. You tell them where, and not why."
 
 # The body (level 3): from the climb until she tells her past; not that she knows of the climb.
 [[segment]]

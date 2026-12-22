@@ -510,7 +510,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool sixteen = v == "hewg" || v == "enia" || v == "jar_bairn" || v == "iji" || v == "yura";
     const bool holes = v == "roderika" || v == "hyetta" || v == "sellen" || v == "gowry" ||
                        v == "millicent" || v == "hewg" || v == "melina" || v == "shabriri";
-    CHECK_MESSAGE(n.review == (holes     ? "R2-a-line-for-each-hole"
+    // B33 (what an offer or an errand needs) changed twelve of them, read again on that sheet.
+    const bool offers = v == "gideon_ofnir" || v == "sellen" || v == "yura" || v == "boggart" || v == "rya" ||
+                        v == "bernahl" || v == "hyetta" || v == "gowry" || v == "ranni" || v == "blaidd" ||
+                        v == "iji" || v == "d";
+    CHECK_MESSAGE(n.review == (offers    ? "B33-what-they-offer-to-tell"
+                               : holes   ? "R2-a-line-for-each-hole"
                                : swept   ? "P32-the-sweep-of-places"
                                : first   ? "P11-the-first-stage-tracks"
                                : dead    ? "P12-the-road-of-the-dead"
@@ -551,14 +556,14 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // (sheet I1), and he has no news of his own yet.
   const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
-  CHECK(boc.review == "P11-the-first-stage-tracks");  // P1-boc read block 7, and P11 block 3 (S14.1.c)
-  REQUIRE(boc.segments.size() > 5);
+  CHECK(boc.review == "B33-what-they-offer-to-tell");  // P1-boc read block 7, P11 block 3 (S14.1.c), B33 its first line
+  REQUIRE(boc.segments.size() > 6);
   CHECK(boc.segments[0].id == "craft");
-  const std::vector<std::string> road = {"beaten", "service", "gold_needle", "as_he_is"};
+  const std::vector<std::string> road = {"robbed", "beaten", "service", "gold_needle", "as_he_is"};
   for (std::size_t i = 0; i < boc.segments.size(); ++i) {
     CHECK(boc.segments[i].block != UnitBlock::News);
-    CHECK(boc.segments[i].derived == (i >= 5));
-    if (i >= 1 && i <= 4) {
+    CHECK(boc.segments[i].derived == (i >= 6));
+    if (i >= 1 && i <= 5) {
       CHECK(boc.segments[i].id == road[i - 1]);
       CHECK(boc.segments[i].block == UnitBlock::Self);
     }

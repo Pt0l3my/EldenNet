@@ -5,9 +5,19 @@
 schema = 1
 npc    = "d"
 drafted = "assisted"
-review  = "P32-the-sweep-of-places"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P32-the-sweep-of-places.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, his own road (tracks.md §10): opened by a stage of his persona's track ----
+
+# Whom he offers to send them to (level 1; sheet B33).
+[[segment]]
+id      = "offer"
+block   = "self"
+when    = ["during('hold')"]
+spoiler = 1
+lexicon = ["Deathroot", "Gurranq"]
+text    = "You offer to send this Tarnished to Gurranq, who takes the Deathroot and lends some of his own might for it. He wants another to bring it in your place. You can mark the hidden gateway that leads to him, at a far sanctum. He is more beast than man."
 
 # The way to the one who takes Deathroot (level 1): open once he has marked it, his offer taken (§32), not when he is
 # shown the root; the sanctum can be found without him.
@@ -17,4 +27,4 @@ block   = "self"
 when    = ["flag('d.way_marked')"]
 spoiler = 1
 lexicon = ["Deathroot", "Gurranq"]
-text    = "The one who takes Deathroot is Gurranq, a beast who lives at the far sanctum and lends some of his own might for it. This Tarnished has brought you some, and you have shown them the hidden gate that leads to him."
+text    = "You have sent this Tarnished to Gurranq, who takes the Deathroot and lends some of his own might for it. They have brought you some, and you have shown them the hidden gate that leads to him, at the far sanctum. He is more beast than man."

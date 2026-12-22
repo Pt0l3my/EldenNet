@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == gowry @ fresh
+self - - s0 text needle_sought
+    The needle you ask for is of gold, and lost somewhere in the swamp of Aeonia. The girl it is for lies sick in the
+    church on the heights behind Sellia, the town near your shack. For the needle you offer that town's secret.
 self - - s0 text pity
     For the sick girl you say you want one thing only, that her suffering ease: she is a poor soul you pity, you say,
     and no more.

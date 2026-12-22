@@ -6,7 +6,8 @@ schema = 1
 npc    = "sellen"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P16-the-academys-people.
-review  = "R2-a-line-for-each-hole"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after R2-a-line-for-each-hole.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, her own road (tracks.md §13): each opened by a stage of her persona's track ----
 
@@ -24,8 +25,8 @@ id      = "first_master"
 block   = "self"
 when    = ["during('first_master')"]
 spoiler = 2
-lexicon = ["Caelid", "Azur", "Lusat"]
-text    = "This Tarnished has found Azur, the first of your two old masters, on the volcano. The second, Lusat, was sealed away in Caelid."
+lexicon = ["Caelid", "Azur", "Lusat", "Sellia"]
+text    = "This Tarnished has found Azur, the first of your two old masters, on the volcano. The second, Lusat, is sealed away. You heard that he went home to Sellia, in the east of Caelid, and you think he is shut in near there; the key to his prison is in your hands to give."
 
 # Her true body (level 2; rule 6): the sending opens here, at her asking (§21).
 [[segment]]
@@ -33,8 +34,8 @@ id      = "true_body"
 block   = "self"
 when    = ["during('true_body')"]
 spoiler = 2
-lexicon = ["Limgrave", "Weeping", "Peninsula"]
-text    = "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall on the Weeping Peninsula, and cannot be freed. You have asked this Tarnished to come to it."
+lexicon = ["Limgrave", "Weeping", "Peninsula", "Witchbane", "Ruins"]
+text    = "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall under the Witchbane Ruins, on the Weeping Peninsula, and cannot be freed. You have asked this Tarnished to come to it."
 
 # A new body (level 2): what the Tarnished sees there, not whose cellar it is.
 [[segment]]
