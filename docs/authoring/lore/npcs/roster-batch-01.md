@@ -10,7 +10,7 @@ the look and the deeds show.
 
 **A rule for those who are silent in the game and get combat lines of ours** (24 of the 83, none of them a boss:
 O217): their manner is ours. It is drawn from what anyone can see, says nothing of their past, and claims nothing as
-fact. The note says so.
+fact. It goes in the profile's fields only, never in a knowledge entry (K320). The note says so.
 
 ## Those who converse
 
@@ -37,7 +37,8 @@ fact. The note says so.
 ### rennala
 
 - [F ER04§6 s1; W s1] Queen of the lake's academy, once a champion of the moon's sorcery, holder of a great shard.
-  She keeps to the academy's great library. The library's own entry (`figures.carian.rennala`) holds what others tell.
+  She keeps to the academy's great library. The library's own entry (`figures.carian.rennala`) holds what others
+  tell.
 - [W s1] She is fought once, guarded by her young scholars. [GK s1] They sing as they do it. After it she sits in
   the same hall and harms no one.
 - [W s1] From then on she offers to make a stranger anew, if they bring what it needs, and the change is real.
@@ -48,18 +49,19 @@ fact. The note says so.
   fight.
 - **Honesty:** truthful, as far as she knows where she is.
 - **First meeting:** talk is only possible after her fall, so the first-meeting fields are written for the calm
-  queen. Her combat lines are the other side: the mother of the hall, disturbed. They are spoken before her fall, so each
-  stands without the first meeting's text (K320).
-- **Later truths:** [GK s2] the egg was a gift of the husband who left her. [GK s2] What fights in the second part is
-  her daughter's working, not hers: she does not know it, so she never says it. [GK s3] Who that husband was besides.
+  queen. Her combat lines are the other side: the mother of the hall, disturbed. They are spoken before her fall, so
+  each stands without the first meeting's text (K320).
+- **Later truths:** [GK s2] the egg was a gift of the husband who left her. [GK s2] What fights in the second part
+  is her daughter's working, not hers: she does not know it, so she never says it. [GK s3] Who that husband was
+  besides.
 - **Leaves out:** that the academy shut her in, and her children by name. Whether she moves when the academy changes
   hands: our sources were not read as clear on it; for the alpha list.
 - **Test questions from:** who gave her what she holds; who her husband became; who fought in her place.
 
 ### devin
 
-- [W s2] A knight of the Golden Order in the buried city, on a balcony by the great waterfall, before the hall of the
-  two gargoyles. The twin of the hunter of the dead whom the Tarnished knows as D.
+- [W s2] A knight of the Golden Order in the buried city, on a balcony by the great waterfall, before the hall of
+  the two gargoyles. The twin of the hunter of the dead whom the Tarnished knows as D.
 - [W s2] **When found he sleeps and cannot be woken by talk** (his page's own table; an older check,
   `primer/wiki/B`, had him awake and grieving once his brother is dead: for the alpha list, and no line rests on
   it). Only his brother's armour wakes him, and then he has a few broken sounds and his brother's name, no more. A
@@ -68,11 +70,11 @@ fact. The note says so.
 - [W s3] If the deathbed companion has finished what she came for, he is found over her body: he has killed her for
   his brother. He gloats, then grows quiet. When the player comes back he is gone, and the armour lies there.
 - [W s3] If the player killed the brother for the armour, he wakes to avenge him and attacks.
-- **Manner** [W]: two men. Waking: lost, hardly able to form a word. After the deed: fierce, exultant, coarse, sure of
-  the Order's justice; then calm and emptied. The coarseness is told by manner; no slur of the game's is used or
+- **Manner** [W]: two men. Waking: lost, hardly able to form a word. After the deed: fierce, exultant, coarse, sure
+  of the Order's justice; then calm and emptied. The coarseness is told by manner; no slur of the game's is used or
   hinted.
-- **When can he be spoken to?** Hardly ever: not asleep, not on waking, and after the deed for one short scene. He is
-  a persona with stages all the same (decided, K319): a track of four, asleep, armed, over her body and gone, of
+- **When can he be spoken to?** Hardly ever: not asleep, not on waking, and after the deed for one short scene. He
+  is a persona with stages all the same (decided, K319): a track of four, asleep, armed, over her body and gone, of
   which the third alone opens talk, and a companion layer for the fight beside the player. His track is in
   `tracks.md` §33.
 - **Test questions from:** who killed his brother; what the brothers were to each other; what she bore.
@@ -83,8 +85,8 @@ fact. The note says so.
   the stars. She has a young girl's voice.
 - [W s1] She waits for her sister, who promised to come and see the stars with her when they were of an age. If the
   player calls up a jellyfish spirit beside her, she takes it for that sister and is glad, and the ruin opens.
-- [W s2] Two graves stand near, for two sisters of whom she is one. **She never says she is dead,** and nothing shows
-  that she knows it.
+- [W s2] Two graves stand near, for two sisters of whom she is one. **She never says she is dead,** and nothing
+  shows that she knows it.
 - **Manner** [W]: a child's: plain, a little hurt at being kept waiting, soon delighted. Short lines.
 - **Honesty:** truthful.
 - **First meeting:** very short (about 100 words of prose, less than a merchant's). She knows the ruin, the cold,
@@ -101,8 +103,10 @@ fact. The note says so.
   storm castle. He makes weapons of golden light when pressed. The library calls him the horned warden.
 - [W s0] He despises the Tarnished for what they seek and means to stop them. He grants a good fighter some
   respect. Beaten, he does not lie there dead: he goes, and threatens that others will hunt by night.
-- [W s1] He is met again outside the capital, hidden in the shape of a commoner. It is the same man under the same name.
-- **Manner** [F, W]: lofty, scornful, old forms of speech, slow and certain. He gives his own name with an ill title.
+- [W s1] He is met again outside the capital, hidden in the shape of a commoner. It is the same man under the same
+  name.
+- **Manner** [F, W]: lofty, scornful, old forms of speech, slow and certain. He gives his own name with an ill
+  title.
 - **Already written** (`tracks.md` §25): a `road` line for the bridge and one for the capital's outer wall.
 - **Cover** (`private.claims`): a warden whose work is to stop those who seek the Ring. What it hides is `morgott`'s
   file, and that file is not hinted at here: no throne, no father, no city that is his.
@@ -114,8 +118,8 @@ fact. The note says so.
 - [W s1] An old knight, one of the few Tarnished to have grown old and be living still. Corroded armour set with
   scales, a heavy curved sword of the sellswords' make.
 - [W s0] His sign lies in a sea cave of the west coast, where he helps against the two chiefs of the demi-humans.
-- [W s2] Later he is a mark: the manor on the volcano sends its people to kill him on the storm hill. If he is killed
-  he is no longer there to help. He does not know he is hunted, and no line of his says so.
+- [W s2] Later he is a mark: the manor on the volcano sends its people to kill him on the storm hill. If he is
+  killed he is no longer there to help. He does not know he is hunted, and no line of his says so.
 - **Manner, ours:** old, sparing, steady; speaks as one who has outlived most he fought beside. No boast, no lament.
 - **Companion:** heavy, slow blows; a pull that drags foes in, for which he must stand still. Beside the player he
   marks the ground and the numbers.
@@ -125,8 +129,8 @@ fact. The note says so.
 - [F ER04§2.6; W s1] One of the bloody fingers: a Tarnished in the blood's thrall who crosses into others' paths to
   kill. Two daggers that make wounds run. He comes in the gorge above the lake of Limgrave.
 - [W s1] The hunter of the bloody fingers comes to the player's side in that fight, and knows him by name.
-- **Manner, ours:** quick, close, pleased with his work; talks of blood as a trade talks of its stuff. Nothing of whom
-  he serves beyond what the library already tells at spoiler 1, and no vow named.
+- **Manner, ours:** quick, close, pleased with his work; talks of blood as a trade talks of its stuff. Nothing of
+  whom he serves beyond what the library already tells at spoiler 1, and no vow named.
 
 ## Those who never speak
 

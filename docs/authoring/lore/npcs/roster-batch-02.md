@@ -75,7 +75,8 @@ Where a page gives no look, the look is general knowledge, for play to confirm.
   lake country and beyond; [W s1] he waits in Redmane Castle for the festival; [W s2] the manor on the volcano sends
   its people after him, at the end of the great ravine.
 - **Met calm** at the festival: a short first meeting, about 200 words. **Manner, ours:** large, hearty, unhurried;
-  glad of a good fight and of whoever stands beside him. One line of it says that the festival is what brought him (K320). He tells nothing of his past: the game tells none.
+  glad of a good fight and of whoever stands beside him. One line of it says that the festival is what brought him
+  (K320). He tells nothing of his past: the game tells none.
 - **Never says** that he is hunted. **Companion:** steps in front, takes the blows, brings down the slow heavy
   stroke.
 
