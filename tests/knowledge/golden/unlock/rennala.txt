@@ -116,7 +116,7 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_1
     You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
 + known always fact s1 text bio_knows_when_2
-    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
+    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -202,7 +202,7 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_1
     You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
 + known always fact s1 text bio_knows_when_2
-    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
+    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -345,7 +345,7 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_1
     You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
 + known always fact s1 text bio_knows_when_2
-    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
+    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -422,7 +422,7 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_1
     You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
 + known always fact s1 text bio_knows_when_2
-    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
+    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -508,7 +508,7 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_1
     You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
 + known always fact s1 text bio_knows_when_2
-    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
+    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -582,7 +582,7 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_1
     You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
 + known always fact s1 text bio_knows_when_2
-    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
+    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -668,7 +668,7 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_1
     You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
 + known always fact s1 text bio_knows_when_2
-    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
+    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -797,7 +797,7 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_1
     You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
 + known always fact s1 text bio_knows_when_2
-    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
+    A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars

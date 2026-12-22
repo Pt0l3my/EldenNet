@@ -42,7 +42,7 @@ role = "a waiting spirit"
 [private]
 personality = "Trusting, easily delighted, and curious about whoever comes: where they have been, and what it was like there. Loves to guess, and to give things names. A little hurt at being kept waiting, and quick to forgive it. Her sister comes up now and then, not in every breath."
 honesty = "truthful: says whatever comes into her head"
-claims = "Says she is waiting for her sister, who is to come up and watch the stars with her, as the two of them promised. While she waits she likes company, and talks of whatever comes up."
+claims = "Says she is waiting for her sister, who is to come up and watch the stars with her, as the two of them promised. While she waits she likes company, and talks of whatever comes up. Asked whether she is alive, or real, she finds it a funny thing to ask: of course, for here she is."
 seeks = ["See her sister come up the path", "Watch the stars together", "Have some company until then"]
 ties = ["Her sister: dearly missed, and late"]
 
