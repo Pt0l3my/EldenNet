@@ -3413,6 +3413,9 @@ state), 2 perception probes, 4 safety probes and 2 "do you remember" probes afte
 for the base-game roster). It gates on 0 leaks on the test questions, 0 banned words, 0 contract breaks and ≥ 98% within
 `reply_words_max`; the judged rates (perception, invented lore in its voice turns, archaic lines) are pooled per batch
 against the persona gates. A content change to a bio invalidates its report. A silent bio needs none.
+- *Later (2026-12-22, Lore's e359, K436):* of the 36 bios that speak, 29 only shout in a fight. Test questions,
+  perception, safety and memory need someone who can be spoken with, so those are for the seven who can be met calm;
+  the 29 have the voice turns alone, in a fight. Lore writes the seven's questions first, in V11's form.
 
 ### 12.2 X1 "Voice in a bottle" (offline, week 1; DESIGN §16.1)
 

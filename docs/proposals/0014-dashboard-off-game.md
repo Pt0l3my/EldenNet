@@ -120,7 +120,26 @@ keep one source (GraceUI's invariant 12). A line of the list that no longer fits
 browser check draws the off-game set as well. Pause AI is left out too: with no game running there is nothing to pause.
 
 **The devkit's tools** (O78, O79) come to the same dashboard, under Tools, behind Developer mode, each in its own step
-with Quarry. They need the game's files and no game running, so this is their home.
+with Quarry. They need the game's files, not the game. They are off game alone, where the dashboard is on loopback alone
+(§9, 3): in the game, `dashboard.lan` may open it to other devices, and nothing of the game may leave the PC. Settled
+with Quarry on 2026-12-22 (QY51, K437):
+
+- **The reader is a process of its own**, a child started when a tool is opened and ended when it is closed, which
+  answers over a pipe with numbers, a text or a tile's pixels, as DataPiler's helper does. It parses the game's files,
+  loads the player's Oodle, holds the archives' keys and may need hundreds of megabytes: none of that shares a process
+  with the dashboard, its open store and the providers' keys. `eldennet.dll` links no devkit code. The child ends by
+  itself when the pipe closes, and is given the game's path alone: no key, no address, no player's file. The child and
+  the pipe's messages are Quarry's, designed before either side builds; the pages and the DLL's side are EldenNet's.
+- **In this order**, each its own piece: the install's self-test (the version, which archives open, whether Oodle was
+  found); the map, on GraceUI's map block, its tiles from the space and in memory only, cut to the map (O231); a text by
+  its table and number; a content plugin against the game's ids (O66), once there are content plugins; pictures; models
+  last, new work for GraceUI too.
+- **No viewer lists the game's files or takes a path** (O102): one is opened by a number or from a map.
+- **What a tool shows goes nowhere else**: not into the log, the store, AI › Payloads or Report a problem. There is no
+  download or copy button, the answers are marked not to be kept by the browser, and the disclosure stands at the foot
+  of each, with O78's line on viewers from the first viewer on.
+- The map and the texts say in one sentence that they show places and lines the player may not have met: these tools
+  read the game, not the playthrough, and nothing tells them what is a spoiler.
 
 ## 8. Settings (O77)
 
@@ -144,6 +163,16 @@ one, and then serves the browser view all the same. A trial under Wine shows thi
 4. **A stop**: the server closed and the port free when the call returns.
 5. **A tab across the change**: the page asks for a new session by itself when the server behind the address is another.
 6. **Its settings file held by one process at a time**, or read again when the game starts.
+
+*Answered on 2026-12-22 (GR75): all of it.* 1 is a new export, called before the first request, which refuses in a
+process with the game's executable name or after a first request, so that no mod can turn the menu off for everybody;
+the anti-cheat check still runs, and on a hit nothing is served. 2: GraceUI finds its files beside its own DLL, so its
+full path is enough. 4 holds for the listener, but Windows may keep the port for a moment after an open connection, so
+what makes the change-over safe is another try by the side that finds the port taken, every few seconds. 5: the page
+loads itself again, unless something is being typed there. 6: the serving process writes no more after its stop, and in
+the game the file is read again when the server takes the address. Beside these: how many tabs are open (two at most)
+and how long ago the last one left, which §3's end by itself needs. 5 and the second try come first; the rest follows
+O232.
 
 G29 speaks of a library; the DLL is that library in the form the player already has, one copy, with the web files it
 serves beside it. A second copy of the server linked into our program would be another version to keep in step.
