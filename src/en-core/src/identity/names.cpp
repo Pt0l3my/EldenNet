@@ -10,13 +10,25 @@ void NpcNames::set_tables(NameTables t) {
   if (t == tables_) return;
   tables_ = std::move(t);
   // Other tables are another game's: what was read is not theirs.
-  for (auto& [param, row] : rows_) row = Row{};
+  for (auto& [param, row] : rows_) {
+    const bool named = row.named;
+    row = Row{};
+    row.named = named;
+  }
   texts_.clear();
 }
 
-void NpcNames::want(std::uint32_t param) {
+void NpcNames::want_row(std::uint32_t param) {
   if (param == 0 || !tables_.any() || rows_.size() >= kMaxRows) return;
   rows_.try_emplace(param);
+}
+
+void NpcNames::want(std::uint32_t param) {
+  want_row(param);
+  const auto it = rows_.find(param);
+  if (it == rows_.end() || it->second.named) return;
+  it->second.named = true;
+  if (it->second.name_id != 0) texts_.try_emplace(it->second.name_id);  // its id was read before
 }
 
 void NpcNames::want_id(std::uint32_t name_id) {
@@ -42,13 +54,14 @@ void NpcNames::step(const proto::WorldSnapshot& s, Mono now, std::vector<proto::
     if (r.param != proto::ParamKind::NpcParam) continue;
     const auto it = rows_.find(r.id);
     if (it == rows_.end() || it->second.done) continue;
-    it->second.done = true;
+    it->second.done = it->second.answered = true;
+    it->second.missing = r.fields.size() == 0;
     for (const proto::ParamField& f : r.fields) {
       if (f.index == *tables_.npc_name_id && f.value > 0 && f.value <= 0xFFFFFFFF) {
         it->second.name_id = static_cast<std::uint32_t>(f.value);
       }
     }
-    if (it->second.name_id != 0) texts_.try_emplace(it->second.name_id);
+    if (it->second.named && it->second.name_id != 0) texts_.try_emplace(it->second.name_id);
   }
   for (const proto::TextEntry& e : s.new_text) {
     const auto it = texts_.find(e.id);
@@ -97,6 +110,13 @@ std::optional<std::uint32_t> NpcNames::name_id_of(std::uint32_t param) const noe
   const auto row = rows_.find(param);
   if (row == rows_.end() || row->second.name_id == 0) return std::nullopt;
   return row->second.name_id;
+}
+
+NpcNames::Known NpcNames::known(std::uint32_t param) const noexcept {
+  const auto row = rows_.find(param);
+  if (row == rows_.end() || !row->second.done) return Known::Waiting;
+  if (!row->second.answered) return Known::NoAnswer;
+  return row->second.missing ? Known::Missing : Known::Read;
 }
 
 bool NpcNames::shows(std::string_view text) noexcept {

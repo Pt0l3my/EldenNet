@@ -28,6 +28,7 @@ using Texts = proto::GameCommand::ResolveText;
 struct Game {
   std::vector<std::pair<std::uint32_t, std::int64_t>> rows;                       // row id, its name id
   std::vector<std::tuple<std::uint16_t, std::uint32_t, std::string>> texts;  // table, id, text
+  bool off = false;  // the params group: no row is answered
   std::size_t asked_rows = 0, asked_texts = 0;
   proto::WorldSnapshot next;
 
@@ -37,14 +38,15 @@ struct Game {
         CHECK(p->param == proto::ParamKind::NpcParam);
         for (const std::uint32_t id : p->ids) {
           ++asked_rows;
+          if (off) continue;
+          proto::ParamRowInfo r;
+          r.id = id;  // a row the param lacks is answered with no fields (the backend's)
           for (const auto& [row, name_id] : rows) {
-            if (row != id) continue;  // a row the param lacks has no answer (the backend's)
-            proto::ParamRowInfo r;
-            r.id = id;
+            if (row != id) continue;
             (void)r.fields.try_push_back(proto::ParamField{0, 77});
             (void)r.fields.try_push_back(proto::ParamField{1, name_id});
-            (void)next.new_params.try_push_back(r);
           }
+          (void)next.new_params.try_push_back(r);
         }
       } else if (const auto* t = std::get_if<Texts>(&c.payload)) {
         for (const std::uint32_t id : t->ids) {
@@ -108,10 +110,19 @@ TEST_CASE("names: a row's name id, then its text, each asked once") {
 
 TEST_CASE("names: no answer is asked for again, three times in all, and a row with no name keeps none") {
   Rig r;
-  r.names.want(81100);  // the param lacks it: the backend answers nothing
-  r.step(300);          // 30 s
+  r.game.off = true;
+  r.names.want(81100);
+  CHECK(r.names.known(81100) == NpcNames::Known::Waiting);
+  r.step(300);  // 30 s
   CHECK(r.game.asked_rows == 3);
   CHECK(r.names.of_row(81100).empty());
+  CHECK(r.names.known(81100) == NpcNames::Known::NoAnswer);
+  // A row the param lacks is answered so, once.
+  r.game.off = false;
+  r.names.want(81150);
+  r.step(100);
+  CHECK(r.game.asked_rows == 4);
+  CHECK(r.names.known(81150) == NpcNames::Known::Missing);
   // A row that gives no name id, and an id no table names.
   r.game.rows = {{81200, -1}, {81300, 1103}};
   r.names.want(81200);
@@ -122,6 +133,21 @@ TEST_CASE("names: no answer is asked for again, three times in all, and a row wi
   CHECK(r.names.name_id_of(81300) == 1103u);
   CHECK(r.names.of_row(81300).empty());
   CHECK(r.game.asked_texts == 2);
+}
+
+TEST_CASE("names: a row wanted for its name id alone has no text asked, until its name is wanted") {
+  Rig r;
+  r.game.rows = {{81100, 1101}};
+  r.game.texts = {{7, 1101, "Brine Keeper"}};
+  r.names.want_row(81100);
+  r.step(6);
+  CHECK(r.names.known(81100) == NpcNames::Known::Read);
+  CHECK(r.names.name_id_of(81100) == 1101u);
+  CHECK(r.game.asked_texts == 0);
+  r.names.want(81100);
+  r.step(3);
+  CHECK(r.names.of_row(81100) == "Brine Keeper");
+  CHECK(r.game.asked_rows == 1);
 }
 
 TEST_CASE("names: with no tables nothing is asked, and new tables forget the old ones' names") {
@@ -220,7 +246,7 @@ TEST_CASE("names: on screen the game's own name, in the prompt the record's") {
       REQUIRE(chat != nullptr);
       for (const proto::Message& m : chat->messages) CHECK(m.joined().find("Brine Keeper") == std::string::npos);
     }
-    CHECK(game.asked_rows == 1);
+    CHECK(game.asked_rows == 1 + core.directory().index().checks().size());  // the identity pack's check asks its own
     CHECK(game.asked_texts == 1);
   }
   SUBCASE("it doesn't") {

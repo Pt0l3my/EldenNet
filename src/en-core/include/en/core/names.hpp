@@ -7,8 +7,9 @@
 //   (`display_name_fallback`), so a character's runtime name never enters its own prompt (NPC §2.7 item 3), and no name
 //   is stored or recorded.
 // - Asked once for each row and kept for the session: the language is the game's launch's. An ask with no answer (the
-//   group off, a load, a row the param lacks: the backend answers none of them) is made again after kAgainMs, kTries
-//   times in all; then the row has no name, and the record's stands.
+//   group off, a load) is made again after kAgainMs, kTries times in all; then the row has no name, and the record's
+//   stands. A row the game's table lacks is answered with no fields, and is known to be missing.
+// - A row's name id is asked for by itself where no name is needed: the identity pack's check (pack_check.hpp).
 // - A text is a name when it is printable, not blank and at most kMaxChars characters; any other is no name.
 // - With no tables (a layout that has not found them yet) nothing is asked.
 #pragma once
@@ -45,6 +46,8 @@ class NpcNames {
   void set_tables(NameTables t);
   // A row whose name is wanted: asked on the next step.
   void want(std::uint32_t param);
+  // The same for its name id alone, with no text.
+  void want_row(std::uint32_t param);
   // The same for a name id the game gave itself: a boss's bar's.
   void want_id(std::uint32_t name_id);
   // The answers of a fresh snapshot, then the asks that are due.
@@ -54,6 +57,11 @@ class NpcNames {
   [[nodiscard]] std::string_view of_id(std::uint32_t name_id) const noexcept;
   // The row's name id; empty while unknown.
   [[nodiscard]] std::optional<std::uint32_t> name_id_of(std::uint32_t param) const noexcept;
+  // What is known of a row: never asked or not answered yet, given up, missing from the game's table, or read.
+  enum class Known : std::uint8_t { Waiting, NoAnswer, Missing, Read };
+  [[nodiscard]] Known known(std::uint32_t param) const noexcept;
+  // Whether the layout knows where the names are: else nothing is ever asked.
+  [[nodiscard]] bool readable() const noexcept { return tables_.any(); }
 
   // Whether a text the game gave is a name to show.
   [[nodiscard]] static bool shows(std::string_view text) noexcept;
@@ -65,7 +73,10 @@ class NpcNames {
   };
   struct Row {
     Ask ask;
-    bool done = false;         // answered, or given up
+    bool named = false;         // its name is wanted, and not its id alone
+    bool done = false;          // answered, or given up
+    bool answered = false;
+    bool missing = false;       // the game's table has no such row
     std::uint32_t name_id = 0;  // 0: the game gives it none
   };
   struct Text {

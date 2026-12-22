@@ -402,6 +402,8 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   identity_ = std::move(*identity);
   ++content_gen_;
   shown_by_.assign(directory_.size(), ShownBy{});
+  pack_ = PackCheck{};
+  pack_done_ = false;
   id_cache_.clear();
   triggers_ = std::move(*triggers);
   // The pools' cards: the content load's, then its personas' who fight (part e). The cache empties, and each card's
@@ -728,7 +730,31 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
       names_.want_id(shown_by_[b->persona].bar);
     }
   }
+  if (!pack_done_) {
+    for (const CheckedRow& r : directory_.index().checks()) names_.want_row(r.param);
+  }
   names_.step(s, now, out.game);
+  if (!pack_done_) check_identity(now);
+}
+
+void Core::set_name_tables(NameTables t) {
+  names_.set_tables(std::move(t));
+  pack_done_ = false;
+}
+
+// NPC §2.6: before the step's resolutions, so that a row not answered yet never speaks through someone else.
+void Core::check_identity(Mono now) {
+  if (!names_.readable()) return;  // the layout may come later (set_name_tables)
+  PackCheck check = check_pack(directory_.index().checks(), names_);
+  pack_done_ = check.state != PackCheck::State::Checking;
+  if (check == pack_) return;
+  pack_ = std::move(check);
+  directory_.apply(pack_);
+  identity_.apply(pack_);
+  id_cache_.clear();
+  if (pack_.state == PackCheck::State::Failed) {
+    conversation_.notice(ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kPackFailed), now);
+  }
 }
 
 std::string Core::shown_name(std::size_t persona) const {

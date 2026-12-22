@@ -272,7 +272,7 @@ Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::s
     persona_id = profiles_[b->persona].id;
     form = std::get<Target::Persona>(r.target.v).form;
     if (b->character) character = &profiles_[b->persona];
-  } else {
+  } else if (!personas_.silenced(c)) {  // one the pack's check silences is no card's either (NPC §2.6)
     // 3. A card's verified match: a param, then a range, then a model.
     std::optional<std::size_t> at;
     IdPath path = IdPath::None;

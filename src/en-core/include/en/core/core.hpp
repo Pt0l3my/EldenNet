@@ -392,9 +392,11 @@ class Core {
   void set_game_build(std::string key);
   // Where the game keeps its NPCs' names (names.hpp), as the build's layout knows them, before the first step; and a
   // persona's name on screen: as the game names the row it was last seen by in this playthrough, else its record's.
-  void set_name_tables(NameTables t) { names_.set_tables(std::move(t)); }
+  void set_name_tables(NameTables t);
   [[nodiscard]] std::string shown_name(std::size_t persona) const;
   [[nodiscard]] const NpcNames& names() const noexcept { return names_; }
+  // The identity pack's check (pack_check.hpp), made in the first world after a content load and kept from then on.
+  [[nodiscard]] const PackCheck& pack_check() const noexcept { return pack_; }
   [[nodiscard]] const std::string& game_build() const noexcept { return view_.build; }
   // Own-initiative lines (barks.hpp; v0.4 slice 2): the triggers loaded with the content (their errors refuse the pack)
   // and the scheduler, stepped on every step after the conversation; its lines are in Outputs::ui's barks, its K
@@ -441,6 +443,7 @@ class Core {
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
   void choice_model(Mono now, Outputs& out);
   // The names of those in the snapshot who have one of ours to show (names.hpp).
+  void check_identity(Mono now);
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_memory(Mono at, Outputs& out);
   // The bark pools' job (pool_path.hpp): its calm, and what it reads.
@@ -488,6 +491,8 @@ class Core {
     std::uint32_t bar = 0;
   };
   std::vector<ShownBy> shown_by_;  // by persona; empty before it was seen in this playthrough
+  PackCheck pack_;
+  bool pack_done_ = false;  // every row of the check answered or given up
   bool content_loaded_ = false;
   bool no_account_ = false;        // the shell found no account (MEM §8.2): toasted once, at the first playthrough
   bool no_account_told_ = false;
