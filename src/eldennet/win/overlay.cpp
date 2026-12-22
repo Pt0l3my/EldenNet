@@ -18,8 +18,10 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "dll.hpp"
@@ -265,38 +267,33 @@ struct SpaceState {
   std::map<std::string, en::shell::SettingsEdit> edits;  // every edit of the session, by key
   std::uint64_t changed_ms = 0;                           // the last change, for D14's 300 ms of quiet
   bool unwritten = false;
+  std::uint64_t posted_ms = 0;  // when T11 was last given them
   en::shell::ChatBoxSettings chat;  // the chat box's settings: settings.toml's at the start, the pages' since
+  en::shell::Settings file;  // settings.toml as last read (the defaults if it was refused), for what changes by hand
+  bool file_read = false;    // whether it was ever read without a problem: a refused edit then keeps what it held
 };
 constinit SpaceState* g_space = nullptr;
+
+// A setting's value as the space keeps it.
+nlohmann::json page_value(const en::shell::SettingsEdit& e) {
+  if (e.is_text) return e.text;
+  if (!e.is_number) return e.flag;
+  if (e.number == std::floor(e.number)) return static_cast<std::int64_t>(e.number);
+  return e.number;
+}
 
 SpaceState& space_state(const Shell& s) {
   if (g_space == nullptr) {
     g_space = new SpaceState();
     // The values settings.toml gave at Settings (the defaults if it was refused).
     en::overlay::Space& sp = g_space->space;
-    sp.set_value("debug.panel", s.settings.debug_panel);
-    sp.set_value("debug.record_sessions", s.settings.record_sessions);
-    sp.set_value("debug.log_level", en::shell::to_string(s.settings.log_level));
-    sp.set_value("journey.pictures", s.settings.journey_pictures);
-    for (const en::shell::SettingsEdit& v : en::shell::behaviour_values(s.settings.behaviour)) {  // the space keeps
-      if (v.is_text) {                                                                            // its own keys alone
-        sp.set_value(v.key, v.text);
-      } else if (!v.is_number) {
-        sp.set_value(v.key, v.flag);
-      } else if (v.number == std::floor(v.number)) {
-        sp.set_value(v.key, static_cast<std::int64_t>(v.number));
-      } else {
-        sp.set_value(v.key, v.number);
-      }
+    for (const en::shell::SettingsEdit& v : en::shell::page_values(s.settings)) {  // the space keeps its own keys alone
+      if (!v.allow) sp.set_value(v.key, page_value(v));
     }
+    g_space->file = s.settings;
+    g_space->file_read = !s.settings_refused;
     sp.set_setup_done(s.settings.setup_done);
-    const en::shell::ChatBoxSettings& c = s.settings.chat;
-    g_space->chat = c;
-    sp.set_value("chat.width", c.width);
-    sp.set_value("chat.rows", c.rows);
-    sp.set_value("chat.text_size", std::string(en::shell::kChatTextSizes[c.text_size % 3]));
-    sp.set_value("chat.opacity", c.opacity);
-    sp.set_value("chat.times", c.times);
+    g_space->chat = s.settings.chat;
   }
   return *g_space;
 }
@@ -561,7 +558,59 @@ void flush_settings(SpaceState& st, std::uint64_t now) {
     for (const auto& [key, e] : st.edits) all.push_back(e);
     post_settings_write(std::move(all));
     st.unwritten = false;
+    st.posted_ms = now;
   }
+}
+
+// One changed setting put into effect, from the pages or from the player's own edit of settings.toml; false, logged by
+// its key alone, for one outside its bounds.
+bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool by_hand) {
+  const auto said = [&](const char* effect, LogLevel level = LogLevel::Info) {
+    Line l("setting");
+    l.word("key", e.key).word("effect", effect);
+    if (by_hand) l.word("by", "hand");
+    log(l, level);
+  };
+  // A behaviour key (features.*, range.*, pacing.*; ARCH §11.5, WHY§476) goes to the core at the next step (ARCH
+  // §11.6); one the core would refuse (out of its bounds, or of the wrong type) is neither applied nor written.
+  if (en::shell::is_behaviour_key(e.key)) {
+    en::core::Behaviour b;
+    if (!en::shell::edit_behaviour(b, e) || en::core::check_behaviour(b)) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    s.behaviour_edits.push_back(e);
+    said("next_step");
+    return true;
+  }
+  if (e.key == "debug.log_level") {
+    constexpr std::array<std::string_view, 4> kLevels = {"error", "warn", "info", "debug"};
+    for (std::size_t i = 0; i < kLevels.size(); ++i) {
+      if (e.text == kLevels[i]) set_log_level(static_cast<LogLevel>(i));
+    }
+  }
+  // The chat box's settings (proposal 0012 §3.6): the surfaces take them at the next tick, the box open or not. The
+  // space checked each against its description; anything else is neither applied nor written.
+  if (e.key.rfind("chat.", 0) == 0) {
+    if (!chat_edit(st.chat, e)) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    said("now");
+    return true;
+  }
+  // The journey's pictures (S14.3.e): the next moment's capture reads the limit. The space checked it is a whole
+  // number within its bounds; anything else is neither applied nor written.
+  if (e.key == "journey.pictures") {
+    if (!e.is_number || e.number < en::shell::kJourneyPictures.lo || e.number > en::shell::kJourneyPictures.hi) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    s.pictures.set_limit(static_cast<std::uint32_t>(e.number));
+  }
+  const bool now_key = e.key == "debug.log_level" || e.key == "journey.pictures" || e.key == en::overlay::kSetupDone;
+  said(now_key ? "now" : "next_launch");
+  return true;
 }
 
 void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
@@ -587,28 +636,6 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
     } else {
       continue;
     }
-    // A behaviour key (features.*, range.*, pacing.*; ARCH §11.5, WHY§476) goes to the core at the next step (ARCH
-    // §11.6); one the core would refuse (out of its bounds, or of the wrong type) is neither applied nor written, and
-    // the log names its key alone.
-    if (en::shell::is_behaviour_key(c.key)) {
-      en::core::Behaviour b;
-      if (!en::shell::edit_behaviour(b, e) || en::core::check_behaviour(b)) {
-        log(Line("setting").word("key", c.key).word("effect", "refused"), LogLevel::Warn);
-        continue;
-      }
-      s.behaviour_edits.push_back(e);
-      log(Line("setting").word("key", c.key).word("effect", "next_step"));
-      st.edits[c.key] = std::move(e);
-      st.changed_ms = now;
-      st.unwritten = true;
-      continue;
-    }
-    if (c.key == "debug.log_level") {
-      constexpr std::array<std::string_view, 4> kLevels = {"error", "warn", "info", "debug"};
-      for (std::size_t i = 0; i < kLevels.size(); ++i) {
-        if (e.text == kLevels[i]) set_log_level(static_cast<LogLevel>(i));
-      }
-    }
     // Reset place and size (§3.9): the box's place back to its first, beside its width and rows.
     if (c.key == en::overlay::kChatPlace) {
       const en::shell::ChatBoxSettings home;
@@ -620,36 +647,53 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
       log(Line("setting").word("key", c.key).word("effect", "now"));
       continue;
     }
-    // The chat box's settings (proposal 0012 §3.6): the surfaces take them at the next tick, the box open or not. The
-    // space checked each against its description; anything else is neither applied nor written.
-    if (c.key.rfind("chat.", 0) == 0) {
-      if (!chat_edit(st.chat, e)) {
-        log(Line("setting").word("key", c.key).word("effect", "refused"), LogLevel::Warn);
-        continue;
-      }
-      log(Line("setting").word("key", c.key).word("effect", "now"));
-      st.edits[c.key] = std::move(e);
-      st.changed_ms = now;
-      st.unwritten = true;
-      continue;
-    }
-    // The journey's pictures (S14.3.e): the next moment's capture reads the limit. The space checked it is a whole
-    // number within its bounds; anything else is neither applied nor written.
-    const bool now_key =
-        c.key == "debug.log_level" || c.key == "journey.pictures" || c.key == en::overlay::kSetupDone;
-    if (c.key == "journey.pictures") {
-      if (!e.is_number || e.number < en::shell::kJourneyPictures.lo || e.number > en::shell::kJourneyPictures.hi) {
-        log(Line("setting").word("key", c.key).word("effect", "refused"), LogLevel::Warn);
-        continue;
-      }
-      s.pictures.set_limit(static_cast<std::uint32_t>(e.number));
-    }
-    log(Line("setting").word("key", c.key).word("effect", now_key ? "now" : "next_launch"));
+    if (!apply_edit(s, st, e, false)) continue;
     st.edits[c.key] = std::move(e);
     st.changed_ms = now;
     st.unwritten = true;
   }
   flush_settings(st, now);
+}
+
+// The config folder's files as T10 read them again (watcher.cpp; ARCH §11.6): what the player changed in settings.toml by
+// hand takes effect as the pages' own change does, and is shown on them; it is in the file already, so it isn't written
+// again. A file that is refused changes nothing: the pages say so, and change none of its settings until it is mended.
+void take_config(Shell& s, SpaceState& st) {
+  const std::unique_ptr<ConfigAgain> again(s.config_next.exchange(nullptr, std::memory_order_acq_rel));
+  if (!again) return;
+  ai_files_again(*again, s, st.space);
+  // Read before the pages' last change was written: that write brings another reading.
+  if (!again->settings || st.unwritten || (st.posted_ms != 0 && again->at_ms <= st.posted_ms)) return;
+  const en::shell::LoadedSettings now = en::shell::parse_settings(*again->settings, kProbeBuild);
+  const bool was_refused = std::exchange(s.settings_refused, now.refused);
+  std::size_t taken = 0;
+  if (now.refused) {
+    for (const en::shell::SettingsProblem& p : now.problems) {
+      log(Line("settings_problem").word("where", p.where.empty() ? "file" : p.where), LogLevel::Warn);
+    }
+  } else {
+    for (const en::shell::SettingsEdit& e : en::shell::changed_by_hand(st.file, now.settings)) {
+      const auto written = st.edits.find(e.key);
+      if (written != st.edits.end() && written->second == e) continue;  // the pages' own
+      if (st.space.has_setting(e.key)) {
+        const nlohmann::json value = page_value(e);
+        if (const auto held = st.space.values().find(e.key); held != st.space.values().end() && *held == value) continue;
+        if (!st.space.set_by_hand(e.key, value)) {
+          log(Line("setting").word("key", e.key).word("effect", "refused").word("by", "hand"), LogLevel::Warn);
+          continue;
+        }
+      }
+      if (!apply_edit(s, st, e, true)) continue;
+      if (written != st.edits.end()) st.edits.erase(written);  // never written over with the pages' older value
+      ++taken;
+    }
+    st.file = now.settings;
+    st.file_read = true;
+  }
+  if (taken != 0 || now.refused || was_refused) {
+    log(Line("settings_again").flag("refused", now.refused).num("taken", taken),
+        now.refused ? LogLevel::Warn : LogLevel::Info);
+  }
 }
 
 // GraceUI's own font files, from the folder of the graceui.dll that answers EldenNet (Game\GraceUI\fonts\): the
@@ -774,6 +818,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     while (take_log_tail(e)) {
       space->space.log_line(std::string_view(e.text.data(), e.len), e.at_ms, log_level_of(e.level));
     }
+    take_config(s, *space);
   });
   OverlayLink* link = s.overlay.load(std::memory_order_acquire);
   if (link == nullptr || link->lost) return;
@@ -873,6 +918,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     const bool pages = o.pages() && space != nullptr;
     if (pages) {
       fill_space(s, core, latest, tripped, o.graceui_version(), banner_words, facts);
+      facts.settings_kept = space->file_read;
       facts.ai = ai_tick(s, cs.gate_open, space->space);
       facts.characters = profiles_facts(s, core, cs.gate_open);  // Characters › Named NPCs (profiles.cpp)
       facts.types = types_facts(core);  // Characters › NPC types, from the same content and the player's [allow]

@@ -603,6 +603,61 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   return out;
 }
 
+std::vector<SettingsEdit> page_values(const Settings& s) {
+  std::vector<SettingsEdit> out = behaviour_values(s.behaviour);
+  const auto flag = [&](const char* key, bool v) {
+    SettingsEdit e;
+    e.key = key;
+    e.flag = v;
+    out.push_back(std::move(e));
+  };
+  const auto text = [&](const char* key, std::string_view v) {
+    SettingsEdit e;
+    e.key = key;
+    e.is_text = true;
+    e.text = v;
+    out.push_back(std::move(e));
+  };
+  const auto number = [&](const char* key, std::uint32_t v) {
+    SettingsEdit e;
+    e.key = key;
+    e.is_number = true;
+    e.number = v;
+    out.push_back(std::move(e));
+  };
+  flag("debug.panel", s.debug_panel);
+  flag("debug.record_sessions", s.record_sessions);
+  text("debug.log_level", to_string(s.log_level));
+  number("journey.pictures", s.journey_pictures);
+  number("chat.width", s.chat.width);
+  number("chat.rows", s.chat.rows);
+  text("chat.text_size", kChatTextSizes[s.chat.text_size % kChatTextSizes.size()]);
+  number("chat.opacity", s.chat.opacity);
+  flag("chat.times", s.chat.times);
+  for (const auto& [slot, set] : s.behaviour.allow) {
+    SettingsEdit e;
+    e.key = "allow." + slot;
+    e.allow = set;
+    out.push_back(std::move(e));
+  }
+  return out;
+}
+
+std::vector<SettingsEdit> changed_by_hand(const Settings& before, const Settings& now) {
+  std::vector<SettingsEdit> was = page_values(before);
+  const std::vector<SettingsEdit> is = page_values(now);
+  std::vector<SettingsEdit> out;
+  for (const SettingsEdit& e : is) {
+    if (std::find(was.begin(), was.end(), e) == was.end()) out.push_back(e);
+  }
+  for (SettingsEdit& e : was) {
+    if (!e.allow || std::any_of(is.begin(), is.end(), [&](const SettingsEdit& i) { return i.key == e.key; })) continue;
+    e.allow = core::AllowSet{};
+    out.push_back(std::move(e));
+  }
+  return out;
+}
+
 bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e) {
   if (const std::string_view slot = allow_slot(e.key); !slot.empty()) {
     if (!e.allow) return false;

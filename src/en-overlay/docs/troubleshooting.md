@@ -100,12 +100,14 @@ Besides the banner's words, Problems may list these.
 - **"‹part›: EldenNet stopped reading it after faults."** One part of what EldenNet reads failed its checks. "Everything
   else goes on. Restarting the game tries it again." The parts are The session, The world, Combat, Your character,
   Progress, The game's text, The game's screens, Place, The camera, The game's tables and Statuses.
-- **"Your settings file has a problem, so EldenNet uses its defaults."** "System › Logs names the setting. Correct it
-  in settings.toml, then start the game again." See [Your settings file](doc:troubleshooting#Your settings file).
+- **"Your settings file has a problem, so EldenNet uses its defaults."** System › Logs names the setting. Correct it
+  in `settings.toml`: EldenNet reads it again by itself. When a change made during play is at fault, it "keeps the
+  settings it had". See [Your settings file](doc:troubleshooting#Your settings file).
 - **"Your providers file has a problem, so EldenNet calls no model."** The words after it say what, and on which line
   of `providers.toml`. A provider's base URL must start with `https://` or `http://`, end at its path with no ? or #,
   and hold no name or password (a key goes in `secrets.toml`, named by `key_ref`). A cloud provider, and any provider
-  with a key on another computer, must use `https://`. Correct the line, then start the game again.
+  with a key on another computer, must use `https://`. Correct the line: EldenNet reads the file again by itself. When
+  a change made during play is at fault, it "keeps the providers it had".
 
 System › Status adds a lamp for each of EldenNet's parts: Start, Reading the game, The core, The providers file,
 Anti-cheat watch, The log, Recording (when it is on) and GraceUI. Each says in a few words what it is doing, or what
@@ -219,7 +221,13 @@ It tells only of people on your screen and of those you have met, so an empty ta
 `%APPDATA%\EldenNet\config\settings.toml` holds your settings. EldenNet writes the changes you make on its pages there,
 and keeps every other line. The file is read strictly: a key it does not know, a value of the wrong kind or one out of
 its range refuses the whole file, and EldenNet uses its defaults until you correct it. System › Logs names the key,
-never its value. Two keys have no page, and may be set by hand:
+never its value.
+
+You may edit the file, `providers.toml` and `secrets.toml` beside it, and the files in your `overrides` folder while you
+play: EldenNet reads what you save within a few seconds. A setting that needs a restart on its page needs one here too.
+A mistake in the middle of play changes nothing: EldenNet keeps what it had, and System › Status says so.
+
+Two keys have no page, and may be set by hand. They count from the game's next start:
 
 ```
 schema = 2

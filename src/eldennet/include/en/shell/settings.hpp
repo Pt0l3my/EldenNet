@@ -128,6 +128,14 @@ inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";
 // (core::check_behaviour), not checked here.
 [[nodiscard]] bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e);
 
+// Every setting that can change while the game runs or waits for its next start, with its value, as the change that gives
+// it: behaviour_values, debug.panel, debug.record_sessions, debug.log_level, journey.pictures, the chat box's five and
+// each `allow.<slot>` the file has.
+[[nodiscard]] std::vector<SettingsEdit> page_values(const Settings& s);
+// What the player changed in settings.toml by hand between two readings of it (ARCH §11.6): page_values' keys whose
+// value differs, one no longer there with its default, and an `allow.<slot>` no longer there with an empty set.
+[[nodiscard]] std::vector<SettingsEdit> changed_by_hand(const Settings& before, const Settings& now);
+
 // settings.toml's text with `edits` made (D14: the pages' changes, written after 300 ms of quiet), or why not, worded
 // without a value: an empty text makes a file of its own (`schema = 2` and the edits); a text the parse refuses is
 // never written over (the player's file stays as they wrote it); every other key and table, the later increments'

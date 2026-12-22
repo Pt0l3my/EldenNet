@@ -1083,8 +1083,8 @@ TEST_CASE("space: a refused providers file says why on System › Status and Hom
   REQUIRE(part().is_object());
   CHECK(part()["state"] == "fail");
   CHECK(part()["detail"] == "A provider with a key uses http:// to another computer, where its key would cross the "
-                            "network unencrypted: use https://, or remove its key. Correct providers.toml at line 7, "
-                            "then start the game again.");
+                            "network unencrypted: use https://, or remove its key. Correct providers.toml at line 7: "
+                            "EldenNet reads it again by itself.");
   const json problems = s.body("errors", f)["checks"];
   REQUIRE(problems.size() == 1);
   CHECK(problems[0]["label"] == "Your providers file has a problem, so EldenNet calls no model.");
@@ -1103,7 +1103,13 @@ TEST_CASE("space: a refused providers file says why on System › Status and Hom
     CHECK(part()["detail"].get<std::string>().find(said) != std::string::npos);
   }
   ai.refusal_line = 0;
-  CHECK(part()["detail"].get<std::string>().find("Correct providers.toml, then") != std::string::npos);
+  CHECK(part()["detail"].get<std::string>().find("Correct providers.toml: EldenNet reads") != std::string::npos);
+  // Refused after a hand edit while the game runs: the providers as they were stay in use, and the AI pages say what
+  // the AI can do with them, as before.
+  ai.kept = true;
+  CHECK(s.body("errors", f)["checks"][0]["label"] ==
+        "Your providers file has a problem, so EldenNet keeps the providers it had.");
+  CHECK(s.body("ai.status", f)["sentence"].get<std::string>().find("providers file") == std::string::npos);
   // A file read: nothing to say.
   ai.files = AiFiles::Ready;
   CHECK_FALSE(part().is_object());
@@ -3379,6 +3385,16 @@ TEST_CASE("space: Behaviour > Pacing: nine settings in their bounds, three prese
   CHECK(error_of({{"key", "pacing.fight_max"}, {"value", 3}}) == "none");
   CHECK(words()[0] == "At most 3 lines every 90 s.");
   CHECK(s.take_changes().size() == 6);
+  // The player's own edit of settings.toml is shown as it stands in the file, and asks for no change to be written.
+  s.set_value("pacing.window_s", 60);
+  CHECK(s.set_by_hand("pacing.window_s", 45));
+  CHECK(s.values()["pacing.window_s"] == 45);
+  CHECK_FALSE(s.set_by_hand("pacing.window_s", 4'000'000));  // outside its bounds
+  CHECK_FALSE(s.set_by_hand("pacing.window_s", "45"));       // of another kind
+  CHECK_FALSE(s.set_by_hand("pacing.no_such_key", 1));
+  CHECK(s.values()["pacing.window_s"] == 45);
+  CHECK(s.take_changes().empty());
+  s.set_value("pacing.window_s", 90);
   // While settings.toml is refused, a preset is not now, in words, and changes nothing.
   SpaceFacts refused = f;
   refused.settings_refused = true;

@@ -584,6 +584,32 @@ TEST_CASE("settings: setup.done, First light's mark: read, refused when it is no
   CHECK(back.settings.chat.width == 50);
 }
 
+TEST_CASE("settings: what changed by hand between two readings of the file, each key with its value now") {
+  const auto read = [](std::string_view text) {
+    const LoadedSettings s = parse_settings(text, false);
+    REQUIRE_FALSE(s.refused);
+    return s.settings;
+  };
+  const Settings before = read("schema = 2\n[chat]\nrows = 8\n[debug]\nlog_level = \"info\"\n");
+  CHECK(changed_by_hand(before, before).empty());
+  const Settings now = read("schema = 2\n[chat]\nrows = 10\n[debug]\nlog_level = \"debug\"\n[journey]\npictures = 120\n"
+                            "[features]\ncallout = false\n");
+  std::vector<std::string> keys;
+  for (const SettingsEdit& e : changed_by_hand(before, now)) {
+    keys.push_back(e.key);
+    if (e.key == "chat.rows") CHECK((e.is_number && e.number == 10));
+    if (e.key == "debug.log_level") CHECK((e.is_text && e.text == "debug"));
+    if (e.key == "journey.pictures") CHECK((e.is_number && e.number == 120));
+    if (e.key == "features.callout") CHECK((!e.is_number && !e.is_text && !e.flag));
+  }
+  std::sort(keys.begin(), keys.end());
+  CHECK(keys == std::vector<std::string>{"chat.rows", "debug.log_level", "features.callout", "journey.pictures"});
+  // A line taken out goes back to its default, and what has no page (enabled, overlay.connect) waits for the next start.
+  const std::vector<SettingsEdit> back = changed_by_hand(now, read("schema = 2\nenabled = false\n"));
+  CHECK(back.size() == 4);
+  for (const SettingsEdit& e : back) CHECK(e.key != "enabled");
+}
+
 TEST_CASE("settings: journey.pictures, a whole number from 10 to 2000, written back as one (S14.3.e)") {
   CHECK(parse_settings("", false).settings.journey_pictures == 300);
   LoadedSettings s = parse_settings("journey = { pictures = 120 }\n", false);

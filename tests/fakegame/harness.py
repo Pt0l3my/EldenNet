@@ -3299,6 +3299,119 @@ case("launcher-eldennet-graceui-pause", LGAME + ["--dll", "{eldennetdll}", "--co
           "and the calls' record; then on and off by Home's header switch (D256), status.ai_paused following")
 
 
+# The config folder's files edited by hand while the game runs (ARCH §11.6, S15.1.f), on the pause case's set-up. The case
+# saves settings.toml and providers.toml as a player's editor would, and a browser of the tests' own sees each edit on the
+# pages within seconds: a good one shown; one with a mistake in it said in words, with what EldenNet had still in use and
+# a change from the pages refused; one mended, taken. Last, a change from the pages goes into the file beside the
+# player's own lines and their comment.
+HAND_REPORTS = "300,600,900,1200,1800,2400"
+HAND_FRAMES = 3000
+HAND_NOTE = "# An invented note of the player's own."
+HAND_KEPT = "Your settings file has a problem, so EldenNet keeps the settings it had."
+HAND_AI_KEPT = "Your providers file has a problem, so EldenNet keeps the providers it had."
+
+
+def browse_by_hand(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    folder = os.path.join(paths["appdata"], "EldenNet", "config")
+    with open(os.path.join(folder, "providers.toml"), encoding="utf-8") as f:
+        providers = f.read()
+    view = None
+    E = "eldennet"
+
+    def save(name, text):
+        with open(os.path.join(folder, name), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+
+    settings = lambda rows: TALK_SETTINGS + "%s\n[setup]\ndone = true\n[chat]\nrows = %d\n[features]\ncallout = false\n" % (
+        HAND_NOTE, rows)
+    labels = lambda b: [c.get("label") for c in b.get("checks", [])]
+    shows = lambda key, value: lambda b: b.get("values", {}).get(key) == value
+    try:
+        view = browser.Browser(port, timeout=10)
+        for topic in ("status", "errors", "settings"):
+            view.sub(E, topic)
+        out["first"] = view.wait(E, "settings", shows("slots.dialogue.model", "invented-lantern-a"), timeout=30)["values"]
+        save("settings.toml", settings(9))
+        out["edited"] = view.wait(E, "settings", shows("chat.rows", 9), timeout=20)["values"]
+        save("settings.toml", settings(900))
+        out["refused"] = labels(view.wait(E, "errors", lambda b: HAND_KEPT in labels(b), timeout=20))
+        out["not_now"] = view.command(E, "settings.set", {"key": "chat.rows", "value": 4})
+        out["held"] = dict((view.latest.get((E, "settings")) or {}).get("values", {}))
+        save("settings.toml", settings(10))
+        out["mended"] = view.wait(E, "settings", shows("chat.rows", 10), timeout=20)["values"]
+        out["mended_errors"] = labels(view.wait(E, "errors", lambda b: HAND_KEPT not in labels(b), timeout=20))
+        other = providers.replace('model = "invented-lantern-a"', 'model = "invented-lantern-b"')
+        save("providers.toml", other)
+        out["model"] = view.wait(E, "settings", shows("slots.dialogue.model", "invented-lantern-b"), timeout=20)["values"]
+        save("providers.toml", other.replace("http://", "ftp://"))
+        out["ai_refused"] = labels(view.wait(E, "errors", lambda b: HAND_AI_KEPT in labels(b), timeout=20))
+        save("providers.toml", other)
+        out["ai_mended"] = labels(view.wait(E, "errors", lambda b: HAND_AI_KEPT not in labels(b), timeout=20))
+        out["set"] = view.command(E, "settings.set", {"key": "journey.pictures", "value": 120})
+        time.sleep(4.0)  # the pages' change written, and that write read again
+        out["after"] = dict((view.latest.get((E, "settings")) or {}).get("values", {}))
+        out["errors_after"] = labels(view.latest.get((E, "errors")) or {})
+        with open(os.path.join(folder, "settings.toml"), encoding="utf-8") as f:
+            out["file"] = f.read()
+    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_graceui_by_hand(r):
+    server = PAUSE_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    d = r.during
+    if "error" in d:
+        return ["the browser: %s" % d["error"]]
+    failures = []
+    got = lambda part, *keys: {k: d.get(part, {}).get(k) for k in keys}
+    need(got("first", "chat.rows", "features.callout") == {"chat.rows": 6, "features.callout": True},
+         "the settings at first: %s" % got("first", "chat.rows", "features.callout"), failures)
+    need(d["edited"].get("features.callout") is False, "the second key of an edit: %s" % d["edited"], failures)
+    need(d["not_now"].get("error") == "not_now", "a page's change while the file is refused: %s" % d["not_now"], failures)
+    need(got("held", "chat.rows", "features.callout") == {"chat.rows": 9, "features.callout": False},
+         "the settings held while refused: %s" % got("held", "chat.rows", "features.callout"), failures)
+    need(d["set"].get("ok") is True, "a page's change after: %s" % d["set"], failures)
+    need(got("after", "chat.rows", "journey.pictures", "slots.dialogue.model") ==
+         {"chat.rows": 10, "journey.pictures": 120, "slots.dialogue.model": "invented-lantern-b"},
+         "the settings at the end: %s" % got("after", "chat.rows", "journey.pictures", "slots.dialogue.model"), failures)
+    need(HAND_KEPT not in d["errors_after"] and HAND_AI_KEPT not in d["errors_after"],
+         "a problem left at the end: %s" % d["errors_after"], failures)
+    try:
+        kept = tomllib.loads(d["file"])
+    except tomllib.TOMLDecodeError as e:
+        kept = {"error": repr(e)}
+    need(HAND_NOTE in d["file"] and kept.get("chat") == {"rows": 10} and kept.get("features") == {"callout": False} and
+         kept.get("journey") == {"pictures": 120}, "settings.toml at the end: %s" % kept, failures)
+    failures += check_lines(("ELDENNET", "setting", {"key": "chat.rows", "effect": "now", "by": "hand"}),
+                            ("ELDENNET", "setting", {"key": "features.callout", "effect": "next_step", "by": "hand"}),
+                            ("ELDENNET", "settings_again", {"refused": 1, "taken": 0}),
+                            ("ELDENNET", "ai_again", {"result": "ready"}),
+                            ("ELDENNET", "ai_again", {"result": "refused", "in_use": 1}),
+                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    # The pages' own write is no hand edit: nothing is taken from it.
+    need(not any(e.get("key") == "journey.pictures" and e.get("by") == "hand" for e in r.events("ELDENNET", "setting")),
+         "the pages' own change taken as a hand edit", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-by-hand", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--grace-report", HAND_REPORTS, frames=HAND_FRAMES),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, then=install_pause), during=browse_by_hand, check=check_graceui_by_hand,
+     what="settings.toml and providers.toml edited by hand while the game runs: each good edit on the pages within "
+          "seconds, a mistake said in words with the last good one still in use, a mended one taken, and a page's own "
+          "change written beside the player's lines")
+
+
 # AI › Requests after a conversation's reply (PAGES §4.6.2; S11.4.a): the first conversation's run (above), with a
 # browser of the tests' own on GraceUI's server reading `calls` and `usage` once the reply is shown: a row for the reply
 # (Conversation, a reply, the persona as shown, the model on its provider, its first token and total, the tokens the

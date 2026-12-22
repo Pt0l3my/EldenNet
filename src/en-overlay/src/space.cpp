@@ -182,9 +182,8 @@ std::string refusal_words(AiRefusal r, std::uint32_t line) {
       break;
     case AiRefusal::Other: what = "It holds something EldenNet cannot use."; break;
   }
-  what += line != 0 ? " Correct providers.toml at line " + std::to_string(line) + ", then start the game again."
-                    : " Correct providers.toml, then start the game again.";
-  return what;
+  return what + " Correct providers.toml" + (line != 0 ? " at line " + std::to_string(line) : std::string()) +
+         ": EldenNet reads it again by itself.";
 }
 
 json item(std::string_view label, std::string value) { return json{{"label", label}, {"value", std::move(value)}}; }
@@ -237,11 +236,17 @@ json errors_body(const SpaceFacts& f) {
                            "warn", "Everything else goes on. Restarting the game tries it again."));
   }
   if (f.settings_refused) {
-    checks.push_back(check("Your settings file has a problem, so EldenNet uses its defaults.", "warn",
-                           "System › Logs names the setting. Correct it in settings.toml, then start the game again."));
+    checks.push_back(check(f.settings_kept ? "Your settings file has a problem, so EldenNet keeps the settings it had."
+                                           : "Your settings file has a problem, so EldenNet uses its defaults.",
+                           "warn",
+                           std::string("System › Logs names the setting. Correct it in settings.toml") +
+                               (f.level == Level::Inactive ? ", then start the game again."
+                                                           : ": EldenNet reads it again by itself.")));
   }
   if (f.ai != nullptr && f.ai->files == AiFiles::Refused) {
-    checks.push_back(check("Your providers file has a problem, so EldenNet calls no model.", "warn",
+    checks.push_back(check(f.ai->kept ? "Your providers file has a problem, so EldenNet keeps the providers it had."
+                                      : "Your providers file has a problem, so EldenNet calls no model.",
+                           "warn",
                            refusal_words(f.ai->refusal, f.ai->refusal_line)));
   }
   return json{{"checks", std::move(checks)}};
@@ -582,7 +587,7 @@ std::string ai_cause(const SpaceFacts& f) {
     return "AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to "
            "call one again.";
   }
-  if (ai.files == AiFiles::Refused) {
+  if (ai.files == AiFiles::Refused && !ai.kept) {
     return "Your providers file has a problem, so EldenNet calls no model: System › Status says what.";
   }
   if (ai.providers.empty()) {
@@ -1811,6 +1816,34 @@ void Space::set_value(std::string_view key, const json& value) {
       s->type == "secret" ? json(value.is_string() && !value.get<std::string>().empty() ? "set" : "") : value;
 }
 
+bool Space::fits(const Setting& s, const json& value) {
+  if (s.type == "bool") return value.is_boolean();
+  if (s.type == "choice") {
+    return value.is_string() &&
+           std::find(s.choices.begin(), s.choices.end(), value.get<std::string>()) != s.choices.end();
+  }
+  if (s.type == "tri_state") return value.is_string() && (value == "on" || value == "off" || value == s.third);
+  if (s.type == "integer" || s.type == "number" || s.type == "duration_s") {
+    return value.is_number() && (s.type != "integer" || value.is_number_integer()) &&
+           (!s.bounded || (value.get<double>() >= s.min && value.get<double>() <= s.max));
+  }
+  if (s.type == "text" || s.type == "key_name" || s.type == "secret") {
+    return value.is_string() && value.get<std::string>().size() <= 256;
+  }
+  return false;
+}
+
+bool Space::set_by_hand(std::string_view key, const json& value) {
+  const Setting* s = find(key);
+  if (s == nullptr || s->type == "secret" || !fits(*s, value)) return false;
+  json& held = values_[s->key];
+  if (held != value) {
+    held = value;
+    ++settings_rev_;
+  }
+  return true;
+}
+
 void Space::watched(std::string_view sub_frame) {
   const std::string topic = frame_topic(sub_frame);
   if (topic.empty()) return;
@@ -1876,21 +1909,7 @@ std::string Space::set(const json& id, const json& args, const SpaceFacts& facts
   } else if (facts.settings_refused) {
     return refuse("not_now", "Your settings file has a problem: correct it first. System › Logs names the setting.");
   }
-  bool fits = false;
-  if (s->type == "bool") {
-    fits = value.is_boolean();
-  } else if (s->type == "choice") {
-    fits = value.is_string() &&
-           std::find(s->choices.begin(), s->choices.end(), value.get<std::string>()) != s->choices.end();
-  } else if (s->type == "tri_state") {
-    fits = value.is_string() && (value == "on" || value == "off" || value == s->third);
-  } else if (s->type == "integer" || s->type == "number" || s->type == "duration_s") {
-    fits = value.is_number() && (s->type != "integer" || value.is_number_integer()) &&
-           (!s->bounded || (value.get<double>() >= s->min && value.get<double>() <= s->max));
-  } else if (s->type == "text" || s->type == "key_name" || s->type == "secret") {
-    fits = value.is_string() && value.get<std::string>().size() <= 256;
-  }
-  if (!fits) return refuse("invalid_value", "");
+  if (!fits(*s, value)) return refuse("invalid_value", "");
   if (s->type == "secret") {
     // A key as pasted: spaces and line ends round it are the DLL's to take off; one inside is no key.
     std::string_view v = value.get_ref<const std::string&>();
@@ -2611,7 +2630,7 @@ SetupFacts Space::setup_facts(const SpaceFacts& f) const {
                                  [&](const AiProvider& p) { return p.id == job->provider; });
     if (at != f.ai->providers.end()) {
       s.provider = at->id;
-      s.ready = f.ai->files == AiFiles::Ready && (at->key == AiKey::Set || at->key == AiKey::NotNeeded);
+      s.ready = (f.ai->files == AiFiles::Ready || f.ai->kept) && (at->key == AiKey::Set || at->key == AiKey::NotNeeded);
     }
   }
   const AiSelfTest& test = f.ai->selftest;
@@ -2977,7 +2996,9 @@ json Space::report_body(const SpaceFacts& f) const {
   }
   json settings = json::array();
   settings.push_back(
-      report_field("Settings file", f.settings_refused ? "Refused: EldenNet uses its defaults" : "Read"));
+      report_field("Settings file", !f.settings_refused ? "Read"
+                                    : f.settings_kept   ? "Refused: EldenNet keeps the settings it had"
+                                                        : "Refused: EldenNet uses its defaults"));
   if (!values.empty()) settings.push_back(report_field("Values", values, true));
   parts.push_back(report_part("settings", "Settings", true, included("settings"), std::move(settings)));
   parts.push_back(report_part("content", "Content", true, included("content"), report_content(f)));
