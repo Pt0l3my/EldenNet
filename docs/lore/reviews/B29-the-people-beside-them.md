@@ -1,0 +1,45 @@
+# Review sheet: the people beside them (B29)
+
+Twenty new units, drafted 2026-12-22 by Lore. The need: of the named characters, 104 were named by no line of the
+library or of the characters' own files, and those who share a roof spoke of one another only when their own story
+moved. Hewg had no word for the girl who comes to work beside him. The units, what each rests on and what each
+leaves out stand in `docs/authoring/lore/figures/`: `the_hold.md`, `manor.md` and the last section of `carian.md`.
+
+## What was decided, and why
+
+- **What anyone there sees, and no more.** That someone has gone or lies dead is told once it is so; never why, by
+  whom or where to. What the Tarnished alone is told stays with the Tarnished.
+- **A membership, not a home.** Told by home, the Hold's lines also reached five who only pass through.
+  `faction:roundtable` and `faction:volcano_manor` are memberships that a stage opens (`[[belongs.also]]`), so
+  Roderika holds the Hold's lines from the day she comes, and Diallos the manor's only while he stays.
+- **Level 1, once the Hold is reached.** At level 0 the trader on the road took all of it as rumour: a dozen people
+  nobody has met yet.
+- **A timeless first line, and a part for the change.** Most of these changes have no flag of the game's yet, so the
+  first line is worded to hold after the person has left or died.
+
+## Tried before any model saw it
+
+Thirty-eight questions to sixteen characters, each checked by script for the line it should bring into the prompt.
+The first round of 29 brought 23: the six misses asked in plain words that the topics lacked ("shop", "who leads",
+"who else"). With those words added and nine new questions in other wordings, 37 of 38 came, and all 38 after one
+more word. The questions that added words are no fair test of them; the nine new ones are, and eight of those came
+at once.
+
+The pick's golden changed in four cases, each read: asked of the smith, Rogier now has two lines on Hewg where he
+had two on the Fingers.
+
+## The second reading (batch 49)
+
+A fresh reader, the same day, with five questions for each line: could it be seen, does it stay true, does it agree
+with our notes and the persona, are the words ours, is a topic too wide. Sixteen findings and seven on topics, each
+checked at its source.
+
+- **Taken:** the first lines on Corhyn, Fia, D, Enia, Ensha, Tanith and Iji reworded to hold after the person has
+  gone; a part for Gideon's leaving and one for Diallos's; Nepheli's low time without a place; "few there trust him"
+  of Patches, which had no source, and the knight's height, which has one in his own profile only, dropped; Seluvis
+  looks down on "the others who serve the same lady"; and the wide topics narrowed ("girl", "blood", "body", "axes",
+  "sorcerer").
+- **Not taken:** Hewg's chain keeps "no Tarnished who did it", which agrees with his own line; and "shop" and "your
+  daughter" stay as topics, since only the Hold's own hold these lines, where there is one shop and one daughter.
+- **Could not be done as asked:** a line cannot be shut by news of the land (the library's rule W11), so what
+  changes is told by a part added, and the first line holds throughout.

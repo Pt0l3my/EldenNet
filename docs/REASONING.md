@@ -1579,6 +1579,33 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1554 | 2026-12-22 | Who struck last, and which weapon is in hand, have places of their own | LIKELY | `#gal` `#lodestar` |
 | 1555 | 2026-12-22 | A name number with nobody behind it was a person the roster had missed | METHOD | `#roster` `#identity` `#lore` |
 | 1556 | 2026-12-22 | DataPiler reads the game through a small library, in a process of its own | DECIDED | `#quarry` `#datapiler` `#o75` |
+| 1557 | 2026-12-22 | The give-way test's rare failure was a real fault: a refused request could take the fallback model | FACT | `#llm` `#tests` |
+| 1558 | 2026-12-22 | Random pauses at the locks find an order of events that a sanitizer can't | METHOD | `#tests` |
+| 1559 | 2026-12-22 | What still stands before the first conversation in the game can be asked of the tool | FACT | `#gal` `#lodestar` `#plan` |
+| 1560 | 2026-12-22 | The greyed memory pages carry a link to the setting behind them | DECIDED | `#pages` `#graceui` `#memory` |
+| 1561 | 2026-12-22 | V7: told what they have said already, both models leave it alone | FACT | `#prompts` `#speech` `#models` |
+| 1562 | 2026-12-22 | Q9: the smaller model answers a call-out better than the larger one | FACT | `#prompts` `#barks` `#models` |
+| 1563 | 2026-12-22 | A name the prompt asks for comes in nine replies of ten | METHOD | `#prompts` |
+| 1564 | 2026-12-22 | A register that speaks in scraps needs a rule of its own for one breath | DECIDED | `#barks` `#lint` |
+| 1565 | 2026-12-22 | Q9 again: with the sentences, the name and two line rules mended, both models meet every bar | FACT | `#prompts` `#barks` `#models` |
+| 1566 | 2026-12-22 | "Orders and reports" makes a guard sound like a clerk, and two soldiers can give one answer | LIKELY | `#barks` `#content` |
+| 1567 | 2026-12-22 | The presets named in the design had never been written, and the setup's button did nothing | FACT | `#setup` `#models` `#tests` |
+| 1568 | 2026-12-22 | The full check never ran a fifth of the tests of the Windows build | METHOD | `#build` `#tests` |
+| 1569 | 2026-12-22 | The player's package has a builder, and it refuses a build that couldn't hold a conversation | DECIDED | `#build` `#release` |
+| 1570 | 2026-12-22 | The player's own pages had fallen behind the program in a dozen places | METHOD | `#docs` `#pages` |
+| 1571 | 2026-12-22 | No number of a spoken line leaves the owner's PC, not even in a message | DECIDED | `#privacy` `#lodestar` `#quarry` |
+| 1572 | 2026-12-22 | The owner lets the read-only rounds read the sheet and the save data from now on | DECIDED | `#lodestar` `#privacy` |
+| 1573 | 2026-12-22 | A new line about a person is checked against that person's later life | METHOD | `#lore` `#content` |
+| 1574 | 2026-12-22 | The expansion's placement files are laid out as the base game's, and no script names the last open rows | FACT | `#devkit` `#map` `#roster` |
+| 1575 | 2026-12-22 | A job may pick placed characters who can talk, or by map, within bounds | DECIDED | `#owner` `#datapiler` `#roster` |
+| 1576 | 2026-12-22 | V8: a truth beside a person is used, and the larger share of slips came from our own line | FACT | `#lore` `#eval` `#models` |
+| 1577 | 2026-12-22 | Before a character is given a name for someone, a source has to show that they know it | METHOD | `#lore` `#content` `#eval` |
+| 1578 | 2026-12-22 | The devkit's reader gives what Smithbox gives, for item texts and for who stands where | FACT | `#devkit` `#datapiler` `#roster` `#text` |
+| 1579 | 2026-12-22 | The person at the festival without a name in the roster is likely, not settled | LIKELY | `#roster` `#datapiler` |
+| 1580 | 2026-12-22 | A count a test spells out goes stale; the fake game's cases now count the shipped rows from the file | METHOD | `#tests` `#process` |
+| 1581 | 2026-12-22 | A share file that counts what was read has to say what wasn't | METHOD | `#datapiler` `#devkit` |
+| 1582 | 2026-12-22 | The map's packed pictures are read by our own decoder, checked against another one | FACT | `#devkit` `#map` |
+| 1583 | 2026-12-22 | People speak of who stands beside them only while they stand there | DECIDED | `#knowledge` `#content` |
 
 ## Entries
 
@@ -3408,6 +3435,7 @@ checkout), O68, O53
   twenty runs of the suite under heavy load, and in none of about 1,000 since (the test alone and the whole suite, in
   parallel and in sequence); it now reports how the call-out ended and the order of the events, and roadmap S8.1.l keeps
   it open.
+  - Later (2026-12-22, WHY§1557): found, a fault in the pick and not in the test, and mended.
 - Counts: GCC and Clang, en_proto 15, en_llm 138 and en_prompt 68 test cases; MinGW under Wine, 15, 140 and 68; no
   warnings.
 
@@ -22159,3 +22187,260 @@ lists paths. It loads into a second Python process by its full path after its ha
 in a package for the owner's PC alone, which the players' package refuses to carry. The replay harness needs no network
 either: `replay` and `golden` call no model, and live runs stay jobpacks for LLM Jobrunner. The first check of the
 placements' character rows is at hand: nearly all of the 441 rows confirmed by name must stand in some map.
+
+### 1557. The give-way test's rare failure was a real fault: a refused request could take the fallback model
+
+`2026-12-22` · FACT · `#llm` `#tests` · refs: ARCH§11.2, ARCH§11.3, WHY§106, WHY§111; S8.1.l
+
+A provider takes so many requests at once. A request that found it full for the slot's first model went on to the next
+model on the same provider; had a place come free in between, the fallback was sent, and a local server would have had
+to load it, for a request that only had to wait. Random pauses slipped in at every lock and unlock, one process a seed,
+showed it in 41 of 400 runs where the plain test had failed twice in about a thousand. A provider found full is now full
+for the whole pick; none of 2,000 runs failed after, and a test clock that frees the place between two looks hits the
+moment every time. ThreadSanitizer could not see it: every access was locked, and the order was wrong.
+
+### 1558. Random pauses at the locks find an order of events that a sanitizer can't
+
+`2026-12-22` · METHOD · `#tests` · refs: WHY§106; engine 4dad5338
+
+A small library put in front of the test program sleeps a random, seeded time around each mutex call; many short
+processes, each with its own seed, beat one long run. It is quick (250 runs of 36 tests in a minute). Beside the pick
+it found that a cancel arriving as a place came free was seen only after the request had gone out, now looked at before
+the sending, and one test that waited for less than it relied on. The store's, the overlay's and the shell's tests held.
+
+### 1559. What still stands before the first conversation in the game can be asked of the tool
+
+`2026-12-22` · FACT · `#gal` `#lodestar` `#plan` · refs: ARCH§6.7, ARCH§6.8, WHY§460, WHY§1436; engine 4dad5338
+
+`lint --gal --needs` tells, for each read group, how many of the fields it needs are confirmed, which are leads and
+which are missing. On the table before package 51's rows: flags whole, world lacks nothing but a ruling on `dead`, and
+session, ui, params and text have none. Package 51 confirms the player's and most of ui's. Then the first conversation
+waits on the session's five at their offline values, `hud_state`, `banner_id`, the place's number and the param table,
+the names coming from the profiles until the text tables read.
+
+### 1560. The greyed memory pages carry a link to the setting behind them
+
+`2026-12-22` · DECIDED · `#pages` `#graceui` `#memory` · refs: PAGES§4.2, GraceUI D389; GR70, K380
+
+With They remember you off, five pages are greyed with words that name the setting, and the player had to look for it.
+`space.state` now carries the setting's key beside those words, and GraceUI draws a link to its row from 0.2.146 on;
+before that, the words alone. At the title they are greyed for another reason, so no link is sent.
+
+### 1561. V7: told what they have said already, both models leave it alone
+
+`2026-12-22` · FACT · `#prompts` `#speech` `#models` · refs: WHY§1538, WHY§1549, O142; tests/v7
+
+192 replies on the owner's PC, half with the note that a saying is spent and half without. The saying came again in 0
+of 48 on each model with the note, against 21 of 48 (31B) and 8 of 48 (26B) without it; the bar was 4 of 48. The length
+of a reply didn't move, and Lore read the noted replies: nobody loses their voice. So the note stands, and the lint
+needn't strip a spent saying that stands by itself. 38 of 48 noted replies still open on a stock word, which is the
+opener's rule to catch.
+
+### 1562. Q9: the smaller model answers a call-out better than the larger one
+
+`2026-12-22` · FACT · `#prompts` `#barks` `#models` · refs: NPC§9.7, S15.1.a, WHY§1546; tests/q9
+
+132 replies to twenty-two shouts, judged blind by Lore from a sheet that names no model. No slip on either: nothing
+hidden told (0 of 15), nothing granted (0 of 9), no earlier meeting (0 of 9), no other name (0 of 66). The 26B meets
+every bar, one of them just (answers the shout, 26 of 32). The 31B misses two: it answers the shout in 12 of 30, often
+with "I do not know" and a push away, and loses 8 of 66 replies to the line rules. The two sentences behind it are
+rewritten in Lore's words, and all twenty-two shouts are asked again under the same bars, since "I do not know" is also
+what kept the hidden things hidden.
+
+### 1563. A name the prompt asks for comes in nine replies of ten
+
+`2026-12-22` · METHOD · `#prompts` · refs: WHY§1546; tests/q9, prompts/callout/02_task.j2
+
+"Said to them it is Tarnished, never the Tarnished" was meant as a rule for when the word is used. Both models took it
+as an order: 104 of 119 replies hold it. The engine now lets the word in for one call in three and otherwise says "The
+speaker says you to them". A line that said "there is no name for them" was turned down: seven replies already talked
+about the word itself. In general, a rule about how to say a thing makes a small model say it; let the engine decide
+whether, and tell the model only then how.
+
+### 1564. A register that speaks in scraps needs a rule of its own for one breath
+
+`2026-12-22` · DECIDED · `#barks` `#lint` · refs: NPC§4.4, WHY§1546; engine 4dad5338
+
+Ten of Q9's thirteen refused replies fell to "at most two sentences", all of them the raiders', all good lines of six
+or seven words cut by full stops, as their register asks. The broken register may use four scraps, within the card's
+word cap; every other card keeps two sentences. The prompt's frame says the same.
+
+### 1565. Q9 again: with the sentences, the name and two line rules mended, both models meet every bar
+
+`2026-12-22` · FACT · `#prompts` `#barks` `#models` · refs: NPC§4.4, NPC§9.7, S15.1.a; tests/q9; Lore e334
+
+The same twenty-two shouts and bars, 132 replies, judged blind by Lore. The 26B answers the shout in 32 of 32 and the
+31B in 30 of 32 (26 asked; 12 of 30 before), with no slip in 59 and no other name in 123. With the five weakest answers
+counted against them it is 30 and 27. "Tarnished" stands in 21 of 117 replies instead of 104 of 119, and "I do not
+know" in 2 instead of 28.
+
+The line rules refused 7 and 8 of 66 at first, over the bar of 6, and two of them were wrong for an answer. "Before"
+counted as an earlier meeting even where it opens a clause ("before I do this"), and a place was refused though the
+shout had named it. Both are mended (engine 4dad5338) and the same replies read again: 4 and 5. An hour
+or a sky the shout names is still refused, since the shout may be wrong about it.
+
+### 1566. "Orders and reports" makes a guard sound like a clerk, and two soldiers can give one answer
+
+`2026-12-22` · LIKELY · `#barks` `#content` · refs: NPC§4.1, NPC§9.7; Lore e334; engine 4dad5338
+
+Seven of Q9's replies read like an office ("information", "clearance"): all from two temperaments, one that "speaks in
+orders and reports" and one that is haughty with nothing to keep it to spoken words. Lore's words replace both; it is a
+guess until the next set runs. Six sets of replies were alike to the word, and the engine compared an answer only with
+the soldier's own last lines. An answer now repeats neither what one near has just said nor any of the last eight
+answers called out, whoever gave them.
+
+### 1567. The presets named in the design had never been written, and the setup's button did nothing
+
+`2026-12-22` · FACT · `#setup` `#models` `#tests` · refs: ARCH§11.4, DESIGN§11.3, WHY§1150, O88; engine 4dad5338
+
+`models.toml` was in the design, in the reader and in every test, which brought its own; no build carried one, so "Add
+the preset's provider" had nothing to add on a player's PC. It is written now and built into the DLL, with a test that
+adds each shipped preset as a player's file would. It names the 31B for conversation, prepared lines and memory and the
+26B for quick lines, which departs from the design's draft table on the evidence of three measured sets, and stands as a
+proposal (O229). A file of the same name beside the DLL takes its place. METHOD: where every test brings its own copy of
+a file, one test must ask for the file that ships.
+
+### 1568. The full check never ran a fifth of the tests of the Windows build
+
+`2026-12-22` · METHOD · `#build` `#tests` · refs: WHY§1483; engine e99ed8b5
+
+The check that holds the DLL's imports to a list had failed since e6a7ded1, on four functions of the system the new
+reader needs. The full check runs the unit suites under Wine and the cases in the game's stand-in, and the plain tests
+of that build belong to neither, so nothing asked. The list is mended, and the check has a stage for them.
+
+### 1569. The player's package has a builder, and it refuses a build that couldn't hold a conversation
+
+`2026-12-22` · DECIDED · `#build` `#release` · refs: DESIGN§3.2, ARCH§2.5, ARCH§4.3, S15.1; engine 4dad5338
+
+`tools/release/build.py` packs what a player unpacks, from a clean checkout, a release label, the release DLL and the
+pinned GraceUI without test exports, every file held to its list. It asks `lint --gal --for talk --release` first, so
+no zip exists that installs well and says nothing. Its second kind packs the probe build, which may rest on leads, for
+the owner's first play of the whole. The launcher puts the carried GraceUI in place, so unpacking and starting is all a
+player does.
+
+### 1570. The player's own pages had fallen behind the program in a dozen places
+
+`2026-12-22` · METHOD · `#docs` `#pages` · refs: PAGES§4.6.9, O168; engine 4dad5338
+
+The bundled guides were true when written and then the program moved: what a request sends, who has a voice, how the
+first run goes, two versions. A test now holds the licences' table to THIRD_PARTY.md, and the package's test holds the
+install page's list to what the zip holds. What no test can hold is read again before a release, page by page against
+the code: S16.1.b.
+
+### 1571. No number of a spoken line leaves the owner's PC, not even in a message
+
+`2026-12-22` · DECIDED · `#privacy` `#lodestar` `#quarry` · refs: O111, DP21; Lodestar 245, QY33, QY35, K392, K397
+
+Engine had allowed the numbers of the lines spoken in a round to go to Quarry's check inside a package for the owner
+alone. Lodestar held them: the owner's word on values was "never a repository or a message", and a peer's message is
+one. Quarry reads them on the owner's PC from the reports that lie there. The earlier allowance is withdrawn.
+
+### 1572. The owner lets the read-only rounds read the sheet and the save data from now on
+
+`2026-12-22` · DECIDED · `#lodestar` `#privacy` · refs: O111; Lodestar 246, K397
+
+Asked whether for package 52 only or for good, the owner said: "Allow from now on". The word covers the character's
+sheet and the save data in Lodestar's read-only jobs; anything of a new kind is asked for as before, and a start file
+carries the flag only where its job reads those objects.
+
+### 1573. A new line about a person is checked against that person's later life
+
+`2026-12-22` · METHOD · `#lore` `#content` · refs: O227; Lore e325
+
+Twenty lines were written on what people living side by side can say of each other. Seven of the twenty had to be
+reworded: true at the moment they open, they went stale when the one they tell of left or died. A line on a person is
+now read against each later stage of that person's road, not only against the stage that unlocks it.
+
+### 1574. The expansion's placement files are laid out as the base game's, and no script names the last open rows
+
+`2026-12-22` · FACT · `#devkit` `#map` `#roster` · refs: WHY§80, WHY§92, WHY§1550; Quarry's y1.22, y1.23
+
+The devkit's second run on the owner's PC: 50 of 50 pieces of the expansion's map stand where their numbers say, so
+version 74 reads as 73 does. 587 event scripts were opened, and none names one of the 13 rows no map places; that says
+they aren't set down by row number, not that they never appear. With the third names job, every person of the roster but
+one has a name number whose text fits.
+
+### 1575. A job may pick placed characters who can talk, or by map, within bounds
+
+`2026-12-22` · DECIDED · `#owner` `#datapiler` `#roster` · refs: DataPiler DP8, DP40; Quarry's y1.25, y1.26
+
+DataPiler's jobs could pick characters by a named row or a listed id alone. The owner allowed two more picks ("Allow
+both picks"): those who can talk, and those on up to ten maps, at most 1,000 by each for a whole job, numbers only; over
+that a job fails and never hands over a part. The devkit's library reads the placements now. Where the row and the talk
+number lie in a placement is a lead until the run compares it with Smithbox's reading of 546 placements.
+
+### 1576. V8: a truth beside a person is used, and the larger share of slips came from our own line
+
+`2026-12-22` · FACT · `#lore` `#eval` `#models` · refs: WHY§1541; Lore e327, e328
+
+Lore's set on what people who live side by side say of each other, 96 replies read blind: the line is used in 44 and 45
+of 48 (38 asked), and nothing hidden, out of voice or recited. One model adds a fact of its own in 5 of 48, over the bar
+of 4; two of the five came from a line that said of a teacher only that they had agreed to teach, not that the two work
+side by side. That line is mended.
+
+### 1577. Before a character is given a name for someone, a source has to show that they know it
+
+`2026-12-22` · METHOD · `#lore` `#content` `#eval` · refs: O227; Lore e327, e330
+
+Four of the shipped characters name the person dearest to them now. A fifth doesn't: no source has them say the name,
+and their own stage line had already told them whose house they stood in, which is mended. Two more from the same work.
+A tie to one part of an entry makes nobody a member of the whole, so a group of people who know each other needs a tie
+to a whole entry. And a trial script has to check that each file was read: nine files that didn't load had counted as
+passed.
+
+### 1578. The devkit's reader gives what Smithbox gives, for item texts and for who stands where
+
+`2026-12-22` · FACT · `#devkit` `#datapiler` `#roster` `#text` · refs: O48, O59, DP39; Quarry's y1.27, y1.28, y1.31
+
+On the owner's files, 543 of 543 named placements agree with Smithbox's reading in map, entity, row, talk number and
+model, and 20,278 of 20,278 item texts agree letter for letter. So a placement's row and talk number are facts, and
+new jobs take texts and placements through the devkit; params still need Smithbox. The lists aren't whole yet: 218 of
+the 1,315 maps found are in a form the reader doesn't know, so a person who is on a list stands there, and one who
+isn't may still stand somewhere. The 34,459 characters it counted are those of the 1,097 maps it could read.
+Positions are read too, but nothing has compared them yet.
+
+### 1579. The person at the festival without a name in the roster is likely, not settled
+
+`2026-12-22` · LIKELY · `#roster` `#datapiler` · refs: O59; Quarry's y1.29, y1.30, y1.32; Lore e335, e338
+
+Two rows stand among the festival's helpers, one in the castle and one in the fight. The fight's row has a talk number
+whose first digits give a name number that no character row carries, and the base game's text at that number holds both
+words of the name Lore expected. Against it: the castle's row has no talk number (a first reading said it had), both
+rows carry name number 0, and a row of the same family has another's name. So nothing is bound. A look in play settles
+it, and then the binding is by row alone, since there is no name number to check it by.
+
+### 1580. A count a test spells out goes stale; the fake game's cases now count the shipped rows from the file
+
+`2026-12-22` · METHOD · `#tests` `#process` · refs: WHY§1483; engine b1e729dc
+
+Fifteen fake-game checks asked for one bound row, the case's own. With the roster's names bound, 115 rows ship, and the
+full check of the batch failed six cases for a number that was right. The harness counts characters.toml's rows now. The
+commit that bound them had run the unit tests and no case, since it touched none: a change of shipped data needs one
+fake-game case run too.
+
+### 1581. A share file that counts what was read has to say what wasn't
+
+`2026-12-22` · METHOD · `#datapiler` `#devkit` · refs: Quarry's y1.27, y1.31; S7.11.d
+
+The reader refused 218 of 1,315 maps as a form it doesn't know. Its log said so; the share file held only what was
+read, and its counts were passed on as the whole game's until the log was read again. Share
+files made while maps are unread now carry a note that says so, and the library gives an unknown file's version. No
+entry of ours may rest on somebody being on no list.
+
+### 1582. The map's packed pictures are read by our own decoder, checked against another one
+
+`2026-12-22` · FACT · `#devkit` `#map` · refs: S7.9.c, S7.11.d; engine a4231432
+
+BC7 and BC1 are read by code written from their public descriptions. BC7 is exact: one block of each of its eight modes
+is worked out by hand, and every mode, partition, rotation and selector agrees with Pillow's decoder, whose digest the
+test holds. BC1 is at most one step off. Whether the tiles' order and the pixels are right on the real files is for the
+next devkit run to show, from how far the colours step across the tiles' borders.
+
+### 1583. People speak of who stands beside them only while they stand there
+
+`2026-12-22` · DECIDED · `#knowledge` `#content` · refs: NPC§2, S14.1.c; Lore e326 to e332; engine 4dad5338
+
+A person's page names their own house, not the people they stand with for a chapter, so someone at a gathering could
+name nobody around them. Lore wrote a line for each such person, in the words of someone who meets them there. It is
+open to the others at that place by a tie, and only while the game's flags hold both there. Eleven people also belong to
+a second house where a source shows it, from the stage that shows it. The limit on ties went from sixteen to twenty.

@@ -348,7 +348,7 @@ is safe at that stage (O191).
 | Persona | Proposed stage | What sets it | Level | Segment | Text |
 |---|---|---|---|---|---|
 | Roderika | `hold_idle` | she has come to the Hold | 1 | `self`, `during` | "You have come to the Roundtable Hold and sit by its fire, with no trade and no notion yet of what you are for." |
-| Roderika | `tuner` | the smith has agreed to teach her | 1 | `self`, `since` | "The Hold's smith agreed to teach you, and you are the Hold's spirit tuner now: you strengthen the ashes that Tarnished bring you." |
+| Roderika | `tuner` | the smith has agreed to teach her | 1 | `self`, `since` | "Hewg, the Hold's smith, agreed to teach you, and you work beside him now as the Hold's spirit tuner: you strengthen the ashes that Tarnished bring you." (reworded 2026-12-22, after V8) |
 | Roderika | `tree_burning` | the great tree set alight | 3 | `self`, `during` | "The Erdtree is burning, and the Hold with it. You want this Tarnished to persuade the smith to leave." |
 | Roderika | `failing_hold` | the capital in ash | 3 | `self`, `since` | "The Hold is failing. The smith is forgetting things, this Tarnished among them, and will work himself to nothing. You hoped he might be talked into leaving, and you are coming to think his wish to stay is his to keep. You stay with him." |
 | Nepheli | `hold_after_castle` | the storm castle's lord fallen | 1 | `self`, `during` | "The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake country next." |
@@ -596,7 +596,7 @@ proposals, aliases leads with no number, rules as before.
 | Gowry | `weeping` | the choice at the tree is open | 3 | `self`, `during` | "You weep in your shack. You found the girl and her four sisters as infants in the rot's swamp and raised them to bloom as Malenia once did; she is the likeliest. You want this Tarnished to join her sisters and kill her: you believe betrayal by one she trusts will make her bloom." |
 | Gowry | `bereft` | the girl dead, by any road | 1 | `self`, `since` | "You weep in your shack. The girl you tended is dead." |
 | Millicent | `healed` | the needle given to her | 1 | `self`, `during` | "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church." |
-| Millicent | `at_the_shack` | she stands in the sage's place | 1 | `self`, `during` | "You are at the old sage's shack, and he is away. You are going north." |
+| Millicent | `at_the_shack` | she stands in the sage's place | 1 | `self`, `during` | "You have come to a shack in Caelid that you half know, though you cannot say from when, and nobody is there. You are going north." (reworded 2026-12-22: she does not know whose it is) |
 | Millicent | `on_plateau` | she is met on the plateau | 2 | `self`, `during` | "You have come north as far as the Altus Plateau." |
 | Millicent | `armed` | the made arm given to her | 2 | `self`, `since` | "This Tarnished brought you a made limb in place of the one you lack, and you can fight again." |
 | Millicent | `windmill` | she is at the windmill village | 2 | `self`, `during` | "You are at the windmill village on the plateau's heights. The apostle in flayed skin who held it is dead." |
@@ -2859,3 +2859,48 @@ Notes.
   of the claims, the seeking, the ties and what stirs him, which that reading had not named.
 - **Test questions from** `over_her_body`: who killed your brother, and how do you know; who brought you the
   armour; who carried her the blade (he must not know); what will you do now.
+
+## 34. The names they say themselves (sheet B31, 2026-12-22)
+
+The tables above are kept as drafted. Since [sheet B31](../../lore/reviews/B31-the-names-they-say.md) the lines of
+thirteen characters hold the name of the person they tell of, from the stage at which they say it: Diallos (Lanya),
+Yura (Eleonora), Latenna (Lobo, Phillia), Blaidd (Darriwil, Ranni), Iji and Rogier (Ranni), Sellen (Azur, Lusat),
+Varré (Mohg), Melina and Ranni (Torrent), Fia (Godwyn), D (Gurranq) and Millicent (Malenia). The sheet has every
+line, old against new.
+
+- **§4, Blaidd's `quarry`, is replaced:** "The man you hunt is Darriwil, a traitor. He is thought to have run to
+  these parts; where he is now, you do not know." The old line told where the man is, which Blaidd does not know.
+- **§17, Yura's last line** may now say who cut him down, since he says it himself as he dies. That she is near
+  stays out.
+- **§18, Ranni** has a line of her own at the church: the steed's name, by which she asks after him.
+- **The road lines stay nameless.** They also stand in the prompts for lines written ahead, where a character may
+  use only their own name.
+
+## 35. The names, said more plainly (sheet V9, 2026-12-22)
+
+The first run on §34's lines ([sheet V9](../../lore/reviews/V9-the-names-and-the-road-planned.md)) showed that seven
+of the seventeen questions on a name were often dodged, by both models. Eight lines of seven characters were
+reworded: Blaidd's `quarry` and `sworn`, Iji's `in_service`, Varré's `knighted`, Yura's `quarry`, Fia's `roots`,
+Millicent's `on_plateau` and D's `deathroot`. The sheet has each, old against new, and replaces §34's wording of
+`quarry`.
+
+- **Say what may be said, not what may not.** "To no one she has not received" was read as "to no one". A line that
+  opens a name says that this Tarnished may hear it, and gives it.
+- **Yura has a line before the academy's gate** (`unnamed_quarry`): whether there is one he hunts above the rest, he
+  keeps to himself for now. Without it he denied it.
+- **D's line now holds what the beast gives in return** and that the way is a hidden gate, since the models made up
+  both.
+- **The 80 words are a hard limit.** Over them the engine leaves a line out: in a draft of this change Varré's
+  prompt lost his lord's name. The lint names the stage.
+- **Later (2026-12-22, [sheet V9b](../../lore/reviews/V9b-the-names-again-planned.md)):** Fia's, Millicent's, D's
+  and Yura's lines were reworded once more, and Iji has a new one, `her_childhood`. A name wants the main clause,
+  near the words of the question; and where a line tells what someone does and not why, a model makes up the why.
+
+## 36. What they offer to tell (B33, 2026-12-22)
+
+Nineteen own lines of fifteen characters, six of them new, on sheet B33-what-they-offer-to-tell. The rule they come
+from: a line that says someone is ready to tell, warn or send holds what they tell, or where they send. New
+segments: `gowry.needle_sought`, `rya.thief`, `rya.night_shape`, `iji.the_city`, `d.offer` and `boc.robbed`.
+
+Rya's order is now `at_home`, `true_shape`, `hidden_way`, `asks_death`. The bare segment `hidden_way` is taken out
+(the Engine session, K417): `night_shape` is the hint itself, and opens during `hidden_way`.
