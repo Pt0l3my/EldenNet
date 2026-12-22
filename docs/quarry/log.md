@@ -294,3 +294,23 @@ S7.11.c
 - **en-0049** has Lore's words for the four names left. DP38 allows two questions a number, so three words became two
   questions where they had to. Lore also asked how many words and letters two names have. DP38's answers are yes, no and
   no text, so that was left out. What stays open after this job is dropped.
+
+### y1.21 The map's pictures as plain pixels: BC7 is exact, BC1 leaves the rounding open
+
+`2026-12-22` · FACT (the formats), LIKELY (that the game's tiles decode right, until a run) · `#devkit` `#map` ·
+refs: y1.18, K388, WHY§62, WHY§73
+
+- **Sources.** Microsoft's public pages on BC7 (the format and its mode reference, read 2026-12-22) give the order of the
+  fields, the widening of the ends, the weights and the rounding. They do not print the tables of partitions and of the
+  pixels whose number is a bit shorter. Those are written down here from knowledge of the published format, and are
+  proven by the comparison below, not by a page.
+- **Checks.** A block of each of the eight modes with values worked out by hand; and Pillow 13, a decoder of its own:
+  every mode with all 64 choices of the bits after it, 12,288 blocks in two sets, no byte different. No code was taken
+  from Pillow, and nothing but that check needs it.
+- **BC1** says "two thirds" and "one third" without a rounding, and decoders differ by a step: Pillow and FFmpeg do in
+  a quarter of the random pixels. Ours gives the nearest whole number, at most one step from either.
+- **Time.** About 0.6 ms for a tile of 256 by 256 in BC7 with Clang, here. All 1,681 places of the base map's level 0
+  would be a second of one thread.
+- **What the next run adds.** `devkit map` unpacks 200 tiles that the masks call whole, with their neighbours, and says
+  how far the colours step across a border and within a tile. Rows count from below (WHY§62), so the upper edge should
+  meet the next row's lower one; the report has the other way round as well, which should be clearly worse.
