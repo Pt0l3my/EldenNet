@@ -95,8 +95,9 @@ The steps
    In each: lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures
    and, in jobs 2 to 4, lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a
    missing picture breaks nothing. You can leave out foes-sheet.html, and any file that lies in the probe folder
-   itself, beside the four: those are older rounds'. Pack with 7-Zip. If the game ended with an error, add the newest
-   file of %APPDATA%\EldenNet\crashes.
+   itself, beside the four: those are older rounds'. Pack with 7-Zip. If the pack is too big to attach, pack and send
+   one job's folder at a time, in the jobs' order: each folder is complete by itself. If the game ended with an error,
+   add the newest file of %APPDATA%\EldenNet\crashes.
 
    Doing a job a second time writes over that job's own files, and no other's.
 
