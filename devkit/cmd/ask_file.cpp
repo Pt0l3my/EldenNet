@@ -89,7 +89,7 @@ std::optional<std::filesystem::path> asked(Asked answer, Word what) {
     if (answer.error == 0) {
       complain("the window was closed without choosing {}, so nothing was read", what);
     } else {
-      complain("Windows could not open the window for choosing {} (its error 0x{}), so nothing was "
+      complain("Windows could not open the window for choosing {} (its error {}), so nothing was "
                "read. The README says how to go on without it.", what, answer.error);
     }
   }

@@ -21,7 +21,8 @@ en_link_rule(en_devkit_trial ALLOW en_devkit en_proto en_gal en_third_party)
 find_package(Threads REQUIRED)
 add_library(en_devkit_cmd STATIC cmd/devkit.cpp cmd/say.cpp cmd/ask_file.cpp cmd/running.cpp cmd/game_files.cpp
   cmd/keys_run.cpp cmd/key_check.cpp cmd/keys_report.cpp cmd/check_run.cpp cmd/match.cpp cmd/match_report.cpp
-  cmd/ground.cpp cmd/map_check.cpp cmd/map_report.cpp cmd/text_check.cpp cmd/look_run.cpp)
+  cmd/ground.cpp cmd/map_check.cpp cmd/map_report.cpp cmd/script_check.cpp cmd/talk_lines.cpp cmd/text_check.cpp
+  cmd/look_run.cpp)
 target_include_directories(en_devkit_cmd PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/cmd)
 target_compile_definitions(en_devkit_cmd PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")  # the log's first line
 target_link_libraries(en_devkit_cmd PUBLIC en_devkit_trial en_devkit en_gal PRIVATE Threads::Threads)

@@ -8,6 +8,7 @@ TEST_CASE("paths: a map's files by its numbers") {
   const MapId square{60, 1, 9, 2};
   CHECK(placement_path(square) == "/map/mapstudio/m60_01_09_02.msb.dcx");
   CHECK(placement_path({61, 0, 0, 99}) == "/map/mapstudio/m61_00_00_99.msb.dcx");
+  CHECK(script_path(square) == "/event/m60_01_09_02.emevd.dcx");
   CHECK(area_image_path(square) == "/other/mapinfotex/m60_01_09_02.mapinfotexbnd.dcx");
   CHECK(piece_path(square, "m12345678") == "/map/m60/m60_01_09_02/m60_01_09_02_12345678.mapbnd.dcx");
   CHECK(piece_path({12, 3, 0, 0}, "M000001") == "/map/m12/m12_03_00_00/m12_03_00_00_000001.mapbnd.dcx");

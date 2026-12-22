@@ -17,6 +17,7 @@
 #include "game_files.hpp"
 #include "ground.hpp"
 #include "say.hpp"
+#include "script_check.hpp"
 
 namespace en::dk::cmd {
 
@@ -132,6 +133,8 @@ struct MapCheck {
   std::vector<LevelCheck> levels;
   std::vector<ImageCount> images;
   TileCheck tiles;
+  std::vector<std::uint32_t> entities;  // of every part of the maps above, as they were met: never in a report
+  std::optional<ScriptCheck> scripts;   // when any number is looked for in them
   std::uint64_t millis = 0;
 
   // Every file that was asked for was read. Whether the measures are those of the research is for the reader of the

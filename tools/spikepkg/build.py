@@ -675,15 +675,23 @@ def s0(a):
     return pack(files, "EldenNet-S0", a.out, label)
 
 
+# The character rows of the six names that no map places (docs/quarry/log.md y1.11), for the event scripts.
+SCRIPT_ROWS = (33209000, 33209010, 523350000, 523350010, 523350052, 523350068, 523350079, 533350000, 533350068,
+               523560000, 523610000, 523700000, 523710000)
+
+
 def check_cmd(label):
     """check.cmd: from the package's own folder, the look on what is chosen in the window (or on the executable dropped
     onto it), then the lint on what it wrote, then a pause. The three files that come back are in send-back/, the log of
-    the run among them. It names nothing outside the package's folder."""
+    the run among them. Outside the package's folder it names only the folder where a probe build of EldenNet leaves its
+    reports."""
     log = ">> send-back\\devkit-map-log.txt "
-    look = "eldennet-engine.exe devkit map %s --out send-back\\devkit-map.json --text send-back\\devkit-text.json"
+    look = ("eldennet-engine.exe devkit map %s --out send-back\\devkit-map.json --text "
+            "send-back\\devkit-text.json --talk \"%%APPDATA%%\\EldenNet\\probe\"" + "".join(" --number %d" % n for n in SCRIPT_ROWS))
     return crlf("\n".join([
         "@echo off",
-        "rem EldenNet's package %s: the devkit's look at the map and the text. README-DEVKIT.txt has the steps." % label,
+        "rem EldenNet's package %s: the devkit's look at the map, the scripts and the text. README-DEVKIT.txt has the steps."
+        % label,
         "rem The game's files are read, never changed. The game's process is never opened.",
         "setlocal",
         "cd /d \"%~dp0\"",
@@ -719,14 +727,14 @@ def devkit(a):
         engine = f.read()
     if label.encode() not in engine:
         fail("eldennet-engine.exe does not carry the label %s" % label)
-    if b"devkit_map" not in engine or b"devkit_text" not in engine:
-        fail("eldennet-engine.exe has no devkit map and devkit text")
+    if any(w not in engine for w in (b"devkit_map", b"devkit_text", b"--talk", b"known_found")):
+        fail("eldennet-engine.exe has no devkit map and devkit text, or none that this package's check.cmd can use")
     text = disclosure()
     if disclosure(os.path.join(REPO, "devkit", "cmd", "devkit.cpp")) != text:
         fail("the devkit command's disclosure is not the one probe-exe prints")
     files = [("eldennet-engine.exe", engine), ("check.cmd", check_cmd(label))]
     with open(os.path.join(HERE, "README-DEVKIT.txt.in"), encoding="utf-8") as f:
-        title = "EldenNet, the devkit's look at the map and the text (package %s)" % label
+        title = "EldenNet, the devkit's second look at the map and the text (package %s)" % label
         readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", text))
     if re.search(r"@[A-Z]+@", readme):

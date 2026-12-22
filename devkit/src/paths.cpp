@@ -81,6 +81,8 @@ std::optional<std::string> piece_path(MapId map, std::string_view model) {
   return out;
 }
 
+std::string script_path(MapId map) { return "/event/" + name(map) + ".emevd.dcx"; }
+
 std::string area_image_path(MapId map) { return "/other/mapinfotex/" + name(map) + ".mapinfotexbnd.dcx"; }
 
 std::string text_path(std::string_view language, TextBinder binder, TextLayer layer) {

@@ -166,12 +166,21 @@ def check_looks(a, engine, rng, key, check):
              "/msg/engus/menu.msgbnd.dcx": binder(tables + [("Odd.fmg", ("Marrowfen" * 9).encode("utf-16-le"))]),
              "/msg/engus/item_dlc01.msgbnd.dcx": ("Quillonberry" * 30).encode("utf-16-le"),
              "/menu/71_maptile.mtmskbnd.dcx": ("Quillonberry" * 30).encode()}
+    script = b"EVD\0" + struct.pack("<4I", 523350010, 1, 2, 523350010)
+    files.update({"/event/common.emevd.dcx": script, "/event/common_func.emevd.dcx": b"EVD\0",
+                  "/event/m60_43_36_10.emevd.dcx": script})
     bhd, bdt = archive(rng, files, key)
     for end, data in ((".bhd", bhd), (".bdt", bdt), (".exe", executable(der(key[0])))):
         with open(os.path.join(game, "lookgame" + end), "wb") as f:
             f.write(data)
+    # What was met in play, as a report of Lodestar's: number 100 is a text, and the other is in no table.
+    played = os.path.join(a.work, "played", "lodestar one")
+    os.makedirs(played)
+    with open(os.path.join(played, "lodestar-found.json"), "w", encoding="utf-8") as f:
+        json.dump({"world": {"talk_lines": [{"line_number": 100}, {"line_number": 918273645}]}}, f)
     map_out, text_out = os.path.join(a.work, "map.json"), os.path.join(a.work, "text.json")
-    r = subprocess.run(engine + ["devkit", "map", exe, "--out", map_out, "--text", text_out, "--seconds", "5"],
+    r = subprocess.run(engine + ["devkit", "map", exe, "--out", map_out, "--text", text_out, "--seconds", "5",
+                                 "--number", "523350010", "--number", "523350068", "--talk", os.path.dirname(played)],
                        capture_output=True, text=True)
     check("map: exit 1, as nearly nothing is there (%d) %s" % (r.returncode, r.stderr), r.returncode == 1)
     alone = os.path.join(a.work, "alone.json")
@@ -187,6 +196,19 @@ def check_looks(a, engine, rng, key, check):
     check("text: the odd one is refused", sum(binders["menus", "base"]["refused"].values()) == 1)
     check("text: what is no binder", binders["items", "first"]["fault"] == "malformed")
     check("text: the same alone", json.loads(texts[2])["binders"] == j["binders"])
+    s = json.loads(texts[0])["scripts"]
+    check("map: the scripts %s" % s, (s["in_archives"], s["read"], s["common"]) == (3, 3, 2))
+    check("map: the numbers in them", [(n["number"], n["in_scripts"], n["common"], n["places"], n["where"])
+                                       for n in s["numbers"]] ==
+          [(523350010, 2, 1, 4, [{"map": [60, 43, 36, 10]}]), (523350068, 0, 0, 0, [])])
+    lines = j["lines"]
+    check("text: the spoken lines %s" % lines, (lines["reports"], lines["reports_with_lines"], lines["spoken"],
+                                                lines["with_text"], lines["nowhere"]) == (1, 1, 2, 1, 1))
+    check("text: none asked for", "lines" not in json.loads(texts[2]))
+    for args in (["map", exe, "--out", alone, "--talk", played], ["map", exe, "--out", alone, "--number", "0"],
+                 ["text", exe, "--out", alone, "--number", "5"]):
+        bad = subprocess.run(engine + ["devkit"] + args, capture_output=True, text=True)
+        check("map, text: exit 2, not %d, for %s" % (bad.returncode, args[4:]), bad.returncode == 2)
     logs = [log_of(map_out), log_of(alone)]
     check("map, text: the logs", all("devkit, build " in x and "is written" in x for x in logs))
     check("map: the map's log has the text's lines too", "text tables" in logs[0])
@@ -198,7 +220,8 @@ def check_looks(a, engine, rng, key, check):
             check("map, text: a word of a text", text.lower()[i:i + 5] not in said)
         for n in numbers:
             check("map, text: a word of a text as a number", str(n) not in said)
-    for word in ("marrowlist", "second.fmg", "look game", "lookgame", "msgbnd", "maptile", "engus", a.work.lower()):
+    for word in ("marrowlist", "second.fmg", "look game", "lookgame", "msgbnd", "maptile", "engus", "played",
+                 "lodestar one", "918273645", "emevd", a.work.lower()):
         check("map, text says %r" % word, word not in said)
     for out in (map_out, text_out, alone):
         lint = subprocess.run(engine + ["lint", "--report", out], capture_output=True, text=True)
