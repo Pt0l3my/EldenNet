@@ -72,5 +72,5 @@ inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your
   audience = ["kind:learned~rumour"]
   when    = ["flag('boss.morgott') && reached('mountaintops')"]
   spoiler = 3
-  topics  = ["giants' god", "god of fire", "god in the giant"]
+  topics  = ["giants' god", "god of fire", "god in the giant", "fell god", "outer god"]
   text    = "The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them."

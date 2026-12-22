@@ -22,7 +22,8 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "ways"
   topics  = ["way up", "precipice", "mine in the cliff"]
-  text    = "Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's lake."
+  lexicon = ["Ruin-Strewn", "Precipice"]
+  text    = "Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the cliffs north of Liurnia's lake."
 
   # B28: a landmark.
   [[entry.part]]

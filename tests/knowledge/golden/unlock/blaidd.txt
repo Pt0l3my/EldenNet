@@ -274,7 +274,7 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 known topic rumour s0 text lore.places.stormhill.hill
     North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic rumour s0 text lore.places.stormhill.hill#shack
-    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
+    The Stormhill Shack stands by the road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic rumour s0 text lore.places.stormhill.hill#wolves
     Wolves come down on the Stormhill road in packs when the wind is up.
 known topic rumour s0 text lore.places.stormhill.hill#giant
@@ -426,8 +426,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -632,8 +632,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -840,8 +840,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1051,8 +1051,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1275,8 +1275,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1485,8 +1485,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1685,8 +1685,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1897,8 +1897,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -2090,8 +2090,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -2336,8 +2336,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.

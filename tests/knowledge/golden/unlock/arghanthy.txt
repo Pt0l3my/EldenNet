@@ -285,14 +285,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic fact s2 text lore.places.mountaintops.snows#forge
-    On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame.
+    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
+    flame.
 + known topic fact s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
+    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
 + known topic fact s2 text lore.places.mountaintops.snows#castle
     Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
 + known topic fact s2 text lore.places.mountaintops.snows#zamor
-    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
-    yet.
+    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
+    hold it yet.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -365,14 +366,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic fact s2 text lore.places.mountaintops.snows#forge
-    On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame.
+    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
+    flame.
 + known topic fact s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
+    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
 + known topic fact s2 text lore.places.mountaintops.snows#castle
     Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
 + known topic fact s2 text lore.places.mountaintops.snows#zamor
-    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
-    yet.
+    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
+    hold it yet.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia

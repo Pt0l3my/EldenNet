@@ -105,7 +105,7 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
 
   [[entry.part]]
   id      = "warden"
-  topics  = ["warden", "bridge", "horned"]
+  topics  = ["warden", "bridge", "horned", "margit", "fell omen"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "A horned warden has long barred the bridge to Stormveil Castle against all comers."
@@ -191,7 +191,7 @@ text    = "Summonwater Village, in the north-east of Limgrave, lies in ruins und
 
   [[entry.part]]
   id      = "boatman"
-  topics  = ["boatman", "boat", "horn"]
+  topics  = ["boatman", "boat", "horn", "tibia mariner", "mariner"]
   text    = "A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead."
 
 # B27: a lord's fort, and from inside for the lord whose it is. Who holds it, and what he asks, are his own road's.

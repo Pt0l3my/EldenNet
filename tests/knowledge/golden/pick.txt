@@ -123,3 +123,53 @@ always  fact    trade
 
 == kale_himself: kale at fresh
 always  fact    trade
+
+== kale_asked_of_the_riders_by_their_name: kale at fresh
+always  fact    trade
+=4      fact    lore.customs.roads.night_roads#riders
+=3      fact    lore.places.limgrave.roads
+=3      rumour  lore.places.limgrave.roads#dragon
+=3      fact    lore.places.limgrave.roads#lie
+=3      fact    lore.places.limgrave.roads#soldiers
+=2      fact    lore.beasts.vermin.vermin
+=2      fact    lore.beasts.vermin.vermin#bats
+=2      fact    lore.customs.roads.night_roads
+=2      fact    lore.customs.roads.night_roads#cellars
+
+== kale_asked_of_the_boatman_by_his_name: kale at fresh
+always  fact    trade
+=9      fact    lore.places.limgrave.summonwater#boatman
+=3      fact    lore.places.limgrave.summonwater
+=2      fact    lore.beasts.the_dead.risen
+=2      fact    lore.beasts.the_dead.risen#shades
+
+== gowry_asked_of_the_flame_by_its_name: gowry at after_radahn
+=4      rumour  lore.powers.frenzy.yellow_madness
+=4      rumour  lore.powers.frenzy.yellow_madness#first_man
+=4      rumour  lore.powers.frenzy.yellow_madness#teaching
+=2      fact    lore.peoples.commoners.folk
+=2      fact    lore.peoples.commoners.folk#wary
+
+== thops_asked_of_the_champion_by_his_name: thops at after_godrick
+=5      fact    lore.history.age_of_the_tree.lake_wars
+=5      fact    lore.places.liurnia.church_of_vows#wedding
+=3      fact    lore.figures.carian.rennala#left
+=3      fact    lore.figures.carian.rennala#queen
+=3      fact    lore.places.liurnia.church_of_vows
+=3      fact    lore.places.liurnia.highways
+=3      fact    lore.places.liurnia.highways#belfries
+=3      fact    lore.places.liurnia.highways#bellum
+=3      fact    lore.places.liurnia.highways#soldiers
+=3      fact    lore.places.liurnia.highways#study_hall
+
+== gideon_asked_of_the_second_lift: gideon_ofnir at after_morgott
+=4      rumour  lore.places.liurnia.lift
+=4      rumour  lore.places.mountaintops.snows#way
+=2      rumour  lore.peoples.giants.trolls
+=2      rumour  lore.peoples.giants.trolls#lord
+=2      rumour  lore.peoples.giants.trolls#wild
+=2      rumour  lore.places.altus.plateau
+=2      rumour  lore.places.altus.plateau#dominula
+=2      rumour  lore.places.altus.plateau#second_church
+=2      rumour  lore.places.altus.plateau#ways
+=2      rumour  lore.places.leyndell.capital

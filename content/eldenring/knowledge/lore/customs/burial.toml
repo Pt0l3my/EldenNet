@@ -33,5 +33,5 @@ text    = "The dead of the faith are laid in catacombs dug down to the Erdtree's
   audience = ["kind:death_wise", "kind:learned"]
   when    = ["runes >= 1"]
   spoiler = 1
-  topics  = ["old rites", "pale flame", "grave keeper"]
+  topics  = ["old rites", "pale flame", "grave keeper", "deathbird", "death bird", "death rite bird"]
   text    = "Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves."

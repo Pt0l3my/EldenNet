@@ -11,7 +11,7 @@ audience = ["kind:learned", "kind:sorcery", "home:liurnia"]
 subjects = ["region:liurnia", "region:raya_lucaria"]
 when    = ["runes >= 1"]
 spoiler = 1
-topics  = ["war on the lake country", "old war", "golden order's champion", "royal house of the lake"]
+topics  = ["war on the lake country", "old war", "golden order's champion", "royal house of the lake", "radagon", "liurnian war"]
 see     = ["lore.places.liurnia.church_of_vows", "lore.figures.carian.rennala"]
 src     = ["lore-note:history.age_of_the_tree.lake_wars"]
 content = "base"

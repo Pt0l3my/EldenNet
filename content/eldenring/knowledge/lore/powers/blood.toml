@@ -10,7 +10,7 @@ id      = "lore.powers.blood.mother"
 audience = ["kind:learned~rumour"]
 when    = ["runes >= 2 && reached('altus')"]
 spoiler = 2
-topics  = ["formless mother", "god of blood", "blood magic", "burning blood"]
+topics  = ["formless mother", "god of blood", "blood magic", "burning blood", "outer god"]
 see     = ["lore.peoples.invaders.bloody_fingers"]
 src     = ["lore-note:powers.blood.mother"]
 lexicon = ["Formless", "Mother"]

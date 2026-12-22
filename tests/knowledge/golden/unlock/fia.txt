@@ -266,7 +266,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -351,7 +352,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -590,7 +592,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -670,7 +673,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -757,7 +761,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain

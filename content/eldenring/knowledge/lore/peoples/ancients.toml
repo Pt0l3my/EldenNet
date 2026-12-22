@@ -11,7 +11,7 @@ id      = "lore.peoples.ancients.night_folk"
 audience = ["kind:sorcery~rumour"]
 when    = ["runes >= 2 && reached('underground')"]
 spoiler = 2
-topics  = ["people of the night", "who built the cities below", "cities under the earth"]
+topics  = ["people of the night", "who built the cities below", "cities under the earth", "nox", "eternal city", "eternal cities"]
 see     = ["lore.places.underground.rivers", "lore.powers.fingers.two_fingers"]
 src     = ["lore-note:peoples.ancients.night_folk"]
 lexicon = ["Greater", "Will"]
@@ -22,10 +22,10 @@ text    = "A people of the night built the cities under the earth and hung a sky
 
   [[entry.part]]
   id      = "lord"
-  topics  = ["ruler of the night people", "living silver", "what the night people wait for"]
+  topics  = ["ruler of the night people", "living silver", "what the night people wait for", "silver tear", "mimic tear"]
   text    = "The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver that takes shapes."
 
   [[entry.part]]
   id      = "dragonkin"
-  topics  = ["dragon soldiers", "dragons born underground", "false dragons"]
+  topics  = ["dragon soldiers", "dragons born underground", "false dragons", "dragonkin"]
   text    = "Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser things than true dragons."

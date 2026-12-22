@@ -287,8 +287,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -524,8 +524,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -556,7 +556,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, and omens are met in them.
+    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 + known topic rumour s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -574,7 +574,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.places.underground.rivers
@@ -814,8 +815,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -839,7 +840,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, and omens are met in them.
+    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 + known topic rumour s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -857,7 +858,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.places.underground.rivers
@@ -1083,8 +1085,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1327,8 +1329,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1605,8 +1607,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1649,7 +1651,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, and omens are met in them.
+    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 + known topic rumour s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -1667,19 +1669,21 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s2 text lore.places.mountaintops.snows#forge
-    On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame.
+    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
+    flame.
 + known topic rumour s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
+    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
 + known topic rumour s2 text lore.places.mountaintops.snows#castle
     Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
 + known topic rumour s2 text lore.places.mountaintops.snows#zamor
-    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
-    yet.
+    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
+    hold it yet.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
-    The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the great lift to the
-    Mountaintops reaches it only for one who shows a second, secret token.
+    The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
+    it only for one who shows a second, secret token.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#town
     In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
@@ -1918,8 +1922,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1940,7 +1944,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, and omens are met in them.
+    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 + known topic rumour s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -1956,7 +1960,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.places.underground.rivers
@@ -2206,8 +2211,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -2238,7 +2243,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, and omens are met in them.
+    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 + known topic rumour s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -2256,19 +2261,21 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s2 text lore.places.mountaintops.snows#forge
-    On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame.
+    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
+    flame.
 + known topic rumour s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
+    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
 + known topic rumour s2 text lore.places.mountaintops.snows#castle
     Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
 + known topic rumour s2 text lore.places.mountaintops.snows#zamor
-    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
-    yet.
+    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
+    hold it yet.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
-    The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the great lift to the
-    Mountaintops reaches it only for one who shows a second, secret token.
+    The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
+    it only for one who shows a second, secret token.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#town
     In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
@@ -2483,8 +2490,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -2745,8 +2752,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.

@@ -29,7 +29,7 @@ text    = "Two rivers, the Siofra and the Ainsel, run deep under the land, and o
   # B22: the horned folk by the first river, as they are met. Level 1, with the entry.
   [[entry.part]]
   id      = "ancestors"
-  topics  = ["horned folk", "ancestor rites", "people by the siofra"]
+  topics  = ["horned folk", "ancestor rites", "people by the siofra", "ancestral", "ancestral follower"]
   text    = "By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs."
 
   # B22: the city on the heights (O207: two Great Runes and the underground reached). Level 2: who built it is
@@ -67,7 +67,7 @@ id      = "lore.places.underground.blood_palace"
 audience = ["kind:hunter~rumour"]
 when    = ["flag('boss.mohg_lord')"]
 spoiler = 3
-topics  = ["palace of blood", "lake of blood", "court of the lord of blood"]
+topics  = ["palace of blood", "lake of blood", "court of the lord of blood", "mohgwyn"]
 see     = ["lore.peoples.invaders.bloody_fingers", "lore.powers.blood.mother"]
 src     = ["lore-note:places.underground.blood_palace"]
 content = "base"
