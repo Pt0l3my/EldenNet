@@ -78,7 +78,7 @@ foe_fell = [
 player_fell = [
   "Shiny things now ours!",
   "Dead, dead! Take all!",
-  "Ha, Tarnished fall!",
+  "Ha, big one fall!",
 ]
 answer = [
   "Yes, yes!",
@@ -88,7 +88,7 @@ answer = [
 status_self = [
   "Sick, sick...",
   "Bad feeling inside!",
-  "Burning, itching!",
+  "Itching, all itching!",
 ]
 status_warn = [
   "You smell sick!",

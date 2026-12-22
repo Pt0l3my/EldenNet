@@ -46,17 +46,17 @@ engaged = [
 struck_hard = [
   "Argh!",
   "That one bites!",
-  "Hold the line!",
+  "Not done yet!",
 ]
 low_hp = [
   "Can't... keep standing...",
   "Not like this...",
-  "Fall back, fall back...",
+  "No... not now...",
 ]
 ally_fell = [
   "One down!",
   "Close the gap!",
-  "Don't let it through!",
+  "Keep at it!",
 ]
 foe_fell = [
   "Got one!",
@@ -66,7 +66,7 @@ foe_fell = [
 player_fell = [
   "It's finished.",
   "Stay down.",
-  "Done.",
+  "One less to watch for.",
 ]
 answer = [
   "Heard.",

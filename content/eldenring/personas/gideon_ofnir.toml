@@ -75,6 +75,12 @@ to     = "lore.figures.the_hold.nepheli#ward"
 when   = ["true"]
 inside = true
 
+[[belongs.tie]]                     # where the shardbearers are: his to tell once a Great Rune is won, as in the game (B32)
+to      = "lore.figures.golden_lineage.shardbearers"
+when    = ["since('first_rune') && runes >= 1"]
+inside  = false
+spoiler = 1
+
 
 [[belongs.tie]]                     # with the hidden deed's stage, from outside: from inside it told him he was one (e175)
 to      = "lore.peoples.albinaurics.made_folk"

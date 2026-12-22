@@ -63,7 +63,7 @@ engaged = [
 ]
 struck_hard = [
   "Ugh! That cost me.",
-  "Watch the horse, watch the horse!",
+  "Argh! Keep your distance!",
   "Paid too little for this!",
 ]
 low_hp = [
@@ -72,9 +72,9 @@ low_hp = [
   "This is no way to earn a coin...",
 ]
 ally_fell = [
-  "Lost a rider! Close up!",
+  "Lost one! Close up!",
   "There goes their share.",
-  "Somebody grab that horse!",
+  "Don't stop for the fallen!",
 ]
 foe_fell = [
   "Done. Mark it paid.",
