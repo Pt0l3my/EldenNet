@@ -30,3 +30,6 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 
 - **Later (2026-12-06, sheet A1, the late-state audit):** `sanctum#beast`: those who hunt the dead "have long told" of
   the beast; it is not there for ever.
+
+- **Later (2026-12-22, library batch B27):** `heights#mother`. The facts, their audience and the reading are in
+  `docs/authoring/lore/batch-27.md`.

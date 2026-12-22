@@ -112,3 +112,6 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Later (2026-12-06, sheet A1, the late-state audit):** `castle`: the road runs up to its gate (it does not end
   there: the road north goes through). `castle#lord` at the castle's fall no longer calls it masterless (it can gain a
   new lord late). `castle#warden`: "has long barred", since the warden can fall and the lord live on.
+
+- **Later (2026-12-22, library batch B27):** `fort_haight`, with a text from inside for its lord. The facts, their
+  audience and the reading are in `docs/authoring/lore/batch-27.md`.

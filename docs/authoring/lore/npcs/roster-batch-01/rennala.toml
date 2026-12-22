@@ -85,5 +85,10 @@ to     = "lore.places.liurnia.church_of_vows#wedding"
 when   = ["false"]
 inside = true
 
+[[belongs.tie]]                     # her own house's knights, whom she would not hear of as a rumour (B27)
+to     = "lore.places.liurnia.manor#knights"
+when   = ["false"]
+inside = true
+
 [[belongs.tie]]
 to = "lore.powers.moon_and_stars.stars#moon"

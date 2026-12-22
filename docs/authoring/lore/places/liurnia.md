@@ -151,3 +151,6 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
 - **Leaves out:** who did it and what was sought (level 3); the elder and the archer (their own profiles').
 - **Test questions:** who killed them; whether anyone lives.
 - **Lexicon:** none new.
+
+- **Later (2026-12-22, library batch B27):** `manor#knights`. The facts, their audience and the reading are in
+  `docs/authoring/lore/batch-27.md`.

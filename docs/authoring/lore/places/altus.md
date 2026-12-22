@@ -15,3 +15,6 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
   which is `places/liurnia`'s.
 - **Test questions:** what lies above the lake country; how to reach it without the lift.
 - **Lexicon:** Altus, Plateau.
+
+- **Later (2026-12-22, library batch B27):** `shaded_castle`, with `#lords`. The facts, their audience and the
+  reading are in `docs/authoring/lore/batch-27.md`.

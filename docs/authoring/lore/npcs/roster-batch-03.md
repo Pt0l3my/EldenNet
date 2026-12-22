@@ -21,7 +21,7 @@ combat only, sixteen never speak. Goldmask's note exists already (`goldmask.md`)
 
 - [W s1] A very large knight in round, heavy plate with a long thrusting sword. He stands at the festival in Redmane
   Castle, and can be called there. [W s3] Later he is among the dead who guard Fia at the roots.
-- [W s2] He once declared himself a father to Fia, when she had been driven from her home.
+- [W s2] Fia is as a daughter to him: he took her part when no one of her own would.
 - **Met calm** at the festival: a short first meeting, about 200 words, with one line that the festival is what
   brought him (K320). **Manner, ours:** courtly, warm, a little grand; a protector by nature, who offers his arm to
   anyone.

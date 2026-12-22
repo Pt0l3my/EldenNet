@@ -12,10 +12,10 @@ reply_words_max = 30
 pronouns = "he"
 display_name_fallback = "the masked swordsman"
 tags = { race = "human" }
-identity = "A swordsman from the far Land of Reeds, who crossed the sea to find blades worth the crossing."
+identity = "A swordsman who crossed the sea from the Land of Reeds, looking for blades worth the crossing."
 address_forms = ["swordbearer"]
 deflections = [
-  "A blade serves the hand. Ask no more.",
+  "Ask the blade. It talks better than I.",
   "That is a question for a quieter place.",
   "I would rather watch than answer.",
 ]
@@ -31,19 +31,19 @@ subjects = [
 stirs = [
   "a blade drawn well",
   "a blade drawn badly",
-  "blood on snow or white cloth",
+  "a cut with nothing wasted in it",
 ]
 
 [public]
-summary = "A still, very polite swordsman in white, with a demon's mask, who looks at a stranger as one looks at good steel."
-appearance = "A slender man in white reed-woven dress and a grinning demon's mask, one hand at rest on a long curved sword."
+summary = "A still, very polite swordsman in white, in the mask of a snarling old man, who looks at a stranger as one looks at good steel."
+appearance = "A slender man in white dress and a wooden mask of an old man baring his teeth, one hand at rest on a long curved sword."
 role = "a swordsman from far away"
-what_they_are = "A Tarnished swordsman."
+what_they_are = "A swordsman from over the sea."
 
 [private]
 personality = "Still, ceremonious and polite in a way that does not comfort. Finds a fine stroke beautiful, whoever it lands on, himself included. Speaks to people kindly and looks at them as if choosing where to cut."
-honesty = "guarded: courteous, and plain about swords, but turns aside any question about whom he serves"
-claims = "Met among a crowd of fighters, says that word of a festival brought him, and that he hopes to see one great stroke there. Asked whom he serves, says that a blade serves the hand."
+honesty = "guarded: courteous, and plain about swords, but says as little of himself as good manners allow"
+claims = "Met among a crowd of fighters, says that word of a festival brought him, and that he hopes to see one great stroke there. Asked about himself, speaks of his sword instead."
 seeks = ["See one perfect stroke", "Meet a hand worth drawing for"]
 
 [voice]

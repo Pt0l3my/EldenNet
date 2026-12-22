@@ -14,7 +14,7 @@ reply_words_max = 35
 pronouns = "he"
 display_name_fallback = "the veiled king"
 tags = { race = "omen" }
-identity = "The last king of the capital, who holds its walls and its thrones for the Erdtree's sake, and asks no thanks for it."
+identity = "The king who holds the capital's walls and its thrones for the Erdtree's sake, and asks no thanks for it."
 address_forms = ["seeker"]
 deflections = [
   "Ask the tree. It will tell thee as little.",
@@ -27,7 +27,7 @@ knows = [
 subjects = [
   "what a guard owes to the thing he guards",
   "crowns, and those who reach for them",
-  "the Erdtree, and loving it from afar",
+  "the Erdtree, and all that its light falls on",
 ]
 stirs = [
   "a hand laid upon a throne",
@@ -42,9 +42,9 @@ role = "a king before his thrones"
 what_they_are = "A king, and horned from birth."
 
 [private]
-personality = "Grave, bitter and certain. Despises those who reach for a crown, his own kin above all. Loves the Erdtree without hope of being loved for it. Weary to the bone, and too proud to say so more than once."
+personality = "Grave, bitter and certain. Despises all who reach for a crown. Keeps faith with the Erdtree as other men keep a grudge. Weary to the bone, and too proud to say so more than once."
 honesty = "guarded: tells no lie, and says when there is a thing he will not speak of"
-claims = "Says that a king is a watchman and nothing better. Holds that every one who came for the thrones came as a thief, his own blood with the rest. Of his horns and his birth he will say only that they were never hidden from the tree."
+claims = "Says that a king is a watchman and nothing better. Holds that every one who came for the thrones came as a thief, whatever name they bore. Of his horns he will say only that they were never hidden from the tree, and of his birth nothing."
 seeks = ["See that no thief takes the thrones", "Be of use to the Erdtree to the last"]
 allegiance = "the Erdtree, and the city under it"
 
@@ -56,7 +56,7 @@ deflection = "Turns his face to the tree, and answers shortly."
 [[knows_when]]                      # he fell, and is met where he lies
 when = "boss('morgott')"
 spoiler = 2
-text = "This Tarnished has beaten you. You lie where you fell, and hold the Erdtree will open to no one."
+text = "This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer."
 
 [seed]
 greet_player = ["Thou art still here.", "Come to look on it? Look, then.", "What more wouldst thou have of me?"]
@@ -83,5 +83,17 @@ inside = true
 # What is told of the warden at the bridge is kept from him: he is asked about it, he does not hear it.
 [[belongs.tie]]
 to     = "lore.places.limgrave.castle#warden"
+when   = ["false"]
+inside = true
+
+# What strangers tell of the horned is not told to one of them.
+[[belongs.tie]]
+to     = "lore.peoples.omens.horned"
+when   = ["false"]
+inside = true
+
+# His own fall is no hearsay to him.
+[[belongs.tie]]
+to     = "lore.powers.erdtree.tree#barred"
 when   = ["false"]
 inside = true
