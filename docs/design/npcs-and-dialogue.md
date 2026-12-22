@@ -1531,6 +1531,12 @@ bar = 0
 
 - **Where.** Characters › Named NPCs in F5's menu (PAGES §4.6.4), v0.6 (§10.6's Profiles row); GraceUI draws it in its Characters section. Writes only at safe moments, as every settings write.
 - **Lists.** Personas and cards (always); shipped character profiles (always: the roster, GraceUI G8); the player's own characters; and "someone you've met" for a new character: the `sightings` of this journey (named NPCs that were the best talk candidate, boss-bar holders once their bar showed, invaders once engaged), shown by runtime name, never an unseen one (absence is silent).
+  *As built (2026-12-22, WHY§1494, WHY§1495):* someone counts as met after two seconds in reach, if they can be talked to and the
+  game gives their row a name (a merchant too); a foe met in a fight alone is not offered. The row's key is `mine.<id>`
+  before and after its file is written, `<id>` being `p<param>` or, for a great foe's bar, `b<bar>`; its tag says
+  "Met", then "Yours". The file is `characters/<id>.toml` in the overrides folder, its header `seen` the numbers of
+  each meeting (≤ 8), and eleven fields, of which `identity` alone is required. Not in it yet: `knows_when`, seeds,
+  `base`, ties, `stirs`, `voice.diction`, the companion fields, and the Tarnished's own bio.
 - **What it shows of a shipped profile:** its on-screen name, a persona's or character's `public.summary` and
   `public.role`, a card's label, our labels for kind and register, and the shipped `subjects` (reviewed at the opening
   state, PL11); never a private field, stage, gist, road, knowledge entry, `knows`/`knows_when`, tie, `stirs`,
@@ -1575,6 +1581,8 @@ bar = 0
 - **Slots.** `persona:<id>` (each persona, across forms), `character:<id>` (each shipped character, across all NPCs it binds), `mine:<id>` (each of the player's characters), `named:<param>` (any other named NPC once seen). Precedence: profile slot > `named:<param>` > type > live kind > base kind > shipped default.
 - **Defaults.** Character slots ship unset, so their type and kind defaults apply; a bound boss or invader keeps rules (a) and (b). The "inert" mark of §1.4's defaults table reads "no voice source in v1 unless a character profile binds the NPC".
 - **When the player writes a profile for a `named:<param>` NPC,** the editor copies that slot's allowances into the new `mine:` slot (one `settings.set` per key) and the `named:` row leaves the list.
+  *As built (2026-12-22, WHY§1495):* there are no `named:<param>` rows. Someone met has a row on NPC types, `mine:<id>`, once
+  the player has written who they are, for until then no switch of theirs would do anything.
 - **The page:** each kind in turn, its own row first (`[allow."<kind>"]`, the `named` kind's included, and `merchant`'s and `summon`'s), then its slots or types, then the locked `unknown` row (PAGES §4.6.4); for `named`, personas, then character profiles, ours and the player's, then other seen named NPCs, each by runtime name; roster slots from the start (GraceUI G5, G8), the others once seen; a profile slot opens its profile in the editor. Boss rows still name no boss: a named boss appears only as its roster slot, by its first-meeting name.
 
 ### 4.8 Profile lints
@@ -1667,7 +1675,7 @@ twenty-second read round and the game's key tables confirm it; the hint and the 
   and the placeholder says "No one hears you". On a pad, with the input empty, the D-pad's Left and Right walk the
   names and A takes one. Generic NPCs are not listed: their one reply is the call-out (§9.7), never a line of the box.
 - **Pressing the key with no valid target**, or a target that fails a check, never produces generated speech:
-  - a mute candidate with `hint = nothing_to_say`, or whose `dialogue` allowance is off (§1.4) → "They have nothing to say to you." (2 s);
+  - a mute candidate with `hint = nothing_to_say`, or whose `dialogue` allowance is off (§1.4) → "They have nothing to say to you." (2 s); *Built for rule (e) on 2026-12-22 (WHY§1496).*
   - stage `refuse` → "(Kalé will not speak with you)";
   - a stage that stands in another region than the Tarnished's (O219's guard, §5.3) → "They have nothing to say to you." (2 s), one line of the interface's for every character;
   - asleep or senseless (§3.2) → "(Kalé is asleep.)" / "(Boc does not stir.)";

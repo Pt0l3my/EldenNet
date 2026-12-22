@@ -951,6 +951,7 @@ C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back wait
   becomes an error once sheet B18's units have moved to the rule. Since O207's later note, only `reached()` is a
   place reached (it brings its gate; `region()` does not), and KN12 also reports a `reached()` whose region has no
   gate in `knowledge/floors.toml` yet.
+  *Since 2026-12-22 (WHY§1499):* KN13 warns of a world stage whose `boss` has a profile and which names no `about`.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);
@@ -1512,7 +1513,7 @@ CREATE INDEX intents_pj     ON npc_intents (persona, journey);
 
 `events.payload` of a `ConversationEnded` carries `known` (≤ 24 pairs, ≤ 900 bytes, §12.7), and that of an `NpcSaid` its `cue` (≤ 40 bytes, §12.13); `npc_facts` holds `world_seen`, `world_cued` and `spoke_pt` as JSON under their keys, and `world_seen_pt` as a pt. No table is added for world awareness.
 
-**Sightings** (an additive migration): `sightings(journey, param, entity, name_id, bar, first_pt)`, numbers only: one row per named NPC that was the best talk candidate, per boss-bar holder once its bar showed and per invader once it engaged, the first time in this journey (NPC §4.7). It feeds the named slots' "once seen" rule and the profile editor's list of people met. The trim deletes rows after the cut, NG+ starts a new partition, and "Forget this journey" clears it.
+**Sightings** (an additive migration): `sightings(journey, param, entity, name_id, bar, first_pt)`, numbers only: one row per named NPC that was the best talk candidate, per boss-bar holder once its bar showed and per invader once it engaged, the first time in this journey (NPC §4.7). It feeds the named slots' "once seen" rule and the profile editor's list of people met. The trim deletes rows after the cut, NG+ starts a new partition, and "Forget this journey" clears it. *As built (2026-12-22, WHY§1494):* migration 0004, with one column more, whether the meeting was in a fight alone; "the best talk candidate" became two seconds in the talk key's reach.
 
 **diag `0001`:** `trace(id, parent, kind, label, start_mono_us, dur_us, wall, meta)`, `counter(name, window_start_wall, value)`, `error(class, detail, count, first_wall, last_wall)`, `lint_hit(rule, persona, slot, count, last_wall)` and `unknown_chr(npc_param_id, entity_id, model, chr_type, team, place_id, count, first_pt, last_wall)` for the curation list of NPC §2.5 (IDs and counts only, never the runtime name). `meta` JSON in traces never carries chat text. Decisions and intents live in the playthrough file instead, because they belong to a timeline and must be trimmed and forgotten with it (§11).
 
@@ -1838,6 +1839,9 @@ note    = "Meteor after the general's fall. Where it lands is GK and stays out o
 - `line` and `short` are impersonal (no "you"), use words, not numbers, and are our own wording. `lexicon` lists the proper nouns the line and the short introduce (§7.2). `note` is developer-facing and never rendered (§7.6).
 - Ids are unique across world stages, tracks and personas, so `world(x)` and `stage(t, s)` never collide.
 - `fallen` (optional, a stage with a `boss` only; at most 12 words and 80 characters): the one who fell, a noun phrase in our own words by place and deed, from the stage's line, for block 8 to tell a proved `slew:<boss>` claim as known (§12.7; WHY§806). The shipped block 8 does not use it yet.
+- `about` (optional, a profile's id; 2026-12-22, WHY§1499): whom this news is of. It never comes to that one as news, near, by
+  word or by the sky (§12.5); a tie, a segment of their own and their `knows_when` still tell them. An id the content
+  has no profile for keeps it from no one, and the lint says so.
 - `places` (optional, eval only, never rendered): the words of the stage's topics and short that name a place; NPC §12.5's pre-screen (WHY§808).
 
 **`world/tracks.toml`:**

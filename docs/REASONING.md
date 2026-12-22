@@ -1516,6 +1516,15 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1491 | 2026-12-22 | A person with many bodies is one person: no greeting to themselves, and no death by a phantom's fall | FACT, DECIDED | `#identity` `#own-lines` `#memory` `#roster` |
 | 1492 | 2026-12-22 | An event's words run across two columns, so the play time comes after them | DECIDED | `#pages` `#graceui` |
 | 1493 | 2026-12-22 | Run V3: one added sentence keeps a fighter from speaking of the Tarnished to their face | FACT, DECIDED | `#eval` `#prompts` |
+| 1494 | 2026-12-22 | Whom the Tarnished has met is kept with the journey, as numbers, and shown by the game's own name | DECIDED | `#engine` `#store` `#characters` |
+| 1495 | 2026-12-22 | A character of the player's own is a file for one person met, found by the numbers of the meeting | DECIDED | `#engine` `#characters` `#pages` |
+| 1496 | 2026-12-22 | The talk key says so when the person in front of the Tarnished has nothing to say | DECIDED | `#dialogue` `#input` |
+| 1497 | 2026-12-22 | One content load answers for every file of the player's | FACT | `#engine` `#speed` `#pages` |
+| 1498 | 2026-12-22 | The roster is in: 82 bios and one persona more, through one lint and one load | FACT | `#profiles` `#roster` `#content` |
+| 1499 | 2026-12-22 | The land's news of someone never comes to that one | METHOD, DECIDED | `#lore` `#news` `#knowledge` `#lint` |
+| 1500 | 2026-12-22 | "You may open with one of these" gives a set opening in nearly every first reply | FACT | `#lore` `#voice` `#eval` |
+| 1501 | 2026-12-22 | A manner of speaking says how the words sound, and names no act | METHOD | `#lore` `#voice` `#profiles` |
+| 1502 | 2026-12-22 | A run that leaves a family of cases out says so, or a stale case goes out green | METHOD | `#tests` `#fakegame` |
 
 ## Entries
 
@@ -21448,3 +21457,96 @@ Lore's e280.1
 - The bar was 7, so it passes with nothing to spare; six of the seven belong to one character, whose manner is the third
   person. It is out of what is said to a comrade: an answer, a warning and a plea.
 - Tried on the first sight of a foe and on a heavy blow; the other moments share the sentence and were not run.
+
+### 1494. Whom the Tarnished has met is kept with the journey, as numbers, and shown by the game's own name
+
+`2026-12-22` · DECIDED · `#engine` `#store` `#characters` · refs: MEM§8.7, NPC§4.7, NPC§1.4; S15.1.c
+
+- One row for each named character the first time in a journey: someone who can be talked to after two seconds in reach,
+  a great foe as its bar shows, an invader once it fights. "The best talk candidate" of the design took a passer-by for
+  a meeting; two seconds is what a player gives to someone they look at.
+- A row holds whether the meeting was in a fight alone. Such a one is a foe, and the editor doesn't offer it.
+- A nomadic merchant the Tarnished meets is a sighting like any other (the question left from S7.3): the game names
+  them, and nothing in the rule asks what they sell.
+- The store's trim takes back what came after a cut, a new cycle starts its own, and Forget this journey clears them.
+
+### 1495. A character of the player's own is a file for one person met, found by the numbers of the meeting
+
+`2026-12-22` · DECIDED · `#engine` `#characters` `#pages` · refs: NPC§4.5, NPC§4.7, WHY§521; S15.1.c, S13.2.e
+
+- It lies in the overrides folder with the player's other files (`characters/p<param>.toml`, or `b<bar>` for a great
+  foe's bar), not in a folder of its own: one folder to back up, and one reader for them all.
+- Its header is `seen`, the numbers of each meeting. Whoever agrees with every number of one record is this person. A
+  row that bears another name after a patch or a mod binds no one, and says so on the page.
+- Eleven of a bio's fields; who they are is the only one that must be filled. What others call them and what they say
+  when a reply can't be used come from a file of ours where the player says nothing. An error refuses that file alone.
+- The row keeps one key on Named NPCs, `mine.<id>`, before and after the file is written. The design had two
+  (`named.<param>`, then `mine.<id>`), so a save would have moved the page the player was on.
+- On NPC types a person met has no row before the player has written who they are. The design's `named:<param>` rows
+  would offer switches for people who can't speak at all.
+- Its prepared lines take the persona's form of the key, as a shipped character's do.
+- **Left out at first:** `knows_when`, seeds, a base card, ties, `stirs`, the voice's diction and the companion fields.
+  The Tarnished's own bio is a file of its own, and still to be built.
+
+### 1496. The talk key says so when the person in front of the Tarnished has nothing to say
+
+`2026-12-22` · DECIDED · `#dialogue` `#input` · refs: NPC§5.1; S15.1.c
+
+- Rule (e) of who may be spoken to was built without its name, so the key did nothing at all beside a named person whom
+  nobody has written. It says now "They have nothing to say to you.", for someone friendly, near and on screen.
+- That is also where a player learns that somebody could be written.
+
+### 1497. One content load answers for every file of the player's
+
+`2026-12-22` · FACT · `#engine` `#speed` `#pages` · refs: ARCH§11, WHY§388
+
+- The page asked for a check of each of the player's files, and each check loaded the whole content: about 58 ms in the
+  release build, for each file, at every change. One load now takes all of them and tells the findings apart by file.
+
+### 1498. The roster is in: 82 bios and one persona more, through one lint and one load
+
+`2026-12-22` · FACT · `#profiles` `#roster` `#content` · refs: O226, O43, O45; Lore e300 to e302; S14.2
+
+- Lore's 83 people, 126 characters' files in all and 128 knowledge entries, with no error and no warning. They wait for
+  their rows: until the names check has run on the owner's PC, none of them binds anyone.
+- Run V2 read seven first meetings blind: nothing was given away, and every one was told apart. Four profiles were
+  mended from it.
+
+### 1499. The land's news of someone never comes to that one
+
+`2026-12-22` · METHOD, DECIDED · `#lore` `#news` `#knowledge` `#lint` · refs: Lore e300, K360; MEM§12.4, §12.5, NPC§4.6
+
+- A few of the roster speak calmly after a fight that the land remembers as their end. The news of that fall then
+  reached the very person it was about, and with it the library's lines that stand on it: one great foe would have
+  "known", at second hand, that he was dead.
+- Lore cut such a one off from the land's news (`[awareness] hears`), which is more than was meant: they lose every
+  other piece of news as well. So a world stage names whom its news is of (`about`), and that one never has it near, by
+  word or by the sky. A tie, a segment of their own and their `knows_when` still tell them.
+- KN13 warns where a stage has a great foe with a profile and no `about`. The foe's key is the profile's id, or that id
+  and what tells this form of them apart.
+- **From now on** a profile that outlives its own fall has it in its `knows_when`, in its own words, and nowhere else.
+
+### 1500. "You may open with one of these" gives a set opening in nearly every first reply
+
+`2026-12-22` · FACT · `#lore` `#voice` `#eval` · refs: Lore e301, docs/lore's V2 sheets; NPC§4.6
+
+- With that line, 95 in 100 first replies on models A and B opened with one of the character's set openings; without it,
+  3 to 5 in 100. A model reads a permission as an order.
+- So the sentence is reworded and measured (run V4, with the owner). If words don't do it, the engine gives the openings
+  to one reply in three, never to two in a row, and never the one used last.
+
+### 1501. A manner of speaking says how the words sound, and names no act
+
+`2026-12-22` · METHOD · `#lore` `#voice` `#profiles` · refs: Lore e301; NPC§4.6
+
+- "A bow, a pause, then the words" as a cadence was acted out in 18 of 24 replies: the bow stood in the line itself.
+  Such a phrase tells of sound alone: slow, clipped, trailing off.
+
+### 1502. A run that leaves a family of cases out says so, or a stale case goes out green
+
+`2026-12-22` · METHOD · `#tests` `#fakegame` · refs: Lodestar 236, Quarry QY19; WHY§1469, WHY§1483
+
+- The identity check asks for a row the table lacks, and gets an answer with no fields. The game-access layer's test
+  asks two rows, so it now counts two answers; its case still wanted one, and 12 of the `gal-*` cases failed.
+- Two sessions found it on their own full suites. The engine's check had passed twice since: its run of the fake game
+  took the cases of GraceUI and the DLL, and never the others. It takes `gal-*` too from now on.
