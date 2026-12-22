@@ -840,9 +840,12 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
   - needs: a
   - refs: O76, O77, O78, O79
   - gives: answered 2026-11-15: the launcher runs EldenNet's engine off game once it is built (O76 (b); our own engine since O84); all settings but a short list change off game (O77 (a)); viewers in the devkit's tools (O78 (b)); the devkit shipped as part of EldenNet, behind Developer mode (O79).
-- c The answers folded into EldenNet's and GraceUI's designs: the launcher's dashboard on EldenNet's engine off game, the settings index's off-game mark, Developer mode and the devkit's tools [planned]
+- c The answers folded into EldenNet's and GraceUI's designs: the launcher's dashboard on EldenNet's engine off game, the settings index's off-game mark, Developer mode and the devkit's tools [active]
   - needs: b
-  - refs: O76, O77, O78, O79, G4
+  - refs: O76, O77, O78, O79, G4, O232
+  - gives: drafted 2026-12-22 as proposal 0014: the same two DLLs in a small program of ours, which lets the address go
+    when the game starts; tried under Wine the same day, GraceUI serving EldenNet's pages with no window. Its two
+    questions are O232; what GraceUI must give is put to its session.
 - d The owner answers GraceUI's G29 (its server for hosts outside the game) [done]
   - needs: a
   - refs: G29, O76
@@ -854,6 +857,29 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
   - gives: folded 2026-11-16: `grace-serve` is one library for hosts outside the game under every rule of GraceUI's
     §7.2 (its item 26) and invariant 4, loopback only; G4 widened off game; the launcher serves through it (ARCH
     §4.13, DESIGN §3.2), with the rest of O76 left to c.
+- f The owner answers O232: how the dashboard opens and closes with the game shut, and what may be edited there [waiting]
+  - needs: c
+  - refs: O232
+- g The engine off game: the off-game start in `eldennet.dll`, the core told so, and a test program [planned]
+  - needs: c
+  - refs: O76, ARCH§4.13
+  - gives: 0014 §4 and step 1: no game read, no line ever asked for, the model client for the self-test alone.
+- h The saved characters: their list, and one opened for reading alone [planned]
+  - needs: g
+  - refs: O76, MEM§8.2, MEM§8.3
+  - gives: 0014 §6 and step 2: no backup, no trim and no new epoch; looking changes no byte of a file.
+- i The pages off game: what each shows, the character picker, and the settings' words [planned]
+  - needs: h
+  - refs: O76, O77
+  - gives: 0014 §7, §8 and step 3.
+- j The program and the address: opening, ending by itself, and giving way to the game [planned]
+  - needs: f, g
+  - refs: O232, G29
+  - gives: 0014 §3, §5, §9 and steps 4 and 5, with the fake-game cases; needs GraceUI's "serve only".
+- k The devkit's tools in the browser, behind Developer mode [planned]
+  - needs: i
+  - refs: O78, O79
+  - gives: 0014 step 6, with Quarry; each tool its own piece.
 
 ### S7.13 Spoilers by grounding alone (O86)
 

@@ -794,8 +794,9 @@ never through a server of its own, so every rule of GraceUI's §7.2 and its inva
 only; the `Host`, `Origin` and Fetch Metadata checks, the session cookie and the ticket; a strict CSP; only the files
 `graceui.toml` lists. The home-network switch and pairing (GraceUI G9) stay in the game at first, so the launcher opens
 no network listener. `eldennet.dll` links no `grace-serve`: in the game the server is GraceUI's. What the off-game pages
-show, the settings off game and the handover of the address between the launcher and the game are O76 to O79's fold
-(roadmap S7.12.c).
+show, the settings off game and the handover of the address between the launcher and the game are in
+[proposal 0014](../proposals/0014-dashboard-off-game.md) (roadmap S7.12.c), which loads `eldennet.dll` and GraceUI's own
+DLL in a small program of ours instead of linking the server a second time; it is folded in here as it is built.
 
 ### 4.14 The crash watcher, the watch block, the Mark and R1 (O71, O89, O90; as built)
 

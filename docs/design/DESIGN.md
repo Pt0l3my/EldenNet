@@ -390,7 +390,8 @@ A small windowless Win32 program of our own, about 400 lines. It follows the doc
 Its first screen states, in plain words: offline only; saves are backed up but not separated (§3.6); typed text goes to the player's chosen provider; the content is AI-generated (J3 §4); and the dashboard's address, which GraceUI serves while the game runs, read from GraceUI's own settings (GraceUI D84). Under Proton the launcher must run inside the game's prefix. S0-C settles the recipe, and the player's own me3 profile is the fallback.
 Off game, once EldenNet's engine runs there (O76), the launcher serves the same pages itself through `grace-serve`, the
 one server library GraceUI publishes for hosts outside the game, under the same rules and on loopback only (GraceUI G29
-(a), 2026-11-16; ARCH §4.13).
+(a), 2026-11-16; ARCH §4.13). How it is built is [proposal 0014](../proposals/0014-dashboard-off-game.md), and how the
+player opens and closes it is O232.
 
 ### 3.3 Alternatives evaluated
 
@@ -2907,4 +2908,5 @@ table.
 | [O229](../DECISIONS.md#o229) | Which models does the cloud preset name? | (a) Gemma 4 31B, with the 26B for quick lines and as the fallback | Decided 2026-12-22 |
 | [O230](../DECISIONS.md#o230) | What does "offline and alone" rest on in v1? | (a) No Easy Anti-Cheat, no co-op mod, one player in the set; the role, the own world and the lobby only where the table has them | Decided 2026-12-22 |
 | [O231](../DECISIONS.md#o231) | Is anything outside the map drawn from the game's map tiles? | No: the devkit cuts each tile to the map, and every program that draws one keeps the rest clear | Decided 2026-12-22 |
+| [O232](../DECISIONS.md#o232) | How does the dashboard open and close with the game shut, and may profiles be edited there? | Put: a program of its own that ends by itself, and the editor open (both recommended; proposal 0014) | Open |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

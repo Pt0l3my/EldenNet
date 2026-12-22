@@ -5370,3 +5370,30 @@ themselves look right, but we need to ensure we only render the map area and not
 2026-12-22, on en-0055's pictures; relayed in QY48).
 
 **Follows from.** G21, G26, G27; Quarry's log y1.35 and y1.36, which holds the measurements.
+
+## O232
+
+**How the dashboard opens and closes with the game shut, and what may be edited there** · *2026-12-22 · Open*
+
+**Question.** O76 and O77 decided that EldenNet's dashboard works in the browser with Elden Ring closed: the saved pages
+to read, and the settings to change. [Proposal 0014](proposals/0014-dashboard-off-game.md) says how it is built. Two
+things in it are the owner's.
+
+*Part 1: how it opens and closes.* **Options:**
+- (a) A program of its own, `eldennet-dashboard.exe`, beside the launcher: it opens the browser, has no window and no
+  icon by the clock, and ends by itself ten minutes after the last tab on it closed, or at once when the game starts.
+  If a tab was open when the game ended, the launcher starts it so that the tab goes on. **Recommended.**
+- (b) The launcher opens a small window first, with Play and Open the dashboard: one program, and one more click before
+  every game.
+- (c) An icon by the clock that stays until it is closed: always at hand, and always running.
+
+*Part 2: the profile editor and the notes on NPC types.* O76 and O77 name the saved pages and the settings, and these
+are neither. **Options:**
+- (a) They work off game too: the player's own files, checked and written as in the game, and read when it next starts.
+  **Recommended.**
+- (b) They are shown, and changed only in the game.
+
+**What each answer changes.** Part 1: the program or the launcher's window (0014 §3, §11 step 4). Part 2: whether the
+editor's commands are open off game (0014 §7). Neither holds up steps 1 to 3.
+
+**Follows from.** O76, O77, O79; GraceUI's G29.
