@@ -718,7 +718,7 @@ TEST_CASE("barks: a mutter to no one is answered by the nearest card of its side
     f.heard.add(HeardLine{e, "Soldier", "", f.now, f.now + 6000});
   };
   mutter();
-  f.run_to(3000);
+  f.run_to(2000);  // before the one who muttered may answer back, a gap later
   REQUIRE(f.admitted().size() == 1);
   CHECK(f.admitted()[0]->trigger == "answer");
   CHECK(f.admitted()[0]->speaker.raw == Camp::A);
@@ -733,11 +733,12 @@ TEST_CASE("barks: a mutter to no one is answered by the nearest card of its side
   r.lines = {{21, r.card + "@" + r.card_hash + "/" + r.variant + "/answer:idle/-:-:-", "Longer than the last one."}};
   pools.fill(r);
   f.run_to(40000);
+  const std::size_t earlier = f.admitted().size();
   mutter();
-  f.run_to(43000);
-  REQUIRE(f.admitted().size() >= 2);
-  CHECK(f.admitted()[1]->text == "Longer than the last one.");
-  CHECK_FALSE(f.admitted()[1]->seed);
+  f.run_to(42000);
+  REQUIRE(f.admitted().size() == earlier + 1);
+  CHECK(f.admitted().back()->text == "Longer than the last one.");
+  CHECK_FALSE(f.admitted().back()->seed);
   // A persona of the camp's side within hearing: its own to answer, or to leave.
   f.run_to(80000);
   const std::size_t before = f.admitted().size();

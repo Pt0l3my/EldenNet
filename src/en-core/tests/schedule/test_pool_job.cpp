@@ -422,9 +422,11 @@ TEST_CASE("pool job: Prepare lines now reads every variant that may speak and fi
   REQUIRE(r.path.prebake(r.cards));
   CHECK(r.path.prebaking());
   r.path.pump(r.db);
-  std::size_t variants = 0;
+  std::size_t variants = 0, calm = 0;  // `calm`: those of the kinds that speak at rest
   for (const Card& c : r.cards) {
-    if (c.may_speak()) variants += c.variants.size();
+    if (!c.may_speak()) continue;
+    variants += c.variants.size();
+    if (c.ambient) calm += c.variants.size();
   }
   REQUIRE(r.db.size() == variants);
   CHECK(std::all_of(r.db.begin(), r.db.end(),
@@ -479,8 +481,10 @@ TEST_CASE("pool job: Prepare lines now reads every variant that may speak and fi
   CHECK(r.path.running().empty());
   CHECK(r.path.prebake_jobs() == keys.size());
   CHECK(r.path.jobs() == 0);
-  // The six speaking cards' variants at the title: every combat key of each (the militia's cutthroat has twelve).
-  CHECK(keys.size() == (variants * 12));
+  // The speaking cards' variants at the title: every combat key of each (the militia's cutthroat has twelve), and for
+  // a kind that speaks at rest its greeting to its own (NPC §9.8). No answers: this store keeps no line, and an answer
+  // waits until the line it answers has lines of its own.
+  CHECK(keys.size() == (variants * 12 + calm));
   // A second ask with nothing wanted ends at the next step at rest, with no call.
   const std::size_t calls = r.llm.size();
   REQUIRE(r.path.prebake(r.cards));
