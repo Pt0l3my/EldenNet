@@ -306,14 +306,17 @@ bool state_of(HMODULE module, GraceUiTestState& st) {
   return get_state != nullptr && get_state(&st) != 0;
 }
 
-// The copy the report reads: the module named graceui.dll, as before, unless it idles behind another copy (D72); then
-// the first copy that does not.
+// The copy the report reads: the module named graceui.dll, as before, unless it idles behind another copy (D72) or no
+// one has asked it for anything yet; then the first copy that hosts, if one does.
 HMODULE reported_copy() {
+  const auto hosts = [](const GraceUiTestState& st) {
+    return st.host != GRACEUI_TEST_HOST_NOT_ASKED && st.host != GRACEUI_TEST_HOST_IDLE_COPY;
+  };
   HMODULE named = GetModuleHandleW(L"graceui.dll");
   GraceUiTestState st{};
-  if (named == nullptr || !state_of(named, st) || st.host != GRACEUI_TEST_HOST_IDLE_COPY) return named;
+  if (named == nullptr || !state_of(named, st) || hosts(st)) return named;
   for (const GraceCopy& c : grace_copies()) {
-    if (state_of(c.module, st) && st.host != GRACEUI_TEST_HOST_IDLE_COPY) return c.module;
+    if (state_of(c.module, st) && hosts(st)) return c.module;
   }
   return named;
 }
@@ -896,6 +899,12 @@ void grace_report(std::uint64_t frame) {
          menu_part, server_part, shows_part, pages_part, pairing_part, tail);
 }
 
+// Wine's loader remembers the module it was last asked about, and answers a look by name with it before it looks in the
+// order of loading. Having asked the other mod's copy, the look of EldenNet, a moment later, would now
+// and then be given that copy by name, and GraceUI's own would never be asked. Another module asked about undoes it,
+// save where that copy's own thread asks about itself since: the harness's check knows both ways.
+static void forget_asked_copy() { (void)GetModuleHandleW(L"kernel32.dll"); }
+
 void grace_copy(std::uint64_t frame) {
   // Another mod's private copy: the first copy loaded that is not the game's own GraceUI\graceui.dll. Asked for ABI 1's
   // table as that mod would ask it (an idle copy answers null, D72); the mod then connects once, to that table if it
@@ -930,6 +939,7 @@ void grace_copy(std::uint64_t frame) {
     connected = st == GRACEUI_OK;
     std::snprintf(connect, sizeof connect, "%u", st);
   }
+  forget_asked_copy();
   status("grace_copy frame=%llu found=1 name=%s table=%d look=%s connect=%s copies=%zu",
          static_cast<unsigned long long>(frame), own->name.c_str(), table != nullptr ? 1 : 0, look, connect,
          copies.size());

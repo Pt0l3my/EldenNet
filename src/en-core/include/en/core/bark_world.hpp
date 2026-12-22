@@ -117,7 +117,8 @@ struct BarkActor {
   Mono engaged_last = 0;  // the last time it was (0: never), kept by the scheduler
   augur::SquadId squad = 0;
   bool voice = false;        // a voice source: a card with `speech = barks`, a persona whose stage lets it speak
-  bool combat_only = false;  // built-in rules (a) and (c): no calm line
+  bool combat_only = false;  // built-in rules (a), (b) and (c): no calm line
+  bool character = false;    // a character profile's (NPC §4.5): a persona's record, whose calm lines wait for S8 (O44)
   AllowSlots slots;
   std::string kind_key;  // the checks record's: "card:<id>", "persona:<id>", "boss:<row>", "merchant", ...
   Scripted scripted = Scripted::Unknown;  // its kind's S3 record (card file, form row, types.toml's [[boss]])

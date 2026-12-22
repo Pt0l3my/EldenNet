@@ -114,7 +114,9 @@ proto::Expected<SpeechTable, std::vector<ContentError>> SpeechTable::parse(const
         // A persona's or a persona row's entry names a persona of the pack, and a row it has.
         if (e.match.kind == SpeechMatch::Kind::Persona || e.match.kind == SpeechMatch::Kind::PersonaRow) {
           const auto row =
-              std::find_if(rows.begin(), rows.end(), [&](const PersonaRow& r) { return r.id == e.match.persona; });
+              std::find_if(rows.begin(), rows.end(), [&](const PersonaRow& r) {
+                return r.id == e.match.persona && !r.character;  // a character's voice is its profile's (NPC §1.3)
+              });
           if (row == rows.end() || !row->enabled) {
             warnings.push_back(
                 ContentError{file.path, e.line, at + ".match.persona: names no enabled persona of the pack"});

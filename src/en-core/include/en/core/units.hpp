@@ -54,6 +54,10 @@ inline constexpr std::size_t kSelfWordsMax = 80;    // 0006 §5: the open `self`
 inline constexpr std::string_view kLoreCategories[] = {"places", "peoples", "figures", "history",
                                                        "powers", "beasts",  "things",  "customs"};
 
+// The segments a character's bio gives its own file (NPC §4.5): `knows`, one part a line, and "knows_when_<n>" each.
+inline constexpr std::string_view kBioKnows = "bio_knows";
+inline constexpr std::string_view kBioKnowsWhen = "bio_knows_when_";
+
 enum class Certainty : std::uint8_t;  // knowledge.hpp
 
 enum class UnitBlock : std::uint8_t { Known, Self, News };  // a segment's `block`: block 7, block 3, block 5b
@@ -158,6 +162,7 @@ struct Segment {
   std::optional<NewsRef> news;     // news only
   std::string over;                // known only: the library unit it stands in for while it is open (O180)
   bool derived = false;            // made by the deriver (proposal 0009), not read from the file
+  bool bio = false;                // a character's `knows` or `knows_when` (NPC §4.5), read from its profile
   bool inside = false;             // derived by an involvement from inside: its lines give their `inside` texts
   std::vector<std::pair<std::size_t, std::size_t>> hides;  // `over`, resolved by Knowledge: (entry, part) pairs
   std::size_t line = 0;
@@ -199,6 +204,12 @@ struct NpcKnowledge {
   std::vector<LinkedUnit> linked;  // by segment, in the links' order; built by Knowledge
   Belongs belongs;  // the profile's: the persona file's, or a character's own here (belongs.hpp)
   std::vector<DerivedPath> paths;  // why each derived unit is held, in the library's order; built by Knowledge
+  std::string bio_file;            // a character's profile, when a segment of it is here (Segment::bio)
+
+  // The file a segment was written in: this one, the one that gives the [belongs], or the character's profile.
+  [[nodiscard]] const std::string& file_of(const Segment& s) const noexcept {
+    return s.derived ? belongs.file : s.bio ? bio_file : file;
+  }
 };
 
 // A library reference, split: `lore.<category>.<subcategory>.<slug>` and, after `#`, a part.

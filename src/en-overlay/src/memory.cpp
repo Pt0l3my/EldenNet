@@ -103,6 +103,49 @@ std::pair<std::string, std::string> seen_words(const proto::SeenEvent& e, const 
   return {};
 }
 
+std::optional<PastEvent> past_of(const proto::StoredEvent& e) {
+  using Kind = proto::SeenKind;
+  using Actor = proto::SeenActor::Kind;
+  static constexpr std::pair<std::string_view, Kind> kPeople[] = {
+      {"PersonaSeen", Kind::PersonaSeen},   {"PersonaAttacked", Kind::PersonaAttacked},
+      {"PersonaDied", Kind::PersonaDied},   {"FoughtBeside", Kind::FoughtBeside},
+      {"NativeTalkEnded", Kind::NativeTalk}};
+  if (!e.seen) return std::nullopt;  // SP7
+  PastEvent out;
+  out.id = static_cast<std::uint64_t>(e.id);
+  out.conf = e.conf;
+  out.event.journey = e.journey;
+  out.event.t_play_ms = static_cast<std::uint64_t>(e.t_play_ms);
+  const json p = json::parse(e.payload, nullptr, false);
+  const auto is = [&](const char* k, const json& v) { return p.is_object() && p.contains(k) && p[k] == v; };
+  const auto person =
+      std::find_if(std::begin(kPeople), std::end(kPeople), [&](const auto& k) { return k.first == e.kind; });
+  if (person != std::end(kPeople)) {
+    constexpr std::string_view kPersona = "persona:";
+    if (e.subject.size() <= kPersona.size() || !e.subject.starts_with(kPersona)) return std::nullopt;
+    out.event.kind = person->second;
+    out.event.who = proto::SeenActor{Actor::Persona, e.subject.substr(kPersona.size()), {}};
+    out.event.by_tarnished = person->second == Kind::PersonaDied && is("by_player", true);
+  } else if (e.kind == "GraceRested") {
+    out.event.kind = Kind::GraceRested;
+  } else if (e.kind == "GraceLit") {
+    out.event.kind = Kind::GraceLit;
+  } else if (e.kind == "BossFightStarted") {
+    out.event.kind = Kind::GreatFightBegan;
+  } else if (e.kind == "BossFightEnded") {
+    if (is("outcome", "Death")) return std::nullopt;
+    out.event.kind = is("outcome", "Victory") ? Kind::GreatFightWon : Kind::GreatFightLeft;
+  } else if (e.kind == "PlayerDied") {
+    out.event.kind = Kind::PlayerDied;
+    out.event.who.kind = Actor::Tarnished;
+  } else {
+    return std::nullopt;
+  }
+  for (const proto::AudienceRow& a : e.audience) out.knew.push_back(a.persona);
+  std::sort(out.knew.begin(), out.knew.end());
+  return out;
+}
+
 namespace {
 
 // The newest `most` that are told, of the open journey alone.
@@ -445,6 +488,54 @@ std::string_view end_word(std::string_view r) {
 
 json table(json columns, json rows) { return json{{"columns", std::move(columns)}, {"rows", std::move(rows)}}; }
 json column(std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; }
+
+// History › Events' three sorts, as its filter names them.
+std::string_view past_sort(proto::SeenKind k) {
+  using Kind = proto::SeenKind;
+  switch (k) {
+    case Kind::GreatFightBegan:
+    case Kind::GreatFightWon:
+    case Kind::GreatFightLeft:
+    case Kind::PersonaAttacked:
+    case Kind::PersonaDied:
+    case Kind::FoughtBeside:
+    case Kind::PlayerDied: return "Fights and deaths";
+    case Kind::PersonaSeen:
+    case Kind::NativeTalk: return "People";
+    default: return "Journey";
+  }
+}
+
+// The people met on the journey who know of an event, the one it is about aside: at most kKnewNames by name, the rest by
+// their number. Someone not met yet is neither named nor counted (SP5).
+constexpr std::size_t kKnewNames = 3;
+std::string knew_words(const PastEvent& e, const JourneyFacts& j) {
+  std::vector<std::string> names;
+  for (const MemberFacts& m : j.members) {
+    if (m.met == 0 || m.persona == e.event.who.persona) continue;
+    if (std::binary_search(e.knew.begin(), e.knew.end(), m.persona)) names.push_back(m.name);
+  }
+  std::string out;
+  for (std::size_t i = 0; i < names.size() && i < kKnewNames; ++i) out += (i == 0 ? "" : ", ") + names[i];
+  if (names.size() > kKnewNames) out += " and " + std::to_string(names.size() - kKnewNames) + " more";
+  return out;
+}
+
+json past_body(const JourneyFacts& j) {
+  json rows = json::array();
+  for (const PastEvent& e : j.past) {
+    auto [who, what] = seen_words(e.event, &j);
+    if (who.empty()) continue;
+    json r = {{"id", std::to_string(e.id)},      {"when", play_clock(e.event.t_play_ms)},
+              {"who", std::move(who)},           {"what", std::move(what)},
+              {"sort", past_sort(e.event.kind)}, {"sure", e.conf >= kPastCertain ? "Certain" : "Likely"}};
+    if (std::string knew = knew_words(e, j); !knew.empty()) r["knew"] = std::move(knew);
+    rows.push_back(std::move(r));
+  }
+  return table(json::array({column("when", "Play time"), column("who", "Who"), column("what", "What"),
+                            column("sort", "Sort"), column("sure", "How sure"), column("knew", "Who else knows")}),
+               std::move(rows));
+}
 
 const MemberFacts* member(const MemoryFacts* f, std::string_view key) {
   if (f == nullptr) return nullptr;
@@ -864,8 +955,8 @@ bool MemoryPages::owns(std::string_view topic) noexcept {
       topic == kRecentTopic || topic == kDecisionsTopic || topic == kEventsTopic) {
     return true;
   }
-  for (const std::string_view f : {kPlaythroughFamily, kMetFamily, kConversationsFamily, kConversationFamily,
-                                   kMemoriesFamily, kJournalFamily, kJourneyGraphFamily,
+  for (const std::string_view f : {kPlaythroughFamily, kMetFamily, kPastFamily, kConversationsFamily,
+                                   kConversationFamily, kMemoriesFamily, kJournalFamily, kJourneyGraphFamily,
                                    kJourneyGraphPartFamily, kJourneyStepFamily}) {
     if (member_of(topic, f)) return true;
   }
@@ -967,6 +1058,12 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     const MemberFacts* m = loaded ? member(f, *key) : nullptr;
     if (m == nullptr || m->met == 0) return json::object();
     return json{{"items", status_items(*m)}};
+  }
+  if (const auto j = member_of(topic, kPastFamily)) {
+    const auto n = digits(*j);
+    const JourneyFacts* jf = loaded && n && *n <= 0xFFFF ? f->journey(static_cast<std::uint16_t>(*n)) : nullptr;
+    if (jf == nullptr || !jf->past_read) return json::object();  // not read yet: absence is silent
+    return past_body(*jf);
   }
   if (const auto j = member_of(topic, kConversationsFamily)) {
     json rows = json::array();
@@ -1080,15 +1177,23 @@ void MemoryPages::want(const std::set<std::string>& watched, const MemoryFacts* 
   if (f == nullptr || !f->loaded) {
     asked_.clear();
     graphs_.clear();
+    past_.clear();
     return;
   }
+  // A journey's own read, asked once while its file stays open.
+  const auto journey_read = [&](std::string_view member, MemoryRequest::Kind kind, std::set<std::uint16_t>& asked) {
+    const auto n = digits(member);
+    if (!n || *n == 0 || *n > 0xFFFF) return;
+    const auto j = static_cast<std::uint16_t>(*n);
+    if (f->journey(j) != nullptr && asked.insert(j).second) requests_.push_back(MemoryRequest{kind, j, {}, 0});
+  };
   for (const std::string& topic : watched) {
     if (const auto g = member_of(topic, kJourneyGraphFamily)) {
-      const auto n = digits(*g);
-      if (n && *n != 0 && *n <= 0xFFFF && f->journey(static_cast<std::uint16_t>(*n)) != nullptr &&
-          graphs_.insert(static_cast<std::uint16_t>(*n)).second) {
-        requests_.push_back(MemoryRequest{MemoryRequest::Kind::Graph, static_cast<std::uint16_t>(*n), {}, 0});
-      }
+      journey_read(*g, MemoryRequest::Kind::Graph, graphs_);
+      continue;
+    }
+    if (const auto e = member_of(topic, kPastFamily)) {
+      journey_read(*e, MemoryRequest::Kind::Seen, past_);
       continue;
     }
     // An opened step's talks: the transcripts of the newest kStepTalks it shows (WHY§1126).

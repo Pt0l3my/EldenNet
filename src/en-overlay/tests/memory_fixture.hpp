@@ -113,6 +113,33 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     other.felled_pt = 9500000;
     first.foes = {sentinel, other};
     first.moments_read = true;
+    // What was perceived on it (History › Events), newest first: the great foe's fight and its fall, the ferry's warden
+    // beside the Tarnished, the seen death of someone never met, which is not told (SP5), and a death of one's own that
+    // both of the people met know of.
+    using Seen = proto::SeenKind;
+    using Actor = proto::SeenActor::Kind;
+    const auto past = [](std::uint64_t id, Seen kind, std::uint64_t pt, proto::SeenActor who, float conf,
+                         std::vector<std::string> knew, std::uint16_t journey = 1) {
+      PastEvent e;
+      e.id = id;
+      e.event.kind = kind;
+      e.event.who = std::move(who);
+      e.event.journey = journey;
+      e.event.t_play_ms = pt;
+      e.conf = conf;
+      e.knew = std::move(knew);
+      return e;
+    };
+    first.past = {past(105, Seen::NativeTalk, 8900000, {Actor::Persona, "lantern_keeper", {}}, 1.0f,
+                       {"lantern_keeper"}),
+                  past(104, Seen::PersonaDied, 5000000, {Actor::Persona, "unmet_stranger", {}}, 1.0f, {}),
+                  past(103, Seen::GreatFightWon, 4100000, {}, 1.0f, {"ferry_warden", "unmet_stranger"}),
+                  past(102, Seen::FoughtBeside, 4000000, {Actor::Persona, "ferry_warden", {}}, 0.8f, {"ferry_warden"}),
+                  past(101, Seen::GreatFightBegan, 3900000, {}, 1.0f, {"ferry_warden"}),
+                  past(100, Seen::PlayerDied, 3500000, {Actor::Tarnished, {}, {}}, 1.0f,
+                       {"ferry_warden", "lantern_keeper"}),
+                  past(99, Seen::GraceLit, 600000, {}, 1.0f, {})};
+    first.past_read = true;
     JourneyFacts second;
     second.journey = 2;
     second.current = true;
@@ -145,6 +172,12 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     standing.pictured = false;
     second.foes = {standing};
     second.moments_read = true;
+    second.past = {past(204, Seen::GreatFightLeft, 698000, {}, 1.0f, {"lantern_keeper"}, 2),
+                   past(202, Seen::GreatFightBegan, 695000, {}, 1.0f, {"lantern_keeper"}, 2),
+                   past(201, Seen::FoughtBeside, 690000, {Actor::Persona, "lantern_keeper", {}}, 0.8f,
+                        {"lantern_keeper"}, 2),
+                   past(200, Seen::GraceRested, 610000, {}, 1.0f, {}, 2)};
+    second.past_read = true;
     m.journeys = {first, second};
     m.transcripts[12] = {LineFacts{true, "", "Is the lamp yours?", 701000},
                          LineFacts{false, "Oswin the Lamplighter", "It keeps me as I keep it.", 704000}};

@@ -5,7 +5,7 @@ rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.pay
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
-rail: History (icon history): history.conversations, history.memories
+rail: History (icon history): history.events, history.conversations, history.memories
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report, tools.workshop
@@ -506,6 +506,37 @@ page characters.playthrough:
   Every conversation you had with a named NPC on this journey, as it was shown.
 page characters.named: present
 page characters.types: present
+page history.events:
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+  WHAT HAPPENED
+  Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.
+  Sort
+  All
+  Fights and deaths
+  Journey
+  Who
+  All
+  You
+  Oswin the Lamplighter
+  What
+  All
+  Left a great fight
+  Began a great fight
+  Fought beside you
+  Rested at a grace
+  PLAY TIME WHO WHAT SORT HOW SURE WHO ELSE KNOWS
+  0:11 You Left a great fight Fights and deaths Certain Oswin the Lamplighter
+  0:11 You Began a great fight Fights and deaths Certain Oswin the Lamplighter
+  0:11 Oswin the Lamplighter Fought beside you Fights and deaths Likely
+  0:10 You Rested at a grace Journey Certain
+  RELATED
+  Conversations
+  Every conversation you had with a named NPC on this journey, as it was shown.
+  Event monitor
+  What EldenNet noticed around you and what it decided: why a line did or did not play.
+  Reactions
+  The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
@@ -770,7 +801,7 @@ rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.pay
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
-rail: History (icon history): history.conversations, history.memories
+rail: History (icon history): history.events, history.conversations, history.memories
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report
@@ -1269,6 +1300,37 @@ page characters.playthrough:
   Every conversation you had with a named NPC on this journey, as it was shown.
 page characters.named: present
 page characters.types: present
+page history.events:
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+  WHAT HAPPENED
+  Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.
+  Sort
+  All
+  Fights and deaths
+  Journey
+  Who
+  All
+  You
+  Oswin the Lamplighter
+  What
+  All
+  Left a great fight
+  Began a great fight
+  Fought beside you
+  Rested at a grace
+  PLAY TIME WHO WHAT SORT HOW SURE WHO ELSE KNOWS
+  0:11 You Left a great fight Fights and deaths Certain Oswin the Lamplighter
+  0:11 You Began a great fight Fights and deaths Certain Oswin the Lamplighter
+  0:11 Oswin the Lamplighter Fought beside you Fights and deaths Likely
+  0:10 You Rested at a grace Journey Certain
+  RELATED
+  Conversations
+  Every conversation you had with a named NPC on this journey, as it was shown.
+  Event monitor
+  What EldenNet noticed around you and what it decided: why a line did or did not play.
+  Reactions
+  The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
@@ -1372,7 +1434,7 @@ rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.pay
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
-rail: History (icon history): history.conversations, history.memories
+rail: History (icon history): history.events, history.conversations, history.memories
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report
@@ -1871,6 +1933,37 @@ page characters.playthrough:
   Every conversation you had with a named NPC on this journey, as it was shown.
 page characters.named: present
 page characters.types: present
+page history.events:
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+  WHAT HAPPENED
+  Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.
+  Sort
+  All
+  Fights and deaths
+  Journey
+  Who
+  All
+  You
+  Oswin the Lamplighter
+  What
+  All
+  Left a great fight
+  Began a great fight
+  Fought beside you
+  Rested at a grace
+  PLAY TIME WHO WHAT SORT HOW SURE WHO ELSE KNOWS
+  0:11 You Left a great fight Fights and deaths Certain Oswin the Lamplighter
+  0:11 You Began a great fight Fights and deaths Certain Oswin the Lamplighter
+  0:11 Oswin the Lamplighter Fought beside you Fights and deaths Likely
+  0:10 You Rested at a grace Journey Certain
+  RELATED
+  Conversations
+  Every conversation you had with a named NPC on this journey, as it was shown.
+  Event monitor
+  What EldenNet noticed around you and what it decided: why a line did or did not play.
+  Reactions
+  The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.

@@ -1,0 +1,24 @@
+# The character profiles' fixture, laid out as an overrides folder (DESIGN §11.4): the index (NPC §4.5) of two invented
+# characters on rows no game data holds, `test_only`, so they hold in the eval's and the tests' realm alone.
+schema = 1
+
+[[character]]
+id = "test_tollwarden"
+file = "characters/test_tollwarden.toml"
+bindings = [
+  { param = 99000100, form = "default", expect_name_id = 99000100, verified = true },
+  { param = 99000101, form = "second", expect_name_id = 99000100, verified = true },
+  { bar = 999000100, expect_param = 99000102, verified = true, note = "a fixture's bar name id" },
+]
+test_only = true
+boss = true
+
+[[character]]
+id = "test_glassblower"
+file = "characters/test_glassblower.toml"
+bindings = [
+  { param = 99000200, form = "default", expect_name_id = 99000200, verified = true },
+  { param = 99000201, form = "hostile", expect_name_id = 99000200, verified = false, note = "a lead: it binds no one" },
+  { entity = 990002, verified = true },
+]
+test_only = true

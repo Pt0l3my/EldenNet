@@ -1179,6 +1179,7 @@
     "greyed": {
       "characters.playthrough": "Load a character to see this.",
       "history.conversations": "Load a character to see this.",
+      "history.events": "Load a character to see this.",
       "history.memories": "Load a character to see this."
     }
   },

@@ -169,8 +169,11 @@ TEST_CASE("pool persona: its card: its stages as variants, its own name, its see
   CHECK(c->hash == p.hash);
   CHECK(persona_pool_hash(p) == p.hash);
   Persona layered = p;
-  layered.layer = PersonaLayer{"layers/persona-blaidd.toml", "blaidd", 1, p.hash, false,
-                               nlohmann::json{{"instructions", "Speak slowly and with weight."}}};
+  layered.layer = PersonaLayer{.file = "layers/persona-blaidd.toml",
+                               .persona = "blaidd",
+                               .rev = 1,
+                               .base_hash = p.hash,
+                               .fields = nlohmann::json{{"instructions", "Speak slowly and with weight."}}};
   const std::string h = persona_pool_hash(layered);
   CHECK(h.size() == 8);
   CHECK(h != p.hash);

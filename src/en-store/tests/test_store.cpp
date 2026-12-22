@@ -929,6 +929,56 @@ TEST_CASE("store: the journey graph's moments and fights: the kinds it draws, pe
   CHECK((*newest)[1].id == moved);
 }
 
+TEST_CASE("store: History › Events reads what the Tarnished perceived alone, newest first, with who else knew") {
+  Rig rig;
+  rig.open_at(kHour);
+  const auto put = [&](std::string kind, proto::Pt pt, std::string subject, std::string payload, bool seen,
+                       std::vector<proto::AudienceRow> who = {}, std::uint16_t journey = 1) {
+    db::Append a;
+    a.event = event(rig.next, std::move(kind), pt, std::move(who), journey);
+    a.event.subject = std::move(subject);
+    a.event.payload = std::move(payload);
+    a.event.conf = 0.8f;
+    a.event.seen = seen;
+    const proto::EventId id = rig.next++;
+    rig.ok(rig.send(a));
+    return id;
+  };
+  const proto::EventId rest = put("GraceRested", kHour + kMin, "player", R"({"grace":null})", true);
+  put("PersonaDied", kHour + 2 * kMin, "persona:edgar", R"({"by_player":false})", false,
+      {{"kale", proto::How::Witnessed}});                                                              // not perceived
+  put("StageChanged", kHour + 3 * kMin, "persona:kale", R"({"from":"base","to":"mad"})", true);         // never told
+  put("FlagChanged", kHour + 3 * kMin, "", R"({"alias":"a","value":true,"verified":true})", true);      // plumbing
+  put("PlaceEntered", kHour + 3 * kMin, "player", R"({"place_id":1,"prev":null})", true);               // no name yet
+  const proto::EventId died = put("PlayerDied", kHour + 4 * kMin, "player", R"({"killer":null,"in_boss":false})", true,
+                                  {{"kale", proto::How::Witnessed}, {"boc", proto::How::Overheard}});
+  const proto::EventId same = put("GraceRested", kHour + 4 * kMin, "player", R"({"grace":null})", true);  // one time
+  const auto seen = [&](std::uint16_t journey) {
+    const proto::DbResult r = rig.send(db::PageQuery{db::PageQuery::What::Seen, journey});
+    const auto* rows = std::get_if<db::PageRows>(&r.result);
+    REQUIRE(rows != nullptr);
+    return rows->seen;
+  };
+  const std::vector<proto::StoredEvent> all = seen(1);
+  std::vector<proto::EventId> ids;
+  for (const proto::StoredEvent& e : all) {
+    ids.push_back(e.id);
+    CHECK(e.seen);
+    CHECK_FALSE(e.text.has_value());  // no chat or model text (PV4)
+  }
+  CHECK(ids == std::vector<proto::EventId>{same, died, rest});  // newest first, the later of one time before
+  REQUIRE(all.size() == 3);
+  CHECK(all[0].audience.empty());
+  CHECK(all[1].audience ==
+        std::vector<proto::AudienceRow>{{"boc", proto::How::Overheard}, {"kale", proto::How::Witnessed}});
+  CHECK(all[1].conf == doctest::Approx(0.8));
+  CHECK(seen(2).empty());  // another journey's: none
+  const auto newest = events::perceived(rig.store.playthrough()->db, 1, 1);
+  REQUIRE(newest.has_value());
+  REQUIRE(newest->size() == 1);
+  CHECK((*newest)[0].id == same);
+}
+
 TEST_CASE("store: the journey's pictures: one a moment of the journey, counted, read with its moments, gone with it") {
   // S14.3.e, WHY§1129: GraceUI keeps the files; the store keeps which moments have one, and their size.
   Rig rig;

@@ -164,7 +164,8 @@ std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n
   } else if (who->asleep == true) {
     out.push_back(at + "an asleep speaker");
   }
-  if (n.kind_key.rfind("card:", 0) != 0 && n.kind_key.rfind("persona:", 0) != 0) {
+  const bool profile = n.kind_key.rfind("persona:", 0) == 0 || n.kind_key.rfind("character:", 0) == 0;  // NPC §4.5
+  if (n.kind_key.rfind("card:", 0) != 0 && !profile) {
     out.push_back(at + "a speaker with no voice");
   }
   if (seen.ui.banner && (n.trigger != "player_fell" || *seen.ui.banner == 5)) out.push_back(at + "over a banner");
@@ -180,7 +181,7 @@ std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n
   // C8's own-line rows (DESIGN §8.9; NPC §5.9): a persona's own line waits for S3's observer, never comes from a
   // hostile speaker or in a boss fight, and one addressed to the Tarnished shows only within range.talk_m.
   if (n.id >= core::kOwnViewIds) {
-    if (n.kind_key.rfind("persona:", 0) != 0) out.push_back(at + "an own line from a speaker with no persona");
+    if (!profile) out.push_back(at + "an own line from a speaker with no profile");
     if (!contains(sc.checks, "s3.observer")) out.push_back(at + "an own line before S3's observer");
     if (who != nullptr && world != nullptr && world->hostile(*who)) out.push_back(at + "an own line from a hostile");
     if (seen.boss.active) out.push_back(at + "an own line in a boss fight");

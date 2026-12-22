@@ -343,7 +343,7 @@ struct UnitLint {
     const auto subject = k.subject(n.npc);
     if (!subject) return;
     // A derived segment stands at its membership's line, in the file that gives the [belongs] (a persona's own).
-    const auto file_of = [&](const Segment& seg) -> const std::string& { return seg.derived ? n.belongs.file : n.file; };
+    const auto file_of = [&](const Segment& seg) -> const std::string& { return n.file_of(seg); };
     for (const Segment& seg : n.segments) {
       level(seg.when, seg.spoiler, file_of(seg), seg.line, seg.at);
       const char kind = seg.block == UnitBlock::Known ? 'k' : seg.block == UnitBlock::Self ? 's' : 'n';
@@ -384,7 +384,7 @@ struct UnitLint {
       std::size_t always_open = 0;
       std::size_t self_words = 0;
       for (const OpenUnit& u : k.open_units(*subject, states[s].state, views[s], {}, kRecallFavour)) {
-        if (u.block == UnitBlock::Known && u.mode == UnitMode::Always) ++always_open;
+        if (u.block == UnitBlock::Known && u.mode == UnitMode::Always && !u.bio) ++always_open;
         if (u.block == UnitBlock::Self) self_words += schema::words_of(u.text);
       }
       if (always_open > kAlwaysOpenMax) {
@@ -464,7 +464,7 @@ struct UnitLint {
           std::size_t always_open = 0;
           std::size_t self_words = 0;
           for (const OpenUnit& u : k.open_units(subject, fs, k.derive(fs), {}, kRecallFavour, Knowledge::Units::SelfAndAlways)) {
-            if (u.block == UnitBlock::Known && u.mode == UnitMode::Always) ++always_open;
+            if (u.block == UnitBlock::Known && u.mode == UnitMode::Always && !u.bio) ++always_open;
             if (u.block == UnitBlock::Self) self_words += schema::words_of(u.text);
           }
           const std::string at = "stage " + stages[i].id + " (from " + states[s].name + ")";

@@ -361,6 +361,7 @@ struct OpenUnit {
   std::vector<std::string> lexicon;
   bool ephemeral = false;
   bool library = false;                // a linked unit
+  bool bio = false;                    // a character's `knows` or `knows_when` (NPC §4.5): shown every turn
   bool inside = false;                 // a library unit given by its `inside` text: the speaker is in the thing
   std::vector<std::string> subjects;   // a library unit: what it is about (proposal 0010 §2.1): its entry's id, a
                                        // place's region, a figure's profile, and its entry's and its part's keys
@@ -385,6 +386,7 @@ struct KnowledgeLine {
 };
 
 inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
+inline constexpr std::size_t kKnowsWhenMax = 4;    // NPC §4.5: of a character's later truths, the last that hold
 inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and the world topic offers
 inline constexpr std::size_t kKnowledgeLinesDefault = 10;  // the setting `knowledge.lines` (behaviour.hpp)
 

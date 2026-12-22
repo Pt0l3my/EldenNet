@@ -44,11 +44,13 @@ std::vector<ContentFile> with(const ContentFile& extra) {
 
 TEST_CASE("layer: its path in the overrides folder, by the persona's id") {
   CHECK(layer_path("kale") == "layers/persona-kale.toml");
-  CHECK(layer_persona("layers/persona-kale.toml") == "kale");
-  CHECK_FALSE(layer_persona("layers/card-militia.toml"));
-  CHECK_FALSE(layer_persona("layers/persona-Kale.toml"));
-  CHECK_FALSE(layer_persona("personas/kale.toml"));
-  CHECK_FALSE(layer_persona("layers/persona-.toml"));
+  CHECK(layer_target("layers/persona-kale.toml") == LayerTarget{"kale", false});
+  CHECK(layer_path("kale", true) == "layers/character-kale.toml");  // a character's (NPC §4.5)
+  CHECK(layer_target("layers/character-kale.toml") == LayerTarget{"kale", true});
+  CHECK_FALSE(layer_target("layers/card-militia.toml"));
+  CHECK_FALSE(layer_target("layers/persona-Kale.toml"));
+  CHECK_FALSE(layer_target("personas/kale.toml"));
+  CHECK_FALSE(layer_target("layers/persona-.toml"));
   CHECK(record_hash("") == "cbf29ce484222325");
   CHECK(record_hash("a").size() == 16);
   CHECK(layer_rev("schema = 1\nrev = 12\nregister = \"shouting\"\n") == 12);  // a refused file's revision too

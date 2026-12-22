@@ -19,8 +19,14 @@ namespace en::core {
 namespace {
 
 constexpr std::array<std::string_view, 5> kRegisterNames = {"archaic-regal", "formal", "colloquial", "broken", "chant"};
-constexpr std::string_view kLayerPrefix = "layers/persona-";
 constexpr std::string_view kTomlSuffix = ".toml";
+
+constexpr std::string_view kind_word(bool character) { return character ? "character" : "persona"; }
+
+// What `target` holds: "persona:<id>" or "character:<id>".
+std::string target_of(std::string_view id, bool character) {
+  return std::string(kind_word(character)) + ":" + std::string(id);
+}
 
 bool is_hex16(std::string_view s) {
   return s.size() == 16 && std::all_of(s.begin(), s.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
@@ -98,18 +104,21 @@ std::string field_place(const LayerFinding& f) {
 
 std::span<const std::string_view> register_names() noexcept { return kRegisterNames; }
 
-std::string layer_path(std::string_view persona_id) {
-  return std::string(kLayerPrefix) + std::string(persona_id) + std::string(kTomlSuffix);
+std::string layer_path(std::string_view id, bool character) {
+  return std::string(kLayerFolder) + std::string(kind_word(character)) + "-" + std::string(id) + std::string(kTomlSuffix);
 }
 
-std::optional<std::string> layer_persona(std::string_view path) {
-  if (path.size() <= kLayerPrefix.size() + kTomlSuffix.size() || path.substr(0, kLayerPrefix.size()) != kLayerPrefix ||
-      path.substr(path.size() - kTomlSuffix.size()) != kTomlSuffix) {
-    return std::nullopt;
+std::optional<LayerTarget> layer_target(std::string_view path) {
+  for (const bool character : {false, true}) {
+    const std::string prefix = std::string(kLayerFolder) + std::string(kind_word(character)) + "-";
+    if (path.size() <= prefix.size() + kTomlSuffix.size() || path.substr(0, prefix.size()) != prefix ||
+        path.substr(path.size() - kTomlSuffix.size()) != kTomlSuffix) {
+      continue;
+    }
+    const std::string_view id = path.substr(prefix.size(), path.size() - prefix.size() - kTomlSuffix.size());
+    if (schema::is_slug(id, 32)) return LayerTarget{std::string(id), character};
   }
-  const std::string_view id = path.substr(kLayerPrefix.size(), path.size() - kLayerPrefix.size() - kTomlSuffix.size());
-  if (!schema::is_slug(id, 32)) return std::nullopt;
-  return std::string(id);
+  return std::nullopt;
 }
 
 std::string record_hash(std::string_view text) {
@@ -166,8 +175,8 @@ ContentError to_content_error(const LayerFinding& f) {
 
 std::optional<PersonaLayer> read_layer(const ContentFile& file, std::vector<LayerFinding>& findings) {
   Findings f(file.path, findings);
-  const std::optional<std::string> persona = layer_persona(file.path);
-  if (!persona) {
+  const std::optional<LayerTarget> target = layer_target(file.path);
+  if (!target) {
     f.add("", -1, true, LayerProblem::Target);
     return std::nullopt;
   }
@@ -187,7 +196,8 @@ std::optional<PersonaLayer> read_layer(const ContentFile& file, std::vector<Laye
   const toml::table& t = parsed.table();
   PersonaLayer layer;
   layer.file = file.path;
-  layer.persona = *persona;
+  layer.persona = target->id;
+  layer.character = target->character;
   // The file's own keys: its version, target, revision, the shipped record's hash and its provenance.
   const auto s = t["schema"].value<std::int64_t>();
   if (!s || *s < kLayerSchema) {
@@ -195,7 +205,9 @@ std::optional<PersonaLayer> read_layer(const ContentFile& file, std::vector<Laye
   } else if (*s > kLayerSchema) {
     f.add("", -1, true, LayerProblem::NewerSchema);
   }
-  if (t["target"].value<std::string>() != "persona:" + *persona) f.add("", -1, true, LayerProblem::Target);
+  if (t["target"].value<std::string>() != target_of(target->id, target->character)) {
+    f.add("", -1, true, LayerProblem::Target);
+  }
   if (const toml::node* n = t.get("rev")) {
     const auto rev = n->value<std::int64_t>();
     if (!n->is_integer() || !rev || *rev < 0 || *rev > std::numeric_limits<std::uint32_t>::max()) {
@@ -290,7 +302,7 @@ std::string layer_text(const PersonaLayer& layer) {
   out += "# Your own layer over EldenNet's profile \"" + layer.persona +
          "\", written by EldenNet's profile editor (NPC §4.7). EldenNet's own file is never changed.\n";
   out += "schema = " + std::to_string(kLayerSchema) + "\n";
-  out += "target = " + toml_string("persona:" + layer.persona) + "\n";
+  out += "target = " + toml_string(target_of(layer.persona, layer.character)) + "\n";
   out += "rev = " + std::to_string(layer.rev) + "\n";
   if (!layer.base_hash.empty()) out += "base_hash = " + toml_string(layer.base_hash) + "\n";
   if (layer.assisted) out += "drafted = \"assisted\"\n";
@@ -325,9 +337,11 @@ void apply_layers(ContentPack& pack, const DialoguePrompt& prompt, const Lexicon
   for (const PersonaLayer& layer : pack.layers) {
     Findings f(layer.file, findings);
     const auto persona = std::find_if(pack.personas.begin(), pack.personas.end(),
-                                      [&](const Persona& p) { return p.id == layer.persona; });
+                                      [&](const Persona& p) {
+                                        return p.id == layer.persona && p.character.has_value() == layer.character;
+                                      });
     if (persona == pack.personas.end()) {
-      f.add("", -1, true, LayerProblem::Target);  // a persona the index lacks, or one turned off: never merged
+      f.add("", -1, true, LayerProblem::Target);  // a profile the indexes lack, or one turned off: never merged
       continue;
     }
     if (const auto it = layer.fields.find("instructions"); it != layer.fields.end() && it->is_string()) {

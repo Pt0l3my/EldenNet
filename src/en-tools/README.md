@@ -332,7 +332,7 @@ action by default), then `at <ms> <verb> ...`, applied at the first snapshot at 
 | `hit <a> -> <b> dmg=<n>`, `heal <who> amount=<n>`, `kill <who> [by=<a>]` | HP down with `last_hit_by` set; up; 0 with the dead bit (the Tarnished's death count + 1) |
 | `lock <name>`, `unlock`, `throw <who> <n>` | the Tarnished's lock-on; a throw state |
 | `ride on\|off`, `place <id>\|none`, `banner <n>\|none`, `talk on\|off`, `ng <n>` | the ride, the place, the banner, a popup's talk id, the journey |
-| `boss <name> on\|off` | a boss bar for the character (its `param` as the name id) |
+| `boss <name> on\|off [bar=<name id>]` | a boss bar for the character (its name id, by default its `param`) |
 | `session solo\|coop`, `title`, `load [over=<ms>] [revive]` | another player in the world (the gate closes); the title screen; a loading screen, the Tarnished revived after it |
 | `wait`, `drop_snapshots <n>` | nothing; the next n snapshots are not delivered (gaps) |
 

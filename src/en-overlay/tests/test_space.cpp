@@ -429,8 +429,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
                                         "settings.interface", "settings.developer", "ai.providers", "ai.models", "ai.selftest",
                                         "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
-                                        "characters.named", "characters.types", "history.conversations",
-                                        "history.memories", "content",
+                                        "characters.named", "characters.types", "history.events",
+                                        "history.conversations", "history.memories", "content",
                                         "behaviour.conversation", "behaviour.speaking", "behaviour.combat",
                                         "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
                                         "tools.monitor", "tools.report", "tools.workshop", "docs"});
@@ -467,14 +467,15 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset"}));
-  // The floor's minor, GraceUI 0.2.137's (D264: register_pages refuses a newer one): 1.31's node image (D370), on
+  // The floor's minor, GraceUI 0.2.141's (D264: register_pages refuses a newer one): 1.32's 128 topics a space (D379),
+  // on 1.31's node image (D370),
   // 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's category icons (D277), on
   // 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share
   // (D263), 1.18's filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257),
   // 1.15's header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and
   // preview (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the
   // journey graph (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 31);
+  CHECK(pages["minor"] == 32);
   // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
   CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
                                         {"command", "ai.pause"},
@@ -488,8 +489,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
     if (p.value("live", false)) live.push_back(p["id"].get<std::string>());
   }
   CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.requests", "ai.payloads",
-                                         "characters.journey", "characters.playthrough", "history.conversations",
-                                         "history.memories", "tools.monitor", "tools.workshop"});
+                                         "characters.journey", "characters.playthrough", "history.events",
+                                         "history.conversations", "history.memories", "tools.monitor",
+                                         "tools.workshop"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -973,9 +975,9 @@ TEST_CASE("space: the AI pages' topics: projections only, the address on Provide
   // GraceUI's space.state (D188): nothing greyed but at L1, where the AI pages carry the banner's words, and the memory
   // pages before a playthrough ("Load a character to see this.").
   CHECK(s.body("space.state", facts_of("world")) == json{{"greyed", json::object()}});
-  CHECK(s.body("space.state", f)["greyed"].size() == 3);  // the title: the memory pages alone
+  CHECK(s.body("space.state", f)["greyed"].size() == 4);  // the title: the memory pages alone
   const json greyed = s.body("space.state", facts_of("banner"))["greyed"];
-  CHECK(greyed.size() == 9);  // Home and AI (PAGES §4.4), and the memory pages: System and Settings stay usable
+  CHECK(greyed.size() == 10);  // Home and AI (PAGES §4.4), and the memory pages: System and Settings stay usable
   CHECK(greyed["ai.selftest"] == "EldenNet inactive: game build 3.14.15.0 not supported yet");
   CHECK(greyed["home"] == greyed["ai.selftest"]);
   CHECK(greyed.contains("ai.providers"));
@@ -1852,6 +1854,15 @@ TEST_CASE("space: Content packs: one topic, a member per section; relative paths
   // Turned off: personas and cards by id.
   CHECK(b["off"]["items"] == json::array({json{{"label", "Personas"}, {"value", "heron_watcher"}},
                                           json{{"label", "Cards"}, {"value", "salt_crier"}}}));
+  // The character profiles (NPC §4.5), counted beside the personas and named when turned off; with none, no row.
+  pr::ContentView cast = *title.content;
+  cast.characters = 4;
+  cast.off_characters = {"toll_keeper"};
+  SpaceFacts with_cast = title;
+  with_cast.content = &cast;
+  const json wc = s.body("content", with_cast);
+  CHECK(wc["shipped"]["items"][4] == json{{"label", "Character profiles"}, {"value", "4"}});
+  CHECK(wc["off"]["items"][1] == json{{"label", "Character profiles"}, {"value", "toll_keeper"}});
   // Reloads: time, what it read, the result.
   CHECK(b["reloads"]["rows"] == json::array({json{{"time", "0:00:06"}, {"layer", "Shipped content and your overrides"},
                                                   {"result", "Loaded, with 2 warnings"}}}));
@@ -2940,7 +2951,8 @@ json fixture_topics(const char* state) {
   for (const char* topic : {"journeys", "nearby", "shortlived", "events.recent", "monitor.decisions", "monitor.events",
                             "memory.state", "playthrough/1",
                             "playthrough/2", "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper",
-                            "conversations/1", "conversations/2", "conversation/12", "memories/1", "memories/2",
+                            "events/1", "events/2", "conversations/1", "conversations/2", "conversation/12",
+                            "memories/1", "memories/2",
                             "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper",
                             "journey.graph/1", "journey.graph/2", "journey.step/1.p.ferry_warden",
                             "journey.step/1.e.105", "journey.step/1.e.103"}) {

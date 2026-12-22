@@ -23,7 +23,8 @@ en_embed_files(${_en_builtin} INCLUDE en/core/core.hpp NAMESPACE en::core TYPE B
 file(GLOB EN_CONTENT_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/content/eldenring/identity/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/archetypes/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/checks/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/barks/*.toml
-  ${PROJECT_SOURCE_DIR}/content/eldenring/personas/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/lexicon/*.toml
+  ${PROJECT_SOURCE_DIR}/content/eldenring/personas/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/characters/*.toml
+  ${PROJECT_SOURCE_DIR}/content/eldenring/lexicon/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/flags/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/world/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/knowledge/lore/*/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/knowledge/npcs/*.toml
@@ -47,6 +48,7 @@ if(EN_BUILD_TESTS)
     ${PROJECT_SOURCE_DIR}/tests/scenarios/talk/pilot-overrides/*.toml
     ${PROJECT_SOURCE_DIR}/tests/fixtures/flagstates/*.toml ${PROJECT_SOURCE_DIR}/tests/knowledge/*.toml
     ${PROJECT_SOURCE_DIR}/tests/fixtures/personas/*.toml ${PROJECT_SOURCE_DIR}/tests/fixtures/knowledge/*.toml
+    ${PROJECT_SOURCE_DIR}/tests/scenarios/talk/roster-overrides/*.toml
     ${PROJECT_SOURCE_DIR}/tests/fixtures/knowledge/*.txt ${PROJECT_SOURCE_DIR}/tests/knowledge/golden/*.txt)
   list(SORT EN_CORE_TEST_FILES)
   set(_en_test_files ${CMAKE_CURRENT_BINARY_DIR}/test_files.cpp)

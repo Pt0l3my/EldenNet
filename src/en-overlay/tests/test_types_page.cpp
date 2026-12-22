@@ -49,7 +49,7 @@ TEST_CASE("types page: the page data: the master list, the two documents, the co
     CHECK(std::find(pages["sensitive_commands"].begin(), pages["sensitive_commands"].end(), c) ==
           pages["sensitive_commands"].end());
   }
-  CHECK(pages["topics"].size() <= 64);  // GraceUI refuses a space with more
+  CHECK(pages["topics"].size() <= 128);  // GraceUI refuses a space with more (0.2.141, protocol 1.32)
 }
 
 TEST_CASE("types page: the list says who speaks and what is the player's") {

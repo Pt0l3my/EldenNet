@@ -432,4 +432,36 @@ Result<std::vector<StoredEvent>> fights_of(const Db& db, std::uint16_t journey, 
   return out;
 }
 
+Result<std::vector<StoredEvent>> perceived(const Db& db, std::uint16_t journey, std::size_t n) {
+  auto s = Stmt::prepare(db, "SELECT " + std::string(kColumns) +
+                                 " FROM events e WHERE e.journey = ?1 AND e.seen = 1 AND e.kind IN ('GraceRested', "
+                                 "'GraceLit', 'BossFightStarted', 'BossFightEnded', 'PersonaSeen', 'PersonaAttacked', "
+                                 "'PersonaDied', 'FoughtBeside', 'NativeTalkEnded', 'PlayerDied') "
+                                 "ORDER BY e.t_play_ms DESC, e.id DESC LIMIT ?2");
+  if (!s) return Unexpected{s.error()};
+  auto who = Stmt::prepare(db, "SELECT persona, how FROM event_audience WHERE event_id = ?1 ORDER BY persona");
+  if (!who) return Unexpected{who.error()};
+  s->bind(1, std::int64_t{journey}).bind(2, static_cast<std::int64_t>(n));
+  std::vector<StoredEvent> out;
+  for (;;) {
+    auto r = s->step();
+    if (!r) return Unexpected{r.error()};
+    if (!*r) break;
+    StoredEvent e = read_event(*s);
+    e.text.reset();
+    e.audience.clear();
+    who->reset();
+    who->bind(1, e.id);
+    for (;;) {
+      auto a = who->step();
+      if (!a) return Unexpected{a.error()};
+      if (!*a) break;
+      const auto how = proto::how_from(who->text(1));
+      if (how) e.audience.push_back(proto::AudienceRow{who->text(0), *how});
+    }
+    out.push_back(std::move(e));
+  }
+  return out;
+}
+
 }  // namespace en::store::events

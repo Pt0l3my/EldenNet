@@ -180,41 +180,10 @@ polyline graph.floor  1180, 351   64x75   w1 a230 clip2 points 2
 polyline graph.tone.1  981, -26  247x12   w3 clip2 points 2
 circle  graph.plate  1204, -45   43x43   clip2
 stroke  graph.tone.1 1204, -45   43x43   r21 w2 clip2
-segment graph.tone.1 1218, -15    0x2    w2 clip2 ^
-segment graph.tone.1 1218, -17    1x2    r1 w2 clip2 ^
-segment graph.tone.1 1219, -19    1x2    r1 w2 clip2 ^
-segment graph.tone.1 1220, -20    2x1    r1 w2 clip2 ^
-segment graph.tone.1 1222, -21    2x1    r1 w2 clip2 ^
-segment graph.tone.1 1223, -21    2x0    r1 w2 clip2 ^
-segment graph.tone.1 1225, -21    2x0    r1 w2 clip2 v
-segment graph.tone.1 1227, -21    2x1    r1 w2 clip2 v
-segment graph.tone.1 1229, -20    2x1    r1 w2 clip2 v
-segment graph.tone.1 1231, -19    1x2    r1 w2 clip2 v
-segment graph.tone.1 1232, -17    1x2    r1 w2 clip2 v
-segment graph.tone.1 1233, -15    0x2    r1 w2 clip2 v
-stroke  graph.tone.1 1220, -33   10x10   r5 w2 clip2
 circle  graph.plate   961, -40   47x47   clip2
 stroke  graph.tone.3  961, -40   47x47   r23 w2 clip2
-segment graph.tone.3  984, -27    9x4    w2 clip2 v
-segment graph.tone.3  993, -24    0x7    r1 w2 clip2 v
-segment graph.tone.3  984, -17    9x10   r1 w2 clip2 ^
-segment graph.tone.3  975, -17    9x10   r1 w2 clip2 v
-segment graph.tone.3  975, -24    0x7    r1 w2 clip2 ^
-segment graph.tone.3  975, -27    9x4    r1 w2 clip2 ^
 circle  graph.plate  1085, 300   48x48   clip2
 stroke  graph.tone.1 1085, 300   48x48   r24 w2 clip2
-segment graph.tone.1 1109, 314    6x8    w2 clip2 v
-segment graph.tone.1 1115, 322    1x6    r1 w2 clip2 v
-segment graph.tone.1 1113, 328    2x5    r1 w2 clip2 ^
-segment graph.tone.1 1109, 333    5x2    r1 w2 clip2 ^
-segment graph.tone.1 1104, 333    5x2    r1 w2 clip2 v
-segment graph.tone.1 1102, 328    2x5    r1 w2 clip2 v
-segment graph.tone.1 1102, 322    1x6    r1 w2 clip2 ^
-segment graph.tone.1 1103, 314    6x8    r1 w2 clip2 ^
-segment graph.tone.1 1109, 324    2x5    w2 clip2 v
-segment graph.tone.1 1109, 329    2x3    r1 w2 clip2 ^
-segment graph.tone.1 1107, 329    2x3    r1 w2 clip2 v
-segment graph.tone.1 1107, 324    2x5    r1 w2 clip2 ^
 fill    graph.plate  1223, 447   67x25   r5 clip2
 text    graph.label  1231, 447   51x25   clip2 glyphs 5 "12 min"
 fill    graph.plate   987, 353  244x25   r5 clip2
@@ -347,4 +316,4 @@ stroke  edge          895,1044   42x28   r3 w1
 text    ink.body      903,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     944,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 967  356x41   r5 w3 clip1
-# 301 items, 10948 vertices, 36768 indices, 6 commands; check_draw_list: passes
+# 289 items, 10628 vertices, 35484 indices, 6 commands; check_draw_list: passes

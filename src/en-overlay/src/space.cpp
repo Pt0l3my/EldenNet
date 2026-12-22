@@ -1229,7 +1229,7 @@ json space_state_body(const SpaceFacts& f) {
     }
   }
   if (f.memory == nullptr || !f.memory->loaded) {
-    for (const char* page : {"characters.playthrough", "history.conversations", "history.memories"}) {
+    for (const char* page : {"characters.playthrough", "history.events", "history.conversations", "history.memories"}) {
       if (!greyed.contains(page)) greyed[page] = "Load a character to see this.";
     }
   }
@@ -1297,6 +1297,7 @@ json content_body(const SpaceFacts& f) {
   shipped.push_back(item("Version", version_of(f.version)));
   shipped.push_back(item("Credit", "Written for EldenNet, in its own words"));
   if (c.personas != 0) shipped.push_back(item("Personas", std::to_string(c.personas)));
+  if (c.characters != 0) shipped.push_back(item("Character profiles", std::to_string(c.characters)));
   if (c.cards != 0) shipped.push_back(item("Cards", std::to_string(c.cards)));
   if (c.knowledge) shipped.push_back(item("Knowledge", "Included"));
   if (c.rules) shipped.push_back(item("Event rules", "Included"));
@@ -1310,6 +1311,7 @@ json content_body(const SpaceFacts& f) {
 
   json off = json::array();
   if (!c.off_personas.empty()) off.push_back(item("Personas", joined(c.off_personas)));
+  if (!c.off_characters.empty()) off.push_back(item("Character profiles", joined(c.off_characters)));
   if (!c.off_cards.empty()) off.push_back(item("Cards", joined(c.off_cards)));
   if (c.off_knowledge != 0) off.push_back(item("Knowledge entries", std::to_string(c.off_knowledge)));
   if (c.off_triggers != 0) off.push_back(item("Triggers", std::to_string(c.off_triggers)));
@@ -1554,6 +1556,7 @@ json report_content(const SpaceFacts& f) {
   }
   const proto::ContentView& c = *f.content;
   fields.push_back(report_field("Personas", std::to_string(c.personas)));
+  if (c.characters != 0) fields.push_back(report_field("Character profiles", std::to_string(c.characters)));
   if (c.cards != 0) fields.push_back(report_field("Cards", std::to_string(c.cards)));
   if (c.knowledge) fields.push_back(report_field("Knowledge", "Included"));
   if (c.rules) fields.push_back(report_field("Event rules", "Included"));
@@ -1579,6 +1582,9 @@ json report_content(const SpaceFacts& f) {
   }
   std::vector<std::string> off;
   if (!c.off_personas.empty()) off.push_back(counted(c.off_personas.size(), "persona", "personas"));
+  if (!c.off_characters.empty()) {
+    off.push_back(counted(c.off_characters.size(), "character profile", "character profiles"));
+  }
   if (!c.off_cards.empty()) off.push_back(counted(c.off_cards.size(), "card", "cards"));
   if (c.off_knowledge != 0) off.push_back(counted(c.off_knowledge, "knowledge entry", "knowledge entries"));
   if (c.off_triggers != 0) off.push_back(counted(c.off_triggers, "trigger", "triggers"));
