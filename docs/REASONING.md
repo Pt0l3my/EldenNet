@@ -1463,6 +1463,19 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1438 | 2026-12-20 | A light check catch on its call's row, and the measure over Jobrunner's results | DECIDED | `#spoilers` `#lightcheck` `#pages` `#eval` |
 | 1439 | 2026-12-20 | An all-ones handle is no one: not who last struck, and not a boss bar | FACT | `#gal` `#combat` `#gates` |
 | 1440 | 2026-12-21 | What the Tarnished claimed silences no key, as a quoted line or reworded as a check | METHOD | `#spoilers` `#lightcheck` `#memory` |
+| 1441 | 2026-12-21 | A group of the light check's keys may join two words of our own for one thing | METHOD | `#lore` `#lightcheck` `#spoilers` |
+| 1442 | 2026-12-21 | Home's event cards tell a stranger with a profile no differently from any other | METHOD | `#ui` `#spoilers` `#augur` |
+| 1443 | 2026-12-21 | A page check that skips for want of a built web view let its goldens fall behind | METHOD | `#pages` `#graceui` `#tests` |
+| 1444 | 2026-12-21 | The event monitor names the rule that held a line back, never who is near and unnoticed | DECIDED | `#ui` `#spoilers` `#barks` `#pacing` |
+| 1445 | 2026-12-21 | Behaviour's six pages: one lookup by key, and each row says what it waits on | DECIDED | `#ui` `#pacing` `#barks` |
+| 1446 | 2026-12-21 | A switch can be read from the file and still do nothing: news, and three allowances | FACT | `#knowledge` `#ui` `#tests` |
+| 1447 | 2026-12-21 | The content safety level is read now, and its page says it has no effect until the list has entries | FACT | `#safety` `#ui` `#pools` |
+| 1448 | 2026-12-22 | One default off its step and GraceUI refuses the whole space: the page lint passes it | FACT | `#pages` `#graceui` `#tests` |
+| 1449 | 2026-12-22 | NPC types: the page asks the core where an answer stands, and a save writes the row's whole set | DECIDED | `#ui` `#identity` `#pages` |
+| 1450 | 2026-12-22 | Augur counts journeys from 0 and the pages from 1: a page test on sample data cannot tell | FACT | `#ui` `#augur` `#tests` |
+| 1451 | 2026-12-22 | The AI pages' fake-game case had failed for four days, on two old scripts, and the short run never showed it | METHOD | `#tests` `#pages` `#fakegame` |
+| 1452 | 2026-12-22 | A trial of one number as an RSA key takes about 24 µs, so trying every number in the executable is affordable | FACT, LIKELY | `#devkit` |
+| 1453 | 2026-12-22 | The DCX and BND4 layouts are confirmed by DataPiler's jobs; the archives' layouts are leads | FACT | `#devkit` `#datapiler` |
 
 ## Entries
 
@@ -20677,3 +20690,201 @@ L1 §4; K304, K305
 - The one catch of the first measure (WHY§1438) is fair by the Lore session's test: the reply gives the word as the
   man's own deed, a thing he does to people, not as an oath or a figure of speech, and the turn's prompt holds no form
   of it. The reply stays local (O142).
+
+
+### 1441. A group of the light check's keys may join two words of our own for one thing
+
+`2026-12-21` · METHOD · `#lore` `#lightcheck` `#spoilers` · refs: O224; WHY§1438; Lore e272, e273; sheet L1 §13
+
+- The Lore session's e272.1: the fair test cannot show a key that fires on a true reply at a late state, since its
+  questions stand at early ones; that fault is found by reading each key against the character's own later lines. Eight
+  characters' later lines told the guarded thing in another word than the key's, so a true reply in the key's word was
+  asked again. A group may now join, beside the forms of one word, our own words for the one guarded thing.
+- Two kinds remain on purpose: a name no later line gives (17 keys, 14 characters) and a thing told in a common word.
+  Neither is mended by dropping the key; the mend, if alpha's counts by key show it bites, is to give the name in the
+  later line.
+- One group was split again (e273): joined, three words left a named question with no live key, because a library line
+  about the land's stone gaols comes into the prompt when a player names one.
+- Built (engine a7f044ed): 177 keys, 199 forms, 16 groups, 40 characters, fingerprints only. The first measure stands
+  as it was: one catch, the fair one of WHY§1440.
+
+
+### 1442. Home's event cards tell a stranger with a profile no differently from any other
+
+`2026-12-21` · METHOD · `#ui` `#spoilers` `#augur` · refs: PAGES§4.6.1; SP5, SP7; S13.3.b; DESIGN§5.4, DESIGN§6.4
+
+- Happening now and Recent events show what Augur marked as perceived by the Tarnished, in our own words, who and what.
+  A person not met on this journey reads as "Someone", as a character with no profile does; and an event only a person
+  with a profile has (first seen, attacked, died, fought beside, spoke) is left out for them, uncounted. Otherwise the
+  card would tell that a stranger matters before they are met.
+- Two kinds stay out. "Killed near" is made only when a person with a profile saw the death, so showing it would tell of
+  one near. A place entered has no name to show until the game's text is read (S14.3.a), and ten rows of "another
+  place" would push the rest out.
+- FACT: the short-lived store froze an event's rows and id once its audience was resolved, but not the Tarnished's own
+  mark, so every kept entry read as unperceived. Nothing had read it there before. It is frozen with the rest now.
+- A death that ended a great fight is told once, as the Tarnished's.
+- PAGES' time-left bar is left out: GraceUI has no such component, and a row goes when its moment has passed. The
+  stored log's own page (History › Events) and the event monitor stay with S13.3.a.
+
+### 1443. A page check that skips for want of a built web view let its goldens fall behind
+
+`2026-12-21` · METHOD · `#pages` `#graceui` `#tests` · refs: PAGES§4.9; WHY§705; engine aa4124bf
+
+- FACT: `en_pages_browser` answers CTest's skip when the GraceUI checkout it is given has no built web view. The one the
+  full check used had none since the pin moved, so its two goldens stayed at GraceUI 0.2.133's: the Prepared lines card
+  with its setting and button, and Settings › Interface, were missing. The space check itself passed throughout.
+- A skip reads as a pass in the count of a suite. The full check now builds the web view at the pinned commit
+  (`npm ci`, `npm run build`, a few seconds), and a skipped test is named in the summary line, not counted.
+- The same kind of thing in the fake game (2026-12-22, engine cb8db244): the Pause AI case holds its own list of the
+  live pages, and it is not one of the nineteen cases run before every push, so the event monitor's page was missing
+  from it. A batch that adds or moves pages now runs every GraceUI case, not the nineteen and the three it is known to
+  touch.
+
+### 1444. The event monitor names the rule that held a line back, never who is near and unnoticed
+
+`2026-12-21` · DECIDED · `#ui` `#spoilers` `#barks` `#pacing` · refs: PAGES§4.6.8; SP5, SP7; S13.3.a;
+NPC§9.4, NPC§9.8
+
+- Tools › Event monitor has two tables: Decisions (each line somebody had a mind to say: played, not shown, held back
+  or waiting, and why) and Events (what the Tarnished perceived, the last 100). Decisions come first, since the
+  question a player brings is why somebody stayed quiet.
+- One answer for the rule and the reason: the pacer's `why()` names the rule that refuses and when it lets go by
+  itself, and `admissible()` is `why()` answering none. A second reading of the same rules would drift from the first.
+- A refusal that stands is one row with a count, not a row a step. A speaker gone, dead, asleep or with no voice, and
+  a loading, are left out: nobody had a mind to say anything.
+- FACT (found on writing the fixture): the first draft told of a guard "out of view", which would point out somebody
+  the player had not noticed. So a refusal is kept only for a speaker on screen, and a line chosen for one off screen
+  is told once it has shown (SP7).
+- Three more things no row tells (SP5): an own line of a person not met, since only a person with a profile has one; a
+  stage's own news held back, since it would say that somebody has business waiting (played, it was seen); and that a
+  person with a profile is near, whose two rules share their words with the one for the game's own scripted lines.
+
+### 1445. Behaviour's six pages: one lookup by key, and each row says what it waits on
+
+`2026-12-21` · DECIDED · `#ui` `#pacing` `#barks` · refs: PAGES§4.6.6, PAGES§4.5; O167, O31, O32, O44;
+S13.3.a; NPC§9.1
+
+- Conversation, Speaking up, Combat, Awareness, Reactions and Pacing are built: 59 settings of `settings.toml` that had
+  no page, `[pacing]`, `[range]`, `[autonomy]`, `[reactions.<id>]`, `knowledge.lines`, `safety.level` and six of
+  `[features]`, each taken by the core at its next step. Combat is a hub of shortcuts, as the design has it.
+- One lookup by key, one function per type of value, serves a page's change, the value shown at the start and the
+  test. Before, the file's read, the page's change and the value shown each had a list of its own.
+- A test holds each setting's default and bounds on its page to the core's own: the page data is written by hand, and
+  nothing else would notice a bound changed on one side.
+- Reactions is five tabs of switch and wait, not the design's table of editable cells, since GraceUI has no such table.
+- Each row says what it waits on: the four statuses on their game check, remarks at rest on the one that tells who
+  sleeps, and the remarks on a kill and a victory have no effect yet. A row that a switch elsewhere turns off names it.
+- No row for `features.light_check`, whose default the owner settles after the fair test (O224), nor for `callout`,
+  `labels` and `memory`, whose pages the design puts elsewhere.
+- The presets are O167's provisional values, over a window of a minute; the page tells them in words.
+
+### 1446. A switch can be read from the file and still do nothing: news, and three allowances
+
+`2026-12-21` · FACT · `#knowledge` `#ui` `#tests` · refs: MEM§12.13, NPC§9.1, DESIGN§7.6; O30; S13.3.a
+
+- `reactions.news.on` was read, checked and handed to the core, and nothing used it: only its cooldown reached the
+  cue. Found on writing its row for Behaviour › Reactions, before a player could press a switch that did nothing.
+- It counts now: off, no reply is cued to raise news. The since-line stays, since it is what a character knows, not a
+  wish to say it, and they still answer if asked.
+- METHOD: before a setting gets a row, find where the core reads it, not only where the file does.
+- The same hole stood in the allowances a player may set for a kind, a type or one person (`allow."<key>"`): nothing
+  outside the loader read `dialogue`, `news` or `self_awareness`, so a person refused `dialogue` still answered. They
+  count now, as DESIGN §7.6 has them: `dialogue` off is a silent person (no hint, the talk key answers as for one with
+  nothing to say, an open conversation ends, no line of their own), and the others narrow the cue and "You, now".
+- Left on purpose: `status_awareness`, the switch and the allowance, adds nothing before S8, as its comment says, and
+  `tts`, `actions` and `gestures` are later versions'.
+
+### 1447. The content safety level is read now, and its page says it has no effect until the list has entries
+
+`2026-12-21` · FACT · `#safety` `#ui` `#pools` · refs: O17, O107; WHY§412; NPC§8.3, NPC§11; S13.3.a
+
+- `safety.level` was a table the settings file accepted and nobody read: every check ran at `faithful`. It reaches all
+  three now: the reply's lint, an own line's, and a batch of prepared lines.
+- A line kept from a batch made at `faithful` is no line of `gentle`'s, so prepared and written lines are asked again as
+  each is about to show, and one refused counts as not held: the next line is picked, or nobody speaks.
+- FACT: both lists of `lexicon/safety.toml` are still empty, since filling them is the owner's step (O107; the roadmap's
+  part h of the first conversation). Until then neither level refuses anything, so the row on Behaviour › Conversation
+  reads "No effect in this version" and its help says why. With entries, the row turns live by one word.
+- The design's "softer cruelty" at `gentle` has nothing behind it: no prompt names the level. Left so; a word list
+  cannot do it, and a line in the prompt would need a test of its own.
+
+### 1448. One default off its step and GraceUI refuses the whole space: the page lint passes it
+
+`2026-12-22` · FACT · `#pages` `#graceui` `#tests` · refs: PAGES§4.6.6; WHY§1443, §1445; GraceUI D265
+
+- GraceUI takes a space's settings only when every number's default lies on its step, counted from its least. One of
+  Reactions' waits, 45 s on steps of 10, did not, and `grace-dev` refused all of EldenNet's pages for it: the game's
+  menu would have done the same.
+- The page lint, our unit tests and the pages' own validator had all passed it. The in-game preview caught it, on its
+  first run over the new pages.
+- The waits are on steps of 5 now, and a unit test holds every number setting's default and most to its step. Grace is
+  told, since the lint is GraceUI's and another mod's author would meet the refusal only in the game.
+- METHOD: the preview over a real `grace-dev` belongs in the loop for any change of the page data, not only in the full
+  check; it takes 33 s.
+
+### 1449. NPC types: the page asks the core where an answer stands, and a save writes the row's whole set
+
+`2026-12-22` · DECIDED · `#ui` `#identity` `#pages` · refs: O38, O41; PAGES§4.6.4, §4.6.6; DESIGN§7.6; NPC§1.4; S13.3.a
+
+- Every allowance has its home now: a row a kind, a type or a named character, each switch on, off, or left to what it
+  inherits, with the row it comes from by name. The page and the pacing read the same walk (`allow_answer`), so the page
+  cannot say one thing and the game do another.
+- A kind's own row shows what its types would read. Where they differ (a summoned ally speaks, a spirit does not) it
+  says so rather than picking one.
+- A save replaces the row's table in `settings.toml` whole. What the file has for the row and the page does not show
+  (news for a type with no profile, a later version's acts) is carried through it, or a click on one switch would erase
+  a line the player wrote by hand.
+- The two commands are open to a paired device, as every behaviour setting is: nothing in them is a key, an address or
+  the player's own writing (D221, O112).
+- FACT: a space may have 64 topics, and with this page EldenNet's has all 64. The next page with a topic of its own
+  needs one of these merged first, or a higher limit from GraceUI. GraceUI 0.2.141 raises it to 128 (Grace's GR63),
+  for page data built with protocol minor 32, so History › Events waits for that pin and no topic is merged.
+- Left out: how many of a type are near (SP7 would have to hold), and a slot for a named person with no profile.
+
+### 1450. Augur counts journeys from 0 and the pages from 1: a page test on sample data cannot tell
+
+`2026-12-22` · FACT · `#ui` `#augur` `#tests` · refs: PAGES§4.6.1, §4.6.8; WHY§1442, WHY§1444; S13.3.a, S13.3.b
+
+- An event of Augur's carries the game's own level of the journey, 0 on the first; the store, the pages and the Journey
+  chooser number journeys from 1. Home's cards (WHY§1442) and the event monitor (WHY§1444) kept Augur's number and drew
+  only the rows of the journey in view, so in the game every row would have been another journey's: four tables empty,
+  always. Found while History › Events was written, before any of it was pushed (engine a73616d4).
+- No test saw it. The pages' tests, both goldens and the browser check read sample rows written with the pages' number,
+  and the core's tests looked at the kinds alone. Each half was right by its own data.
+- The rows are numbered once, in the core, where Augur's event becomes a page's row, and `proto/seen.hpp` and
+  `proto/fates.hpp` say from which number they count. Two whole-core tests hold the rows' number to the store's own.
+- METHOD: a value that a page filters by (a journey, a row's id, a persona's id) needs one test in which the real
+  producer makes it and the real consumer's key is beside it. A sample on both sides only shows that they agree with
+  the sample.
+
+### 1451. The AI pages' fake-game case had failed for four days, on two old scripts, and the short run never showed it
+
+`2026-12-22` · METHOD · `#tests` `#pages` `#fakegame` · refs: engine 99487168, 14f85564; WHY§1443; roadmap S13.3.a
+
+- FACT: the case has a stand-in model server. Since engine 99487168 (2026-12-18) that server told a decision call by its
+  schema's name, `answer`; EldenNet names every schema so. The self-test's JSON question, and every memory and prepared-
+  lines job of the other cases, got an empty answer. It now tells a decision by its one property.
+- FACT: the case walks the Models page by a fixed count of Down presses. Engine 14f85564 (2026-12-20) gave the Prepared
+  lines card a setting and a button, two more stops, so the walk ended two rows short, and all after it failed.
+- Both times the engine was right and the test's own script was old. The commits between ran the nineteen cases of the
+  talk, the chat box and the readers, which this one is not among; the run of every GraceUI case found it.
+- METHOD: a commit that adds a row, a card or a header button to a page, or changes the stand-in server, runs by name
+  the cases that use it, beside the usual ones. Every GraceUI case runs before a batch of pages is pushed.
+
+### 1452. A trial of one number as an RSA key takes about 24 µs, so trying every number in the executable is affordable
+
+`2026-12-22` · FACT (the time), LIKELY (the total) · `#devkit` · refs: Quarry y1.1; O74, O102, proposal 0013 §5
+
+- Measured in the cloud container on 20,000 random 2048-bit numbers, with OpenSSL's arithmetic and the usual exponent:
+  24.0 µs each. 107 passed the first block's test by chance (one in 187), as they should: a number between half and
+  all of 2^2048 passes about once in 185 on average.
+- An 80 MB file has about 40 million numbers that are odd and have their top bit set, over both byte orders: about 16
+  minutes of one core, before empty stretches are skipped. The owner's PC and our own arithmetic will differ.
+
+### 1453. The DCX and BND4 layouts are confirmed by DataPiler's jobs; the archives' layouts are leads
+
+`2026-12-22` · FACT · `#devkit` `#datapiler` · refs: Quarry y1.2; WHY§72, WHY§73, WHY§80, DP28, O48
+
+- DataPiler's own reader (0.2.31 on) opened DCX files and their BND4 binders on the owner's PC: the map masks (KRAK,
+  with the game's Oodle), the 72 map-information binders and the ground models. The devkit writes its own from those
+  facts. Nobody of ours has yet read an archive's index, its path hash or its encrypted ranges.

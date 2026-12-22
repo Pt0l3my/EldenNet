@@ -747,7 +747,7 @@ The owner decided on 2026-11-15 that one reader of the game's data of our own, t
 the game and DataPiler on the PC, and ships nothing of the game; that it works with the game closed too, within safe
 limits and with a disclosure of safe use and of what we condemn (O75); that in-game data for research comes from
 EldenNet itself, built after its engine (S8; our own since O84); and that DataPiler becomes the workbench and the
-replay harness.
+replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on, and keeps DataPiler.
 
 - S7.11.a The owner decides where in-game data comes from (O73), the devkit (O74) and DataPiler's part (DP35) [done]
   - refs: O73, O74, O48, O53
@@ -758,9 +758,12 @@ replay harness.
   - needs: a
   - refs: O74, O75, O78, O79, O48
   - gives: decided 2026-11-15: the devkit works with the game closed, within safe limits and with a disclosure (O75); its browser tools include viewers, never exporting (O78); it ships as part of EldenNet, its features behind Developer mode (O79).
-- c The devkit's first check: a file read through it matching Smithbox's copy byte for byte, and the archives read with the game closed and while it runs, on the owner's PC through DataPiler [planned]
+- c The devkit's first check: a file read through it matching Smithbox's copy byte for byte, and the archives read with the game closed and while it runs, on the owner's PC through DataPiler [active]
   - needs: b
-  - refs: O74, WHY§56
+  - refs: O74, O225, WHY§56
+  - gives: begun 2026-12-22 by the session Quarry: a short design first (proposal 0013), then the reader on invented
+    files, then the owner's run. Its first unknown is whether the archives' keys can be found in the user's own copy
+    of the game, so that is asked first, in a short run of its own (owner, 2026-12-22: "Run key check first").
 - d The devkit's first version: archives, map models, placement files and map textures (the map's run-time read, S7.9.c), then text [planned]
   - needs: c
   - refs: O74, G27
@@ -780,12 +783,14 @@ replay harness.
 - g DataPiler's replay harness: recordings replayed through EldenNet's engine outside the game, with the owner's model services [planned]
   - needs: f, S8
   - refs: O74
-- h DataPiler runs the derivation's offline round with EldenNet's devkit tool on the game's executable, checks that the result holds only numbers and wildcarded patterns, and packs it to send (DataPiler DP36)
+- h DataPiler runs the derivation's offline round with EldenNet's devkit tool on the game's executable, checks that the result holds only numbers and wildcarded patterns, and packs it to send (DataPiler DP36) [done]
   - needs: S10.1.a
   - refs: O89, O73
   - gives: stale since 2026-11-22 (audit of 2026-12-05): O102 retired the byte patterns from `gal/`, and R0 now runs
     as `lodestar find` from EldenNet's own package (WHY§363), not as a DataPiler job. Whether DP36 still stands is
     DataPiler's to say.
+    Superseded (2026-12-22, O225): Quarry, which keeps DataPiler now, agrees that the package does this job. Nothing
+    is built here, and DP36's first half goes with it; its second half is i.
 - i DataPiler compares the param and text ids and counts that EldenNet read in game with Smithbox's reading of the files, numbers only (DataPiler DP36)
   - needs: h, S10.1.k
   - refs: O89, O48
@@ -994,6 +999,9 @@ a batch's captures share a stretch of play.
     Under way since 2026-12-04: thirty-one drafts from Lore's notes, reviewed field by field on Lore's sheets P1 to
     P9, unbound until S6 reads their ids (S14.1.b). Six more on 2026-12-11, the mid-game profiles, waiting for their
     sheet (WHY§1253, WHY§1255). Their sheet, P27, applied on 2026-12-12 (engine 51ae6464; WHY§1258).
+    The rest of the base game, as character profiles, is Lore's to write (O226), from its own notes (b), in batches
+    by region or hub, once the format (S13.2.e) is on the shared branch; the Engine session is the second reader. The
+    plan and the format are in docs/authoring/roster.md; the list of who is missing comes first.
 
 ## S10 v0.1 Eyes
 
@@ -3659,14 +3667,26 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 
 ### S13.3 GraceUI 0.4
 
-- S13.3.a NPC types; Pacing, Reactions, Speaking up, Combat and Awareness; Events; the event monitor
-  - refs: G5, PAGES§4.6
-- b Home's Happening now and Recent events
+- S13.3.a NPC types; Pacing, Reactions, Speaking up, Combat and Awareness; Events; the event monitor [active]
+  - refs: G5, PAGES§4.6, WHY§1444, WHY§1445, WHY§1446, WHY§1447, WHY§1448, WHY§1449, WHY§1450
+  - gives: Behaviour's pages, History › Events and Tools › Event monitor.
+    The event monitor built on 2026-12-21 (its first part; WHY§1444): Decisions, what became of each line somebody
+    had a mind to say and the rule that held it back, and Events, what the Tarnished perceived. Left there: Pause view
+    and Clear view, the family filter and the tiles.
+    Behaviour's pages built on 2026-12-21, all but Acts (WHY§1445): 59 settings that had no page, with O167's three
+    presets. `safety.level` is read, and has no effect until its list has entries (WHY§1447; O107). NPC types built on
+    2026-12-22 (WHY§1449): every allowance by kind, type and named character. The news switch and three allowances
+    that were read and never used take effect (WHY§1446). Left: History › Events.
+- b Home's Happening now and Recent events [done]
+  - refs: PAGES§4.6.1, WHY§1442
   - gives: title narrowed (audit of 2026-12-05) from "Home's Happening now and Recent events; settings writable in the
     browser", which v0.2 built.
     Noted on 2026-11-27: settings writable in the browser are built already, in v0.2. In the fake game's
     pages case a browser changes a setting and settings.toml keeps it (S11.4.a). Left for v0.4: Home's Happening now
     and Recent events.
+    Built on 2026-12-21 (engine ab210c27; WHY§1442): both cards on Home, from what Augur marked as perceived by the
+    Tarnished, in our own words, who and what (topics `shortlived` and `events.recent`), at most eight and ten rows; no
+    time-left bar, since GraceUI has no such component.
 
 ### S13.4 v0.4's exit checks
 
@@ -3836,6 +3856,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the light check is to be planned as the remedy for smaller models (S7.13.c); later that day the owner went back
     to A and asked for a third round of lines on it first (sheet R5). Still to come: R5's five packs on A, read
     blind, a journey that passes a world stage, then each stage verified.
+    Later (2026-12-22): R5's packs, ten files with 1,250 runs, are with the owner to run on A.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
