@@ -8,6 +8,8 @@ first conversation.
 
 - The characters listed on **Characters › Named NPCs** answer when you speak to them.
 - They remember you from one evening to the next. **History › Memories** shows what each remembers.
+- Word of what changes in the land travels among them. **History › World** tells each change once it has come to pass,
+  and which of the people you have met have heard.
 - People also speak unasked: a greeting, a call in a fight, a word between two of them. **Behaviour › Speaking up** says
   who may, and **Behaviour › Pacing** how much.
 - Each of them has a profile EldenNet wrote in its own words, and knows what anyone would know on first meeting them.

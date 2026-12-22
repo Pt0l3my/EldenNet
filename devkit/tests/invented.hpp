@@ -1,15 +1,21 @@
 #pragma once
 // What the devkit's tests read: RSA pairs made while the tests run, small archives' indexes written by us with invented
 // entries, and executables' worth of bytes with keys planted in them. Nothing of any game is here, and no key is kept.
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <random>
 #include <span>
+#include <memory>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "bignum.hpp"
+#include "en/dk/dcx.hpp"
 #include "en/dk/rsa.hpp"
+#include "en/gal/pe.hpp"
 
 namespace invented {
 
@@ -49,6 +55,11 @@ struct Entry {
   std::uint64_t at = 0;
   bool digest = true;
   bool key = true;
+  // What stands in the index for them; the writer makes something up where they are left empty.
+  Bytes digest_bytes;
+  Bytes key_bytes;
+  std::vector<std::pair<std::uint64_t, std::uint64_t>> digest_ranges;
+  std::vector<std::pair<std::uint64_t, std::uint64_t>> key_ranges;
 };
 struct IndexSpec {
   std::vector<Entry> entries;
@@ -64,5 +75,72 @@ struct WrittenIndex {
 // Entries of invented hashes and sizes, one after the other in the .bdt.
 IndexSpec spec(Rng& rng, std::size_t entries, std::uint32_t buckets = 7);
 WrittenIndex write(const IndexSpec& spec);
+
+// AES-128 encryption, step by step as FIPS 197 §5.1 writes it down: slow, and nothing the reader has.
+Bytes aes_encrypt(std::span<const std::byte> key, std::span<const std::byte> blocks);
+
+// A file in memory that owns its bytes, and can be told to fail.
+class MemoryFile final : public en::gal::ByteSource {
+ public:
+  explicit MemoryFile(Bytes bytes) : bytes_(std::move(bytes)) {}
+  [[nodiscard]] std::uint64_t size() const noexcept override { return bytes_.size(); }
+  [[nodiscard]] bool read(std::uint64_t offset, std::span<std::byte> dst) const noexcept override;
+
+  Bytes bytes_;
+  bool fails = false;
+  mutable std::atomic<std::uint64_t> reads{0};  // calls, and the bytes they asked for; any thread may read
+  mutable std::atomic<std::uint64_t> bytes_read{0};
+};
+
+// An archive with files in it: their stored bytes filled up to 16, and parts of them encrypted.
+struct Stored {
+  std::string path;
+  Bytes bytes;
+  bool own_size = true;   // the index gives the size
+  bool encrypted = true;
+};
+struct Packed {
+  IndexSpec index;
+  Bytes data;
+};
+// The digest is of the stored bytes, or of what they are decrypted, with the index's salt before or after them.
+struct DigestOf {
+  bool decrypted = false;
+  bool salt_before = false;
+  bool salt_after = false;
+};
+Packed pack(Rng& rng, const std::vector<Stored>& files, std::uint32_t buckets, DigestOf digest = {});
+
+// A DCX file as the lead describes it, around bytes that are packed already.
+Bytes dcx(std::string_view packing, std::span<const std::byte> packed, std::uint32_t unpacked);
+
+// A stand-in for a packing: one byte that says how often the next one stands there, again and again.
+Bytes squeeze(std::span<const std::byte> bytes);
+bool unsqueeze(std::span<const std::byte> squeezed, std::span<std::byte> out);
+
+// An Unpacker of that packing, under Kraken's name; it writes past the end as it may.
+class StandInKraken final : public en::dk::Unpacker {
+ public:
+  [[nodiscard]] bool takes(en::dk::Packing packing) const noexcept override { return packing == en::dk::Packing::Kraken; }
+  [[nodiscard]] std::size_t room() const noexcept override { return 7; }
+  [[nodiscard]] bool unpack(en::dk::Packing packing, std::span<const std::byte> in, std::span<std::byte> out,
+                            std::size_t size) override;
+  int calls = 0;
+};
+
+struct Inner {
+  std::int32_t id = 0;
+  std::string name;  // ASCII
+  Bytes bytes;
+  bool packed = false;
+};
+struct BinderSpec {
+  std::vector<Inner> files;
+  unsigned form = 0x74;        // as its bits mean it: numbers, names, own sizes, 8-byte places...
+  bool big = false;
+  bool bits_turned = true;     // the form and the flags written with their bits the other way round
+  bool wide = true;            // 16-bit names
+};
+Bytes binder(const BinderSpec& spec);
 
 }  // namespace invented

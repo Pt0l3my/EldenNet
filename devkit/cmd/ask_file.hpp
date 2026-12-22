@@ -1,10 +1,20 @@
 #pragma once
+// Windows' own windows for choosing the game's executable and a folder. On another system none opens.
 #include <filesystem>
 #include <optional>
 
 namespace en::dk::cmd {
 
-// Windows' own file window, for one executable; nothing when it is closed without one, or on another system.
-[[nodiscard]] std::optional<std::filesystem::path> ask_executable();
+struct Asked {
+  std::optional<std::filesystem::path> path;
+  // Why the window itself failed, by Windows' number; 0 when it was closed without a choice. Always set elsewhere.
+  unsigned long error = 0;
+};
+
+[[nodiscard]] Asked ask_executable();
+[[nodiscard]] Asked ask_folder();
+
+// The choice; or none, with the reason said: `what` is what was to be chosen.
+[[nodiscard]] std::optional<std::filesystem::path> asked(Asked answer, const char* what);
 
 }  // namespace en::dk::cmd

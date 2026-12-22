@@ -465,6 +465,7 @@ std::optional<std::string> Core::set_behaviour(const Behaviour& b) {
 void Core::forget_flags() {
   flags_ = knowledge_.unread();
   known_ = knowledge_.view(flags_);
+  ++world_rev_;
   flags_read_ = false;
   stage_moves_.clear();
   journey_frame_.reset();  // the next first frame says where the journey stood (speak.hpp)
@@ -510,6 +511,7 @@ void Core::on_flags(const proto::WorldSnapshot& s) {
   }
   flags_read_ = true;
   known_ = std::move(view);
+  ++world_rev_;
 }
 
 std::vector<augur::RuleError> Core::load_rules(std::span<const augur::RuleFile> files) {
@@ -1257,6 +1259,22 @@ std::vector<std::pair<std::string, bool>> Core::present() const {
 
 std::vector<proto::LineFate> Core::fates() const {
   return state_.phase == Phase::InWorld ? fates_.view() : std::vector<proto::LineFate>{};
+}
+
+proto::WorldNews Core::world_news(std::span<const std::string> people) const {
+  if (!content_loaded_ || state_.phase != Phase::InWorld) return {};
+  const bool open = store_.mode() == StorePath::Mode::Open;
+  return knowledge_.world_news(flags_, known_.world, people, [&](std::string_view id) {
+    std::vector<Seen> seen;  // what they were told at an earlier meeting (MEM §12.7's Kept path)
+    if (!open) return seen;
+    const auto f = store_.facts().find(std::string(id));
+    if (f == store_.facts().end()) return seen;
+    for (const auto& [item, word] : fact_pairs(f->second, fact::kWorldSeen)) {
+      seen.push_back(Seen{item, word == "fact" ? Certainty::Fact : word == "belief" ? Certainty::Belief
+                                                                                    : Certainty::Rumour});
+    }
+    return seen;
+  });
 }
 
 proto::SeenEvents Core::seen(Mono now) const {

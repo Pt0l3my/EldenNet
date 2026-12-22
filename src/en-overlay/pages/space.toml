@@ -358,6 +358,11 @@ shape = "state"
 id = "monitor.events"
 shape = "state"
 
+# History › World's (S14.3.a): the land's changes that hold, and who of the people met has heard.
+[[topic]]
+id = "world"
+shape = "state"
+
 # Content packs (PAGES §4.6.9): one topic, a member per section (GraceUI D185's props.field).
 
 [[topic]]
@@ -493,7 +498,7 @@ pages = []
 id = "history"
 name = "History"
 icon = "history"
-pages = ["history.events", "history.conversations", "history.memories"]
+pages = ["history.events", "history.conversations", "history.memories", "history.world"]
 
 [[category]]
 id = "behaviour"
@@ -594,6 +599,18 @@ home = "characters.journey"
 effect = "now"
 availability = "live"
 sensitive = true
+
+# Where an unasked line shows (NPC §10.4): above the speaker, or in the feed at the side.
+[[setting]]
+key = "features.labels"
+type = "bool"
+default = true
+label = "Lines above heads"
+help = "What people say unasked shows above the one who says it. Off, it shows at the lower left of the screen, with the speaker's name. Takes effect from the next line."
+synonyms = ["labels", "floating", "feed", "subtitles", "barks", "names", "features"]
+home = "settings.interface"
+effect = "next_moment"
+availability = "live"
 
 # The chat box (proposal 0012 §3.6; PAGES §4.5; O218): its width, history rows, text size, ground and times,
 # settings.toml's `[chat]`, their bounds the box's own (en-overlay's surfaces.hpp). Their effect is at once: the box takes
@@ -909,6 +926,20 @@ synonyms = ["status", "poison", "rot", "frost", "bleeding", "madness", "sleep", 
 home = "behaviour.awareness"
 effect = "next_moment"
 availability = "check:statuses"
+
+# Whether named characters remember (D45; PAGES §4.6.5 and §4.6.6). Off closes the character's file at once and reads
+# nothing from it, and the pages read from it (Journey, Playthrough, History, the event monitor, Home's two cards) are
+# empty; on opens it at the next load, since a file is opened where a playthrough starts (store_path.hpp).
+[[setting]]
+key = "features.memory"
+type = "bool"
+default = true
+label = "They remember you"
+help = "Named characters remember what you do and say, from one session to the next. Off, nothing more is kept or remembered from that moment, and the pages of your journey stay empty; what was kept stays in its file. Turned on again, it all comes back the next time you load your character."
+synonyms = ["memory", "memories", "remember", "journal", "forget", "features"]
+home = "behaviour.awareness"
+effect = "next_moment"
+availability = "live"
 
 # Behaviour › Speaking up's five (PAGES §4.6.6; O31, O32): who speaks unasked, and thoughts of their own.
 [[setting]]
@@ -1988,10 +2019,10 @@ blocks = [{ kind = "shortcuts", keys = ["debug.log_level"] }]
 id = "settings.interface"
 category = "settings"
 name = "Interface"
-description = "How EldenNet's chat box looks in game: its size, its text and its ground."
+description = "How EldenNet looks in game: its chat box, and where people's lines show."
 increment = "0.2"
 related = ["characters.named"]
-help.purpose = "Set how the chat box looks in game: how wide it is, how many rows of the conversation it shows, the size of its text, how dark its ground is, and whether each line shows its time."
+help.purpose = "Set how the chat box looks in game: how wide it is, how many rows of the conversation it shows, the size of its text, how dark its ground is, and whether each line shows its time. Choose too where the lines people say unasked show."
 help.steps = ["Choose how wide the chat box is, as a share of the screen, and how many rows of the conversation it shows.", "Choose the size of its text and how dark its ground is; turn Times off to leave the time out of each line.", "Each change takes effect at once, also while the box is open.", "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six rows."]
 
 [[page.actions]]
@@ -2004,6 +2035,11 @@ tone = "secondary"
 id = "chat"
 title = "Chat box"
 blocks = [{ kind = "settings", keys = ["chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"] }]
+
+[[page.sections]]
+id = "lines"
+title = "Lines said unasked"
+blocks = [{ kind = "settings", keys = ["features.labels"] }]
 
 [[page]]
 id = "settings.developer"
@@ -2360,15 +2396,26 @@ kind = "component"
 component = "key_value_list"
 topic = "met"
 
+[[page.sections]]
+id = "heard"
+title = "Has heard of"
+description = "What has changed in the land, as far as word of it has come to them. History › World tells each change."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "met"
+props = { field = "heard", empty = "None of the land's news." }
+
 [[page]]
 id = "characters.named"
 category = "characters"
 name = "Named NPCs"
-description = "Every named character EldenNet voices, and the people you have met: who they appear to be, and what you write of them."
+description = "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them."
 increment = "0.2"
 related = ["ai.models", "home"]
 help.purpose = "See who each character appears to be at a first meeting, and add notes of your own on how they speak."
-help.steps = ["Choose a character in the list.", "Read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.", "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them."]
+help.steps = ["Choose a character in the list, and read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.", "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them.", "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."]
 master = { topic = "named.list", key = "id", detail = "named", label = "Named NPCs", empty = "No character EldenNet voices is loaded yet.", none = "Choose a character to see their profile." }
 
 [[page.tabs]]
@@ -2475,8 +2522,8 @@ props = { empty = "Reading this conversation…" }
 # ---- History › Memories (PAGES §4.6.5; S12.2.b), scoped by the Journey: what each NPC with a profile remembers, its
 # card, keepsakes and memory work, as the memory job wrote them (SP2; private topics, PV4), with Forget this NPC on its
 # row and Forget this journey at the top, each confirmed by a second press that counts after 1 s (GraceUI D274; a
-# danger close cancels it, invariant 9), and the backups by count. The page's own switch (features.memory, D45) waits
-# for the behaviour settings' pages; diaries are a later version.
+# danger close cancels it, invariant 9), and the backups by count. The switch (features.memory) is on Behaviour ›
+# Awareness, since this page's sections are the chosen NPC's; diaries are a later version.
 [[page]]
 id = "history.memories"
 category = "history"
@@ -2485,7 +2532,7 @@ description = "What each NPC with a profile remembers of this journey, and the m
 increment = "0.3"
 scoped = true
 live = true
-related = ["history.conversations", "characters.named", "characters.playthrough"]
+related = ["history.conversations", "characters.named", "characters.playthrough", "behaviour.awareness"]
 help.purpose = "See what each NPC remembers of this journey, and make one forget, or everyone, if you wish."
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
@@ -2556,6 +2603,50 @@ description = "Diaries: later version."
 kind = "component"
 component = "key_value_list"
 topic = "memory.state"
+
+# ---- History › World (PAGES §4.6.5; S14.3.a), increment 0.4: the changes in the land that hold by the game's own flags
+# (SP6), each in our own impersonal words, and who among the people met on this journey has heard of each (SP4). Nothing
+# that has not come to pass is here, counted or hinted at (SP1, SP5). Its words are drafts for the owner's review.
+
+[[page]]
+id = "history.world"
+category = "history"
+name = "World"
+description = "What has changed in the land on this journey, and who among the people you have met has heard of it."
+increment = "0.4"
+live = true
+related = ["characters.named", "behaviour.speaking", "history.events"]
+help.purpose = "See what has changed in the land, and who may speak of it."
+help.steps = [
+  "Read What has changed from the top: the weightiest first.",
+  "Under Who has heard, see who knows of each change, and how sure of it they are.",
+  "Narrow the list to one person or to one change.",
+  "Speak with them to hear what they make of it.",
+]
+
+[[page.sections]]
+id = "changes"
+title = "What has changed"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "world"
+props = { field = "changes", empty = "No great change to tell of." }
+
+[[page.sections]]
+id = "heard"
+title = "Who has heard"
+description = "The people you have met on this journey. Word travels by who they are and where they live."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "world"
+props = { field = "heard", empty = "Nobody you have met has news of it." }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "who", label = "Who" }, { column = "what", label = "Of what" }]
 
 # ---- The foot: Content packs (PAGES §4.6.9; S11.4.a), read-only: the shipped content, the player's overrides, what
 # disable.toml turns off and this session's loads, from the topic `content`, a member per section (GraceUI D185). No
@@ -2729,12 +2820,13 @@ blocks = [{ kind = "shortcuts", keys = ["pacing.group_gap_s", "pacing.fight_max"
 id = "behaviour.awareness"
 category = "behaviour"
 name = "Awareness"
-description = "What people know of their own state, and of the statuses they and others suffer."
+description = "What people know of their own state, of you, and of the statuses they and others suffer."
 increment = "0.4"
 related = ["behaviour.reactions", "behaviour.conversation", "characters.types"]
-help.purpose = "Choose whether people take notice of wounds and statuses."
+help.purpose = "Choose whether people take notice of wounds and statuses, and whether named characters remember you."
 help.steps = [
   "They know how they are lets a character you talk with speak of their wounds.",
+  "They remember you keeps what named characters learn of you; History › Memories shows it.",
   "They know of statuses, with the rows beneath it, lets people speak of poison, frost and the rest.",
   "Those rows wait on a game check: they do nothing until EldenNet can read statuses on your version of the game.",
 ]
@@ -2743,6 +2835,11 @@ help.steps = [
 id = "self"
 title = "Their own state"
 blocks = [{ kind = "settings", keys = ["features.self_awareness"] }]
+
+[[page.sections]]
+id = "memory"
+title = "Their memory"
+blocks = [{ kind = "settings", keys = ["features.memory"] }]
 
 [[page.sections]]
 id = "statuses"

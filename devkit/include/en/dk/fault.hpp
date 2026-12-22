@@ -11,6 +11,7 @@ enum class FaultKind : std::uint8_t {
   Busy,         // another program holds the file
   Io,           // a read failed
   Malformed,    // the bytes are not what their format says
+  Damaged,      // an archive's index says something that cannot be, so whether it holds a file is not known
   TooLarge,     // past a limit
   Unsupported,  // well formed, and of a kind this reader does not read
   NoKey,        // no key found opens the archive

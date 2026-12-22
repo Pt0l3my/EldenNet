@@ -8,6 +8,7 @@ const char* to_string(FaultKind kind) noexcept {
     case FaultKind::Busy: return "busy";
     case FaultKind::Io: return "io";
     case FaultKind::Malformed: return "malformed";
+    case FaultKind::Damaged: return "damaged";
     case FaultKind::TooLarge: return "too_large";
     case FaultKind::Unsupported: return "unsupported";
     case FaultKind::NoKey: return "no_key";

@@ -1219,8 +1219,9 @@ json traces_body(const SpaceFacts& f) {
 // GraceUI's framework topic (D188): the pages greyed, each with its words. At L1 Home and the AI pages (PAGES §4.4; System
 // and Settings stay usable), with the banner's own words (O95: one form, en-core's "EldenNet inactive: …"); at L2, or
 // with no healthy model, every page stays usable and the AI pages lead with the cause (ai.status).
-// The memory pages before a playthrough is loaded (PAGES §4.6.4, §4.6.5): "Load a character to see this."
-json space_state_body(const SpaceFacts& f) {
+// The memory pages before a playthrough is loaded (PAGES §4.6.4, §4.6.5): "Load a character to see this."; with
+// features.memory off (`remembers`), which loading a character would not mend, the setting that empties them.
+json space_state_body(const SpaceFacts& f, bool remembers) {
   json greyed = json::object();
   if (f.level == Level::Inactive) {
     const std::string words = banner_words(f);
@@ -1229,8 +1230,12 @@ json space_state_body(const SpaceFacts& f) {
     }
   }
   if (f.memory == nullptr || !f.memory->loaded) {
-    for (const char* page : {"characters.playthrough", "history.events", "history.conversations", "history.memories"}) {
-      if (!greyed.contains(page)) greyed[page] = "Load a character to see this.";
+    const char* words = remembers ? "Load a character to see this."
+                                  : "They remember you is off, on Behaviour › Awareness. Turn it on, then load your "
+                                    "character.";
+    for (const char* page : {"characters.playthrough", "history.events", "history.conversations", "history.memories",
+                             "history.world"}) {
+      if (!greyed.contains(page)) greyed[page] = words;
     }
   }
   return json{{"greyed", std::move(greyed)}};
@@ -1599,8 +1604,9 @@ json report_content(const SpaceFacts& f) {
     const auto count = [&](std::string_view label, const std::vector<ProfileRow>& rows, std::string_view one,
                            std::string_view many) {
       const auto n = static_cast<std::size_t>(
-          std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.layer; }));
-      const auto refused = std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.refused; });
+          std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.layer && !r.tarnished; }));
+      const auto refused =
+          std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.refused && !r.tarnished; });
       if (n == 0 && refused == 0) return;
       std::string words = counted(n, one, many);
       if (refused != 0) words += ", and " + std::to_string(refused) + " refused";
@@ -1608,6 +1614,11 @@ json report_content(const SpaceFacts& f) {
     };
     count("Your notes on characters", f.characters->rows, "character", "characters");
     count("Your notes on types of fighter", f.characters->cards, "type", "types");
+    for (const ProfileRow& r : f.characters->rows) {
+      if (r.tarnished && (r.layer || r.refused)) {
+        fields.push_back(report_field("Your words on yourself", r.layer ? "written" : "refused"));
+      }
+    }
   }
   return fields;
 }
@@ -2604,7 +2615,11 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kPoolsTopic) return pools_body(facts);
   if (topic == kPacingWords) return pacing_body();
   if (topic == "selftest") return selftest_body(facts);
-  if (topic == "space.state") return space_state_body(facts);
+  if (topic == "space.state") {
+    const json& all = values();
+    const auto on = all.find("features.memory");
+    return space_state_body(facts, on == all.end() || !on->is_boolean() || on->get<bool>());
+  }
   if (topic == kContentTopic) return content_body(facts);
   if (topic == kReportTopic) return report_body(facts);
   if (topic == kCallsTopic) return calls_body(facts);

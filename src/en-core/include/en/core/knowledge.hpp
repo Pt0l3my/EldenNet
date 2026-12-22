@@ -31,6 +31,7 @@
 // §12.10), the alias table's renames and grace flags.
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <span>
 #include <string>
@@ -43,6 +44,7 @@
 #include "en/core/units.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/snapshot.hpp"
+#include "en/proto/world_news.hpp"
 
 namespace en::core {
 
@@ -572,6 +574,13 @@ class Knowledge {
   [[nodiscard]] Grounding ground(std::size_t persona, const FlagState& fs, const WorldView& view,
                                  std::span<const Seen> seen = {}) const;
   [[nodiscard]] KnowledgeView view(const FlagState& fs) const;
+
+  // History › World's facts (world_news.hpp): the world stages that hold, the highest rank first, without those that
+  // another one holding supersedes; and what each of `people` knows of any that hold, `seen` giving what they were
+  // told before, without what another item they know supersedes. A person the content has no profile for is left out.
+  [[nodiscard]] proto::WorldNews world_news(const FlagState& fs, const WorldView& view,
+                                            std::span<const std::string> people,
+                                            const std::function<std::vector<Seen>(std::string_view)>& seen) const;
 
   // One level's criteria (a `when` of the knowledge files, compiled by build) for a subject at a state, at the
   // unit's effective spoiler: the highest along its chain.

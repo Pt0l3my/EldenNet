@@ -70,7 +70,10 @@ inline constexpr std::array<std::string_view, 4> kCardLayerFields = {"instructio
 inline constexpr std::array<std::string_view, 11> kOwnFields = {
     "pronouns", "brief",    "summary",      "identity", "personality",    "cadence",
     "knows",    "subjects", "instructions", "register", "reply_words_max"};
-// A field's caps (kOwnFields' ids), 0 for none: words and characters of a text or of a list's item, and a list's items.
+// What the Tarnished's own bio holds (O46; NPC §4.7): what any stranger sees of them, and nothing else.
+inline constexpr std::array<std::string_view, 2> kTarnishedFields = {"summary", "appearance"};
+// A field's caps (kOwnFields' ids, and `appearance`), 0 for none: words and characters of a text or of a list's item,
+// and a list's items.
 struct OwnCaps {
   std::uint32_t words = 0, chars = 0, items = 0;
 };
@@ -88,7 +91,8 @@ struct LayerTarget {
 };
 
 // "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml", "characters/<id>.toml" for the
-// player's own character, and the profile such a path names (nothing for any other path).
+// player's own character, "tarnished.toml" for the Tarnished's bio, and the profile such a path names (nothing for any
+// other path).
 [[nodiscard]] std::string layer_path(std::string_view id, LayerOf of = LayerOf::Persona);
 [[nodiscard]] std::optional<LayerTarget> layer_target(std::string_view path);
 
@@ -106,6 +110,14 @@ inline constexpr std::size_t kOwnFilesMax = 256;
 inline constexpr std::size_t kOwnSeenMax = 8;
 [[nodiscard]] std::string own_id(const SeenRecord& met);  // empty for one with neither a row nor a bar
 [[nodiscard]] bool is_own_id(std::string_view id) noexcept;
+
+// ---- The Tarnished's own bio (O46; NPC §4.7) ----
+//
+// `tarnished.toml` of the overrides folder, written by the player and never shipped: `[public]`, with `summary` and
+// `appearance`, either left out. NPCs see the Tarnished through it as they see any stranger (block 8,
+// ContentPack::tarnished_seen). An error refuses the file alone.
+inline constexpr std::string_view kTarnishedPath = "tarnished.toml";
+inline constexpr std::string_view kTarnishedId = "tarnished";  // the one id of LayerOf::Tarnished
 
 // A shipped record's hash as a layer's `base_hash` holds it: FNV-1a 64 of the file's text, 16 lower-case hex digits.
 [[nodiscard]] std::string record_hash(std::string_view text);
@@ -138,7 +150,8 @@ inline constexpr std::size_t kOwnSeenMax = 8;
 // its instructions and subjects against `lexicon` (template marks and safety errors; banned words, quotes, effect words
 // and noun phrases warnings) and block 4 rendered with it (a warning past the cap). A layer with no error is merged into
 // its persona; its findings join `findings`. A card's layer is left to apply_card_layers. A character of the player's
-// own has all it holds checked the same way, with block 2 measured too, and one with an error leaves the pack.
+// own has all it holds checked the same way, with block 2 measured too, and one with an error leaves the pack. The
+// Tarnished's bio with no error becomes the pack's `tarnished_seen`.
 void apply_layers(ContentPack& pack, const DialoguePrompt& prompt, const Lexicon& lexicon,
                   std::vector<LayerFinding>& findings);
 
@@ -174,18 +187,18 @@ struct DraftInput {
   std::string notes;
   std::string_view kind_phrase = "a named person";
   nlohmann::json current = nlohmann::json::object();  // the drafted fields alone, as the player has them
-  bool own = false;  // a character of the player's own: its draft is of draft_fields(true)
+  LayerOf of = LayerOf::Persona;  // whose: its draft is of draft_fields(of)
 };
 
 // The fields a draft proposes: "instructions" and "subjects" for a layer; for a character of the player's own, all of
-// kOwnFields the player writes in words.
-[[nodiscard]] std::span<const std::string_view> draft_fields(bool own) noexcept;
+// kOwnFields the player writes in words; for the Tarnished's bio, both of its own.
+[[nodiscard]] std::span<const std::string_view> draft_fields(LayerOf of) noexcept;
 
 // The request's messages, from the pack's prompts/draft/10_profile.j2 (among `others`), or why they could not be made.
 [[nodiscard]] proto::Expected<std::vector<proto::Message>, std::string> draft_messages(
     std::span<const ContentFile> others, const DraftInput& in);
 // The reply's JSON schema, for providers that take one: the drafted fields alone.
-[[nodiscard]] nlohmann::json draft_schema(bool own = false);
+[[nodiscard]] nlohmann::json draft_schema(LayerOf of = LayerOf::Persona);
 
 // A draft read: each proposal by field id (GraceUI's {draft: {field: value}}), and what was done to it.
 struct DraftResult {

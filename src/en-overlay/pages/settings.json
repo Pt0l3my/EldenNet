@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "41edfda71648c4ec"
+    "hash": "f0a1d76efe912711"
   },
   "settings": [
     {
@@ -95,6 +95,26 @@
       "availability": "live",
       "locked": false,
       "sensitive": true
+    },
+    {
+      "key": "features.labels",
+      "type": "bool",
+      "default": true,
+      "label": "Lines above heads",
+      "help": "What people say unasked shows above the one who says it. Off, it shows at the lower left of the screen, with the speaker's name. Takes effect from the next line.",
+      "synonyms": [
+        "labels",
+        "floating",
+        "feed",
+        "subtitles",
+        "barks",
+        "names",
+        "features"
+      ],
+      "home": "settings.interface",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
     },
     {
       "key": "chat.width",
@@ -603,6 +623,25 @@
       "home": "behaviour.awareness",
       "effect": "next_moment",
       "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "features.memory",
+      "type": "bool",
+      "default": true,
+      "label": "They remember you",
+      "help": "Named characters remember what you do and say, from one session to the next. Off, nothing more is kept or remembered from that moment, and the pages of your journey stay empty; what was kept stays in its file. Turned on again, it all comes back the next time you load your character.",
+      "synonyms": [
+        "memory",
+        "memories",
+        "remember",
+        "journal",
+        "forget",
+        "features"
+      ],
+      "home": "behaviour.awareness",
+      "effect": "next_moment",
+      "availability": "live",
       "locked": false
     },
     {

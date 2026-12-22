@@ -112,10 +112,15 @@ constexpr std::array<std::string_view, 8> kOwnDraft = {"brief",   "summary", "id
                                                        "cadence", "knows",   "subjects", "instructions"};
 
 // The fields and their lengths, as the prompt gives them.
-std::string field_spec(bool own) {
+std::string field_spec(LayerOf of) {
   const auto n = [](std::string_view id) { return std::to_string(own_caps(id).words); };
   std::string s;
-  if (own) {
+  if (of == LayerOf::Tarnished) {
+    return "summary: who a stranger would take this person for, and how they carry themselves, at most " +
+           n("summary") + " words; appearance: how they look and what they wear, at most " + n("appearance") +
+           " words. Write of them in the third person, only what anyone could see.";
+  }
+  if (of == LayerOf::Own) {
     s = "brief: what a stranger would call this person, in a few plain words of at most " +
         std::to_string(own_caps("brief").chars) + " letters together; summary: what anyone sees of them, at most " +
         n("summary") + " words; identity: who they are, said to them as \"you\", at most " + n("identity") +
@@ -183,8 +188,10 @@ nlohmann::json list_kept(const nlohmann::json& list, const OwnCaps& caps, std::s
 
 }  // namespace
 
-std::span<const std::string_view> draft_fields(bool own) noexcept {
-  return own ? std::span<const std::string_view>(kOwnDraft) : std::span<const std::string_view>(kLayerDraft);
+std::span<const std::string_view> draft_fields(LayerOf of) noexcept {
+  if (of == LayerOf::Tarnished) return kTarnishedFields;
+  if (of == LayerOf::Own) return kOwnDraft;
+  return kLayerDraft;
 }
 
 proto::Expected<std::vector<proto::Message>, std::string> draft_messages(std::span<const ContentFile> others,
@@ -196,12 +203,12 @@ proto::Expected<std::vector<proto::Message>, std::string> draft_messages(std::sp
         std::map<std::string, std::string>{{std::string(kDraftPromptPath), file->text}});
     const prompt::Environment env(source);
     nlohmann::json current = nlohmann::json::object();
-    for (const std::string_view f : draft_fields(in.own)) {
+    for (const std::string_view f : draft_fields(in.of)) {
       if (const auto it = in.current.find(std::string(f)); it != in.current.end()) current[std::string(f)] = *it;
     }
     const nlohmann::json context = {
         {"kind_phrase", std::string(in.kind_phrase)},
-        {"field_spec", field_spec(in.own)},
+        {"field_spec", field_spec(in.of)},
         {"notes", in.notes.substr(0, kDraftNotesMax)},
         {"current_json", current.empty() ? std::string() : current.dump()},
     };
@@ -213,9 +220,9 @@ proto::Expected<std::vector<proto::Message>, std::string> draft_messages(std::sp
   }
 }
 
-nlohmann::json draft_schema(bool own) {
+nlohmann::json draft_schema(LayerOf of) {
   nlohmann::json properties = nlohmann::json::object();
-  for (const std::string_view f : draft_fields(own)) {
+  for (const std::string_view f : draft_fields(of)) {
     properties[std::string(f)] = own_caps(f).items == 0
                                      ? nlohmann::json{{"type", "string"}}
                                      : nlohmann::json{{"type", "array"}, {"items", {{"type", "string"}}}};
@@ -250,7 +257,7 @@ DraftResult read_draft(std::string_view reply, const DraftInput& in, const Lexic
     }
   };
   bool unsafe = false;
-  for (const std::string_view f : draft_fields(in.own)) {
+  for (const std::string_view f : draft_fields(in.of)) {
     if (const auto it = j.find(std::string(f)); it != j.end()) {
       texts(*it, [&](const std::string& t) { unsafe = unsafe || wording::safety_hit(lexicon, t); });
     }
@@ -259,7 +266,7 @@ DraftResult read_draft(std::string_view reply, const DraftInput& in, const Lexic
     out.discarded = true;
     return out;
   }
-  for (const std::string_view f : draft_fields(in.own)) {
+  for (const std::string_view f : draft_fields(in.of)) {
     const std::string id(f);
     const auto it = j.find(id);
     if (it == j.end()) continue;

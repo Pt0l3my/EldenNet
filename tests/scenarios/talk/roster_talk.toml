@@ -1,5 +1,6 @@
 # A conversation with a character profile (NPC §4.5, §4.8's roster_talk; O45): the invented glassblower of
-# roster-overrides, bound by her row, converses as a persona does, from her bio and her base card.
+# roster-overrides, bound by her row, converses as a persona does, from her bio and her base card; her prompt holds the
+# Tarnished's own bio of the same folder (NPC §4.7), as every character's does.
 # Invented rows and ids, in the eval's realm only. Run: eldennet-engine eval <this file> --llm mock.
 schema = 1
 name = "roster_talk"
@@ -37,6 +38,7 @@ player_lines = 1
 npc_lines = 1
 failures = 0
 last_npc = "A bottle, if it holds. The sand was poor this week."
+prompt_has = ["As anyone sees them: A wanderer who talks little and pays in full. Tall, in a patched grey cloak."]
 
 [[step]]
 do = "esc"

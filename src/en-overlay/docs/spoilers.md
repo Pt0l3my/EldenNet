@@ -33,6 +33,8 @@ does, that came from the model, not from the character's profile. Pressing Esc c
   at a first meeting, with their general profile: what anyone would see on meeting them. It is the one list that shows
   characters you may not have met, by design.
 - Nothing is counted, greyed or hinted at that you have not reached.
+- **History › World** lists a change in the land only once a checked sign says it has come to pass, and names only
+  people you have met. In this version no sign has been checked yet, so the page stays empty.
 - **AI › Payloads** is the one exception, by design: it shows each call EldenNet keeps whole, exactly as it was sent to
   the model and exactly as the model answered. A request can hold what a character keeps from you and what it knows of
   its own story, so it may tell you more than the game has. It asks nothing before it opens: leave it closed if you

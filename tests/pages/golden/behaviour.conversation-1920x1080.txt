@@ -206,8 +206,8 @@ text    ink.mute      862, 711  430x25   clip1 glyphs 43 "Who speaks without bei
 text    gold         1820, 710    9x28   clip1 glyphs 1 "→"
 line    rule          365, 751 1490x1    clip1
 text    ink.hi        380, 772   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862, 761  928x25   clip1 glyphs 90 "Every named character EldenNet voices, and the people you have met: who they appear to be, and what you write "
-text    ink.mute      862, 786   68x25   clip1 glyphs 7 "of them."
+text    ink.mute      862, 761  937x25   clip1 glyphs 92 "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what "
+text    ink.mute      862, 786  152x25   clip1 glyphs 15 "you write of them."
 text    gold         1820, 772    9x28   clip1 glyphs 1 "→"
 line    rule          365, 821 1490x1    clip1
 text    ink.hi        380, 835   56x28   clip1 glyphs 6 "Models"
@@ -227,4 +227,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 228 items, 7784 vertices, 23760 indices, 4 commands; check_draw_list: passes
+# 228 items, 7824 vertices, 23820 indices, 4 commands; check_draw_list: passes
