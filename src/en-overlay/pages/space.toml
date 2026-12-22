@@ -358,6 +358,11 @@ shape = "state"
 id = "monitor.events"
 shape = "state"
 
+# History › World's (S14.3.a): the land's changes that hold, and who of the people met has heard.
+[[topic]]
+id = "world"
+shape = "state"
+
 # Content packs (PAGES §4.6.9): one topic, a member per section (GraceUI D185's props.field).
 
 [[topic]]
@@ -493,7 +498,7 @@ pages = []
 id = "history"
 name = "History"
 icon = "history"
-pages = ["history.events", "history.conversations", "history.memories"]
+pages = ["history.events", "history.conversations", "history.memories", "history.world"]
 
 [[category]]
 id = "behaviour"
@@ -2391,6 +2396,17 @@ kind = "component"
 component = "key_value_list"
 topic = "met"
 
+[[page.sections]]
+id = "heard"
+title = "Has heard of"
+description = "What has changed in the land, as far as word of it has come to them. History › World tells each change."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "met"
+props = { field = "heard", empty = "None of the land's news." }
+
 [[page]]
 id = "characters.named"
 category = "characters"
@@ -2587,6 +2603,50 @@ description = "Diaries: later version."
 kind = "component"
 component = "key_value_list"
 topic = "memory.state"
+
+# ---- History › World (PAGES §4.6.5; S14.3.a), increment 0.4: the changes in the land that hold by the game's own flags
+# (SP6), each in our own impersonal words, and who among the people met on this journey has heard of each (SP4). Nothing
+# that has not come to pass is here, counted or hinted at (SP1, SP5). Its words are drafts for the owner's review.
+
+[[page]]
+id = "history.world"
+category = "history"
+name = "World"
+description = "What has changed in the land on this journey, and who among the people you have met has heard of it."
+increment = "0.4"
+live = true
+related = ["characters.named", "behaviour.speaking", "history.events"]
+help.purpose = "See what has changed in the land, and who may speak of it."
+help.steps = [
+  "Read What has changed from the top: the weightiest first.",
+  "Under Who has heard, see who knows of each change, and how sure of it they are.",
+  "Narrow the list to one person or to one change.",
+  "Speak with them to hear what they make of it.",
+]
+
+[[page.sections]]
+id = "changes"
+title = "What has changed"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "world"
+props = { field = "changes", empty = "No great change to tell of." }
+
+[[page.sections]]
+id = "heard"
+title = "Who has heard"
+description = "The people you have met on this journey. Word travels by who they are and where they live."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "world"
+props = { field = "heard", empty = "Nobody you have met has news of it." }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "who", label = "Who" }, { column = "what", label = "Of what" }]
 
 # ---- The foot: Content packs (PAGES §4.6.9; S11.4.a), read-only: the shipped content, the player's overrides, what
 # disable.toml turns off and this session's loads, from the topic `content`, a member per section (GraceUI D185). No

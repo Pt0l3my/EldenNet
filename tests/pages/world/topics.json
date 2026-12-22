@@ -1158,6 +1158,18 @@
           ],
           [
             {
+              "text": "Word of what changes in the land travels among them. "
+            },
+            {
+              "strong": true,
+              "text": "History › World"
+            },
+            {
+              "text": " tells each change once it has come to pass, and which of the people you have met have heard."
+            }
+          ],
+          [
+            {
               "text": "People also speak unasked: a greeting, a call in a fight, a word between two of them. "
             },
             {
@@ -2333,6 +2345,9 @@
     ]
   },
   "met/1.ferry_warden": {
+    "heard": {
+      "items": []
+    },
     "items": [
       {
         "label": "Status",
@@ -2353,6 +2368,9 @@
     ]
   },
   "met/1.lantern_keeper": {
+    "heard": {
+      "items": []
+    },
     "items": [
       {
         "label": "Status",
@@ -2381,6 +2399,18 @@
     ]
   },
   "met/2.lantern_keeper": {
+    "heard": {
+      "items": [
+        {
+          "label": "The fall of the tower's keeper",
+          "value": "Believes it"
+        },
+        {
+          "label": "The marsh road under water",
+          "value": "Has heard talk of it"
+        }
+      ]
+    },
     "items": [
       {
         "label": "Status",
@@ -8077,6 +8107,50 @@
         {
           "id": "pier",
           "step": "none"
+        }
+      ]
+    }
+  },
+  "world": {
+    "changes": {
+      "items": [
+        {
+          "label": "The fall of the tower's keeper",
+          "value": "The one who kept the old tower is dead, and its door stands open."
+        },
+        {
+          "label": "The marsh road under water",
+          "value": "The road through the marsh has gone under, and nobody walks it."
+        }
+      ]
+    },
+    "heard": {
+      "columns": [
+        {
+          "id": "who",
+          "label": "Who"
+        },
+        {
+          "id": "what",
+          "label": "Of what"
+        },
+        {
+          "id": "sure",
+          "label": "How sure they are"
+        }
+      ],
+      "rows": [
+        {
+          "id": "lantern_keeper/1",
+          "sure": "Believes it",
+          "what": "The fall of the tower's keeper",
+          "who": "Oswin the Lamplighter"
+        },
+        {
+          "id": "lantern_keeper/2",
+          "sure": "Has heard talk of it",
+          "what": "The marsh road under water",
+          "who": "Oswin the Lamplighter"
         }
       ]
     }

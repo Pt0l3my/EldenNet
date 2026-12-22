@@ -657,6 +657,35 @@ struct PilotSession {
 
 }  // namespace
 
+TEST_CASE("through the core: History › World's news comes with the flags' frame, moves with it and goes at the title") {
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  REQUIRE(s.watch.has_value());
+  const std::vector<std::string> met = {"roderika"};
+  CHECK(s.core.world_news(met) == proto::WorldNews{});  // the title
+  (void)s.feed(in(playthrough_ready()));
+  s.world(4);
+  REQUIRE(s.core.state().phase == Phase::InWorld);
+  CHECK(s.core.world_news(met) == proto::WorldNews{});  // a new journey: nothing has changed
+  const std::uint64_t quiet = s.core.world_rev();
+  s.world(4);
+  CHECK(s.core.world_rev() == quiet);  // the same reading: nobody asks again
+  s.flags = {{"boss.godrick", true}};
+  s.world(1);
+  CHECK(s.core.world_rev() > quiet);
+  const proto::WorldNews news = s.core.world_news(met);
+  REQUIRE(news.changes.size() == 1);
+  CHECK(news.changes[0].title == "The fall of the castle on the cliffs");
+  REQUIRE(news.heard.size() == 1);
+  CHECK(news.heard[0].person == "roderika");
+  CHECK(s.core.world_news({}).heard.empty());  // nobody met: the change alone
+  CHECK(s.core.world_news({}).changes == news.changes);
+  s.t += 250;
+  (void)s.feed(in(title(s.t)));
+  CHECK(s.core.world_news(met) == proto::WorldNews{});
+}
+
 TEST_CASE("through the core: the watch list goes out once, a frame of it grounds the pilot's prompt, the title forgets it") {
   PilotSession s;
   REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());

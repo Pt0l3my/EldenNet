@@ -2098,6 +2098,58 @@ KnowledgeView Knowledge::view(const FlagState& fs) const {
   return v;
 }
 
+proto::WorldNews Knowledge::world_news(const FlagState& fs, const WorldView& view, std::span<const std::string> people,
+                                       const std::function<std::vector<Seen>(std::string_view)>& seen) const {
+  proto::WorldNews out;
+  std::vector<std::size_t> hold;
+  for (std::size_t i = 0; i < stages_.size() && i < view.stages.size(); ++i) {
+    if (view.stages[i] == Tri::T) hold.push_back(i);
+  }
+  std::stable_sort(hold.begin(), hold.end(),
+                   [&](std::size_t a, std::size_t b) { return stages_[a].rank > stages_[b].rank; });
+  const auto title = [&](std::size_t i) {
+    std::string t = stages_[i].short_text;
+    if (!t.empty() && t[0] >= 'a' && t[0] <= 'z') t[0] = static_cast<char>(t[0] - 'a' + 'A');
+    return t;
+  };
+  // Whether one of `among` (stages that hold) makes stage `i`'s line redundant.
+  const auto covered = [&](std::size_t i, const std::vector<std::size_t>& among) {
+    const std::string item = "w:" + stages_[i].id;
+    return std::any_of(among.begin(), among.end(), [&](std::size_t o) {
+      const std::vector<std::string>& s = stages_[o].supersedes;
+      return o != i && std::find(s.begin(), s.end(), item) != s.end();
+    });
+  };
+  for (const std::size_t i : hold) {
+    if (!covered(i, hold)) out.changes.push_back(proto::WorldChange{title(i), stages_[i].line});
+  }
+  std::vector<std::vector<std::pair<std::size_t, Certainty>>> knows(people.size());
+  for (std::size_t p = 0; p < people.size(); ++p) {
+    const auto who = subject(people[p]);
+    if (!who) continue;
+    std::vector<std::size_t> theirs;
+    for (const Known& k : known(*who, fs, view, seen(people[p]))) {
+      const auto at = std::find_if(hold.begin(), hold.end(),
+                                   [&](std::size_t i) { return k.item == "w:" + stages_[i].id; });
+      if (at == hold.end()) continue;
+      knows[p].emplace_back(*at, k.certainty);
+      theirs.push_back(*at);
+    }
+    std::erase_if(knows[p], [&](const auto& k) { return covered(k.first, theirs); });
+  }
+  for (const std::size_t i : hold) {
+    for (std::size_t p = 0; p < people.size(); ++p) {
+      const auto k = std::find_if(knows[p].begin(), knows[p].end(), [&](const auto& x) { return x.first == i; });
+      if (k == knows[p].end()) continue;
+      const proto::HeardAs as = k->second == Certainty::Fact     ? proto::HeardAs::Fact
+                                : k->second == Certainty::Belief ? proto::HeardAs::Belief
+                                                                 : proto::HeardAs::Rumour;
+      out.heard.push_back(proto::WorldHeard{people[p], title(i), as});
+    }
+  }
+  return out;
+}
+
 // ---- The knowledge files' criteria, for an NPC at a state (proposal 0006 §4.4) ----
 
 std::optional<std::size_t> Knowledge::subject(std::string_view id) const noexcept {

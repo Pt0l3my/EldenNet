@@ -430,8 +430,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                         "settings.interface", "settings.developer", "ai.providers", "ai.models", "ai.selftest",
                                         "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
                                         "characters.named", "characters.types", "history.events",
-                                        "history.conversations", "history.memories", "content",
-                                        "behaviour.conversation", "behaviour.speaking", "behaviour.combat",
+                                        "history.conversations", "history.memories", "history.world",
+                                        "content", "behaviour.conversation", "behaviour.speaking", "behaviour.combat",
                                         "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
                                         "tools.monitor", "tools.report", "tools.workshop", "docs"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
@@ -490,8 +490,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   }
   CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.requests", "ai.payloads",
                                          "characters.journey", "characters.playthrough", "history.events",
-                                         "history.conversations", "history.memories", "tools.monitor",
-                                         "tools.workshop"});
+                                         "history.conversations", "history.memories", "history.world",
+                                         "tools.monitor", "tools.workshop"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -976,9 +976,9 @@ TEST_CASE("space: the AI pages' topics: projections only, the address on Provide
   // GraceUI's space.state (D188): nothing greyed but at L1, where the AI pages carry the banner's words, and the memory
   // pages before a playthrough ("Load a character to see this.").
   CHECK(s.body("space.state", facts_of("world")) == json{{"greyed", json::object()}});
-  CHECK(s.body("space.state", f)["greyed"].size() == 4);  // the title: the memory pages alone
+  CHECK(s.body("space.state", f)["greyed"].size() == 5);  // the title: the memory pages alone
   const json greyed = s.body("space.state", facts_of("banner"))["greyed"];
-  CHECK(greyed.size() == 10);  // Home and AI (PAGES §4.4), and the memory pages: System and Settings stay usable
+  CHECK(greyed.size() == 11);  // Home and AI (PAGES §4.4), and the memory pages: System and Settings stay usable
   CHECK(greyed["ai.selftest"] == "EldenNet inactive: game build 3.14.15.0 not supported yet");
   CHECK(greyed["home"] == greyed["ai.selftest"]);
   CHECK(greyed.contains("ai.providers"));
@@ -2949,7 +2949,7 @@ json fixture_topics(const char* state) {
   }
   // The memory pages (memory_fixture.hpp): two journeys in the world, the first read only; nothing at the title. The
   // Journey's step family has a member of each shape: a person's card, a talk, and a step that is no talk.
-  for (const char* topic : {"journeys", "nearby", "shortlived", "events.recent", "monitor.decisions", "monitor.events",
+  for (const char* topic : {"journeys", "nearby", "shortlived", "events.recent", "monitor.decisions", "monitor.events", "world",
                             "memory.state", "playthrough/1",
                             "playthrough/2", "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper",
                             "events/1", "events/2", "conversations/1", "conversations/2", "conversation/12",

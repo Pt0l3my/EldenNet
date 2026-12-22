@@ -932,6 +932,18 @@
           ],
           [
             {
+              "text": "Word of what changes in the land travels among them. "
+            },
+            {
+              "strong": true,
+              "text": "History › World"
+            },
+            {
+              "text": " tells each change once it has come to pass, and which of the people you have met have heard."
+            }
+          ],
+          [
+            {
               "text": "People also speak unasked: a greeting, a call in a fight, a word between two of them. "
             },
             {
@@ -2128,7 +2140,8 @@
       "characters.playthrough": "Load a character to see this.",
       "history.conversations": "Load a character to see this.",
       "history.events": "Load a character to see this.",
-      "history.memories": "Load a character to see this."
+      "history.memories": "Load a character to see this.",
+      "history.world": "Load a character to see this."
     }
   },
   "status": {
@@ -5562,5 +5575,27 @@
         "value": "0"
       }
     ]
+  },
+  "world": {
+    "changes": {
+      "items": []
+    },
+    "heard": {
+      "columns": [
+        {
+          "id": "who",
+          "label": "Who"
+        },
+        {
+          "id": "what",
+          "label": "Of what"
+        },
+        {
+          "id": "sure",
+          "label": "How sure they are"
+        }
+      ],
+      "rows": []
+    }
   }
 }

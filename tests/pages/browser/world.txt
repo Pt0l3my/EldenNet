@@ -5,7 +5,7 @@ rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.pay
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
-rail: History (icon history): history.events, history.conversations, history.memories
+rail: History (icon history): history.events, history.conversations, history.memories, history.world
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report
@@ -495,6 +495,12 @@ page characters.playthrough:
   At 0:12 of play
   Times met
   1
+  HAS HEARD OF
+  What has changed in the land, as far as word of it has come to them. History › World tells each change.
+  The fall of the tower's keeper
+  Believes it
+  The marsh road under water
+  Has heard talk of it
   RELATED
   Named NPCs
   Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
@@ -598,6 +604,33 @@ page history.memories:
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer.
+page history.world:
+  World
+  What has changed in the land on this journey, and who among the people you have met has heard of it.
+  WHAT HAS CHANGED
+  The fall of the tower's keeper
+  The one who kept the old tower is dead, and its door stands open.
+  The marsh road under water
+  The road through the marsh has gone under, and nobody walks it.
+  WHO HAS HEARD
+  The people you have met on this journey. Word travels by who they are and where they live.
+  Who
+  All
+  Oswin the Lamplighter
+  Of what
+  All
+  The fall of the tower's keeper
+  The marsh road under water
+  WHO OF WHAT HOW SURE THEY ARE
+  Oswin the Lamplighter The fall of the tower's keeper Believes it
+  Oswin the Lamplighter The marsh road under water Has heard talk of it
+  RELATED
+  Named NPCs
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Speaking up
+  Who speaks without being spoken to, and about what.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
 page behaviour.combat: present
@@ -640,7 +673,7 @@ rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.pay
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
-rail: History (icon history): history.events, history.conversations, history.memories
+rail: History (icon history): history.events, history.conversations, history.memories, history.world
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report
@@ -1130,6 +1163,12 @@ page characters.playthrough:
   At 0:12 of play
   Times met
   1
+  HAS HEARD OF
+  What has changed in the land, as far as word of it has come to them. History › World tells each change.
+  The fall of the tower's keeper
+  Believes it
+  The marsh road under water
+  Has heard talk of it
   RELATED
   Named NPCs
   Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
@@ -1233,6 +1272,33 @@ page history.memories:
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer.
+page history.world:
+  World
+  What has changed in the land on this journey, and who among the people you have met has heard of it.
+  WHAT HAS CHANGED
+  The fall of the tower's keeper
+  The one who kept the old tower is dead, and its door stands open.
+  The marsh road under water
+  The road through the marsh has gone under, and nobody walks it.
+  WHO HAS HEARD
+  The people you have met on this journey. Word travels by who they are and where they live.
+  Who
+  All
+  Oswin the Lamplighter
+  Of what
+  All
+  The fall of the tower's keeper
+  The marsh road under water
+  WHO OF WHAT HOW SURE THEY ARE
+  Oswin the Lamplighter The fall of the tower's keeper Believes it
+  Oswin the Lamplighter The marsh road under water Has heard talk of it
+  RELATED
+  Named NPCs
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Speaking up
+  Who speaks without being spoken to, and about what.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
 page behaviour.combat: present
@@ -1275,7 +1341,7 @@ rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.pay
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
-rail: History (icon history): history.events, history.conversations, history.memories
+rail: History (icon history): history.events, history.conversations, history.memories, history.world
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report, tools.workshop
@@ -1767,6 +1833,12 @@ page characters.playthrough:
   At 0:12 of play
   Times met
   1
+  HAS HEARD OF
+  What has changed in the land, as far as word of it has come to them. History › World tells each change.
+  The fall of the tower's keeper
+  Believes it
+  The marsh road under water
+  Has heard talk of it
   RELATED
   Named NPCs
   Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
@@ -1870,6 +1942,33 @@ page history.memories:
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer.
+page history.world:
+  World
+  What has changed in the land on this journey, and who among the people you have met has heard of it.
+  WHAT HAS CHANGED
+  The fall of the tower's keeper
+  The one who kept the old tower is dead, and its door stands open.
+  The marsh road under water
+  The road through the marsh has gone under, and nobody walks it.
+  WHO HAS HEARD
+  The people you have met on this journey. Word travels by who they are and where they live.
+  Who
+  All
+  Oswin the Lamplighter
+  Of what
+  All
+  The fall of the tower's keeper
+  The marsh road under water
+  WHO OF WHAT HOW SURE THEY ARE
+  Oswin the Lamplighter The fall of the tower's keeper Believes it
+  Oswin the Lamplighter The marsh road under water Has heard talk of it
+  RELATED
+  Named NPCs
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Speaking up
+  Who speaks without being spoken to, and about what.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
 page behaviour.combat: present

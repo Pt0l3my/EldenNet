@@ -53,7 +53,8 @@
       "pages": [
         "history.events",
         "history.conversations",
-        "history.memories"
+        "history.memories",
+        "history.world"
       ]
     },
     {
@@ -1386,6 +1387,22 @@
               "topic": "met"
             }
           ]
+        },
+        {
+          "id": "heard",
+          "title": "Has heard of",
+          "description": "What has changed in the land, as far as word of it has come to them. History › World tells each change.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "met",
+              "props": {
+                "field": "heard",
+                "empty": "None of the land's news."
+              }
+            }
+          ]
         }
       ],
       "live": true,
@@ -1798,6 +1815,73 @@
       ],
       "live": true,
       "scoped": true
+    },
+    {
+      "id": "history.world",
+      "category": "history",
+      "name": "World",
+      "description": "What has changed in the land on this journey, and who among the people you have met has heard of it.",
+      "help": {
+        "purpose": "See what has changed in the land, and who may speak of it.",
+        "steps": [
+          "Read What has changed from the top: the weightiest first.",
+          "Under Who has heard, see who knows of each change, and how sure of it they are.",
+          "Narrow the list to one person or to one change.",
+          "Speak with them to hear what they make of it."
+        ]
+      },
+      "related": [
+        "characters.named",
+        "behaviour.speaking",
+        "history.events"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "changes",
+          "title": "What has changed",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "world",
+              "props": {
+                "field": "changes",
+                "empty": "No great change to tell of."
+              }
+            }
+          ]
+        },
+        {
+          "id": "heard",
+          "title": "Who has heard",
+          "description": "The people you have met on this journey. Word travels by who they are and where they live.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "world",
+              "props": {
+                "field": "heard",
+                "empty": "Nobody you have met has news of it."
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "who",
+                    "label": "Who"
+                  },
+                  {
+                    "column": "what",
+                    "label": "Of what"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "live": true
     },
     {
       "id": "content",
@@ -3129,6 +3213,10 @@
     },
     {
       "id": "monitor.events",
+      "shape": "state"
+    },
+    {
+      "id": "world",
       "shape": "state"
     },
     {
