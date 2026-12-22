@@ -2682,7 +2682,7 @@ line: a preset with neither form or with both, a slot naming a provider its pres
 to two providers.
 
 *Since 2026-12-22 (engine 4dad5338, WHY§1567):* `models.toml` is written, with OpenRouter's preset alone, and is built into the DLL; the
-models it names are O229's question, and differ from the draft below. A file of the same name beside the DLL takes its
+models it names are O229's decision, and differ from the draft below. A file of the same name beside the DLL takes its
 place.
 
 Two cloud presets ship (O88): OpenRouter's, `cloud-budget`, offered first, and NanoGPT's, `cloud-nanogpt`. A preset

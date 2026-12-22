@@ -410,9 +410,10 @@ one server library GraceUI publishes for hosts outside the game, under the same 
   `player_chr_set.size() == 1`, and no anti-cheat module is loaded (ER05 §3). Otherwise EldenNet goes **dormant** at
   once, and re-activates only after 5 clean seconds. If the `session` group fails its self-test, AI stays off.
 - **The set count** is meant to catch ERSC partners at any distance (J2 G14; SPECULATION until S0-C). It counts only entries whose `chr_type` is not an NPC type. If NPC summons (`WhiteSummonNpc`) or NPC invaders also live in `player_chr_set`, counting them would make EldenNet dormant in every summon-assisted boss fight, and `FoughtBeside` could never fire, because a dormant task reads no characters. S1 lists which `chr_type` values appear in the set.
-- *Since 2026-12-22 (O230, open):* the role, the own world and the lobby have no source we can prove, since every round
-  runs alone and offline. The recommendation is that v1 rests on the start without Easy Anti-Cheat, no anti-cheat or
-  co-op module, and a player set of one, and that the three must read as solo wherever the table does carry them.
+- *Since 2026-12-22 (O230):* the role, the own world and the lobby have no source we can prove, since every round
+  runs alone and offline. So v1 rests on the start without Easy Anti-Cheat, no anti-cheat or co-op module loaded, and a
+  player set of one; each of the three must still read as solo wherever the table carries it. A player with a co-op mod
+  loaded therefore gets no conversations, even when alone.
 - **At the title screen** there is no `PlayerGameData`, so no role can be read. There the gate is clean only if the lobby is `None`, no anti-cheat module is loaded and the `session` group is healthy. This title clause permits network calls for the wizard and the silent self-test (§11.5) and nothing else: speech stays dormant until a world is loaded (ARCH §5.1).
 - **Anti-cheat check (SPECULATION, cheap):** a loaded module named `EasyAntiCheat*`, or a parent process named `start_protected_game.exe` → banner.
 - EldenNet **never writes `Menu.IsEnableOnlineMode`**; that would be a game write (J1 #1). Offline play follows from starting without EAC (ER02 §2.2). EldenNet's own traffic goes only to the player's LLM endpoint.
@@ -2041,7 +2042,7 @@ model only picks one, at most 12 options, no call with one option, and the rules
 
 Local probing: LM Studio :1234, Ollama :11434, llama.cpp :9931 (legacy :8080), KoboldCpp :5001, each confirmed through `/v1/models`. The wizard warns against `:free` models for pools and autonomy, and its free presets write `autonomy.enabled = false` (O37). X1 confirms or replaces the defaults.
 
-*Since 2026-12-22 (engine 4dad5338, WHY§1567; a proposal, O229):* the first row is written, in `content/eldenring/models.toml`, and built
+*Since 2026-12-22 (engine 4dad5338, WHY§1567; decided, O229):* the first row is written, in `content/eldenring/models.toml`, and built
 into the DLL: the 31B for conversation, `bark_pool` and `memory`, with the 26B as its fallback, and the 26B for
 `bark_live`. NanoGPT's row waits for its measurement.
 
@@ -2903,6 +2904,6 @@ table.
 | [O226](../DECISIONS.md#o226) | Who writes the rest of the roster's profiles? | (b) Lore, all of them; no second writer | Decided 2026-12-22 |
 | [O227](../DECISIONS.md#o227) | Should two of the roster's calm talkers stay narrow? | (b) No: more to say, from facts a player may have | Decided 2026-12-22 |
 | [O228](../DECISIONS.md#o228) | How does a package for the owner's PC report? | It writes its own log; the README asks for files, never console lines | Decided 2026-12-22 |
-| [O229](../DECISIONS.md#o229) | Which models does the cloud preset name? | (a) Gemma 4 31B, with the 26B for quick lines and as the fallback | Open |
-| [O230](../DECISIONS.md#o230) | What does "offline and alone" rest on in v1? | (a) No Easy Anti-Cheat, no co-op mod, one player in the set; the role, the own world and the lobby only where the table has them | Open |
+| [O229](../DECISIONS.md#o229) | Which models does the cloud preset name? | (a) Gemma 4 31B, with the 26B for quick lines and as the fallback | Decided 2026-12-22 |
+| [O230](../DECISIONS.md#o230) | What does "offline and alone" rest on in v1? | (a) No Easy Anti-Cheat, no co-op mod, one player in the set; the role, the own world and the lobby only where the table has them | Decided 2026-12-22 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

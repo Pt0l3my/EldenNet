@@ -5301,7 +5301,7 @@ the owner's eyes alone.
 
 ## O229
 
-**Which models the cloud preset names** · *2026-12-22 · Open*
+**Which models the cloud preset names** · *2026-12-22 · Decided by the owner, as recommended*
 
 **Question.** First light's first button adds the preset's provider and its models, so what the preset names is what most
 players will hear. The design's table (ARCH §11.4, DESIGN §11.3) was a draft: a 26B model for conversation, two
@@ -5318,11 +5318,16 @@ and Q9's call-outs. The preset runs through OpenRouter (O88: "Both, OpenRouter f
 **Built so far.** (a), as a proposal (engine 4dad5338). The first word within 1.5 s, which quick lines need, is measured
 with the owner's key before any release; a preset's models change with a file, not with a release's code.
 
+**Decision.** (a). The 31B for conversation, prepared lines and memory, with the 26B as its fallback, and the 26B for
+quick lines. The time to the first word is measured before any release.
+
+**Owner's words.** "both approved" (chat, 2026-12-22; this one and O230).
+
 **Follows from.** O88; WHY§1148 to WHY§1150; X1.
 
 ## O230
 
-**What "offline and alone" rests on in v1** · *2026-12-22 · Open*
+**What "offline and alone" rests on in v1** · *2026-12-22 · Decided by the owner, as recommended*
 
 **Question.** EldenNet speaks only while the player is offline and alone in their own world (DESIGN §3.4). The rule asks
 the game for four things: the role, whether the world is the player's own, the lobby's state, and that one player is
@@ -5337,5 +5342,11 @@ rule keeps EldenNet silent for good. **Options:**
 - (b) As (a), but a co-op mod may be loaded while the player is alone: friendlier to players who keep the mod on, and it
   trusts the count alone at the moment someone joins.
 - (c) Keep all four: no conversation in the game until someone plays with others while Lodestar's reader watches.
+
+**Decision.** (a). No Easy Anti-Cheat, no co-op mod loaded, and one player in the set; the role, the own world and the
+lobby must read as solo wherever the game's table carries them. The owner was told what it costs: a player with
+Seamless Co-op loaded gets no conversations, even when alone.
+
+**Owner's words.** "both approved" (chat, 2026-12-22; O229 and this one).
 
 **Follows from.** DESIGN §3.4; WHY§460; Lodestar 244.
