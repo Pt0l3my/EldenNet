@@ -64,8 +64,9 @@ What comes back is kept in your character's file in saves.
 ## What a profile draft sends
 
 Only when you press Draft with AI: your rough notes (400 characters at most), a few words of EldenNet's naming the
-kind of profile, and the notes and subjects you have already written for that character. It never holds the
-character's private profile, the game's text, or a name you did not type yourself.
+kind of profile, and the notes and subjects you have already written for that character; for a character of your own,
+everything you have written of them. It never holds the private profile of one of EldenNet's characters, the game's
+text, or a name you did not type yourself.
 
 ## What the self-test and the model lists send
 

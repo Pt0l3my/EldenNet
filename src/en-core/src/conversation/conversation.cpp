@@ -789,7 +789,10 @@ struct Conversation::Impl {
       ++epoch;
       return;
     }
-    if (!target) return;  // nothing in range: no response
+    if (!target) {  // nobody to talk with: one who has nothing to say, or no response
+      if (in->world.mute_near) toast(ToastClass::Status, proto::ToastLevel::Info, kNothingToSay, 2000);
+      return;
+    }
     const Candidate* c = candidate_of(*target);
     if (c == nullptr) return;
     if (const auto why = conversable(facts_of(*c), around, now)) {

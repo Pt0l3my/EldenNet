@@ -175,3 +175,24 @@ TEST_CASE("met: a character of the player's own speaks for whom it was written, 
   w.snaps(4);
   CHECK(w.core.shown_name(own) == "Reed Cutter");  // out of sight, and still by whom it was written for
 }
+
+TEST_CASE("met: the talk key says of somebody who is mute that they have nothing to say (rule (e))") {
+  const auto press = [](World& w) {
+    w.t += 100;
+    const Outputs out =
+        w.core.step(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}}, w.t);
+    return std::any_of(out.ui.toasts.begin(), out.ui.toasts.end(),
+                       [](const proto::Toast& x) { return x.text == "They have nothing to say to you."; });
+  };
+  World w;
+  w.chars = {someone(0x700, kReed, 3)};
+  w.snaps(20);
+  REQUIRE(w.names() == Names{"Reed Cutter"});
+  CHECK(press(w));
+  w.chars = {someone(0x701, kSoldier, 3)};  // no name of its own in the game: no response, as with no one there
+  w.snaps(20);
+  CHECK_FALSE(press(w));
+  w.chars = {someone(0x700, kReed, 30)};  // out of reach
+  w.snaps(20);
+  CHECK_FALSE(press(w));
+}

@@ -26,6 +26,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <span>
 #include <string>
@@ -69,6 +70,11 @@ inline constexpr std::array<std::string_view, 4> kCardLayerFields = {"instructio
 inline constexpr std::array<std::string_view, 11> kOwnFields = {
     "pronouns", "brief",    "summary",      "identity", "personality",    "cadence",
     "knows",    "subjects", "instructions", "register", "reply_words_max"};
+// A field's caps (kOwnFields' ids), 0 for none: words and characters of a text or of a list's item, and a list's items.
+struct OwnCaps {
+  std::uint32_t words = 0, chars = 0, items = 0;
+};
+[[nodiscard]] OwnCaps own_caps(std::string_view id) noexcept;
 [[nodiscard]] std::span<const std::string_view> layer_fields(LayerOf of) noexcept;
 // The registers, in NPC §3.3's order, as a layer's `register` names them.
 [[nodiscard]] std::span<const std::string_view> register_names() noexcept;
@@ -150,6 +156,8 @@ struct LayerCheck {
   [[nodiscard]] bool ok() const noexcept;  // no error among the findings
 };
 [[nodiscard]] LayerCheck check_layer(std::span<const ContentFile> files, const ContentFile& candidate);
+// The same of every such file of the player's among `files` at once, by its path: one load, however many there are.
+[[nodiscard]] std::map<std::string, LayerCheck> check_layers(std::span<const ContentFile> files);
 
 // ---- The "draft with AI" helper (NPC §4.7) ----
 
@@ -157,6 +165,7 @@ inline constexpr std::string_view kDraftPromptPath = "prompts/draft/10_profile.j
 inline constexpr std::size_t kDraftNotesMax = 400;  // characters of the player's notes
 inline constexpr int kDraftsPerSession = 20;
 inline constexpr int kDraftMaxTokens = 500;  // the slot's own budget (en-llm's draft slot)
+inline constexpr int kDraftOwnMaxTokens = 900;  // a character of the player's own: eight fields, not two
 
 // What a draft of a layer reads: the player's notes, the fixed phrase of the profile's kind (our words), and the
 // player's own current text of the fields drafted, when revising. Never the runtime name, game text, a shipped profile's
@@ -164,14 +173,19 @@ inline constexpr int kDraftMaxTokens = 500;  // the slot's own budget (en-llm's 
 struct DraftInput {
   std::string notes;
   std::string_view kind_phrase = "a named person";
-  nlohmann::json current = nlohmann::json::object();  // "instructions" and "subjects", as the player has them
+  nlohmann::json current = nlohmann::json::object();  // the drafted fields alone, as the player has them
+  bool own = false;  // a character of the player's own: its draft is of draft_fields(true)
 };
+
+// The fields a draft proposes: "instructions" and "subjects" for a layer; for a character of the player's own, all of
+// kOwnFields the player writes in words.
+[[nodiscard]] std::span<const std::string_view> draft_fields(bool own) noexcept;
 
 // The request's messages, from the pack's prompts/draft/10_profile.j2 (among `others`), or why they could not be made.
 [[nodiscard]] proto::Expected<std::vector<proto::Message>, std::string> draft_messages(
     std::span<const ContentFile> others, const DraftInput& in);
 // The reply's JSON schema, for providers that take one: the drafted fields alone.
-[[nodiscard]] nlohmann::json draft_schema();
+[[nodiscard]] nlohmann::json draft_schema(bool own = false);
 
 // A draft read: each proposal by field id (GraceUI's {draft: {field: value}}), and what was done to it.
 struct DraftResult {

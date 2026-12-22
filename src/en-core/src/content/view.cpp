@@ -27,7 +27,10 @@ void add_problem(pr::OverrideFile& f, pr::ContentProblem p) {
   if (f.problems.size() < pr::kContentProblemsMax) f.problems.push_back(std::move(p));
 }
 
-bool layer_file(std::string_view path) { return path.rfind(kLayerFolder, 0) == 0; }
+// A layer, or a character of the player's own: its findings are its own (profile.hpp).
+bool layer_file(std::string_view path) {
+  return path.rfind(kLayerFolder, 0) == 0 || layer_target(path).has_value();
+}
 
 // The rows by path, the row of the rest (its path empty) last.
 std::vector<pr::OverrideFile> rows_of(std::map<std::string, pr::OverrideFile>& by_path) {

@@ -243,8 +243,8 @@ text    ink.mute     1231,1584   84x25   clip1 glyphs 9 "was shown."
 text    gold         1820,1570    9x28   clip1 glyphs 1 "→"
 line    rule          919,1619  936x1    clip1
 text    ink.hi        934,1640   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1231,1629  557x25   clip1 glyphs 55 "Every named character EldenNet voices: who they appear to be, and "
-text    ink.mute     1231,1654  194x25   clip1 glyphs 19 "your own notes on them."
+text    ink.mute     1231,1629  572x25   clip1 glyphs 57 "Every named character EldenNet voices, and the people you have met: "
+text    ink.mute     1231,1654  422x25   clip1 glyphs 40 "who they appear to be, and what you write of them."
 text    gold         1820,1640    9x28   clip1 glyphs 1 "→"
 line    rule          919,1689  936x1    clip1
 text    ink.hi        934,1710  103x28   clip1 glyphs 11 "Playthrough"

@@ -503,6 +503,7 @@ class Core {
   };
   std::vector<ShownBy> shown_by_;  // by persona; empty before it was seen in this playthrough
   MeetWatch meet_;
+  bool mute_near_ = false;     // one with nothing to say in the talk key's reach, at the newest snapshot (NPC §5.1)
   std::size_t met_named_ = 0;  // how many of the journey's rows had their names asked for
   PackCheck pack_;
   bool pack_done_ = false;  // every row of the check answered or given up

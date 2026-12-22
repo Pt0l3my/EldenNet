@@ -155,6 +155,13 @@ std::string value_text(const nlohmann::json& v) {
 
 }  // namespace
 
+OwnCaps own_caps(std::string_view id) noexcept {
+  for (const OwnField& f : kFields) {
+    if (f.id == id) return {f.words, f.chars, f.items};
+  }
+  return {};
+}
+
 std::string own_id(const SeenRecord& met) {
   if (met.param != 0) return "p" + std::to_string(met.param);
   return met.bar != 0 ? "b" + std::to_string(met.bar) : std::string();

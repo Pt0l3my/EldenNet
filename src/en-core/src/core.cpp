@@ -781,6 +781,7 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
 
 // Whom the Tarnished meets (met.hpp; S15.1.c): each kept with the journey the first time, and their names asked for.
 void Core::run_met(const proto::WorldSnapshot& s, Mono now) {
+  mute_near_ = false;
   if (!s.player || !identity_.loaded()) return;
   const auto journey = static_cast<std::uint16_t>(s.player->ng_lvl + 1);
   const auto pt = static_cast<proto::Pt>(s.player->play_time_ms);
@@ -798,6 +799,7 @@ void Core::run_met(const proto::WorldSnapshot& s, Mono now) {
         seen.bar_name_id = b.name_id;
       }
     }
+    seen.has_name = !names_.of_row(c.param).empty();
     const Resolved r = identity_.resolve(c, seen, view_.build, id_cache_);
     if (r.rule == Rule::SpiritOrMount) continue;
     if (seen.bar_holder) {
@@ -813,6 +815,7 @@ void Core::run_met(const proto::WorldSnapshot& s, Mono now) {
                 : augur_.world().hostile(c) || !(c.dist_m <= MeetWatch::kReachM)) {
       continue;
     }
+    mute_near_ = mute_near_ || (r.hint == Hint::NothingToSay && c.on_screen);
     names_.want(c.param);
     const bool here = invader || meet_.stayed(c.handle, now);
     if (here && !names_.of_row(c.param).empty()) keep(c, 0, invader);
@@ -1154,6 +1157,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.news = behaviour_.reactions.at(Reaction::News).on;  // O30
   w.news_cooldown_ms = std::int64_t{behaviour_.reactions.at(Reaction::News).cooldown_s} * 1000;
   if (store_.mode() == StorePath::Mode::Choice) w.chat_held = kChoicePending;
+  w.mute_near = w.in_world && mute_near_;
   w.pages_held = backlog_.pages_held;
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
   if (content_loaded_) {

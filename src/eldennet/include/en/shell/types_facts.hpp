@@ -14,11 +14,12 @@
 
 namespace en::shell {
 
-// A named character with a profile, by its id and its first-meeting name (SP3).
+// A named character with a profile, by its id and its first-meeting name (SP3): a persona's slot is "persona:<id>", a
+// character profile's "character:<id>" (NPC §4.5), and one of the player's own "mine:<id>" (S15.1.c).
 struct NamedSlot {
   std::string persona;
   std::string name;
-  bool character = false;  // a character profile's (NPC §4.5): its slot is "character:<id>"
+  core::LayerOf of = core::LayerOf::Persona;
 };
 
 [[nodiscard]] overlay::TypeFacts type_facts(const core::TypeTable& types, const core::AllowTable& player,

@@ -1,6 +1,6 @@
 #pragma once
 // The Characters pages' invented facts for the fixture states (PAGES §5; tests/pages/<state>/topics.json): two invented
-// characters, one with the player's own layer. No game text: every name and line is ours, written for the tests.
+// characters, one with the player's own layer, and in the world two people met whom EldenNet has no profile for. No game text: every name and line is ours, written for the tests.
 #include <string>
 #include <string_view>
 #include <vector>
@@ -52,6 +52,36 @@ inline ProfileRow river_warden() {
   return r;
 }
 
+// A character of the player's own, for somebody met whom EldenNet has no profile for, met since at another place; and
+// somebody met of whom nothing is written yet.
+inline ProfileRow reed_cutter() {
+  ProfileRow r;
+  r.own = true;
+  r.key = "mine.p70100";
+  r.name = "Reed Cutter";
+  r.layer = r.again = true;
+  r.rev = 2;
+  r.fields = {{"identity", "You cut reeds by the lake, as your mother did, and sell them for thatch."},
+              {"summary", "A woman knee-deep in the shallows, with a curved knife and a bundle of reeds."},
+              {"brief", "the reed-cutter"},
+              {"pronouns", "she"},
+              {"knows", {"The lake was a field once.", "Reeds cut at dusk last longest."}},
+              {"subjects", {"the price of thatch"}}};
+  r.summary = r.fields["summary"].get<std::string>();
+  r.subjects = {"the price of thatch"};
+  r.register_id = "";
+  return r;
+}
+
+inline ProfileRow net_mender() {
+  ProfileRow r;
+  r.own = true;
+  r.key = "mine.p70200";
+  r.name = "Tollhouse Maud";
+  r.register_id = "";
+  return r;
+}
+
 // The facts each fixture state points at: none before the content loads (starting); the two characters otherwise, the
 // weaver's layer saved over an older shipped profile in the world, where AI is paused, so a draft waits.
 inline const CharacterFacts* characters_fixture(std::string_view state) {
@@ -67,6 +97,7 @@ inline const CharacterFacts* characters_fixture(std::string_view state) {
     CharacterFacts f = title;
     f.revision = 2;
     f.rows[1].updated = true;
+    f.rows = {f.rows[0], reed_cutter(), net_mender(), f.rows[1]};  // by name
     f.cards[0].layer = true;
     f.cards[0].rev = 2;
     f.cards[0].fields = {{"instructions", "Speaks low, as though the river might carry it."}, {"bark_words_max", 7}};

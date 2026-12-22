@@ -3,6 +3,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -11,6 +12,7 @@
 #include "en/core/core.hpp"
 #include "en/core/identity.hpp"
 #include "en/core/npc_types.hpp"
+#include "en/core/own_list.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/stubs.hpp"
 
@@ -257,4 +259,70 @@ TEST_CASE("own: the editor's check runs the same load") {
   CHECK(std::any_of(warned.findings.begin(), warned.findings.end(), [](const LayerFinding& f) {
     return f.field == "personality" && f.problem == LayerProblem::Effect && !f.error;
   }));
+}
+
+TEST_CASE("own: one load answers for every file of the player's at once") {
+  const ContentFile mine = own(text(""));
+  const ContentFile broken = own("nothing = 1\n", "characters/p70400.toml");
+  const ContentFile layer{"layers/persona-kale.toml",
+                          "schema = 1\ntarget = \"persona:kale\"\nrev = 2\ninstructions = \"Slower.\"\n",
+                          ContentOrigin::Override};
+  const ContentFile card{"layers/card-no_such_card.toml", "schema = 1\ntarget = \"card:no_such_card\"\nrev = 1\n",
+                         ContentOrigin::Override};
+  std::vector<ContentFile> files = builtin_content();
+  CHECK(check_layers(files).empty());
+  for (const ContentFile& f : {mine, broken, layer, card}) files.push_back(f);
+  const std::map<std::string, LayerCheck> all = check_layers(files);
+  REQUIRE(all.size() == 4);
+  for (const ContentFile& f : {mine, broken, layer, card}) {  // each as its own check says
+    CAPTURE(f.path);
+    const LayerCheck alone = check_layer(files, f);
+    CHECK(all.at(f.path).findings == alone.findings);
+    CHECK(all.at(f.path).ok() == alone.ok());
+    CHECK(all.at(f.path).layer.has_value() == alone.layer.has_value());
+  }
+  CHECK(all.at(mine.path).layer.has_value());
+  CHECK(all.at(layer.path).layer.has_value());
+  CHECK_FALSE(all.at(broken.path).ok());
+}
+
+TEST_CASE("own: the editor's list: every file of the player's, and everyone met whom no profile of ours binds") {
+  stubs::StubSpeech speech;
+  Core core{speech.parts()};
+  const std::vector<ContentFile> files =
+      with({own(text("")), own("nothing = 1\n", "characters/p70400.toml")});  // the second is refused
+  REQUIRE(core.load_content(files, Realm::Eval).empty());
+  const Directory& d = core.directory();
+  const auto person = [](std::uint32_t param, std::uint32_t entity, std::string name, std::uint32_t bar = 0,
+                         bool foe = false) {
+    return MetPerson{proto::SightingRow{param, entity, 1201, bar, 5, foe}, std::move(name), std::nullopt};
+  };
+  // Nobody met: the player's files alone, the refused one among them.
+  CHECK(own_list(files, {}, d) == std::vector<OwnListed>{{"p70100", "", {{70100, 1201, 55, 0}}, true, false, false},
+                                                         {"p70400", "", {}, true, false, false}});
+  std::vector<MetPerson> met = {person(70100, 55, "Reed Cutter"), person(70200, 60, "Net Mender"),
+                                person(70200, 61, "Net Mender"),  person(70200, 60, "Net Mender"),
+                                person(70300, 70, "Lake Horror", 905000, true),
+                                person(70301, 71, "Red Hood", 0, true)};
+  met[0].persona = d.find("p70100");
+  REQUIRE(met[0].persona.has_value());
+  std::vector<OwnListed> l = own_list(files, met, d);
+  REQUIRE(l.size() == 3);  // never a great foe or an invader
+  CHECK(l[0] == OwnListed{"p70100", "Reed Cutter", {{70100, 1201, 55, 0}}, true, true, false});
+  CHECK(l[1] == OwnListed{"p70200", "Net Mender", {{70200, 1201, 60, 0}, {70200, 1201, 61, 0}}, false, true, false});
+  CHECK(l[2].id == "p70400");
+  // The same one at another place since the save: a save adds them there.
+  met = {person(70100, 56, "Reed Cutter")};
+  l = own_list(files, met, d);
+  CHECK(l[0] == OwnListed{"p70100", "Reed Cutter", {{70100, 1201, 55, 0}, {70100, 1201, 56, 0}}, true, true, true});
+  // Past eight places no more are kept.
+  met.clear();
+  for (std::uint32_t i = 0; i < 12; ++i) met.push_back(person(70200, 100 + i, "Net Mender"));
+  CHECK(own_list(files, met, d)[1].seen.size() == kOwnSeenMax);
+  // One of EldenNet's own is never offered.
+  met = {person(81100, 0, "Keeper")};
+  const auto ours = d.index().resolve(reed(81100, 0));
+  if (ours) met[0].persona = ours->persona;
+  REQUIRE(met[0].persona.has_value());
+  CHECK(own_list(files, met, d).size() == 2);
 }

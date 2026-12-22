@@ -2364,17 +2364,17 @@ topic = "met"
 id = "characters.named"
 category = "characters"
 name = "Named NPCs"
-description = "Every named character EldenNet voices: who they appear to be, and your own notes on them."
+description = "Every named character EldenNet voices, and the people you have met: who they appear to be, and what you write of them."
 increment = "0.2"
 related = ["ai.models", "home"]
 help.purpose = "See who each character appears to be at a first meeting, and add notes of your own on how they speak."
-help.steps = ["Choose a character in the list.", "Read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save."]
+help.steps = ["Choose a character in the list.", "Read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.", "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them."]
 master = { topic = "named.list", key = "id", detail = "named", label = "Named NPCs", empty = "No character EldenNet voices is loaded yet.", none = "Choose a character to see their profile." }
 
 [[page.tabs]]
 id = "profile"
 name = "Profile"
-sections = [{ id = "general", title = "General profile", description = "What anyone would see on meeting them, in EldenNet's own words.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }, { id = "yours", title = "Your notes", description = "Your own layer over EldenNet's profile, kept in a file of your own. Left unset, a field keeps EldenNet's.", blocks = [{ kind = "editor", topic = "profiles", editor = { save = "profile.save", check = "profile.check", reset = "profile.reset", restore = "profile.restore", draft = "profile.draft", notes_label = "Your rough notes for a draft", notes_max = 400 } }] }]
+sections = [{ id = "general", title = "General profile", description = "What anyone would see on meeting them.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }, { id = "yours", title = "Your notes", description = "What you write, kept in a file of your own. Over a profile of EldenNet's, a field left unset keeps EldenNet's.", blocks = [{ kind = "editor", topic = "profiles", editor = { save = "profile.save", check = "profile.check", reset = "profile.reset", restore = "profile.restore", draft = "profile.draft", notes_label = "Your rough notes for a draft", notes_max = 400 } }] }]
 
 # ---- Characters › NPC types (PAGES §4.6.4; O38), increment 0.4: every kind and type and every named character's slot,
 # and what each may do; the home of every allowance. Its words are drafts for the owner's review.

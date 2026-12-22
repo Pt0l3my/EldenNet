@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdio>
 #include <limits>
+#include <map>
 
 #include <toml.hpp>
 
@@ -420,48 +421,76 @@ bool LayerCheck::ok() const noexcept {
   return std::none_of(findings.begin(), findings.end(), [](const LayerFinding& f) { return f.error; });
 }
 
+std::map<std::string, LayerCheck> check_layers(std::span<const ContentFile> files) {
+  std::map<std::string, LayerCheck> out;
+  bool of_cards = false;
+  for (const ContentFile& f : files) {
+    const auto target = f.origin == ContentOrigin::Override ? layer_target(f.path) : std::nullopt;
+    if (!target) continue;
+    out.try_emplace(f.path);
+    of_cards = of_cards || target->of == LayerOf::Card;
+  }
+  if (out.empty()) return out;
+  const auto down = [&](bool cards_only) {
+    for (auto& [path, check] : out) {
+      if (cards_only && layer_target(path)->of != LayerOf::Card) continue;
+      check = LayerCheck{};
+      check.findings.push_back(LayerFinding{path, "", -1, true, LayerProblem::ContentDown, 0, 0});
+    }
+  };
+  const auto place = [&](std::vector<LayerFinding>&& found) {
+    for (LayerFinding& f : found) {
+      if (const auto it = out.find(f.file); it != out.end()) it->second.findings.push_back(std::move(f));
+    }
+  };
+  const auto keep = [&](const PersonaLayer& l) {
+    if (const auto it = out.find(l.file); it != out.end()) it->second.layer = l;
+  };
+  auto pack = load_content(files);
+  if (!pack) {
+    down(false);
+    return out;
+  }
+  auto speech = load_speech(*pack);
+  if (!speech || !speech->prompt || !speech->lint) {
+    down(false);
+    return out;
+  }
+  std::vector<LayerFinding> found = pack->layer_findings;
+  apply_layers(*pack, *speech->prompt, speech->lint->lexicon(), found);
+  place(std::move(found));
+  for (const Persona& p : pack->personas) {
+    if (p.layer) keep(*p.layer);
+  }
+  for (const PersonaLayer& l : pack->layers) {  // the player's own characters, where still among the profiles
+    if (l.of == LayerOf::Own && pack->persona(l.persona) != nullptr) keep(l);
+  }
+  if (!of_cards) return out;
+  std::vector<ContentError> ignored;  // disable.toml's and the like: the load's own to say
+  auto cards = load_cards(pack->others, speech->lint->lexicon(), pack->rows, pack->disabled_cards, ignored);
+  if (!cards) {
+    down(true);
+    return out;
+  }
+  std::vector<LayerFinding> of_a_card;
+  apply_card_layers(*cards, pack->layers, speech->lint->lexicon(), of_a_card);
+  place(std::move(of_a_card));
+  for (const Card& c : cards->cards) {
+    if (c.layer) keep(*c.layer);
+  }
+  return out;
+}
+
 LayerCheck check_layer(std::span<const ContentFile> files, const ContentFile& candidate) {
-  LayerCheck out;
   std::vector<ContentFile> all;
   all.reserve(files.size() + 1);
   for (const ContentFile& f : files) {
     if (f.path != candidate.path) all.push_back(f);
   }
   all.push_back(ContentFile{candidate.path, candidate.text, ContentOrigin::Override});
-  const auto down = [&] {
-    out.findings.push_back(LayerFinding{candidate.path, "", -1, true, LayerProblem::ContentDown, 0, 0});
-    return out;
-  };
-  auto pack = load_content(all);
-  if (!pack) return down();
-  auto speech = load_speech(*pack);
-  if (!speech || !speech->prompt || !speech->lint) return down();
-  std::vector<LayerFinding> found = pack->layer_findings;
-  apply_layers(*pack, *speech->prompt, speech->lint->lexicon(), found);
-  const auto target = layer_target(candidate.path);
-  std::optional<CardSet> cards;
-  if (target && target->of == LayerOf::Card) {
-    std::vector<ContentError> ignored;  // disable.toml's and the like: the load's own to say
-    auto set = load_cards(pack->others, speech->lint->lexicon(), pack->rows, pack->disabled_cards, ignored);
-    if (!set) return down();
-    apply_card_layers(*set, pack->layers, speech->lint->lexicon(), found);
-    cards = std::move(*set);
-  }
-  for (LayerFinding& f : found) {
-    if (f.file == candidate.path) out.findings.push_back(std::move(f));
-  }
-  for (const Persona& p : pack->personas) {
-    if (p.layer && p.layer->file == candidate.path) out.layer = p.layer;
-  }
-  for (const PersonaLayer& l : pack->layers) {  // the player's own character, where it is still among the profiles
-    if (l.of == LayerOf::Own && l.file == candidate.path && pack->persona(l.persona) != nullptr) out.layer = l;
-  }
-  if (cards) {
-    for (const Card& c : cards->cards) {
-      if (c.layer && c.layer->file == candidate.path) out.layer = c.layer;
-    }
-  }
-  return out;
+  auto checked = check_layers(all);
+  const auto it = checked.find(candidate.path);
+  return it != checked.end() ? std::move(it->second) : LayerCheck{};
 }
 
 }  // namespace en::core

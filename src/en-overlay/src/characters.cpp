@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <span>
+#include <utility>
 
 namespace en::overlay {
 
@@ -37,6 +38,17 @@ std::string_view register_label(std::string_view id) {
     if (r.id == id) return r.label;
   }
   return {};
+}
+
+// How others speak of a character of the player's own.
+constexpr std::array<std::pair<std::string_view, std::string_view>, 4> kPronouns = {{
+    {"they", "They"}, {"she", "She"}, {"he", "He"}, {"it", "It"}}};
+
+// Whether the player has written a file for the row, one that does not load among them.
+bool written(const ProfileRow& r) { return r.layer || r.refused || r.newer; }
+
+std::string_view own_role(const ProfileRow& r) {
+  return written(r) ? "A character of your own" : "Someone you have met";
 }
 
 // awareness.news (O30): which news the character raises unasked, in words.
@@ -71,8 +83,9 @@ std::string_view member_key(std::string_view topic, std::string_view family) {
 
 json state_of(const ProfileRow& r) {
   // A persona's notes stand in its next prompt; a kind's in the lines a model prepares for it from now on.
-  const std::string used = r.card ? "Your notes shape the lines a model prepares for them from now on."
-                                  : "Your notes are used from their next line.";
+  const std::string used = r.card  ? "Your notes shape the lines a model prepares for them from now on."
+                           : r.own ? "They talk with you by these words from their next line."
+                                   : "Your notes are used from their next line.";
   if (r.newer) {
     return {{"word", "Newer file"},
             {"tone", "rot"},
@@ -81,7 +94,14 @@ json state_of(const ProfileRow& r) {
   if (r.refused) {
     return {{"word", "Not loaded"},
             {"tone", "rot"},
-            {"line", "Your file holds a problem, so EldenNet uses its own profile alone. Check shows what to fix."}};
+            {"line", r.own ? "Your file holds a problem, so they have no profile for now. Check shows what to fix."
+                           : "Your file holds a problem, so EldenNet uses its own profile alone. Check shows what to "
+                             "fix."}};
+  }
+  if (!r.layer && r.own) {
+    return {{"word", "Not written yet"},
+            {"tone", "glint"},
+            {"line", "EldenNet has no profile for them. Write who they are and save, and you can talk with them."}};
   }
   if (!r.layer) {
     return {{"word", "Not written yet"},
@@ -92,6 +112,11 @@ json state_of(const ProfileRow& r) {
     return {{"word", "Updated since you wrote this"},
             {"tone", "ember"},
             {"line", "EldenNet's own profile changed in an update: compare yours with the shipped text beside it."}};
+  }
+  if (r.again) {
+    return {{"word", "Met elsewhere"},
+            {"tone", "ember"},
+            {"line", "You have met them in another place since you saved: save again, and they keep this profile there."}};
   }
   if (r.warnings > 0) {
     return {{"word", "Saved, with warnings"},
@@ -135,7 +160,11 @@ json Characters::list_body(const CharacterFacts* facts) {
   bool tagged = false;
   if (facts != nullptr) {
     for (const ProfileRow& r : facts->rows) {
-      json row{{"id", r.key}, {"name", r.name}, {"role", r.role}};
+      json row{{"id", r.key}, {"name", r.name}, {"role", r.own ? std::string(own_role(r)) : r.role}};
+      if (r.own) {
+        row["tag"] = written(r) ? "Yours" : "Met";
+        tagged = true;
+      }
       // A boss the game never shows calm before its fight (D67), by its name as the rows give it (SP3).
       if (r.boss) {
         row["tag"] = "Boss";
@@ -162,6 +191,7 @@ json Characters::general_body(const CharacterFacts* facts, std::string_view key)
   const auto item = [&](std::string_view label, const std::string& value) {
     if (!value.empty()) items.push_back(json{{"label", label}, {"value", value}});
   };
+  if (r->own) item("Profile", std::string(own_role(*r)));
   item("Title", r->title);  // O196: shown apart from the name, as the prompt keeps it
   item("What they are", r->what_they_are);  // O193: as a stranger sees it; whom they serve is private, never here
   item("Who they appear to be", r->summary);
@@ -179,12 +209,83 @@ json Characters::notes_body(const CharacterFacts* facts, std::string_view key) {
   return r != nullptr && r->card ? document_body(facts, key) : json::object();
 }
 
+namespace {
+
+json register_choices() {
+  json choices = json::array();
+  for (const RegisterWords& w : kRegisters) choices.push_back(json{{"value", w.id}, {"label", w.label}});
+  return choices;
+}
+
+// The document of a character of the player's own: the whole of it, in kOwnDocFields' order. Its caps are en-core's.
+json own_fields(const ProfileRow& r) {
+  const auto prose = [&](std::string_view id, std::string_view label, std::string_view help, int words, int chars) {
+    return json{{"id", id},       {"label", label},     {"kind", "prose"},     {"help", help}, {"value", value_of(r, id)},
+                {"max_words", words}, {"max_chars", chars}, {"nullable", true}};
+  };
+  const auto list = [&](std::string_view id, std::string_view label, std::string_view help, int items, int words,
+                        int chars) {
+    json f = prose(id, label, help, words, chars);
+    f["kind"] = "list";
+    f["max_items"] = items;
+    return f;
+  };
+  json identity = prose("identity", "Who they are",
+                        "Said to them, in one paragraph: \"You cut reeds by the lake, as your mother did.\" The one "
+                        "field that must be there; only they are told it.",
+                        40, 280);
+  identity["nullable"] = false;
+  if (identity["value"].is_null()) identity["value"] = "";
+  json brief = prose("brief", "What others call them",
+                     "A few plain words, as someone who does not know their name would say: the reed-cutter.", 0, 24);
+  brief["kind"] = "line";
+  brief.erase("max_words");
+  json pronouns = json::array();
+  for (const auto& [value, label] : kPronouns) pronouns.push_back(json{{"value", value}, {"label", label}});
+  return json::array({
+      std::move(identity),
+      prose("summary", "What anyone sees of them", "Their looks and bearing at a first meeting.", 60, 420),
+      std::move(brief),
+      json{{"id", "pronouns"},
+           {"label", "How others speak of them"},
+           {"kind", "choice"},
+           {"help", "Left unset, others say \"they\"."},
+           {"value", value_of(r, "pronouns")},
+           {"choices", std::move(pronouns)},
+           {"nullable", true}},
+      prose("personality", "What they are like", "Their temper, what they care for and what they cannot abide.", 80, 560),
+      prose("cadence", "The rhythm of their speech", "Long or short sentences, quick or slow, plain or winding.", 60, 420),
+      json{{"id", "register"},
+           {"label", "How they speak"},
+           {"kind", "choice"},
+           {"help", "The manner of their speech. Leave it unset to let the rest decide."},
+           {"value", value_of(r, "register")},
+           {"choices", register_choices()},
+           {"nullable", true}},
+      prose("instructions", "Your notes on how they speak",
+            "Anything more on how they speak and carry themselves. It joins the end of their voice in every "
+            "conversation.",
+            35, 210),
+      list("knows", "What they know", "One truth each, in a sentence. They hold to these in every conversation.", 6, 20,
+           140),
+      list("subjects", "What they like to talk about", "Short phrases, not sentences or questions.", 8, 10, 50),
+      json{{"id", "reply_words_max"},
+           {"label", "Longest reply, in words"},
+           {"kind", "number"},
+           {"help", "The most words a reply of theirs may have. Left unset, 40."},
+           {"value", value_of(r, "reply_words_max")},
+           {"min", 10},
+           {"max", 60},
+           {"nullable", true}},
+  });
+}
+
+}  // namespace
+
 json Characters::document_body(const CharacterFacts* facts, std::string_view key) {
   const ProfileRow* r = row_of(facts, key);
   if (r == nullptr) return json::object();
-  json choices = json::array();
-  for (const RegisterWords& w : kRegisters) choices.push_back(json{{"value", w.id}, {"label", w.label}});
-  json fields = json::array({
+  json fields = r->own ? own_fields(*r) : json::array({
       json{{"id", "instructions"},
            {"label", "Your notes on how they speak"},
            {"kind", "prose"},
@@ -214,7 +315,7 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
            {"kind", "choice"},
            {"help", "The manner of their speech. Left unset, they keep their own."},
            {"value", value_of(*r, "register")},
-           {"choices", std::move(choices)},
+           {"choices", register_choices()},
            {"reference", std::string(register_label(r->register_id))},
            {"reference_label", "As shipped"},
            {"nullable", true}},
@@ -246,8 +347,9 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
   if (facts != nullptr && !facts->draft_blocked.empty()) {
     doc["draft_blocked"] = facts->draft_blocked;
   } else if (facts != nullptr && !facts->draft_provider.empty()) {
-    doc["draft_help"] = "Sends your rough notes, and your notes when you revise, to " + facts->draft_provider +
-                        ", and nothing of the game.";
+    doc["draft_help"] = std::string("Sends your rough notes, and ") +
+                        (r->own ? "what you have written of them" : "your notes") + " when you revise, to " +
+                        facts->draft_provider + ", and nothing of the game.";
   }
   return doc;
 }
@@ -264,8 +366,9 @@ std::string Characters::command(std::string_view name, std::uint64_t id, const j
   const std::string key = target->get<std::string>();
   const ProfileRow* row = row_of(facts, key);
   if (row == nullptr) return refuse("invalid_value", "That character has no profile here.");
-  const std::span<const std::string_view> may = row->card ? std::span<const std::string_view>(kCardFields)
-                                                          : std::span<const std::string_view>(kFields);
+  const std::span<const std::string_view> may = row->own    ? std::span<const std::string_view>(kOwnDocFields)
+                                                : row->card ? std::span<const std::string_view>(kCardFields)
+                                                            : std::span<const std::string_view>(kFields);
   if (reply == 0) return refuse("internal", "");  // never: GraceUI gives every command its handle
   ProfileRequest r;
   r.reply = reply;
@@ -285,13 +388,13 @@ std::string Characters::command(std::string_view name, std::uint64_t id, const j
       if (std::find(may.begin(), may.end(), k) == may.end()) return refuse("invalid_value", "");
       if (v.is_null()) {
         r.doc[k] = nullptr;
-      } else if (k == "instructions" || k == "register") {
-        if (!v.is_string()) return refuse("invalid_value", "");
-        r.doc[k] = v;
       } else if (k == "reply_words_max" || k == "bark_words_max") {
         if (!v.is_number()) return refuse("invalid_value", "");
         r.doc[k] = v;
-      } else {  // subjects: items of words, or {text, key, ...} with their text
+      } else if (k != "subjects" && k != "knows") {  // words, or a choice's id
+        if (!v.is_string()) return refuse("invalid_value", "");
+        r.doc[k] = v;
+      } else {  // items of words, or {text, key, ...} with their text
         if (!v.is_array()) return refuse("invalid_value", "");
         json items = json::array();
         for (const json& item : v) {
@@ -313,7 +416,7 @@ std::string Characters::command(std::string_view name, std::uint64_t id, const j
     const auto confirm = args.find("confirm");
     if (all == args.end() || !all->is_boolean() || !all->get<bool>()) return refuse("invalid_value", "");
     if (confirm == args.end() || !confirm->is_boolean() || !confirm->get<bool>()) return refuse("confirm_required", "");
-    if (!row->layer && !row->refused && !row->newer) return refuse("not_now", "There are no notes of yours to reset.");
+    if (!written(*row)) return refuse("not_now", "There are no notes of yours to reset.");
   } else if (name == "profile.restore") {
     r.kind = ProfileRequest::Kind::Restore;
   } else {

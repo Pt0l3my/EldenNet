@@ -1,6 +1,7 @@
 #pragma once
 // The player's own characters (profile.hpp; NPC §4.5, §4.7; S15.1.c): their files read, checked and written, and made
 // into a bio as EldenNet's own are. Internal to en-core.
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
