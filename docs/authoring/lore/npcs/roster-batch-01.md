@@ -8,8 +8,9 @@ Labels are the guide's: F a fact of our research, W the community wiki's page re
 knowledge to verify, with the spoiler level. **Ours** marks what the game does not give and we make up, kept to what
 the look and the deeds show.
 
-**A rule for those who are silent in the game and get combat lines of ours** (40 of the 83): their manner is ours.
-It is drawn from what anyone can see, says nothing of their past, and claims nothing as fact. The note says so.
+**A rule for those who are silent in the game and get combat lines of ours** (24 of the 83, none of them a boss:
+O217): their manner is ours. It is drawn from what anyone can see, says nothing of their past, and claims nothing as
+fact. The note says so.
 
 ## Those who converse
 
@@ -28,6 +29,7 @@ It is drawn from what anyone can see, says nothing of their past, and claims not
 - **Later truths** (for the test questions, never in a first-meeting field): [W s3] he loved the puppets, and they
   kill him, at the time the preceptor dies too. That he worked the preceptor as a puppet is players' guesswork: it
   goes nowhere, not even as a rumour.
+- **Already written** (`tracks.md` §23): his lines for the player, and that he has no road of his own.
 - **Speaks of:** the store and what is in it; the draught and the damp of the place; the family he serves, by
   title only; his own ill luck. **Stirred by:** a buyer, a sudden noise, anyone touching the puppets.
 - **Test questions from:** what he feels for the puppets; who made them; what becomes of him.
@@ -42,6 +44,8 @@ It is drawn from what anyone can see, says nothing of their past, and claims not
 - [GK s1] She holds a great egg of amber in her arms and does not put it down. The young scholars creep about her.
 - **Manner** [W, GK]: tender and far away; old forms of speech; endearments, as to a child in the cradle; speaks to
   the stranger as to one more child of hers. She is not cruel and not cunning: her mind has gone in on itself.
+- **Already written** (`tracks.md` §25): a `road` line for each of her two states, among her scholars and after the
+  fight.
 - **Honesty:** truthful, as far as she knows where she is.
 - **First meeting:** talk is only possible after her fall, so the first-meeting fields are written for the calm
   queen. Her combat lines are the other side: the mother of the hall, disturbed.
@@ -55,8 +59,10 @@ It is drawn from what anyone can see, says nothing of their past, and claims not
 
 - [W s2] A knight of the Golden Order in the buried city, on a balcony by the great waterfall, before the hall of the
   two gargoyles. The twin of the hunter of the dead whom the Tarnished knows as D.
-- [W s2] **When found he sleeps and cannot be woken by talk.** Only his brother's armour wakes him, and then he has a
-  few broken sounds and his brother's name, no more. A shield of gold turns blows aside while he sleeps.
+- [W s2] **When found he sleeps and cannot be woken by talk** (his page's own table; an older check,
+  `primer/wiki/B`, had him awake and grieving once his brother is dead: for the alpha list, and no line rests on
+  it). Only his brother's armour wakes him, and then he has a few broken sounds and his brother's name, no more. A
+  shield of gold turns blows aside while he sleeps.
 - [W s2] Armed, he fights beside the player against the two gargoyles, then is gone from the balcony.
 - [W s3] If the deathbed companion has finished what she came for, he is found over her body: he has killed her for
   his brother. He gloats, then grows quiet. When the player comes back he is gone, and the armour lies there.
@@ -66,8 +72,8 @@ It is drawn from what anyone can see, says nothing of their past, and claims not
   hinted.
 - **When can he be spoken to?** Hardly ever: not asleep, not on waking, and after the deed for one short scene. He is
   a persona with stages all the same (decided, K319): a track of four, asleep, armed, over her body and gone, of
-  which the third alone opens talk, and a companion layer for the fight beside the player. His track goes in
-  `tracks.md`.
+  which the third alone opens talk, and a companion layer for the fight beside the player. His track is in
+  `tracks.md` §33.
 - **Test questions from:** who killed his brother; what the brothers were to each other; what she bore.
 
 ### aureliette
@@ -96,6 +102,7 @@ It is drawn from what anyone can see, says nothing of their past, and claims not
   respect. Beaten, he does not lie there dead: he goes, and threatens that others will hunt by night.
 - [W s1] He is met again outside the capital, hidden in the shape of a commoner. It is the same man under the same name.
 - **Manner** [F, W]: lofty, scornful, old forms of speech, slow and certain. He gives his own name with an ill title.
+- **Already written** (`tracks.md` §25): a `road` line for the bridge and one for the capital's outer wall.
 - **Cover** (`private.claims`): a warden whose work is to stop those who seek the Ring. What it hides is `morgott`'s
   file, and that file is not hinted at here: no throne, no father, no city that is his.
 - **Combat:** `engaged` scorn; `struck_hard` grudging respect; `low_hp` a threat, never fear and never a last word,

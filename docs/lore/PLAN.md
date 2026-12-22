@@ -1964,12 +1964,13 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
 
 - **The rest of the roster** (O226, 2026-12-22): Lore writes the profile of every named character of the base game
   who has none. Step 1, the list, is in `docs/authoring/lore/roster.md`, accepted the same day: 83 to write beside
-  the 43 written, of whom only four converse, 48 speak in combat only (four of them are also met calm once) and 31
-  never speak. All 163 name numbers of the census are accounted for but three. The first ten's research notes are in
-  `npcs/roster-batch-01.md` there.
+  the 43 written, of whom only four converse, 32 speak in combat only (four of them are also met calm once) and 47
+  never speak (sixteen bosses among them, whom the game never voices: O217). All 163 name numbers of the census are
+  accounted for but three. The first ten's research notes are in `npcs/roster-batch-01.md` there, and the track of
+  D's twin in `tracks.md` §33.
 
-**Next:** the first batch of ten profiles, once the profile format has landed (D's twin as a persona, his track
-first); their research notes are written. Then batches by region. Between them, the third round's replies when the
+**Next:** the first batch of ten profiles, once the profile format has landed (D's twin as a persona, by
+his track); their research notes are written. Then batches by region. Between them, the third round's replies when the
 owner has run it, then the fair test's.
 **Waiting on:** the Engine session, for the profile format, the third round's packs and the fair test's pack (its
 questions are re-rendered and handed over). The owner's game, through the Lodestar watch, for the nine flags.
