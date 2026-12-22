@@ -10825,7 +10825,8 @@ def check_gal(r, kind, own=False):
     need(stores["flag_bits"] in ("0x7", "0x5"), "flag bits %s" % stores["flag_bits"], failures)
     need(stores["texts"] == "3" and stores["text_named"] == "2" and stores["text_empty"] == "1", "texts %s" % stores,
          failures)
-    need(stores["params"] == "1" and stores["param_name_id"] == "1101", "params %s" % stores, failures)
+    # Both rows asked for are answered: one with its fields, and one that the table lacks with none.
+    need(stores["params"] == "2" and stores["param_name_id"] == "1101", "params %s" % stores, failures)
     need(int(stores["playthroughs"]) >= (2 if kind == "reload" else 1) and stores["name_len"] == "13",
          "playthroughs %s, name %s" % (stores["playthroughs"], stores["name_len"]), failures)
     need(int(status["renders"]) > 100 and int(status["render_present"]) > 100, "render feed %s/%s" %
