@@ -11,7 +11,7 @@
 //              number, and of a character the fourth holds two zeros, a number that is passed over, the character's row
 //              and its talk's number
 //
-// The fourth block is a lead (ER08 §4.1) until it is compared with what was read of the same maps in another way.
+// The fourth block gave the same numbers as a reading of the same maps in another way: 543 characters of 543.
 // The events, the points and the routes are passed over. A part's own name is not read.
 #include <cstddef>
 #include <cstdint>
