@@ -45,3 +45,20 @@ numbers and places them when it merges; an entry keeps its draft id here.
 - With no such key in the file, the trial went over it once for each archive, 26 s in all, and said "none" for each.
 - About one place in 460 passed the filters, so the time follows how random the file is: the 13 minutes of one core for
   a file of random bytes stay the worst case.
+
+### y1.5 What the clang-cl suite needs before it can be all green in one tree
+
+`2026-12-22` · METHOD, FACT (what was measured) · `#tests` `#devkit` · refs: BUILD.md, O221, K264, K318
+
+- A plain `ctest` in a cross build lists the 11 unit-test programs and fails each in 0.00 s: it hands them to the Linux
+  shell. They have to be run under Wine by hand (BUILD.md says so); three at a time, all 11 took a minute and a half.
+- `launcher-eldennet-read-foes` needs `EN_PROBE=ON`: only that launcher can take the pictures it checks. With the option
+  off it is listed all the same and fails on every rule about pictures. Switching the option on in a tree that is
+  already built compiles 9 files, and off again 8, so one tree serves both.
+- Two of the reading cases hold a count that chance can move by one. `read-body` wants `spare_waits` of 1 or more (the
+  harness says it is bound to timing) and once had 0; it passed when run alone. `read-foes` wants exactly 3 starts told
+  for two bars and three episodes, and once had 4: one look fell between the fake game's two writes, and the report has
+  the two starts 206 ms apart, one look of five a second.
+- The long cases mostly wait: one after another they left the machine's load near 1 on four cores, and took 82 minutes
+  before the time limit stopped the run with eight to go. Two at a time, each with a copy of the Wine prefix (690 MB),
+  those eight took 10 minutes instead of 15, with no failure but `read-foes` on its pictures.
