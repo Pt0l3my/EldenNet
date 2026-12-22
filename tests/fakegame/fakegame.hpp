@@ -582,6 +582,8 @@ struct HeroFields {           // from +0x08
   char16_t name[17];          // 0x18: UTF-16, NUL-terminated
   std::uint16_t spare1[3];    // 0x3A
   std::uint32_t gear[6];      // 0x40
+  std::uint32_t left_slot;    // 0x58: which of its slots each hand uses
+  std::uint32_t right_slot;   // 0x5C
 };
 class HeroSheet {
  public:

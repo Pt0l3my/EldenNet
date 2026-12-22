@@ -919,6 +919,17 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           }
         }
       }
+      // --slot-spans: a hand's other slot for a while.
+      if (const auto& spans = fakegame::options().slot_spans; !spans.empty()) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          std::uint32_t slots[2] = {0, 0};
+          for (std::size_t i = 0; i + 2 < spans.size(); i += 3) {
+            if (w.world_s >= static_cast<float>(spans[i]) && w.world_s < static_cast<float>(spans[i + 1])) slots[spans[i + 2] & 1] = 1;
+          }
+          ledger->f.hero->h.left_slot = slots[0];
+          ledger->f.hero->h.right_slot = slots[1];
+        }
+      }
       // --summon-span, --invader-span: the near characters' types, and the roster's list of summons.
       if (!t.summon_span.empty() || !t.invader_span.empty()) {
         const auto in = [&](const std::vector<std::uint32_t>& span) {
@@ -1121,8 +1132,9 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           static std::uint32_t line_number = 7000;
           static std::uint64_t speaker = ~std::uint64_t{0};
           auto* book = static_cast<FG::PhraseBookImp*>(fg_get_phrases());
-          if (record == nullptr && talking && book != nullptr) {
-            record = static_cast<char*>(fakegame::alloc_block(0x500));
+          const auto& struck = t.struck_at;
+          if (record == nullptr && (talking || !struck.empty()) && book != nullptr) {
+            record = static_cast<char*>(fakegame::alloc_block(struck.empty() ? 0x500 : 0x800));
             const std::uint64_t none = ~std::uint64_t{0};
             std::memcpy(record + 0x4C0, &none, sizeof none);
             std::memcpy(record + 0x4C8, &none, sizeof none);
@@ -1143,6 +1155,15 @@ void FG::ClockTask::run(const FrameInfo* frame) {
               // --offer: no line's number while none is spoken, as the game's record holds it.
               const std::uint32_t no_line = 0xFFFF'FFFFu;
               std::memcpy(record + 0x4D0, &no_line, sizeof no_line);
+            }
+            // --struck-at: who struck the player last, from the hit on.
+            static std::size_t struck_n = 0;
+            while (struck_n + 1 < struck.size() && w.world_s >= static_cast<float>(struck[struck_n])) {
+              const std::size_t by = struck[struck_n + 1];
+              struck_n += 2;
+              if (by >= w.npcs.size() || w.player == nullptr) continue;
+              std::memcpy(record + 0x508, &w.npcs[by]->a.handle, sizeof(std::uint64_t));
+              w.player->a.parts->vitals->hp -= 50;
             }
             const float fade = talking ? 1.0f : 0.0f;
             std::memcpy(record + 0x4E0, &fade, sizeof fade);

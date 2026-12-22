@@ -194,6 +194,12 @@ struct Options {
   // strip_spans: triples (from, to, slot): the sheet's gear reads all ones in that slot (0 to 5) from the world's
   // second `from` to its second `to`, and what it held before outside.
   std::vector<std::uint32_t> strip_spans;
+  // slot_spans: triples (from, to, hand): the hand (0 left, 1 right) uses its second slot from the world's second `from`
+  // to its second `to`, and its first outside.
+  std::vector<std::uint32_t> slot_spans;
+  // struck_at: pairs (second, npc): the nth character near strikes the player: 50 of its health, and --talk-record's
+  // record, which then stands from the start, names who it was until another strikes (the struck of round 39).
+  std::vector<std::uint32_t> struck_at;
   std::vector<std::uint32_t> foe_flag;
   std::uint32_t wide_hud = 0;
   // paint_window: the game's window draws four bands of colour of its own, so that a picture of the window is of

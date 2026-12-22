@@ -126,7 +126,7 @@ status = "confirmed"
 fields = { show_subtitles = { off = 0x5, ty = "u8", group = "ui" } }
 
 [class.player_data]
-copy_size = 0x58
+copy_size = 0x60
 status = "confirmed"
 [class.player_data.fields]
 level = { off = 0x8, ty = "u32", group = "player", range = [1, 713] }
@@ -138,6 +138,8 @@ multiplay_role = { off = 0x13, ty = "u8", group = "session", enum = "multiplay_r
 is_my_world = { off = 0x14, ty = "u8", group = "session", range = [0, 1] }
 name = { off = 0x18, ty = "utf16[17]", group = "player" }
 gear = { off = 0x40, ty = "array", elem = "item_id", len = 6, stride = 4, group = "player" }
+left_slot = { off = 0x58, ty = "u32", group = "player" }
+right_slot = { off = 0x5C, ty = "u32", group = "player" }
 
 [class.item_id]
 stride = 0x4

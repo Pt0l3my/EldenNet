@@ -8723,6 +8723,7 @@ def read_reader_gal(gal):
                 '\n[class.talk_record]\ncopy_size = 0\nstatus = "lead"\n[class.talk_record.fields]\n'
                 'speaker = { off = 0x4C0, ty = "handle", far = true, group = "ui" }\n'
                 'last_speaker = { off = 0x4C8, ty = "handle", far = true, group = "ui" }\n'
+                'player_struck_by = { off = 0x508, ty = "handle", far = true, group = "combat" }\n'
                 'line = { off = 0x4D0, ty = "u32", far = true, group = "ui" }\n'
                 'fade = { off = 0x4E0, ty = "f32", far = true, group = "ui" }\n')
 
@@ -11346,7 +11347,8 @@ def tape_roots(path):
 # What the round says of each step of the files in the fake game: 1 gathered, 2 not gathered. A 2 is right too: the
 # step asks for a change of an object that the fake game never changes (its game state, its settings, what its hero
 # wears, the HUD's number while the world stands), and the round must say so and go on.
-JOB_GATHERED = {"p51-names": [1, 1, 1, 1, 2, 2, 1, 1], "p51-character": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 1],
+JOB_GATHERED = {"p52-names": [1, 1, 2, 2, 1, 1, 1], "p52-fight": [1] * 8,
+                "p51-names": [1, 1, 1, 1, 2, 2, 1, 1], "p51-character": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 1],
                 "p51-great": [1, 2, 2, 2, 1, 1, 1],
                 "p50-tables": [1, 1, 1, 1], "p50-place": [1, 2, 2, 2] + [1] * 7, "p50-great": [1] * 5,
                 "p50-settings": [1, 2, 2, 2, 2, 2, 1]}
@@ -11582,6 +11584,40 @@ def job_names(result, d, foes, pictured, folder):
     return failures + check_store_reads(folder)
 
 
+def job_names_again(result, d, foes, pictured, folder):
+    """The names, by the survey and by EldenNet's own reader on the two stores, each through its own code; the talk's
+    speaker and lines; and a tape of the objects that may hold the place's number."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p52-names")[0].decode())
+    t = d.get("tables") or {}
+    n = t.get("names_search") or {}
+    need([r[:2] for r in rows_by(n.get("name_tables") or [], 6)] == [[428, 0], [328, 0], [18, 0]] and
+         not t.get("text_ranges") and (t.get("text_store") or {}).get("tables_found") == 7,
+         "tables that are not there: %s" % n, failures)
+    screens = [s[7] for s in stands.get("menus.screen_state", []) if s[5] == 3]
+    # Its own start, the title, the world, and the three menus held open.
+    need(screens[-8:] == [2, 4, 8, 4, 8, 4, 8, 4], "the screens in order: %s" % screens, failures)
+    need({s[6] for s in stands.get("talk_record.speaker", []) if s[5] == 3} & {4, 5}, "whom the speaker's field names: %s" %
+         stands.get("talk_record.speaker"), failures)
+    need(pictured == list(range(1, 8)), "the presses' pictures: %s" % pictured, failures)
+    return failures + check_store_reads(folder)
+
+
+def job_fight(result, d, foes, pictured, folder):
+    """The hands and the fight: each hand's slot changes in its own step and comes back; who struck the player last names
+    the three that struck, in order, by the number of their kinds; and the great foe's bar with its name's number."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p52-fight")[0].decode())
+    for name, first in (("player_data.right_slot", 1), ("player_data.left_slot", 2)):
+        slots = [(s[1], s[7]) for s in stands.get(name, []) if s[5] == 3]
+        need([v for _, v in slots] == [0, 1, 0] and [span for span, _ in slots][1:] == [first, 3], "%s: %s" % (name, slots),
+             failures)
+    struck = [(s[6], s[7]) for s in stands.get("talk_record.player_struck_by", []) if s[5] == 3]
+    need(struck == [(2, 0), (4, 81100), (4, 81300), (4, 81100)], "who struck last: %s" % struck, failures)
+    names = {s[7] for s in stands.get("boss_bar.name_id[0]", []) if s[5] == 3}
+    need(names == {9100, 0xFFFFFFFF}, "the bar's name's numbers: %s" % names, failures)
+    need(pictured == list(range(1, 9)), "the presses' pictures: %s" % pictured, failures)
+    return failures + check_store_reads(folder)
+
+
 def job_character(result, d, foes, pictured, folder):
     """The character: a level gained, and the first right-hand slot emptied and filled again, are the changes of the
     sheet, by the reader and by the tape alike, each in its own step; and no field is the name's."""
@@ -11633,6 +11669,10 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
 # new job file has a row here (what the fake game plays for it) and one in JOB_GATHERED (what each step is answered).
 # The world begins twelve seconds in; a job's marks come one pace apart, waits and tasks alike, from the title's row on.
 JOB_CASES = {
+    "p52-names": ("5", ["--talk-spans", "16,21", "--talk-lines", "--talk-who", "0", "--voice", "--menu-spans", "21,27,35,37,45,47"],
+                  4800, job_names_again),
+    "p52-fight": ("5", ["--slot-spans", "15,26,1,20,26,0", "--struck-at", "31,0,36,2,45,0", "--bar-span", "41,48,0"], 4200,
+                  job_fight),
     "p51-names": ("5", ["--talk-spans", "36,41", "--talk-lines", "--talk-who", "0", "--voice", "--menu-spans", "41,47,51,57"],
                   5100, job_names),
     # (The slot is filled again three seconds and more after the press before: a change within two of a press still counts
