@@ -45,7 +45,7 @@ whether the game ever shows them calm where the player can stand before them (se
 | `godrick` | Godrick | combat only | yes | no | own | Limgrave |  |  |  |  |
 | `darriwil` | Darriwil | never speaks | yes |  |  | Limgrave |  |  |  | his kind has no speech |
 | `agheel` | Agheel | never speaks | yes |  |  | Limgrave |  |  |  | a dragon |
-| `twin_maidens` | the Twin Maiden Husks | never speaks |  |  |  | Roundtable Hold |  |  | 110400 | a service; two in one, silent in the game |
+| `twin_maidens` | the Twin Maiden Husks | never speaks |  |  |  | Roundtable Hold |  |  | 160000 | a service; two in one, silent in the game |
 | `ensha` | Ensha | never speaks |  |  |  | Roundtable Hold |  | yes | 133900 | stands silent in the hall, then attacks there: see section 5 |
 | `alberich` | Alberich | combat only |  | no | ours | Roundtable Hold |  |  | 138500 |  |
 | `pidia` | Pidia | converses |  |  | own | Liurnia |  | yes | 121700 | a merchant; is found dead late: see section 5 |
@@ -63,7 +63,7 @@ whether the game ever shows them calm where the player can stand before them (se
 | `makar` | Makar | never speaks | yes |  |  | Liurnia |  |  |  | a wyrm |
 | `tragoth` | Tragoth | combat only |  | yes: Redmane Castle, while the festival is on | ours | Liurnia | yes |  | 134400, 134401 | summoned at three fights; a contract's mark |
 | `anastasia` | Anastasia | combat only |  | no | ours | Caelid |  |  | 135300 | invades in three regions |
-| `lionel` | Lionel | combat only |  | yes: Redmane Castle, while the festival is on | ours | Caelid | yes |  | 147000 | the festival; again among those who guard Fia |
+| `lionel` | Lionel | combat only |  | yes: Redmane Castle, while the festival is on | ours | Caelid | yes |  |  | the festival; again among those who guard Fia |
 | `therolina` | Therolina | never speaks |  |  |  | Caelid | yes | yes | 136300 | stands at the festival and only bows; later a puppet in a cellar |
 | `polyanna` | Polyanna | combat only |  | no | ours | Caelid | yes | yes | 139000, 139001 | one of four sisters; an ally in Caelid, a foe at the Haligtree |
 | `hugues` | Hugues | never speaks | yes |  |  | Caelid |  |  |  | his called spirit is not bound |
@@ -174,8 +174,9 @@ talked with (O45). Checked for the combat group in the census, by the side each 
 wiki.
 
 - **Calm, so a short first meeting (about 200 words):** `tragoth`, `lionel` and `okina`, who stand in Redmane Castle
-  while the festival is on (each has one placement there on the side the Hold's own folk stand on: LIKELY); and
-  `morgott`, beaten, where he fell. The game gives the first three no lines at all, so their whole manner is ours.
+  while the festival is on (`tragoth` and `okina` have one placement each there, on the side the Hold's own folk stand
+  on: LIKELY; for `lionel` it rests on the wiki, since his row is not known yet); and `morgott`, beaten, where he
+  fell. The game gives the first three no lines at all, so their whole manner is ours.
 - **Calm, but shown as one who never speaks, so moved to the silent:** `therolina`, who answers a stranger at the
   castle with a bow and nothing else, and `tanith_knight`, who stands beside his lady through every talk with her.
   The same reasoning as for `ensha`. This is Lore's change to the accepted list.
@@ -188,7 +189,7 @@ wiki.
 | Who | The doubt | Decided |
 |---|---|---|
 | The great spirit of the antlered dead, in Nokron | The bar gives a title; the lesser one of its kind has the kind's name | Written, silent: `regal_ancestor`, counted above |
-| The Two Fingers in the Hold; the Three Fingers | No name of their own, and no one can talk with them | Left out: Enia and Hyetta speak for them, and the library holds them |
+| The Two Fingers in the Hold; the Three Fingers | The Two Fingers have a name number (110400), the Three none that we found; no one can talk with either | Left out: Enia and Hyetta speak for them, and the library holds them |
 | Leontiel (Caelid) and the one with the broken mask (Leyndell) | They came with the 2026 pack, which not every player has | With the expansion's characters, in 1.1 (O46 puts paid content there) |
 | Inaba, a disciple of Okina | A personal name, but three of him are called up at once by a cave's snails | Left out: a called copy, as the player's own spirits are |
 
@@ -215,23 +216,29 @@ Every name number of the base game in the census falls in one group, and each is
 | Numbers | What they are |
 |---|---|
 | 64 | The 43 personas, in all their forms |
-| 43 | 37 of the 85 to write |
+| 42 | 36 of the 85 to write |
 | 27 | 18 merchants and 9 finger readers |
 | 7 | Copies of a kind or of a called fighter: 121610, 136700, 136800, 137300, 137400, 137500, 137700 |
-| 2 | The 2026 pack: 147001, 147100 |
+| 3 | The 2026 pack: 147000, 147001, 147100 |
+| 1 | The Two Fingers: 110400 |
 | 2 | Two of the puppets in Seluvis's cellar: 136400, 136500 |
-| 10 | Bound to a place, a corpse or a voice, not a person met (133600, 133800 and the 16xxxx band), by where they stand |
+| 9 | Bound to a place, a corpse or a voice, not a person met (133600, 133800 and the 16xxxx band but 160000), by where they stand |
 | 6 | Placed nowhere: 121800, 133500, 135600, 136100, 137000, 137100. Cut, or set down by script |
 | 2 | Kinds, by Quarry's answers: 134310, a kind of noble; 138300, the guardians around `arghanthy` |
 
-48 of the 85 have no number here. 45 are bosses, whose names stand in the bars' band; the other three are the
-Great-Jar, Aureliette and Greyoll.
+49 of the 85 have no number here. 45 are bosses, whose names stand in the bars' band; the other four are the
+Great-Jar, Aureliette, Greyoll and Lionel.
 
-**Corrected on 2026-12-22** from Quarry's check of the names, asked word by word: the four sisters' numbers stood
-shifted by one, and `magnus` and `maleigh_marais` were swapped. 138200 was one of three numbers with nobody behind them:
-it is `arghanthy`, the head of the guardians' fort, whom our reading of the wiki's lists had missed. LIKELY, until
-Quarry's next run answers for her name. Still to come from Quarry: whether a script sets down the six placed nowhere,
-and whose number 110400 is, since it holds no word of the Twin Maidens' name.
+**Corrected on 2026-12-22** from Quarry's checks of the names, asked word by word. The four sisters' numbers stood
+shifted by one, and `magnus` and `maleigh_marais` were swapped. 138200 was one of three numbers with nobody behind
+them: it is `arghanthy`, the head of the guardians' fort, whom our reading of the wiki's lists had missed; the third
+check found her name's words, her title's among them. 160000 is the Twin Maidens' name: 110400, given to them here
+before, is the Two Fingers'. 147000 is not `lionel`: it answers as a knight's and not as a champion's, so it is
+LIKELY the 2026 pack's knight, who helps at the festival as he does. His own row is not known yet, and Quarry looks
+for it among the rows whose name did not resolve.
+
+No event script holds the rows of the six placed nowhere by their number. That does not say whether they appear: a
+script can also name a placement or a group.
 
 **The wiki's whole list of foes and people, read against this one (2026-12-22),** showed one more: `greyoll`, the vast
 old dragon by the fort in Dragonbarrow, who has no bar and so was in no list of bosses. All else there is a kind, a

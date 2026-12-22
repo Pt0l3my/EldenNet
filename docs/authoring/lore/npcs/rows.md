@@ -47,14 +47,21 @@ Three things in the numbers helped:
 | 523040050 | Vyke | boss | | | in the gaol on the mountaintops |
 | 543390079 | Ensha | invader | | | the attack in the Hold; 523390079 stands there and never speaks |
 
-Six rows have no talk id and are the person all the same, since the character never speaks (or, at the festival, is
-met there): 20600079 (the twin maidens), 25009038 (the manor's knight), 31710052 (Phillia), and the festival's three,
-523440040, 523550040 and 524700000.
+Four rows have no talk id and are the person all the same, since the character never speaks (or, at the festival, is
+met there): 25009038 (the manor's knight), 31710052 (Phillia), and two at the festival, 523440040 and 523550040. The
+twin maidens are 500020079, which has a talk id though they never say a word. `arghanthy` is 523820050, the one
+placed row of her name; the other, 523820000, stands on no map.
+
+**Corrected on 2026-12-22:** this list named 20600079 as the twin maidens' and 524700000 as Lionel's. The first
+carries the Two Fingers' name, the second LIKELY that of the 2026 pack's knight; both now stand below. Lionel's own
+row is not known yet.
 
 ## Rows to bind to no one
 
 | Row | Why |
 |---|---|
+| 20600079 | the Two Fingers in the Hold: no profile, and no one can talk with them |
+| 524700000, 534700000, 544700000 | LIKELY the 2026 pack's knight, as a helper at the festival and as an invader: her profile comes with the expansion's |
 | 523340120 (Nepheli), 523230020 (the Dung Eater) | no talk id, in the tile of Seluvis's cellar: what is left of them as his puppets |
 | 523250066, 523250166 (Rogier) | in the deep roots, one of them in a boss slot: a shade called up in Fia's defence, long after his death |
 | 523220066, 523220166, 523220366 (Fia) | in the deep roots without a talk id: asleep, or lifeless. 523220266 is the one who speaks |
@@ -80,6 +87,10 @@ which is which. A corpse that answers would be the worst mistake of all, so the 
 | 523070020, 523070120, **523070220** | Seluvis | dies in his tower; the third row has a place without a talk id |
 | 523330020, **523330024** | Thops | found dead in the academy |
 | 523190079, **523190179** | D | killed in the Hold. Five others have the same pair of rows there (079 and 179) and nobody dies in it, so the pair alone proves nothing |
+
+**Asked of Quarry on 2026-12-22, for its next read of the placement files:** how far apart the two bodies of each pair
+stand, which place name holds at the border stages' spots, and the rows with a talk number and no name number, where
+Aureliette's and Lionel's should be. Its answers go here.
 
 Six rows, one short look each: they could join a play round of the owner's. Until then these people speak from their
 first row, which is where a player meets them.
