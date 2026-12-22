@@ -243,3 +243,39 @@ S7.11.c
 - Lore's reading, LIKELY: 138700 to 139000 are Mary, Maureen, Amy and Polyanna in that order, one place off ours, and
   137200 and 139100 are Marais and Magnus the other way round.
 - Rehearsed on invented names: DataPiler 0.2.43 takes the job, runs it and writes its share file.
+
+### y1.18 The map's files and the text are read as the research read them; the expansion's placement files are version 74
+
+`2026-12-22` · FACT (the owner's files, game 2.7.2.0; `devkit-map.json`, `devkit-text.json`) · `#devkit` `#map` `#text` · refs: O48, 0013 §12.3, y1.16, WHY§62, WHY§73, WHY§80, WHY§82, WHY§90, WHY§92, WHY§93, S7.9.c
+
+- The base map's square, its three levels, the far view, the underground map, the tiles, the masks and the area images
+  give the log's own measures again; 0013 §12.3 has them side by side. So the layouts of models, placement files
+  (version 73), texture packs, images, masks, text tables and the binder in two files are facts for this version.
+- **Version 74.** The expansion's three placement files say 74 where the base game's say 73, and the reader refused
+  them, as it does any version it doesn't know. The scratch reader read the same files (WHY§92), so the fields it used
+  very likely lie where they do in 73 (LIKELY). The reader now takes both and reports which; the check that each piece
+  stands where its number says decides it at the next run.
+- **The 48th image** is the northernmost square, column 12 and row 16. The search ended at row 15. The colours say the
+  same: 48, 29 and 24 values where the log has 49, 30 and 24, and only that square holds the missing 0 (WHY§80).
+- **Tiles.** 256 × 256, one level, BC7 for 2,844 of the 3,000 opened and BC1 for 156. GraceUI takes neither (K372), so
+  the map needs a decoder for both, in the game's view and in the browser.
+- **Leftover tiles.** 2,631 at 1,189 places on the base map's level 0, where WHY§73 has 2,319 at 877: the 312 more are
+  the places without any mask entry, one tile each.
+- **Placed parts in `m12_03_00_00`:** 357 of the types 2, 4 and 10, where WHY§93 counted 356 characters. One isn't
+  explained; nothing rests on it.
+- **Text.** 258 tables in six files, none refused, no broken place. The binder of the second expansion layer holds
+  every table of the base's and the first layer's, with the same counts, and Smithbox shows only that one (WHY§2). So a
+  reader opens the last layer there is: 78 tables of items and 50 of menus.
+- **Time.** 1.5 s for the whole map check, 3,000 tiles included, and 49 ms for the text.
+
+### y1.19 The second names job: nine of the thirteen numbers have their name, four hold none of our words
+
+`2026-12-22` · FACT (the owner's own text, by DataPiler) · `#datapiler` `#roster` · refs: O59, DP38, WHY§1526, en-0048, y1.14, y1.17, Lore's e308
+
+- **The sisters were shifted by one,** as Lore read it: 138700 holds `mary`, 138800 `maureen`, 138900 `amy` and 139000
+  `polyanna`. **Two were swapped:** 137200 holds `marais` and `maleigh`, 139100 `magnus` and `beast`.
+- 133100 holds `blackguard` and not `prawn`; 134310 `sanguine` and not `nerijus`; 138300 `flame` and not `monk`.
+- **Still open, four numbers, each with a name that holds none of these:** 132000 (`roderika`, `girl`, `hood`), 110400
+  (`twin`, `husks`), 147000 (`lionel`, `lionhearted`, `lion`) and 138200 (`amon`, `monk`).
+- With y1.14, 99 of the list's 102 numbers have a name that fits, and so have two of the three beyond it.
+- The answers are in `docs/research/eldenring/leads/name-check.json`, under `second`.

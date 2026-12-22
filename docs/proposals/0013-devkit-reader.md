@@ -2,10 +2,10 @@
 
 **Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
-version (§12) is built, and its run is with the owner.**
+version (§12) ran there too, and all but the expansion's placement files is confirmed (§12.3).**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
-are confirmed, and those of §12 are not yet.
+are confirmed, and so are those of §12 but for one: a placement file of version 74.
 
 ## 1. In short
 
@@ -311,6 +311,32 @@ record. The run also keeps a log beside its report (O228), and that log comes ba
 line of it takes only words written in the source and whole numbers, and a value of any other type does not compile. Of
 a fault in the map's files it gives the place and the number that was refused; of one in the text only the place, as
 the number may be a letter.
+
+**The first run (2026-12-22, game 2.7.2.0).** The whole check took 1.5 seconds. What the log had measured with the
+scratch tools came back:
+
+| Measure | The log | The run |
+|---|---|---|
+| Base square: pieces at levels 2, 1 and 0 | 32, 10, 4 | 32, 10, 4, each where its number says |
+| Its ground: share covered, heights | 93.5%, −52 to 301 m | 93.7%, −52 to 301 m |
+| Level 0 against 1 and 2: root mean square, largest | 0.01 and 0.35 m; 0.03 and 0.95 m | 0.010 and 0.344 m; 0.032 and 0.949 m |
+| Shared edges: median, 95 in 100 | 0.04 m, 0.19 m | 0 m, 0.009 m |
+| Far view: triangles, median, 95 in 100 | 2,807, 0.4 m, 74 m | 2,807, 0.41 m, 81 m |
+| Underground map: pieces, at the origin, moved a little, turned | 63, 60, 2, 1 | 63, 60, 2, 1 |
+| Tiles at levels 0 and 1; mask entries of the four sheets | 12,442 and 8,078; WHY§73's | the same, every one |
+| Every subset of a mask is there | yes | 11,654 of 11,654 |
+| Area images, 256 × 256, 24-bit | 48 and 24 files, two each | 47 and 24, two each |
+
+The edges and the far view's largest steps differ a little from the log's; how the scratch tools placed their samples
+isn't recorded, so that is the likely cause, not a proved one.
+
+Two things failed, both ours. The expansion's three placement files are of version 74 and the reader took only 73, so
+nothing of the expansion's ground was read. And the search for the area images ended at row 15, while the base map's
+northernmost square is in row 16. Both are mended, and a second run confirms them.
+
+New: a tile's picture is 256 × 256 with one level, in BC7 (2,844 of the 3,000 opened) or BC1 (156). All 258 text tables
+of the six English files opened, 370,189 numbers without a broken one. The file of the second expansion layer holds
+every table of the two before it, with the same counts, so it is the one to open: 128 tables.
 
 ### 12.4 The order
 
