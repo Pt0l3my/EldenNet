@@ -406,8 +406,10 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     }
     if (const auto on = st["journey_on"].value<std::string>()) {
       s.journey_on = *on == "event" ? PersonaStage::JourneyOn::Event : PersonaStage::JourneyOn::Seen;
-      if (i == 0) {
-        errors.add(file.path, s.line, at + ".journey_on: never on the base stage, whose line is the first meeting's");
+      if (i == 0 && !(*on == "seen" && s.own_chat && s.chat == ChatMode::Refuse)) {
+        errors.add(file.path, s.line,
+                   at + ".journey_on: never on the base stage, whose line is the first meeting's, but for \"seen\" where "
+                        "it refuses talk");
       } else if (s.journey.empty()) {
         errors.add(file.path, s.line, at + ".journey_on: needs journey, the line it places");
       }

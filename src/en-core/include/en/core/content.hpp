@@ -211,9 +211,9 @@ struct PersonaStage {
   // The Journey's quest step (S14.3.d; O213): Lore's line for the player, as seen, and its title; both or neither.
   // Shown only once the Tarnished met the NPC while this stage was its own; never in a prompt.
   std::string journey, journey_title;
-  // When the step stands (`journey_on`, never on the base stage): at a meeting (the default), at the first sighting
-  // (`seen`, a PersonaSeen) or when the stage itself became current in play (`event`, a StageChanged), each while this
-  // stage was the NPC's own.
+  // When the step stands (`journey_on`): at a meeting (the default), at the first sighting (`seen`, a PersonaSeen) or
+  // when the stage itself became current in play (`event`, a StageChanged), each while the stage was the NPC's own. The
+  // base stage's stands at the first meeting, or, where it refuses talk, may be `seen`; never anything else.
   enum class JourneyOn : std::uint8_t { Meeting, Seen, Event };
   JourneyOn journey_on = JourneyOn::Meeting;
   // The line on the chain's fell step when the NPC died at this stage and the Tarnished perceived it (`journey_fell`,

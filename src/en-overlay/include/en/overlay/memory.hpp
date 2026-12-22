@@ -209,9 +209,10 @@ inline constexpr std::uint64_t kFellWindowMs = 10'000;
 using StageLines = std::function<std::optional<StageLine>(std::string_view persona, std::string_view stage)>;
 // Quest steps (S14.3.d): in `moments` (oldest first), for each person's stage whose Journey line `lines` gives, a
 // moment of kind Stage keyed by the event it stands at, with its title, line and picture, just before that event: by
-// default the first meeting at which the stage was theirs; for `journey_on = "seen"`, the first sighting (PersonaSeen)
-// or meeting while it was theirs; for `journey_on = "event"`, the first time it became theirs in play (StageChanged), a stage
-// whose `when` reads only the Tarnished's own act or a scene they are in (Lore's rule, held in review; NPC §3.1). A
+// default the first meeting at which the stage was theirs; for `journey_on = "seen"` (a base stage's only where it
+// refuses talk), the first sighting (PersonaSeen) or meeting while it was theirs; for `journey_on = "event"`, the first
+// time it became theirs in play (StageChanged), a stage whose `when` reads only the Tarnished's own act or a scene they
+// are in (Lore's rule, held in review; NPC §3.1). A
 // meeting's step takes the meeting's picture; a sighting's or a change's takes the one taken at it. A base stage's
 // moment is marked `base` and takes no picture: the plan shows its line on the person's card, never as a step
 // (WHY§1123). A death (Fell) takes the `journey_fell` line of the stage it recorded or, when that stage has none and

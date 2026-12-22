@@ -643,6 +643,21 @@ TEST_CASE("memory pages: a quest step comes before the first meeting at a stage 
   REQUIRE(first.size() == 2);
   CHECK_FALSE(first[0].pictured);
   CHECK(first[1].pictured);
+  // A base stage that refuses talk may stand at the first sighting: still the person's card, and no picture.
+  std::vector<MomentFacts> asleep = {moment(K::Seen, 2, "sleeper", "asleep", false),
+                                     moment(K::Seen, 3, "sleeper", "asleep", false),
+                                     moment(K::Talk, 4, "sleeper", "awake", true)};
+  asleep[0].pictured = true;
+  add_quest_steps(asleep, [](std::string_view, std::string_view stage) -> std::optional<StageLine> {
+    if (stage != "asleep") return std::nullopt;
+    return StageLine{"The sleeper", "A man slept by the falls.", true, StageLine::On::Seen};
+  });
+  REQUIRE(asleep.size() == 2);
+  CHECK(asleep[0].kind == K::Stage);
+  CHECK(asleep[0].id == 2);
+  CHECK(asleep[0].base);
+  CHECK_FALSE(asleep[0].pictured);
+  CHECK(asleep[1].kind == K::Talk);
   // No lines at all: the native talks go, nothing is added.
   std::vector<MomentFacts> none = stage_moments();
   add_quest_steps(none, StageLines());

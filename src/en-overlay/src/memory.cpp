@@ -711,8 +711,9 @@ void add_quest_steps(std::vector<MomentFacts>& moments, const StageLines& lines)
     }
     if (own && at && stood.count(Key{m.persona, m.stage}) == 0) {
       const std::optional<StageLine>& l = line_of(m.persona, m.stage);
-      // A base stage stands at its first meeting alone, whatever it says (the loader refuses journey_on there).
-      const StageLine::On on = l && l->base ? StageLine::On::Meeting : (l ? l->on : StageLine::On::Meeting);
+      // A base stage stands at its first meeting, or, where it refuses talk, at the first sighting (the loader refuses
+      // any other journey_on there).
+      const StageLine::On on = l ? l->on : StageLine::On::Meeting;
       // A sighting's stage stands at a meeting too, if one comes first: the Tarnished saw them there.
       const bool stands = on == *at || (on == StageLine::On::Seen && *at == StageLine::On::Meeting);
       if (l && !l->title.empty() && !l->line.empty() && stands) {
