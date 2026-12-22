@@ -329,7 +329,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 40") != std::string::npos);
+  CHECK(text->find("\"schema\": 41") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -719,7 +719,17 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       t.names->at = 0x24;
       t.names->bars_wanted = 14;
       t.names->left = 15;
+      t.text_ranges = {429, 6100, 6199, 429, 6500, 6500};
+      t.text_ranges_more = 16;
       with.tables = t;
+      lodestar::LayoutFound layout;
+      layout.looks = 710;
+      layout.looks_by = {600, 110};
+      layout.rows = {40, 0, 3, 700, 5, 3, 2, 4, 1};
+      layout.stands = {0, 1, 250, 900, 13, 3, 0, 17, 18};
+      layout.took_us = 91'000;
+      layout.most_us = 420;
+      with.layout = layout;
       lodestar::SmallFound small;
       small.looks = 700;
       small.absent = 2;
@@ -754,6 +764,11 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
             "\"name_fields\": [0, 32, 5000, 1990, 4, 6, 400, 0, 0]", "\"name_fields_by\": [0, 32, 0, 1990]",
             "\"name_answers\": [1, 81100, 0, 32, 1101, 0, 12, 0, 2, 0, 4294967295, 4294967295, 9100, 4294967295, 65535, 0]",
             "\"name_verdict\": 1", "\"name_sheet\": 2", "\"name_at\": 36", "\"name_bars_wanted\": 14", "\"names_left\": 15", "\"small_watch\"", "\"small_looks\": 700",
+            "\"text_ranges\": [429, 6100, 6199, 429, 6500, 6500]", "\"text_ranges_more\": 16",
+            "\"layout_reads\"", "\"layout_looks\": 710", "\"layout_looks_by\": [600, 110]",
+            "\"layout_rows\": [40, 0, 3, 700, 5, 3, 2, 4, 1]",
+            "\"layout_stands\": [0, 1, 250, 900, 13, 3, 0, 17, 18]", "\"layout_us\": 91000",
+            "\"layout_us_most\": 420",
             "\"small_absent\": 2", "\"small_looks_by\": [600, 100]", "\"small_words\": [0, 192, 10, 1, 3, 0]",
             "\"small_events\": [200, 0, 0, 192, 1, 3]", "\"small_events_more\": 9"}) {
         CAPTURE(word);
@@ -827,7 +842,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 40);
+  CHECK(v.schema == 41);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

@@ -95,6 +95,7 @@ struct WorldState {
   float world_s = 0.0f;  // seconds in the world
   bool retitled = false; // the game went back to its title once (--retitle-at-s)
   FG::Actor* at_hand = nullptr;  // --prompt: the character a talk is offered or held with now
+  std::array<std::uint32_t, 6> stripped{};  // --strip-spans: what an emptied slot held; 0: it is not emptied
   bool died = false;     // the player died (--die-at-s) and the world has not loaded again yet
   bool reborn = false;   // and it has
   bool levelled = false; // the hero gained its level (--level-at-s): the most of its focus stays ten more
@@ -824,10 +825,19 @@ void FG::ClockTask::run(const FrameInfo* frame) {
     };
     if (w.player != nullptr && crossed(fakegame::options().hit_at_s)) w.player->a.parts->vitals->hp -= 200;
     if (w.player != nullptr && crossed(fakegame::options().heal_at_s)) w.player->a.parts->vitals->hp += 200;
-    // --kill-at-s: the first character near dies: its health goes to nothing and its dead bit is set.
+    // --kill-at-s: the first character near dies: its health goes to nothing and its dead bit is set, and it names
+    // the player as who struck it last and who felled it. --live-at-s: it lives again and names no one.
     if (!w.npcs.empty() && crossed(fakegame::options().kill_at_s)) {
-      w.npcs[0]->a.parts->vitals->hp = 0;
-      w.npcs[0]->a.flags = static_cast<std::uint8_t>(w.npcs[0]->a.flags | (1u << FG::kActorDeadBit));
+      FG::ActorFields& a = w.npcs[0]->a;
+      a.parts->vitals->hp = 0;
+      a.flags = static_cast<std::uint8_t>(a.flags | (1u << FG::kActorDeadBit));
+      a.last_hit_by = a.felled_by = w.player != nullptr ? w.player->a.handle : 0;
+    }
+    if (!w.npcs.empty() && crossed(fakegame::options().live_at_s)) {
+      FG::ActorFields& a = w.npcs[0]->a;
+      a.parts->vitals->hp = a.parts->vitals->max_hp;
+      a.flags = static_cast<std::uint8_t>(a.flags & ~(1u << FG::kActorDeadBit));
+      a.last_hit_by = a.felled_by = 0;
     }
     // --hit-foe-at F: the player strikes the hostile actor (--foe-actor): its health down a tenth, its last hit the
     // player's (the barks' cases).
@@ -875,6 +885,24 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         w.player->a.parts->vitals->max_fp += 10;
         if (t.level_both) w.player->a.parts->vitals->max_stamina += 8;
         w.levelled = true;
+      }
+      // --strip-spans: a slot of the gear emptied for a while.
+      if (const auto& spans = fakegame::options().strip_spans; !spans.empty()) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          auto& gear = ledger->f.hero->h.gear;
+          for (std::uint32_t k = 0; k < std::size(gear); ++k) {
+            bool off = false;
+            for (std::size_t i = 0; i + 2 < spans.size(); i += 3) {
+              off = off || (spans[i + 2] == k && w.world_s >= static_cast<float>(spans[i]) &&
+                            w.world_s < static_cast<float>(spans[i + 1]));
+            }
+            if (off && w.stripped[k] == 0) {
+              w.stripped[k] = std::exchange(gear[k], 0xFFFF'FFFFu);
+            } else if (!off && w.stripped[k] != 0) {
+              gear[k] = std::exchange(w.stripped[k], 0u);
+            }
+          }
+        }
       }
       // --summon-span, --invader-span: the near characters' types, and the roster's list of summons.
       if (!t.summon_span.empty() || !t.invader_span.empty()) {
@@ -1288,6 +1316,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
     // and the sheet's runes are lost at once; the world loads again three seconds on (step_phase).
     if (w.player != nullptr && crossed(fakegame::options().die_at_s)) {
       w.player->a.parts->vitals->hp = 0;
+      if (!w.npcs.empty()) w.player->a.last_hit_by = w.player->a.felled_by = w.npcs[0]->a.handle;
       if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger)) {
         ++ledger->f.death_count;
         if (ledger->f.hero != nullptr) ledger->f.hero->h.runes = 0;

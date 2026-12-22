@@ -19,6 +19,7 @@
 
 #include "en/gal/discovery.hpp"
 #include "en/gal/foes.hpp"
+#include "en/gal/layout_look.hpp"
 #include "en/gal/guarded.hpp"
 #include "en/gal/health.hpp"
 #include "en/gal/roles.hpp"
@@ -293,6 +294,11 @@ class ErBackend final : public proto::GameBackend {
       float distance = -1.0f;
       bool on_screen = false;
       bool dead = false;
+      // Whom its felled_by names, where the layout binds it (package 51; a lead): the handle is compared here and
+      // told to no caller. kByNear: a character of this same list, by its kind's number.
+      enum Felled : std::uint8_t { kNotRead = 0, kByNoOne = 1, kBySelf = 2, kByNear = 3, kByAnother = 4 };
+      std::uint8_t felled = kNotRead;
+      std::uint32_t felled_kind = 0;
     };
     static constexpr std::size_t kNearOnes = kWalkMost;
     std::array<NearOne, kNearOnes> near_ones{};
@@ -310,6 +316,11 @@ class ErBackend final : public proto::GameBackend {
   // of its own; a refused copy charges no group. Read only where a round asks.
   void foes_look(const proto::GameThread& gt, const WorldAlone& world, std::span<const std::uint64_t> watched,
                  FoesLook& out);
+  // A focused job's readings (layout_look.hpp): each field asked, read as snapshot() would read it and told as a number
+  // or by whom it names; `near`: the characters the world's last looks met, for a handle's answer. Guarded copies only,
+  // within a tick's budget of its own; a refused copy charges no group. Read only where a job asks.
+  void layout_look(const proto::GameThread& gt, std::span<const LayoutAsk> asks, std::span<const LayoutNear> near,
+                   std::span<LayoutValue> out);
   // The game's talk record through the layout, as world_alone and snapshot() read it: three guarded copies at the
   // most, and nothing asked where the build places no static for it or the layout binds no row.
   WorldAlone::TalkRead talk_record(const proto::GameThread& gt);

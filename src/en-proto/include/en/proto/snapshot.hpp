@@ -210,6 +210,7 @@ struct Player {
   bool riding = false;  // ride state 5
   std::optional<ChrHandle> locked_on;
   std::optional<ChrHandle> last_hit_by;
+  std::optional<ChrHandle> felled_by;    // who felled it, where the build tells (a death's, never a blow's)
   std::uint8_t throw_state = 0;  // the throw module
   bool roundtable = false;       // the Roundtable's effect in the list (ARCH §7.1)
   StatusSet statuses = StatusSet::None;
@@ -275,6 +276,7 @@ struct Chr {
   Meter hp;
   bool dead = false;
   std::optional<ChrHandle> last_hit_by;
+  std::optional<ChrHandle> felled_by;  // who felled it, where the build tells: last_hit_by is a blow's
   std::int32_t recv_dmg_type = 0;
   std::uint8_t throw_state = 0;
   float dist_m = 0;       // |pos - player.pos|, computed by us

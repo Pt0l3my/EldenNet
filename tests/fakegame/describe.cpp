@@ -558,6 +558,7 @@ int describe(HINSTANCE instance) {
         {"flags", {{"off", off(player, &player->a.flags)}, {"ty", "u8"}, {"on_screen_bit", FG::kActorOnScreenBit},
                    {"dead_bit", FG::kActorDeadBit}}},
         {"last_hit_by", field(off(player, &player->a.last_hit_by), "u64")},
+        {"felled_by", field(off(player, &player->a.felled_by), "u64")},
         {"parts", field(off(player, &player->a.parts), "ptr")}}},
       {"PlayerActor",
        {{"size", sizeof(FG::PlayerActor)},

@@ -66,9 +66,12 @@ std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
       switch (ask.what) {
         case job::Expect::Looks:
           return (file.watches.empty() || (span < facts.looks_by.size() && facts.looks_by[span] != 0)) &&
+                 (file.fields.empty() || (span < facts.fields_by.size() && facts.fields_by[span] != 0)) &&
                  (!file.tables || facts.tables_found);
         case job::Expect::Changed:
           return ask.watch < facts.moved.size() && ((facts.moved[ask.watch] >> span) & 1u) != 0;
+        case job::Expect::Field:
+          return ask.watch < facts.fields.size() && ((facts.fields[ask.watch] >> span) & 1u) != 0;
         case job::Expect::Line:
           return ((facts.lines >> span) & 1u) != 0;
         case job::Expect::Bar:

@@ -40,6 +40,7 @@
 #include "en/gal/foes.hpp"
 #include "en/gal/ids.hpp"
 #include "en/gal/layout.hpp"
+#include "en/gal/layout_look.hpp"
 #include "en/gal/pe.hpp"
 #include "en/gal/recipes.hpp"
 #include "en/gal/report.hpp"
@@ -1547,6 +1548,11 @@ struct TablesFound {
   std::vector<std::uint32_t> text_lookups, param_lookups;
   std::uint32_t text_wanted = 0, param_wanted = 0;
   std::optional<TablesNames> names;  // where the job asks for the names' search
+  // Where the job asks for ids (its `ranges`): of each group of those tables of text, 3 numbers: the text's entry, the
+  // group's first id and its last. Ids of texts, never a text: the place where a field of an object holds one of
+  // them is then looked for in the tape, with the game closed.
+  std::vector<std::uint32_t> text_ranges;
+  std::uint32_t text_ranges_more = 0;  // groups beyond the cap
 };
 
 // The watch of small numbers (plan 21, the place's job; lodestar_trial.hpp's SmallWatch). Of a few statics' objects,
@@ -1719,8 +1725,9 @@ struct Found {
   std::optional<TalkFound> talk;               // the talk's number and the line's text
   std::optional<FollowFound> follow;           // the follow (the twenty-eighth round)
   std::optional<TapeFound> tape;               // the tape (the twenty-ninth round)
-  std::optional<TablesFound> tables;
-  std::optional<SmallFound> small;   // the watch of small numbers (plan 21)           // the survey of the two stores of tables (plan 20)
+  std::optional<TablesFound> tables;  // the survey of the two stores of tables (plan 20)
+  std::optional<SmallFound> small;    // the watch of small numbers (plan 21)
+  std::optional<LayoutFound> layout;  // a job's readings through the build's table (layout_look.hpp)
   std::optional<SummonsFound> summons;         // the summoned spirits through the layout
   std::vector<KindTold> subtitle_talk, subtitle_event;  // the subtitles' two states, as kinds are told
   std::optional<CostFound> cost;

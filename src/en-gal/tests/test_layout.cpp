@@ -249,6 +249,29 @@ TEST_CASE("a release build refuses leads; a dev build reads them and says so") {
                   "layout.toml: task", "is a lead"));
 }
 
+TEST_CASE("a short array may lie far into its object, read by one copy of its own; a long one may not") {
+  const std::string near = "slots  = { off = 0x50, ty = \"array\", elem = \"Slot\", len = 3";
+  const auto far = load_layout(gated(),
+                               changed(near, "slots  = { off = 0x5BF0, ty = \"array\", far = true, elem = \"Slot\", len = 3"),
+                               kNeeds, LayoutMode::Release);
+  REQUIRE(far.has_value());
+  const ClassLayout* holder = far->find_class("Holder");
+  REQUIRE(holder != nullptr);
+  const FieldLayout* slots = holder->field("slots");
+  REQUIRE(slots != nullptr);
+  CHECK(slots->is_far);
+  CHECK(slots->off == 0x5BF0);
+  CHECK(slots->size == 0x30);
+  CHECK(slots->at() >= 0x100);
+  CHECK(slots->at() + slots->size <= holder->buffer_size());
+  CHECK(holder->far_bytes == 24 + 0x30);
+  const auto of = [&](const char* len) {
+    return changed(near, (std::string("slots  = { off = 0x5BF0, ty = \"array\", far = true, elem = \"Slot\", len = ") + len));
+  };
+  CHECK(load_layout(gated(), of("64"), kNeeds, LayoutMode::Release).has_value());  // 1024 bytes
+  CHECK(has_error(refusal(of("65")), "layout.toml: class.Holder.fields.slots.far", "an array of at most 1024 bytes"));
+}
+
 TEST_CASE("fields stay within their class, and what they name exists") {
   CHECK(has_error(refusal(changed("when   = { off = 0x80", "when   = { off = 0xFC")),
                   "layout.toml: class.Holder.fields.when", "runs past the class's copy size"));

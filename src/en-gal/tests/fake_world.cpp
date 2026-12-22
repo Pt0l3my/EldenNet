@@ -177,6 +177,7 @@ on_screen = { off = 0x21, ty = "bit", bit = 1, group = "world" }
 dead = { off = 0x21, ty = "bit", bit = 5, group = "world" }
 block_id = { off = 0x24, ty = "u32", group = "world" }
 last_hit_by = { off = 0x28, ty = "handle", group = "combat" }
+felled_by = { off = 0x60, ty = "handle", group = "world" }
 parts = { off = 0x30, ty = "ptr", group = "world" }
 
 [class.player_character]

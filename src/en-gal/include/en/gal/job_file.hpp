@@ -15,6 +15,7 @@
 #include <string_view>
 #include <vector>
 
+#include "en/gal/layout_look.hpp"
 #include "en/gal/schema.hpp"
 #include "en/proto/expected.hpp"
 
@@ -59,6 +60,8 @@ struct ObjectRule {
   bool needs_word;
   bool holds_name;
   bool from_start;  // a watch of it begins at its beginning: the tape reaches it by a pointer and has no way further in
+  std::uint32_t behind;  // of each object such a watch copies, how many of the objects one pointer behind it the tape
+                         // may follow where the file asks (`behind = true`), in turn; 0: not for `behind`
 };
 [[nodiscard]] std::span<const ObjectRule> object_rules() noexcept;
 [[nodiscard]] const ObjectRule& rule_of(Object object) noexcept;
@@ -66,6 +69,8 @@ struct ObjectRule {
 struct Watch {
   Object object = Object::Menus;
   std::uint32_t from = 0, span = 0;
+  bool behind = false;  // and what its pointers lead to, one step: in turn, or at every look where one part is named
+  std::optional<std::uint32_t> part = std::nullopt;  // of `parts` only: this one alone, by its place
   friend bool operator==(const Watch&, const Watch&) = default;
 };
 
@@ -76,10 +81,12 @@ enum class Expect : std::uint8_t {
   Changed,  // a watch of the job read differently at its end than at its beginning
   Line,     // a line's number was met
   Bar,      // a foe's bar came up
+  Field,    // a field of [seek] fields changed during the step, or a little after its press
 };
 struct Ask {
   Expect what = Expect::Looks;
-  std::uint32_t watch = 0;  // Changed: which [[watch]], 0 the first (the file counts from 1: "changed:1")
+  std::uint32_t watch = 0;  // Changed: which [[watch]], 0 the first (the file counts from 1: "changed:1"); Field: which
+                            // of the fields, likewise ("field:1")
   friend bool operator==(const Ask&, const Ask&) = default;
 };
 
@@ -92,14 +99,20 @@ struct Step {
   friend bool operator==(const Step&, const Step&) = default;
 };
 
-inline constexpr std::size_t kMaxNames = 8;       // entries of the text's store in [seek] names
+inline constexpr std::uint32_t kPartBehind = 64;  // objects behind the one part a watch names, read at every look
+inline constexpr std::size_t kMaxNames = 8;       // entries of the text's store in [seek] names, and in [seek] ranges
 inline constexpr std::int64_t kMaxNameEntry = 4095;
+inline constexpr std::size_t kMaxFields = lodestar::LayoutWatch::kMaxFields;  // [seek] fields
 
 struct JobFile {
   std::string id, what;
   bool tables = false;           // [seek] tables
   std::vector<std::uint32_t> names;  // [seek] names: entries of the text's store searched for names, in their order
+  std::vector<std::uint32_t> ranges;  // [seek] ranges: entries of it whose groups' first and last ids are told
   std::vector<Object> small_numbers;  // [seek] small, in the file's order (`small` is a word of the Windows headers)
+  // [seek] fields: fields of the contract that EldenNet's own reader reads through the build's table, by their labels
+  // ("save_data.boss_fight", "boss_bar.name_id[0]"; layout_look.hpp). One the table does not place is "not gathered".
+  std::vector<LayoutAsk> fields;
   std::vector<Watch> watches;
   std::vector<Step> steps;
   std::string end_title, end_detail;  // [end]: the closing step's words where the program's own do not fit; or empty

@@ -417,9 +417,15 @@ def find(a):
 # a job file each (jobs/<id>.toml: what the job watches and what it asks of the owner, as data that the package's
 # programs read; handover-2026-11-21/JOB-FILES.md on docs/lodestar). The last word says whether the owner has allowed
 # this package's job to read the character's sheet or the save data: only then does its start file carry
-# --allow-sheet. No job reads another's output, and a job that fails or is left out stops none after it. The settings
-# come last: that job ends on another character of the owner's.
+# --allow-sheet. No job reads another's output, and a job that fails or is left out stops none after it.
 READ_JOBS = [
+    ("1-names.cmd", "p51-names", False),
+    ("2-character.cmd", "p51-character", True),
+    ("3-great-foe.cmd", "p51-great", True),
+]
+# Package 50's four, in no package now: the harness still runs them, as the proof that a job file does what the
+# compiled job did (JOB-FILES.md, section 7).
+PROOF_JOBS = [
     ("1-tables.cmd", "p50-tables", False),
     ("2-place.cmd", "p50-place", False),
     ("3-great-foe.cmd", "p50-great", False),
@@ -427,6 +433,7 @@ READ_JOBS = [
 ]
 JOBS = os.path.join(HERE, "jobs")
 WORD_OBJECTS = {"sheet", "save_data"}  # the objects whose reading needs the owner's word (en-gal's job_file.cpp)
+WORD_CLASSES = {"player_data", "save_data", "item_id"}  # and the classes, for a job's fields (layout_look.cpp)
 
 
 def read_job(job):
@@ -441,12 +448,19 @@ def read_job(job):
     return data, hashlib.sha256(data).hexdigest(), parsed
 
 
+def needs_word(parsed):
+    """Whether a job file asks for something that only the owner's word lets it read."""
+    fields = parsed.get("seek", {}).get("fields", [])
+    return any(w["object"] in WORD_OBJECTS for w in parsed.get("watch", [])) or \
+        any(f.split(".")[0] in WORD_CLASSES for f in fields)
+
+
 def read_cmd(label, name, job, word):
     """One job's start file: from the package's own folder, the launcher with --read and the job's file by its hash;
     once the launcher has ended, the tool's contact sheet of the job's pictures (K289; it finds the job's last run by
     the same id); then a pause so that its console stays readable. It names nothing outside the package's folder."""
     _, sha, parsed = read_job(job)
-    if word != any(w["object"] in WORD_OBJECTS for w in parsed.get("watch", [])):
+    if word != needs_word(parsed):
         fail("%s: the owner's word is %s for a job that %s it" % (name, "given" if word else "missing",
                                                                  "does not need" if word else "needs"))
     return crlf("\n".join([
@@ -474,13 +488,28 @@ def gal_hash(files):
     return hashlib.sha256(lines.encode()).hexdigest()
 
 
+def unplaced_fields(parsed, layout):
+    """The fields a job file names that the game's table has no place for: the round would say so of each, too late."""
+    missing = []
+    for text in parsed.get("seek", {}).get("fields", []):
+        owner, name = text.split("[")[0].split(".")
+        if name not in layout.get("class", {}).get(owner, {}).get("fields", {}):
+            missing.append(text)
+    return missing
+
+
 def read_job_files(label):
     """The jobs' start files, their job files, and JOBS.json: each job's two files with their SHA-256, its id and its
     folder, in order, and gal/'s hash."""
+    import tomllib
+    layouts = [tomllib.loads(data.decode("utf-8")) for rel, data in gal_files() if "layouts/" in rel]
     files, rows = [], []
     for name, job, word in READ_JOBS:
         data = read_cmd(label, name, job, word)
         text, sha, parsed = read_job(job)
+        for layout in layouts:
+            if unplaced_fields(parsed, layout):
+                fail("%s names fields that gal/ has no place for: %s" % (job, unplaced_fields(parsed, layout)))
         files += [(name, data), ("jobs/%s.toml" % job, text)]
         rows.append({"job": len(rows) + 1, "start_file": name, "sha256": hashlib.sha256(data).hexdigest(),
                      "id": job, "job_file": "jobs/%s.toml" % job, "job_sha256": sha, "folder": "job-" + job,

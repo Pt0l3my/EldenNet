@@ -1021,7 +1021,9 @@ TEST_CASE("tasks: the foes watch (plan 19): no task but the wait at the title an
 TEST_CASE("tasks: a job file's steps between the wait at the title and the end, word for word, with the marks it has") {
   namespace job = en::gal::job;
   for (const std::string_view text : {std::string_view(kP50Tables), std::string_view(kP50Place),
-                                      std::string_view(kP50Great), std::string_view(kP50Settings)}) {
+                                      std::string_view(kP50Great), std::string_view(kP50Settings),
+                                      std::string_view(kP51Names), std::string_view(kP51Character),
+                                      std::string_view(kP51Great)}) {
     const auto file = job::read_job(text, job::ReadOptions{true});
     REQUIRE(file.has_value());
     CAPTURE(file->id);

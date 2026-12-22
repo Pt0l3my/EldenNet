@@ -113,6 +113,53 @@ TEST_CASE("job file: package 50's four jobs, each with its marks, its watches an
   check_limits(*settings, true);
 }
 
+TEST_CASE("job file: package 51's three jobs: which field each step waits for, and what needs the owner's word") {
+  // Each step with a mark that asks for a field's change, by the field's own label: a field added to a file's list moves
+  // the numbers its steps name.
+  const auto waits = [](const JobFile& j) {
+    std::vector<std::string> out;
+    for (const Step& s : j.steps) {
+      if (!s.mark) continue;
+      std::string of;
+      for (const Ask& a : s.expect) {
+        if (a.what != Expect::Field) continue;
+        REQUIRE(a.watch < j.fields.size());
+        of += (of.empty() ? "" : " ") + label(j.fields[a.watch]);
+      }
+      out.push_back(of);
+    }
+    return out;
+  };
+  using Labels = std::vector<std::string>;
+  const auto names = read_job(kP51Names);
+  REQUIRE_MESSAGE(names, refusal(std::string(kP51Names)));
+  CHECK(names->names == std::vector<std::uint32_t>{428, 328, 18});
+  CHECK(names->ranges == std::vector<std::uint32_t>{429, 329, 19});
+  CHECK(names->watches.empty());
+  CHECK(waits(*names) == Labels{"menus.screen_state", "", "", "talk_record.speaker", "menus.open_kinds hud.hud_state",
+                                "hud.hud_state", "menus.open_kinds", "menus.screen_state"});
+  check_limits(*names, false);
+  CHECK_FALSE(names->needs_word());
+  const auto character = read_job(kP51Character, kWord);
+  REQUIRE_MESSAGE(character, refusal(std::string(kP51Character), kWord));
+  CHECK(waits(*character) == Labels{"", "", "", "", "item_id.id[1]", "", "", "", "", "", "", "",
+                                    "player_data.archetype", ""});
+  CHECK(character->watches == std::vector<Watch>{{Object::Sheet, 0, 0x4000}, {Object::Player, 0, 0x1000}});
+  const auto great = read_job(kP51Great, kWord);
+  REQUIRE_MESSAGE(great, refusal(std::string(kP51Great), kWord));
+  CHECK(waits(*great) == Labels{"menus.screen_state", "reaction.recv_dmg_type", "", "", "", "",
+                                "boss_bar.name_id[0] boss_bar.handle[0]"});
+  CHECK(great->names == names->names);
+  CHECK(great->watches == std::vector<Watch>{{Object::Parts, 0, 0x400, true, 1}, {Object::Parts, 0, 0x100, true, 17},
+                                             {Object::Parts, 0, 0x200, true}, {Object::Player, 0, 0x1000, true}});
+  for (const auto* j : {&*character, &*great}) {
+    check_limits(*j, true);
+    CHECK(j->needs_word());
+  }
+  CHECK_FALSE(read_job(kP51Character).has_value());
+  CHECK_FALSE(read_job(kP51Great).has_value());
+}
+
 TEST_CASE("job file: a small one, read whole") {
   const auto r = read_job(kSmall);
   REQUIRE_MESSAGE(r, refusal(std::string(kSmall)));
@@ -176,9 +223,9 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"button = \"Here\"", "button = \"Here\"\nrun = \"x\"", "has an unknown key \"run\""},
       {"[\"looks\", \"changed:1\"]", "[\"looks\", \"dance\"]", "step[1].expect[1]: must be looks, line, bar"},
       {"[\"looks\", \"changed:1\"]", "[\"changed:2\"]", "step[1].expect: names a watch the job does not have"},
-      {"[\"looks\", \"changed:1\"]", "[\"changed:0\"]", "must be looks, line, bar or changed:N"},
-      {"[\"looks\", \"changed:1\"]", "[\"changed:01\"]", "must be looks, line, bar or changed:N"},
-      {"[\"looks\", \"changed:1\"]", "[\"changed:\"]", "must be looks, line, bar or changed:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:0\"]", "must be looks, line, bar, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:01\"]", "must be looks, line, bar, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:\"]", "must be looks, line, bar, changed:N or field:N"},
       {"[\"looks\", \"changed:1\"]", "[\"changed:99999999\"]", "names a watch the job does not have"},
       {"[\"looks\", \"changed:1\"]", "[\"looks\", \"looks\"]", "is asked twice"},
       {"wait = 15", "wait = 601", "line 13: step[2].wait: must be between 1 and 600"},
@@ -196,6 +243,20 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\ntables = true\nnames = [7, 4096]\n[[watch]]", "seek.names[1]: must be between 0 and 4095"},
       {"[[watch]]", "[seek]\ntables = true\nnames = [\"x\"]\n[[watch]]", "seek.names[0]: must be a"},
       {"[[watch]]", "[seek]\nnames = [7]\n[[watch]]", "seek.names: needs tables = true"},
+      {"[[watch]]", "[seek]\nranges = [7]\n[[watch]]", "seek.ranges: needs tables = true"},
+      {"[[watch]]", "[seek]\ntables = true\nranges = [7, 7]\n[[watch]]", "seek.ranges[1]: is named twice"},
+      {"[[watch]]", "[seek]\nfields = []\n[[watch]]", "seek.fields: must name one field at least"},
+      {"[[watch]]", "[seek]\nfields = [\"hud.hud_state\", \"hud.hud_state\"]\n[[watch]]", "seek.fields[1]: is named twice"},
+      {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
+      {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
+      {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
+      {"[[watch]]", "[seek]\nfields = [\"item_id.id[2]\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
+      {"[\"looks\", \"changed:1\"]", "[\"field:1\"]", "step[1].expect: names a field the job does not have"},
+      {"[\"looks\", \"changed:1\"]", "[\"field:0\"]", "must be looks, line, bar, changed:N or field:N"},
+      {"span = 0x100", "span = 0x100\nbehind = true", "watch[1].behind: is not for this object"},
+      {"span = 0x100", "span = 0x100\npart = 3", "watch[1].part: is not for this object"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"parts\"\nspan = 0x100\npart = 32",
+       "watch[1].part: is no part of this object"},
       {"[[watch]]", "[seek]\npattern = \"48 8B\"\n[[watch]]", "has an unknown key \"pattern\""},
       {"[[watch]]", "[end]\ntitle = \"x\"\n[[watch]]", "end.detail: is missing"},
       {"[[watch]]", "[[watch\n", "job file"},
@@ -209,6 +270,33 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
     CHECK_MESSAGE(why.find(b.problem) != std::string::npos, why);
     CHECK(why.rfind("job file", 0) == 0);
   }
+}
+
+TEST_CASE("job file: fields read through the table, ids by range, and what stands behind a part") {
+  const auto r = read_job(with(
+      "[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",
+      "[seek]\ntables = true\nranges = [429, 19]\nfields = [\"hud.hud_state\", \"boss_bar.name_id[2]\", \"character.dead\"]\n"
+      "[[watch]]\nobject = \"parts\"\nspan = 0x200\npart = 17\nbehind = true\n"
+      "[[watch]]\nobject = \"parts\"\nspan = 0x200\nbehind = true\n[[watch]]\nobject = \"player\"\nspan = 0x2000\n"
+      "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 1\n"));
+  REQUIRE_MESSAGE(r, refusal(with("menus", "menus")));
+  CHECK(r->ranges == std::vector<std::uint32_t>{429, 19});
+  CHECK(r->names.empty());
+  CHECK(r->fields == std::vector<LayoutAsk>{{roles::Fld::HudState, 0}, {roles::Fld::BarNameId, 2}, {roles::Fld::ChrDead, 0}});
+  CHECK_FALSE(r->needs_word());
+  REQUIRE(r->watches.size() == 4);
+  CHECK(r->watches[0] == Watch{Object::Parts, 0, 0x200, true, 17});
+  CHECK(r->watches[1] == Watch{Object::Parts, 0, 0x200, true, std::nullopt});
+  CHECK_FALSE(r->watches[2].behind);
+  // The same part twice, or every part twice, is an overlap as before.
+  CHECK(refusal(with("[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",
+                     "[[watch]]\nobject = \"parts\"\nspan = 0x200\npart = 17\n"
+                     "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 17\n"))
+            .find("watch[2]: overlaps another watch of the same object") != std::string::npos);
+  // A field of the character's sheet: with the word, and then the whole job needs it.
+  const auto sheet = read_job(with("[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]"), kWord);
+  REQUIRE(sheet.has_value());
+  CHECK(sheet->needs_word());
 }
 
 TEST_CASE("job file: the totals, which no single part breaks") {

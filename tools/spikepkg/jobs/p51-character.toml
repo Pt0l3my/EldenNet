@@ -1,0 +1,112 @@
+# Package 51's job 2 (JOB-FILES.md on docs/lodestar): the character's sheet read by EldenNet's own reader, with one thing
+# changed at a time, and the tape of the sheet beside it. It needs the owner's word (--allow-sheet).
+schema = 1
+id = "p51-character"
+what = "the character"
+
+[seek]
+fields = ["player_data.level", "player_data.runes", "player_data.body", "player_data.archetype", "player_data.keepsake",
+          "item_id.id[0]", "item_id.id[1]", "item_id.id[2]", "item_id.id[3]", "item_id.id[4]", "item_id.id[5]",
+          "item_id.id[6]", "item_id.id[7]", "item_id.id[8]", "item_id.id[9]", "item_id.id[10]", "item_id.id[11]",
+          "item_id.id[12]", "item_id.id[13]", "item_id.id[14]", "item_id.id[15]", "item_id.id[16]", "item_id.id[17]",
+          "item_id.id[18]", "item_id.id[19]", "item_id.id[20]", "item_id.id[21]", "menus.screen_state"]
+
+[[watch]]
+object = "sheet"
+span = 0x4000
+
+# Which weapon each hand holds (Engine's K351): in the sheet or in the player's own object.
+[[watch]]
+object = "player"
+span = 0x1000
+
+[[step]]
+do = "Load your usual character"
+detail = "Load it somewhere with no enemy near. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Switch your right hand's weapon"
+detail = "With no menu open, press the game's key for the next right-hand weapon ONCE, so that this hand holds something else (nothing at all will do). Touch no slot. Then press Pause."
+button = "Right hand switched"
+expect = ["looks"]
+
+[[step]]
+do = "Switch your left hand's weapon"
+detail = "The same for the left hand: its key once, with no menu open. Then press Pause."
+button = "Left hand switched"
+expect = ["looks"]
+
+[[step]]
+do = "Switch both hands back"
+detail = "Press the same two keys until each hand holds what it held at first. Then press Pause."
+button = "Both as before"
+expect = ["looks"]
+
+[[step]]
+do = "Empty the first right-hand slot"
+detail = "On the equipment page, take off the weapon in the first right-hand slot. (If it is empty, put any weapon there instead.) Close every menu and press Pause."
+button = "Right hand changed"
+expect = ["changed:1", "field:7"]
+
+[[step]]
+do = "Empty the first left-hand slot"
+detail = "Take off what is in the first left-hand slot. (If it is empty, put anything there instead.) Close every menu and press Pause."
+button = "Left hand changed"
+expect = ["changed:1"]
+
+[[step]]
+do = "Take off the head's armour"
+detail = "Take off what you wear on your head. (If you wear nothing there, put something on instead.) Close every menu and press Pause."
+button = "Head changed"
+expect = ["changed:1"]
+
+[[step]]
+do = "Take off the chest's armour"
+detail = "The same for the chest. Close every menu and press Pause."
+button = "Chest changed"
+expect = ["changed:1"]
+
+[[step]]
+do = "Take off the hands' armour"
+detail = "The same for the hands. Close every menu and press Pause."
+button = "Hands changed"
+expect = ["changed:1"]
+
+[[step]]
+do = "Take off the legs' armour"
+detail = "The same for the legs. Close every menu and press Pause."
+button = "Legs changed"
+expect = ["changed:1"]
+
+[[step]]
+do = "Take off your first talisman"
+detail = "The same for the first talisman slot. Close every menu and press Pause."
+button = "Talisman changed"
+expect = ["changed:1"]
+
+[[step]]
+do = "Put everything back as it was"
+detail = "Take your time. When you wear all of it again, close every menu and press Pause."
+button = "All back as it was"
+expect = ["changed:1"]
+
+[[step]]
+do = "Load the character you made for package 50"
+detail = "Use the game's own menu to quit to the title screen, not out of the game. There choose Load Game, not Continue, and take the character you made for the last package. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks", "field:4"]
+
+[[step]]
+wait = 20
+title = "Stand still"
+mark = true
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. This job's files are kept in its own folder: go on with the next job."

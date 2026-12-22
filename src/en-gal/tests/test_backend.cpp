@@ -170,6 +170,38 @@ TEST_CASE("backend: the main player's lock is a handle; nothing and all ones are
   CHECK(r.io.last().player->locked_on->raw == 0xFFF0'0000'DEAD'BEEFull);
 }
 
+TEST_CASE("backend: who felled a character is read beside its death, apart from who last struck it") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.run(1.0, 60);
+  const std::uint64_t me = r.w.mem.get<std::uint64_t>(r.w.player + 0x8);
+  const std::uint64_t foe = r.w.mem.get<std::uint64_t>(r.w.npcs.front() + 0x8);
+  const auto front = [&]() -> const en::proto::Chr& {
+    const auto& chars = r.io.last().chars;
+    const auto it = std::find_if(chars.begin(), chars.end(), [&](const en::proto::Chr& c) { return c.handle.raw == foe; });
+    REQUIRE(it != chars.end());
+    return *it;
+  };
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->felled_by.has_value());
+  CHECK_FALSE(front().felled_by.has_value());
+  // A blow alone fills the one, a death the other, and all ones is no one.
+  r.w.mem.put<std::uint64_t>(r.w.npcs.front() + 0x28, me);
+  r.w.mem.put<std::uint64_t>(r.w.player + 0x60, ~std::uint64_t{0});
+  r.run(0.5, 60);
+  CHECK(front().last_hit_by.has_value());
+  CHECK_FALSE(front().felled_by.has_value());
+  CHECK_FALSE(r.io.last().player->felled_by.has_value());
+  r.w.mem.put<std::uint64_t>(r.w.npcs.front() + 0x60, me);
+  r.w.mem.put<std::uint64_t>(r.w.player + 0x60, foe);
+  r.run(0.5, 60);
+  REQUIRE(front().felled_by.has_value());
+  CHECK(front().felled_by->raw == me);
+  REQUIRE(r.io.last().player->felled_by.has_value());
+  CHECK(r.io.last().player->felled_by->raw == foe);
+}
+
 TEST_CASE("backend: an all-ones handle is no one: not who last struck, and not a boss bar") {
   // As with the lock (the twenty-third round): all ones is no handle. Who last struck reads as nothing rather than
   // as an attacker unseen, and an empty bar slot reading all ones is no phantom bar holding the boss fight open.
@@ -1699,8 +1731,20 @@ TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an ob
   w.mem.put_utf16(child + 0x20, u"Loud Ox");
   w.mem.put_utf16(hud + 0x3D0, u"Tess Wayfarer");
 
+  // Whom three of them name as who felled them: the main player, one near by its kind, and one who isn't here.
+  using One = ErBackend::WorldAlone::NearOne;
+  w.mem.put<std::uint64_t>(w.npcs[0] + 0x60, w.mem.get<std::uint64_t>(w.player + 0x8));
+  w.mem.put<std::uint64_t>(w.npcs[1] + 0x60, w.mem.get<std::uint64_t>(w.npcs[2] + 0x8));
+  w.mem.put<std::uint64_t>(w.npcs[2] + 0x60, 0x1234'5678'9ABC'DEF0ull);
   const ErBackend::WorldAlone world = backend.world_alone(gt, true);
   REQUIRE(world.near_one_n >= 3);
+  std::array<std::uint32_t, 5> felled{};
+  for (std::uint32_t i = 0; i < world.near_one_n; ++i) {
+    const One& one = world.near_ones[i];
+    ++felled[one.felled];
+    CHECK(one.felled_kind == (one.felled == One::kByNear ? w.mem.get<std::uint32_t>(w.npcs[2] + 0x10) : 0));
+  }
+  CHECK(felled == std::array<std::uint32_t, 5>{0, world.near_one_n - 3, 1, 1, 1});
   const std::uint64_t dead_handle = w.mem.get<std::uint64_t>(w.npcs[2] + 0x8);
   const std::array<std::uint64_t, 2> watched = {dead_handle, 0x1234};
   auto look = std::make_unique<FoesLook>();

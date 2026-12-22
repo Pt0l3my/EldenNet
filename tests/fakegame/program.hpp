@@ -49,7 +49,9 @@ struct Options {
   // The character survey's world (the eighteenth read-only round), by the world's seconds: from screen_from_s to
   // screen_to_s the characters near pass on and off the screen, each every two seconds (the tester looks around;
   // outside it they are on screen by their distance, as always); at kill_at_s the first of them dies (never, where 0).
-  std::uint32_t screen_from_s = 0, screen_to_s = 0, kill_at_s = 0;
+  // It names the player as who struck it last and who felled it; at live_at_s it lives again, whole, and names no one
+  // (never, where 0).
+  std::uint32_t screen_from_s = 0, screen_to_s = 0, kill_at_s = 0, live_at_s = 0;
   // The sheet's world (the twentieth read-only round), by the world's seconds: at block_at_s the player crosses into
   // another block (its block id changes); at die_at_s it dies: its health goes to nothing (its dead bit stays clear:
   // that bit is the world's characters' alone), the save ledger counts the death and the sheet's runes are lost, and three seconds on the world loads again,
@@ -189,6 +191,9 @@ struct Options {
   // 0x1000 on, point each to a block of 1 KiB of its own; the sixth of those names the first bar's character too,
   // 0x48 in (a second place, one word behind the board).
   std::vector<std::uint32_t> bar_span;
+  // strip_spans: triples (from, to, slot): the sheet's gear reads all ones in that slot (0 to 5) from the world's
+  // second `from` to its second `to`, and what it held before outside.
+  std::vector<std::uint32_t> strip_spans;
   std::vector<std::uint32_t> foe_flag;
   std::uint32_t wide_hud = 0;
   // paint_window: the game's window draws four bands of colour of its own, so that a picture of the window is of

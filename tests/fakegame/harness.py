@@ -5571,7 +5571,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 40, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 41, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -6135,7 +6135,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -6262,7 +6262,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -6400,7 +6400,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -6534,7 +6534,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -6689,7 +6689,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -6828,7 +6828,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -7013,7 +7013,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -7180,7 +7180,7 @@ def check_read_sets(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
     # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
@@ -7346,7 +7346,7 @@ def check_read_talk(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     zero = [0] * 16
     # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
@@ -7564,7 +7564,7 @@ def check_read_voice(result, plan=10):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
               if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -7961,7 +7961,7 @@ def check_read_narrow(result, plan=12):
         d = json.load(f)
     with open(path, "rb") as f:
         data = f.read()
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states",
                           "talk", "follow") if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -8639,15 +8639,16 @@ def read_families_gal(gal):
 
 
 def read_foes_gal(gal):
-    """The foes watch's gal/: the families', with our name for the open kinds' bit of the main menu's system page
-    (K279), as the game's own layout names it: without it the launcher takes no picture at all."""
+    """The foes watch's gal/: the families', with our names for the open kinds' bits of the main menu's two pages that
+    show the character's name, the system page (K279) and the status page, as the game's own layout names them: without
+    both the launcher takes no picture at all."""
     read_families_gal(gal)
     layout = os.path.join(gal, "layouts", "fakegame.toml")
     with open(layout) as f:
         body = f.read()
     assert body.count('512 = "subtitle"\n') == 1, "the layout's bits of the open kinds were not found"
     with open(layout, "w") as f:
-        f.write(body.replace('512 = "subtitle"\n', '512 = "subtitle"\n32768 = "system"\n', 1))
+        f.write(body.replace('512 = "subtitle"\n', '512 = "subtitle"\n8192 = "status"\n32768 = "system"\n', 1))
 
 
 def check_read_families(result):
@@ -8909,20 +8910,24 @@ def check_foes_pictures(result, foes, folder):
     need(all(reference(m) for m in moments), "each moment's reference: %s" % moments, failures)
     # Whom the display's own places name at that moment, whether near or not (Engine's K300, schema 40): the place's
     # row and the character's entity number, one for one. The fake game's bar names its three characters in turn, at
-    # both places alike, and each row from an episode's start to the look that ends it says so; no other row names
-    # anyone.
-    opened, turn = [], 0
+    # both places alike. A row names the places whose episodes are open at its look, in any order, and the turn's own
+    # character at each, up to the row that ends them; no other row names anyone. A turn's two episodes begin and end within half a second of each
+    # other, not always in one look: the game may draw the bar in the middle of one, which then has one place of the
+    # two (seen once, on 2026-12-22).
+    episodes = foes.get("foe_episodes") or []
+    turns = [[e for e in episodes if e.get("entity_id") == who] for who in (20001, 20002, 20003)]
+    apart = [[max(e[k] for e in t) - min(e[k] for e in t) for k in ("first_ms", "gone_ms")] for t in turns if t]
+    need(len(episodes) == 6 and [sorted(e["place"] for e in t) for t in turns] == [[0, 1]] * 3 and
+         all(ms < 500 for pair in apart for ms in pair), "the bar's three turns at both places: %s" % apart, failures)
+    ended = -1
     for m in moments:
-        if m["moment"] == "episode_open":
-            if not opened:
-                turn += 1
-            opened.append(m["place"])
-        elif m["moment"] == "episode_close":
-            opened = []
-        named = list(zip(m.get("named_places", []), m.get("named_entities", [])))
-        want = [(0, 20000 + turn), (1, 20000 + turn)] if opened else []
+        at = m["at_ms"]
+        ended = at if m["moment"] == "episode_close" else ended
+        named = sorted(zip(m.get("named_places", []), m.get("named_entities", [])))
+        want = sorted((e["place"], e["entity_id"]) for e in episodes
+                      if e["first_ms"] <= at and (at < e["gone_ms"] or at == e["gone_ms"] != ended))
         need(len(m.get("named_places", [])) == len(m.get("named_entities", [])) and named == want,
-             "whom the display names at %s (%s): %s, not %s" % (m["at_ms"], m["moment"], named, want), failures)
+             "whom the display names at %s (%s): %s, not %s" % (at, m["moment"], named, want), failures)
     # The fake world's characters stand on rings round the main player, the i-th at 4 m and 3 m more each, with the
     # entity number 20001 + i and the kind number 81100 + 100 i (world.cpp); the fourth is dead from the start. A
     # look that opened an episode, or saw the main player's health at nothing, read all of that; the look that ends
@@ -9269,7 +9274,7 @@ def check_read_foes(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 40,
+    need(d["report"] == "lodestar" and d["schema"] == 41,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("watch", "sweep", "tree", "tape", "phase_scan", "survey", "sheet", "lists_seek",
                           "player_set", "camera_read", "ride_states", "talk", "follow", "field_watch") if k in d],
@@ -10950,7 +10955,9 @@ def read_package():
 
 
 PACKAGE = read_package()
-READ_JOBS = {job: PACKAGE.read_cmd("0.1.0-test", name, job, word).decode() for name, job, word in PACKAGE.READ_JOBS}
+# (Package 50's four after the package's own: the proof that a job file does what the compiled job did.)
+READ_JOBS = {job: PACKAGE.read_cmd("0.1.0-test", name, job, word).decode()
+             for name, job, word in PACKAGE.READ_JOBS + PACKAGE.PROOF_JOBS}
 
 
 def start_file_line(job, program):
@@ -10992,10 +10999,16 @@ def watched_roots(text, truth):
     for w in tomllib.loads(text).get("watch", []):
         name, first, span = w["object"], w.get("from", 0), w["span"]
         ident, rva = (JOB_STATICS[name][0], at[JOB_STATICS[name][1]]) if name in JOB_STATICS else (0, 0)
+        # With `behind`: a step further, in turn (the root itself at every look), or for one part alone at every look.
+        depth = 1 if w.get("behind") else 0
+        turn = 0x10000 if depth else 0xFFFF
         if name == "player":
-            roots.append((1, 0, 0, 0, 0, span, 0, 0xFFFF))
+            roots.append((1, 0, 0, 0, 0, span, depth, turn))
+        elif name == "parts" and "part" in w:
+            roots.append((2, 0, 0, w["part"], 0, span, depth, 0xFFFF))
         elif name == "parts":
-            roots += [(2, 0, 0, p, 0, span, 0, 0xFFFF) for p in range(32)]
+            alone = {o["part"] for o in tomllib.loads(text)["watch"] if o["object"] == "parts" and "part" in o}
+            roots += [(2, 0, 0, p, 0, span, depth, turn) for p in range(32) if p not in alone]
         elif name == "talk_record":
             roots.append((4, ident, rva, 0, 0x40, span, 0, 0xFFFF))
         elif name == "sheet":
@@ -11023,10 +11036,12 @@ def tape_roots(path):
                 for r in tool.Tape(f.read()).roots]
 
 
-# What the round says of each step of the four files in the fake game: 1 gathered, 2 not gathered. A 2 is right too: the
-# step asks for a change of an object that the fake game never changes (its game state, its settings), and the round
-# must say so and go on.
-JOB_GATHERED = {"p50-tables": [1, 1, 1, 1], "p50-place": [1, 2, 2, 2] + [1] * 7, "p50-great": [1] * 5,
+# What the round says of each step of the files in the fake game: 1 gathered, 2 not gathered. A 2 is right too: the
+# step asks for a change of an object that the fake game never changes (its game state, its settings, what its hero
+# wears, the HUD's number while the world stands), and the round must say so and go on.
+JOB_GATHERED = {"p51-names": [1, 1, 1, 1, 2, 2, 1, 1], "p51-character": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 1],
+                "p51-great": [1, 2, 2, 2, 1, 1, 1],
+                "p50-tables": [1, 1, 1, 1], "p50-place": [1, 2, 2, 2] + [1] * 7, "p50-great": [1] * 5,
                 "p50-settings": [1, 2, 2, 2, 2, 2, 1]}
 
 
@@ -11105,7 +11120,7 @@ def check_read_job(file, more):
         need(code == 0, "lint --report: exit %s %s" % (code, out[-400:]), failures)
         with open(report) as f:
             d = json.load(f)
-        need(d["report"] == "lodestar" and d["schema"] == 40, "the report's kind", failures)
+        need(d["report"] == "lodestar" and d["schema"] == 41, "the report's kind", failures)
         need((d.get("cost") or {}).get("left") is True, "the round left: %s" % d.get("cost"), failures)
         foes = d.get("foes") or {}
         need(foes.get("foe_looks_read", 0) >= 100, "the foes watch's looks: %s" % foes.get("foe_looks_read"), failures)
@@ -11220,6 +11235,88 @@ def job_settings(result, d, foes, pictured, folder):
     return failures
 
 
+def job_fields(d, text):
+    """A job's fields as the report tells them: every one asked for has its row, none failed or has no place in the fake
+    game's table, and each was read. Answers what is wrong, and each field's stands by its label."""
+    failures = []
+    asked = tomllib.loads(text)["seek"]["fields"]
+    f = d.get("layout_reads") or {}
+    rows, stands = rows_by(f.get("layout_rows") or [], 9), rows_by(f.get("layout_stands") or [], 9)
+    need(len(rows) == len(asked) and f.get("layout_looks", 0) >= 200, "the fields' rows: %d of %d, looks %s" % (
+        len(rows), len(asked), f.get("layout_looks")), failures)
+    wrong = {n: r[3:7] for n, r in zip(asked, rows) if r[5] or (r[6] and n not in NO_PLACE)}
+    need(not wrong, "fields that failed or have no place: %s" % wrong, failures)
+    return failures, {n: [s for s in stands if s[0] == i] for i, n in enumerate(asked)}
+
+
+# Fields of a job of the game's that the fake game's table has no place for: the round says so of each, and goes on.
+NO_PLACE = {"characters.player_set_len"} | {"item_id.id[%d]" % n for n in range(6, 22)}
+
+
+def job_names(result, d, foes, pictured, folder):
+    """The names: the fake game has none of the tables that the file names, and the round says so of each and names no
+    field; EldenNet's own reader has the screen's number from the title on, and the speaker while he speaks."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p51-names")[0].decode())
+    t = d.get("tables") or {}
+    n = t.get("names_search") or {}
+    # (The first bar always names someone here: its number is asked for, and no table has it.)
+    need([r[:2] for r in rows_by(n.get("name_tables") or [], 6)] == [[428, 0], [328, 0], [18, 0]] and
+         not n.get("name_fields") and all(a[0] == 2 and a[5:] == [0xFFFFFFFF, 0xFFFF, 0] for a in
+                                          rows_by(n.get("name_answers") or [], 8)),
+         "tables that are not there: %s" % n, failures)
+    need(not t.get("text_ranges") and (t.get("text_store") or {}).get("tables_found") == 7, "the ranges: %s" %
+         t.get("text_ranges"), failures)
+    screens = [s[7] for s in stands.get("menus.screen_state", []) if s[5] == 3]
+    # Its own start, the title, the world, and the two menus held open.
+    need(screens[-6:] == [2, 4, 8, 4, 8, 4], "the screens in order: %s" % screens, failures)
+    speakers = {s[6] for s in stands.get("talk_record.speaker", []) if s[5] == 3}
+    need(speakers & {4, 5}, "whom the speaker's field names: %s" % speakers, failures)
+    need(pictured == list(range(1, 9)), "the presses' pictures: %s" % pictured, failures)
+    return failures
+
+
+def job_character(result, d, foes, pictured, folder):
+    """The character: a level gained, and the first right-hand slot emptied and filled again, are the changes of the
+    sheet, by the reader and by the tape alike, each in its own step; and no field is the name's."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p51-character")[0].decode())
+    levels = [s[7] for s in stands.get("player_data.level", []) if s[5] == 3]
+    need(len(levels) == 2 and levels[1] == levels[0] + 1, "the levels: %s" % levels, failures)
+    slot = [(s[1], s[7]) for s in stands.get("item_id.id[1]", []) if s[5] == 3]
+    held = slot[0][1] if slot else 0
+    need([v for _, v in slot] == [held, 0xFFFFFFFF, held] and held not in (0, 0xFFFFFFFF), "the slot: %s" % slot, failures)
+    need([span for span, _ in slot][1:] == [4, 11], "the slot's steps: %s" % slot, failures)
+    need(pictured == list(range(1, 15)), "the presses' pictures: %s" % pictured, failures)
+    return failures
+
+
+def job_great_again(result, d, foes, pictured, folder):
+    """The great foe, again: the bar's three numbers by EldenNet's own reader while it stands, its foe by the number of
+    their kind; what stands behind the player and the parts on the tape; and whom each character near names as
+    who felled it: no one in life, the player in death, and no one again once it lives."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p51-great")[0].decode())
+    names = {s[7] for s in stands.get("boss_bar.name_id[0]", []) if s[5] == 3}
+    need(names == {9100, 0xFFFFFFFF}, "the bar's name's numbers: %s" % names, failures)
+    need({s[6] for s in stands.get("boss_bar.handle[0]", []) if s[5] == 3} == {2, 4}, "whom the bar names: %s" %
+         stands.get("boss_bar.handle[0]"), failures)
+    need(len(foes.get("foe_episodes") or []) >= 1, "the bar's episode: %s" % foes.get("foe_episodes"), failures)
+    tape = d.get("tape") or {}
+    need(tape.get("tape_targets", 0) > 40, "what stands behind: %s targets" % tape.get("tape_targets"), failures)
+    need(pictured == list(range(1, 8)), "the presses' pictures: %s" % pictured, failures)
+    reads = d.get("layout_reads") or {}
+    felled = [reads["felled_rows"][i:i + 9] for i in range(0, len(reads.get("felled_rows") or []), 9)]
+    need(reads.get("felled_looks", 0) > 100 and reads.get("felled_more") == 0, "who felled whom: %s looks, %s more" %
+         (reads.get("felled_looks"), reads.get("felled_more")), failures)
+    killed = [r for r in felled if r[0] in {x[0] for x in felled if x[4] == 3}]
+    # (The columns: layout_look.hpp's LayoutFound. The dead one's bit and its killer are written in one step.)
+    need([r[3:6] for r in killed] == [[0, 2, 0], [1, 3, 0], [0, 2, 0]], "the one that died: %s" % killed, failures)
+    # The others name no one, the one among them that lay dead from the start too.
+    others = [r for r in felled if r not in killed]
+    need(others and all(r[4:6] == [2, 0] for r in others), "the others: %s" % felled, failures)
+    need([s[6] for s in stands.get("character.felled_by", []) if s[5] == 3] == [2], "the player's own: %s" %
+         stands.get("character.felled_by"), failures)
+    return failures
+
+
 JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors", "8", "--wide-leads",
             "--camera-follow", "--tape", "--talk-record", "--offer", "--paint-window",
             # Bottom left and narrow, clear of the launcher's panel at the top right: Wine cannot leave the panel out
@@ -11229,6 +11326,10 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
 # new job file has a row here (what the fake game plays for it) and one in JOB_GATHERED (what each step is answered).
 # The world begins twelve seconds in; a job's marks come one pace apart, waits and tasks alike, from the title's row on.
 JOB_CASES = {
+    "p51-names": ("5", ["--talk-spans", "36,41", "--talk-lines", "--talk-who", "0", "--voice", "--menu-spans", "41,47,51,57"],
+                  5100, job_names),
+    "p51-character": ("5", ["--level-at-s", "17", "--strip-spans", "26,62,1"], 6000, job_character),
+    "p51-great": ("5", ["--bar-span", "41,48,0", "--kill-at-s", "26", "--live-at-s", "32"], 4200, job_great_again),
     "p50-tables": ("6", ["--talk-spans", "18,30", "--talk-lines", "--talk-who", "0", "--voice"], 3300, job_tables),
     "p50-place": ("5", ["--talk-spans", "46,52", "--talk-lines", "--talk-who", "0", "--voice",
                         "--families", "1,52,61,4,66,76", "--menu-spans", "52,61,66,76"], 6300, job_place),
@@ -11469,6 +11570,142 @@ def with_own_job(text):
     return then
 
 
+# A job file of the harness's own for EldenNet's own reader: fields read through the build's table, the ids of two tables
+# of text, and what stands behind the player's parts. Its gal/ names neither the text's store nor the HUD's object nor
+# the params' store to the round (read_unnamed_gal): as in package 50, the round's naming does not reach them, and the
+# table must.
+OWN_FIELDS = """schema = 1
+id = "own-fields"
+what = "the harness's own, by the table"
+
+[seek]
+tables = true
+names = [20]
+ranges = [20, 7, 5]
+small = ["menus", "hud"]
+fields = ["menus.open_kinds", "boss_bar.handle[0]", "boss_bar.name_id[0]", "hud.hud_state", "menus.screen_state",
+          "character.handle", "character.last_hit_by", "player_data.level", "item_id.id[1]", "player_slot.chr[0]",
+          "view.fov", "save_data.boss_fight", "talk_record.speaker", "popup.talk_id", "hud_leads.hud_state"]
+
+[[watch]]
+object = "parts"
+span = 0x40
+part = 1
+behind = true
+
+[[watch]]
+object = "parts"
+span = 0x40
+behind = true
+
+[[watch]]
+object = "player"
+span = 0x80
+behind = true
+
+[[step]]
+do = "Load the character"
+detail = "When you stand in the world, press Pause."
+button = "I am in the world"
+
+[[step]]
+do = "Open the menu"
+detail = "With the menu open, press Pause."
+button = "It is open"
+expect = ["looks", "field:1"]
+
+[[step]]
+do = "Close it and meet a foe"
+detail = "Press Pause."
+button = "Its bar shows"
+expect = ["field:2", "field:3", "bar"]
+
+[[step]]
+do = "Talk to someone"
+detail = "Press Pause after a line."
+button = "I heard a line"
+expect = ["field:13"]
+
+[[step]]
+do = "Meet no one"
+detail = "Press Pause."
+button = "No one is here"
+expect = ["field:8"]
+"""
+OWN_FIELDS_GATHERED = [1, 1, 1, 1, 2]
+UNNAMED = ("gauge_board", "table_vault", "phrase_book")
+
+
+def read_unnamed_gal(gal):
+    """The foes watch's gal/, with no lead for three of the statics: the round cannot name them, and has them from the
+    build's table alone."""
+    read_foes_gal(gal)
+    path = os.path.join(gal, "leads.toml")
+    with open(path) as f:
+        text = f.read()
+    for label in UNNAMED:
+        label = READ_LABELS.get(label, label)
+        cut = re.sub(r"(?m)^%s = .*\n" % label, "", text)
+        assert cut != text, "the leads' %s line was not found" % label
+        text = cut
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def check_own_fields(result):
+    """A job's fields through the build's table: each placed, read twenty times a second and told as a number, or by whom
+    it names, with each step's answer from their changes; the main player's handle told only as his; and the three
+    statics that the round cannot name (package 50's fault) taken from the table, at the title."""
+    failures = check_job_run(result, os.path.join(result.paths["appdata"], "EldenNet", "probe", "job-own-fields"),
+                             OWN_FIELDS, OWN_FIELDS_GATHERED)
+    asked = tomllib.loads(OWN_FIELDS)["seek"]["fields"]
+    failures += any_line(result, "ELDENNET", "read", stage="tables", text=1, params=1, names=1, ranges=3, marks=0)
+    failures += any_line(result, "ELDENNET", "read", stage="small", objects=2, marks=0)
+    failures += any_line(result, "ELDENNET", "read", stage="job_fields", fields=len(asked), placed=len(asked))
+    with open(os.path.join(result.paths["appdata"], "EldenNet", "probe", "job-own-fields", "lodestar-found.json")) as f:
+        d = json.load(f)
+    named = {c["label"] for c in d["lead_classes"]} | \
+        {m["label"] for m in d["instances"]["managers"] if m["status"] != "missing"}
+    need("menus" in named and not named & {"hud", "param_store", "messages"},
+         "the round named what the case hides, or not the rest: %s" % sorted(named), failures)
+    small = d.get("small_watch") or {}
+    need({r[0] for r in rows_by(small.get("small_words") or [], 6)} == {0, 1}, "the small watch's objects", failures)
+    # The ids of the tables named: the group store's one (entry 20) and the names' (7); entry 5's own.
+    ranges = rows_by((d.get("tables") or {}).get("text_ranges") or [], 3)
+    need({r[0] for r in ranges} >= {20, 7} and all(a <= b for _, a, b in ranges) and
+         [r for r in ranges if r[0] == 7] and min(r[1] for r in ranges if r[0] == 7) == 1100, "the ranges: %s" % ranges[:8],
+         failures)
+    f = d.get("layout_reads") or {}
+    rows = rows_by(f.get("layout_rows") or [], 9)
+    stands = rows_by(f.get("layout_stands") or [], 9)
+    need(len(rows) == len(asked), "the rows: %d of %d" % (len(rows), len(asked)), failures)
+    if len(rows) != len(asked):
+        return failures
+    looks = f.get("layout_looks", 0)
+    need(looks >= 200 and all(r[3] >= looks * 0.6 or n in ("popup.talk_id", "talk_record.speaker") for r, n in zip(rows, asked))
+         and all(r[5] == 0 and r[6] == 0 for r in rows), "the looks: %s of %s" % (
+             {n: r[3:7] for n, r in zip(asked, rows)}, looks), failures)
+    told = {n: [(s[5], s[6], s[7] | s[8] << 32) for s in stands if s[0] == i] for i, n in enumerate(asked)}
+    values = {n: {v[2] for v in vs if v[0] == 3} for n, vs in told.items()}
+    kinds = {n: {v[1] for v in vs if v[0] == 3} for n, vs in told.items()}
+    need(9101 in values["boss_bar.name_id[0]"] and len(values["menus.open_kinds"]) >= 2 and
+         len(values["player_data.level"]) == 1 and len(values["item_id.id[1]"]) == 1, "the numbers: %s" % {
+             n: sorted(v)[:6] for n, v in values.items()}, failures)
+    need(kinds["character.handle"] == {3} and kinds["player_slot.chr[0]"] == {1} and kinds["view.fov"] == {6} and
+         kinds["boss_bar.handle[0]"] == {2, 4} and any(81000 <= v[2] <= 81700 for v in told["boss_bar.handle[0]"] if v[1] == 4),
+         "whom the handles name: %s" % {n: k for n, k in kinds.items()}, failures)
+    tape = d.get("tape") or {}
+    need(tape.get("tape_targets", 0) >= 45, "what stands behind the parts: %s targets" % tape.get("tape_targets"), failures)
+    print("    fields: %d looks, %s us each on the average, %s at most; %d stands; tape's targets %s" % (
+        looks, (f.get("layout_us", 0) // max(looks, 1)), f.get("layout_us_most"), len(stands), tape.get("tape_targets")))
+    return failures
+
+
+case("launcher-eldennet-read-own-fields", own_job_args(OWN_FIELDS, frames=2700),
+     program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
+     prepare=install_eldennet(None, probe=True, gal_change=read_unnamed_gal, then=with_own_job(OWN_FIELDS)),
+     check=check_own_fields,
+     what="a job file that names fields: " + " ".join(check_own_fields.__doc__.split()))
 case("launcher-eldennet-read-own-again", own_job_args(OWN_JOB), exit=3, again=[own_job_args(OWN_JOB), own_job_args(OWN_CHANGED)],
      between=between_own_runs, program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
      prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(OWN_JOB)),

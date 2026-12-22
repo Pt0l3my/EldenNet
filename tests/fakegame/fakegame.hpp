@@ -488,7 +488,8 @@ struct ActorFields {          // from +0x08
   std::uint16_t spare0;       // 0x26
   std::uint64_t last_hit_by;  // 0x28
   ActorParts* parts;          // 0x30
-  std::uint8_t spare1[0x28];  // 0x38
+  std::uint64_t felled_by;    // 0x38: who felled it (a death's; last_hit_by is a blow's)
+  std::uint8_t spare1[0x20];  // 0x40
 };
 
 class Actor {

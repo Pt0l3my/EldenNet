@@ -1,0 +1,132 @@
+#pragma once
+// A focused job's readings through the build's table (a job file's [seek] fields; Engine's K303 and WHY§614: a held
+// reading is confirmed only once EldenNet's own reader reads it through the table). Until now each confirmation was a
+// change of the program; here the job file names fields of the contract by their own labels, and ErBackend::layout_look
+// reads each as the snapshot would: the item's static, the pointers the layout names, the object's copy at the
+// layout's size with its class's check, and the field out of that copy. Nothing here knows an offset.
+// - A field is a number, a bit, a fraction or a pointer. Text has no way through here: a job file that names a text is
+//   refused, and so is a reading whose bytes would touch the character's name (the layout says where that lies).
+// - A pointer is told as there or not, an address never. A handle is told by whom it names: no one, the main player,
+//   a character near by the number of its kind, or another. The main player's handle is written nowhere.
+// - LayoutWatch keeps what was read as stands: a value from one look to another, by the marks passed.
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "en/gal/roles.hpp"
+
+namespace en::gal {
+
+// One field asked for: of a class that stands in an array, the element's place.
+struct LayoutAsk {
+  roles::Fld field = roles::Fld::SaveSlot;
+  std::uint32_t element = 0;
+  friend bool operator==(const LayoutAsk&, const LayoutAsk&) = default;
+};
+
+// What code says of a field, whatever a file asks.
+struct LayoutRule {
+  std::uint32_t elements = 0;  // elements that may be asked; 1: the class stands alone; 0: not to be read this way
+  bool needs_word = false;     // of the character's own sheet or save: the owner's word (K315)
+};
+[[nodiscard]] LayoutRule layout_rule(roles::Fld field) noexcept;
+// "class.field", or "class.field[2]" where the class stands in an array: nothing where it is no field of the contract
+// or none that may be read this way. And the label of an ask.
+[[nodiscard]] std::optional<LayoutAsk> layout_ask(std::string_view label) noexcept;
+[[nodiscard]] std::string label(const LayoutAsk& ask);
+
+struct LayoutValue {
+  enum State : std::uint8_t {
+    kUnbound = 0,  // the build's table does not place it, or its bytes would touch the character's name
+    kAway = 1,     // nothing stands behind a word on the way: the title, a menu that is not up
+    kFailed = 2,   // a copy was refused, or an object was of another class
+    kRead = 3,
+  };
+  enum What : std::uint8_t {
+    kNumber = 0,    // the value, a signed one widened to 64 bits; a fraction as its 32 bits
+    kThere = 1,     // a pointer: 1 where it holds an address, 0 for none
+    kNoOne = 2,     // a handle: nothing, or all ones (the value: 0, or 1 for all ones)
+    kSelf = 3,      // a handle: the main player's
+    kNear = 4,      // a handle: a character near, the value the number of its kind
+    kAnother = 5,   // a handle: another's, not told
+    kFraction = 6,
+  };
+  std::uint8_t state = kUnbound;
+  std::uint8_t what = kNumber;
+  std::uint64_t value = 0;
+  friend bool operator==(const LayoutValue&, const LayoutValue&) = default;
+};
+
+// A character near, as the world's last looks told it: for a handle's answer.
+struct LayoutNear {
+  std::uint64_t handle = 0;
+  std::uint32_t kind = 0;
+};
+
+// A character near, for the tally of whom felled_by names (a job that asks character.felled_by): the handle keys the
+// tally and is written nowhere.
+struct LayoutFelled {
+  std::uint64_t handle = 0;
+  std::uint32_t kind = 0, entity = 0;
+  bool dead = false;
+  std::uint8_t who = LayoutValue::kNoOne;  // kNoOne, kSelf, kNear or kAnother
+  std::uint32_t who_kind = 0;              // kNear: the number of its kind
+};
+
+namespace lodestar {
+
+// What the watch tells (the report's `layout_reads`). `rows`: 9 numbers a field asked, in the job's order: its number
+// in the contract (roles::Fld), the element, its state at the last look, the looks that read it, that found nothing,
+// that failed and that the table does not place it, its changes (to another value than the last one read, or from
+// nothing to the first), and the stands beyond its share. `stands`: 9 numbers each: the field's row, the marks passed
+// when it began, milliseconds of its first and its last look since the watch's first, its looks, its state, what the
+// value is (LayoutValue::What; 0 where it was not read), and the value's low and high halves. `felled`: 9 numbers a
+// state of a character near: which character (from 1, in the order they were met), the number of its kind, its entity's,
+// its dead bit, whom its felled_by names (LayoutValue::What), that one's kind where it is near, the looks, and
+// milliseconds of the first and the last of them. `felled_more`: readings that found no row.
+struct LayoutFound {
+  std::uint32_t looks = 0;
+  std::vector<std::uint32_t> looks_by;
+  std::vector<std::uint32_t> rows, stands, felled;
+  std::uint32_t felled_looks = 0, felled_more = 0;
+  std::uint64_t took_us = 0, most_us = 0;
+};
+
+class LayoutWatch {
+ public:
+  static constexpr std::size_t kMaxFields = 64, kStandsEach = 512, kMaxStands = 8192, kMaxFelled = 1024;
+  static constexpr std::uint32_t kSpans = 16;
+  static constexpr std::uint64_t kEveryUs = 50'000;
+  // kMaxFields at most; and by the mark that ends a span (0: the first), how long after it a change still counts for
+  // that span too, in milliseconds.
+  explicit LayoutWatch(std::vector<LayoutAsk> asks, const std::array<std::uint32_t, kSpans>& late_ms = {});
+  ~LayoutWatch();
+  LayoutWatch(const LayoutWatch&) = delete;
+  LayoutWatch& operator=(const LayoutWatch&) = delete;
+
+  void mark() noexcept;  // the next span begins; any thread
+  [[nodiscard]] std::span<const LayoutAsk> asks() const noexcept;
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the reading thread's
+  // One look's answers, as many as were asked. The reading thread's; it allocates nothing.
+  void look(std::uint64_t now_us, std::span<const LayoutValue> values, std::uint64_t took_us) noexcept;
+  // Whether the job asks character.felled_by: then felled() takes each frame's characters near. The reading thread's.
+  [[nodiscard]] bool wants_felled() const noexcept;
+  void felled(std::uint64_t now_us, std::span<const LayoutFelled> ones) noexcept;
+  // The spans in which a field changed, a bit each: another value than the last one read, or the first one where
+  // nothing had stood before. A field's first value otherwise is no change.
+  [[nodiscard]] std::uint32_t moved(std::size_t field) const noexcept;
+  [[nodiscard]] LayoutFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+}  // namespace lodestar
+}  // namespace en::gal

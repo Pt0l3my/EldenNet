@@ -1187,7 +1187,9 @@ class TapeSeek {
   // number itself reads as text (it is the address's third UTF-16 unit; Engine's K82), a word is spared only where
   // the tape's records hold a target on the page it points into. kHotAlways: a root read
   // whole, with all behind it, at every look of every span. A look pays for the readings in turn kLeastRing at least.
+  // kHotSelf: a root read at every look, and what stands behind it in turn (a bit beyond the last span).
   static constexpr std::uint32_t kPageLooks = 128, kSpareProbes = 32, kSpareTries = 4, kHotAlways = 0xFFFF,
+                                 kHotSelf = 1u << kSpans,
                                  kLeastRing = 8, kGuardEvery = 256;
   static constexpr std::uint64_t kGuard = 0x9D5A'C3E1'7B24'F086ull;
   // A field's heat: up by kHeatUp at a change, down by one at a look without; at kHot it is noise (24 changes on
@@ -1436,6 +1438,7 @@ class TablesSeek {
   // The names' search: the job's tables; the sheets read whole, and those looked for at a time; the bytes of a row
   // whose fields are counted; the fields told; the least rows a field must name to be told, and the least different
   // numbers it must have, all but a quarter of its numbers names, to be taken.
+  static constexpr std::size_t kMaxRangeRows = 16'384;  // of all the tables asked for by `ranges`
   static constexpr std::size_t kMaxNameTables = 8, kMaxSheets = 8, kSheetsAtOnce = 3, kNameChunks = 2,
                                kMaxFieldsTold = 24, kMaxNameAnswers = 1024;
   static constexpr std::uint32_t kRowBytes = 0x1000, kLeastNamed = 4, kLeastDifferent = 8, kMaxNameIds = 1u << 20;
@@ -1452,6 +1455,7 @@ class TablesSeek {
     std::uint64_t image_base = 0, image_size = 0;
     std::uint32_t text_rva = 0, params_rva = 0;  // the two stores' statics (0: none)
     std::vector<std::uint32_t> names;            // the text's entries searched for names (none: no search)
+    std::vector<std::uint32_t> ranges;           // the text's entries whose groups' ids are told (none: no table's)
   };
   explicit TablesSeek(Options options);
   ~TablesSeek();

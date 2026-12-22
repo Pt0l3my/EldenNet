@@ -88,6 +88,7 @@ Player sample_player() {
   p.riding = true;
   p.locked_on = handle(2);
   p.last_hit_by = handle(3);
+  p.felled_by = handle(4);
   p.throw_state = 4;
   p.roundtable = true;
   p.statuses = bit_of(Status::Frostbite) | bit_of(Status::DeathBlight);
@@ -109,6 +110,7 @@ Chr sample_chr(std::uint32_t n) {
   c.hp = {n * 10, n * 10 + 5};
   c.dead = n % 2 == 1;
   if (n % 3 == 0) c.last_hit_by = handle(n);
+  if (n % 4 == 1) c.felled_by = handle(n + 1);
   c.recv_dmg_type = -static_cast<std::int32_t>(n);
   c.throw_state = static_cast<std::uint8_t>(n % 6);
   c.dist_m = 0.5f * static_cast<float>(n);

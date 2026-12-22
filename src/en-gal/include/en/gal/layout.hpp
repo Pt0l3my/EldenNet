@@ -86,7 +86,8 @@ struct FieldLayout {
 };
 
 inline constexpr std::uint32_t kMaxFarOffset = 0x100000;  // a far field's offset lies below this (1 MiB)
-inline constexpr std::uint32_t kMaxFarBytes = 32;         // and its copy is no longer than this
+inline constexpr std::uint32_t kMaxFarBytes = 32;         // and its copy is no longer than this,
+inline constexpr std::uint32_t kMaxFarArray = 0x400;      // or than this where it is an array: a bar's three, a sheet's slots
 
 struct ClassLayout {
   std::string name;

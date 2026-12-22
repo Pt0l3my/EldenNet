@@ -59,6 +59,7 @@ std::unique_ptr<proto::WorldSnapshot> full_snapshot() {
   p.statuses = proto::bit_of(proto::Status::Poison);
   p.pos = {1.5f, -2.25f, 1234.567f};
   p.locked_on = proto::ChrHandle{5};
+  p.felled_by = proto::ChrHandle{6};
   s->player = p;
   s->place = proto::Place{6100100, {}, false, true};
   s->clock = proto::Clock{13, 37};

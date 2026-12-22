@@ -579,6 +579,9 @@ team = { off = 0x6C, ty = "u8", group = "world", status = "confirmed" }
 parts = { off = 0x190, ty = "ptr", group = "world", status = "confirmed" }
 on_screen = { off = 0x1C4, ty = "bit", bit = 4, group = "world", status = "confirmed" }
 dead = { off = 0x1C6, ty = "bit", bit = 0, group = "world" }
+# LEAD from package 50's third job (Engine's K351: a field of its own): who felled the character, its killer's handle.
+# It read nothing at the blows of that job, so who struck last is still not placed.
+felled_by = { off = 0x180, ty = "handle", group = "world" }
 entity_id = { off = 0x1E8, ty = "u32", group = "world", status = "confirmed" }
 
 [class.player_character]
@@ -589,7 +592,7 @@ locked_on = { off = 0x6B0, ty = "handle", group = "combat", status = "confirmed"
 ride_state = { off = 0x7C8, ty = "u32", group = "player", status = "confirmed" }
 
 [class.character_parts]
-copy_size = 0x70
+copy_size = 0x90
 status = "lead"
 [class.character_parts.fields]
 vitals = { off = 0x0, ty = "ptr", group = "world", status = "confirmed" }
@@ -597,6 +600,18 @@ motion = { off = 0x68, ty = "ptr", group = "world", status = "confirmed" }
 # Of rounds 31 and 32 (Lodestar's 172, 173; WHY§1262, WHY§1265), CONFIRMED by round 34 (Engine's K211): the tenth
 # part, as the tape numbers the parts, which names whom the character speaks to (the class `speech`, below).
 speech = { off = 0x50, ty = "ptr", group = "world", status = "confirmed" }
+# LEADS from package 50's third job (a hit taken, a backstab): the second part, where a number went from nothing to
+# one at each hit taken, and the eighteenth, which named the victim while a backstab ran. The combat group stays
+# off: what it needs besides is not in this table.
+reaction = { off = 0x8, ty = "ptr", group = "combat" }
+grip = { off = 0x88, ty = "ptr", group = "combat" }
+
+# LEAD, as above: the kind of the hit taken, by the look of it.
+[class.reaction]
+copy_size = 0x40
+status = "lead"
+[class.reaction.fields]
+recv_dmg_type = { off = 0x30, ty = "i32", group = "combat" }
 
 [class.vitals]
 copy_size = 0x160
@@ -622,6 +637,9 @@ status = "lead"
 main_player = { off = 0x1E508, ty = "ptr", far = true, group = "world", status = "confirmed" }
 by_distance = { off = 0x1F1E8, ty = "dlvector", far = true, group = "world", status = "confirmed" }
 player_set = { off = 0x10EF8, ty = "ptr", far = true, group = "session" }
+# LEAD from package 50: the number beside the pointer, which read the same with two characters; the list's first
+# entry was the main player on both.
+player_set_len = { off = 0x10EF0, ty = "u32", far = true, group = "session" }
 # LEADS from the twenty-seventh round, bound for the twenty-eighth to read through this file: the pointer to the
 # list of the player's summoned spirits, and the two numbers beside it that read 1 and 1 with none out and 2 and 3
 # with the tester's two (by the look of it a count of groups, and a count of characters with the one at the
@@ -629,6 +647,12 @@ player_set = { off = 0x10EF8, ty = "ptr", far = true, group = "session" }
 summon_list = { off = 0x10FA8, ty = "ptr", far = true, group = "world" }
 summon_groups = { off = 0x10FC8, ty = "u32", far = true, group = "world" }
 summon_count = { off = 0x10FE0, ty = "u32", far = true, group = "world" }
+
+[class.player_slot]
+stride = 0x10
+status = "lead"
+[class.player_slot.fields]
+chr = { off = 0x0, ty = "ptr", group = "session" }
 
 # The list behind characters.summon_list (a lead): a character at its start in every look of the twenty-seventh
 # round, which is not yet known for what it is, and the spirits in slots of sixteen bytes from 0x140 on (two were
@@ -675,17 +699,37 @@ subtitle_event = { off = 0x93, ty = "u8", group = "ui" }
 # not to be proposed again unread.
 menu_up = { off = 0xA8, ty = "u32", group = "ui" }
 npc_menu = { off = 0x394, ty = "u32", far = true, group = "ui" }
+# LEAD from package 50's second job: nothing in the world, one while a save loads, 256 at the title.
+screen_state = { off = 0x730, ty = "i32", far = true, group = "ui" }
 
 # LEAD, as above, and the candidate for the HUD's state (the catalogue's hud.hud_state, which this build's table
 # does not place yet): a number of the HUD's object whose low two bits read three with the HUD up, nothing with it
 # hidden (an NPC's menu, a shop, the map) and one in the main menu. In a class of its own, read at the HUD's place
-# only where a caller asks: binding the HUD's own class would have every snapshot and the ui group's check ask
-# for its state.
+# only where a caller asks. (It was laid out as four bytes until package 50, whose tape showed one byte of the number
+# and another thing beside it.)
 [class.hud_leads]
 copy_size = 0x80
 status = "lead"
 [class.hud_leads.fields]
-hud_state = { off = 0x78, ty = "u32", group = "ui" }
+hud_state = { off = 0x78, ty = "u8", group = "ui" }
+
+# LEADS from package 50's third and fourth jobs: the HUD's own class. Its state is the number above. The three great
+# foes' bars: the foe's handle, the number of its name, and the damage shown beside the bar. The ui group stays off:
+# what it needs besides (the banner's number, a popup's talk) is not in this table.
+[class.hud]
+copy_size = 0x80
+status = "lead"
+[class.hud.fields]
+hud_state = { off = 0x78, ty = "u8", group = "ui" }
+boss_bars = { off = 0x5BF0, ty = "array", far = true, elem = "boss_bar", len = 3, stride = 0x20, group = "ui" }
+
+[class.boss_bar]
+stride = 0x20
+status = "lead"
+[class.boss_bar.fields]
+name_id = { off = 0x0, ty = "i32", group = "ui" }
+handle = { off = 0x8, ty = "handle", group = "ui" }
+damage_taken = { off = 0x10, ty = "i32", group = "ui" }
 
 [class.camera]
 copy_size = 0x18
@@ -702,8 +746,10 @@ fov = { off = 0x50, ty = "f32", group = "camera" }
 
 # The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth to twenty-sixth rounds saw them:
 # modal 0x4 (something over the menus takes the input: a prompt, or with held), main 0x10 (the game's own menu in
-# the field), map 0x100, grace 0x1000 (a grace's own menu), system 0x8000 (the main menu's system page), page 0x1
-# (a page of the main menu is up: seen on the Equipment page). Two are LEADS, named by Engine's rulings of
+# the field), map 0x100, grace 0x1000 (a grace's own menu), status 0x2000 (the main menu's page of the character:
+# package 50's pictures), system 0x8000 (the main menu's system page), page 0x1 (a page of the main menu is up: seen
+# on the Equipment page). The status page and the system page show the character's name: no picture is taken while
+# either is up. Two are LEADS, named by Engine's rulings of
 # 2026-12-05 (WHY§961, WHY§1005). subtitle 0x20 (named line until the twenty-seventh round): it stands while a
 # talk's subtitle is shown; not with the game's subtitles off, nor for a line of an event outside a talk. It
 # stood alone through two talks for as long as each subtitle was, takes no input, and did not show with an
@@ -719,6 +765,7 @@ fov = { off = 0x50, ty = "f32", group = "camera" }
 32 = "subtitle"
 256 = "map"
 4096 = "grace"
+8192 = "status"
 32768 = "system"
 524288 = "held"
 
@@ -736,20 +783,35 @@ hour = { off = 0x8, ty = "bits", word = 8, shift = 34, width = 5, group = "place
 minute = { off = 0x8, ty = "bits", word = 8, shift = 39, width = 6, group = "place", status = "confirmed" }
 
 [class.save_data]
-copy_size = 0xA8
+copy_size = 0x100
 status = "lead"
 [class.save_data.fields]
 player_data = { off = 0x8, ty = "ptr", group = "player", status = "confirmed" }
 death_count = { off = 0x94, ty = "u32", group = "player", status = "confirmed" }
 play_time = { off = 0xA0, ty = "u32", group = "player", status = "confirmed" }
+# LEAD from package 50's third job: one from the coming of a great foe's bar to the end of the banner of its defeat.
+boss_fight = { off = 0xC0, ty = "u8", group = "player" }
 
 [class.player_data]
-copy_size = 0xC0
+copy_size = 0x100
 status = "lead"
 [class.player_data.fields]
 level = { off = 0x68, ty = "u32", group = "player", range = [1, 713], status = "confirmed" }
 runes = { off = 0x6C, ty = "u32", group = "player" }
 name = { off = 0x9C, ty = "utf16[16]", group = "player" }
+# LEADS from package 50's fourth job (two characters, and one weapon changed and changed back). The body's number may
+# be the one at 0xC6 instead: both told the two characters apart. The gear: weapons and arrows, the four pieces of
+# armour, and the talismans.
+body = { off = 0xBE, ty = "u8", group = "player" }
+archetype = { off = 0xBF, ty = "u8", group = "player" }
+keepsake = { off = 0xC3, ty = "u8", group = "player" }
+gear = { off = 0x398, ty = "array", far = true, elem = "item_id", len = 22, stride = 4, group = "player" }
+
+[class.item_id]
+stride = 0x4
+status = "lead"
+[class.item_id.fields]
+id = { off = 0x0, ty = "u32", group = "player" }
 
 [class.event_flags]
 copy_size = 0x48

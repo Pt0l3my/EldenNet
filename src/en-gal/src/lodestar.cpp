@@ -1191,10 +1191,16 @@ constexpr auto kKeys = std::to_array<Key>({
     // value only where it reads below 32 or all ones.
     O("small_watch"), U("small_looks"), U("small_absent"), AU("small_looks_by"), AU("small_words"), AU("small_events"),
     U("small_events_more"),
+    // Since package 51 (schema 41): the ids of the text tables a job names, by group (never a text); and a job's readings
+    // through the build's table, rows of numbers (layout_look.hpp's LayoutFound names each row's columns): a value, or
+    // whether a pointer is there, or whom a handle names by the number of a kind; no address and no handle.
+    AU("text_ranges"), U("text_ranges_more"),
+    O("layout_reads"), U("layout_looks"), AU("layout_looks_by"), AU("layout_rows"), AU("layout_stands"),
+    U("layout_us"), U("layout_us_most"), U("felled_looks"), AU("felled_rows"), U("felled_more"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 40, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 41, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2911,6 +2917,22 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("small_events_more", f.events_more);
     w.end_object();
   }
+  if (found.layout) {
+    const LayoutFound& f = *found.layout;
+    w.begin_object("layout_reads");
+    w.number("layout_looks", f.looks);
+    numbers(w, "layout_looks_by", f.looks_by);
+    numbers(w, "layout_rows", f.rows);
+    numbers(w, "layout_stands", f.stands);
+    w.number("layout_us", f.took_us);
+    w.number("layout_us_most", f.most_us);
+    if (f.felled_looks != 0) {
+      w.number("felled_looks", f.felled_looks);
+      numbers(w, "felled_rows", f.felled);
+      w.number("felled_more", f.felled_more);
+    }
+    w.end_object();
+  }
   if (found.tables) {
     // The tables' survey. Rows of numbers only: places, counts, ids and our own labels; the samples are what the
     // walker kept of headers and ways after the tape's text rule took every run of text out.
@@ -2965,6 +2987,10 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "param_lookups", f.param_lookups);
     w.number("text_wanted", f.text_wanted);
     w.number("param_wanted", f.param_wanted);
+    if (!f.text_ranges.empty()) {
+      numbers(w, "text_ranges", f.text_ranges);
+      w.number("text_ranges_more", f.text_ranges_more);
+    }
     if (f.names) {
       w.begin_object("names_search");
       numbers(w, "name_tables", f.names->tables);

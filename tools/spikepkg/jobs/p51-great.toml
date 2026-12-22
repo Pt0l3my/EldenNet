@@ -1,0 +1,95 @@
+# Package 51's job 3 (JOB-FILES.md on docs/lodestar): the great foe's bar read by EldenNet's own reader and its name's
+# number looked for in the tables (Engine's K336); who struck last, a step behind the player's parts; and who felled a
+# character, of the player and of every one near, in life, in death and after a rest (Engine's K351). One field is of the
+# save data (whether a great foe's fight is on), so it needs the owner's word (--allow-sheet).
+schema = 1
+id = "p51-great"
+what = "the great foe, again"
+
+[seek]
+tables = true
+names = [428, 328, 18]
+fields = ["boss_bar.name_id[0]", "boss_bar.handle[0]", "boss_bar.damage_taken[0]", "boss_bar.name_id[1]",
+          "boss_bar.handle[1]", "boss_bar.name_id[2]", "boss_bar.handle[2]", "save_data.boss_fight", "hud.hud_state",
+          "reaction.recv_dmg_type", "menus.screen_state", "menus.open_kinds", "character.felled_by"]
+
+[[watch]]
+object = "parts"
+part = 1
+span = 0x400
+behind = true
+
+[[watch]]
+object = "parts"
+part = 17
+span = 0x100
+behind = true
+
+[[watch]]
+object = "parts"
+span = 0x200
+behind = true
+
+[[watch]]
+object = "player"
+span = 0x1000
+behind = true
+
+[[step]]
+wait = 60
+title = "Stay at the title screen"
+detail = "EldenNet walks the game's tables. Do not load a save until the time is up."
+
+[[step]]
+do = "Load your usual character"
+detail = "Load it somewhere with no enemy near. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks", "field:11"]
+
+[[step]]
+wait = 60
+title = "Stand still"
+detail = "EldenNet walks the tables a second time. Hands off until the time is up."
+
+[[step]]
+do = "Take one hit"
+detail = "Let an ordinary enemy hit you, once if you can. When you are safe again, press Pause. Heal as you like afterwards."
+button = "I have been hit"
+expect = ["looks", "field:10"]
+
+[[step]]
+do = "Take a hit from another enemy"
+detail = "Let an enemy of another kind hit you. When you are safe again, press Pause."
+button = "Another has hit me"
+expect = ["looks", "changed:1"]
+
+[[step]]
+do = "Strike an enemy from behind"
+detail = "Find an ordinary enemy that has not seen you and land a critical hit from behind (a backstab). There is nothing to press in the fight: when it is over and you are safe, press Pause."
+button = "Done, I am safe"
+expect = ["changed:2"]
+
+[[step]]
+do = "Rest, and go back to where it stood"
+detail = "Rest at the nearest site of grace, then go back until you see the same enemy standing there again. Stop before it notices you, and press Pause. (If it does not come back, press Pause where it stood.)"
+button = "It stands there again"
+expect = ["looks"]
+
+[[step]]
+do = "Go to a great foe"
+detail = "Go to a great foe, one whose health bar shows across the bottom of the screen: any you can reach will do. Stop before its bar shows, and press Pause."
+button = "I stand before it"
+
+[[step]]
+do = "Fight the great foe"
+detail = "Fight it, and win or lose as it comes: there is nothing to press in the fight. When it is over (the foe has fallen, or you stand in the world again after falling), press Pause."
+button = "The fight is over"
+expect = ["bar", "field:1", "field:2"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. That was the last job: send the files as the package's note says."

@@ -128,6 +128,27 @@ TEST_CASE("job check: each question by its own reading, and a step answered only
   for (std::uint32_t m = 1; m <= 5; ++m) CHECK(of(m) == w::kNotGathered);
 }
 
+TEST_CASE("job check: a field read through the table: its own looks, and its own changes") {
+  const job::JobFile f = [&] {
+    auto r = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\nfields = [\"hud.hud_state\", "
+                           "\"menus.screen_state\"]\n" + press("\"field:2\"") + press("\"looks\", \"field:1\"") + press(""));
+    REQUIRE(r.has_value());
+    return std::move(*r);
+  }();
+  const std::vector<std::uint32_t> changed{0b010, 0b101}, by{9, 9, 0};
+  JobFacts x;
+  x.marks = 3;
+  x.fields = changed;
+  x.fields_by = by;
+  const auto of = [&](std::uint32_t mark) { return w::gathered_of(job_verdicts(f, x), mark); };
+  CHECK(of(1) == w::kGathered);
+  CHECK(of(2) == w::kGathered);
+  CHECK(of(3) == w::kNotGathered);  // no look in its span
+  x.fields = {};
+  x.fields_by = {};  // the reader was never made
+  for (std::uint32_t m = 1; m <= 3; ++m) CHECK(of(m) == w::kNotGathered);
+}
+
 TEST_CASE("job check: a tables job's look is the survey's, in both stores") {
   auto f = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\ntables = true\n" + press("") +
                          press("\"line\""));

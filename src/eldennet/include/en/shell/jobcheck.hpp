@@ -61,10 +61,12 @@ struct JobFacts {
   bool tables_found = false;                 // the survey has found tables in both stores
   std::uint32_t lines = 0, bars = 0;
   std::span<const std::uint32_t> moved;      // by [[watch]], in the file's order: it read differently (none: no tape)
+  std::span<const std::uint32_t> fields;     // by [seek] fields, likewise: it read differently through the table
+  std::span<const std::uint32_t> fields_by;  // the looks at the fields by span; empty: no look was taken
 };
 // The block's word (watch.hpp's kGather*) for the job's marks passed. A step that asks nothing is asked `looks`.
-// `looks`: what the job reads was read in the step's span: the tape where the job has watches, and the tables where
-// it asks for them; a job with neither has the round's own watch alone, which runs or the round has stopped.
+// `looks`: what the job reads was read in the step's span: the tape where the job has watches, the fields where it names
+// some, and the tables where it asks for them; a job with neither has the round's own watch alone, which runs or the round has stopped.
 [[nodiscard]] std::uint32_t job_verdicts(const gal::job::JobFile& job, const JobFacts& facts);
 
 }  // namespace en::shell

@@ -556,6 +556,7 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
   w.mem.put<std::uint64_t>(sheets + 6 * 8, kinds);
   Seek::Options o = k.options("st_menus", "st_game_state");
   o.names = {11, 3, 7};  // the first of them is not there
+  o.ranges = {7, 11, 9};  // nor the second of these
   Seek seek(o);
   seek.want_param(1300);
   seek.want_param(1500);  // its row names nothing
@@ -577,6 +578,11 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
     const lodestar::TablesNames& n = *f.names;
     CHECK(n.left == 0);
     CHECK(n.bars_wanted == 4);
+    // The ids of the tables named for it, by group, in the job's order; one that is not there has none.
+    CHECK(rows_of(f.text_ranges, 3) == std::vector<std::vector<std::uint32_t>>{
+                                           {7, 1, 3}, {7, 10, 12}, {7, 20, 29}, {7, 100, 104},
+                                           {9, 5000, 5001}, {9, 81100, 81101}, {9, 81200, 81200}});
+    CHECK(f.text_ranges_more == 0);
     const auto tables = rows_of(n.tables, 6);
     REQUIRE(tables.size() == 3);
     CHECK(tables[0] == std::vector<std::uint32_t>{11, 0, 0, 0, 0, 0});
@@ -696,6 +702,7 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
   plain.again();
   k.run(plain);
   CHECK_FALSE(plain.found().names);
+  CHECK(plain.found().text_ranges.empty());
 }
 
 TEST_CASE("the tables' survey: a store that is not there, or holds no table, is told as that, with what its words are") {

@@ -1283,10 +1283,35 @@ struct TablesSeek::Impl {
     pass_running = true;
   }
 
+  // The kept table of the text's entry `slot`. (In a list of lists the entry within is the one meant, of the first list
+  // that has it.)
+  [[nodiscard]] const TextKept* text_at(std::uint32_t slot) const {
+    const auto it = std::find_if(text_kept.begin(), text_kept.end(), [&](const TextKept& t) {
+      return (t.group == 0 ? t.slot : t.group - 1) == slot && !t.groups.empty();
+    });
+    return it == text_kept.end() ? nullptr : &*it;
+  }
+  void tell_ranges(std::vector<std::uint32_t>& into, std::uint32_t& more) const {
+    for (const std::uint32_t slot : o.ranges) {
+      const TextKept* const t = text_at(slot);
+      if (t == nullptr) continue;
+      for (const Group3& g : t->groups) {
+        if (into.size() >= 3 * kMaxRangeRows) {
+          ++more;
+          continue;
+        }
+        into.insert(into.end(), {slot, static_cast<std::uint32_t>(g.first), static_cast<std::uint32_t>(g.last)});
+      }
+    }
+  }
+
   // The pass's end: the lists, the shapes and what the headers store are told; the look-ups asked for so far are
   // answered again from this pass's tables.
   void end_pass(std::uint64_t now_us) {
     std::uint32_t differ = 0;
+    std::vector<std::uint32_t> ranges;
+    std::uint32_t ranges_more = 0;
+    tell_ranges(ranges, ranges_more);
     for (std::size_t k = 0; k < st.size(); ++k) {
       StoreState& s = st[k];
       TablesStore& t = s.told;
@@ -1384,6 +1409,8 @@ struct TablesSeek::Impl {
     const std::lock_guard lock(mutex);
     found.text = st[kText].told;
     found.params = st[kParams].told;
+    found.text_ranges = std::move(ranges);
+    found.text_ranges_more = ranges_more;
     ++found.passes;
     found.pass_ms.push_back(static_cast<std::uint32_t>((now_us - began_us) / 1000));
     found.pass_copies.push_back(static_cast<std::uint32_t>(std::min<std::uint64_t>(pass_copies, 0xFFFF'FFFFu)));
@@ -1440,16 +1467,11 @@ struct TablesSeek::Impl {
   bool load_names() {
     if (name_tables.empty() || name_tables.back().done == name_tables.back().ids) {
       NameTable next;
-      const std::uint32_t slot = o.names[name_tables.size()];
-      for (const TextKept& t : text_kept) {
-        // (In a list of lists the entry within is the one meant, of the first list that has it.)
-        if ((t.group == 0 ? t.slot : t.group - 1) == slot && !t.groups.empty()) {
-          next.kept = &t;
-          const Group3& last = t.groups.back();
-          next.ids = std::min(static_cast<std::uint32_t>(last.index + (last.last - last.first) + 1), kMaxNameIds);
-          next.there.assign(next.ids, 0);
-          break;
-        }
+      if (const TextKept* const t = text_at(o.names[name_tables.size()])) {
+        next.kept = t;
+        const Group3& last = t->groups.back();
+        next.ids = std::min(static_cast<std::uint32_t>(last.index + (last.last - last.first) + 1), kMaxNameIds);
+        next.there.assign(next.ids, 0);
       }
       name_tables.push_back(std::move(next));
     }
@@ -1727,6 +1749,7 @@ struct TablesSeek::Impl {
 
 TablesSeek::TablesSeek(Options options) : impl_(std::make_unique<Impl>(std::move(options))) {
   if (impl_->o.names.size() > kMaxNameTables) impl_->o.names.resize(kMaxNameTables);
+  if (impl_->o.ranges.size() > kMaxNameTables) impl_->o.ranges.resize(kMaxNameTables);
   if (!impl_->o.names.empty()) impl_->found.names.emplace();
 }
 TablesSeek::~TablesSeek() = default;

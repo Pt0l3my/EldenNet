@@ -207,6 +207,10 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Menus, "menu_up", Kind::Int, kUi, true},
     {Cls::Menus, "npc_menu", Kind::Int, kUi, true},
     {Cls::HudLeads, "hud_state", Kind::Int, kUi, true},
+    // Who felled a character: its killer's handle, by package 50's third job, and nothing at a blow (Engine's K351:
+    // a field of its own, so that a death reads it and a blow only last_hit_by). Of the world's group, beside `dead`:
+    // a lead, read where the build's table binds it.
+    {Cls::Character, "felled_by", Kind::Int, kWorld, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

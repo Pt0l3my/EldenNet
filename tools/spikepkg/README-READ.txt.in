@@ -1,30 +1,26 @@
 EldenNet, the read-only round (package @LABEL@)
 @UNDERLINE@
 
-RUN THIS ONE. It replaces every older package: delete their folders. (Package 49 was never sent to you.)
+RUN THIS ONE. It replaces every older package: delete their folders.
 
-You asked for rounds that aim at a target instead of "just play", and for several jobs in one package. This is the
-first of that kind: FOUR SHORT JOBS, each with its own start file, its own list of steps and its own folder for its
-files. Each starts the game, asks a few things of you, and ends when you quit the game. EldenNet only reads.
+THREE SHORT JOBS, each with its own start file, its own list of steps and its own folder for its files. Each starts the
+game, asks a few things of you, and ends when you quit the game. EldenNet only reads. Package 50 found where many
+things are kept; this one has EldenNet's own reader read them, as it will in play, and goes back for the game's text,
+which package 50 did not reach. That was my program's fault and not yours: its first job could not have worked.
 
 
-The four jobs, in this order
-----------------------------
+The three jobs, in this order
+-----------------------------
 
-  1-tables.cmd      the game's tables                 about 6 minutes
-  2-place.cmd       the place and the screens         about 12 minutes
-  3-great-foe.cmd   the great foe                     about 12 minutes, by how long the fight takes
-  4-settings.cmd    the settings and the sheet        about 9 minutes
+  1-names.cmd       the names, the places, the screens     about 11 minutes
+  2-character.cmd   the character, one thing at a time     about 12 minutes
+  3-great-foe.cmd   the great foe, and who hits you        about 17 minutes, by how long the fight takes
 
-About 40 minutes in all, with the four starts of the game. You can stop after any job and do the rest another day:
-no job needs another's files, and a job that goes wrong spoils none of the others. Keep the order if you can. The
-settings are last because that job ends on another character of yours.
+About 45 minutes in all, with the three starts of the game. You can stop after any job and do the rest another day: no
+job needs another's files, and a job that goes wrong spoils none of the others.
 
-Use your usual character in all of them. Job 4 also asks for a second one, and it proves most with a character that
-began differently: another class, the other body type and another keepsake than your usual one's. If you have none,
-make one before job 4, on any day, as you usually start the game: choose those three differently, give it a name of
-two letters or more that is not your own, play until you can move, and quit so that it is saved. It needs a free
-slot, and you can delete it after the round. (With one character only, the step says what to do instead.)
+Use your usual character in all of them. Job 2 also loads, in its last step, the character you made for package 50. If
+it is gone, quit the game at that step instead and tell me.
 
 
 Before you start
@@ -62,16 +58,22 @@ The steps
    confirmed with the PAUSE KEY, or with the row's button. Press it when the row says so, not sooner: each press marks
    a moment in the files, and takes a picture of the game's window.
 
-     The tables        a minute at the title, load, go to the smith in the Roundtable Hold, stand a minute, talk to
-                       him to the end, leave his menu open for one press, close it.
-     The place         load; travel three times (somewhere under the open sky, somewhere indoors or underground, the
-                       Roundtable Hold) and stand after each; talk to the smith to the end; then his menu and the
-                       main menu, each held open ten seconds; then quit TO THE TITLE, wait ten seconds, and quit.
-     The great foe     load with no enemy near; one critical hit from behind on an ordinary enemy; take one hit; go to
-                       any great foe, stop before its health bar shows, press; fight it, win or lose, and press when
-                       it is over. Nothing is to be pressed in a fight.
-     The settings      load; turn the subtitles off, then on again; take your first right-hand weapon off, then put it
-                       back; quit to the title and load the character that began differently.
+     The names         a minute at the title; load and go to the smith in the Roundtable Hold; stand a minute and a
+                       half; stand by two other people there, whoever you like, without talking; then talk to the smith
+                       to the end, leave his menu open for one press, close it; open the map, and travel to a site of
+                       grace under the open sky.
+     The character     load; with no menu open, switch the right hand's weapon once and press, then the left hand's,
+                       then both back; then change one slot at a time and press after each: first right hand, first
+                       left hand, head, chest, hands, legs, first talisman. Put everything back as it was. Then quit to
+                       the title and load the character you made for package 50.
+     The great foe     a minute at the title; load with no enemy near and stand a minute; let one enemy hit you, then
+                       one of another kind; one critical hit from behind on an ordinary enemy; rest at a grace
+                       near by, go back until you see that enemy stand there again, and press before it sees you; go to
+                       any great foe, stop before its health bar shows, press; fight it, win or lose, and press when it
+                       is over.
+                       Nothing is to be pressed in a fight.
+
+   Some rows may say "Not gathered" after a press. It is a hint and nothing more: go on with the next row.
 
    If a press came at the wrong moment, go on all the same and tell me which one: that is worth more than a fresh start.
 
@@ -85,24 +87,24 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with the four folders in it:
+   (type %APPDATA%\EldenNet into Explorer's address bar) with the three folders of this package in it:
 
-     job-p50-tables     job-p50-place     job-p50-great     job-p50-settings
+     job-p51-names     job-p51-character     job-p51-great
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from), lodestar-found.json (the
-   report), lodestar-table.toml, the two logs, the shots folder with the pictures and, in jobs 2 to 4,
-   lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a
-   missing picture breaks nothing. You can leave out foes-sheet.html, and any file that lies in the probe folder
-   itself, beside the four: those are older rounds'. Pack with 7-Zip. If the pack is too big to attach, pack and send
-   one job's folder at a time, in the jobs' order: each folder is complete by itself. If the game ended with an error,
-   add the newest file of %APPDATA%\EldenNet\crashes.
+   report), lodestar-table.toml, the two logs, the shots folder with the pictures and, in jobs 2 and 3,
+   lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
+   nothing. You can leave out foes-sheet.html, the job-p50 folders, and any file that lies in the probe folder itself:
+   those are older rounds'. Pack with 7-Zip. If the pack is too big to attach, pack and send one job's folder at a time,
+   in the jobs' order: each folder is complete by itself. If the game ended with an error, add the newest file of
+   %APPDATA%\EldenNet\crashes.
 
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Send both.
 
-7. TELL ME IN THE CHAT, in a line or two: whether the game stuttered, which press went wrong if one did, and how the
-   fight ended. For job 4 also the class, the body type and the keepsake of both characters, as you chose them; that
-   stays in the chat too. The names of places, people and foes stay in the chat.
+7. TELL ME IN THE CHAT, in a line or two: whether the game stuttered, which press went wrong if one did, what hit you in
+   job 3 and in what order, and how the fight ended. For job 2, say if a slot was empty and you put something in it.
+   The names of places, people and foes stay in the chat.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try that job again: go on with the next one, and send that job's folder as it is.
@@ -111,14 +113,14 @@ do not try that job again: go on with the next one, and send that job's folder a
 What each job is after
 ----------------------
 
-  THE TABLES. The game keeps its text and its parameters in two stores of tables. EldenNet's own reader assumes a shape
-  for them that nobody has checked. This job walks both stores and works the shape out from the numbers alone, so that
-  the reader can be proved right or put right before anything depends on it.
-  THE PLACE. Which numbers say what screen the game shows (title, loading, world, a menu, a talk), where you are, and
-  which line of a talk is on.
-  THE GREAT FOE. Where the game's display names a great foe while its bar is up, what a throw or a critical hit sets,
-  and who hit you last.
-  THE SETTINGS. Where the subtitles' setting, the weapon in your hand and the facts a character is made with are kept.
+  THE NAMES. The game keeps its text in one store of tables and its parameters in another. This job finds the tables
+  with the names of people and of places, and the number in a character's own row that leads to their name, so that
+  EldenNet can know who stands before you without a list of ours. EldenNet's reader also follows the screens: title,
+  loading, world, a menu, the map.
+  THE CHARACTER. Which place holds which slot of what you wear, which weapon is in each hand, and what a character was
+  made with.
+  THE GREAT FOE. The bar of a great foe, the number of its name and the table that has it; who hit you last; and who
+  felled whom, which must be gone again once an enemy lives again after your rest.
 
 
 What it reads, and what goes into the files
@@ -132,32 +134,36 @@ your character and the characters near you, five times a second (health, distanc
 each); 209 of the game's event flags, once a second; the spots of the game's display that name a character; and the
 numbers that say which menu is up.
 
-  Job 1 adds: THE TWO STORES OF TABLES, walked twice (at the title, and once you are in the world). Of a text table it
-  reads the header, the groups of ids and the places of the strings. Of a STRING it takes only the length, of each
-  group's first and last one, and no letter is kept. Of a parameter table it reads the header, the rows' ids and where
-  each row lies; the bytes of a ROW are not read. The report holds each table's place, shape, first and last id and
-  counts, and short samples of the headers. A run of text inside a sample (a developer's label) is blanked first: its
-  place and length stay, its letters do not. It also looks up the ids of the characters near you and of the smith's
-  line, to see that the tables found are the right ones. There is no tape in this job.
-  Job 2 adds: a watch of three objects from the title on (the menus', the display's and the loading screen's). It keeps
-  a number only where it is below 32 or reads as "nothing", since no letter is such a number.
-  Jobs 2 to 4 add: A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look,
-  about thirty times a second, from the moment your save is loaded until two seconds after the last press. The set for
-  job 2: the menus, the display, the place, the clock and the talk. For job 3: the first 64 KiB of the display, your
-  character and all its parts. For job 4: the save data in memory, with the settings and your character's sheet, so
-  THE TAPE OF JOB 4 HOLDS YOUR CHARACTERS' NUMBERS (level, attributes, runes, what they carry). Each tape also has the
-  camera, the four characters nearest to you and the objects of the older tapes.
+  In every job, new: EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places
+  in gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what
+  number. Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
+  another. Job 3 asks one such field of every character near you too: who felled them. Your character's name is not on
+  any list and cannot be: the program refuses a job file that asks for it.
+  Jobs 1 and 3 add: THE TWO STORES OF TABLES, walked twice (at the title, and once you are in the world). Of a text
+  table it reads the header, the groups of ids and the places of the strings. Of a STRING it takes only the length,
+  and no letter is kept. Of a parameter table it reads the header, the rows' ids and where each row lies. New in this
+  package: it reads the ROWS of the characters' kinds, and counts for each number in them how often it is the number
+  of a name. Of those rows the report holds counts and one number, the name's: with its table, its length, and
+  whether the text has a "<" or a line's end in it. Never the name. Job 1 also notes which ids the tables of place
+  names have.
+  Jobs 2 and 3 add: A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look,
+  about thirty times a second, from the moment your save is loaded until two seconds after the last press. For job 2:
+  your character's sheet, so THE TAPE OF JOB 2 HOLDS YOUR CHARACTERS' NUMBERS (level, attributes, runes, what they
+  wear), and your character's own object, for which weapon is in hand. For job 3: your character, all its parts, and
+  what those lead to, one step. Job 3 reads one number of the save data too: whether a great foe's fight is on. Each
+  tape also has the camera, the four characters nearest to you and the objects of the older tapes.
   Before anything reaches a tape, text is blanked, and so are your character's name and your account's number. The
-  name is read for that at every look, so the second character's name goes out like the first's; where the name cannot
-  be read, that look is not kept. A tape is 512 MB at the very most.
+  name is read for that at every look, so the second character's name goes out like the first's; where the name
+  cannot be read, that look is not kept. A tape is 512 MB at the very most.
 
-  The pictures: at each press while a save is loaded, when a watched flag or a menu changes, when a bar comes or goes,
-  every ten seconds of a fight, two seconds after some of these, and one each half minute otherwise. At most 1,200 and
-  300 MB a job. Only the game's own window, only while it is in front with no ordinary window over it, and none while
-  the main menu's system page is up, since that page shows your character's name. (Job 4 opens the settings through
-  that page: there is no picture of it, and that is as it should be.) No picture is taken at the title but the test
-  picture, and none at the list of your characters. A picture shows whatever the game showed: other pages with your
-  character's name may be in one, so please look through them. An overlay's drawing over the game would be in them too.
+  The pictures: at each press while a save is loaded, when a watched flag or a menu changes, when a bar comes or
+  goes, every ten seconds of a fight, two seconds after some of these, and one each half minute otherwise. At most
+  1,200 and 300 MB a job. Only the game's own window, only while it is in front with no ordinary window over it, and
+  none while the main menu's system page or its status page is up, since both show your character's name. (Package 50
+  took one picture of the status page; I deleted it as soon as I saw it.) No picture is taken at the title but the
+  test picture, and none at the list of your characters. A picture shows whatever the game showed: other pages with
+  your character's name may be in one, so please look through them. An overlay's drawing over the game would be in
+  them too.
 
 Where they go: to my scratch folder and nowhere else. The pictures are looked at by me alone and deleted after the
 review. What I write down and tell Engine is places, counts and our own labels: no name, no text of the game's, and
@@ -186,9 +192,9 @@ alone, labelled @LABEL@.
 What is in it
 -------------
 
-  1-tables.cmd, 2-place.cmd, 3-great-foe.cmd, 4-settings.cmd
-                          The four jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
-  jobs\                   The four jobs' own files: what each job reads and what it asks of you, as plain text.
+  1-names.cmd, 2-character.cmd, 3-great-foe.cmd
+                          The three jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
+  jobs\                   The three jobs' own files: what each job reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
   eldennet.dll            EldenNet in the game: the probe build, which runs these jobs and nothing else.

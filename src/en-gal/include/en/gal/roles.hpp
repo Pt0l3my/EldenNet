@@ -107,8 +107,10 @@ enum class Fld : std::uint8_t {
   // The leads for the game's menus that the thirty-fifth round kept (roles.cpp; Engine's K264): in this order,
   // kMenuLeadCount of them.
   MenuUp, NpcMenu, HudLeadState,
+  // Who felled a character: a death's, never a blow's (package 50's lead; roles.cpp).
+  ChrFelledBy,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::HudLeadState) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::ChrFelledBy) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 
