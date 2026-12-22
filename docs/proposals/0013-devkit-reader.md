@@ -221,7 +221,7 @@ looked up, in Windows' list of running programs, by its file's name; the game's 
 
 1. `keys`, `rsa` and the index, their tests and fuzz targets, then the key check (§9.1). *Done 2026-12-22.*
 2. The rest of the reader on invented files (*built 2026-12-22*), then the match (§9.2). That is the first milestone.
-3. The map's files and the text (S7.11.d), with the log's own measurements as the checks (WHY§62 to §94).
+3. The map's files and the text (S7.11.d), with the log's own measurements as the checks (WHY§62 to §94): §12.
 
 ## 11. What is open
 
@@ -236,3 +236,66 @@ and the thread that reads (§6). The two report kinds, `devkit_keys` and `devkit
 
 Whether Smithbox's unpacked copy is still on the owner's PC is asked in the match's README (§9.2). The game has been on
 2.7.2.0 in every round since 22 November; no update is known between the unpacking and then, which is not proof.
+
+## 12. The first version: the map's files and the text (S7.11.d)
+
+*Written 2026-12-22, while the match (§9.2) is out with the owner. It stands on the match: nothing below runs on the
+owner's PC before the reader has given back Smithbox's own bytes.*
+
+The map research read these files once, with scratch tools that are gone (WHY§62 to §94). What it measured is in the
+log, and those measurements are this step's checks. The layouts themselves are leads until the run (O48).
+
+### 12.1 The parts
+
+| Part | Reads | Gives |
+|---|---|---|
+| `model` | A map piece's model (FLVER) | For each mesh, its corners' positions, its triangles at the finest detail and its box. Materials, bones, textures and every other part of a corner are skipped, and only their sizes are checked |
+| `placement` | A map's placement file (MSB) | The models it names, and each part's type, model, position, rotation, scale and entity number, as they are written. How a turn is applied is the caller's (WHY§92 leaves its direction open) |
+| `split binder` | A binder in two files (BHF4 and BDF4), as the tiles have | The same list of inner files as `bnd4`, as places in the second file, so that one tile is read without the others |
+| `texture` | A texture pack (TPF) and the images in it (DDS, BMP) | Each image's format, size and levels, and its stored bytes as a view |
+| `tile_mask` | The tiles' masks (WHY§73) | For each tile place, whether it is drawn and the pieces that touch it |
+| `text` | A text table (FMG) | A number's text as UTF-8, or that it has none |
+
+They are pure readers in `en_devkit`: bytes in, views and numbers out, on the rules of §3, §6 and §7. A path is made from
+a map's numbers by a few patterns, one function each. The names of a map's models come from its placement file, so the
+devkit still carries no list of paths.
+
+**Left out on purpose:**
+
+- *Decoding pictures.* No one has recorded which formats the tiles use. In the game the graphics card reads the usual
+  block formats as they are; the browser needs them decoded. The run counts the formats, and a decoder is written only
+  for one that is met.
+- *The data tables* (the conversion between maps, the keys of the area image). In the game EldenNet reads them from the
+  running game already. Reading them from the file needs another key, and no user of the devkit needs that yet.
+- *The relief and the floor rule* (WHY§92 to §94). They belong to the map (S7.9.c). The check has only the few sums it
+  needs to compare with the log.
+
+### 12.2 Limits, beside §6
+
+A model: 4,096 meshes, 4 million corners and 16 million triangle numbers. A placement file: 100,000 parts and 20,000
+models. A texture pack: 4,096 images, each side at most 16,384. A mask file: 1 MiB and 20,000 entries. A text table:
+500,000 numbers, a text of at most 64 KiB. A corner's number is checked against the corners there are before it is given
+out, and a position that is not a finite number refuses the mesh.
+
+### 12.3 The run
+
+`eldennet-engine devkit map` and `devkit text`, one package, one double-click, no game started and no unpacked copy
+needed. The report holds counts and measures only, by words of our own. It is compared here with the log:
+
+| Measure | Expected, from |
+|---|---|
+| One large square of the base map at three levels of detail: its pieces, how far neighbouring pieces lie apart at their shared edges, the heights' range, and the finest level against the others | WHY§90 |
+| One square of the expansion, and one underground map: pieces, how each is placed, characters by type, the heights' range | WHY§92, WHY§93 |
+| The far view's pieces for both squares | WHY§92 |
+| The tiles: how many a level and a sheet, every subset of a mask there and the rest counted; formats and sizes | WHY§62, WHY§73 |
+| The area images: how many, size, how many different values a channel | WHY§80, WHY§82 |
+| The text tables of one language: how many numbers, how many without text, by table | WHY§47, en-0046 |
+| The talk record's line numbers against the talk tables: found, not found, without text | WHY§1265 |
+
+The numbers behind the last line stay in Lodestar's own report on the owner's PC; the run reads them there and gives
+counts back.
+
+### 12.4 The order
+
+Models and placement files first, then the tiles, masks and area images, then the text: each on invented files, with a
+fuzz target each, before the one run for all three.
