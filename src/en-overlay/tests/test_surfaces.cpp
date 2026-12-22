@@ -762,6 +762,60 @@ TEST_CASE("surfaces: the hint, its key boxed, and the marker") {
   n.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
   paint_hint(n, ff.faces(), kHd, hint, "T");
   CHECK(n.glyphs() == std::string("SpeaktoLantern-Keepernext").size());  // no key for "Speak to … next"
+  hint.verb = proto::HintVerb::CallOut;
+  hint.name = "Castle soldier";
+  Painter c;
+  c.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  paint_hint(c, ff.faces(), kHd, hint, "T");
+  CHECK_MESSAGE(valid(c, panel.width, panel.height, why), why);
+  CHECK(c.glyphs() == 1 + std::string("Callout").size() + 1 + std::string("Castlesoldier").size());
+}
+
+TEST_CASE("surfaces: a call-out's box: at the foot of the panel, 0.36 of the screen wide, the input alone to click") {
+  for (const Display& d : {kHd, Display{3840, 2160, 2.4f, 2.4f}, Display{1280, 720, 0.6f, 0.6f}}) {
+    const FakeFace ff;
+    const GraceUiPanelDesc panel = box_panel(d);
+    proto::ChatBox box;
+    box.view = proto::BoxView::Open;
+    box.callout = true;
+    box.partner = "Castle soldier";
+    box.heard_by = {"Castle soldier"};
+    box.max_chars = proto::kCalloutMaxChars;
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    float scroll = 0;
+    HistoryView view;
+    HitMap hits;
+    EditView edit;
+    edit.text = "Who holds this gate?";
+    edit.cursor = edit.select_start = edit.select_end = edit.text.size();
+    std::string why;
+    const Caret caret = paint_box(p, ff.faces(), d, BoxStyle{}, box, edit, nullptr, 0, scroll, view, {}, &hits);
+    CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
+    const float w = std::round(kCalloutWidth * d.width);
+    const float h = std::round(callout_height() * d.content_scale);
+    const int mid = static_cast<int>(panel.width / 2);
+    const float top = static_cast<float>(panel.height) - h;
+    CHECK(alpha_at(p, mid, static_cast<int>(top) - 2) == doctest::Approx(0));  // nothing above it: no history
+    CHECK(alpha_at(p, mid, static_cast<int>(top)) > 0.6f);
+    CHECK(alpha_at(p, static_cast<int>((panel.width - w) / 2) - 3, static_cast<int>(panel.height) - 20) ==
+          doctest::Approx(0));  // and nothing beside it
+    REQUIRE(hits.find(HitKind::Input));
+    for (const HitKind k : {HitKind::Gear, HitKind::Reset, HitKind::Hint, HitKind::Foot, HitKind::Speaker}) {
+      CHECK_FALSE(hits.find(k));
+    }
+    const Hit input = *hits.find(HitKind::Input);
+    CHECK(caret.x > input.x0);
+    CHECK(caret.x < input.x1);
+    CHECK(caret.y > input.y0);
+    CHECK(caret.y + caret.height <= input.y1);
+    // A label past the row's room is cut short of the caption, never over it.
+    box.partner = std::string(200, 'm');
+    Painter q;
+    q.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    (void)paint_box(q, ff.faces(), d, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view, {}, &hits);
+    CHECK_MESSAGE(valid(q, panel.width, panel.height, why), why);
+  }
 }
 
 TEST_CASE("surfaces: the lower third's fades, and PageShown on the first submitted frame") {

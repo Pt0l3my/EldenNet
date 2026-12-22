@@ -381,7 +381,7 @@ DLL keeps on T6 (null before the first load: an empty body, each section's own w
   none: left out); knowledge and event rules as "Included", never counted (SP5).
 - **Your overrides** (`overrides`, a table): each file of the overrides folder by its path relative to it (PV5:
   `shown_path`, checked in en-core and again here; anything else on a row "Other files"), its state (Loaded, Refused,
-  "Refused: its version before stays in use", "Not loaded: another file was refused", or Not read for a file the DLL
+  "Refused: the earlier version stays in use", "Not loaded: another file was refused", or Not read for a file the DLL
   left out), and a row per problem with its line
   and the content layer's fixed words, which name a key's path and never a value of the file.
 - **Turned off** (`off`, a key-value list): disable.toml's personas and cards by id, its knowledge entries, triggers and

@@ -133,6 +133,24 @@ struct Surroundings {
 };
 
 [[nodiscard]] std::optional<Unsafe> safe_context(const Surroundings& w) noexcept;
+// The call-out's moment (callout.hpp; NPC §9.7): the same clauses with a hostile no nearer than 10 m, the one called
+// to included, and no shelter, since the Roundtable has nobody to call out to.
+[[nodiscard]] std::optional<Unsafe> callout_context(const Surroundings& w) noexcept;
+
+// ---- What the chat box and the call-out's share ----
+
+// Words a player reads (our own). Drafts until the owner approves them.
+inline constexpr std::string_view kDangerNear = "Not now: danger is near.";
+inline constexpr std::string_view kMomentPassed = "The moment has passed.";
+inline constexpr std::string_view kBoxFault = "Conversation closed after a fault in EldenNet.";
+
+// The Tarnished's line as typed, made safe to commit and send: control characters out (C0, DEL, C1), runs of
+// whitespace as one space, none at either end, at most `max_chars` characters and `max_bytes` bytes (NPC §8.5).
+[[nodiscard]] std::string clean_line(std::string_view typed, std::size_t max_chars = proto::kLineMaxChars,
+                                     std::size_t max_bytes = proto::kLineMaxBytes);
+// The toast for a box GraceUI refused its input (`detail` the holder's mod id) or answered not now (`detail` the
+// overlay's word for why: danger, loading, game_menu, not_ready).
+[[nodiscard]] std::string input_refusal(proto::CloseReason why, std::string_view detail);
 
 // One persona's side of §5.3, for a character the identity resolved.
 struct PartnerFacts {
@@ -188,6 +206,9 @@ struct ConversationWorld {
   // Somebody mute with nothing to say stands in the talk key's reach (who.hpp's Hint; NPC §5.1): with no one to open on,
   // the key says so rather than nothing.
   bool mute_near = false;
+  // A common character the key may call out to stands at hand (callout.hpp; NPC §5.2, rule 6): with no one to talk with,
+  // the key is the call-out's (ConversationOutput::call), before the words for the mute.
+  bool callout = false;
   // The store's spill ring is full (MEM §8.6): no new page shows; what waits is held as for a hidden overlay (§5.8).
   bool pages_held = false;
   // Memory (v0.3; MEM §4): the store path while its file is open, whose facts and bundles give block 8 and block 6 (a);
@@ -250,8 +271,10 @@ struct CallNote {
   // pool; Withheld with no conversation: that batch's lines were refused (by its request). Light (O224; K286 h): the
   // light check caught a sentence or line of the request's answer (a reply's by its conversation and reply, any other
   // call's by its request), `slot` what came of it (proto::LightEnd's name) and `text` the catch's short ids
-  // (light_catch), never a word; one note a catch.
-  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision, Batch, Filled, Light };
+  // (light_catch), never a word; one note a catch. CallOut: a call-out sent (callout.hpp), a row of its own. Shown: the
+  // line of a common character's call (its own live line, a call-out's reply) came on screen, by its request, `text`
+  // its words, or empty where a written line stood in for an answer that did not come or pass.
+  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision, Batch, Filled, Light, CallOut, Shown };
   What what = What::Sent;
   proto::RequestId request = 0;  // Sent, RecallLine, Batch and Filled: the request
   proto::ConvId conv = 0;
@@ -273,6 +296,10 @@ struct ConversationOutput {
   std::vector<proto::RequestId> cancels;    // to cancel (a cut-off, a regeneration, an ending)
   std::vector<Commit> commits;              // for the event log, in order, in this step
   std::optional<EndReason> ended;           // the conversation ended on this step
+  // NPC §5.2, rule 6: rules 0 to 5 find no one to talk with (and no conversation is open), so the hint may be the
+  // call-out's; and the talk key went down so, with someone to call out to at hand.
+  bool nobody = false;
+  bool call = false;
 };
 
 class Conversation {
@@ -300,6 +327,10 @@ class Conversation {
   [[nodiscard]] std::optional<std::string> queued() const;      // the line waiting in the queued slot
   [[nodiscard]] std::optional<Mono> barks_quiet_until() const noexcept;
   [[nodiscard]] std::uint64_t epoch() const noexcept;           // the input epoch: a box opening, an end
+  // The call-out's box opened (callout.hpp): an input epoch like any box's (NPC §9.4).
+  void box_elsewhere() noexcept;
+  // The world as the last snapshot showed it, for the call-out's moment.
+  [[nodiscard]] const Surroundings& surroundings() const noexcept;
   [[nodiscard]] std::optional<proto::RequestId> live_request() const noexcept;
   // The last step's moment was calm: in a world, not loading, and safe_context's clauses but the ladder's (no danger,
   // no menu or banner): when the rollback choice's panel may be asked (MEM §9.1), whatever the model's health.

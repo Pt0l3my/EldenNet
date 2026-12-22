@@ -115,7 +115,7 @@ TEST_CASE("characters: the list and a general profile hold what a first meeting 
   CHECK(list["columns"][0]["id"] == "name");
   const json general = Characters::general_body(f, "persona.ferryman");
   REQUIRE(general["items"].size() == 5);
-  CHECK(general["items"][0]["label"] == "Who they appear to be");
+  CHECK(general["items"][0]["label"] == "What anyone sees of them");
   CHECK(general["items"][2]["value"] == "the river's moods; coins and what they buy; the weather over the water");
   CHECK(general["items"][3]["value"] == "Everyday, with old idiom");
   CHECK(general["items"][4]["value"] == "Speaks of news that touches them or you");

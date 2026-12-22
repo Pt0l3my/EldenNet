@@ -213,7 +213,7 @@ json Characters::general_body(const CharacterFacts* facts, std::string_view key)
   if (r->own) item("Profile", std::string(own_role(*r)));
   item("Title", r->title);  // O196: shown apart from the name, as the prompt keeps it
   item("What they are", r->what_they_are);  // O193: as a stranger sees it; whom they serve is private, never here
-  item("Who they appear to be", r->summary);
+  item("What anyone sees of them", r->summary);
   item("What they do", r->role);
   std::string subjects;
   for (const std::string& s : r->subjects) subjects += (subjects.empty() ? "" : "; ") + s;
@@ -291,7 +291,10 @@ json own_fields(const ProfileRow& r) {
            {"choices", std::move(pronouns)},
            {"nullable", true}},
       prose("personality", "What they are like", "Their temper, what they care for and what they cannot abide.", 80, 560),
-      prose("cadence", "The rhythm of their speech", "Long or short sentences, quick or slow, plain or winding.", 60, 420),
+      prose("cadence", "The rhythm of their speech",
+            "How their words sound: long or short sentences, quick or slow. Leave gestures out: a bow written here is "
+            "acted out in most replies.",
+            60, 420),
       json{{"id", "register"},
            {"label", "How they speak"},
            {"kind", "choice"},
@@ -303,8 +306,9 @@ json own_fields(const ProfileRow& r) {
             "Anything more on how they speak and carry themselves. It joins the end of their voice in every "
             "conversation.",
             35, 210),
-      list("knows", "What they know", "One truth each, in a sentence. They hold to these in every conversation.", 6, 20,
-           140),
+      list("knows", "What they know",
+           "One truth each, in a sentence. They hold to these in every conversation. They may tell you any of it.", 6,
+           20, 140),
       list("subjects", "What they like to talk about", "Short phrases, not sentences or questions.", 8, 10, 50),
       json{{"id", "reply_words_max"},
            {"label", "Longest reply, in words"},

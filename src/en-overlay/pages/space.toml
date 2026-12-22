@@ -773,7 +773,7 @@ type = "text"
 choices_from = "ai.choices.bark_live"
 default = ""
 label = "Quick lines' model"
-help = "The model for short lines said in the moment, such as a call-out in a fight. It needs a fast first word. Reset it to use the preset's provider, model and fallback again. Default: the preset's model."
+help = "The model for short lines said in the moment, such as the answer when you call out to someone. It needs a fast first word. Reset it to use the preset's provider, model and fallback again. Default: the preset's model."
 synonyms = ["model", "quick lines", "barks", "call-outs"]
 home = "ai.models"
 effect = "next_request"
@@ -875,6 +875,18 @@ default = true
 label = "Talk with named characters"
 help = "Off, the talk key does nothing, no hint shows near anybody, and an open conversation closes. Takes effect at once."
 synonyms = ["chat", "talk", "conversation", "speak", "features"]
+home = "behaviour.conversation"
+effect = "next_moment"
+availability = "live"
+
+# The call-out (NPC §9.7; DESIGN §9.6; S15.1.a), beside it. Its words are drafts for the owner's review.
+[[setting]]
+key = "features.callout"
+type = "bool"
+default = true
+label = "Call out to common fighters"
+help = "With no one to talk to, the talk key calls out to a common fighter up to 20 m off, who answers in one line. Never in a fight. Takes effect at once."
+synonyms = ["call out", "shout", "hail", "soldier", "enemies", "features"]
 home = "behaviour.conversation"
 effect = "next_moment"
 availability = "live"
@@ -2143,7 +2155,7 @@ status = { topic = "ai.jobs", field = "dialogue" }
 [[page.sections]]
 id = "bark_live"
 title = "Quick lines"
-description = "Short lines said in the moment, such as a call-out in a fight. Its limits are the same in every preset."
+description = "Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset."
 blocks = [{ kind = "settings", keys = ["slots.bark_live.provider", "slots.bark_live.model", "slots.bark_live.fallback_provider", "slots.bark_live.fallback"] }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "bark_live" } }]
 chip = "bark_live"
 status = { topic = "ai.jobs", field = "bark_live" }
@@ -2414,7 +2426,7 @@ name = "Named NPCs"
 description = "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them."
 increment = "0.2"
 related = ["ai.models", "home"]
-help.purpose = "See who each character appears to be at a first meeting, and add notes of your own on how they speak."
+help.purpose = "See who each character appears to be at a first meeting, add notes of your own on how they speak, or write someone EldenNet has no profile for."
 help.steps = ["Choose a character in the list, and read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.", "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them.", "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."]
 master = { topic = "named.list", key = "id", detail = "named", label = "Named NPCs", empty = "No character EldenNet voices is loaded yet.", none = "Choose a character to see their profile." }
 
@@ -2734,6 +2746,11 @@ help.steps = [
 id = "talking"
 title = "Talking"
 blocks = [{ kind = "settings", keys = ["features.chat"] }, { kind = "shortcuts", keys = ["range.talk_m"] }]
+
+[[page.sections]]
+id = "callout"
+title = "Call-out"
+blocks = [{ kind = "settings", keys = ["features.callout"] }]
 
 [[page.sections]]
 id = "replies"

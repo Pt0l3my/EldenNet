@@ -44,7 +44,9 @@ bool against_other(const augur::Event& ev) {
   return false;
 }
 
-std::string_view time_word(const std::optional<proto::Clock>& c) {
+}  // namespace
+
+std::string_view hour_word(const std::optional<proto::Clock>& c) noexcept {
   if (!c) return "-";
   const int h = c->h;
   if (h >= 5 && h < 7) return "dawn";
@@ -52,8 +54,6 @@ std::string_view time_word(const std::optional<proto::Clock>& c) {
   if (h >= 17 && h < 20) return "dusk";
   return "night";
 }
-
-}  // namespace
 
 std::uint32_t label_hold_ms(std::string_view text) noexcept {
   std::size_t chars = 0;
@@ -155,7 +155,7 @@ std::string Barks::key_of(const Trigger& t, const augur::Event& ev, const BarkAc
 
 std::string idle_ctx(const BarkWorld& w) {
   const std::string region = w.region.empty() ? std::string("-") : std::string(w.region.view());
-  return region + ":" + std::string(time_word(w.clock)) + ":-";
+  return region + ":" + std::string(hour_word(w.clock)) + ":-";
 }
 
 std::string answer_key(augur::Motive heard) {
@@ -453,6 +453,48 @@ void Barks::remarks(const LiveIn& in, const std::vector<augur::Event>* events, c
   d.seed = false;
   d.live = true;
   d.kind_key = sp->kind_key;
+  d.request = l.line->request;
+  displays_.push_back(std::move(d));
+}
+
+// NPC §9.7: a call-out's reply, the model's line or, with none, one of the card's written ones.
+void Barks::reply(const CalledLine& c, const BarkWorld& w, const BarkContext& ctx, BarksOut& out) {
+  const Trigger* t = triggers_ != nullptr ? triggers_->find(kAddressed) : nullptr;
+  const BarkActor* sp = w.find(c.speaker);
+  if (t == nullptr || sp == nullptr) return;
+  Display d;
+  d.view.text = c.text;
+  if (c.text.empty()) {
+    const Lines lines = lines_of(*t, *sp, false, w);
+    LineRng rng = line_rng(c.event, sp->handle.raw, w.journey, root_);
+    const auto line =
+        pick_line(lines.key, sp->handle.raw, state_.squad_last(sp->squad), state_, lines.generated, lines.seeds, rng);
+    if (!line) return;
+    state_.served(lines.key, sp->handle.raw, sp->squad, line->id, w.now.mono);
+    d.view.text = line->text;
+  }
+  d.view.id = next_view_++;
+  d.view.speaker = sp->handle;
+  d.view.name = sp->name;
+  d.view.surface = ctx.behaviour == nullptr || ctx.behaviour->features.labels ? proto::BarkSurface::Label
+                                                                              : proto::BarkSurface::Feed;
+  d.view.deadline_ms = w.now.mono + kOwnDrawMs;
+  d.view.epoch = w.epoch;
+  d.view.hold_ms = label_hold_ms(d.view.text);
+  d.info.trigger = t;
+  d.info.speaker = sp->handle;
+  d.info.event = c.event;
+  d.info.event_mono = c.event_mono;
+  d.info.to = augur::ActorRef::player();
+  d.cls = LineClass::Ambient;
+  d.seed = c.text.empty();
+  d.live = !c.text.empty();
+  d.kind_key = sp->kind_key;
+  d.request = c.request;
+  d.called = true;
+  out.notes.push_back(note_of(d, BarkNote::What::Admitted, w.now.mono));
+  out.notes.back().who = sp->ref;
+  out.notes.back().on_screen = sp->on_screen;
   displays_.push_back(std::move(d));
 }
 
@@ -489,8 +531,13 @@ void Barks::answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out) 
       d.shown_at = s->t_ms;
       d.view.shown = true;
       out.notes.push_back(note_of(d, BarkNote::What::Shown, s->t_ms));
+      if (d.request != 0) {  // its row on the Requests page: the model's words, or none where a written line stands in
+        out.calls.push_back(
+            CallNote{CallNote::What::Shown, d.request, 0, 0, {}, {}, d.seed ? std::string() : d.view.text});
+      }
       const BarkActor* sp = w.find(d.view.speaker);
-      const augur::Motive motive = d.info.trigger != nullptr && d.info.trigger->reaction
+      const augur::Motive motive = d.called ? augur::Motive::Reply
+                                   : d.info.trigger != nullptr && d.info.trigger->reaction
                                        ? motive_of(*d.info.trigger->reaction)
                                        : augur::Motive::Autonomy;
       if (sp != nullptr && sp->is_persona() && d.info.trigger != nullptr) {
@@ -515,6 +562,13 @@ void Barks::answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out) 
       ev.ttl_ms =
           triggers_ != nullptr ? static_cast<std::uint32_t>(triggers_->limits().heard_ttl_s * 1000.0f + 0.5f) : 6000u;
       ev.radius = augur::Radius::Speech;
+      if (d.called) {  // T: nothing keeps it (NPC §9.7)
+        augur::Event replied = ev;
+        replied.kind = augur::CalloutReplied{who, d.seed};
+        replied.event_class = augur::Class::T;
+        replied.key.reset();
+        out.said.push_back(std::move(replied));
+      }
       out.said.push_back(std::move(ev));
     }
     return;
@@ -562,7 +616,11 @@ void Barks::sweep(const BarkWorld& w, const BarkContext& ctx, bool new_epoch, Ba
       continue;
     }
     const LineAsk ask{d.info.trigger, d.info.confidence, d.view.epoch, false};
-    if (const Held h = gate(ask, *sp, w, ctx, GateAt::Display); h != Held::None) {
+    const Held h = !d.called                 ? gate(ask, *sp, w, ctx, GateAt::Display)
+                   : d.view.epoch != w.epoch ? Held::Epoch
+                   : w.conversation_open     ? Held::Conversation
+                                             : callout_gate(*sp, w, ctx);
+    if (h != Held::None) {
       drop(i, w.now.mono, h == Held::Epoch ? std::string("epoch") : std::string("gate:") + to_string(h), out);
     }
   }
@@ -660,6 +718,7 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
     const auto& waiting = pacer_.waiting_requests();
     return std::none_of(waiting.begin(), waiting.end(), [&](const PaceRequest& r) { return r.id == p.first; });
   });
+  if (in.called) reply(*in.called, w, ctx, out);
   remarks(in.live, in.events, w, ctx, out);
   for (const Display& d : displays_) out.views.push_back(d.view);
   host_ = nullptr;

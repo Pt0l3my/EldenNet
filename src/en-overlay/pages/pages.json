@@ -854,7 +854,7 @@
         {
           "id": "bark_live",
           "title": "Quick lines",
-          "description": "Short lines said in the moment, such as a call-out in a fight. Its limits are the same in every preset.",
+          "description": "Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset.",
           "blocks": [
             {
               "kind": "settings",
@@ -1414,7 +1414,7 @@
       "name": "Named NPCs",
       "description": "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.",
       "help": {
-        "purpose": "See who each character appears to be at a first meeting, and add notes of your own on how they speak.",
+        "purpose": "See who each character appears to be at a first meeting, add notes of your own on how they speak, or write someone EldenNet has no profile for.",
         "steps": [
           "Choose a character in the list, and read their general profile: what anyone would see on meeting them.",
           "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.",
@@ -2002,6 +2002,18 @@
               "kind": "shortcuts",
               "keys": [
                 "range.talk_m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "callout",
+          "title": "Call-out",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.callout"
               ]
             }
           ]

@@ -1252,7 +1252,7 @@ const char* override_words(proto::OverrideState s) noexcept {
     case proto::OverrideState::Refused: return "Refused";
     case proto::OverrideState::Waiting: return "Not loaded: another file was refused";
     case proto::OverrideState::LeftOut: return "Not read";
-    case proto::OverrideState::Kept: return "Refused: its version before stays in use";
+    case proto::OverrideState::Kept: return "Refused: the earlier version stays in use";
   }
   return "";
 }

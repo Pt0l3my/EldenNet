@@ -3623,6 +3623,85 @@ for _kind, _what, _extra, _scripted in (
          check=check_barks(_kind), what="Own-initiative lines on the fake game (v0.4): " + _what)
 
 
+# The call-out in the DLL (S15.1.a; NPC §9.7; DESIGN §9.6): the barks cases' foe, matched to the tests' card, kept 14 m
+# ahead of the camera (--foe-ahead) and never struck, with the talk cases' model server on the quick lines' slot. B opens
+# the small box (its red edge on the frame, the camera left to the game), the line typed goes with Enter and closes it,
+# the fake model answers, and its line shows in the feed as the foe's. Neither the line called nor the answer is in the
+# log or kept as something said. Then the player locks on: B opens nothing.
+CALLOUT_TYPED = "Who holds this gate"
+CALLOUT_REPLY = ["None that ", "you will pass, ", "Tarnished."]
+CALLOUT_KEYS = "1500:b,1700:return,2300:b"
+CALLOUT_REPORTS = "1440,1530,1680,1760,1800,1840,1880,1920,2360"
+# The box's edge, #9E3B32, along the foot of the frame (0.36 W centred: from x 307 to 653; 46 px tall).
+CALLOUT_EDGE_PROBE = "300,488,660,540,158,59,50,40"
+
+
+def install_callout(paths):
+    install_barks("none")(paths)
+    server = fake_models.FakeModels("fk-invented-" + os.urandom(12).hex(), [], open_prefix="/own/",
+                                    open_models=["invented-lantern-a"], scripted=[CALLOUT_REPLY])
+    TALK_RUNS[paths["case"]] = server
+    cfg = os.path.join(paths["appdata"], "EldenNet", "config")
+    with open(os.path.join(cfg, "providers.toml"), "w") as f:
+        f.write('schema = 1\npreset = "custom"\n\n[[provider]]\nid = "lantern-box"\nflavor = "openai"\n'
+                'kind = "local"\nbase_url = "http://127.0.0.1:%d/own/v1"\n\n'
+                '[slots.dialogue]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n\n'
+                '[slots.bark_live]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n' % server.port)
+
+
+def check_callout(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
+    prompts = list(server.prompts) if server is not None else []
+    if server is not None:
+        server.close()
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    reports = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
+    print("the frames: %s" % [(f, e.get("holder"), e.get("cursor"), e.get("shown"), e.get("probe"), e.get("probe2"))
+                              for f, e in sorted(reports.items(), key=lambda x: int(x[0]))])
+    failures += want_grace(r, 1440, holder=0, probe=0)
+    # The box: input held, the mouse left to the game, its red edge on the frame.
+    opened = [e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
+    need(len(opened) == 1, "boxes opened: %s" % opened, failures)
+    failures += want_grace(r, 1530, holder=2, cursor=0, probe=lambda v: int(v) > 100)
+    failures += want(r, "ELDENNET", "chat", which="first", what="submit", chars=str(len(CALLOUT_TYPED)))
+    failures += want_grace(r, 1760, holder=0, probe=0)
+    # One request, on the quick lines' slot, with the line called in it; its answer in the feed as the foe's.
+    need(counts.get("scripted") == 1 and len(prompts) == 1 and CALLOUT_TYPED in prompts[0],
+         "the model server answered %s, %d prompts" % (counts, len(prompts)), failures)
+    statuses = [e for e in r.events("ELDENNET", "status") if "bark_sent" in e]
+    need(statuses and statuses[-1].get("bark_sent") == "1", "the quick lines' requests: %s" %
+         [e.get("bark_sent") for e in statuses], failures)
+    admitted = [e for e in r.events("ELDENNET", "bark_note") if e.get("what") == "admitted"]
+    need(len(admitted) == 1 and admitted[0].get("trigger") == "addressed" and admitted[0].get("seed") == "0",
+         "the lines admitted: %s" % admitted, failures)
+    shown = [e for e in r.events("ELDENNET", "bark") if e.get("what") == "shown"]
+    need(len(shown) == 1, "the lines shown: %s" % shown, failures)
+    need([f for f in ("1760", "1800", "1840", "1880", "1920") if reports.get(f, {}).get("probe2") not in (None, "0")],
+         "the answer in the feed on no frame", failures)
+    # Locked on: nothing opens, and nothing said is kept.
+    failures += want_grace(r, 2360, holder=0, probe=0)
+    need(not r.events("ELDENNET", "commit"), "something said was kept: %s" % r.events("ELDENNET", "commit"), failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for words in [CALLOUT_TYPED] + [p.strip() for p in CALLOUT_REPLY]:
+        need(words not in text, "the log holds what was said: %s" % words, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-callout", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--foe-actor", "3", "--foe-ahead", "14", "--press-keys", CALLOUT_KEYS, "--type-at",
+          "1560:" + CALLOUT_TYPED, "--lock-on-at", "2200", "--grace-report", CALLOUT_REPORTS,
+          "--grace-probe", CALLOUT_EDGE_PROBE, "--grace-probe", BARK_INK_PROBE, frames=2420),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_callout), check=check_callout,
+     what="A call-out: the talk key on a foe 14 m ahead opens the small red-edged box, the mouse the game's; the line "
+          "typed closes it and goes to the quick lines' model, whose answer shows in the feed as the foe's; locked on, "
+          "the key opens nothing; nothing said is in the log or kept")
+
+
 # ---- The store in the DLL (v0.3; MEM §8.2, §8.6, §9.1; ARCH §1.2's T9) -----------------------------------------------
 # The talk case's conversation, with a folder of the case's own standing for %APPDATA%\EldenRing (ELDENNET_TEST_SAVES,
 # a probe build's switch): two invented account folders, the newer save's chosen (MEM §8.2), its playthrough file made
@@ -4844,9 +4923,9 @@ def check_graceui_editor(r):
     # The labels in general_body's order (characters.cpp), a field the profile lacks left out: none but these, in this
     # order, and the three every shipped persona has. A field the pilot gains (its "What they are", O193) moves none.
     labels = [i.get("label") for i in d.get("general", {}).get("items", [])]
-    order = ["Title", "What they are", "Who they appear to be", "What they do", "What they like to talk about",
+    order = ["Title", "What they are", "What anyone sees of them", "What they do", "What they like to talk about",
              "How they speak", "News"]
-    three = ["Who they appear to be", "What they do", "What they like to talk about"]
+    three = ["What anyone sees of them", "What they do", "What they like to talk about"]
     need(labels == [x for x in order if x in labels] and all(x in labels for x in three),
          "the general profile: %s" % labels, failures)
     doc0 = d.get("doc0", {})
@@ -5111,7 +5190,7 @@ HAND_KEYS = "1200:b,4500:b,4740:return,5400:escape"
 HAND_REPORTS = "360,1140,1260,4440,4560,5460"
 HAND_FILE = ('schema = 1\nid = "p81100"\nrev = 1\nseen = [ { param = 81100, name_id = 1101, entity = 0, bar = 0 } ]\n'
              'identity = "%s"\n' % OWN_IDENTITY)
-HAND_KEPT = "Refused: its version before stays in use"
+HAND_KEPT = "Refused: the earlier version stays in use"
 
 
 def browse_hand(paths, out):

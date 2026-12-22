@@ -211,6 +211,26 @@ TEST_CASE("bark pool: the Tarnished is named in at most a quarter of the kept li
   CHECK(rejection(b, 9)->why == PoolReject::TarnishedShare);
 }
 
+TEST_CASE("bark pool: a line alone to the Tarnished (a call-out's reply) may name them, in up to its own count of words") {
+  const Rig r;
+  const PoolKey key = r.key("addressed", "-:night:rain");
+  const std::vector<std::string> naming = {"Your purse, Tarnished, or your throat."};
+  CHECK(rejection(r.run(key, naming), 0)->why == PoolReject::TarnishedShare);
+  PoolChecks alone = r.checks();
+  alone.alone = true;
+  alone.words_max = 12;
+  const auto run = [&](std::string line) {
+    const std::vector<std::string> one = {std::move(line)};
+    return validate_pool_batch(key, one, alone);
+  };
+  CHECK(run(naming[0]).accepted == naming);
+  CHECK(run("Come closer and say all that where my knife can hear you.").accepted.size() == 1);  // 12 words
+  const PoolBatch longer = run("Come closer now and say all that where my knife can hear you.");  // 13
+  REQUIRE(rejection(longer, 0));
+  CHECK(*rejection(longer, 0)->rule == BarkRule::Words);
+  CHECK(run("A wet night to die in, that.").accepted.size() == 1);  // the hour and the weather are what they are now
+}
+
 TEST_CASE("bark pool: a vs:other key and greet_npc never name the Tarnished; greet_npc may greet") {
   const Rig r;
   const PoolBatch other = r.run(r.key("ally_fell", "vs:other"), {"Not the Tarnished, but close enough.", kGood[4]});

@@ -164,10 +164,10 @@ bool take_next(Shell& s, en::core::Core& core) {
   // One notice, in the content layer's fixed words (draft words, for review); never the same one twice in a row.
   std::string text;
   if (!ok) {
-    text = "EldenNet could not load a content file, so the content before stays in use: " +
+    text = "EldenNet could not load a content file, so the earlier content stays in use: " +
            en::core::describe(errors.front());
   } else if (!n->again.held.empty()) {
-    text = "EldenNet could not take a file of yours, so its version before stays in use: " +
+    text = "EldenNet could not use a file of yours, so its earlier version stays in use: " +
            en::core::describe(en::core::to_content_error(n->again.held.front()));
   } else if (!warnings.empty()) {
     text = "EldenNet content warning: " + en::core::describe(warnings.front());

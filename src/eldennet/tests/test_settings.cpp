@@ -368,9 +368,9 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
     CHECK_FALSE(taken(held->first, lo - step));
     CHECK_FALSE(taken(held->first, hi + step));
   }
-  // Pacing's nine, the pools' limit, Speaking up's five, Reactions' forty, Conversation's three, Awareness's three
-  // and Interface's switch for the labels; the call-outs' and the light check's switches have no row yet.
-  CHECK(seen == 62);
+  // Pacing's nine, the pools' limit, Speaking up's five, Reactions' forty, Conversation's four, Awareness's three
+  // and Interface's switch for the labels; the light check's switch has no row yet.
+  CHECK(seen == 63);
 }
 
 TEST_CASE("settings: the Prepared lines card's batches per session, a behaviour key of whole numbers") {

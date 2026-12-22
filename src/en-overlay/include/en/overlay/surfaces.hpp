@@ -120,6 +120,16 @@ struct GroundAlphas {
          (static_cast<float>(rows) * kRowPx + 6.0f + kHintsRowPx + 6.0f + kInputRowPx + 6.0f + kNamesRowPx) * t +
          10.0f;
 }
+// The call-out box (NPC §9.7, §10.1), at the foot of the chat box's panel: 0.36 of the screen's width, and 10, the
+// label's row, 6, the input, then 10: 92 px at Medium. Its edge and its caption are red, for a world that does not
+// wait.
+inline constexpr float kCalloutWidth = 0.36f;
+inline constexpr float kCalloutCaptionPx = 16.0f;
+[[nodiscard]] constexpr float callout_height(float t = 1.0f) noexcept {
+  return 10.0f + (kNamesRowPx + 6.0f + kInputRowPx) * t + 10.0f;
+}
+inline constexpr std::uint32_t kCalloutEdge = rgba(0x9E, 0x3B, 0x32, 0xFF);
+inline constexpr std::uint32_t kCalloutInk = rgba(0xC9, 0x8A, 0x80, 0xFF);
 inline constexpr std::uint32_t kMuted = rgba(0xAD, 0xA7, 0x99, 0xFF);     // times, notes, the placeholder, hints
 inline constexpr std::uint32_t kYouName = rgba(0x9D, 0xB4, 0xC7, 0xFF);   // "You"
 inline constexpr std::uint32_t kYouWords = rgba(0xB4, 0xAE, 0x9F, 0xFF);  // the Tarnished's words, in italic
@@ -518,14 +528,15 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
 // for the IME (set_caret). With the view Strip, the history's rows alone: no hints, input, caret or names. `style` gives
 // its size, its rows, its text's size, its ground's opacity and whether the times show (§3.6). `addressing` gives the
 // `@` list, drawn over the rows above the input, and the note, drawn in the hints row's left (§3.5). `hits`, if given,
-// gets what the pointer can click (§3.8).
+// gets what the pointer can click (§3.8). A call-out's box (ChatBox::callout; NPC §9.7) stands in the panel's foot
+// instead: the label, the caption, the input and its caret.
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
                 HistoryView& view, const Addressing& addressing = {}, HitMap* hits = nullptr,
                 const BoxHover& hover = {});
 
-// The hint, "[B] Speak — Kalé", "[B] Answer — Kalé" or "Speak to Kalé next", its key boxed (`key`, the words GraceUI's
-// describe_hotkey gives; empty, no key), under the marker's diamond.
+// The hint, "[B] Speak — Kalé", "[B] Answer — Kalé", "[B] Call out — Godrick Soldier" or "Speak to Kalé next", its key
+// boxed (`key`, the words GraceUI's describe_hotkey gives; empty, no key), under the marker's diamond.
 // v0.2's surfaces read no render feed, so both sit where NPC §10.1 puts them without a camera: (0.50 W, 0.68 H).
 void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkHint& hint, std::string_view key);
 

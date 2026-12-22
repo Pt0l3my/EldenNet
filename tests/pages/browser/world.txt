@@ -170,7 +170,7 @@ page ai.models:
   QUICK LINES
   bark_live
   Cooling down
-  Short lines said in the moment, such as a call-out in a fight. Its limits are the same in every preset.
+  Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset.
   Quick lines' provider
   From the next request
   Default
@@ -838,7 +838,7 @@ page ai.models:
   QUICK LINES
   bark_live
   Cooling down
-  Short lines said in the moment, such as a call-out in a fight. Its limits are the same in every preset.
+  Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset.
   Quick lines' provider
   From the next request
   Default
@@ -1506,7 +1506,7 @@ page ai.models:
   QUICK LINES
   bark_live
   Cooling down
-  Short lines said in the moment, such as a call-out in a fight. Its limits are the same in every preset.
+  Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset.
   Quick lines' provider
   From the next request
   Default

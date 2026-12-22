@@ -216,6 +216,11 @@ struct LineAsk {
 // The first gate that holds the line, or None.
 [[nodiscard]] Held gate(const LineAsk& ask, const BarkActor& speaker, const BarkWorld& w, const BarkContext& ctx,
                         GateAt at = GateAt::Request);
+// The first gate that keeps a common character from answering a call-out (callout.hpp; NPC §9.7), or None: the world in
+// play, the speaker there, awake and with a voice, a card with `replies`, `features.callout` and the speaker's
+// `dialogue` allowance, no boss fight, no fight of the speaker's or the Tarnished's, and nothing the game may be saying
+// near. A sleep signal not verified yet does not hold it (O44: call-outs follow DESIGN §9.6), a known sleeper does.
+[[nodiscard]] Held callout_gate(const BarkActor& speaker, const BarkWorld& w, const BarkContext& ctx);
 // Whether a kind's lines may play beside scripted ones: recorded `scripted = "none"`, or its detector verified.
 [[nodiscard]] bool scripted_ok(const BarkActor& a, const BarkContext& ctx);
 // Whether the Tarnished is concealed from the viewer (ARCH §8.7): never, until `conceal.crouching` or

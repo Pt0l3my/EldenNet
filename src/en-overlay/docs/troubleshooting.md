@@ -156,7 +156,8 @@ the model lists say what went wrong with a provider:
 
 ## Messages in a conversation
 
-- **"They have nothing to say to you."** This character is not one EldenNet voices.
+- **"They have nothing to say to you."** This character is not one EldenNet voices. If you have met them,
+  you can write who they are, on **Characters › Named NPCs**.
 - **"(‹name› will not speak with you)"**, **"(‹name› is asleep.)"** or **"(‹name› does not stir.)"** The character
   cannot talk to you just now.
 - **"Not now: danger is near."** or **"The moment has passed."** Wait until it is safe.

@@ -168,8 +168,8 @@ std::optional<Trigger> read_trigger(const toml::table& t, const std::string& at,
     if (key == "id") {
       has_id = true;
       const auto* s = v.as_string();
-      if (s == nullptr || (s->get() != "autonomy" && !reaction_of(s->get()))) {
-        r.check().error(v, path, "must be a reaction of the catalogue (NPC 9.1) or \"autonomy\"");
+      if (s == nullptr || (s->get() != "autonomy" && s->get() != "addressed" && !reaction_of(s->get()))) {
+        r.check().error(v, path, "must be a reaction of the catalogue (NPC 9.1), \"autonomy\" or \"addressed\"");
         ok = false;
       } else {
         tr.id = s->get();

@@ -354,6 +354,7 @@ action by default), then `at <ms> <verb> ...`, applied at the first snapshot at 
 | `boss <name> on\|off [bar=<name id>]` | a boss bar for the character (its name id, by default its `param`) |
 | `session solo\|coop`, `title`, `load [over=<ms>] [revive]` | another player in the world (the gate closes); the title screen; a loading screen, the Tarnished revived after it |
 | `wait`, `drop_snapshots <n>` | nothing; the next n snapshots are not delivered (gaps) |
+| `call <words>` (the core mode's) | the talk key and, if it opens a call-out's box, the words (NPC §9.7) |
 
 `set_flag` (the flag catalogue, v0.2) and `say` (the Pipeline source) are refused with the version they wait for;
 `expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]

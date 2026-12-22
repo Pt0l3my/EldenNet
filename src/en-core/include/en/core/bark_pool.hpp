@@ -117,6 +117,10 @@ struct PoolChecks {
   std::span<const std::string> player_names;  // the Tarnished's name as the game shows it
   std::span<const std::string> key_lines;     // the key's kept lines
   const LightKeys* light = nullptr;           // a persona's keys its prompt left live (light_for); null: none
+  // One line said to the Tarnished (a call-out's reply, callout.hpp): it may name them, whatever step 5's share says,
+  // and has a bound of words of its own (0: the card's).
+  bool alone = false;
+  std::uint8_t words_max = 0;
 };
 
 [[nodiscard]] PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> lines,

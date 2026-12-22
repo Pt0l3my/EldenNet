@@ -12,8 +12,9 @@
 //   before S8, `status_awareness` adds nothing yet (DESIGN §9.9).
 // - `features.light_check` (default on until the owner settles it, O224): off, no reply is checked against the light
 //   check's keys (DESIGN §10.4).
-// The other switches (barks, speak_up, callout, memory, labels, npc_to_npc) and the ranges belong to lines an NPC
-// starts itself, the call-out, memory and the labels (v0.3 to v0.6): they are carried, checked and not read yet. The
+// - `features.callout` (default on): off, the talk key on a common character opens nothing and shows no hint (NPC §9.7).
+// The other switches (barks, speak_up, memory, labels, npc_to_npc) and the ranges belong to lines an NPC starts itself,
+// memory and the labels (v0.3 to v0.6): they are carried, checked and read where those are built. The
 // conversation's own reach is NPC §5.2's, fixed (a 25° cone within 8 m, else the nearest within 5 m), not `talk_m`,
 // which bounds a line an NPC starts towards the Tarnished (DESIGN §8.9).
 //

@@ -1518,6 +1518,37 @@ TEST_CASE("chat: opened by the pad chord, or with a GraceUI before the pointer, 
   }
 }
 
+TEST_CASE("chat: a call-out's box: the camera stays the player's, 80 characters, no `@` list and no sheet (NPC §9.7)") {
+  Session s(0, true, true, true);
+  s.g.press("talk");
+  REQUIRE(find<proto::UiEvent::OpenChat>(s.poll()));
+  proto::UiModel m = open_box();
+  m.chat.callout = true;
+  m.chat.partner = "Castle soldier";
+  m.chat.heard_by = {"Castle soldier"};
+  m.chat.max_chars = proto::kCalloutMaxChars;
+  m.chat.max_bytes = proto::kCalloutMaxBytes;
+  REQUIRE(s.show(m).empty());
+  REQUIRE(s.g.holding);
+  CHECK(s.g.holder_wants == kKeysPad);  // the talk key opened it, and the mouse stays the game's
+  CHECK_FALSE(s.g.pointer_at.has_value());
+  s.g.pad(0x8000, true);  // Y: no sheet
+  (void)s.poll();
+  (void)s.show(m);
+  CHECK_FALSE(s.o->surfaces()->sheet_open());
+  s.now += 1000;
+  s.g.type("@c");
+  (void)s.poll();
+  (void)s.show(m);
+  CHECK(s.o->surfaces()->addressing().offers.empty());
+  s.g.type(std::string(100, 'a'));
+  (void)s.poll();
+  s.g.key(0x0D, true);
+  const auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == "@c" + std::string(78, 'a'));
+}
+
 TEST_CASE("chat: the beam over the input, the arrow elsewhere; the wheel, the track, the thumb and Latest (§3.4)") {
   Session s(0, true, true);
   s.open();

@@ -28,6 +28,9 @@
 // no request until its key holds a generated line. Nothing here calls a model but the own lines and a card's live line,
 // each on the pacer's reservation rule.
 //
+// A call-out's reply (NPC §9.7; callout.hpp) is displayed as any card's line but is a reply: the pacer neither holds nor
+// counts it. Its written line, where no model's came, is one of the card's `addressed` seeds, by the rings.
+//
 // What the overlay owns stays there (slice 3): the feed (≤ 3 lines, 4 s), the labels (≤ 2, their hold, the chevron,
 // a speaker beyond 12 m off screen dropped), the fades, and the draw-time deadline (`BarkDropped{Late}`). The core
 // lets go of a line never drawn 500 ms after its deadline (impl), and of a shown one when the feed's 4 s are over.
@@ -46,6 +49,7 @@
 #include "en/core/bark_world.hpp"
 #include "en/core/heard.hpp"
 #include "en/core/identity.hpp"
+#include "en/core/callout.hpp"
 #include "en/core/live_lines.hpp"
 #include "en/core/own_lines.hpp"
 #include "en/core/pair_near.hpp"
@@ -60,6 +64,8 @@ inline constexpr std::size_t kBarkMaxBytes = 120;  // NPC §9.5 step 2
 inline constexpr Mono kFeedHoldMs = 4000;          // the feed's 4 s (DESIGN §9.5)
 inline constexpr Mono kLateGraceMs = 500;          // a line never drawn is let go this long after its deadline (impl)
 
+// The hour's word in a pool key: "dawn", "day", "dusk" or "night"; "-" when not known.
+[[nodiscard]] std::string_view hour_word(const std::optional<proto::Clock>& c) noexcept;
 // A label's hold (DESIGN §9.5): clamp(1.0 s + 0.06 s × characters, 1.8 s, 3.5 s).
 [[nodiscard]] std::uint32_t label_hold_ms(std::string_view text) noexcept;
 // The catalogue's id as an NpcSaid motive (events.hpp's order follows the catalogue's).
@@ -82,6 +88,7 @@ struct BarksIn {
   const proto::UiEvent* ui = nullptr;  // BarkShown or BarkDropped, or none
   OwnIn own;                           // the own lines' (own_lines.hpp)
   LiveIn live;                         // a card's own live line's (live_lines.hpp)
+  std::optional<CalledLine> called;    // a call-out's reply (callout.hpp), ready to show
 };
 
 struct BarksOut {
@@ -157,6 +164,8 @@ class Barks {
     bool seed = true;
     bool live = false;
     std::string kind_key;
+    proto::RequestId request = 0;  // the call it came from, or stands in for; 0: none
+    bool called = false;           // a call-out's reply: outside the pacing, with gates of its own (callout_gate)
   };
   bool request(const Trigger& t, const augur::Event& ev, std::uint32_t order, const BarkWorld& w,
                const BarkContext& ctx, BarksOut& out, const Between* between = nullptr);
@@ -165,6 +174,7 @@ class Barks {
   void admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& ctx, BarksOut& out);
   void remarks(const LiveIn& in, const std::vector<augur::Event>* events, const BarkWorld& w, const BarkContext& ctx,
                BarksOut& out);
+  void reply(const CalledLine& line, const BarkWorld& w, const BarkContext& ctx, BarksOut& out);
   void answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out);
   void sweep(const BarkWorld& w, const BarkContext& ctx, bool new_epoch, BarksOut& out);
   void drop(std::size_t i, Mono at, std::string why, BarksOut& out);
