@@ -30,6 +30,7 @@ file(GLOB EN_CONTENT_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/content/elden
   ${PROJECT_SOURCE_DIR}/content/eldenring/knowledge/lore/*/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/knowledge/npcs/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/knowledge/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/prompts/*/*.md ${PROJECT_SOURCE_DIR}/content/eldenring/prompts/*/*.j2)
+list(REMOVE_ITEM EN_CONTENT_FILES ${PROJECT_SOURCE_DIR}/content/eldenring/models.toml)  # the presets are en-llm's
 list(SORT EN_CONTENT_FILES)
 set(_en_content ${CMAKE_CURRENT_BINARY_DIR}/builtin_content.cpp)
 en_embed_files(${_en_content} INCLUDE en/core/core.hpp NAMESPACE en::core TYPE BuiltinFile FUNCTION builtin_content_files

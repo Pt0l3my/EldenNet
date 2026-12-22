@@ -159,6 +159,7 @@ IndexFacts survey_index(Bytes plain, std::uint64_t bdt_bytes, const IndexLimits&
   f.buckets = r.u32(0x10);
   const std::uint64_t first = r.u32(0x14);
   f.salt_length = r.u32(0x18);
+  f.salt_in = f.size_holds && f.salt_length <= size - kHeaderBytes;
   if (!r.has(first, f.buckets * kBucketBytes)) return f;
 
   struct Place {

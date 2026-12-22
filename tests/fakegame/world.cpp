@@ -1327,6 +1327,16 @@ void FG::MotionTask::run(const FrameInfo* frame) {
     p[1] = pp[1];
     p[2] = pp[2] + m.radius * std::sin(m.angle);
   }
+  // --foe-ahead M: the hostile actor (--foe-actor) in the middle of the view, M metres from the player.
+  if (o.foe_ahead != 0 && o.foe_actor != 0 && o.foe_actor <= w.npcs.size()) {
+    if (const auto* eye = static_cast<FG::EyeRigImp*>(fg_static_eye); eye != nullptr && eye->view != nullptr) {
+      const float fx = eye->view->matrix[8], fz = eye->view->matrix[10];
+      const float len = std::max(0.001f, std::sqrt(fx * fx + fz * fz));
+      float* p = w.npcs[o.foe_actor - 1]->a.parts->motion->pos;
+      p[0] = pp[0] + static_cast<float>(o.foe_ahead) * fx / len;
+      p[2] = pp[2] + static_cast<float>(o.foe_ahead) * fz / len;
+    }
+  }
   // --lock-on-at F[,G]: the player locked on to the first NPC from frame F, until frame G; a line at each change.
   if (!o.lock_on_at.empty()) {
     const bool on = !w.npcs.empty() && frame->frame >= o.lock_on_at[0] &&

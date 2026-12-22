@@ -40,7 +40,7 @@ subjects = [
 [[variants]]
 id = "disciplined"
 weight = 3
-temperament = "Formal and correct; speaks in orders and reports."
+temperament = "Formal and correct; speaks in short orders, as a guard does at a door."
 yields = "Holds position until relieved."
 
 [[variants]]

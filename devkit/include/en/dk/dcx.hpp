@@ -1,5 +1,5 @@
 #pragma once
-// The game's packed container, DCX (a lead, ER08 §4; DataPiler has opened such files on the owner's PC, WHY§72): a
+// The game's packed container, DCX (as the owner's files have it, 0013 §9.2): a
 // header of 76 bytes, the most significant byte first whatever the platform, and one packed run of bytes after it.
 //
 //   "DCX", 0, a version, the places of the parts below, "DCS", 0, the unpacked and the packed size,

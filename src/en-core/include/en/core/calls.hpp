@@ -72,6 +72,9 @@ class CallRecord {
   // withheld, the first page alone (the persona's own line showed in its place); nothing for one the record does not
   // know.
   void shown(proto::ConvId conv, proto::ReplyId reply, std::string_view text, std::uint64_t at_ms);
+  // The line of a common character's call shown (CallNote::What::Shown), by its request; no text: a written line stood
+  // in, so its wait ended there and the row keeps what came of the model's answer.
+  void shown(proto::RequestId request, std::string_view text, std::uint64_t at_ms);
   // A request the model client did not take (the handle missing, its queue full): the row ends failed, `why` its class.
   void not_sent(proto::RequestId id, proto::ErrorClass why, std::uint64_t at_ms);
   // A request refused before it left (Pause AI): it was no call, so its row goes; a regeneration's, its reply's row
@@ -124,6 +127,8 @@ class CallRecord {
   void end_pick(Entry& e, const proto::DecisionPick& p, std::uint64_t at_ms);
   // The row's outcome worked out again and the usage moved by what the entry adds now, then the view rebuilt.
   void settle(Entry& e);
+  // Text of an entry's shown; `stood_in`: a written line in its place, which ends its wait alone.
+  void show(Entry& e, std::string_view text, bool stood_in, std::uint64_t at_ms);
   // A line's row in the traces, and what it adds to their summary, worked out again (settle's part).
   void trace(Entry& e);
   void untrace(const Entry& e);  // a withdrawn call's: what it added goes, and so does its row

@@ -37,6 +37,7 @@ inline constexpr std::string_view kName = "EldenNet";
 inline constexpr std::uint32_t kBannerKey = 1;    // the banner's notice (D134)
 inline constexpr std::uint32_t kBadgeKey = 2;     // the pause badge's
 inline constexpr std::uint32_t kContentKey = 5;   // the content's problems (3 and 4 are the toasts', surfaces.hpp)
+inline constexpr std::uint32_t kSetupKey = 6;     // First light's invitation, once on a first run (setup.hpp)
 inline constexpr std::uint32_t kKeyF11 = 0x7A;    // VK_F11: the debug view's default (D155)
 inline constexpr std::uint32_t kKeyPause = 0x13;  // VK_PAUSE: the Mark's, the launcher's own key (O90)
 inline constexpr std::string_view kActionView = "debug-view";
@@ -152,6 +153,8 @@ class Overlay {
   // A notice of its own under `key` (not the banner's, the badge's or the toasts'), shown for `duration_ms`: the
   // content's problems (NPC §4.7). Works in the notice-only mode too.
   GraceUiStatus note(std::uint32_t key, std::string_view text, std::uint32_t duration_ms) noexcept;
+  // GraceUI writes the menu's own key for {menu_key} in a notice (D393; ABI 1.21, cap "notice-keys").
+  [[nodiscard]] bool names_menu_key() const noexcept { return caps_menu_key_; }
   // The Mark's hotkey, Pause, registered now (connected, with the hotkeys cap): GRACEUI_OK once registered and bound;
   // GRACEUI_UNBOUND once registered but unbound (D164: another mod's hotkey took Pause first), a success that carries
   // its id: the launcher's Pause then stays the Mark, and only a bound Mark asks for it. Asked again, it answers the
@@ -234,6 +237,7 @@ class Overlay {
   bool caps_world_ = false;
   bool caps_hotkeys_ = false;
   bool caps_log_ = false;  // has_cap("log") and the table covers it (D323)
+  bool caps_menu_key_ = false;  // has_cap("notice-keys") (D393)
   bool caps_pictures_ = false;  // has_cap("pictures") and the table covers capture and forget_pictures (D369)
   bool lost_ = false;
   // GraceUI's refusals, as last written to its log.

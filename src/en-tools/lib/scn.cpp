@@ -88,10 +88,10 @@ std::optional<std::array<float, 3>> vec3(std::string_view s) {
   return v;
 }
 
-constexpr std::array<std::string_view, 25> kVerbs = {
+constexpr std::array<std::string_view, 26> kVerbs = {
     "spawn", "despawn", "move",  "hit", "heal",  "kill",  "lock",    "unlock", "throw", "ride",  "place", "banner",
     "boss",  "talk",    "ng",    "session", "title", "load", "wait", "drop_snapshots", "set_flag", "say", "stall",
-    "model", ""};
+    "model", "call", ""};
 
 }  // namespace
 
@@ -188,6 +188,7 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
       if (w[2] == "model" && (w.size() != 4 || (w[3] != "echo" && w[3] != "silence" && w[3] != "fail"))) {
         return fail("model takes echo, silence or fail");
       }
+      if (w[2] == "call" && w.size() < 4) return fail("call takes the words called out");
       Action a;
       a.at = *t;
       a.line = n;
@@ -343,7 +344,7 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
   if (sc.route.empty()) return proto::Unexpected{ScnError{0, "has no route line"}};
   if (!sc.core) {
     const auto core_action = [](const Action& a) {
-      return a.verb == "stall" || a.verb == "model" ||
+      return a.verb == "stall" || a.verb == "model" || a.verb == "call" ||
              std::any_of(a.args.begin(), a.args.end(), [](const std::string& x) { return x.rfind("card=", 0) == 0; });
     };
     const bool records = !sc.verified_cards.empty() || !sc.scripted_none.empty() || !sc.checks.empty() || sc.flags ||
@@ -606,8 +607,8 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
     ++w.counter;
     return std::nullopt;
   }
-  // stall and model: the stand-in surface's and the stand-in model's, not the world's
-  if (a.verb == "wait" || a.verb == "stall" || a.verb == "model") return std::nullopt;
+  // stall, model and call: the stand-in surface's, the stand-in model's and the player's, not the world's
+  if (a.verb == "wait" || a.verb == "stall" || a.verb == "model" || a.verb == "call") return std::nullopt;
   if (a.verb == "drop_snapshots") {
     const auto n = to_u64(arg(0));
     if (!n || *n > 10000) return "drop_snapshots takes a count";

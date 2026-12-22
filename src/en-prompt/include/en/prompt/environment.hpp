@@ -38,6 +38,12 @@ class EnvironmentCore;
 struct EnvironmentOptions {
   // How deeply renders may nest (SkyrimNet stops at 16 nested renders, Beta26).
   std::size_t max_depth = 16;
+  // What one render may use, the renders inside it counted in (ARCH §10.2), so that no template, a player's or a
+  // plugin's among them, can hold a thread or fill the memory. A step is a call, an operator, a check or a turn of a
+  // loop, and one more for each 256 bytes of the value it gives. The longest shipped part takes about 150.
+  std::size_t max_steps = 20000;
+  std::size_t max_value = 256 * 1024;  // the bytes one such value may hold, nested 32 deep at most
+  std::size_t max_output = 64 * 1024;  // the bytes of text a template may give
   AssembleOptions assemble;
 };
 

@@ -8,6 +8,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -25,8 +26,22 @@ inline constexpr std::size_t kKeepsakeTagsMax = 2;
 // The kinds code sets from the cited evidence (MEM §2.3 `type`), the strongest last: death over fight over deed.
 inline constexpr std::array<std::string_view, 4> kKeepsakeTypes = {"talk", "deed", "fight", "death"};
 
+// What a journal keeps of the other NPCs (MEM §2.3), beside its 8 keepsakes: at most 6, and 2 of any one of them.
+inline constexpr std::size_t kOthersMax = 6;
+inline constexpr std::size_t kOthersEach = 2;
+
+// A talk between two NPCs (MEM §3.1): its next line comes within this much play of the last. One of two lines or more,
+// each of the two heard, makes a memory job for both.
+inline constexpr proto::Pt kExchangeGapMs = 30000;
+// What an NPC only witnessed makes one too (MEM §3.1): this many of the Tarnished's lines to another, overheard in one
+// conversation, or a sight of the kinds `starts_job` names.
+inline constexpr int kOverheardLines = 2;
+// Jobs of either kind, which no talk of the Tarnished's with the NPC made: at most one an NPC in this much play.
+inline constexpr proto::Pt kSideJobEveryMs = 600000;
+
 struct Keepsake {
-  enum class Basis : std::uint8_t { Said, Seen };
+  // MEM §2.5: the Tarnished's word; what the keeper saw or did; another NPC's word, to the keeper or in its hearing.
+  enum class Basis : std::uint8_t { Said, Seen, Heard };
   std::string id;  // "k1", "k2", ... per journey and persona, never reused
   std::string text;
   Basis basis = Basis::Said;
@@ -50,6 +65,11 @@ struct Keepsake {
   proto::Pt since_pt = 0, updated_pt = 0;
   friend bool operator==(const Keepsake&, const Keepsake&) = default;
 };
+[[nodiscard]] const char* to_string(Keepsake::Basis b) noexcept;  // "said", "seen", "heard"
+// The profile id of a stored actor ("persona:<id>"); empty for the Tarnished, a card and a mute.
+[[nodiscard]] std::string_view persona_of(std::string_view actor) noexcept;
+// The profile id of the NPC a keepsake is about ("npc:<id>"); empty for the Tarnished, the keeper and the world.
+[[nodiscard]] std::string_view about_npc(const Keepsake& k) noexcept;
 
 struct Journal {
   std::uint32_t version = 0;
@@ -67,7 +87,8 @@ struct Journal {
 // A stored version as the core reads it; a keepsakes text that is not the core's JSON gives none.
 [[nodiscard]] std::optional<Journal> journal_of(const proto::JournalVersion& v);
 [[nodiscard]] std::string keepsakes_json(const std::vector<Keepsake>& keepsakes);
-// MEM §2.3: the heaviest keepsake about the Tarnished with a weight of at least 0.7, the older `since_pt` on a tie.
+// MEM §2.3: the heaviest keepsake about the Tarnished with a weight of at least 0.7, the older `since_pt` on a tie;
+// never one that is another's word of them.
 [[nodiscard]] std::optional<std::size_t> protected_keepsake(const Journal& j) noexcept;
 
 // What the store keeps of one persona for its prompts (MEM §4.1), as the core caches it.
@@ -95,7 +116,10 @@ struct TarnishedBlock {
   std::string disposition;
   std::vector<std::string> lived;  // the lived layer's lines (lived.hpp; MEM §13.6), under their fixed lead
   std::string summary;
+  bool spoken = false;  // the two have talked: if not, what it holds of the Tarnished's words was only overheard
   std::vector<Line> seen, proved, said;
+  std::vector<Line> heard;   // what other NPCs said of the Tarnished: their word only
+  std::vector<Line> others;  // of the NPCs near or spoken of (add_others)
   friend bool operator==(const TarnishedBlock&, const TarnishedBlock&) = default;
 };
 
@@ -118,6 +142,13 @@ inline constexpr std::uint32_t kBlock8Cap = 450;
 // (and the sightings' line when it applies).
 [[nodiscard]] TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* journal,
                                              const BlockNow& now, std::vector<std::string> lived = {});
+// What the persona remembers of the NPCs in `people` (profile ids: those near, and those the talk touches), under a
+// header of its own below what it knows of the Tarnished (MEM §4.3): how it has come to see them first (`towards`,
+// lived_towards), then its keepsakes of them, the heaviest first, then the newer. At most kOthersShown lines, and only
+// in the room the block has left within its cap.
+inline constexpr std::size_t kOthersShown = 4;
+void add_others(TarnishedBlock& b, const Journal& journal, std::span<const std::string> people,
+                std::span<const std::string> towards = {});
 // The block's estimate, as the template sets it out.
 [[nodiscard]] std::uint32_t block_tokens(const TarnishedBlock& b) noexcept;
 

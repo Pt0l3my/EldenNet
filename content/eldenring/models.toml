@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+# The presets of AI › Models (ARCH §11.4; O88): the models each job uses at a cloud provider. Built into eldennet.dll
+# (en-llm's shipped_models()); a content\eldenring\models.toml beside the DLL is read in its place, so that a preset can
+# change between releases, since models come and go. A preset never holds a key: keys stay with providers.toml.
+#
+# Cloud budget, on OpenRouter. The replies' model is the one our own runs put first (WHY§1148 to §1150: replies in
+# character, memories, what a character may know), its smaller sister the quick one; both answer without reasoning, and
+# their ids were on OpenRouter's public list on 2026-12-22. Still to measure before a release (O88): a first token
+# within 1.5 s from `bark_live`, which `decisions` borrows. NanoGPT's preset waits for its models to be measured.
+schema = 1
+
+[preset.cloud-budget.providers.openrouter]
+flavor = "openai"
+kind = "cloud"
+base_url = "https://openrouter.ai/api/v1"
+
+[preset.cloud-budget]
+dialogue = { provider = "openrouter", model = "google/gemma-4-31b-it", fallback = "google/gemma-4-26b-a4b-it" }
+bark_live = { provider = "openrouter", model = "google/gemma-4-26b-a4b-it" }
+bark_pool = { provider = "openrouter", model = "google/gemma-4-31b-it", fallback = "google/gemma-4-26b-a4b-it" }
+memory = { provider = "openrouter", model = "google/gemma-4-31b-it", fallback = "google/gemma-4-26b-a4b-it" }
+warn_free_tier_for = ["bark_pool"]

@@ -3,6 +3,7 @@
 // data is invented.
 #include <doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <memory>
 #include <string>
@@ -76,7 +77,7 @@ chat = "refuse"
 
 TEST_CASE("a test_only persona never resolves in the game's realm, an override's binding included") {
   const ContentPack shipped = pack_from(builtin_content());
-  CHECK(IdentityIndex::build(shipped, Realm::Game).rows() == 1);  // the pilot's lead row alone
+  CHECK_FALSE(IdentityIndex::build(shipped, Realm::Game).resolve(chr(81100)).has_value());
   const ContentPack bound = pack_from(content_with_overrides());
   const IdentityIndex game = IdentityIndex::build(bound, Realm::Game);
   CHECK(game.rows() == 0);
@@ -89,20 +90,39 @@ TEST_CASE("a test_only persona never resolves in the game's realm, an override's
   CHECK(b->verified);
 }
 
-TEST_CASE("Boc, an unbound draft (S14.1.b), is in the shipped pack and no NpcParam row resolves him, in either realm") {
+TEST_CASE("every shipped character's rows resolve to them alone, in either realm; a talk code resolves nobody") {
   const ContentPack shipped = pack_from(builtin_content());
-  const PersonaRow* row = shipped.row("boc");
-  REQUIRE(row != nullptr);
-  CHECK(row->npc_params.empty());
-  CHECK(row->entity_ids.empty());
   REQUIRE(shipped.persona("boc") != nullptr);
+  REQUIRE(shipped.row("boc") != nullptr);
+  CHECK(shipped.row("boc")->entity_ids.empty());
   for (const Realm realm : {Realm::Game, Realm::Eval}) {
-    const IdentityIndex ix = IdentityIndex::build(shipped, realm);
-    CHECK(ix.rows() == 1);  // the pilot's lead row alone: Boc adds none
+    IdentityIndex ix = IdentityIndex::build(shipped, realm);
+    std::size_t rows = 0;
+    for (const PersonaRow& r : shipped.rows) {
+      if (r.test_only) continue;
+      const std::vector<PersonaStage>& stages = shipped.persona(r.id)->stages;
+      for (const NpcParamRow& n : r.npc_params) {
+        CAPTURE(n.param);
+        ++rows;
+        // A body the persona takes on later is no one's until that stage.
+        const auto from =
+            std::find_if(stages.begin(), stages.end(), [&](const PersonaStage& x) { return x.id == n.from_stage; });
+        const std::size_t stage = n.from_stage.empty() ? 0 : static_cast<std::size_t>(from - stages.begin());
+        ix.at_stages([](std::size_t) { return std::size_t{0}; });
+        CHECK(ix.resolve(chr(n.param)).has_value() == (stage == 0));
+        ix.at_stages([&](std::size_t) { return stage; });
+        const auto b = ix.resolve(chr(n.param));
+        REQUIRE(b.has_value());
+        CHECK(shipped.personas[b->persona].id == r.id);
+        CHECK(b->path == Binding::Path::Param);
+      }
+    }
+    CHECK(ix.rows() == rows);  // no row under two characters
+    ix.at_stages([](std::size_t) { return std::size_t{0}; });
     const auto kale = ix.resolve(chr(32000000));
     REQUIRE(kale.has_value());
     CHECK(shipped.personas[kale->persona].id == "kale");
-    CHECK_FALSE(ix.resolve(chr(223)).has_value());  // his talk code is metadata, never a row (ER04 §1)
+    CHECK_FALSE(ix.resolve(chr(223)).has_value());  // Boc's talk code is metadata, never a row (ER04 §1)
     CHECK_FALSE(ix.resolve(chr(223, 223)).has_value());
   }
 }

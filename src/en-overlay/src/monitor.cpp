@@ -12,7 +12,7 @@ using nlohmann::json;
 using proto::LineFate;
 using Words = std::pair<std::string_view, std::string_view>;
 
-constexpr std::array<Words, 16> kMoments{{
+constexpr std::array<Words, 17> kMoments{{
     {"player_fell", "You fell"},
     {"ally_fell", "One of theirs fell"},
     {"foe_fell", "A foe of theirs fell"},
@@ -29,6 +29,7 @@ constexpr std::array<Words, 16> kMoments{{
     {"answer", "Answering another"},
     {"saw_kill", "Saw a kill"},
     {"saw_victory", "Saw a victory"},
+    {"addressed", "Answering your call"},
 }};
 
 constexpr std::string_view kGamesOwn = "The game's own lines may play near here";
@@ -153,10 +154,12 @@ json events_body(const MemoryFacts* f) {
       rows.push_back(json{{"id", std::to_string(rows.size())},
                           {"when", play_clock(e.t_play_ms)},
                           {"who", std::move(who)},
-                          {"what", std::move(what)}});
+                          {"what", std::move(what)},
+                          {"sort", seen_sort(e.kind)}});
     }
   }
-  return json{{"columns", json::array({column("who", "Who"), column("what", "What"), column("when", "Play time")})},
+  return json{{"columns", json::array({column("who", "Who"), column("what", "What"), column("when", "Play time"),
+                                       column("sort", "Sort")})},
               {"rows", std::move(rows)}};
 }
 

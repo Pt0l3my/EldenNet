@@ -7,6 +7,10 @@ Rewrite the journal. List in "keep" the ids of keepsakes that stay exactly as th
 Put changed keepsakes (with their id) and at most 3 new ones (id null) in "keepsakes", each citing evidence ids in
 "refs". Give each the feeling it left in "emotion" and at most 2 "tags", from the lists below. Leave out what no
 longer matters. Change the feeling by one step at most, or not at all.
+{% if others %}
+Mark a keepsake about someone other than the Tarnished with "about": "other", and one that rests on another person's word
+with "basis": "heard".
+{% endif %}
 Feelings: calm, glad, grateful, hopeful, curious, wary, afraid, angry, hurt, sad
 Tags: name, boast, plan, kindness, insult, threat, harm, help, trade, loss
 {"summary": "...", "keep": ["k1"], "keepsakes": [{"id": null, "text": "...", "basis": "said",

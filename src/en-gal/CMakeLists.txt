@@ -19,6 +19,7 @@ set(EN_GAL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/builds.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/ids.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/layout.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/roles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/resolve.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/toml_reader.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/x86.cpp
@@ -49,7 +50,6 @@ target_link_libraries(en_gal PUBLIC en_proto PRIVATE en_third_party)
 
 set(EN_GAL_GAME_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/guarded.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/roles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/discovery.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_foes.cpp

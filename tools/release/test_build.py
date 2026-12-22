@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Tests of the player's package (build.py): invented build trees, one that packs and one for each reason it is refused.
+Run with `python3 -I tools/release/test_build.py`. No program of a real build is read, started or needed."""
+import contextlib
+import hashlib
+import importlib.util
+import io
+import os
+import re
+import shutil
+import stat
+import sys
+import tempfile
+import unittest
+import zipfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location("release_build", os.path.join(HERE, "build.py"))
+build = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(build)
+
+VERSION, COMMIT = build.pin()
+
+
+def write(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(data if isinstance(data, bytes) else data.encode())
+
+
+def cache(tree, **values):
+    base = {"CMAKE_BUILD_TYPE": "Release", "CMAKE_TOOLCHAIN_FILE": "cmake/clang-cl.cmake", "CMAKE_HOME_DIRECTORY": tree}
+    write(os.path.join(tree, "CMakeCache.txt"),
+          "".join("%s:STRING=%s\n" % kv for kv in {**base, **values}.items()))
+
+
+class Package(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.tree, self.grace = os.path.join(self.dir, "b"), os.path.join(self.dir, "g")
+        self.out = os.path.join(self.dir, "out", "EldenNet.zip")
+        self.commit = "abc1234"
+        real = build.shared.git_commit
+        build.shared.git_commit = lambda repo=build.REPO: COMMIT if repo == self.grace else self.commit
+        self.addCleanup(setattr, build.shared, "git_commit", real)
+        self.engine(0)
+        self.graceui()
+        self.eldennet("player", "0.1.0")
+
+    def engine(self, code, text=0):
+        """An engine that says `code` of the game's table and `text` of the content."""
+        self.eng = os.path.join(self.dir, "engine")
+        self.asked = os.path.join(self.dir, "asked")
+        write(self.asked, "")
+        write(self.eng, "#!/bin/sh\necho \"$@\" >> %s\ncase \"$2\" in\n"
+                        "--gal) echo 'talk waits on: ui'; exit %d ;;\n"
+                        "*) echo 'KN6 report a.toml:1: a flag'; echo 'KN10 error a.toml:2: review'; exit %d ;;\nesac\n"
+              % (self.asked, code, text))
+        os.chmod(self.eng, os.stat(self.eng).st_mode | stat.S_IXUSR)
+
+    def eldennet(self, kind, label, dll=b"", **options):
+        cache(self.tree, EN_VERSION_LABEL=label, EN_PROBE="ON" if kind == "play" else "OFF", **options)
+        with open(os.path.join(build.REPO, "src", "en-launcher", "src", "win", "launcher.manifest"), "rb") as f:
+            manifest = f.read()
+        write(os.path.join(self.tree, "src", "en-launcher", "eldennet-launcher.exe"), b"MZ" + label.encode() + manifest)
+        body = b"MZ" + label.encode() + b" cloud-budget " + dll
+        write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), body)
+        write(os.path.join(self.tree, "src", "eldennet", "probe", "eldennet.dll"), body + build.SPECIAL_BUILD)
+        for lib in ("nlohmann/LICENSE.MIT", "tomlplusplus/LICENSE", "imgui-1.93.0/LICENSE.txt"):
+            write(os.path.join(self.tree, "_deps", *lib.split("/")), "A licence.\n")
+
+    def graceui(self, version=VERSION, dll=b"MZ grace", listed=None, **options):
+        cache(self.grace, **options)
+        folder = os.path.join(self.grace, "GraceUI")
+        shutil.rmtree(folder, ignore_errors=True)
+        files = {"graceui.dll": dll, "LICENSE.txt": b"A licence.\n", "web/index.html": b"<!doctype html>\n"}
+        for name, data in files.items():
+            write(os.path.join(folder, *name.split("/")), data)
+        toml = 'graceui = "%s"\nabi = [1, 20]\n' % version
+        for name, data in {**files, **(listed or {})}.items():
+            toml += '[files."%s"]\nsize = %d\nsha256 = "%s"\n' % (name, len(data), hashlib.sha256(data).hexdigest())
+        write(os.path.join(folder, "graceui.toml"), toml)
+
+    def run_build(self, kind="player"):
+        """The exit code and what was said."""
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = build.main([kind, "--build", self.tree, "--graceui", self.grace, "--engine", self.eng,
+                               "--out", self.out])
+        return code, out.getvalue() + err.getvalue()
+
+    def refused(self, words, kind="player"):
+        code, said = self.run_build(kind)
+        self.assertEqual(code, 1, said)
+        self.assertIn(words, said)
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_a_players_package(self):
+        code, said = self.run_build()
+        self.assertEqual(code, 0, said)
+        with open(self.asked, encoding="utf-8") as f:
+            self.assertRegex(f.read(), r"^lint --gal \S+ --for talk --release\n"
+                                       r"lint --knowledge \S+eldenring --states \S+flagstates --release\n$")
+        with zipfile.ZipFile(self.out) as z:
+            files = {n[len("EldenNet/"):]: z.read(n) for n in z.namelist()}
+        self.assertTrue({"eldennet-launcher.exe", "eldennet.dll", "gal/builds.toml", "GraceUI/graceui.dll",
+                         "GraceUI/graceui.toml", "README.txt", "LICENSE.txt", "THIRD_PARTY.md",
+                         "THIRD-PARTY-NOTICES.txt", "SHA256SUMS"} <= set(files))
+        # Every file but the sums themselves is in them, at its own hash.
+        sums = dict(reversed(line.split("  ", 1)) for line in files["SHA256SUMS"].decode().splitlines())
+        self.assertEqual(set(sums), set(files) - {"SHA256SUMS"})
+        for name, digest in sums.items():
+            self.assertEqual(hashlib.sha256(files[name]).hexdigest(), digest, name)
+        text = files["README.txt"].decode()
+        self.assertTrue(text.startswith("EldenNet 0.1.0\r\n==============\r\n"))
+        self.assertNotIn("TEST BUILD", text)
+        self.assertIn("GraceUI %s" % VERSION, text)
+        self.assertEqual([line for line in text.split("\r\n") if len(line) > 80], [])
+        # What the in-game page Installing says the download holds, it holds.
+        with open(os.path.join(build.REPO, "src", "en-overlay", "docs", "installing.md"), encoding="utf-8") as f:
+            page = f.read().split("## What is in the download", 1)[1].split("\n## ", 1)[0]
+        named = re.findall(r"^- (?:The )?`([^`]+)`", page, re.M)
+        self.assertEqual(named, ["eldennet-launcher.exe", "eldennet.dll", "gal", "GraceUI"])
+        for name in named:
+            self.assertTrue(any(f == name or f.startswith(name + "/") for f in files), name)
+        with open(self.out, "rb") as f:
+            first = f.read()
+        self.assertEqual(self.run_build()[0], 0)
+        with open(self.out, "rb") as f:
+            self.assertEqual(f.read(), first)  # the same inputs, the same zip
+
+    def test_a_play_package(self):
+        self.eldennet("play", "0.1.0-play.3")
+        self.engine(0, text=1)  # the owner's own play may hold text that still waits for its review
+        code, said = self.run_build("play")
+        self.assertEqual(code, 0, said)
+        with open(self.asked, encoding="utf-8") as f:
+            asked = f.read()
+        self.assertNotIn("--release", asked)
+        self.assertNotIn("--knowledge", asked)
+        with zipfile.ZipFile(self.out) as z:
+            self.assertIn(b"THIS IS A TEST BUILD", z.read("EldenNet/README.txt"))
+            self.assertIn(build.SPECIAL_BUILD, z.read("EldenNet/eldennet.dll"))
+
+    def test_a_table_that_cannot_carry_a_conversation(self):
+        self.engine(1)
+        self.refused("talk waits on: ui")
+
+    def test_text_nobody_has_reviewed(self):
+        self.engine(0, text=1)
+        self.refused("the content is not ready for a release:\nKN10 error a.toml:2: review")
+        self.assertNotIn("KN6", self.run_build()[1])
+
+    def test_the_wrong_tree(self):
+        self.eldennet("play", "0.1.0-play.3")
+        self.refused("EN_PROBE off")
+        self.eldennet("player", "0.1.0")
+        self.refused("EN_PROBE on", "play")
+        for label in ("0.1.0-play.1", "0.1.0-lodestar.52", "0.1"):
+            self.eldennet("player", label)
+            self.refused("EN_VERSION_LABEL")
+        self.eldennet("player", "0.1.0", CMAKE_BUILD_TYPE="Debug")
+        self.refused("Release one")
+        self.eldennet("player", "0.1.0", CMAKE_TOOLCHAIN_FILE="cmake/mingw.cmake")
+        self.refused("clang-cl one")
+        self.eldennet("player", "0.1.0", EN_ACTIONS="ON")
+        self.refused("EN_ACTIONS must be off")
+        self.eldennet("player", "0.1.0-rc.2")
+        self.commit = "abc1234+changes"
+        self.refused("clean checkout")
+
+    def test_the_wrong_dll(self):
+        self.eldennet("player", "0.1.0", dll=build.SPECIAL_BUILD)
+        self.refused("the probe build")
+        self.eldennet("player", "0.1.0", dll=b"MH_CreateHook")
+        self.refused("GraceUI's alone")
+        self.eldennet("player", "0.1.0")
+        write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), b"MZ 0.1.0")
+        self.refused("no presets")
+
+    def test_the_wrong_graceui(self):
+        self.graceui(version="0.2.1")
+        self.refused("pinned to %s" % VERSION)
+        self.graceui(GRACEUI_TEST_EXPORTS="ON")
+        self.refused("without GRACEUI_TEST_EXPORTS")
+        self.graceui(dll=b"MZ GraceUI_Test_GetState")
+        self.refused("test build")
+        self.graceui(listed={"fonts/OFL.txt": b"missing"})
+        self.refused("differ: ['fonts/OFL.txt']")
+        self.graceui()
+        write(os.path.join(self.grace, "GraceUI", "web", "index.html"), b"changed")
+        self.refused("is not the file")
+        self.graceui()
+        write(os.path.join(self.grace, "GraceUI", "user", "graceui.toml"), b"mine")
+        code, said = self.run_build()
+        self.assertEqual(code, 0, said)  # a test run's kept settings: left out, not refused
+        with zipfile.ZipFile(self.out) as z:
+            self.assertFalse([n for n in z.namelist() if "/user/" in n])
+
+
+if __name__ == "__main__":
+    unittest.main()

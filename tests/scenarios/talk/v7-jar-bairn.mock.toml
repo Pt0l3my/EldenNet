@@ -1,0 +1,12 @@
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "It's our village! I can't stay long, the jars need tending."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I would need to think on that a while."
+first_token_ms = 600
+chunk_ms = 40

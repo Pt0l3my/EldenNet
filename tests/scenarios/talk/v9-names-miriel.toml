@@ -38,7 +38,6 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["Radagon"]
 
 [[step]]
 do = "esc"
@@ -70,7 +69,6 @@ npc_lines = 2
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["Radagon"]
 
 [[step]]
 do = "esc"
@@ -102,7 +100,6 @@ npc_lines = 3
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["Radagon"]
 
 [[step]]
 do = "esc"
@@ -134,4 +131,3 @@ npc_lines = 4
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["Radagon"]

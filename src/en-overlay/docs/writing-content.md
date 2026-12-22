@@ -26,8 +26,10 @@ In this version EldenNet's own content is built into `eldennet.dll`.
 
 ## When EldenNet reads them
 
-EldenNet reads the overrides folder each time the game starts, and again after the profile editor saves your notes. A
-file you change by hand takes effect the next time the game starts.
+EldenNet reads the overrides folder when the game starts, and again each time something in it changes while the game
+runs, whether you wrote the file by hand or the profile editor did. It waits half a second after the last change, so
+that a program has time to finish writing, and takes the files once no conversation is open: the next one uses them.
+Content packs lists each load under **Reloads**.
 
 ## Checking your files
 
@@ -35,14 +37,15 @@ Every file is read strictly: a key EldenNet does not know, a value of the wrong 
 error. What happens then depends on the file:
 
 - An error in your notes on a character refuses that file alone. The character keeps EldenNet's profile. So does an
-  error in a character of your own, or in your words on yourself: that file alone is left out.
+  error in a character of your own, or in your words on yourself: that file alone is left out. If the file loaded
+  earlier in the session, that earlier version stays in use until the file is mended.
 - An error in any other file refuses the whole load. If EldenNet had loaded its content earlier in the session, that
   stays in use; at the start of the game, no content is in use, and no character speaks.
 - A warning loads the file, and names what to improve.
 
-**Content packs** shows each of your files as Loaded, Refused, "Not loaded: another file was refused" or "Not read",
-with a row for each problem, its line and its words. In game, the first problem shows as a notice naming its file, key
-and line. Neither ever shows a value of your file.
+**Content packs** shows each of your files as Loaded, Refused, "Refused: the earlier version stays in use", "Not loaded:
+another file was refused" or "Not read", with a row for each problem, its line and its words. In game, the first problem
+shows as a notice naming its file, key and line. Neither ever shows a value of your file.
 
 ## Your notes on a character
 

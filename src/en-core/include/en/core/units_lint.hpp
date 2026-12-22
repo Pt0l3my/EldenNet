@@ -65,6 +65,12 @@ struct UnitLintOptions {
 [[nodiscard]] std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states,
                                                   const UnitLintOptions& options = {});
 
+// KN10's other half (release; PL12, S14.4.a): each shipped persona, character and card of `files` whose own review is
+// still to come. A persona's or a character's `review` names its sheet; a card's is "reviewed" once the owner has read
+// its lines (O166). No finding for a file that does not parse, nor for a profile without the key: the load answers
+// both, and a test's profile needs none.
+[[nodiscard]] std::vector<UnitFinding> lint_reviews(std::span<const ContentFile> files);
+
 // The unlock golden (0006 §9.4; MEM §7.8): per NPC with a knowledge file and fixture state, the open units with their
 // block, mode, certainty, effective spoiler, the version given, their id and their text. A character's first section
 // is the state at which the fewest units are open, in full; each other state lists what differs from it (`+` open

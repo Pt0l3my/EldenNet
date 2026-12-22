@@ -22,8 +22,9 @@ inline constexpr std::size_t kContentPathMaxBytes = 240;  // a path shown
 
 // A file's state at the last load (Refused: it holds an error; a player's layer is refused alone, any other file
 // refuses the whole load, so the content loaded before stays in use; Waiting: not loaded, since another file refused
-// the load; LeftOut: never read, by the shell's own limits: too large, a link, too deep, or past the count).
-enum class OverrideState : std::uint8_t { Loaded, Refused, Waiting, LeftOut };
+// the load; LeftOut: never read, by the shell's own limits: too large, a link, too deep, or past the count; Kept: one of
+// the player's own refused as it stands now, whose version that loaded last stays in use, ARCH §11.6).
+enum class OverrideState : std::uint8_t { Loaded, Refused, Waiting, LeftOut, Kept };
 
 struct ContentProblem {
   std::uint32_t line = 0;  // 1-based; 0 for the whole file
@@ -42,7 +43,7 @@ struct OverrideFile {
 };
 
 // What a load read: everything at the start (the shipped content and the overrides folder), or the overrides again
-// after a file of the player's own was written (the profile editor's).
+// after a file of theirs changed (written by the profile editor, or by hand).
 enum class ReloadLayer : std::uint8_t { All, Overrides };
 
 struct ContentReload {

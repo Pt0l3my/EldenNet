@@ -16,6 +16,9 @@ using nlohmann::json;
 
 namespace {
 
+const char* learned_word(Learned how) noexcept {
+  return how == Learned::Told ? "You told them" : how == Learned::Heard ? "Heard from others" : "Seen";
+}
 
 std::optional<std::uint64_t> digits(std::string_view s) {
   if (s.empty() || s.size() > 19) return std::nullopt;
@@ -63,6 +66,32 @@ std::string seen_name(const proto::SeenActor& a, const JourneyFacts* journey) {
   }
   if (a.kind == Kind::Other && !a.label.empty()) return a.label;
   return "Someone";
+}
+
+std::string_view seen_sort(proto::SeenKind k) {
+  using Kind = proto::SeenKind;
+  switch (k) {
+    case Kind::Struck:
+    case Kind::LowHp:
+    case Kind::Engaged:
+    case Kind::Disengaged:
+    case Kind::Fell:
+    case Kind::CritLanded:
+    case Kind::GreatFightBegan:
+    case Kind::GreatFightWon:
+    case Kind::GreatFightLeft:
+    case Kind::PersonaAttacked:
+    case Kind::PersonaDied:
+    case Kind::FoughtBeside:
+    case Kind::PlayerDied: return "Fights and deaths";
+    case Kind::PersonaSeen:
+    case Kind::NativeTalk: return "People";
+    case Kind::Mounted:
+    case Kind::Dismounted:
+    case Kind::GraceRested:
+    case Kind::GraceLit: return "Journey";
+  }
+  return "Journey";
 }
 
 // Who and what, or an empty `who` for an event that is not told: one only a person with a profile has, of one not met.
@@ -495,23 +524,6 @@ std::string_view end_word(std::string_view r) {
 json table(json columns, json rows) { return json{{"columns", std::move(columns)}, {"rows", std::move(rows)}}; }
 json column(std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; }
 
-// History › Events' three sorts, as its filter names them.
-std::string_view past_sort(proto::SeenKind k) {
-  using Kind = proto::SeenKind;
-  switch (k) {
-    case Kind::GreatFightBegan:
-    case Kind::GreatFightWon:
-    case Kind::GreatFightLeft:
-    case Kind::PersonaAttacked:
-    case Kind::PersonaDied:
-    case Kind::FoughtBeside:
-    case Kind::PlayerDied: return "Fights and deaths";
-    case Kind::PersonaSeen:
-    case Kind::NativeTalk: return "People";
-    default: return "Journey";
-  }
-}
-
 // The people met on the journey who know of an event, the one it is about aside: at most kKnewNames by name, the rest by
 // their number. Someone not met yet is neither named nor counted (SP5).
 constexpr std::size_t kKnewNames = 3;
@@ -534,7 +546,7 @@ json past_body(const JourneyFacts& j) {
     if (who.empty()) continue;
     json r = {{"id", std::to_string(e.id)},      {"when", play_clock(e.event.t_play_ms)},
               {"who", std::move(who)},           {"what", std::move(what)},
-              {"sort", past_sort(e.event.kind)}, {"sure", e.conf >= kPastCertain ? "Certain" : "Likely"}};
+              {"sort", seen_sort(e.event.kind)}, {"sure", e.conf >= kPastCertain ? "Certain" : "Likely"}};
     if (std::string knew = knew_words(e, j); !knew.empty()) r["knew"] = std::move(knew);
     rows.push_back(std::move(r));
   }
@@ -713,7 +725,7 @@ json journey_step(const JourneyFacts& j, const MemoryFacts& f, const StepKey& k)
     });
     if (!from) continue;
     kept.push_back(json{{"id", std::to_string(++i)}, {"when", play_clock(ks.pt)}, {"keepsake", ks.text},
-                        {"basis", ks.told ? "You told them" : "Seen"}, {"about", ks.about}});
+                        {"basis", learned_word(ks.how)}, {"about", ks.about}});
   }
   if (!kept.empty()) {
     body["memories"] = table(json::array({column("when", "When"), column("keepsake", "Keepsake"),
@@ -1178,7 +1190,9 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     };
     item("Their journal", m->journal ? m->summary : std::string("Nothing written yet."));
     if (m->journal) item("Disposition", std::string(disposition_word(m->disposition)));
-    if (!m->told_name.empty()) item("The name you told them", m->told_name);
+    if (!m->told_name.empty()) {
+      item(m->told_name_heard ? "The name they overheard" : "The name you told them", m->told_name);
+    }
     if (m->written_pt) item("Written", "At " + play_clock(*m->written_pt) + " of play");
     for (json& s : status_items(*m)) {
       if (s["label"] != "Status" && s["label"] != "Disposition") card.push_back(std::move(s));
@@ -1189,7 +1203,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
       const int w = static_cast<int>(k.weight * 10 + 0.5);
       keepsakes.push_back(json{{"id", std::to_string(++i)}, {"when", play_clock(k.pt)}, {"keepsake", k.text},
                                {"weight", std::to_string(w / 10) + "." + std::to_string(w % 10)},
-                               {"basis", k.told ? "You told them" : "Seen"}, {"about", k.about},
+                               {"basis", learned_word(k.how)}, {"about", k.about},
                                {"kept", k.kept ? "Kept" : ""}});
     }
     std::string work = "None waiting";

@@ -13,6 +13,7 @@
 #include "en/launcher/backup.hpp"
 #include "en/launcher/exe.hpp"
 #include "en/launcher/graceui.hpp"
+#include "en/launcher/graceui_install.hpp"
 #include "en/launcher/spikes.hpp"
 #include "en/launcher/steam.hpp"
 #include "en/gal/lodestar.hpp"
@@ -553,7 +554,16 @@ int do_start(Ctx& c) {
   // SHA-256, the ABI major EldenNet speaks and a version at least its floor. What fails is told in E12, and the game
   // starts all the same: EldenNet runs headless until GraceUI is installed again. A development run (--read, a
   // spike) is headless by design (O90), so it only logs the check.
+  // Before the check, a player's start puts the GraceUI that EldenNet carries in place where it may
+  // (graceui_install.hpp): never in a development run, and never in a test package's, which E13 looks at instead.
   if (inject_dll) {
+    if (!c.o.read && c.o.spike == proto::watch::Spike::None && !c.o.expect_graceui) {
+      const fs::path carried = c.o.carried ? fs::absolute(path_from_utf8(*c.o.carried)) : c.p.exe_dir / L"GraceUI";
+      const GraceInstall gi = install_graceui(carried, exe->parent_path() / L"GraceUI");
+      say("graceui step=%s from=%u.%u.%u to=%u.%u.%u aside=%d at=%s", to_string(gi.step), gi.from[0], gi.from[1],
+          gi.from[2], gi.to[0], gi.to[1], gi.to[2], gi.aside.empty() ? 0 : 1, *gi.failed_at ? gi.failed_at : "none");
+      if (changed(gi.step)) tell("GraceUI", graceui_install_text(gi));
+    }
     const GraceReport gr = check_graceui(exe->parent_path() / L"GraceUI");
     say("preflight graceui=%s version=%u.%u.%u abi=%u.%u files=%zu checked=%zu", to_string(gr.result), gr.version[0],
         gr.version[1], gr.version[2], gr.abi_major, gr.abi_minor, gr.files, gr.checked);

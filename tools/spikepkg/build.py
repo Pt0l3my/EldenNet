@@ -8,6 +8,7 @@ never shipped to players, zipped with gal/ (all but the devkit's), the licences 
     build.py find --build build-cl-rel --out EldenNet-Find.zip [--engine build/src/en-tools/eldennet-engine]
     build.py read --build build-cl-rel --out EldenNet-Read.zip [--engine build/src/en-tools/eldennet-engine]
     build.py devkit --build build-cl-rel --out EldenNet-Devkit.zip
+    build.py library --build build-cl-rel --out EldenNet-Devkit-Library.zip
 
 The build tree must be a clang-cl Release one with its label set (EN_VERSION_LABEL), as its kind asks. `--engine` is a
 Linux eldennet-engine of the same commit, which checks gal/ (lint --gal) before it is packed. The zip is the same for
@@ -39,11 +40,16 @@ eldennet-engine.exe, gal/ (with recipes.toml and ids.toml and no patterns.toml),
 (READ_JOBS), which starts the launcher with --read and the job's plan, JOBS.json (each start file with its SHA-256),
 and README-READ.txt, in one folder, EldenNet-Read/. The round calls nothing in the game.
 
-`devkit` is the devkit's match (proposal 0013 §9.2; its key check, §9.1, went before it): the clang-cl Release tree's
-eldennet-engine.exe and eldennet-launcher.exe (a 0.1.0-devkit.N label), check.cmd, which the owner double-clicks and
-which asks for the game's executable and the unpacked folder in two windows, start-game.cmd, which starts the game
-offline with nothing loaded into it, and README-DEVKIT.txt, in one folder, EldenNet-Devkit/. It holds no gal/ and no
-DLL.
+`devkit` is the devkit's look at the map's files and the text (proposal 0013 §12.3; the key check, §9.1, and the
+match, §9.2, went before it): the clang-cl Release tree's eldennet-engine.exe (a 0.1.0-devkit.N label), check.cmd, which the
+owner double-clicks and which asks for the game's executable in a window, and README-DEVKIT.txt, in one folder,
+EldenNet-Devkit/. The run writes two reports and its own log into send-back/, and those three files are all that comes
+back: the owner copies nothing out of a console. It holds no gal/, no launcher and no DLL.
+
+`library` is the devkit's reader for DataPiler's own helper process (O75, O79; DataPiler DP39): eldennet-devkit.dll and
+its README, in one folder, EldenNet-Devkit-Library/. This script alone builds that file, which is in no default build,
+and checks that it exports the calls of devkit/library/eldennet_devkit.h and nothing else. Every other kind refuses to
+pack it. Nothing in the package runs by itself, and nothing comes back.
 
 Nothing is read from outside the repository and the build trees (GraceUI's commit from its own source tree), and the
 package holds nothing personal: no path of this PC (each text file is checked), no key. The privacy sweep still runs
@@ -66,6 +72,11 @@ S0_LABEL = re.compile(r"0\.1\.0-s0\.[0-9]+")
 FIND_LABEL = re.compile(r"0\.1\.0-lodestar\.[0-9]+")
 DEVKIT_LABEL = re.compile(r"0\.1\.0-devkit\.[0-9]+")
 DISCLOSURE_SOURCE = os.path.join(REPO, "src", "en-tools", "src", "probe_exe.cpp")
+
+
+LIBRARY = "eldennet-devkit.dll"
+LIBRARY_FOLDER = "EldenNet-Devkit-Library"
+LIBRARY_IMPORTS = {"KERNEL32.dll"}  # what the library may need of Windows
 
 
 def fail(text):
@@ -161,6 +172,8 @@ PERSONAL = re.compile(r"(?i)(/home/|/root/|/tmp/|[A-Z]:\\Users\\|scratchpad)")
 def pack(files, folder, out, label):
     """SHA256SUMS of every file, then the zip: one folder, entries sorted and dated DATE, so the same inputs give the
     same zip."""
+    if folder != LIBRARY_FOLDER and any(n.lower().endswith(LIBRARY) or b"en_dk_open" in d for n, d in files):
+        fail("%s is for DataPiler alone and goes into no other package" % LIBRARY)
     sums = "".join("%s  %s\n" % (hashlib.sha256(d).hexdigest(), n) for n, d in files)
     files.append(("SHA256SUMS", sums.encode()))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
@@ -675,45 +688,48 @@ def s0(a):
     return pack(files, "EldenNet-S0", a.out, label)
 
 
+# The character rows of the six names that no map places (docs/quarry/log.md y1.11), for the event scripts.
+SCRIPT_ROWS = (33209000, 33209010, 523350000, 523350010, 523350052, 523350068, 523350079, 533350000, 533350068,
+               523560000, 523610000, 523700000, 523710000)
+
+
 def check_cmd(label):
-    """check.cmd: from the package's own folder, the match on what is chosen in the two windows (or on the executable
-    dropped onto it, and the folder's window), then the lint on what it wrote, then a pause. It names nothing outside
-    the package's folder."""
+    """check.cmd: from the package's own folder, the look on what is chosen in the window (or on the executable dropped
+    onto it), then the lint on what it wrote, then a pause. The three files that come back are in send-back/, the log of
+    the run among them. Outside the package's folder it names only the folder where a probe build of EldenNet leaves its
+    reports."""
+    log = ">> send-back\\devkit-map-log.txt "
+    look = ("eldennet-engine.exe devkit map %s --out send-back\\devkit-map.json --text "
+            "send-back\\devkit-text.json --talk \"%%APPDATA%%\\EldenNet\\probe\"" + "".join(" --number %d" % n for n in SCRIPT_ROWS))
     return crlf("\n".join([
         "@echo off",
-        "rem EldenNet's package %s: the devkit's match. README-DEVKIT.txt has the steps." % label,
-        "rem The game's files and their unpacked copy are read, never changed. The game's process is never opened.",
+        "rem EldenNet's package %s: the devkit's look at the map, the scripts and the text. README-DEVKIT.txt has the steps."
+        % label,
+        "rem The game's files are read, never changed. The game's process is never opened.",
         "setlocal",
         "cd /d \"%~dp0\"",
+        "if not exist send-back mkdir send-back",
+        "for %%F in (devkit-map.json devkit-text.json devkit-map-log.txt) do "
+        "if exist send-back\\%%F del send-back\\%%F",
         "if \"%~1\"==\"\" goto :ask",
-        "eldennet-engine.exe devkit check \"%~1\" --ask --out devkit-check.json",
+        look % "\"%~1\"",
         "goto :ran",
         ":ask",
-        "eldennet-engine.exe devkit check --ask --out devkit-check.json",
+        look % "--ask",
         ":ran",
         "set CHECK=%ERRORLEVEL%",
-        "if %CHECK% LEQ 1 eldennet-engine.exe lint --report devkit-check.json",
+        "for %%F in (devkit-map.json devkit-text.json) do if exist send-back\\%%F " + log
+        + "2>&1 eldennet-engine.exe lint --report send-back\\%%F",
+        log + "echo The run has ended (exit code: %CHECK%).",
         "echo.",
-        "echo The run has ended (exit code: %CHECK%). README-DEVKIT.txt says what to send back.",
+        "echo The run has ended (exit code: %CHECK%). Send back the files in the folder send-back, in Quarry's chat.",
         "pause",
         "exit /b %CHECK%", ""]))
 
 
-def start_game_cmd(label):
-    """start-game.cmd: the game started offline by the launcher, with nothing loaded into it, for the match's second
-    part."""
-    return crlf("\n".join([
-        "@echo off",
-        "rem EldenNet's package %s: starts the game offline, with nothing loaded into it. For step 6." % label,
-        "setlocal",
-        "cd /d \"%~dp0\"",
-        "eldennet-launcher.exe --console --vanilla-offline",
-        "exit /b %ERRORLEVEL%", ""]))
-
-
 def devkit(a):
-    """The package for the devkit's match (proposal 0013 §9.2): the engine, the launcher to start the game offline,
-    check.cmd, start-game.cmd and the README. No gal/ and no DLL: nothing in it enters the game."""
+    """The package for the devkit's look at the map's files and the text (proposal 0013 §12.3): the engine, check.cmd and
+    the README. No gal/, no launcher and no DLL: nothing in it enters the game."""
     c = cache(a.build)
     label = c.get("EN_VERSION_LABEL", "")
     if c.get("CMAKE_BUILD_TYPE") != "Release" or not DEVKIT_LABEL.fullmatch(label):
@@ -724,18 +740,14 @@ def devkit(a):
         engine = f.read()
     if label.encode() not in engine:
         fail("eldennet-engine.exe does not carry the label %s" % label)
-    if b"devkit check" not in engine or b"devkit_check" not in engine:
-        fail("eldennet-engine.exe has no devkit check")
-    with open(os.path.join(a.build, "src", "en-launcher", "eldennet-launcher.exe"), "rb") as f:
-        launcher = f.read()
-    launcher_checks("eldennet-launcher.exe", launcher, label)
+    if any(w not in engine for w in (b"devkit_map", b"devkit_text", b"--talk", b"known_found")):
+        fail("eldennet-engine.exe has no devkit map and devkit text, or none that this package's check.cmd can use")
     text = disclosure()
     if disclosure(os.path.join(REPO, "devkit", "cmd", "devkit.cpp")) != text:
         fail("the devkit command's disclosure is not the one probe-exe prints")
-    files = [("eldennet-engine.exe", engine), ("eldennet-launcher.exe", launcher), ("check.cmd", check_cmd(label)),
-             ("start-game.cmd", start_game_cmd(label))]
+    files = [("eldennet-engine.exe", engine), ("check.cmd", check_cmd(label))]
     with open(os.path.join(HERE, "README-DEVKIT.txt.in"), encoding="utf-8") as f:
-        title = "EldenNet, the devkit's match (package %s)" % label
+        title = "EldenNet, the devkit's second look at the map and the text (package %s)" % label
         readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", text))
     if re.search(r"@[A-Z]+@", readme):
@@ -752,12 +764,95 @@ def devkit(a):
     return pack(files, "EldenNet-Devkit", a.out, label)
 
 
+def exports_and_imports(data):
+    """The names a 64-bit DLL exports, and the DLLs it imports from, at load or later."""
+    def u16(at):
+        return int.from_bytes(data[at:at + 2], "little")
+
+    def u32(at):
+        return int.from_bytes(data[at:at + 4], "little")
+
+    pe = u32(0x3C)
+    if data[:2] != b"MZ" or data[pe:pe + 4] != b"PE\0\0" or u16(pe + 24) != 0x20B:
+        fail("%s is no 64-bit Windows library" % LIBRARY)
+    sections = [pe + 24 + u16(pe + 20) + 40 * i for i in range(u16(pe + 6))]
+
+    def at_rva(rva):
+        for x in sections:
+            if u32(x + 12) <= rva < u32(x + 12) + u32(x + 16):
+                return rva - u32(x + 12) + u32(x + 20)
+        fail("%s names a place outside its sections" % LIBRARY)
+
+    def text(rva):
+        at = at_rva(rva)
+        return data[at:data.index(b"\0", at)].decode("ascii")
+
+    folders = pe + 24 + 112
+    exports, imports = [], set()
+    if u32(folders):
+        table = at_rva(u32(folders))
+        names = at_rva(u32(table + 32))
+        exports = [text(u32(names + 4 * i)) for i in range(u32(table + 24))]
+        if u32(table + 20) != len(exports):
+            fail("%s exports something without a name" % LIBRARY)
+    for folder, step, name in ((1, 20, 12), (13, 32, 4)):
+        if u32(folders + 8 * folder):
+            at = at_rva(u32(folders + 8 * folder))
+            while u32(at + name):
+                imports.add(text(u32(at + name)))
+                at += step
+    return exports, imports
+
+
+def library(a):
+    """The devkit's reader for DataPiler, which this function alone builds: the DLL, its README and the licences."""
+    c = cache(a.build)
+    label = c.get("EN_VERSION_LABEL", "")
+    if c.get("CMAKE_BUILD_TYPE") != "Release" or not DEVKIT_LABEL.fullmatch(label):
+        fail("the build tree must be Release, with EN_VERSION_LABEL=0.1.0-devkit.N")
+    if "clang-cl" not in c.get("CMAKE_TOOLCHAIN_FILE", ""):
+        fail("the build tree must be the clang-cl one")
+    made = subprocess.run(["cmake", "--build", a.build, "--target", "en_devkit_library"], capture_output=True,
+                          text=True)
+    if made.returncode:
+        fail("the library doesn't build:\n" + made.stdout[-2000:])
+    with open(os.path.join(a.build, "devkit", LIBRARY), "rb") as f:
+        data = f.read()
+    launcher_checks(LIBRARY, data, label)
+    with open(os.path.join(REPO, "devkit", "library", "eldennet_devkit.h"), encoding="utf-8") as f:
+        calls = re.findall(r"^EN_DK_API [^;(]*?(en_dk_\w+)\(", f.read(), re.M)
+    exports, imports = exports_and_imports(data)
+    if not calls or sorted(exports) != sorted(calls):
+        fail("%s exports %s, and its header has %s" % (LIBRARY, sorted(exports), sorted(calls)))
+    if not imports <= LIBRARY_IMPORTS:
+        fail("%s needs %s" % (LIBRARY, sorted(imports - LIBRARY_IMPORTS)))
+    for word in (b"nlohmann", b"toml++", b"inja"):
+        if word in data:
+            fail("%s holds a library that this package has no licence text for" % LIBRARY)
+    with open(os.path.join(HERE, "README-LIBRARY.txt.in"), encoding="utf-8") as f:
+        title = "EldenNet's devkit, the reader for DataPiler (package %s)" % label
+        readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
+                  .replace("@COMMIT@", git_commit()).replace("@FOLDER@", LIBRARY_FOLDER)
+                  .replace("@DISCLOSURE@", disclosure(os.path.join(REPO, "devkit", "cmd", "devkit.cpp"))))
+    if re.search(r"@[A-Z]+@", readme):
+        fail("README-LIBRARY.txt has a placeholder left")
+    files = [(LIBRARY, data), ("README-LIBRARY.txt", crlf(readme))]
+    with open(os.path.join(REPO, "LICENSE"), encoding="utf-8") as f:
+        files.append(("LICENSE.txt", crlf(f.read())))
+    for name, content in files:
+        if name != LIBRARY and PERSONAL.search(content.decode("utf-8")):
+            fail("%s holds a path of this PC" % name)
+    if PERSONAL.search(data.decode("latin-1")):
+        fail("%s holds a path of this PC" % LIBRARY)
+    return pack(files, LIBRARY_FOLDER, a.out, label)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("kind", choices=["s0", "s0e-s4", "find", "read", "devkit"])
+    p.add_argument("kind", choices=["s0", "s0e-s4", "find", "read", "devkit", "library"])
     p.add_argument("--build", required=True, help="the clang-cl Release tree: with EN_PROBE on and a 0.1.0-s0.N label "
                    "(s0), with EN_PROBE off and a 0.1.0-spikes.N label (s0e-s4), with a 0.1.0-lodestar.N label "
-                   "(find; read, with EN_PROBE on), or with a 0.1.0-devkit.N label (devkit)")
+                   "(find; read, with EN_PROBE on), or with a 0.1.0-devkit.N label (devkit, library)")
     p.add_argument("--graceui", help="s0e-s4: GraceUI's clang-cl Release tree with GRACEUI_TEST_EXPORTS")
     p.add_argument("--out", required=True, help="the zip to write")
     p.add_argument("--engine", help="a Linux eldennet-engine of the same commit, for lint --gal")
@@ -770,6 +865,8 @@ def main():
         return find(a)
     if a.kind == "devkit":
         return devkit(a)
+    if a.kind == "library":
+        return library(a)
     return read(a)
 
 

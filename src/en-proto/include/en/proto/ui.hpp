@@ -34,6 +34,8 @@ inline constexpr std::size_t kPageMaxChars = 116;    // two wrapped lines of 58
 inline constexpr std::size_t kPageMaxBytes = 180;
 inline constexpr std::size_t kSpeakerMaxBytes = 48;  // a name line
 inline constexpr std::size_t kToastMaxBytes = 160;
+inline constexpr std::size_t kCalloutMaxChars = 80;   // a call-out, as typed (NPC §9.7)
+inline constexpr std::size_t kCalloutMaxBytes = 240;
 
 using ConvId = std::uint32_t;   // a conversation's, from 1 in a session; 0 is none
 using ReplyId = std::uint32_t;  // a reply's, from 1 within its conversation (a regeneration is the same reply)
@@ -136,6 +138,9 @@ struct ChatBox {
   std::uint32_t returned = 0;
   std::string returned_text;
   std::string returned_note;
+  // NPC §9.7: the call-out box in the chat box's place (`conv` its own number, above every conversation's): one line to
+  // a common character some way off, whose label is `partner`. No history, no names in hearing, no `@`; Enter closes it.
+  bool callout = false;
 
   bool operator==(const ChatBox&) const = default;
 };
@@ -146,6 +151,7 @@ enum class HintVerb : std::uint8_t {
   Speak,   // "[B] Speak — <name>" (the talk key as bound: B by default, O153)
   Answer,  // "[B] Answer — <name>": a persona's line addressed to the Tarnished showed within 10 s (NPC §5.9)
   Next,    // "Speak to <name> next": chat armed for the persona in a native talk (NPC §5.2, rule 1)
+  CallOut, // "[B] Call out — <label>": no one to talk with, and a common character 10 to 20 m off (NPC §5.2, rule 6)
 };
 
 struct TalkHint {
@@ -262,7 +268,8 @@ enum class CloseReason : std::uint8_t {
 };
 
 struct UiEvent {
-  // The talk key or the chord went down (NPC §5.1): the core picks the target (NPC §5.2) and opens the box, or toasts.
+  // The talk key or the chord went down (NPC §5.1): the core picks the target (NPC §5.2) and opens the box, the
+  // conversation's or the call-out's (rule 6), or toasts.
   // It comes first and has no default member initializer, as Lifecycle's DataReady: the variant needs its default
   // constructor while this class is still being defined. The variant value-initialises it, so `via` is TalkKey.
   struct OpenChat {
@@ -351,7 +358,7 @@ const char* to_string(PageKind v);     // speech, card, failure
 const char* to_string(Surface v);      // lower_third, history_strip
 const char* to_string(BoxView v);      // closed, open, strip
 const char* to_string(HistoryLine::Who v);  // tarnished, npc
-const char* to_string(HintVerb v);     // speak, answer, next
+const char* to_string(HintVerb v);     // speak, answer, next, call_out
 const char* to_string(ToastLevel v);   // info, warning, error
 const char* to_string(OpenVia v);      // talk_key, pad_chord
 const char* to_string(CloseReason v);  // escape, focus_lost, input_lost, refused, not_now, fault, shut, open_page

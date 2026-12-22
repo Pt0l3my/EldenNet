@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <atomic>
 #include <mutex>
-#include <new>
 #include <numeric>
 #include <random>
 #include <system_error>
@@ -11,6 +10,7 @@
 #include <utility>
 
 #include "en/dk/bnd4.hpp"
+#include "share.hpp"
 
 namespace en::dk::cmd {
 namespace {
@@ -30,33 +30,6 @@ std::uint64_t millis_since(Clock::time_point begin) {
 std::uint64_t micros_since(Clock::time_point begin) {
   return static_cast<std::uint64_t>(
       std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - begin).count());
-}
-
-// Runs `one(i, part)` for 0 to count, shared by the threads, until the time is up; answers how many were begun, and
-// adds the threads' parts together. A file that finds no memory left is counted by `full`.
-template <class Part, class One, class Full, class Join>
-std::size_t share(std::size_t count, unsigned threads, Clock::time_point deadline, const One& one, const Full& full,
-                  const Join& join) {
-  std::atomic<std::size_t> next{0};
-  std::vector<Part> parts(std::max(1u, threads));
-  const auto work = [&](Part& part) {
-    for (;;) {
-      if (Clock::now() >= deadline) return;
-      const std::size_t i = next.fetch_add(1);
-      if (i >= count) return;
-      try {
-        one(i, part);
-      } catch (const std::bad_alloc&) {
-        full(part);
-      }
-    }
-  };
-  std::vector<std::thread> running;
-  for (std::size_t i = 1; i < parts.size(); ++i) running.emplace_back(work, std::ref(parts[i]));
-  work(parts[0]);
-  for (std::thread& t : running) t.join();
-  for (Part& part : parts) join(part);
-  return std::min(next.load(), count);
 }
 
 // The files in an order that is an even sample however early it ends.
@@ -196,8 +169,6 @@ void open_as_binder(Bytes file, Compared& c) {
 }
 
 }  // namespace
-
-std::uint64_t FaultCounts::all() const noexcept { return std::accumulate(of.begin(), of.end(), std::uint64_t{0}); }
 
 Unpacked walk(const fs::path& root, Millis limit, std::size_t max_files) {
   Unpacked out;

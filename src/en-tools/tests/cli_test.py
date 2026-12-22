@@ -195,6 +195,15 @@ def check_gal(a):
     code, so, _ = run(a.engine, "lint", "--gal", write_gal(os.path.join(base, "clean")))
     need(code == 0 and "patterns 1 (confirmed in no build: 1)" in so and "ids 0" in so,
          "lint --gal, invented: exit %s %r" % (code, so))
+    code, so, _ = run(a.engine, "lint", "--gal", os.path.join(base, "clean"), "--needs")
+    need(code == 0 and "needs of 9.8.7.0-ww, by read group" in so and "  flags: 0 of 9 fields confirmed; missing: " in so
+         and "gal/ is clean" in so, "lint --gal --needs: exit %s %r" % (code, so))
+    code, so, _ = run(a.engine, "lint", "--gal", os.path.join(base, "clean"), "--for", "talk")
+    need(code == 1 and "talk can't run yet on 9.8.7.0-ww: session, world, player, flags, ui, place, params" in so,
+         "lint --gal --for talk: exit %s %r" % (code, so))
+    for wrong in (["--needs"], ["--gal", base, "--release"], ["--gal", base, "--for", "song"], ["--for", "talk"]):
+        code, _, se = run(a.engine, "lint", *wrong)
+        need(code == 2 and "usage" in se, "lint %s: exit %s %r" % (" ".join(wrong), code, se))
     # Lodestar's catalogue and a build's table: clean together, and the table refused without or against its catalogue.
     code, so, _ = run(a.engine, "lint", "--gal",
                       write_gal(os.path.join(base, "table"), layout=INVENTED_TABLE, ids=INVENTED_IDS))

@@ -126,6 +126,14 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
     sent(n.request, CallStart{n.slot, pr::CallPurpose::PreparedBatch, n.speaker}, at_ms);
     return;
   }
+  if (n.what == CallNote::What::CallOut) {  // NPC §9.7: the Tarnished called out, and waits for the reply
+    sent(n.request, CallStart{n.slot, pr::CallPurpose::CallOut, n.speaker}, at_ms);
+    return;
+  }
+  if (n.what == CallNote::What::Shown) {
+    shown(n.request, n.text, at_ms);
+    return;
+  }
   if (n.what == CallNote::What::Filled) {
     if (Entry* f = by_request(n.request); f != nullptr && !f->filled) {
       f->filled = true;
@@ -173,13 +181,20 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
 }
 
 void CallRecord::shown(pr::ConvId conv, pr::ReplyId reply, std::string_view text, std::uint64_t at_ms) {
-  Entry* e = by_reply(conv, reply);
-  if (e == nullptr) return;
+  if (Entry* e = by_reply(conv, reply); e != nullptr) show(*e, text, false, at_ms);
+}
+
+void CallRecord::shown(pr::RequestId request, std::string_view text, std::uint64_t at_ms) {
+  if (Entry* e = by_request(request); e != nullptr) show(*e, text, text.empty(), at_ms);
+}
+
+void CallRecord::show(Entry& entry, std::string_view text, bool stood_in, std::uint64_t at_ms) {
+  Entry* e = &entry;
   // Its first page shown, the traces': whatever the page said, so the persona's own line in place of an answer a
   // check withheld counts too (the Tarnished waited for it alike).
   const bool first = e->row.first_page_ms < 0;
   if (first) e->row.first_page_ms = static_cast<std::int64_t>(at_ms >= e->row.at_ms ? at_ms - e->row.at_ms : 0);
-  if (e->withheld) {
+  if (e->withheld || stood_in) {
     if (first) settle(*e);
     return;
   }

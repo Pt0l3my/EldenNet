@@ -837,12 +837,88 @@ std::size_t caret_index(const Face& face, float px, std::string_view text, float
   return best;
 }
 
+// The input row's text in `x0`, `y0`, `x1`, `y1`, with its selection and caret, scrolled so the caret shows; `prompt` in
+// its place while it is empty.
+static Caret paint_input(Painter& p, const Faces& f, float s, float px, float inner, float hair, float x0, float y0,
+                         float x1, float y1, const EditView& edit, const std::u32string& prompt, float& scroll,
+                         HitMap& hit) {
+  const float room_x = std::max(1.0f, x1 - x0 - 2 * inner);
+  const std::size_t cursor = std::min(edit.cursor, edit.text.size());
+  // The caret stands a pixel clear of the glyph before it (the preview shots showed it touching the last letter).
+  const float gap = cursor > 0 ? hair : 0.0f;
+  const float caret_at = measure(f.text, px, u32(edit.text.substr(0, cursor))) + gap;
+  const float total_w = measure(f.text, px, u32(edit.text)) + (cursor == edit.text.size() ? gap : 0.0f);
+  if (caret_at - scroll > room_x - 2.0f * s) scroll = caret_at - room_x + 2.0f * s;
+  if (caret_at - scroll < 0) scroll = caret_at;
+  scroll = std::clamp(scroll, 0.0f, std::max(0.0f, total_w - room_x + 2.0f * s));
+  const float tx = x0 + inner - scroll;
+  const float ty = y0 + (y1 - y0 - lh(px)) * 0.5f;
+  hit.add(HitKind::Input, 0, x0, y0, x1, y1);
+  hit.text_x = tx;
+  hit.text_px = px;
+  p.clip(x0 + 1.0f, y0, x1 - 1.0f, y1);
+  const std::size_t a = std::min({edit.select_start, edit.select_end, edit.text.size()});
+  const std::size_t b = std::min(std::max(edit.select_start, edit.select_end), edit.text.size());
+  if (b > a) {
+    const float sx0 = tx + measure(f.text, px, u32(edit.text.substr(0, a)));
+    const float sx1 = tx + measure(f.text, px, u32(edit.text.substr(0, b)));
+    p.rect(sx0, ty, sx1, ty + lh(px), kSelection);
+  }
+  if (edit.text.empty()) {
+    p.text(f.tarnished(), px, x0 + inner + gap + 2.0f * s, ty, prompt, kMuted);
+  } else {
+    p.text(f.text, px, tx, ty, u32(edit.text), kTextInk);
+  }
+  const float cx = std::floor(tx + caret_at);
+  p.rect(cx, ty + 1.0f * s, cx + std::max(1.0f, std::round(2.0f * s)), ty + lh(px) - 1.0f * s, kCaret);
+  p.clip_all();
+  return Caret{cx, ty, lh(px)};
+}
+
+// NPC §10.1's call-out box at the foot of the chat box's panel, centred: whom it calls to and the caption on one row, the
+// input below, a red edge. Nothing in it is clicked but the input.
+static Caret paint_callout(Painter& p, const Faces& f, const Display& d, const BoxStyle& st, const proto::ChatBox& box,
+                           const EditView& edit, float& scroll, HitMap& hit) {
+  const float s = d.content_scale;
+  const float u = s * text_scale(st.text);
+  const GraceUiPanelDesc panel = box_panel(d, st);
+  const float pad = std::round(10.0f * s);
+  const float w = std::min(static_cast<float>(panel.width), std::round(kCalloutWidth * d.width));
+  const float h = std::min(static_cast<float>(panel.height), std::round(callout_height(text_scale(st.text)) * s));
+  const float x0 = std::floor((panel.width - w) * 0.5f);
+  const float y0 = panel.height - h;
+  const float x1 = x0 + w;
+  const float y1 = panel.height;
+  const float radius = std::round(kCardRadius * s);
+  const float hair = std::max(1.0f, std::round(s));
+  p.round_rect(x0, y0, x1, y1, radius, faded(kBoxShade, ground_alphas(st).low));
+  p.round_edge(x0, y0, x1, y1, radius, std::max(2.0f, std::round(2.0f * s)), kCalloutEdge);
+  // The caption keeps its place at the right; a label too long for the room is cut short of it.
+  const float row1 = y0 + pad + kNamesRowPx * u;
+  const float cpx = kCalloutCaptionPx * u;
+  const std::u32string_view caption = U"The world does not wait";
+  const float cap_x = x1 - pad - measure(f.ui, cpx, caption);
+  p.text(f.ui, cpx, cap_x, y0 + pad + (kNamesRowPx * u - lh(cpx)) * 0.5f, caption, kCalloutInk);
+  const float npx = kLabelPx * u;
+  std::u32string to = U"Call out to ";
+  append(to, box.partner);
+  p.clip(x0 + pad, y0, std::max(x0 + pad, cap_x - 12.0f * s), row1);
+  p.text(f.names(), npx, x0 + pad, y0 + pad + (kNamesRowPx * u - lh(npx)) * 0.5f, to, kNameGold);
+  p.clip_all();
+  const float iy0 = row1 + 6.0f * u;
+  p.rect(x0 + pad, iy0, x1 - pad, iy0 + hair, faded(kCalloutEdge, 0.6f));
+  hit.row_x1 = x1 - pad;
+  return paint_input(p, f, s, kInputPx * u, 6.0f * s, hair, x0 + pad, iy0, x1 - pad, iy0 + kInputRowPx * u, edit,
+                     U"One line, then Enter", scroll, hit);
+}
+
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
                 HistoryView& view, const Addressing& addressing, HitMap* hits, const BoxHover& hover) {
   HitMap none;
   HitMap& hit = hits != nullptr ? *hits : none;
   hit.clear();
+  if (box.callout) return paint_callout(p, f, d, clamped(style), box, edit, scroll, hit);
   // §3.3: the thing under the pointer, and the name its tooltip gives.
   const auto hot = [&](HitKind k, std::size_t i) { return hover.over && hover.kind == k && hover.index == i; };
   std::u32string tip_name;
@@ -1151,44 +1227,15 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     hit.add(HitKind::Reset, 0, bx0, by0, bx1, by1);
     text_x1 = bx0 - gap_b;
   }
-  const float room_x = std::max(1.0f, text_x1 - fx0 - 2 * inner);
-  const std::size_t cursor = std::min(edit.cursor, edit.text.size());
-  // The caret stands a pixel clear of the glyph before it (the preview shots showed it touching the last letter).
-  const float gap = cursor > 0 ? hair : 0.0f;
-  const float caret_at = measure(f.text, px, u32(edit.text.substr(0, cursor))) + gap;
-  const float total_w = measure(f.text, px, u32(edit.text)) + (cursor == edit.text.size() ? gap : 0.0f);
-  if (caret_at - scroll > room_x - 2.0f * s) scroll = caret_at - room_x + 2.0f * s;
-  if (caret_at - scroll < 0) scroll = caret_at;
-  scroll = std::clamp(scroll, 0.0f, std::max(0.0f, total_w - room_x + 2.0f * s));
-  const float tx = fx0 + inner - scroll;
-  const float ty = fy0 + (fy1 - fy0 - lh(px)) * 0.5f;
-  hit.add(HitKind::Input, 0, fx0, fy0, text_x1, fy1);
-  hit.text_x = tx;
-  hit.text_px = px;
-  p.clip(fx0 + 1.0f, fy0, text_x1 - 1.0f, fy1);
-  const std::size_t a = std::min({edit.select_start, edit.select_end, edit.text.size()});
-  const std::size_t b = std::min(std::max(edit.select_start, edit.select_end), edit.text.size());
-  if (b > a) {
-    const float sx0 = tx + measure(f.text, px, u32(edit.text.substr(0, a)));
-    const float sx1 = tx + measure(f.text, px, u32(edit.text.substr(0, b)));
-    p.rect(sx0, ty, sx1, ty + lh(px), kSelection);
-  }
-  if (edit.text.empty()) {
-    std::u32string hint;
-    if (box.heard_by.empty()) {
-      hint = U"No one hears you";
-    } else {
-      hint = U"Speak to ";
-      append(hint, box.partner);
-      hint += kEllipsis;
-    }
-    p.text(f.tarnished(), px, fx0 + inner + gap + 2.0f * s, ty, hint, kMuted);
+  std::u32string prompt;
+  if (box.heard_by.empty()) {
+    prompt = U"No one hears you";
   } else {
-    p.text(f.text, px, tx, ty, u32(edit.text), kTextInk);
+    prompt = U"Speak to ";
+    append(prompt, box.partner);
+    prompt += kEllipsis;
   }
-  const float cx = std::floor(tx + caret_at);
-  p.rect(cx, ty + 1.0f * s, cx + std::max(1.0f, std::round(2.0f * s)), ty + lh(px) - 1.0f * s, kCaret);
-  p.clip_all();
+  const Caret typed = paint_input(p, f, s, px, inner, hair, fx0, fy0, text_x1, fy1, edit, prompt, scroll, hit);
 
   // ---- §3.5's `@` list: over the rows, its foot on the input's hairline, as many of its names as the room above
   // holds; the chosen one on the selection's gold.
@@ -1311,7 +1358,7 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
       p.text(f.ui, tpx, tx0 + 8.0f * s, ty0 + (th - lh(tpx)) * 0.5f, tip, kTipInk);
     }
   }
-  return Caret{cx, ty, lh(px)};
+  return typed;
 }
 
 std::string_view to_string(HitKind k) noexcept {
@@ -1502,6 +1549,7 @@ void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkH
     case proto::HintVerb::Speak: words = U" Speak "; break;
     case proto::HintVerb::Answer: words = U" Answer "; break;
     case proto::HintVerb::Next: words = U"Speak to "; break;
+    case proto::HintVerb::CallOut: words = U" Call out "; break;
   }
   if (hint.verb == proto::HintVerb::Next) {
     append(words, hint.name);

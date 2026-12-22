@@ -12,7 +12,22 @@ file = "personas/kale.toml"
 talk_code = 800                           # metadata only; never used to resolve (ER04 §1)
 flag_block = { alias = "kale", base = 4700, verified = false }   # lead from both datasets (ER07 §4.2); S6 verifies it
 npc_params = [
-  { param = 32000000, form = "default", expect_name_id = 180000, verified = false },   # ER04 §1, WHY§22; S1
+  { param = 32000000, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000010, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000012, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000020, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000030, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000034, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000035, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000110, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000120, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000135, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000210, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000220, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000234, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32001010, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32020000, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32020035, form = "default", expect_name_id = 180000, verified = true },
 ]
 # NPC §2.1's entity lead (ER05 §6.3) is left out: its prefix does not fit the church, and an entity that is not his would
 # voice another character as Kalé in a dev build. S1's capture gives his entity id.
@@ -23,7 +38,23 @@ id = "boc"
 file = "personas/boc.toml"
 flag_block = { alias = "boc", base = 3940, verified = false }   # a lead (ER07 §4); with his stage track (S14.1.c)
 talk_code = 223                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []                           # unbound draft (S14.1.b): his rows (ER04 §1, WHY§22) bind after S1's capture
+npc_params = [
+  { param = 41109000, form = "default", expect_name_id = 122300, verified = true },
+  { param = 41109010, form = "default", expect_name_id = 122300, verified = true },
+  { param = 41109110, form = "default", expect_name_id = 122300, verified = true },
+  { param = 57109000, form = "default", expect_name_id = 122300, verified = true },
+  { param = 41109020, form = "default", expect_name_id = 122310, verified = true },
+  { param = 41109024, form = "default", expect_name_id = 122310, verified = true, until_stage = "reborn" },
+  { param = 41109030, form = "default", expect_name_id = 122310, verified = true },
+  { param = 41109034, form = "default", expect_name_id = 122310, verified = true },
+  { param = 41109100, form = "default", expect_name_id = 122310, verified = true },
+  { param = 41109120, form = "default", expect_name_id = 122310, verified = true },
+  { param = 41109134, form = "default", expect_name_id = 122310, verified = true },
+  { param = 41109170, form = "default", expect_name_id = 122310, verified = true },
+  { param = 57109100, form = "default", expect_name_id = 122310, verified = true },
+  { param = 523420000, form = "default", expect_name_id = 122310, verified = true },
+  { param = 523420024, form = "default", expect_name_id = 122310, verified = true, from_stage = "reborn" },
+]
 enabled = true
 
 # Four more unbound drafts (S14.1.b, 2026-12-05), as Boc: no row, so nothing resolves them until S1's capture binds
@@ -33,7 +64,21 @@ id = "alexander"
 file = "personas/alexander.toml"
 flag_block = { alias = "alexander", base = 3660, verified = false }   # a lead (ER07 §4); with his stage track (S14.1.c)
 talk_code = 220                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 44909000, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909040, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909100, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909132, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909200, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909310, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909410, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909540, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909620, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909640, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909732, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909850, form = "default", expect_name_id = 122000, verified = true },
+  { param = 44909972, form = "default", expect_name_id = 122000, verified = true },
+]
 enabled = true
 
 [[persona]]
@@ -41,7 +86,22 @@ id = "blaidd"
 file = "personas/blaidd.toml"
 flag_block = { alias = "blaidd", base = 3600, verified = false }   # a lead (ER07 §4); with his stage track (S14.1.c)
 talk_code = 216                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 20101000, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20107500, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20109000, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20109010, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20109020, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20109040, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20109064, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20109110, form = "default", expect_name_id = 121600, verified = true, from_stage = "imprisoned", until_stage = "mad" },
+  { param = 20109120, form = "default", expect_name_id = 121600, verified = true, from_stage = "mad" },
+  { param = 20109140, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20109210, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20109240, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20109310, form = "default", expect_name_id = 121600, verified = true },
+  { param = 20109410, form = "default", expect_name_id = 121600, verified = true },
+]
 enabled = true
 
 [[persona]]
@@ -49,7 +109,20 @@ id = "patches"
 file = "personas/patches.toml"
 flag_block = { alias = "patches", base = 3680, verified = false }   # a lead (ER07 §4); with his stage track (S14.1.c)
 talk_code = 309                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523090000, form = "default", expect_name_id = 130900, verified = true },
+  { param = 523090010, form = "boss", expect_name_id = 130900, verified = true, until_stage = "lake" },
+  { param = 523090020, form = "default", expect_name_id = 130900, verified = true },
+  { param = 523090030, form = "default", expect_name_id = 130900, verified = true },
+  { param = 523090032, form = "default", expect_name_id = 130900, verified = true },
+  { param = 523090038, form = "default", expect_name_id = 130900, verified = true },
+  { param = 523090110, form = "default", expect_name_id = 130900, verified = true },
+  { param = 523090132, form = "default", expect_name_id = 130900, verified = true },
+  { param = 523090210, form = "boss", expect_name_id = 130900, verified = true, until_stage = "lake" },
+  { param = 523090310, form = "default", expect_name_id = 130900, verified = true },
+  { param = 533090000, form = "default", expect_name_id = 130900, verified = true },
+  { param = 533090040, form = "default", expect_name_id = 130900, verified = true },
+]
 enabled = true
 
 [[persona]]
@@ -57,7 +130,14 @@ id = "varre"
 file = "personas/varre.toml"
 flag_block = { alias = "varre", base = 3180, verified = false }   # a lead (ER07 §4); with his stage track (S14.1.c)
 talk_code = 301                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523010000, form = "default", expect_name_id = 130100, verified = true },
+  { param = 523010010, form = "default", expect_name_id = 130100, verified = true },
+  { param = 523010020, form = "default", expect_name_id = 130100, verified = true },
+  { param = 523010068, form = "invader", expect_name_id = 130100, verified = true, from_stage = "maze_fight", until_stage = "maze_beaten" },
+  { param = 523010110, form = "default", expect_name_id = 130100, verified = true },
+  { param = 523010168, form = "default", expect_name_id = 130100, verified = true },
+]
 enabled = true
 
 # Nine more unbound drafts (S14.1.b, 2026-12-05), Lore's part 34 in the roster's order, as Boc: no row, so nothing
@@ -67,70 +147,150 @@ enabled = true
 id = "yura"
 file = "personas/yura.toml"
 talk_code = 318                           # metadata only, and shared with a later character (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523180000, form = "default", expect_name_id = 131800, verified = true },
+  { param = 523180010, form = "default", expect_name_id = 131800, verified = true },
+  { param = 523180020, form = "default", expect_name_id = 131800, verified = true },
+  { param = 523180030, form = "default", expect_name_id = 131800, verified = true },
+  { param = 523180079, form = "default", expect_name_id = 131800, verified = true },
+  { param = 523180110, form = "default", expect_name_id = 131800, verified = true },
+  { param = 523180130, form = "default", expect_name_id = 131800, verified = true },
+  { param = 523180210, form = "default", expect_name_id = 131800, verified = true },
+  { param = 523180230, form = "default", expect_name_id = 131800, verified = true },
+  { param = 523180330, form = "default", expect_name_id = 131800, verified = true },
+  { param = 533180000, form = "default", expect_name_id = 131800, verified = true },
+  { param = 533180030, form = "default", expect_name_id = 131800, verified = true },
+  { param = 533181000, form = "default", expect_name_id = 131800, verified = true },
+  { param = 533181010, form = "default", expect_name_id = 131800, verified = true },
+  { param = 533181020, form = "default", expect_name_id = 131800, verified = true },
+  { param = 533181110, form = "default", expect_name_id = 131800, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "shabriri"
 file = "personas/shabriri.toml"
 talk_code = 318                           # metadata only, the hunter's, whose body this is (ER04 §1; WHY§1222)
-npc_params = []
+npc_params = [
+  { param = 523180050, form = "default", expect_name_id = 131801, verified = true },
+  { param = 533181070, form = "default", expect_name_id = 131802, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "roderika"
 file = "personas/roderika.toml"
 talk_code = 320                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523200079, form = "default", expect_name_id = 132001, verified = true },
+  { param = 523200179, form = "default", expect_name_id = 132002, verified = true },
+  { param = 523200279, form = "default", expect_name_id = 132002, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "gostoc"
 file = "personas/gostoc.toml"
 talk_code = 302                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 36650000, form = "default", expect_name_id = 130200, verified = true },
+  { param = 36650014, form = "default", expect_name_id = 130200, verified = true },
+  { param = 36650114, form = "default", expect_name_id = 130200, verified = true },
+  { param = 36650214, form = "default", expect_name_id = 130200, verified = true },
+  { param = 36650314, form = "default", expect_name_id = 130200, verified = true },
+  { param = 36650414, form = "default", expect_name_id = 130200, verified = true },
+  { param = 36650514, form = "default", expect_name_id = 130200, verified = true },
+  { param = 36650614, form = "default", expect_name_id = 130200, verified = true },
+  { param = 36651000, form = "default", expect_name_id = 130200, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "rogier"
 file = "personas/rogier.toml"
 talk_code = 325                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523250000, form = "default", expect_name_id = 132500, verified = true },
+  { param = 523250014, form = "default", expect_name_id = 132500, verified = true },
+  { param = 523250050, form = "default", expect_name_id = 132500, verified = true },
+  { param = 523250079, form = "default", expect_name_id = 132500, verified = true },
+  { param = 523250114, form = "default", expect_name_id = 132500, verified = true },
+  { param = 533250000, form = "default", expect_name_id = 132500, verified = true },
+  { param = 533250014, form = "default", expect_name_id = 132501, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "nepheli_loux"
 file = "personas/nepheli_loux.toml"
 talk_code = 334                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523340000, form = "default", expect_name_id = 133400, verified = true },
+  { param = 523340014, form = "default", expect_name_id = 133400, verified = true },
+  { param = 523340020, form = "default", expect_name_id = 133400, verified = true },
+  { param = 523340079, form = "default", expect_name_id = 133400, verified = true },
+  { param = 523340114, form = "default", expect_name_id = 133400, verified = true },
+  { param = 523340179, form = "default", expect_name_id = 133400, verified = true },
+  { param = 523340214, form = "default", expect_name_id = 133400, verified = true },
+  { param = 533340000, form = "default", expect_name_id = 133400, verified = true },
+  { param = 533340014, form = "default", expect_name_id = 133400, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "kenneth_haight"
 file = "personas/kenneth_haight.toml"
 talk_code = 321                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523210000, form = "default", expect_name_id = 132100, verified = true },
+  { param = 523210010, form = "default", expect_name_id = 132100, verified = true },
+  { param = 523210014, form = "default", expect_name_id = 132100, verified = true },
+  { param = 523210110, form = "default", expect_name_id = 132100, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "bernahl"
 file = "personas/bernahl.toml"
 talk_code = 326                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523260000, form = "default", expect_name_id = 132600, verified = true },
+  { param = 523260010, form = "default", expect_name_id = 132600, verified = true },
+  { param = 533260000, form = "default", expect_name_id = 132600, verified = true },
+  { param = 543260000, form = "default", expect_name_id = 132600, verified = true },
+  { param = 523260038, form = "default", expect_name_id = 132601, verified = true },
+  { param = 523260070, form = "default", expect_name_id = 132601, verified = true },
+  { param = 533260034, form = "default", expect_name_id = 132601, verified = true },
+  { param = 533290000, form = "default", expect_name_id = 132601, verified = true },
+  { param = 543260072, form = "invader", expect_name_id = 132601, verified = true, from_stage = "lord_fallen" },
+  { param = 533260072, form = "default", expect_name_id = 132602, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "irina"
 file = "personas/irina.toml"
 talk_code = 310                           # metadata only, and shared with a later character (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523100000, form = "default", expect_name_id = 131000, verified = true },
+  { param = 523100012, form = "default", expect_name_id = 131000, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "edgar"
 file = "personas/edgar.toml"
 talk_code = 311                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523110012, form = "default", expect_name_id = 131100, verified = true },
+  { param = 523110020, form = "default", expect_name_id = 131100, verified = true },
+  { param = 523110112, form = "default", expect_name_id = 131100, verified = true, from_stage = "bereaved" },
+  { param = 523110120, form = "default", expect_name_id = 131100, verified = true },
+  { param = 533110000, form = "default", expect_name_id = 131100, verified = true },
+  { param = 533110012, form = "default", expect_name_id = 131100, verified = true },
+  { param = 543110000, form = "default", expect_name_id = 131101, verified = true },
+  { param = 543110020, form = "invader", expect_name_id = 131101, verified = true, from_stage = "bereaved" },
+]
 enabled = true
 
 # Nine more unbound drafts (S14.1.b, 2026-12-05), Lore's part 38 in the roster's order, as Boc: no row, so nothing
@@ -140,125 +300,248 @@ enabled = true
 id = "melina"
 file = "personas/melina.toml"
 talk_code = 100                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 21800000, form = "default", expect_name_id = 110000, verified = true },
+  { param = 21801000, form = "default", expect_name_id = 110000, verified = true },
+  { param = 21801034, form = "default", expect_name_id = 110000, verified = true },
+  { param = 21803000, form = "default", expect_name_id = 110000, verified = true },
+  { param = 21809000, form = "default", expect_name_id = 110000, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "ranni"
 file = "personas/ranni.toml"
 talk_code = 106                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 20500020, form = "default", expect_name_id = 110600, verified = true },
+  { param = 20500100, form = "default", expect_name_id = 110600, verified = true },
+  { param = 20500122, form = "default", expect_name_id = 110600, verified = true },
+  { param = 20500178, form = "default", expect_name_id = 110600, verified = true },
+  { param = 20501000, form = "default", expect_name_id = 110600, verified = true },
+  { param = 20501022, form = "default", expect_name_id = 110600, verified = true },
+  { param = 20501122, form = "default", expect_name_id = 110600, verified = true },
+  { param = 20500010, form = "default", expect_name_id = 110610, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "d"
 file = "personas/d.toml"
 talk_code = 319                           # metadata only, and shared with a later character (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523190000, form = "default", expect_name_id = 131900, verified = true },
+  { param = 523190010, form = "default", expect_name_id = 131900, verified = true },
+  { param = 523190079, form = "default", expect_name_id = 131900, verified = true },
+  { param = 523190110, form = "default", expect_name_id = 131900, verified = true },
+  { param = 533190000, form = "default", expect_name_id = 131900, verified = true },
+  { param = 533190020, form = "default", expect_name_id = 131901, verified = true },
+  { param = 533190120, form = "default", expect_name_id = 131901, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "devin"
 file = "personas/devin.toml"              # the hunter's twin (O226): the game names both alike, so rows alone tell them apart
-npc_params = []
+npc_params = [
+  { param = 523190065, form = "default", expect_name_id = 131910, verified = true },
+  { param = 523190066, form = "default", expect_name_id = 131910, verified = true },
+  { param = 533190065, form = "default", expect_name_id = 131911, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "sellen"
 file = "personas/sellen.toml"
 talk_code = 316                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 37301000, form = "default", expect_name_id = 131600, verified = true },
+  { param = 37301024, form = "default", expect_name_id = 131600, verified = true, from_stage = "ruined" },
+  { param = 523160000, form = "default", expect_name_id = 131600, verified = true },
+  { param = 523160010, form = "default", expect_name_id = 131600, verified = true, until_stage = "new_body" },
+  { param = 523160012, form = "default", expect_name_id = 131600, verified = true, from_stage = "true_body", until_stage = "stone_given" },
+  { param = 523160020, form = "default", expect_name_id = 131600, verified = true, from_stage = "new_body", until_stage = "took_academy" },
+  { param = 523160024, form = "default", expect_name_id = 131600, verified = true, from_stage = "took_academy", until_stage = "ruined" },
+  { param = 523160124, form = "invader", expect_name_id = 131600, verified = true, from_stage = "new_body", until_stage = "took_academy" },
+  { param = 533160000, form = "default", expect_name_id = 131600, verified = true },
+  { param = 533160024, form = "default", expect_name_id = 131600, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "fia"
 file = "personas/fia.toml"
 talk_code = 322                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523220000, form = "default", expect_name_id = 132200, verified = true },
+  { param = 523220079, form = "default", expect_name_id = 132200, verified = true },
+  { param = 523220179, form = "default", expect_name_id = 132200, verified = true },
+  { param = 523220266, form = "default", expect_name_id = 132200, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "hewg"
 file = "personas/hewg.toml"
 talk_code = 213                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 34510100, form = "default", expect_name_id = 121300, verified = true },
+  { param = 34510179, form = "default", expect_name_id = 121300, verified = true },
+  { param = 62910100, form = "default", expect_name_id = 121300, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "enia"
 file = "personas/enia.toml"
 talk_code = 102                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 21700000, form = "default", expect_name_id = 110200, verified = true },
+  { param = 21700079, form = "default", expect_name_id = 110200, verified = true },
+  { param = 21701000, form = "default", expect_name_id = 110200, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "gideon_ofnir"
 file = "personas/gideon_ofnir.toml"
 talk_code = 324                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523240070, form = "boss", expect_name_id = 132400, verified = true, from_stage = "bars_the_way" },
+  { param = 523240079, form = "default", expect_name_id = 132400, verified = true },
+  { param = 523240179, form = "default", expect_name_id = 132400, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "corhyn"
 file = "personas/corhyn.toml"
 talk_code = 351                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523510030, form = "default", expect_name_id = 135100, verified = true },
+  { param = 523510079, form = "default", expect_name_id = 135100, verified = true },
+  { param = 523510000, form = "default", expect_name_id = 135101, verified = true },
+  { param = 523510034, form = "default", expect_name_id = 135101, verified = true },
+  { param = 523510050, form = "default", expect_name_id = 135101, verified = true },
+  { param = 523510070, form = "default", expect_name_id = 135101, verified = true },
+  { param = 523510130, form = "default", expect_name_id = 135101, verified = true },
+  { param = 523510170, form = "default", expect_name_id = 135101, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "iji"
 file = "personas/iji.toml"
 talk_code = 224                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 46040000, form = "default", expect_name_id = 122400, verified = true },
+  { param = 46040020, form = "default", expect_name_id = 122400, verified = true },
+  { param = 46040220, form = "default", expect_name_id = 122401, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "thops"
 file = "personas/thops.toml"
 talk_code = 333                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523330000, form = "default", expect_name_id = 133300, verified = true },
+  { param = 523330020, form = "default", expect_name_id = 133300, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "miriel"
 file = "personas/miriel.toml"
 talk_code = 330                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 60910000, form = "default", expect_name_id = 133000, verified = true },
+  { param = 60910020, form = "default", expect_name_id = 133000, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "hyetta"
 file = "personas/hyetta.toml"
 talk_code = 310                           # metadata only; never used to resolve, and shared with an earlier character (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523100010, form = "default", expect_name_id = 131010, verified = true },
+  { param = 523100020, form = "default", expect_name_id = 131010, verified = true },
+  { param = 523100120, form = "default", expect_name_id = 131010, verified = true },
+  { param = 523100220, form = "default", expect_name_id = 131010, verified = true },
+  { param = 523100035, form = "default", expect_name_id = 131011, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "rya"
 file = "personas/rya.toml"
 talk_code = 313                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523130000, form = "default", expect_name_id = 131300, verified = true },
+  { param = 523130020, form = "default", expect_name_id = 131300, verified = true },
+  { param = 523130030, form = "default", expect_name_id = 131300, verified = true },
+  { param = 523130038, form = "default", expect_name_id = 131300, verified = true },
+  { param = 523130130, form = "default", expect_name_id = 131300, verified = true },
+  { param = 39509000, form = "default", expect_name_id = 131310, verified = true },
+  { param = 39509038, form = "default", expect_name_id = 131310, verified = true, from_stage = "true_shape" },
+  { param = 39509138, form = "default", expect_name_id = 131310, verified = true, from_stage = "true_shape" },
+  { param = 523130138, form = "default", expect_name_id = 131310, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "boggart"
 file = "personas/boggart.toml"
 talk_code = 331                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523310000, form = "default", expect_name_id = 133100, verified = true },
+  { param = 523310020, form = "default", expect_name_id = 133100, verified = true },
+  { param = 523310033, form = "default", expect_name_id = 133100, verified = true, from_stage = "dying" },
+  { param = 523310133, form = "default", expect_name_id = 133100, verified = true, until_stage = "dying" },
+  { param = 533310000, form = "default", expect_name_id = 133100, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "gowry"
 file = "personas/gowry.toml"
 talk_code = 349                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523490000, form = "default", expect_name_id = 134900, verified = true },
+  { param = 523490040, form = "default", expect_name_id = 134900, verified = true },
+  { param = 523490140, form = "default", expect_name_id = 134900, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "millicent"
 file = "personas/millicent.toml"
 talk_code = 348                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523480000, form = "default", expect_name_id = 134800, verified = true },
+  { param = 523480030, form = "default", expect_name_id = 134800, verified = true },
+  { param = 523480040, form = "default", expect_name_id = 134800, verified = true },
+  { param = 523480050, form = "default", expect_name_id = 134800, verified = true },
+  { param = 523480056, form = "default", expect_name_id = 134800, verified = true },
+  { param = 523480130, form = "default", expect_name_id = 134800, verified = true },
+  { param = 523480140, form = "default", expect_name_id = 134800, verified = true },
+  { param = 523480156, form = "invader", expect_name_id = 134800, verified = true, from_stage = "at_the_tree", until_stage = "after_sisters" },
+  { param = 523480230, form = "default", expect_name_id = 134800, verified = true },
+  { param = 523480240, form = "default", expect_name_id = 134800, verified = true },
+  { param = 523480256, form = "default", expect_name_id = 134800, verified = true, from_stage = "after_sisters" },
+  { param = 523480340, form = "default", expect_name_id = 134800, verified = true },
+  { param = 523480440, form = "default", expect_name_id = 134800, verified = true },
+  { param = 533480000, form = "default", expect_name_id = 134800, verified = true },
+  { param = 533480056, form = "default", expect_name_id = 134800, verified = true },
+  { param = 533481000, form = "default", expect_name_id = 134800, verified = true },
+  { param = 533481026, form = "default", expect_name_id = 134800, verified = true },
+  { param = 533481030, form = "default", expect_name_id = 134800, verified = true },
+  { param = 533481033, form = "default", expect_name_id = 134800, verified = true },
+  { param = 533481050, form = "default", expect_name_id = 134800, verified = true },
+  { param = 543480000, form = "default", expect_name_id = 134800, verified = true },
+  { param = 543480040, form = "default", expect_name_id = 134800, verified = true },
+]
 enabled = true
 
 [[persona]]
@@ -271,14 +554,28 @@ test_only = true                          # never resolved in game; the self-tes
 id = "jar_bairn"
 file = "personas/jar_bairn.toml"
 talk_code = 226                           # metadata only; never used to resolve
-npc_params = []
+npc_params = [
+  { param = 44919000, form = "default", expect_name_id = 122600, verified = true },
+  { param = 44919020, form = "default", expect_name_id = 122600, verified = true },
+  { param = 44919120, form = "default", expect_name_id = 122600, verified = true },
+  { param = 44919220, form = "default", expect_name_id = 122600, verified = true },
+  { param = 44919320, form = "default", expect_name_id = 122600, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "diallos"
 file = "personas/diallos.toml"
 talk_code = 314                           # metadata only; never used to resolve
-npc_params = []
+npc_params = [
+  { param = 523140000, form = "default", expect_name_id = 131400, verified = true },
+  { param = 523140020, form = "default", expect_name_id = 131400, verified = true },
+  { param = 523140038, form = "default", expect_name_id = 131400, verified = true },
+  { param = 523140079, form = "default", expect_name_id = 131400, verified = true },
+  { param = 523140179, form = "default", expect_name_id = 131400, verified = true },
+  { param = 523140120, form = "default", expect_name_id = 131401, verified = true, until_stage = "dying" },
+  { param = 523140220, form = "default", expect_name_id = 131401, verified = true, from_stage = "dying" },
+]
 enabled = true
 
 # The six mid-game characters (S14.1.b, 2026-12-11): unbound drafts from Lore's notes, awaiting Lore's sheet.
@@ -287,46 +584,90 @@ enabled = true
 id = "seluvis"
 file = "personas/seluvis.toml"
 talk_code = 307                           # metadata only; never used to resolve; his block is labelled 306 (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523070000, form = "default", expect_name_id = 130700, verified = true },
+  { param = 523070020, form = "default", expect_name_id = 130700, verified = true },
+  { param = 523070120, form = "default", expect_name_id = 130700, verified = true },
+  { param = 523070320, form = "default", expect_name_id = 130700, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "latenna"
 file = "personas/latenna.toml"
 talk_code = 228                           # metadata only; never used to resolve
-npc_params = []
+npc_params = [
+  { param = 31709000, form = "default", expect_name_id = 122800, verified = true },
+  { param = 31709020, form = "default", expect_name_id = 122800, verified = true },
+  { param = 31709052, form = "default", expect_name_id = 122800, verified = true },
+  { param = 62109000, form = "default", expect_name_id = 122800, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "albus"
 file = "personas/albus.toml"
 talk_code = 219                           # metadata only; never used to resolve
-npc_params = []
+npc_params = [
+  { param = 36708000, form = "default", expect_name_id = 121900, verified = true },
+  { param = 36708020, form = "default", expect_name_id = 121900, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "jerren"
 file = "personas/jerren.toml"
 talk_code = 312                           # metadata only; never used to resolve
-npc_params = []
+npc_params = [
+  { param = 523120000, form = "default", expect_name_id = 131200, verified = true },
+  { param = 523120012, form = "default", expect_name_id = 131200, verified = true, from_stage = "at_the_body" },
+  { param = 523120040, form = "default", expect_name_id = 131200, verified = true },
+  { param = 523120140, form = "default", expect_name_id = 131200, verified = true },
+  { param = 523120240, form = "default", expect_name_id = 131200, verified = true },
+  { param = 523120340, form = "default", expect_name_id = 131200, verified = true },
+  { param = 533121000, form = "default", expect_name_id = 131200, verified = true },
+  { param = 533121040, form = "default", expect_name_id = 131200, verified = true },
+  { param = 523120024, form = "invader", expect_name_id = 131201, verified = true, from_stage = "at_the_body", until_stage = "hunt_done" },
+  { param = 523120124, form = "default", expect_name_id = 131201, verified = true, from_stage = "hunt_done" },
+  { param = 533120000, form = "default", expect_name_id = 131201, verified = true },
+  { param = 533120024, form = "default", expect_name_id = 131201, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "gurranq"
 file = "personas/gurranq.toml"
 talk_code = 202                           # metadata only; never used to resolve
-npc_params = []
+npc_params = [
+  { param = 21109000, form = "default", expect_name_id = 120200, verified = true },
+  { param = 21109042, form = "default", expect_name_id = 120200, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "tanith"
 file = "personas/tanith.toml"
 talk_code = 300                           # metadata only; never used to resolve; her block has two label sets (ER07)
-npc_params = []
+npc_params = [
+  { param = 523000000, form = "default", expect_name_id = 130000, verified = true },
+  { param = 523000038, form = "default", expect_name_id = 130000, verified = true },
+  { param = 523000138, form = "default", expect_name_id = 130000, verified = true },
+]
 enabled = true
 
 [[persona]]
 id = "dung_eater"
 file = "personas/dung_eater.toml"
-npc_params = []                           # an unbound draft until S1 captures his rows
+npc_params = [
+  { param = 523230000, form = "default", expect_name_id = 132300, verified = true },
+  { param = 523230033, form = "default", expect_name_id = 132300, verified = true },
+  { param = 523230035, form = "default", expect_name_id = 132300, verified = true },
+  { param = 523230079, form = "default", expect_name_id = 132300, verified = true },
+  { param = 523230135, form = "default", expect_name_id = 132300, verified = true },
+  { param = 523230179, form = "default", expect_name_id = 132300, verified = true },
+  { param = 523230279, form = "default", expect_name_id = 132300, verified = true },
+  { param = 533230000, form = "default", expect_name_id = 132300, verified = true },
+  { param = 533230034, form = "default", expect_name_id = 132301, verified = true },
+  { param = 533230035, form = "default", expect_name_id = 132302, verified = true },
+]
 enabled = true

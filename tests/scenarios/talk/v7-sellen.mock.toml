@@ -1,0 +1,12 @@
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "If you are worth the teaching. Pay attention, and do not make me say a thing twice."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I would need to think on that a while."
+first_token_ms = 600
+chunk_ms = 40

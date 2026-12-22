@@ -109,5 +109,9 @@ TEST_CASE("event monitor: the events, both kinds in one list, as Home words them
   CHECK(rows[1]["who"] == "Someone");
   CHECK(rows[2]["what"] == "Spoke with you");
   CHECK(rows[3]["what"] == "Died");
+  // The three sorts of History › Events, for the filter.
+  CHECK(rows[0]["sort"] == "Fights and deaths");
+  CHECK(rows[2]["sort"] == "People");
+  CHECK(rows[3]["sort"] == "Fights and deaths");
   CHECK(rows.dump().find("arden") == std::string::npos);
 }

@@ -129,15 +129,6 @@ journey_title = "At the Manor"
 journey = "She was at home in her room at the Volcano Manor, after the Tarnished had joined the house."
 
 [[stages]]
-id = "hidden_way"
-when = "flag('rya.hint_ready')"      # no lead yet (id 0; tracks.md §14): after one of the house's requests (F13)
-road = "You are ready to hint to this Tarnished that the house has a hidden way."
-where = "in your room at the Volcano Manor"
-mood = "hesitant, helpful"
-journey_title = "The hint"
-journey = "She hinted that the house had a hidden way."
-
-[[stages]]
 id = "true_shape"
 when = "flag('rya.true_shape')"      # no lead yet (id 0; tracks.md §14)
 road = "You have shown this Tarnished what you are, a serpent in a girl's shape, and told them your true name, Zorayas."
@@ -145,6 +136,15 @@ where = "in another room of the Volcano Manor"           # she moves to show it,
 mood = "exposed, trusting"
 journey_title = "Her true shape"
 journey = "She showed what she was, a serpent in a girl's shape, and gave her true name, Zorayas."
+
+[[stages]]
+id = "hidden_way"
+when = "flag('rya.hint_ready')"      # no lead yet (id 0; tracks.md §14): after a later request of the house (F13)
+road = "You are ready to hint to this Tarnished that the house has a hidden way."
+where = "in another room of the Volcano Manor"           # where she showed what she is (e345)
+mood = "hesitant, helpful"
+journey_title = "The hint"
+journey = "She hinted that the house had a hidden way."
 
 [[stages]]
 id = "asks_death"

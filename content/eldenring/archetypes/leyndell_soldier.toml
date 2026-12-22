@@ -40,7 +40,7 @@ subjects = [
 [[variants]]
 id = "proud"
 weight = 3
-temperament = "Haughty and certain; looks down on anyone from outside the walls."
+temperament = "Haughty and certain; looks down on anyone from outside the walls, and says so to their face in few words."
 yields = "Fights on out of pride."
 
 [[variants]]

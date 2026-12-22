@@ -111,7 +111,7 @@ TEST_CASE("a character's record for a prompt: its identity on its stage, its gro
   }
   const nlohmann::json g = pack.persona("test_glassblower")->resolved(0);
   CHECK(g["private"]["allegiance"] == "no one, since her master died");
-  CHECK(g["private"]["ground"] == "roadsides, ruined camps and cliff paths where travellers must slow down");  // its base's
+  CHECK(g["private"]["ground"] == "undergrowth, caves and lonely paths, lying in wait");  // its base's
   CHECK(g["register"] == "colloquial");
 }
 
@@ -124,7 +124,7 @@ TEST_CASE("a character's base card stands where its bio sets nothing, and never 
   CHECK(g->character->knows.size() == 4);  // the card's
   const nlohmann::json r = g->resolved(0);
   CHECK(r["private"]["allegiance"] == "no one, since her master died");  // its own
-  CHECK(r["private"]["ground"] == "roadsides, ruined camps and cliff paths where travellers must slow down");
+  CHECK(r["private"]["ground"] == "undergrowth, caves and lonely paths, lying in wait");
   CHECK(g->record.at("subjects").size() == 3);  // its own
   // A change of the card's words is a change of the profile's.
   std::vector<ContentFile> files = with_characters();
@@ -274,6 +274,20 @@ TEST_CASE("what a character knows: its bio's lines every turn, and of its later 
   const std::string last = "bio_knows bio_knows_when_2 bio_knows_when_3 bio_knows_when_4 bio_knows_when_5";
   CHECK(lines("fresh") == last);
   CHECK(lines("after_godrick") == last);
+
+  // KN14 names each truth that falls out, once, at the first state it does: one of five, then one more of six.
+  std::vector<LintState> states;
+  for (const char* name : {"fresh", "after_godrick"}) {
+    states.push_back(LintState{name, *k->fixture(test_file("tests/fixtures/flagstates/" + std::string(name) + ".toml"))});
+  }
+  std::vector<std::string> unsaid;
+  for (const UnitFinding& f : lint_units(*k, states, {})) {
+    if (f.rule == "KN14") unsaid.push_back(describe(f));
+  }
+  REQUIRE(unsaid.size() == 2);
+  CHECK(unsaid[0].find("KN14 warn " + std::string(kWarden)) == 0);
+  CHECK(unsaid[0].find("knows_when[1]: left out at fresh, where 5 hold and a prompt shows the last 4") != std::string::npos);
+  CHECK(unsaid[1].find("knows_when[0]: left out at after_godrick, where 6 hold") != std::string::npos);
 }
 
 TEST_CASE("a character's later truth opens with its criterion, and names no stage of its own") {
@@ -360,7 +374,7 @@ TEST_CASE("a character's prompt: who it is, whom it serves and its ground, and n
   CHECK(w.find("an armoured toll-keeper") == std::string::npos);  // its `brief` is for others' prompts
   const std::string g = text_of("test_glassblower");
   CHECK(g.find("Whom you serve: no one, since her master died.") != std::string::npos);
-  CHECK(g.find("Your ground: roadsides, ruined camps") != std::string::npos);
+  CHECK(g.find("Your ground: undergrowth, caves") != std::string::npos);
 }
 
 TEST_CASE("PL5: a character's own fields are held to the prompts' words") {

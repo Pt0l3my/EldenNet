@@ -307,7 +307,7 @@
         "title": "Installing and starting EldenNet, and updating GraceUI"
       },
       {
-        "headings": "Where your provider can be · When EldenNet calls a model · What a conversation sends · What a memory sends · What a profile draft sends · What the self-test and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
+        "headings": "Where your provider can be · When EldenNet calls a model · What a conversation sends · What quick lines, prepared lines and decisions send · What a memory sends · What a profile draft sends · What the self-test and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
         "id": "provider",
         "title": "What is sent to your provider"
       },
@@ -322,7 +322,7 @@
         "title": "Spoilers: how EldenNet keeps them"
       },
       {
-        "headings": "The defaults · Talking to a character · In GraceUI's menu · Changing a key · See also",
+        "headings": "The defaults · Talking to a character · Calling out · In GraceUI's menu · Changing a key · See also",
         "id": "keys",
         "title": "Keys and pad"
       },
@@ -561,7 +561,7 @@
         "list": [
           [
             {
-              "text": "Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and cannot be spoken to."
+              "text": "Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and answer when you call out to them."
             }
           ],
           [
@@ -579,6 +579,11 @@
           [
             {
               "text": "There are no voices: lines are text only."
+            }
+          ],
+          [
+            {
+              "text": "Characters speak and read English only, whatever language your game is in. Write to them in English. In a game set to a language with letters of its own, such as Russian, Japanese or Arabic, EldenNet shows their English names."
             }
           ],
           [
@@ -657,73 +662,49 @@
               "text": "F5"
             },
             {
-              "text": ". The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
+              "text": ", at the title screen or in play. The first time, it opens on "
+            },
+            {
+              "strong": true,
+              "text": "Set up EldenNet"
+            },
+            {
+              "text": ", a few short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
             }
           ],
           [
             {
-              "text": "On "
+              "text": "Under "
             },
             {
               "strong": true,
-              "text": "Home"
+              "text": "Your provider"
             },
             {
-              "text": ", read the Status card: its State and Why rows say how EldenNet stands. It cannot read Speaking until a model answers."
-            }
-          ],
-          [
-            {
-              "text": "On "
-            },
-            {
-              "strong": true,
-              "text": "AI › Models"
-            },
-            {
-              "text": ", choose a preset, or keep the one shown. A preset chooses a model for each job."
-            }
-          ],
-          [
-            {
-              "text": "On "
-            },
-            {
-              "strong": true,
-              "text": "AI › Providers"
-            },
-            {
-              "text": ", press "
+              "text": ", keep the preset shown or choose another, press "
             },
             {
               "strong": true,
               "text": "Add the preset's provider"
             },
             {
-              "text": ", then paste your key on its row. For a server of your own, fill in a name and a base URL under "
-            },
-            {
-              "strong": true,
-              "text": "Your own provider"
-            },
-            {
-              "text": " instead: a server on this PC, or one on your home network by its private address, takes no key. Then press "
+              "text": ", then paste your key on its row. For a server of your own, fill in a name and a base URL instead: a server on this PC, or one on your home network by its private address, takes no key. Then press "
             },
             {
               "strong": true,
               "text": "List models"
             },
             {
-              "text": "."
+              "text": " and choose Conversation's provider and model."
             }
           ],
           [
             {
-              "text": "On "
+              "text": "Under "
             },
             {
               "strong": true,
-              "text": "AI › Self-test"
+              "text": "A short test"
             },
             {
               "text": ", press "
@@ -733,7 +714,33 @@
               "text": "Run self-test"
             },
             {
-              "text": ". It takes a few seconds and works at the title screen too. Its verdict says whether replies will come quickly enough."
+              "text": ". It takes a few seconds. Its verdict says whether replies will come quickly enough."
+            }
+          ],
+          [
+            {
+              "text": "Under "
+            },
+            {
+              "strong": true,
+              "text": "Prepared lines"
+            },
+            {
+              "text": ", press "
+            },
+            {
+              "strong": true,
+              "text": "Prepare lines now"
+            },
+            {
+              "text": " to have soldiers' short lines written ahead, or skip the step: EldenNet also prepares them while you rest. "
+            },
+            {
+              "strong": true,
+              "text": "Finish"
+            },
+            {
+              "text": " ends the setup."
             }
           ],
           [
@@ -771,6 +778,20 @@
           ]
         ],
         "ordered": true
+      },
+      {
+        "paragraph": [
+          {
+            "text": "You can leave the setup at any step and come back: "
+          },
+          {
+            "strong": true,
+            "text": "Run setup again"
+          },
+          {
+            "text": ", on Settings › Interface, opens it. Each step's choices are also on pages of their own: AI › Models, AI › Providers and AI › Self-test."
+          }
+        ]
       },
       {
         "note": [
@@ -953,6 +974,10 @@
       {
         "id": "when",
         "label": "Play time"
+      },
+      {
+        "id": "sort",
+        "label": "Sort"
       }
     ],
     "rows": []
@@ -1138,7 +1163,7 @@
           {
             "code": true,
             "label": "Values",
-            "value": "debug.panel = false\ndebug.record_sessions = false\ndebug.log_level = \"info\"\njourney.pictures = 300\nfeatures.labels = true\nchat.width = 46\nchat.rows = 6\nchat.text_size = \"medium\"\nchat.opacity = 80\nchat.times = true\nai.preset = \"cloud-budget\"\nslots.dialogue.provider = \"\"\nslots.dialogue.model = \"\"\nslots.dialogue.fallback_provider = \"\"\nslots.dialogue.fallback = \"\"\nslots.bark_live.provider = \"\"\nslots.bark_live.model = \"\"\nslots.bark_live.fallback_provider = \"\"\nslots.bark_live.fallback = \"\"\nslots.bark_pool.provider = \"\"\nslots.bark_pool.model = \"\"\nslots.bark_pool.fallback_provider = \"\"\nslots.bark_pool.fallback = \"\"\npools.max_jobs_per_session = 60\nfeatures.chat = true\nknowledge.lines = 10\nsafety.level = \"faithful\"\nfeatures.self_awareness = true\nfeatures.status_awareness = true\nfeatures.memory = true\nfeatures.speak_up = true\nfeatures.barks = true\nfeatures.npc_to_npc = true\nautonomy.enabled = true\nautonomy.period_s = 120\nreactions.engaged.on = true\nreactions.engaged.cooldown_s = 20\nreactions.struck_hard.on = true\nreactions.struck_hard.cooldown_s = 20\nreactions.low_hp.on = true\nreactions.low_hp.cooldown_s = 60\nreactions.ally_fell.on = true\nreactions.ally_fell.cooldown_s = 20\nreactions.foe_fell.on = true\nreactions.foe_fell.cooldown_s = 20\nreactions.player_fell.on = true\nreactions.player_fell.cooldown_s = 0\nreactions.foe_fled.on = true\nreactions.foe_fled.cooldown_s = 30\nreactions.foe_healed.on = true\nreactions.foe_healed.cooldown_s = 30\nreactions.status_self.on = true\nreactions.status_self.cooldown_s = 30\nreactions.status_plea.on = true\nreactions.status_plea.cooldown_s = 45\nreactions.status_warn.on = true\nreactions.status_warn.cooldown_s = 20\nreactions.status_foe.on = true\nreactions.status_foe.cooldown_s = 20\nreactions.greet_player.on = true\nreactions.greet_player.cooldown_s = 600\nreactions.stage_talk.on = true\nreactions.stage_talk.cooldown_s = 300\nreactions.news.on = true\nreactions.news.cooldown_s = 60\nreactions.greet_npc.on = true\nreactions.greet_npc.cooldown_s = 300\nreactions.answer.on = true\nreactions.answer.cooldown_s = 20\nreactions.idle.on = true\nreactions.idle.cooldown_s = 90\nreactions.saw_kill.on = true\nreactions.saw_kill.cooldown_s = 60\nreactions.saw_victory.on = true\nreactions.saw_victory.cooldown_s = 600\npacing.gap_s = 2.5\npacing.group_gap_s = 8\npacing.window_s = 60\npacing.fight_max = 6\npacing.idle_max = 2\npacing.talk_max = 4\nrange.talk_m = 8\nrange.hear_m = 20\nrange.fight_m = 40\nslots.memory.provider = \"\"\nslots.memory.model = \"\"\nslots.memory.fallback_provider = \"\"\nslots.memory.fallback = \"\"\nslots.selftest.provider = \"\"\nslots.selftest.model = \"\"\nslots.selftest.fallback_provider = \"\"\nslots.selftest.fallback = \"\""
+            "value": "debug.panel = false\ndebug.record_sessions = false\ndebug.log_level = \"info\"\njourney.pictures = 300\nfeatures.labels = true\nchat.width = 46\nchat.rows = 6\nchat.text_size = \"medium\"\nchat.opacity = 80\nchat.times = true\nai.preset = \"cloud-budget\"\nslots.dialogue.provider = \"\"\nslots.dialogue.model = \"\"\nslots.dialogue.fallback_provider = \"\"\nslots.dialogue.fallback = \"\"\nslots.bark_live.provider = \"\"\nslots.bark_live.model = \"\"\nslots.bark_live.fallback_provider = \"\"\nslots.bark_live.fallback = \"\"\nslots.bark_pool.provider = \"\"\nslots.bark_pool.model = \"\"\nslots.bark_pool.fallback_provider = \"\"\nslots.bark_pool.fallback = \"\"\npools.max_jobs_per_session = 60\nfeatures.chat = true\nfeatures.callout = true\nknowledge.lines = 10\nsafety.level = \"faithful\"\nfeatures.self_awareness = true\nfeatures.status_awareness = true\nfeatures.memory = true\nfeatures.speak_up = true\nfeatures.barks = true\nfeatures.npc_to_npc = true\nautonomy.enabled = true\nautonomy.period_s = 120\nreactions.engaged.on = true\nreactions.engaged.cooldown_s = 20\nreactions.struck_hard.on = true\nreactions.struck_hard.cooldown_s = 20\nreactions.low_hp.on = true\nreactions.low_hp.cooldown_s = 60\nreactions.ally_fell.on = true\nreactions.ally_fell.cooldown_s = 20\nreactions.foe_fell.on = true\nreactions.foe_fell.cooldown_s = 20\nreactions.player_fell.on = true\nreactions.player_fell.cooldown_s = 0\nreactions.foe_fled.on = true\nreactions.foe_fled.cooldown_s = 30\nreactions.foe_healed.on = true\nreactions.foe_healed.cooldown_s = 30\nreactions.status_self.on = true\nreactions.status_self.cooldown_s = 30\nreactions.status_plea.on = true\nreactions.status_plea.cooldown_s = 45\nreactions.status_warn.on = true\nreactions.status_warn.cooldown_s = 20\nreactions.status_foe.on = true\nreactions.status_foe.cooldown_s = 20\nreactions.greet_player.on = true\nreactions.greet_player.cooldown_s = 600\nreactions.stage_talk.on = true\nreactions.stage_talk.cooldown_s = 300\nreactions.news.on = true\nreactions.news.cooldown_s = 60\nreactions.greet_npc.on = true\nreactions.greet_npc.cooldown_s = 300\nreactions.answer.on = true\nreactions.answer.cooldown_s = 20\nreactions.idle.on = true\nreactions.idle.cooldown_s = 90\nreactions.saw_kill.on = true\nreactions.saw_kill.cooldown_s = 60\nreactions.saw_victory.on = true\nreactions.saw_victory.cooldown_s = 600\npacing.gap_s = 2.5\npacing.group_gap_s = 8\npacing.window_s = 60\npacing.fight_max = 6\npacing.idle_max = 2\npacing.talk_max = 4\nrange.talk_m = 8\nrange.hear_m = 20\nrange.fight_m = 40\nslots.memory.provider = \"\"\nslots.memory.model = \"\"\nslots.memory.fallback_provider = \"\"\nslots.memory.fallback = \"\"\nslots.selftest.provider = \"\"\nslots.selftest.model = \"\"\nslots.selftest.fallback_provider = \"\"\nslots.selftest.fallback = \"\""
           }
         ],
         "id": "settings",
@@ -1465,6 +1490,34 @@
         "value": "0"
       }
     ]
+  },
+  "wizard": {
+    "checks": [
+      {
+        "detail": "Finding what it reads in the game",
+        "label": "EldenNet on this game",
+        "state": "warn"
+      },
+      {
+        "detail": "Not ready yet: add it and paste its key on AI › Providers.",
+        "label": "Your provider",
+        "state": "warn"
+      },
+      {
+        "detail": "Not run this session: AI › Self-test.",
+        "label": "The self-test",
+        "state": "warn"
+      },
+      {
+        "detail": "They are prepared as you play.",
+        "label": "Prepared lines",
+        "state": "pass"
+      }
+    ],
+    "done": [],
+    "sentence": "Without a provider nobody can hold a conversation yet. Soldiers and passers-by still say the short lines EldenNet ships with.",
+    "start": false,
+    "step": "notices"
   },
   "world": {
     "changes": {

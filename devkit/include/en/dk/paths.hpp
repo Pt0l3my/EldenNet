@@ -1,0 +1,58 @@
+#pragma once
+// Where the map's files and the text lie in the game's archives, made from a map's own numbers: a few patterns, and no
+// list of paths (0013 §12.1; each found its files on the owner's PC, §12.3).
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+
+namespace en::dk {
+
+// A map's four numbers. In the open world (area 60 and 61) the second and the third are a square's column and row, and
+// the last says how large the square is: 0 for 256 m, 1 for 512 m, 2 for 1,024 m; 99 holds the far view.
+struct MapId {
+  std::uint8_t area = 0, column = 0, row = 0, last = 0;  // each two digits
+  friend constexpr bool operator==(const MapId&, const MapId&) = default;
+};
+
+[[nodiscard]] std::string placement_path(MapId map);
+// A character's number, out of the name a placement file gives its model: "c" and four digits.
+[[nodiscard]] std::optional<std::uint16_t> character_number(std::string_view model) noexcept;
+// The binder of one model of a map, by the name its placement file gives it: "m" and 4 to 10 digits. None for any other
+// name: a model of another kind lies elsewhere.
+[[nodiscard]] std::optional<std::string> piece_path(MapId map, std::string_view model);
+[[nodiscard]] std::string area_image_path(MapId map);  // the binder of an open-world square's area images
+
+// A map's event script, and the two that belong to no map (ER08 §4.1; 0013 §12.3).
+[[nodiscard]] std::string script_path(MapId map);
+inline constexpr std::string_view kCommonScriptPath = "/event/common.emevd.dcx";
+inline constexpr std::string_view kSharedScriptPath = "/event/common_func.emevd.dcx";
+
+inline constexpr std::string_view kTileMasksPath = "/menu/71_maptile.mtmskbnd.dcx";
+inline constexpr std::string_view kTilesPath = "/menu/71_maptile.tpfbhd";  // the binder in two: its list, and its bytes
+inline constexpr std::string_view kTileBytesPath = "/menu/71_maptile.tpfbdt";
+
+enum class TextBinder : std::uint8_t { Items, Menus };  // names and descriptions; talk, menus and events
+enum class TextLayer : std::uint8_t { Base, First, Second };  // each expansion's binder stands beside the base game's
+// `language` is the game's own five letters for one, "engus" for English.
+[[nodiscard]] std::string text_path(std::string_view language, TextBinder binder, TextLayer layer);
+
+// A map tile's numbers, out of its file's name.
+struct TileName {
+  std::uint8_t sheet = 0, level = 0, column = 0, row = 0;
+  std::uint32_t variant = 0;  // the pieces drawn in, one bit each
+  friend constexpr bool operator==(const TileName&, const TileName&) = default;
+};
+// The name may have folders before it and endings after it; upper and lower case are the same.
+[[nodiscard]] std::optional<TileName> tile_name(std::string_view file) noexcept;
+// The sheet a mask file is for, out of its name.
+[[nodiscard]] std::optional<std::uint8_t> mask_sheet(std::string_view file) noexcept;
+
+// The small tile a ground piece of the open world stands in, out of its model's name: the last six digits are the
+// tile's column, its row and the piece's own number (WHY§90). None for a name of another form.
+struct PieceNumber {
+  std::uint8_t column = 0, row = 0, piece = 0;
+};
+[[nodiscard]] std::optional<PieceNumber> piece_number(std::string_view model) noexcept;
+
+}  // namespace en::dk

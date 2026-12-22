@@ -33,6 +33,13 @@ namespace {
 using nlohmann::json;
 using detail::is_space;
 
+// Stops a text that grows inside one call once it passes what a value may hold (ARCH §10.2): a separator or a
+// replacement can multiply it before the call's own value is ever weighed.
+void within_a_value(const Call& call, const std::string& text) {
+  const RenderHost* host = detail::current_host();
+  if (host != nullptr && text.size() > host->use().max_value) call.fail("its text grows past what a value may hold");
+}
+
 const std::string& text_of(const Call& call, std::size_t i) { return call[i].get_ref<const std::string&>(); }
 
 // Case functions change ASCII letters only, so a UTF-8 sequence is never broken.
@@ -253,6 +260,7 @@ void add_text_functions(FunctionRegistry& r) {
            if (from.empty()) return out;
            for (std::size_t at = out.find(from); at != std::string::npos; at = out.find(from, at + to.size())) {
              out.replace(at, from.size(), to);
+             within_a_value(call, out);
            }
            return out;
          }});
@@ -307,6 +315,7 @@ void add_text_functions(FunctionRegistry& r) {
            for (std::size_t i = 0; i < list.size(); ++i) {
              if (i > 0) out += text_of(call, 1);
              out += element_text(call, list[i], i);
+             within_a_value(call, out);
            }
            return out;
          }});
@@ -379,7 +388,7 @@ void add_list_and_number_functions(FunctionRegistry& r) {
          .implementation = [](const Call& call) -> json {
            const std::int64_t count = whole_number(call, 0, "the count");
            json out = json::array();
-           if (count > 100000) call.fail("a range of more than 100000 numbers");
+           if (count > 10000) call.fail("a range of more than 10000 numbers");
            for (std::int64_t i = 0; i < count; ++i) out.push_back(i);
            return out;
          }});

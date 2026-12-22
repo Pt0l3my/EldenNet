@@ -2,11 +2,15 @@
 //
 //   eldennet-engine devkit keys <exe> --out <report.json>
 //   eldennet-engine devkit check <exe> --unpacked <folder> --out <report.json>
+//   eldennet-engine devkit map <exe> --out <report.json> [--text <report.json>]
+//   eldennet-engine devkit text <exe> --out <report.json>
 //
-// Both read a game's files, never a running game's memory, and answer in a report of whole numbers, booleans and fixed
+// All read a game's files, never a running game's memory, and answer in a report of whole numbers, booleans and fixed
 // words. `keys` looks for the keys that open the archives' indexes and says which archives opened (`devkit_keys`);
 // `check` looks up and reads files with those keys and compares them with a copy that another tool unpacked
-// (`devkit_check`). A key is used in memory and nowhere else: it is not written, printed or logged, nor is where it lies.
+// (`devkit_check`); `map` and `text` read some of the map's files and the English text, and answer how much they hold
+// and what a few measures give (`devkit_map`, `devkit_text`). What a command says is also in a log beside its report. A
+// key is used in memory and nowhere else: it is not written, printed or logged, nor is where it lies.
 //
 // Exit codes: 0 written, all well; 1 written, something to read first; 2 usage, or nothing chosen in a window; 3 the
 // executable refused; 4 no archive beside it, or one that cannot be read; 5 the report refused (a defect); 6 the output
@@ -22,6 +26,7 @@
 #include <string>
 #include <thread>
 
+#include "say.hpp"
 #include "shared.hpp"
 
 namespace en::dk::cmd {
@@ -33,8 +38,11 @@ constexpr const char* kUsage =
     "usage: eldennet-engine devkit keys (<exe> | --ask) --out <report.json> [--trial-seconds N] [--threads N]\n"
     "       eldennet-engine devkit check (<exe> --unpacked <folder> | --ask) --out <report.json>\n"
     "                                    [--seconds N] [--wait-seconds N] [--settle-seconds N] [--threads N]\n"
+    "       eldennet-engine devkit map (<exe> | --ask) --out <report.json> [--text <report.json>] [--seconds N]\n"
+    "                                  [--number N]... [--talk <place>]\n"
+    "       eldennet-engine devkit text (<exe> | --ask) --out <report.json> [--talk <place>]\n"
     "\n"
-    "Both read a game's executable file and the archives beside it, never a running game's memory, and write a\n"
+    "All read a game's executable file and the archives beside it, never a running game's memory, and write a\n"
     "report of whole numbers, booleans and fixed words: no key, no name, no path and nothing of the game's data.\n"
     "\n"
     "keys looks in the executable for the keys that open the archives' indexes, and says which archives opened, by\n"
@@ -43,12 +51,24 @@ constexpr const char* kUsage =
     "check looks up, in the archives, every file of a folder that another tool unpacked the game into, reads an even\n"
     "sample of them and compares it with that copy: with the game closed, then for a shorter time while it runs.\n"
     "\n"
+    "map reads two squares of the open world, one map under the ground, the far view, the areas' images and the map\n"
+    "tiles with their masks, and says how much each holds and how the pieces of the ground meet. With --number it\n"
+    "also says in which event scripts that number is set down.\n"
+    "\n"
+    "text reads the English text tables and says how many numbers and texts each holds: never a text. With --talk it\n"
+    "also says how many of the lines that Lodestar's reports tell of have a text there: never which.\n"
+    "\n"
     "  --ask               choose the executable, and for check the folder, in a window (Windows)\n"
     "  --unpacked FOLDER   the folder the game's files were unpacked into\n"
-    "  --out FILE          where the report goes (replaced if it exists)\n"
+    "  --out FILE          where the report goes (replaced if it exists); a log goes beside it, x-log.txt for x.json\n"
+    "  --text FILE         map checks the text as well, and its report goes there\n"
+    "  --number N          a number to look for in the event scripts; up to 64 of them, each with its own --number\n"
+    "  --talk PLACE        a lodestar-found.json, or a folder: it and the folders in it, six deep, are searched for\n"
+    "                      files whose name begins so, and no other file is opened\n"
     "  --trial-seconds N   the most time for trying every number in the file as a key, when no key is written in a\n"
     "                      usual form: 0 to 3600, 240 unless given; 0 leaves it out\n"
-    "  --seconds N         the most time for each step of check: 1 to 3600, 120 unless given\n"
+    "  --seconds N         the most time for each step of check, 120 unless given, or for map's sample of tiles, 60\n"
+    "                      unless given: 1 to 3600\n"
     "  --wait-seconds N    how long check waits for the game to start: 0 to 3600, 600 unless given; 0 leaves the\n"
     "                      second part out\n"
     "  --settle-seconds N  how long check lets the game settle once it sees it: 0 to 3600, 30 unless given\n"
@@ -133,18 +153,18 @@ bool write_file(const fs::path& path, const std::string& text) {
 int put_report(const proto::Expected<std::string, gal::report::Problem>& text,
                const gal::report::Vocabulary& vocabulary, const std::string& out) {
   if (!text) {
-    std::fprintf(stderr, "devkit: the report was refused by its writer: %s\n", gal::report::describe(text.error()).c_str());
+    complain("the report was refused by its writer");
+    std::fprintf(stderr, "%s\n", gal::report::describe(text.error()).c_str());  // for us, and not for the log
     return 5;
   }
   const gal::report::Vocabulary* known[] = {&vocabulary};
   if (const auto linted = gal::report::lint(*text, known); !linted) {
-    for (const auto& p : linted.error()) {
-      std::fprintf(stderr, "devkit: the report was refused by the lint: %s\n", gal::report::describe(p).c_str());
-    }
+    complain("the report was refused by the lint, for {} problems", linted.error().size());
+    for (const auto& p : linted.error()) std::fprintf(stderr, "%s\n", gal::report::describe(p).c_str());
     return 5;
   }
   if (!write_file(out, *text)) {
-    std::fputs("devkit: the report cannot be written\n", stderr);
+    complain("the report cannot be written");
     return 6;
   }
   return 0;
@@ -158,10 +178,12 @@ int run_devkit(int argc, char** argv) {
     const std::string sub = argv[1];
     if (sub == "keys") return run_keys(argc - 2, argv + 2);
     if (sub == "check") return run_check(argc - 2, argv + 2);
+    if (sub == "map") return run_map(argc - 2, argv + 2);
+    if (sub == "text") return run_text(argc - 2, argv + 2);
     if (sub == "--help" || sub == "-h") {
       show_usage(stdout);
       return 0;
     }
   }
-  return usage("the commands are keys and check");
+  return usage("the commands are keys, check, map and text");
 }

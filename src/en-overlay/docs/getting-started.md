@@ -20,11 +20,13 @@ first conversation.
 
 ## What it does not do yet
 
-- Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and cannot
-  be spoken to.
+- Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and answer
+  when you call out to them.
 - Nobody speaks up about a status such as poison or frost, or remarks on a foe they saw you defeat. Their rows on
   **Behaviour › Reactions** say so.
 - There are no voices: lines are text only.
+- Characters speak and read English only, whatever language your game is in. Write to them in English. In a game set to
+  a language with letters of its own, such as Russian, Japanese or Arabic, EldenNet shows their English names.
 - Some parts of the menu have no pages yet, and are not shown.
 - Playing on a Steam Deck or under Proton is not covered by this version.
 
@@ -40,19 +42,22 @@ first conversation.
 
 1. Install EldenNet and GraceUI as [Installing and starting EldenNet, and updating GraceUI](doc:installing) says.
 2. Start the game with `eldennet-launcher.exe`. The first time, read the notices it shows before the game starts.
-3. Open the menu with **F5**. The menu is also in your browser while the game runs: GraceUI › Browser view gives its
-   address.
-4. On **Home**, read the Status card: its State and Why rows say how EldenNet stands. It cannot read Speaking until a
-   model answers.
-5. On **AI › Models**, choose a preset, or keep the one shown. A preset chooses a model for each job.
-6. On **AI › Providers**, press **Add the preset's provider**, then paste your key on its row. For a server of your
-   own, fill in a name and a base URL under **Your own provider** instead: a server on this PC, or one on your home
-   network by its private address, takes no key. Then press **List models**.
-7. On **AI › Self-test**, press **Run self-test**. It takes a few seconds and works at the title screen too. Its
-   verdict says whether replies will come quickly enough.
-8. Load your character. When Home's state reads **Speaking**, walk up to one of the characters on Characters › Named
+3. Open the menu with **F5**, at the title screen or in play. The first time, it opens on **Set up EldenNet**, a few
+   short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address.
+4. Under **Your provider**, keep the preset shown or choose another, press **Add the preset's provider**, then paste
+   your key on its row. For a server of your own, fill in a name and a base URL instead: a server on this PC, or one on
+   your home network by its private address, takes no key. Then press **List models** and choose Conversation's
+   provider and model.
+5. Under **A short test**, press **Run self-test**. It takes a few seconds. Its verdict says whether replies will come
+   quickly enough.
+6. Under **Prepared lines**, press **Prepare lines now** to have soldiers' short lines written ahead, or skip the step:
+   EldenNet also prepares them while you rest. **Finish** ends the setup.
+7. Load your character. When Home's state reads **Speaking**, walk up to one of the characters on Characters › Named
    NPCs. When you are close, a hint shows the talk key: press **B**, type your line and press **Enter**. **Esc**
    closes the box.
+
+You can leave the setup at any step and come back: **Run setup again**, on Settings › Interface, opens it. Each step's
+choices are also on pages of their own: AI › Models, AI › Providers and AI › Self-test.
 
 > **Note.** Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you
 > play with others online, EldenNet pauses.

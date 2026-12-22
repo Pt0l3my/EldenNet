@@ -164,6 +164,11 @@ proto::Expected<std::vector<proto::Message>, std::string> lived_messages(std::sp
       return proto::Unexpected{"the pack has no " + std::string(kLivedFolder) + "/" + std::string(part)};
     }
   }
+  const auto letter_of = [&](std::string_view who) {
+    const auto it =
+        std::find_if(in.people.begin(), in.people.end(), [&](const LivedPerson& p) { return p.who == who; });
+    return it != in.people.end() ? it->letter : std::string();
+  };
   json turned = json::array();
   if (in.lived) {
     const auto add = [&](const LivedEntry& e, std::string part) {
@@ -173,7 +178,10 @@ proto::Expected<std::vector<proto::Message>, std::string> lived_messages(std::sp
       if (!e.feeling.empty()) label += ", " + e.feeling;
       turned.push_back({{"id", e.id}, {"label", label}, {"text", e.text}, {"refs", refs}});
     };
-    for (const LivedEntry& e : in.lived->towards) add(e, "towards " + std::string(e.who == "tarnished" ? "P1" : e.who));
+    for (const LivedEntry& e : in.lived->towards) {
+      const std::string letter = letter_of(e.who);
+      add(e, letter.empty() ? std::string("towards another") : "towards " + letter);
+    }
     for (const LivedEntry& e : in.lived->aims) add(e, "aim");
     for (const LivedEntry& e : in.lived->learned) add(e, "learned");
     if (in.lived->self) add(*in.lived->self, "self");
@@ -185,14 +193,14 @@ proto::Expected<std::vector<proto::Message>, std::string> lived_messages(std::sp
     const Keepsake& k = in.journal.keepsakes[i];
     char w[8];
     std::snprintf(w, sizeof w, "%.2f", k.weight);
-    std::string label = std::string(w) + ", " + (k.basis == Keepsake::Basis::Seen ? "seen" : "said");
+    std::string label = std::string(w) + ", " + to_string(k.basis);
     if (k.check_key && in.proved && in.proved(*k.check_key)) label += ", proved";
-    if (k.about == "tarnished") label += ", with P1";
+    if (const std::string letter = letter_of(k.about); !letter.empty()) label += ", with " + letter;
     if (prot && *prot == i) label += ", keep";
     memories.push_back({{"id", k.id}, {"label", label}, {"text", k.text}});
   }
   json people = json::array();
-  for (const auto& [letter, label] : in.people) people.push_back({{"letter", letter}, {"label", label}});
+  for (const LivedPerson& p : in.people) people.push_back({{"letter", p.letter}, {"label", p.label}});
   const json context = {{"name", in.name},
                         {"self_text", in.self_text},
                         {"road", in.road},
@@ -322,7 +330,9 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
     }
     const std::vector<const Keepsake*> c = cited(e);
     const std::string letter = e.value("who", std::string());
-    const std::string who = letter == "P1" ? "tarnished" : std::string();
+    const auto person =
+        std::find_if(in.people.begin(), in.people.end(), [&](const LivedPerson& p) { return p.letter == letter; });
+    const std::string who = person != in.people.end() ? person->who : std::string();
     const bool among = std::any_of(c.begin(), c.end(), [&](const Keepsake* k) { return k->about == who; });
     auto t = capped(e.value("text", std::string()), 20);
     const std::string feeling = e.value("feeling", std::string());
@@ -344,11 +354,27 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
     LivedEntry n{existing != l.towards.end() ? existing->id : next_id('t'), who, feeling, trust, {}, *t, refs_of(c)};
     if (existing != l.towards.end()) {
       *existing = std::move(n);
-    } else if (l.towards.size() < 4) {
-      l.towards.push_back(std::move(n));
     } else {
-      drop();
-      continue;
+      // Full: a new person takes the place of the one whose newest cited memory is oldest, never the Tarnished's.
+      if (l.towards.size() >= 4) {
+        const auto newest = [&](const LivedEntry& x) {
+          proto::Pt pt = -1;  // its memories have left the journal
+          for (const std::string& r : x.refs) {
+            if (const auto m = memories.find(r); m != memories.end()) pt = std::max(pt, m->second->updated_pt);
+          }
+          return pt;
+        };
+        auto oldest = l.towards.end();
+        for (auto it = l.towards.begin(); it != l.towards.end(); ++it) {
+          if (it->who != "tarnished" && (oldest == l.towards.end() || newest(*it) < newest(*oldest))) oldest = it;
+        }
+        if (oldest == l.towards.end()) {
+          drop();
+          continue;
+        }
+        l.towards.erase(oldest);
+      }
+      l.towards.push_back(std::move(n));
     }
     ++changes;
   }
@@ -423,6 +449,35 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
   return l;
 }
 
+std::vector<LivedPerson> lived_people(const Journal& j,
+                                      const std::function<std::string(std::string_view)>& name_of) {
+  std::vector<LivedPerson> out = {LivedPerson{"P1", "the Tarnished", "tarnished"}};
+  for (const Keepsake& k : j.keepsakes) {
+    const std::string_view who = about_npc(k);
+    if (who.empty() || std::any_of(out.begin(), out.end(), [&](const LivedPerson& p) { return p.who == k.about; })) {
+      continue;
+    }
+    std::string name = name_of ? name_of(who) : std::string();
+    if (!name.empty()) out.push_back(LivedPerson{"P" + std::to_string(out.size() + 1), std::move(name), k.about});
+  }
+  return out;
+}
+
+std::vector<std::string> lived_towards(const Lived& l, std::span<const std::string> people,
+                                       const std::function<std::string(std::string_view)>& name_of) {
+  constexpr std::string_view kNpc = "npc:";
+  std::vector<std::string> out;
+  for (const LivedEntry& e : l.towards) {
+    const std::string_view who = e.who;
+    if (!who.starts_with(kNpc) || std::find(people.begin(), people.end(), who.substr(kNpc.size())) == people.end()) {
+      continue;
+    }
+    const std::string name = name_of ? name_of(who.substr(kNpc.size())) : std::string();
+    if (!name.empty()) out.push_back("Of " + name + ", in your own words: \"" + e.text + "\"");
+  }
+  return out;
+}
+
 std::vector<std::string> lived_lines(const Lived& l) {
   std::vector<std::string> out;
   std::size_t bytes = 0;
@@ -433,9 +488,6 @@ std::vector<std::string> lived_lines(const Lived& l) {
   };
   for (const LivedEntry& e : l.towards) {
     if (e.who == "tarnished") add("Of the Tarnished: \"" + e.text + "\"");
-  }
-  for (const LivedEntry& e : l.towards) {
-    if (e.who != "tarnished") add("\"" + e.text + "\"");
   }
   for (const LivedEntry& e : l.aims) add("\"" + e.text + "\"");
   for (const LivedEntry& e : l.learned) add("\"" + e.text + "\"");

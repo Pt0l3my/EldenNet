@@ -41,7 +41,8 @@ settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
             "providers.key", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
-            "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset"]
+            "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
+            "wizard.step", "wizard.restart"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
 slow_commands = ["profile.draft"]
 # From this PC alone, never a paired device (G9, D221; S11.4.e): a provider of one's own with its address, a provider's
@@ -134,6 +135,12 @@ shape = "state"
 
 [[topic]]
 id = "selftest"
+shape = "state"
+
+# First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow): the step shown, those checked, what Next waits
+# for and whether it asks to be shown; and its last step's sentence and check list.
+[[topic]]
+id = "wizard"
 shape = "state"
 
 # AI › Requests' and Home's Model calls card's (GraceUI DESIGN §6.5's `calls` and `usage`; GraceUI proposal 0012 §7):
@@ -773,7 +780,7 @@ type = "text"
 choices_from = "ai.choices.bark_live"
 default = ""
 label = "Quick lines' model"
-help = "The model for short lines said in the moment, such as a call-out in a fight. It needs a fast first word. Reset it to use the preset's provider, model and fallback again. Default: the preset's model."
+help = "The model for short lines said in the moment, such as the answer when you call out to someone. It needs a fast first word. Reset it to use the preset's provider, model and fallback again. Default: the preset's model."
 synonyms = ["model", "quick lines", "barks", "call-outs"]
 home = "ai.models"
 effect = "next_request"
@@ -875,6 +882,18 @@ default = true
 label = "Talk with named characters"
 help = "Off, the talk key does nothing, no hint shows near anybody, and an open conversation closes. Takes effect at once."
 synonyms = ["chat", "talk", "conversation", "speak", "features"]
+home = "behaviour.conversation"
+effect = "next_moment"
+availability = "live"
+
+# The call-out (NPC §9.7; DESIGN §9.6; S15.1.a), beside it. Its words are drafts for the owner's review.
+[[setting]]
+key = "features.callout"
+type = "bool"
+default = true
+label = "Call out to common fighters"
+help = "With no one to talk to, the talk key calls out to a common fighter up to 20 m off, who answers in one line. Never in a fight. Takes effect at once."
+synonyms = ["call out", "shout", "hail", "soldier", "enemies", "features"]
 home = "behaviour.conversation"
 effect = "next_moment"
 availability = "live"
@@ -2038,8 +2057,65 @@ blocks = [{ kind = "settings", keys = ["chat.width", "chat.rows", "chat.text_siz
 
 [[page.sections]]
 id = "lines"
-title = "Lines said unasked"
+title = "What people say unasked"
 blocks = [{ kind = "settings", keys = ["features.labels"] }]
+
+[[page.sections]]
+id = "setup"
+title = "Setup"
+blocks = [{ kind = "component", component = "statement", props = { text = "The steps EldenNet showed at the first start: your provider, a short test and how to talk. Nothing you have chosen is lost." } }]
+actions = [{ id = "again", label = "Run setup again", command = "wizard.restart", tone = "secondary", opens = "setup" }]
+
+# ---- First light (PAGES §4.6.10; GraceUI D278, protocol 1.23): the first-run setup, a flow outside the rail, its tabs
+# its steps (en-overlay's setup.hpp, which names the same ids in the same order). It homes no setting: its steps show
+# what the pages show, and settings as shortcuts. The first step's four notices are the launcher's (en-launcher's
+# texts.cpp), the second without its folder's path (PV5); the preset comes before the key, since it says whose key is needed (WHY).
+[[page]]
+id = "setup"
+category = "home"
+name = "Set up EldenNet"
+description = "A few short steps: what EldenNet does, your AI provider, a short test, and how to talk."
+increment = "0.4"
+related = ["settings.interface", "graceui/graceui.menu", "graceui/graceui.browser", "docs"]
+help.purpose = "Get EldenNet ready to talk, a step at a time. Everything here can be changed later on its own page."
+help.steps = ["Read each step and do what it asks. Next goes on, Back goes back.", "Skip passes over a step that can wait: your provider, the self-test and prepared lines.", "Come back at any time with Run setup again, on Settings › Interface."]
+
+[page.flow]
+topic = "wizard"
+command = "wizard.step"
+optional = ["provider", "selftest", "lines"]
+done = "Finish"
+then = "home"
+
+[[page.tabs]]
+id = "notices"
+name = "Before you begin"
+sections = [{ id = "offline", title = "EldenNet runs offline only", blocks = [{ kind = "component", component = "statement", props = { text = "The game starts without Easy Anti-Cheat and cannot reach FromSoftware's servers. Never take a save you played with mods into online play." } }] }, { id = "saves", title = "Your saves are backed up, not separated", blocks = [{ kind = "component", component = "statement", props = { text = "EldenNet's launcher keeps the last 10 copies of your saves. EldenNet never edits a save." } }] }, { id = "sent", title = "What you type is sent to the AI provider you choose", blocks = [{ kind = "component", component = "statement", props = { text = "That may be a cloud service or a program on your own PC." } }] }, { id = "ai", title = "NPC lines are generated by AI", blocks = [{ kind = "component", component = "statement", props = { text = "They are not written by FromSoftware, and they can be wrong." } }] }]
+
+[[page.tabs]]
+id = "status"
+name = "This game"
+sections = [{ id = "status", title = "How EldenNet stands", blocks = [{ kind = "component", component = "key_value_list", topic = "status" }] }, { id = "problems", title = "Problems", blocks = [{ kind = "component", component = "check_list", topic = "errors", props = { empty = "No problems." } }] }]
+
+[[page.tabs]]
+id = "provider"
+name = "Your provider"
+sections = [{ id = "preset", title = "Choose where the model runs", description = "Characters speak through an AI model, which runs at a provider: a service on the internet, or a program on your own PC. Choose a preset, press Add the preset's provider, then paste its key.", blocks = [{ kind = "component", component = "statement", props = { text = "Cloud budget suits most players: it runs on OpenRouter, with a key of your own." } }, { kind = "shortcuts", keys = ["ai.preset"] }], actions = [{ id = "add", label = "Add the preset's provider", command = "providers.add", tone = "primary" }] }, { id = "key", title = "Paste its key", description = "A cloud provider's key is made on its own site, and you pay it for what you use: AI › Requests shows what each call cost, where the provider says. Each key is kept on this PC, sent to its provider alone, and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { empty = "No provider yet: add the preset's provider first." }, row_secret = { column = "key", command = "providers.key", key = "id" } }] }, { id = "own", title = "Or use a server of your own", description = "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose Conversation's provider and model.", blocks = [{ kind = "form", command = "providers.add", fields = [{ id = "name", label = "Name", max = 32 }, { id = "base_url", label = "Base URL", max = 200 }], submit = "Add" }, { kind = "shortcuts", keys = ["slots.dialogue.provider", "slots.dialogue.model"] }], actions = [{ id = "list", label = "List models", command = "models.list", tone = "secondary" }] }]
+
+[[page.tabs]]
+id = "selftest"
+name = "A short test"
+sections = [{ id = "test", title = "Test your provider", description = "This checks in a few seconds whether the model answers, how quickly, and in the form EldenNet needs.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Run self-test to check your provider." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each step appears here once the self-test has run." } }], actions = [{ id = "run", label = "Run self-test", command = "selftest.run", tone = "primary" }] }]
+
+[[page.tabs]]
+id = "lines"
+name = "Prepared lines"
+sections = [{ id = "lines", title = "Prepare lines ahead", description = "Soldiers and passers-by say short lines, which your model writes ahead of time. EldenNet prepares them while you rest; you can also have them all prepared now.", blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.pools" }], actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?" }] }]
+
+[[page.tabs]]
+id = "ready"
+name = "Ready"
+sections = [{ id = "talk", title = "Talk to somebody", blocks = [{ kind = "component", component = "computed_sentence", topic = "wizard" }] }, { id = "ready", title = "What is ready", blocks = [{ kind = "component", component = "check_list", topic = "wizard" }] }, { id = "reading", title = "Reading it", blocks = [{ kind = "component", component = "statement", props = { text = "Text too small, or its ground too dark? Settings › Interface sets the chat box, and GraceUI's pages set this menu and open it in your browser: see Related." } }] }]
 
 [[page]]
 id = "settings.developer"
@@ -2089,7 +2165,7 @@ blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.sta
 [[page.sections]]
 id = "providers"
 title = "Providers"
-description = "Each key is written to this PC only, and never shown again."
+description = "Each key is kept on this PC, sent to its provider alone, and never shown again."
 blocks = [{ kind = "component", component = "table", topic = "providers", props = { empty = "No provider yet: add the preset's provider, or one of your own below." }, row_actions = [{ id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this provider and its key? If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "shortcuts", keys = ["ai.preset"] }]
 
 [[page.sections]]
@@ -2143,7 +2219,7 @@ status = { topic = "ai.jobs", field = "dialogue" }
 [[page.sections]]
 id = "bark_live"
 title = "Quick lines"
-description = "Short lines said in the moment, such as a call-out in a fight. Its limits are the same in every preset."
+description = "Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset."
 blocks = [{ kind = "settings", keys = ["slots.bark_live.provider", "slots.bark_live.model", "slots.bark_live.fallback_provider", "slots.bark_live.fallback"] }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "bark_live" } }]
 chip = "bark_live"
 status = { topic = "ai.jobs", field = "bark_live" }
@@ -2414,7 +2490,7 @@ name = "Named NPCs"
 description = "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them."
 increment = "0.2"
 related = ["ai.models", "home"]
-help.purpose = "See who each character appears to be at a first meeting, and add notes of your own on how they speak."
+help.purpose = "See who each character appears to be at a first meeting, add notes of your own on how they speak, or write someone EldenNet has no profile for."
 help.steps = ["Choose a character in the list, and read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.", "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them.", "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."]
 master = { topic = "named.list", key = "id", detail = "named", label = "Named NPCs", empty = "No character EldenNet voices is loaded yet.", none = "Choose a character to see their profile." }
 
@@ -2736,6 +2812,11 @@ title = "Talking"
 blocks = [{ kind = "settings", keys = ["features.chat"] }, { kind = "shortcuts", keys = ["range.talk_m"] }]
 
 [[page.sections]]
+id = "callout"
+title = "Call-out"
+blocks = [{ kind = "settings", keys = ["features.callout"] }]
+
+[[page.sections]]
 id = "replies"
 title = "Their replies"
 blocks = [{ kind = "settings", keys = ["knowledge.lines", "safety.level"] }]
@@ -2964,6 +3045,7 @@ help.steps = [
   "Why names the rule that held a line back, and how long it still had to run then.",
   "Narrow the table to one result, moment or speaker.",
   "Under Events, see what you have seen and felt yourself since you loaded in: what others know stays theirs.",
+  "Set Updates at the top to Paused to read in peace: it counts what came meanwhile.",
 ]
 
 [[page.sections]]
@@ -2993,7 +3075,7 @@ topic = "monitor.events"
 props = { empty = "Nothing yet since you loaded in." }
 
 [page.sections.blocks.filter_bar]
-filters = [{ column = "what", label = "What" }, { column = "who", label = "Who" }]
+filters = [{ column = "sort", label = "Sort" }, { column = "who", label = "Who" }, { column = "what", label = "What" }]
 
 # ---- Tools › Bug report (PAGES §4.6.8; S11.4.a), increment 0.2: what happened in the player's own words, a form whose
 # one prose field (GraceUI D251) the space keeps in memory for the preview alone (never logged, recorded, published to

@@ -89,10 +89,13 @@ def main():
     # on P20, the sixth batch (tracks.md §15) on P23, the seventh and eighth (§16, §17) on P25, and the ninth and
     # tenth (§26, §28) on P26, the six mid-game profiles drafted from Lore's notes (S14.1.b) on P27, and their stage
     # tracks (tracks.md §29) on P28, the prisoner's first meeting (Lore's e167) on P29, and the lady of the manor's
-    # daughter thread (tracks.md §31) on P31, so nothing is still to come; test_units_lint.cpp holds the refusal itself.
+    # daughter thread (tracks.md §31) on P31, so nothing of theirs is still to come; test_units_lint.cpp holds the
+    # refusal itself. The cards alone wait, for the owner's one sheet before the first testers (O166).
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    need(code == 0 and not waits and "0 errors" in out,
-         "lint --knowledge --release, the shipped content: exit %d, %d still to come" % (code, len(waits)))
+    cards = [line for line in waits if line.startswith("KN10 error archetypes/")]
+    need(waits == cards and ("%d errors" % len(cards)) in out and code == (1 if cards else 0),
+         "lint --knowledge --release, the shipped content: exit %d, %d still to come beside the cards"
+         % (code, len(waits) - len(cards)))
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
     need(not any("test_" in line or "tollfolk" in line or "strangers" in line for line in waits),

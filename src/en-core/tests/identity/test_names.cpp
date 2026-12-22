@@ -154,6 +154,16 @@ TEST_CASE("names: what counts as a name") {
   CHECK_FALSE(NpcNames::shows("<img src='x'>"));
 }
 
+TEST_CASE("names: only a name in letters EldenNet's faces have is drawn") {
+  CHECK(NpcNames::drawable("Brine Keeper"));
+  CHECK(NpcNames::drawable("Gardi\xC3\xA8re d\xE2\x80\x99\xC5\x81\xC3\xB3" "d\xC5\xBA"));  // French and Polish letters
+  CHECK_FALSE(NpcNames::drawable("\xD0\xA5\xD1\x80\xD0\xB0\xD0\xBD"));                   // Russian
+  CHECK_FALSE(NpcNames::drawable("\xE7\x8E\x8B"));                                          // Chinese
+  CHECK_FALSE(NpcNames::drawable("\xD8\xAD\xD8\xA7\xD8\xB1\xD8\xB3"));                   // Arabic
+  CHECK_FALSE(NpcNames::drawable("Brine \xE7\x8E\x8B"));                                    // one letter is enough
+  CHECK_FALSE(NpcNames::drawable("\xE2\x80\xAE" "Brine"));  // a mark that turns the text round
+}
+
 TEST_CASE("names: on screen the game's own name, in the prompt the record's") {
   stubs::StubSpeech speech;
   Core core(speech.parts());
@@ -223,6 +233,18 @@ TEST_CASE("names: on screen the game's own name, in the prompt the record's") {
     }
     CHECK(game.asked_rows == 1 + core.directory().index().checks().size());  // the identity pack's check asks its own
     CHECK(game.asked_texts == 1);
+  }
+  SUBCASE("in a script EldenNet has no letters for, the record's own stands") {
+    game.texts = {{7, 1101, "\xD8\xAD\xD8\xA7\xD8\xB1\xD8\xB3"}};
+    core.set_name_tables(NameTables{{7}, std::uint8_t{1}});
+    feed(test::in(test::data_ready()));
+    feed(CoreInput{proto::NetHealth{true}});
+    feed(test::in(test::playthrough_ready()));
+    snaps(30);
+    CHECK(hints == std::vector<std::string>{ours});
+    CHECK(game.asked_texts == 1);
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{}}});
+    CHECK(last.ui.chat.partner == ours);
   }
   SUBCASE("it doesn't") {
     feed(test::in(test::data_ready()));

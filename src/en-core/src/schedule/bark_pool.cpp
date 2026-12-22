@@ -22,9 +22,9 @@ bool clean_part(std::string_view s) {
   return !s.empty() && s.find('/') == std::string_view::npos && s.find('@') == std::string_view::npos;
 }
 
-// An idle ctx's three parts; none for any other.
+// The three parts of an idle ctx, which a call-out's reply takes too (callout.hpp); none for any other.
 std::optional<std::array<std::string_view, 3>> buckets_of(std::string_view trigger, std::string_view ctx) {
-  if (trigger != "idle") return std::nullopt;
+  if (trigger != "idle" && trigger != "addressed") return std::nullopt;
   const std::size_t a = ctx.find(':');
   if (a == std::string_view::npos) return std::nullopt;
   const std::size_t b = ctx.find(':', a + 1);
@@ -191,6 +191,9 @@ PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> l
   BarkKey bk;
   bk.trigger = key.base();
   bk.names_tarnished_ok = !key.vs_other() && key.base() != "greet_npc";
+  bk.words_max = checks.words_max;
+  const std::vector<std::string> heard = lint_words(checks.heard);
+  if (!heard.empty()) bk.heard = &heard;
   const std::vector<LexiconEntry> none;  // a bucket the file lists no words for allows none
   const auto bucket = [&](std::string_view name) -> const std::vector<LexiconEntry>* {
     if (name == "-") return nullptr;
@@ -291,7 +294,7 @@ PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> l
   }));
   std::size_t naming = 0;
   for (Kept& k : kept) {
-    if (k.tarnished && ++naming > plain / 3) {
+    if (k.tarnished && !checks.alone && ++naming > plain / 3) {
       out.rejected.push_back(PoolRejection{k.index, PoolReject::TarnishedShare, std::nullopt, std::nullopt});
       continue;
     }
@@ -383,7 +386,7 @@ std::string pool_reminder(const PoolBatch* batch) {
   if (top == "rule/tarnished") return say("called someone \"Tarnished\". No line uses that word here.");
   if (top == "rule/proper_noun" || top == "rule/coined") return say("held a name. Use no name but those listed.");
   if (top == "rule/words" || top == "rule/bytes" || top == "rule/sentences") {
-    return say("were too long. Keep each to the words allowed, in one or two short sentences.");
+    return say("were too long. Keep each to the words allowed, in one breath.");
   }
   if (top == "rule/context") return say("spoke of the hour, the sky or a place. Speak of the moment alone.");
   if (top == "rule/greeting") return say("were greetings. Nobody is greeted here.");

@@ -33,6 +33,18 @@ std::optional<Unsafe> safe_context(const Surroundings& w) noexcept {
   return std::nullopt;
 }
 
+std::optional<Unsafe> callout_context(const Surroundings& w) noexcept {
+  if (!w.active) return Unsafe::NotActive;
+  if (w.player_dead || w.riding) return Unsafe::Player;
+  if (w.boss) return Unsafe::Boss;
+  if (w.combat) return Unsafe::Combat;
+  if (w.engaged_hostile_m <= 25.0f) return Unsafe::Hostiles;
+  if (w.hostile_m <= 10.0f) return Unsafe::Hostiles;                    // J1 #18: the one called to included
+  if (!w.caps_combat && w.hostile_m <= 25.0f) return Unsafe::Hostiles;  // stricter without the combat group
+  if (w.menu || w.banner) return Unsafe::Menu;
+  return std::nullopt;
+}
+
 std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundings& w, Mono now) noexcept {
   if (p.persona == nullptr || p.chr == nullptr) return NotConversable::Unavailable;
   if (p.chr->dead) return NotConversable::Dead;

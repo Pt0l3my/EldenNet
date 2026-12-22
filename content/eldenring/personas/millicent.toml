@@ -52,7 +52,7 @@ cadence = "Quiet and earnest, in plain, sincere sentences."
 diction = "Plain, sincere words of a young woman."
 deflection = "Gently asks to leave it, and turns to thanks."
 openers = ["Oh", "Ah"]
-tics = [ { text = "Thank you, truly", max_per_conversation = 1 } ]
+tics = [ { text = "if I may be plain", max_per_conversation = 1 } ]
 
 # The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
 # knowledge/npcs/millicent.toml (proposal 0006), written by the Lore session.

@@ -9,6 +9,7 @@
 
 #include "en/proto/base_url.hpp"
 #include "en/proto/toml_check.hpp"
+#include "en/proto/toml_keep.hpp"
 
 namespace en::llm {
 
@@ -59,12 +60,6 @@ std::optional<Flavor> flavor_of(std::string_view word) {
   if (word == "lmstudio") return Flavor::LmStudio;
   if (word == "koboldcpp") return Flavor::KoboldCpp;
   return std::nullopt;
-}
-
-std::string text_of(const toml::table& table) {
-  std::ostringstream out;
-  out << table << "\n";
-  return out.str();
 }
 
 }  // namespace
@@ -269,7 +264,7 @@ EditedText edit_providers(std::string_view text, const ProvidersEdit& edit) {
     slot->insert_or_assign("fallback", fb.model);
     slot->insert_or_assign("fallback_provider", fb.provider);
   }
-  out.text = text_of(root);
+  out.text = proto::toml_keep(text, root);
   out.ok = true;
   return out;
 }

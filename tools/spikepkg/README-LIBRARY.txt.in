@@ -1,0 +1,53 @@
+EldenNet's devkit, the reader for DataPiler (package @LABEL@)
+@UNDERLINE@
+
+With this, DataPiler reads your game's own files by itself. You no longer have to export text from Smithbox, or load maps
+in it to find out who stands where.
+
+Built from EldenNet's devkit branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
+alone, labelled @LABEL@.
+
+
+The steps
+---------
+
+  1. Unzip this package. You get one folder, @FOLDER@. Put it where you like, but not inside the game's
+     folder.
+  2. In DataPiler, open Settings and choose that folder as the EldenNet devkit folder.
+
+That is all. Nothing in here is started by hand. When a newer package comes, choose its folder instead.
+
+
+What it does, and what it does not
+----------------------------------
+
+DataPiler loads eldennet-devkit.dll into a small process of its own, and asks it for one thing at a time: the texts of
+one of the game's text files, each with its number, or the characters one map places, each with its numbers and its
+place. The game may be closed or open.
+
+  - It reads eldenring.exe and the archives beside it, and changes nothing.
+  - The keys to the archives are found in your own eldenring.exe each time. They stay in memory and are never saved,
+    shown or handed over.
+  - To unpack, it uses the game's own Oodle library from your game's folder.
+  - It never opens the game's process or reads its memory, it does not go online, and it writes no file.
+  - It cannot hand over a file of the game, and it has no list of them.
+
+The texts and the full list of characters go into DataPiler's own files on your PC and stay there. What DataPiler shares
+is numbers only, as before.
+
+
+What is in the package
+----------------------
+
+  eldennet-devkit.dll     The reader.
+  README-LIBRARY.txt      This file.
+  LICENSE.txt             EldenNet's licence (MIT). The reader holds no other project's code, apart from Microsoft's
+                          C and C++ runtime, which every program built this way holds.
+  SHA256SUMS              The SHA-256 of every other file in this package. DataPiler checks the reader against it each
+                          time before it loads it.
+
+
+Safe use
+--------
+
+@DISCLOSURE@

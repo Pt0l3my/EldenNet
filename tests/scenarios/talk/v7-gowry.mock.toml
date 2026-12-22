@@ -1,0 +1,12 @@
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "A sick girl, and a needle that might ease her. You would look for it? Ah, kindness is never wasted."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I would need to think on that a while."
+first_token_ms = 600
+chunk_ms = 40

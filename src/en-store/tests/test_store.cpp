@@ -527,6 +527,54 @@ TEST_CASE("store: a trim queues again a done job whose version went, and a conve
   }
 }
 
+TEST_CASE("store (MEM §3.1, §3.7): a job made by a moment goes with it; one made before the cut keeps its evidence") {
+  for (const bool before : {false, true}) {
+    CAPTURE(before);
+    Rig rig;
+    rig.open_at(kHour);
+    // The Lantern-Keeper overheard one line, then saw a blow, whose job reads both; the save is from between them, or
+    // from after the blow and before one more.
+    const proto::RowId c = rig.conversation("kale", kHour + kMin);
+    db::Append said;
+    said.event = event(rig.next++, "PlayerSaid", kHour + kMin + 1000,
+                       {{"kale", How::Direct}, {"lantern_keeper", How::Overheard}});
+    said.event.conv_id = c;
+    said.event.text = "Evening.";
+    said.event.subject = "player";
+    rig.ok(rig.send(said));
+    const auto blow = [&](proto::Pt pt) {
+      db::Append a;
+      a.event = event(rig.next++, "PersonaAttacked", pt, {{"kale", How::Direct}, {"lantern_keeper", How::Witnessed}});
+      a.event.subject = "persona:kale";
+      a.event.object = "player";
+      const proto::EventId id = a.event.id;
+      rig.ok(rig.send(a));
+      return id;
+    };
+    const proto::EventId first = blow(kHour + 2 * kMin);
+    proto::MemoryJob job;
+    job.persona = "lantern_keeper";
+    job.cause = proto::JobCause::Witness;
+    job.upto_event_id = first;
+    job.created_pt = kHour + 2 * kMin;
+    const proto::RowId id = std::get<db::JobSaved>(rig.send(db::UpsertJob{job}).result).id;
+    job.id = id;
+    job.upto_event_id = blow(kHour + 3 * kMin);  // the open job reaches on
+    rig.ok(rig.send(db::UpsertJob{job}));
+    rig.ok(rig.send(db::Close{}));
+    const db::Opened o = rig.open_at(before ? kHour + 2 * kMin + 1000 : kHour + kMin + 5000);
+    REQUIRE(o.rollback.kind == db::Rollback::Kind::Trimmed);
+    if (before) {
+      REQUIRE(rig.count("memory_jobs") == 1);
+      CHECK(rig.value("SELECT state || ':' || upto_event_id FROM memory_jobs") == "queued:" + number_text(first));
+      CHECK(o.open_jobs.size() == 1);
+    } else {
+      CHECK(rig.count("memory_jobs") == 0);  // the line it overheard waits for its next job
+      CHECK(o.open_jobs.empty());
+    }
+  }
+}
+
 TEST_CASE("store: forgetting one NPC keeps what another perceived; forgetting a journey keeps its epochs") {
   Rig rig;
   rig.open_at(kHour);

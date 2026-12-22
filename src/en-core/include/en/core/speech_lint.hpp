@@ -12,10 +12,11 @@
 //     regeneration; later, Stop at the previous sentence. After an action that ends the reply, every later sentence
 //     answers Stop with the same list.
 //   - soft: openers (the reply's leading interjections: one from the persona's openers at most, none from the global
-//     set that the persona lacks, and not the last reply's: the others are stripped, the sentence fixed in place, and a
-//     sentence left with no word is dropped; a sentence left with the kept interjection alone is held, never a page's
-//     end, and leads the next sentence that passes, its trailing comma, semicolon, colon or dash a full stop: it is
-//     not the reply's first sentence, so a hard hit in the next is, WHY§801), a duplicate (dropped), a tic past its
+//     set that the persona lacks, none unless the last two replies shown had none, and never the one used last unless
+//     the persona has no other: the others are stripped, the sentence fixed in place, and a sentence left with no word
+//     is dropped; a sentence left with the kept interjection alone is held, never a page's end, and leads the next
+//     sentence that passes, its trailing comma, semicolon, colon or dash a full stop: it is not the reply's first
+//     sentence, so a hard hit in the next is, WHY§801), a duplicate (dropped), a tic past its
 //     cap and the told name's second use (logged; the tally names the tic that reached its cap most recently, block
 //     11's one note, WHY§388), the wider promise list, an unknown proper noun, archaic forms in a register that has
 //     none, and third-person self-reference (logged).

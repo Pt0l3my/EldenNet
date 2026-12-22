@@ -546,11 +546,12 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   }
   const auto play = save->integer(b_.field(Fld::PlayTime));
   const auto deaths = save->integer(b_.field(Fld::Deaths));
-  const auto ng = save->integer(b_.field(Fld::NgLevel));
+  const FieldLayout* const ng_field = b_.field(Fld::NgLevel);  // a development build may lack it: the first journey
+  const auto ng = ng_field != nullptr ? save->integer(ng_field) : std::optional<std::int64_t>{0};
   const auto slot = game->integer(b_.field(Fld::SaveSlot));
   if (!play || !deaths || !ng || !slot || *play < 0 || *deaths < 0 || *ng < 0 || *ng > 255 || *slot < 0 ||
       *slot > 255 || !ObjView::in_range(b_.field(Fld::SaveSlot), *slot) ||
-      !ObjView::in_range(b_.field(Fld::NgLevel), *ng)) {
+      (ng_field != nullptr && !ObjView::in_range(ng_field, *ng))) {
     fault(Group::Player);
     return false;
   }

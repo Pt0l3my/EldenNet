@@ -11,6 +11,7 @@
 
 #include "en/llm/config.hpp"
 #include "en/llm/decision.hpp"
+#include "en/llm/edit.hpp"
 #include "rig.hpp"
 
 using namespace en::llm;
@@ -353,5 +354,46 @@ TEST_CASE("a request on a reserved slot falls through to dialogue: its model, it
     CHECK(r.model == "talker");
     CHECK(r.url == "https://router.example.invalid/api/v1/chat/completions");
     CHECK(r.body["max_tokens"] == 180);
+  }
+}
+
+TEST_CASE("the presets EldenNet ships: each reads as the player's file adds it, with a model and a key's place a job") {
+  const std::string models(shipped_models());
+  const std::vector<std::string> ids = preset_ids(models);
+  CHECK(ids == std::vector<std::string>{"cloud-budget"});  // NanoGPT's waits for its models to be measured (O88)
+  for (const std::string& id : ids) {
+    CAPTURE(id);
+    // The pages' "Add the preset's provider" on a PC with no providers.toml, then the file it leaves.
+    ProvidersEdit edit;
+    edit.preset = id;
+    edit.add = preset_providers(models, id, {});
+    REQUIRE(!edit.add.empty());
+    for (const ProviderEntry& e : edit.add) {
+      CHECK(e.base_url.rfind("https://", 0) == 0);
+      CHECK(e.key_ref == "secrets:" + e.id);  // its key's place, never a key
+    }
+    const EditedText edited = edit_providers("", edit);
+    REQUIRE(edited.ok);
+    ConfigTexts t;
+    t.providers = edited.text;
+    t.models = models;
+    std::string keys = "[keys]\n";
+    for (const ProviderEntry& e : edit.add) keys += e.id + " = \"invented-key\"\n";
+    t.secrets = keys;
+    const Config cfg = parse_config(t, no_env);
+    CHECK(cfg.preset == id);
+    for (const std::string& w : cfg.warnings) CHECK_MESSAGE(false, w);
+    for (const std::string_view slot : {kDialogue, kBarkLive, kBarkPool, kMemory, kSelftest, kDraft, kDecisions}) {
+      CAPTURE(slot);
+      const auto it = cfg.slots.find(slot);
+      REQUIRE(it != cfg.slots.end());
+      REQUIRE(!it->second.models.empty());
+      for (const ModelRef& m : it->second.models) {
+        CHECK(cfg.provider(m.provider) != nullptr);
+        CHECK(m.model.find(":free") == std::string::npos);  // rate-limited: never a preset's (DESIGN §11.3)
+      }
+    }
+    // What a conversation needs has a second model to turn to.
+    CHECK(cfg.slot(kDialogue).models.size() == 2);
   }
 }
