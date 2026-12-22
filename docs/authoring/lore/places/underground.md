@@ -60,3 +60,6 @@ Later (2026-12-06, the second readings): the folk by the first river are told wi
 Crucible's line would claim a mark no note holds; the cities are "old cities" and who built them is
 `peoples/ancients`' alone; the second city bears no name, since the first well already counts as the underground
 reached; the palace opens only on its lord's fall, as hearsay to hunters.
+
+- **Later (2026-12-22, sheet B35, asked by name):** a question that names the blood lord's palace finds
+  `blood_palace`, whose text still leaves the name out; the second city stays unnamed too.

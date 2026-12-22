@@ -50,3 +50,5 @@ seen on the hill road itself.
 
 - **Later (2026-12-06, sheet A1, the late-state audit):** `hill#giant` and `#carriages` say troll, as the trolls' own
   entry does.
+
+- **Later (2026-12-22, sheet B35, asked by name):** `hill#shack` gives the shack its name on the map.

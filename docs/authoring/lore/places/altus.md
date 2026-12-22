@@ -21,3 +21,5 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 - **Later (B28, 2026-12-22):** [W] Dominula is a windmill village in the north of the Altus Plateau, where the folk
   dance without end. Strangers are warned away. [W] The Second Church of Marika stands in the Altus Plateau, a
   little way off the road that runs north.
+
+- **Later (2026-12-22, sheet B35, asked by name):** `plateau#ways` names the Ruin-Strewn Precipice.

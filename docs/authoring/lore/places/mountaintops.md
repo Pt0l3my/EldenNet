@@ -55,3 +55,7 @@ The giants' war is `peoples/giants`'.
 - **Where it stands:** in this file, since the same lift reaches it, and a test fixture already holds the file name
   the region's own key would give (`places/snowfield.toml`). Rests on `primer/wiki/D-lore-and-world.md` §6, "The
   Consecrated Snowfield".
+
+- **Later (2026-12-22, sheet B35, asked by name):** `snows#way`, `#forge` and `#lake` name the Forbidden Lands, the
+  Grand Lift of Rold, Flame Peak, the Forge of the Giants and the First Church of Marika; `snows#zamor` and
+  `hidden_field` call the lift by its name.

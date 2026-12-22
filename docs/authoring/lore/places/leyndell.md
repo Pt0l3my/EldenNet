@@ -76,3 +76,6 @@ map names them (O191).
   fall); the prisoner's cell (`capital#feared` names no place); the catacombs; everything under the sewers (level 3).
 - **Test questions:** who was kept there; what lies beneath the sewers.
 - **Lexicon:** Leyndell.
+
+- **Later (2026-12-22, sheet B35, asked by name):** `capital#below` names the Subterranean Shunning-Grounds; a
+  question about Gransax finds `#dragon`, which does not name him.
