@@ -149,7 +149,7 @@ The view takes no input (D142): F11 shows it and hides it.
   four of the eight faces EldenNet may register (D139, graceui.h's GRACEUI_FACES_ELDENNET since 0.2.39); a change of
   Plain text in the session is noted, and waits for the next launch
   (no face registered after warm-up, GraceUI's invariant 11); the F11 view keeps its own face. The hotkeys `talk`
-  (T, with the pad chord D-pad Up then View behind `has_cap("pad-chords")`) and `skip-page` (Tab), named "Talk" and
+  (B, with the pad chord D-pad Up then View behind `has_cap("pad-chords")`) and `skip-page` (Tab), named "Talk" and
   "Skip the page";
   `wake_event`'s handle behind `has_cap("wake")`. Then, from poll: the talk hotkey opens (OpenChat, by the pad chord
   where GraceUI's `hotkey_by` says the chord alone pressed it, behind `has_cap("hotkey-by")`, 0.2.38's D243; by the key
@@ -223,10 +223,10 @@ lines of Dear ImGui's own 13 px font, 2 px apart, in a panel of 680 by 500.
 ## The world-state claims (`world.hpp`)
 
 From what v0.1 knows: the title and loading from en-core's phase; multiplayer when the badge is up or the gate closed
-for a reason of the session; the anti-cheat from Safety's check and T10's. Two are stand-ins, documented as such:
-danger, until en-core's `safe_context` (NPC §5.4) with en-augur's combat state, is the player dead, a boss bar, or the
-player locked on, in a world; a game menu, until NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The
-game's own text entry is not read in v0.1.
+for a reason of the session; the anti-cheat from Safety's check and T10's; danger as en-core says it, in a world
+(`Conversation::danger`: the player down, a boss, locked on, in a fight, or health lost in the last 3 s). Riding or a
+hostile that is only near closes the chat box (NPC §5.4) and leaves the menu alone. One is a stand-in: a game menu, until
+NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's own text entry is not read in v0.1.
 
 ## EldenNet's space (`space.hpp`; PAGES, GraceUI D160, D169)
 

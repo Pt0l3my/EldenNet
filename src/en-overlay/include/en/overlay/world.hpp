@@ -4,12 +4,12 @@
 // at once (GraceUI's invariant 9), a game menu keeps `request_input` at not now, and an anti-cheat finding closes the
 // browser view for the session (GraceUI D81). Portable and pure: graceui.h's flags are plain C.
 //
-// What v0.1 knows, and the stand-ins until the later parts:
+// What it knows, and one stand-in until its later part:
 // - title and loading: en-core's lifecycle phase (ARCH §9);
 // - multiplayer: the pause badge is up, or the gate closed for a reason of the session (ARCH §5.1, §5.4);
 // - anti-cheat: the Safety state's check or T10's (C14);
-// - danger: a STAND-IN until en-core's `safe_context` (NPC §5.4), which needs the combat state of en-augur (part 11)
-//   and the ladder's L3: in a world, the player dead, a boss bar showing, or the player locked on to a target;
+// - danger: en-core's word on it (Conversation::danger), in a world: the player down, a boss, locked on, in a fight or
+//   struck a moment ago. A hostile that is only near is no danger here, though it keeps the chat box shut (NPC §5.4);
 // - a game menu: a STAND-IN until NPC §5.8's menu read: in a world, the HUD in its pop-up menu state. The game's own
 //   text entry is not read in v0.1.
 #include <cstdint>
@@ -23,12 +23,11 @@ struct WorldInputs {
   Where where = Where::Starting;  // Stopped: at a banner (L1)
   bool multiplayer = false;
   bool anticheat = false;
+  bool danger = false;     // Conversation::danger
   const proto::WorldSnapshot* latest = nullptr;  // the newest snapshot, if one has arrived
 };
 
 // The claims, as GRACEUI_WORLD_* flags.
 [[nodiscard]] std::uint32_t world_flags(const WorldInputs& in) noexcept;
-// v0.1's danger stand-in on one snapshot (above).
-[[nodiscard]] bool danger_stand_in(const proto::WorldSnapshot& s) noexcept;
 
 }  // namespace en::overlay

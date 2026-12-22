@@ -878,6 +878,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     in.where = where_of(cs.phase);
     in.multiplayer = cs.badge || cs.gate_why == en::core::Unclean::NotSolo || cs.gate_why == en::core::Unclean::Lobby;
     in.anticheat = s.anticheat.load(std::memory_order_relaxed) || (latest != nullptr && latest->session.anticheat);
+    in.danger = core.conversation().danger();
     in.latest = latest;
     const std::uint32_t flags = en::overlay::world_flags(in);
     if (flags != link->world) {

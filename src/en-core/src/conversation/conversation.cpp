@@ -282,6 +282,9 @@ struct Conversation::Impl {
   std::unordered_map<std::uint64_t, Mono> attacked_at;
   std::optional<std::uint32_t> last_hp;
   bool hp_dropped = false;
+  bool locked = false;                // the Tarnished locked on to a target, in the newest snapshot
+  std::optional<Mono> blow_at;        // when health was last seen to drop
+  bool danger = false;                // Conversation::danger
   std::vector<Candidate> candidates;  // valid for the newest snapshot
   std::optional<proto::ChrHandle> best, stable;
   Mono best_since = 0;
@@ -329,9 +332,11 @@ struct Conversation::Impl {
       w.sheltered = s.player->roundtable;
       hp_dropped = last_hp && s.player->hp.cur < *last_hp;
       last_hp = s.player->hp.cur;
+      locked = s.player->locked_on.has_value();
     } else {
       hp_dropped = false;
       last_hp.reset();
+      locked = false;
     }
     w.boss = s.boss.active;
     w.caps_combat = group_ok(s, proto::Group::Combat);
@@ -2286,6 +2291,11 @@ struct Conversation::Impl {
       Surroundings w = around;
       w.active = true;  // the ladder's clause aside: the choice needs no model
       calm = input.world.in_world && !input.world.loading && input.world.snapshot != nullptr && !safe_context(w);
+      if (hp_dropped) blow_at = now;
+      if (blow_at && now - *blow_at >= T::kBlowMs) blow_at.reset();
+      danger = input.world.in_world && !input.world.loading && input.world.snapshot != nullptr &&
+               (w.player_dead || w.boss || w.combat || locked || blow_at.has_value() ||
+                (!w.sheltered && w.engaged_hostile_m <= 25.0f));
     }
     listen();
     o.nobody = !conv && input.world.chat_held.empty() && !key_target();
@@ -2330,6 +2340,7 @@ std::optional<std::string> Conversation::queued() const {
 std::optional<Mono> Conversation::barks_quiet_until() const noexcept { return impl_->quiet_until; }
 std::uint64_t Conversation::epoch() const noexcept { return impl_->epoch; }
 bool Conversation::calm() const noexcept { return impl_->calm; }
+bool Conversation::danger() const noexcept { return impl_->danger; }
 void Conversation::box_elsewhere() noexcept { ++impl_->epoch; }
 const Surroundings& Conversation::surroundings() const noexcept { return impl_->around; }
 std::optional<proto::RequestId> Conversation::live_request() const noexcept {

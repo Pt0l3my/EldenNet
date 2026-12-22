@@ -29,9 +29,19 @@ For the pad, hold D-pad Up, then press View. The first press of D-pad Up still r
 | Close the box | Esc | B |
 | Skip to the next page of a reply | Tab | None |
 
-While the box is open, your keys and pad go to the box, not the game. The mouse is not used. Danger closes the box,
-and ends the conversation if it lasts. A conversation also ends when you walk away, after two minutes without a line
-from you, on a loading screen and when you die.
+While the box is open, your keys, pad and mouse go to the box, not the game. Danger closes the box, and ends the
+conversation if it lasts. A conversation also ends when you walk away, after two minutes without a line from you, on a
+loading screen and when you die.
+
+Opened with **B**, the box shows a pointer:
+
+- Hold **Ctrl** to look around: the camera is yours until you let go.
+- Click the name of someone who hears you, or type **@** and the first letters, to speak to them.
+- Drag the box to move it, or a corner to resize it. It stays where you leave it, and its reset button puts it back.
+- The gear opens the box's settings: its size, the text and the times.
+- The wheel, **PgUp** and **PgDn** go back through what was said; **End** returns to the latest line.
+
+Opened from the pad, the box leaves the mouse and the camera to the game. LB and RB go back through what was said.
 
 > **Note.** This version shows no on-screen keyboard. On a pad, the box opens, but you type with a keyboard, or with
 > an on-screen keyboard your system or Steam offers.
@@ -54,7 +64,8 @@ it. **Behaviour › Conversation** turns it off.
 - **F5** again, or **Esc** or **B** at the top level, closes the menu. Esc and B close a pop-up first, then go back a
   level.
 - The menu shows its keys for the part you are on along its foot.
-- The menu opens only when it is safe. When danger comes near, every view closes at once.
+- The menu opens only when it is safe. When you are struck, locked on, in a fight or facing a boss, every view closes
+  at once. The menu opens again about three seconds after the last blow.
 - To get out of anything that holds your keys, press the menu key twice within 2 seconds, or hold **Esc** for 1
   second. Nothing can take this way out from you.
 - There is no pad button for the menu by default, since every button has a use in the game. You can map a spare

@@ -25,6 +25,8 @@ first conversation.
 - Nobody speaks up about a status such as poison or frost, or remarks on a foe they saw you defeat. Their rows on
   **Behaviour › Reactions** say so.
 - There are no voices: lines are text only.
+- Characters speak and read English only, whatever language your game is in. Write to them in English. In a game set to
+  a language with letters of its own, such as Russian, Japanese or Arabic, EldenNet shows their English names.
 - Some parts of the menu have no pages yet, and are not shown.
 - Playing on a Steam Deck or under Proton is not covered by this version.
 

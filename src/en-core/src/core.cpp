@@ -896,7 +896,9 @@ std::string Core::shown_name(std::size_t persona) const {
       }
     }
   }
-  return name.empty() ? directory_.persona(persona).display_name_fallback : std::string(name);
+  // A name in letters EldenNet cannot draw, from an install in another script: the record's own, in English (O26).
+  return name.empty() || !NpcNames::drawable(name) ? directory_.persona(persona).display_name_fallback
+                                                   : std::string(name);
 }
 
 // ---- Own-initiative lines (barks.hpp; v0.4 slice 2) ----

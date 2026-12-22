@@ -4342,8 +4342,36 @@ case("launcher-eldennet-graceui-talk-chord", LGAME + ["--dll", "{eldennetdll}", 
      what="The talk hotkey's pad chord through GraceUI's test build: D-pad Up then View read through its XInput filter "
           "opens the chat box with no key pressed, the game seeing the anchor and never View; a line typed and sent, "
           "none of it the game's, and Esc closing the box")
-# Danger closes the box (GraceUI's invariant 9, D78): EldenNet is the world-state provider, and in v0.1 claims danger
-# while the player is locked on to a target (en-overlay's world.hpp), which its conversation's own rules (en-core's
+# A blow closes the menu (GraceUI's invariant 9, D78; en-core's Conversation::danger): the menu open in the world on F5,
+# the player struck at the world's second 17 (frame 1061), with no lock-on, no boss and no fight read; EldenNet claims
+# danger for three seconds after the health was lost, GraceUI closes the menu at once, F5 during them opens nothing, and
+# F5 after them opens it again.
+BLOW_KEYS = "900:f5,1130:f5,1330:f5,1420:f5"
+BLOW_REPORTS = "860,1040,1110,1170,1310,1390,1470"
+
+
+def check_menu_blow(r):
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    failures += want_grace(r, 860, menu_open=0, world="0x0")
+    failures += want_grace(r, 1040, menu_open=1, world="0x0")  # open: a calm world
+    failures += any_line(r, "ELDENNET", "world", flags="0x1", status=0)
+    failures += want_grace(r, 1110, menu_open=0, world="0x1", close_reason=3)  # struck: closed for danger
+    failures += want_grace(r, 1170, menu_open=0, world="0x1")  # F5 at 1130: not now
+    failures += want_grace(r, 1310, menu_open=0, world="0x0")  # the three seconds over
+    failures += want_grace(r, 1390, menu_open=1) + want_grace(r, 1470, menu_open=0)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-menu-blow", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", BLOW_KEYS, "--hit-at-s", "17", "--grace-report", BLOW_REPORTS,
+          frames=1540),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_menu_blow,
+     what="A blow closes GraceUI's menu: the player's health drops while the menu is open in the world, EldenNet claims "
+          "danger for three seconds, the menu closes at once and opens again only after them")
+# Danger closes the box (GraceUI's invariant 9, D78): EldenNet is the world-state provider, and claims danger
+# while the player is locked on to a target (en-core's Conversation::danger), which its conversation's own rules (en-core's
 # safe_context) do not count, so that the box is closed by GraceUI alone: the holder ended with GRACEUI_CLOSED_DANGER,
 # which EldenNet takes as input lost, its draft kept (NPC §5.4). The box opened, "abc" typed, the lock-on from frame
 # 1700 to 1900; T during it (1800) reopens the box in the core, whose rules see no danger, and GraceUI answers not now

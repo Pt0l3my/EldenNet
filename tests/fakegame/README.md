@@ -266,6 +266,9 @@ the player's, a line sent and the soldier's answer as a line of its own; then, l
 a first run, with neither a providers file nor `setup.done` in settings.toml (every other case has the mark): at the
 title the invitation is posted once and F5 opens GraceUI's menu on the setup; a browser then walks it, Next refused in
 words on the provider's step, three steps skipped, and its end is kept in settings.toml beside the player's keys.
+ `launcher-eldennet-graceui-menu-blow`: GraceUI's menu open in
+the world and the player struck (`--hit-at-s`): EldenNet claims danger for three seconds, the menu closes at once, F5
+opens nothing meanwhile and opens it again afterwards.
  `launcher-eldennet-graceui-talk-danger`: the box open with a draft,
 the player locks on (`--lock-on-at`), which EldenNet claims as danger, and GraceUI ends the box's holder at once
 (danger, which EldenNet takes as input lost and keeps the draft, while its own conversation's rules do not count a

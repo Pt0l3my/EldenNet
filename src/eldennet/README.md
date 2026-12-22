@@ -155,8 +155,8 @@ After each wake, once T1 has published the connection:
   pause badge**, "EldenNet paused (multiplayer)", likewise under key 2, withdrawn by an empty text. Each is logged
   (`notice what=banner|badge … status=…`).
 - **The world-state claims** (GraceUI D78), sent when they change (`world flags=…`): the title and loading from the
-  core's phase, multiplayer from the badge or the gate's session reasons, the anti-cheat from C14; danger and a game
-  menu are v0.1's stand-ins (en-overlay's `world.hpp`).
+  core's phase, multiplayer from the badge or the gate's session reasons, the anti-cheat from C14, danger from the
+  core (`Conversation::danger`); a game menu is a stand-in (en-overlay's `world.hpp`).
 - **The Mark** (O90): GraceUI's hotkey `mark` on Pause, registered when the launcher's console holds Pause (or at
   connect with `debug.panel`), then, once it is bound, the watch block's ring asked for (`marks source=asked`, then
   `source=eldennet` once the launcher has let its key go and handed it over; with no console, at once). Each press is
