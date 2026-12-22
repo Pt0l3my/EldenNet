@@ -467,9 +467,16 @@ def read_cmd(label, name, job, word):
         "pause", ""]))
 
 
+def gal_hash(files):
+    """One SHA-256 for gal/: of its files' own, each with its path, as SHA256SUMS lists them (Engine's K345: a package
+    may differ from the verified one by an addition to gal/, and says which gal/ it carries)."""
+    lines = "".join("%s  %s\n" % (hashlib.sha256(data).hexdigest(), rel) for rel, data in sorted(files))
+    return hashlib.sha256(lines.encode()).hexdigest()
+
+
 def read_job_files(label):
     """The jobs' start files, their job files, and JOBS.json: each job's two files with their SHA-256, its id and its
-    folder, in order."""
+    folder, in order, and gal/'s hash."""
     files, rows = [], []
     for name, job, word in READ_JOBS:
         data = read_cmd(label, name, job, word)
@@ -480,7 +487,8 @@ def read_job_files(label):
                      "what": parsed["what"], "allow_sheet": word})
     if len({r["id"] for r in rows}) != len(rows):
         fail("two of the package's jobs have one id")
-    files.append(("JOBS.json", (json.dumps({"label": label, "jobs": rows}, indent=2) + "\n").encode()))
+    listed = {"label": label, "gal_sha256": gal_hash(gal_files()), "jobs": rows}
+    files.append(("JOBS.json", (json.dumps(listed, indent=2) + "\n").encode()))
     return files
 
 

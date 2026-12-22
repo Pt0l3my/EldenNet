@@ -124,7 +124,6 @@ struct TablesSeek::Impl {
   struct Sheet {
     std::size_t kept = 0;                 // its row in param_kept
     std::uint32_t kinds = 0, done = 0;    // the kinds near it holds; the rows read
-    std::size_t answered = 0;             // of param_wanted
     bool failed = false;                  // a part of it did not read
     std::vector<FieldCount> fields;
     std::vector<std::uint32_t> best;      // the places of the fields that name, best first; when it is read
@@ -163,11 +162,17 @@ struct TablesSeek::Impl {
   std::vector<TextKept> text_kept;
   std::vector<ParamKept> param_kept;
   std::uint64_t ids_kept = 0;
-  std::vector<std::uint32_t> text_wanted, param_wanted, bar_wanted;   // the stepping thread's
+  std::vector<std::uint32_t> text_wanted, param_wanted;   // the stepping thread's
+  std::vector<std::array<std::uint32_t, 2>> bar_wanted;   // a bar's number of a name, and its kind
   std::vector<NameTable> name_tables;       // one for each of the job's entries, once looked at
   std::vector<Sheet> sheets;
   std::size_t sheets_by = 0;                // the kinds wanted when the sheets were last chosen
-  std::size_t bars_answered = 0;
+  std::size_t bars_answered = 0, kinds_answered = 0;
+  struct Taken {
+    std::uint32_t verdict = kNoField, sheet = 0, at = 0;
+    friend bool operator==(const Taken&, const Taken&) = default;
+  };
+  Taken taken;                              // the field the kinds are answered by
   std::vector<std::uint32_t> name_answers;
   std::size_t text_answered = 0, param_answered = 0;
   std::vector<std::uint32_t> text_lookups, param_lookups;
@@ -1269,7 +1274,8 @@ struct TablesSeek::Impl {
     name_tables.clear();
     sheets.clear();
     name_answers.clear();
-    sheets_by = bars_answered = 0;
+    sheets_by = bars_answered = kinds_answered = 0;
+    taken = Taken{};
     ids_kept = 0;
     pass_copies = 0;
     units.push_back({uStore, kText});
@@ -1580,6 +1586,33 @@ struct TablesSeek::Impl {
     if (s.best.size() > kMaxFieldsTold) s.best.resize(kMaxFieldsTold);
   }
 
+  // The field that stands out among all the sheets read, if one does.
+  [[nodiscard]] Taken take_field() const {
+    std::uint32_t first = 0, first_named = 0, second = 0;
+    Taken out;
+    bool good = false;
+    for (std::uint32_t k = 0; k < sheets.size(); ++k) {
+      for (const std::uint32_t at : sheets[k].best) {
+        const FieldCount& c = sheets[k].fields[at / 4];
+        const std::uint32_t n = different(c);
+        if (n > first || (n == first && c.named > first_named)) {
+          second = first;
+          first = n;
+          first_named = c.named;
+          out.sheet = k;
+          out.at = at;
+          good = n >= kLeastDifferent && c.named >= 3 * (c.empty + c.missing);
+        } else {
+          second = std::max(second, n);
+        }
+      }
+    }
+    if (!good) return Taken{};
+    if (second * 2 > first) return Taken{kTooClose, 0, 0};
+    out.verdict = kOneField;
+    return out;
+  }
+
   // One answer: the string `id` names, in the first of the job's tables that has one. False: cut.
   bool answer_name(std::uint32_t what, std::uint32_t kind, std::uint32_t sheet, std::uint32_t field, std::uint32_t id) {
     std::uint32_t which = kNoPlace, index = 0, units = 0xFFFF, marks = 0;
@@ -1597,27 +1630,27 @@ struct TablesSeek::Impl {
     }
     return true;
   }
-  // A kind near, by its row's fields that name. False: cut.
-  bool answer_kind(std::uint32_t sheet, std::uint32_t kind) {
-    const Sheet& s = sheets[sheet];
-    const ParamKept& t = param_kept[s.kept];
+  // A kind near, by its row's number in the field taken. False: cut.
+  bool answer_kind(std::uint32_t kind) {
+    const ParamKept& t = param_kept[sheets[taken.sheet].kept];
     const auto it = std::lower_bound(t.ids.begin(), t.ids.end(), kind);
     if (it == t.ids.end() || *it != kind) return true;
-    const std::uint64_t row = t.at + static_cast<std::uint64_t>(it - t.ids.begin()) * t.step;
-    const std::size_t before = name_answers.size();
-    for (std::size_t i = 0; i < s.best.size() && i < kFieldsAnswered; ++i) {
-      std::array<std::byte, 4> raw{};
-      if (!copy(row + s.best[i], raw)) {
-        if (!cut) continue;
-        name_answers.resize(before);
-        return false;
-      }
-      if (!answer_name(kAKind, kind, sheet, s.best[i], d_at(raw, 0))) {
-        name_answers.resize(before);
-        return false;
-      }
+    std::array<std::byte, 4> raw{};
+    if (!copy(t.at + static_cast<std::uint64_t>(it - t.ids.begin()) * t.step + taken.at, raw)) return !cut;
+    return answer_name(kAKind, kind, taken.sheet, taken.at, d_at(raw, 0));
+  }
+  // The field taken, once no sheet is left to read; where it is another than before, the kinds are answered anew.
+  void settle_field() {
+    if (std::any_of(sheets.begin(), sheets.end(), [&](const Sheet& s) { return !read_whole(s); })) return;
+    const Taken now = take_field();
+    if (now == taken) return;
+    taken = now;
+    kinds_answered = 0;
+    std::vector<std::uint32_t> bars;
+    for (std::size_t i = 0; i + 8 <= name_answers.size(); i += 8) {
+      if (name_answers[i] != kAKind) bars.insert(bars.end(), &name_answers[i], &name_answers[i] + 8);
     }
-    return true;
+    name_answers = std::move(bars);
   }
 
   // One step's share of the names' search, once a pass has told its tables. True: something new to tell.
@@ -1632,18 +1665,17 @@ struct TablesSeek::Impl {
       told = true;
       if (read_whole(*s)) rank_fields(*s);
     }
+    if (told) settle_field();
     std::size_t made = 0;
-    for (std::uint32_t k = 0; k < sheets.size(); ++k) {
-      Sheet& s = sheets[k];
-      while (read_whole(s) && s.answered < param_wanted.size() && made < 8) {
-        if (!answer_kind(k, param_wanted[s.answered])) return told;
-        ++s.answered;
-        ++made;
-        told = true;
-      }
+    while (taken.verdict == kOneField && kinds_answered < param_wanted.size() && made < 8) {
+      if (!answer_kind(param_wanted[kinds_answered])) return told;
+      ++kinds_answered;
+      ++made;
+      told = true;
     }
     while (bars_answered < bar_wanted.size() && made < 8) {
-      if (!answer_name(kABar, 0, kNoPlace, kNoPlace, bar_wanted[bars_answered])) return told;
+      const auto& [id, kind] = bar_wanted[bars_answered];
+      if (!answer_name(kABar, kind, kNoPlace, kNoPlace, id)) return told;
       ++bars_answered;
       ++made;
       told = true;
@@ -1668,7 +1700,6 @@ struct TablesSeek::Impl {
         t.sheets.push_back(v);
       }
       if (!read_whole(s)) ++t.left;
-      t.left += static_cast<std::uint32_t>(param_wanted.size() - s.answered);
       for (const std::uint32_t at : s.best) {
         const FieldCount& c = s.fields[at / 4];
         std::uint32_t first = kNoPlace, last = kNoPlace;
@@ -1684,6 +1715,10 @@ struct TablesSeek::Impl {
       }
     }
     t.answers = name_answers;
+    t.verdict = taken.verdict;
+    t.sheet = taken.sheet;
+    t.at = taken.at;
+    if (taken.verdict == kOneField) t.left += static_cast<std::uint32_t>(param_wanted.size() - kinds_answered);
     t.bars_wanted = static_cast<std::uint32_t>(bar_wanted.size());
     t.left += static_cast<std::uint32_t>(bar_wanted.size() - bars_answered);
     return t;
@@ -1708,11 +1743,12 @@ void TablesSeek::want_param(std::uint32_t id) {
   if (id == 0 || id == 0xFFFF'FFFFu || m.param_wanted.size() >= kMaxWanted) return;
   if (std::find(m.param_wanted.begin(), m.param_wanted.end(), id) == m.param_wanted.end()) m.param_wanted.push_back(id);
 }
-void TablesSeek::want_bar(std::uint32_t id) {
+void TablesSeek::want_bar(std::uint32_t id, std::uint32_t kind) {
   Impl& m = *impl_;
+  const std::array<std::uint32_t, 2> bar{id, kind};
   if (static_cast<std::int32_t>(id) <= 0 || m.bar_wanted.size() >= kMaxWanted) return;
-  if (std::find(m.bar_wanted.begin(), m.bar_wanted.end(), id) != m.bar_wanted.end()) return;
-  m.bar_wanted.push_back(id);
+  if (std::find(m.bar_wanted.begin(), m.bar_wanted.end(), bar) != m.bar_wanted.end()) return;
+  m.bar_wanted.push_back(bar);
   want_text(id);  // and in every table of the store: great foes' names may lie in tables of their own
 }
 

@@ -893,7 +893,7 @@ class Body final : public en::gal::TaskBody {
               const auto& hit = foes_look_->hits[i];
               const std::uint32_t bit = 1u << beside;
               if (hit.behind >= 0 || hit.at < from || hit.at >= to || (hit.words_have & ~hit.words_out & bit) == 0) continue;
-              tables->want_bar(hit.words[static_cast<std::size_t>(beside)]);
+              tables->want_bar(hit.words[static_cast<std::size_t>(beside)], hit.param);
             }
           }
           {

@@ -1434,10 +1434,12 @@ class TablesSeek {
                                  kWayBytes = 0x100, kNoPlace = 0xFFFF'FFFFu;
   static constexpr std::uint64_t kPassCopies = 2'000'000, kMaxIdsKept = 4'000'000;
   // The names' search: the job's tables; the sheets read whole, and those looked for at a time; the bytes of a row
-  // whose fields are counted; the fields told, and those a kind is answered by; the least rows a field must name.
+  // whose fields are counted; the fields told; the least rows a field must name to be told, and the least different
+  // numbers it must have, all but a quarter of its numbers names, to be taken.
   static constexpr std::size_t kMaxNameTables = 8, kMaxSheets = 8, kSheetsAtOnce = 3, kNameChunks = 2,
-                               kMaxFieldsTold = 24, kFieldsAnswered = 3, kMaxNameAnswers = 1024;
-  static constexpr std::uint32_t kRowBytes = 0x1000, kLeastNamed = 4, kMaxNameIds = 1u << 20;
+                               kMaxFieldsTold = 24, kMaxNameAnswers = 1024;
+  static constexpr std::uint32_t kRowBytes = 0x1000, kLeastNamed = 4, kLeastDifferent = 8, kMaxNameIds = 1u << 20;
+  static constexpr std::uint32_t kNoField = 0, kOneField = 1, kTooClose = 2;
   static constexpr std::uint32_t kAKind = 1, kABar = 2, kMarkup = 1, kLineEnd = 2, kLowUnit = 4;
   // A row's state; what a header stores; what a sample is.
   static constexpr std::uint32_t kNull = 0, kTable = 1, kFailed = 2, kUnreadable = 3, kListRow = 4;
@@ -1459,7 +1461,8 @@ class TablesSeek {
   void again() noexcept;              // one more pass over both stores; any thread
   void want_text(std::uint32_t id);   // an id to look up in the tables found; the stepping thread's
   void want_param(std::uint32_t id);  // likewise
-  void want_bar(std::uint32_t id);    // a foe's bar's own number of a name, among the job's tables and among all
+  // A foe's bar: its own number of a name, looked up among the job's tables and among all, and the kind it stands for.
+  void want_bar(std::uint32_t id, std::uint32_t kind);
   [[nodiscard]] bool busy() const noexcept;  // a pass is under way or asked for; the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
   [[nodiscard]] TablesFound found() const;

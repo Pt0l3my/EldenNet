@@ -1186,7 +1186,7 @@ constexpr auto kKeys = std::to_array<Key>({
     // the fields of the rows of kinds, and by a kind near or a foe's bar the number of its name, the table that has it
     // and its string's length. No string, and no other value of a row.
     O("names_search"), AU("name_tables"), AU("name_sheets"), AU("name_fields"), AU("name_fields_by"),
-    AU("name_answers"), U("name_bars_wanted"), U("names_left"),
+    AU("name_answers"), U("name_verdict"), U("name_sheet"), U("name_at"), U("name_bars_wanted"), U("names_left"),
     // The watch of small numbers (plan 21): rows of words and of their changes (lodestar.hpp's SmallFound); a
     // value only where it reads below 32 or all ones.
     O("small_watch"), U("small_looks"), U("small_absent"), AU("small_looks_by"), AU("small_words"), AU("small_events"),
@@ -2972,6 +2972,9 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       numbers(w, "name_fields", f.names->fields);
       numbers(w, "name_fields_by", f.names->by);
       numbers(w, "name_answers", f.names->answers);
+      w.number("name_verdict", f.names->verdict);
+      w.number("name_sheet", f.names->sheet);
+      w.number("name_at", f.names->at);
       w.number("name_bars_wanted", f.names->bars_wanted);
       w.number("names_left", f.names->left);
       w.end_object();

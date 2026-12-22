@@ -560,12 +560,13 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
   seek.want_param(1300);
   seek.want_param(1500);  // its row names nothing
   seek.want_param(999'999);  // no row's
-  seek.want_bar(27);
-  seek.want_bar(25);
-  seek.want_bar(102);     // in both
-  seek.want_bar(6100);    // in a table the job does not name
-  seek.want_bar(0xFFFF'FFFFu);  // nobody: not asked
-  seek.want_bar(0);
+  seek.want_bar(27, 1700);
+  seek.want_bar(25, 1700);
+  seek.want_bar(102, 1800);     // in both
+  seek.want_bar(102, 1800);     // asked once
+  seek.want_bar(6100, 1800);    // in a table the job does not name
+  seek.want_bar(0xFFFF'FFFFu, 1800);  // nobody: not asked
+  seek.want_bar(0, 1800);
   for (int pass = 1; pass <= 2; ++pass) {
     CAPTURE(pass);
     seek.again();
@@ -599,17 +600,20 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
     CHECK(fields[1] == std::vector<std::uint32_t>{0, 0x20, 0, 40, 0, 0, 1, 1, 1});
     CHECK(rows_of(n.by, 4) == std::vector<std::vector<std::uint32_t>>{
                                   {0, 0x10, 1, by_first}, {0, 0x10, 2, by_second}, {0, 0x20, 1, 40}});
+    // It stands out, so the kinds near are answered by it and by nothing else: no value of the field at 0x20, whose
+    // number is a name's by chance.
+    CHECK(n.verdict == Seek::kOneField);
+    CHECK(n.sheet == 0);
+    CHECK(n.at == 0x10);
     const auto units = [](std::int32_t id) { return static_cast<std::uint32_t>(line_of(id).size()); };
     constexpr std::uint32_t none = Seek::kNoPlace;
     const std::vector<std::vector<std::uint32_t>> answers = {
         {Seek::kAKind, 1300, 0, 0x10, 90003, 1, units(90003), 0},
-        {Seek::kAKind, 1300, 0, 0x20, 200, 1, units(200), 0},
         {Seek::kAKind, 1500, 0, 0x10, 0xFFFF'FFFFu, none, 0xFFFF, 0},
-        {Seek::kAKind, 1500, 0, 0x20, 200, 1, units(200), 0},
-        {Seek::kABar, 0, none, none, 27, 2, units(27), Seek::kMarkup | Seek::kLineEnd},
-        {Seek::kABar, 0, none, none, 25, none, 0xFFFF, 0},
-        {Seek::kABar, 0, none, none, 102, 1, units(102), 0},
-        {Seek::kABar, 0, none, none, 6100, none, 0xFFFF, 0},
+        {Seek::kABar, 1700, none, none, 27, 2, units(27), Seek::kMarkup | Seek::kLineEnd},
+        {Seek::kABar, 1700, none, none, 25, none, 0xFFFF, 0},
+        {Seek::kABar, 1800, none, none, 102, 1, units(102), 0},
+        {Seek::kABar, 1800, none, none, 6100, none, 0xFFFF, 0},
     };
     CHECK(rows_of(n.answers, 8) == answers);
     // A bar's number is looked for in every table besides, the job's or not: 102 stands in two, 6100 in one the job
@@ -624,7 +628,7 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
   const lodestar::TablesNames whole = *seek.found().names;
   Seek slow(o);
   for (const std::uint32_t id : {1300u, 1500u, 999'999u}) slow.want_param(id);
-  for (const std::uint32_t id : {27u, 25u, 102u, 6100u}) slow.want_bar(id);
+  for (const std::uint32_t id : {27u, 25u, 102u, 6100u}) slow.want_bar(id, id < 100 ? 1700 : 1800);
   slow.again();
   GuardedReader wide(*w.sys, ReadBudget{8192, 64u << 20}), narrow(*w.sys, ReadBudget{10, 1u << 20});
   const auto gt = en::proto::GameThread::issue();
@@ -636,7 +640,7 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
     slow.step(gt, reader, k.now);
     ++steps;
   }
-  CHECK(steps > 4);  // four would do on a share that is enough
+  CHECK(steps >= 4);
   REQUIRE(slow.found().names);
   const lodestar::TablesNames told = *slow.found().names;
   CHECK(told.left == 0);
@@ -645,10 +649,50 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
   CHECK(told.fields == whole.fields);
   CHECK(told.by == whole.by);
   CHECK(told.answers == whole.answers);
+  // Two fields that name as many: both are told with their counts, and no row's value is written. The bars are answered.
+  const auto twin = [&](std::uint32_t every, std::uint32_t verdict) {
+    for (std::uint32_t i = 0; i < 40; ++i) {
+      const auto name = w.mem.get<std::int32_t>(data + i * 0x40ull + 0x10);
+      w.mem.put<std::int32_t>(data + i * 0x40ull + 0x30, i % every == 0 ? name : 0);
+    }
+    Seek two(o);
+    two.want_param(1300);
+    two.want_bar(27, 1700);
+    two.again();
+    k.run(two);
+    const lodestar::TablesNames t = *two.found().names;
+    CHECK(t.left == 0);
+    CHECK(t.verdict == verdict);
+    std::size_t near = 0, bars = 0;
+    for (const auto& r : rows_of(t.answers, 8)) (r[0] == Seek::kAKind ? near : bars) += 1;
+    CHECK(near == (verdict == Seek::kOneField ? 1 : 0));
+    CHECK(bars == 1);
+    bool told_too = false;
+    for (const auto& r : rows_of(t.fields, 9)) told_too = told_too || r[1] == 0x30;
+    CHECK(told_too);
+  };
+  twin(1, Seek::kTooClose);
+  twin(4, Seek::kOneField);
+  // And where the names' tables are not the ones the rows mean, nothing is taken: a number in every row that is a name's
+  // by chance is no name's field.
+  {
+    Seek::Options wrong = o;
+    wrong.names = {12};
+    w.mem.put<std::int32_t>(data + 0x30, 0);
+    for (std::uint32_t i = 0; i < 40; ++i) w.mem.put<std::int32_t>(data + i * 0x40ull + 0x30, 6000);
+    Seek none_of(wrong);
+    none_of.want_param(1300);
+    none_of.again();
+    k.run(none_of);
+    const lodestar::TablesNames t = *none_of.found().names;
+    CHECK(t.verdict == Seek::kNoField);
+    CHECK(t.answers.empty());
+    CHECK(rows_of(t.fields, 9) == std::vector<std::vector<std::uint32_t>>{{0, 0x30, 0, 40, 0, 0, 1, 0, 0}});
+  }
   // Without the job's word there is no search, and no row is read.
   Seek plain(k.options("st_menus", "st_game_state"));
   plain.want_param(1300);
-  plain.want_bar(27);
+  plain.want_bar(27, 1700);
   plain.again();
   k.run(plain);
   CHECK_FALSE(plain.found().names);

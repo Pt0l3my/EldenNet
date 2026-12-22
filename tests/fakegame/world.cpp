@@ -347,14 +347,14 @@ FG::PhraseBookImp* make_phrase_book() {
 
 FG::TableVaultImp* make_table_vault() {
   auto* vault = make<FG::TableVaultImp>();
-  constexpr std::uint32_t kRows = 6;
+  constexpr std::uint32_t kRows = 24;  // six of the actors' kinds (fill_actor), and more that never stand anywhere
   auto* rows = static_cast<FG::ParamRowRef*>(alloc_block(sizeof(FG::ParamRowRef) * kRows));
   auto* data = static_cast<FG::NpcRow*>(alloc_block(sizeof(FG::NpcRow) * kRows));  // one after another, as a sheet's are
   for (std::uint32_t i = 0; i < kRows; ++i) {
     auto* row = new (data + i) FG::NpcRow{};
-    row->name_id = static_cast<std::int32_t>(1100 + (i + 1) % 3);
+    row->name_id = static_cast<std::int32_t>(i < 6 ? 1100 + (i + 1) % 3 : 8000 + i);  // (8008, 8015, 8022: no string)
     row->team = static_cast<std::uint8_t>(10 + (i + 1) % 3);
-    rows[i] = FG::ParamRowRef{81000 + 100 * (i + 1), 0, row};  // the actors' npc_param_ids (fill_actor)
+    rows[i] = FG::ParamRowRef{i < 6 ? 81000 + 100 * (i + 1) : 90000 + i, 0, row};  // the actors' npc_param_ids first
   }
   auto* sheet = make<FG::ParamSheet>();
   *sheet = FG::ParamSheet{rows, static_cast<std::uint16_t>(kRows), static_cast<std::uint16_t>(sizeof(FG::NpcRow)), 0, 0};

@@ -1498,20 +1498,25 @@ struct FollowFound {
 // number of its name stands, and in which tables of text the names lie. The job names the text's entries to search,
 // in the order EldenNet would. The sheets of rows that hold the kinds near are read whole, and of every 32-bit field
 // it is counted how many rows hold nothing, a number one of those tables has a string for, or another number: a
-// name's field is the one whose numbers are nearly all names. No value of a row is kept but the name's number of a
-// kind that stood near, and of a string only its length and two yes-or-no answers.
+// name's field is the one whose numbers are nearly all names. It is taken only where it stands out: with many different
+// numbers, and twice as many as the next field of any sheet; where two are close, or none will do, the counts say so
+// and no value of a row is kept (Engine's K345: rather a second run than a guess). Of the field taken, only the numbers
+// of the kinds that stood near are kept, and of a string only its length and two yes-or-no answers. A foe's bar brings
+// its own number of a name and the kind it stands for: the same name by two ways that share nothing.
 //   tables (6): the text's entry, whether a table is there, its ids, those with a string, its first and its last id.
 //   sheets (6): the params' list and the entry, its rows, a row's size, the rows read, and the kinds near it holds.
 //   fields (9): the sheet, the field's place; the rows that hold nothing (nought or less), a number with a string,
 //     one in a group with none, and one no table has; its different numbers (at most 1024, a little under the true
 //     count); and the first and the last of the job's tables that gave a string (their places in the job's order).
 //   by (4): the sheet, the field's place, the table (its place in the job's order) and the rows it gave a string for.
-//   answers (8): 1 a kind near, by its row, or 2 a foe's bar, by its own number; the kind (0 for a bar); the sheet
-//     and the field's place (0xFFFFFFFF for a bar); the name's number; the table that gave it (its place in the job's
+//   answers (8): 1 a kind near, by its row, or 2 a foe's bar, by its own number; the kind; the sheet and the field's
+//     place (0xFFFFFFFF for a bar); the name's number; the table that gave it (its place in the job's
 //     order; 0xFFFFFFFF: none did); its string's length in units (0xFFFF: none); and what stands in the string (1 a
 //     "<", 2 a line's end, 4 another unit below a blank).
 struct TablesNames {
   std::vector<std::uint32_t> tables, sheets, fields, by, answers;
+  std::uint32_t verdict = 0;         // 0 no field will do (so far), 1 one stands out, 2 two are too close
+  std::uint32_t sheet = 0, at = 0;   // the field taken, where one stands out
   std::uint32_t bars_wanted = 0;
   std::uint32_t left = 0;            // sheets not read to their end, and kinds and bars not answered yet
 };

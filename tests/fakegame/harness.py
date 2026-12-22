@@ -11166,7 +11166,7 @@ def job_tables(result, d, foes, pictured, folder):
     need(text.get("there") is True and text.get("tables_found") == 7 and text.get("failed") == 0,
          "the text's store: %s" % {k: v for k, v in text.items() if k != "samples"}, failures)
     need(params.get("there") is True and params.get("tables_found") == 7 and params.get("failed") == 0 and
-         params.get("items") == 12 + 200 + 9 + 64 + 12 + 700 + 6,
+         params.get("items") == 12 + 200 + 9 + 64 + 12 + 700 + 24,
          "the params' store: %s" % {k: v for k, v in params.items() if k != "samples"}, failures)
     looked = rows_by(t.get("param_lookups") or [], 3)
     need(any(81100 <= r[0] <= 81600 and r[2] == 6 * 8 for r in looked), "the near characters' kinds looked up: %s" % looked[:6], failures)
@@ -11371,15 +11371,17 @@ def check_names_search(folder):
     tables = rows_by(n.get("name_tables") or [], 6)
     need(tables == [[20, 1, 192, 192 - 29, 7000, 9163], [7, 1, 4, 3, 1100, 1103]], "the tables of names: %s" % tables, failures)
     sheets = rows_by(n.get("name_sheets") or [], 6)
-    need(len(sheets) == 1 and sheets[0][1:5] == [48, 6, 16, 6] and sheets[0][5] >= 1, "the sheet of kinds: %s" % sheets, failures)
-    need(rows_by(n.get("name_fields") or [], 9) == [[0, 0, 0, 6, 0, 0, 3, 1, 1]] and
-         n.get("name_fields_by") == [0, 0, 1, 6], "the name's field: %s" % n.get("name_fields"), failures)
+    need(len(sheets) == 1 and sheets[0][1:5] == [48, 24, 16, 24] and sheets[0][5] >= 1, "the sheet of kinds: %s" % sheets, failures)
+    fields = rows_by(n.get("name_fields") or [], 9)
+    need(len(fields) == 1 and fields[0][:6] == [0, 0, 0, 21, 3, 0] and 16 <= fields[0][6] <= 21 and
+         fields[0][7:] == [0, 1] and n.get("name_fields_by") == [0, 0, 0, 15, 0, 0, 1, 6] and
+         [n.get(k) for k in ("name_verdict", "name_sheet", "name_at")] == [1, 0, 0], "the name's field: %s" % n, failures)
     lengths = {1100: 10, 1101: 12, 1102: 11}  # world.cpp's three invented names
     answers = rows_by(n.get("name_answers") or [], 8)
     near, bars = [a for a in answers if a[0] == 1], [a for a in answers if a[0] == 2]
     need(near and all(a[2:4] == [0, 0] and a[4] == 1100 + (a[1] - 81000) // 100 % 3 and
                       a[5:] == [1, lengths[a[4]], 0] for a in near), "the kinds near: %s" % near, failures)
-    need(len(bars) == 1 and bars[0][4] == 9101 and bars[0][5] == 0 and bars[0][7] == 0 and
+    need(len(bars) == 1 and 81100 <= bars[0][1] <= 81600 and bars[0][4] == 9101 and bars[0][5] == 0 and bars[0][7] == 0 and
          bars[0][6] == len("Invented phrase and more"), "the bar: %s" % bars, failures)
     need(n.get("name_bars_wanted") == 1 and n.get("names_left") == 0, "the search was not done: %s" % n, failures)
     return failures
