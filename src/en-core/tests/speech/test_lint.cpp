@@ -187,7 +187,8 @@ TEST_CASE("openers: one from the persona's set, none from the global set it lack
   v = reply->check(s);
   CHECK(has(v, SoftHit::RepeatedOpener));
   CHECK(s.text == "Again.");
-  CHECK(!reply->tally().opener);
+  CHECK(reply->tally().opener == 0);  // still the last one shown, a reply ago
+  CHECK(reply->tally().since_opener == 1);
 
   // A sentence of interjections alone: a kept one keeps the next sentence leading, and is held to lead it; a stripped
   // one is dropped.
@@ -204,6 +205,37 @@ TEST_CASE("openers: one from the persona's set, none from the global set it lack
   Sentence d{"Oh.", 0, {}};
   CHECK(reply->check(d).action == LintAction::Drop);
   CHECK(one(l, c, "Well met, stranger.").soft.empty());  // no punctuation after it: no interjection
+}
+
+TEST_CASE("openers: one shown reply in three at most, and never the one used last (WHY 1500)") {
+  const SpeechLint l(lexicon());
+  const V two = {"Ah", "Hmm"}, only = {"Ah"};
+  LintContext c;
+  // A talk whose model begins every reply alike: what each shows.
+  const auto talk = [&](const V& openers, const V& says) {
+    c.openers = openers;
+    c.tally = LintTally{};
+    V shown;
+    for (const std::string& line : says) {
+      Sentence s{line, 0, {}};
+      const auto reply = l.open(c);
+      if (reply->check(s).action == LintAction::Pass) shown.push_back(s.text);
+      c.tally = reply->tally();
+    }
+    return shown;
+  };
+  CHECK(talk(two, {"Ah, one.", "Ah, two.", "Hmm, three.", "Hmm, four.", "Hmm, five.", "Ah, six.", "Ah, seven."}) ==
+        V{"Ah, one.", "Two.", "Three.", "Hmm, four.", "Five.", "Six.", "Ah, seven."});
+  // Rested, but the one used last: it stays away until another has been used.
+  CHECK(talk(two, {"Ah, one.", "Two.", "Three.", "Ah, four.", "Hmm, five."}) ==
+        V{"Ah, one.", "Two.", "Three.", "Four.", "Hmm, five."});
+  // Somebody with one opener alone has it again after two replies without.
+  CHECK(talk(only, {"Ah, one.", "Ah, two.", "Ah, three.", "Ah, four."}) == V{"Ah, one.", "Two.", "Three.", "Ah, four."});
+  // Written with its full stop in the profile, it is the same opener.
+  CHECK(talk(V{"Hm."}, {"Hm, one.", "Hm. Two."}) == V{"Hm, one.", "Two."});
+  // A reply that shows nothing is no reply between: its interjection alone is held and never shown.
+  CHECK(talk(only, {"Ah, one.", "Two.", "Ah.", "Ah, three.", "Ah, four."}) ==
+        V{"Ah, one.", "Two.", "Three.", "Ah, four."});
 }
 
 TEST_CASE("openers: a page never ends at an interjection alone (WHY 801)") {

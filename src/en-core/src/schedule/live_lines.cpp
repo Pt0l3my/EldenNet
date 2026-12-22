@@ -43,22 +43,37 @@ std::string just_now(const BarkActor& a, const Heard* heard, const BarkWorld& w)
 
 }  // namespace
 
+proto::Expected<std::vector<proto::Message>, std::string> framed_messages(std::span<const ContentFile> files,
+                                                                         std::string_view folder,
+                                                                         const nlohmann::json& context) {
+  // The pools' frame as this folder's first file, then its own task.
+  constexpr std::string_view kFrame = "prompts/pool/01_frame.j2";
+  const std::string at(folder);
+  std::map<std::string, std::string> mine;
+  for (const ContentFile& f : files) {
+    if (f.path == kFrame) mine[at + "/01_frame.j2"] = f.text;
+    if (f.path.starts_with(at + "/") || f.path.starts_with("prompts/registers/")) mine[f.path] = f.text;
+  }
+  if (!mine.contains(at + "/01_frame.j2") || !mine.contains(at + "/02_task.j2")) {
+    return proto::Unexpected{"the pack has no " + at};
+  }
+  return prompt_messages(std::move(mine), folder, context);
+}
+
+LiveMoment live_moment(const BarkActor& a, const BarkWorld& w, const Heard* heard) {
+  LiveMoment m;
+  m.time = std::string(hour_word(w.clock));
+  if (a.hp) m.state = *a.hp < kBadlyHurt ? "badly hurt" : *a.hp < kHurt ? "hurt" : "";
+  m.mates = static_cast<std::size_t>(std::count_if(w.actors.begin(), w.actors.end(), [&](const BarkActor& o) {
+    return o.handle != a.handle && o.present && !o.dead && o.side == a.side && dist3(o.pos, a.pos) <= kSpeechM;
+  }));
+  m.just_now = just_now(a, heard, w);
+  return m;
+}
+
 proto::Expected<std::vector<proto::Message>, std::string> live_messages(std::span<const ContentFile> files,
                                                                        const Card& card, std::uint8_t variant,
                                                                        const LiveMoment& m) {
-  // The pools' frame as this folder's first file, then its own task: one prefix for a kind's live and prepared lines.
-  constexpr std::string_view kFrame = "prompts/pool/01_frame.j2";
-  std::map<std::string, std::string> mine;
-  for (const ContentFile& f : files) {
-    if (f.path == kFrame) mine[std::string(kLiveFolder) + "/01_frame.j2"] = f.text;
-    if (f.path.starts_with(std::string(kLiveFolder) + "/") || f.path.starts_with("prompts/registers/")) {
-      mine[f.path] = f.text;
-    }
-  }
-  if (!mine.contains(std::string(kLiveFolder) + "/01_frame.j2") ||
-      !mine.contains(std::string(kLiveFolder) + "/02_task.j2")) {
-    return proto::Unexpected{"the pack has no " + std::string(kLiveFolder)};
-  }
   nlohmann::json context = card_context(card, variant);
   context["subject"] = m.subject;
   context["time"] = m.time;
@@ -66,7 +81,7 @@ proto::Expected<std::vector<proto::Message>, std::string> live_messages(std::spa
   context["near"] = m.mates;
   context["just_now"] = m.just_now;
   context["ring"] = m.ring;
-  return prompt_messages(std::move(mine), kLiveFolder, context);
+  return framed_messages(files, kLiveFolder, context);
 }
 
 BarkNote LiveLines::note(BarkNote::What what, Mono at) const {
@@ -102,6 +117,16 @@ void LiveLines::clear(Pacer& pacer) {
     run_.reset();
   }
   rings_.clear();
+}
+
+std::vector<std::string> LiveLines::ring(proto::ChrHandle speaker, Mono now) const {
+  std::vector<std::string> out;
+  if (const auto it = rings_.find(speaker.raw); it != rings_.end()) {
+    for (const Said& s : it->second) {
+      if (now - s.at <= kLiveRingMs) out.push_back(s.text);
+    }
+  }
+  return out;
 }
 
 void LiveLines::said(proto::ChrHandle speaker, std::string text, Mono at) {
@@ -151,22 +176,12 @@ bool LiveLines::request(const BarkActor& a, const augur::Event& ev, const Trigge
   run.sent_at = w.now.mono;
   run.epoch = w.epoch;
 
-  LiveMoment m;
+  LiveMoment m = live_moment(a, w, in.heard);
   if (const auto i = subject_index(c.subjects.size(), c.id + "#" + std::to_string(a.handle.raw), w.journey, c.hash,
                                    static_cast<std::uint64_t>(std::max<PlayMs>(w.now.play, 0)), period)) {
     m.subject = c.subjects[*i];
   }
-  m.time = std::string(run.key.time());
-  if (a.hp) m.state = *a.hp < kBadlyHurt ? "badly hurt" : *a.hp < kHurt ? "hurt" : "";
-  m.mates = static_cast<std::size_t>(std::count_if(w.actors.begin(), w.actors.end(), [&](const BarkActor& o) {
-    return o.handle != a.handle && o.present && !o.dead && o.side == a.side && dist3(o.pos, a.pos) <= kSpeechM;
-  }));
-  m.just_now = just_now(a, in.heard, w);
-  if (const auto it = rings_.find(a.handle.raw); it != rings_.end()) {
-    for (const Said& s : it->second) {
-      if (w.now.mono - s.at <= kLiveRingMs) m.ring.push_back(s.text);
-    }
-  }
+  m.ring = ring(a.handle, w.now.mono);
   auto messages = live_messages(in.prompts, c, a.ref.variant, m);
   if (!messages) return false;  // a defect of the pack's prompts: no line, and nothing reserved
   if (!pacer.reserve(r, w.now, true)) return false;
@@ -247,7 +262,8 @@ LiveOut LiveLines::step(const LiveIn& in, const BarkWorld& w, const BarkContext&
         } else if (!pacer.shown(run_->request, w.now)) {
           drop(pacer, now, "gap", out);
         } else {
-          out.line = LiveLine{run_->view, run_->speaker, line.accepted.front(), run_->event, run_->event_mono};
+          out.line = LiveLine{run_->view,  run_->request, run_->speaker, line.accepted.front(),
+                              run_->event, run_->event_mono};
           run_.reset();
         }
       }

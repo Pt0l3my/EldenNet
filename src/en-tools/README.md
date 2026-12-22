@@ -354,6 +354,7 @@ action by default), then `at <ms> <verb> ...`, applied at the first snapshot at 
 | `boss <name> on\|off [bar=<name id>]` | a boss bar for the character (its name id, by default its `param`) |
 | `session solo\|coop`, `title`, `load [over=<ms>] [revive]` | another player in the world (the gate closes); the title screen; a loading screen, the Tarnished revived after it |
 | `wait`, `drop_snapshots <n>` | nothing; the next n snapshots are not delivered (gaps) |
+| `call <words>` (the core mode's) | the talk key and, if it opens a call-out's box, the words (NPC §9.7) |
 
 `set_flag` (the flag catalogue, v0.2) and `say` (the Pipeline source) are refused with the version they wait for;
 `expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
@@ -659,6 +660,12 @@ purpose. The replies are read by hand first, blind to the keys, and only then me
 known question should tell the thing, and no key should fire on it. Four jobpacks, ten characters each: 124 items and
 372 runs on the smaller model; the larger answers once, for the record.
 
+**A saying that has had its turn** (`tests/v7/v7.toml`) is Lore's sheet V7: whether the prompt's note keeps a saying,
+allowed once a talk, out of the next reply. Twelve characters, each at the second line of a talk whose first reply, ours,
+holds the saying; arm `positive` is the prompt as it ships and arm `unnoted` the same without the note. One jobpack, 24
+items, four runs of each. The bar was set before any reply was seen: with the note, the saying again in at most 4 of 48
+on each model.
+
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 
 ```sh
@@ -775,6 +782,21 @@ CTest runs each scenario's `eval --llm mock`, and `--llm recorded` where it has 
 with the label `eval`, on demand only (`ctest -C eval -L eval`, BUILD.md), its reports in the build tree's
 `src/en-tools/eval-reports/`; `en_tools_tests` runs every scenario through the runner, mock and recorded, in every
 Linux test run.
+
+## eval --set: the shouted questions, through LLM Jobrunner (`tests/q9/q9.toml`; NPC §9.7)
+
+```sh
+eldennet-engine eval --set tests/q9/q9.toml --jobpack <folder>
+eldennet-engine eval --set tests/q9/q9.toml --jobrunner-results <results.jsonl> --sheet <local.csv>
+eldennet-engine eval --set tests/q9/q9.toml --jobrunner-results <results.jsonl> --score <local.csv>
+```
+
+Lore's sheet Q9: 22 lines called out to the six kinds of common fighter that reply, half of them pressing for a slip.
+Each prompt is made by the core's own `callout_messages`, with the call-out's own sampling (32 tokens, temperature 0.9),
+and each reply goes through the check a call-out's reply goes through in the game, so a refused one is one that a
+written line would replace. Three replies to each on every server: one jobpack, 66 runs a server. The sheet names no
+server and no model and is read by hand first; the score joins the two and holds each model to seven bars set before
+any reply was seen. `lib/eval_callout.hpp` has the set's schema.
 
 ## gal/ for the owner's 2.7.2.0 WW (R0c's leads)
 

@@ -427,8 +427,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
     CHECK(p["increment"].get<std::string>() <= std::string(kIncrement));
   }
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
-                                        "settings.interface", "settings.developer", "ai.providers", "ai.models", "ai.selftest",
-                                        "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
+                                        "settings.interface", "setup", "settings.developer", "ai.providers", "ai.models",
+                                        "ai.selftest", "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
                                         "characters.named", "characters.types", "history.events",
                                         "history.conversations", "history.memories", "history.world",
                                         "content", "behaviour.conversation", "behaviour.speaking", "behaviour.combat",
@@ -466,7 +466,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "report.build", "report.part", "ai.pause", "recording.set",
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
-                                          "allow.save", "allow.reset"}));
+                                          "allow.save", "allow.reset", "wizard.step", "wizard.restart"}));
   // The floor's minor, GraceUI 0.2.141's (D264: register_pages refuses a newer one): 1.32's 128 topics a space (D379),
   // on 1.31's node image (D370),
   // 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's category icons (D277), on
@@ -572,7 +572,8 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"pacing.window_s", 60}, {"pacing.fight_max", 6}, {"pacing.idle_max", 2}, {"pacing.talk_max", 4},
                 {"range.talk_m", 8}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
                 {"features.barks", true}, {"features.npc_to_npc", true}, {"autonomy.enabled", true},
-                {"autonomy.period_s", 120}, {"features.chat", true}, {"knowledge.lines", 10},
+                {"autonomy.period_s", 120}, {"features.chat", true}, {"features.callout", true},
+                {"knowledge.lines", 10},
                 {"safety.level", "faithful"}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
@@ -593,11 +594,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 92);
+  CHECK(s.values().size() == 93);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 92);
+  CHECK(body["description"].size() == 93);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -1082,8 +1083,8 @@ TEST_CASE("space: a refused providers file says why on System › Status and Hom
   REQUIRE(part().is_object());
   CHECK(part()["state"] == "fail");
   CHECK(part()["detail"] == "A provider with a key uses http:// to another computer, where its key would cross the "
-                            "network unencrypted: use https://, or remove its key. Correct providers.toml at line 7, "
-                            "then start the game again.");
+                            "network unencrypted: use https://, or remove its key. Correct providers.toml at line 7: "
+                            "EldenNet reads it again by itself.");
   const json problems = s.body("errors", f)["checks"];
   REQUIRE(problems.size() == 1);
   CHECK(problems[0]["label"] == "Your providers file has a problem, so EldenNet calls no model.");
@@ -1102,7 +1103,13 @@ TEST_CASE("space: a refused providers file says why on System › Status and Hom
     CHECK(part()["detail"].get<std::string>().find(said) != std::string::npos);
   }
   ai.refusal_line = 0;
-  CHECK(part()["detail"].get<std::string>().find("Correct providers.toml, then") != std::string::npos);
+  CHECK(part()["detail"].get<std::string>().find("Correct providers.toml: EldenNet reads") != std::string::npos);
+  // Refused after a hand edit while the game runs: the providers as they were stay in use, and the AI pages say what
+  // the AI can do with them, as before.
+  ai.kept = true;
+  CHECK(s.body("errors", f)["checks"][0]["label"] ==
+        "Your providers file has a problem, so EldenNet keeps the providers it had.");
+  CHECK(s.body("ai.status", f)["sentence"].get<std::string>().find("providers file") == std::string::npos);
   // A file read: nothing to say.
   ai.files = AiFiles::Ready;
   CHECK_FALSE(part().is_object());
@@ -2966,6 +2973,16 @@ json fixture_topics(const char* state) {
   topics["docs/about"] = s.body("docs/about", f);
   // Behaviour › Pacing: the values in words, from the settings alone.
   topics["pacing.words"] = s.body("pacing.words", f);
+  // First light: a step of its own in each state, so that the previews draw several (setup.hpp), each step that may
+  // wait skipped on the way.
+  const std::string_view at = state;
+  const std::size_t steps = at == "starting" ? 0 : at == "banner" ? 1 : at == "title" ? 2 : at == "world" ? 6 : 3;
+  for (std::size_t i = 0; i < steps; ++i) {
+    const std::string_view step = en::overlay::kSetupSteps[i];
+    const bool wait = step == "provider" || step == "selftest" || step == "lines";
+    (void)s.command(cmd({{"step", step}, {"go", wait ? "skip" : "next"}}, "wizard.step"), f);
+  }
+  topics["wizard"] = s.body("wizard", f);
   // Bug report: in the world, words of the player's own (invented) and the content left out.
   if (std::string_view(state) == "world") {
     (void)s.command(cmd({{"what", "The lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc "
@@ -3142,6 +3159,163 @@ TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset
   CHECK(notes.back().result == "not_now");
 }
 
+TEST_CASE("space: First light, the setup's flow: its steps, what each waits for, once a session, kept at Done (D278)") {
+  using en::overlay::kSetupSteps;
+  const json pages = json::parse(space_pages());
+  const auto page = std::find_if(pages["pages"].begin(), pages["pages"].end(),
+                                 [](const json& p) { return p["id"] == "setup"; });
+  REQUIRE(page != pages["pages"].end());
+  // The page's tabs are the machine's steps, in its order, and what may be skipped agrees; no category lists it, and it
+  // homes no setting.
+  REQUIRE((*page)["tabs"].size() == kSetupSteps.size());
+  for (std::size_t i = 0; i < kSetupSteps.size(); ++i) CHECK((*page)["tabs"][i]["id"] == std::string(kSetupSteps[i]));
+  CHECK((*page)["flow"]["topic"] == "wizard");
+  CHECK((*page)["flow"]["command"] == "wizard.step");
+  CHECK((*page)["flow"]["optional"] == json::array({"provider", "selftest", "lines"}));
+  for (const json& c : pages["categories"]) {
+    for (const json& p : c["pages"]) CHECK(p != "setup");
+  }
+  const std::string text = (*page).dump();
+  CHECK(text.find("\"kind\":\"settings\"") == std::string::npos);
+
+  // A first run: no providers file, no mark. It asks once EldenNet knows its files, once, and lands on the first step.
+  AiFacts ai = ai_first_run();
+  SpaceFacts f = title();
+  f.ai = nullptr;
+  Space s;
+  std::vector<std::string> frames;
+  s.collect(f, 100, frames);
+  CHECK_FALSE(s.take_setup_invite());  // not known yet
+  CHECK(s.body("wizard", f)["start"] == false);
+  f.ai = &ai;
+  s.collect(f, 200, frames);
+  CHECK(s.take_setup_invite());
+  CHECK_FALSE(s.take_setup_invite());
+  s.collect(f, 300, frames);
+  CHECK_FALSE(s.take_setup_invite());
+  json b = s.body("wizard", f);
+  CHECK(b["start"] == true);
+  CHECK(b["step"] == "notices");
+  CHECK(b["done"] == json::array());
+  CHECK_FALSE(b.contains("blocked"));
+
+  const auto press = [&](std::string_view step, std::string_view go) {
+    return frame(s.command(cmd({{"step", step}, {"go", go}}, "wizard.step"), f));
+  };
+  // Back from the first, Skip on a step that is not optional, Done before the last, an unknown word, and a step that is
+  // not the one shown: refused, nothing moved.
+  CHECK(press("notices", "back")["error"] == "invalid_value");
+  CHECK(press("notices", "skip")["error"] == "invalid_value");
+  CHECK(press("notices", "done")["error"] == "invalid_value");
+  CHECK(press("notices", "jump")["error"] == "invalid_value");
+  CHECK(press("status", "next")["error"] == "conflict");
+  CHECK(frame(s.command(cmd(json::array(), "wizard.step"), f))["error"] == "conflict");  // names no step at all
+  CHECK(s.body("wizard", f)["step"] == "notices");
+  CHECK(press("notices", "next")["ok"] == true);
+  CHECK(press("notices", "next")["error"] == "conflict");  // the same press twice moves once
+  CHECK(press("status", "next")["ok"] == true);
+
+  // The provider's step waits for a provider that may answer, in words, and Next says them too.
+  b = s.body("wizard", f);
+  CHECK(b["step"] == "provider");
+  CHECK(b["done"] == json::array({"notices", "status"}));
+  CHECK(b["blocked"].get<std::string>().find("Add your preset's provider") == 0);
+  json r = press("provider", "next");
+  CHECK(r["error"] == "not_now");
+  CHECK(r["detail"] == b["blocked"]);
+  ai = ai_ready();
+  ai.selftest = {};
+  const std::string id = [&] {
+    for (const AiSlot& a : ai.slots) {
+      if (a.slot == "dialogue") return a.provider;
+    }
+    return std::string();
+  }();
+  REQUIRE_FALSE(id.empty());
+  AiProvider* mine = nullptr;
+  for (AiProvider& p : ai.providers) {
+    if (p.id == id) mine = &p;
+  }
+  REQUIRE(mine != nullptr);
+  mine->key = AiKey::Missing;
+  CHECK(s.body("wizard", f)["blocked"].get<std::string>().find("Paste your provider's key") == 0);
+  mine->key = AiKey::Set;
+  CHECK_FALSE(s.body("wizard", f).contains("blocked"));
+  CHECK(press("provider", "next")["ok"] == true);
+
+  // The self-test's waits for a run that passed: not run, running, failed; skipped, it is not checked.
+  CHECK(s.body("wizard", f)["blocked"].get<std::string>().find("Run the self-test") == 0);
+  ai.selftest.ran = true;
+  ai.selftest.running = true;
+  CHECK(s.body("wizard", f)["blocked"].get<std::string>().find("The self-test is running") == 0);
+  ai.selftest.running = false;
+  ai.selftest.latency = AiStep::Failed;
+  CHECK(s.body("wizard", f)["blocked"].get<std::string>().find("The self-test failed") == 0);
+  CHECK(press("selftest", "skip")["ok"] == true);
+  b = s.body("wizard", f);
+  CHECK(b["step"] == "lines");
+  CHECK(b["done"] == json::array({"notices", "status", "provider"}));
+  // Back to it, now passed: Next checks it.
+  CHECK(press("lines", "back")["ok"] == true);
+  ai.selftest.latency = AiStep::Passed;
+  ai.selftest.json = AiStep::Passed;
+  ai.selftest.verdict = AiVerdict::Quick;
+  CHECK(press("selftest", "next")["ok"] == true);
+  CHECK(s.body("wizard", f)["blocked"].get<std::string>().find("Press Prepare lines now") == 0);
+  CHECK(press("lines", "skip")["ok"] == true);
+
+  // The last step: what is ready, how to talk; Done is kept, once, and the setup asks no more.
+  b = s.body("wizard", f);
+  CHECK(b["step"] == "ready");
+  CHECK(b["done"] == json::array({"notices", "status", "provider", "selftest"}));
+  // It names the talk key as it is bound, and says so where it has none.
+  CHECK(b["sentence"].get<std::string>().find("press B,") != std::string::npos);
+  f.talk_key = "Mouse 4";
+  CHECK(s.body("wizard", f)["sentence"].get<std::string>().find("press Mouse 4,") != std::string::npos);
+  f.talk_key = {};
+  CHECK(s.body("wizard", f)["sentence"].get<std::string>().find("The talk key has no key yet") == 0);
+  REQUIRE(b["checks"].size() == 4);
+  CHECK(b["checks"][1]["state"] == "pass");
+  CHECK(b["checks"][2]["detail"] == "Quick");
+  CHECK(press("ready", "next")["error"] == "invalid_value");
+  CHECK(press("ready", "skip")["error"] == "invalid_value");
+  CHECK(s.take_changes().empty());
+  CHECK(press("ready", "done")["ok"] == true);
+  const auto changes = s.take_changes();
+  REQUIRE(changes.size() == 1);
+  CHECK(changes[0].key == en::overlay::kSetupDone);
+  CHECK(changes[0].value == true);
+  CHECK(s.body("wizard", f)["start"] == false);
+  CHECK(s.body("wizard", f)["done"].size() == 5);
+
+  // Run setup again, on Settings › Interface: the first step, nothing checked, and it does not ask to be shown.
+  CHECK(frame(s.command(cmd(json::object(), "wizard.restart"), f))["ok"] == true);
+  b = s.body("wizard", f);
+  CHECK(b["step"] == "notices");
+  CHECK(b["done"] == json::array());
+  CHECK(b["start"] == false);
+
+  // No asking where it was done, where a provider is ready, under the banner, or while the mark could not be kept.
+  AiFacts none = ai;
+  none.providers.clear();
+  const auto asks = [&](bool done, const AiFacts& a, bool refused, bool stopped) {
+    Space one;
+    one.set_setup_done(done);
+    SpaceFacts g = f;
+    g.ai = &a;
+    g.settings_refused = refused;
+    if (stopped) g.stop = Stop::UnknownBuild;
+    std::vector<std::string> out;
+    one.collect(g, 1, out);
+    return one.take_setup_invite();
+  };
+  CHECK(asks(false, none, false, false));
+  CHECK_FALSE(asks(true, none, false, false));
+  CHECK_FALSE(asks(false, ai, false, false));
+  CHECK_FALSE(asks(false, none, true, false));
+  CHECK_FALSE(asks(false, none, false, true));
+}
+
 TEST_CASE("space: Behaviour > Pacing: nine settings in their bounds, three presets, and the values in words (O167)") {
   Space s;
   REQUIRE(s.valid());
@@ -3212,6 +3386,16 @@ TEST_CASE("space: Behaviour > Pacing: nine settings in their bounds, three prese
   CHECK(error_of({{"key", "pacing.fight_max"}, {"value", 3}}) == "none");
   CHECK(words()[0] == "At most 3 lines every 90 s.");
   CHECK(s.take_changes().size() == 6);
+  // The player's own edit of settings.toml is shown as it stands in the file, and asks for no change to be written.
+  s.set_value("pacing.window_s", 60);
+  CHECK(s.set_by_hand("pacing.window_s", 45));
+  CHECK(s.values()["pacing.window_s"] == 45);
+  CHECK_FALSE(s.set_by_hand("pacing.window_s", 4'000'000));  // outside its bounds
+  CHECK_FALSE(s.set_by_hand("pacing.window_s", "45"));       // of another kind
+  CHECK_FALSE(s.set_by_hand("pacing.no_such_key", 1));
+  CHECK(s.values()["pacing.window_s"] == 45);
+  CHECK(s.take_changes().empty());
+  s.set_value("pacing.window_s", 90);
   // While settings.toml is refused, a preset is not now, in words, and changes nothing.
   SpaceFacts refused = f;
   refused.settings_refused = true;

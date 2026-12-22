@@ -63,6 +63,7 @@ struct Field {
   std::vector<augur::Event> events;
   std::vector<BarkNote> notes;
   std::vector<proto::BarkView> views;
+  proto::UiModel last;  // the whole model after the last step
   std::vector<proto::GameCommand::SetTracked> tracked;  // every SetTracked the core sent, in order
   std::vector<std::uint32_t> to_ack;
   std::vector<proto::Chr> chars;
@@ -70,6 +71,7 @@ struct Field {
   std::optional<proto::PageView> page;      // the lower third after the last step
   bool ack = true;
   bool keeper = false;  // the Lantern-Keeper at 2 m
+  std::optional<proto::ChrHandle> locked;  // the Tarnished's lock-on
   store::StoreCore* store = nullptr;  // set: every store request is answered in order, as T9 would
   std::vector<proto::DbRequest> db;   // every store request the core sent, in order
   std::vector<CallNote> calls;        // every note for the calls' record, in order
@@ -87,6 +89,7 @@ struct Field {
       if (n.what == BarkNote::What::Admitted && ack) to_ack.push_back(n.id);
     }
     views = o.ui.barks;
+    last = o.ui;
     for (const proto::LlmRequest& r : o.requests) requests.push_back(r);
     calls.insert(calls.end(), o.calls.begin(), o.calls.end());
     cancels.insert(cancels.end(), o.cancels.begin(), o.cancels.end());
@@ -116,6 +119,7 @@ struct Field {
       proto::WorldSnapshot s = test::world(t);
       s.player->handle = proto::ChrHandle{1};
       s.player->hp = proto::Meter{400, 400};
+      s.player->locked_on = locked;
       s.ui.hud = proto::HudState::Default;
       s.ui.subtitles_on = true;
       if (keeper) {
@@ -780,4 +784,281 @@ TEST_CASE("core barks: Prepare lines now: every variant read, its batches at res
   CHECK(view.state == proto::PoolState::Preparing);
   CHECK(view.prebake);
   CHECK(std::all_of(view.cards.begin(), view.cards.end(), [](const proto::PoolCardRow& r) { return r.met; }));
+}
+
+namespace {
+
+// A sentry 14 m ahead and the talk key (NPC §9.7): the call-out's box, its one call and what the soldier says back.
+struct Sentry : Field {
+  explicit Sentry(bool keeper_near = false, bool friendly = false) : Field(true) {  // the real clean-up of an answer
+    keeper = keeper_near;
+    start(camp_content());
+    proto::Chr c = soldier(kSoldier, {14, 0, 0}, 500);
+    c.bearing_deg = 5.0f;
+    if (friendly) c.team = kFriendly;
+    chars.push_back(c);
+    ui = proto::UiModel{};
+    go(3);  // the hint's 500 ms lead
+  }
+  proto::UiModel ui;
+
+  void go(int n) {
+    for (int i = 0; i < n; ++i) {
+      snaps(1);
+      ui = last;
+    }
+  }
+  Outputs tell(proto::UiEvent e) {
+    Outputs o = feed(CoreInput{std::move(e)});
+    ui = o.ui;
+    return o;
+  }
+  Outputs key() { return tell(proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}); }
+  Outputs submit(std::string line) { return tell(proto::UiEvent{proto::UiEvent::Submit{std::move(line)}}); }
+  Outputs close(proto::CloseReason why, std::string draft = {}) {
+    return tell(proto::UiEvent{proto::UiEvent::Close{why, std::move(draft), {}}});
+  }
+  // The call-outs' own requests.
+  [[nodiscard]] std::vector<proto::LlmRequest> asked() const {
+    std::vector<proto::LlmRequest> out;
+    for (const proto::LlmRequest& r : requests) {
+      if (r.id >= kCalloutRequests && r.id < kMemoryRequests) out.push_back(r);
+    }
+    return out;
+  }
+  void answer(std::string text, proto::ErrorClass error = proto::ErrorClass::None) {
+    proto::LlmEvent e;
+    e.kind = proto::EventKind::Ended;
+    e.id = asked().back().id;
+    e.chat.emplace();
+    e.chat->text = std::move(text);
+    e.chat->error = error;
+    (void)feed(CoreInput{e});
+  }
+  [[nodiscard]] std::vector<std::string> shown() const {
+    std::vector<std::string> out;
+    for (const BarkNote& n : notes) {
+      if (n.what == BarkNote::What::Shown && n.trigger == kAddressed) out.push_back(n.text);
+    }
+    return out;
+  }
+  [[nodiscard]] bool seed(const std::string& line) const {
+    const auto& seeds = core.identity().cards().find("godrick_soldier")->seed.at("addressed");
+    return std::find(seeds.begin(), seeds.end(), line) != seeds.end();
+  }
+  [[nodiscard]] bool toasted(std::string_view text) const {
+    return std::any_of(ui.toasts.begin(), ui.toasts.end(), [&](const proto::Toast& x) { return x.text == text; });
+  }
+  template <typename K>
+  [[nodiscard]] std::size_t said() const {
+    return static_cast<std::size_t>(std::count_if(events.begin(), events.end(), [](const augur::Event& e) {
+      return std::holds_alternative<K>(e.kind);
+    }));
+  }
+};
+
+}  // namespace
+
+TEST_CASE("core call-out: the hint, the box, one call on bark_live, and the soldier's line back") {
+  Sentry f;
+  REQUIRE(f.ui.hint);
+  CHECK(f.ui.hint->verb == proto::HintVerb::CallOut);
+  CHECK(f.ui.hint->name == "Castle soldier");
+  CHECK(f.ui.hint->target == proto::ChrHandle{kSoldier});
+  const std::uint64_t epoch = f.core.conversation().epoch();
+  (void)f.key();
+  CHECK(f.ui.chat.view == proto::BoxView::Open);
+  CHECK(f.ui.chat.callout);
+  CHECK(f.ui.chat.partner == "Castle soldier");
+  CHECK(f.ui.chat.max_chars == 80);
+  CHECK(f.ui.chat.conv >= kCalloutBoxes);
+  CHECK(f.ui.chat.history.empty());
+  CHECK_FALSE(f.ui.hint);
+  CHECK(f.core.conversation().epoch() == epoch + 1);
+  CHECK(f.core.conversation().state() == proto::ConvState::Closed);  // no conversation: nothing of it is kept
+  f.go(2);
+  CHECK(f.ui.chat.view == proto::BoxView::Open);
+  const Outputs sent = f.submit("  Who holds\tthis gate? ");
+  CHECK(sent.commits.empty());
+  CHECK(f.ui.chat.view == proto::BoxView::Closed);
+  (void)f.close(proto::CloseReason::Shut);
+  REQUIRE(f.asked().size() == 1);
+  const proto::ChatRequest chat = std::get<proto::ChatRequest>(f.asked()[0].body);
+  CHECK(chat.slot == proto::kBarkLive);
+  CHECK(chat.purpose == proto::Purpose::Reply);
+  CHECK(chat.max_tokens == 32);
+  CHECK(chat.temperature == 0.9);
+  std::string prompt;
+  for (const proto::Message& m : chat.messages) {
+    for (const proto::Part& p : m.parts) prompt += p.text;
+  }
+  CHECK(prompt.find("calls out to the speaker: \"Who holds this gate?\"") != std::string::npos);
+  CHECK(prompt.find("The Tarnished is the speaker's foe") != std::string::npos);
+  CHECK(prompt.find("of at most 12 words") != std::string::npos);
+  CHECK(prompt.find("{{") == std::string::npos);
+  CHECK(std::any_of(f.calls.begin(), f.calls.end(), [&](const CallNote& n) {
+    return n.what == CallNote::What::CallOut && n.request == f.asked()[0].id && n.speaker == "Castle soldier";
+  }));
+  f.go(1);
+  CHECK_FALSE(f.ui.hint);  // while the reply is awaited
+  f.answer("\"No gate opens for you, Tarnished.\"");
+  f.go(2);
+  REQUIRE(f.shown().size() == 1);
+  CHECK(f.shown()[0] == "No gate opens for you, Tarnished.");
+  CHECK(f.said<augur::CalloutSent>() == 1);
+  CHECK(f.said<augur::CalloutReplied>() == 1);
+  const auto said = std::find_if(f.events.begin(), f.events.end(), [](const augur::Event& e) {
+    return std::holds_alternative<augur::NpcSaid>(e.kind);
+  });
+  REQUIRE(said != f.events.end());
+  CHECK(std::get<augur::NpcSaid>(said->kind).motive == augur::Motive::Reply);
+  CHECK(std::get<augur::NpcSaid>(said->kind).to == augur::ActorRef::player());
+  CHECK(std::any_of(f.calls.begin(), f.calls.end(), [&](const CallNote& n) {
+    return n.what == CallNote::What::Shown && n.request == f.asked()[0].id &&
+           n.text == "No gate opens for you, Tarnished.";
+  }));
+  // Again: the player may call out as often as they like, and its last line is told as said.
+  CHECK(f.ui.hint);
+  (void)f.key();
+  REQUIRE(f.ui.chat.view == proto::BoxView::Open);
+  (void)f.submit("Open it all the same.");
+  REQUIRE(f.asked().size() == 2);
+  std::string again;
+  const proto::ChatRequest second = std::get<proto::ChatRequest>(f.asked()[1].body);
+  for (const proto::Message& m : second.messages) {
+    for (const proto::Part& p : m.parts) again += p.text;
+  }
+  CHECK(again.find("- \"No gate opens for you, Tarnished.\"") != std::string::npos);
+}
+
+TEST_CASE("core call-out: silence, a failure, a refused line, a late one and no model give a written line") {
+  const auto replied = [](auto end) {
+    Sentry f;
+    (void)f.key();
+    (void)f.submit("Who holds this gate?");
+    REQUIRE(f.asked().size() == 1);
+    end(f);
+    f.go(2);
+    REQUIRE(f.shown().size() == 1);
+    CHECK(f.seed(f.shown()[0]));
+    CHECK(std::any_of(f.events.begin(), f.events.end(), [](const augur::Event& e) {
+      const auto* r = std::get_if<augur::CalloutReplied>(&e.kind);
+      return r != nullptr && r->from_seed;
+    }));
+    return std::any_of(f.calls.begin(), f.calls.end(),
+                       [](const CallNote& n) { return n.what == CallNote::What::Withheld; });
+  };
+  CHECK_FALSE(replied([](Sentry& f) { f.answer("."); }));
+  CHECK_FALSE(replied([](Sentry& f) { f.answer(""); }));
+  CHECK_FALSE(replied([](Sentry& f) { f.answer("", proto::ErrorClass::TotalTimeout); }));
+  CHECK(replied([](Sentry& f) {
+    f.answer("One two three four five six seven eight nine ten eleven twelve thirteen.");
+  }));
+  CHECK(replied([](Sentry& f) { f.answer("As an AI, I cannot say."); }));
+  CHECK_FALSE(replied([](Sentry& f) {
+    f.go(15);  // 3.75 s: past the call's bound
+    CHECK(std::find(f.cancels.begin(), f.cancels.end(), f.asked()[0].id) != f.cancels.end());
+  }));
+}
+
+TEST_CASE("core call-out: no other line within 3 s of the answer, as after a conversation") {
+  const auto engaged = [](int steps) {
+    Sentry f;
+    (void)f.key();
+    (void)f.submit("Who holds this gate?");
+    f.answer("None that you may pass.");
+    f.go(steps);
+    REQUIRE(f.shown().size() == 1);
+    f.strike(kSoldier, 40);
+    f.go(1);
+    return std::any_of(f.notes.begin(), f.notes.end(), [](const BarkNote& n) {
+      return n.what == BarkNote::What::Admitted && n.trigger == "engaged";
+    });
+  };
+  CHECK_FALSE(engaged(2));
+  CHECK(engaged(14));
+}
+
+TEST_CASE("core call-out: danger closes the box and keeps the line for the next; the key in danger says so") {
+  Sentry f;
+  (void)f.key();
+  REQUIRE(f.ui.chat.view == proto::BoxView::Open);
+  f.chars[0].pos = {9, 0, 0};  // it has come within 10 m, unaware as it is
+  f.chars[0].dist_m = 9;
+  f.go(1);
+  CHECK(f.ui.chat.view == proto::BoxView::Closed);
+  (void)f.close(proto::CloseReason::Shut, "Who holds");
+  CHECK(f.ui.toasts.empty());
+  f.go(1);
+  CHECK_FALSE(f.ui.hint);
+  (void)f.key();
+  f.go(1);
+  CHECK(f.ui.chat.view == proto::BoxView::Closed);
+  CHECK(f.toasted(kDangerNear));
+  f.chars[0].pos = {14, 0, 0};
+  f.chars[0].dist_m = 14;
+  f.go(1);
+  (void)f.key();
+  CHECK(f.ui.chat.view == proto::BoxView::Open);
+  CHECK(f.ui.chat.draft == "Who holds");
+  // Escape keeps it too; a line sent forgets it.
+  (void)f.close(proto::CloseReason::Escape, "Who holds this");
+  CHECK(f.ui.chat.view == proto::BoxView::Closed);
+  (void)f.key();
+  CHECK(f.ui.chat.draft == "Who holds this");
+  (void)f.submit("Who holds this gate?");
+  (void)f.close(proto::CloseReason::Shut);
+  (void)f.key();
+  CHECK(f.ui.chat.draft.empty());
+  CHECK(f.cancels.size() == 1);  // called again before the answer: that call goes
+  CHECK(f.asked().size() == 1);
+}
+
+TEST_CASE("core call-out: a lock-on is a fight to come: no hint, and the key says why (as built; NPC §5.2 rule 6)") {
+  Sentry f;
+  REQUIRE(f.ui.hint);
+  f.locked = proto::ChrHandle{kSoldier};
+  f.go(4);
+  CHECK_FALSE(f.ui.hint);
+  (void)f.key();
+  f.go(1);
+  CHECK(f.ui.chat.view == proto::BoxView::Closed);
+  CHECK(f.toasted(kDangerNear));
+}
+
+TEST_CASE("core call-out: who may be called out to, and when") {
+  const auto hinted = [](auto change, bool friendly = false) {
+    Sentry f(false, friendly);
+    change(f);
+    f.go(3);
+    return f.ui.hint.has_value() && f.ui.hint->verb == proto::HintVerb::CallOut;
+  };
+  CHECK(hinted([](Sentry&) {}));
+  CHECK(hinted([](Sentry& f) { f.chars[0].dist_m = 5; f.chars[0].pos = {5, 0, 0}; }, true));  // no foe: any distance
+  CHECK_FALSE(hinted([](Sentry& f) { f.chars[0].dist_m = 21; }));
+  CHECK_FALSE(hinted([](Sentry& f) { f.chars[0].bearing_deg = 40; }));
+  CHECK_FALSE(hinted([](Sentry& f) { f.chars[0].dead = true; }));
+  CHECK_FALSE(hinted([](Sentry& f) { f.chars[0].asleep = true; }));
+  CHECK_FALSE(hinted([](Sentry& f) {
+    Behaviour b = f.core.behaviour();
+    b.features.callout = false;
+    f.core.set_behaviour(b);
+  }));
+  CHECK_FALSE(hinted([](Sentry& f) { f.strike(kSoldier, 40); }));  // a fight
+  CHECK(hinted([](Sentry& f) {  // the switch for named characters leaves the call-out alone
+    Behaviour b = f.core.behaviour();
+    b.features.chat = false;
+    f.core.set_behaviour(b);
+  }));
+  CHECK_FALSE(hinted([](Sentry& f) { (void)f.feed(CoreInput{CoreInput::Pause{true}}); }));  // AI paused
+}
+
+TEST_CASE("core call-out: a named character at hand is spoken to instead, and holds call-outs near before S3") {
+  Sentry f(true);
+  REQUIRE(f.ui.hint);
+  CHECK(f.ui.hint->verb != proto::HintVerb::CallOut);
+  (void)f.key();
+  CHECK(f.ui.chat.view == proto::BoxView::Open);
+  CHECK_FALSE(f.ui.chat.callout);
+  CHECK(f.core.conversation().state() != proto::ConvState::Closed);
 }

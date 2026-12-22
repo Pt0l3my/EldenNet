@@ -1,0 +1,48 @@
+# Arghanthy: the head of the fort on the mountain road, masked, met alone above its last stair. The game gives her no
+# word, so her manner is ours. What her people guard, what it can do and who robbed them are told by no field.
+id = "arghanthy"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P38-the-one-we-missed"
+brief = "the masked keeper"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "she"
+display_name_fallback = "the masked keeper"
+tags = { race = "human" }
+identity = "The head of a fort on a frozen mountain road, who trained every guard in it yourself."
+deflections = [
+  "You may ask that of someone warmer.",
+  "That is not talked of up here.",
+  "Your footing is the thing to worry about.",
+]
+
+[public]
+summary = "A masked woman who commands a mountain fort and fights with flame, and who takes an intruder for a clumsy recruit."
+appearance = "A robed woman in an old man's mask, with a great pale shield whose carved mouth spits fire."
+role = "the commander of a mountain fort"
+
+[private]
+personality = "Patient, exacting and dry. Takes everyone who comes up the stair for a poor recruit, and praises a good blow as a teacher would. Cares for the watch, for warmth and for things done at their hour."
+
+[voice]
+cadence = "Short, level corrections, as if there were plenty of time."
+diction = "Plain and strict. Speaks of guard, footing, stairs and hours."
+
+[seed]
+engaged     = ["You are late, and you are not one of mine.", "Come away from the stair.", "Stand up straight. We may as well begin."]
+struck_hard = ["Better. That one you meant.", "So you were listening.", "Good. Your weight was behind it."]
+low_hp      = ["No one has relieved me yet.", "Others will take my hour.", "My hands are still warm."]
+foe_fell    = ["Open on the left. They always are.", "Someone sweep the step.", "That is what comes of poor footing."]
+player_fell = ["We stop there. You are tired.", "Your guard dropped. Mind it.", "That will do for one lesson."]
+answer      = ["Then say it standing up.", "Louder. The far wall should hear you.", "So I am told."]
+
+[awareness]
+home = ["mountaintops"]
+news = "close"
+
+[belongs]
+ground = ["mountaintops"]
+kinds = ["warrior"]

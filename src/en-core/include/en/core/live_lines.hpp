@@ -67,6 +67,15 @@ struct LiveMoment {
   std::vector<std::string> ring;  // its own last lines, oldest first
 };
 
+// What the moment is for `a` as the world stands: the hour, how it fares, who of its own is near and what one of them
+// just said. The subject and the ring are the caller's.
+[[nodiscard]] LiveMoment live_moment(const BarkActor& a, const BarkWorld& w, const Heard* heard);
+
+// A short line's messages: the pools' frame (its card's block among `context`, card_context's), then `folder`'s task,
+// 02_task.j2: one prefix for a kind's prepared lines, its own live line and its answer to a call-out (callout.hpp).
+[[nodiscard]] proto::Expected<std::vector<proto::Message>, std::string> framed_messages(
+    std::span<const ContentFile> files, std::string_view folder, const nlohmann::json& context);
+
 // The call's messages: the pools' frame with the card's block, then prompts/live/'s task.
 [[nodiscard]] proto::Expected<std::vector<proto::Message>, std::string> live_messages(
     std::span<const ContentFile> files, const Card& card, std::uint8_t variant, const LiveMoment& moment);
@@ -74,6 +83,7 @@ struct LiveMoment {
 // A line ready to show, for the scheduler to display.
 struct LiveLine {
   std::uint32_t view = 0;
+  proto::RequestId request = 0;
   proto::ChrHandle speaker;
   std::string text;
   augur::EventId event;
@@ -101,6 +111,8 @@ class LiveLines {
   void clear(Pacer& pacer);
 
   [[nodiscard]] bool calling() const noexcept { return run_.has_value(); }
+  // A speaker's own lines of the last minute, oldest first.
+  [[nodiscard]] std::vector<std::string> ring(proto::ChrHandle speaker, Mono now) const;
 
  private:
   struct Run {

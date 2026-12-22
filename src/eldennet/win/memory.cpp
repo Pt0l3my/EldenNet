@@ -153,17 +153,20 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
       m.disposition = j->disposition;
       m.written_pt = c.journal->as_of_pt;
       if (c.journal->told_name) m.told_name = *c.journal->told_name;
+      m.told_name_heard = c.journal->told_name_heard;
       const std::optional<std::size_t> kept = en::core::protected_keepsake(*j);
       for (std::size_t i = 0; i < j->keepsakes.size(); ++i) {
         const en::core::Keepsake& k = j->keepsakes[i];
         ov::KeepsakeFacts out;
         out.text = k.text;
         out.weight = k.weight;
-        out.told = k.basis == en::core::Keepsake::Basis::Said;
+        out.how = k.basis == en::core::Keepsake::Basis::Said    ? ov::Learned::Told
+                  : k.basis == en::core::Keepsake::Basis::Heard ? ov::Learned::Heard
+                                                                : ov::Learned::Seen;
         out.about = k.about == "tarnished" ? "You"
                     : k.about == "self"    ? "Themselves"
                     : k.about == "world"   ? "The world"
-                                           : name_of(core, k.about);
+                                           : name_of(core, std::string(en::core::about_npc(k)));
         out.kept = kept && *kept == i;
         out.pt = static_cast<std::uint64_t>(std::max<std::int64_t>(0, k.since_pt));
         out.convs = cited_conversations(k.refs, c.cites);

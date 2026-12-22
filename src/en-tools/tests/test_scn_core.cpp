@@ -180,6 +180,10 @@ TEST_CASE("C8: a line shown against the scenario's own snapshot: each way to bre
   idle.trigger = "idle";
   idle.cls = core::LineClass::Ambient;
   CHECK(one(s, idle, "before S8"));
+  core::BarkNote answer = idle;  // a call-out's answer waits for no sleep signal (O44), and comes in no boss fight
+  answer.trigger = std::string(core::kAddressed);
+  CHECK(c8_problems(*sc, answer, s).empty());
+  CHECK(one(boss, answer, "a call-out in a boss fight"));
 }
 
 TEST_CASE("scn core mode: speaking up's words: play_time, flags on, the stand-in model, and has=") {
@@ -213,6 +217,13 @@ TEST_CASE("scn core mode: speaking up's words: play_time, flags on, the stand-in
   CHECK(bad("route r\nflags on\n", "without `mode core`"));
   CHECK(bad("route r\nmodel echo\n", "without `mode core`"));
   CHECK(bad("route r\nat 0 model echo\n", "without `mode core`"));
+  auto calls = parse_scn("route r\nmode core\nat 6000 call Who holds this gate?\n");
+  REQUIRE(calls);
+  REQUIRE(calls->actions.size() == 1);
+  CHECK(calls->actions[0].verb == "call");
+  CHECK(calls->actions[0].args == std::vector<std::string>{"Who", "holds", "this", "gate?"});
+  CHECK(bad("route r\nmode core\nat 0 call\n", "call takes the words"));
+  CHECK(bad("route r\nat 0 call Hail\n", "without `mode core`"));
 }
 
 TEST_CASE("the stand-in model's echo tells a greeting, a beckon and an autonomy subject apart") {
@@ -227,6 +238,8 @@ TEST_CASE("the stand-in model's echo tells a greeting, a beckon and an autonomy 
         "A matter for you: the oil.");
   CHECK(ask("A moment passes, and your thoughts may turn to the road.") == "I think on the road.");
   CHECK(ask("A moment passes.") == "The road is quiet.");
+  CHECK(ask("The Tarnished calls out to the speaker: \"Who holds this gate tonight?\"") == "You call, who holds this gate.");
+  CHECK(ask("The Tarnished calls out to the speaker: \"Hail!\"") == "You call, hail.");
 }
 
 TEST_CASE("C8's own-line rows: before S3, from no profile, in a boss fight, and addressed beyond range.talk_m") {

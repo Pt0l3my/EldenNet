@@ -14,7 +14,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Well, rope, lamp oil, a few good boots. Plain things for people who mean to keep walking."
+text = "Rope, lamp oil, a few good boots. Plain things for people who mean to keep walking."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -24,12 +24,12 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Ah, do that, friend. Advice costs nothing; the rest costs runes."
+text = "Do that, friend. Advice costs nothing; the rest costs runes."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Ah, follow the road north and keep the cliffs on your right. You'll smell the chimneys before you see them."
+text = "Follow the road north and keep the cliffs on your right. You'll smell the chimneys before you see them."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -49,7 +49,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Ah, wherever the coin is, and away from wherever the screaming is. That's the whole of my wisdom."
+text = "Wherever the coin is, and away from wherever the screaming is. That's the whole of my wisdom."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -69,7 +69,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Well, good boots, a quiet fire and a short memory for insults. And somewhere to run."
+text = "Good boots, a quiet fire and a short memory for insults. And somewhere to run."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -79,7 +79,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Ah, a little. Travellers say the weather is turning and the wolves are bolder than they were."
+text = "A little. Travellers say the weather is turning and the wolves are bolder than they were."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -99,7 +99,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Ah, don't sleep near the old ruins on the hill. Whatever lives there doesn't keep regular hours."
+text = "Don't sleep near the old ruins on the hill. Whatever lives there doesn't keep regular hours."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -109,7 +109,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Well, I can tell you plainly. Rope, oil, boots, a few knives and some dried meat I wouldn't trust."
+text = "I can tell you plainly. Rope, oil, boots, a few knives and some dried meat I wouldn't trust."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -130,7 +130,7 @@ chunk_ms = 40
 
 [[reply]]
 text = [
-  "Well, that would take more nights than I've got oil for. The short of it is old land, broken roads,",
+  "That would take more nights than I've got oil for. The short of it is old land, broken roads,",
   "and everyone hoping for better.",
 ]
 first_token_ms = 600
@@ -138,7 +138,7 @@ chunk_ms = 40
 
 [[reply]]
 text = [
-  "Ah, every road? We'd be here till the stones wore through. I've walked most of them once and a few",
+  "Every road? We'd be here till the stones wore through. I've walked most of them once and a few",
   "of them twice.",
 ]
 first_token_ms = 600
@@ -158,12 +158,12 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Ah, that's more than enough from me for one evening. A merchant who tells everything has nothing left to sell."
+text = "That's more than enough from me for one evening. A merchant who tells everything has nothing left to sell."
 first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Ah, and you came back with both legs. That's more than most manage."
+text = "And you came back with both legs. That's more than most manage."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -173,7 +173,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Well, people say all sorts. A wolf's head on a man's shoulders is the kind of thing that grows in the telling."
+text = "People say all sorts. A wolf's head on a man's shoulders is the kind of thing that grows in the telling."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -188,7 +188,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Well, the fire's smaller and the wind's bigger. Otherwise the same old church and the same old merchant."
+text = "The fire's smaller and the wind's bigger. Otherwise the same old church and the same old merchant."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -199,7 +199,7 @@ chunk_ms = 40
 
 [[reply]]
 text = [
-  "Ah, nothing, Tarnished. You're a regular now, and regulars get them free. Advice costs nothing; the",
+  "Nothing, Tarnished. You're a regular now, and regulars get them free. Advice costs nothing; the",
   "rest costs runes.",
 ]
 first_token_ms = 600
@@ -216,7 +216,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Ah, here's as good as anywhere, if you don't mind the draught. The fire's free, the company's cheap."
+text = "Here's as good as anywhere, if you don't mind the draught. The fire's free, the company's cheap."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -226,7 +226,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Well, I'm no mapmaker. North for the village, east for the mist, south for the sea. That's my map."
+text = "I'm no mapmaker. North for the village, east for the mist, south for the sea. That's my map."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -241,7 +241,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Well, a jar of teeth. He swore they were lucky. I'm still waiting for the luck."
+text = "A jar of teeth. He swore they were lucky. I'm still waiting for the luck."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -251,7 +251,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Ah, a quiet road, honest customers and a roof that keeps the rain off. Simple wants, rarely met."
+text = "A quiet road, honest customers and a roof that keeps the rain off. Simple wants, rarely met."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -261,6 +261,6 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Ah, mind the stones on your way out. And mind the road."
+text = "Mind the stones on your way out. And mind the road."
 first_token_ms = 600
 chunk_ms = 40

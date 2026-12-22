@@ -107,6 +107,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == morgott @ after_godrick
 = as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s1 text lore.peoples.clergy.perfumers
@@ -141,10 +144,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == morgott @ after_mohg
 = as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
 + known always fact s2 text bio_knows_when_1
     The Erdtree lets no one in. Beating you has changed nothing of that.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s1 text lore.peoples.clergy.perfumers
@@ -196,10 +202,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == morgott @ after_morgott
 = as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
 + known always fact s2 text bio_knows_when_1
     The Erdtree lets no one in. Beating you has changed nothing of that.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s1 text lore.peoples.clergy.perfumers
@@ -251,6 +260,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == morgott @ after_radahn
 = as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s1 text lore.peoples.clergy.perfumers
@@ -285,6 +297,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == morgott @ after_rykard
 = as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s1 text lore.peoples.clergy.perfumers
@@ -319,8 +334,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == morgott @ ashen
 = as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s1 text lore.peoples.clergy.perfumers
@@ -350,6 +368,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic fact s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
++ known topic fact s3 text lore.places.leyndell.capital#ash
+    Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
 + known topic fact s2 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, and omens are met in them.
 + known topic fact s1 text lore.places.leyndell.capital#towers
@@ -374,6 +394,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == morgott @ capital_reached
 = as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s1 text lore.peoples.clergy.perfumers
@@ -425,8 +448,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == morgott @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s1 text lore.peoples.clergy.perfumers
@@ -480,6 +506,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == morgott @ festival
 = as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s1 text lore.peoples.clergy.perfumers
@@ -517,6 +546,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == morgott @ two_runes
 = as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s1 text lore.peoples.clergy.perfumers

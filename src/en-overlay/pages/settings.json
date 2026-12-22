@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "f0a1d76efe912711"
+    "hash": "65483ec886bedae1"
   },
   "settings": [
     {
@@ -366,7 +366,7 @@
       "default": "",
       "choices_from": "ai.choices.bark_live",
       "label": "Quick lines' model",
-      "help": "The model for short lines said in the moment, such as a call-out in a fight. It needs a fast first word. Reset it to use the preset's provider, model and fallback again. Default: the preset's model.",
+      "help": "The model for short lines said in the moment, such as the answer when you call out to someone. It needs a fast first word. Reset it to use the preset's provider, model and fallback again. Default: the preset's model.",
       "synonyms": [
         "model",
         "quick lines",
@@ -526,6 +526,25 @@
         "talk",
         "conversation",
         "speak",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.callout",
+      "type": "bool",
+      "default": true,
+      "label": "Call out to common fighters",
+      "help": "With no one to talk to, the talk key calls out to a common fighter up to 20 m off, who answers in one line. Never in a fight. Takes effect at once.",
+      "synonyms": [
+        "call out",
+        "shout",
+        "hail",
+        "soldier",
+        "enemies",
         "features"
       ],
       "home": "behaviour.conversation",

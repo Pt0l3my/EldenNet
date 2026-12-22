@@ -274,6 +274,20 @@ TEST_CASE("what a character knows: its bio's lines every turn, and of its later 
   const std::string last = "bio_knows bio_knows_when_2 bio_knows_when_3 bio_knows_when_4 bio_knows_when_5";
   CHECK(lines("fresh") == last);
   CHECK(lines("after_godrick") == last);
+
+  // KN14 names each truth that falls out, once, at the first state it does: one of five, then one more of six.
+  std::vector<LintState> states;
+  for (const char* name : {"fresh", "after_godrick"}) {
+    states.push_back(LintState{name, *k->fixture(test_file("tests/fixtures/flagstates/" + std::string(name) + ".toml"))});
+  }
+  std::vector<std::string> unsaid;
+  for (const UnitFinding& f : lint_units(*k, states, {})) {
+    if (f.rule == "KN14") unsaid.push_back(describe(f));
+  }
+  REQUIRE(unsaid.size() == 2);
+  CHECK(unsaid[0].find("KN14 warn " + std::string(kWarden)) == 0);
+  CHECK(unsaid[0].find("knows_when[1]: left out at fresh, where 5 hold and a prompt shows the last 4") != std::string::npos);
+  CHECK(unsaid[1].find("knows_when[0]: left out at after_godrick, where 6 hold") != std::string::npos);
 }
 
 TEST_CASE("a character's later truth opens with its criterion, and names no stage of its own") {

@@ -306,6 +306,34 @@ augur::ActorRef card_ref(std::uint64_t h) {
 
 }  // namespace
 
+TEST_CASE("gates: a call-out's: a calm card's voice with nothing scripted near, and no sleep signal asked for") {
+  const auto held = [](auto change) {
+    Rig r;
+    r.soldier(1, {15, 0, 0}).engaged = false;
+    change(r);
+    return callout_gate(r.w.actors[0], r.w, r.c());
+  };
+  CHECK(held([](Rig&) {}) == Held::None);  // the shipped record: S8 is not verified, and is not asked (O44)
+  CHECK(held([](Rig& r) { r.w.actors[0].asleep = true; }) == Held::Speaker);
+  CHECK(held([](Rig& r) { r.w.actors[0].dead = true; }) == Held::Speaker);
+  CHECK(held([](Rig& r) { r.w.actors[0].voice = false; }) == Held::Voice);
+  CHECK(held([](Rig& r) { r.w.actors[0].combat_only = true; }) == Held::Voice);
+  CHECK(held([](Rig& r) { r.behaviour.features.callout = false; }) == Held::Allowed);
+  CHECK(held([](Rig& r) { r.w.active = false; }) == Held::Inactive);
+  CHECK(held([](Rig& r) { r.w.hud_default = false; }) == Held::Hud);
+  CHECK(held([](Rig& r) { r.w.banner = true; }) == Held::Banner);
+  CHECK(held([](Rig& r) { r.w.boss_active = true; }) == Held::Boss);
+  CHECK(held([](Rig& r) { r.w.actors[0].engaged = true; }) == Held::Fight);
+  CHECK(held([](Rig& r) { r.w.player_engaged = true; }) == Held::Fight);
+  CHECK(held([](Rig& r) { r.w.native_talk = true; }) == Held::NativeTalk);
+  CHECK(held([](Rig& r) { r.w.actors[0].scripted = Scripted::Unknown, r.w.actors[0].voicer = Voicer::Card; }) ==
+        Held::ScriptedNear);
+  CHECK(held([](Rig& r) { r.persona(2, {15, 0, 5}); }) == Held::PersonaNear);
+  Rig p;
+  p.persona(2, {15, 0, 0}).engaged = false;
+  CHECK(callout_gate(p.w.actors[0], p.w, p.c()) == Held::Voice);  // a persona is talked with, never called out to
+}
+
 TEST_CASE("speaker rules: each picks by its rule; ties within 2 m prefer on screen, then the lower handle") {
   Rig r;
   const Eligible any = [](const BarkActor&) { return true; };

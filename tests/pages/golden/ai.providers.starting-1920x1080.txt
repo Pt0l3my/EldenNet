@@ -174,7 +174,7 @@ fill    ground.2      340, 351 1540x303  r5 clip1
 stroke  rule          340, 351 1540x303  r5 w1 clip1
 text    gold          365, 371   86x20   clip1 glyphs 9 "Providers"
 text    ink.faint    1842, 371    8x25   clip1 glyphs 1 "-"
-text    ink.mute      365, 396  498x25   clip1 glyphs 48 "Each key is written to this PC only, and never shown again."
+text    ink.mute      365, 396  667x25   clip1 glyphs 64 "Each key is kept on this PC, sent to its provider alone, and never shown again."
 line    rule          365, 431 1490x1    clip1
 text    ink.mute      365, 446  582x25   clip1 glyphs 57 "No provider yet: add the preset's provider, or one of your own below."
 line    rule          365, 491 1490x1    clip1
@@ -242,4 +242,4 @@ stroke  edge          687,1044   42x28   r3 w1
 text    ink.body      695,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     736,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 499  356x82   r5 w3 clip1
-# 225 items, 8436 vertices, 25032 indices, 4 commands; check_draw_list: passes
+# 225 items, 8500 vertices, 25128 indices, 4 commands; check_draw_list: passes

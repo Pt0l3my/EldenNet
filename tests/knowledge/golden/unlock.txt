@@ -10,6 +10,7 @@
 @ unlock/alexander.txt
 @ unlock/amy.txt
 @ unlock/anastasia.txt
+@ unlock/arghanthy.txt
 @ unlock/astel.txt
 @ unlock/astel_dark.txt
 @ unlock/aureliette.txt
@@ -51,6 +52,7 @@
 @ unlock/gowry.txt
 @ unlock/great_jar.txt
 @ unlock/greyll.txt
+@ unlock/greyoll.txt
 @ unlock/gurranq.txt
 @ unlock/henricus.txt
 @ unlock/hewg.txt

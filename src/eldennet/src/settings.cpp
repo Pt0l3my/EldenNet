@@ -5,11 +5,11 @@
 #include <array>
 #include <cmath>
 #include <optional>
-#include <sstream>
 #include <toml.hpp>
 #include <utility>
 
 #include "en/proto/toml_check.hpp"
+#include "en/proto/toml_keep.hpp"
 
 namespace en::shell {
 
@@ -510,6 +510,16 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_journey(r, *t, s);
         } else if (key == "chat") {
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
+        } else if (key == "setup") {  // First light's mark (en-overlay's setup.hpp)
+          if (const toml::table* t = r.table(v, key)) {
+            for (const auto& [sk, sv] : *t) {
+              if (sk.str() != "done") {
+                r.problem("setup." + std::string(sk.str()), "is not a key of settings.toml");
+              } else if (const auto b = r.boolean(sv, "setup.done")) {
+                s.setup_done = *b;
+              }
+            }
+          }
         } else if (key == "features") {
           if (const toml::table* t = r.table(v, key)) read_features(r, *t, s);
         } else if (key == "range") {
@@ -588,6 +598,61 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
       e.text = core::kSafetyLevels[static_cast<std::size_t>(held.safety)];
     }
     e.key = std::move(key);
+    out.push_back(std::move(e));
+  }
+  return out;
+}
+
+std::vector<SettingsEdit> page_values(const Settings& s) {
+  std::vector<SettingsEdit> out = behaviour_values(s.behaviour);
+  const auto flag = [&](const char* key, bool v) {
+    SettingsEdit e;
+    e.key = key;
+    e.flag = v;
+    out.push_back(std::move(e));
+  };
+  const auto text = [&](const char* key, std::string_view v) {
+    SettingsEdit e;
+    e.key = key;
+    e.is_text = true;
+    e.text = v;
+    out.push_back(std::move(e));
+  };
+  const auto number = [&](const char* key, std::uint32_t v) {
+    SettingsEdit e;
+    e.key = key;
+    e.is_number = true;
+    e.number = v;
+    out.push_back(std::move(e));
+  };
+  flag("debug.panel", s.debug_panel);
+  flag("debug.record_sessions", s.record_sessions);
+  text("debug.log_level", to_string(s.log_level));
+  number("journey.pictures", s.journey_pictures);
+  number("chat.width", s.chat.width);
+  number("chat.rows", s.chat.rows);
+  text("chat.text_size", kChatTextSizes[s.chat.text_size % kChatTextSizes.size()]);
+  number("chat.opacity", s.chat.opacity);
+  flag("chat.times", s.chat.times);
+  for (const auto& [slot, set] : s.behaviour.allow) {
+    SettingsEdit e;
+    e.key = "allow." + slot;
+    e.allow = set;
+    out.push_back(std::move(e));
+  }
+  return out;
+}
+
+std::vector<SettingsEdit> changed_by_hand(const Settings& before, const Settings& now) {
+  std::vector<SettingsEdit> was = page_values(before);
+  const std::vector<SettingsEdit> is = page_values(now);
+  std::vector<SettingsEdit> out;
+  for (const SettingsEdit& e : is) {
+    if (std::find(was.begin(), was.end(), e) == was.end()) out.push_back(e);
+  }
+  for (SettingsEdit& e : was) {
+    if (!e.allow || std::any_of(is.begin(), is.end(), [&](const SettingsEdit& i) { return i.key == e.key; })) continue;
+    e.allow = core::AllowSet{};
     out.push_back(std::move(e));
   }
   return out;
@@ -697,14 +762,13 @@ EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEd
       sub->insert_or_assign(leaf, e.flag);
     }
   }
-  std::ostringstream written;
-  written << table << "\n";
-  if (parse_settings(written.str(), probe_build).refused) {
+  std::string written = proto::toml_keep(text, table);
+  if (parse_settings(written, probe_build).refused) {
     out.why = "result_refused";
     return out;
   }
   out.ok = true;
-  out.text = written.str();
+  out.text = std::move(written);
   return out;
 }
 

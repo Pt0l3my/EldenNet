@@ -98,10 +98,13 @@ inline constexpr std::size_t kGraphNodes = 4096;
 inline constexpr std::uint64_t kGraphStretchMs = 10ull * 3600 * 1000;
 inline constexpr std::size_t kGraphPartMoments = 500;
 
+// How an NPC came by a memory (MEM §2.5), as the pages say it: "Seen", "You told them", "Heard from others".
+enum class Learned : std::uint8_t { Seen, Told, Heard };
+
 struct KeepsakeFacts {
   std::string text;      // the memory job's words (PV4)
   double weight = 0;     // 0 to 1
-  bool told = false;     // a claim: "You told them" (MEM §2.5), else "Seen"
+  Learned how = Learned::Seen;
   std::string about;     // our label: "you", "themselves", "the world", or another NPC's name as the game shows it
   bool kept = false;     // the protected one (MEM §2.3)
   std::uint64_t pt = 0;  // play time
@@ -125,6 +128,7 @@ struct MemberFacts {
   int disposition = 0;  // -2 to 2
   std::optional<std::uint64_t> written_pt;
   std::string told_name;
+  bool told_name_heard = false;  // it only overheard the name
   std::vector<KeepsakeFacts> keepsakes;
   std::uint32_t queued = 0, running = 0;  // its memory work
   std::string last_job;                   // the newest job's state in our word: "done", "parked", ...

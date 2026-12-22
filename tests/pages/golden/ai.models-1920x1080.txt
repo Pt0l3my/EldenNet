@@ -242,7 +242,7 @@ text    ink.faint     486,1261   76x25   clip1 glyphs 9 "bark_live"
 text    ink.faint    1842,1264    8x25   clip1 glyphs 1 "-"
 text    ink.body     1778,1261   42x25   clip1 glyphs 5 "Ready"
 circle  moss         1758,1269   10x10   clip1
-text    ink.mute      365,1289  869x25   clip1 glyphs 83 "Short lines said in the moment, such as a call-out in a fight. Its limits are the same in every preset."
+text    ink.mute      365,1289 1021x25   clip1 glyphs 98 "Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset."
 line    rule          365,1324 1490x1    clip1
 text    ink.hi        365,1340  197x28   clip1 glyphs 19 "Quick lines' provider"
 text    ink.faint     577,1343  177x25   clip1 glyphs 18 "From the next request"

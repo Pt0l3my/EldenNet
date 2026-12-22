@@ -145,6 +145,22 @@ reactions = false
   CHECK_FALSE(back.settings.behaviour.features.chat);
 }
 
+TEST_CASE("settings: a page's change leaves the player's own notes and layout in the file") {
+  const std::string text =
+      "# what I changed, and why\nschema = 2\n\n[chat]\nrows = 9  # more to read\n\n[features]\ncallout = false\n# end\n";
+  const auto rows = edit_settings(text, {SettingsEdit{"chat.rows", false, false, {}, true, 4.0}}, false);
+  REQUIRE(rows.ok);
+  std::string want = text;
+  want.replace(want.find("rows = 9"), 8, "rows = 4");
+  CHECK(rows.text == want);
+  // A key the file has not got, in a table it has and in one it has not.
+  const auto more = edit_settings(text, {SettingsEdit{"features.barks", false, false, {}},
+                                         SettingsEdit{"journey.pictures", false, false, {}, true, 120.0}}, false);
+  REQUIRE(more.ok);
+  CHECK(more.text == "# what I changed, and why\nschema = 2\n\n[chat]\nrows = 9  # more to read\n\n[features]\n"
+                     "callout = false\nbarks = false\n# end\n\n[journey]\npictures = 120\n");
+}
+
 TEST_CASE("settings: features and range are read for the core, within its bounds; the defaults otherwise (WHY§476)") {
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});
@@ -368,9 +384,9 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
     CHECK_FALSE(taken(held->first, lo - step));
     CHECK_FALSE(taken(held->first, hi + step));
   }
-  // Pacing's nine, the pools' limit, Speaking up's five, Reactions' forty, Conversation's three, Awareness's three
-  // and Interface's switch for the labels; the call-outs' and the light check's switches have no row yet.
-  CHECK(seen == 62);
+  // Pacing's nine, the pools' limit, Speaking up's five, Reactions' forty, Conversation's four, Awareness's three
+  // and Interface's switch for the labels; the light check's switch has no row yet.
+  CHECK(seen == 63);
 }
 
 TEST_CASE("settings: the Prepared lines card's batches per session, a behaviour key of whole numbers") {
@@ -565,6 +581,49 @@ TEST_CASE("settings: where the player left the chat box, settings.toml's alone (
   CHECK(back.settings.chat.y == 1.0f);
   CHECK(kChatAttachX[back.settings.chat.attach_x] == "left");
   CHECK(kChatAttachY[back.settings.chat.attach_y] == "free");
+}
+
+TEST_CASE("settings: setup.done, First light's mark: read, refused when it is no boolean, and written beside the rest") {
+  CHECK_FALSE(Settings{}.setup_done);
+  const LoadedSettings s = parse_settings("schema = 2\n[setup]\ndone = true\n", false);
+  CHECK_FALSE(s.refused);
+  CHECK(s.settings.setup_done);
+  for (const char* bad : {"[setup]\ndone = 1\n", "[setup]\nfinished = true\n", "setup = true\n"}) {
+    INFO(bad);
+    CHECK(parse_settings(bad, false).refused);
+  }
+  const EditedSettings e =
+      edit_settings("schema = 2\n[chat]\nwidth = 50\n", {SettingsEdit{"setup.done", false, true, {}, false, 0}}, false);
+  REQUIRE(e.ok);
+  const LoadedSettings back = parse_settings(e.text, false);
+  CHECK(back.settings.setup_done);
+  CHECK(back.settings.chat.width == 50);
+}
+
+TEST_CASE("settings: what changed by hand between two readings of the file, each key with its value now") {
+  const auto read = [](std::string_view text) {
+    const LoadedSettings s = parse_settings(text, false);
+    REQUIRE_FALSE(s.refused);
+    return s.settings;
+  };
+  const Settings before = read("schema = 2\n[chat]\nrows = 8\n[debug]\nlog_level = \"info\"\n");
+  CHECK(changed_by_hand(before, before).empty());
+  const Settings now = read("schema = 2\n[chat]\nrows = 10\n[debug]\nlog_level = \"debug\"\n[journey]\npictures = 120\n"
+                            "[features]\ncallout = false\n");
+  std::vector<std::string> keys;
+  for (const SettingsEdit& e : changed_by_hand(before, now)) {
+    keys.push_back(e.key);
+    if (e.key == "chat.rows") CHECK((e.is_number && e.number == 10));
+    if (e.key == "debug.log_level") CHECK((e.is_text && e.text == "debug"));
+    if (e.key == "journey.pictures") CHECK((e.is_number && e.number == 120));
+    if (e.key == "features.callout") CHECK((!e.is_number && !e.is_text && !e.flag));
+  }
+  std::sort(keys.begin(), keys.end());
+  CHECK(keys == std::vector<std::string>{"chat.rows", "debug.log_level", "features.callout", "journey.pictures"});
+  // A line taken out goes back to its default, and what has no page (enabled, overlay.connect) waits for the next start.
+  const std::vector<SettingsEdit> back = changed_by_hand(now, read("schema = 2\nenabled = false\n"));
+  CHECK(back.size() == 4);
+  for (const SettingsEdit& e : back) CHECK(e.key != "enabled");
 }
 
 TEST_CASE("settings: journey.pictures, a whole number from 10 to 2000, written back as one (S14.3.e)") {

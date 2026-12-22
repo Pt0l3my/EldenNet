@@ -333,17 +333,42 @@ class Rewriter {
     findings_.push_back(Finding{site(pos), rule, std::move(message)});
   }
 
-  static void bind(inja::FunctionNode& node, inja::CallbackFunction check) {
+  void bind(inja::FunctionNode& node, inja::CallbackFunction check) const {
     node.operation = Op::Callback;
-    node.callback = std::move(check);
+    node.callback = counted(std::move(check), site(node.pos));
+  }
+
+  // The check with its cost: a step before it, and what its value weighs after (ARCH §10.2).
+  static inja::CallbackFunction counted(inja::CallbackFunction check, Site at) {
+    return [check = std::move(check), at = std::move(at)](inja::Arguments& arguments) -> json {
+      spend_step(at);
+      json value = check(arguments);
+      spend_value(value, at);
+      return value;
+    };
+  }
+
+  // A turn of a loop costs a step too, whatever its body holds: a statement at its head that is never true.
+  void count_turns(inja::BlockNode& body, std::size_t pos) const {
+    auto turn = std::make_shared<inja::IfStatementNode>(&body, pos);
+    auto check = std::make_shared<inja::FunctionNode>(std::string_view("__turn"), pos);
+    check->number_args = 0;
+    check->operation = Op::Callback;
+    check->callback = [at = site(pos)](inja::Arguments&) -> json {
+      spend_step(at);
+      return false;
+    };
+    turn->condition.root = std::move(check);
+    body.nodes.insert(body.nodes.begin(), std::move(turn));
   }
 
   // A callback node around `inner`, for a check that inja's own node lacks.
-  static ExprPtr wrap(ExprPtr inner, inja::CallbackFunction check) {
+  ExprPtr wrap(ExprPtr inner, inja::CallbackFunction check) const {
+    const Site at = site(inner->pos);
     auto node = std::make_shared<inja::FunctionNode>(std::string_view("__check"), inner->pos);
     node->number_args = 1;
     node->arguments.push_back(std::move(inner));
-    node->callback = std::move(check);
+    node->callback = counted(std::move(check), at);
     return node;
   }
 
@@ -408,6 +433,7 @@ class Rewriter {
     scopes_.push_back(std::move(names));
     ++loop_depth_;
     block(loop.body);
+    count_turns(loop.body, loop.pos);
     --loop_depth_;
     scopes_.pop_back();
   }

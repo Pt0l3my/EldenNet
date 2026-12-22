@@ -174,7 +174,7 @@ fill    ground.2      340, 351 1540x426  r5 clip1
 stroke  rule          340, 351 1540x426  r5 w1 clip1
 text    gold          365, 371   86x20   clip1 glyphs 9 "Providers"
 text    ink.faint    1842, 371    8x25   clip1 glyphs 1 "-"
-text    ink.mute      365, 396  498x25   clip1 glyphs 48 "Each key is written to this PC only, and never shown again."
+text    ink.mute      365, 396  667x25   clip1 glyphs 64 "Each key is kept on this PC, sent to its provider alone, and never shown again."
 text    ink.mute      390, 439   68x25   clip1 glyphs 8 "Provider"
 text    ink.mute      862, 439   34x25   clip1 glyphs 4 "Kind"
 text    ink.mute      920, 439   93x25   clip1 glyphs 10 "Server type"
@@ -285,4 +285,4 @@ stroke  edge          687,1044   42x28   r3 w1
 text    ink.body      695,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     736,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 622  356x82   r5 w3 clip1
-# 244 items, 8964 vertices, 25842 indices, 4 commands; check_draw_list: passes
+# 244 items, 9028 vertices, 25938 indices, 4 commands; check_draw_list: passes

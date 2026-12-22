@@ -18,6 +18,10 @@
 //   reset = true                    # a Reset after the think part: what streamed was reasoning after all
 //   trailer = "ACT: ..."            # streamed after the text, on a line of its own
 //   error = "RateLimited"           # en-llm's error class; with text, after the text has streamed
+//   slot = "memory"                 # the slot it answers (default dialogue): each slot takes its own, in order
+//   holds = "for Ada, who lives"    # it answers only a request whose messages hold this text, and such a request
+//                                   # takes only the replies that say so, in order: one character's memory jobs
+//                                   # from another's, whichever runs first
 //   end_ms = 0                      # from the last delta to the Ended event
 //
 // Text in a script is invented and ours; a script never holds a key.
@@ -27,6 +31,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "en/core/gate.hpp"  // Mono
@@ -48,6 +53,7 @@ struct MockReply {
   // The request's slot it answers (v0.3): each slot takes its own replies in order, so a memory job's request between
   // two lines never takes a line's reply. Default the dialogue slot.
   std::string slot = "dialogue";
+  std::string holds;  // empty: any request of the slot that no other reply's `holds` claims
 
   friend bool operator==(const MockReply&, const MockReply&) = default;
 };
@@ -86,7 +92,7 @@ class MockModel {
   std::vector<MockEvent> pending_;  // ordered by time, then by when they were scheduled
   std::size_t served_ = 0;
   std::size_t cancelled_ = 0;
-  std::map<std::string, std::size_t> next_by_slot_;
+  std::map<std::pair<std::string, std::string>, std::size_t> next_;  // by slot, then by `holds`
 };
 
 // The events a script gives its first `requests` requests, each submitted at 0 and run to its end: what `mockllm`

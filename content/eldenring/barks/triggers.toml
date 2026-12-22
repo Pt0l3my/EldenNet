@@ -3,9 +3,9 @@
 # (`pacing`, `range`); only the rule's own facts live here. Checked at load against Augur's registry: each `on` a kind
 # of the catalogue, each `match` a boolean field of its payload, each speaker rule one the kind can answer. A kind Augur
 # does not emit yet (FoeKilled waits for S7) loads, and its rows wait with it. The status rows come with S8's checks
-# (slice 8), `addressed` with the call-out. A persona's own lines (slice 4) are the `live_then_seed` rows: the bark
-# scheduler leaves them to its own-line path (own_lines.hpp), which reads `on`, `class`, `priority` and `expiry_s` from
-# them, and sends each on its own edges. `answer` and `greet_npc` are for a persona's own live line and, between two
+# (slice 8). A persona's own lines (slice 4) are the `live_then_seed` rows: the bark scheduler leaves them to its
+# own-line path (own_lines.hpp), which reads `on`, `class`, `priority` and `expiry_s` from them, and sends each on its
+# own edges. `answer` and `greet_npc` are for a persona's own live line and, between two
 # cards at rest, for a card's generated lines and then its seeds (NPC §9.8); no one answers a line in a fight.
 schema = 1
 
@@ -202,4 +202,17 @@ scope = "speaker"
 priority = 3
 expiry_s = 8.0
 class = "autonomous"
+lines = "live_then_seed"
+
+# A common character's reply to the Tarnished's call-out (NPC §9.7; callout.hpp): one live line, else one of the card's
+# `addressed` seeds. The Tarnished asked for it, so no pacing rule holds it and no reaction's switch is its own: the
+# call-out's gates do both (`features.callout`, the `dialogue` allowance).
+[[trigger]]
+id = "addressed"
+on = "CalloutSent"
+speaker = "target"
+scope = "speaker"
+priority = 0
+expiry_s = 3.0
+class = "ambient"
 lines = "live_then_seed"

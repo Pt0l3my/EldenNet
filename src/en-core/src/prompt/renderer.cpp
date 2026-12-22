@@ -329,9 +329,11 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
                     {"disposition", ""},
                     {"lived", json::array()},
                     {"summary", ""},  {"seen", json::array()},    {"proved", json::array()},
-                    {"said", json::array()}};
+                    {"said", json::array()}, {"heard", json::array()}, {"others", json::array()},
+                    {"spoken", false}};
   if (const TarnishedBlock* t = context.tarnished) {
     tarnished["looks"] = t->looks;
+    tarnished["spoken"] = t->spoken;
     tarnished["facts"] = t->facts;
     tarnished["disposition"] = t->disposition;
     tarnished["lived"] = t->lived;
@@ -346,6 +348,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     tarnished["seen"] = lines(t->seen);
     tarnished["proved"] = lines(t->proved);
     tarnished["said"] = lines(t->said);
+    tarnished["heard"] = lines(t->heard);
+    tarnished["others"] = lines(t->others);
   }
   d["tarnished"] = std::move(tarnished);
   // Block 7's knowledge lines: `kb.lines` keeps the selection's order for the trim; the three groups are what the
@@ -568,12 +572,17 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       ++report.exchanges_trimmed;
       return true;
     };
-    // One step of block 8's trim (MEM §4.4): the lightest keepsake that is not the protected one.
+    // One step of block 8's trim (MEM §4.4): what is remembered of others first, the lightest last in it, then the
+    // lightest keepsake that is not the protected one.
     constexpr std::size_t kTarnished = static_cast<std::size_t>(Block::Tarnished);
     const auto trim_tarnished = [&]() -> bool {
+      if (json& others = data["tarnished"]["others"]; !others.empty()) {
+        others.erase(others.size() - 1);
+        return true;
+      }
       json* group = nullptr;
       std::size_t at = 0;
-      for (const char* g : {"seen", "proved", "said"}) {
+      for (const char* g : {"seen", "proved", "said", "heard"}) {
         json& lines = data["tarnished"][g];
         for (std::size_t i = lines.size(); i-- > 0;) {
           if (lines[i]["protect"].get<bool>()) continue;

@@ -2,7 +2,7 @@
 """Preview screenshots of EldenNet in GraceUI, on the fake game's backdrop of our own (tools/preview/README.md).
 
     python3 -I tools/preview/shoot.py --build BUILD --out DIR [--size 1920x1080] [--format 24] [--check-format 28]
-                                      [--only talk,chatbox,pick,events,pages,check] [--webp DIR] [--work DIR]
+                                      [--only talk,chatbox,pick,callout,events,pages,check] [--webp DIR] [--work DIR]
 
 BUILD is a clang-cl build tree configured with EN_GRACEUI_DIR (a test build of GraceUI), whose CTest runs the fake
 game's harness with GraceUI's cases; the script takes that harness command from CTest and runs cases of its own through
@@ -65,6 +65,9 @@ CHAT_SHOTS = {1880: "chat-completion", 2780: "chat-history", 2860: "chat-name-ho
 #   line two may answer waits 2 s for the fake server's decision, the line in the box's picking row with the
 #   listener's dots growing (1660, 1700), then the box retargeted to the pick, whose reply shows (1800).
 PICK_SHOTS = {1660: "chat-picking", 1700: "chat-picking-full", 1800: "chat-picked"}
+# callout: a call-out (NPC §9.7) to a foe 14 m ahead, as launcher-eldennet-graceui-callout runs it: the small box with
+#   its line typed (1680), then the foe's answer in the feed (1840).
+CALLOUT_SHOTS = {1680: "callout", 1840: "callout-answer"}
 
 # The WebP files: 1280 by 720, lossless; quality 90 only where lossless passes 400 KB.
 WEBP_SIZE = (1280, 720)
@@ -140,6 +143,15 @@ def define_runs(size, fmt, check_fmt):
            check=check_shots(PICK_SHOTS, fmt, size, {f: {"holder": 2} for f in PICK_SHOTS}),
            what="preview shots: %s" % ", ".join(PICK_SHOTS.values()))
     runs["pick"] = ("launcher-preview-pick", PICK_SHOTS, "")
+    h.case("launcher-preview-callout", h.LGAME + ["--dll", "{eldennetdll}", "--console"] +
+           h.game("--d3d12", "--calm", "--foe-actor", "3", "--foe-ahead", "14", "--press-keys", h.CALLOUT_KEYS,
+                  "--type-at", "1560:" + h.CALLOUT_TYPED, *shots(CALLOUT_SHOTS, size, fmt), frames=2000),
+           program="{launcher}", needs=h.GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+           env=dict(h.GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=300,
+           prepare=h.install_eldennet(h.TALK_SETTINGS, probe=True, then=h.install_callout),
+           check=check_shots(CALLOUT_SHOTS, fmt, size, {1680: {"holder": 2}}),
+           what="preview shots: %s" % ", ".join(CALLOUT_SHOTS.values()))
+    runs["callout"] = ("launcher-preview-callout", CALLOUT_SHOTS, "")
     h.case("launcher-preview-events", h.LGAME + ["--dll", "{eldennetdll}", "--console"] +
            h.game("--d3d12", "--press-f11-at", "720,900", *shots(EVENTS_SHOTS, size, fmt), frames=960),
            program="{launcher}", needs=h.GRACE_NEEDS, toolchains=("clang-cl",), env=h.GRACE_ENV, timeout=300,
@@ -228,7 +240,8 @@ def main():
                    help="the swap chain's DXGI format: 24 (R10G10B10A2_UNORM, the default) or 28 (R8G8B8A8_UNORM)")
     p.add_argument("--check-format", default="28", choices=("24", "28", "none"),
                    help="the format of the check run, which shoots the box again to compare (default 28)")
-    p.add_argument("--only", default="", help="runs to make, comma-separated: talk, chatbox, pick, events, pages, check")
+    p.add_argument("--only", default="",
+                   help="runs to make, comma-separated: talk, chatbox, pick, callout, events, pages, check")
     p.add_argument("--webp", help="a folder for the 1280 by 720 WebP files (preview-NAME.webp)")
     p.add_argument("--work", help="the harness's work folder (default: BUILD/tests/fakegame/preview)")
     a = p.parse_args()

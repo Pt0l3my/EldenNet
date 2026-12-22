@@ -41,6 +41,7 @@ struct BarkKey {
   // `-`, as every seed's: then no time, daylight or weather word passes but the card's exemptions.
   const std::vector<LexiconEntry>* time = nullptr;
   const std::vector<LexiconEntry>* weather = nullptr;
+  std::uint8_t words_max = 0;  // the line's own bound of words; 0: the card's
 };
 
 class BarkLint {

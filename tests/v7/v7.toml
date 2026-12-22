@@ -1,0 +1,118 @@
+# V7: does the prompt's note keep a saying out of the next reply (docs/lore/reviews/V7 on docs/lore)? Twelve characters,
+# each at the second line of a talk whose first reply holds the saying allowed once, four times on every server.
+#   eldennet-engine eval --set tests/v7/v7.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/v7/v7.toml --jobrunner-results <results.jsonl> --report <local.json>
+# The bar, set before any reply was seen: with the note, the saying again in at most 4 of 48 on each model.
+schema = 1
+name = "v7"
+
+[arm.unnoted]                   # the task without the note on the saying that had its turn
+overrides = "arms/unnoted"
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-roderika.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-gowry.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-sellen.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-seluvis.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-iji.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-corhyn.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-thops.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-gostoc.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-boc.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-irina.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-kenneth-haight.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]
+
+[[run]]
+pack = "v7-spent-sayings"
+code = "sp"
+kind = "test_question"
+scenario = "../scenarios/talk/v7-jar-bairn.toml"
+arms = ["positive", "unnoted"]
+repeat = 4
+turns = [2]

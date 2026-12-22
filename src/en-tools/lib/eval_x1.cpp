@@ -335,7 +335,11 @@ proto::Expected<std::vector<X1Jobpack>, std::string> x1_jobpacks(const X1Set& se
 
 proto::Expected<X1Jobpack, std::string> make_jobpack(const std::string& name, const std::string& description,
                                                      const std::vector<const X1Item*>& items) {
-  const X1Sampling s = x1_sampling();
+  return make_jobpack(name, description, items, x1_sampling());
+}
+
+proto::Expected<X1Jobpack, std::string> make_jobpack(const std::string& name, const std::string& description,
+                                                     const std::vector<const X1Item*>& items, const X1Sampling& s) {
   X1Jobpack p;
   p.name = name;
   json j = json::object();
@@ -343,7 +347,8 @@ proto::Expected<X1Jobpack, std::string> make_jobpack(const std::string& name, co
   j["name"] = name;
   j["server"] = "*";
   j["description"] = description;
-  j["defaults"] = {{"max_tokens", s.max_tokens}, {"temperature", s.temperature}, {"thinking", false}, {"stop", s.stop}};
+  j["defaults"] = {{"max_tokens", s.max_tokens}, {"temperature", s.temperature}, {"thinking", false}};
+  if (!s.stop.empty()) j["defaults"]["stop"] = s.stop;
   json list = json::array();
   for (const X1Item* i : items) {
     json item = {{"id", i->id}, {"messages", i->messages}};
