@@ -921,7 +921,7 @@
         "ended": "You travelled",
         "id": "7",
         "lines": "6",
-        "when": "2:26",
+        "when": "At 2:26 of play",
         "with": "Oswin the Lamplighter"
       }
     ]
@@ -950,7 +950,7 @@
         "ended": "Still open",
         "id": "12",
         "lines": "2",
-        "when": "0:11",
+        "when": "At 0:11 of play",
         "with": "Oswin the Lamplighter"
       }
     ]
@@ -2304,13 +2304,13 @@
     "rows": [
       {
         "id": "1.ferry_warden",
-        "keepsakes": "0",
+        "keepsakes": "No keepsakes",
         "name": "Merrit of the Ferry",
         "written": "Not yet"
       },
       {
         "id": "1.lantern_keeper",
-        "keepsakes": "1",
+        "keepsakes": "1 keepsake",
         "name": "Oswin the Lamplighter",
         "written": "2:31"
       }
@@ -2334,7 +2334,7 @@
     "rows": [
       {
         "id": "2.lantern_keeper",
-        "keepsakes": "0",
+        "keepsakes": "No keepsakes",
         "name": "Oswin the Lamplighter",
         "written": "Not yet"
       }

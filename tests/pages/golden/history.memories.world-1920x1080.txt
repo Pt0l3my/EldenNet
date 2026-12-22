@@ -172,7 +172,7 @@ text    gold          365, 221   38x20   clip1 glyphs 4 "NPCs"
 fill    tint.select   350, 251  504x70   clip1
 fill    gold          350, 251    3x70   clip1
 text    gold.hi       365, 260  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
-text    ink.mute      365, 288    8x25   clip1 glyphs 1 "0"
+text    ink.mute      365, 288  101x25   clip1 glyphs 11 "No keepsakes"
 fill    ground.2      894, 201  986x310  r5 clip1
 stroke  rule          894, 201  986x310  r5 w1 clip1
 text    gold          919, 221  125x20   clip1 glyphs 12 "Their journal"
@@ -275,4 +275,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 232 items, 7606 vertices, 23439 indices, 4 commands; check_draw_list: passes
+# 232 items, 7646 vertices, 23499 indices, 4 commands; check_draw_list: passes

@@ -1141,7 +1141,8 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     if (jf == nullptr) return json::object();
     {
       for (const ConversationFacts& c : jf->conversations) {
-        rows.push_back(json{{"id", std::to_string(c.id)}, {"with", c.name}, {"when", play_clock(c.started_pt)},
+        rows.push_back(json{{"id", std::to_string(c.id)}, {"with", c.name},
+                            {"when", "At " + play_clock(c.started_pt) + " of play"},  // as the keepsakes' count below
                             {"lines", std::to_string(c.lines)}, {"ended", end_word(c.end_reason)}});
       }
     }
@@ -1171,8 +1172,11 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     {
       for (const MemberFacts& m : jf->members) {
         if (m.met == 0 && !m.journal) continue;
+        // In words: both views show this column under the name, with no heading beside it (Grace's GR73).
+        const std::size_t kept = m.keepsakes.size();
         json r = {{"id", key_of(jf->journey, m.persona)}, {"name", m.name},
-                  {"keepsakes", std::to_string(m.keepsakes.size())}};
+                  {"keepsakes", kept == 0 ? std::string("No keepsakes")
+                                          : std::to_string(kept) + (kept == 1 ? " keepsake" : " keepsakes")}};
         r["written"] = m.written_pt ? play_clock(*m.written_pt) : std::string("Not yet");
         rows.push_back(std::move(r));
       }

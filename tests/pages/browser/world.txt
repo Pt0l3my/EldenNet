@@ -546,7 +546,7 @@ page history.conversations:
   Every conversation you had with a named NPC on this journey, as it was shown.
   CONVERSATIONS
   Oswin the Lamplighter
-  0:11
+  At 0:11 of play
   WHAT WAS SAID
   WHO LINE WHEN
   You Is the lamp yours? 0:11
@@ -562,7 +562,7 @@ page history.memories:
   What each NPC with a profile remembers of this journey, and the means to make them forget.
   NPCS
   Oswin the Lamplighter
-  0
+  No keepsakes
   THEIR JOURNAL
   Their journal
   Nothing written yet.
@@ -1214,7 +1214,7 @@ page history.conversations:
   Every conversation you had with a named NPC on this journey, as it was shown.
   CONVERSATIONS
   Oswin the Lamplighter
-  0:11
+  At 0:11 of play
   WHAT WAS SAID
   WHO LINE WHEN
   You Is the lamp yours? 0:11
@@ -1230,7 +1230,7 @@ page history.memories:
   What each NPC with a profile remembers of this journey, and the means to make them forget.
   NPCS
   Oswin the Lamplighter
-  0
+  No keepsakes
   THEIR JOURNAL
   Their journal
   Nothing written yet.
@@ -1891,7 +1891,7 @@ page history.conversations:
   Every conversation you had with a named NPC on this journey, as it was shown.
   CONVERSATIONS
   Oswin the Lamplighter
-  0:11
+  At 0:11 of play
   WHAT WAS SAID
   WHO LINE WHEN
   You Is the lamp yours? 0:11
@@ -1907,7 +1907,7 @@ page history.memories:
   What each NPC with a profile remembers of this journey, and the means to make them forget.
   NPCS
   Oswin the Lamplighter
-  0
+  No keepsakes
   THEIR JOURNAL
   Their journal
   Nothing written yet.
