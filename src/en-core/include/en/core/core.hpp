@@ -395,6 +395,8 @@ class Core {
   void set_name_tables(NameTables t);
   [[nodiscard]] std::string shown_name(std::size_t persona) const;
   [[nodiscard]] const NpcNames& names() const noexcept { return names_; }
+  // A bar's name id the Tarnished saw before (a foe felled on the journey), whose name a page shows: read in a world.
+  void want_name(std::uint32_t name_id) { names_.want_id(name_id); }
   // The identity pack's check (pack_check.hpp), made in the first world after a content load and kept from then on.
   [[nodiscard]] const PackCheck& pack_check() const noexcept { return pack_; }
   [[nodiscard]] const std::string& game_build() const noexcept { return view_.build; }

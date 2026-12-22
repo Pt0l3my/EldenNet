@@ -414,7 +414,7 @@ void store_status() noexcept;
 
 // ---- The memory pages (memory.cpp; S12.2.a, S12.2.b; PAGES §4.6.1, §4.6.4, §4.6.5) ----
 // T6, each wake before the space's step: the pages' facts from the core, and the store read again when due.
-void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexcept;
+void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept;
 // T6: one of T9's answers to the pages' own queries (kPageSeq up), taken into the facts; false for the core's.
 bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r) noexcept;
 // T6, after the space's step: its forgets for the core (Shell::forgets_asked) and its transcripts for T9.

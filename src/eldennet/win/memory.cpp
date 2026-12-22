@@ -197,7 +197,7 @@ std::optional<ov::StageLine> stage_line(const en::core::Core& core, std::string_
   return std::nullopt;
 }
 
-void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexcept {
+void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     if (g_memory == nullptr) g_memory = new MemoryLink();  // lives for the process (R14)
     MemoryLink& m = *g_memory;
@@ -245,6 +245,16 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
         if (here != mm.here || speaking != mm.speaking) changed = true;
         mm.here = here;
         mm.speaking = speaking;
+      }
+      // Any foe felled that has no entry, by the name the game's bar showed the player at the fight (NPC §2.7).
+      for (ov::FoeFacts& foe : j.foes) {
+        if (foe.great || !foe.felled_id || foe.bars.empty() || foe.bars.front() <= 0) continue;
+        const auto bar = static_cast<std::uint32_t>(foe.bars.front());
+        core.want_name(bar);
+        if (const std::string_view name = core.names().of_id(bar); name != foe.name) {
+          foe.name = std::string(name);
+          changed = true;
+        }
       }
     }
     // What the Tarnished perceived lately (Home's two event cards; SP7).

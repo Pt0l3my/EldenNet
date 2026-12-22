@@ -381,15 +381,21 @@ std::string foe_tip(const FoeFacts& f) {
   return f.tries == 0 ? std::string("Felled at the first try") : "Faced " + times(f.tries) + " before it fell";
 }
 
-// A foe's node (S14.3.f; O216): a great foe on the great foes' chain, with Lore's title, a foe still standing until its
-// fall; any other foe felled on the others' chain, with the engine's plain words until the game's names are read
-// (S14.3.a). The picture is the one taken at its fall (S14.3.e).
+// A foe in words: a great foe by Lore's title, any other by the name its bar showed (S14.3.a), in the engine's plain
+// words while the game's names are not read.
+std::string foe_label(const FoeFacts& f) {
+  if (f.great) return cut(f.title, 64);
+  return f.name.empty() ? std::string("A foe felled") : cut(f.name, 64);
+}
+
+// A foe's node (S14.3.f; O216): a great foe on the great foes' chain, a foe still standing until its fall; any other
+// foe felled on the others' chain. The picture is the one taken at its fall (S14.3.e).
 json foe_node(const GraphPlan& g, const FoeFacts& f) {
   json n = {{"id", "f/" + f.key},
             {"t", foe_pt(f) / 1000},
             {"chain", f.great ? "c/foes" : "c/others"},
             {"kind", f.great && !f.felled_id ? "foe" : "boss"},
-            {"label", f.great ? cut(f.title, 64) : std::string("A foe felled")},
+            {"label", foe_label(f)},
             {"tip", foe_tip(f)}};
   if (const std::string key = foe_step(g.journey, f); step_fits(key)) n["detail"] = key;
   if (f.pictured && f.felled_id) n["image"] = Pictures::key(g.journey, static_cast<proto::EventId>(*f.felled_id));
@@ -618,7 +624,7 @@ json journey_step(const JourneyFacts& j, const MemoryFacts& f, const StepKey& k)
     const auto item = [&](std::string_view label, const std::string& value) {
       if (!value.empty()) items.push_back(json{{"label", label}, {"value", value}});
     };
-    item("What", foe.great ? cut(foe.title, 64) : std::string("A foe felled"));
+    item("What", foe_label(foe));
     if (foe.great) item("First faced", "At " + play_clock(foe.first_pt) + " of play");
     if (foe.great) item("What happened", foe.faced);
     if (foe.felled_pt) item("Felled", "At " + play_clock(*foe.felled_pt) + " of play");
