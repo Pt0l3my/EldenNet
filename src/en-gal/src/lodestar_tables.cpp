@@ -1711,7 +1711,9 @@ void TablesSeek::want_param(std::uint32_t id) {
 void TablesSeek::want_bar(std::uint32_t id) {
   Impl& m = *impl_;
   if (static_cast<std::int32_t>(id) <= 0 || m.bar_wanted.size() >= kMaxWanted) return;
-  if (std::find(m.bar_wanted.begin(), m.bar_wanted.end(), id) == m.bar_wanted.end()) m.bar_wanted.push_back(id);
+  if (std::find(m.bar_wanted.begin(), m.bar_wanted.end(), id) != m.bar_wanted.end()) return;
+  m.bar_wanted.push_back(id);
+  want_text(id);  // and in every table of the store: great foes' names may lie in tables of their own
 }
 
 bool TablesSeek::busy() const noexcept {

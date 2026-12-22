@@ -1459,7 +1459,7 @@ class TablesSeek {
   void again() noexcept;              // one more pass over both stores; any thread
   void want_text(std::uint32_t id);   // an id to look up in the tables found; the stepping thread's
   void want_param(std::uint32_t id);  // likewise
-  void want_bar(std::uint32_t id);    // a foe's bar's own number of a name; likewise
+  void want_bar(std::uint32_t id);    // a foe's bar's own number of a name, among the job's tables and among all
   [[nodiscard]] bool busy() const noexcept;  // a pass is under way or asked for; the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
   [[nodiscard]] TablesFound found() const;

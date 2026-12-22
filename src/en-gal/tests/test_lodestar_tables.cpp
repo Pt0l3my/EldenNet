@@ -563,6 +563,7 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
   seek.want_bar(27);
   seek.want_bar(25);
   seek.want_bar(102);     // in both
+  seek.want_bar(6100);    // in a table the job does not name
   seek.want_bar(0xFFFF'FFFFu);  // nobody: not asked
   seek.want_bar(0);
   for (int pass = 1; pass <= 2; ++pass) {
@@ -574,7 +575,7 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
     REQUIRE(f.names);
     const lodestar::TablesNames& n = *f.names;
     CHECK(n.left == 0);
-    CHECK(n.bars_wanted == 3);
+    CHECK(n.bars_wanted == 4);
     const auto tables = rows_of(n.tables, 6);
     REQUIRE(tables.size() == 3);
     CHECK(tables[0] == std::vector<std::uint32_t>{11, 0, 0, 0, 0, 0});
@@ -608,14 +609,22 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
         {Seek::kABar, 0, none, none, 27, 2, units(27), Seek::kMarkup | Seek::kLineEnd},
         {Seek::kABar, 0, none, none, 25, none, 0xFFFF, 0},
         {Seek::kABar, 0, none, none, 102, 1, units(102), 0},
+        {Seek::kABar, 0, none, none, 6100, none, 0xFFFF, 0},
     };
     CHECK(rows_of(n.answers, 8) == answers);
+    // A bar's number is looked for in every table besides, the job's or not: 102 stands in two, 6100 in one the job
+    // does not name.
+    std::vector<std::vector<std::uint32_t>> where;
+    for (const auto& r : rows_of(f.text_lookups, 6)) {
+      if (r[0] == 102 || r[0] == 6100) where.push_back({r[0], r[2]});
+    }
+    CHECK(where == std::vector<std::vector<std::uint32_t>>{{102, 3}, {102, 7}, {6100, 12}});
   }
   // The search in small steps, each cut where its share of copies ends: the same is told.
   const lodestar::TablesNames whole = *seek.found().names;
   Seek slow(o);
   for (const std::uint32_t id : {1300u, 1500u, 999'999u}) slow.want_param(id);
-  for (const std::uint32_t id : {27u, 25u, 102u}) slow.want_bar(id);
+  for (const std::uint32_t id : {27u, 25u, 102u, 6100u}) slow.want_bar(id);
   slow.again();
   GuardedReader wide(*w.sys, ReadBudget{8192, 64u << 20}), narrow(*w.sys, ReadBudget{10, 1u << 20});
   const auto gt = en::proto::GameThread::issue();
