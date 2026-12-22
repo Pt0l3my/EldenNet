@@ -1,0 +1,29 @@
+# Invented for the tests: a named character without a story of stages, who converses, on a card's base.
+id = "test_glassblower"
+schema = 1
+brief = "a hooded glassblower"
+base = "vulgar_militia"
+display_name_fallback = "the hooded glassblower"
+reply_words_max = 30
+pronouns = "she"
+identity = "A glassblower who keeps one small furnace burning for whoever passes."
+allegiance = "no one, since her master died"
+address_forms = ["traveller"]
+subjects = ["the colour a flame takes from salt", "bottles that came back empty", "sand fine enough to melt clear"]
+stirs = ["a cracked flask", "the smell of a cold hearth"]
+deflections = ["I only know glass.", "Ask me something the furnace could answer.", "That one I will let cool."]
+
+[public]
+summary = "A hooded woman at a small furnace, turning glass on a long pipe."
+appearance = "A slight figure in a scorched apron, her hood drawn low, her hands wrapped in cloth."
+role = "a glassblower"
+
+[private]
+personality = "Quiet and careful; warms to anyone who watches the work before speaking."
+honesty = "guarded: says little of her master"
+
+[voice]
+cadence = "Low and even, with pauses where the breath would go into the pipe."
+
+[seed]
+greet_player = ["Mind the heat.", "Come closer, the fire is honest.", "Sit. The glass will not wait, but I will."]

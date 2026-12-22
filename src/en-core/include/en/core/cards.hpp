@@ -111,6 +111,7 @@ struct Card {
   // A persona's card (NPC §9.11): by variant (its stage id), the combat lines that stage falls back to where they are
   // not the persona's own: a stage's own set, kept by the later stages (Persona::seed_at). Empty on a card.
   std::map<std::string, std::map<std::string, std::array<std::string, 3>, std::less<>>, std::less<>> variant_seed;
+  std::string base;  // a character's card (NPC §4.5): the card its bio stands on, whose lines it may speak; else empty
   std::vector<std::string> subjects;
   std::string instructions;
   Review review = Review::Pending;

@@ -500,8 +500,8 @@ gist = "You have met before."
   std::vector<std::string> want(kRecordFields.begin(), kRecordFields.end());
   want.erase(std::remove_if(want.begin(), want.end(),
                             [](const std::string& f) { return f == "stage.identity" || f == "stage.where" ||
-                                                              f == "stage.mood"; }),
-             want.end());  // the base stage's own, never inherited
+                                                              f == "stage.mood" || f == "private.ground"; }),
+             want.end());  // the base stage's own, never inherited; and a character's `home` (test_character.cpp)
   std::sort(got.begin(), got.end());
   std::sort(want.begin(), want.end());
   CHECK(got == want);

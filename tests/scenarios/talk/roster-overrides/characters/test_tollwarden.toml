@@ -1,0 +1,41 @@
+# Invented for the tests (NPC §4.5's example): a named boss who speaks.
+id = "test_tollwarden"
+schema = 1
+brief = "an armoured toll-keeper"
+speech = "barks"
+register = "formal"
+words_max = 10
+ambient = false
+pronouns = "he"
+identity = "The keeper of an old toll bridge, who takes the crossing fee from every traveller."
+home = "the bridge and its gatehouse"
+knows = ["Every traveller who has crossed has paid the toll."]
+subjects = ["the fee every traveller owes", "travellers who cross and what they carry", "debts paid and debts outstanding"]
+stirs = ["a traveller stepping onto the bridge", "talk of fees, debts or coin"]
+deflections = ["That is no matter of the toll.", "Pay first. Then ask.", "The ledger holds no answer to that."]
+
+[public]
+summary = "An armoured keeper who guards an old toll bridge and asks a fee of everyone who crosses it."
+appearance = "A broad figure in dented plate, with a ledger chained at the belt and a long-hafted axe."
+role = "the keeper of a toll bridge"
+
+[private]
+personality = "Patient and exact; treats a fight as a debt being settled."
+honesty = "truthful: names the fee and never changes it"
+
+[voice]
+cadence = "Short sentences built round a figure: a fee, a count, a balance."
+
+[awareness]
+home = ["limgrave"]
+
+[[knows_when]]
+when = "knows('castle_fallen')"  # once the news has reached him: an NPC's own file never reads world() (MEM §6.2)
+spoiler = 1
+text = "Word has come up the road that the castle on the cliffs has fallen."
+
+[seed]
+engaged = ["The toll is due.", "Pay at the gate, or pay here.", "Another debtor at my bridge."]
+struck_hard = ["One. Noted.", "That goes on your account.", "Two. The sum grows."]
+low_hp = ["The ledger... stays open.", "I will collect... still.", "Unpaid. For now."]
+foe_fell = ["Account settled.", "Paid in full.", "The bridge keeps its fee."]

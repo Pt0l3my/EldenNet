@@ -1852,6 +1852,15 @@ TEST_CASE("space: Content packs: one topic, a member per section; relative paths
   // Turned off: personas and cards by id.
   CHECK(b["off"]["items"] == json::array({json{{"label", "Personas"}, {"value", "heron_watcher"}},
                                           json{{"label", "Cards"}, {"value", "salt_crier"}}}));
+  // The character profiles (NPC §4.5), counted beside the personas and named when turned off; with none, no row.
+  pr::ContentView cast = *title.content;
+  cast.characters = 4;
+  cast.off_characters = {"toll_keeper"};
+  SpaceFacts with_cast = title;
+  with_cast.content = &cast;
+  const json wc = s.body("content", with_cast);
+  CHECK(wc["shipped"]["items"][4] == json{{"label", "Character profiles"}, {"value", "4"}});
+  CHECK(wc["off"]["items"][1] == json{{"label", "Character profiles"}, {"value", "toll_keeper"}});
   // Reloads: time, what it read, the result.
   CHECK(b["reloads"]["rows"] == json::array({json{{"time", "0:00:06"}, {"layer", "Shipped content and your overrides"},
                                                   {"result", "Loaded, with 2 warnings"}}}));

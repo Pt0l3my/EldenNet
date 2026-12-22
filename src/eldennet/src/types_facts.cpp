@@ -139,7 +139,7 @@ overlay::TypeFacts type_facts(const core::TypeTable& types, const core::AllowTab
     if (k.every.empty()) continue;
     if (k.kind == NpcKind::Named) {
       for (const NamedSlot& n : named) {
-        const core::AllowSlots who = core::persona_slots(n.persona);
+        const core::AllowSlots who = n.character ? core::character_slots(n.persona) : core::persona_slots(n.persona);
         overlay::TypeRow row;
         row.slot = who.profile;
         row.key = member_of(row.slot);

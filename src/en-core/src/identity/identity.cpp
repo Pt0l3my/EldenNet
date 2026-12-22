@@ -14,6 +14,19 @@ IdentityIndex IdentityIndex::build(const ContentPack& pack, Realm realm) {
       if (pack.personas[i].id == row.id) at = i;
     }
     if (!at) continue;  // load_content refuses a pack where an enabled row has no record
+    if (row.character) {  // verified bindings alone (NPC §4.5)
+      const auto bind = [&](std::string form, Binding::Path path) { return Binding{*at, std::move(form), true, path, true}; };
+      for (const NpcParamRow& p : row.npc_params) {
+        if (p.verified) ix.character_by_param_.emplace(p.param, bind(p.form, Binding::Path::Param));
+      }
+      for (const EntityRow& e : row.entity_ids) {
+        if (e.verified) ix.character_by_entity_.emplace(e.id, bind("default", Binding::Path::Entity));
+      }
+      for (const BarRow& b : row.bars) {
+        if (b.verified) ix.by_bar_.push_back(Bar{b.name_id, b.expect_param, bind("boss", Binding::Path::Bar)});
+      }
+      continue;
+    }
     for (const NpcParamRow& p : row.npc_params) {
       ix.by_param_.emplace(p.param, Binding{*at, p.form, p.verified, Binding::Path::Param});
     }
@@ -27,6 +40,25 @@ IdentityIndex IdentityIndex::build(const ContentPack& pack, Realm realm) {
 std::optional<Binding> IdentityIndex::resolve(const proto::Chr& chr) const {
   if (const auto it = by_param_.find(chr.param); chr.param != 0 && it != by_param_.end()) return it->second;
   if (const auto it = by_entity_.find(chr.entity); chr.entity != 0 && it != by_entity_.end()) return it->second;
+  if (chr.model == kMountModel) return std::nullopt;  // rule (f): no character profile binds the mount
+  std::optional<Binding> b;
+  if (const auto it = character_by_param_.find(chr.param); chr.param != 0 && it != character_by_param_.end()) {
+    b = it->second;
+  } else if (const auto en = character_by_entity_.find(chr.entity);
+             chr.entity != 0 && en != character_by_entity_.end()) {
+    b = en->second;
+  }
+  // Summoned, whatever its row's form: its summon form, which holds no conversation (built-in rule (c), who.hpp).
+  if (b && chr.kind == kChrTypeWhiteSummonNpc) b->form = "summon";
+  return b;
+}
+
+std::optional<Binding> IdentityIndex::resolve_bar(const proto::Chr& chr, std::int32_t name_id) const {
+  if (name_id <= 0 || chr.model == kMountModel) return std::nullopt;
+  for (const Bar& b : by_bar_) {
+    if (b.name_id != static_cast<std::uint32_t>(name_id)) continue;
+    if (b.expect_param == 0 || b.expect_param == chr.param) return b.binding;
+  }
   return std::nullopt;
 }
 

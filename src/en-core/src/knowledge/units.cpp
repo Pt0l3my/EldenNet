@@ -393,6 +393,70 @@ void no_hand_links(const NpcKnowledge& k, Errors& errors) {
   }
 }
 
+// What a character's bio says it knows (NPC §4.5), as segments of its own file, always shown: `knows` one segment open
+// at every state, a part a line, and each `knows_when` a segment behind its criterion. A character has no stages, so
+// no criterion of its own names one.
+void bio_segments(const Persona& p, NpcKnowledge& n, Errors& errors) {
+  const CharacterFields& c = *p.character;
+  n.bio_file = p.file;
+  const auto segment = [&](std::string id, std::string at, std::size_t line) {
+    Segment s;
+    s.id = std::move(id);
+    s.at = std::move(at);
+    s.line = line;
+    s.bio = true;
+    s.mode = UnitMode::Always;
+    s.certainty = Certainty::Fact;
+    s.lexicon = c.lexicon;
+    s.when.source = {"true"};
+    s.when.line = line;
+    if (std::any_of(n.segments.begin(), n.segments.end(), [&](const Segment& x) { return x.id == s.id && !x.bio; })) {
+      errors.add(n.file, 0, "segment.id: " + s.id + " is the profile's own (NPC §4.5)");
+    }
+    return s;
+  };
+  const auto part = [](std::string id, std::string text, std::string at, std::size_t line, std::uint8_t spoiler) {
+    KnPart k;
+    k.id = std::move(id);
+    k.at = at;
+    k.line = line;
+    k.spoiler = spoiler;
+    k.when.source = {"true"};
+    k.when.line = line;
+    KnVersion v;
+    v.text = std::move(text);
+    v.at = std::move(at);
+    v.line = line;
+    v.spoiler = spoiler;
+    v.when = k.when;
+    k.versions.push_back(std::move(v));
+    return k;
+  };
+  if (!c.knows.empty()) {
+    Segment s = segment(std::string(kBioKnows), "knows", 0);
+    for (std::size_t i = 0; i < c.knows.size(); ++i) {
+      s.parts.push_back(part(i == 0 ? "base" : "line_" + std::to_string(i), c.knows[i], at_index("knows", i), 0, 0));
+    }
+    n.segments.push_back(std::move(s));
+  }
+  for (std::size_t i = 0; i < c.knows_when.size(); ++i) {
+    const KnowsWhen& k = c.knows_when[i];
+    const std::string at = at_index("knows_when", i);
+    Segment s = segment(std::string(kBioKnowsWhen) + std::to_string(i), at, k.line);
+    s.when.source = {k.when};
+    s.when.given = true;
+    s.spoiler = k.spoiler;
+    s.lexicon.insert(s.lexicon.end(), k.lexicon.begin(), k.lexicon.end());
+    s.parts.push_back(part("base", k.text, at, k.line, k.spoiler));
+    for (const std::string_view atom : {std::string_view("during("), std::string_view("since(")}) {
+      if (k.when.find(atom) != std::string::npos) {
+        errors.add(p.file, k.line, at + ".when: a character has no stages, so neither during() nor since()");
+      }
+    }
+    n.segments.push_back(std::move(s));
+  }
+}
+
 void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors, KnowledgeFiles& out) {
   const std::size_t before = errors.count();
   const auto t = parse(f, kNpcKnowledgeMaxBytes, errors);
@@ -859,8 +923,7 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
     n.belongs = Belongs{};
   }
   const auto file_key = [](const NpcKnowledge& n) { return std::string(kNpcKnowledgeDir) + n.npc + ".toml"; };
-  for (const Persona& p : pack.personas) {
-    if (!p.belongs.given || std::find(off.begin(), off.end(), p.id) != off.end()) continue;
+  const auto file_for = [&](const Persona& p) -> NpcKnowledge& {
     auto n = std::find_if(out.npcs.begin(), out.npcs.end(), [&](const NpcKnowledge& x) { return x.npc == p.id; });
     if (n == out.npcs.end()) {
       NpcKnowledge made;
@@ -874,8 +937,17 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
       n = out.npcs.insert(std::find_if(out.npcs.begin(), out.npcs.end(), [&](const NpcKnowledge& x) { return key < file_key(x); }),
                           std::move(made));
     }
-    n->belongs = p.belongs;
-    no_hand_links(*n, errors);
+    return *n;
+  };
+  for (const Persona& p : pack.personas) {
+    if (std::find(off.begin(), off.end(), p.id) != off.end()) continue;
+    if (p.character && !(p.character->knows.empty() && p.character->knows_when.empty())) {
+      bio_segments(p, file_for(p), errors);
+    }
+    if (!p.belongs.given) continue;
+    NpcKnowledge& n = file_for(p);
+    n.belongs = p.belongs;
+    no_hand_links(n, errors);
   }
 
   // References, once every file is read: an entry or a part, never a version (a `#` names a part).

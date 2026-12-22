@@ -123,6 +123,10 @@ BarkLint::BarkLint(const Card& card, const SeedWords& words)
     }
   }
   if (const auto it = words.exempt.find(card.id); it != words.exempt.end()) exempt_ = &it->second;
+  // A character's (NPC §4.5): its base card's constants, whose lines it may speak, and the words of its own ground.
+  if (persona_of(card).empty()) return;
+  if (const auto it = words.exempt.find(card.base); it != words.exempt.end()) base_exempt_ = &it->second;
+  ground_ = lint_words(card.home);
 }
 
 bool BarkLint::gendered(std::string_view text) const { return lexicon_matches(lint_words(text), gendered_); }
@@ -188,6 +192,8 @@ bool BarkLint::context_ok(const std::vector<std::string>& words, const BarkKey& 
   for (const ContextWord& c : words_.context) {
     if (!lexicon_matches(words, std::vector<LexiconEntry>{c.entry})) continue;
     if (exempt_ != nullptr && listed(*exempt_, c.entry)) continue;
+    if (base_exempt_ != nullptr && listed(*base_exempt_, c.entry)) continue;
+    if (lexicon_matches(ground_, std::vector<LexiconEntry>{c.entry})) continue;
     const bool timed = c.kind == ContextKind::Time || c.kind == ContextKind::Daylight;
     if (timed && key.time != nullptr && listed(*key.time, c.entry)) continue;
     if (c.kind == ContextKind::Weather && key.weather != nullptr && listed(*key.weather, c.entry)) continue;

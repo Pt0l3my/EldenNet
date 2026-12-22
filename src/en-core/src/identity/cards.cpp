@@ -744,7 +744,7 @@ proto::Expected<CardSet, std::vector<ContentError>> load_cards(std::span<const C
       errors.add(spans[i].card->file, 0, "match.ranges: overlaps another card's range");
   }
   for (const PersonaRow& r : rows) {
-    if (!r.enabled) continue;
+    if (!r.enabled || r.character) continue;  // a character's row may lie in a card's range: the character wins (§4.5)
     for (const NpcParamRow& p : r.npc_params) {
       for (const Card& c : set.cards) {
         const bool in_range = std::any_of(c.match.ranges.begin(), c.match.ranges.end(),
@@ -790,11 +790,19 @@ std::optional<Card> persona_bark_card(const Persona& p) {
   c.label_fallback = p.display_name_fallback;
   c.reg = p.reg;
   c.bark_words_max = kPersonaBarkWordsMax;
+  if (p.character && p.character->words_max != 0) c.bark_words_max = p.character->words_max;
   c.ambient = false;  // a persona's calm lines are its own, live (NPC §9.6)
   c.replies = false;
   c.hostile_default = false;
-  // Its own name and title, the title without its article ("Seamster" of "the Seamster"): no one else's.
-  if (!p.display_name_fallback.empty()) c.lexicon.push_back(p.display_name_fallback);
+  // Its own name and title, the title without its article ("Seamster" of "the Seamster"): no one else's. A character's
+  // are the names its bio lists (NPC §4.5); its label is our own words for it and names no one.
+  if (p.character) {
+    c.lexicon = p.character->lexicon;
+    c.base = p.character->base;
+    c.home = p.record.at("private").value("ground", std::string());  // whose places its lines may name (seed rule 7)
+  } else if (!p.display_name_fallback.empty()) {
+    c.lexicon.push_back(p.display_name_fallback);
+  }
   std::string title = p.title;
   for (const std::string_view article : {"the ", "The "}) {
     if (title.starts_with(article)) title.erase(0, article.size());
@@ -812,6 +820,10 @@ std::optional<Card> persona_bark_card(const Persona& p) {
     std::array<std::string, 3> three;
     for (std::size_t i = 0; i < 3; ++i) three[i] = (*lines)[i].is_string() ? (*lines)[i].get<std::string>() : "";
     c.seed.emplace(std::string(key), std::move(three));
+  }
+  // A character may gloat over the Tarnished's fall, as a card does (NPC §4.5): a seeded key, held to the same rules.
+  if (const auto gloat = p.seed_at(0, "player_fell"); p.character && gloat.size() == 3) {
+    c.seed.emplace("player_fell", std::array<std::string, 3>{gloat[0], gloat[1], gloat[2]});
   }
   // A stage's own combat set (Lore's S1, K278), as Persona::seed_at serves it: kept by the later stages.
   for (std::size_t i = 1; i < p.stages.size(); ++i) {

@@ -34,6 +34,7 @@ namespace ec = en::core;
 namespace {
 
 constexpr std::string_view kPersonaKey = "persona.";
+constexpr std::string_view kCharacterKey = "character.";  // a character profile's (NPC §4.5)
 
 struct PendingWrite {
   ov::ProfileRequest request;
@@ -71,9 +72,14 @@ struct ProfilesState {
 };
 constinit ProfilesState* g_profiles = nullptr;
 
-std::string persona_of(std::string_view key) {
-  return key.rfind(kPersonaKey, 0) == 0 ? std::string(key.substr(kPersonaKey.size())) : std::string();
+// The profile a row's key names, a persona's or a character's; an empty id: neither.
+ec::LayerTarget profile_of(std::string_view key) {
+  if (key.rfind(kPersonaKey, 0) == 0) return {std::string(key.substr(kPersonaKey.size())), false};
+  if (key.rfind(kCharacterKey, 0) == 0) return {std::string(key.substr(kCharacterKey.size())), true};
+  return {};
 }
+
+std::string layer_path(const ec::Persona& p) { return ec::layer_path(p.id, p.character.has_value()); }
 
 const ec::ContentFile* file_at(const ProfilesState& st, std::string_view path) {
   const ec::ContentFile* found = nullptr;
@@ -107,8 +113,8 @@ std::string string_at(const nlohmann::json& j, std::initializer_list<const char*
   return v->is_string() ? v->get<std::string>() : std::string();
 }
 
-// The rows of Named NPCs: every persona of the loaded content that the realm voices (a test persona only in the tests'
-// realm), by its first-meeting name, with its first-meeting fields and the player's own layer file as it stands.
+// The rows of Named NPCs: every persona and character of the loaded content that the realm voices (a test one only in the
+// tests' realm), by its first-meeting name, with its first-meeting fields and the player's own layer file as it stands.
 void work_out_rows(ProfilesState& st, const ec::Core& core) {
   std::vector<ov::ProfileRow> rows;
   const ec::ContentPack& pack = core.directory().pack();
@@ -116,7 +122,7 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     const ec::PersonaRow* index = pack.row(p.id);
     if (index != nullptr && index->test_only && st.realm != ec::Realm::Eval) continue;
     ov::ProfileRow r;
-    r.key = std::string(kPersonaKey) + p.id;
+    r.key = std::string(p.character ? kCharacterKey : kPersonaKey) + p.id;
     r.name = p.display_name_fallback;
     r.title = p.title;
     r.what_they_are = string_at(p.record, {"public", "what_they_are"});
@@ -131,7 +137,7 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     r.reply_words_max = p.record.value("reply_words_max", 40);
     r.news = string_at(p.record, {"awareness", "news"});
     r.boss = index != nullptr && index->boss;  // the "Boss" tag (D67); the name stays the first-meeting one (SP3)
-    if (const ec::ContentFile* f = file_at(st, ec::layer_path(p.id)); f != nullptr) {
+    if (const ec::ContentFile* f = file_at(st, layer_path(p)); f != nullptr) {
       std::vector<ec::LayerFinding> read;
       const auto layer = ec::read_layer(*f, read);
       r.rev = ec::layer_rev(f->text);
@@ -181,7 +187,8 @@ ec::PersonaLayer layer_of(const ov::ProfileRequest& r, const ec::Persona& p, std
                             std::vector<ov::ProfileMessage>& bad) {
   ec::PersonaLayer l;
   l.persona = p.id;
-  l.file = ec::layer_path(p.id);
+  l.character = p.character.has_value();
+  l.file = layer_path(p);
   l.rev = rev;
   l.base_hash = p.hash;
   l.assisted = assisted;
@@ -218,15 +225,16 @@ bool post(ProfilesState& st, Shell& s, const PendingWrite& w, ProfileWrite::Op o
 
 void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, ov::ProfileRequest r) {
   using K = ov::ProfileRequest::Kind;
-  const std::string id = persona_of(r.key);
-  const ec::Persona* p = core.directory().pack().persona(id);
+  const ec::LayerTarget target = profile_of(r.key);
+  const ec::Persona* p = core.directory().pack().persona(target.id);
+  if (p != nullptr && p->character.has_value() != target.character) p = nullptr;  // the id is the other kind's
   const char* what = r.kind == K::Check ? "check" : r.kind == K::Save ? "save" : r.kind == K::Reset ? "reset"
                      : r.kind == K::Restore ? "restore" : "draft";
   if (p == nullptr || s.paths.data.empty()) {
     answer(space, r, refusal("not_now", "That profile is not loaded just now."), what);
     return;
   }
-  const std::string path = ec::layer_path(id);
+  const std::string path = layer_path(*p);
   const ec::ContentFile* now = file_at(st, path);
   const std::uint32_t current = now != nullptr ? ec::layer_rev(now->text) : 0;
   if (r.kind == K::Check || r.kind == K::Save) {
@@ -427,7 +435,7 @@ const ov::TypeFacts* types_facts(const ec::Core& core) noexcept {
     if (st->types_revision != st->facts.revision || st->types_allow != allow) {
       std::vector<en::shell::NamedSlot> named;
       for (const ov::ProfileRow& r : st->facts.rows) {
-        if (std::string id = persona_of(r.key); !id.empty()) named.push_back({std::move(id), r.name});
+        if (ec::LayerTarget t = profile_of(r.key); !t.id.empty()) named.push_back({std::move(t.id), r.name, t.character});
       }
       st->types = en::shell::type_facts(*table, allow, named);
       st->types_allow = allow;

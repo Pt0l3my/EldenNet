@@ -138,7 +138,7 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
     }
   }
   // A calm line of a card or a character: S8's sleep signal for its kind, reading it awake (O44).
-  if (!combat && !sp.is_persona() && (!passed(ctx, "s8.sleep." + sp.kind_key) || sp.asleep != false)) {
+  if (!combat && (!sp.is_persona() || sp.character) && (!passed(ctx, "s8.sleep." + sp.kind_key) || sp.asleep != false)) {
     return Held::Sleep;
   }
   // The scripted-line rule.

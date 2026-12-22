@@ -3,9 +3,9 @@
 // layer may set", NPC §4.7, §4.8; S7.2.b, WHY§377). Pure (ARCH §2.3): the shell reads and writes the files; this
 // parses, checks, merges and writes their text.
 //
-// - **The file.** `layers/persona-<id>.toml` in the player's overrides folder (the brief's S7.2.b: the overrides folder
-//   the load already reads, in NPC §4.7's file name), never shipped: `schema` (1), `target` ("persona:<id>", the
-//   path's), `rev` (+1 on every save; a save on an older one is a conflict), `base_hash` (the shipped record's hash when
+// - **The file.** `layers/persona-<id>.toml`, or `layers/character-<id>.toml` over a character's bio (NPC §4.5), in the
+//   player's overrides folder (the brief's S7.2.b: the overrides folder the load already reads, in NPC §4.7's file
+//   name), never shipped: `schema` (1), `target` ("persona:<id>" or "character:<id>", the path's), `rev` (+1 on every save; a save on an older one is a conflict), `base_hash` (the shipped record's hash when
 //   it was saved, so that the editor can say the shipped profile changed since), `drafted` ("assisted" once a draft of
 //   the helper's was taken, PL12's provenance; "hand" or absent otherwise), and the fields a layer may set:
 //   `instructions`, `subjects` (replacing the shipped list), `register` and `reply_words_max`. Nothing else: a layer
@@ -57,9 +57,18 @@ inline constexpr std::array<std::string_view, 4> kLayerFields = {"instructions",
 // The registers, in NPC §3.3's order, as a layer's `register` names them.
 [[nodiscard]] std::span<const std::string_view> register_names() noexcept;
 
-// "layers/persona-<id>.toml", and the persona id such a path names (nothing for any other path).
-[[nodiscard]] std::string layer_path(std::string_view persona_id);
-[[nodiscard]] std::optional<std::string> layer_persona(std::string_view path);
+// The profile a layer stands over: a persona, or a character (NPC §4.5). One id names one of the two.
+struct LayerTarget {
+  std::string id;
+  bool character = false;
+
+  friend bool operator==(const LayerTarget&, const LayerTarget&) = default;
+};
+
+// "layers/persona-<id>.toml" or "layers/character-<id>.toml", and the profile such a path names (nothing for any other
+// path).
+[[nodiscard]] std::string layer_path(std::string_view id, bool character = false);
+[[nodiscard]] std::optional<LayerTarget> layer_target(std::string_view path);
 
 // A shipped record's hash as a layer's `base_hash` holds it: FNV-1a 64 of the file's text, 16 lower-case hex digits.
 [[nodiscard]] std::string record_hash(std::string_view text);

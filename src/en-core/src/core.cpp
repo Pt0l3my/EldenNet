@@ -758,8 +758,8 @@ BarkWorld Core::bark_world(Mono at) const {
     a.combat_only = r.combat_only;
     a.slots = r.slots;
     if (seen.bar_holder && !std::holds_alternative<Target::Persona>(r.target.v)) {
-      // A bar holder that is no persona is its boss's kind, whatever card it fell back to, and has no voice until a
-      // character profile binds it (NPC §9.11; slice 6).
+      // A bar holder that is no persona is its boss's kind, whatever card it fell back to, and has no voice: no
+      // character profile binds it (NPC §4.5, §9.11).
       a.kind_key = "boss:" + std::to_string(types.boss_family(tr.chr.param));
       a.scripted = types.boss_scripted(tr.chr.param);
     } else if (const auto* p = std::get_if<Target::Persona>(&r.target.v);
@@ -768,8 +768,15 @@ BarkWorld Core::bark_world(Mono at) const {
       a.voice = r.may_speak && !tr.subject.stage_muted;
       a.persona = p->index;
       a.name = persona.display_name_fallback;
-      a.kind_key = "persona:" + persona.id;
+      a.kind_key = r.slots.profile;
       a.stage_hold = stage_hold(p->index);
+      a.character = p->character;
+      if (a.character) {
+        // A character's lines wait for S3's record of its kind (NPC §4.5, §9.11): its boss's while it holds a bar, else
+        // its own; unrecorded, they are held, and it may be voicing scripted lines near another speaker.
+        a.scripted = seen.bar_holder ? types.boss_scripted(tr.chr.param) : types.named_scripted(tr.chr.param);
+        a.voicer = a.scripted == Scripted::None ? Voicer::None : Voicer::Named;
+      }
     } else if (const auto* c = std::get_if<Target::Card>(&r.target.v);
                c != nullptr && c->index < identity_.cards().cards.size()) {
       a.card = &identity_.cards().cards[c->index];
@@ -939,8 +946,9 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.safety = behaviour_.safety;
   if (content_loaded_ && identity_.loaded()) {  // DESIGN §7.6: what the player lets each persona do
     w.allows = [this](std::size_t persona, Allow key) {
-      return persona >= directory_.size() ||
-             allowed(identity_.types(), behaviour_.allow, persona_slots(directory_.persona(persona).id), key,
+      if (persona >= directory_.size()) return true;
+      const Persona& p = directory_.persona(persona);
+      return allowed(identity_.types(), behaviour_.allow, p.character ? character_slots(p.id) : persona_slots(p.id), key,
                      std::nullopt);
     };
   }

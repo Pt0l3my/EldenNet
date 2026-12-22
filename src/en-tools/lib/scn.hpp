@@ -13,7 +13,7 @@
 // Verbs: spawn <name> team=<n> pos=x,y,z [hp=c/m] [param=<n>] [offscreen] (spawn player hp=.. pos=.. sets the
 // Tarnished's), despawn, move <who> to=x,y,z [over=<ms>], hit <a> -> <b> dmg=<n>, heal <who> amount=<n>,
 // kill <who> [by=<a>], lock <name>, unlock, throw <who> <n>, ride on|off, place <id>|none, banner <n>|none,
-// boss <name> on|off, talk on|off, ng <n>, session solo|coop, title, load [over=<ms>] [revive], wait,
+// boss <name> on|off [bar=<name id>], talk on|off, ng <n>, session solo|coop, title, load [over=<ms>] [revive], wait,
 // drop_snapshots <n>.
 //
 // The core mode (v0.4; NPC §9.6; the plan's §4.4), `mode core`: the core runs with the shipped content loaded in the

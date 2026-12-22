@@ -455,13 +455,20 @@ std::uint32_t TypeTable::named_family(std::uint32_t param) const noexcept {
   return param;
 }
 
-AllowSlots persona_slots(std::string_view id) {
+namespace {
+
+AllowSlots profile_slots(std::string_view head, std::string_view id) {
   AllowSlots s;
-  s.profile = "persona:" + std::string(id);
+  s.profile = std::string(head) + std::string(id);
   s.type = s.profile;
   s.kind = NpcKind::Named;
   return s;
 }
+
+}  // namespace
+
+AllowSlots persona_slots(std::string_view id) { return profile_slots("persona:", id); }
+AllowSlots character_slots(std::string_view id) { return profile_slots("character:", id); }
 
 AllowAnswer allow_answer(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
                          std::optional<Reaction> reaction) {

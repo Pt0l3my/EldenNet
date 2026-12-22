@@ -1,0 +1,7 @@
+# The scripted model for roster_talk.toml (mockllm): an invented reply in our own words.
+schema = 1
+
+[[reply]]
+text = "A bottle, if it holds. The sand was poor this week."
+first_token_ms = 700
+chunk_ms = 40

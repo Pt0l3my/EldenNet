@@ -380,6 +380,7 @@ struct Actor {
   std::array<float, 3> pos{};
   bool on_screen = true;
   bool boss = false;
+  std::int32_t bar = 0;  // its bar's name id; 0: its param
   std::optional<bool> asleep;  // S8's reading (the core mode)
   Motion motion;
 };
@@ -574,8 +575,11 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
   }
   if (a.verb == "boss") {
     if (auto e = need(arg(0))) return e;
-    if (arg(1) != "on" && arg(1) != "off") return "boss takes <name> on|off";
+    const auto bar = opt(a.args, "bar");
+    const auto id = bar ? to_u64(*bar) : std::optional<std::uint64_t>{0};
+    if ((arg(1) != "on" && arg(1) != "off") || !id || *id > 0x7FFFFFFFull) return "boss takes <name> on|off [bar=<name id>]";
     who(arg(0))->boss = arg(1) == "on";
+    who(arg(0))->bar = static_cast<std::int32_t>(*id);
     return std::nullopt;
   }
   if (a.verb == "ng") {
@@ -765,7 +769,7 @@ proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_
       c.pos = a->pos;
       (void)s->chars.try_push_back(c);
       if (a->boss) {
-        (void)s->boss.bars.try_push_back(proto::BossBar{c.handle, static_cast<std::int32_t>(a->param), 0});
+        (void)s->boss.bars.try_push_back(proto::BossBar{c.handle, a->bar != 0 ? a->bar : static_cast<std::int32_t>(a->param), 0});
       }
     }
     s->boss.active = !s->boss.bars.empty();

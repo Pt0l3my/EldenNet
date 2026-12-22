@@ -195,3 +195,151 @@ TEST_CASE("the cache: one entry a handle, valid while its key holds, 256 kept, t
   cache.clear();
   CHECK(cache.size() == 0);
 }
+
+// ---- Character profiles (NPC §4.5; S13.2.e) ----
+
+namespace {
+
+std::vector<ContentFile> with_characters(std::vector<ContentFile> more = {}) {
+  std::vector<ContentFile> files = content_with_overrides();
+  for (ContentFile& f : files_under("tests/scenarios/talk/roster-overrides/", ContentOrigin::Override)) files.push_back(std::move(f));
+  for (ContentFile& f : more) files.push_back(std::move(f));
+  return files;
+}
+
+const std::string* profile_of(const ContentPack& pack, const Resolved& r) {
+  const auto* p = std::get_if<Target::Persona>(&r.target.v);
+  return p != nullptr ? &pack.personas.at(p->index).id : nullptr;
+}
+
+}  // namespace
+
+TEST_CASE("NPC §2.3 step 2: a character binds by a verified row or entity id, after the personas, in its realm alone") {
+  const auto files = with_characters();
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files, Realm::Eval);
+
+  const Resolved r = id.resolve_now(npc(1, 99000200, kFriendly), {}, {});
+  REQUIRE(profile_of(pack, r) != nullptr);
+  CHECK(*profile_of(pack, r) == "test_glassblower");
+  CHECK(std::get<Target::Persona>(r.target.v).character);
+  CHECK(r.path == IdPath::CharParam);
+  CHECK(r.verified);
+  CHECK(r.perceivable);
+  CHECK(r.may_speak);
+  CHECK(r.may_remember);
+  CHECK_FALSE(r.combat_only);
+  CHECK(r.slots.profile == "character:test_glassblower");
+  CHECK(r.slots.kind == NpcKind::Named);
+
+  const Resolved second = id.resolve_now(npc(2, 99000101, kHostile), {}, {});
+  CHECK(*profile_of(pack, second) == "test_tollwarden");
+  CHECK(std::get<Target::Persona>(second.target.v).form == "second");
+
+  const Resolved entity = id.resolve_now(npc(3, 7, kFriendly, 0, 990002), {}, {});
+  CHECK(*profile_of(pack, entity) == "test_glassblower");
+  CHECK(entity.path == IdPath::CharEntity);
+  // The persona's row stands before the character's entity id.
+  const Resolved persona = id.resolve_now(npc(4, 81100, kFriendly, 0, 990002), {}, {});
+  CHECK(*profile_of(pack, persona) == "lantern_keeper");
+  CHECK(persona.path == IdPath::Param);
+
+  // An unverified binding binds no one: the character resolves as if it had no profile.
+  CHECK(profile_of(pack, id.resolve_now(npc(5, 99000201, kFriendly), {}, {})) == nullptr);
+  // A test's character is never in the game's index.
+  CHECK(profile_of(pack, loaded(files, Realm::Game).resolve_now(npc(1, 99000200, kFriendly), {}, {})) == nullptr);
+}
+
+TEST_CASE("a character bound by a boss bar: its holder alone, while the bar shows, with combat lines only") {
+  const auto files = with_characters();
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files, Realm::Eval);
+  const proto::Chr c = npc(1, 99000102, kHostile);
+  Sighting bar;
+  bar.bar_holder = true;
+  bar.bar_name_id = 999000100;
+  const Resolved r = id.resolve_now(c, bar, {});
+  REQUIRE(profile_of(pack, r) != nullptr);
+  CHECK(*profile_of(pack, r) == "test_tollwarden");
+  CHECK(r.path == IdPath::CharBar);
+  CHECK(r.combat_only);
+  CHECK(r.rule == Rule::BossBar);
+  CHECK(r.slots.live == NpcKind::Boss);
+  // Another row under the same bar, another bar, and no bar at all.
+  CHECK(profile_of(pack, id.resolve_now(npc(1, 99000103, kHostile), bar, {})) == nullptr);
+  Sighting other = bar;
+  other.bar_name_id = 999000101;
+  CHECK(profile_of(pack, id.resolve_now(c, other, {})) == nullptr);
+  CHECK(profile_of(pack, id.resolve_now(c, {}, {})) == nullptr);
+  // The cache answers each as it stands: the bar's name id is in its key.
+  IdCache cache;
+  CHECK(id.resolve(c, bar, {}, cache).path == IdPath::CharBar);
+  CHECK(id.resolve(c, {}, {}, cache).path != IdPath::CharBar);
+}
+
+TEST_CASE("the built-in rules over a character: summoned it fights beside; the mount is never one; speech.toml waits") {
+  const std::string speech = "schema = 1\n[default]\nperceivable = false\nmay_speak = false\nmay_remember = false\n"
+                             "hint = \"none\"\n\n[[entry]]\nmatch = { range = [99000200, 99000299] }\n"
+                             "perceivable = false\nmay_speak = false\nmay_remember = false\n";
+  const auto files = with_characters({over("identity/speech.toml", speech)});
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files, Realm::Eval);
+  // A silent family's entry never mutes a verified binding (NPC §1.3).
+  CHECK(id.resolve_now(npc(1, 99000200, kFriendly), {}, {}).may_speak);
+  CHECK_FALSE(id.resolve_now(npc(1, 99000202, kFriendly), {}, {}).may_speak);
+
+  const Resolved summoned = id.resolve_now(npc(2, 99000200, kFriendly, 0, 0, kChrTypeWhiteSummonNpc), {}, {});
+  REQUIRE(profile_of(pack, summoned) != nullptr);
+  CHECK(summoned.combat_only);
+  CHECK(summoned.may_speak);
+  CHECK(summoned.may_remember);
+  CHECK(summoned.rule == Rule::Summon);
+
+  CHECK(profile_of(pack, id.resolve_now(npc(3, 99000200, kFriendly, kMountModel), {}, {})) == nullptr);
+}
+
+TEST_CASE("a character's base names a card of the pack") {
+  const std::string path = "characters/test_glassblower.toml";
+  std::string text(test_file("tests/scenarios/talk/roster-overrides/" + path));
+  const auto files = with_characters({over(path, with_replaced(text, "vulgar_militia", "no_such_card"))});
+  auto last_wins = files;
+  std::erase_if(last_wins, [&, seen = 0](const ContentFile& f) mutable { return f.path == path && seen++ == 0; });
+  CHECK(has_problem(problems_of(last_wins, Realm::Eval), "base: names no card of the pack"));
+}
+
+TEST_CASE("NPC §4.5: a character who fights has a card of its lines, its base card's where its bio has none") {
+  const auto files = with_characters();
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files, Realm::Eval);
+  const auto card_of = [&](std::string_view who) {
+    for (std::size_t i = 0; i < pack.personas.size(); ++i) {
+      if (pack.personas[i].id == who) return id.persona_card(i);
+    }
+    return static_cast<const Card*>(nullptr);
+  };
+  const Card* w = card_of("test_tollwarden");
+  REQUIRE(w != nullptr);
+  CHECK(w->bark_words_max == 10);
+  CHECK(w->reg == Register::Formal);
+  CHECK(w->lexicon.empty());  // its label names no one
+  REQUIRE(w->variants.size() == 1);
+  CHECK(w->variants[0].id == "base");
+  REQUIRE(w->seed_of("base", "engaged") != nullptr);
+  CHECK((*w->seed_of("base", "engaged"))[0] == "The toll is due.");
+  CHECK(w->seed_of("base", "ally_fell") == nullptr);  // no base card, and no line of its own: silent
+  const Card* g = card_of("test_glassblower");
+  REQUIRE(g != nullptr);
+  const Card* militia = id.cards().find("vulgar_militia");
+  REQUIRE(militia != nullptr);
+  REQUIRE(militia->seed.contains("engaged"));
+  REQUIRE(g->seed_of("base", "engaged") != nullptr);
+  CHECK(*g->seed_of("base", "engaged") == militia->seed.at("engaged"));
+
+  // Its seeds are held to the cards' seed rules (PL8): three lines a key, no context word, no name.
+  const std::string path = "characters/test_tollwarden.toml";
+  auto wrong = with_characters();
+  for (ContentFile& f : wrong) {
+    if (f.path == path) f.text = with_replaced(f.text, "The toll is due.", "Pay Aldous the toll.");
+  }
+  CHECK_FALSE(problems_of(wrong, Realm::Eval).empty());
+}

@@ -1,0 +1,38 @@
+# A named boss with a bio of its own (NPC §4.5, §4.8's character_profile; S13.2.e), in the core mode: the invented
+# toll-warden of ../talk/roster-overrides, whose third form is bound by its boss bar's name id alone. Before the bar
+# shows he is no one the content knows; while it shows he is himself, and says his own lines; when it goes, no one.
+# S3's talk observer and his kind's detector are verified by the scenario's own record: without either his lines are
+# held, as a persona's are.
+# Invented rows and ids, and our own numbers.
+route character-profile
+mode core
+seeds 5
+step 250
+end 60000
+content ../talk/roster-overrides
+check s3.observer
+check s3.detector.character:test_tollwarden
+
+at 0     spawn player hp=1000/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn warden param=99000102 model=4800 team=6 pos=0,0,9 hp=5000/5000
+at 2000  hit warden -> player dmg=5
+at 5000  hit player -> warden dmg=10
+at 8000  boss warden on bar=999000100
+at 9000  hit warden -> player dmg=5
+at 12000 hit player -> warden dmg=1500
+at 16000 hit warden -> player dmg=5
+at 20000 hit player -> warden dmg=1500
+at 24000 hit warden -> player dmg=5
+at 28000 hit player -> warden dmg=10
+at 32000 hit warden -> player dmg=5
+at 40000 boss warden off
+at 44000 hit warden -> player dmg=5
+at 48000 hit player -> warden dmg=1500
+at 52000 hit warden -> player dmg=5
+
+expect event BossFightStarted within 8000..8500
+expect line speaker=warden trigger=struck_hard within 8000..40000
+expect no line speaker=warden within 0..7999
+expect no line speaker=warden within 40250..60000
+expect no line class=ambient

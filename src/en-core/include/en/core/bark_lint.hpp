@@ -63,6 +63,8 @@ class BarkLint {
   std::vector<LexiconEntry> gendered_, amnesia_, greetings_;
   std::set<std::string, std::less<>> lexicon_words_;
   const std::vector<LexiconEntry>* exempt_ = nullptr;
+  const std::vector<LexiconEntry>* base_exempt_ = nullptr;  // a character's base card's
+  std::vector<std::string> ground_;                         // a character's `home`, in words; empty for a card
 };
 
 // A word or phrase as a lexicon entry: a last word ending in '*' matches any word it begins.

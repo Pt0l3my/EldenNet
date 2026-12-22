@@ -130,6 +130,20 @@ TEST_CASE("types facts: every kind's row, then its types or names, and the locke
   CHECK_FALSE(may(row(f, "merchant.river"), "news").shown);
 }
 
+TEST_CASE("types facts: a character profile's row stands beside the personas', on a slot of its own (NPC §4.5)") {
+  const core::TypeTable t = catalogue();
+  core::AllowTable player;
+  player["character:warden"].keys[static_cast<std::size_t>(Allow::Dialogue)] = false;
+  const std::vector<shell::NamedSlot> named = {{"bram", "Old Bram"}, {"warden", "a toll-keeper", true}};
+  const overlay::TypeFacts f = shell::type_facts(t, player, named);
+  const overlay::TypeRow& w = row(f, "character.warden");
+  CHECK(w.slot == "character:warden");
+  CHECK(w.name == "a toll-keeper");
+  CHECK(w.profile);
+  CHECK(may(w, "dialogue") == overlay::TypeValue{"dialogue", false, true, ""});
+  CHECK(may(row(f, "persona.bram"), "dialogue").own == std::nullopt);
+}
+
 TEST_CASE("types facts: what is set, what is inherited and from which row") {
   const core::TypeTable t = catalogue();
   core::AllowTable player;
