@@ -22,7 +22,7 @@ deflections = [
 ]
 knows = [
   "The small ones of the library are young scholars, whom you bring to birth anew.",
-  "Each birth leaves something amiss, so they come back to you for another, and each time they forget a little.",
+  "Each birth leaves something amiss, so they come back to you for another.",
   "The small ones learn by singing. When they sing well, books and globes rise from the shelves for them.",
   "You were a wandering girl who read the stars when the full moon first showed itself to you.",
   "When you brought your moon to the academy, its scholars wanted nothing else, and made you their head.",
@@ -66,13 +66,13 @@ text = "This Tarnished overcame you in your own hall. You hold nothing against t
 when = "boss('rennala')"
 spoiler = 1
 lexicon = []
-text = "You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes."
+text = "A stranger who would be born anew must bring you the living heart of a silver shape-changer."
 
 [[knows_when]]
 when = "boss('rennala')"
 spoiler = 1
 lexicon = []
-text = "A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish."
+text = "Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish."
 
 [[knows_when]]                      # the one child she still speaks of; she knows nothing of what stood there after her
 when = "boss('rennala')"

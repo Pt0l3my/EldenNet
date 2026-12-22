@@ -247,6 +247,9 @@ has `been`, the countries it has only `heard` of, its `kinds`, a later membershi
 - **A line may open by region (`region('<key>')`) in a `places` entry only**, and only for that entry's own region.
 - Where one character alone seems to need a line, or must not have one, the audience or that character's
   `[belongs]` is what is wrong: no list of exceptions exists.
+- **A line that answers a question uses the question's own words**, and no line before it uses them for something
+  else. The smaller model read an offer to bear a stranger anew as one of the births it had just been told of, and
+  never found it (V5b, V5c).
 - **A raw reply is not what a player hears.** The engine works on it first: its check strips an opening that is the
   last reply's, the sanitiser drops stage directions, and a note tells the model which saying has had its turn. Read
   those before a run is planned, and count what is shown (V2, V4 and V6 counted openings that no player would hear).
