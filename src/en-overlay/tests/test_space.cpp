@@ -573,7 +573,8 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"range.talk_m", 8}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
                 {"features.barks", true}, {"features.npc_to_npc", true}, {"autonomy.enabled", true},
                 {"autonomy.period_s", 120}, {"features.chat", true}, {"knowledge.lines", 10},
-                {"safety.level", "faithful"}, {"features.self_awareness", true}, {"features.status_awareness", true}};
+                {"safety.level", "faithful"}, {"features.self_awareness", true}, {"features.status_awareness", true},
+                {"features.memory", true}, {"features.labels", true}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());
   int forty = 0;
@@ -592,11 +593,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 90);
+  CHECK(s.values().size() == 92);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 90);
+  CHECK(body["description"].size() == 92);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -3083,6 +3084,7 @@ TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset
   CHECK((*page)["actions"][0]["command"] == "chat.reset");
   CHECK((*page)["sections"][0]["blocks"][0]["keys"] ==
         json::array({"chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"}));
+  CHECK((*page)["sections"][1]["blocks"][0]["keys"] == json::array({"features.labels"}));  // the box's focus unmoved
   // The body is held first: a loop over an element of the returned temporary would read it after it is gone.
   const json body = s.settings_body();
   for (const json& d : body.at("description")) {

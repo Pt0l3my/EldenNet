@@ -598,6 +598,8 @@ page history.memories:
   Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
+  Awareness
+  What people know of their own state, of you, and of the statuses they and others suffer.
 page behaviour.conversation: present
 page behaviour.speaking: present
 page behaviour.combat: present
@@ -1392,6 +1394,8 @@ page history.memories:
   Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
+  Awareness
+  What people know of their own state, of you, and of the statuses they and others suffer.
 page behaviour.conversation: present
 page behaviour.speaking: present
 page behaviour.combat: present
@@ -2025,6 +2029,8 @@ page history.memories:
   Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
+  Awareness
+  What people know of their own state, of you, and of the statuses they and others suffer.
 page behaviour.conversation: present
 page behaviour.speaking: present
 page behaviour.combat: present

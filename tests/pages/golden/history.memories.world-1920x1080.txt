@@ -233,8 +233,8 @@ line    rule          919,1379  936x1    clip1
 text    ink.hi        919,1395  178x28   clip1 glyphs 16 "What a backup holds"
 text    ink.body     1231,1397  616x25   clip1 glyphs 61 "Each holds what was remembered when it was taken, the forgotten memories "
 text    ink.body     1231,1422  397x25   clip1 glyphs 41 "included, until three newer backups replace it."
-fill    ground.2      894,1499  986x275  r5 clip1
-stroke  rule          894,1499  986x275  r5 w1 clip1
+fill    ground.2      894,1499  986x345  r5 clip1
+stroke  rule          894,1499  986x345  r5 w1 clip1
 text    gold          919,1519   67x20   clip1 glyphs 7 "Related"
 line    rule          919,1549  936x1    clip1
 text    ink.hi        934,1570  122x28   clip1 glyphs 13 "Conversations"
@@ -251,6 +251,11 @@ text    ink.hi        934,1710  103x28   clip1 glyphs 11 "Playthrough"
 text    ink.mute     1231,1699  572x25   clip1 glyphs 53 "The people you have met on this journey, and how they are as far as "
 text    ink.mute     1231,1724  118x25   clip1 glyphs 12 "you have seen."
 text    gold         1820,1710    9x28   clip1 glyphs 1 "→"
+line    rule          919,1759  936x1    clip1
+text    ink.hi        934,1780   84x28   clip1 glyphs 9 "Awareness"
+text    ink.mute     1231,1769  548x25   clip1 glyphs 52 "What people know of their own state, of you, and of the statuses "
+text    ink.mute     1231,1794  194x25   clip1 glyphs 20 "they and others suffer."
+text    gold         1820,1780    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1

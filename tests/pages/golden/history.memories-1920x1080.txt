@@ -173,8 +173,8 @@ text    ink.mute      365, 331  135x25   clip1 glyphs 14 "Nothing to show."
 fill    ground.2      894, 276  986x90   r5 clip1
 stroke  rule          894, 276  986x90   r5 w1 clip1
 text    ink.mute      919, 307  375x28   clip1 glyphs 33 "Choose an NPC to see what they remember."
-fill    ground.2      894, 386  986x275  r5 clip1
-stroke  rule          894, 386  986x275  r5 w1 clip1
+fill    ground.2      894, 386  986x345  r5 clip1
+stroke  rule          894, 386  986x345  r5 w1 clip1
 text    gold          919, 406   67x20   clip1 glyphs 7 "Related"
 line    rule          919, 436  936x1    clip1
 text    ink.hi        934, 457  122x28   clip1 glyphs 13 "Conversations"
@@ -191,6 +191,11 @@ text    ink.hi        934, 597  103x28   clip1 glyphs 11 "Playthrough"
 text    ink.mute     1231, 586  572x25   clip1 glyphs 53 "The people you have met on this journey, and how they are as far as "
 text    ink.mute     1231, 611  118x25   clip1 glyphs 12 "you have seen."
 text    gold         1820, 597    9x28   clip1 glyphs 1 "→"
+line    rule          919, 646  936x1    clip1
+text    ink.hi        934, 667   84x28   clip1 glyphs 9 "Awareness"
+text    ink.mute     1231, 656  548x25   clip1 glyphs 52 "What people know of their own state, of you, and of the statuses "
+text    ink.mute     1231, 681  194x25   clip1 glyphs 20 "they and others suffer."
+text    gold         1820, 667    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 text    ink.faint     340,1045  143x25   glyphs 15 "Not available now"
 fill    ground.well   508,1044   42x28   r3
@@ -198,4 +203,4 @@ stroke  edge          508,1044   42x28   r3 w1
 text    ink.body      516,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     558,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1659,  86  224x46   r5 w3 clip1
-# 199 items, 6804 vertices, 21150 indices, 4 commands; check_draw_list: passes
+# 204 items, 7136 vertices, 21648 indices, 4 commands; check_draw_list: passes

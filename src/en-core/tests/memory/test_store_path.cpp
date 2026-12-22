@@ -696,6 +696,33 @@ TEST_CASE("store path: memory off opens nothing, and the world follows at once")
   CHECK(none.sent.empty());
 }
 
+TEST_CASE("store path: They remember you, off in a session closes the file, and on opens it at the next load") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(12);
+  REQUIRE(s.core.store().mode() == StorePath::Mode::Open);
+  Behaviour b = s.core.behaviour();
+  b.features.memory = false;
+  REQUIRE_FALSE(s.core.set_behaviour(b).has_value());
+  s.world(2);
+  CHECK(s.core.store().mode() == StorePath::Mode::Off);
+  CHECK(std::holds_alternative<db::Close>(s.sent.back().op));  // what was queued went out before it
+  const std::size_t n = s.sent.size();
+  s.world(12);
+  CHECK(s.sent.size() == n);  // nothing more is written
+  CHECK(s.core.state().phase == Phase::InWorld);
+  b.features.memory = true;
+  REQUIRE_FALSE(s.core.set_behaviour(b).has_value());
+  s.world(4);
+  CHECK(s.core.store().mode() == StorePath::Mode::Off);  // a file is opened where a playthrough starts
+  CHECK(s.sent.size() == n);
+  s.leave();
+  s.boot();
+  s.world(4);
+  CHECK(s.core.store().mode() == StorePath::Mode::Open);
+}
+
 TEST_CASE("store path: a tripped store leaves memory off for the session, with one toast naming the cause") {
   TempDir dir;
   Session s(dir.path() / "saves");

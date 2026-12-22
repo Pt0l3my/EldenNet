@@ -49,7 +49,7 @@ the same request goes to the job's fallback as well, which may be at another pro
 - This conversation so far: the lines you typed, and the character's lines that were shown to you.
 - The last lines of your previous conversation with this character, in the same session.
 - The time of day in the game, and how hurt the character is and whether you struck them in the last few seconds.
-  With `features.self_awareness = false` in your settings file, the character's wounds and the fight are left out.
+  With **They know how they are** off, under Behaviour › Awareness, the character's wounds and the fight are left out.
 - The request's own settings: the model's name, a length limit for the reply and similar settings for the model,
   and any extra headers or settings your providers file names for that provider.
 

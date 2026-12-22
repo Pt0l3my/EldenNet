@@ -554,9 +554,9 @@
       "id": "settings.interface",
       "category": "settings",
       "name": "Interface",
-      "description": "How EldenNet's chat box looks in game: its size, its text and its ground.",
+      "description": "How EldenNet looks in game: its chat box, and where people's lines show.",
       "help": {
-        "purpose": "Set how the chat box looks in game: how wide it is, how many rows of the conversation it shows, the size of its text, how dark its ground is, and whether each line shows its time.",
+        "purpose": "Set how the chat box looks in game: how wide it is, how many rows of the conversation it shows, the size of its text, how dark its ground is, and whether each line shows its time. Choose too where the lines people say unasked show.",
         "steps": [
           "Choose how wide the chat box is, as a share of the screen, and how many rows of the conversation it shows.",
           "Choose the size of its text and how dark its ground is; turn Times off to leave the time out of each line.",
@@ -589,6 +589,18 @@
                 "chat.text_size",
                 "chat.opacity",
                 "chat.times"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lines",
+          "title": "Lines said unasked",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.labels"
               ]
             }
           ]
@@ -1678,7 +1690,8 @@
       "related": [
         "history.conversations",
         "characters.named",
-        "characters.playthrough"
+        "characters.playthrough",
+        "behaviour.awareness"
       ],
       "increment": "0.3",
       "actions": [
@@ -2105,11 +2118,12 @@
       "id": "behaviour.awareness",
       "category": "behaviour",
       "name": "Awareness",
-      "description": "What people know of their own state, and of the statuses they and others suffer.",
+      "description": "What people know of their own state, of you, and of the statuses they and others suffer.",
       "help": {
-        "purpose": "Choose whether people take notice of wounds and statuses.",
+        "purpose": "Choose whether people take notice of wounds and statuses, and whether named characters remember you.",
         "steps": [
           "They know how they are lets a character you talk with speak of their wounds.",
+          "They remember you keeps what named characters learn of you; History › Memories shows it.",
           "They know of statuses, with the rows beneath it, lets people speak of poison, frost and the rest.",
           "Those rows wait on a game check: they do nothing until EldenNet can read statuses on your version of the game."
         ]
@@ -2129,6 +2143,18 @@
               "kind": "settings",
               "keys": [
                 "features.self_awareness"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "memory",
+          "title": "Their memory",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.memory"
               ]
             }
           ]

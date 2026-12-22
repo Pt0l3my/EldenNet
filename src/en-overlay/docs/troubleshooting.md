@@ -218,20 +218,15 @@ It tells only of people on your screen and of those you have met, so an empty ta
 `%APPDATA%\EldenNet\config\settings.toml` holds your settings. EldenNet writes the changes you make on its pages there,
 and keeps every other line. The file is read strictly: a key it does not know, a value of the wrong kind or one out of
 its range refuses the whole file, and EldenNet uses its defaults until you correct it. System › Logs names the key,
-never its value. These keys have no page yet, and may be set by hand:
+never its value. Two keys have no page, and may be set by hand:
 
 ```
 schema = 2
 enabled = true
-features = { chat = true, self_awareness = true }
-range = { talk_m = 8.0 }
 overlay = { connect = true }
 ```
 
 - `enabled`: false turns EldenNet off.
-- `features.chat`: false turns conversation off.
-- `features.self_awareness`: false leaves a character's wounds, and whether you struck them, out of their requests.
-- `range.talk_m`: how close you must be to talk, from 3 to 16 metres.
 - `overlay.connect`: false starts EldenNet with nothing shown.
 
 ## The launcher's messages
