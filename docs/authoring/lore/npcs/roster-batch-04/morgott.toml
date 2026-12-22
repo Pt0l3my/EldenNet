@@ -75,6 +75,7 @@ answer       = ["I have heard thee.", "Say it, and be gone.", "It is for me to a
 [awareness]
 home = ["leyndell"]
 news = "close"
+hears = "sky"                       # he can only be met calm where he fell, and that fall is the land's news (V2)
 
 [belongs]
 ground = ["leyndell"]
