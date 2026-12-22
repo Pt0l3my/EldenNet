@@ -318,6 +318,18 @@ class Run:
                 *[x for k, p in given.items() for x in ("--set", "%s=%s" % (k, p))],
                 "--exe", t / "tests/fakegame/fakegame.exe", "--vehprobe", t / "tests/vehprobe/vehprobe.dll", name]
 
+    def keep_round(self, st, work, name, tail=""):
+        """What a reading case's round wrote (its report, tape, logs and pictures), passed or failed: the next run of the
+        case overwrites it, and a failure that a second run does not show can then be read from its own files."""
+        made = work / ("clang-cl-" + name) / "appdata" / "EldenNet" / "probe"
+        kept = self.work / "kept" / st.name / (name + tail)
+        shutil.rmtree(kept, ignore_errors=True)
+        if made.is_dir():
+            try:
+                shutil.copytree(made, kept)
+            except (OSError, shutil.Error) as e:
+                self.say("%s.cases: what %s wrote is not kept whole: %s" % (st.name, name + tail, type(e).__name__))
+
     def cases(self, st):
         """The fake game's cases. One that fails among others is run once more alone, which tells a machine's load from
         a fault; both results are told, and the step does not pass by the second one."""
@@ -331,6 +343,7 @@ class Run:
             began = time.monotonic()
             code = self.call(self.case_command(st, prefix, work, name), self.logs / ("%s-case-%s%s.log" % (
                 st.name, name, tail)), timeout=1800)
+            self.keep_round(st, work, name, tail)
             return {"ok": code == 0, "s": round(time.monotonic() - began)}
 
         def first(k, prefix, name):

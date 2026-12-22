@@ -143,6 +143,21 @@ class Steps(unittest.TestCase):
             _, done, _ = self.run_with(d, fail=("asan.build",), stages="asan")
         self.assertEqual(done, ["asan.build"])
 
+    def test_what_a_round_wrote_is_kept_from_its_next_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            lane = pathlib.Path(d) / "lane"
+            made = lane / "clang-cl-read-one" / "appdata" / "EldenNet" / "probe" / "job-x"
+            made.mkdir(parents=True)
+            run = mock.Mock(work=pathlib.Path(d) / "work")
+            for tail, tape in (("", b"first"), ("-alone", b"second")):
+                (made / "lodestar-tape.bin").write_bytes(tape)
+                verify.Run.keep_round(run, verify.STAGES[1], lane, "read-one", tail)
+            verify.Run.keep_round(run, verify.STAGES[1], lane, "writes-nothing")
+            kept = run.work / "kept" / verify.STAGES[1].name
+            self.assertEqual(sorted(k.name for k in kept.iterdir()), ["read-one", "read-one-alone"])
+            self.assertEqual((kept / "read-one" / "job-x" / "lodestar-tape.bin").read_bytes(), b"first")
+            self.assertEqual((kept / "read-one-alone" / "job-x" / "lodestar-tape.bin").read_bytes(), b"second")
+
     def test_a_checkout_that_changes_meanwhile_does_not_count(self):
         with tempfile.TemporaryDirectory() as d:
             code, done, _ = self.run_with(d, stages="gcc", changes=True)
