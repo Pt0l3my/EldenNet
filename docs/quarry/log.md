@@ -34,3 +34,65 @@ numbers and places them when it merges; an entry keeps its draft id here.
   game's executable would say something about the game, not about a search that finds nothing anywhere.
 - Our own arithmetic takes about 65 µs for the five exponents, against 30 µs with OpenSSL's: twice as slow, and fast
   enough. It agreed with OpenSSL on 15,000 results and with Python on 1,240.
+
+### y1.4 The key check on a file of the game's size takes seconds, not minutes
+
+`2026-12-22` · FACT · `#devkit` · refs: proposal 0013 §5
+
+- The clang-cl build under Wine, on an executable of 85 MB cut from a real program, with three archives of our own whose
+  keys lay plainly near its end: the quick searches took 0.2 s, and the trial, on three threads of a busy machine, tried
+  every place in 9 s and found all three.
+- With no such key in the file, the trial went over it once for each archive, 26 s in all, and said "none" for each.
+- About one place in 460 passed the filters, so the time follows how random the file is: the 13 minutes of one core for
+  a file of random bytes stay the worst case.
+
+### y1.5 What the clang-cl suite needs before it can be all green in one tree
+
+`2026-12-22` · METHOD, FACT (what was measured) · `#tests` `#devkit` · refs: BUILD.md, O221, K264, K318
+
+- A plain `ctest` in a cross build lists the 11 unit-test programs and fails each in 0.00 s: it hands them to the Linux
+  shell. They have to be run under Wine by hand (BUILD.md says so); three at a time, all 11 took a minute and a half.
+- `launcher-eldennet-read-foes` needs `EN_PROBE=ON`: only that launcher can take the pictures it checks. With the option
+  off it is listed all the same and fails on every rule about pictures. Switching the option on in a tree that is
+  already built compiles 9 files, and off again 8, so one tree serves both.
+- Two of the reading cases hold a count that chance can move by one. `read-body` wants `spare_waits` of 1 or more (the
+  harness says it is bound to timing) and once had 0; it passed when run alone. `read-foes` wants exactly 3 starts told
+  for two bars and three episodes, and once had 4: one look fell between the fake game's two writes, and the report has
+  the two starts 206 ms apart, one look of five a second.
+- The long cases mostly wait: one after another they left the machine's load near 1 on four cores, and took 82 minutes
+  before the time limit stopped the run with eight to go. Two at a time, each with a copy of the Wine prefix (690 MB),
+  those eight took 10 minutes instead of 15, with no failure but `read-foes` on its pictures.
+- **Later (2026-12-22):** three at a time, on the merge with 29741a5b, clang-cl's cases took 32 minutes, `read-foes`
+  apart. Two cases failed there and passed alone: every `probe-exe` case writes the same `derive-<toolchain>.json`, so
+  two at once overwrite each other; and `launcher-e08` (MinGW) logged exit 18 while the harness was given 0 (LIKELY
+  lost by `xvfb-run`). CTest's own lock keeps the cases apart.
+
+### y1.6 The game's archive keys lie in its executable as plain text, and our own search finds them all
+
+`2026-12-22` · FACT (the owner's run, 2.7.2.0, package 0.1.0-devkit.1) · `#devkit` · refs: O74, O102, ER08 §4.1,
+proposal 0013 §5 and §9.1, S7.11.c
+
+- **The key check passed whole.** All seven archives opened with the game closed, each index whole and each statement of
+  the lead true. The first search found every key, in the usual text form (ten label ends for five keys, two each); the trial was not needed.
+  Searching and opening took 10 seconds in all, on one thread.
+- **Five keys open the seven archives**, so some share one. That is no chance hit: a key counts only when it opens every
+  block, and the smallest index has 1,477 of them. The file's five other keys, in the binary form, open none.
+- **The index's layout is a fact now** (ER08 §4.1's lead): the header, the buckets, entries of 40 bytes, a hash in the
+  bucket it belongs to and no hash twice, the digest's and the file key's places and ranges. 130,873 entries in all.
+  They fill each `.bdt` to the last byte, with no gap and no overlap.
+- **What an entry leaves out:** a file's own size is given for 27,567 entries only, a fifth of them; the reader has to
+  take it from the file's own header in the rest. 80,193 entries (61%) name a digest, and the same number a key; one
+  archive's 33,755 have neither, so its files are LIKELY stored in the clear.
+- **Not shown yet:** the path hash, what the digest covers, and the files' own encryption. The match shows those.
+
+### y1.7 Two changes the key check asks of the reader
+
+`2026-12-22` · FACT (the numbers), proposed (the change) · `#devkit` · refs: y1.6, proposal 0013 §5
+
+- **The trial would have missed these keys.** Their exponent is none of the five it tries. So if an update ever moves
+  the keys out of the text form, the trial as it stands says "none" and proves little. The time per block (0.14 ms at
+  most) says that the exponent is still a short one.
+- **Opening an index whole costs more than a look-up needs.** The largest index has 28,223 blocks, up to four seconds of
+  one thread on the owner's PC, and a path that no archive holds would open all seven. Each block opens by itself, so a
+  look-up needs only the header's, the bucket's and the entry's: half a dozen blocks, about a millisecond. Each block
+  still proves its key by its leading zero. The commands go on opening each index whole.
