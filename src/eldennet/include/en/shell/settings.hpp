@@ -139,8 +139,8 @@ inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";
 // settings.toml's text with `edits` made (D14: the pages' changes, written after 300 ms of quiet), or why not, worded
 // without a value: an empty text makes a file of its own (`schema = 2` and the edits); a text the parse refuses is
 // never written over (the player's file stays as they wrote it); every other key and table, the later increments'
-// among them, is kept with its value, and the result must be one parse_settings accepts. Comments and the file's
-// layout are not kept: toml++ writes the tables again (the slice's notes ask whether that is enough).
+// among them, is kept with its value, and the result must be one parse_settings accepts. The player's comments and the
+// file's layout are kept too, but where a change has no place in it (en-proto's toml_keep.hpp).
 struct EditedSettings {
   bool ok = false;
   std::string text;

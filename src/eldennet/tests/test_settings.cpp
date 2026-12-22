@@ -145,6 +145,22 @@ reactions = false
   CHECK_FALSE(back.settings.behaviour.features.chat);
 }
 
+TEST_CASE("settings: a page's change leaves the player's own notes and layout in the file") {
+  const std::string text =
+      "# what I changed, and why\nschema = 2\n\n[chat]\nrows = 9  # more to read\n\n[features]\ncallout = false\n# end\n";
+  const auto rows = edit_settings(text, {SettingsEdit{"chat.rows", false, false, {}, true, 4.0}}, false);
+  REQUIRE(rows.ok);
+  std::string want = text;
+  want.replace(want.find("rows = 9"), 8, "rows = 4");
+  CHECK(rows.text == want);
+  // A key the file has not got, in a table it has and in one it has not.
+  const auto more = edit_settings(text, {SettingsEdit{"features.barks", false, false, {}},
+                                         SettingsEdit{"journey.pictures", false, false, {}, true, 120.0}}, false);
+  REQUIRE(more.ok);
+  CHECK(more.text == "# what I changed, and why\nschema = 2\n\n[chat]\nrows = 9  # more to read\n\n[features]\n"
+                     "callout = false\nbarks = false\n# end\n\n[journey]\npictures = 120\n");
+}
+
 TEST_CASE("settings: features and range are read for the core, within its bounds; the defaults otherwise (WHY§476)") {
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});

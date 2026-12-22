@@ -5,11 +5,11 @@
 #include <array>
 #include <cmath>
 #include <optional>
-#include <sstream>
 #include <toml.hpp>
 #include <utility>
 
 #include "en/proto/toml_check.hpp"
+#include "en/proto/toml_keep.hpp"
 
 namespace en::shell {
 
@@ -762,14 +762,13 @@ EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEd
       sub->insert_or_assign(leaf, e.flag);
     }
   }
-  std::ostringstream written;
-  written << table << "\n";
-  if (parse_settings(written.str(), probe_build).refused) {
+  std::string written = proto::toml_keep(text, table);
+  if (parse_settings(written, probe_build).refused) {
     out.why = "result_refused";
     return out;
   }
   out.ok = true;
-  out.text = written.str();
+  out.text = std::move(written);
   return out;
 }
 
