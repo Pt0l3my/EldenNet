@@ -34,8 +34,8 @@ diction = "Few words, old and heavy: vow, keep, stolen, mine."
 [seed]
 engaged     = ["No further. It is not for you.", "Hrr. Who sent you here?", "Leave it be. Leave it!"]
 struck_hard = ["Rrgh. I have bled for less.", "Strike me. Not what I keep.", "Teeth. You have teeth."]
-low_hp      = ["The vow holds. I hold.", "It was trusted to me. To me!", "Old. So old. Still enough."]
-foe_fell    = ["Down. Good. Safe.", "You should not have come.", "It stays. It stays with me."]
+low_hp      = ["The vow holds. I hold.", "It was trusted to me. To me!", "So old. Still enough."]
+foe_fell    = ["Down. It is safe.", "You should not have come.", "It stays. It stays with me."]
 answer      = ["Hrr. I hear.", "Say it quick.", "Yes. Yes."]
 
 [awareness]

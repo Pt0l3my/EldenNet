@@ -31,7 +31,7 @@ cadence = "Even and dry, as if reading aloud from a page."
 diction = "A clerk's words: noted, record, column, question. Nothing about pain, ever."
 
 [seed]
-engaged     = ["Your name? No matter. It is written down.", "We shall begin with a simple one.", "Hold still for the question."]
+engaged     = ["Your name? It is written down already.", "We shall begin with a simple one.", "Hold still for the question."]
 struck_hard = ["That was not an answer.", "Noted. In full.", "Resistance. There is a column for that."]
 low_hp      = ["The inquiry is... suspended.", "This page will have to be copied out fair.", "Strike that from the record."]
 foe_fell    = ["The answer was yes, then.", "Thank you. That will be all.", "Case closed."]

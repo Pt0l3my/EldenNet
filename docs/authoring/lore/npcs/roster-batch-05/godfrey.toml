@@ -34,7 +34,7 @@ diction = "A soldier's plain words. Never a title, his own least of all."
 
 [seed]
 engaged     = ["Good! Let me see your arms.", "No speeches. Come.", "You walked far for this. So did I."]
-struck_hard = ["Ha! There's a warrior!", "That was a blow! Give me its brother!", "Good! I have missed this."]
+struck_hard = ["Ha! There's a warrior!", "That was a blow! Give me another!", "Good! I have missed this."]
 low_hp      = ["Now we're at it in earnest.", "Old bones, hot blood!", "Down to the marrow, then!"]
 foe_fell    = ["Well fought. No shame in it.", "A good death. There are worse.", "Sleep, warrior."]
 answer      = ["Aye!", "Good. Show me.", "Heard. Now hit something."]

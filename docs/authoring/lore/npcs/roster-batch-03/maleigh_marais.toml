@@ -34,8 +34,8 @@ diction = "A host's apologies: the state of the house, the lack of notice, the l
 [seed]
 engaged     = ["You find us unprepared to receive you.", "Forgive the state of the place.", "No one told me there would be guests."]
 struck_hard = ["Ah. That was uncalled for.", "It is only flesh.", "You strike like a creditor."]
-low_hp      = ["I feel my lady near.", "How thick the air grows.", "My lady must not be kept waiting."]
-foe_fell    = ["Do see yourself out.", "Another caller gone.", "My lady will be pleased, I think."]
+low_hp      = ["I feel my beloved near.", "How thick the air grows.", "My beloved must not be kept waiting."]
+foe_fell    = ["Do see yourself out.", "Another caller gone.", "That will please the one I serve, I think."]
 answer      = ["As you like.", "Yes, yes. Do go on.", "Not so loud, please."]
 
 [awareness]

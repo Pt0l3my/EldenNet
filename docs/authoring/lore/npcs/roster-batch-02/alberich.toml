@@ -3,7 +3,7 @@
 id = "alberich"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
-review = "pending"
+review = "P34-the-rosters-second-batch"
 brief = "the bowing sorcerer"
 speech = "barks"
 ambient = false

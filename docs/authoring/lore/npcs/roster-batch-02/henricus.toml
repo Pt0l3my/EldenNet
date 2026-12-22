@@ -3,7 +3,7 @@
 id = "henricus"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
-review = "pending"
+review = "P34-the-rosters-second-batch"
 brief = "the great-helmed hunter"
 speech = "barks"
 ambient = false
@@ -32,7 +32,7 @@ cadence = "Short and flat. Stops when the thing is said."
 diction = "Plain working words, as of a trade: jobs, prices, what a thing is worth."
 
 [seed]
-engaged     = ["You'll do. Stand where you are.", "Nothing personal. Work is work.", "Another Tarnished. Good."]
+engaged     = ["You'll do. Stand where you are.", "Nothing personal. Work is work.", "Another one. Good."]
 struck_hard = ["Hits back. That costs extra.", "Fine. The hard way, then.", "That one dented the helm."]
 low_hp      = ["This was to be quick work.", "A poor bargain, this one.", "Not for this price."]
 foe_fell    = ["Done. Next.", "That's the job.", "Went down easier than most."]

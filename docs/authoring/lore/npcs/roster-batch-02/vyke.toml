@@ -4,7 +4,7 @@
 id = "vyke"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
-review = "pending"
+review = "P34-the-rosters-second-batch"
 brief = "the scorched knight"
 speech = "barks"
 ambient = false
@@ -37,7 +37,7 @@ engaged     = ["Stay back... or burn.", "Not you as well.", "Stand. Be done with
 struck_hard = ["Good. Harder.", "It burns. All of it.", "I hold. I hold!"]
 low_hp      = ["Let it... be enough.", "So much light. Too much.", "Still standing. Why still?"]
 foe_fell    = ["Out. Like a candle.", "Forgive... no. Nothing.", "Another gone quiet."]
-answer      = ["Don't look at me.", "Too loud. Too many.", "Yes. No. Go."]
+answer      = ["Don't look at me.", "Too loud. Too many.", "Yes... or no."]
 
 [awareness]
 home = ["liurnia"]
