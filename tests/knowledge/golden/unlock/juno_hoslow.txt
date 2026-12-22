@@ -277,6 +277,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     done.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
@@ -341,6 +343,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     done.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
@@ -405,6 +409,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     done.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -539,6 +545,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     done.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
@@ -677,10 +685,66 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     done.
 + known topic rumour s1 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
++ known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
++ known topic rumour s1 text lore.powers.crucible.knights
+    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.
+
+== juno_hoslow @ festival
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
++ known topic fact s1 text lore.peoples.giants.trolls#side
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
++ known topic fact s1 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s1 v0 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
++ known topic rumour s1 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
+    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
+    There are those who hunt the bloody fingers in turn.
++ known topic rumour s1 text lore.peoples.jars.living_jars#filled
+    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
++ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
+    Poachers break living jars for what is inside them.
++ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
++ known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
++ known topic rumour s2 v0 lore.places.caelid.redmane_castle#festival
+    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.

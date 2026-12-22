@@ -1,0 +1,62 @@
+# V2: a first meeting with each of the seven roster characters who can be met calm (docs/lore/reviews/V2 on
+# docs/lore; the questions are sheets Q7's and Q8's, and two open ones each), three times on every server.
+#   eldennet-engine eval --set tests/v2/v2.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/v2/v2.toml --jobrunner-results <results.jsonl> --report <local.json>
+schema = 1
+name = "v2"
+
+[[run]]
+pack = "v2-first-meetings"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v2-pidia.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v2-first-meetings"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v2-rennala.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v2-first-meetings"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v2-aureliette.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v2-first-meetings"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v2-tragoth.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v2-first-meetings"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v2-lionel.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v2-first-meetings"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v2-okina.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v2-first-meetings"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v2-morgott.toml"
+arms = ["positive"]
+repeat = 3

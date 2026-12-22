@@ -238,7 +238,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
-+ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
@@ -282,7 +282,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
-+ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
@@ -326,7 +326,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
-+ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
@@ -408,7 +408,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
-+ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
@@ -490,12 +490,52 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
-+ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
+
+== agheel @ festival
+= as @ fresh
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic rumour s1 text lore.places.caelid.swamp
+    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
++ known topic rumour s1 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
++ known topic rumour s1 text lore.places.caelid.sellia
+    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
+    to answer to a riddle.
++ known topic rumour s1 text lore.places.caelid.sellia#church
+    The Church of the Plague stands on the heights behind Sellia.
++ known topic rumour s1 text lore.places.caelid.highway
+    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
+    Greatbridge.
++ known topic rumour s1 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
++ known topic rumour s1 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.redmane_castle
+    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
+    hold it.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#host
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
++ known topic rumour s2 v0 lore.places.caelid.redmane_castle#festival
+    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 text lore.places.caelid.cathedral
+    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden

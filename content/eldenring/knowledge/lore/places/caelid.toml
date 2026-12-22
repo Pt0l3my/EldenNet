@@ -120,11 +120,17 @@ text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Imp
   # B18: the festival, told as past once the general's fall is news. Level 2: it tells what was done to a demigod.
   [[entry.part]]
   id      = "festival"
-  when    = ["world('general_fallen')"]
+  audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:warrior~rumour", "kind:far~rumour"]
+  when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')", "world('general_fallen')"]
   spoiler = 2
   topics  = ["festival", "festival of arms", "radahn festival", "champions gathered"]
   lexicon = ["Radahn"]
-  text    = "A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death."
+    [[entry.part.version]]
+    when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+    text    = "Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle."
+    [[entry.part.version]]
+    when    = ["world('general_fallen')"]
+    text    = "A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death."
 
 [[entry]]
 id      = "lore.places.caelid.cathedral"

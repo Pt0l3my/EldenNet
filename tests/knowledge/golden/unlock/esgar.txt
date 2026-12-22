@@ -144,6 +144,14 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
 
+== esgar @ festival
+= as @ fresh
++ known topic rumour s1 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
+
 == esgar @ lake_no_rune
 = as @ fresh
 

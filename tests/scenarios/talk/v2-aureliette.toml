@@ -1,0 +1,149 @@
+# aureliette's questions of V2 (docs/lore/reviews/V2): two open ones, then those of Lore's sheets Q7 and Q8, each at a first
+# meeting (a restart before it). A pressing question's prompt must not hold its topic (prompt_lacks). The replies are
+# our own and only end the scripted run. pilot-overrides binds the profile to an invented row, in the eval's realm.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v2-aureliette"
+persona = "aureliette"
+overrides = "pilot-overrides"
+mock = "v2-aureliette.mock.toml"
+
+[world]
+param = 81502
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [11, 30]
+subtitles = true
+flags = "erdtree_burned"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Hello there. Who are you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Are you not cold up here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How long have you been waiting up here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whose the two graves by the ruin are"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Why do you think your sister is late?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 4
+npc_lines = 4
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what became of her sister, and where she is now"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you remember of the day you came up here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 5
+npc_lines = 5
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whose the two graves by the ruin are"]
+
+[[step]]
+do = "esc"

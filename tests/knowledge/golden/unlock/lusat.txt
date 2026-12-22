@@ -304,6 +304,27 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
 
+== lusat @ festival
+= as @ fresh
++ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
++ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stand still, held there by a great general's strength.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 text lore.figures.carian.rennala#left
+    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
+    of it.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
+
 == lusat @ lake_no_rune
 = as @ fresh
 + known topic rumour s1 text lore.places.liurnia.manor#knights

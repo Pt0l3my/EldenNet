@@ -242,6 +242,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -327,6 +329,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -393,6 +397,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -539,6 +545,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -705,6 +713,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Poachers break living jars for what is inside them.
 + known topic rumour s1 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -714,6 +724,66 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
+
+== godfrey @ festival
+= as @ fresh
++ known topic fact s1 text lore.peoples.clergy.perfumers
+    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
+    Plateau and about the capital.
++ known topic fact s1 text lore.peoples.clergy.perfumers#healers
+    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
++ known topic fact s1 text lore.peoples.clergy.perfumers#fallen
+    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
+    their own.
++ known topic fact s1 text lore.peoples.giants.trolls#side
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
++ known topic fact s1 text lore.peoples.omens.horned
+    Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
++ known topic fact s1 text lore.peoples.omens.horned#hunters
+    Hunters in grim masks make a trade of killing omens.
++ known topic fact s1 text lore.peoples.omens.horned#first_hunter
+    The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
++ known topic fact s1 text lore.places.altus.plateau
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
+    villages and old battlefields.
++ known topic fact s1 text lore.places.altus.plateau#ways
+    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
+    lake.
++ known topic fact s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic fact s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
++ known topic fact s1 text lore.places.leyndell.capital
+    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
++ known topic fact s1 text lore.places.leyndell.capital#dragon
+    A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic fact s1 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s1 v0 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
++ known topic rumour s1 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s1 text lore.peoples.jars.living_jars#filled
+    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
++ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
+    Poachers break living jars for what is inside them.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s2 v0 lore.places.caelid.redmane_castle#festival
+    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
++ known topic rumour s1 text lore.powers.crucible.knights
+    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 
 == godfrey @ lake_no_rune
 = as @ fresh

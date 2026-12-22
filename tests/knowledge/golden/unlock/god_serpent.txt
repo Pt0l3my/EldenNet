@@ -136,6 +136,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 v0 lore.places.volcano_manor.house#lord
     The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
 
+== god_serpent @ festival
+= as @ fresh
++ known topic fact s1 text lore.places.volcano_manor.house
+    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+
 == god_serpent @ lake_no_rune
 = as @ fresh
 

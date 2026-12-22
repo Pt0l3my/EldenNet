@@ -168,6 +168,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -207,6 +209,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -241,6 +245,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -316,6 +322,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -386,6 +394,37 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
++ known topic rumour s1 text lore.powers.crucible.knights
+    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
+
+== tanith_knight @ festival
+= as @ fresh
++ known topic fact s1 text lore.peoples.giants.trolls#side
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
++ known topic fact s1 text lore.places.volcano_manor.house
+    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s1 v0 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
++ known topic rumour s1 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s1 text lore.peoples.jars.living_jars#filled
+    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
++ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
+    Poachers break living jars for what is inside them.
++ known topic rumour s2 v0 lore.places.caelid.redmane_castle#festival
+    Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
 + known topic rumour s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights

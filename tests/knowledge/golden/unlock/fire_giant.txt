@@ -133,6 +133,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
     yet.
 
+== fire_giant @ festival
+= as @ fresh
++ known topic fact s1 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
+
 == fire_giant @ lake_no_rune
 = as @ fresh
 

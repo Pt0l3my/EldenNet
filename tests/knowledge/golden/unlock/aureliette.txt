@@ -31,6 +31,9 @@ known always fact s0 text bio_knows
 == aureliette @ erdtree_burned
 = as @ after_godrick
 
+== aureliette @ festival
+= as @ after_godrick
+
 == aureliette @ fresh
 = as @ after_godrick
 

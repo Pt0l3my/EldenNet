@@ -149,6 +149,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
     A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
 
+== jar_bairn @ festival
+= as @ fresh
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic fact s1 text lore.peoples.jars.living_jars#filled
+    A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each.
+
 == jar_bairn @ lake_no_rune
 = as @ fresh
 + known topic fact s1 text lore.places.liurnia.jarburg

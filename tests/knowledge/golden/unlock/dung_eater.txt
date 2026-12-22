@@ -103,6 +103,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 
+== dung_eater @ festival
+= as @ after_godrick
+
 == dung_eater @ fresh
 = as @ after_godrick
 

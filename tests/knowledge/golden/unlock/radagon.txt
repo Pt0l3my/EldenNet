@@ -92,6 +92,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == radagon @ erdtree_burned
 = as @ after_godrick
 
+== radagon @ festival
+= as @ after_godrick
+
 == radagon @ fresh
 = as @ after_godrick
 

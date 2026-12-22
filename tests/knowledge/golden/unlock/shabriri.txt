@@ -161,6 +161,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
     frenzy is theirs to give.
 
+== shabriri @ festival
+= as @ fresh
++ known topic fact s3 text lore.powers.frenzy.yellow_madness
+    In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
+    on.
+
 == shabriri @ lake_no_rune
 = as @ fresh
 

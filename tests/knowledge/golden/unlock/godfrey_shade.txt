@@ -92,6 +92,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == godfrey_shade @ erdtree_burned
 = as @ after_godrick
 
+== godfrey_shade @ festival
+= as @ after_godrick
+
 == godfrey_shade @ fresh
 = as @ after_godrick
 

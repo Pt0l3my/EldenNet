@@ -92,6 +92,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == placidusax @ erdtree_burned
 = as @ after_godrick
 
+== placidusax @ festival
+= as @ after_godrick
+
 == placidusax @ fresh
 = as @ after_godrick
 

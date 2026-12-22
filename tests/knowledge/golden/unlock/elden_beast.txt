@@ -92,6 +92,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == elden_beast @ erdtree_burned
 = as @ after_godrick
 
+== elden_beast @ festival
+= as @ after_godrick
+
 == elden_beast @ fresh
 = as @ after_godrick
 

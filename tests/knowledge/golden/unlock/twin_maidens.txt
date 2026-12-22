@@ -183,6 +183,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 
+== twin_maidens @ festival
+= as @ fresh
++ known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
+
 == twin_maidens @ lake_no_rune
 = as @ fresh
 

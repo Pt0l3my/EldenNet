@@ -92,6 +92,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == astel_dark @ erdtree_burned
 = as @ after_godrick
 
+== astel_dark @ festival
+= as @ after_godrick
+
 == astel_dark @ fresh
 = as @ after_godrick
 
