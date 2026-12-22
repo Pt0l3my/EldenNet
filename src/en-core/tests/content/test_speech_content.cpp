@@ -238,6 +238,11 @@ TEST_CASE("O193: block 2 says what it is, in the summary's place; block 3 whom i
   text = text_of(record);
   CHECK(text.find("What you are:") == std::string::npos);
   CHECK(text.find("Whom you serve:") == std::string::npos);
+  // A child's profile keeps courting out of its talk, by a line of block 3; no one else's says a word of it.
+  CHECK(text.find("You are a child.") == std::string::npos);
+  record["young"] = true;
+  CHECK(text_of(record).find("You are a child. Talk of courting or of the body is no talk of yours") != std::string::npos);
+  CHECK(pack->persona("jar_bairn")->resolved(0).value("young", false));
   CHECK(text.find("A patient fisher of the river bend.") != std::string::npos);
 }
 

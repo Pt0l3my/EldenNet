@@ -49,7 +49,7 @@ constexpr std::array<Field, 13> kSeed = {
     list("status_warn", 3, 3, 12),  list("idle", 3, 3, 12),        list("addressed", 3, 3, 12),
     list("greet_npc", 3, 3, 12)};
 constexpr Spec kSeedSpec{kSeed};
-constexpr std::array<Field, 36> kCharacter = {
+constexpr std::array<Field, 37> kCharacter = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),
@@ -59,6 +59,7 @@ constexpr std::array<Field, 36> kCharacter = {
     choice("speech", kSpeech),
     text("display_name_fallback", 0, 32),
     text("title", 0, 48),
+    boolean("young"),
     table("tags", &kTagsSpec),
     table("belongs", &kBelongsSpec),
     choice("register", kRegisters),

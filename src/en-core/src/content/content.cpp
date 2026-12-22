@@ -100,13 +100,14 @@ constexpr std::array<Field, 29> kStage = {
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kAwarenessSpec{kAwareness};
-constexpr std::array<Field, 24> kPersona = {
+constexpr std::array<Field, 25> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),  // provenance, code only (PL12; NPC §4.5): how it was drafted
     text("review", 0, 64),        // and its review record: a review's id, or "pending" until the owner's review
     required(text("display_name_fallback", 0, 32)),
     text("title", 0, 48),  // O196: a title, never part of the name; block 2 tells the model which is which
+    boolean("young"),      // a child, or one who speaks as a child: block 3 keeps courting out of its talk
     table("tags", &kTagsSpec),  // O193: race and faction, code only
     table("belongs", &kBelongsSpec),  // proposal 0009 §2.1: what the character is, for the deriver; code only
     required(choice("register", kRegisters)),

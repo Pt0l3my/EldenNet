@@ -254,6 +254,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   p["appearance"] = r.text("public.appearance");
   p["what_they_are"] = r.text("public.what_they_are", true);  // O193: block 2, as a stranger sees it
   p["personality"] = r.text("private.personality");
+  const auto young = context.record->find("young");  // a child: block 3 says so (NPC §3.1)
+  p["young"] = young != context.record->end() && young->is_boolean() && young->get<bool>();
   p["honesty"] = r.text("private.honesty", true);
   p["claims"] = r.text("private.claims");
   p["seeks"] = r.texts("private.seeks");
