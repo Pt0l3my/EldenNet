@@ -2368,11 +2368,12 @@ case("launcher-eldennet-graceui-plain", LGAME + ["--dll", "{eldennetdll}", "--co
 # keys' values must then be nowhere: no topic, log line, recording, report or file.
 # On Providers, Up once from the preset's shortcut, the page's first focus since GraceUI 0.2.55 (D262: its body's first
 # control, never a header action; Add was it before), to the server of its own's Remove, the row's stop before it.
-# On Models, Down 17 times from the preset to Memory's provider: each card's head and its four rows (GraceUI D202).
+# On Models, Down 19 times from the preset to Memory's provider: each card's head and its four rows (GraceUI D202), and
+# in Prepared lines two stops more, its header button and its number of batches.
 # On Self-test, Up once from its first section's label (its first focus since D262) to its header action, Run.
 AI_KEYS = ("3120:f5,3240:next,3360:up,3600:return,3660:return,"
            "3780:next,"
-           + ",".join("%d:down" % (3900 + 30 * i) for i in range(17)) + ",4500:right,4620:down,4680:left,4800:next,"
+           + ",".join("%d:down" % (3900 + 28 * i) for i in range(19)) + ",4500:right,4620:down,4680:left,4800:next,"
            "4830:up,4920:return,5400:f5")
 # The early reports name GraceUI's server to the browser (grace_port), so that its first part ends long before the menu's
 # presses need the provider it adds.
