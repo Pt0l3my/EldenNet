@@ -8892,8 +8892,24 @@ def check_foes_pictures(result, foes, folder):
         return (m.get("near_on_screen", -1) in range(1 << len(e)) and m.get("near_dead", -1) in range(1 << len(e))
                 and set(m) <= {"at_ms", "moment", "flag", "state_row", "place", "told", "block_id", "hour", "minute",
                                "self_hp", "near_entities", "near_kind_ids", "near_dm", "near_on_screen", "near_dead",
-                               "of_row", "copy_us", "encode_us"})
+                               "named_places", "named_entities", "of_row", "copy_us", "encode_us"})
     need(all(reference(m) for m in moments), "each moment's reference: %s" % moments, failures)
+    # Whom the display's own places name at that moment, whether near or not (Engine's K300, schema 40): the place's
+    # row and the character's entity number, one for one. The fake game's bar names its three characters in turn, at
+    # both places alike, and each row from an episode's start to the look that ends it says so; no other row names
+    # anyone.
+    opened, turn = [], 0
+    for m in moments:
+        if m["moment"] == "episode_open":
+            if not opened:
+                turn += 1
+            opened.append(m["place"])
+        elif m["moment"] == "episode_close":
+            opened = []
+        named = list(zip(m.get("named_places", []), m.get("named_entities", [])))
+        want = [(0, 20000 + turn), (1, 20000 + turn)] if opened else []
+        need(len(m.get("named_places", [])) == len(m.get("named_entities", [])) and named == want,
+             "whom the display names at %s (%s): %s, not %s" % (m["at_ms"], m["moment"], named, want), failures)
     # The fake world's characters stand on rings round the main player, the i-th at 4 m and 3 m more each, with the
     # entity number 20001 + i and the kind number 81100 + 100 i (world.cpp); the fourth is dead from the start. A
     # look that opened an episode, or saw the main player's health at nothing, read all of that; the look that ends
