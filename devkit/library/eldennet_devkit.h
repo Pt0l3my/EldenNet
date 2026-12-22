@@ -85,6 +85,12 @@ typedef struct en_dk_place_count {
   uint32_t parts;   /* in it, of every type */
   uint32_t given;   /* handed over */
   uint32_t odd;     /* of them, characters whose block begins as no other's does: their row and talk may be wrong */
+  uint32_t through; /* 1 when the file was read to its end: the counts above and below are of the whole file then */
+  uint32_t models;  /* that the file names */
+  uint32_t characters;   /* of them, characters' by their names: with 0 no character can stand in the map */
+  uint32_t models_amiss; /* models whose number within their type isn't the next one of that type */
+  uint32_t parts_amiss;  /* parts, likewise */
+  uint32_t strange;      /* characters whose model is none, or no character's */
 } en_dk_place_count;
 
 /* `place` is valid for this call alone. Answer 0 to go on, anything else to stop. */
@@ -139,9 +145,10 @@ EN_DK_API int32_t en_dk_text(en_dk_game* game, const char* language, uint32_t bi
  * m60_43_39_00. `types` asks for the kinds wanted: bit n for type n, so 1 << 2 for characters; a type above 31 is never
  * handed over. A map there is none of answers EN_DK_NOT_FOUND, and that takes about a millisecond. `count` as above.
  *
- * A file of a version this reader was never checked against answers EN_DK_UNSUPPORTED, with the version in the count.
- * When it reads as the known ones do, its parts are handed over all the same: for finding out whether they are right,
- * and for nothing else. */
+ * This reader was checked against files of the versions 73 and 74. One of another version is read like them when the
+ * file itself bears the form out: read to its end, with models_amiss, parts_amiss and strange at 0. If not, the answer
+ * is EN_DK_UNSUPPORTED, with the version in the count, and what could be read is handed over all the same: for finding
+ * out whether it is right, and for nothing else. */
 EN_DK_API int32_t en_dk_places(en_dk_game* game, uint32_t map, uint32_t types, en_dk_take_place take, void* context,
                                en_dk_place_count* count);
 

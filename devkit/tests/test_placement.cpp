@@ -88,9 +88,8 @@ TEST_CASE("placement: a file that is none, is cut short, goes in a circle or ask
   CHECK(with(0, 'N', 1) == FaultKind::Malformed);
   CHECK(with(4, 2, 4) == FaultKind::Unsupported);
   CHECK(with(0x0c, 1, 1) == FaultKind::Unsupported);
-  CHECK(with(kList, 72, 4) == FaultKind::Unsupported);
   CHECK(with(kList, 74, 4) == std::nullopt);
-  CHECK(with(kList, 75, 4) == FaultKind::Unsupported);
+  CHECK(with(kList, 75, 4) == FaultKind::Unsupported);  // its characters' models are no character's
   // A caller may ask for a version nobody checked, and learns which one it is either way.
   Bytes later = whole;
   invented::set(later, kList, 75, 4);
@@ -115,9 +114,60 @@ TEST_CASE("placement: a file that is none, is cut short, goes in a circle or ask
   CHECK(refused(whole, {.max_parts = 4}) == FaultKind::TooLarge);
   CHECK(good(whole, {.max_name = 2}).models[0].name.size() == 2);
 
+  // In a version nobody checked, any fault may be the version's.
+  s.version = 72;
+  const Bytes older = invented::placement(s);
+  CHECK(refused(Bytes(older.begin(), older.end() - 5)) == FaultKind::Unsupported);
+  CHECK(refused(Bytes(older.begin(), older.end() - 5), {.any_version = true}) == FaultKind::Malformed);
+  s.version = 73;
+
   // A part that names a model there is none of.
   s.parts[1].model = 3;
   CHECK(refused(invented::placement(s)) == FaultKind::Malformed);
   s.parts[1].model = -2;
   CHECK(refused(invented::placement(s)) == FaultKind::Malformed);
+}
+
+TEST_CASE("placement: a version nobody checked is read when the file bears the form out by itself") {
+  invented::PlacementSpec s;
+  s.models = {{0, "m000001"}, {2, "c1230"}, {0, "m000002"}, {2, "c0000"}};
+  s.parts = {{0, 0}, {2, 1}, {0, 2}, {10, 3}, {2, 1}, {0, 0}};
+  s.parts[1].character = {12'300'000, 100'001'000, false};
+  for (const std::uint32_t version : {51u, 72u, 73u, 74u, 75u}) {
+    CAPTURE(version);
+    const bool known = version == 73 || version == 74;
+    s.version = version;
+    const Placement p = good(invented::placement(s));
+    CHECK(p.version == version);
+    CHECK(p.borne_out());
+    CHECK(p.characters == 2);
+    CHECK(p.parts[1].character == s.parts[1].character);
+    // Each of the three signs alone is enough to refuse it. In a known version they are only counted.
+    const auto told = [&](const invented::PlacementSpec& other) {
+      const Bytes bytes = invented::placement(other);
+      CHECK(refused(bytes) == (known ? std::nullopt : std::optional(FaultKind::Unsupported)));
+      const Placement any = good(bytes, {.any_version = true});
+      CHECK_FALSE(any.borne_out());
+      CHECK(any.parts.size() == s.parts.size());
+      return any;
+    };
+    auto other = s;
+    other.model_off = 1;
+    CHECK(told(other).models_amiss == 1);
+    other = s, other.part_off = 0xffffffff;
+    CHECK(told(other).parts_amiss == 1);
+    other = s, other.parts[1].model = 2, other.parts[4].model = -1;
+    CHECK(told(other).strange == 2);
+    other = s, other.models[1].name = "c12";  // of its three characters two stand with this model
+    CHECK(told(other).strange == 2);
+  }
+  // One list of another version among known ones counts as such a file.
+  s.version = 73, s.part_off = 1;
+  Bytes mixed = invented::placement(s);
+  CHECK_FALSE(refused(mixed));
+  const std::size_t next = 0x10 + 0x10 + 4 * 8;  // the first list's last place names the second list's
+  std::size_t second = 0;
+  for (std::size_t i = 0; i < 8; ++i) second |= std::to_integer<std::size_t>(mixed[next + i]) << 8 * i;
+  invented::set(mixed, second, 66, 4);
+  CHECK(refused(mixed) == FaultKind::Unsupported);
 }

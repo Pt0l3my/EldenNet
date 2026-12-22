@@ -158,6 +158,11 @@ std::int32_t places(const en_dk_game& game, std::uint32_t map, std::uint32_t typ
   }
   if (!placement) return number_of(placement.error().kind);
   count.parts = static_cast<std::uint32_t>(placement->parts.size());
+  count.through = 1;
+  count.models = static_cast<std::uint32_t>(placement->models.size());
+  count.characters = placement->characters;
+  count.models_amiss = placement->models_amiss, count.parts_amiss = placement->parts_amiss;
+  count.strange = placement->strange;
   for (const Placement::Part& p : placement->parts) {
     if (p.type > 31 || (types >> p.type & 1) == 0) continue;
     en_dk_place out{};

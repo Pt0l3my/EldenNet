@@ -18,6 +18,10 @@ the encryption, the digests, the packing and the binders are facts for that vers
 placement files, pictures and masks, the binder in two files and the text tables, since `devkit map` and `devkit text`
 ran there the same day and gave the map research's own measures, the expansion's too (0013 §12.3).
 
+The game also holds map files of older versions, 218 of its 1,315. The placement reader takes one only when the file
+itself bears the form out: it reads to its end, every model and part has the next number of its type, and every
+character stands with a character's model.
+
 A look-up opens only the few blocks of an index it needs, and reading waits for the disk, so neither belongs on a
 thread of the game's.
 

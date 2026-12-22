@@ -33,8 +33,9 @@ or one picture of the map. The game may be closed or open.
   - It never opens the game's process or reads its memory, it does not go online, and it writes no file.
   - It cannot hand over a file of the game, and it has no list of them.
 
-The texts, the full list of characters and the pictures go into DataPiler's own files on your PC and stay there. What
-DataPiler shares is numbers only, as before.
+The texts, the full list of characters and the pictures go into DataPiler's own files on your PC and stay there. A map
+that DataPiler draws from the pictures stays in its workspace on your PC and is never shared. What DataPiler shares is
+numbers only, as before.
 
 
 What is in the package

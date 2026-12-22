@@ -54,6 +54,8 @@ struct PlacementSpec {
   std::vector<PlacedPart> parts;
   bool parts_first = false;
   std::uint32_t others = 2;  // records in each list between them
+  // Added to the number that the last model, and the last part, has within its type.
+  std::uint32_t model_off = 0, part_off = 0;
 };
 Bytes placement(const PlacementSpec& spec);
 

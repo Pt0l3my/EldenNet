@@ -4,6 +4,7 @@ ctypes, as DataPiler's helper process does. Every text has to come back as it wa
 
 With --wine the Windows build's library_check runs under it, and the ctypes half is left out."""
 import argparse
+import collections
 import ctypes
 import importlib.util
 import os
@@ -15,7 +16,7 @@ import sys
 
 OK, NOT_FOUND, MALFORMED, UNSUPPORTED, TOO_LARGE, NO_OODLE, STOPPED, WRONG_CALL = 0, 1, 4, 7, 6, 9, 10, 100
 MASK = 2 ** 64 - 1
-MAP, BAD_MAP, LATER_MAP, OTHER_MAP = 60433900, 11000000, 12050000, 12060000
+MAP, BAD_MAP, LATER_MAP, OTHER_MAP, OLDER_MAP = 60433900, 11000000, 12050000, 12060000, 12070000
 FIRST, SECOND = (0xF800, 0x07E0, 0x001F, 0xFFFF), (0x8410, 0x0000, 0x4208, 0x1234)  # the colours of two tiles
 
 
@@ -39,7 +40,11 @@ class Place(ctypes.Structure):
 
 
 class PlaceCount(ctypes.Structure):
-    _fields_ = [(n, ctypes.c_uint32) for n in ("version", "parts", "given", "odd")]
+    _fields_ = [(n, ctypes.c_uint32) for n in (
+        "version", "parts", "given", "odd", "through", "models", "characters", "models_amiss", "parts_amiss", "strange")]
+
+    def numbers(self):
+        return tuple(int(getattr(self, n)) for n, _ in self._fields_)
 
 
 TAKE_PLACE = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Place))
@@ -50,12 +55,18 @@ def placement(models, parts, version=73):
     def wide(text):
         return text.encode("utf-16-le") + b"\0\0"
 
+    turns = collections.Counter()
+
+    def turn_of(what, type_):
+        turns[what, type_] += 1
+        return turns[what, type_] - 1
+
     def record(model):
-        return struct.pack("<QIIQIIQ", 0x28, 2, 0, 0, 1, 0, 0) + wide(model)
+        return struct.pack("<QIIQIIQ", 0x28, 2, turn_of("model", 2), 0, 1, 0, 0) + wide(model)
 
     def part(p):
         type_, model, entity, character, position, turn = p
-        out = struct.pack("<QIIIiQ", 0xB8, 7, type_, 0, model, 0) + struct.pack("<9f", *position, *turn, 1, 1, 1)
+        out = struct.pack("<QIIIiQ", 0xB8, 7, type_, turn_of("part", type_), model, 0) + struct.pack("<9f", *position, *turn, 1, 1, 1)
         out += bytes(0x60 - len(out)) + struct.pack("<QQ", 0xC8, 0xD0 if character else 0)
         out += bytes(0xB8 - len(out)) + wide("part")
         out += bytes(0xC8 - len(out)) + struct.pack("<II", entity, 0)
@@ -220,16 +231,20 @@ def from_python(library, exe, wants, placed, masked, check):
         got, rows, count = places(MAP, types)
         check("places %#x: %d" % (types, got), got == OK and rows == want)
         check("counts of places",
-              (count.version, count.parts, count.given, count.odd) == (73, len(placed), len(want), 0))
+              count.numbers() == (73, len(placed), len(want), 0, 1, 3, 2, 0, 0, 1))
     got, rows, count = places(MAP, 1 << 2, stop_after=1)
     check("stops at a place", got == STOPPED and len(rows) == 1 and count.given == 1)
-    # A version nobody checked the reader against: its number, and what it reads as, but never as a good answer. A file
-    # whose head is another's gives nothing.
+    # A version nobody checked the reader against. One of its characters has no model, so the file doesn't bear the form
+    # out: its number, and what it reads as, but never as a good answer. Without that one it is read like any other. A
+    # file whose head is another's gives nothing.
     got, rows, count = places(LATER_MAP, 1 << 2 | 1 << 10)
     check("a later version: %d" % got, got == UNSUPPORTED and rows == [w for w in placed if w[0] in (2, 10)] and
-          (count.version, count.parts, count.given) == (75, len(placed), 3))
+          count.numbers() == (75, len(placed), 3, 0, 1, 3, 2, 0, 0, 1))
+    got, rows, count = places(OLDER_MAP, 1 << 2 | 1 << 10)
+    check("an older version: %d" % got, got == OK and rows == [w for w in placed[:3] if w[0] in (2, 10)] and
+          count.numbers() == (51, 3, 2, 0, 1, 3, 2, 0, 0, 0))
     got, rows, count = places(OTHER_MAP, 1 << 2)
-    check("another head: %d" % got, got == UNSUPPORTED and not rows and (count.version, count.given) == (73, 0))
+    check("another head: %d" % got, got == UNSUPPORTED and not rows and count.numbers() == (73,) + (0,) * 9)
     for map_, types, want in ((MAP + 1, 4, NOT_FOUND), (BAD_MAP, 4, MALFORMED), (100_000_000, 4, WRONG_CALL),
                               (MAP, 0, WRONG_CALL)):
         got, rows, count = places(map_, types)
@@ -343,6 +358,7 @@ def main():
                  "/map/mapstudio/m60_43_39_00.msb.dcx": placement(models, parts),
                  "/map/mapstudio/m11_00_00_00.msb.dcx": placement(models, parts)[:-0x18],
                  "/map/mapstudio/m12_05_00_00.msb.dcx": placement(models, parts, 75),
+                 "/map/mapstudio/m12_07_00_00.msb.dcx": placement(models, parts[:3], 51),
                  "/map/mapstudio/m12_06_00_00.msb.dcx": b"MSB \2" + placement(models, parts)[5:],
                  "/msg/engus/item_dlc01.msgbnd.dcx": b"no binder at all" * 9,
                  "/msg/engus/item_dlc02.msgbnd.dcx": h.dcx(h.binder([("A.fmg", h.text_table(first))]))}
@@ -391,7 +407,8 @@ def main():
     whole = pixels_of(FIRST)
     small = b"".join(whole[(y * 8 + x) * 4:][:4] for y in (0, 4) for x in (0, 4))
     for what, want in (
-            (("places", MAP, 1 << 2 | 1 << 10), "places 0 version 73 parts 4 given 3 odd 0 calls 3 sum " +
+            (("places", MAP, 1 << 2 | 1 << 10), "places 0 version 73 parts 4 given 3 odd 0 through 1 models 3 "
+             "characters 2 amiss 0 0 strange 1 calls 3 sum " +
              digest_bytes(data)),
             (("masks", 0, 0), "masks 0 sheets 2 refused 1 why 4 given 3 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *m) for m in masked))),

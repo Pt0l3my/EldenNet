@@ -15,6 +15,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   any.any_version = true;  // reads all that the other does, and more
   const auto map = en::dk::read_placement(bytes, any);
   if (known && !map) std::abort();
+  if (known && known->version != 73 && known->version != 74 && !known->borne_out()) std::abort();
   if (!map) return 0;
   if (!en::dk::looks_like_placement(bytes) || map->version != en::dk::placement_version(bytes)) std::abort();
   if (map->models.size() > kLimits.max_models || map->parts.size() > kLimits.max_parts) std::abort();

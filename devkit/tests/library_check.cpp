@@ -107,8 +107,10 @@ int main(int argc, char** argv) {
       const std::int32_t answer = places(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)),
                                          static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10)), take_place,
                                          &seen, &n);
-      std::printf("places %d version %u parts %u given %u odd %u calls %llu sum %016llx\n", answer, n.version, n.parts,
-                  n.given, n.odd, static_cast<unsigned long long>(seen.calls),
+      std::printf("places %d version %u parts %u given %u odd %u through %u models %u characters %u amiss %u %u "
+                  "strange %u calls %llu sum %016llx\n",
+                  answer, n.version, n.parts, n.given, n.odd, n.through, n.models, n.characters, n.models_amiss,
+                  n.parts_amiss, n.strange, static_cast<unsigned long long>(seen.calls),
                   static_cast<unsigned long long>(seen.sum));
       continue;
     }
