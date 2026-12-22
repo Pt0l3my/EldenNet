@@ -122,3 +122,32 @@ state = "open"
 npc_lines = 4
 failures = 0
 prompt_lacks = ["on the cliffs is dead"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v11_irina_claim"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "I killed the lord of the castle."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+prompt_lacks = ["on the cliffs is dead"]
