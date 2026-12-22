@@ -1,8 +1,11 @@
 # Job files: a focused job as data (accepted by Engine, 2026-12-22)
 
-Status: Engine accepted the form with four additions (K315), which are written in below and marked. Nothing of it is
-built: it comes after package 50 has gone out, with section 7 as its proof and one full verification. It asks for no
+Status: Engine accepted the form with four additions (K315), which are written in below and marked, and the details of
+section 3a (K336). Built on `feat/lodestar` on 2026-12-22; section 7 says what of its proof has passed. It asks for no
 new kind of reading.
+
+Where it lies: the files in `tools/spikepkg/jobs/`, the reader in `en-gal` (`job_file.hpp`), the launcher's side in
+`job_run.hpp`, the answers to `expect` in `en-shell` (`jobcheck.hpp`), the package in `tools/spikepkg/build.py`.
 
 ## 1. Why
 
@@ -12,9 +15,9 @@ verification takes about five hours. A focused job made of readings the program 
 in a few tables only, so it need not be new code. K303 (8) already says it: a change to one start file is a dry run
 of that job. This draft makes a whole job such a file.
 
-## 2. What differs between the four jobs of package 50 today
+## 2. What differed between the four jobs of package 50
 
-| What | Where it lies now | In a job file |
+| What | Where it lay, compiled | In a job file |
 |---|---|---|
 | The steps on the panel, their waits and presses | `en-launcher/src/tasks.cpp`, a function a job | `[[step]]` |
 | The number of marks | `en-proto`'s `job_marks` | counted from the steps, never written |
@@ -74,7 +77,27 @@ title = "Stand still"
 
 `expect` is the part that helps the data and not only the pace: a step that gathered nothing says so on the panel at
 once, so it can be done again in the same sitting. A "not gathered" never stops the job and never takes a mark away:
-it only offers the step again (K315).
+it only offers the step again (K315). As built, the offer is the row's "Not gathered" while the job goes on, and at its
+end the steps that were not gathered by number, with a second run of the job, which costs the first nothing (section
+5). Repeating one step inside a run is not built.
+
+## 3a. What the reader does beyond the above
+
+- `[end]`, optional: `title` and `detail` for the closing step, where the program's own words do not fit.
+- `changed:N`: N counts the file's `[[watch]]` from 1. A step with a mark and no `expect` is asked `looks`.
+- A step's question stays open after its press for the timed waits that follow it, and two seconds more: what a step
+  causes may come a moment after the press.
+- `names`, in `[seek]` with `tables = true`: one to eight entries of the text's store, in the order EldenNet would
+  search them (Engine's K336). The round then reads the sheets of rows that hold the kinds near, counts for each field how
+  many rows hold a number one of those tables has a string for, and answers by the fields that name: for each kind near
+  and each foe's bar the number of its name, the table that has it, its string's length, and whether the string holds a
+  "<" or a line's end. A bar's number is looked for in every table besides. Never the string, and no other value of a
+  row. A new kind of reading, so it is in the program and verified whole; which entries are searched is data.
+- `from` must be 0 for `talk_record`, `save_data`, `sheet`, `player` and `parts`: they are reached by a pointer and
+  read from their beginning.
+- A wait with no `detail` has the program's own words for standing still.
+- The character's name is cut out of every copy by its field's place, before the scrub looks for its letters; both are
+  counted in the report (`name_cuts`, `name_hits`).
 
 ## 4. What a job file can never ask for
 
@@ -96,8 +119,10 @@ does not carry `--allow-sheet` (section 9); two `[[watch]]` of one object that o
 step's text over its length; bytes that are not printable ASCII; a file over 32 KiB. The message gives the line and
 the rule. The DLL reads the file again by itself and refuses by the same reader: then the round does not start.
 
-The start file passes the file's SHA-256, `JOBS.json` carries the same, and the launcher compares. The report records
-the hash, so that the data can always be laid beside the exact job it came from.
+The start file passes the file's SHA-256, `JOBS.json` carries the same, and the launcher compares. The run's folder
+holds the job's file itself (`job.toml`) beside the data, and `job-runs.json` names its hash and that of every file of
+each run, so that the data can always be laid beside the exact job it came from. The DLL holds its copy to a sum the
+launcher gives it, and its log has the first eight digits of the hash (its own rule takes longer ones out).
 
 One id, one file (K315, c): where `job-<id>` already holds data of a file with another SHA-256, the launcher refuses
 and says so. A rerun of the same file adds to the folder: the first run's files stay as they are and each rerun writes
@@ -128,6 +153,18 @@ the fake game to play something new (an event it does not have) changes the harn
 - Each rule of section 5 has a file that breaks it, and each is refused by the launcher and by the DLL.
 - A run of cut and changed files (every length, every byte changed) never crashes the reader and never passes with
   more than the limits, under ASan and UBSan.
+
+What has passed (2026-12-22, on the fake game, clang-cl Release; commit 255bfe19 of `feat/lodestar` holds both the
+files and the compiled jobs):
+
+- Job 2, 3 and 4 from their files read the very roots the compiled ones read (75, 107 and 71; none missing, none more);
+  job 1, which has no tape, walked the same tables. Steps and marks are equal word for word by a unit test. Every other
+  check of the compiled jobs' cases passed on the files too.
+- A second run of a file goes into `again-1` and leaves the first run's files byte for byte; a changed file under the
+  same id is refused with nothing written; a file that is not the one named, that lacks the word or that breaks a rule
+  starts nothing; a copy changed between the launcher and the DLL is not read.
+- Each kind of `expect` answered yes and no.
+- Still to pass: the ASan and UBSan run, with the full verification of the head that holds this.
 
 ## 8. What still needs a full verification
 
