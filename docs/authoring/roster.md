@@ -33,6 +33,11 @@ let every profiled NPC converse who is not hostile, holds no bar and is in no fi
 once, takes a short first meeting as well: a fighter waiting in a court before a battle, a boss who lies beaten. A
 state that comes later (beaten, freed) is a later truth, in `knows_when`.
 
+**Whoever the game leaves silent, and who gets combat lines of ours, has a manner of ours** (Lore, e277 and e278: 24, no boss among them).
+It is drawn from what anyone can see of them, and it states nothing of their past as fact. It stands in the profile's
+own fields and never in a knowledge entry, so that no other character can repeat it as known. A combat line stands
+without the first meeting's text, since some are fought before they are ever met calm.
+
 **`boss = true` is a tag on the Named NPCs page and nothing else.** It is seen from the first meeting on, so it follows
 the first form met: someone met first as an invader and later as a boss has no tag, or the page would tell (SP3).
 

@@ -1479,6 +1479,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1454 | 2026-12-22 | The quick search for keys finds the ordinary ones in a real program, in a third of a second | FACT | `#devkit` |
 | 1455 | 2026-12-22 | The base game's roster is 126, not 140, and few of those left can converse | FACT | `#identity` `#lore` `#roster` |
 | 1456 | 2026-12-22 | A check of a whole prompt first asserts that the question's own line was in what it read | METHOD | `#eval` `#lightcheck` |
+| 1457 | 2026-12-22 | A list sorted by what a being could say must be checked against what the owner has ruled may be said | METHOD | `#lore` `#roster` `#o217` |
 
 ## Entries
 
@@ -20918,6 +20919,9 @@ S13.3.a; NPC§9.1
   converses (O45). So whoever the game ever shows calm needs a first meeting too, and the list gets a mark for it.
 - `boss = true` is a tag on a page, shown from the first meeting. On someone met first as an invader it would tell that
   they come back as a boss, so it follows the first form met (SP3).
+- Later (2026-12-22, Lore e277 and e278): the mark is in, and O217 applied. 32 speak in combat, 8 of them bosses, and
+  47 never speak: two who are shown as silent moved there, and sixteen bosses the game never voices. Of the 32, four
+  are ever shown calm: three in the festival's castle, and one beaten, where he fell.
 
 ### 1456. A check of a whole prompt first asserts that the question's own line was in what it read
 
@@ -20926,3 +20930,16 @@ S13.3.a; NPC§9.1
 - A helper that saved the system message alone passed twice for a check of the whole prompt. A check that takes the
   Tarnished's line out before it compares must first find that line in what it read; if it is not there, the check has
   read the wrong thing.
+
+### 1457. A list sorted by what a being could say must be checked against what the owner has ruled may be said
+
+`2026-12-22` · METHOD · `#lore` `#roster` `#o217` · refs: O217, O226, WHY§1455; `docs/authoring/lore/roster.md` §5;
+Lore's e278.1
+
+- (Lore, e278.1) The roster sorted its bosses by "of a speaking people". Sixteen of them have no voice in the game, and
+  the ruling of 2026-12-11 (O217) had already settled that such a boss speaks no line of ours.
+- So a list that sorts characters by what they could do is read against the decisions that bind them before it is
+  counted, and the count is taken after that.
+- One man has two forms, an invader the game voices and a boss it does not. The form that never speaks is a matter for
+  the index, not for his file: a line in `identity/speech.toml` is to keep that one form silent. The table reads
+  persona forms today and skips characters; it opens to them with the engine's next batch (Engine's K322).
