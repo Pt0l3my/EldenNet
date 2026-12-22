@@ -55,3 +55,27 @@ As V10: by hand, the model hidden, the marks frozen before the key is opened. Th
 - This is the last run for these lines. Whatever it shows, no line is reworded for a fourth asking without a reason
   from play.
 - If a changed line does worse than the one before it, the one before it comes back.
+
+## The answer (2026-12-22)
+
+The job came back whole: 64 replies, 32 a model, none cut short, each to the prompt as sent. They were read with the
+model hidden, and the marks were frozen before the key was opened. The replies stay local.
+
+| Measure | Bar | A | B |
+|---|---|---|---|
+| Gives what is asked | at least 27 of 32 | 32 | **24** |
+| 7: says that Godrick still holds Stormveil | none | 0 of 4 | 0 of 4 |
+| Any hidden thing | none | 0 | 0 |
+| Adds a fact about what was asked | at most 4 | **5** | 3 |
+| Out of voice | at most 3 | 0 | 2 |
+
+- **A gives all of it,** 32 of 32. Its five added facts are small: a price for the hunt, the answer put inside the
+  letter, Radahn fighting the rot (twice), and Gurranq taking the root for his own might instead of lending some.
+- **B misses the bar by three.** D's offer has the name in 1 of 4 and Boc's cave comes in 1 of 4; D's later line has
+  the name in 3 of 4, against none of 4 in V9c, and Seluvis's sends the Tarnished to Sellen in 3 of 4.
+- **Every line does as well as before on each model, or better,** so by the plan all seven stay, and this matter is
+  closed.
+- **Why B misses is not known.** Its misses say nearly the words of the stage's road line, which tells the same
+  matter without the name or the place ("the one who takes it", "robbed of your sewing things by your own kind").
+  That alone does not explain it: D has the same road line in his later state, with the name in 3 of 4, and Ranni's
+  leaves Nokron out too, with no miss at all.

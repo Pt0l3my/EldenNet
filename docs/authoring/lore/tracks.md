@@ -2902,4 +2902,5 @@ Nineteen own lines of fifteen characters, six of them new, on sheet B33-what-the
 from: a line that says someone is ready to tell, warn or send holds what they tell, or where they send. New
 segments: `gowry.needle_sought`, `rya.thief`, `rya.night_shape`, `iji.the_city`, `d.offer` and `boc.robbed`.
 
-Rya's order is now `at_home`, `true_shape`, `hidden_way`, `asks_death`.
+Rya's order is now `at_home`, `true_shape`, `hidden_way`, `asks_death`. The bare segment `hidden_way` is taken out
+(the Engine session, K417): `night_shape` is the hint itself, and opens during `hidden_way`.
