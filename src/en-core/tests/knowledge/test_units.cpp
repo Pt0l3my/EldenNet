@@ -56,16 +56,18 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 6);
-  // The two fixtures', between the forty-two shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // The two fixtures', between the forty-three shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
   // pilot's, the Lantern-Keeper's, and Hyetta's, Thops', Rya's, Diallos', Boggart's, Gowry's, Millicent's, the jars'
   // child's and the royal house's smith's since S14.1.c's third to eighth batches, the voice's in the hunter's body
   // since the tenth, the archer's, the elder's and the old swordsman's since sheet P27, and the preceptor's, the
   // beast priest's and the lady of the manor's since the six's tracks, tracks.md §29, and the prisoner's since his
-  // first meeting, Lore's e167). And the pastor's, which has no file: his persona's `[belongs]` derives it (proposal
-  // 0009), since C9's set listed him in the pilot's index, which had left him out.
+  // first meeting, Lore's e167, and the sleeping knight's, whom the roster's list named). And the pastor's, which
+  // has no file: his persona's `[belongs]` derives it (proposal 0009), since C9's set listed him in the pilot's index,
+  // which had left him out.
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
   CHECK(names == std::vector<std::string>{"albus", "alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d",
+                                          "devin",
                                           "diallos", "dung_eater", "edgar", "enia", "fia", "gideon_ofnir", "gostoc",
                                           "gowry", "gurranq", "hewg", "hyetta", "iji", "irina", "jar_bairn", "jerren",
                                           "kale", "kenneth_haight", "lantern_keeper", "latenna", "melina", "millicent",
@@ -394,6 +396,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   std::vector<std::string> names;
   for (const NpcKnowledge& n : k->knowledge_files().npcs) names.push_back(n.npc);
   CHECK(names == std::vector<std::string>{"albus", "alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d",
+                                          "devin",
                                           "diallos", "dung_eater", "edgar", "enia", "fia", "gideon_ofnir", "gostoc",
                                           "gowry", "gurranq", "hewg", "hyetta", "iji", "irina", "jar_bairn", "jerren",
                                           "kale", "kenneth_haight", "lantern_keeper", "latenna", "melina", "millicent",

@@ -1,0 +1,28 @@
+# A flag state of the hunter's twin's test questions alone (devin-test-questions.toml): the fixture state after_mohg,
+# with his own steps up to the one stage that opens talk (Lore's tracks.md §33). Found from the talk scenarios' folder
+# before the fixture states, and outside the eleven that the knowledge lint and goldens walk. Invented test data, our
+# own: catalogue aliases and their values, every one verified in the pilot's catalogue; an alias not listed reads false.
+# No flag id and no text of the game.
+schema = 1
+state = "devin_avenged"
+journey = 1
+# The regions stood in so far (O207).
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "caelid",
+           "dragonbarrow", "altus", "gelmir", "volcano_manor", "leyndell", "underground", "depths"]
+
+[flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
+"boss.godrick" = true
+"boss.rennala" = true
+"boss.radahn" = true
+"boss.morgott" = true
+"boss.mohg_lord" = true
+"story.star_fell" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"runes.ge3" = true
+"runes.ge4" = true
+"runes.ge5" = true
+"devin.armed" = true                 # his brother's armour given to him
+"devin.avenged" = true               # the one who killed his brother dead at his hand

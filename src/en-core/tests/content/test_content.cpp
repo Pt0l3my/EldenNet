@@ -82,7 +82,7 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
-  REQUIRE(pack->rows.size() == 43);  // Kalé, forty-one unbound drafts (S14.1.b) and the test persona
+  REQUIRE(pack->rows.size() == 44);  // Kalé, forty-two unbound drafts (S14.1.b) and the test persona
   const PersonaRow* keeper = pack->row("lantern_keeper");
   REQUIRE(keeper != nullptr);
   CHECK(keeper->test_only);
@@ -692,6 +692,12 @@ TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its 
   const std::string base = with(kWren, "road = ", "journey_on = \"seen\"\njourney = \"A line.\"\n"
                                                   "journey_title = \"A title\"\nroad = ");
   CHECK(has(errors_of(kIndex, base.c_str()), "stages[0].journey_on: never on the base stage"));
+  // But a base stage that refuses talk has no first talk to stand at: it may stand at the first sighting alone.
+  const auto shut = load(with(base, "journey_on = \"seen\"", "chat = \"refuse\"\njourney_on = \"seen\""));
+  REQUIRE(shut.has_value());
+  CHECK(shut->personas.at(0).stages[0].journey_on == PersonaStage::JourneyOn::Seen);
+  const std::string change = with(base, "journey_on = \"seen\"", "chat = \"refuse\"\njourney_on = \"event\"");
+  CHECK(has(errors_of(kIndex, change.c_str()), "stages[0].journey_on: never on the base stage"));
   // The fell line: alone, on any stage, at most 48 words; a stage of its own, and never in a prompt.
   const auto fell = load(with(with(kWren, "gist = \"You have met before.\"\n", ""), "state = \"asleep\"",
                               "state = \"asleep\"\njourney_fell = \"The netmender fell at the ford.\""));

@@ -64,8 +64,8 @@ TEST_CASE("content view: the shipped content alone: the realm's cast, knowledge 
   record_load(v, files, errors, core, Realm::Game, 6'200, pr::ReloadLayer::All);
   CHECK(v.revision == 1);
   CHECK(v.loaded);
-  // The pilot and forty-one unbound drafts (S14.1.b): the test persona never counts in the game's realm.
-  CHECK(v.personas == 42);
+  // The pilot and forty-two unbound drafts (S14.1.b, O226): the test persona never counts in the game's realm.
+  CHECK(v.personas == 43);
   CHECK(v.cards == 0);
   CHECK(v.knowledge);
   CHECK(v.rules);
@@ -77,9 +77,9 @@ TEST_CASE("content view: the shipped content alone: the realm's cast, knowledge 
   // In the tests' realm the test persona is of the cast too.
   pr::ContentView eval;
   record_load(eval, files, errors, core, Realm::Eval, 0, pr::ReloadLayer::All);
-  CHECK(eval.personas == 43);
+  CHECK(eval.personas == 44);
   // The shipped index is counted whatever the overrides put in its place.
-  CHECK(shipped_index(with({over("identity/personas.toml", "schema = 1\n")})).size() == 43);
+  CHECK(shipped_index(with({over("identity/personas.toml", "schema = 1\n")})).size() == 44);
   CHECK(shipped_index(std::vector<ContentFile>{over("identity/personas.toml", "schema = 1\n")}).empty());
 }
 
