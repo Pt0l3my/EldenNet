@@ -5101,6 +5101,107 @@ case("launcher-eldennet-graceui-own", LGAME + ["--dll", "{eldennetdll}", "--cons
           "Named NPCs lists them under the game's name, and who they are, written in a browser, is saved as a file of "
           "the player's own, refused while empty; then the talk key opens the chat box and the line typed is answered "
           "from the player's words, with none of them in the log")
+# The overrides folder edited by hand while the game runs (ARCH §11.6), on a PC that has none when it starts. After the
+# first press of the talk key, which nobody answers, the tests write the same character's file as a person would, in a
+# folder made then: Content packs says it is loaded. A slip in it (a key no such file has) is refused by name, and its
+# version before stays in use; a persona index of nobody's refuses the whole load, and the content before stays; that
+# one deleted, the folder loads again. The talk key then opens the chat box, and the prompt holds the words of the
+# version that loaded.
+HAND_KEYS = "1200:b,4500:b,4740:return,5400:escape"
+HAND_REPORTS = "360,1140,1260,4440,4560,5460"
+HAND_FILE = ('schema = 1\nid = "p81100"\nrev = 1\nseen = [ { param = 81100, name_id = 1101, entity = 0, bar = 0 } ]\n'
+             'identity = "%s"\n' % OWN_IDENTITY)
+HAND_KEPT = "Refused: its version before stays in use"
+
+
+def browse_hand(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    folder = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    mine = os.path.join(folder, "characters", "p81100.toml")
+    broken = os.path.join(folder, "identity", "personas.toml")
+
+    def write(path, text):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+
+    states = lambda b: {r.get("file"): r.get("state") for r in b.get("overrides", {}).get("rows", [])}
+    results = lambda b: [r.get("result") for r in b.get("reloads", {}).get("rows", [])]
+    view = None
+    try:
+        view = browser.Browser(port, timeout=10)
+        view.sub("eldennet", "content")
+        out["start"] = view.wait("eldennet", "content", lambda b: results(b), timeout=60)
+        until = time.monotonic() + 90
+        while key_downs(paths, "0x42") < 1 and time.monotonic() < until:
+            time.sleep(0.1)
+        time.sleep(1.5)
+        write(mine, HAND_FILE)
+        out["written"] = view.wait("eldennet", "content",
+                                   lambda b: states(b).get("characters/p81100.toml") == "Loaded", timeout=30)
+        write(mine, HAND_FILE + "favourite_soup = 3\n")
+        out["slip"] = view.wait("eldennet", "content",
+                                lambda b: states(b).get("characters/p81100.toml") == HAND_KEPT, timeout=30)
+        write(broken, "schema = 1\nfavourite_soup = 3\n")
+        out["broken"] = view.wait("eldennet", "content",
+                                  lambda b: states(b).get("identity/personas.toml") == "Refused", timeout=30)
+        os.remove(broken)
+        out["mended"] = view.wait("eldennet", "content", lambda b: "identity/personas.toml" not in states(b) and
+                                  states(b).get("characters/p81100.toml") == HAND_KEPT, timeout=30)
+        out["results"] = results(out["mended"])
+        out["before"] = key_downs(paths, "0x42")
+    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_graceui_hand(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    prompts = server.prompts_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    d = r.during
+    failures = []
+    if "error" in d:
+        failures.append("the browser: %s" % d["error"])
+    need(not (d.get("start") or {}).get("overrides", {}).get("rows"), "overrides at the start: %s" % d.get("start"),
+         failures)
+    problems = [x.get("problem", "") for x in (d.get("slip") or {}).get("overrides", {}).get("rows", [])]
+    need(len(problems) == 1 and problems[0] and "soup" not in problems[0], "the slip's words: %s" % problems, failures)
+    results = d.get("results") or []
+    need(len(results) == 5 and results[0].startswith("Loaded, with ") and results[1].startswith("Refused for ") and
+         results[1].endswith(": the content loaded before stays in use") and results[2].startswith("Loaded, with ") and
+         results[3] == results[4] == "Loaded", "the loads, newest first: %s" % results, failures)
+    need(d.get("before") == 1, "the folder was done after the second press: %s" % d.get("before"), failures)
+    keys = [int(e["qpc_ms"]) for e in r.events("FAKEGAME", "key_down") if e.get("key") == "0x42"]
+    opened = [int(e["submitted_ms"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
+    need(len(keys) == 2 and len(opened) == 1 and opened[0] >= keys[-1], "the talk key at %s, the box at %s" %
+         (keys, opened), failures)
+    failures += any_line(r, "ELDENNET", "content_load", why="files", ok=1, held=0)
+    failures += any_line(r, "ELDENNET", "content_load", why="files", ok=1, held=1)
+    failures += any_line(r, "ELDENNET", "content_load", why="files", ok=0)
+    failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
+    need(any(OWN_IDENTITY in p for p in prompts), "no prompt held the file's words, of %d" % len(prompts), failures)
+    failures += check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for words in (OWN_IDENTITY, OWN_TYPED, "p81100", "favourite_soup"):
+        need(words not in text and words.replace(" ", "_") not in text, "the log holds %r" % words, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-hand", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", HAND_KEYS, "--type-at", "4600:" + OWN_TYPED,
+          "--grace-report", HAND_REPORTS, frames=5700),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=300,
+     prepare=install_eldennet(TALK_SETTINGS, then=install_own), during=browse_hand, check=check_graceui_hand,
+     what="The overrides folder edited by hand while the game runs: a character's file written into a folder made then is "
+          "loaded, a slip in it leaves its version before in use, a file that refuses the load leaves the content before "
+          "in use, and with that one gone the talk key opens the chat box and the prompt holds the file's words")
 case("launcher-eldennet-graceui", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--press-f11-at", "420,600", "--press-pause-at", "540", "--grace-report", "360,480,660,900",
           "--grace-probe", VIEW_PROBE, frames=960),

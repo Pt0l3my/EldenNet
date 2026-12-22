@@ -78,6 +78,8 @@ struct ProfilesState {
   std::uint64_t types_revision = 0;      // and the characters' revision; 0: not yet
   bool rows_dirty = true;                // the files or the content changed: the rows are worked out again
   bool reload = false;                   // a write was made: load the content again once no conversation is open
+  std::uint64_t written_at = 0;          // when the last write was taken into `files`
+  std::optional<ec::LastLoaded> last;    // the versions of the player's own files in use (content_again.hpp)
   std::uint64_t next_token = 1;
   std::map<std::uint64_t, PendingWrite> writes;
   std::optional<PendingDraft> draft;
@@ -523,11 +525,23 @@ void draft_ended(ProfilesState& st, ov::Space& space, const en::proto::LlmEvent&
 
 }  // namespace
 
-void profiles_loaded(Shell& s, const ec::Core& core, std::vector<ec::ContentFile> files, ec::Realm realm) noexcept {
+FolderRead profiles_standing(const std::vector<ec::ContentFile>& files, std::uint64_t read_at) noexcept {
+  return en::proto::ffi_guard(en::proto::Component::DllMain, FolderRead::Wait, [&] {
+    const ProfilesState* st = g_profiles;
+    if (st == nullptr) return FolderRead::New;  // nothing has loaded this session
+    if (!st->writes.empty() || st->reload) return FolderRead::Wait;
+    if (read_at <= st->written_at) return FolderRead::Older;
+    return ec::same_overrides(st->files, files) ? FolderRead::Same : FolderRead::New;
+  });
+}
+
+void profiles_loaded(Shell& s, const ec::Core& core, std::vector<ec::ContentFile> files, ec::Realm realm,
+                     std::optional<ec::LastLoaded> last) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     (void)s;
     if (g_profiles == nullptr) g_profiles = new ProfilesState();
     ProfilesState& st = *g_profiles;
+    st.last = last ? std::move(*last) : ec::LastLoaded(files);
     st.files = std::move(files);
     st.reads.clear();
     st.checks.reset();
@@ -665,6 +679,8 @@ void profiles_tick(Shell& s, ec::Core& core) noexcept {
         continue;
       }
       put_file(*st, w.path, w.remove ? nullptr : &w.text);
+      if (!w.remove) st->last->checked(w.path, w.text);  // as the editor's command checked it
+      st->written_at = since_ms();
       st->reload = true;
       log(Line("profile_write").word("what", what).word("target", w.request.key).num("rev", ec::layer_rev(w.text))
               .num("bytes", w.text.size()));
@@ -684,9 +700,13 @@ void profiles_tick(Shell& s, ec::Core& core) noexcept {
     // The content loaded again with the player's files once no conversation is open: the next line takes them.
     if (st->reload && core.conversation().state() == en::proto::ConvState::Closed) {
       st->reload = false;
-      const std::vector<ec::ContentError> errors = core.load_content(st->files, st->realm);
+      ec::ContentAgain again = st->last->make(st->files, st->realm);
+      const bool made = static_cast<bool>(again.parts);
+      const std::vector<ec::ContentError> errors =
+          made ? std::vector<ec::ContentError>{} : std::move(again.parts.error());
+      if (made) core.take_content(std::move(*again.parts));
       ec::record_load(s.content_view, st->files, errors, core, st->realm, since_ms(),
-                      en::proto::ReloadLayer::Overrides);  // Content packs (PAGES §4.6.9)
+                      en::proto::ReloadLayer::Overrides, again.held);  // Content packs (PAGES §4.6.9)
       log(Line("content_load").word("why", "profile").flag("ok", errors.empty()).num("files", st->files.size())
               .num("errors", errors.size()).num("warnings", core.content_warnings().size()),
           errors.empty() ? LogLevel::Info : LogLevel::Warn);

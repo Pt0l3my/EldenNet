@@ -188,12 +188,18 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
   error, by its list and place, never the id: every card's, since v0.2 ships no cards, and one for each of
   `characters`, `kb`, `triggers` and `rules`, which v0.2 does not act on yet. Not yet: the seed's combat keys
   (NPC §9.11) and the alias table's use (§2.4).
+- **The content made again while the game runs** (`content_again.hpp`, `src/content/again.cpp`; NPC §4.7, ARCH §11.6).
+  `LastLoaded` keeps, for each of the player's own files (a layer, a character of their own, their words on themselves),
+  the text that loaded last; `make` builds the parts from a new read of the folder with that text in the place of a file
+  refused as it stands, and names the file in `held`. Any other bad file refuses the parts whole. It touches no core, so
+  that the shell makes them away from the core's thread and `Core::take_content` takes them between steps.
 - **Content packs' projection** (`content_view.hpp`, `src/content/view.cpp`; PAGES §4.6.9, S11.4.a). `record_load`
   writes one load into en-proto's `ContentView`, which en-overlay's space publishes: the shipped cast in the realm
   (`shipped_index`, the shipped index alone whatever the overrides hold; test personas only in the tests' realm),
   whether the shipped pack holds knowledge and event rules (told as included, never counted, SP5); each override file
   by its path relative to the folder (en-proto's `shown_path`, PV5) with its state at that load (Loaded, a layer Refused
-  alone, or after a refused load Refused for the files its errors name and Waiting for the rest) and its problems by
+  alone, Kept where its version before stays in use, or after a refused load Refused for the files its errors name
+  and Waiting for the rest) and its problems by
   line in the content layer's fixed words (a layer's from `layer_findings()`, the rest from the load's errors or
   `content_warnings()`); the errors that name no file of the folder on a row of their own; disable.toml's personas from
   the content in use; and the load itself, newest first (20 kept). `record_left_out` takes what the shell left out of
@@ -739,7 +745,8 @@ refused there, a stage on it Unknown in the directory (`tests/identity/`); and d
 (`tests/content/test_disable.cpp`): a persona off in the pack, the index and the core, the warnings that never quote an
 id, and a file of the wrong shape refusing the pack with the old content kept; Content packs' projection
 (`tests/content/test_view.cpp`): the realm's cast whatever the overrides hold, warnings by line, a layer refused alone,
-a refused load's file and line with the rest waiting and the earlier content's turned-off list kept, the errors of no
+a refused load's file and line with the rest waiting and the earlier content's turned-off list kept, a refused file of
+the player's own whose version before stays (`content_again.hpp`, `tests/content/test_again.cpp`), the errors of no
 file of the folder and an unfit path on a row of their own, what the shell left out, the reloads' cap, and no value of
 a file anywhere in it. The model calls' record and Pause AI (`tests/conversation/test_calls.cpp`): the ring's 20 and
 200 newest first, a row made at its end in its place, every purpose and outcome in PAGES' words, a reply waiting then
