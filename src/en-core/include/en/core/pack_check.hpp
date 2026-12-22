@@ -26,6 +26,7 @@ struct CheckedRow {
   std::uint32_t param = 0;
   std::uint32_t expect_name_id = 0;
   bool character = false;  // a character profile's
+  bool own = false;        // of the player's own (S15.1.c): a miss is of that profile alone
 
   friend bool operator==(const CheckedRow&, const CheckedRow&) = default;
 };
@@ -44,6 +45,7 @@ struct PackCheck {
   std::size_t missed = 0;               // those that miss
   std::vector<std::uint32_t> refused;  // rows that bind no one, in the file's order, characters' included
   std::vector<std::uint32_t> held;     // rows waiting for their answer
+  std::vector<CheckedRow> own_refused;  // the player's own records whose row bears another name: they bind no one
 
   friend bool operator==(const PackCheck&, const PackCheck&) = default;
 };

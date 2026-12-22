@@ -5,6 +5,8 @@
 #include <string_view>
 #include <vector>
 
+#include <toml.hpp>
+
 #include "en/core/content.hpp"
 #include "schema.hpp"
 
@@ -18,6 +20,9 @@ void read_character_index(const ContentFile& file, std::vector<PersonaRow>& rows
 // names, and what a persona does not have in `Persona::character`.
 [[nodiscard]] std::optional<Persona> read_character(const ContentFile& file, const PersonaRow& row,
                                                     schema::Errors& errors);
+// The same of a table already read: a character's of the player's own (own.hpp), made from its file.
+[[nodiscard]] std::optional<Persona> read_character(const toml::table& t, const ContentFile& file,
+                                                    const PersonaRow& row, schema::Errors& errors);
 
 // The `base` card's fields under a character's own (NPC §4.5, field precedence): what it knows, whom it serves, its
 // ground, its register, its most words, its subjects, its instructions and its lines key by key, each where the bio

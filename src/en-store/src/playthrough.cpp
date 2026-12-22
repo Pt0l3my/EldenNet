@@ -458,14 +458,14 @@ Result<void> put_sighting(Playthrough& pt, const proto::db::PutSighting& p) {
   const proto::SightingRow& w = p.seen;
   if (w.param == 0 && w.bar == 0) return {};
   auto s = Stmt::prepare(pt.db,
-                         "INSERT INTO sightings (journey, param, entity, bar, name_id, first_pt) "
-                         "SELECT ?1, ?2, ?3, ?4, ?5, ?6 "
+                         "INSERT INTO sightings (journey, param, entity, bar, name_id, first_pt, foe) "
+                         "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?8 "
                          "WHERE (SELECT count(*) FROM sightings WHERE journey = ?1) < ?7 "
                          "ON CONFLICT (journey, param, entity, bar) DO NOTHING");
   if (!s) return Unexpected{s.error()};
   s->bind(1, std::int64_t{p.journey}).bind(2, std::int64_t{w.param}).bind(3, std::int64_t{w.entity});
   s->bind(4, std::int64_t{w.bar}).bind(5, std::int64_t{w.name_id}).bind(6, w.first_pt);
-  s->bind(7, static_cast<std::int64_t>(proto::kMaxSightings));
+  s->bind(7, static_cast<std::int64_t>(proto::kMaxSightings)).bind(8, std::int64_t{w.foe ? 1 : 0});
   return s->run();
 }
 
@@ -816,7 +816,7 @@ Result<std::vector<std::string>> reached(const Db& db, std::uint16_t journey) {
 }
 
 Result<std::vector<proto::SightingRow>> sightings(const Db& db, std::uint16_t journey) {
-  auto s = Stmt::prepare(db, "SELECT param, entity, name_id, bar, first_pt FROM sightings WHERE journey = ?1 "
+  auto s = Stmt::prepare(db, "SELECT param, entity, name_id, bar, first_pt, foe FROM sightings WHERE journey = ?1 "
                              "ORDER BY first_pt, param, entity, bar");
   if (!s) return Unexpected{s.error()};
   s->bind(1, std::int64_t{journey});
@@ -826,7 +826,7 @@ Result<std::vector<proto::SightingRow>> sightings(const Db& db, std::uint16_t jo
     if (!r) return Unexpected{r.error()};
     if (!*r) break;
     const auto n = [&](int column) { return static_cast<std::uint32_t>(s->i64(column)); };
-    out.push_back(proto::SightingRow{n(0), n(1), n(2), n(3), s->i64(4)});
+    out.push_back(proto::SightingRow{n(0), n(1), n(2), n(3), s->i64(4), s->i64(5) != 0});
   }
   return out;
 }

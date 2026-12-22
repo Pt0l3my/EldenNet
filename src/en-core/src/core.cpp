@@ -767,6 +767,12 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
   }
   if (!pack_done_) {
     for (const CheckedRow& r : directory_.index().checks()) names_.want_row(r.param);
+    for (const PersonaRow& row : directory_.pack().rows) {  // the player's own, whom a page names (shown_name)
+      for (const SeenRecord& r : row.seen) {
+        if (r.bar != 0) names_.want_id(r.bar);
+        if (r.param != 0) names_.want(r.param);
+      }
+    }
   }
   run_met(s, now);
   names_.step(s, now, out.game);
@@ -778,8 +784,9 @@ void Core::run_met(const proto::WorldSnapshot& s, Mono now) {
   if (!s.player || !identity_.loaded()) return;
   const auto journey = static_cast<std::uint16_t>(s.player->ng_lvl + 1);
   const auto pt = static_cast<proto::Pt>(s.player->play_time_ms);
-  const auto keep = [&](const proto::Chr& c, std::uint32_t bar) {
-    store_.note_sighting(journey, proto::SightingRow{c.param, c.entity, names_.name_id_of(c.param).value_or(0), bar, pt});
+  const auto keep = [&](const proto::Chr& c, std::uint32_t bar, bool foe) {
+    store_.note_sighting(
+        journey, proto::SightingRow{c.param, c.entity, names_.name_id_of(c.param).value_or(0), bar, pt, foe});
   };
   for (const augur::Tracker& tr : augur_.world().trackers()) {
     const proto::Chr& c = tr.chr;
@@ -798,7 +805,7 @@ void Core::run_met(const proto::WorldSnapshot& s, Mono now) {
       names_.want(c.param);
       // Its row's own name id goes with it, so the row waits for the answer, where one can come.
       if (names_.readable() && names_.known(c.param) == NpcNames::Known::Waiting) continue;
-      keep(c, static_cast<std::uint32_t>(seen.bar_name_id));
+      keep(c, static_cast<std::uint32_t>(seen.bar_name_id), true);
       continue;
     }
     const bool invader = r.slots.live == NpcKind::Invader;
@@ -808,7 +815,7 @@ void Core::run_met(const proto::WorldSnapshot& s, Mono now) {
     }
     names_.want(c.param);
     const bool here = invader || meet_.stayed(c.handle, now);
-    if (here && !names_.of_row(c.param).empty()) keep(c, 0);
+    if (here && !names_.of_row(c.param).empty()) keep(c, 0, invader);
   }
   meet_.swept(now);
   // The names of those met in earlier sessions, once for each: a page shows them by the game's own.
@@ -870,6 +877,14 @@ std::string Core::shown_name(std::size_t persona) const {
   const ShownBy by = persona < shown_by_.size() ? shown_by_[persona] : ShownBy{};
   std::string_view name = names_.of_id(by.bar);
   if (name.empty()) name = names_.of_row(by.row);
+  if (name.empty()) {  // the player's own: by whom they wrote it for, seen in this session or not
+    if (const PersonaRow* row = directory_.pack().row(directory_.persona(persona).id); row != nullptr && row->own) {
+      for (const SeenRecord& r : row->seen) {
+        if (name.empty()) name = names_.of_id(r.bar);
+        if (name.empty()) name = names_.of_row(r.param);
+      }
+    }
+  }
   return name.empty() ? directory_.persona(persona).display_name_fallback : std::string(name);
 }
 
@@ -1129,8 +1144,10 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.allows = [this](std::size_t persona, Allow key) {
       if (persona >= directory_.size()) return true;
       const Persona& p = directory_.persona(persona);
-      return allowed(identity_.types(), behaviour_.allow, p.character ? character_slots(p.id) : persona_slots(p.id), key,
-                     std::nullopt);
+      const AllowSlots who = !p.character ? persona_slots(p.id)
+                             : p.character->own ? own_slots(p.id)
+                                                : character_slots(p.id);
+      return allowed(identity_.types(), behaviour_.allow, who, key, std::nullopt);
     };
   }
   w.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224

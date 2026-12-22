@@ -17,6 +17,7 @@
 #include "belongs_read.hpp"  // proposal 0009 §2.1
 #include "bio.hpp"
 #include "character.hpp"
+#include "own.hpp"
 #include "schema.hpp"
 
 namespace en::core {
@@ -684,6 +685,38 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
       }
     }
     pack.personas.push_back(std::move(*p));
+  }
+  // The player's own characters (profile.hpp; S15.1.c): the overrides' files of that name, each a row and a record of
+  // its own. An error refuses that file alone.
+  {
+    const auto stock = by_path.find(std::string(kOwnDefaultsPath));
+    std::optional<OwnDefaults> defaults;
+    if (stock != by_path.end()) defaults = read_own_defaults(*stock->second, errors);
+    std::size_t kept = 0;
+    for (const auto& [path, f] : by_path) {
+      const auto target = layer_target(path);
+      if (!target || target->of != LayerOf::Own) continue;
+      if (f->origin != ContentOrigin::Override) {
+        errors.add(path, 0, "is a character of the player's own: only the overrides folder holds one");
+        continue;
+      }
+      hash_file(*f);
+      auto layer = read_layer(*f, pack.layer_findings);
+      if (!layer) continue;
+      std::optional<OwnCharacter> made;
+      if (defaults && kept < kOwnFilesMax) made = own_character(*layer, *defaults, *f);
+      if (!made) {
+        const bool many = kept >= kOwnFilesMax;
+        pack.layer_findings.push_back(
+            LayerFinding{path, "", -1, true, many ? LayerProblem::TooManyItems : LayerProblem::ContentDown,
+                         many ? static_cast<std::uint32_t>(kOwnFilesMax) : 0, 0});
+        continue;
+      }
+      ++kept;
+      pack.rows.push_back(std::move(made->row));
+      pack.personas.push_back(std::move(made->persona));
+      pack.layers.push_back(std::move(*layer));
+    }
   }
   // A stage the persona's knowledge file names shows something of its own (stages_named), and so does one a
   // membership of its own [belongs] names (WHY§1091): what either opens waits for the stage's flags.

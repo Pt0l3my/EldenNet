@@ -107,7 +107,8 @@ proto::Expected<Identity, std::vector<ContentError>> Identity::build(const Conte
   id.personas_ = IdentityIndex::build(pack, realm);
   for (const Persona& p : pack.personas) {
     id.profiles_.push_back(Profile{p.id, p.character.has_value(),
-                                   !p.character || p.character->speech == CharacterSpeech::Barks});
+                                   !p.character || p.character->speech == CharacterSpeech::Barks,
+                                   p.character && p.character->own});
   }
   if (const ContentFile* f = other(pack, kSpeechTablePath)) {
     auto table = SpeechTable::parse(*f, pack.rows, warnings);
@@ -382,7 +383,7 @@ Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::s
   }
   // The allowances' slots and types (NPC §1.4).
   if (character != nullptr) {
-    r.slots = character_slots(persona_id);
+    r.slots = character->own ? own_slots(persona_id) : character_slots(persona_id);
   } else if (!persona_id.empty()) {
     r.slots = persona_slots(persona_id);
   } else if (card != nullptr) {

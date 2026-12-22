@@ -16,7 +16,11 @@ PackCheck check_pack(std::span<const CheckedRow> rows, const NpcNames& names) {
     }
     any = true;
     const bool misses = names.name_id_of(r.param) != r.expect_name_id;
-    if (misses) c.refused.push_back(r.param);
+    if (misses && r.own) {
+      c.own_refused.push_back(r);
+    } else if (misses) {
+      c.refused.push_back(r.param);
+    }
     if (r.character) continue;
     ++c.checked;
     if (misses) ++c.missed;

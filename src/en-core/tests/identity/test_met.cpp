@@ -9,6 +9,7 @@
 
 #include "../snapshots.hpp"
 #include "en/core/met.hpp"
+#include "en/core/profile.hpp"
 #include "en/core/stubs.hpp"
 #include "names_rig.hpp"
 #include "who_rig.hpp"
@@ -99,6 +100,7 @@ TEST_CASE("met: someone who can be talked to, by the game's name, after two seco
   CHECK(reed.seen.param == kReed);
   CHECK(reed.seen.name_id == 1201);
   CHECK(reed.seen.bar == 0);
+  CHECK_FALSE(reed.seen.foe);
   CHECK_FALSE(reed.persona.has_value());  // no profile of ours binds them
   w.snaps(20);
   CHECK(w.core.met() == std::vector<MetPerson>{reed});  // once, by the first time
@@ -139,6 +141,7 @@ TEST_CASE("met: a great foe as its bar shows, named by the bar") {
   CHECK(row.param == kGiant);
   CHECK(row.name_id == 1301);
   CHECK(row.bar == static_cast<std::uint32_t>(kGiantBar));
+  CHECK(row.foe);
 }
 
 TEST_CASE("met: with no name tables a bar is kept by its numbers, and no one is listed") {
@@ -150,4 +153,25 @@ TEST_CASE("met: with no name tables a bar is kept by its numbers, and no one is 
   w.snaps(16);
   CHECK(w.names().empty());
   CHECK(w.game.asked_rows == 0);
+}
+
+TEST_CASE("met: a character of the player's own speaks for whom it was written, by the game's name") {
+  World w;
+  w.chars = {someone(0x700, kReed, 3)};
+  w.snaps(20);
+  REQUIRE(w.names() == Names{"Reed Cutter"});
+  const proto::SightingRow seen = w.core.met()[0].seen;
+  std::vector<ContentFile> files = content_with_overrides();
+  files.push_back(ContentFile{layer_path(own_id({seen.param, seen.name_id, seen.entity, seen.bar}), LayerOf::Own),
+                              "schema = 1\nid = \"p70100\"\nseen = [{ param = 70100, name_id = 1201 }]\n"
+                              "identity = \"You cut reeds by the lake.\"\n",
+                              ContentOrigin::Override});
+  REQUIRE(w.core.load_content(files, Realm::Eval).empty());
+  const std::size_t own = w.core.directory().find("p70100").value();
+  w.snaps(6);
+  CHECK(w.core.shown_name(own) == "Reed Cutter");
+  CHECK(w.core.met()[0].persona == own);  // no longer one without a profile
+  w.chars.clear();
+  w.snaps(4);
+  CHECK(w.core.shown_name(own) == "Reed Cutter");  // out of sight, and still by whom it was written for
 }

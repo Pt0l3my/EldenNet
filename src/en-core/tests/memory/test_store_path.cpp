@@ -990,7 +990,7 @@ TEST_CASE("store path (O207): a region stood in is kept for the journey, held wh
 
 TEST_CASE("store path (S15.1.c): whom the Tarnished meets is kept for the journey, held while the file opens, written once") {
   const auto met = [](std::uint32_t param, std::uint32_t bar, proto::Pt at) {
-    return proto::SightingRow{param, 0, param == 0 ? 0 : param + 1, bar, at};
+    return proto::SightingRow{param, 0, param == 0 ? 0 : param + 1, bar, at, bar != 0};
   };
   StorePath p;
   p.note_sighting(1, met(9, 0, 1000));  // before the open: the open forgets it

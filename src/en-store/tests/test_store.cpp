@@ -645,7 +645,7 @@ TEST_CASE("store (S15.1.c): whom the Tarnished met comes back at open, each jour
   Rig rig;
   const auto met = [](std::uint32_t param, std::uint32_t entity, std::uint32_t name, std::uint32_t bar,
                       proto::Pt at) {
-    return proto::SightingRow{param, entity, name, bar, at};
+    return proto::SightingRow{param, entity, name, bar, at, bar != 0};
   };
   CHECK(rig.open_at(kHour).sightings.empty());
   rig.ok(rig.send(db::PutSighting{1, met(81100, 0, 701, 0, kHour + 2 * kMin)}));
@@ -682,7 +682,7 @@ TEST_CASE("store (S15.1.c): a journey keeps at most kMaxSightings people met") {
   Rig rig;
   rig.open_at(kHour);
   for (std::uint32_t i = 1; i <= proto::kMaxSightings + 3; ++i) {
-    rig.ok(rig.send(db::PutSighting{1, proto::SightingRow{i, 0, i, 0, kHour + i}}));
+    rig.ok(rig.send(db::PutSighting{1, proto::SightingRow{i, 0, i, 0, kHour + i, false}}));
   }
   CHECK(rig.value("SELECT count(*) FROM sightings") == std::to_string(proto::kMaxSightings));
   CHECK(rig.value("SELECT max(param) FROM sightings") == std::to_string(proto::kMaxSightings));

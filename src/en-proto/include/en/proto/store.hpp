@@ -102,6 +102,7 @@ struct ForgotRow {
 struct SightingRow {
   std::uint32_t param = 0, entity = 0, name_id = 0, bar = 0;
   Pt first_pt = 0;
+  bool foe = false;  // met in a fight alone: behind a boss bar, or an invader
   // Whom it is of: the same three are one row, whatever its name id read.
   [[nodiscard]] bool same(const SightingRow& o) const noexcept {
     return param == o.param && entity == o.entity && bar == o.bar;

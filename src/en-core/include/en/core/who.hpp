@@ -186,6 +186,7 @@ class Identity {
     std::string id;
     bool character = false;
     bool speaks = true;  // a character's `speech` (NPC §4.5)
+    bool own = false;    // the player's own (S15.1.c)
   };
   std::vector<Profile> profiles_;  // by the pack's persona index
   SpeechTable speech_;
