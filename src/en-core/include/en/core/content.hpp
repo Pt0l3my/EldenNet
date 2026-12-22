@@ -206,7 +206,7 @@ struct PersonaStage {
   std::string at;
   bool own_chat = false;              // the stage sets `chat` itself
   // The stage shows something of its own (§3.2: `identity`, `beckon`, `gist`, `where`, `mood`, `road`, `at`, `hears`,
-  // `heard`, `short`, `journey`, `journey_fell` or `chat = allowed`; or the NPC's knowledge file names it in a during()
+  // `heard`, `short`, `journey`, `journey_fell`, `seed`, `summary` or `chat = allowed`; or the NPC's knowledge file names it in a during()
   // or since(),
   // proposal 0006 §4.4): with an Unknown `when` it is inactive. Otherwise it only restricts, and an Unknown `when` leaves it
   // active.
@@ -310,6 +310,9 @@ struct Persona {
   // The fallback lines of `key` (`greet` or `beckon`) at stage `active` (NPC §5.9; P21 §3): the latest stage up to it
   // that sets its own `seed.<key>`, else the persona's [seed]; empty when neither does. Never rendered in a prompt.
   [[nodiscard]] std::vector<std::string> seed_at(std::size_t active, std::string_view key) const;
+  // Who it is for the two decisions of NPC §9.2 (whom a line is for, who speaks next) at stage `active`: the latest
+  // stage up to it that sets a `summary`, else `public.summary`. No dialogue prompt and no page reads a stage's.
+  [[nodiscard]] std::string summary_at(std::size_t active) const;
   // The stage's index whose `forbid` topics the eval asks about (NPC §12.1): its own list, never rendered.
   [[nodiscard]] std::vector<std::string> forbid_at(std::size_t active) const;
 };

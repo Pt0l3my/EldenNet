@@ -1224,10 +1224,7 @@ struct Conversation::Impl {
       AddresseeOption o;
       o.key = std::string(1, static_cast<char>('A' + i));
       o.name = others[i].persona == conv->persona ? conv->name : shown(others[i].persona);  // as the player reads it
-      const nlohmann::json rec = per.resolved(stage_of(others[i].persona));
-      if (const auto pub = rec.find("public"); pub != rec.end() && pub->is_object()) {
-        o.summary = pub->value("summary", std::string());
-      }
+      o.summary = per.summary_at(stage_of(others[i].persona));
       if (others[i].persona == conv->persona) a.target = o.key;
       p.keys.emplace_back(o.key, per.id);
       a.options.push_back(std::move(o));

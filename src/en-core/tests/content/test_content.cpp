@@ -668,6 +668,28 @@ TEST_CASE("a stage's own seed lines: kept by the later stages key by key, a stag
   CHECK(has(errors_of(kIndex, other.c_str()), "stages[1].seed"));
 }
 
+TEST_CASE("a stage's summary: who a persona has become, for the decisions alone, kept by the later stages") {
+  const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nsummary = \"A keeper of bees.\"") +
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                           "[public]\nsummary = \"A mender of nets.\"\n";
+  CHECK(has(errors_of(kIndex, with(kWren, "at = \"limgrave\"", "at = \"limgrave\"\nsummary = \"A.\"").c_str()),
+            "stages[0].summary: the base stage's is public.summary"));
+  const auto files = pack_of(kIndex, text.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.summary_at(0) == "A mender of nets.");
+  CHECK(p.summary_at(1) == "A keeper of bees.");
+  CHECK(p.summary_at(2) == "A keeper of bees.");  // kept
+  CHECK(p.summary_at(9) == "A keeper of bees.");  // past the last: the last
+  CHECK(p.stages[1].shows);
+  CHECK_FALSE(p.stages[2].shows);
+  // Its own prompt keeps the first meeting's, and holds nothing of the stage's.
+  const nlohmann::json r = p.resolved(1);
+  CHECK(r["public"]["summary"] == "A mender of nets.");
+  CHECK(r.dump().find("keeper of bees") == std::string::npos);
+}
+
 TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its line on the fell step (K72)") {
   const std::string pair = "state = \"asleep\"\njourney = \"A line.\"\njourney_title = \"A title\"";
   const auto load = [](const std::string& text) {

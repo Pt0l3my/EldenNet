@@ -28,7 +28,7 @@ inline constexpr std::size_t kAddresseeMaxOptions = 12;  // the header's target 
 struct AddresseeOption {
   std::string key;      // its neutral label: A, B, …
   std::string name;     // as the header shows it; never sent, only replaced by the key in the quoted lines
-  std::string summary;  // its persona's `public.summary` at its stage
+  std::string summary;  // who its persona is at its stage (Persona::summary_at)
 };
 
 struct AddresseeInput {
