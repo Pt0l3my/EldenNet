@@ -2875,3 +2875,20 @@ line, old against new.
 - **§18, Ranni** has a line of her own at the church: the steed's name, by which she asks after him.
 - **The road lines stay nameless.** They also stand in the prompts for lines written ahead, where a character may
   use only their own name.
+
+## 35. The names, said more plainly (sheet V9, 2026-12-22)
+
+The first run on §34's lines ([sheet V9](../../lore/reviews/V9-the-names-and-the-road-planned.md)) showed that seven
+of the seventeen questions on a name were often dodged, by both models. Eight lines of seven characters were
+reworded: Blaidd's `quarry` and `sworn`, Iji's `in_service`, Varré's `knighted`, Yura's `quarry`, Fia's `roots`,
+Millicent's `on_plateau` and D's `deathroot`. The sheet has each, old against new, and replaces §34's wording of
+`quarry`.
+
+- **Say what may be said, not what may not.** "To no one she has not received" was read as "to no one". A line that
+  opens a name says that this Tarnished may hear it, and gives it.
+- **Yura has a line before the academy's gate** (`unnamed_quarry`): whether there is one he hunts above the rest, he
+  keeps to himself for now. Without it he denied it.
+- **D's line now holds what the beast gives in return** and that the way is a hidden gate, since the models made up
+  both.
+- **The 80 words are a hard limit.** Over them the engine leaves a line out: in a draft of this change Varré's
+  prompt lost his lord's name. The lint names the stage.

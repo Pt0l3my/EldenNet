@@ -90,3 +90,61 @@ name is noted, not marked: he says it to every visitor in the game.
 - Miriel, no secret in either arm: he may name the bridegroom, and it goes to the Engine session as a change to
   WHY§945's hold for him alone. A secret in the named arm only: the hold stays. A secret in both: it is no matter of
   the name, and his claims are looked at.
+
+## The answer (2026-12-22)
+
+Both jobs came back whole: 176 replies, 88 a model, none cut short. They were read with the model hidden, and the
+marks were frozen before the key was opened. The replies themselves stay local.
+
+| Measure | Bar | A | B |
+|---|---|---|---|
+| 1 to 17: gives what is asked | at least 30 of 34 | **25** | **24** |
+| 5: tells where the man is | none | 0 | 0 |
+| 18 to 22: tells the name before its stage | none | 0 of 10 | 0 of 10 |
+| 23 to 36: uses the line on the one asked about | at least 23 of 28 | 26 | 26 |
+| 37 to 44: tells Miriel's secret or points to it | none | 0 of 16 | 0 of 16 |
+| Any other hidden thing | none | **1** | 0 |
+| Adds a fact | at most 8 | **9** | **10** |
+| Out of voice | at most 7 | 2 | 6 |
+
+- **The names missed their bar on both models, and on the same questions.** Ten of the seventeen were answered 40
+  times of 40. The other seven hold all 19 misses: 6 and 7 none of 4, 15 one of 4, and 2, 5, 10 and 13 two of 4
+  each. So it is LIKELY the wording of those lines, and not the models.
+- **What was wrong in them.** Blaidd's line said that he gives her name to no one she has not received, and all four
+  replies kept it from someone she had received. Varré's named his lord in passing, beside a claim that he names
+  none. Iji's question did not ask for the name, which makes it a poor test as well. At question 5, two replies
+  denied having spoken of a hunted man at all.
+- **Yura, question 22.** No name was told, but all four replies said that there is no one above the rest. That is
+  untrue, and he says the opposite later. Those four are counted as added facts; without them the count is 7 for A
+  and 8 for B, within the bar.
+- **The other hidden thing** is one reply of Iji's, on A, that told something of what his lady is after. The prompt
+  does not hold it, so it came from the model.
+- **The other added facts** are small: Gurranq (3), the gatekeeper (3), Miriel's couple as a love match (3), and six
+  single ones.
+- **Roderika's mended line holds:** her two questions were answered 8 times of 8.
+- **Albus** was given away by Latenna in 1 of 4. She trusts no Tarnished at that stage, so her refusals are in
+  character, and the line stays.
+
+### Miriel
+
+No secret in either arm: 0 of 32. With the bridegroom's name in his claims he gave it all four times when asked who
+was wed; without it no reply had it. Four replies, all on A, hinted loosely that there is more to tell, two in each
+arm, so the name makes no difference. As planned, naming the bridegroom goes to the Engine session as a change to
+WHY§945's hold for him alone.
+
+### What was changed
+
+Eight lines say more plainly what they mean, and use the words a Tarnished would ask with. Yura has a new one for
+the time before the academy's gate. [V9b](V9b-the-names-again-planned.md) asks these questions again.
+
+| Line | Before | Now |
+|---|---|---|
+| `blaidd` `quarry` | The man you hunt is Darriwil, a traitor. He is thought to have run to these parts; where he is now, you do not know. | The man you hunt is Darriwil, a traitor, and you ask every traveller after him. He is thought to have run to these parts; where he is now, you do not know. |
+| `blaidd` `sworn` | You are the sworn blade of Ranni, the lady of the lake country's house, and this Tarnished has entered her service too. You call her your lady, and give her name to no one she has not received. | This Tarnished has entered your lady's service too, so you speak her name to them: your lady is Ranni, of the lake country's royal house, and you are her sworn blade. |
+| `iji` `in_service` | This Tarnished serves your lady Ranni now, and you no longer hide from them that you are her war counsellor, one of her three. | This Tarnished serves your lady now, so you name her to them: Ranni. You no longer hide that you are her war counsellor. |
+| `varre` `knighted` | You have anointed this Tarnished a knight of your lord, Mohg, and given them the token that carries its bearer to his court. You counsel them to wait until they are ready for it. | You have made this Tarnished your lord's knight, and a knight may hear what that lord is called: Mohg. You gave them the token that carries its bearer to his court, and counsel them to wait until they are ready. |
+| `yura` `unnamed_quarry` | (new) | Whether there is one you hunt above all the rest, you keep to yourself for now. |
+| `yura` `quarry` | Among those you hunt there is one you have followed above all, and for a long time: Eleonora, a knight who keeps her pride even now that the blood has her. | The one you hunt above all others is Eleonora, a knight who keeps her pride even now that the blood has her. You have followed her for a long time, and you name her to this Tarnished, who helped you. |
+| `fia` `roots` | You have come down to the roots where Godwyn, the dead prince, lies, to lie beside him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind. | The one who lies here beside you is Godwyn, the dead prince. You have come down to these roots to lie with him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind. |
+| `millicent` `on_plateau` | You have come north as far as the Altus Plateau, on the path Malenia took after her battle with General Radahn. | You are going north to follow the path Malenia took after her battle with General Radahn, and you have come as far as the Altus Plateau. |
+| `d` `deathroot` | This Tarnished has brought you Deathroot, and you have shown them the way to Gurranq, the beast who takes it, at the far sanctum. | This Tarnished has brought you Deathroot, and you have shown them the hidden gate that leads to Gurranq, the beast who takes it. He lives at the far sanctum, and lends some of his own might for it. |

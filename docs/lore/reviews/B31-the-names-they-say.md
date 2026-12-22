@@ -121,3 +121,6 @@ with the name stays as it is, and a second one, without it, answers a question a
 
 > The howling in the Mistwood is no beast's. The one who howls there does no harm to a well-meaning traveller, and
 > comes down to anyone who signals to him from right below.
+
+*Later (2026-12-22):* eight of these lines were reworded after [V9](V9-the-names-and-the-road-planned.md), whose
+sheet has them old against new.
