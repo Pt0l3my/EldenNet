@@ -522,3 +522,21 @@ en-0054, `leads/unnamed-speakers.json`
   number, so one is LIKELY the other's second shape.
 - **Still nameless:** talk groups 303, 332, 607, 620, 621, 622 and 623, and 502010024, who stands where 131600 and
   120000 do.
+
+### y1.34 The 218 unread maps are files of older versions, and no character was found in any
+
+`2026-12-22` · FACT (the counts), OPEN (whether the known form holds in them) · `#devkit` `#datapiler` `#map` · refs:
+y1.31, DataPiler's S104 and S108, en-0055
+
+- **The versions,** from the owner's log: 51 (39 maps), 57 (46), 63 (20), 64 (30), 65 (21), 66 (18), 69 (23) and 71 (21).
+  216 are squares of area 60, one is in area 11 and one in area 19. The 1,097 maps that read well are 73 (596) and 74
+  (501).
+- **What the known form makes of them:** 5,713 parts, 5,255 of them in version 69, and no character, neither placed nor
+  set aside. The other seven versions have 1.5 to 3.6 parts a map on average. LIKELY leftovers of older builds.
+- **What the log can't tell:** it adds up by version, so a file that could not be followed to its end looks like one
+  with no part in it.
+- **What finds out:** the reader takes a file of any other version when the file bears the form out by itself: it reads
+  to its end, every model and part has the next number of its type, and every character stands with a character's model.
+  The library counts what goes against each for every map, so 659,550 parts of the known versions test the rule in the
+  same run. It also counts the models that are characters' by name: with none, no character can stand there.
+- **The yardstick on the known versions:** 32,391 of 32,464 rows with a model above 1000 begin with their model's number.
