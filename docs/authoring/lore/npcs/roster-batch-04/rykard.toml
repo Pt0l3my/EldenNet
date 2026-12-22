@@ -36,7 +36,7 @@ engaged     = ["A guest! Come in, come in!", "There is always one more place lai
 struck_hard = ["Ha! What an appetite!", "Splendid! Use both hands!", "Such spirit. I shall savour it."]
 low_hp      = ["You think there is an end to me? Charming!", "Less of me? There is always more!", "Cut what you like. I grow."]
 foe_fell    = ["Delicious company.", "Never lonely now, dear guest.", "Another at the table!"]
-player_fell = ["Oh, do stay a while!", "Splendid evening! Splendid!", "No hurry, dear guest. No hurry!"]
+player_fell = ["Oh, do stay a while!", "Splendid! Quite splendid!", "No hurry, dear guest. No hurry!"]
 answer      = ["By all means!", "My dear guest, of course.", "Yes! More of that!"]
 
 [awareness]

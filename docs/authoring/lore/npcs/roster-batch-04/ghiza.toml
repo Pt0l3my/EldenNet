@@ -35,7 +35,7 @@ engaged     = ["Your name? It is written down already.", "We shall begin with a 
 struck_hard = ["That was not an answer.", "Noted. In full.", "Resistance. There is a column for that."]
 low_hp      = ["The inquiry is... suspended.", "This page will have to be copied out fair.", "Strike that from the record."]
 foe_fell    = ["The answer was yes, then.", "Thank you. That will be all.", "Case closed."]
-player_fell = ["Inquiry concluded.", "Nothing further to ask.", "Sign here. No? As you like."]
+player_fell = ["Inquiry concluded.", "Nothing further to ask.", "Sign here, if you still can."]
 answer      = ["Clearly, please, for the record.", "Yes or no will do.", "Noted."]
 
 [awareness]
