@@ -8,7 +8,7 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 
 | Part | Where | What it does |
 |---|---|---|
-| `en_devkit` | `include/en/dk`, `src` | The reader: finds the archives' keys, looks a path up in them, decrypts a file, unpacks it with the player's own Oodle library and opens a binder. `install.hpp` is the way in. Then the map's files and the text, each a pure reader of bytes: `model`, `placement`, `texture`, `tile_mask`, `text`, and `paths` for where they lie |
+| `en_devkit` | `include/en/dk`, `src` | The reader: finds the archives' keys, looks a path up in them, decrypts a file, unpacks it with the player's own Oodle library and opens a binder. `install.hpp` is the way in. Then the map's files and the text, each a pure reader of bytes: `model`, `placement`, `texture`, `tile_mask`, `text`, and `paths` for where they lie; and `pixels`, which makes plain pixels of the two packed formats the map's pictures have, BC1 and BC7 |
 | `en_devkit_trial` | `include/en/dk/trial.hpp`, `src/trial.cpp` | The key trial. Only the command links it |
 | `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check; `devkit check`, which compares what the reader gives with files that another tool unpacked; `devkit map` and `devkit text`, which read some of the map's files and the English text tables and answer in counts and measures; `devkit map` also says which event scripts hold a given number, and `devkit text` how many of the lines that Lodestar's reports tell of have a text. Their reports are of the kinds `devkit_keys`, `devkit_check`, `devkit_map` and `devkit_text`. What a command says also goes into a log beside its report (`say.hpp`) |
 
@@ -33,7 +33,8 @@ thread of the game's.
 ## Tests
 
 `ctest -R devkit` runs `en_devkit_tests`; in the Linux builds also `en_devkit_power` (the RSA operation against Python's
-arithmetic) and `en_devkit_cli` (the commands on an invented game folder that Python writes). `en_devkit_reading` is the
+arithmetic), `en_devkit_pixels` (the packed pixels against Pillow's; skipped where Python has no Pillow, which nothing
+else needs) and `en_devkit_cli` (the commands on an invented game folder that Python writes). `en_devkit_reading` is the
 second half of `en_devkit_tests`, so that the two run side by side. Under Wine, `cli_test.py` with `--wine`, `--game`
 and `--oodle` also plays the part of `devkit check` that runs beside the game.
 

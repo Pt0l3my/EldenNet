@@ -18,6 +18,7 @@ using gal::report::Writer;
 constexpr std::array<std::string_view, 11> kFormats = {"other", "bc1", "bc2",   "bc3",   "bc4", "bc5",
                                                        "bc6",   "bc7", "rgba8", "bgra8", "bgr8"};
 static_assert(static_cast<std::size_t>(PixelFormat::Bgr8) + 1 == kFormats.size());
+constexpr std::array<std::string_view, 3> kProofs = {"untried", "weak", "good"};  // ScriptProof's
 
 constexpr auto kKeys = std::to_array<Key>({
     B("complete"), U("millis"), O("game"), U("file_bytes"), B("has_version"), A("file_version", Type::Unsigned),
@@ -37,10 +38,12 @@ constexpr auto kKeys = std::to_array<Key>({
     O("tiles"), W("mask_fault", kFaultWords), U("files"), U("mask_files"), A("sheets"), U("sheet"), U("level"),
     U("places"), U("entries"), U("existing"), U("wanted"), U("there"), U("left_over"), U("left_over_places"),
     U("looked"), U("textures"), U("same_name"), U("bytes"), U("most_levels"), A("kinds"), W("format", kFormats),
+    O("joins"), U("decoded"), U("micros"), O("inside"), O("right"), O("above"), O("wrong_way"), U("pairs"),
+    U("points"), U("mean_hundredths"),
     U("code"), U("width"), U("height"), U("count"), U("other_kinds"),
     // the event scripts that hold the numbers that were asked about
-    O("scripts"), U("asked"), U("in_archives"), U("common"), U("known"), U("known_found"), A("numbers"), U("number"),
-    U("in_scripts"), U("odd_places"), A("where"),
+    O("scripts"), U("asked"), U("in_archives"), U("common"), U("known"), U("known_found"), W("search", kProofs),
+    A("numbers"), U("number"), U("in_scripts"), U("odd_places"), A("where"),
     // faults by their kind
     U("not_found"), U("busy"), U("io"), U("malformed"), U("damaged"), U("too_large"), U("unsupported"), U("no_key"),
     U("no_oodle"), U("stopped"),
@@ -152,6 +155,23 @@ void put(Writer& w, const TileCheck& t) {
   }
   w.end_array();
   w.number("other_kinds", t.other_kinds);
+  w.begin_object("joins");
+  w.number("looked", t.joins.tiles);
+  w.number("decoded", t.joins.decoded);
+  put_refused(w, t.joins.refused);
+  w.number("micros", t.joins.micros);
+  const auto put_joins = [&](std::string_view name, const JoinCheck::Steps& s) {
+    w.begin_object(name);
+    w.number("pairs", s.pairs);
+    w.number("points", s.points);
+    w.number("mean_hundredths", s.mean());
+    w.end_object();
+  };
+  put_joins("inside", t.joins.inside);
+  put_joins("right", t.joins.right);
+  put_joins("above", t.joins.above);
+  put_joins("wrong_way", t.joins.wrong_way);
+  w.end_object();
   w.end_object();
 }
 
@@ -166,6 +186,7 @@ void put(Writer& w, const ScriptCheck& s) {
   w.number("millis", s.millis);
   w.number("known", s.known);
   w.number("known_found", s.known_found);
+  w.word("search", kProofs[static_cast<std::size_t>(s.proof())]);
   w.begin_array("numbers");
   for (const NumberCount& n : s.numbers) {
     w.begin_object();

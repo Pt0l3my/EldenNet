@@ -259,6 +259,62 @@ TEST_CASE("map check: the areas' images, the tiles and their masks") {
   }
 }
 
+TEST_CASE("map check: tiles that belong side by side meet, and rows count from below") {
+  // Two by two tiles of two by two blocks: red rises by the block to the right, green by the block upwards.
+  Game g;
+  invented::BinderSpec tiles;
+  std::string masks = "<MapTileMaskList id=\"0\">\r\n";
+  for (unsigned column = 0; column < 2; ++column) {
+    for (unsigned row = 0; row < 2; ++row) {
+      Bytes blocks;
+      for (const unsigned up : {1u, 0u}) {  // the upper blocks stand first
+        for (const unsigned right : {0u, 1u}) {
+          const unsigned colour = (4 * (2 * column + right)) << 11 | (8 * (2 * row + up)) << 5;
+          blocks.push_back(static_cast<std::byte>(colour & 0xff));
+          blocks.push_back(static_cast<std::byte>(colour >> 8));
+          blocks.resize(blocks.size() + 6);
+        }
+      }
+      for (const char* pieces : {"00000000", "00000002"}) {
+        invented::DdsSpec d{.width = 8, .height = 8, .levels = 1, .dxgi = 71};
+        d.pixels = pieces[7] == '2' ? blocks : Bytes(32, std::byte{0xff});  // only the whole variant counts
+        const std::string place = "0" + std::to_string(column) + "_0" + std::to_string(row);
+        const std::string own = "MENU_MapTile_M00_L0_" + place + "_" + pieces;
+        tiles.files.push_back({static_cast<std::int32_t>(tiles.files.size()), "x\\" + own + ".tpf.dcx",
+                               Game::pack(invented::textures({{own, invented::dds(d)}})), false});
+      }
+      masks += "<MapTileMask exists=\"1\" id=\"" + std::to_string(100 * column + row) + "\" mask=\"2\" />\r\n";
+    }
+  }
+  masks += "</MapTileMaskList>";
+  const auto plain = std::as_bytes(std::span(masks));
+  invented::BinderSpec mask_files;
+  mask_files.files = {{0, "x\\MENU_MapTile_M00.mtmsk", Bytes(plain.begin(), plain.end()), false}};
+  g.put(std::string(kTileMasksPath), invented::binder(mask_files));
+  auto [list, bytes] = invented::split_binder(tiles);
+  g.put(std::string(kTilesPath), list, false);
+  g.put(std::string(kTileBytesPath), bytes, false);
+  const cmd::GameFiles files = g.open();
+  const cmd::TileCheck t = cmd::check_tiles(files, {});
+  CHECK_FALSE(t.fault);
+  CHECK_FALSE(t.mask_fault);
+  const cmd::JoinCheck& j = t.joins;
+  CHECK(j.tiles == 4);
+  CHECK(j.decoded == 8);  // each itself, two with a neighbour to the right and two with one above
+  CHECK(j.refused.all() == 0);
+  CHECK(j.inside.pairs == 8);
+  CHECK(j.right.pairs == 2);
+  CHECK(j.right.points == 16);
+  CHECK(j.above.pairs == 2);
+  CHECK(j.wrong_way.pairs == 2);
+  // A block's step is 4 of 31 or 8 of 63, some 33 of 255 in one colour of the three; the wrong way round it is three.
+  for (const cmd::JoinCheck::Steps& s : {j.inside, j.right, j.above}) {
+    CHECK(s.mean() >= 1'060);
+    CHECK(s.mean() <= 1'110);
+  }
+  CHECK(j.wrong_way.mean() >= 3'200);
+}
+
 TEST_CASE("map check: what can't be read is counted, and the rest goes on") {
   SUBCASE("no unpacker") {
     Game g = map_game();
@@ -403,6 +459,21 @@ TEST_CASE("scripts: which hold a number, whole and at its place, and which are n
   CHECK(clean(*text, cmd::map_vocabulary()));
   CHECK(text->find("523350010") != std::string::npos);   // asked about, so it is ours to say
   CHECK(text->find("1043360700") == std::string::npos);  // read from the game's files
+  CHECK(text->find("\"search\": \"weak\"") != std::string::npos);
+}
+
+TEST_CASE("scripts: a number in none of them says something only when the search finds what others hold") {
+  const auto proof = [](std::uint64_t known, std::uint64_t found) {
+    cmd::ScriptCheck s;
+    s.known = known;
+    s.known_found = found;
+    return s.proof();
+  };
+  CHECK(proof(0, 0) == cmd::ScriptProof::Untried);
+  CHECK(proof(19, 19) == cmd::ScriptProof::Weak);
+  CHECK(proof(400, 19) == cmd::ScriptProof::Weak);
+  CHECK(proof(400, 20) == cmd::ScriptProof::Good);
+  CHECK(proof(4000, 199) == cmd::ScriptProof::Weak);
 }
 
 TEST_CASE("scripts: the maps asked for are each asked for once") {

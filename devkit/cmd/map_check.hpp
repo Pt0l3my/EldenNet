@@ -102,6 +102,24 @@ struct SheetCount {
   std::uint64_t left_over_places = 0;
 };
 
+// Whether unpacked tiles meet: how much the colours differ from one line of pixels to the next, within a tile and across
+// the border of two. If the pixels and the tiles' order are right, a border is no greater step than any other. Rows are
+// counted from below (WHY§62), so a tile's upper edge should meet the next row's lower one, and not the other way.
+struct JoinCheck {
+  struct Steps {
+    std::uint64_t pairs = 0;   // lines compared
+    std::uint64_t points = 0;  // pixels, those that are solid on both sides
+    std::uint64_t total = 0;   // red, green and blue together
+    // The mean step of a colour, in hundredths of one of the 255.
+    [[nodiscard]] std::uint64_t mean() const noexcept { return points == 0 ? 0 : total * 100 / (points * 3); }
+  };
+  std::uint64_t tiles = 0;     // looked at: of level 0, each the variant with all of its place's pieces
+  std::uint64_t decoded = 0;   // pictures, their neighbours among them
+  FaultCounts refused;
+  Steps inside, right, above, wrong_way;  // the last: the lower edge against the next row's upper one
+  std::uint64_t micros = 0;    // spent on unpacking pixels
+};
+
 struct TileCheck {
   std::optional<Fault> fault;       // the list's, or the bytes' beside it
   std::optional<Fault> mask_fault;
@@ -123,6 +141,7 @@ struct TileCheck {
   };
   std::vector<Kind> kinds;          // the most met first, at most kMostKinds
   std::uint64_t other_kinds = 0;    // images of any further kind
+  JoinCheck joins;
   static constexpr std::size_t kMostKinds = 16;
 };
 
@@ -145,6 +164,7 @@ struct MapCheck {
 struct MapOptions {
   std::chrono::milliseconds tiles{60'000};  // the most time for opening tiles
   std::uint64_t most_tiles = 3'000;
+  std::uint64_t most_joins = 200;           // tiles whose borders are compared
   std::uint64_t seed = 1;
   void (*tell)(Word what) = nullptr;  // is told what comes next
 };

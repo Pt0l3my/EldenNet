@@ -22,6 +22,13 @@ struct NumberCount {
   std::vector<MapId> maps;       // the first kMostMaps of the others
   static constexpr std::size_t kMostMaps = 16;
 };
+// Whether the search finds what a script sets down, by the entity numbers of maps already read. Only when it does does a
+// number that is in no script say anything.
+enum class ScriptProof : std::uint8_t {
+  Untried,  // no entity number was known
+  Weak,     // fewer than one in twenty of them was found, or fewer than 20
+  Good,
+};
 struct ScriptCheck {
   std::uint64_t asked = 0;       // paths looked up
   std::uint64_t scripts = 0;     // there
@@ -34,6 +41,10 @@ struct ScriptCheck {
   std::uint64_t known_found = 0;
   std::uint64_t millis = 0;
 
+  [[nodiscard]] ScriptProof proof() const noexcept {
+    if (known == 0) return ScriptProof::Untried;
+    return known_found >= 20 && known_found * 20 >= known ? ScriptProof::Good : ScriptProof::Weak;
+  }
   [[nodiscard]] bool complete() const noexcept { return common == 2 && read > common && read == scripts; }
 };
 
