@@ -348,7 +348,7 @@ is safe at that stage (O191).
 | Persona | Proposed stage | What sets it | Level | Segment | Text |
 |---|---|---|---|---|---|
 | Roderika | `hold_idle` | she has come to the Hold | 1 | `self`, `during` | "You have come to the Roundtable Hold and sit by its fire, with no trade and no notion yet of what you are for." |
-| Roderika | `tuner` | the smith has agreed to teach her | 1 | `self`, `since` | "The Hold's smith agreed to teach you, and you are the Hold's spirit tuner now: you strengthen the ashes that Tarnished bring you." |
+| Roderika | `tuner` | the smith has agreed to teach her | 1 | `self`, `since` | "Hewg, the Hold's smith, agreed to teach you, and you work beside him now as the Hold's spirit tuner: you strengthen the ashes that Tarnished bring you." (reworded 2026-12-22, after V8) |
 | Roderika | `tree_burning` | the great tree set alight | 3 | `self`, `during` | "The Erdtree is burning, and the Hold with it. You want this Tarnished to persuade the smith to leave." |
 | Roderika | `failing_hold` | the capital in ash | 3 | `self`, `since` | "The Hold is failing. The smith is forgetting things, this Tarnished among them, and will work himself to nothing. You hoped he might be talked into leaving, and you are coming to think his wish to stay is his to keep. You stay with him." |
 | Nepheli | `hold_after_castle` | the storm castle's lord fallen | 1 | `self`, `during` | "The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake country next." |
@@ -596,7 +596,7 @@ proposals, aliases leads with no number, rules as before.
 | Gowry | `weeping` | the choice at the tree is open | 3 | `self`, `during` | "You weep in your shack. You found the girl and her four sisters as infants in the rot's swamp and raised them to bloom as Malenia once did; she is the likeliest. You want this Tarnished to join her sisters and kill her: you believe betrayal by one she trusts will make her bloom." |
 | Gowry | `bereft` | the girl dead, by any road | 1 | `self`, `since` | "You weep in your shack. The girl you tended is dead." |
 | Millicent | `healed` | the needle given to her | 1 | `self`, `during` | "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church." |
-| Millicent | `at_the_shack` | she stands in the sage's place | 1 | `self`, `during` | "You are at the old sage's shack, and he is away. You are going north." |
+| Millicent | `at_the_shack` | she stands in the sage's place | 1 | `self`, `during` | "You have come to a shack in Caelid that you half know, though you cannot say from when, and nobody is there. You are going north." (reworded 2026-12-22: she does not know whose it is) |
 | Millicent | `on_plateau` | she is met on the plateau | 2 | `self`, `during` | "You have come north as far as the Altus Plateau." |
 | Millicent | `armed` | the made arm given to her | 2 | `self`, `since` | "This Tarnished brought you a made limb in place of the one you lack, and you can fight again." |
 | Millicent | `windmill` | she is at the windmill village | 2 | `self`, `during` | "You are at the windmill village on the plateau's heights. The apostle in flayed skin who held it is dead." |

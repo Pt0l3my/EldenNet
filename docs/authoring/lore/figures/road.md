@@ -19,17 +19,19 @@ share a roof. This batch takes those who meet elsewhere and stay beside each oth
 | The jars' village | the tie its people have to Jarburg | the lake country reached; its keeper once he has come | 1, 2 |
 | Latenna, of Albus | a tie to his entry | the lake country reached | 1 |
 
-- One row in each speaker's file opens the group: Jerren, Alexander, Nepheli, Kenneth, Gostoc and Latenna. The jars'
-  village needs none.
-- Blaidd is spoken of and does not speak of the others yet: he already holds sixteen ties, the most a file may have.
+- One row in each speaker's file opens the group: Jerren, Alexander, Blaidd, Nepheli, Kenneth, Gostoc and Latenna. The
+  jars' village needs none. For Blaidd's row the most ties a file may hold went from sixteen to twenty.
 - Tragoth, Lionel, Okina and Therolina are spoken of, and hold none of these lines: they have one short first meeting.
 - Not by a tie to the festival itself, which some of them hold already: a tie to one part of an entry is none to the
   whole. Not by the group of the red soldiers either, which was tried: it would have given the general himself, whose
   mind is gone, a list of those who came to fight him.
 - Alexander's line follows his own stage, and so does Blaidd's: either may be elsewhere. Tragoth's does not say that he
   came to the festival, since the manor may have had him killed before it.
+- The line on the jars' keeper closes when the raid leaves him dying.
+- "Okina" is what the man is called, after the old man's mask he wears, and the game's own text on his sword uses it as
+  his name. The line says it that way.
 
-## The lines, as drafted
+## The lines
 
 | Entry | Level | Opens when | Text |
 |---|---|---|---|
@@ -39,12 +41,12 @@ share a roof. This batch takes those who meet elsewhere and stay beside each oth
 | `tragoth` | 2 | `runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn')` | Tragoth is a great man in horned armour with a heavy hammer, glad to answer anyone who calls for help in a fight. |
 | `therolina` | 2 | `runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn')` | Therolina is a finger maiden who came to Redmane Castle for the festival. She bows to everyone, and says nothing. |
 | `lionel` | 2 | `runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn')` | Lionel is a very large knight in round plate, courtly to everyone, who came to Redmane Castle for the festival. |
-| `okina` | 2 | `runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn')` | Okina is a masked swordsman from the Land of Reeds, who came to Redmane Castle for the festival. |
+| `okina` | 2 | `runes >= 2 && flag('story.festival_on') && reached('caelid') && !boss('radahn')` | Okina is what people call the masked swordsman from the Land of Reeds, who came to Redmane Castle for the festival. |
 | `nepheli_court` | 3 | `runes >= 2 && flag('boss.morgott') && flag('nepheli.lord')` | Nepheli Loux holds Stormveil Castle's seat as its lord. She is a warrior, steady and sparing of words. |
 | `kenneth` | 3 | `runes >= 2 && flag('boss.morgott') && flag('nepheli.lord')` | Kenneth Haight is a noble of eastern Limgrave, proud of his birth. He looked for a true lord to serve, and serves at Stormveil Castle now. |
 | `gostoc` | 3 | `runes >= 2 && flag('boss.morgott') && flag('nepheli.lord')` | Gostoc kept Stormveil Castle's gate under its last lord. He stands in the new lord's court now, and still has goods to sell. |
 | `jar_bairn` | 1 | `reached('liurnia')` | Jar-Bairn is a small living jar of Jarburg, full of questions, who means to be a warrior one day. |
-| `diallos_keeper` | 2 | `runes >= 2 && reached('liurnia') && flag('diallos.in_jarburg')` | Diallos, a knight of House Hoslow, has come to Jarburg to tend its jars, and is gentle with them. |
+| `diallos_keeper` | 2 | `runes >= 2 && reached('liurnia') && flag('diallos.in_jarburg') && !(flag('diallos.dying') && boss('radahn'))` | Diallos, a knight of House Hoslow, has come to Jarburg to tend its jars, and is gentle with them. |
 | `alexander_jarburg` | 1 | `reached('liurnia')` | Alexander is a great living jar and a warrior, who went out into the world to test himself. |
 | `albus` | 1 | `reached('liurnia')` | Albus is an old albinauric who hid in the ruins of his village after it was destroyed. |
 

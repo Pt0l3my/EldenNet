@@ -54,7 +54,7 @@ placed row of her name; the other, 523820000, stands on no map.
 
 **Corrected on 2026-12-22:** this list named 20600079 as the twin maidens' and 524700000 as Lionel's. The first
 carries the Two Fingers' name, the second LIKELY that of the 2026 pack's knight; both now stand below. Lionel's own
-row is not known yet.
+row is very likely 523290040 (see the end of this page).
 
 ## Rows to bind to no one
 
@@ -88,9 +88,28 @@ which is which. A corpse that answers would be the worst mistake of all, so the 
 | 523330020, **523330024** | Thops | found dead in the academy |
 | 523190079, **523190179** | D | killed in the Hold. Five others have the same pair of rows there (079 and 179) and nobody dies in it, so the pair alone proves nothing |
 
-**Asked of Quarry on 2026-12-22, for its next read of the placement files:** how far apart the two bodies of each pair
-stand, which place name holds at the border stages' spots, and the rows with a talk number and no name number, where
-Aureliette's and Lionel's should be. Its answers go here.
+**Quarry's answers, 2026-12-22** (runs en-0050 and en-0051; all 543 named placements agree with the other reading).
+Distances are whole metres between the two bodies. A pose is not in the files, so what follows from a distance is LIKELY
+at best, and a character placed is not always a character seen: scripts can hide or move them.
 
-Six rows, one short look each: they could join a play round of the owner's. Until then these people speak from their
-first row, which is where a player meets them.
+| Who | Apart | What follows |
+|---|---|---|
+| Irina | 1 | the second body lies where she sat: LIKELY the corpse, and stays unbound |
+| Pidia | 7 | in the same place, a few steps off: LIKELY the corpse, and stays unbound |
+| Iji | 349, and 200 higher | not a body at the first anvil: the second row is somewhere else, and has a talk id of its own. To be looked at |
+| Seluvis | 180 from the first to the second; 1 from the second to the third | two places, and two bodies in the second of them. A fourth, 523070220, is kept out by the map until something brings it in |
+| Thops | two areas | the second row is in the academy, where he is only ever found dead: LIKELY the corpse, and stays unbound |
+| D | 64 | two places in one map; the pair still proves nothing |
+| Boggart | 0 | the same spot on two versions of one map tile: one man, not two |
+| Diallos | 21 | near each other in the village: before the raid and after it fits |
+| Jerren | 57 and 22 | the third, kept out by the map until something brings it in, stands nearer the first |
+
+- **Lionel.** One person stands at the festival whose name number no character row carries: 523290040, and 533290040 in
+  the fight, with the same talk number. Very likely his; Quarry's next small job checks the name.
+- **The border stages.** The files give positions, not the name of the place. Blaidd's two rows asked about,
+  1044350700 and 1044340710, stand 14 metres apart on either side of a tile's border, so one region must hold for both.
+  The others are to be seen in play.
+- **Still asked:** the rows with a talk number and no name number, where Aureliette's should be.
+
+What is left for a short look in a play round of the owner's: the second rows of Iji, Seluvis and D first, then the
+three likely corpses. Until then these people speak from their first row, which is where a player meets them.
