@@ -5,7 +5,6 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
 review = "pending"
 brief = "the timid servant"
-base = ""
 speech = "barks"
 register = "colloquial"
 reply_words_max = 40
@@ -52,6 +51,7 @@ greet_player = ["Oh! A visitor. You gave me such a start.", "Ah, a buyer. How ve
 [awareness]
 home = ["liurnia"]
 news = "close"
+hears = "none"                      # cut off from the world's news (W1)
 
 [belongs]
 kinds = ["lowly", "trader", "settled"]

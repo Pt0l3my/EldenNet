@@ -165,3 +165,19 @@ teacher), Diallos at `jar_keeper` (keeper of the jars, where it has the Hold), K
 `new_court`. In each the call's rule, the one the Tarnished is speaking with, is what a wrong pick falls back
 to, and a name in the line always decides it. No value is changed here: a summary that held at every stage
 would no longer be the first meeting's, and a public line for a stage is a field that does not exist.
+
+## Later, 2026-12-22: the six stages' own summaries, drafted
+
+The note above left the six stages for alpha, since a stage has no field for it. Here are the lines, so that only
+the field is missing: an optional `summary` on a stage, read by the addressee decision alone while that stage holds,
+with `public.summary` standing in wherever a stage gives none. The pages keep showing the first meeting's text.
+Whether to add the field is the Engine session's to weigh; nothing waits on it.
+
+| Persona, stages | The stage's summary |
+|---|---|
+| Roderika, `tuner`, `tree_burning`, `failing_hold` | "The Hold's spirit tuner, a young noblewoman who strengthens the ashes Tarnished bring her and keeps beside the smith." |
+| Nepheli, `lord_of_castle` | "The lord of the storm castle, a steady warrior of few words, in its throne room." |
+| Bernahl, `at_manor` and after | "A veteran knight, one of the Volcano Manor's recusants, who teaches the arts of battle there for runes." |
+| Diallos, `jar_keeper` | "A young knight of a proud house, who looks after the living jars of Jarburg." |
+| Kenneth, `new_court` | "A grand-spoken nobleman who stands behind the new lord's seat in the storm castle." |
+| Gostoc, `new_court` | "A humble, fawning servant in the storm castle's hall, once its gatekeeper, with things to sell." |

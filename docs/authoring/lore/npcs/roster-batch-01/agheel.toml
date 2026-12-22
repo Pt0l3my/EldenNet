@@ -7,7 +7,7 @@ brief = "the lake's dragon"
 speech = "silent"
 pronouns = "it"
 display_name_fallback = "the lake's dragon"
-lexicon = []
+tags = { race = "dragon" }
 
 [public]
 summary = "A dragon that hunts over the lake in Limgrave and comes down in fire on those who cross the shallows."

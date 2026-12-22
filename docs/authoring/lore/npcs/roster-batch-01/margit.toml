@@ -5,12 +5,12 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
 review = "pending"
 brief = "the horned warden"
-base = ""
 speech = "barks"
 ambient = false
 register = "archaic-regal"
 words_max = 10
 pronouns = "he"
+tags = { race = "omen" }
 display_name_fallback = "the horned warden"
 identity = "A warden who holds the way against the Tarnished, so that none of them comes near the Elden Ring."
 deflections = [

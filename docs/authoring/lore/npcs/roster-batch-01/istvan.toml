@@ -5,7 +5,6 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
 review = "pending"
 brief = "the old knight"
-base = ""
 speech = "barks"
 ambient = false
 register = "formal"

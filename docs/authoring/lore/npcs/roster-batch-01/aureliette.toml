@@ -5,11 +5,11 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
 review = "pending"
 brief = "the waiting spirit"
-base = ""
 speech = "barks"
 register = "colloquial"
 reply_words_max = 25
 pronouns = "she"
+tags = { race = "spirit" }
 display_name_fallback = "the waiting spirit"
 identity = "A young girl, as you know yourself, waiting at a high ruin for your sister. You promised each other to watch the stars here together, and you came first."
 address_forms = ["stranger"]
@@ -49,6 +49,7 @@ greet_player = ["Oh, a visitor. Hello!", "Did you come for the stars too?", "You
 [awareness]
 home = ["mountaintops"]
 news = "close"
+hears = "none"                      # cut off from the world's news (W1)
 
 [belongs]
 ground = []                         # she knows the ruin and nothing of the country round it

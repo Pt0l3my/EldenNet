@@ -1,0 +1,56 @@
+# The character index (NPC §4.5): every named character of the base game who has a profile and no persona, by id and
+# never by name (O45). Our own file, written by Lore (O226) in batches from docs/authoring/lore/roster.md. Every
+# `bindings` is empty until an id has been read in game (O48). `boss` is the Named NPCs page's tag and nothing else, and
+# follows the first form met.
+schema = 1
+
+# The first batch (docs/authoring/lore/npcs/roster-batch-01.md). The tenth of it, D's twin, is a persona.
+
+[[character]]
+id = "aureliette"
+file = "characters/aureliette.toml"
+bindings = []
+
+[[character]]
+id = "pidia"
+file = "characters/pidia.toml"
+bindings = []
+
+[[character]]
+id = "rennala"
+file = "characters/rennala.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "istvan"
+file = "characters/istvan.toml"
+bindings = []
+
+[[character]]
+id = "margit"
+file = "characters/margit.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "nerijus"
+file = "characters/nerijus.toml"
+bindings = []
+
+[[character]]
+id = "agheel"
+file = "characters/agheel.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "darriwil"
+file = "characters/darriwil.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "twin_maidens"
+file = "characters/twin_maidens.toml"
+bindings = []

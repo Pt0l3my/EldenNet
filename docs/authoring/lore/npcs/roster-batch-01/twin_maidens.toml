@@ -9,7 +9,6 @@ speech = "silent"
 pronouns = "they"
 display_name_fallback = "the silent twins"
 tags = { faction = "roundtable" }
-lexicon = ["Roundtable", "Hold"]
 
 [public]
 summary = "Two aged, shrunken figures who share one staff and sell from a side room of the Roundtable Hold, without a word."

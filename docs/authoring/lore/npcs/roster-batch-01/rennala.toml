@@ -6,7 +6,6 @@ schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
 review = "pending"
 brief = "the academy's queen"
-base = ""
 speech = "barks"
 ambient = false
 register = "archaic-regal"
@@ -74,6 +73,7 @@ foe_fell    = ["There. Sleep, then.", "Quiet at last. Good child.", "Lie still, 
 [awareness]
 home = ["raya_lucaria"]
 news = "close"
+hears = "none"                      # cut off from the world's news (W1)
 
 [belongs]
 ground = ["raya_lucaria"]

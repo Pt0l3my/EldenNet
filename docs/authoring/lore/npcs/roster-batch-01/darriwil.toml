@@ -8,7 +8,6 @@ brief = "the hound-like knight"
 speech = "silent"
 pronouns = "he"
 display_name_fallback = "the hound-like knight"
-lexicon = []
 
 [public]
 summary = "A knight of an order that fights like hounds, shut up alone in a stone gaol in the south of Limgrave."
