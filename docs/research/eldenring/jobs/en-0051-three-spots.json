@@ -1,0 +1,16 @@
+{
+  "format": "datapiler-job/1",
+  "id": "en-0051-three-spots",
+  "title": "Who stands on the three maps where the festival plays? (DP40)",
+  "about": "EldenNet looks for one person at the festival whom no name number gives. This job shares every character placed on the three maps where it plays: their entity, row, dialogue and model numbers and where they stand. EldenNet then asks for the few rows that nobody has a name for. At most 1,000 characters, numbers only: no name leaves this PC.",
+  "needs": "0.2.46",
+  "ops": [
+    {"op": "index_places", "as": "placed", "maps": "all"},
+    {"op": "filter", "as": "spots", "rows": "placed", "maps": ["m60_51_36_00", "m60_13_09_02", "m60_52_38_00"]},
+    {"op": "count", "as": "per_spot", "rows": "spots", "by": ["map", "aside"]},
+    {"op": "write_share", "name": "en-0051-three-spots",
+     "tables": ["spots", "per_spot"],
+     "columns": {"spots": ["map", "entityId", "npcParamId", "talkId", "model", "aside", "x", "y", "z"],
+                 "per_spot": ["map", "aside", "count"]}}
+  ]
+}

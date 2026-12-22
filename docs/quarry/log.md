@@ -382,3 +382,15 @@ refs: O48, O59, DP8, DP39, DataPiler's S102 and DP40, en-0013, en-0050, y1.24
   of ids, but such a list is a pick by map under another name. It waits for the owner's answer to DP40.
 - **Lodestar's spoken-line numbers are not used here.** The owner's condition of 6 December keeps those reports' values
   between their PC and Lodestar's own folder. The check runs on the PC, from the owner's files, and reports counts only.
+
+### y1.26 A job may pick characters who can talk, or by map: the owner's answer to DP40
+
+`2026-12-22` · DECIDED (the owner: "Allow both picks") · `#datapiler` `#roster` · refs: DP8, DP40, DataPiler's S103,
+en-0050, en-0051, y1.25
+
+- **Within bounds:** at most 1,000 characters by each pick and at most ten maps, for a whole job. Over that a job fails
+  and says how many there are; it never hands over a part. Built in DataPiler 0.2.46.
+- **First use:** en-0051 takes everyone placed on 60513600, 60130902 and 60523800, for Lore's question about the person at
+  the festival. A placement holds no name number and no team, so a second job asks for those of the rows found here that
+  the roster lacks. That one needs Smithbox's link, since the devkit doesn't read params yet.
+- **Everyone who can talk** waits for en-0050's count: if there are more than 1,000, one job can't take them all.
