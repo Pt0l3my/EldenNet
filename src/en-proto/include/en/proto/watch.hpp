@@ -59,13 +59,9 @@ inline constexpr std::uint32_t kVersion = 6;
 // the leads for the menus read through the layout, and the talk's second end told at the offer's return).
 // 19: the foes watch (no task and no mark: the tester plays as they like; the round watches who is named where and
 // asks the launcher for pictures of the game's window at its moments).
-// 20 to 23: the focused jobs (the owner's words of 2026-12-20; Engine's K301 and K303), each a short run of its own
-// with its own start file, tasks and folder, the foes watch's pictures in each and one more at every press.
-// 20: the tables (the two stores of text and param tables walked at rest, one talk for live line numbers).
-// 21: the place (three travels and one talk; a tape of the menus', the game state's and every static's object).
-// 22: the settings (the subtitles off and on, a weapon off and on, another character loaded; a tape of the save
-// data's object, the sheet and the settings). 23: the great foe (a backstab, a hit taken, a great foe fought; a tape
-// of the HUD's object, the main player's and the nearest characters' with their parts).
+// 20 to 23: retired. They were package 50's focused jobs (the owner's words of 2026-12-20; Engine's K301 and K303),
+// each compiled with its tasks and roots; a focused job is a file since (plan 24; Engine's K315), and those four are
+// among the files (tools/spikepkg/jobs). Their numbers are never used again: a plan of theirs is one not known.
 // The DLL takes a number it does not know for a refusal of the round, never for plan 0.
 inline constexpr std::uint32_t kPlanRounds = 0;
 inline constexpr std::uint32_t kPlanSurvey = 1;
@@ -87,41 +83,15 @@ inline constexpr std::uint32_t kPlanReader = 16;
 inline constexpr std::uint32_t kPlanEvents = 17;
 inline constexpr std::uint32_t kPlanFamilies = 18;
 inline constexpr std::uint32_t kPlanFoes = 19;
-inline constexpr std::uint32_t kPlanTables = 20;
-inline constexpr std::uint32_t kPlanPlace = 21;
-inline constexpr std::uint32_t kPlanSettings = 22;
-inline constexpr std::uint32_t kPlanGreat = 23;
 // A focused job from its file (en-gal's job_file.hpp): the launcher names the job in the block (probe_job*), and
 // EldenNet reads the copy the launcher put into the run's folder, by the same reader.
 inline constexpr std::uint32_t kPlanJobFile = 24;
 inline constexpr std::uint32_t kPlanCount = 25;
-// A focused job's plan, and the plans in which the launcher takes pictures (the foes watch runs in each).
-[[nodiscard]] constexpr bool is_job(std::uint32_t plan) noexcept { return plan >= kPlanTables && plan <= kPlanJobFile; }
-[[nodiscard]] constexpr bool is_pictured(std::uint32_t plan) noexcept { return plan == kPlanFoes || is_job(plan); }
-// A job's folder inside the probe's folder, our own label and nothing else; nothing for the other plans, whose files
-// lie in the probe's folder itself. One rule for whoever writes or reads a round's files: the DLL (the report, the
-// draft and the tape), the launcher (the pictures, its check of the report, the logs' copies) and the tool's sheet.
-// A job file's folder comes from the job's id and the run's number, not from the plan: nothing here.
-[[nodiscard]] constexpr std::string_view job_folder(std::uint32_t plan) noexcept {
-  switch (plan) {
-    case kPlanTables: return "job1-tables";
-    case kPlanPlace: return "job2-place";
-    case kPlanSettings: return "job4-settings";
-    case kPlanGreat: return "job3-great";
-    default: return {};
-  }
-}
-
-// A focused job's marks (its tester's presses and its timed waits that end with one), as its task list has them and
-// as the round counts them: the job is whole when the round has seen so many.
-constexpr std::uint32_t job_marks(std::uint32_t plan) noexcept {
-  switch (plan) {
-    case kPlanTables: return 4;
-    case kPlanPlace: return 11;
-    case kPlanSettings: return 7;
-    case kPlanGreat: return 5;
-    default: return 0;
-  }
+// Whether this build runs the plan: a number it does not know, or one retired, is refused and never taken for plan 0.
+[[nodiscard]] constexpr bool is_plan(std::uint32_t plan) noexcept { return plan <= kPlanFoes || plan == kPlanJobFile; }
+// The plans in which the launcher takes pictures: the foes watch runs in each.
+[[nodiscard]] constexpr bool is_pictured(std::uint32_t plan) noexcept {
+  return plan == kPlanFoes || plan == kPlanJobFile;
 }
 // What the round says of a task that ended with a mark (Block::probe_gathered, the owner's wish of 2026-11-24: "a
 // per task feedback that what was needed did gather"): two bits a mark, the first mark's the lowest.

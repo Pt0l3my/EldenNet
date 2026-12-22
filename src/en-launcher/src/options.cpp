@@ -118,7 +118,8 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
       if ((ok = flag())) o.read = true;
     } else if (arg == "--read-plan") {
       if ((ok = need())) {
-        if (const auto n = number(v, 0, proto::watch::kPlanCount - 1)) {
+        // 24 is told apart below: it is a job file's, and goes with the file.
+        if (const auto n = number(v, 0, proto::watch::kPlanCount - 1); n && proto::watch::is_plan(*n)) {
           o.read_plan = *n;
           o.read_plan_given = true;
         } else {
@@ -127,8 +128,7 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
                           "(the stay), 4 (the tour), 5 (the states twice), 6 (the menus), 7 (the camera), 8 (the sets), 9 "
                           "(the talk), 10 (the voice), 11 (the tape), 12 (the narrow tape), 13 (the "
                           "speaker's tape), 14 (the lines), 15 (the body), 16 (the reader), 17 (the events), 18 "
-                          "(the families), 19 (the foes), 20 (the tables), 21 (the place), 22 (the settings) or 23 "
-                          "(the great foe)")};
+                          "(the families) or 19 (the foes); a package's focused jobs are files (--read-job)")};
         }
       }
     } else if (arg == "--read-job") {
@@ -328,9 +328,7 @@ std::string usage_text() {
          "                       2 the sheet, 3 the stay, 4 the tour, 5 the states twice, 6 the menus,\n"
          "                       7 the camera, 8 the sets, 9 the talk, 10 the voice, 11 the tape,\n"
          "                       12 the narrow tape, 13 the speaker's tape, 14 the lines, 15 the body,\n"
-         "                       16 the reader, 17 the events, 18 the families, 19 the foes, and a package's\n"
-         "                       focused jobs, each with a folder of its own: 20 the tables, 21 the place,\n"
-         "                       22 the settings, 23 the great foe)\n"
+         "                       16 the reader, 17 the events, 18 the families, 19 the foes)\n"
          "  --read-job FILE      with --read: a focused job from its file, by the hash its package gives\n"
          "                       (--read-job-sha256 HEX); --allow-sheet where the job reads the character's sheet\n"
          "  --check-job FILE     read a job file, say what it asks for or why it is refused, and exit\n"

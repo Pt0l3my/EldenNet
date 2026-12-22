@@ -219,15 +219,9 @@ Gate gate(const Ctx& c, const fs::path& exe) {
 
 // After a read-only round (--read): the report by the lint it must pass before it leaves the PC, and the draft table
 // by what such a table may hold, each told as a line, and the result to the owner.
-// The round's folder: the probe folder, or, of a package's focused job (Engine's K303, 7), the job's own folder in
-// it, by our own label; EldenNet's DLL writes to the same (proto::watch::job_folder). A job file's run has the folder
-// job_run.hpp made for it, which the block names to EldenNet by the job's id and the run's number.
-fs::path read_folder(const Ctx& c) {
-  if (c.job_run) return c.job_run->folder;
-  fs::path folder = c.p.en / L"probe";
-  if (const std::string_view job = w::job_folder(c.o.read_plan); !job.empty()) folder /= widen(job);
-  return folder;
-}
+// The round's folder: the probe folder, or, of a package's focused job (Engine's K303, 7), the folder in it that
+// job_run.hpp made for the run, which the block names to EldenNet by the job's id and the run's number.
+fs::path read_folder(const Ctx& c) { return c.job_run ? c.job_run->folder : c.p.en / L"probe"; }
 
 // A focused job keeps a copy of the two logs beside its report, as they stand when the game has gone: the next job
 // of the package writes on in the same two files, and what the tester sends back is one folder a job.
@@ -502,8 +496,8 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   if (created && remove_after != RemoveAfter::Never) save_state(c.p, std::nullopt);
   if (plan.read) {
     check_read_reports(read_folder(c));
-    if (w::is_job(plan.read_plan)) keep_job_logs(c.p, read_folder(c));
     if (c.job) {
+      keep_job_logs(c.p, read_folder(c));
       // Which run each file came from (K326): beside the runs, for the tester to send back with them.
       say("read job_summary=%d", write_job_summary(c.p.en / L"probe", c.job->job.id) ? 1 : 0);
     }

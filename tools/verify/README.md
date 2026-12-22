@@ -10,7 +10,7 @@ python3 -I tools/verify/verify.py run --work <a folder outside the checkout> --l
 
 | stage | what |
 |---|---|
-| `gcc` | GCC with CMake's own defaults: every CTest check, and `lint --gal` on the shipped `gal/` |
+| `gcc` | GCC at `-O1`, asserts on: every CTest check, and `lint --gal` on the shipped `gal/` |
 | `rel` | clang-cl Release with the probe, the package's own build: the unit suites under Wine, the checks, every fake-game case but GraceUI's |
 | `clang`, `asan` | Clang Release, and Clang with ASan and UBSan: the units that hold the game's readers, and the tools' |
 | `dbg` | clang-cl Debug with the probe: the units, the checks, the fake game's reading cases |

@@ -1,5 +1,5 @@
 #pragma once
-// Package 50's four jobs as job files, from tests/jobs/, compiled in as they are.
+// Package 50's four jobs as job files, from tools/spikepkg/jobs/, compiled in as they are.
 #include <string_view>
 
 inline constexpr std::string_view kP50Tables = R"en_job(@EN_JOB_TABLES@)en_job";

@@ -1018,90 +1018,44 @@ TEST_CASE("tasks: the foes watch (plan 19): no task but the wait at the title an
   CHECK(tasks.back().detail.find("no time limit") != std::string::npos);
 }
 
-TEST_CASE("tasks: a package's focused jobs (plans 20 to 23): each its own list, with the marks the round counts") {
-  namespace w = en::proto::watch;
-  for (std::uint32_t plan = w::kPlanTables; plan <= w::kPlanGreat; ++plan) {
-    CAPTURE(plan);
-    REQUIRE(w::is_job(plan));
-    const std::vector<Task> tasks = read_tasks(plan);
-    REQUIRE(tasks.size() >= 6);
+TEST_CASE("tasks: a job file's steps between the wait at the title and the end, word for word, with the marks it has") {
+  namespace job = en::gal::job;
+  for (const std::string_view text : {std::string_view(kP50Tables), std::string_view(kP50Place),
+                                      std::string_view(kP50Great), std::string_view(kP50Settings)}) {
+    const auto file = job::read_job(text, job::ReadOptions{true});
+    REQUIRE(file.has_value());
+    CAPTURE(file->id);
+    const std::vector<Task> tasks = job_tasks(*file);
+    REQUIRE(tasks.size() == file->steps.size() + 2);
     CHECK(tasks.front().kind == TaskKind::Round);
     CHECK(tasks.back().kind == TaskKind::End);
     std::uint32_t marks = 0;
-    for (std::size_t i = 0; i < tasks.size(); ++i) {
+    for (std::size_t i = 0; i < file->steps.size(); ++i) {
       CAPTURE(i);
-      if (tasks[i].mark) ++marks;
-      // What the tester confirms has a button; a timed task has a time; only the first and the last have neither.
-      if (tasks[i].kind == TaskKind::Do) {
-        CHECK(tasks[i].mark);
-        CHECK_FALSE(tasks[i].button.empty());
-        CHECK(tasks[i].seconds == 0);
+      const job::Step& step = file->steps[i];
+      const Task& task = tasks[i + 1];
+      CHECK(task.title == step.title);
+      CHECK(task.mark == step.mark);
+      marks += task.mark ? 1 : 0;
+      if (step.wait) {
+        CHECK(task.kind == TaskKind::Wait);
+        CHECK(task.seconds == step.seconds);
+        CHECK_FALSE(task.detail.empty());  // the program's own words where the file has none
+        CHECK((step.detail.empty() || task.detail == step.detail));
+      } else {
+        CHECK(task.kind == TaskKind::Do);
+        CHECK(task.mark);
+        CHECK(task.detail == step.detail);
+        CHECK(task.button == step.button);
+        CHECK_FALSE(task.button.empty());
       }
-      if (tasks[i].kind == TaskKind::Wait) CHECK(tasks[i].seconds >= 10);
-      if (tasks[i].kind == TaskKind::Round) CHECK(i == 0);
-      if (tasks[i].kind == TaskKind::End) CHECK(i + 1 == tasks.size());
-      CHECK(tasks[i].detail.find("ontroller") == std::string::npos);
+      CHECK(task.detail.find("ontroller") == std::string::npos);
     }
-    CHECK(marks == w::job_marks(plan));
-    CHECK(marks <= 15);  // the round's spans
+    CHECK(marks == file->marks());
+    CHECK((file->end_detail.empty() || tasks.back().detail == file->end_detail));
   }
-  // The tables: two walks, each with its time, and one talk. The place: three travels, each followed by forty
-  // seconds. The settings: each change is confirmed with every menu closed (no picture under the system page).
-  // The great foe: no press inside a fight.
-  const std::vector<Task> tables = read_tasks(w::kPlanTables);
-  CHECK(tables[1].seconds == 60);
-  CHECK(tables[3].seconds == 60);
-  CHECK(tables[4].title == "Talk to the smith");
-  const std::vector<Task> place = read_tasks(w::kPlanPlace);
-  int travels = 0;
-  for (std::size_t i = 0; i + 1 < place.size(); ++i) {
-    if (place[i].title.find("Travel to") != 0) continue;
-    ++travels;
-    CHECK(place[i + 1].kind == TaskKind::Wait);
-    CHECK(place[i + 1].seconds == 40);
-  }
-  CHECK(travels == 3);
-  CHECK(place.back().detail.find("title screen") != std::string::npos);
-  int changes = 0;
-  for (const Task& t : read_tasks(w::kPlanSettings)) {
-    if (t.button.find("menus closed") != std::string::npos) ++changes;
-  }
-  CHECK(changes == 4);
-  int fights = 0;
-  for (const Task& t : read_tasks(w::kPlanGreat)) {
-    if (t.detail.find("nothing to press in the fight") != std::string::npos) ++fights;
-  }
-  CHECK(fights == 2);
-  // Each job has a folder of its own name, and no two share one.
-  CHECK((w::job_folder(w::kPlanTables) != w::job_folder(w::kPlanPlace)));
-  CHECK(read_tasks(w::kPlanCount).size() == read_tasks(0).size());  // an unknown plan is the first rounds'
-}
-
-TEST_CASE("tasks: package 50's four jobs as job files are the compiled lists, word for word") {
-  namespace w = en::proto::watch;
-  namespace job = en::gal::job;
-  const struct {
-    std::uint32_t plan;
-    std::string_view text;
-  } jobs[] = {{w::kPlanTables, kP50Tables}, {w::kPlanPlace, kP50Place}, {w::kPlanGreat, kP50Great},
-              {w::kPlanSettings, kP50Settings}};
-  for (const auto& j : jobs) {
-    CAPTURE(j.plan);
-    const auto file = job::read_job(j.text, job::ReadOptions{true});
-    REQUIRE(file.has_value());
-    CHECK(file->marks() == w::job_marks(j.plan));
-    const std::vector<Task> from_file = job_tasks(*file), compiled = read_tasks(j.plan);
-    REQUIRE(from_file.size() == compiled.size());
-    for (std::size_t i = 0; i < compiled.size(); ++i) {
-      CAPTURE(i);
-      CHECK(from_file[i].kind == compiled[i].kind);
-      CHECK(from_file[i].title == compiled[i].title);
-      CHECK(from_file[i].detail == compiled[i].detail);
-      CHECK(from_file[i].seconds == compiled[i].seconds);
-      CHECK(from_file[i].mark == compiled[i].mark);
-      CHECK(from_file[i].button == compiled[i].button);
-    }
-  }
+  // A plan with no list of its own (one retired, or not known) is the first rounds'; no option lets one through.
+  CHECK(read_tasks(20).size() == read_tasks(0).size());
 }
 
 TEST_CASE("tasks: the reader (plan 16): three talks, the third with subtitles off, eight marks, nothing after") {

@@ -631,17 +631,23 @@ def check_foes_sheet(a):
     code, so, se = run(a.engine, "foes-sheet", "--folder", folder)
     need(code == 1 and "reason=report_refused" in so and not os.path.exists(page),
          "foes-sheet on a report its lint refuses: exit %s %r" % (code, so))
-    # A focused job's plan names the job's own folder inside: the refused report above is not looked at.
-    job = os.path.join(folder, "job2-place")
-    os.makedirs(job, exist_ok=True)
-    with open(os.path.join(job, "foes-sheet.html"), "w") as f:
-        f.write("a page of the run before")
-    code, so, se = run(a.engine, "foes-sheet", "--folder", folder, "--plan", "21")
-    need(code == 1 and "page=none reason=no_report" in so and not os.path.exists(os.path.join(job, "foes-sheet.html")),
-         "foes-sheet on a job's folder with no report: exit %s %r" % (code, so))
+    # A focused job's id names the folder of the job's last run inside: the refused report above is not looked at, and
+    # a run's page before the last stays.
+    job = os.path.join(folder, "job-place-2")
+    runs = [job, os.path.join(job, "again-1"), os.path.join(job, "again-2")]
+    for at in runs:
+        os.makedirs(at, exist_ok=True)
+        for name in ("foes-sheet.html", "job.toml"):
+            with open(os.path.join(at, name), "w") as f:
+                f.write("of the run before")
+    os.remove(os.path.join(runs[2], "job.toml"))  # a folder that is no run of the job's
+    code, so, se = run(a.engine, "foes-sheet", "--folder", folder, "--job", "place-2")
+    need(code == 1 and "page=none reason=no_report" in so and
+         [os.path.exists(os.path.join(at, "foes-sheet.html")) for at in runs] == [True, False, True],
+         "foes-sheet on a job's last run with no report: exit %s %r" % (code, so))
     for argv in (["foes-sheet", "--folder"], ["foes-sheet", "--frob"], ["foes-sheet", folder],
-                 ["foes-sheet", "--plan"], ["foes-sheet", "--plan", "19"], ["foes-sheet", "--plan", "24"],
-                 ["foes-sheet", "--plan", "x"], ["foes-sheet", "--plan", "21x"]):
+                 ["foes-sheet", "--job"], ["foes-sheet", "--job", ""], ["foes-sheet", "--job", "../x"],
+                 ["foes-sheet", "--job", "Place"], ["foes-sheet", "--job", "a", "--job", "b"], ["foes-sheet", "--plan", "21"]):
         code, so, se = run(a.engine, *argv)
         need(code == 2, "%s: exit %s" % (argv, code))
 

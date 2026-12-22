@@ -1,5 +1,5 @@
 // The job files' reader (job_file.hpp): package 50's four jobs as files, a file that breaks each rule, and every cut
-// and every changed byte of them. The files are the repository's own (tests/jobs), compiled in (gen/job_files_text.hpp),
+// and every changed byte of them. The files are the repository's own (tools/spikepkg/jobs), compiled in (gen/job_files_text.hpp),
 // so that the Windows builds read the same ones under Wine.
 #include <doctest.h>
 

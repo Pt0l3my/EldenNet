@@ -5,7 +5,6 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -17,7 +16,6 @@
 #include "en/gal/job_file.hpp"
 #include "en/gal/lodestar.hpp"
 #include "en/gal/report.hpp"
-#include "en/proto/watch.hpp"
 #include "foes_sheet.hpp"
 
 #ifdef _WIN32
@@ -30,10 +28,8 @@ namespace {
 namespace fs = std::filesystem;
 
 int usage() {
-  std::fputs("usage: eldennet-engine foes-sheet [--plan <the run's plan> | --job <the job's id>]\n"
-             "                                  [--folder <the folder of lodestar-found.json>]\n"
-             "  a focused job's plan (20 to 23) names the job's own folder, inside the probe's; a job file's id names\n"
-             "  the folder of that job's last run there\n"
+  std::fputs("usage: eldennet-engine foes-sheet [--job <the job's id>] [--folder <the folder of lodestar-found.json>]\n"
+             "  a focused job's id names the folder of that job's last run, inside the probe's\n"
              "  writes foes-sheet.html there from the report's moment rows and the names in its shots folder\n",
              stderr);
   return 2;
@@ -80,22 +76,14 @@ std::string plain_name(const fs::path& file) {
 
 int run_foes_sheet(int argc, char** argv) {
   std::optional<fs::path> folder;
-  bool by_id = false;
   std::string job;  // a focused job's own folder (Engine's K303), by the one rule of whoever writes there
   for (int i = 1; i < argc; ++i) {
     if (std::strcmp(argv[i], "--folder") == 0 && i + 1 < argc) {
       folder = fs::path(argv[++i]);
-    } else if (std::strcmp(argv[i], "--plan") == 0 && i + 1 < argc) {
-      char* end = nullptr;
-      const unsigned long plan = std::strtoul(argv[++i], &end, 10);
-      if (end == argv[i] || *end != '\0' || plan >= en::proto::watch::kPlanCount || !job.empty()) return usage();
-      job = std::string(en::proto::watch::job_folder(static_cast<std::uint32_t>(plan)));
-      if (job.empty()) return usage();  // no focused job's, or a job file's, whose folder is by its id
     } else if (std::strcmp(argv[i], "--job") == 0 && i + 1 < argc) {
       if (!job.empty()) return usage();
       job = en::gal::job::folder_of(argv[++i]);
       if (job.empty()) return usage();
-      by_id = true;
     } else {
       return usage();
     }
@@ -103,14 +91,15 @@ int run_foes_sheet(int argc, char** argv) {
   const bool by_default = !folder.has_value();
   if (by_default) folder = round_folder();
   if (!folder) return usage();
-  if (!job.empty()) *folder /= job;
-  if (by_id) {
+  if (!job.empty()) {
+    *folder /= job;
     // The last run of the job (job_run.hpp): the highest again-N, where there is one.
     for (std::uint32_t n = 99; n != 0; --n) {
       const fs::path again = *folder / ("again-" + std::to_string(n));
       std::error_code ec;
       if (!fs::is_regular_file(again / "job.toml", ec)) continue;
       *folder = again;
+      job += "\\again-" + std::to_string(n);
       break;
     }
   }

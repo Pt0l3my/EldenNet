@@ -10929,7 +10929,7 @@ def cmd_run(args, rerun=False):
     return 0 if not failures else 1
 
 
-# ---- the package of focused jobs (plans 20 to 23; Engine's K303, K306) ----
+# ---- the package of focused jobs, each a file (plan 24; Engine's K303, K306, K315) ----
 
 def read_package():
     """The package builder (tools/spikepkg/build.py), for the jobs and their start files as the package holds them."""
@@ -10941,14 +10941,14 @@ def read_package():
     return module
 
 
-READ_JOBS = {plan: (name, folder, read_package().read_cmd("0.1.0-test", name, plan, folder, what).decode())
-             for name, plan, folder, what in read_package().READ_JOBS}
+PACKAGE = read_package()
+READ_JOBS = {job: PACKAGE.read_cmd("0.1.0-test", name, job, word).decode() for name, job, word in PACKAGE.READ_JOBS}
 
 
-def start_file_line(plan, program):
+def start_file_line(job, program):
     """The arguments a job's start file gives one of the package's programs: the text the owner runs, not a copy."""
-    lines = [l.strip() for l in READ_JOBS[plan][2].splitlines() if l.strip().startswith(program + " ")]
-    assert len(lines) == 1, "the start file of plan %d runs %s %d times" % (plan, program, len(lines))
+    lines = [l.strip() for l in READ_JOBS[job].splitlines() if l.strip().startswith(program + " ")]
+    assert len(lines) == 1, "the start file of %s runs %s %d times" % (job, program, len(lines))
     return lines[0].split()[1:]
 
 
@@ -10957,24 +10957,14 @@ def job_leads(paths):
     with_old_pictures(paths)
 
 
-JOB_MARKS = {20: 4, 21: 11, 22: 7, 23: 5}
-
-
-def job_file(name):
-    """One of the repository's job files (tests/jobs), with its SHA-256 as a package gives it."""
-    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "jobs", name + ".toml")
-    with open(path, "rb") as f:
-        data = f.read()
-    return data, hashlib.sha256(data).hexdigest()
-
-
-def with_job_file(name):
-    """The leads and pictures a job's case starts with, and the job's file in the case's own folder ({jobfile})."""
+def with_job_file(job):
+    """The leads and pictures a job's case starts with, and the job's file where the start file names it: in the jobs
+    folder beside it (the case's own folder stands for the package's)."""
     def then(paths):
         job_leads(paths)
-        paths["jobfile"] = os.path.join(paths["case"], "job-file.toml")
-        with open(paths["jobfile"], "wb") as f:
-            f.write(job_file(name)[0])
+        os.makedirs(os.path.join(paths["case"], "jobs"))
+        with open(os.path.join(paths["case"], "jobs", job + ".toml"), "wb") as f:
+            f.write(PACKAGE.read_job(job)[0])
     return then
 
 
@@ -11062,23 +11052,21 @@ def check_job_run(result, folder, text, gathered):
     return failures
 
 
-def check_read_job(plan, more, file=None):
-    """A focused job, run with its start file's own arguments: its tasks and its marks; its report (clean by lint),
-    its tape (but the tables' job, which has none), its pictures and its logs in the job's own folder and nothing of
-    it in the probe's; a moment for each press, with a picture of it where the system page was not up; and the
-    contact sheet by the start file's own second command. `more`: the job's own checks."""
+def check_read_job(file, more):
+    """A focused job, run with its start file's own arguments from a folder laid out as the package's: read by the
+    launcher and again by the DLL, from the copy in the run's folder; its tasks, marks and answers; its report (clean
+    by lint), its tape (none for a job that watches nothing), its pictures and its logs in the job's own folder and
+    nothing of it in the probe's; a moment for each press, with a picture of it where the system page was not up; and
+    the contact sheet by the start file's own second command. `more`: the job's own checks."""
     def check(result):
-        name, job, _ = READ_JOBS[plan]
-        marks = JOB_MARKS[plan]
-        failures = any_line(result, "ELDENNET", "read", stage="plan", plan=24 if file else plan, known=1)
-        if file:
-            # The same job from its file: read by the launcher and again by the DLL, from the copy in the run's folder.
-            job = "job-" + file
-            failures += any_line(result, "LAUNCHER", "job", ok=1, id=file, marks=marks)
-            failures += any_line(result, "LAUNCHER", "job", folder=1, id=file, again=0)
-            failures += any_line(result, "ELDENNET", "read", stage="job", read=1, why="none", again=0, marks=marks,
-                                 sha=job_file(file)[1][:8])
-            failures += any_line(result, "LAUNCHER", "read", job_summary=1)
+        text, sha, parsed = PACKAGE.read_job(file)
+        job = "job-" + file
+        marks = len(JOB_GATHERED[file])
+        failures = any_line(result, "ELDENNET", "read", stage="plan", plan=24, known=1)
+        failures += any_line(result, "LAUNCHER", "job", ok=1, id=file, marks=marks)
+        failures += any_line(result, "LAUNCHER", "job", folder=1, id=file, again=0)
+        failures += any_line(result, "ELDENNET", "read", stage="job", read=1, why="none", again=0, marks=marks, sha=sha[:8])
+        failures += any_line(result, "LAUNCHER", "read", job_summary=1)
         failures += any_line(result, "ELDENNET", "read", stage="searches", foes=1)
         failures += any_line(result, "ELDENNET", "read", stage="mark", n=marks)
         failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1, tape_waiting=0)
@@ -11099,11 +11087,11 @@ def check_read_job(plan, more, file=None):
         report = os.path.join(folder, "lodestar-found.json")
         if not os.path.exists(report):
             return failures + ["no report in the job's folder: %s" % (os.listdir(folder) if os.path.isdir(folder) else "none")]
-        want_files = {"lodestar-found.json", "lodestar-table.toml", "eldennet.log", "launcher.log", "shots"}
-        if plan != 20:
+        want_files = {"job.toml", "job-runs.json", "lodestar-found.json", "lodestar-table.toml", "eldennet.log",
+                      "launcher.log", "shots"}
+        taped = bool(parsed.get("watch"))
+        if taped:
             want_files.add("lodestar-tape.bin")
-        if file:
-            want_files |= {"job.toml", "job-runs.json"}
         need(set(os.listdir(folder)) == want_files, "the job's folder: %s" % sorted(os.listdir(folder)), failures)
         code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
         need(code == 0, "lint --report: exit %s %s" % (code, out[-400:]), failures)
@@ -11121,7 +11109,7 @@ def check_read_job(plan, more, file=None):
         pictured = [m["press"] for m in presses if "shot-%09d-press.jpg" % m["at_ms"] in shots]
         need("shot-000000000-test.jpg" in shots and
              all(re.fullmatch(r"shot-\d{9,19}-[a-z_]+\.jpg", n) for n in shots), "the pictures: %s" % shots[:8], failures)
-        if plan == 20:
+        if not taped:
             need("tape" not in d and "tape" not in stages, "the tables' job made a tape", failures)
         else:
             tape = d.get("tape") or {}
@@ -11129,13 +11117,11 @@ def check_read_job(plan, more, file=None):
             need(len(by) > marks - 1 and all(n > 0 for n in by[1:marks]) and tape.get("tape_held") == 0 and
                  tape.get("tape_full") is False and tape.get("tape_done") is True and tape.get("guards_broken") == 0,
                  "the tape: looks %s held %s done %s" % (by, tape.get("tape_held"), tape.get("tape_done")), failures)
-        if file:
-            failures += check_job_run(result, folder, job_file(file)[0].decode(), JOB_GATHERED[file])
-        # The contact sheet, by the start file's second command: the job's folder by its plan. (Here the folder of
+        failures += check_job_run(result, folder, text.decode(), JOB_GATHERED[file])
+        # The contact sheet, by the start file's second command: the job's folder by its id. (Here the folder of
         # the probe is named: the launcher's is the case's own, not the prefix's.)
         code, out, err = run_engine(result.args, result.env,
-                                    (["foes-sheet", "--job", file] if file else
-                                     start_file_line(plan, "eldennet-engine.exe")) + ["--folder", result.as_win(probe)])
+                                    start_file_line(file, "eldennet-engine.exe") + ["--folder", result.as_win(probe)])
         page = os.path.join(folder, "foes-sheet.html")
         html = ""
         if os.path.exists(page):
@@ -11146,7 +11132,7 @@ def check_read_job(plan, more, file=None):
              "the job's sheet: exit %s %s %s" % (code, out[-200:], err[-200:]), failures)
         print("    %s: presses pictured %s of %d, %d pictures, tape %d bytes" % (
             job, pictured, marks, len(shots),
-            os.path.getsize(os.path.join(folder, "lodestar-tape.bin")) if plan != 20 and
+            os.path.getsize(os.path.join(folder, "lodestar-tape.bin")) if
             os.path.exists(os.path.join(folder, "lodestar-tape.bin")) else 0))
         failures += more(result, d, foes, pictured, folder)
         failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
@@ -11230,35 +11216,28 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
             # Bottom left and narrow, clear of the launcher's panel at the top right: Wine cannot leave the panel out
             # of a copy as Windows does, and a job's panel is as tall as the screen.
             "--window-width", "560", "--window-under", "9000,9001"]
-# Each job: its number, plan, pace in seconds, the game's own happenings, the frame its window closes at, its checks.
+# Each job of the package: its pace in seconds, the game's own happenings, the frame its window closes at, its checks. A
+# new job file has a row here (what the fake game plays for it) and one in JOB_GATHERED (what each step is answered).
 # The world begins twelve seconds in; a job's marks come one pace apart, waits and tasks alike, from the title's row on.
-for number, plan, pace, happen, close_at, more in (
-        (1, 20, "6", ["--talk-spans", "18,30", "--talk-lines", "--talk-who", "0", "--voice"], 3300, job_tables),
-        (2, 21, "5", ["--talk-spans", "46,52", "--talk-lines", "--talk-who", "0", "--voice",
-                      "--families", "1,52,61,4,66,76", "--menu-spans", "52,61,66,76"], 6300, job_place),
-        (3, 23, "5", ["--bar-span", "31,38,0", "--wide-hud", "1100"], 3900, job_great),
-        (4, 22, "5", ["--families", "4,10,16", "--menu-spans", "10,16", "--menu-kinds", "32784"], 5400, job_settings)):
+JOB_CASES = {
+    "p50-tables": ("6", ["--talk-spans", "18,30", "--talk-lines", "--talk-who", "0", "--voice"], 3300, job_tables),
+    "p50-place": ("5", ["--talk-spans", "46,52", "--talk-lines", "--talk-who", "0", "--voice",
+                        "--families", "1,52,61,4,66,76", "--menu-spans", "52,61,66,76"], 6300, job_place),
+    "p50-great": ("5", ["--bar-span", "31,38,0", "--wide-hud", "1100"], 3900, job_great),
+    "p50-settings": ("5", ["--families", "4,10,16", "--menu-spans", "10,16", "--menu-kinds", "32784"], 5400,
+                     job_settings),
+}
+for number, job in enumerate(READ_JOBS, 1):
+    pace, happen, close_at, more = JOB_CASES[job]
     case("launcher-eldennet-read-job%d" % number,
          LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
-         start_file_line(plan, "eldennet-launcher.exe") + ["--read-pace-s", pace] + PACE_MS +
+         start_file_line(job, "eldennet-launcher.exe") + ["--read-pace-s", pace] + PACE_MS +
          game(*JOB_GAME, *happen, "--close-window-at", str(close_at), frames=close_at + 120),
-         program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
-         prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=job_leads),
-         check=check_read_job(plan, more),
-         what="the package's job %d (%s), with its start file's own arguments: %s" % (
-             number, READ_JOBS[plan][1], " ".join(more.__doc__.split())))
-    # The same job from its file (tests/jobs; JOB-FILES.md, section 7): the same game, the same checks.
-    name = {20: "p50-tables", 21: "p50-place", 22: "p50-settings", 23: "p50-great"}[plan]
-    case("launcher-eldennet-read-file%d" % number,
-         LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}", "--read", "--read-job", "{jobfile}",
-                  "--read-job-sha256", job_file(name)[1]] + (["--allow-sheet"] if plan == 22 else []) +
-         ["--read-pace-s", pace] + PACE_MS +
-         game(*JOB_GAME, *happen, "--close-window-at", str(close_at), frames=close_at + 120),
-         program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
-         prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_job_file(name)),
-         check=check_read_job(plan, more, file=name),
-         what="the package's job %d from its file (tests/jobs/%s.toml): what the compiled job is held to, and the "
-              "job's own copy and the runs' list beside it" % (number, name))
+         program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300, cwd="{case}",
+         prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_job_file(job)),
+         check=check_read_job(job, more),
+         what="the package's job %d (%s), by its start file's own line: %s" % (
+             number, job, " ".join(more.__doc__.split())))
 
 
 # A job of the harness's own: every kind of `expect`, answered yes and no, over an object that holds the planted name.

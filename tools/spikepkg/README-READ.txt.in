@@ -49,12 +49,9 @@ The steps
 ---------
 
 1. Double-click the job's start file. The game starts. (The launcher asks where eldenring.exe is only if it cannot
-   find it through Steam.) Each start file runs one command, which you can also type in this folder:
-
-     1-tables.cmd       eldennet-launcher.exe --read --read-plan 20
-     2-place.cmd        eldennet-launcher.exe --read --read-plan 21
-     3-great-foe.cmd    eldennet-launcher.exe --read --read-plan 23
-     4-settings.cmd     eldennet-launcher.exe --read --read-plan 22
+   find it through Steam.) Each start file runs one command, the launcher with the job's own file from the jobs
+   folder: a short text that says what the job reads and what it asks of you. You can open it and read it, but do not
+   change it: the launcher refuses a job file that is not the one this package was made with.
 
 2. AT THE TITLE SCREEN, WAIT. A small panel lists the job's steps. Do not load a save until its first row turns grey
    (about a minute). Meanwhile the launcher takes one test picture of the game's window and says so on its console.
@@ -90,16 +87,18 @@ The steps
 
    (type %APPDATA%\EldenNet into Explorer's address bar) with the four folders in it:
 
-     job1-tables     job2-place     job3-great     job4-settings
+     job-p50-tables     job-p50-place     job-p50-great     job-p50-settings
 
-   In each: lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures
-   and, in jobs 2 to 4, lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a
+   In each: job.toml (the job's own file), job-runs.json (which run each file came from), lodestar-found.json (the
+   report), lodestar-table.toml, the two logs, the shots folder with the pictures and, in jobs 2 to 4,
+   lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a
    missing picture breaks nothing. You can leave out foes-sheet.html, and any file that lies in the probe folder
    itself, beside the four: those are older rounds'. Pack with 7-Zip. If the pack is too big to attach, pack and send
    one job's folder at a time, in the jobs' order: each folder is complete by itself. If the game ended with an error,
    add the newest file of %APPDATA%\EldenNet\crashes.
 
-   Doing a job a second time writes over that job's own files, and no other's.
+   Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
+   then again-2), and the first run's stay as they are. Send both.
 
 7. TELL ME IN THE CHAT, in a line or two: whether the game stuttered, which press went wrong if one did, and how the
    fight ended. For job 4 also the class, the body type and the keepsake of both characters, as you chose them; that
@@ -189,6 +188,7 @@ What is in it
 
   1-tables.cmd, 2-place.cmd, 3-great-foe.cmd, 4-settings.cmd
                           The four jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
+  jobs\                   The four jobs' own files: what each job reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
   eldennet.dll            EldenNet in the game: the probe build, which runs these jobs and nothing else.

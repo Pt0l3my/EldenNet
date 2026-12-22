@@ -36,10 +36,8 @@ TEST_CASE("watch block: a job file's job is appended, and comes out as it went i
   CHECK(offsetof(Block, probe_job_again) == 584);  // after the pictures' cost
   CHECK(offsetof(Block, probe_job_id) == 600);
   CHECK(kPlanJobFile == 24);
-  CHECK(is_job(kPlanJobFile));
+  CHECK(is_plan(kPlanJobFile));
   CHECK(is_pictured(kPlanJobFile));
-  CHECK(job_folder(kPlanJobFile).empty());  // its folder is the job's, not the plan's
-  CHECK(job_marks(kPlanJobFile) == 0);
   alignas(Block) unsigned char page[kBlockSize] = {};
   Block* b = ::new (page) Block();
   initialise(*b, 1);
@@ -91,37 +89,16 @@ TEST_CASE("watch block: the read round's plan is appended, zero until the launch
   CHECK(kPlanEvents == 17);
   CHECK(kPlanFamilies == 18);
   CHECK(kPlanFoes == 19);
-  CHECK(kPlanTables == 20);
-  CHECK(kPlanPlace == 21);
-  CHECK(kPlanSettings == 22);
-  CHECK(kPlanGreat == 23);
+  CHECK(kPlanJobFile == 24);
   CHECK(kPlanCount == 25);
 }
 
-TEST_CASE("watch block: a focused job has a folder of its own label, and the other plans have none") {
-  CHECK(job_folder(kPlanTables) == "job1-tables");
-  CHECK(job_folder(kPlanPlace) == "job2-place");
-  CHECK(job_folder(kPlanSettings) == "job4-settings");
-  CHECK(job_folder(kPlanGreat) == "job3-great");
-  for (std::uint32_t plan = 0; plan < kPlanTables; ++plan) {
-    CHECK(job_folder(plan).empty());
-    CHECK_FALSE(is_job(plan));
-    CHECK(is_pictured(plan) == (plan == kPlanFoes));
+TEST_CASE("watch block: the plans this build runs, and those with pictures; 20 to 23 are retired") {
+  for (std::uint32_t plan = 0; plan < kPlanCount + 4; ++plan) {
+    CAPTURE(plan);
+    CHECK(is_plan(plan) == (plan <= 19 || plan == 24));
+    CHECK(is_pictured(plan) == (plan == 19 || plan == 24));
   }
-  CHECK(job_folder(kPlanCount).empty());
-  CHECK_FALSE(is_job(kPlanCount));
-  CHECK_FALSE(is_pictured(kPlanCount));
-  for (std::uint32_t plan = kPlanTables; plan < kPlanCount; ++plan) {
-    CHECK(is_job(plan));
-    CHECK(is_pictured(plan));
-    // A label of ours: lower-case letters, digits and a hyphen, no separator and no dot.
-    for (const char c : job_folder(plan)) CHECK(((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'));
-  }
-  CHECK(job_marks(kPlanTables) == 4);
-  CHECK(job_marks(kPlanPlace) == 11);
-  CHECK(job_marks(kPlanSettings) == 7);
-  CHECK(job_marks(kPlanGreat) == 5);
-  CHECK(job_marks(kPlanFoes) == 0);
 }
 
 TEST_CASE("watch block: the moments for a picture are appended, and the launcher's counts after them") {

@@ -59,7 +59,8 @@ class Stage:
 
 # In a package's order: first what bears on the program the owner runs, then the two builds that are never sent.
 STAGES = [
-    Stage("gcc", "GCC, every test, and the lint of gal/", [], lint=True),
+    # -O1 (Engine's K336): unoptimised, en_tools_tests alone takes over half an hour. No build type, so asserts stay on.
+    Stage("gcc", "GCC, every test, and the lint of gal/", ["-DCMAKE_C_FLAGS=-O1", "-DCMAKE_CXX_FLAGS=-O1"], lint=True),
     Stage("rel", "clang-cl Release with the probe: the package's own build, and the whole fake-game suite",
           CL + ["-DCMAKE_BUILD_TYPE=Release", "-DEN_PROBE=ON", "-DEN_VERSION_LABEL={label}"],
           tests=["-E", NOT_ON_LINUX], wine=True, cases=".", keep=True),

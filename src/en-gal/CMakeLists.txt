@@ -137,13 +137,13 @@ if(EN_BUILD_TESTS)
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/tests/gal_ids_text.hpp.in
     ${CMAKE_CURRENT_BINARY_DIR}/gen/gal_ids_text.hpp @ONLY)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/gal/ids.toml)
-  # Package 50's four jobs as job files (tests/jobs/), compiled in the same way; en-launcher's tests hold them to the
+  # Package 50's four jobs as job files (tools/spikepkg/jobs/), compiled in the same way; en-launcher's tests hold them to the
   # compiled lists.
   foreach(job TABLES PLACE GREAT SETTINGS)
     string(TOLOWER ${job} _en_job)
-    file(READ ${PROJECT_SOURCE_DIR}/tests/jobs/p50-${_en_job}.toml EN_JOB_${job})
+    file(READ ${PROJECT_SOURCE_DIR}/tools/spikepkg/jobs/p50-${_en_job}.toml EN_JOB_${job})
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-      ${PROJECT_SOURCE_DIR}/tests/jobs/p50-${_en_job}.toml)
+      ${PROJECT_SOURCE_DIR}/tools/spikepkg/jobs/p50-${_en_job}.toml)
   endforeach()
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/tests/job_files_text.hpp.in
     ${CMAKE_CURRENT_BINARY_DIR}/gen/job_files_text.hpp @ONLY)
