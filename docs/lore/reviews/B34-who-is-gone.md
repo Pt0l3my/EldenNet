@@ -35,6 +35,12 @@ after the game has changed it?
 - **The blood lord is Gideon's alone,** as the rest of that entry. In the game he hears of it from the Tarnished and
   pays for it. Mohg's name stays out.
 
+**One topic, found while V11 was written.** No news of the burning tree reaches those who live in the Hold, which
+has no sky, but they hold that the Hold has burned from within since the Erdtree began to burn (B18). That line came
+up only when the fire in the Hold was named. It now comes up when the tree is asked about too
+(`places.roundtable.hold`, part `burning`: the topics "erdtree" and "great tree"). Its text and audience are as they
+were.
+
 ## Known limits
 
 - **Rogier asleep or dead** has no line: his flag has no number, and the balcony line stays true enough.
