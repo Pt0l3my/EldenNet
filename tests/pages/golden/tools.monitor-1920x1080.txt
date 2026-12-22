@@ -174,21 +174,25 @@ text    ink.faint    1842, 396    8x25   clip1 glyphs 1 "-"
 text    ink.mute      365, 421  439x25   clip1 glyphs 43 "Newest first, the last 100 you saw or felt yourself."
 line    rule          365, 456 1490x1    clip1
 text    ink.mute      365, 471  270x25   clip1 glyphs 27 "Nothing yet since you loaded in."
-fill    ground.2      340, 551 1540x230  r5 clip1
-stroke  rule          340, 551 1540x230  r5 w1 clip1
+fill    ground.2      340, 551 1540x285  r5 clip1
+stroke  rule          340, 551 1540x285  r5 w1 clip1
 text    gold          365, 571   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 601 1490x1    clip1
-text    ink.hi        380, 615   84x28   clip1 glyphs 9 "Reactions"
-text    ink.mute      862, 616  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
+text    ink.hi        380, 615   56x28   clip1 glyphs 6 "Events"
+text    ink.mute      862, 616  515x25   clip1 glyphs 51 "What you saw happen on this journey, as EldenNet recorded it."
 text    gold         1820, 615    9x28   clip1 glyphs 1 "→"
 line    rule          365, 656 1490x1    clip1
-text    ink.hi        380, 670   56x28   clip1 glyphs 6 "Pacing"
-text    ink.mute      862, 671  624x25   clip1 glyphs 61 "How often people speak of their own accord, and how far their lines carry."
+text    ink.hi        380, 670   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute      862, 671  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
 text    gold         1820, 670    9x28   clip1 glyphs 1 "→"
 line    rule          365, 711 1490x1    clip1
-text    ink.hi        380, 725   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute      862, 726  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
+text    ink.hi        380, 725   56x28   clip1 glyphs 6 "Pacing"
+text    ink.mute      862, 726  624x25   clip1 glyphs 61 "How often people speak of their own accord, and how far their lines carry."
 text    gold         1820, 725    9x28   clip1 glyphs 1 "→"
+line    rule          365, 766 1490x1    clip1
+text    ink.hi        380, 780   75x28   clip1 glyphs 8 "Requests"
+text    ink.mute      862, 781  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
+text    gold         1820, 780    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -199,4 +203,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       362, 218 1496x26   r5 w3 clip1
-# 200 items, 7044 vertices, 21588 indices, 4 commands; check_draw_list: passes
+# 204 items, 7280 vertices, 21942 indices, 4 commands; check_draw_list: passes

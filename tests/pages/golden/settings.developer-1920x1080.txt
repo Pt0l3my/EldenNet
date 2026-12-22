@@ -179,11 +179,11 @@ circle  ink.mute     1809, 386   20x20   clip1
 line    rule          365, 426 1490x1    clip1
 text    ink.hi        365, 442   94x28   clip1 glyphs 9 "Log detail"
 stroke  edge         1505, 437  350x38   r3 w1 clip1
-text    ink.mute     1510, 444   76x25   clip1 glyphs 8 "Errors only"
-text    ink.mute     1603, 444   68x25   clip1 glyphs 8 "Warnings"
-fill    ground.3     1681, 438   86x36   r3 clip1
-text    gold.hi      1699, 444   51x25   clip1 glyphs 6 "Normal"
-text    ink.mute     1778, 444   68x25   clip1 glyphs 8 "Detailed"
+text    ink.mute     1510, 444   93x25   clip1 glyphs 10 "Errors only"
+text    ink.mute     1615, 444   68x25   clip1 glyphs 8 "Warnings"
+fill    ground.3     1691, 438   80x36   r3 clip1
+text    gold.hi      1706, 444   51x25   clip1 glyphs 6 "Normal"
+text    ink.mute     1780, 444   68x25   clip1 glyphs 8 "Detailed"
 fill    ground.2      340, 521 1540x175  r5 clip1
 stroke  rule          340, 521 1540x175  r5 w1 clip1
 text    gold          365, 541   67x20   clip1 glyphs 7 "Related"
@@ -209,4 +209,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 210 items, 7224 vertices, 23226 indices, 4 commands; check_draw_list: passes
+# 210 items, 7232 vertices, 23238 indices, 4 commands; check_draw_list: passes
