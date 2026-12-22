@@ -3,7 +3,7 @@
 id = "pidia"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
-review = "pending"
+review = "P33-the-rosters-first-nine"
 brief = "the timid servant"
 speech = "barks"
 register = "colloquial"
@@ -27,7 +27,7 @@ subjects = ["the odds and ends in the storeroom", "the puppets left in one serva
 stirs = ["a sudden noise", "a buyer looking over the wares", "a hand laid on the puppets", "a harsh word"]
 
 [public]
-summary = "A timid servant of the lake country's royal house, who sells odds and ends from a storeroom of its manor and begs everyone's pardon."
+summary = "A timid servant of the lake country's royal house, who sells odds and ends from a storeroom of its manor."
 appearance = "A pale, stooped man who keeps to the floor beside his wares."
 role = "a servant who trades"
 

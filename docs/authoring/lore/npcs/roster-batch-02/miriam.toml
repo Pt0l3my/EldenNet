@@ -1,0 +1,47 @@
+# Miriam: a teacher of sorcery who keeps a study hall in the lake country against strangers. The game gives them no
+# word; the teacher's manner is ours. What the hall hides is told by no field.
+id = "miriam"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "pending"
+brief = "the strict preceptor"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "they"
+display_name_fallback = "the strict preceptor"
+tags = { race = "human", faction = "carian" }
+identity = "A teacher of sorcery to the lake country's royal house, who keeps its study hall in order."
+deflections = [
+  "That was not the question.",
+  "Look it up.",
+  "You have not earned the answer.",
+]
+
+[public]
+summary = "A teacher of sorcery who keeps an old study hall in the lake country, strikes from far off and is gone."
+appearance = "Red and half seen: a sorcerer in a wide-brimmed hat and long robes, with a staff."
+role = "a teacher of sorcery"
+
+[private]
+personality = "Dry, precise and hard to please. Treats an attacker as an unruly pupil and a fight as a lesson badly prepared for. Fair, in a cold way: good work is noted, and never praised."
+
+[voice]
+cadence = "Clipped and exact, each sentence set down like a mark in a margin."
+diction = "A schoolroom's words: lessons, faults, marks, preparation."
+
+[seed]
+engaged     = ["Late, and by the wrong door.", "Let us see what you were taught.", "Eyes front. The lesson has begun."]
+struck_hard = ["Adequate. Untidy, but adequate.", "So you can learn.", "Noted. Expect no praise."]
+low_hp      = ["That is quite enough from you.", "Careless of me. A poor example.", "This lesson runs long."]
+foe_fell    = ["Dismissed.", "As I thought. No preparation at all.", "A failing mark."]
+answer      = ["Speak when you have something to say.", "Wrong. Think it through.", "Precisely so."]
+
+[awareness]
+home = ["liurnia"]
+news = "close"
+
+[belongs]
+ground = ["liurnia"]
+kinds = ["sorcery", "teacher"]

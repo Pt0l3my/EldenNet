@@ -1,0 +1,20 @@
+# Adula: a dragon that keeps near three towers behind the royal manor, and flies when it is hurt. Seen fields only.
+# Whom it keeps near is told by no field.
+id = "adula"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "pending"
+brief = "the towers' dragon"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the towers' dragon"
+tags = { race = "dragon" }
+
+[public]
+summary = "A dragon grown over with blue crystal, that hunts about the high ground behind the lake country's royal manor."
+appearance = "A great winged dragon, blue crystal along its neck and jaws, a cold light in its throat."
+role = "a dragon of the high ground"
+
+[belongs]
+ground = ["liurnia"]
+kinds = []

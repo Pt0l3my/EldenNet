@@ -1,0 +1,26 @@
+# Adan: a prisoner of a stone gaol in the south of the lake country. Seen fields only. The library tells of a runaway
+# who stole a fire, without a name, and the file does not say that he is the one.
+id = "adan"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "pending"
+brief = "the stout prisoner"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the stout prisoner"
+tags = { race = "human" }
+
+[public]
+summary = "A stout man in scorched armour, shut up in a stone gaol in the lake country, who throws fire at whoever comes in."
+appearance = "A short, very stout man in blackened plate, with a spiked flail and flame in his free hand."
+role = "a prisoner of a stone gaol"
+
+[belongs]
+ground = ["liurnia"]
+kinds = ["warrior"]
+
+# What others tell of a runaway with a stolen fire is kept out of his file.
+[[belongs.tie]]
+to     = "lore.peoples.clergy.fire_monks#thief"
+when   = ["false"]
+inside = true

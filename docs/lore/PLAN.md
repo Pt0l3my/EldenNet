@@ -1969,9 +1969,10 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   accounted for but three. The first ten's research notes are in `npcs/roster-batch-01.md` there, and the track of
   D's twin in `tracks.md` §33.
 
-**Next:** the first batch of ten profiles, once the profile format has landed (D's twin as a persona, by his track);
-their research notes are written. Then batches by region (the notes for all of them are in `npcs/roster-batch-02.md`
-to `-04.md`; drafts of the first nine files are in `npcs/roster-batch-01/`). Between them, the third round's replies
-when the owner has run it, then the fair test's.
+**Next:** the first nine files, read and settled (sheet P33), move into the content with library batch B27
+(`docs/authoring/lore/batch-27.md`) once the Engine session's batch is in; the second batch's sixteen are drafted in
+`npcs/roster-batch-02/` and go to it for reading; then the rest by region, ten to sixteen at a time, from the notes
+in `npcs/roster-batch-03.md` and `-04.md`. Between them, the third round's replies when the owner has run it, then
+the fair test's.
 **Waiting on:** the Engine session, for the profile format, the third round's packs and the fair test's pack (its
 questions are re-rendered and handed over). The owner's game, through the Lodestar watch, for the nine flags.

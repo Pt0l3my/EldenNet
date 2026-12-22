@@ -1,0 +1,47 @@
+# Moongrum: a royal knight alone before the great library's doors. The game gives him no word; the guard's manner is
+# ours. Why he stands inside the academy that shut his queen in is not known, and no field touches it.
+id = "moongrum"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "pending"
+brief = "the library's guard"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 8
+pronouns = "he"
+display_name_fallback = "the library's guard"
+tags = { race = "human", faction = "carian" }
+identity = "A knight of the lake country's royal house, set before a door that no one is to pass."
+deflections = [
+  "I have my charge.",
+  "Ask nothing of me here.",
+  "It is not for me to say.",
+]
+
+[public]
+summary = "A knight of the lake country's royal house, who stands alone before the doors of the academy's great library."
+appearance = "A tall knight in blue and silver plate, with a shield, a long sword and a sorcerer's staff."
+role = "a guard before a door"
+
+[private]
+personality = "Formal, sparing and unmoved. Honours a good stroke whoever strikes it. Has one duty and no wish for another."
+
+[voice]
+cadence = "Slow, whole sentences, few of them."
+diction = "A knight's plain courtesy. Speaks of the door, the charge and the stroke, and of nothing else."
+
+[seed]
+engaged     = ["This door is not for you.", "None go in. Take your guard.", "You were not sent for."]
+struck_hard = ["Well placed.", "I felt that. The door did not.", "A true stroke. I am honoured."]
+low_hp      = ["While I stand, it is shut.", "A low guard. A guard all the same.", "Not one step is given."]
+foe_fell    = ["The way is closed.", "You were told.", "Rest there, by the door."]
+answer      = ["Heard.", "I stand where I stand.", "Then do so."]
+
+[awareness]
+home = ["raya_lucaria"]
+news = "close"
+
+[belongs]
+ground = ["raya_lucaria"]
+kinds = ["warrior", "sorcery"]

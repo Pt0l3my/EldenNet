@@ -2,7 +2,7 @@
 id = "agheel"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
-review = "pending"
+review = "P33-the-rosters-first-nine"
 brief = "the lake's dragon"
 speech = "silent"
 pronouns = "it"

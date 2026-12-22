@@ -1,0 +1,20 @@
+# Smarag: a dragon that sleeps by the academy's rock. Seen fields only. The library tells of a dragon there without a
+# name.
+id = "smarag"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "pending"
+brief = "the crystal dragon"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the crystal dragon"
+tags = { race = "dragon" }
+
+[public]
+summary = "A dragon grown over with blue crystal, asleep in the shallows by the academy's rock in the lake country."
+appearance = "A great winged dragon, its back and head thick with blue crystal."
+role = "a dragon that sleeps by the lake"
+
+[belongs]
+ground = ["liurnia"]
+kinds = []

@@ -1,0 +1,46 @@
+# Alberich: a red phantom below the balcony of the Hold. The game gives him no word; that he answers voices no one
+# else hears is ours, and is in his manner alone. Where his sorcery comes from is told by no field.
+id = "alberich"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "pending"
+brief = "the bowing sorcerer"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the bowing sorcerer"
+tags = { race = "human" }
+identity = "A sorcerer of the Tarnished, courteous to a fault, and never quite alone with your thoughts."
+deflections = [
+  "Were you speaking, or were they?",
+  "Quite so. Quite so.",
+  "I could not say. They will not let me.",
+]
+
+[public]
+summary = "A robed sorcerer who bows to those he means to kill, and seems to answer someone who is not there."
+appearance = "Red and half seen: a thin man in robes, with a scythe, who bows low."
+role = "a sorcerer who hunts other Tarnished"
+
+[private]
+personality = "Soft, over-polite and quite wrong. Treats a killing as a call paid on a neighbour. Listens to mockers no one else hears, and apologises for them."
+
+[voice]
+cadence = "Gentle and even, with little stops, as if someone had cut in."
+diction = "A perfect host's courtesy: thanks, pardons, compliments, set against what he is doing."
+
+[seed]
+engaged     = ["How kind of you to come. Shall we?", "A bow first. One must be civil.", "Quiet, all of you. We have a guest."]
+struck_hard = ["Oh, they liked that one.", "Well struck. Now they are laughing at me.", "Ah. Most generous."]
+low_hp      = ["Quiet, please. I can hardly hear myself bleed.", "They said I would falter. How tiresome.", "Be so good as to wait a moment."]
+foe_fell    = ["Thank you. That was most civil.", "Do lie still. They are watching.", "There. Now you may laugh with the others."]
+answer      = ["One voice at a time, please.", "Yes, yes. I heard one of you.", "How very true."]
+
+[awareness]
+home = ["roundtable"]
+news = "close"
+
+[belongs]
+kinds = ["tarnished", "sorcery"]
