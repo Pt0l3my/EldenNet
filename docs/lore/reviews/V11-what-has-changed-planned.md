@@ -58,6 +58,11 @@ Questions 1 to 10 are for those the news reaches, most of them as hearsay. In 11
 reach the one asked. In 15 to 18 it has not happened, and the Tarnished asks whether it has. In 19 to 26 someone is
 dead, hurt or gone. In 27 to 30 it has not happened, and the Tarnished states it as so.
 
+**Exported on 2026-12-22 from feat/lore 77fef4b1** (over the Engine session's ca620b5c), 30 items, 60 runs a server.
+Three things changed in the prompts since the plan, and no reply had been seen: each names the place the character
+stands in (B36), the game's own words find their lines (B35), and Rya, who has forgotten the manor's story by
+question 25, is no longer told that its lord fell (B34, Later).
+
 ## How it is read, and the bars
 
 **The owner's rule (2026-12-22, before any reply).** Of those who should have heard: "they are given the context,
