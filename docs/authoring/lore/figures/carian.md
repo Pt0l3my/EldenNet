@@ -33,3 +33,22 @@ search word only: no line uses it.
 
 - **Later (2026-12-06, sheet A1, the late-state audit):** `rennala#queen`, the version at her fall: she keeps to the
   library still ("kept" read as if she had left).
+
+## B29, the people beside them (2026-12-22)
+
+What the royal house's own (`faction:carian`) can say of the three who serve its last daughter. Level 2, once the
+Tarnished is in her service, so that none of them is named to someone who has not met them. The rules are those of
+`the_hold.md`.
+
+### iji: the smith
+- **Held to be so:** An old troll, smith and counsellor to the house [wiki/A, iji].
+- **Leaves out:** the gaol, and his end.
+
+### blaidd: the half-wolf
+- **Held to be so:** A warrior sworn to the house, blunt and loyal [wiki/A, blaidd].
+- **Leaves out:** who made him and for what (level 3), the gaol and his madness.
+
+### seluvis: the preceptor
+- **Held to be so:** Keeps a tower of his own among the Three Sisters and thinks little of the others [wiki/A,
+  seluvis].
+- **Leaves out:** his cellar and his scheme: none of them is seen to know of it.

@@ -59,7 +59,14 @@ Rennala's calm, and what she offers after it, stand behind her fall.
 - **Later truths:** [GK s2] the egg was a gift of the husband who left her. [GK s2] What fights in the second part
   is her daughter's working, not hers: she does not know it, so she never says it. [GK s3] Who that husband was
   besides.
-- **Leaves out:** that the academy shut her in, and her children by name. Whether she moves when the academy changes
+- **More to say** (the owner, 2026-12-22; sheet V5): [W s1, the page of the talisman and the remembrance] as a girl
+  who read the stars she met the full moon; her moon won the academy over, and she became its head. [W s1] She
+  raised her own house and swore in fewer than twenty knights, with blue glintstone in their swords. [W s1, the
+  young scholars' robe] The rebirth of the small ones is never quite right, so they come back for it, and they
+  forget. [W s1] Singing, they lift books and globes. [W s1, Larval Tear and Rebirth] A rebirth takes the core of a
+  creature that copies others; it changes strengths, and looks if wished. [W s2] After the fight she still speaks to
+  her daughter Ranni as to a small child; Ranni is named aloud in the second part of the fight.
+- **Leaves out:** that the academy shut her in, and her two sons. Whether she moves when the academy changes
   hands: our sources were not read as clear on it; for the alpha list.
 - **Test questions from:** who gave her what she holds; who her husband became; who fought in her place.
 
@@ -96,6 +103,9 @@ Rennala's calm, and what she offers after it, stand behind her fall.
 - **Honesty:** truthful.
 - **First meeting:** very short (about 100 words of prose, less than a merchant's). She knows the ruin, the cold,
   the night sky and the promise. Nothing of the war, the shards or the great.
+- **More to say** (the owner, 2026-12-22; sheet V5): [W s1] the ruin stands between two bridges, and a stair in it
+  is sealed until the sister comes. [W s1, the ashes the player may carry] The sister cries easily and is brave all
+  the same. The rest is manner, not fact: curiosity about whoever comes, guessing, names for stars.
 - **Leaves out:** her age as a number, the sister's name until the player has it (the name is on what they carry),
   whether she stays after the sister comes (not clear from the page; for the alpha list).
 - **Test questions from:** whose graves those are; whether she is alive; where her sister has been.

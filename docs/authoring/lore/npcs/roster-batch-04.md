@@ -101,6 +101,15 @@ last word.
 - **`elden_beast`** [F ER04§6 s3]: a vast shape of stars and gold light that rises when he falls. Pronoun "it".
   `brief`: "the beast of stars".
 
+## The one we missed (2026-12-22)
+
+- **`arghanthy`** [W s3]: the head of the guardians who hold a fort on the road to the giants' forge, met alone above
+  its last stair: a robed woman in the mask of an old man's face, with a great pale shield whose mouth spits fire. She
+  has no bar and no line in the game, so by the roster's rule she speaks in fights only. `brief`: "the masked keeper".
+- **Manner, ours:** an old head of the watch who takes an intruder for a clumsy recruit and corrects their footing.
+- **Leaves out:** what the flame can do (level 3), what her people think of it, and who robbed them (`adan`'s file
+  leaves it out too).
+
 ## What the library lacks for these
 
 Asked for nowhere yet by a character who would tell it, so a line is written only when one is: the wyrms and what

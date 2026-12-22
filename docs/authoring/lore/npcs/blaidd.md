@@ -8,7 +8,9 @@ it is not here; and the library's line of the howling is about him, so it is not
 ## What our documents hold
 
 - [F ER07§5 s1] A howl in the Mistwood; Kalé tells of it. He comes down to a traveller who answers it. He is hunting a
-  traitor shut in a gaol nearby, and thanks those who help.
+  traitor shut in a gaol nearby, and thanks those who help. *Later (2026-12-22, sheet B31):* that the man is in a gaol
+  is what the land holds, not what Blaidd knows. In his talk he is looking for him, and asks to be told. He names him:
+  Darriwil.
 - [GK s2, F ER07§4.5 s2] In service; at the underground river; at the festival; gone on ahead after the star falls.
 - [GK s3] What he is, and what it costs him.
 - Ties: the lake country's house and its people (level 2 and up).

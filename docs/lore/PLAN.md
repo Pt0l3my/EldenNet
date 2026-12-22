@@ -1975,10 +1975,16 @@ merges them. Run V1 (the thirty-three who speak in a fight) is read (`reviews/V1
 and V3 settled the one wording left (`reviews/V3-said-to-their-face-result.md`). V2, a first meeting with each of
 the seven who can be met calm, is read too (`reviews/V2-first-meetings-result.md`): nobody gives anything away and
 all are told apart; four profiles are mended. It showed that nearly every reply of nearly everyone opens with a set
-word, and V4 (`reviews/V4-openings-and-mends-planned.md`), which is with the owner, tries two ways out and the
-mends. Building V2 showed that a prompt read whole finds holes no check does: three fighters stood in a festival
-they knew nothing of, and a beaten king heard of his own fall as news. The landing showed one more: a landmark hung
-on an entry that any talk draws on takes the place of better lines, so it stands as an entry of its own. Then the
-third round's replies when the owner has run it, and the fair test's.
+word, and V4 and V6 (`reviews/V6-openings-in-a-talk-result.md`) looked for a way out: the engine's check already
+strips a repeated opening, and Lore asks the Engine session for one stricter rule there, with no change to the
+prompt. Rennala and Aureliette get more to say, as the owner asked, and V5 (`reviews/V5-more-to-say-result.md`)
+shows that it works, with one fault in each new profile; both are mended. Aureliette's mend holds
+(`reviews/V5b-two-mends-result.md`); Rennala's took one round more (`reviews/V5c-the-offer-result.md`), and her
+offer of rebirth now holds on both models. Building V2 showed that a prompt read whole finds holes no check does:
+three fighters stood in a festival they knew nothing of, and a beaten king heard of his own fall as news. The
+landing showed one more: a landmark hung on an entry that any talk draws on takes the place of better lines, so it
+stands as an entry of its own. Then the third round's replies when the owner has run it, and the fair test's. Sheet
+Q9 (`reviews/Q9-the-shouted-questions.md`) holds twenty-two shouts for the call-out, with keys and bars; the Engine
+session builds them into a run.
 **Waiting on:** the Engine session, for its check of the landing, the third round's packs and the fair test's pack
 (its questions are re-rendered and handed over). The owner's game, through the Lodestar watch, for the nine flags.

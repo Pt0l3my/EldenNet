@@ -1,8 +1,8 @@
 # The roster of the base game: every named character, one slug each
 
 Lore's list for O226, step 1 of the Engine session's plan (`docs/authoring/roster.md`). 2026-12-22. Accepted by the
-Engine session the same day (its K319), with the changes marked below. No profile is written yet. **83 to write, 43
-written** as personas: 126 in all, against DESIGN section 7.8's planning figure of 140. A name here is a name only;
+Engine session the same day (its K319), with the changes marked below. No profile is written yet. **85 to write, 43
+written** as personas: 128 in all, against DESIGN section 7.8's planning figure of 140. A name here is a name only;
 the profiles are written from research notes, in our own words.
 
 ## 1. The count
@@ -10,14 +10,14 @@ the profiles are written from research notes, in our own words.
 | Group | To write | Of these, tagged as bosses |
 |---|---|---|
 | Converses | 4 | 1 |
-| Speaks in combat only | 32 | 8 |
-| Never speaks | 47 | 38 |
-| **All** | **83** | **47** |
+| Speaks in combat only | 33 | 8 |
+| Never speaks | 48 | 38 |
+| **All** | **85** | **47** |
 
 **What the count changes in the plan.** Only 4 of those left can hold a conversation: the questline characters and
 the services are all written. So the first batch takes all 4, and the test questions of the plan's section 5 (two or
-three for each who converses) are one small set, not one for each batch. The rest is 32 short files with combat
-lines (4 of them with a short first meeting besides) and 47 with the seen fields alone.
+three for each who converses) are one small set, not one for each batch. The rest is 33 short files with combat
+lines (4 of them with a short first meeting besides) and 48 with the seen fields alone.
 
 ## 2. Where this comes from
 
@@ -45,7 +45,7 @@ whether the game ever shows them calm where the player can stand before them (se
 | `godrick` | Godrick | combat only | yes | no | own | Limgrave |  |  |  |  |
 | `darriwil` | Darriwil | never speaks | yes |  |  | Limgrave |  |  |  | his kind has no speech |
 | `agheel` | Agheel | never speaks | yes |  |  | Limgrave |  |  |  | a dragon |
-| `twin_maidens` | the Twin Maiden Husks | never speaks |  |  |  | Roundtable Hold |  |  | 110400 | a service; two in one, silent in the game |
+| `twin_maidens` | the Twin Maiden Husks | never speaks |  |  |  | Roundtable Hold |  |  | 160000 | a service; two in one, silent in the game |
 | `ensha` | Ensha | never speaks |  |  |  | Roundtable Hold |  | yes | 133900 | stands silent in the hall, then attacks there: see section 5 |
 | `alberich` | Alberich | combat only |  | no | ours | Roundtable Hold |  |  | 138500 |  |
 | `pidia` | Pidia | converses |  |  | own | Liurnia |  | yes | 121700 | a merchant; is found dead late: see section 5 |
@@ -63,23 +63,24 @@ whether the game ever shows them calm where the player can stand before them (se
 | `makar` | Makar | never speaks | yes |  |  | Liurnia |  |  |  | a wyrm |
 | `tragoth` | Tragoth | combat only |  | yes: Redmane Castle, while the festival is on | ours | Liurnia | yes |  | 134400, 134401 | summoned at three fights; a contract's mark |
 | `anastasia` | Anastasia | combat only |  | no | ours | Caelid |  |  | 135300 | invades in three regions |
-| `lionel` | Lionel | combat only |  | yes: Redmane Castle, while the festival is on | ours | Caelid | yes |  | 147000 | the festival; again among those who guard Fia |
+| `lionel` | Lionel | combat only |  | yes: Redmane Castle, while the festival is on | ours | Caelid | yes |  |  | the festival; again among those who guard Fia |
 | `therolina` | Therolina | never speaks |  |  |  | Caelid | yes | yes | 136300 | stands at the festival and only bows; later a puppet in a cellar |
-| `polyanna` | Polyanna | combat only |  | no | ours | Caelid | yes | yes | 139001, 138700~ | one of four sisters; an ally in Caelid, a foe at the Haligtree |
+| `polyanna` | Polyanna | combat only |  | no | ours | Caelid | yes | yes | 139000, 139001 | one of four sisters; an ally in Caelid, a foe at the Haligtree |
 | `hugues` | Hugues | never speaks | yes |  |  | Caelid |  |  |  | his called spirit is not bound |
 | `oneil` | O'Neil | never speaks | yes |  |  | Caelid |  |  |  |  |
 | `radahn` | Radahn | never speaks | yes |  |  | Caelid |  |  |  | silent in the game, his mind gone |
 | `great_jar` | the Great-Jar | never speaks |  |  |  | Caelid |  |  |  | a title; no name number found |
 | `lusat` | Lusat | never speaks |  |  |  | Caelid |  | yes | 111000 | answers no one; Sellen's quest ends him |
 | `greyll` | Greyll | never speaks | yes |  |  | Caelid |  |  |  | a dragon |
+| `greyoll` | Greyoll | never speaks |  |  |  | Caelid |  |  |  | a dragon who never rises; no bar; found late, 2026-12-22: see section 8 |
 | `ekzykes` | Ekzykes | never speaks | yes |  |  | Caelid |  |  |  | a dragon |
 | `devin` | Devin, D's twin | converses |  |  | own | Siofra and Nokron | yes | yes | 131910, 131911 | sleeps, wakes, takes his revenge: see section 5 |
 | `regal_ancestor` | the great antlered spirit | never speaks | yes |  |  | Siofra and Nokron |  |  |  | a title; there is one |
 | `astel` | Astel, the Naturalborn | never speaks | yes |  |  | Ainsel and the Lake of Rot |  |  |  |  |
 | `rileigh` | Rileigh | combat only |  | no | ours | Altus Plateau |  |  | 134600 | a contract's mark |
 | `eleonora` | Eleonora | combat only |  | no | ours | Altus Plateau |  |  | 132700 |  |
-| `magnus` | Magnus | combat only |  | no | ours | Altus Plateau |  |  | 137200 |  |
-| `maleigh_marais` | Maleigh Marais | combat only |  | no | ours | Altus Plateau |  |  | 139100 |  |
+| `magnus` | Magnus | combat only |  | no | ours | Altus Plateau |  |  | 139100 |  |
+| `maleigh_marais` | Maleigh Marais | combat only |  | no | ours | Altus Plateau |  |  | 137200 |  |
 | `elemer` | Elemer | never speaks | yes |  |  | Altus Plateau |  |  |  |  |
 | `tricia` | Tricia | never speaks | yes |  |  | Altus Plateau |  |  |  | her called spirit is not bound |
 | `garris` | Garris | never speaks | yes |  |  | Altus Plateau |  |  | 137600 |  |
@@ -105,6 +106,7 @@ whether the game ever shows them calm where the player can stand before them (se
 | `fortissax` | Fortissax | never speaks | yes |  |  | Deeproot Depths |  |  |  | a dragon |
 | `okina` | Okina | combat only |  | yes: Redmane Castle, while the festival is on | ours | Mountaintops | yes |  | 135500, 135501 | the festival first; an invader here |
 | `juno_hoslow` | Juno Hoslow | combat only |  | no | ours | Mountaintops |  |  | 134700 | a contract's mark; of Diallos's house |
+| `arghanthy` | Arghanthy | combat only |  | no | ours | Mountaintops |  |  | 138200 | found from the number, 2026-12-22: see section 8 |
 | `niall` | Niall | never speaks | yes |  |  | Mountaintops |  |  |  |  |
 | `aureliette` | Aureliette | converses |  |  | own | Mountaintops |  |  |  | a jellyfish spirit with lines of her own; no name number found |
 | `borealis` | Borealis | never speaks | yes |  |  | Mountaintops |  |  |  | a dragon |
@@ -112,9 +114,9 @@ whether the game ever shows them calm where the player can stand before them (se
 | `phillia` | Phillia | never speaks |  |  |  | Consecrated Snowfield |  | yes | 123300 | where Latenna's errand ends |
 | `theodorix` | Theodorix | never speaks | yes |  |  | Consecrated Snowfield |  |  |  | a wyrm |
 | `astel_dark` | the other Astel | never speaks | yes |  |  | Consecrated Snowfield |  |  |  | a second creature under the same name |
-| `mary` | Mary | combat only |  | no | ours | Haligtree |  |  | 138800~ | one of four sisters |
-| `maureen` | Maureen | combat only |  | no | ours | Haligtree |  |  | 138900~ | one of four sisters |
-| `amy` | Amy | combat only |  | no | ours | Haligtree |  |  | 139000~ | one of four sisters |
+| `mary` | Mary | combat only |  | no | ours | Haligtree |  |  | 138700 | one of four sisters |
+| `maureen` | Maureen | combat only |  | no | ours | Haligtree |  |  | 138800 | one of four sisters |
+| `amy` | Amy | combat only |  | no | ours | Haligtree |  |  | 138900 | one of four sisters |
 | `malenia` | Malenia | combat only | yes | no | own | Haligtree |  |  |  | two parts under two names |
 | `placidusax` | Placidusax | never speaks | yes |  |  | Farum Azula |  |  |  | a dragon |
 | `maliketh` | Maliketh | combat only | yes | no | own | Farum Azula |  |  |  | one person with the persona `gurranq`: see section 4 |
@@ -172,8 +174,9 @@ talked with (O45). Checked for the combat group in the census, by the side each 
 wiki.
 
 - **Calm, so a short first meeting (about 200 words):** `tragoth`, `lionel` and `okina`, who stand in Redmane Castle
-  while the festival is on (each has one placement there on the side the Hold's own folk stand on: LIKELY); and
-  `morgott`, beaten, where he fell. The game gives the first three no lines at all, so their whole manner is ours.
+  while the festival is on (`tragoth` and `okina` have one placement each there, on the side the Hold's own folk stand
+  on: LIKELY; `lionel` has one there too, found later); and `morgott`, beaten, where he
+  fell. The game gives the first three no lines at all, so their whole manner is ours.
 - **Calm, but shown as one who never speaks, so moved to the silent:** `therolina`, who answers a stranger at the
   castle with a bow and nothing else, and `tanith_knight`, who stands beside his lady through every talk with her.
   The same reasoning as for `ensha`. This is Lore's change to the accepted list.
@@ -186,7 +189,7 @@ wiki.
 | Who | The doubt | Decided |
 |---|---|---|
 | The great spirit of the antlered dead, in Nokron | The bar gives a title; the lesser one of its kind has the kind's name | Written, silent: `regal_ancestor`, counted above |
-| The Two Fingers in the Hold; the Three Fingers | No name of their own, and no one can talk with them | Left out: Enia and Hyetta speak for them, and the library holds them |
+| The Two Fingers in the Hold; the Three Fingers | The Two Fingers have a name number (110400), the Three none that we found; no one can talk with either | Left out: Enia and Hyetta speak for them, and the library holds them |
 | Leontiel (Caelid) and the one with the broken mask (Leyndell) | They came with the 2026 pack, which not every player has | With the expansion's characters, in 1.1 (O46 puts paid content there) |
 | Inaba, a disciple of Okina | A personal name, but three of him are called up at once by a cave's snails | Left out: a called copy, as the player's own spirits are |
 
@@ -213,20 +216,35 @@ Every name number of the base game in the census falls in one group, and each is
 | Numbers | What they are |
 |---|---|
 | 64 | The 43 personas, in all their forms |
-| 42 | 36 of the 83 to write |
+| 42 | 36 of the 85 to write |
 | 27 | 18 merchants and 9 finger readers |
 | 7 | Copies of a kind or of a called fighter: 121610, 136700, 136800, 137300, 137400, 137500, 137700 |
-| 2 | The 2026 pack: 147001, 147100 |
+| 3 | The 2026 pack: 147000, 147001, 147100 |
+| 1 | The Two Fingers: 110400 |
 | 2 | Two of the puppets in Seluvis's cellar: 136400, 136500 |
-| 10 | Bound to a place, a corpse or a voice, not a person met (133600, 133800 and the 16xxxx band), by where they stand |
-| 6 | Placed nowhere: 121800, 133500, 135600, 136100, 137000, 137100. Cut, or set down by script |
-| 3 | **Not explained:** 134310 (map 60475600), 138200 and 138300 (map 60525500) |
+| 9 | Bound to a place, a corpse or a voice, not a person met (133600, 133800 and the 16xxxx band but 160000), by where they stand |
+| 6 | Found on no map that could be read (218 of 1,315 could not, so this is not final): 121800, 133500, 135600, 136100, 137000, 137100. Cut, or set down by script |
+| 2 | Kinds, by Quarry's answers: 134310, a kind of noble; 138300, the guardians around `arghanthy` |
 
-47 of the 83 have no number here. 45 are bosses, whose names stand in the bars' band; the other two are the
-Great-Jar and Aureliette.
+49 of the 85 have no number here. 45 are bosses, whose names stand in the bars' band; the other four are the
+Great-Jar, Aureliette, Greyoll and Lionel. Lionel's is LIKELY 132900, by the talk number of the one who
+fights beside the player there; no character's row carries it, so the table does not count it.
 
-For Quarry, when it can answer, numbers only: (a) how many rows does each of 134310, 138200 and 138300 name, and
-does any of the three equal a number in the bars' band; (b) are the six placed nowhere set down by any script.
+**Corrected on 2026-12-22** from Quarry's checks of the names, asked word by word. The four sisters' numbers stood
+shifted by one, and `magnus` and `maleigh_marais` were swapped. 138200 was one of three numbers with nobody behind
+them: it is `arghanthy`, the head of the guardians' fort, whom our reading of the wiki's lists had missed; the third
+check found her name's words, her title's among them. 160000 is the Twin Maidens' name: 110400, given to them here
+before, is the Two Fingers'. 147000 is not `lionel`: it answers as a knight's and not as a champion's, so it is
+LIKELY the 2026 pack's knight, who helps at the festival as he does. Lionel's own rows are LIKELY 523290040 and, in
+the fight, 533290040 ([rows.md](npcs/rows.md)).
+
+No event script holds the rows of the six placed nowhere by their number. That does not say whether they appear: a
+script can also name a placement or a group.
+
+**The wiki's whole list of foes and people, read against this one (2026-12-22),** showed one more: `greyoll`, the vast
+old dragon by the fort in Dragonbarrow, who has no bar and so was in no list of bosses. All else there is a kind, a
+place, a thing or of the expansion. One name, Raz, is given a camp by a guide that is Yura's first one: LIKELY another
+name for `yura`, and nobody new.
 
 ## 9. The first batch
 
