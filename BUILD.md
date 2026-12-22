@@ -530,6 +530,17 @@ whole; it is never shipped to players. The script's own notes list what else it 
 holds each reason. Before a package leaves: `sha256sum -c SHA256SUMS`, the launcher's `--help` under Wine, a fake-game
 case started from the unzipped folder, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
 
+### The speed test's package
+
+`tools/speedpkg/build.py` packs `eldennet-engine speed` for the owner's PC (O88, O229; src/en-tools/README.md): the
+clang-cl Release `eldennet-engine.exe` labelled `0.1.0-speed.N`, two packs of prompts that a Linux `eldennet-engine` of the
+same commit writes, `speed-test.cmd` and a README. It holds no key and asks for one when it runs; what comes back is one
+file of numbers. Its own tests need no build: `python3 -I tools/speedpkg/test_build.py`.
+
+```
+python3 -I tools/speedpkg/build.py --build build-cl-rel --engine build/src/en-tools/eldennet-engine --out EldenNet-Speed.zip
+```
+
 ## Checks: compile-fail tests and CI greps
 
 R1's compile-fail tests (ARCH §10.1): CTest builds `src/en-proto/tests/compile_fail/game_thread.cpp` once as a control,

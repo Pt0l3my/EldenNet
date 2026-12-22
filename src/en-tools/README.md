@@ -1,7 +1,7 @@
 # en-tools: eldennet-engine
 
 The command-line host that runs EldenNet's engine outside the game (ARCH §12.3), C++20, MIT. One program,
-`eldennet-engine`, with a subcommand each: `render-prompt`, `chat`, `decide`, `probe`, `models`, the devkit's
+`eldennet-engine`, with a subcommand each: `render-prompt`, `chat`, `decide`, `speed`, `probe`, `models`, the devkit's
 `probe-exe` and `lint`, the spikes' `rec-stats`, `replay` and `spike-report`, Augur's `golden` (this file's subject),
 which also checks the prompt goldens, the lint's `lexicon`, and the first conversation's `eval` and `mockllm`.
 `eldennet-engine <command> --help` lists a command's options.
@@ -800,6 +800,32 @@ and each reply goes through the check a call-out's reply goes through in the gam
 written line would replace. Three replies to each on every server: one jobpack, 66 runs a server. The sheet names no
 server and no model and is read by hand first; the score joins the two and holds each model to seven bars set before
 any reply was seen. `lib/eval_callout.hpp` has the set's schema.
+
+## speed: how soon a cloud preset's models answer (O88, O229; ARCH §11.4; DESIGN §1.4)
+
+```
+eldennet-engine speed --replies <x1.jobpack.json> --shouts <q9-callout.jobpack.json>
+                      [--count N] [--gap MS] [--preset <id>] [--models <models.toml>] [--out <report.json>]
+```
+
+What stands before a release with a cloud preset: its first words, from a player's own connection. The command sends N
+prompts of each pack (20 when not given, at most 40, spread evenly over it) one after another, `--gap` apart (a
+second), through the game's own client: the preset's models, each slot's time limits, its retry and its second request,
+so that a time here is the time a player would wait. The packs are the ones `eval --set tests/x1/x1.toml --jobpack` and
+`eval --set tests/q9/q9.toml --jobpack` write: real prompts at their real length. One of the two is enough.
+
+It prints each call's times, then for each job the middle value and the one that 9 calls in 10 stayed within. A call
+with no answer counts as the slowest of all. The aims are the design's (DESIGN §1.4, C5; O128): a reply's first
+sentence, which stands for its first page, within 1.6 s in the middle and 3.0 s for 9 in 10; the whole answer to a
+shout within 1.5 s and 2.5 s, and its first word within 1.5 s for 9 in 10 (ARCH §11.4).
+
+The provider's key is asked for once the packs and the preset have been read. It is not shown as it is typed, it is
+written to no file, and it goes nowhere but in the requests' own header. `--out` writes a report of times, counts and
+the models' names: no prompt, no answer, no key. The run stops at the first call the provider refuses (a wrong key, a
+model it does not have), since the rest would fail the same way.
+
+Exit codes: 0 every call was made, whatever it took; 1 stopped early, or this build has no HTTP transport; 2 a usage or
+file error, or no key.
 
 ## gal/ for the owner's 2.7.2.0 WW (R0c's leads)
 

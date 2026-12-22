@@ -1,6 +1,6 @@
 // eldennet-engine: runs EldenNet's engine outside the game (roadmap S8.1.a, S8.1.g).
-// Each subcommand lives in its own file: render_prompt.cpp, chat.cpp, decide.cpp, probe.cpp (probe and models),
-// probe_exe.cpp (the derivation's offline round), lint.cpp (lint), spike.cpp (rec-stats, replay, spike-report) and
+// Each subcommand lives in its own file: render_prompt.cpp, chat.cpp, decide.cpp, speed.cpp, probe.cpp (probe and
+// models), probe_exe.cpp (the derivation's offline round), lint.cpp (lint), spike.cpp (rec-stats, replay, spike-report),
 // golden.cpp (golden, over lib/: the scenario DSL and the golden runner, and the prompt goldens), lexicon.cpp
 // (lexicon: the lint's lexicon), eval.cpp (eval and mockllm, over lib/'s eval runner and scripted model) and scn.cpp
 // (scn: a core-mode scenario; and the eval's barks), and knowledge.cpp (lint --knowledge and golden --unlock).
@@ -15,6 +15,7 @@
 int run_render_prompt(int argc, char** argv);
 int run_chat(int argc, char** argv);
 int run_decide(int argc, char** argv);
+int run_speed(int argc, char** argv);
 int run_probe(int argc, char** argv);
 int run_models(int argc, char** argv);
 int run_probe_exe(int argc, char** argv);
@@ -41,6 +42,7 @@ void usage() {
       "  render-prompt  render a template folder with a JSON context into chat messages\n"
       "  chat           send rendered messages to a configured slot and stream the reply\n"
       "  decide         ask a decision of a configured slot\n"
+      "  speed          how soon a cloud preset's models answer from this PC, with a key asked for and never kept\n"
       "  probe          find the local model servers on this PC's usual ports\n"
       "  models         list the models each configured provider offers\n"
       "  probe-exe      read a game's executable file and derive what the game access layer needs (devkit)\n"
@@ -78,6 +80,7 @@ int main(int argc, char** argv) {
   if (cmd == "render-prompt") return run_render_prompt(argc - 1, argv + 1);
   if (cmd == "chat") return run_chat(argc - 1, argv + 1);
   if (cmd == "decide") return run_decide(argc - 1, argv + 1);
+  if (cmd == "speed") return run_speed(argc - 1, argv + 1);
   if (cmd == "probe") return run_probe(argc - 1, argv + 1);
   if (cmd == "models") return run_models(argc - 1, argv + 1);
   if (cmd == "probe-exe") return run_probe_exe(argc - 1, argv + 1);

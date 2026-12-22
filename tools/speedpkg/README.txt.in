@@ -1,0 +1,37 @@
+@TITLE@
+@UNDERLINE@
+
+This test asks OpenRouter's models, the ones EldenNet's cloud preset names, 40
+short questions from this PC and times the answers. EldenNet may only ship that
+preset once they are quick enough for a conversation.
+
+It does not touch the game. The game may be closed or running.
+
+WHAT YOU NEED
+
+An OpenRouter account with a little credit, and a key of yours
+(openrouter.ai, Keys). OpenRouter charges your account for the answers, as it
+does for any use. The test prints how many tokens it used at its end.
+
+STEPS
+
+1. Unpack this folder anywhere.
+2. Double-click speed-test.cmd.
+3. Paste your key when it asks, and press Enter. Nothing shows while you paste
+   it: that is on purpose.
+4. Wait a few minutes. Each line is one answer: when its first word came, and
+   when there was enough of it to show.
+5. Send back send-back\speed.json.
+
+WHAT IS SENT, AND WHAT COMES BACK
+
+- To OpenRouter: prompts written for EldenNet's own tests, with invented
+  questions, and your key, in the way every program sends it.
+- Your key is written to no file and shown nowhere. It is forgotten when the
+  window closes.
+- speed.json holds times, counts and the models' names. It holds no question,
+  no answer and no key. You can open it in Notepad and look.
+
+If the test stops at once with "Auth", the key was not accepted: run it again.
+
+Built from EldenNet @COMMIT@.
