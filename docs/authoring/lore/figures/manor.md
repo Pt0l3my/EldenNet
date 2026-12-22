@@ -33,3 +33,6 @@ Runes and the manor reached. The letters and their quarry stay with the recusant
 - **Held to be so:** Joins the house, and is troubled by it [wiki/C, diallos]. Shut once he has gone to the jars; if
   the lord falls first he goes then, and a part says so.
 - **Leaves out:** his servant's death, for which he came.
+
+- **Later (2026-12-22, B34's second reading):** `tanith#gone` no longer says "since its lord fell": Rya holds the
+  line at the stage where she has forgotten, and must not learn it there.

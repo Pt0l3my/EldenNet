@@ -57,3 +57,12 @@ on the scripted model, 12 of 12, two of them for the time before the change. No 
 goldens changed for the Hold's people alone, by added lines.
 
 **For the second reader:** the five lines, and whether Tanith's may say "since its lord fell".
+
+## Later (2026-12-22)
+
+The second reading (the Engine session, K433): the five lines are good. It asked how the holders of Tanith's line
+would know that she is gone, and that sent me to their stages. Rya holds it when she has woken without her memory,
+and at that stage she hears no news and does not know why the house stands empty (W3, H6). "Since its lord fell"
+told her. The words are cut, and the line now reads: "Tanith is gone from the hall where she received Volcano
+Manor's guests." Rya, Bernahl and Patches have each been in that house and can see an empty hall. V11's question 25
+now fails if her prompt holds the lord's fall by those words.
