@@ -248,8 +248,8 @@ text    ink.body     1805,1199   35x25   clip1 glyphs 3 "40 m"
 fill    ground.well  1520,1209  240x5    r2 clip1
 fill    gold         1520,1209  240x5    r2 clip1
 circle  gold.hi      1751,1202   18x18   clip1
-fill    ground.2      340,1276 1540x230  r5 clip1
-stroke  rule          340,1276 1540x230  r5 w1 clip1
+fill    ground.2      340,1276 1540x285  r5 clip1
+stroke  rule          340,1276 1540x285  r5 w1 clip1
 text    gold          365,1296   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1326 1490x1    clip1
 text    ink.hi        380,1340   84x28   clip1 glyphs 9 "Reactions"
@@ -263,6 +263,10 @@ line    rule          365,1436 1490x1    clip1
 text    ink.hi        380,1450   56x28   clip1 glyphs 6 "Models"
 text    ink.mute      862,1451  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
 text    gold         1820,1450    9x28   clip1 glyphs 1 "→"
+line    rule          365,1491 1490x1    clip1
+text    ink.hi        380,1505   84x28   clip1 glyphs 8 "NPC types"
+text    ink.mute      862,1506  802x25   clip1 glyphs 77 "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight."
+text    gold         1820,1505    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1

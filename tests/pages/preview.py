@@ -63,6 +63,7 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("ai.providers", "title"), ("ai.models", "title"), ("ai.selftest", "title"), ("ai.selftest", "banner"),
          ("ai.providers", "starting"), ("home", "banner"), ("ai.providers", "world"), ("ai.models", "world"),
          ("characters.named", "title"), ("characters.named", "world"), ("characters.named", "starting"),
+         ("characters.types", "title"), ("characters.types", "world"),
          ("content", "title"), ("content", "world"), ("content", "starting"), ("docs", "title"),
          ("tools.report", "title"), ("tools.report", "world"), ("ai.requests", "title"), ("ai.requests", "world"),
          ("ai.payloads", "title"), ("ai.payloads", "world"),

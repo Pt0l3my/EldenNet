@@ -115,6 +115,37 @@ std::optional<CountKey> count_key(core::Behaviour& b, std::string_view key) noex
   return std::nullopt;
 }
 // A page's number for a whole-number key: whole, and none below 0.
+// `allow.<slot>`, a kind's, a type's or a slot's own table (NPC §1.4): the slot, or empty for any other key.
+std::string_view allow_slot(std::string_view key) noexcept {
+  constexpr std::string_view kAllow = "allow.";
+  if (key.rfind(kAllow, 0) != 0 || !core::allow_key_form(key.substr(kAllow.size()))) return {};
+  return key.substr(kAllow.size());
+}
+
+// A slot's set as settings.toml holds it: `reactions` a boolean, or a table by id when any is set by itself. A set
+// that holds both (the file's form cannot) writes every reaction out.
+toml::table allow_table(const core::AllowSet& set) {
+  toml::table out;
+  for (std::size_t i = 0; i < core::kAllowCount; ++i) {
+    if (static_cast<core::Allow>(i) == core::Allow::Reactions && !set.reactions.empty()) continue;
+    if (set.keys[i]) out.insert_or_assign(core::kAllowKeys[i], *set.keys[i]);
+  }
+  if (!set.reactions.empty()) {
+    toml::table by_id;
+    const std::optional<bool> all = set.keys[static_cast<std::size_t>(core::Allow::Reactions)];
+    for (std::size_t i = 0; i < core::kReactionCount; ++i) {
+      const auto it = set.reactions.find(static_cast<core::Reaction>(i));
+      if (it != set.reactions.end()) {
+        by_id.insert_or_assign(core::kReactionIds[i], it->second);
+      } else if (all) {
+        by_id.insert_or_assign(core::kReactionIds[i], *all);
+      }
+    }
+    out.insert_or_assign("reactions", std::move(by_id));
+  }
+  return out;
+}
+
 std::optional<std::uint32_t> whole_of(const SettingsEdit& e) noexcept {
   if (!e.is_number || !(e.number >= 0) || e.number != std::floor(e.number) || e.number > 1e9) return std::nullopt;
   return static_cast<std::uint32_t>(e.number);
@@ -517,7 +548,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
 
 bool is_behaviour_key(std::string_view key) noexcept {
   core::Behaviour b;
-  return key == kSafetyKey || flag_key(b, key) != nullptr || number_key(b, key).has_value() || count_key(b, key).has_value();
+  return key == kSafetyKey || !allow_slot(key).empty() || flag_key(b, key) != nullptr ||
+         number_key(b, key).has_value() || count_key(b, key).has_value();
 }
 
 std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
@@ -562,6 +594,16 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
 }
 
 bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e) {
+  if (const std::string_view slot = allow_slot(e.key); !slot.empty()) {
+    if (!e.allow) return false;
+    if (e.allow->empty()) {
+      b.allow.erase(std::string(slot));
+    } else {
+      b.allow[std::string(slot)] = *e.allow;
+    }
+    return true;
+  }
+  if (e.allow) return false;
   if (e.key == kSafetyKey) {
     const auto at = std::find(core::kSafetyLevels.begin(), core::kSafetyLevels.end(), e.text);
     if (!e.is_text || at == core::kSafetyLevels.end()) return false;
@@ -603,6 +645,22 @@ EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEd
     table.insert_or_assign("schema", 2);
   }
   for (const SettingsEdit& e : edits) {
+    if (const std::string_view slot = allow_slot(e.key); !slot.empty() && e.allow) {
+      // A slot's whole set, in place of the file's own (Characters › NPC types); an empty one leaves the file.
+      if (table.get("allow") == nullptr) table.insert_or_assign("allow", toml::table{});
+      toml::table* allow = table.get("allow")->as_table();
+      if (allow == nullptr) {
+        out.why = "not_a_table";
+        return out;
+      }
+      if (e.allow->empty()) {
+        allow->erase(slot);
+      } else {
+        allow->insert_or_assign(slot, allow_table(*e.allow));
+      }
+      if (allow->empty()) table.erase("allow");
+      continue;
+    }
     // `table.leaf`, or `reactions.<id>.leaf`: each table on the way is made when the file has none.
     toml::table* sub = &table;
     std::string_view leaf = e.key;

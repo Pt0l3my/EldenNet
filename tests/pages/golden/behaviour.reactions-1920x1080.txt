@@ -270,8 +270,8 @@ text    ink.body     1805,1258   35x25   clip1 glyphs 3 "30 s"
 fill    ground.well  1520,1268  240x5    r2 clip1
 fill    gold         1520,1268    0x5    r2 clip1
 circle  gold.hi      1511,1261   18x18   clip1
-fill    ground.2      340,1335 1540x230  r5 clip1
-stroke  rule          340,1335 1540x230  r5 w1 clip1
+fill    ground.2      340,1335 1540x285  r5 clip1
+stroke  rule          340,1335 1540x285  r5 w1 clip1
 text    gold          365,1355   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1385 1490x1    clip1
 text    ink.hi        380,1399  103x28   clip1 glyphs 10 "Speaking up"
@@ -285,6 +285,10 @@ line    rule          365,1495 1490x1    clip1
 text    ink.hi        380,1509  122x28   clip1 glyphs 12 "Event monitor"
 text    ink.mute      862,1510  717x25   clip1 glyphs 69 "What EldenNet noticed around you and what it decided: why a line did or did not play."
 text    gold         1820,1509    9x28   clip1 glyphs 1 "→"
+line    rule          365,1550 1490x1    clip1
+text    ink.hi        380,1564   84x28   clip1 glyphs 8 "NPC types"
+text    ink.mute      862,1565  802x25   clip1 glyphs 77 "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight."
+text    gold         1820,1564    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

@@ -25,6 +25,7 @@
 #include "en/overlay/characters.hpp"
 #include "en/overlay/memory.hpp"
 #include "en/overlay/payloads.hpp"
+#include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
 #include "en/proto/calls.hpp"
 #include "en/proto/content_view.hpp"
@@ -240,6 +241,9 @@ struct SpaceFacts {
   // The Characters pages' facts (characters.hpp): the profiles of the loaded content and the player's layers; null
   // before the content is loaded (the list is empty, and no member has a body).
   const CharacterFacts* characters = nullptr;
+  // Characters › NPC types (types_page.hpp): the catalogue of the loaded content with the player's allowances; null
+  // before the content is loaded (the list is empty).
+  const TypeFacts* types = nullptr;
   // The memory pages' facts (memory.hpp): the playthrough's file as the DLL read it; null before a playthrough.
   const MemoryFacts* memory = nullptr;
   // The Content packs page's projection (en-proto's content_view.hpp, built by en-core on each load); null before the

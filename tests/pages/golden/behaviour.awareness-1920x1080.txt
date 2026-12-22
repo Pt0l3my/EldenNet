@@ -206,8 +206,8 @@ text    ink.faint     614, 690  177x25   clip1 glyphs 17 "Waits on a game check"
 text    gold         1323, 689  152x25   clip1 glyphs 16 "Lives in Reactions"
 fill    gold         1805, 687   50x28   r14 clip1
 circle  on.gold      1831, 691   20x20   clip1
-fill    ground.2      340, 766 1540x175  r5 clip1
-stroke  rule          340, 766 1540x175  r5 w1 clip1
+fill    ground.2      340, 766 1540x230  r5 clip1
+stroke  rule          340, 766 1540x230  r5 w1 clip1
 text    gold          365, 786   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 816 1490x1    clip1
 text    ink.hi        380, 830   84x28   clip1 glyphs 9 "Reactions"
@@ -217,6 +217,10 @@ line    rule          365, 871 1490x1    clip1
 text    ink.hi        380, 885  112x28   clip1 glyphs 12 "Conversation"
 text    ink.mute      862, 886  608x25   clip1 glyphs 61 "Talking with named characters, and how their replies are kept in bounds."
 text    gold         1820, 885    9x28   clip1 glyphs 1 "→"
+line    rule          365, 926 1490x1    clip1
+text    ink.hi        380, 940   84x28   clip1 glyphs 8 "NPC types"
+text    ink.mute      862, 941  802x25   clip1 glyphs 77 "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight."
+text    gold         1820, 940    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -231,4 +235,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 232 items, 8332 vertices, 25392 indices, 4 commands; check_draw_list: passes
+# 236 items, 8680 vertices, 25914 indices, 4 commands; check_draw_list: passes

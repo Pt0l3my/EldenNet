@@ -1,0 +1,358 @@
+# eldennet characters.types: 1920x1080, ui.scale 1.25, scale 1.250, theme grace, the fake face, settings at their defaults
+fill    scrim           0,   0 1920x1080
+fill    ground.1        0,   0 1920x1080
+fill    ground.0        0,   0  300x1080
+text    gold           30,  30  114x35   glyphs 8 "EldenNet"
+segment ink.faint      33, 102    8x8    w2 ^
+segment ink.faint      42, 102    8x8    r1 w2 v
+segment ink.faint      36, 109    0x10   w2 v
+segment ink.faint      36, 119   12x0    r1 w2 v
+segment ink.faint      47, 109    0x10   r1 w2 ^
+segment ink.faint      40, 113    0x6    w2 ^
+segment ink.faint      40, 113    4x0    r1 w2 v
+segment ink.faint      43, 113    0x6    r1 w2 v
+text    ink.mute       68,  95   42x30   glyphs 4 "Home"
+line    rule           30, 135  240x1   
+segment ink.faint      42, 152    0x18   w2 v
+segment ink.faint      33, 160   18x0    w2 v
+segment ink.faint      37, 156    2x2    w2 v
+segment ink.faint      44, 163    2x2    w2 v
+segment ink.faint      44, 156    2x2    w2 ^
+segment ink.faint      37, 163    2x2    w2 ^
+text    ink.mute       68, 145   21x30   glyphs 2 "AI"
+line    rule           30, 185  240x1   
+segment gold.hi        33, 217    0x1    w2 ^
+segment gold.hi        33, 216    1x1    r1 w2 ^
+segment gold.hi        33, 215    1x1    r1 w2 ^
+segment gold.hi        34, 214    1x1    r1 w2 ^
+segment gold.hi        35, 213    1x1    r1 w2 ^
+segment gold.hi        37, 213    1x0    r1 w2 ^
+segment gold.hi        38, 213    1x0    r1 w2 v
+segment gold.hi        40, 213    1x1    r1 w2 v
+segment gold.hi        41, 214    1x1    r1 w2 v
+segment gold.hi        42, 215    1x1    r1 w2 v
+segment gold.hi        43, 216    1x1    r1 w2 v
+segment gold.hi        44, 217    0x1    r1 w2 v
+segment gold.hi        44, 215    1x1    w2 ^
+segment gold.hi        45, 214    1x0    r1 w2 ^
+segment gold.hi        46, 214    1x0    r1 w2 ^
+segment gold.hi        47, 214    1x0    r1 w2 v
+segment gold.hi        48, 215    1x0    r1 w2 v
+segment gold.hi        49, 215    1x1    r1 w2 v
+segment gold.hi        50, 216    1x1    r1 w2 v
+segment gold.hi        51, 217    0x1    r1 w2 v
+stroke  gold.hi        34, 203    8x8    r4 w2
+stroke  gold.hi        43, 204    7x7    r4 w2
+text    ink.hi         68, 195  106x30   glyphs 10 "Characters"
+text    ink.mute       68, 243   59x25   glyphs 7 "Journey"
+text    ink.mute       68, 283   93x25   glyphs 11 "Playthrough"
+text    ink.mute       68, 323   84x25   glyphs 9 "Named NPCs"
+fill    tint.select     0, 355  300x40  
+fill    gold            0, 355    3x40  
+text    gold.hi        68, 363   76x25   glyphs 8 "NPC types"
+line    rule           30, 395  240x1   
+segment ink.faint      42, 416    0x4    w2 v
+segment ink.faint      42, 420    3x2    r1 w2 v
+segment ink.faint      33, 413    1x4    w2 v
+segment ink.faint      34, 416    4x1    r1 w2 ^
+segment ink.faint      34, 415    1x2    w2 ^
+segment ink.faint      36, 413    2x1    r1 w2 ^
+segment ink.faint      37, 412    2x1    r1 w2 ^
+segment ink.faint      39, 412    2x0    r1 w2 ^
+segment ink.faint      42, 412    2x0    r1 w2 v
+segment ink.faint      44, 412    2x1    r1 w2 v
+segment ink.faint      46, 413    2x1    r1 w2 v
+segment ink.faint      47, 415    1x2    r1 w2 v
+segment ink.faint      49, 416    1x2    r1 w2 v
+segment ink.faint      50, 418    0x2    r1 w2 v
+segment ink.faint      50, 420    0x2    r1 w2 ^
+segment ink.faint      49, 423    1x2    r1 w2 ^
+segment ink.faint      47, 425    1x2    r1 w2 ^
+segment ink.faint      46, 426    2x1    r1 w2 ^
+segment ink.faint      44, 428    2x1    r1 w2 ^
+segment ink.faint      42, 429    2x0    r1 w2 ^
+segment ink.faint      39, 429    2x0    r1 w2 v
+segment ink.faint      37, 428    2x1    r1 w2 v
+segment ink.faint      36, 426    2x1    r1 w2 v
+segment ink.faint      34, 425    1x2    r1 w2 v
+text    ink.mute       68, 405   74x30   glyphs 7 "History"
+line    rule           30, 445  240x1   
+segment ink.faint      33, 465    3x0    w2 v
+segment ink.faint      40, 465   10x0    w2 v
+segment ink.faint      33, 470   10x0    w2 v
+segment ink.faint      48, 470    3x0    w2 v
+segment ink.faint      33, 476    5x0    w2 v
+segment ink.faint      43, 476    8x0    w2 v
+stroke  ink.faint      34, 462    7x7    r3 w2
+stroke  ink.faint      42, 467    7x7    r3 w2
+stroke  ink.faint      37, 472    7x7    r3 w2
+text    ink.mute       68, 455   96x30   glyphs 9 "Behaviour"
+line    rule           30, 495  240x1   
+segment ink.faint      33, 520    4x0    w2 v
+segment ink.faint      37, 514    3x6    r1 w2 ^
+segment ink.faint      40, 514    4x13   r1 w2 v
+segment ink.faint      43, 520    3x6    r1 w2 ^
+segment ink.faint      46, 520    4x0    r1 w2 v
+text    ink.mute       68, 505   64x30   glyphs 6 "System"
+line    rule           30, 545  240x1   
+segment ink.faint      34, 570    8x8    w2 ^
+segment ink.faint      47, 567    3x0    w2 v
+segment ink.faint      45, 565    1x1    r1 w2 v
+segment ink.faint      45, 562    0x3    r1 w2 ^
+segment ink.faint      50, 567    0x1    w2 ^
+segment ink.faint      49, 568    0x1    r1 w2 ^
+segment ink.faint      48, 569    1x1    r1 w2 ^
+segment ink.faint      48, 570    1x1    r1 w2 ^
+segment ink.faint      46, 571    1x0    r1 w2 ^
+segment ink.faint      45, 571    1x0    r1 w2 ^
+segment ink.faint      44, 571    1x0    r1 w2 v
+segment ink.faint      43, 571    1x0    r1 w2 v
+segment ink.faint      42, 570    1x1    r1 w2 v
+segment ink.faint      41, 569    1x1    r1 w2 v
+segment ink.faint      41, 568    0x1    r1 w2 v
+segment ink.faint      41, 567    0x1    r1 w2 v
+segment ink.faint      41, 566    0x1    r1 w2 ^
+segment ink.faint      41, 564    0x1    r1 w2 ^
+segment ink.faint      41, 564    1x1    r1 w2 ^
+segment ink.faint      42, 563    1x1    r1 w2 ^
+segment ink.faint      43, 562    1x0    r1 w2 ^
+segment ink.faint      44, 562    1x0    r1 w2 ^
+text    ink.mute       68, 555   53x30   glyphs 5 "Tools"
+line    rule           30, 900  240x1   
+segment ink.faint      49, 926    3x0    w2 v
+segment ink.faint      46, 930    2x2    w2 v
+segment ink.faint      42, 933    0x3    w2 v
+segment ink.faint      35, 930    2x2    w2 ^
+segment ink.faint      32, 926    3x0    w2 v
+segment ink.faint      35, 919    2x2    w2 v
+segment ink.faint      42, 916    0x3    w2 ^
+segment ink.faint      46, 919    2x2    w2 ^
+stroke  ink.faint      37, 921    8x8    r4 w2
+stroke  ink.faint      34, 918   16x16   r8 w2
+text    ink.mute       68, 910   85x30   glyphs 8 "Settings"
+line    rule           30, 950  240x1   
+segment ink.faint      33, 968    9x2    w2 v
+segment ink.faint      42, 968    9x2    r1 w2 ^
+segment ink.faint      50, 968    0x13   r1 w2 v
+segment ink.faint      42, 982    9x2    r1 w2 ^
+segment ink.faint      33, 982    9x2    r1 w2 v
+segment ink.faint      33, 968    0x13   r1 w2 ^
+segment ink.faint      42, 970    0x13   w2 v
+text    ink.mute       68, 960   42x30   glyphs 4 "Docs"
+line    rule           30,1000  240x1   
+segment ink.faint      42,1017    8x4    w2 v
+segment ink.faint      50,1021    0x9    r1 w2 v
+segment ink.faint      42,1030    8x4    r1 w2 ^
+segment ink.faint      33,1030    8x4    r1 w2 v
+segment ink.faint      33,1021    0x9    r1 w2 ^
+segment ink.faint      33,1017    8x4    r1 w2 ^
+segment ink.faint      33,1021    8x4    w2 v
+segment ink.faint      42,1021    8x4    r1 w2 ^
+segment ink.faint      42,1026    0x9    w2 v
+text    ink.mute       68,1010  138x30   glyphs 12 "Content packs"
+fill    ground.well   340,  10  350x35   r3
+text    ink.faint     353,  15  211x25   glyphs 22 "Search pages and settings"
+text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
+fill    ground.well  1626,  10  148x35   r3
+text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
+line    rule          300,  55 1620x1   
+text    ink.hi        340,  86  179x45   clip1 glyphs 8 "NPC types"
+text    ink.mute      340, 136  802x25   clip1 glyphs 77 "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight."
+line    rule.strong   340, 176 1540x1    clip1
+diamond gold.deep     340, 171   11x11   w1 clip1
+fill    ground.2      340, 201  524x625  r5 clip1
+stroke  rule          340, 201  524x625  r5 w1 clip1
+text    gold          365, 221   86x20   clip1 glyphs 8 "NPC types"
+fill    tint.select   350, 251  504x70   clip1
+fill    gold          350, 251    3x70   clip1
+text    gold.hi       365, 260  150x28   clip1 glyphs 14 "Named, every NPC"
+text    ink.mute      365, 288   51x25   clip1 glyphs 6 "Speaks"
+text    ink.hi        365, 330   75x28   clip1 glyphs 7 "Old Bram"
+text    ink.mute      365, 358   51x25   clip1 glyphs 6 "Speaks"
+text    ink.hi        365, 400   56x28   clip1 glyphs 6 "Ysolde"
+text    ink.mute      365, 428   51x25   clip1 glyphs 6 "Speaks"
+text    ink.hi        365, 470  188x28   clip1 glyphs 18 "Humanoid, every type"
+text    ink.mute      365, 498   51x25   clip1 glyphs 6 "Speaks"
+text    ink.hi        365, 540  112x28   clip1 glyphs 11 "River warden"
+text    ink.mute      365, 568   51x25   clip1 glyphs 6 "Speaks"
+text    ink.hi        365, 610  169x28   clip1 glyphs 16 "Summon, every type"
+text    ink.mute      365, 638  127x25   clip1 glyphs 13 "Differs by type"
+text    ink.hi        365, 680  141x28   clip1 glyphs 14 "Summoned spirit"
+text    ink.mute      365, 708   51x25   clip1 glyphs 6 "Silent"
+text    ink.hi        365, 750   66x28   clip1 glyphs 7 "Unknown"
+text    ink.mute      365, 778   42x25   clip1 glyphs 5 "Never"
+text    gold.hi       894, 201  155x22   clip1 glyphs 13 "What they may do"
+fill    gold          894, 232  154x3    clip1
+text    ink.mute     1078, 201  146x22   clip1 glyphs 13 "What moves them"
+line    rule          894, 235  986x1    clip1
+fill    ground.2      894, 260  986x250  r5 clip1
+stroke  rule          894, 260  986x250  r5 w1 clip1
+text    gold          919, 280  144x20   clip1 glyphs 13 "About this type"
+text    ink.faint    1842, 280    8x25   clip1 glyphs 1 "-"
+line    rule          919, 315  936x1    clip1
+text    ink.hi        919, 331   38x28   clip1 glyphs 4 "Kind"
+text    ink.body     1231, 333   42x25   clip1 glyphs 5 "Named"
+line    rule          919, 375  936x1    clip1
+text    ink.hi        919, 391   47x28   clip1 glyphs 5 "Lines"
+text    ink.body     1231, 393  211x25   clip1 glyphs 21 "Those of each type below."
+line    rule          919, 435  936x1    clip1
+text    ink.hi        919, 451   38x28   clip1 glyphs 4 "Sets"
+text    ink.body     1231, 453  447x25   clip1 glyphs 43 "Every type of this kind that sets nothing of its own."
+fill    ground.2      894, 530  986x2343 r5 clip1
+stroke  rule          894, 530  986x2343 r5 w1 clip1
+text    gold          919, 550  154x20   clip1 glyphs 13 "What they may do"
+text    ink.faint    1842, 550    8x25   clip1 glyphs 1 "-"
+text    ink.mute      919, 575  363x25   clip1 glyphs 36 "Left unset, a row follows what it inherits."
+circle  glint         919, 618   10x10   clip1
+text    ink.body      939, 610   84x25   clip1 glyphs 9 "As shipped"
+text    ink.mute     1038, 610  245x25   clip1 glyphs 24 "Nothing of yours is set here."
+fill    gold          919, 648   64x38   r3 clip1
+text    on.gold       934, 655   34x25   clip1 glyphs 4 "Save"
+fill    rot.fill      996, 648  106x38   r3 clip1
+text    ink.hi       1011, 655   76x25   clip1 glyphs 8 "Reset all"
+line    rule          919, 704  936x1    clip1
+text    ink.hi        919, 717  122x28   clip1 glyphs 11 "Speaks at all"
+text    ink.mute      919, 750  565x25   clip1 glyphs 55 "Off, they say nothing: no replies, no calls in a fight, no remarks."
+fill    ground.well   919, 780  450x40   r3 clip1
+stroke  edge          919, 780  450x40   r3 w1 clip1
+text    ink.faint     932, 788  101x25   clip1 glyphs 10 "Not set here"
+text    ink.faint    1331, 788   25x25   clip1 glyphs 2 "‹ ›"
+text    ink.mute      919, 828  118x25   clip1 glyphs 12 "As shipped: On"
+line    rule          919, 858  936x1    clip1
+text    ink.hi        919, 870   94x28   clip1 glyphs 9 "Greets you"
+text    ink.mute      919, 903  557x25   clip1 glyphs 54 "They may greet you as you come near, never while they are hostile."
+fill    ground.well   919, 933  450x40   r3 clip1
+stroke  edge          919, 933  450x40   r3 w1 clip1
+text    ink.faint     932, 941  101x25   clip1 glyphs 10 "Not set here"
+text    ink.faint    1331, 941   25x25   clip1 glyphs 2 "‹ ›"
+text    ink.mute      919, 981  118x25   clip1 glyphs 12 "As shipped: On"
+line    rule          919,1011  936x1    clip1
+text    ink.hi        919,1024  159x28   clip1 glyphs 15 "Talks with others"
+text    ink.mute      919,1056  430x25   clip1 glyphs 42 "They may greet others and answer a line they heard."
+fill    ground.well   919,1086  450x40   r3 clip1
+stroke  edge          919,1086  450x40   r3 w1 clip1
+text    ink.faint     932,1094  101x25   clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,1094   25x25   clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,1134  118x25   clip1 glyphs 12 "As shipped: On"
+line    rule          919,1164  936x1    clip1
+text    ink.hi        919,1178  234x28   clip1 glyphs 22 "Speaks their own thoughts"
+text    ink.mute      919,1210  464x25   clip1 glyphs 45 "They may say what is on their mind, with nobody asking."
+fill    ground.well   919,1240  450x40   r3 clip1
+stroke  edge          919,1240  450x40   r3 w1 clip1
+text    ink.faint     932,1248  101x25   clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,1248   25x25   clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,1288  118x25   clip1 glyphs 12 "As shipped: On"
+line    rule          919,1318  936x1    clip1
+text    ink.hi        919,1331  131x28   clip1 glyphs 12 "Brings up news"
+text    ink.mute      919,1364  413x25   clip1 glyphs 41 "They may raise what they have heard has happened."
+fill    ground.well   919,1394  450x40   r3 clip1
+stroke  edge          919,1394  450x40   r3 w1 clip1
+text    ink.faint     932,1402  101x25   clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,1402   25x25   clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,1442  118x25   clip1 glyphs 12 "As shipped: On"
+line    rule          919,1472  936x1    clip1
+text    ink.hi        919,1484  197x28   clip1 glyphs 18 "Has business with you"
+text    ink.mute      919,1517  413x25   clip1 glyphs 40 "They may bring up business of their own with you."
+fill    ground.well   919,1547  450x40   r3 clip1
+stroke  edge          919,1547  450x40   r3 w1 clip1
+text    ink.faint     932,1555  101x25   clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,1555   25x25   clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,1595  118x25   clip1 glyphs 12 "As shipped: On"
+line    rule          919,1625  936x1    clip1
+text    ink.hi        919,1638  159x28   clip1 glyphs 14 "Speaks in a fight"
+text    ink.mute      919,1670  245x25   clip1 glyphs 23 "They may call out in a fight."
+fill    ground.well   919,1700  450x40   r3 clip1
+stroke  edge          919,1700  450x40   r3 w1 clip1
+text    ink.faint     932,1708  101x25   clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,1708   25x25   clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,1748  118x25   clip1 glyphs 12 "As shipped: On"
+line    rule          919,1778  936x1    clip1
+text    ink.hi        919,1792  272x28   clip1 glyphs 24 "Speaks in a great foe's fight"
+text    ink.mute      919,1824  388x25   clip1 glyphs 37 "They may call out while a great foe is fought."
+fill    ground.well   919,1854  450x40   r3 clip1
+stroke  edge          919,1854  450x40   r3 w1 clip1
+text    ink.faint     932,1862  101x25   clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,1862   25x25   clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,1902  118x25   clip1 glyphs 12 "As shipped: On"
+line    rule          919,1932  936x1    clip1
+text    ink.hi        919,1945  169x28   clip1 glyphs 16 "Speaks of statuses"
+text    ink.mute      919,1978  574x25   clip1 glyphs 55 "They may speak of poison, frost and the rest. Waits on a game check."
+fill    ground.well   919,2008  450x40   r3 clip1
+stroke  edge          919,2008  450x40   r3 w1 clip1
+text    ink.faint     932,2016  101x25   clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,2016   25x25   clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,2056  118x25   clip1 glyphs 12 "As shipped: On"
+line    rule          919,2086  936x1    clip1
+text    ink.hi        919,2098  169x28   clip1 glyphs 15 "Knows how they are"
+text    ink.mute      919,2131  388x25   clip1 glyphs 37 "They know when they are wounded or in a fight."
+fill    ground.well   919,2161  450x40   r3 clip1
+stroke  edge          919,2161  450x40   r3 w1 clip1
+text    ink.faint     932,2169  101x25   clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,2169   25x25   clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,2209  118x25   clip1 glyphs 12 "As shipped: On"
+line    rule          919,2239  936x1    clip1
+text    ink.hi        919,2252  159x28   clip1 glyphs 15 "Knows of statuses"
+text    ink.mute      919,2284  608x25   clip1 glyphs 59 "They know of the statuses they and others suffer. Waits on a game check."
+fill    ground.well   919,2314  450x40   r3 clip1
+stroke  edge          919,2314  450x40   r3 w1 clip1
+text    ink.faint     932,2322  101x25   clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,2322   25x25   clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,2362  118x25   clip1 glyphs 12 "As shipped: On"
+line    rule          919,2392  936x1    clip1
+text    ink.hi        919,2406  112x28   clip1 glyphs 11 "Spoken voice"
+fill    ground.well   919,2443  450x40   r3 a128 clip1
+stroke  edge          919,2443  450x40   r3 w1 a128 clip1
+text    ink.faint     932,2451  101x25   a128 clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,2451   25x25   a128 clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,2491  498x25   clip1 glyphs 49 "Locked: for a later version: this one has no spoken voices."
+text    ink.mute      919,2516  127x25   clip1 glyphs 13 "As shipped: Off"
+line    rule          919,2546  936x1    clip1
+text    ink.hi        919,2559   38x28   clip1 glyphs 4 "Acts"
+fill    ground.well   919,2596  450x40   r3 a128 clip1
+stroke  edge          919,2596  450x40   r3 w1 a128 clip1
+text    ink.faint     932,2604  101x25   a128 clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,2604   25x25   a128 clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,2644  489x25   clip1 glyphs 48 "Locked: for a later version: in this one, they only speak."
+text    ink.mute      919,2670  127x25   clip1 glyphs 13 "As shipped: Off"
+line    rule          919,2700  936x1    clip1
+text    ink.hi        919,2712   75x28   clip1 glyphs 8 "Gestures"
+fill    ground.well   919,2750  450x40   r3 a128 clip1
+stroke  edge          919,2750  450x40   r3 w1 a128 clip1
+text    ink.faint     932,2758  101x25   a128 clip1 glyphs 10 "Not set here"
+text    ink.faint    1331,2758   25x25   a128 clip1 glyphs 2 "‹ ›"
+text    ink.mute      919,2798  489x25   clip1 glyphs 48 "Locked: for a later version: in this one, they only speak."
+text    ink.mute      919,2823  127x25   clip1 glyphs 13 "As shipped: Off"
+fill    ground.2      894,2893  986x230  r5 clip1
+stroke  rule          894,2893  986x230  r5 w1 clip1
+text    gold          919,2913   67x20   clip1 glyphs 7 "Related"
+line    rule          919,2943  936x1    clip1
+text    ink.hi        934,2957   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute     1231,2958  565x25   clip1 glyphs 56 "Every named character EldenNet voices: who they appear to be, and your own notes on them."
+text    gold         1820,2957    9x28   clip1 glyphs 1 "→"
+line    rule          919,2998  936x1    clip1
+text    ink.hi        934,3012  103x28   clip1 glyphs 10 "Speaking up"
+text    ink.mute     1231,3013  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
+text    gold         1820,3012    9x28   clip1 glyphs 1 "→"
+line    rule          919,3053  936x1    clip1
+text    ink.hi        934,3067   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute     1231,3068  565x25   clip1 glyphs 55 "The moments people react to, and how long each waits before the next."
+text    gold         1820,3067    9x28   clip1 glyphs 1 "→"
+line    rule          300,1035 1620x1   
+fill    ground.well   340,1044   53x28   r3
+stroke  edge          340,1044   53x28   r3 w1
+fill    ink.body      354,1057    2x9   
+tri     ink.body      348,1051   14x7    ^
+fill    ink.body      377,1051    2x9   
+tri     ink.body      371,1059   14x7    v
+text    ink.faint     400,1045   51x25   glyphs 6 "Choose"
+fill    ground.well   475,1044   31x28   r3
+stroke  edge          475,1044   31x28   r3 w1
+fill    ink.body      483,1057    9x2   
+tri     ink.body      491,1051    7x14   >
+text    ink.faint     513,1045   34x25   glyphs 4 "Open"
+fill    ground.well   572,1044   42x28   r3
+stroke  edge          572,1044   42x28   r3 w1
+text    ink.body      580,1046   26x25   glyphs 3 "Esc"
+text    ink.faint     621,1045   34x25   glyphs 4 "Back"
+stroke  gold.hi       347, 248  510x76   r5 w3 clip1
+# 247 items, 7898 vertices, 23667 indices, 4 commands; check_draw_list: passes

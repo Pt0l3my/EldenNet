@@ -17,6 +17,7 @@
 
 #include "calls_fixture.hpp"
 #include "characters_fixture.hpp"
+#include "types_fixture.hpp"
 #include "memory_fixture.hpp"
 #include "content_fixture.hpp"
 #include "en/overlay/docs.hpp"
@@ -343,6 +344,7 @@ SpaceFacts facts_of(std::string_view state) {
                                           : banner();
   f.ai = &ai_fixture(state);
   f.characters = en::overlay::test::characters_fixture(state);  // Characters › Named NPCs (characters_fixture.hpp)
+  f.types = en::overlay::test::types_fixture(state);            // Characters › NPC types (types_fixture.hpp)
   f.content = en::overlay::test::content_fixture(state);        // Content packs (content_fixture.hpp)
   f.calls = en::overlay::test::calls_fixture(state);            // AI › Requests, Home's Model calls (calls_fixture.hpp)
   f.payloads = en::overlay::test::payloads_fixture(state);      // AI › Payloads (calls_fixture.hpp)
@@ -427,7 +429,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
                                         "settings.interface", "settings.developer", "ai.providers", "ai.models", "ai.selftest",
                                         "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
-                                        "characters.named", "history.conversations", "history.memories", "content",
+                                        "characters.named", "characters.types", "history.conversations",
+                                        "history.memories", "content",
                                         "behaviour.conversation", "behaviour.speaking", "behaviour.combat",
                                         "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
                                         "tools.monitor", "tools.report", "tools.workshop", "docs"});
@@ -462,7 +465,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "profile.save", "profile.reset", "profile.restore", "profile.draft",
                                           "report.build", "report.part", "ai.pause", "recording.set",
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
-                                          "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively"}));
+                                          "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
+                                          "allow.save", "allow.reset"}));
   // The floor's minor, GraceUI 0.2.137's (D264: register_pages refuses a newer one): 1.31's node image (D370), on
   // 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's category icons (D277), on
   // 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share
@@ -2923,6 +2927,7 @@ json fixture_topics(const char* state) {
   }
   for (const char* topic : kAiTopics) topics[topic] = s.body(topic, f);  // calls and usage among them
   for (const std::string& topic : en::overlay::test::characters_topics(f.characters)) topics[topic] = s.body(topic, f);
+  for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   // AI › Payloads (calls_fixture.hpp): the master list, and each call's member.
   topics["payloads"] = s.body("payloads", f);

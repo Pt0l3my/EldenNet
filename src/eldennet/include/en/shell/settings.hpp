@@ -109,6 +109,7 @@ struct SettingsEdit {
   std::string text;
   bool is_number = false;  // `number` is the value (range.talk_m)
   double number = 0;
+  std::optional<core::AllowSet> allow = std::nullopt;  // `allow.<slot>`: its whole set, in place of the file's; empty: none
 
   friend bool operator==(const SettingsEdit&, const SettingsEdit&) = default;
 };

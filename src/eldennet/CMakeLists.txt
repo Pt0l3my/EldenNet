@@ -25,10 +25,12 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/steamid.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spill.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/c4.cpp)
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/c4.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/types_facts.cpp)
 en_dll_module(en_shell)
 target_include_directories(en_shell PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(en_shell PUBLIC en_core en_gal en_proto PRIVATE en_third_party)
+# en_overlay for the pages' facts this library makes (types_facts.hpp).
+target_link_libraries(en_shell PUBLIC en_core en_gal en_overlay en_proto PRIVATE en_third_party)
 
 if(EN_BUILD_TESTS)
   add_executable(en_shell_tests
@@ -44,7 +46,8 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_steamid.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_facts.cpp)
   # en_overlay for its settings' description, whose bounds are held to the core's.
   target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_doctest)
   add_test(NAME en_shell_tests COMMAND en_shell_tests)

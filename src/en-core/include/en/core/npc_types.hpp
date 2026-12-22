@@ -152,4 +152,17 @@ class TypeTable {
 [[nodiscard]] bool allowed(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
                            std::optional<Reaction> reaction = std::nullopt);
 
+// The same answer with where it stands, for the page that shows what a row inherits (PAGES §4.6.4): the level's key as
+// settings.toml's `[allow."…"]` writes it ("kind:humanoid", a type, a slot), and whether it is the shipped default's.
+// `by` is empty when no level says, or the kind is locked: off.
+struct AllowAnswer {
+  bool on = false;
+  std::string by;
+  bool shipped = false;
+
+  friend bool operator==(const AllowAnswer&, const AllowAnswer&) = default;
+};
+[[nodiscard]] AllowAnswer allow_answer(const TypeTable& types, const AllowTable& player, const AllowSlots& who,
+                                       Allow key, std::optional<Reaction> reaction = std::nullopt);
+
 }  // namespace en::core

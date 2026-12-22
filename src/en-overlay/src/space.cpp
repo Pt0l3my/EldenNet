@@ -2443,6 +2443,17 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       return answer(id, "", "");
     }
     if (Workshop::owns_command(name)) return workshop_command(id, args);
+    if (types_owns_command(name)) {  // Characters › NPC types': answered now, its change the DLL's as a setting's is
+      TypesResult made = types_command(name, args, facts.types);
+      if (!made.error.empty()) {
+        notes_.back().result = made.error;
+        return answer(id, made.error, made.detail);
+      }
+      notes_.back().key = made.slot;
+      notes_.back().result = "ok";
+      changes_.push_back(Change{"allow." + made.slot, std::move(made.set), {}});
+      return answer(id, "", "");
+    }
     if (Characters::owns_command(name)) {  // the profile editor's (characters.hpp): answered now, or by the DLL later
       notes_.back().key = args.is_object() && args.contains("target") && args["target"].is_string()
                               ? args["target"].get<std::string>()
@@ -2602,6 +2613,20 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kProviderChoices) return provider_choices_body(facts);
   if (Workshop::owns_topic(topic)) return Workshop::body(topic, workshop_on() ? facts.workshop : nullptr);
   if (MemoryPages::owns(topic)) return MemoryPages::body(topic, facts.memory);
+  if (topic == kTypesList) return types_list_body(facts.types);
+  if (types_owns_topic(topic)) {
+    const std::size_t slash = topic.find('/');
+    const std::string_view family = topic.substr(0, slash), key = topic.substr(slash + 1);
+    std::vector<std::string> off;
+    if (family == kMomentsFamily) {
+      for (const auto& [setting, value] : values_.items()) {
+        if (setting.rfind("reactions.", 0) == 0 && setting.ends_with(".on") && value == false) {
+          off.push_back(setting.substr(10, setting.size() - 13));
+        }
+      }
+    }
+    return types_member_body(facts.types, key, family == kMomentsFamily, off);
+  }
   if (topic == kNamedList) return Characters::list_body(facts.characters);
   if (topic.rfind(std::string(kNamedFamily) + "/", 0) == 0) {
     return Characters::general_body(facts.characters, topic.substr(kNamedFamily.size() + 1));
@@ -2910,9 +2935,9 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
   // The Characters pages' topics (characters.hpp): the list and each family member watched, on change; a member whose
   // row is gone has no body and is not published (absence is silent).
   for (const std::string& topic : watched_) {
-    if (!Characters::owns_topic(topic)) continue;
+    if (!Characters::owns_topic(topic) && !types_owns_topic(topic)) continue;
     json b = body(topic, facts);
-    if (topic != kNamedList && b.empty()) continue;
+    if (topic != kNamedList && topic != kTypesList && b.empty()) continue;
     Topic& t = topics_[topic];
     std::string text = text_of(b);
     if (!t.fresh && text == t.last) continue;

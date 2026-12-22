@@ -3,7 +3,7 @@
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
+rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
@@ -505,6 +505,7 @@ page characters.playthrough:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
 page characters.named: present
+page characters.types: present
 page history.conversations:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
@@ -767,7 +768,7 @@ page content: present
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
+rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
@@ -1267,6 +1268,7 @@ page characters.playthrough:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
 page characters.named: present
+page characters.types: present
 page history.conversations:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
@@ -1368,7 +1370,7 @@ page content: present
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
+rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
@@ -1868,6 +1870,7 @@ page characters.playthrough:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
 page characters.named: present
+page characters.types: present
 page history.conversations:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.

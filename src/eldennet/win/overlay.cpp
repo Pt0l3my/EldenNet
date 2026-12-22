@@ -31,6 +31,7 @@
 #include "en/overlay/world.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/proto/graceui_pin.hpp"
+#include "en/shell/types_facts.hpp"
 
 namespace eldennet {
 
@@ -569,7 +570,11 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
     }
     en::shell::SettingsEdit e;
     e.key = c.key;
-    if (c.value.is_boolean()) {
+    if (c.value.is_object()) {  // Characters › NPC types: a row's whole set of allowances
+      std::optional<en::shell::SettingsEdit> set = en::shell::allow_edit(c.key, c.value);
+      if (!set) continue;
+      e = std::move(*set);
+    } else if (c.value.is_boolean()) {
       e.flag = c.value.get<bool>();
     } else if (c.value.is_string()) {
       e.is_text = true;
@@ -856,6 +861,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       fill_space(s, core, latest, tripped, o.graceui_version(), banner_words, facts);
       facts.ai = ai_tick(s, cs.gate_open, space->space);
       facts.characters = profiles_facts(s, core, cs.gate_open);  // Characters › Named NPCs (profiles.cpp)
+      facts.types = types_facts(core);  // Characters › NPC types, from the same content and the player's [allow]
       facts.memory = memory_facts();  // the memory pages (memory.cpp), from the store and the core
       // Content packs (PAGES §4.6.9): the loads recorded so far (conversation.cpp, profiles.cpp); none before one.
       facts.content = s.content_view.revision != 0 ? &s.content_view : nullptr;

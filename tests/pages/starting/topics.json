@@ -1405,6 +1405,28 @@
       }
     ]
   },
+  "types.list": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Type"
+      },
+      {
+        "id": "speaks",
+        "label": "Speech"
+      },
+      {
+        "id": "yours",
+        "label": "Your changes"
+      },
+      {
+        "drawer": true,
+        "id": "kind",
+        "label": "Kind"
+      }
+    ],
+    "rows": []
+  },
   "usage": {
     "sentence": "In the last hour: no own-initiative calls, and no requests sent.",
     "tiles": [

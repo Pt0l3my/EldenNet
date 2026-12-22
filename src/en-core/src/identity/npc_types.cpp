@@ -463,16 +463,16 @@ AllowSlots persona_slots(std::string_view id) {
   return s;
 }
 
-bool allowed(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
-             std::optional<Reaction> reaction) {
-  if (key == Allow::Actions || key == Allow::Gestures) return false;                              // seams (O41)
-  if (who.kind == NpcKind::Unknown && (who.type.empty() || who.type == "unknown")) return false;  // locked
+AllowAnswer allow_answer(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
+                         std::optional<Reaction> reaction) {
+  if (key == Allow::Actions || key == Allow::Gestures) return {};                              // seams (O41)
+  if (who.kind == NpcKind::Unknown && (who.type.empty() || who.type == "unknown")) return {};  // locked
   const std::string live = who.live ? "kind:" + std::string(to_string(*who.live)) : std::string();
   const std::string base = "kind:" + std::string(to_string(who.kind));
   for (const std::string* name : {&who.profile, &who.named, &who.type, &live, &base}) {
     if (name->empty()) continue;
     if (const auto it = player.find(*name); it != player.end()) {
-      if (const auto v = level(it->second, key, reaction)) return *v;
+      if (const auto v = level(it->second, key, reaction)) return {*v, *name, false};
     }
   }
   const std::string live_kind = who.live ? std::string(to_string(*who.live)) : std::string();
@@ -480,10 +480,15 @@ bool allowed(const TypeTable& types, const AllowTable& player, const AllowSlots&
   for (const std::string* name : {&who.type, &live_kind, &base_kind}) {
     if (name->empty()) continue;
     if (const AllowSet* s = types.shipped(*name)) {
-      if (const auto v = level(*s, key, reaction)) return *v;
+      if (const auto v = level(*s, key, reaction)) return {*v, *name, true};
     }
   }
-  return false;  // nothing says: off
+  return {};  // nothing says: off
+}
+
+bool allowed(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
+             std::optional<Reaction> reaction) {
+  return allow_answer(types, player, who, key, reaction).on;
 }
 
 }  // namespace en::core

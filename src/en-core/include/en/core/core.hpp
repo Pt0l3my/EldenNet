@@ -327,6 +327,8 @@ class Core {
   [[nodiscard]] const std::vector<ContentError>& content_warnings() const noexcept { return content_warnings_; }
 
   [[nodiscard]] const Directory& directory() const noexcept { return directory_; }
+  // The loaded content's NPC types (types.toml), for the page of every allowance; null before a load.
+  [[nodiscard]] const TypeTable* npc_types() const noexcept { return identity_.loaded() ? &identity_.types() : nullptr; }
   // The last load's findings about the player's layers (profile.hpp): each layer's, a refused one's errors among them,
   // for the profile editor's states (S7.2.b).
   [[nodiscard]] const std::vector<LayerFinding>& layer_findings() const noexcept { return layer_findings_; }

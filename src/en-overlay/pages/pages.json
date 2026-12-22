@@ -36,7 +36,8 @@
       "pages": [
         "characters.journey",
         "characters.playthrough",
-        "characters.named"
+        "characters.named",
+        "characters.types"
       ]
     },
     {
@@ -1446,6 +1447,90 @@
       ]
     },
     {
+      "id": "characters.types",
+      "category": "characters",
+      "name": "NPC types",
+      "description": "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight.",
+      "help": {
+        "purpose": "Choose what each type of NPC may do. A choice here only holds them back: it never gives a voice to somebody who has none.",
+        "steps": [
+          "Choose a kind, a type or a named character in the list.",
+          "Under What they may do, set each row on or off, or leave it: a row left alone follows its type, then its kind, then EldenNet's own choice, and says which.",
+          "Under What moves them, choose which moments they may react to.",
+          "Save keeps your choices; Reset clears yours for the row chosen."
+        ]
+      },
+      "related": [
+        "characters.named",
+        "behaviour.speaking",
+        "behaviour.reactions"
+      ],
+      "increment": "0.4",
+      "master": {
+        "topic": "types.list",
+        "key": "id",
+        "detail": "types",
+        "label": "NPC types",
+        "empty": "No NPC types are loaded yet.",
+        "none": "Choose a type to see what it may do."
+      },
+      "tabs": [
+        {
+          "id": "may",
+          "name": "What they may do",
+          "sections": [
+            {
+              "id": "about",
+              "title": "About this type",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "key_value_list",
+                  "topic": "types"
+                }
+              ]
+            },
+            {
+              "id": "allow",
+              "title": "What they may do",
+              "description": "Left unset, a row follows what it inherits.",
+              "blocks": [
+                {
+                  "kind": "editor",
+                  "topic": "types",
+                  "editor": {
+                    "save": "allow.save",
+                    "reset": "allow.reset"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "moves",
+          "name": "What moves them",
+          "sections": [
+            {
+              "id": "moments",
+              "title": "What moves them",
+              "description": "The moments they may react to. How long each waits is on Behaviour › Reactions.",
+              "blocks": [
+                {
+                  "kind": "editor",
+                  "topic": "types.moments",
+                  "editor": {
+                    "save": "allow.save",
+                    "reset": "allow.reset"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "history.conversations",
       "category": "history",
       "name": "Conversations",
@@ -1770,7 +1855,8 @@
       "related": [
         "behaviour.conversation",
         "behaviour.reactions",
-        "behaviour.pacing"
+        "behaviour.pacing",
+        "characters.types"
       ],
       "increment": "0.4",
       "sections": [
@@ -1877,7 +1963,8 @@
       "related": [
         "behaviour.reactions",
         "behaviour.pacing",
-        "ai.models"
+        "ai.models",
+        "characters.types"
       ],
       "increment": "0.4",
       "sections": [
@@ -1944,7 +2031,8 @@
       },
       "related": [
         "behaviour.reactions",
-        "behaviour.conversation"
+        "behaviour.conversation",
+        "characters.types"
       ],
       "increment": "0.4",
       "sections": [
@@ -2000,7 +2088,8 @@
       "related": [
         "behaviour.speaking",
         "behaviour.pacing",
-        "tools.monitor"
+        "tools.monitor",
+        "characters.types"
       ],
       "increment": "0.4",
       "tabs": [
@@ -2826,6 +2915,20 @@
       "family": true
     },
     {
+      "id": "types.list",
+      "shape": "state"
+    },
+    {
+      "id": "types",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "types.moments",
+      "shape": "state",
+      "family": true
+    },
+    {
       "id": "journeys",
       "shape": "state"
     },
@@ -2983,7 +3086,9 @@
     "pools.prebake",
     "pacing.quiet",
     "pacing.default",
-    "pacing.lively"
+    "pacing.lively",
+    "allow.save",
+    "allow.reset"
   ],
   "slow_commands": [
     "profile.draft"

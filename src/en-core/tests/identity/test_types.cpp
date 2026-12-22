@@ -111,6 +111,21 @@ TEST_CASE("allowances: the precedence, slot over named slot over type over live 
   CHECK(allowed(t, player, bound, Allow::Autonomy));
 }
 
+TEST_CASE("allowances: where an answer stands, for the page: the level's key, the shipped default, or nowhere") {
+  const Identity id = loaded(builtin_content());
+  const TypeTable& t = id.types();
+  AllowTable player;
+  CHECK(allow_answer(t, player, card("vulgar_militia"), Allow::Combat) == AllowAnswer{true, "humanoid", true});
+  player["kind:humanoid"] = set({{Allow::Combat, false}});
+  CHECK(allow_answer(t, player, card("vulgar_militia"), Allow::Combat) == AllowAnswer{false, "kind:humanoid", false});
+  player["card:vulgar_militia"] = set({}, {{Reaction::LowHp, false}});
+  CHECK(allow_answer(t, player, card("vulgar_militia"), Allow::Reactions, Reaction::LowHp) ==
+        AllowAnswer{false, "card:vulgar_militia", false});
+  CHECK(allow_answer(t, player, card("vulgar_militia"), Allow::Reactions, Reaction::Engaged).shipped);
+  CHECK(allow_answer(t, player, card("vulgar_militia"), Allow::Actions) == AllowAnswer{});  // a later version's
+  CHECK(allow_answer(t, player, AllowSlots{}, Allow::Dialogue) == AllowAnswer{});           // unknown: locked
+}
+
 TEST_CASE("allowances: reactions per id, then a level's reactions as a whole") {
   const Identity id = loaded(builtin_content());
   const TypeTable& t = id.types();

@@ -305,8 +305,8 @@ text    ink.body     1831,1799    9x25   clip1 glyphs 1 "2"
 fill    ground.well  1520,1809  240x5    r2 clip1
 fill    gold         1520,1809   60x5    r2 clip1
 circle  gold.hi      1571,1802   18x18   clip1
-fill    ground.2      340,1876 1540x230  r5 clip1
-stroke  rule          340,1876 1540x230  r5 w1 clip1
+fill    ground.2      340,1876 1540x285  r5 clip1
+stroke  rule          340,1876 1540x285  r5 w1 clip1
 text    gold          365,1896   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1926 1490x1    clip1
 text    ink.hi        380,1940  112x28   clip1 glyphs 12 "Conversation"
@@ -320,6 +320,10 @@ line    rule          365,2036 1490x1    clip1
 text    ink.hi        380,2050   56x28   clip1 glyphs 6 "Pacing"
 text    ink.mute      862,2051  624x25   clip1 glyphs 61 "How often people speak of their own accord, and how far their lines carry."
 text    gold         1820,2050    9x28   clip1 glyphs 1 "→"
+line    rule          365,2091 1490x1    clip1
+text    ink.hi        380,2105   84x28   clip1 glyphs 8 "NPC types"
+text    ink.mute      862,2106  802x25   clip1 glyphs 77 "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight."
+text    gold         1820,2105    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
