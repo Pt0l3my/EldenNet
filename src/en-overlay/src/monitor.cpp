@@ -136,8 +136,8 @@ json decisions_body(const MemoryFacts* f) {
                           {"source", source_words(x.source)}});
     }
   }
-  return json{{"columns", json::array({column("when", "Play time"), column("who", "Who"), column("moment", "Moment"),
-                                       column("result", "Result"), column("why", "Why"),
+  return json{{"columns", json::array({column("who", "Who"), column("moment", "Moment"), column("result", "Result"),
+                                       column("why", "Why"), column("when", "Play time"),
                                        column("source", "Source")})},
               {"rows", std::move(rows)}};
 }
@@ -156,7 +156,7 @@ json events_body(const MemoryFacts* f) {
                           {"what", std::move(what)}});
     }
   }
-  return json{{"columns", json::array({column("when", "Play time"), column("who", "Who"), column("what", "What")})},
+  return json{{"columns", json::array({column("who", "Who"), column("what", "What"), column("when", "Play time")})},
               {"rows", std::move(rows)}};
 }
 
