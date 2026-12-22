@@ -279,3 +279,18 @@ S7.11.c
   (`twin`, `husks`), 147000 (`lionel`, `lionhearted`, `lion`) and 138200 (`amon`, `monk`).
 - With y1.14, 99 of the list's 102 numbers have a name that fits, and so have two of the three beyond it.
 - The answers are in `docs/research/eldenring/leads/name-check.json`, under `second`.
+
+### y1.20 The next run: the expansion's map again, numbers in the event scripts, the spoken lines, and four names
+
+`2026-12-22` · METHOD · `#devkit` `#datapiler` `#roster` · refs: 0013§12.3, WHY§1265, y1.11, y1.18, y1.19, DP38, en-0049, Lore's e316
+
+- **Numbers in event scripts.** `devkit map --number N` unpacks every script it can name (the map numbers' patterns and
+  the two that belong to no map) and looks for N as four bytes at a multiple of four. It takes no script apart, so a yes
+  says that the number stands there, not what it is for. The check on the search itself is in the same report: how many
+  entity numbers of the maps just read stand in the scripts. If few of them do, a no about the 13 rows says nothing.
+- **Spoken lines.** `devkit text --talk PLACE` takes `world.talk_lines` out of Lodestar's reports, which a probe build
+  leaves in `%APPDATA%\EldenNet\probe`, one folder a job, and says how many of the different line numbers have a text in
+  the menus' tables of the last layer. Counts only: neither a line's number nor its text goes into the report or the log.
+- **en-0049** has Lore's words for the four names left. DP38 allows two questions a number, so three words became two
+  questions where they had to. Lore also asked how many words and letters two names have. DP38's answers are yes, no and
+  no text, so that was left out. What stays open after this job is dropped.
