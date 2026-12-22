@@ -3138,7 +3138,7 @@ TEST_CASE("space: Behaviour > Pacing: nine settings in their bounds, three prese
   REQUIRE(page != pages["pages"].end());
   REQUIRE((*page)["actions"].size() == kPacingPresets.size());
   for (std::size_t i = 0; i < kPacingPresets.size(); ++i) {
-    CHECK((*page)["actions"][i]["command"] == kPacingPresets[i].command);
+    CHECK((*page)["actions"][i]["command"] == std::string(kPacingPresets[i].command));
   }
   // Each setting's one home, taking effect at the next moment.
   const json body = s.settings_body();

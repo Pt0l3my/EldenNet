@@ -38,8 +38,8 @@ TEST_CASE("types page: the page data: the master list, the two documents, the co
     if (p["id"] == "characters.types") page = &p;
   }
   REQUIRE(page != nullptr);
-  CHECK((*page)["master"]["topic"] == kTypesList);
-  CHECK((*page)["master"]["detail"] == kTypesFamily);
+  CHECK((*page)["master"]["topic"] == std::string(kTypesList));
+  CHECK((*page)["master"]["detail"] == std::string(kTypesFamily));
   REQUIRE((*page)["tabs"].size() == 2);
   for (const char* c : {"allow.save", "allow.reset"}) {
     CAPTURE(c);
