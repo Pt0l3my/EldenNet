@@ -76,7 +76,7 @@ constexpr Spec kAliasesSpec{kAliases};
 constexpr std::array<Field, 2> kPublicLexicon = {required(integer("format", 1, 1)), required(list("words", 0, 255, 1, 32))};
 constexpr Spec kPublicLexiconSpec{kPublicLexicon};
 
-constexpr std::array<Field, 17> kStage = {
+constexpr std::array<Field, 18> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 400)),
     text("boss", 0, 32),
@@ -92,6 +92,7 @@ constexpr std::array<Field, 17> kStage = {
     list("topics", 0, 12, 1, 32),
     required(list("lexicon", 0, 8, 0, 32)),
     text("fallen", 12, 80),
+    text("about", 0, 32),
     list("places", 0, 6, 1, 32),
     text("note", 0, 200),
 };
@@ -979,6 +980,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             w.line = st["line"].value_or(std::string());
             w.topics = strings_at(st, "topics");
             w.fallen = st["fallen"].value_or(std::string());
+            w.about = st["about"].value_or(std::string());
             w.source_line = ln;
             if (!is_slug(w.id, 32)) errors.add(f->path, ln, at + ".id: must be a slug of at most 32 characters");
             if (!ids.insert(w.id).second) errors.add(f->path, ln, at + ".id: is not unique among world stages, tracks and personas");
@@ -990,6 +992,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
               errors.add(f->path, ln, at + ".boss: names no boss alias of the catalogue");
             }
             if (!w.fallen.empty() && w.boss.empty()) errors.add(f->path, ln, at + ".fallen: needs the stage's boss");
+            if (!w.about.empty() && !is_slug(w.about, 32)) {
+              errors.add(f->path, ln, at + ".about: must be a profile's id");
+            }
             // `places`, the eval's pre-screen's alone (NPC §12.5): each a topic of the stage or a word of its short.
             for (const std::string& place : strings_at(st, "places")) {
               const bool topic = std::find(w.topics.begin(), w.topics.end(), place) != w.topics.end();
@@ -1151,11 +1156,20 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       }
     }
     std::erase_if(k.files_.npcs, [&](const NpcKnowledge& n) { return !profile(n.npc); });
+    // `about`, an entry's and a world stage's: a profile of the content, one the player turned off included.
+    const auto nobody = [&](const std::string& id) {
+      return !id.empty() && !profile(id) &&
+             std::none_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == id; });
+    };
+    constexpr std::string_view kNobody = ".about: names no persona or character of the content";
     for (const LoreEntry& e : k.files_.entries) {
-      const bool row = std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == e.about; });
-      if (!e.about.empty() && !row && !profile(e.about)) {
-        k.notes_.push_back(Note{ContentError{e.file, e.line, e.at + ".about: names no persona or character of the content"}, true});
-      }
+      if (nobody(e.about)) k.notes_.push_back(Note{ContentError{e.file, e.line, e.at + std::string(kNobody)}, true});
+    }
+    for (std::size_t i = 0; i < k.stages_.size(); ++i) {
+      const WorldStage& w = k.stages_[i];
+      if (!nobody(w.about)) continue;
+      k.notes_.push_back(Note{ContentError{std::string(kWorldStagesPath), w.source_line,
+                                           at_index("world_stage", i) + std::string(kNobody)}, true});
     }
     // Proposal 0010 §2.1: a subject key names a profile, a region, a boss of the catalogue, a world stage or a track.
     {
@@ -1984,7 +1998,8 @@ std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagSta
       own = true;  // own affairs: a tie with a certainty covers it (MEM §12.5)
       if (H == "all") paths.emplace_back(*t.tie.certainty, Path::Tie);
     }
-    if (it.world != nullptr) {
+    // The land's news of someone never comes to that one (`about`): they were there.
+    if (it.world != nullptr && (it.world->about.empty() || it.world->about != p.id)) {
       const WorldStage& w = *it.world;
       if (w.reach == Reach::Everywhere) {
         if ((H == "all" || H == "sky") && sky) {

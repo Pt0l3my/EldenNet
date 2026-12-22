@@ -127,6 +127,9 @@ struct WorldStage {
   // A stage with a boss: the one who fell, a noun phrase in our own words by place and deed ("the one who ruled
   // ..."), for block 8's template to tell a proved slew:<boss> claim as known (MEM §2.5, §12.7; WHY§802). Empty: none.
   std::string fallen;
+  // The profile this news is of: it never comes to them as news, near, by word or by the sky. A tie or a segment of
+  // their own still tells them, and their own `knows_when`, in their own words. Empty: nobody's.
+  std::string about;
   std::size_t source_line = 0;
 };
 

@@ -4,6 +4,7 @@
 // the strings held to block 7's template word for word. Invented data: the pilot's test catalogue and fixture states.
 #include <doctest.h>
 
+#include <optional>
 #include <string>
 #include <toml.hpp>
 #include <vector>
@@ -32,8 +33,17 @@ struct World {
 };
 
 // The pilot's overrides with test_stake bound beside him, test_only, at an invented row.
-World world() {
+World world(std::string_view castle_about = {}) {
   std::vector<ContentFile> files = builtin_content();
+  if (!castle_about.empty()) {  // the castle's news is of this one in place of its lord
+    for (ContentFile& f : files) {
+      if (f.path != kWorldStagesPath) continue;
+      const std::string_view from = "about   = \"godrick\"";
+      const auto at = f.text.find(from);
+      REQUIRE(at != std::string::npos);
+      f.text.replace(at, from.size(), "about   = \"" + std::string(castle_about) + "\"");
+    }
+  }
   for (ContentFile& f : files_under("tests/scenarios/talk/pilot-overrides/", ContentOrigin::Override)) {
     if (f.path == "identity/personas.toml") {
       f.text +=
@@ -232,4 +242,32 @@ TEST_CASE("the news cue's cooldown is the player's reactions.news.cooldown_s (O3
   CHECK(check_behaviour(b) == std::optional<std::string>("reactions.news.cooldown_s"));
   CHECK(ConversationWorld{}.news);
   CHECK(ConversationWorld{}.news_cooldown_ms == 60000);
+}
+
+TEST_CASE("the land's news of someone never comes to that one: near, by word or by the sky") {
+  const auto castle = [](const World& w, std::string_view who) -> std::optional<Known> {
+    const FlagState fs = state(w, "after_godrick");
+    for (const Known& k : w.knowledge.known(w.persona(who), fs, w.knowledge.derive(fs))) {
+      if (k.item == "w:castle_fallen") return k;
+    }
+    return std::nullopt;
+  };
+  // Whom it is of changes nothing for anyone else.
+  const World shipped = world();
+  const auto heard = castle(shipped, "roderika");
+  REQUIRE(heard);
+  const World hers = world("roderika");
+  CHECK(castle(hers, "kale") == castle(shipped, "kale"));
+  // She has it by a tie or a segment of her own, or not at all.
+  const auto own = castle(hers, "roderika");
+  CHECK_MESSAGE((!own || own->path == Path::Own || own->path == Path::Tie), to_string(own ? own->path : Path::Word));
+  // Someone with neither: nothing is left of it.
+  std::size_t gone = 0;
+  for (const auto& p : shipped.pack.personas) {
+    const auto k = castle(shipped, p.id);
+    if (!k || k->path == Path::Own || k->path == Path::Tie || p.id == "godrick") continue;
+    if (++gone > 1) continue;  // one is enough: a content load each
+    CHECK_FALSE(castle(world(p.id), p.id));
+  }
+  CHECK(gone > 0);
 }

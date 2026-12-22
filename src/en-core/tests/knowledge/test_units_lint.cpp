@@ -612,3 +612,18 @@ TEST_CASE("O216: a great foe's title and lines are worded for the player, and a 
   CHECK(finds(lint_foes("schema  = 1\ndrafted = \"assisted\"\nreview  = \"pending\"\n", foe_row("test_lord", kTitled), release),
               {"KN10 error knowledge/foes.toml:0: review: is still to come (PL12)"}));
 }
+
+TEST_CASE("KN13: the news of a great foe who has a profile says whom it is of") {
+  const std::string path(kWorldStagesPath);
+  const auto without = [&](const char* about) { return lint_with({{path, about, ""}}); };
+  CHECK_FALSE(finds(lint_with({}), {"KN13"}));  // the shipped stages say so
+  const auto castle = without("about   = \"godrick\"\n");
+  CHECK_MESSAGE(finds(castle, {"KN13 warn world/stages.toml:", "world_stage[0].about: missing", "\"godrick\""}), joined(castle));
+  // The foe's key names a form of them; the profile is the one whose id begins it.
+  const auto blood = without("about   = \"mohg\"\n");
+  CHECK_MESSAGE(finds(blood, {"KN13 warn world/stages.toml:", "\"mohg\""}), joined(blood));
+  // One the content has no profile for: the news is kept from no one, and the lint says so.
+  const auto nobody = lint_with({{path, "about   = \"godrick\"", "about   = \"nobody_here\""}});
+  CHECK_MESSAGE(finds(nobody, {"KN1 warn world/stages.toml:", "world_stage[0].about: names no persona or character of the content"}),
+                joined(nobody));
+}

@@ -354,6 +354,8 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
   CHECK(has_part(build_errors("world/stages.toml", "places  = [\"castle\", \"cliffs\", \"stormveil\"]",
                               "places  = [\"castle\", \"harbour\"]"),
                  "world_stage[0].places: each a topic or a word of the short"));
+  CHECK(has_part(build_errors("world/stages.toml", "about   = \"godrick\"", "about   = \"The Lord\""),
+                 "world_stage[0].about: must be a profile's id"));
   CHECK(has_part(build_errors(kale, "at = \"limgrave\"", "at = \"the_moon\""), "stages[0].at: names no region"));
   CHECK(has_part(build_errors("identity/personas.toml", "base = 4700", "base = 4720"),
                  "persona.flag_block: must agree with the catalogue's block"));
