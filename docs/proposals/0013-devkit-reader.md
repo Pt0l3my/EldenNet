@@ -1,7 +1,8 @@
 # Proposal 0013: the devkit's reader
 
 **Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
-The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2).**
+The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
+version (§12) is built, and its run is with the owner.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 are confirmed, and those of §12 are not yet.
@@ -304,6 +305,12 @@ needed. The report holds counts and measures only, by words of our own. It is co
 
 The numbers behind the last line stay in Lodestar's own report on the owner's PC; the run reads them there and gives
 counts back.
+
+*Later (2026-12-22):* the first run has every row but the last, which waits for a later one with Lodestar's finished
+record. The run also keeps a log beside its report (O228), and that log comes back too, so it is as safe as a report: a
+line of it takes only words written in the source and whole numbers, and a value of any other type does not compile. Of
+a fault in the map's files it gives the place and the number that was refused; of one in the text only the place, as
+the number may be a letter.
 
 ### 12.4 The order
 

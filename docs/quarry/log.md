@@ -216,3 +216,30 @@ S7.11.c
 - **Time.** Opening the install takes 97 ms and a look-up about 1.7 ms of one thread. The whole comparison read 64 GB and
   unpacked it to 105 GB in under two minutes with eight threads.
 - What 0013 §3 to §8 called leads are facts now for this version of the game. The layouts of §12 wait for their own run.
+
+### y1.16 The devkit's first version is built: the map's files and the text, and a log that can hold no name
+
+`2026-12-22` · FACT (the code and its tests), LEAD (the layouts) · `#devkit` `#tests` · refs: O48, O228, 0013 §12, K372, K376, WHY§62 to §94
+
+- `feat/quarry` 45738a84 has readers for map models, placement files, texture packs and images, the tiles' masks, text
+  tables and the binder in two files, with `devkit map` and `devkit text`. All layouts are leads until the run.
+- Tested on invented files only: GCC 65 of 65 test programs, the devkit's 82 cases on clang-cl and MinGW, 40 under the
+  sanitizers, nine fuzz targets of about a minute each, and the package's own check.cmd under Wine.
+- **A fuzzer's find.** The survey of an index (the key check's) called one good whose salt runs one byte past its end;
+  the reader refuses the same index. The survey now checks the salt. The owner's archives all passed the match, so no
+  earlier result changes.
+- **A log is safe by its type, not by a check afterwards.** `say()` takes only `Word`, which can be made while the
+  program is compiled and at no other time, and whole numbers. A path, a string read from a file or a decimal number
+  doesn't compile, and a test holds that. The guard in the package stays for the two reports.
+- For the text a fault is told by its kind and place alone. The number that a reader refused may be two letters.
+
+### y1.17 A second names job: 13 numbers, two questions each
+
+`2026-12-22` · METHOD · `#datapiler` `#roster` · refs: DP38, O59, y1.14, K376, K381, Lore's e308
+
+- en-0048 asks about the ten numbers of y1.14 with Lore's other words, and about 134310, 138200 and 138300, which nobody
+  could place. DP38 allows a job two questions a number, so the run of sisters isn't asked five by five: each number gets
+  the two likeliest names that weren't answered no before, and the rest follows by what is left over.
+- Lore's reading, LIKELY: 138700 to 139000 are Mary, Maureen, Amy and Polyanna in that order, one place off ours, and
+  137200 and 139100 are Marais and Magnus the other way round.
+- Rehearsed on invented names: DataPiler 0.2.43 takes the job, runs it and writes its share file.
