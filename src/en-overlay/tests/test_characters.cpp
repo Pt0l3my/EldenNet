@@ -215,7 +215,9 @@ TEST_CASE("characters: a kind's notes: its own document on NPC types, and why an
   CHECK(doc["state"]["line"] == "Your notes shape the lines a model prepares for them from now on.");
   std::vector<std::string> ids;
   for (const json& field : doc["fields"]) ids.push_back(field["id"]);
-  CHECK(ids == std::vector<std::string>{"instructions", "register", "bark_words_max"});  // subjects reach no line of theirs
+  CHECK(ids == std::vector<std::string>{"instructions", "subjects", "register", "bark_words_max"});
+  CHECK(doc_of(doc, "subjects")["reference"].size() == 2);
+  CHECK(doc_of(doc, "subjects")["value"].is_null());
   const json words = doc_of(doc, "bark_words_max");
   CHECK(words["value"] == 7);
   CHECK(words["reference"] == "10");
@@ -242,15 +244,15 @@ TEST_CASE("characters: a kind's notes: its own document on NPC types, and why an
         s.command(cmd("profile.save", {{"target", key}, {"rev", 2}, {"doc", doc_in}}), f, 77);
     return r.empty() ? std::string("deferred") : json::parse(r).value("error", std::string("ok"));
   };
-  CHECK(error_of("card.river_warden", {{"instructions", "Speaks low."}, {"register", nullptr}, {"bark_words_max", 8}}) ==
-        "deferred");
-  CHECK(error_of("card.river_warden", {{"subjects", json::array({"the river"})}}) == "invalid_value");
+  CHECK(error_of("card.river_warden", {{"instructions", "Speaks low."}, {"subjects", json::array({"the river"})},
+                                       {"register", nullptr}, {"bark_words_max", 8}}) == "deferred");
   CHECK(error_of("card.river_warden", {{"reply_words_max", 20}}) == "invalid_value");
   CHECK(error_of("persona.weaver", {{"bark_words_max", 8}}) == "invalid_value");
   const std::vector<ProfileRequest> rs = s.take_profile_requests();
   REQUIRE(rs.size() == 1);
   CHECK(rs[0].key == "card.river_warden");
   CHECK(rs[0].doc["bark_words_max"] == 8);
+  CHECK(rs[0].doc["subjects"] == json::array({"the river"}));
 }
 
 TEST_CASE("characters: the spoiler golden: nothing but the projected fields reaches a view (PAGES §3, SP1)") {

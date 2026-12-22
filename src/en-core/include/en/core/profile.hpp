@@ -139,7 +139,6 @@ inline constexpr int kDraftMaxTokens = 500;  // the slot's own budget (en-llm's 
 struct DraftInput {
   std::string notes;
   std::string_view kind_phrase = "a named person";
-  bool subjects = true;  // false over a card: only its instructions are drafted, since no line of a kind's reads subjects
   nlohmann::json current = nlohmann::json::object();  // "instructions" and "subjects", as the player has them
 };
 
@@ -147,7 +146,7 @@ struct DraftInput {
 [[nodiscard]] proto::Expected<std::vector<proto::Message>, std::string> draft_messages(
     std::span<const ContentFile> others, const DraftInput& in);
 // The reply's JSON schema, for providers that take one: the drafted fields alone.
-[[nodiscard]] nlohmann::json draft_schema(bool subjects = true);
+[[nodiscard]] nlohmann::json draft_schema();
 
 // A draft read: each proposal by field id (GraceUI's {draft: {field: value}}), and what was done to it.
 struct DraftResult {

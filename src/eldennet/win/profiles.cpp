@@ -151,6 +151,17 @@ void own_layer(ov::ProfileRow& r, const ProfilesState& st, const ec::LayerTarget
       std::count_if(c.findings.begin(), c.findings.end(), [](const ec::LayerFinding& x) { return !x.error; }));
 }
 
+// A record's subjects, as written.
+std::vector<std::string> subjects_of(const nlohmann::json& record) {
+  std::vector<std::string> out;
+  if (const auto it = record.find("subjects"); it != record.end() && it->is_array()) {
+    for (const auto& s : *it) {
+      if (s.is_string()) out.push_back(s.get<std::string>());
+    }
+  }
+  return out;
+}
+
 // The kinds that have lines, for Characters › NPC types' notes: each archetype card as shipped, with the player's layer.
 std::vector<ov::ProfileRow> card_rows(const ProfilesState& st, const ec::Core& core) {
   std::vector<ov::ProfileRow> rows;
@@ -163,6 +174,7 @@ std::vector<ov::ProfileRow> card_rows(const ProfilesState& st, const ec::Core& c
     r.name = c.label_fallback;
     r.register_id = string_at(shipped, {"register"});
     r.bark_words_max = shipped.value("bark_words_max", 10);
+    r.subjects = subjects_of(shipped);
     own_layer(r, st, {c.id, ec::LayerOf::Card}, ec::card_hash(shipped));
     rows.push_back(std::move(r));
   }
@@ -184,11 +196,7 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     r.what_they_are = string_at(p.record, {"public", "what_they_are"});
     r.role = string_at(p.record, {"public", "role"});
     r.summary = string_at(p.record, {"public", "summary"});
-    if (const auto it = p.record.find("subjects"); it != p.record.end() && it->is_array()) {
-      for (const auto& s : *it) {
-        if (s.is_string()) r.subjects.push_back(s.get<std::string>());
-      }
-    }
+    r.subjects = subjects_of(p.record);
     r.register_id = string_at(p.record, {"register"});
     r.reply_words_max = p.record.value("reply_words_max", 40);
     r.news = string_at(p.record, {"awareness", "news"});
@@ -284,12 +292,10 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
     }
     // A draft's proposal taken and saved marks the layer assisted (PL12), and it stays so.
     bool assisted = false;
-    nlohmann::json subjects;  // a card's, which its document does not show: a list written by hand stays in the file
     if (now != nullptr) {
       std::vector<ec::LayerFinding> ignored;
       if (const auto old = ec::read_layer(*now, ignored)) {
         assisted = old->assisted;
-        if (target.of == ec::LayerOf::Card && old->fields.contains("subjects")) subjects = old->fields["subjects"];
       }
     }
     if (const auto it = st.proposed.find(r.key); it != st.proposed.end()) {
@@ -299,7 +305,6 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
     }
     std::vector<ov::ProfileMessage> bad;
     ec::PersonaLayer layer = layer_of(r, target, *hash, current + 1, assisted, bad);
-    if (!subjects.is_null()) layer.fields["subjects"] = std::move(subjects);
     const std::string text = ec::layer_text(layer);
     const ec::LayerCheck c = ec::check_layer(st.files, ec::ContentFile{path, text, ec::ContentOrigin::Override});
     std::vector<ov::ProfileMessage> messages = messages_of(c.findings);
@@ -348,7 +353,6 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
   // NPC §4.7's fixed phrases, by what the profile is.
   if (target.of == ec::LayerOf::Card) {
     in.kind_phrase = "a common fighter";
-    in.subjects = false;
   } else if (const ec::PersonaRow* row = core.directory().pack().row(target.id); row != nullptr && row->boss) {
     in.kind_phrase = "a great foe met in battle";
   }
@@ -371,7 +375,7 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
   chat.purpose = en::proto::Purpose::Reply;  // the player asked: not own-initiative (NPC §4.7)
   chat.messages = std::move(*messages);
   chat.max_tokens = ec::kDraftMaxTokens;
-  chat.json_schema = ec::draft_schema(in.subjects);
+  chat.json_schema = ec::draft_schema();
   const en::proto::RequestId rid = st.next_draft++;
   if (!ai_submit(s, en::proto::LlmRequest::chat(rid, std::move(chat)))) {
     answer(space, r, refusal("not_now", "No draft: no model is ready for it."), what);

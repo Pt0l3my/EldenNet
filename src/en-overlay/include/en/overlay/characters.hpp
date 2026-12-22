@@ -60,7 +60,7 @@ struct ProfileRow {
   std::string news;                    // awareness.news: close, plain or eager; empty when unset
   bool boss = false;                   // the index row's `boss`: the list tags it "Boss" (PAGES §4.6.4; D67)
   // An archetype card (NPC §4.5), on Characters › NPC types and in CharacterFacts::cards: its longest line stands in
-  // `reply_words_max`'s place, and no line of its kind reads `subjects`, so its document leaves them out.
+  // `reply_words_max`'s place; its live lines turn to its `subjects` (NPC §9.9).
   bool card = false;
   int bark_words_max = 10;
   // The player's own layer (NPC §4.7):

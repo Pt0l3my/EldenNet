@@ -15,7 +15,7 @@ using nlohmann::json;
 
 constexpr std::size_t kNotesMax = 400;  // NPC §4.7: the draft's notes, in characters
 constexpr std::array<std::string_view, 4> kFields = {"instructions", "subjects", "register", "reply_words_max"};
-constexpr std::array<std::string_view, 3> kCardFields = {"instructions", "register", "bark_words_max"};
+constexpr std::array<std::string_view, 4> kCardFields = {"instructions", "subjects", "register", "bark_words_max"};
 
 // ---- The words players read (drafts for the owner's review, British spelling).
 
@@ -199,7 +199,9 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
       json{{"id", "subjects"},
            {"label", "What they like to talk about"},
            {"kind", "list"},
-           {"help", "Short phrases, not sentences or questions. Yours take the place of the shipped list."},
+           {"help", r->card ? "Short phrases, not sentences or questions: what a quiet moment may turn them to. "
+                              "Yours take the place of the shipped list."
+                            : "Short phrases, not sentences or questions. Yours take the place of the shipped list."},
            {"value", value_of(*r, "subjects")},
            {"reference", r->subjects},
            {"reference_label", "As shipped"},
@@ -228,7 +230,6 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
            {"nullable", true}},
   });
   if (r->card) {
-    fields.erase(1);  // subjects: no line of a kind's reads them
     json& words = fields.back();
     words["id"] = "bark_words_max";
     words["label"] = "Longest line, in words";

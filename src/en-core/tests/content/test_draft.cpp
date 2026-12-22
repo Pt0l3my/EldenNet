@@ -64,21 +64,21 @@ TEST_CASE("draft: the prompt is ours, from the pack, and reads the notes, the ki
   CHECK(joined(*m).find(std::string(401, 'n')) == std::string::npos);
   CHECK_FALSE(draft_messages({}, in));
   CHECK(draft_schema()["additionalProperties"] == false);
-  // Over a kind's card: its instructions alone, asked for and read (no line of a kind's reads subjects).
+  // Over a kind's card: its own phrase, and the same fields.
   in = DraftInput{};
   in.notes = "wardens who mutter at the river";
   in.kind_phrase = "a common fighter";
-  in.subjects = false;
   in.current = {{"instructions", "Mutters."}, {"subjects", {"the river"}}};
   m = draft_messages(others(), in);
   REQUIRE(m);
   const std::string kind = joined(*m);
   CHECK(kind.find("Kind: a common fighter.") != std::string::npos);
-  CHECK(kind.find("subjects") == std::string::npos);
-  CHECK_FALSE(draft_schema(false)["properties"].contains("subjects"));
+  CHECK(kind.find("current text, to improve: {\"instructions\":\"Mutters.\",\"subjects\":[\"the river\"]}") !=
+        std::string::npos);
+  CHECK(draft_schema()["properties"].contains("subjects"));
   const DraftResult r = read_draft("{\"instructions\": \"Mutters at the water.\", \"subjects\": [\"the river\"]}", in,
                                    lexicon());
-  CHECK(r.draft == nlohmann::json{{"instructions", "Mutters at the water."}});
+  CHECK(r.draft == nlohmann::json{{"instructions", "Mutters at the water."}, {"subjects", {"the river"}}});
 }
 
 TEST_CASE("draft: a reply read into proposals; unknown fields dropped, caps kept") {

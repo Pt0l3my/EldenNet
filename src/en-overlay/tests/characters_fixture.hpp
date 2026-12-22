@@ -46,6 +46,7 @@ inline ProfileRow river_warden() {
   r.card = true;
   r.key = "card.river_warden";
   r.name = "River warden";
+  r.subjects = {"the cold off the water", "boats that never came back"};
   r.register_id = "colloquial";
   r.bark_words_max = 10;
   return r;
