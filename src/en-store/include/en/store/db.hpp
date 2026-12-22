@@ -44,6 +44,10 @@ class Db {
   // or another kind wrote (its application id) is NotADb.
   [[nodiscard]] static Result<Db> open(const std::filesystem::path& path, FileKind kind, bool create,
                                        int busy_timeout_ms = kBusyTimeoutMs);
+  // Opens the file to read it and never to change it (proposal 0014 §6): a read-only connection that refuses a write,
+  // makes no checkpoint and leaves the journal mode, the application id and every pragma kept in the file as they are.
+  [[nodiscard]] static Result<Db> open_to_read(const std::filesystem::path& path, FileKind kind,
+                                               int busy_timeout_ms = kBusyTimeoutMs);
   // MEM §8.5: a lock held by another connection is waited for this long before a request fails as Busy.
   static constexpr int kBusyTimeoutMs = 2000;
 

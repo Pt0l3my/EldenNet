@@ -54,6 +54,20 @@ const char* to_string(JobState s) noexcept {
   return "?";
 }
 
+const char* db::to_string(SavedCharacter::State s) noexcept {
+  switch (s) {
+    case SavedCharacter::State::Ready:
+      return "ready";
+    case SavedCharacter::State::Older:
+      return "older";
+    case SavedCharacter::State::Newer:
+      return "newer";
+    case SavedCharacter::State::Damaged:
+      return "damaged";
+  }
+  return "?";
+}
+
 const char* db::to_string(Fault f) noexcept {
   switch (f) {
     case Fault::Busy:
@@ -74,6 +88,8 @@ const char* db::to_string(Fault f) noexcept {
       return "not_open";
     case Fault::Invalid:
       return "invalid";
+    case Fault::Reading:
+      return "reading";
     case Fault::Other:
       return "other";
   }
