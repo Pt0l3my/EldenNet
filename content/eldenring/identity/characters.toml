@@ -202,6 +202,11 @@ bindings = []
 boss = true
 
 [[character]]
+id = "greyoll"
+file = "characters/greyoll.toml"
+bindings = []
+
+[[character]]
 id = "ekzykes"
 file = "characters/ekzykes.toml"
 bindings = []
@@ -383,6 +388,11 @@ bindings = []
 [[character]]
 id = "juno_hoslow"
 file = "characters/juno_hoslow.toml"
+bindings = []
+
+[[character]]
+id = "arghanthy"
+file = "characters/arghanthy.toml"
 bindings = []
 
 [[character]]

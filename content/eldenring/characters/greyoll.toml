@@ -1,0 +1,20 @@
+# Greyoll: the vast old dragon on the ground by the fort in Dragonbarrow. Seen fields only. That the others are her
+# brood is the library's to tell.
+id = "greyoll"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "P38-the-one-we-missed"
+brief = "the vast old dragon"
+speech = "silent"
+pronouns = "she"
+display_name_fallback = "the vast old dragon"
+tags = { race = "dragon" }
+
+[public]
+summary = "A dragon of enormous size and age, who lies by a fort in the high country north of Caelid and never rises. Smaller dragons keep close about her."
+appearance = "A huge grey dragon stretched along the ground, many times the size of the others there, her hide worn and ragged."
+role = "a dragon too old to rise"
+
+[belongs]
+ground = ["caelid"]
+kinds = []
