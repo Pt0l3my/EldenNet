@@ -936,6 +936,7 @@ def en_log_is_clean(result):
     need(os.environ.get("USER", "\0") not in text, "the DLL's log holds the user's name", failures)
     need("redacted" not in text, "the DLL's log redacted something it was given", failures)
     need("Wanderer" not in text, "the DLL's log holds the character's name", failures)
+    need("Brine Keeper" not in text, "the DLL's log holds a name of the game's", failures)
     return failures
 
 
@@ -967,8 +968,8 @@ def check_recordings(min_snaps):
             with open(path, encoding="utf-8") as f:
                 text = f.read()
             need("Wanderer" not in text and "Test W" not in text, "the character's name was recorded", failures)
-            need(not any(w in text for w in ("Ash Warden", "Quiet Vale", "Lantern")), "game text was recorded",
-                 failures)
+            need(not any(w in text for w in ("Ash Warden", "Brine Keeper", "Quiet Vale", "Lantern")),
+                 "game text was recorded", failures)
             # The part 9 tools on the real recording: rec-stats counts what the DLL wrote, and replay steps its inputs
             # through en-core again and answers the changes the DLL's core answered.
             stats_out, replay_out = path + ".stats.json", path + ".replay.json"
@@ -3225,7 +3226,8 @@ def check_talk_calls(r):
         failures.append("the browser: %s" % d["error"])
     rows = (d.get("calls") or {}).get("requests", {}).get("rows", [])
     row = next((x for x in rows if x.get("purpose") == "reply"), {})
-    need(row.get("slot") == "Conversation" and bool(row.get("speaker")) and
+    # The speaker as the fake game names its row 81100 (world.cpp's text table), never by the test persona's own record.
+    need(row.get("slot") == "Conversation" and row.get("speaker") == "Brine Keeper" and
          row.get("provider_model") == "invented-lantern-a on lantern-box" and row.get("outcome") == "shown" and
          row.get("tokens") == 36 and "first_token" in row and "first_token_ms" in row and "why" not in row,
          "the reply's row: %s" % row, failures)
