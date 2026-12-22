@@ -285,6 +285,16 @@ branch does not have the line until whoever keeps it takes it.
    only. In the fake game the survey finds the two invented stores whole and both passes alike; a press under the
    menus' system page has no picture. The old container was lost on 2026-12-21 with its build trees and scripts;
    nothing of the work was, but the scripts were written anew.
+   **When a package goes out** (K314, 2026-12-22, replacing K310's condition; the owner the same night: "okay do
+   what's best to speed things up but proper data gathering and research is still priority, so don't do anything
+   that deteriorates the packs and the chance of getting the data we need"): once every check that bears on the
+   program the owner runs has passed (GCC, lint, clang-cl Release with its units and the whole fake-game suite,
+   Clang, ASan and UBSan, clang-cl Debug with its cases, the package's hashes and `JOBS.json`). The build without
+   the probe and MinGW may end while the owner plays; if one of them fails, Engine and the owner are told at once,
+   and whether it bears on data being gathered. The commit in the package is the one the checks ran on, a later
+   change to the README or the harness is named, and a head is merged only when all of it has passed. After package
+   50: the cause of `en_tools_tests`' half hour in the slow trees (figures to Engine first), the verification
+   script under `tools/`, and a job as a data file, whose form is drafted in [JOB-FILES.md](JOB-FILES.md).
    **Package 49, written; its whole verification under way when this was written** (`feat/lodestar` at
    2606dd7e, 2026-12-20): the contact sheet as below (`eldennet-engine foes-sheet`, compiled only where the probe
    option is on; the pictures' name rule now en-proto's `shot_parts`, one function for the launcher and the
