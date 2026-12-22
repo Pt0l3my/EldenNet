@@ -45,6 +45,10 @@ each time. Whether one talk repeats its opening, with the earlier replies before
 V2's sheet said that in play nearly every line would begin with the same word; that was a guess, and it is open. No
 older run holds such replies, so V6 (`V6-openings-in-a-talk-planned.md`) asks.
 
+*Later, 2026-12-22 (V6):* the engine's check already strips an opening that is the last reply's, so no one says the
+same word twice running in play. V6's result has what a player does see, and a rule in the check that Lore
+recommends in place of any change to the prompt.
+
 ## Seen beside it
 
 Boc calls the Tarnished "sir" in 8 of 30 replies on B, over C9 and this run, and never on A. Nobody has told him what

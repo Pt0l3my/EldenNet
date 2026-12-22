@@ -53,6 +53,10 @@ of a conversation would begin with the same "Ah". The prompt is the Engine sessi
 where the model sees what it said before. Leaving the line out takes the set words away and not the sameness. V6
 measures a running talk.
 
+*Later, 2026-12-22 (V6):* the engine's check already strips an opening that is the last reply's, so no one says the
+same word twice running in play. V6's result has what a player does see, and a rule in the check that Lore
+recommends in place of any change to the prompt.
+
 ## The three who are cut off from the land's talk
 
 Pidia, Rennala and Aureliette are narrow, not thin: each has one thing on their mind and comes back to it, which is who

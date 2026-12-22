@@ -72,7 +72,7 @@ text = "You can bear a stranger anew, for the living heart of a silver creature 
 when = "boss('rennala')"
 spoiler = 1
 lexicon = []
-text = "One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish."
+text = "A stranger born anew forgets nothing. Only their strengths are laid out afresh, and their face if they wish."
 
 [[knows_when]]                      # the one child she still speaks of; she knows nothing of what stood there after her
 when = "boss('rennala')"
