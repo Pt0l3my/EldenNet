@@ -1595,16 +1595,19 @@ json report_content(const SpaceFacts& f) {
                                                             reload_words(c.reloads.front())));
   }
   if (f.characters != nullptr) {
-    std::size_t layers = 0, refused_layers = 0;
-    for (const ProfileRow& r : f.characters->rows) {
-      layers += r.layer ? 1 : 0;
-      refused_layers += r.refused ? 1 : 0;
-    }
-    if (layers + refused_layers != 0) {
-      std::string words = counted(layers, "character", "characters");
-      if (refused_layers != 0) words += ", and " + std::to_string(refused_layers) + " refused";
-      fields.push_back(report_field("Your notes on characters", words));
-    }
+    // The player's own notes, counted: on characters, and on types of fighter (Characters › NPC types).
+    const auto count = [&](std::string_view label, const std::vector<ProfileRow>& rows, std::string_view one,
+                           std::string_view many) {
+      const auto n = static_cast<std::size_t>(
+          std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.layer; }));
+      const auto refused = std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.refused; });
+      if (n == 0 && refused == 0) return;
+      std::string words = counted(n, one, many);
+      if (refused != 0) words += ", and " + std::to_string(refused) + " refused";
+      fields.push_back(report_field(std::string(label), words));
+    };
+    count("Your notes on characters", f.characters->rows, "character", "characters");
+    count("Your notes on types of fighter", f.characters->cards, "type", "types");
   }
   return fields;
 }

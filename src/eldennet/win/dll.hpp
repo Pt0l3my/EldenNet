@@ -102,7 +102,7 @@ struct ProfileWrite {
   enum class Op : std::uint8_t { Write, Remove, ReadBak };
   Op op = Op::Write;
   std::wstring folder;  // the overrides folder
-  std::string rel;      // "layers/persona-<id>.toml" or "layers/character-<id>.toml"
+  std::string rel;      // "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml"
   std::string text;     // Write: the file's new text
   std::uint64_t token = 0;
 };
