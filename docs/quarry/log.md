@@ -394,3 +394,47 @@ en-0050, en-0051, y1.25
   the festival. A placement holds no name number and no team, so a second job asks for those of the rows found here that
   the roster lacks. That one needs Smithbox's link, since the devkit doesn't read params yet.
 - **Everyone who can talk** waits for en-0050's count: if there are more than 1,000, one job can't take them all.
+
+### y1.27 Where a character part keeps its row and its talk number is a fact: 543 of 543 agree with Smithbox
+
+`2026-12-22` · FACT (the owner's own files, game 2.7.2.0) · `#devkit` `#datapiler` `#roster` · refs: O48, O59, DP39,
+en-0013, en-0050, y1.25
+
+- **The proof.** For the 699 rows with a name number, the devkit's reader gave 543 placed characters. Each has the
+  same map, entity, row, talk number and model as Smithbox's link gave in en-0013, and none is new. The rule on a talk
+  number's last four digits holds for all 341 that have one.
+- **Three are in Smithbox's list alone:** 1045362701 (row 20109410), 1036532700 (row 44909132) and 11002705 (row
+  32000134). All three have -1 for the talk number and the model, so they are no character parts. LIKELY another kind
+  of entry that names a row, such as a summon or an invasion.
+- **What is there:** 34,459 placed characters on 522 maps, 9,089 of them set aside (part type 10). Of the 543 named
+  ones, 77 are set aside.
+- **Those who can talk** come to 1,337 placements, 341 of them named. That is over DP40's 1,000, so no job takes them
+  all. en-0052 counts how many different characters they are.
+- **Positions** are read from the same record, but no position was ever read through Smithbox's link, so nothing
+  compares them. One spot supports them: two placements of the same person on neighbouring tiles (1044350700 and 1044340710) lie 14 m apart across the tiles'
+  border, at 256 m a tile.
+
+### y1.28 The item texts read through the devkit are Smithbox's, letter for letter
+
+`2026-12-22` · FACT (the owner's own files, English) · `#devkit` `#datapiler` `#text` · refs: DP39, DataPiler's design
+0003 §5, y1.24
+
+- 78 tables of the newest item binder: 20,278 texts, and every one is the same as in the import from Smithbox's
+  export. None differs in spaces, and none is missing on either side.
+- The newest menu binder has 50 tables and 24,938 texts. DataPiler had no earlier import of it, so nothing compares
+  it. The same code reads both binders.
+- So names and other item texts need no Smithbox any more. Params still do.
+
+### y1.29 The unnamed person at the festival is very likely row 523290040, with name number 132900
+
+`2026-12-22` · LIKELY · `#roster` `#datapiler` · refs: O59, Lore's e321, en-0006, en-0051, y1.26
+
+- On 60513600 stands row **523290040** (entity 1051360715, talk 329006000), and the roster has no name for it. On
+  60130902 row **533290040** is placed with the same talk number (entity 1052380320), and on 60523800 it is set aside
+  (1052380715). Those are the maps and the row pattern of the festival's other helpers: 523… in the castle, 533… in
+  the fight.
+- A talk number's first three digits give the name number for the other people: 312 is 131200. So 329 points to
+  **132900**. That name is in the base game's text, and no character row carries it (en-0006). So the two rows carry a
+  number that shows no name, which fits the 21 rows whose number did not resolve.
+- Not settled: whether the name at 132900 is the one Lore expects, and the two rows' own name number and team. en-0052
+  asks both.
