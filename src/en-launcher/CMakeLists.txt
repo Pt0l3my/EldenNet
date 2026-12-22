@@ -28,7 +28,8 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/s0.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/observer_tasks.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/exe.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/lines.cpp)
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/lines.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/share_log.cpp)
 add_library(en_launcher_core STATIC ${EN_LAUNCHER_CORE_SOURCES})
 target_include_directories(en_launcher_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_launcher_core PUBLIC en_gal en_proto en_third_party)

@@ -111,7 +111,8 @@ The steps
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try that job again: go on with the next one, and send that job's folder as it is. You never need to copy a line
 from the console: everything it says is in the logs, and start-files.log and launcher-last.log are written even when a
-job did not start.
+job did not start. The logs hold numbers and fixed words; the launcher checks their copies too, and withholds a line
+that has a path, an address, or the name your PC knows you or itself by.
 
 
 What each job is after

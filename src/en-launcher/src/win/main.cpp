@@ -14,6 +14,7 @@
 #include "en/launcher/exe.hpp"
 #include "en/launcher/graceui.hpp"
 #include "en/launcher/job_run.hpp"
+#include "en/launcher/share_log.hpp"
 #include "en/launcher/spikes.hpp"
 #include "en/launcher/steam.hpp"
 #include "en/gal/lodestar.hpp"
@@ -223,16 +224,45 @@ Gate gate(const Ctx& c, const fs::path& exe) {
 // job_run.hpp made for the run, which the block names to EldenNet by the job's id and the run's number.
 fs::path read_folder(const Ctx& c) { return c.job_run ? c.job_run->folder : c.p.en / L"probe"; }
 
+// What a line of a log that is sent back must not hold beside a path (share_log.hpp): the names the PC knows its user
+// and itself by. They are compared here and go nowhere.
+std::vector<std::string> private_names() {
+  std::vector<std::string> names;
+  for (const wchar_t* variable : {L"USERNAME", L"COMPUTERNAME", L"USERDOMAIN"}) {
+    wchar_t text[256];
+    const DWORD n = GetEnvironmentVariableW(variable, text, 256);
+    if (n > 0 && n < 256) names.push_back(narrow(std::wstring_view(text, n)));
+  }
+  wchar_t home[MAX_PATH];
+  const DWORD n = GetEnvironmentVariableW(L"USERPROFILE", home, MAX_PATH);
+  if (n > 0 && n < MAX_PATH) names.push_back(narrow(fs::path(std::wstring_view(home, n)).filename().wstring()));
+  return names;
+}
+
+// The most of a log that is sent back.
+constexpr std::size_t kMostLog = std::size_t{16} << 20;
+
+// The launcher's log as it stands, checked, in the probe folder itself (O228): what a tester sends back when a job
+// ended before it had a folder. A round's start files count on it (tools/spikepkg).
+void keep_last_log(const Paths& p) {
+  const auto text = read_text(p.logs / "launcher.log", kMostLog);
+  if (!text) return;
+  std::error_code ec;
+  fs::create_directories(p.en / L"probe", ec);
+  write_text(p.en / L"probe" / "launcher-last.log", log_to_share(*text, private_names()).text);
+}
+
 // A focused job keeps a copy of the two logs beside its report, as they stand when the game has gone: the next job
 // of the package writes on in the same two files, and what the tester sends back is one folder a job.
 void keep_job_logs(const Paths& p, const fs::path& folder) {
-  static constexpr std::size_t kMost = std::size_t{16} << 20;
+  const std::vector<std::string> names = private_names();
   for (const char* name : {"eldennet.log", "launcher.log"}) {
-    const auto text = read_text(p.logs / name, kMost);
+    const auto text = read_text(p.logs / name, kMostLog);
+    const SharedLog shared = text ? log_to_share(*text, names) : SharedLog{};
     std::error_code ec;
-    if (text) write_text(folder / name, *text);
-    const bool kept = text && fs::file_size(folder / name, ec) == text->size() && !ec;
-    say("read job_log=%s kept=%d bytes=%zu", name, kept ? 1 : 0, text ? text->size() : std::size_t{0});
+    if (text) write_text(folder / name, shared.text);
+    const bool kept = text && fs::file_size(folder / name, ec) == shared.text.size() && !ec;
+    say("read job_log=%s kept=%d bytes=%zu withheld=%zu", name, kept ? 1 : 0, shared.text.size(), shared.withheld);
   }
 }
 
@@ -876,6 +906,7 @@ int run_launcher() {
       break;
   }
   say("finish exit=%d", code);
+  if (c.o.action == Action::Start && c.o.read) keep_last_log(c.p);
   return code;
 }
 

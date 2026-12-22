@@ -11747,6 +11747,11 @@ def check_own_refused(result):
         need(problems and re.search(reason, " ".join(problems)), "session %d's reason: %s" % (n, problems), failures)
         need(not run.events("FAKEGAME", "init"), "session %d started the game" % n, failures)
     need(not os.path.exists(job_home(result.paths)), "a refused file made a folder", failures)
+    # What a tester sends back of a job that never had a folder (O228): the launcher's log, with its reason.
+    last = os.path.join(os.path.dirname(job_home(result.paths)), "launcher-last.log")
+    text = open(last, encoding="utf-8").read() if os.path.exists(last) else ""
+    need("LAUNCHER job ok=0" in text and "LAUNCHER finish exit=" in text and ":\\" not in text,
+         "launcher-last.log: %s" % (text[-300:] or "none"), failures)
     return failures
 
 
