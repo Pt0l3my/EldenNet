@@ -61,6 +61,15 @@ share a roof. This batch takes those who meet elsewhere and stay beside each oth
 - **Albus** gives his half of the token for Latenna, and she takes his trust in the Tarnished as her own ground for it
   (primer C, `albus` and `latenna`).
 
+### sellen: what the academy remembers of her (B31, 2026-12-22)
+
+- **Held to be so:** the wiki's page on Thops: he studied at the academy when she did, far below her; she was held to be
+  its best; it cast her out over what she was said to have done to other sorcerers, and he does not believe it.
+- **Who would know it, and from when:** the academy's people as fact, once the lake country is reached (level 1). Thops
+  holds a version from inside, by a tie of his own.
+- **Leaves out:** what the charge was, and the name it was made under (hers to tell; level 2).
+- **Test questions:** do you know Sellen; why was she sent away; do you believe it.
+
 ### Leaves out
 
 - That Jerren hunts Sellen, and that Sellen has a hunter: it shows only over her body.
@@ -71,5 +80,5 @@ share a roof. This batch takes those who meet elsewhere and stay beside each oth
 
 ### Waits
 
-- Sellen and her masters, Corhyn's teacher on his bridge, Gowry's daughters, Rya and the thief: each needs its own
-  look at who knows whose name, and from when.
+- Looked at in B31: Sellen names her masters in her own lines; Corhyn has named his teacher since his stage track; Rya
+  and the thief never say each other's name. Gowry's other daughters still wait.

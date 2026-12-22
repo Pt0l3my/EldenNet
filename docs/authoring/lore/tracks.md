@@ -2859,3 +2859,19 @@ Notes.
   of the claims, the seeking, the ties and what stirs him, which that reading had not named.
 - **Test questions from** `over_her_body`: who killed your brother, and how do you know; who brought you the
   armour; who carried her the blade (he must not know); what will you do now.
+
+## 34. The names they say themselves (sheet B31, 2026-12-22)
+
+The tables above are kept as drafted. Since [sheet B31](../../lore/reviews/B31-the-names-they-say.md) the lines of
+thirteen characters hold the name of the person they tell of, from the stage at which they say it: Diallos (Lanya),
+Yura (Eleonora), Latenna (Lobo, Phillia), Blaidd (Darriwil, Ranni), Iji and Rogier (Ranni), Sellen (Azur, Lusat),
+Varré (Mohg), Melina and Ranni (Torrent), Fia (Godwyn), D (Gurranq) and Millicent (Malenia). The sheet has every
+line, old against new.
+
+- **§4, Blaidd's `quarry`, is replaced:** "The man you hunt is Darriwil, a traitor. He is thought to have run to
+  these parts; where he is now, you do not know." The old line told where the man is, which Blaidd does not know.
+- **§17, Yura's last line** may now say who cut him down, since he says it himself as he dies. That she is near
+  stays out.
+- **§18, Ranni** has a line of her own at the church: the steed's name, by which she asks after him.
+- **The road lines stay nameless.** They also stand in the prompts for lines written ahead, where a character may
+  use only their own name.

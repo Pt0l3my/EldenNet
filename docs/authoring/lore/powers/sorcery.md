@@ -31,3 +31,5 @@ For `knowledge/lore/powers/sorcery.toml` (B6). Rests on the primer's `powers.sor
 
 - **Later (2026-12-22, library batch B27):** `first_masters`, with a text from inside for Sellen. The facts, their
   audience and the reading are in `docs/authoring/lore/batch-27.md`.
+- **Later (2026-12-22, sheet B31):** in the text from inside Sellen names her two masters, Azur and Lusat, as she
+  does in her talk once the first is found. For everyone else they stay nameless.
