@@ -37,18 +37,23 @@ its reader is built. Every layout named here is a lead until the owner's own fil
 | `bnd4` | A binder's list of inner files, as views into the caller's bytes |
 
 ```cpp
-Expected<Install, Fault> open_install(const FolderSource&, const Limits&, StopToken);  // finds the keys, opens no index
-ArchiveState             Install::state(unsigned archive) const;  // absent, not opened yet, opened, or the Fault
-void                     Install::drop(unsigned archive);         // lets its index go; the next look-up opens it again
-Expected<Entry, Fault>   Install::find(std::string_view path) const;       // sizes and the archive's number
-Expected<Bytes, Fault>   Install::read(const Entry&, StopToken) const;     // decrypted, still packed
-Expected<Bytes, Fault>   unpack(std::span<const std::byte> dcx, Unpacker&, const Limits&);
-Expected<Binder, Fault>  open_binder(std::span<const std::byte>, const Limits&);
+Expected<InstallFiles, Fault> open_game(const std::filesystem::path& executable);  // it and the archives beside it
+Expected<Install, Fault>   open_install(InstallFiles, const Limits&, StopToken);   // finds the keys, opens no index whole
+const std::optional<Fault>& Install::fault(std::size_t archive) const;             // why it can't be used, if so
+Expected<Entry, Fault>     Install::find(std::string_view path, StopToken) const;  // sizes and the archive's number
+Expected<FileBytes, Fault> Install::read(const Entry&, StopToken) const;           // decrypted, still packed
+Expected<Bytes, Fault>     unpack(std::span<const std::byte> dcx, Unpacker&, const Limits&);
+Expected<Binder, Fault>    open_binder(std::span<const std::byte>, const Limits&);
+ModState                   mod_state(folders, path);                               // §7
 ```
 
 The caller brings the path, for example from a map's number, and decides what to do with the bytes. The library has no
 call that lists names (the index holds hashes only) and none that writes a file. An `Install` starts no thread and may
-be read from several.
+be read from several. No call of it belongs on a thread of the game's, and the headers say so (K348).
+
+*Amended 2026-12-22, as built:* no index stays in memory (§5), so there is no `drop`, and an archive has no state but
+its fault. An expansion that isn't installed has no files and therefore no number. `FileBytes` says where the file's own
+size came from: the index, the packed file's own header, or nowhere, and then the filling at its end is still on it.
 
 ## 4. Cryptography and decompression
 
@@ -103,12 +108,17 @@ less than it seemed.
 blocks. An index is opened and proven whole when a path is first looked up in it, and the caller may drop it again.
 Only the commands open them all.
 
-*Proposed 2026-12-22, for Engine:* a look-up opens only the blocks it needs. Opening the largest index whole takes up to
+*Proposed 2026-12-22, agreed by Engine the same day (K348) and built:* a look-up opens only the blocks it needs. Opening the largest index whole takes up to
 four seconds of one thread on the owner's PC, and a path that no archive holds would open all seven, ten seconds in all.
 Each block opens by itself, so a look-up can open the header's, the bucket's and the entry's blocks alone, about half a
 dozen, in about a millisecond. Each of those still has to give the leading zero, and the entry still has to lie inside
-its `.bdt`. No opened index then stays in memory, so `drop` goes from the interface (§3). The commands go on opening
+its `.bdt`. No opened index then stays in memory, so `drop` goes from the interface (§3). `devkit keys` goes on opening
 and proving each index whole.
+
+*Engine's conditions, all built and tested:* the header is checked once for each archive. A row, an entry and a digest
+that lie over a block's end are read, and so is a bucket that ends with the index. A block that doesn't open, or an
+entry outside its `.bdt`, is a fault of its own (`damaged`), never "no such file"; a path is `not_found` only when
+every archive was asked and none refused.
 
 **What happens to a key.** It lives in one object with no way to read, print or copy it out, is wiped when the install
 is closed, and is found again at each start. No file, log or report holds a key, a digest of one, or its place.
@@ -132,15 +142,15 @@ Every size is checked against what is really there before memory is asked for, w
 ## 7. How it fails
 
 A `Fault` is a kind and a few numbers: `not_found`, `busy` (another program holds the file), `io`, `malformed`,
-`too_large`, `unsupported`, `no_key`, `no_oodle`, `stopped`. Its text never holds a path, a name or a byte of the data.
+`damaged`, `too_large`, `unsupported`, `no_key`, `no_oodle`, `stopped`. `malformed` is a file that isn't what it should
+be; `damaged` is one whose own statements don't hold together. Its text never holds a path, a name or a byte of the data.
 
-One archive that does not open leaves the others usable, and an expansion that is not installed is `absent`, not a
-fault. The library never retries. In the game a fault turns off only what needed the file: the map falls back to
+One archive that does not open leaves the others usable, and an expansion that is not installed is no fault. The library never retries. In the game a fault turns off only what needed the file: the map falls back to
 GraceUI's drawn base (WHY§56).
 
 **When a mod replaces a file (WHY§1165).** The reader reads the install's archives and nothing else, and every result
 says so. It never looks for a mod loader's files or profile by itself (O47). A caller may name mod folders the player
-gave in EldenNet's settings; `find` then also answers whether such a folder holds the same path:
+gave in EldenNet's settings; `mod_state`, a call of its own, then answers whether such a folder holds the same path:
 
 - `as_installed`: folders were named, and none holds this path;
 - `replaced`: one does, so the game may run other data than was read;
@@ -195,6 +205,14 @@ rounds, and repeats a short part. The file that comes back holds counts only: lo
 the packings met, plus whether Oodle opened a sample to the size its header gives. The README asks whether the
 unpacked folder is still there, and the run says so plainly when it is empty.
 
+*As built, 2026-12-22 (`eldennet-engine devkit check`, report kind `devkit_check`):* besides the above it counts, by
+fixed words and numbers only: which archive each file was found in, and any found in two; where a file's own size comes
+from, for as many files as a minute allows (the index, the packed file's header, or nowhere: Engine's point 3 of K348);
+what an entry's digest covers, by trying the stored and the decrypted bytes, each without the salt, before it and after
+it; the time that reading, decrypting and unpacking take; and how many binders open. Which folder of the copy stands for
+the game's own is found by trying, so the owner may choose any folder near it. While the game runs, only its presence is
+looked up, in Windows' list of running programs, by its file's name; the game's process is never opened.
+
 - **Pass:** every file compared matches, with the game closed and again while it runs.
 - A miss whose size also differs is counted apart: if the game was updated after the unpacking, that is the likely
   cause, and one folder is unpacked again before the reader is blamed.
@@ -202,7 +220,7 @@ unpacked folder is still there, and the run says so plainly when it is empty.
 ## 10. The order of the work
 
 1. `keys`, `rsa` and the index, their tests and fuzz targets, then the key check (§9.1). *Done 2026-12-22.*
-2. The rest of the reader on invented files, then the match (§9.2). That is the first milestone.
+2. The rest of the reader on invented files (*built 2026-12-22*), then the match (§9.2). That is the first milestone.
 3. The map's files and the text (S7.11.d), with the log's own measurements as the checks (WHY§62 to §94).
 
 ## 11. What is open

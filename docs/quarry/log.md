@@ -96,3 +96,57 @@ proposal 0013 §5 and §9.1, S7.11.c
   one thread on the owner's PC, and a path that no archive holds would open all seven. Each block opens by itself, so a
   look-up needs only the header's, the bucket's and the entry's: half a dozen blocks, about a millisecond. Each block
   still proves its key by its leading zero. The commands go on opening each index whole.
+
+### y1.8 The reader is whole on invented files, and the match is built to settle what they can't
+
+`2026-12-22` · FACT (the tests), METHOD · `#devkit` · refs: O74, O102, K348, y1.6, y1.7, proposal 0013 §3, §5 and §9.2,
+S7.11.c
+
+- **Built:** the look-up that opens only the blocks it needs, the files' decryption, the packed files through the
+  player's own Oodle library, and the inner archives. Everything is our own code, checked against the published vectors
+  of FIPS 197, SP 800-38A and FIPS 180-4, and against small archives that the tests make.
+- **What the tests can't show** is that the game's files are laid out so. The path's hash, the files' decryption, what
+  a digest covers and where an unsized file's end lies are still leads. `devkit check` settles each on the owner's PC,
+  by a copy that another program (Smithbox) unpacked there.
+- **The digest is tried in six ways at once:** over the stored or the decrypted bytes, without the index's salt, before
+  it or after it. All six run on the first 64 files that have one; after that only those that held for half.
+- **A file without a size of its own keeps its filling.** The stored length is a multiple of 16. If the packed file's
+  header doesn't give the length either, the reader says that the size is from nowhere, and the match counts how many
+  such files there are and how their copies differ.
+- **A name in Windows' list of running programs is all that is asked about the game** for the part that runs beside it.
+
+### y1.9 DataPiler can ask whether a name holds given words, and no answer can carry the name
+
+`2026-12-22` · DECIDED (DP38), FACT (the tests) · `#datapiler` · refs: DP38, S100 (DataPiler, 0.2.43), K340, WHY§1478
+
+- The step `check_names` answers yes, no or no text for a number and one to three words of the job's own. The table it
+  makes has four columns of whole numbers and none for a name or a word, so no later step can write one.
+- **An answer names its question by its place in the list**, so the words aren't repeated in the share file. The share
+  file's own record of the job's sha256 says which list it was.
+- A word may itself be a name of the game's, so a job that breaks a bound is refused by the place in its file, and the
+  word is never quoted, on the page or in the log.
+- The job is en-0046 (`docs/research/eldenring/jobs/en-0046-name-check.json`): the 104 questions of Lore's list, 78
+  profiles by 102 numbers. DataPiler 0.2.43's own check of a job file takes it whole. Its answers aren't in yet.
+- The owner decided it as DP37 on a branch cut from DataPiler's `main`. DP37, S99 and version 0.2.42 were already taken
+  by WHY§719's key tables, so it stands as **DP38**, S100 and 0.2.43; WHY§1478 and the roadmap's S7.11 name it DP37.
+
+### y1.10 DataPiler's newest version isn't on its `main`
+
+`2026-12-22` · FACT, METHOD · `#datapiler` · refs: WHY§719, WHY§720, DP37, DP38 (DataPiler)
+
+- `main` and the last release tag are 0.2.41. The version the owner ran on 2026-11-28 is 0.2.42, on `feat/v0.2.42`
+  alone, never merged and never released. A branch cut from `main` misses the key tables and the `key_layout` label,
+  and takes numbers already in use; an update built from it would have taken the key tables away from the owner's copy.
+- 0.2.43 is built on `feat/v0.2.42`. Until that line is on `main`, the newest `feat/v0.2.*` branch is the one to start
+  from, and the numbers in DataPiler's DECISIONS.md and settled.md are read there.
+
+### y1.11 Lore's three unexplained name numbers: one, two and two rows, and none is a bar's number
+
+`2026-12-22` · FACT (from the lead files), open for (b) · `#devkit` `#roster` · refs: K321 item 4, roster.md §8, WHY§47, WHY§32, O59
+
+- (a) In `roster-rows.json`, 134310 is carried by 1 row of NpcParam, 138200 by 2 and 138300 by 2. None of the
+  three equals a number in the bars' band: neither one of the 269 numbers that no row uses, nor one of the 226 bar
+  candidates, both in `boss-leads.json`. No run on the owner's PC was needed.
+- (b) Whether a script sets down 121800, 133500, 135600, 136100, 137000 or 137100 can't be answered from these files.
+  The six are carried by 13 rows, whose ids are what an event script would hold. It waits until the match shows that
+  the reader opens the event scripts correctly; then it is a count, asked with a later run.
