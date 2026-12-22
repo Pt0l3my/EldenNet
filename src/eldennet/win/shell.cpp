@@ -311,6 +311,10 @@ DWORD WINAPI core_main(void* param) noexcept {
       }
       const std::uint64_t now = mono_ms();
       take_pause(now);
+      // Where the game keeps its NPCs' names, once discovery knows the layout (names.hpp).
+      if (std::unique_ptr<en::core::NameTables> n{s.names.exchange(nullptr, std::memory_order_acq_rel)}) {
+        core->set_name_tables(std::move(*n));
+      }
       (void)content_tick(s, *core);  // the conversation's content, once T1 has read it
       en::core::BootBanner banner;
       while (s.banners.try_pop(banner)) {

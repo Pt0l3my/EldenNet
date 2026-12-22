@@ -218,6 +218,9 @@ struct ConversationWorld {
   // Block 9's "just now" lines for `persona` (MEM §1.4; heard.hpp): the lines it heard said lately, at most three.
   // Unset, block 9 has none.
   std::function<std::vector<std::string>(std::size_t persona)> just_now;
+  // A persona's name on screen (names.hpp; NPC §2.7 item 1): as the game names the row it was last seen by. Unset, or
+  // while the game's text is unread, its record's name, which every prompt keeps.
+  std::function<std::string(std::size_t persona)> shown_name;
   // NPC §9.2, the player's addressee (O97): the `decisions` slot is set up and usable now (proto::NetHealth), and its
   // first-token bound, the pick's deadline from dispatch. Unusable: the header's target answers at once, no call.
   bool decisions = false;

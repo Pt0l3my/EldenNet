@@ -80,7 +80,7 @@ void refresh(Shell& s, MemoryLink& m, std::uint64_t now) {
 }
 
 std::string name_of(const en::core::Core& core, const std::string& persona) {
-  if (const auto i = core.directory().find(persona)) return core.directory().persona(*i).display_name_fallback;
+  if (const auto i = core.directory().find(persona)) return core.shown_name(*i);
   return "Someone you know";
 }
 

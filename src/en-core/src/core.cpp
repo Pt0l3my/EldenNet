@@ -401,6 +401,7 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   directory_ = Directory::build(std::move(*pack), realm, predicates_);
   identity_ = std::move(*identity);
   ++content_gen_;
+  shown_by_.assign(directory_.size(), ShownBy{});
   id_cache_.clear();
   triggers_ = std::move(*triggers);
   // The pools' cards: the content load's, then its personas' who fight (part e). The cache empties, and each card's
@@ -699,6 +700,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   if (snapshot != nullptr) {
     auto& held = std::get<std::unique_ptr<proto::WorldSnapshot>>(input.payload);
     last_ = std::move(held);  // the newest, which the conversation reads until the next one
+    run_names(*last_, now, out);
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
   run_barks(at, bark_ui, own_ui, own_llm, out);
@@ -707,6 +709,34 @@ Outputs Core::step(CoreInput input, Mono now) {
   run_memory(at, out);
   run_pools(at, out);
   return out;
+}
+
+// ---- The names the game shows (names.hpp; NPC §2.7) ----
+
+void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
+  if (state_.phase != Phase::InWorld || !content_loaded_) return;
+  for (const proto::Chr& c : s.chars) {
+    if (const auto b = directory_.index().resolve(c); b && b->persona < shown_by_.size()) {
+      shown_by_[b->persona].row = c.param;
+      names_.want(c.param);
+    }
+    for (const proto::BossBar& bar : s.boss.bars) {  // a great foe is named by its bar, as the game shows it
+      if (bar.handle != c.handle || bar.name_id <= 0) continue;
+      const auto b = directory_.index().resolve_bar(c, bar.name_id);
+      if (!b || b->persona >= shown_by_.size()) continue;
+      shown_by_[b->persona].bar = static_cast<std::uint32_t>(bar.name_id);
+      names_.want_id(shown_by_[b->persona].bar);
+    }
+  }
+  names_.step(s, now, out.game);
+}
+
+std::string Core::shown_name(std::size_t persona) const {
+  if (persona >= directory_.size()) return {};
+  const ShownBy by = persona < shown_by_.size() ? shown_by_[persona] : ShownBy{};
+  std::string_view name = names_.of_id(by.bar);
+  if (name.empty()) name = names_.of_row(by.row);
+  return name.empty() ? directory_.persona(persona).display_name_fallback : std::string(name);
 }
 
 // ---- Own-initiative lines (barks.hpp; v0.4 slice 2) ----
@@ -765,10 +795,9 @@ BarkWorld Core::bark_world(Mono at) const {
       a.scripted = types.boss_scripted(tr.chr.param);
     } else if (const auto* p = std::get_if<Target::Persona>(&r.target.v);
                p != nullptr && p->index < directory_.size()) {
-      const Persona& persona = directory_.persona(p->index);
       a.voice = r.may_speak && !tr.subject.stage_muted;
       a.persona = p->index;
-      a.name = persona.display_name_fallback;
+      a.name = shown_name(p->index);
       a.kind_key = r.slots.profile;
       a.stage_hold = stage_hold(p->index);
       a.character = p->character;
@@ -968,6 +997,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
       return knowledge_.turn_keys(persona, fs, view, talk, seen, recall);
     };
   }
+  w.shown_name = [this](std::size_t persona) { return shown_name(persona); };
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
   // Proposal 0012 §3.2: the chat box's names in hearing, a line's speech audience as Augur would resolve it now.
@@ -1106,7 +1136,7 @@ void Core::choice_model(Mono now, Outputs& out) {
     if (!content_loaded_) return std::nullopt;
     const std::optional<std::size_t> i = directory_.find(persona);
     if (!i) return std::nullopt;
-    return directory_.persona(*i).display_name_fallback;
+    return shown_name(*i);
   };
   out.ui.choice = choice_panel(*store_.choice(), choice_id_, name_of);
 }
@@ -1663,6 +1693,7 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   pending_.reset();
   ++state_.playthroughs;
   forget_flags();  // MEM §6.6: every alias Unknown until this playthrough's first frame
+  std::fill(shown_by_.begin(), shown_by_.end(), ShownBy{});  // another life's sightings name no one in this one (SP3)
   conversation_.start_playthrough();
   enter(Phase::Playthrough, s.mono_ms, out);
   // ARCH §9: the key, then Open; the world waits for the answer. Without a store (none attached, or memory off) there

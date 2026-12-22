@@ -811,9 +811,14 @@ struct Conversation::Impl {
     return c != nullptr && would_open(*c) ? &*in->world.answer : nullptr;
   }
 
+  // The persona's name on screen: the game's own for it, or its record's (ConversationWorld::shown_name).
+  [[nodiscard]] std::string shown(std::size_t persona) const {
+    return in->world.shown_name ? in->world.shown_name(persona) : cast()->persona(persona).display_name_fallback;
+  }
+
   void refuse(NotConversable why, const Candidate& c) {
     const Persona& p = cast()->persona(c.binding.persona);
-    const std::string& name = p.display_name_fallback;
+    const std::string name = shown(c.binding.persona);
     switch (why) {
       case NotConversable::Stage:
         if (p.chat_at(stage_of(c.binding.persona)) == ChatMode::Refuse) {
@@ -863,7 +868,7 @@ struct Conversation::Impl {
     a.persona = c.binding.persona;
     const Persona& p = cast()->persona(a.persona);
     a.persona_id = p.id;
-    a.name = p.display_name_fallback;
+    a.name = shown(a.persona);
     a.handle = snap()->chars[c.chr].handle;
     a.box_open = true;
     a.box_draft = kept_draft(p.id);
@@ -934,7 +939,7 @@ struct Conversation::Impl {
   void give_back(const std::string& id, const std::string& line) {
     std::string name;
     if (const auto p = cast() != nullptr ? cast()->find(id) : std::nullopt) {
-      name = cast()->persona(*p).display_name_fallback;
+      name = shown(*p);
     }
     ++returned;
     returned_text = name.empty() ? line : "@" + name + " " + line;
@@ -1134,7 +1139,7 @@ struct Conversation::Impl {
     ctx.earlier_moved_on = (moved_on || !ctx.since_line.empty()) && !earlier.empty();
     ctx.persona = conv->persona_id;
     ctx.record = &record;
-    ctx.name = conv->name;
+    ctx.name = cast()->persona(conv->persona).display_name_fallback;  // never its runtime name (NPC §2.7 item 3)
     ctx.earlier = earlier;
     ctx.history = std::span<const Turn>(conv->turns.data(), split);
     ctx.scene = scene();
@@ -1218,7 +1223,7 @@ struct Conversation::Impl {
       const Persona& per = cast()->persona(others[i].persona);
       AddresseeOption o;
       o.key = std::string(1, static_cast<char>('A' + i));
-      o.name = others[i].persona == conv->persona ? conv->name : per.display_name_fallback;
+      o.name = others[i].persona == conv->persona ? conv->name : shown(others[i].persona);  // as the player reads it
       const nlohmann::json rec = per.resolved(stage_of(others[i].persona));
       if (const auto pub = rec.find("public"); pub != rec.end() && pub->is_object()) {
         o.summary = pub->value("summary", std::string());
@@ -2110,14 +2115,12 @@ struct Conversation::Impl {
     if (!conv) {
       if (const ConversationWorld::Answer* a = in->world.chat ? answerable() : nullptr; a != nullptr) {
         const Candidate* c = candidate_of(a->speaker);
-        m.hint = proto::TalkHint{proto::HintVerb::Answer, cast()->persona(c->binding.persona).display_name_fallback,
-                                 a->speaker};
+        m.hint = proto::TalkHint{proto::HintVerb::Answer, shown(c->binding.persona), a->speaker};
         return m;
       }
       if (stable && snap() != nullptr && cast() != nullptr && in->world.chat) {
         if (const Candidate* c = candidate_of(*stable); c != nullptr && would_open(*c)) {
-          m.hint = proto::TalkHint{proto::HintVerb::Speak, cast()->persona(c->binding.persona).display_name_fallback,
-                                   *stable};
+          m.hint = proto::TalkHint{proto::HintVerb::Speak, shown(c->binding.persona), *stable};
         }
       }
       return m;
@@ -2134,7 +2137,7 @@ struct Conversation::Impl {
     }
     if (cast() != nullptr) {
       for (const std::size_t p : conv->hearing) {
-        box.heard_by.push_back(cast()->persona(p).display_name_fallback);
+        box.heard_by.push_back(shown(p));
         box.heard_keys.push_back(cast()->persona(p).id);
       }
     }

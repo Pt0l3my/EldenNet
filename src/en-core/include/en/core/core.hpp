@@ -46,6 +46,7 @@
 #include "en/core/knowledge.hpp"
 #include "en/core/lived.hpp"
 #include "en/core/memory_job.hpp"
+#include "en/core/names.hpp"
 #include "en/core/heard.hpp"
 #include "en/core/own_lines.hpp"
 #include "en/core/pool_path.hpp"
@@ -389,6 +390,11 @@ class Core {
   [[nodiscard]] const Identity& identity() const noexcept { return identity_; }
   [[nodiscard]] const IdCache& id_cache() const noexcept { return id_cache_; }
   void set_game_build(std::string key);
+  // Where the game keeps its NPCs' names (names.hpp), as the build's layout knows them, before the first step; and a
+  // persona's name on screen: as the game names the row it was last seen by in this playthrough, else its record's.
+  void set_name_tables(NameTables t) { names_.set_tables(std::move(t)); }
+  [[nodiscard]] std::string shown_name(std::size_t persona) const;
+  [[nodiscard]] const NpcNames& names() const noexcept { return names_; }
   [[nodiscard]] const std::string& game_build() const noexcept { return view_.build; }
   // Own-initiative lines (barks.hpp; v0.4 slice 2): the triggers loaded with the content (their errors refuse the pack)
   // and the scheduler, stepped on every step after the conversation; its lines are in Outputs::ui's barks, its K
@@ -434,6 +440,8 @@ class Core {
   void speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out);
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
   void choice_model(Mono now, Outputs& out);
+  // The names of those in the snapshot who have one of ours to show (names.hpp).
+  void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_memory(Mono at, Outputs& out);
   // The bark pools' job (pool_path.hpp): its calm, and what it reads.
   void run_pools(Mono at, Outputs& out);
@@ -474,6 +482,12 @@ class Core {
   std::unique_ptr<BuiltinSpeech> builtin_;  // when the core was given no speech parts
   Conversation conversation_;
   Directory directory_;
+  NpcNames names_;
+  struct ShownBy {  // what the game names a persona by: the bar it was last seen to hold, else its NpcParam row
+    std::uint32_t row = 0;
+    std::uint32_t bar = 0;
+  };
+  std::vector<ShownBy> shown_by_;  // by persona; empty before it was seen in this playthrough
   bool content_loaded_ = false;
   bool no_account_ = false;        // the shell found no account (MEM §8.2): toasted once, at the first playthrough
   bool no_account_told_ = false;
