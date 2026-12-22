@@ -1482,6 +1482,11 @@ void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
 
 // ---- The memory job (memory_job.hpp; MEM §3.2, §3.6, §3.7) ----
 
+std::string Core::content_name(std::string_view persona) const {
+  const auto i = directory_.find(persona);
+  return i ? directory_.persona(*i).display_name_fallback : std::string();
+}
+
 // MEM §2.5: slew:<boss> holds when the boss's flag holds and the persona knows the world stage of that boss; the
 // Great Runes are not read in v0.3, so great_runes>=n never holds yet.
 bool Core::claim_holds(std::size_t persona, std::string_view key) const {
@@ -1567,6 +1572,7 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
     return knowledge_.context_keys(persona, ref);
   };
   ctx.now = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  ctx.name_of = [this](std::string_view persona) { return content_name(persona); };
   memory_run_->input = assemble_input(r, ctx);
   send_memory(at, out);
 }
@@ -2073,7 +2079,7 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
   const TarnishedBlock words = tarnished_block(&facts, &in.journal, now);
   in.facts = words.facts;
   in.feeling_words = words.disposition;
-  in.people = {{"P1", "the Tarnished"}};
+  in.people = lived_people(in.journal, [this](std::string_view who) { return content_name(who); });
   const std::size_t i = *idx;
   in.proved = [this, i](std::string_view key) { return claim_holds(i, key); };
   memory_run_->lived_input = std::move(in);

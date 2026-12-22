@@ -122,8 +122,13 @@ spikes.
   recorded), hands each change and each of Augur's events of
   the step to the F11 view's rings, and notes a stall (a running task with no snapshot for 5 s; WHY§175). A probe build honours the launcher's
   crash request (S0-D's `s0d-crash`) on this thread.
-- **T10, the watcher**, repeats the anti-cheat module check every 60 s and notes `ersc.dll` (C14). Hot reload waits
-  for content.
+- **T10, the watcher** (`watcher.cpp`), repeats the anti-cheat module check every 60 s and notes `ersc.dll` (C14). From
+  T1's read on it watches the overrides folder, and all below it, by Windows' change signal, and the data folder for one
+  made, renamed or deleted later. Half a second after the last change, 5 s after the first at most (`settle.hpp`), it
+  reads the whole folder as T1 did and, where it differs, makes the content's parts (en-core's `content_again.hpp`;
+  `content_again files=… refused=… ok=… ms=…`). T6 takes the newest once no conversation is open and no write of the
+  editor's is on its way (`content_load why=files … held=…`), `held` counting the player's own files refused as they
+  stand, whose versions before stay in use (NPC §4.7). `config\` is read at the start alone.
 - **Own-initiative lines** (v0.4 slice 3): T2's `push_render` publishes each render feed into a triple buffer
   (en_shell's `Latest`, C3), which T6 takes each wake and hands, with whether the newest snapshot's camera group reads,
   to the surfaces (`overlay_show`), which draw the model's barks in the feed and as labels and answer `BarkShown` and
@@ -206,8 +211,9 @@ After each wake, once T1 has published the connection:
   the realm, the game's; `ELDENNET_TEST_REALM=eval` in the environment is the tests' switch, which a probe build alone
   takes and the release DLL refuses (`realm asked=eval accepted=0`), so a test persona never resolves in a player's
   game (NPC §2.1). T6 loads them into the core after the shipped content (`content_load ok=… personas=… bound=…
-  warnings=… disabled=…`, the last the personas the overrides' `disable.toml` turned off, ARCH §11.6); the first error or warning is shown once as a GraceUI notice (key 5, 15 s) naming its file, key and
-  line in fixed words, never the text (NPC §4.7). Each load, at the start and after a write of the profile editor's, is
+  warnings=… disabled=…`, the last the personas the overrides' `disable.toml` turned off, ARCH §11.6); the first error
+  or warning is shown once as a GraceUI notice (key 5, 15 s) naming its file, key and line in fixed words, never the
+  text (NPC §4.7). Each load, at the start, after a change in the folder and after a write of the profile editor's, is
   recorded for Content packs (en-core's `record_load`, PAGES §4.6.9) in T6's `ContentView`, with the files the read left
   out (a link, a folder nested too deep, past 256 files, or unreadable) by their paths relative to the folder (64
   named at most, the rest counted), which en-overlay's space publishes. Each step's

@@ -1252,6 +1252,7 @@ const char* override_words(proto::OverrideState s) noexcept {
     case proto::OverrideState::Refused: return "Refused";
     case proto::OverrideState::Waiting: return "Not loaded: another file was refused";
     case proto::OverrideState::LeftOut: return "Not read";
+    case proto::OverrideState::Kept: return "Refused: its version before stays in use";
   }
   return "";
 }
@@ -1569,7 +1570,7 @@ json report_content(const SpaceFacts& f) {
   for (const std::vector<proto::OverrideFile>* files : {&c.overrides, &c.left_out}) {
     for (const proto::OverrideFile& o : *files) {
       loaded += o.state == proto::OverrideState::Loaded ? 1 : 0;
-      refused += o.state == proto::OverrideState::Refused ? 1 : 0;
+      refused += o.state == proto::OverrideState::Refused || o.state == proto::OverrideState::Kept ? 1 : 0;
       waiting += o.state == proto::OverrideState::Waiting ? 1 : 0;
       unread += o.state == proto::OverrideState::LeftOut ? 1 : 0;
     }

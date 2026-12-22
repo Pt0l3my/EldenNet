@@ -24,7 +24,7 @@ flags = "fresh"
 [[world.extra]]
 param = 81100
 distance_m = 12.0
-bearing_deg = 40.0
+bearing_deg = 20.0
 
 [[step]]
 do = "expect"
@@ -221,6 +221,53 @@ prompt_has = ["You are wary of the Tarnished.", "Since then, in your own words:"
 
 [[step]]
 do = "esc"
+
+# G: the first talk with the Lantern-Keeper, who has only stood by until now: its own jobs kept what it overheard and
+# the blow it saw (MEM §3.1), the name among it, and it has never spoken with the Tarnished.
+[[step]]
+do = "wait_jobs"
+
+[[step]]
+do = "expect"
+fact = { persona = "lantern_keeper", key = "met_count", value = "<none>" }
+
+[[step]]
+do = "move"
+distance_m = 40.0
+
+[[step]]
+do = "move"
+who = 1
+distance_m = 2.5
+
+[[step]]
+do = "wait"
+ms = 6000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "You keep the lamps here?"
+
+[[step]]
+do = "wait"
+ms = 7000
+
+[[step]]
+do = "expect"
+last_npc = "Somebody must. You were hard on the merchant, Wren."
+prompt_has = ["You heard them give their name as Wren.", "You have never spoken with this Tarnished.",
+  "You saw for yourself:\n- I saw the Tarnished strike Kalé in his own shop.",
+  "You overheard the Tarnished say (their word only, not proof):\n- I overheard the newcomer tell Kalé"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "expect"
+fact = { persona = "lantern_keeper", key = "met_count", value = "1" }
 
 # H: NG+ starts the next journey; nothing of the first is this journey's.
 [[step]]

@@ -16,11 +16,18 @@
 
 namespace en::prompt {
 
+// What a whole render has used and may use (ARCH §10.2): one count for the outermost render and all those inside it.
+struct RenderUse {
+  std::size_t steps = 0;
+  std::size_t max_steps = 0, max_value = 0, max_output = 0;
+};
+
 // The render a call belongs to: its context, and the way to render another template by name (environment.cpp).
 class RenderHost {
  public:
   virtual ~RenderHost() = default;
   virtual const nlohmann::json& context() const = 0;
+  virtual RenderUse& use() const noexcept = 0;
   virtual std::string render_child(std::string_view name, const nlohmann::json& context, bool folder_only,
                                    const Site& caller) = 0;
 };
@@ -89,6 +96,11 @@ std::optional<bool> holds(const nlohmann::json& container, const nlohmann::json&
 
 // The innermost render on this thread, or null outside a render.
 RenderHost* current_host() noexcept;
+
+// One step of the render on this thread, or a TemplateError at `at` once it has taken all it may; and the value a step
+// gave, which must keep within what one may hold and costs a step more for each 256 bytes (ARCH §10.2).
+void spend_step(const Site& at);
+void spend_value(const nlohmann::json& value, const Site& at);
 
 // The registry name closest to a misspelt one, or "" when none is close.
 std::string closest_name(std::string_view name, const FunctionRegistry& registry);

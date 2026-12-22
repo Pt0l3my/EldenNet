@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "en/core/calls.hpp"
+#include "en/core/content_again.hpp"
 #include "en/core/core.hpp"
 #include "en/llm/edit.hpp"
 #include "en/llm/secret.hpp"
@@ -211,6 +212,7 @@ class Io;
 struct OverlayLink;  // overlay.cpp: en-overlay's connection and what T6 last showed through it
 struct AiFilesRead;  // ai.cpp: providers.toml, models.toml and secrets.toml as T1 read them, and the transport
 struct ContentRead;  // conversation.cpp: the overrides folder and the realm, as T1 read them
+struct ContentNext;  // watcher.cpp: the overrides folder read again on T10, made into the content's parts
 struct SpikeState;   // spike.cpp: an S0 run's report, made by T1 at Safety in such a run
 struct Shell {
   en::shell::Settings settings;
@@ -246,8 +248,16 @@ struct Shell {
   std::atomic<OverlayLink*> overlay{nullptr};  // T1 publishes it once connected; T6 alone uses it after
   std::atomic<AiFilesRead*> ai_files{nullptr};  // T1 publishes it on the main path; T6 alone uses it after
   std::atomic<ContentRead*> content{nullptr};   // T1 publishes it on the main path; T6 takes it once
+  // The overrides folder while the game runs (ARCH §11.6): what T1 read of it, which starts T10's watch; T10's signal;
+  // T6 asks for one more read; and the newest made, T10 to T6, which holds it until no conversation is open.
+  std::atomic<ContentRead*> watch_from{nullptr};
+  HANDLE watch_wake = nullptr;
+  std::atomic<bool> watch_ask{false};
+  std::atomic<ContentNext*> content_next{nullptr};
+  std::unique_ptr<ContentNext> content_waiting;  // T6's
   std::atomic<en::core::NameTables*> names{nullptr};  // T1 publishes it after discovery; T6 takes it once
   std::string content_notice;                    // T6's: the content's first problem in words, for one notice
+  std::string content_said;                      // T6's: the last such notice's words, never said twice in a row
   en::proto::ContentView content_view;           // T6's: Content packs' projection, each load recorded (en-core's)
   std::atomic<SpikeState*> spike{nullptr};       // an S0 run's (spike.cpp); null in every other start
   // T6's: the pages' changes of a behaviour key (features.*, range.*; WHY§476), for the core after overlay_tick.
@@ -392,10 +402,28 @@ void ai_pause_taken(Shell& s, bool on) noexcept;
 void ai_test_pause(Shell& s) noexcept;
 
 // ---- The conversation (conversation.cpp; WHY§364, part C) ----
+struct ContentRead {
+  std::vector<en::core::ContentFile> overrides;
+  bool folder = false;         // the overrides folder exists
+  std::uint32_t refused = 0;   // its files left out: too large, too deep, unreadable, or past the count
+  std::vector<en::core::ContentError> left_out;  // the first of them, by relative path, in fixed words (Content packs)
+  en::core::Realm realm = en::core::Realm::Game;
+};
+struct ContentNext {
+  en::core::ContentAgain again;
+  en::core::LastLoaded last;  // the versions of the player's own files these parts hold, for T6's loads after a write
+  std::vector<en::core::ContentError> left_out;
+  std::uint64_t read_at = 0;  // when the folder was looked at (since_ms)
+  en::core::Realm realm = en::core::Realm::Game;
+};
 // T1, on the main path: the overrides folder (%APPDATA%\EldenNet\overrides\) and the realm (the game's, or the
-// tests' Eval in a probe build alone), handed to T6.
+// tests' Eval in a probe build alone), handed to T6, and to T10, which watches the folder from then on.
 void read_content(Shell& s) noexcept;
-// T6, each wake: the content loaded into the core once T1 has read it; true on the wake that did.
+[[nodiscard]] std::wstring overrides_folder(const Shell& s);  // empty without a data folder
+// T1 and T10: the folder's files into `out`, those past the limits named in it.
+void read_overrides(const Shell& s, ContentRead& out);
+// T6, each wake: the content loaded into the core once T1 has read it, and the folder's changes since, as T10 made them,
+// taken while no conversation is open; true on a wake that took any.
 bool content_tick(Shell& s, en::core::Core& core) noexcept;
 // T6, after each step of the core: its requests submitted, its cancels made, its commits and its ending logged as
 // words and numbers.
@@ -435,8 +463,13 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept;
 inline constexpr en::proto::RequestId kDraftRequests = en::proto::RequestId{1} << 44;
 // T6, once the content is loaded (content_tick): the files it was loaded from, the shipped pack's then the overrides
 // folder's, and the realm, kept for the editor's checks and the loads after a write.
+// `last`: the versions of the player's own files in use, where some are not as the files stand now.
 void profiles_loaded(Shell& s, const en::core::Core& core, std::vector<en::core::ContentFile> files,
-                     en::core::Realm realm) noexcept;
+                     en::core::Realm realm, std::optional<en::core::LastLoaded> last = std::nullopt) noexcept;
+// T6: how a read of the folder made at `read_at` stands to the files in use. Wait: a write of the editor's or its load
+// is on its way. Older: made before the editor's last write was taken, so the folder is to be read once more.
+enum class FolderRead : std::uint8_t { Wait, Older, Same, New };
+[[nodiscard]] FolderRead profiles_standing(const std::vector<en::core::ContentFile>& files, std::uint64_t read_at) noexcept;
 // T6, each wake before the space's step: the Characters pages' facts (null before the content is loaded).
 const en::overlay::CharacterFacts* profiles_facts(Shell& s, const en::core::Core& core, bool gate_open) noexcept;
 // Characters › NPC types' facts, from the loaded content's types and named characters and the player's `[allow]`; null

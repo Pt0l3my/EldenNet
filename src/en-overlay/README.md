@@ -381,13 +381,14 @@ DLL keeps on T6 (null before the first load: an empty body, each section's own w
   none: left out); knowledge and event rules as "Included", never counted (SP5).
 - **Your overrides** (`overrides`, a table): each file of the overrides folder by its path relative to it (PV5:
   `shown_path`, checked in en-core and again here; anything else on a row "Other files"), its state (Loaded, Refused,
-  "Not loaded: another file was refused", or Not read for a file the DLL left out), and a row per problem with its line
+  "Refused: its version before stays in use", "Not loaded: another file was refused", or Not read for a file the DLL
+  left out), and a row per problem with its line
   and the content layer's fixed words, which name a key's path and never a value of the file.
 - **Turned off** (`off`, a key-value list): disable.toml's personas and cards by id, its knowledge entries, triggers and
   rules by count, each left out when empty (v0.2's content layer turns off personas alone).
 - **Reloads** (`reloads`, a table): each load this session, newest first (20 at most): its time since the start, what
-  it read (the shipped content and the overrides at the start, the overrides again after a file of the player's own was
-  written) and its result in words (loaded, with its warnings; or refused for its problems, the content loaded before
+  it read (the shipped content and the overrides at the start, the overrides again after a file of theirs changed) and
+  its result in words (loaded, with its warnings; or refused for its problems, the content loaded before
   staying in use or none in use).
 
 The Plugins page, and Content packs' link to it, wait for 1.1 (D104): absent until then.
