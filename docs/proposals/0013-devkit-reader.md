@@ -1,9 +1,10 @@
 # Proposal 0013: the devkit's reader
 
 **Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
-The key check is built, and passed whole on the owner's PC the same day (§9.1).**
+The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2).**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
-its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48).
+its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
+are confirmed, and those of §12 are not yet.
 
 ## 1. In short
 
@@ -213,6 +214,12 @@ it; the time that reading, decrypting and unpacking take; and how many binders o
 the game's own is found by trying, so the owner may choose any folder near it. While the game runs, only its presence is
 looked up, in Windows' list of running programs, by its file's name; the game's process is never opened.
 
+**Result, 2026-12-22: passed whole, on game 2.7.2.0.** All 130,400 files of the unpacked folder were found, and each
+of the 130,397 that were compared is the same to the last byte; three were left out, as larger than the run takes. With
+the game running, 19,201 more reads gave the same. The player's Oodle opened every one of the 103,279 packed files, and
+74,390 binders opened with 613,617 files in them. An entry's digest is SHA-256 over the stored bytes with the index's
+salt after them: it held for all 91,521 tried (Quarry's log, y1.15).
+
 - **Pass:** every file compared matches, with the game closed and again while it runs.
 - A miss whose size also differs is counted apart: if the game was updated after the unpacking, that is the likely
   cause, and one folder is unpacked again before the reader is blamed.
@@ -220,7 +227,8 @@ looked up, in Windows' list of running programs, by its file's name; the game's 
 ## 10. The order of the work
 
 1. `keys`, `rsa` and the index, their tests and fuzz targets, then the key check (§9.1). *Done 2026-12-22.*
-2. The rest of the reader on invented files (*built 2026-12-22*), then the match (§9.2). That is the first milestone.
+2. The rest of the reader on invented files (*built 2026-12-22*), then the match (§9.2).
+   *Passed 2026-12-22.* That is the first milestone.
 3. The map's files and the text (S7.11.d), with the log's own measurements as the checks (WHY§62 to §94): §12.
 
 ## 11. What is open
@@ -239,8 +247,8 @@ Whether Smithbox's unpacked copy is still on the owner's PC is asked in the matc
 
 ## 12. The first version: the map's files and the text (S7.11.d)
 
-*Written 2026-12-22, while the match (§9.2) is out with the owner. It stands on the match: nothing below runs on the
-owner's PC before the reader has given back Smithbox's own bytes.*
+*Written 2026-12-22, while the match (§9.2) was out with the owner; it has passed since. It stands on the match: the
+reader gives back Smithbox's own bytes.*
 
 The map research read these files once, with scratch tools that are gone (WHY§62 to §94). What it measured is in the
 log, and those measurements are this step's checks. The layouts themselves are leads until the run (O48).

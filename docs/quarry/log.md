@@ -179,3 +179,40 @@ S7.11.c
   `answers` and an invented set in which no name held it, so it could not show this.
 - For DataPiler's next version: compare a job's own names with the names on the PC when the job is added, before a minute
   of reading.
+
+### y1.14 The names check's answers: 92 of the 102 name numbers hold the name we expect, and ten don't
+
+`2026-12-22` · FACT (the owner's own text, by DataPiler) · `#datapiler` `#roster` · refs: O59, DP38, WHY§1478, en-0047, y1.13
+
+- en-0047 ran on game 2.7.2.0 with the expansion and passed the guard. The answers are in
+  `docs/research/eldenring/leads/name-check.json`: 92 yes and 12 no to 104 questions, and no number without a name.
+- Two of the twelve are numbers the list asks about twice, and the other question is answered yes: 110610 holds `renna`
+  and not `ranni`, 131310 holds `zorayas` and not `rya`.
+- **Ten numbers hold none of the words the list expects.** For two of them another number of the same words is a yes:
+  132000 (`roderika`; 132001 and 132002 are a yes) and 138700 (`polyanna`; 139001 is a yes). For eight there is no other:
+  110400 (`twin`, `maiden`), 133100 (`boggart`), 137200 (`magnus`), 138800 (`mary`), 138900 (`maureen`), 139000 (`amy`),
+  139100 (`marais`) and 147000 (`lionel`).
+- A no says that the game shows another name for that number. It doesn't say which, or whether the number or our word is
+  wrong: a person can carry another name before a point in their story. A second job can ask with other words.
+- Numbers 138700 to 139100 are five in a row that all miss, with 139001 a yes among them, so a shift in that run of the
+  list is worth looking at first (LIKELY).
+
+### y1.15 The match passed whole: the devkit reads every file of the game as Smithbox unpacked it
+
+`2026-12-22` · FACT (the owner's files, game 2.7.2.0; `devkit-check.json`) · `#devkit` · refs: O48, O73, O74, 0013 §9.2, y1.6, WHY§72
+
+- **Paths.** All 130,400 files of the unpacked folder are found by their paths: small letters, `/` between the parts and
+  one in front, h = 133 h + letter over 64 bits. Five stand in two archives. The archives list 130,873 files (y1.6), so 468
+  of those are of a path that Smithbox doesn't know.
+- **Bytes.** 130,397 files compared, 64 GB as stored, all the same; 79,727 of them are partly encrypted. Three were left
+  out for their size. 73,520 are the same up to the file's own size, with up to 15 bytes of filling after it.
+- **While the game runs,** 19,201 reads and none refused or different: the game leaves its archives open to other readers.
+- **Sizes.** The index gives the file's own size for 27,099 files. The other 103,301 give it in their packed header, and
+  none gives it nowhere. 103,281 are packed with Kraken and 20 with deflate; Zstandard isn't met.
+- **Oodle.** The player's own library opened every packed file that was tried, 103,279, to the size its header gives.
+- **Binders.** 74,390 of the files hold a binder, all opened, with 613,617 files in them.
+- **The digest** is SHA-256 over the stored bytes of the entry's ranges and then the index's salt: it held for all 91,521
+  tried, and none of the five other ways held once. So the reader can prove a read by itself, without a copy to compare.
+- **Time.** Opening the install takes 97 ms and a look-up about 1.7 ms of one thread. The whole comparison read 64 GB and
+  unpacked it to 105 GB in under two minutes with eight threads.
+- What 0013 §3 to §8 called leads are facts now for this version of the game. The layouts of §12 wait for their own run.
