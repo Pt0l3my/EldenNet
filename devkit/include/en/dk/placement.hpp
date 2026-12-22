@@ -1,9 +1,9 @@
 #pragma once
-// Where a map puts its pieces, its characters and the rest: the placement file, MSB (a lead until `devkit map` has run
-// on the owner's PC, O48; ER08 §4.1, and the map research read such files once, WHY§92).
+// Where a map puts its pieces, its characters and the rest: the placement file, MSB (as the owner's
+// files have it, 0013 §12.3; in version 74, the expansion's, a lead until a second run has read one, O48).
 //
 //   header     "MSB ", 1, 16, 0 for little-endian, 0, 1, 0xff
-//   lists      one after the other, each with its version (73), how many places follow, where its name lies, the places
+//   lists      one after the other, each with its version (73, or 74 in the expansion's maps), how many places follow, where its name lies, the places
 //              of its records, and last the place of the next list, 0 after the last
 //   a model    where its name lies, counted from the record, its type and its number
 //   a part     where its name lies, its number, its type, its number within the type, its model's place in the list of
@@ -41,6 +41,7 @@ struct Placement {
     Point position, turn, scale;
     std::uint32_t entity = 0;  // 0 for none
   };
+  std::uint32_t version = 0;  // the first list's
   std::vector<Model> models;
   std::vector<Part> parts;
 };

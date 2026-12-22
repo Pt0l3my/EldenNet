@@ -42,7 +42,9 @@ TEST_CASE("placement: the models and every part, whatever lists stand around the
     invented::PlacementSpec s = some(rng, rng() % 6, rng() % 30);
     s.parts_first = round % 2 == 1;
     s.others = static_cast<std::uint32_t>(rng() % 4);
+    s.version = 73 + static_cast<std::uint32_t>(round / 2 % 2);
     const Placement p = good(invented::placement(s));
+    CHECK(p.version == s.version);
     REQUIRE(p.models.size() == s.models.size());
     for (std::size_t i = 0; i < s.models.size(); ++i) {
       CHECK(p.models[i].type == s.models[i].type);
@@ -82,6 +84,8 @@ TEST_CASE("placement: a file that is none, is cut short, goes in a circle or ask
   CHECK(with(4, 2, 4) == FaultKind::Unsupported);
   CHECK(with(0x0c, 1, 1) == FaultKind::Unsupported);
   CHECK(with(kList, 72, 4) == FaultKind::Unsupported);
+  CHECK(with(kList, 74, 4) == std::nullopt);
+  CHECK(with(kList, 75, 4) == FaultKind::Unsupported);
   CHECK(with(kList + 4, 0, 4) == FaultKind::Malformed);
   CHECK(with(kList + 4, 0xffffffff, 4) == FaultKind::Malformed);
   CHECK(with(kList + 8, 0, 8) == FaultKind::Malformed);                  // the models' list has another name: none is there

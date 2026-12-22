@@ -15,7 +15,7 @@ using little::u32;
 using little::u64;
 
 constexpr std::uint64_t kHeaderBytes = 0x10;
-constexpr std::uint32_t kVersion = 73;
+constexpr std::uint32_t kFirstVersion = 73, kLastVersion = 74;
 constexpr std::uint32_t kMostLists = 16;     // the game's files are said to have six
 constexpr std::uint64_t kModelBytes = 0x10;  // of a record, as far as it is read
 constexpr std::uint64_t kPartBytes = 0x68;
@@ -69,9 +69,11 @@ proto::Expected<Placement, Fault> read_placement(Bytes b, const PlacementLimits&
   for (std::uint32_t list = 0; at != 0; ++list) {
     if (list == kMostLists) return proto::Unexpected{Fault{FaultKind::TooLarge, at, list, kMostLists}};
     if (!fits(b, at, 1, 0x10)) return proto::Unexpected{Fault{FaultKind::Malformed, at, at, b.size()}};
-    if (const std::uint32_t version = u32(b, at); version != kVersion) {
-      return proto::Unexpected{Fault{FaultKind::Unsupported, at, version, kVersion}};
+    const std::uint32_t version = u32(b, at);
+    if (version < kFirstVersion || version > kLastVersion) {
+      return proto::Unexpected{Fault{FaultKind::Unsupported, at, version, kLastVersion}};
     }
+    if (list == 0) out.version = version;
     const std::uint32_t places = u32(b, at + 4);  // one for each record, and one for the next list
     if (places == 0 || !fits(b, at + 0x10, places, 8)) {
       return proto::Unexpected{Fault{FaultKind::Malformed, at + 4, places, b.size()}};

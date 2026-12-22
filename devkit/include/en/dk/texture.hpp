@@ -1,5 +1,5 @@
 #pragma once
-// The map's pictures (0013 §12; leads until `devkit map` has run on the owner's PC, O48): a pack of textures, TPF, and
+// The map's pictures (as the owner's files have them, 0013 §12.3): a pack of textures, TPF, and
 // the two kinds of image met in the map's files, DDS and BMP. Nothing is decoded: an image is its format, its size and
 // its bytes as they are stored, which must outlive it.
 #include <cstddef>

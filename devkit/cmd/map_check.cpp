@@ -76,6 +76,7 @@ std::vector<Loaded> load(const GameFiles& files, MapId map, MapCount& out, const
     out.fault = placement.error();
     return loaded;
   }
+  out.version = placement->version;
   out.models = placement->models.size();
   out.parts = placement->parts.size();
   for (const Placement::Part& p : placement->parts) {
