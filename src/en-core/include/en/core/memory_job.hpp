@@ -104,6 +104,10 @@ struct InputCtx {
   std::function<std::vector<std::string>(const proto::StoredEvent&)> event_keys;
   std::function<std::vector<std::string>(std::string_view persona, std::string_view ref)> context_keys;
 };
+// Whether a sight of `ev` starts a memory job of the witness's own (MEM §3.1): another NPC struck by the Tarnished or
+// dead, or a boss brought down. What it was part of itself waits for its next job: its facts say it at once (§2.2).
+[[nodiscard]] bool starts_job(const proto::StoredEvent& ev, proto::How how);
+
 [[nodiscard]] JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx);
 
 // The job's messages from prompts/memory/01 to 06 (MEM §3.4), with a retry's reminder line; and MEM §3.5's schema.

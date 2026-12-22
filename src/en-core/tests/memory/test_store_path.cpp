@@ -1357,3 +1357,130 @@ TEST_CASE("store path: a talk between two NPCs makes a job for both, at its firs
   CHECK(saved[0].id != 0);
   CHECK(saved[0].upto_event_id.value() == before + 1);
 }
+
+TEST_CASE("store path: one who only witnessed a deed, a death or a talk has a job of its own (MEM §3.1)") {
+  StorePath p;
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  std::vector<proto::DbRequest> out;
+  Mono at = 0;
+  std::int64_t row = 0;
+  std::vector<proto::MemoryJob> saved;
+  const auto pump = [&] {
+    for (int i = 0; i < 4; ++i) {
+      at += 300;
+      out.clear();
+      p.pump(at, out);
+      for (const proto::DbRequest& r : out) {
+        if (const auto* j = std::get_if<db::UpsertJob>(&r.op)) {
+          saved.push_back(j->job);
+          (void)p.on_result(proto::DbResult{r.seq, db::JobSaved{j->job.id != 0 ? j->job.id : ++row}});
+        }
+      }
+    }
+  };
+  p.pump(0, out);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::Opened{}});
+  out.clear();
+  p.pump(0, out);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+  REQUIRE(p.mode() == StorePath::Mode::Open);
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  Predicates predicates;
+  const Directory cast = Directory::build(std::move(*pack), Realm::Eval, predicates);
+  REQUIRE(cast.size() >= 3);
+  const auto ref = [](std::uint32_t i) {
+    return augur::ActorRef{augur::ActorRef::Kind::Persona, proto::ChrHandle{}, i, 0};
+  };
+  const auto id = [&](std::uint32_t i) { return cast.persona(i).id; };
+  const auto named = [&](const std::string& who) {
+    return std::count_if(saved.begin(), saved.end(), [&](const proto::MemoryJob& j) { return j.persona == who; });
+  };
+  // An event about persona 0, which 1 saw and which happened to 0 itself.
+  const auto seen = [&](augur::EventKind kind, std::int64_t t) {
+    augur::Event ev;
+    ev.kind = std::move(kind);
+    ev.event_class = augur::Class::P;
+    ev.t_play_ms = t;
+    ev.subject = ref(0);
+    ev.audience = {augur::AudienceEntry{augur::PersonaId{0}, augur::How::Direct},
+                   augur::AudienceEntry{augur::PersonaId{1}, augur::How::Witnessed}};
+    p.write({ev}, cast, nullptr, at);
+    pump();
+  };
+  seen(augur::PersonaSeen{augur::PersonaId{0}}, 610000);
+  CHECK(saved.empty());
+  seen(augur::PersonaAttacked{augur::PersonaId{0}}, 620000);
+  REQUIRE(saved.size() == 1);  // the one struck keeps it for its next job
+  CHECK(saved[0].persona == id(1));
+  CHECK(saved[0].cause == proto::JobCause::Witness);
+  CHECK(saved[0].state == proto::JobState::Queued);
+  // The death that follows goes into the same job.
+  const proto::EventId first = saved[0].upto_event_id.value();
+  seen(augur::PersonaDied{augur::PersonaId{0}, true}, 625000);
+  REQUIRE(saved.size() == 2);
+  CHECK(saved[1].id != 0);
+  CHECK(saved[1].upto_event_id.value() == first + 1);
+  // Once it has run, no second one within ten minutes of play.
+  const auto finish = [&](const std::string& who) {
+    db::CommitJournal done;
+    done.version.persona = who;
+    p.commit_journal(done);
+    pump();
+    saved.clear();
+  };
+  finish(id(1));
+  augur::BossFightEnded won, left;
+  won.outcome = augur::BossOutcome::Victory;
+  left.outcome = augur::BossOutcome::Left;
+  seen(won, 700000);
+  CHECK(saved.empty());
+  seen(left, 1230000);
+  CHECK(saved.empty());  // nobody was brought down
+  seen(won, 1240000);
+  CHECK(named(id(1)) == 1);
+  finish(id(1));
+  // A talk of the Tarnished's with persona 0: one line overheard is too little, two make a job as it ends.
+  const auto talk = [&](proto::ConvId conv, int lines, proto::Pt pt) {
+    Commit c;
+    c.conv = conv;
+    c.persona = id(0);
+    c.kind = Commit::Kind::Started;
+    p.commit(c, nullptr, cast, nullptr, pt, std::nullopt);
+    for (int i = 0; i < lines; ++i) {
+      c.kind = Commit::Kind::PlayerSaid;
+      c.text = "Hm.";
+      augur::PlayerSaid e;
+      e.text = std::make_shared<const std::string>(c.text);
+      augur::Event ev;
+      ev.kind = std::move(e);
+      ev.event_class = augur::Class::P;
+      ev.subject = augur::ActorRef{augur::ActorRef::Kind::Player, proto::ChrHandle{}, 0, 0};
+      ev.object = ref(0);
+      ev.t_play_ms = static_cast<PlayMs>(pt + 1000 * (i + 1));
+      ev.audience = {augur::AudienceEntry{augur::PersonaId{0}, augur::How::Direct},
+                     augur::AudienceEntry{augur::PersonaId{2}, augur::How::Overheard}};
+      p.commit(c, &ev, cast, nullptr, pt + 1000 * (i + 1), std::nullopt);
+    }
+    pump();
+    CHECK(saved.empty());  // the talk goes on
+    c.kind = Commit::Kind::Ended;
+    c.player_lines = static_cast<std::uint32_t>(lines);
+    c.committed = static_cast<std::uint32_t>(lines);
+    augur::Event ev;
+    ev.kind = augur::ConversationEnded{};
+    ev.event_class = augur::Class::P;
+    ev.subject = ref(0);
+    ev.t_play_ms = static_cast<PlayMs>(pt + 10000);
+    ev.audience = {augur::AudienceEntry{augur::PersonaId{0}, augur::How::Direct}};
+    p.commit(c, &ev, cast, nullptr, pt + 10000, std::nullopt);
+    pump();
+  };
+  talk(1, 1, 2000000);
+  CHECK(saved.empty());
+  talk(2, 2, 2100000);
+  REQUIRE(saved.size() == 1);  // the one spoken with had too few lines for a job of its own
+  CHECK(saved[0].persona == id(2));
+  CHECK(saved[0].cause == proto::JobCause::Witness);
+}

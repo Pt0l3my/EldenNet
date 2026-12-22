@@ -157,6 +157,12 @@ std::string when_words(proto::Pt pt, proto::Pt now) {
   return "some time ago";
 }
 
+bool starts_job(const proto::StoredEvent& ev, proto::How how) {
+  if (how != proto::How::Witnessed) return false;
+  return ev.kind == "PersonaAttacked" || ev.kind == "PersonaDied" ||
+         (ev.kind == "BossFightEnded" && payload_text(ev, "outcome") == "Victory");
+}
+
 JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx) {
   JobInput in;
   in.persona = r.job.persona;
@@ -444,9 +450,16 @@ proto::Expected<std::vector<proto::Message>, std::string> memory_messages(std::s
   };
   json checks = json::array();
   for (const CheckOffer& c : in.checks) checks.push_back({{"key", c.key}, {"meaning", c.meaning}});
-  // The rules on others are asked only of a job that holds some: a talk between NPCs, or a memory of one.
+  // The rules on others are asked only of a job that holds some: a talk between NPCs, one of them seen to die, or a
+  // memory of one.
+  const auto someone = [&](const JobLine& l) {
+    return l.type == "death" && std::any_of(l.actors.begin(), l.actors.end(), [&](const std::string& a) {
+             return std::any_of(in.others.begin(), in.others.end(),
+                                [&](const auto& o) { return a == "persona:" + o.first; });
+           });
+  };
   const bool others =
-      std::any_of(in.notes.begin(), in.notes.end(), [](const JobLine& l) { return l.exchange; }) ||
+      std::any_of(in.notes.begin(), in.notes.end(), [&](const JobLine& l) { return l.exchange || someone(l); }) ||
       (in.journal && std::any_of(in.journal->keepsakes.begin(), in.journal->keepsakes.end(),
                                  [](const Keepsake& k) { return !about_npc(k).empty(); }));
   const json context = {{"name", in.name},

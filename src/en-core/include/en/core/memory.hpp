@@ -31,9 +31,13 @@ inline constexpr std::size_t kOthersMax = 6;
 inline constexpr std::size_t kOthersEach = 2;
 
 // A talk between two NPCs (MEM §3.1): its next line comes within this much play of the last. One of two lines or more,
-// each of the two heard, makes a memory job for both, at most one such job an NPC in kExchangeEveryMs of play.
+// each of the two heard, makes a memory job for both.
 inline constexpr proto::Pt kExchangeGapMs = 30000;
-inline constexpr proto::Pt kExchangeEveryMs = 600000;
+// What an NPC only witnessed makes one too (MEM §3.1): this many of the Tarnished's lines to another, overheard in one
+// conversation, or a sight of the kinds `starts_job` names.
+inline constexpr int kOverheardLines = 2;
+// Jobs of either kind, which no talk of the Tarnished's with the NPC made: at most one an NPC in this much play.
+inline constexpr proto::Pt kSideJobEveryMs = 600000;
 
 struct Keepsake {
   // MEM §2.5: the Tarnished's word; what the keeper saw or did; another NPC's word, to the keeper or in its hearing.

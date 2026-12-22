@@ -639,3 +639,36 @@ TEST_CASE("memory job: the others have a room of their own: two of any one, six 
   CHECK(count([](const Keepsake& k) { return k.about == "npc:oda"; }) == 2);  // the lightest of the three went
   CHECK(count([](const Keepsake& k) { return k.id == "k14" || k.id == "k9"; }) == 0);  // k9: the seventh of all
 }
+
+TEST_CASE("memory job: a death it saw is about the one who died, and asks for the rules on others") {
+  const Shipped s;
+  proto::db::JobInputResult r = talks();
+  r.evidence.clear();
+  proto::StoredEvent died;
+  died.id = 41;
+  died.kind = "PersonaDied";
+  died.t_play_ms = 10 * kMin;
+  died.subject = "persona:oda";
+  died.payload = R"({"by_player":false})";
+  died.audience = {proto::AudienceRow{"kale", proto::How::Witnessed}};
+  r.evidence = {died};
+  const JobInput in = talks_input(s, r);
+  REQUIRE(in.notes.size() == 1);
+  CHECK(in.notes[0].text == "You saw Oda die.");
+  CHECK(prompt_of(s, in).find("\"about\": \"other\"") != std::string::npos);
+  ValidateCtx ctx;
+  const auto v = validate_reply(reply(json::array({keepsake("Oda died by the ford.", "seen", {"N1"}, "other")}), ""),
+                                "stop", in, ctx);
+  REQUIRE(v.has_value());
+  REQUIRE(v->journal.keepsakes.size() == 1);
+  CHECK(v->journal.keepsakes[0].basis == Keepsake::Basis::Seen);
+  CHECK(v->journal.keepsakes[0].about == "npc:oda");
+  CHECK(v->journal.keepsakes[0].type == "death");
+  // A blow it saw the Tarnished strike is the Tarnished's own deed: no rules on others for it alone.
+  r.evidence[0].kind = "PersonaAttacked";
+  r.evidence[0].payload = R"({"via":"HpDrop"})";
+  const JobInput struck = talks_input(s, r);
+  REQUIRE(struck.notes.size() == 1);
+  CHECK(struck.notes[0].text == "You saw the Tarnished strike Oda.");
+  CHECK(prompt_of(s, struck).find("\"about\": \"other\"") == std::string::npos);
+}
