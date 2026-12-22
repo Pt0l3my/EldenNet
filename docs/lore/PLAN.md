@@ -1972,8 +1972,8 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
 **Next:** all eighty-two profiles are read (sheets P33 to P37) and library batch B27 with them; they move into the
 content in five commits once the Engine session's batch is in. Two runs try them on the owner's models: V1, the
 thirty-three who speak in a fight (read 2026-12-22: `reviews/V1-the-roster-in-a-fight-result.md`; the lines hold, three
-profiles mended, two wordings of the prompt proposed to the Engine session), and V2, a first meeting
-with each of the seven who can be met calm, built and waiting for the same batch, since it reads fields only that
+profiles mended; run V3 settled the one wording left, `reviews/V3-said-to-their-face-result.md`), and V2, a first
+meeting with each of the seven who can be met calm, built and waiting for the same batch, since it reads fields only that
 batch knows. Building V2 showed that a prompt read whole finds holes no check does: three fighters stood in a
 festival they knew nothing of, and a beaten king heard of his own fall as news. Library batch B28 follows from that,
 with what is said of the festival while it is on. Between them, the third round's replies when the owner has run it,

@@ -29,8 +29,8 @@ role = "a hunter of Tarnished"
 personality = "Almost no one left at home. What there is loves the turn of the blade and the next step, and nothing else. No anger and no hate. A name said to her would not reach her."
 
 [voice]
-cadence = "Two or three words in one breath, as if counting steps, then nothing."
-diction = "Only the dance: turn, step, wheel, still."
+cadence = "Two breaths to a line at most, two or three words in each, as if counting steps."
+diction = "All of it is the dance: the step, the turn, the wheel, the breath, the blade, the red, the one who falls behind."
 
 [seed]
 engaged     = ["Turn. And turn.", "Into the wheel.", "Dance."]
