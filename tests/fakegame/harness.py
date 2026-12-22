@@ -861,6 +861,8 @@ case("launcher-watch", GAL + ["--frames", "720", "--load", "ready:{galtest}", "-
 # key=value ... t=<ms>`) join the case's lines.
 EN_NEEDS = ("launcher", "engine", "leads", "gallayout", "eldennet")
 EN_PROBE_NEEDS = EN_NEEDS + ("eldennet_probe",)
+# The launcher that takes pictures of the round's moments: a tree with EN_PROBE on alone builds it (EN_LAUNCHER_SHOTS).
+EN_SHOTS_NEEDS = EN_PROBE_NEEDS + ("launcher_shots",)
 EN_ENV = {"ELDENNET_APPDATA": "{appdata}"}
 
 
@@ -10006,7 +10008,7 @@ case("launcher-eldennet-read-foes-held", LBASE + ["--no-steam-check", "--game", 
           "--paint-window", "--window-under", "500,501",
           "--system-on-file", "{appdata}\\EldenNet\\probe\\shots\\shot-*.jpg",
           "--close-window-at", "4680", frames=4800),
-     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
+     program="{launcher}", needs=EN_SHOTS_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
      # The fake game's world begins twelve seconds in. Its first bar names a character from the world's 15th second
      # to its 25th, from the 35th to the 45th and from the 55th to the 60th; its one watched flag is set in the 20th
      # and cleared in the 40th (the round first answers the flags about eight seconds into the world, and a first
@@ -10183,7 +10185,7 @@ case("launcher-eldennet-read-foes", LBASE + ["--no-steam-check", "--game", "{gam
           "--foe-flag", "9290,25,45", "--wide-hud", "1100", "--families", "4,35,45,5,62,68",
           "--menu-spans", "35,45,62,68,84,90", "--menu-kinds", "16,256,32784", "--paint-window",
           "--window-under", "0,8,61,69", "--window-width", "700", "--close-window-at", "8220", frames=8340),
-     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
+     program="{launcher}", needs=EN_SHOTS_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
      # No marks. The fake game's world begins twelve seconds in; its first bar names the first character from the
      # world's 20th second to its 40th (it dies at the 30th), the second from the 50th to the 60th, and the third
      # from the 70th, with the main player dying at the 74th and the world loading again at the 77th. The main
@@ -11922,7 +11924,7 @@ for number, plan, pace, happen, close_at, more in (
          LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
          start_file_line(plan, "eldennet-launcher.exe") + ["--read-pace-s", pace] + PACE_MS +
          game(*JOB_GAME, *happen, "--close-window-at", str(close_at), frames=close_at + 120),
-         program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
+         program="{launcher}", needs=EN_SHOTS_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
          prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=job_leads),
          check=check_read_job(plan, more),
          what="the package's job %d (%s), with its start file's own arguments: %s" % (
