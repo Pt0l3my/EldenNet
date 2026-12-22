@@ -467,8 +467,14 @@ def needs_word(parsed):
 def read_cmd(label, name, job, word):
     """One job's start file: from the package's own folder, the launcher with --read and the job's file by its hash;
     once the launcher has ended, the tool's contact sheet of the job's pictures (K289; it finds the job's last run by
-    the same id); then a pause so that its console stays readable. It names nothing outside the package's folder."""
+    the same id); then a pause so that its console stays readable.
+
+    What it does goes into files too, in the probe folder that the owner sends back, so that no line of the console is
+    ever asked for (the owner's word, 2026-12-22): start-files.log has the launcher's exit code and the sheet's own
+    line (its others say where the page lies, and stay on the console), and launcher-last.log is the
+    launcher's log as it stands, for a job that ended before it had a folder."""
     _, sha, parsed = read_job(job)
+    probe = "%APPDATA%\\EldenNet\\probe"
     if word != needs_word(parsed):
         fail("%s: the owner's word is %s for a job that %s it" % (name, "given" if word else "missing",
                                                                  "does not need" if word else "needs"))
@@ -483,7 +489,16 @@ def read_cmd(label, name, job, word):
             job, sha, " --allow-sheet" if word else ""),
         "set \"EN_LAUNCHER=%ERRORLEVEL%\"",
         "echo.",
-        "eldennet-engine.exe foes-sheet --job %s" % job,
+        "if not exist \"%s\" mkdir \"%s\"" % (probe, probe),
+        "set \"EN_SHEET=%TEMP%\\eldennet-foes-sheet.txt\"",
+        "eldennet-engine.exe foes-sheet --job %s > \"%%EN_SHEET%%\" 2>&1" % job,
+        "set \"EN_PAGE=%ERRORLEVEL%\"",
+        "type \"%EN_SHEET%\"",
+        ">> \"%s\\start-files.log\" echo %s %s: launcher exit=%%EN_LAUNCHER%% page exit=%%EN_PAGE%%" % (
+            probe, label, name),
+        "\"%%SystemRoot%%\\System32\\find.exe\" \"foes-sheet: \" < \"%%EN_SHEET%%\" >> \"%s\\start-files.log\"" % probe,
+        "del \"%EN_SHEET%\"",
+        "copy /y \"%%APPDATA%%\\EldenNet\\logs\\launcher.log\" \"%s\\launcher-last.log\" > nul 2>&1" % probe,
         "echo.",
         "echo This job has ended (the launcher's exit code: %EN_LAUNCHER%). Its files are in the probe folder's",
         "echo job-%s. Go on with the next job: README-READ.txt has the order." % job,

@@ -96,10 +96,10 @@ The steps
    In each: job.toml (the job's own file), job-runs.json (which run each file came from), lodestar-found.json (the
    report), lodestar-table.toml, the two logs, the shots folder with the pictures and, in jobs 2 and 3,
    lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
-   nothing. You can leave out foes-sheet.html, the job-p50 folders, and any file that lies in the probe folder itself:
-   those are older rounds'. Pack with 7-Zip. If the pack is too big to attach, pack and send one job's folder at a time,
-   in the jobs' order: each folder is complete by itself. If the game ended with an error, add the newest file of
-   %APPDATA%\EldenNet\crashes.
+   nothing. You can leave out foes-sheet.html and the job-p50 folders. Of the files that lie in the probe folder itself,
+   send start-files.log and launcher-last.log; the others are older rounds'. Pack with 7-Zip. If the pack is too big to
+   attach, pack and send one job's folder at a time, in the jobs' order: each folder is complete by itself. If the game
+   ended with an error, add the newest file of %APPDATA%\EldenNet\crashes.
 
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Send both.
@@ -109,7 +109,9 @@ The steps
    The names of places, people and foes stay in the chat.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
-do not try that job again: go on with the next one, and send that job's folder as it is.
+do not try that job again: go on with the next one, and send that job's folder as it is. You never need to copy a line
+from the console: everything it says is in the logs, and start-files.log and launcher-last.log are written even when a
+job did not start.
 
 
 What each job is after
