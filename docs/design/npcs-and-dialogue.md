@@ -135,7 +135,7 @@ brief = "a travelling merchant"
 
 **Built-in rules** run in code before the file and cannot be overridden by data:
 - (a) a character holding a boss bar speaks only combat lines while the bar shows, only while its `boss_fight` allowance holds and the scripted-line gate clears it (§9.4), and never conversation or calm lines;
-- (b) the invader class (S1 settles the signal) is mute, unless a verified character profile binds the invader; a bound invader speaks only combat lines (its `combat` allowance), never conversation or calm lines;
+- (b) the invader class (S1 settles the signal) is mute, unless a persona or a verified character profile binds the invader (a persona since 2026-12-22, WHY§1491); a bound invader speaks only combat lines (its `combat` allowance), never conversation or calm lines;
 - (c) a persona's `WhiteSummonNpc` row, and a summoned NPC bound by a character profile, speaks only combat lines (its
   `combat` allowance), from its companion layer, never conversation, and keeps `may_remember` from its entry (default
   true; O46; DESIGN §7.6);
@@ -276,7 +276,7 @@ since = "0.3.0"
 | Field | Type | Rule |
 |---|---|---|
 | `id` | slug ≤ 32 | The memory key (DESIGN §7.2) |
-| `npc_params[]` | `{param: u32, form: slug, expect_name_id: u32, verified: bool, reveal_stage?: stage id}` | **Every** variant: default, summon, boss and hostile forms. `expect_name_id` is per row, because variants carry different name IDs. It is filled by `eldennet-engine identity-fill` from the player's own params (numbers only, no text). `0` means not filled yet |
+| `npc_params[]` | `{param: u32, form: slug, expect_name_id: u32, verified: bool, reveal_stage?, from_stage?, until_stage?: stage id}`, ≤ 32 | **Every** variant: default, summon, boss and hostile forms. `from_stage` and `until_stage` (2026-12-22, WHY§1490): the row is the persona's from the first on and no more from the second on; outside them it is no one's, and silent. `expect_name_id` is per row, because variants carry different name IDs. It is filled by `eldennet-engine identity-fill` from the player's own params (numbers only, no text). `0` means not filled yet |
 | `entity_ids[]` | `{id: u32 ≠ 0, verified, note}` | A disambiguator for overhauls that swap rows but keep placements |
 | `flag_block` | `{alias, base, verified}` | The catalogue alias prefix (memory-and-knowledge.md). `base = 0` means unknown |
 | `talk_code` | u16 | Metadata only |
@@ -1385,7 +1385,7 @@ listed and never converses, a voiceless one never speaks, and one of a speaking 
 | Own-initiative persona line (`dialogue`, §7.8) | The cached prefix as in conversation (so `instructions` ride along); the `autonomy` motive line carries a subject; prompt ≤ 2,640 | The same path from its own cached prefix (O45); calm lines after S8 (O44); no `beckon` motive | — |
 | Call-out reply (`bark_live`, §7.4) | — | — (a non-hostile character converses instead, O45) | Bark frame + card block (≤ 290, its `instructions` last) + call; ≤ 570 |
 | Generic autonomy (`bark_live`, §7.8) | — | — (the own-initiative path above) | Bark frame + card block + call block (≤ 125); ≤ 615 |
-| Pools (`bark_pool`, §7.5) | The persona pool block (identity, voice with `instructions`, the stage's `road`; `companion.*` in `vs:other` jobs, §9.11) | The character block + trigger; key `character:{id}@{profile_hash}/{gates}/{trigger}/{ctx}`, `gates` the bit set of active `knows_when` entries (§9.5) | Card block + variant; `card_hash` covers the layer |
+| Pools (`bark_pool`, §7.5) | The persona pool block (identity, voice with `instructions`, the stage's `road`; `companion.*` in `vs:other` jobs, §9.11) | The character block + trigger; key `character:{id}@{profile_hash}/{gates}/{trigger}/{ctx}`, `gates` the bit set of active `knows_when` entries (§9.5). *As built (2026-12-22, WHY§1489):* the persona's form of the key, with no gates: the prompt holds the bio's block and never a `knows_when` line | Card block + variant; `card_hash` covers the layer |
 | Seeds | `[seed]` (unchanged) | `[seed]`; a key with no seed and no pool is silent | `[seed]` |
 | Memory job and the lived layer's update (§7.6) | The witness's grounded layers only (O86): `brief`, `public.summary` and `private.honesty`, as its prompts hold them at its stage; `instructions`, `subjects` and `stirs` never | The same, from its bio | — |
 | Others' prompts | `brief`/`observed` (unchanged); in the next-speaker decision, `brief`, `public.summary` and `stirs`, and in the player's addressee decision `brief` and `public.summary` (§9.2; O97) | `brief`; the same in both decisions | The card label |

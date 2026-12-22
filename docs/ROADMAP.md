@@ -766,6 +766,7 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     of the game, so that is asked first, in a short run of its own (owner, 2026-12-22: "Run key check first").
     Later (2026-12-22, WHY§1481): passed whole on the owner's PC, with the game closed: every archive opened, and the
     index's layout holds. Left: one file's look-up and read on invented files, then the match with Smithbox's copy.
+    The key check is merged (engine 3fd172a2).
 - d The devkit's first version: archives, map models, placement files and map textures (the map's run-time read, S7.9.c), then text [planned]
   - needs: c
   - refs: O74, G27
@@ -4524,8 +4525,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: moved from S13.2.f on 2026-11-29 by O163 (a) (audit of 2026-12-05).
     Later (2026-12-22, WHY§1478): the roster is Lore's list of 83 (O226), and the index is written with the profiles.
     For 78 of them and the personas together the rows are known by number, so a yes or no on each name, on the owner's
-    PC, can take the place of most captures. The owner allowed it the same day (DataPiler's DP37); it travels with
-    S7.11.c's match.
+    PC, can take the place of most captures. The owner allowed it the same day (DataPiler's DP38, 0.2.43, job
+    en-0046); it travels with S7.11.c's match.
 - c The first roster captures in game, binding by binding
   - needs: b
   - refs: O163
@@ -4533,6 +4534,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-11, WHY§1193): a row may bind its persona only from one of the persona's stages, resolving to no
     persona before it, so that a body met before its stage is no meeting. The first case is the exiled sorceress's
     chained body, hers only from her true-body stage; the persona index binds rows outright today.
+    Later (2026-12-22, engine 3fd172a2; WHY§1490): built. A row names the stages it is its persona's from and until, and a persona
+    called to a fight is its summon form by the live kind. Which rows need it is in the Lore session's table
+    (docs/authoring/lore/npcs/rows.md), read by the binding's script: the 78 profiles load with it, on a copy, with
+    no error, the release's checks included. Six second bodies wait for a look in a play round of the owner's, since
+    the story leaves a corpse where each stands (the same table names them).
 
 ### S14.3 GraceUI 0.5
 
@@ -4784,6 +4790,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the three toolchains with the full check.
     Later (2026-12-22, engine 1a6e31d9; WHY§1470): pinned at 0.2.142 (main edaf53d6), whose menu shows words whole, by
     way of 0.2.141 with its 128 topics a space, which is the floor.
+    Later (2026-12-22, engine 3fd172a2; WHY§1492): pinned at 0.2.143 (main 438be15e), for long lists and tables.
 
 ### S14.4 v0.5's exit checks
 

@@ -737,6 +737,7 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Table.** Play time, the event in our label, a family pill, subject and other (SP3), region, a confidence word
   (certain, likely), who heard it (met NPCs, from the event's audience).
 - **Data.** `history.page` with `view: events` (GraceUI §6.6).
+- *2026-12-22 (WHY§1492):* who, what and then the play time: a phone shows the first two columns.
 - **Rules.** Only events the Tarnished perceived (SP7; EldenNet's `seen` bit, GraceUI's eldennet-changes §2); plumbing
   events (flag and stage changes, readiness, read groups) are never listed; every text is our label or a name (SP2,
   SP3).
@@ -976,7 +977,7 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
 - *Since 2026-12-21 (S13.3.a, first part; WHY§1444):* built as two sections, Decisions first, each a table with a
   filter bar in place of the segmented switch and the tiles. A Decisions row is the play time, who, the moment, the
   result (Played, Not shown, Held back, Waiting), why in words with the time the rule had left, and the line's source
-  (Written, Prepared, Model); the last 100. An Events row is the play time, who and what, both kinds of event in one
+  (Written, Prepared, Model); the last 100 (the play time behind the why since 2026-12-22, WHY§1492). An Events row is the play time, who and what, both kinds of event in one
   list, the last 100 in both views. Left out: a speaker off screen until their line shows (SP7), an own line of a
   person not met and a stage's own news held back (SP5). Left for later: Pause view and Clear view, family, confidence,
   who else perceived it and reactions requested (Workshop's Events has them, SP8), and the Related link to History ›

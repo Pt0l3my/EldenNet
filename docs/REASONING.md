@@ -1508,6 +1508,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1483 | 2026-12-22 | A kind's notes could not be saved: its hash had eight digits, a layer's has sixteen | FACT, METHOD | `#engine` `#tests` `#pages` |
 | 1484 | 2026-12-22 | Run V1: the roster's lines in a fight hold up, with either form of the character's block | FACT, DECIDED | `#eval` `#profiles` |
 | 1485 | 2026-12-22 | A profile's own words can make a model break a rule of the form | FACT, METHOD | `#eval` `#profiles` |
+| 1486 | 2026-12-22 | The tools make the content once for each set of files, and each core takes a copy | FACT | `#engine` `#tests` `#speed` |
+| 1487 | 2026-12-22 | One load names every error, not the first kind alone | DECIDED | `#content` `#lint` |
+| 1488 | 2026-12-22 | Most of a turn's work was the topics of what was said, held against every alias | FACT | `#engine` `#knowledge` `#speed` |
+| 1489 | 2026-12-22 | A character's prepared lines know its bio, never its later truths, so their key needs no gates | DECIDED | `#engine` `#pools` `#characters` |
+| 1490 | 2026-12-22 | A body can be a persona's for some of its stages alone, and four hundred rows are asked in seconds | FACT, DECIDED | `#identity` `#stages` `#roster` |
+| 1491 | 2026-12-22 | A person with many bodies is one person: no greeting to themselves, and no death by a phantom's fall | FACT, DECIDED | `#identity` `#own-lines` `#memory` `#roster` |
+| 1492 | 2026-12-22 | An event's words run across two columns, so the play time comes after them | DECIDED | `#pages` `#graceui` |
+| 1493 | 2026-12-22 | Run V3: one added sentence keeps a fighter from speaking of the Tarnished to their face | FACT, DECIDED | `#eval` `#prompts` |
 
 ## Entries
 
@@ -21249,6 +21257,8 @@ Lore's e280.1
 - The list is docs/research/eldenring/leads/roster-names.json: our ids, the numbers and one or two words of our own for
   each. Two people carry another name in one of their forms, so the words stand by each number, and two numbers stand
   twice, where either name may be given (Lore e291, from the maps and the wiki).
+- Later (2026-12-22, Quarry QY18): the owner's word stands in DataPiler's log as DP38, and DP37 is its note on the key
+  tables; the check's share label came with DataPiler 0.2.43, and the job is en-0046.
 
 ### 1479. The key check on a file of the game's size takes seconds, not minutes
 
@@ -21345,3 +21355,96 @@ Lore's e280.1
   All four are mended by Lore.
 - No lint sees this: each profile is sound by itself. So a pool run's refusals are read by character before they are
   read by rule. A rule that one character alone breaks is a fault of the profile.
+
+### 1486. The tools make the content once for each set of files, and each core takes a copy
+
+`2026-12-22` · FACT · `#engine` `#tests` `#speed` · refs: S11.3.e, WHY§388
+
+- The eval's tests read, checked and compiled the whole content again for each core they started.
+- `make_content` now makes the parts and `Core::take_content` puts them into a core; the tools keep the parts of the
+  last four sets of files (`content_once`). A core that takes them equals one that loaded them, by a test.
+
+### 1487. One load names every error, not the first kind alone
+
+`2026-12-22` · DECIDED · `#content` `#lint` · refs: WHY§388, O226
+
+- The load stopped at the first kind of error: with one prompt past its cap, nothing was said of the seeds. The roster's
+  82 drafts showed 3 findings, and 10 more once those were mended.
+- Every check past the pack's own schema now runs, whatever the ones before it found. A schema error still stops the
+  load, since nothing can be made of a file that does not read.
+
+### 1488. Most of a turn's work was the topics of what was said, held against every alias
+
+`2026-12-22` · FACT · `#engine` `#knowledge` `#speed` · refs: MEM§5.4
+
+- A profile of the slow tests led to the choice of a turn's knowledge lines, which the game runs as well: every topic of
+  every open unit was held against every alias, for up to four lines of the talk, and split into words anew.
+- A line of the talk now finds once which aliases it holds, and a topic that many units share is asked once a turn. The
+  choice is the same: the pick golden and the knowledge tests agree.
+
+### 1489. A character's prepared lines know its bio, never its later truths, so their key needs no gates
+
+`2026-12-22` · DECIDED · `#engine` `#pools` `#characters` · refs: NPC§4.5, NPC§4.7, NPC§9.5; S13.2.a, S13.2.e
+
+- A character who fights has had a card for the pools since its bio became a persona's record, but the job's prompt held
+  only what a persona's does. It now has who the character is, whom it serves, its ground and what it knows at every
+  state.
+- Its `knows_when` lines stay out, against NPC §9.5's `gates`. The store serves every playthrough, and a combat line
+  speaks of the moment alone, so the later truths would add a risk and no use. The key keeps the persona's form.
+- A bio that seeds `player_fell` has that key prepared, and no one else's is: the seed is what says that it gloats.
+- Lore's run V1 found the block with and without these fields level on two models, so they stay.
+
+### 1490. A body can be a persona's for some of its stages alone, and four hundred rows are asked in seconds
+
+`2026-12-22` · FACT, DECIDED · `#identity` `#stages` `#roster` · refs: WHY§1193, NPC§2.1, NPC§2.6; S14.2.c
+
+- A row of the persona index may name `from_stage` and `until_stage`. Before the first and from the second on, the row
+  is no one's and silent: nothing is said, met, remembered or mourned through it, and no card stands in.
+- Both ends are needed. A body taken up late must not count as a meeting before it, and one left behind must not count
+  as the person's death when it falls.
+- The stage is the one the journey's flags give, read before anything of a step asks who someone is. While the flags are
+  unread it is the first, so a body to come stays no one's: unknown restricts, never reveals.
+- The load refuses a stage the persona does not have (`reveal_stage` too) and a row that is its own at none.
+- For the roster's 447 rows a profile may bind 32 rows, and 2048 are known at once: the identity check's rows and those
+  of the people met share one memory of 512, which the check alone would nearly have filled. Rows of the people in sight
+  are asked for first, sixteen at a time.
+- Found on the way: built-in rule (c) (a summoned profile speaks combat lines alone) held for a character by its live
+  kind, and for a persona only where its row was labelled `summon` by hand. Both now follow the live kind.
+
+### 1491. A person with many bodies is one person: no greeting to themselves, and no death by a phantom's fall
+
+`2026-12-22` · FACT, DECIDED · `#identity` `#own-lines` `#memory` `#roster` · refs: NPC§9.8, NPC§9.2, MEM§1.1, MEM§2.2
+
+- Found by asking what binding many rows to one persona breaks. Two bodies of one person loaded side by side could greet
+  each other and answer their own line; the pair watch, the greeters, the answerers and whom they answer now go by the
+  persona, not the body. The chat box's names in hearing did so already.
+- A persona called to a fight by its sign is a phantom. Its fall there was told as the person's death, to be remembered
+  by witnesses and shown on the Journey page. No death is told now; the ally's fall still is.
+- Nor is the place it was called to a last-seen point, so nobody is said to be gone from there.
+- A persona who comes as an invader spoke nothing at all, where a bound character speaks combat lines (built-in rule
+  (b), written before personas had combat seeds). Both now do, and hold no talk.
+- An invader's death stands as before: for a named one it can be the end of their quest, which the flags tell.
+
+### 1492. An event's words run across two columns, so the play time comes after them
+
+`2026-12-22` · DECIDED · `#pages` `#graceui` · refs: GR67, K347; PAGES§4.6.1, §4.6.5, §4.6.8; GraceUI D382
+
+- At a phone's width a table shows its first two columns and folds the rest into the row's drawer. History › Events
+  began with the play time, so a phone showed when and who, and not what happened (Grace's finding, on 500 rows).
+- Our rows read as a sentence over two columns ("Oswin", "Spoke with you"), so who stays before what, and the play time
+  moves behind them, in all three event tables. The Decisions table begins with who and the moment.
+- GraceUI 0.2.143 came of the same trial: a long list scrolls beside its detail, column labels stay in sight, and the
+  arrows read through a table with no stops in it. So a key script cannot count its presses past a table whose length
+  varies: it goes to the page's end, where ↓ stays, and back by the stops that never change.
+
+### 1493. Run V3: one added sentence keeps a fighter from speaking of the Tarnished to their face
+
+`2026-12-22` · FACT, DECIDED · `#eval` `#prompts` · refs: Lore e296, docs/lore's V3 sheets; WHY§1484, NPC §9.5
+
+- 152 requests on two models, read by a plan written before any reply. After "the rest name no one" the pool prompt now
+  says how the word is used to someone's face. Lines that speak of "the Tarnished" there fell from 48 to 7 of 384 on the
+  smaller model and from 19 to 0 on the larger, with as many lines kept as before. A shorter wording of the whole
+  sentence failed (23 and 5).
+- The bar was 7, so it passes with nothing to spare; six of the seven belong to one character, whose manner is the third
+  person. It is out of what is said to a comrade: an answer, a warning and a plea.
+- Tried on the first sight of a foe and on a heavy blow; the other moments share the sentence and were not run.
