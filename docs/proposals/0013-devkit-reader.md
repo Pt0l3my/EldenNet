@@ -338,6 +338,22 @@ New: a tile's picture is 256 × 256 with one level, in BC7 (2,844 of the 3,000 o
 of the six English files opened, 370,189 numbers without a broken one. The file of the second expansion layer holds
 every table of the two before it, with the same counts, so it is the one to open: 128 tables.
 
+**The second run (2026-12-22, game 2.7.2.0).** Every file was read, in 1.9 seconds without the scripts. The expansion's
+measures came back too, so version 74 of the placement file is laid out as 73 is, in everything this reader uses:
+
+| Measure | The log (WHY§92) | The run |
+|---|---|---|
+| Expansion square: pieces, assets placed, heights | 50, 4,177, −572 to 463 m | 50, 4,177, −572 to 464 m, each piece where its number says |
+| Shared edges: steps over 1 m | 8.6% of the samples | 95 in 100 within 1.41 m, half within 0.006 m |
+| Level 0 against 2: root mean square, largest | 0.01 m, 0.18 m | 0.025 m, 0.524 m |
+| Far view: median, 95 in 100 | 0.4 m, 296 m | 0.46 m, 296 m |
+| Area images, base map: files; different values a channel (WHY§80) | 48; 49, 30, 24 | 48; 49, 30, 24 |
+
+The levels differ a little more than in the log, as the edges did in the first run, and by centimetres.
+
+The event scripts opened as well: 587 of them, by the path that was a lead until now. The check of the spoken lines had
+nothing to read, as no report of Lodestar's lay in its folder.
+
 ### 12.4 The order
 
 Models and placement files first, then the tiles, masks and area images, then the text: each on invented files, with a

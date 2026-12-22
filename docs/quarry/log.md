@@ -314,3 +314,34 @@ refs: y1.18, K388, WHY§62, WHY§73
 - **What the next run adds.** `devkit map` unpacks 200 tiles that the masks call whole, with their neighbours, and says
   how far the colours step across a border and within a tile. Rows count from below (WHY§62), so the upper edge should
   meet the next row's lower one; the report has the other way round as well, which should be clearly worse.
+
+### y1.22 The second run: the expansion's map is read, no script names the 13 rows, and the spoken lines had no report
+
+`2026-12-22` · FACT (the owner's files, game 2.7.2.0; `devkit-map.json`, `devkit-text.json`) · `#devkit` `#map` `#text`
+`#roster` · refs: O48, 0013§12.3, y1.11, y1.18, y1.20, WHY§80, WHY§92, WHY§1265, K388, S7.9.c
+
+- **Version 74** is laid out as 73 is, in every field this reader uses: 50 of 50 pieces of the expansion's square stand
+  where their numbers say, with 4,177 assets, the heights and the far view's steps of WHY§92. Both versions are facts now.
+- **The event scripts' path** `/event/mAA_BB_CC_DD.emevd.dcx` is a fact too, with the two common ones: 587 scripts opened,
+  none refused. Whether there are others under numbers that weren't asked for isn't known.
+- **The 13 rows** of the six names that no map places (y1.11) stand in none of the 587. The search itself works: of the
+  243 entity numbers in the maps just read, 142 stand in a script. That control is about entity numbers, though. Scripts
+  name characters by those, and none of the 13 is known to be one, so the 0 says that no script sets a row down by its
+  number. It doesn't say that these characters never appear.
+- **The 48th area image** is there, in row 16, and the colours are 49, 30 and 24 as in WHY§80.
+- **The spoken lines are not answered.** The run found no `lodestar-found*.json` in `%APPDATA%\EldenNet\probe`. The
+  report can't say whether the folder was gone or only empty of them. A next version should say which.
+
+### y1.23 The third names job: 138200 is Arghanthy, 110400 the Two Fingers, 160000 the Twin Maiden Husks
+
+`2026-12-22` · FACT (the owner's own text, by DataPiler) · `#datapiler` `#roster` · refs: O59, DP38, en-0049, y1.14, y1.19,
+y1.20, Lore's e316
+
+- **138200** holds `arghanthy`, and also `chief` with `guardian`: a person the roster lacked, on 2 rows.
+- **110400** holds `two` with `fingers`. The roster had the Twin Maidens there, and that was wrong. They have **160000**
+  (`twin`, `maiden` and `husks`), on 1 row. 160800 holds none of the words asked.
+- **147000** holds `knight` and not `champion`, `lionel`, `lionhearted` or `lion`, on 2 rows.
+- **132000** holds none of the five words asked in three jobs, so it is dropped, as agreed. Roderika keeps 132001 and
+  132002.
+- So every person of the list has a number whose name fits, but the one the list put at 147000. This was the last of these
+  jobs; the answers are in `docs/research/eldenring/leads/name-check.json`, under `third`.

@@ -54,5 +54,20 @@
    [20, 134310, 0, 1], [21, 134310, 1, 1], [22, 138200, 0, 2], [23, 138200, 0, 2], [24, 138300, 0, 2],
    [25, 138300, 1, 2]
   ]
+ },
+ "third": {
+  "about": "The third and last job's answers, about the four numbers still open and two beside them: two questions a number, whose words stand in job en-0049. The same columns.",
+  "source": {
+   "tool": "DataPiler",
+   "job": "en-0049-name-check",
+   "job_sha256": "ce2c1a4e5b930f6380b9166e1d7ef08aea8096ab4479297858e425fdf48757c8",
+   "game_version": "2.7.2.0",
+   "date": "2026-12-22"
+  },
+  "rows": [
+   [0, 138200, 1, 2], [1, 138200, 1, 2], [2, 110400, 1, 2], [3, 110400, 0, 2], [4, 160800, 0, 1],
+   [5, 160800, 0, 1], [6, 160000, 1, 1], [7, 160000, 1, 1], [8, 147000, 0, 2], [9, 147000, 1, 2],
+   [10, 132000, 0, 2], [11, 132000, 0, 2]
+  ]
  }
 }
