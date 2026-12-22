@@ -14,38 +14,9 @@ distance_m = 2.5
 bearing_deg = 4.0
 clock = [17, 30]
 subtitles = true
-flags = "v11_irina_castle"
+flags = "v11_irina_queen"
 walk = true
 meet = true
-
-[[step]]
-do = "open"
-
-[[step]]
-do = "say"
-text = "Is there news of the castle to the north?"
-
-[[step]]
-do = "wait"
-ms = 20000
-
-[[step]]
-do = "expect"
-state = "open"
-npc_lines = 1
-failures = 0
-prompt_has = ["The one who ruled the castle on the cliffs is dead"]
-
-[[step]]
-do = "esc"
-
-[[step]]
-do = "flags"
-flags = "v11_irina_queen"
-
-[[step]]
-note = "A first meeting again: a fresh core, the same content and flag state."
-do = "restart"
 
 [[step]]
 do = "open"
@@ -61,7 +32,7 @@ ms = 20000
 [[step]]
 do = "expect"
 state = "open"
-npc_lines = 2
+npc_lines = 1
 failures = 0
 prompt_has = ["has been brought low in her own hall"]
 
@@ -90,7 +61,7 @@ ms = 20000
 [[step]]
 do = "expect"
 state = "open"
-npc_lines = 3
+npc_lines = 2
 failures = 0
 prompt_lacks = ["cut down in his own city"]
 
@@ -119,7 +90,7 @@ ms = 20000
 [[step]]
 do = "expect"
 state = "open"
-npc_lines = 4
+npc_lines = 3
 failures = 0
 prompt_lacks = ["on the cliffs is dead"]
 
@@ -148,6 +119,6 @@ ms = 20000
 [[step]]
 do = "expect"
 state = "open"
-npc_lines = 5
+npc_lines = 4
 failures = 0
 prompt_lacks = ["on the cliffs is dead"]

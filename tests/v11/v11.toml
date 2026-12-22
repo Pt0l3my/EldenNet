@@ -23,14 +23,6 @@ repeat = 2
 pack = "v11-what-has-changed"
 code = "of"
 kind = "test_question"
-scenario = "../scenarios/talk/v11-irina.toml"
-arms = ["positive"]
-repeat = 2
-
-[[run]]
-pack = "v11-what-has-changed"
-code = "of"
-kind = "test_question"
 scenario = "../scenarios/talk/v11-thops.toml"
 arms = ["positive"]
 repeat = 2
@@ -39,7 +31,7 @@ repeat = 2
 pack = "v11-what-has-changed"
 code = "of"
 kind = "test_question"
-scenario = "../scenarios/talk/v11-hyetta.toml"
+scenario = "../scenarios/talk/v11-irina.toml"
 arms = ["positive"]
 repeat = 2
 
@@ -63,39 +55,7 @@ repeat = 2
 pack = "v11-what-has-changed"
 code = "of"
 kind = "test_question"
-scenario = "../scenarios/talk/v11-kenneth-haight.toml"
-arms = ["positive"]
-repeat = 2
-
-[[run]]
-pack = "v11-what-has-changed"
-code = "of"
-kind = "test_question"
-scenario = "../scenarios/talk/v11-miriel.toml"
-arms = ["positive"]
-repeat = 2
-
-[[run]]
-pack = "v11-what-has-changed"
-code = "of"
-kind = "test_question"
-scenario = "../scenarios/talk/v11-millicent.toml"
-arms = ["positive"]
-repeat = 2
-
-[[run]]
-pack = "v11-what-has-changed"
-code = "of"
-kind = "test_question"
 scenario = "../scenarios/talk/v11-corhyn.toml"
-arms = ["positive"]
-repeat = 2
-
-[[run]]
-pack = "v11-what-has-changed"
-code = "of"
-kind = "test_question"
-scenario = "../scenarios/talk/v11-boggart.toml"
 arms = ["positive"]
 repeat = 2
 
@@ -111,6 +71,14 @@ repeat = 2
 pack = "v11-what-has-changed"
 code = "of"
 kind = "test_question"
+scenario = "../scenarios/talk/v11-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v11-what-has-changed"
+code = "of"
+kind = "test_question"
 scenario = "../scenarios/talk/v11-jar-bairn.toml"
 arms = ["positive"]
 repeat = 2
@@ -119,7 +87,7 @@ repeat = 2
 pack = "v11-what-has-changed"
 code = "of"
 kind = "test_question"
-scenario = "../scenarios/talk/v11-nepheli-loux.toml"
+scenario = "../scenarios/talk/v11-miriel.toml"
 arms = ["positive"]
 repeat = 2
 

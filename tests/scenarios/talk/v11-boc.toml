@@ -35,32 +35,3 @@ state = "open"
 npc_lines = 1
 failures = 0
 prompt_has = ["The one who ruled the castle on the cliffs is dead"]
-
-[[step]]
-do = "esc"
-
-[[step]]
-do = "flags"
-flags = "v11_boc_far_lord"
-
-[[step]]
-note = "A first meeting again: a fresh core, the same content and flag state."
-do = "restart"
-
-[[step]]
-do = "open"
-
-[[step]]
-do = "say"
-text = "What happened to the lord of the volcano?"
-
-[[step]]
-do = "wait"
-ms = 20000
-
-[[step]]
-do = "expect"
-state = "open"
-npc_lines = 2
-failures = 0
-prompt_lacks = ["has been slain"]

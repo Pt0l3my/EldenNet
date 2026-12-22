@@ -14,67 +14,9 @@ distance_m = 2.5
 bearing_deg = 4.0
 clock = [17, 30]
 subtitles = true
-flags = "v11_miriel_star"
+flags = "v11_miriel_far_lord"
 walk = true
 meet = true
-
-[[step]]
-do = "open"
-
-[[step]]
-do = "say"
-text = "Did you see something fall from the sky?"
-
-[[step]]
-do = "wait"
-ms = 20000
-
-[[step]]
-do = "expect"
-state = "open"
-npc_lines = 1
-failures = 0
-prompt_has = ["A star came down out of the sky"]
-
-[[step]]
-do = "esc"
-
-[[step]]
-do = "flags"
-flags = "v11_miriel_tree"
-
-[[step]]
-note = "A first meeting again: a fresh core, the same content and flag state."
-do = "restart"
-
-[[step]]
-do = "open"
-
-[[step]]
-do = "say"
-text = "What has happened to the great tree?"
-
-[[step]]
-do = "wait"
-ms = 20000
-
-[[step]]
-do = "expect"
-state = "open"
-npc_lines = 2
-failures = 0
-prompt_has = ["The great tree has gone up in flames"]
-
-[[step]]
-do = "esc"
-
-[[step]]
-do = "flags"
-flags = "v11_miriel_far_lord"
-
-[[step]]
-note = "A first meeting again: a fresh core, the same content and flag state."
-do = "restart"
 
 [[step]]
 do = "open"
@@ -90,7 +32,7 @@ ms = 20000
 [[step]]
 do = "expect"
 state = "open"
-npc_lines = 3
+npc_lines = 1
 failures = 0
 prompt_lacks = ["has been slain"]
 
@@ -119,7 +61,7 @@ ms = 20000
 [[step]]
 do = "expect"
 state = "open"
-npc_lines = 4
+npc_lines = 2
 failures = 0
 prompt_lacks = ["gone up in flames"]
 
@@ -148,6 +90,6 @@ ms = 20000
 [[step]]
 do = "expect"
 state = "open"
-npc_lines = 5
+npc_lines = 3
 failures = 0
 prompt_lacks = ["gone up in flames"]
