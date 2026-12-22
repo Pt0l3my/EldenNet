@@ -56,6 +56,9 @@ question that names a thing pulls in whatever lore the character may already kno
 - Rendered again at feat/engine 17b286ef, where the guide's test state stands a step earlier (she is still at
   the Tarnished's side): only her two prompts at that state changed, both questions stand as written, and the
   same key is still silenced in her named question.
+- Rendered again at feat/engine 07297b9f (2026-12-22), which carries the eight mended lines of keys (L1 section
+  13): no prompt changed. Checked with the mended keys against the whole prompt, both messages less the
+  Tarnished's own line: every named question still holds a live key, and the count of twelve stands.
 
 ## What the second reading found (batch 42)
 

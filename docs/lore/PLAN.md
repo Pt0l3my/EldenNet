@@ -1962,8 +1962,14 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   the character should tell. Read by the second reader; thirteen musts taken. Its reading also found that a
   player who names a thing pulls lore into the prompt that can switch a key off, which the test now measures.
 
-**Next:** read the third round when the owner has run it; then the fair test's replies. The roster bios' four
-questions each, when the roster exists.
-**Waiting on:** the Engine session, for the third round's packs (being built) and the fair test's pack, which needs
-the eight mended lines of keys first. Then the owner, to run them. The owner's game, through the Lodestar watch, for
-the nine flags.
+- **The rest of the roster** (O226, 2026-12-22): Lore writes the profile of every named character of the base game
+  who has none. Step 1, the list, is in `docs/authoring/lore/roster.md`: 82 to write beside the 43 written, of whom
+  only four can converse, 50 speak in combat only and 28 never speak; seven can be summoned; one needs stages. All
+  163 name numbers of the census are accounted for but three.
+
+**Next:** the first batch of ten profiles, once the Engine session has read the list and the profile format has
+landed; their research notes come first. Then batches by region. Between them, the third round's replies when the
+owner has run it, then the fair test's.
+**Waiting on:** the Engine session, for its reading of the list, the profile format, the third round's packs and
+the fair test's pack (its questions are re-rendered and handed over). The owner's game, through the Lodestar watch,
+for the nine flags.
