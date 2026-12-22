@@ -65,28 +65,31 @@ be read from several.
 public key that opens them (a lead, ER08 §4.1). Three searches of the executable file, the cheapest first, none with a
 byte of the game in it:
 
-1. the usual text form of an RSA public key (PEM), in 8-bit or 16-bit letters;
+1. the usual text form of an RSA public key (PEM), with its label or without, in 8-bit or 16-bit letters;
 2. the usual binary form (DER, as PKCS #1 publishes it: a sequence of two whole numbers, the first of 2048 bits);
 3. if neither gives a key, a trial: every 256-byte number in the file that could be such a key, in either byte order,
-   is tried on the first index. After one hit, only its surroundings are searched for the others.
+   is tried on the first index still closed. After a hit, its surroundings are searched for the others' keys; then the
+   next index still closed is tried, while time is left.
 
 **The exponent.** An RSA key is that long number and a second, short one, the exponent. Searches 1 and 2 take whatever
 exponent the key carries. The trial finds long numbers only, so it has to assume one: it tries 3, 5, 17, 257 and
-65537, which share one chain of squarings. All five take 30 µs a number in this container, against 23 µs for one.
+65537, which share one chain of squarings.
 
-**The trial's time.** An 80 MB file has about 40 million odd numbers with their top bit set, over both byte orders. A
-real key's number has no small factor, so one that divides by a prime below 1,000 is dropped first; that leaves 16 in
-100, about 6.5 million. That is three to four minutes of one core, or under one shared by four or more.
+**The trial's time.** A real key's number has no small factor and looks random, so a number that divides by a prime
+below 256, or holds one byte value more than 12 times, is dropped first. The rest take about 65 µs each with our own
+arithmetic, measured in this container on a busy machine. An 80 MB file of random bytes, the worst case, would take
+some 13 minutes of one core, or three to four shared by four. Samples of a large real program (a browser) came to 24
+seconds of one core for the same size.
 
 The trial exists in the `keys` command alone, never in the DLL or the launcher. If it is the only search that finds the
 keys, the run says how they lie (byte order, alignment, even spacing or not), and I write a quick search from that
 before going on.
 
 **What "none found" means.** Only this: the file holds no key in either usual form, and no 2048-bit number, written
-plainly in one of the two byte orders, that opens the first index with one of those five exponents. A key that is
-packed, encrypted, split up, made while the game runs, of another length or with another exponent would be missed. The
-report says which searches ran to their end, and whether each index's size is a whole number of 256-byte blocks, which
-is the sign that the length is right.
+plainly in one of the two byte orders, that opens an index with one of those five exponents. A key that is packed,
+encrypted, split up, made while the game runs, of another length or with another exponent would be missed. The index's
+own blocks are read as big-endian numbers, as RSA's standard writes them. The report says which searches ran to their
+end, and whether each index's size is a whole number of 256-byte blocks, which is the sign that the length is right.
 
 **The proof.** A candidate is a key only if it opens an index whole: every block comes out with the leading zero that a
 right key gives (a wrong one passes a block about once in 185, for each exponent), the result begins as an index does,
@@ -196,7 +199,7 @@ run, and it tells us whether the reader can work at all before the rest is built
 
 **For Engine**, ruled the same day and written into the sections above: the layering and its casts (§2); keys found
 once, an index opened at its first look-up (§3, §5); the exponents and the trial's time (§5); the limits in the game
-and the thread that reads (§6). The two report kinds, `devkit-keys` and `devkit-check`, keep their vocabularies in
+and the thread that reads (§6). The two report kinds, `devkit_keys` and `devkit_check`, keep their vocabularies in
 `devkit/`, and only `en-tools`' lint has to know them.
 
 Whether Smithbox's unpacked copy is still on the owner's PC is asked in the match's README (§9.2). The game has been on
