@@ -2895,3 +2895,11 @@ Millicent's `on_plateau` and D's `deathroot`. The sheet has each, old against ne
 - **Later (2026-12-22, [sheet V9b](../../lore/reviews/V9b-the-names-again-planned.md)):** Fia's, Millicent's, D's
   and Yura's lines were reworded once more, and Iji has a new one, `her_childhood`. A name wants the main clause,
   near the words of the question; and where a line tells what someone does and not why, a model makes up the why.
+
+## 36. What they offer to tell (B33, 2026-12-22)
+
+Nineteen own lines of fifteen characters, six of them new, on sheet B33-what-they-offer-to-tell. The rule they come
+from: a line that says someone is ready to tell, warn or send holds what they tell, or where they send. New
+segments: `gowry.needle_sought`, `rya.thief`, `rya.night_shape`, `iji.the_city`, `d.offer` and `boc.robbed`.
+
+Rya's order is now `at_home`, `true_shape`, `hidden_way`, `asks_death`.

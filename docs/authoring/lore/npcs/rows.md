@@ -114,7 +114,15 @@ at best, and a character placed is not always a character seen: scripts can hide
 - **The border stages.** The files give positions, not the name of the place. Blaidd's two rows asked about,
   1044350700 and 1044340710, stand 14 metres apart on either side of a tile's border, so one region must hold for both.
   The others are to be seen in play.
-- **Still asked:** the rows with a talk number and no name number, where Aureliette's should be.
+- **Aureliette, LIKELY 41809050** (entity 1051560700, run en-0054, the rows with a talk number and no name number):
+  the only one of them on the Mountaintops with a creature's model, and no other row has its talk group. To be seen
+  in play before it is bound.
+- **The Great-Jar, LIKELY 44920040** (entity 1047410700, in Caelid's north). It has a talk number, and the talk
+  behind it is only a silence [W], so the roster's word stands: it never speaks.
+- **The voices of the regions:** 52 rows in seven talk groups, one group for each region, LIKELY the ghosts who say
+  a line or two. They have no name and no profile. What they are to EldenNet is not decided: until then they stay
+  unbound and silent.
+- **No more is asked of Quarry** about rows. What is left needs a look in play.
 
 What is left for a short look in a play round of the owner's: the second rows of Iji, Seluvis and D first, then the
 three likely corpses. Until then these people speak from their first row, which is where a player meets them.
