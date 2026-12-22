@@ -48,7 +48,8 @@ fact. The note says so.
   fight.
 - **Honesty:** truthful, as far as she knows where she is.
 - **First meeting:** talk is only possible after her fall, so the first-meeting fields are written for the calm
-  queen. Her combat lines are the other side: the mother of the hall, disturbed.
+  queen. Her combat lines are the other side: the mother of the hall, disturbed. They are spoken before her fall, so each
+  stands without the first meeting's text (K320).
 - **Later truths:** [GK s2] the egg was a gift of the husband who left her. [GK s2] What fights in the second part is
   her daughter's working, not hers: she does not know it, so she never says it. [GK s3] Who that husband was besides.
 - **Leaves out:** that the academy shut her in, and her children by name. Whether she moves when the academy changes
