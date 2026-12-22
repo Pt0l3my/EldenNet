@@ -127,7 +127,7 @@ enum class HardList : std::uint8_t {
 // The soft list (§8.3): fixed or logged, and counted by the eval.
 enum class SoftHit : std::uint8_t {
   Opener,          // an extra or off-list opener: stripped
-  RepeatedOpener,  // the previous reply's opener: stripped
+  RepeatedOpener,  // one of the persona's openers too soon after the last, or the one used last: stripped
   Duplicate,       // a sentence the reply already holds: dropped
   TicOverCap,      // logged; reminder in block 11
   NameTwice,       // the told name used a second time: logged; reminder in block 11
@@ -155,7 +155,8 @@ struct LintVerdict {
 
 // What the conversation keeps between replies for the soft lint: the next reply's context carries the last reply's.
 struct LintTally {
-  std::optional<std::uint8_t> opener;    // the opener the reply used, by its index in the persona's openers
+  std::optional<std::uint8_t> opener;    // the opener shown last in this conversation, by its index in the persona's
+  std::uint8_t since_opener = 0;         // the replies shown since it, none of which began with one
   std::array<std::uint8_t, 3> tics{};    // one count per tic in this conversation (at most three tics, §3.1)
   std::uint8_t name_uses = 0;            // the told name's uses in this conversation
   // The tic whose count reached its max_per_conversation most recently, by its index: block 11's one note (WHY§388).
