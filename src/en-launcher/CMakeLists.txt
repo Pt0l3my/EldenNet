@@ -79,6 +79,14 @@ if(EN_BUILD_TESTS)
   target_include_directories(en_launcher_tests PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests)
   target_link_libraries(en_launcher_tests PRIVATE en_launcher_core en_doctest)
   add_test(NAME en_launcher_tests COMMAND en_launcher_tests)
+  # The player's package (tools/release/build.py): packed from invented build trees, and refused for each of its reasons.
+  if(NOT WIN32)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND AND Python3_VERSION VERSION_GREATER_EQUAL 3.11)  # tomllib
+      add_test(NAME en_release_package_tests
+        COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/release/test_build.py)
+    endif()
+  endif()
   # tests/graceui-manifest.toml: the graceui.toml GraceUI's tools/release/manifest.py wrote (GraceUI D165; at 3d474fb,
   # GraceUI 0.2.141) for an invented GraceUI folder of ours, compiled into the tests byte for byte, so that every build
   # reads the committed file itself, under Wine too, with no path to it.

@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Builds EldenNet's own package, the one a player unpacks (DESIGN §3.2; ARCH §2.5, §12.1; the in-game page Installing):
+eldennet-launcher.exe, eldennet.dll, gal/, the GraceUI folder this EldenNet is pinned to, the licences, README.txt and
+SHA256SUMS, zipped. Run it with `python3 -I`, from anywhere:
+
+    build.py player --build build-cl-rel --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
+                    --out EldenNet-0.1.0.zip
+    build.py play   --build build-cl-play --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
+                    --out EldenNet-Play.zip
+
+`player` is a release: the release eldennet.dll (EN_PROBE off), labelled X.Y.Z or X.Y.Z-rc.N, from a clean checkout. It is
+refused while a release build could not hold a conversation on gal/'s own proved entries (lint --gal --release --for
+talk), whatever else is ready.
+
+`play` is the owner's first play of the whole before a release: the probe build of eldennet.dll (EN_PROBE on), labelled
+0.1.0-play.N, which may also rest on gal/'s leads (lint --gal --for talk). It is for the owner's PC alone, and its
+README.txt says so.
+
+Both build trees must be clang-cl Release ones. GraceUI's must be the pinned version at the pinned commit
+(graceui_pin.hpp, THIRD_PARTY.md), without GRACEUI_TEST_EXPORTS: every file of its GraceUI folder is held to its own
+graceui.toml, and none is added, left out or changed. The presets are inside eldennet.dll. The zip is the same for the
+same inputs. SHA256SUMS is signed by hand afterwards (minisign, ARCH §12.1): this script holds no key and asks for none.
+
+Nothing is read from outside the checkout and the two build trees. The package holds no path of this PC (each text file
+is checked) and no test's export; the privacy sweep still runs on the zip before it leaves.
+"""
+import argparse
+import hashlib
+import importlib.util
+import os
+import re
+import subprocess
+import sys
+import tomllib  # Python 3.11 and later
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+PLAYER_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?")
+PLAY_LABEL = re.compile(r"0\.1\.0-play\.[0-9]+")
+SPECIAL_BUILD = "SpecialBuild".encode("utf-16-le")  # the probe build's version resource
+
+
+def _spikepkg():
+    """The test packages' builder: the parts both kinds of package share are written once, there."""
+    spec = importlib.util.spec_from_file_location("spikepkg_build", os.path.join(REPO, "tools", "spikepkg", "build.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+shared = _spikepkg()
+
+
+class Refused(Exception):
+    """Why no package is written, in words."""
+
+
+def pin(repo=REPO):
+    """GraceUI's pinned version and commit, as graceui_pin.hpp names them."""
+    with open(os.path.join(repo, "src", "en-proto", "include", "en", "proto", "graceui_pin.hpp"), encoding="utf-8") as f:
+        m = re.search(r'kCommit = "([0-9a-f]{7,40})";.*GraceUI ([0-9]+\.[0-9]+\.[0-9]+)\s*$', f.read(), re.M)
+    if not m:
+        raise Refused("graceui_pin.hpp names no commit and version")
+    return m.group(2), m.group(1)
+
+
+def check_tree(cache, kind):
+    """The build tree's own settings: clang-cl, Release, the label of its kind, and no option a release leaves out."""
+    if "clang-cl" not in cache.get("CMAKE_TOOLCHAIN_FILE", ""):
+        raise Refused("the build tree must be the clang-cl one")
+    if cache.get("CMAKE_BUILD_TYPE") != "Release":
+        raise Refused("the build tree must be a Release one")
+    label = cache.get("EN_VERSION_LABEL", "")
+    probe = cache.get("EN_PROBE", "OFF") == "ON"
+    if kind == "player" and (probe or not PLAYER_LABEL.fullmatch(label)):
+        raise Refused("a player's package takes EN_PROBE off and EN_VERSION_LABEL=X.Y.Z or X.Y.Z-rc.N")
+    if kind == "play" and not (probe and PLAY_LABEL.fullmatch(label)):
+        raise Refused("a play package takes EN_PROBE on and EN_VERSION_LABEL=0.1.0-play.N")
+    for option in ("EN_HOOKS", "EN_ACTIONS", "EN_FREEZE"):
+        if cache.get(option, "OFF") == "ON":
+            raise Refused("%s must be off" % option)
+    return label
+
+
+def check_program(name, data, label, kind):
+    """One program of ours: its label, its manifest, the right build of the DLL, and nothing linked that may not be."""
+    shared.launcher_checks(name, data, label)
+    if name != "eldennet.dll":
+        return
+    if (SPECIAL_BUILD in data) != (kind == "play"):
+        raise Refused("eldennet.dll is %s build" % ("the probe" if SPECIAL_BUILD in data else "the release"))
+    for word in (b"MH_CreateHook", b"ImGui_ImplDX12", b"ImGui_ImplWin32"):  # GraceUI's alone (its G15)
+        if word in data:
+            raise Refused("eldennet.dll holds %s, which is GraceUI's alone" % word.decode())
+    if b"cloud-budget" not in data:
+        raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
+
+
+def graceui_files(tree, repo=REPO):
+    """GraceUI's folder as its build laid it out, held to its own graceui.toml and to EldenNet's pin."""
+    cache = shared.cache(tree)
+    if cache.get("CMAKE_BUILD_TYPE") != "Release" or "clang-cl" not in cache.get("CMAKE_TOOLCHAIN_FILE", ""):
+        raise Refused("GraceUI's tree must be its clang-cl Release one")
+    if cache.get("GRACEUI_TEST_EXPORTS", "OFF") == "ON":
+        raise Refused("GraceUI's tree must be built without GRACEUI_TEST_EXPORTS")
+    folder = os.path.join(tree, "GraceUI")
+    with open(os.path.join(folder, "graceui.toml"), "rb") as f:
+        raw = f.read()
+    manifest = tomllib.loads(raw.decode("utf-8"))
+    listed = manifest.get("files", {})
+    found = set()
+    for root, _, names in os.walk(folder):
+        for n in names:
+            found.add(os.path.relpath(os.path.join(root, n), folder).replace(os.sep, "/"))
+    found = {n for n in found if n != "graceui.toml" and not n.startswith("user/")}  # user/ is a test run's (its D179)
+    if any(n.startswith("user/") for n in listed) or found != set(listed):
+        raise Refused("GraceUI's folder and its graceui.toml differ: %s" % sorted(found ^ set(listed)))
+    files = [("GraceUI/graceui.toml", raw)]
+    for name in sorted(listed):
+        with open(os.path.join(folder, *name.split("/")), "rb") as f:
+            data = f.read()
+        if len(data) != listed[name]["size"] or hashlib.sha256(data).hexdigest() != listed[name]["sha256"]:
+            raise Refused("GraceUI\\%s is not the file its graceui.toml lists" % name)
+        files.append(("GraceUI/" + name, data))  # byte for byte: the launcher checks these very bytes
+    if b"GraceUI_Test_" in dict(files).get("GraceUI/graceui.dll", b"GraceUI_Test_"):
+        raise Refused("GraceUI\\graceui.dll is missing or is a test build")
+    version, commit = pin(repo)
+    if manifest.get("graceui") != version:
+        raise Refused("GraceUI's folder is %s, and EldenNet is pinned to %s" % (manifest.get("graceui"), version))
+    built = shared.git_commit(cache["CMAKE_HOME_DIRECTORY"])
+    if not (built.startswith(commit) or commit.startswith(built)):
+        raise Refused("GraceUI's tree is at %s, and EldenNet is pinned to %s" % (built, commit))
+    return files, version
+
+
+def notices(build):
+    """THIRD-PARTY-NOTICES.txt: the licence of each library the two programs hold, unchanged, and where GraceUI's own
+    files keep theirs."""
+    libs = [("inja 3.4.0 (https://github.com/pantor/inja)", os.path.join(REPO, "third_party", "inja", "LICENSE")),
+            ("nlohmann/json 3.11.3 (https://github.com/nlohmann/json)",
+             os.path.join(build, "_deps", "nlohmann", "LICENSE.MIT")),
+            ("toml++ 3.4.0 (https://github.com/marzer/tomlplusplus)",
+             os.path.join(build, "_deps", "tomlplusplus", "LICENSE")),
+            ("Dear ImGui 1.93.0, its core (https://github.com/ocornut/imgui, tag v1.93.0)",
+             os.path.join(build, "_deps", "imgui-1.93.0", "LICENSE.txt")),
+            ("GraceUI's graceui-sys and ABI headers (GraceUI, MIT)",
+             os.path.join(REPO, "third_party", "graceui-sys", "LICENSE"))]
+    out = ["Third-party notices for EldenNet's programs", "============================================", "",
+           "eldennet-launcher.exe holds nlohmann/json and toml++. eldennet.dll holds nlohmann/json, toml++, inja, Dear",
+           "ImGui's core (with no backend) and GraceUI's graceui-sys headers, each under the MIT licence, and SQLite",
+           "3.54.1, which its authors gave to the public domain (https://www.sqlite.org/copyright.html). The licence",
+           "texts follow, unchanged. Dear ImGui's core includes stb_rect_pack, stb_textedit and stb_truetype, by Sean",
+           "Barrett (taken under the MIT licence, of their choice of it or the public domain), and the ProggyClean and",
+           "ProggyForever fonts (MIT licence); GraceUI\\NOTICE.txt names each copyright. The static Microsoft C runtime",
+           "(/MT) is linked into each program as well; THIRD_PARTY.md lists every component.", "",
+           "The files in the GraceUI folder are GraceUI's, under its own MIT licence, GraceUI\\LICENSE.txt, with the",
+           "notices of everything they hold in GraceUI\\NOTICE.txt and GraceUI\\fonts.", ""]
+    for title, path in libs:
+        with open(path, encoding="utf-8") as f:
+            text = f.read().rstrip("\n")
+        out += ["-" * 72, title, "-" * 72, "", text, ""]
+    return "\n".join(out) + "\n"
+
+
+def readme(kind, label, grace_version, commit):
+    """README.txt from its template: `{{#play}}` ... `{{/play}}` stand in a play package alone."""
+    with open(os.path.join(HERE, "README.txt.in"), encoding="utf-8") as f:
+        text = f.read()
+    text = re.sub(r"\{\{#play\}\}\n(.*?)\{\{/play\}\}\n", r"\1" if kind == "play" else "", text, flags=re.S)
+    title = "EldenNet %s" % label
+    text = (text.replace("@TITLE@", title).replace("@UNDERLINE@", "=" * len(title)).replace("@COMMIT@", commit)
+            .replace("@GRACE_VERSION@", grace_version))
+    if re.search(r"@[A-Z_]+@|\{\{", text):
+        raise Refused("README.txt has a placeholder left")
+    return text
+
+
+def talk_ready(engine, gal, kind):
+    """lint --gal: whether a build of this kind could hold a conversation on this table."""
+    ask = [engine, "lint", "--gal", gal, "--for", "talk"] + (["--release"] if kind == "player" else [])
+    r = subprocess.run(ask, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise Refused("the game's table is not ready for a conversation:\n" + (r.stdout + r.stderr).strip())
+
+
+def package(kind, build, graceui, engine, out):
+    label = check_tree(shared.cache(build), kind)
+    commit = shared.git_commit()
+    if kind == "player" and commit.endswith("+changes"):
+        raise Refused("a player's package is built from a clean checkout")
+    gal = os.path.join(REPO, "gal")
+    if os.path.exists(os.path.join(gal, "patterns.toml")):
+        raise Refused("gal/ must hold no patterns.toml (O102)")
+    talk_ready(engine, gal, kind)
+    dll = ("probe", "eldennet.dll") if kind == "play" else ("eldennet.dll",)
+    files = []
+    for name, path in (("eldennet-launcher.exe", os.path.join(build, "src", "en-launcher", "eldennet-launcher.exe")),
+                       ("eldennet.dll", os.path.join(build, "src", "eldennet", *dll))):
+        with open(path, "rb") as f:
+            data = f.read()
+        check_program(name, data, label, kind)
+        files.append((name, data))
+    files += shared.gal_files()
+    grace, version = graceui_files(graceui)
+    files += grace
+    files.append(("README.txt", shared.crlf(readme(kind, label, version, commit))))
+    for name, source in (("LICENSE.txt", "LICENSE"), ("THIRD_PARTY.md", "THIRD_PARTY.md")):
+        with open(os.path.join(REPO, source), encoding="utf-8") as f:
+            files.append((name, shared.crlf(f.read())))
+    files.append(("THIRD-PARTY-NOTICES.txt", shared.crlf(notices(build))))
+    for name, data in files:
+        if name.endswith((".txt", ".md", ".toml", ".html", ".css", ".js", ".json")) and \
+                shared.PERSONAL.search(data.decode("utf-8")):
+            raise Refused("%s holds a path of this PC" % name)
+    return shared.pack(files, "EldenNet", out, label)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("kind", choices=["player", "play"])
+    p.add_argument("--build", required=True, help="EldenNet's clang-cl Release tree, with its label set")
+    p.add_argument("--graceui", required=True, help="GraceUI's clang-cl Release tree at the pin, without test exports")
+    p.add_argument("--engine", required=True, help="a Linux eldennet-engine of the same commit, for lint --gal")
+    p.add_argument("--out", required=True, help="the zip to write")
+    a = p.parse_args(argv)
+    try:
+        return package(a.kind, a.build, a.graceui, a.engine, a.out)
+    except (Refused, OSError) as e:
+        print("release: %s" % e, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

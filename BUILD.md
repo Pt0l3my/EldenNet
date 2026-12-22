@@ -508,6 +508,27 @@ and `eldennet-engine.exe version` under Wine, the harness's `launcher-package-sp
 holds them, started from the package's folder; GraceUI's own harness cases on the same GraceUI build; GraceUI's
 `tools/grace-spike/report.py` on each case's spikes folder; and the sweep.
 
+### The player's package
+
+`tools/release/build.py` packs what a player unpacks (DESIGN §3.2, ARCH §2.5): the launcher, `eldennet.dll`, gal/, the
+pinned GraceUI's folder, the licences, `README.txt` (from `README.txt.in`) and `SHA256SUMS`, in one folder, `EldenNet`.
+
+```sh
+cmake -S . -B build-cl-rel -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-xwin.cmake -DEN_WITH_CURL=OFF \
+  -DCMAKE_BUILD_TYPE=Release -DEN_PROBE=OFF -DEN_VERSION_LABEL=0.1.0-rc.1 -DPython3_EXECUTABLE=/usr/local/bin/python3
+cmake --build build-cl-rel
+python3 -I tools/release/build.py player --build build-cl-rel --graceui <graceui>/build-cl-rel \
+  --engine build/src/en-tools/eldennet-engine --out EldenNet-0.1.0-rc.1.zip
+```
+
+`--graceui` is a clang-cl Release tree of GraceUI at the pinned commit, without `GRACEUI_TEST_EXPORTS`. `--engine` is a
+Linux `eldennet-engine` of the same commit: no package is written while `lint --gal gal --for talk --release` says that
+a release build could not hold a conversation on gal/'s proved entries. `play` in place of `player` packs the probe build
+(`-DEN_PROBE=ON -DEN_VERSION_LABEL=0.1.0-play.N`), which may also rest on gal/'s leads, for the owner's first play of the
+whole; it is never shipped to players. The script's own notes list what else it refuses, and `en_release_package_tests`
+holds each reason. Before a package leaves: `sha256sum -c SHA256SUMS`, the launcher's `--help` under Wine, a fake-game
+case started from the unzipped folder, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
+
 ## Checks: compile-fail tests and CI greps
 
 R1's compile-fail tests (ARCH §10.1): CTest builds `src/en-proto/tests/compile_fail/game_thread.cpp` once as a control,
