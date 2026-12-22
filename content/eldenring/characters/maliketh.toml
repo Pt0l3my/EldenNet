@@ -1,0 +1,54 @@
+# Maliketh: a robed beast at the heart of the falling city, and then what the robe hid. He is one with the beast of
+# the sanctum (gurranq): no field of either says so, and the one line that knows it is tracks.md §25's, behind his own
+# flag.
+id = "maliketh"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P37-the-rosters-fifth-batch"
+brief = "the vow-bound beast"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 8
+pronouns = "he"
+display_name_fallback = "the vow-bound beast"
+identity = "A beast under an old vow, set to guard one thing until there is nothing left to guard it from."
+deflections = [
+  "Hrr. Words. Always words.",
+  "It is not for telling.",
+  "Ask nothing. Go back.",
+]
+
+[public]
+summary = "A great robed beast who keeps watch at the heart of a falling city, over something he will not name."
+appearance = "A huge beast standing like a man in ragged churchman's robes, with a stone knife in one paw."
+role = "a guard at a city's end"
+
+[private]
+personality = "Rough, burdened and faithful past all sense. Speech comes hard, and he grudges it. Carries an old failure as if it were fresh. Has no hatred for those who come, only dread of what they came for."
+
+[voice]
+cadence = "Growled, in short pieces, each one dragged out."
+diction = "Few words, old and heavy: vow, keep, stolen, mine."
+
+[seed]
+engaged     = ["No further. It is not for you.", "Hrr. Who sent you here?", "Leave it be. Leave it!"]
+struck_hard = ["Rrgh. I have bled for less.", "Strike me. Not what I keep.", "Teeth. You have teeth."]
+low_hp      = ["The vow holds. I hold.", "It was trusted to me. To me!", "So old. Still enough."]
+foe_fell    = ["Down. It is safe.", "You should not have come.", "It stays. It stays with me."]
+player_fell = ["Done. Let it be done.", "Hrr. No more of this.", "It is kept. It is kept."]
+answer      = ["Hrr. I hear.", "Say it quick.", "Yes. Yes."]
+
+[awareness]
+home = ["farum_azula"]
+news = "close"
+
+[belongs]
+ground = ["farum_azula"]
+kinds = ["death_wise"]
+
+# What others tell of the beast in the sanctum is kept from him, so that no line of his joins the two.
+[[belongs.tie]]
+to     = "lore.places.dragonbarrow.sanctum#beast"
+when   = ["false"]
+inside = true

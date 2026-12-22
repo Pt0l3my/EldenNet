@@ -39,3 +39,19 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   id      = "rising"
   topics  = ["risen", "uprising", "servants"]
   text    = "The misbegotten servants of Castle Morne have risen against their masters, and hold it."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "pilgrimage"
+  topics  = ["church of pilgrimage", "pilgrims", "church on the cliff"]
+  lexicon = ["Church", "Pilgrimage"]
+  text    = "On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "ailing"
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["ailing village", "sick village", "mad villagers"]
+  lexicon = ["Ailing", "Village"]
+  text    = "North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes."

@@ -1783,6 +1783,15 @@ evidence = ["ci:pilot"]
 spoiler = 2
 
 [[flag]]
+alias = "story.festival_on"
+id = 990990
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
 alias = "jerren.herald"
 id = 990178
 kind = "state"

@@ -1,7 +1,7 @@
 # The library: peoples / nobles (proposal 0006 §3; B4). Our own words, written from the research note
-# docs/authoring/lore/peoples/nobles.md and never from the game's text: the nobles a traveller meets on the road. No
-# house is named. Everything here is spoiler 0. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B4-neighbours.md;
-# PL12).
+# docs/authoring/lore/peoples/nobles.md and never from the game's text: the nobles a traveller meets on the road, and
+# one house by name (B27). Everything here is spoiler 0. Reviewed by the owner on 2026-12-04
+# (docs/lore/reviews/B4-neighbours.md; PL12), and B27 by Lore, as the owner delegated (O194).
 schema = 1
 
 [[entry]]
@@ -21,3 +21,20 @@ text    = "Nobles in faded finery walk the roads in slow files, as lost as the c
   id      = "houses"
   topics  = ["noble house", "houses", "heir"]
   text    = "A few noble houses still keep a name and a claim to land. Most keep only the claim."
+
+# B27: one house by name, as other nobles know it, and from inside for its son.
+[[entry]]
+id      = "lore.peoples.nobles.hoslow"
+audience = ["kind:noble~rumour"]
+subjects = ["npc:diallos"]
+when    = ["true"]
+spoiler = 0
+topics  = ["hoslow", "house hoslow", "whip"]
+see     = ["lore.peoples.nobles.wandering"]
+src     = ["lore-note:peoples.nobles.hoslow"]
+lexicon = ["House", "Hoslow"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "House Hoslow is an old fighting house, known for knights who carry the whip."
+inside  = "Your house is an old fighting house, known for knights who carry the whip."

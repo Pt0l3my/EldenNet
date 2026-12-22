@@ -23,3 +23,39 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   id      = "ways"
   topics  = ["way up", "precipice", "mine in the cliff"]
   text    = "Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's lake."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "dominula"
+  topics  = ["dominula", "windmill village", "dancing", "laughter"]
+  lexicon = ["Dominula"]
+  text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are warned away."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "second_church"
+  topics  = ["second church", "church of marika"]
+  lexicon = ["Second", "Church", "Marika"]
+  text    = "The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north."
+
+# B27: the castle in the marsh, and whose seat it long was; its last lord is his own profile's.
+[[entry]]
+id      = "lore.places.altus.shaded_castle"
+audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:learned~rumour"]
+when    = ["runes >= 1", "region('altus')"]
+spoiler = 1
+topics  = ["shaded castle", "castle in the marsh", "poison marsh"]
+see     = ["lore.places.altus.plateau"]
+src     = ["lore-note:places.altus.shaded_castle"]
+lexicon = ["Shaded", "Castle", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison."
+
+  [[entry.part]]
+  id      = "lords"
+  audience = ["home:altus", "kind:noble~rumour", "kind:learned~rumour"]
+  topics  = ["marais", "headsman", "executioner"]
+  lexicon = ["House", "Marais"]
+  text    = "The Shaded Castle was long the seat of House Marais, headsmen from father to son."

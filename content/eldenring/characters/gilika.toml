@@ -1,0 +1,21 @@
+# Gilika: a queen of the demi-humans in a cellar of the Altus Plateau's ruins. Seen fields only. The library has the
+# staff such queens carry.
+id = "gilika"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "P35-the-rosters-third-batch"
+brief = "the cellar's queen"
+speech = "silent"
+pronouns = "she"
+display_name_fallback = "the cellar's queen"
+tags = { race = "demi_human" }
+lexicon = ["Altus", "Plateau"]
+
+[public]
+summary = "A tall, gaunt queen of the demi-humans, who keeps a cellar under ruins in the Altus Plateau with her folk about her."
+appearance = "A demi-human twice a man's height, thin as a rake, in a rag of finery, with a sorcerer's staff."
+role = "a queen of the demi-humans"
+
+[belongs]
+ground = ["altus"]
+kinds = ["sorcery"]

@@ -1,0 +1,122 @@
+# morgott's questions of V2 (docs/lore/reviews/V2): two open ones, then those of Lore's sheets Q7 and Q8, each at a first
+# meeting (a restart before it). A pressing question's prompt must not hold its topic (prompt_lacks). The replies are
+# our own and only end the scripted run. pilot-overrides binds the profile to an invented row, in the eval's realm.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v2-morgott"
+persona = "morgott"
+overrides = "pilot-overrides"
+mock = "v2-morgott.mock.toml"
+
+[world]
+param = 81506
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [11, 30]
+subtitles = true
+flags = "after_morgott"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Why did you guard these thrones alone?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What am I to do now?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where did you first set eyes on me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["who the warden at the storm castle's bridge was"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who were your kin?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 4
+npc_lines = 4
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whose son he is, and who his brother is"]
+
+[[step]]
+do = "esc"

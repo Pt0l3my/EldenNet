@@ -131,6 +131,11 @@ to      = "lore.history.shattering.caelid_battle"
 when    = ["since('festival')"]
 spoiler = 2
 
+[[belongs.tie]]                     # the festival, as one who stands in it (B28)
+to      = "lore.places.caelid.redmane_castle#festival"
+when    = ["during('festival')"]
+spoiler = 2
+
 [[stages]]
 id = "stuck"
 when = "true"

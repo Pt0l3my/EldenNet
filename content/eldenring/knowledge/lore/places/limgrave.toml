@@ -193,3 +193,46 @@ text    = "Summonwater Village, in the north-east of Limgrave, lies in ruins und
   id      = "boatman"
   topics  = ["boatman", "boat", "horn"]
   text    = "A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead."
+
+# B27: a lord's fort, and from inside for the lord whose it is. Who holds it, and what he asks, are his own road's.
+[[entry]]
+id      = "lore.places.limgrave.fort_haight"
+audience = ["home:limgrave", "kind:folk~rumour"]
+subjects = ["npc:kenneth_haight"]
+when    = ["true"]
+spoiler = 0
+topics  = ["fort haight", "haight", "fort on the cliff"]
+see     = ["lore.places.limgrave.roads"]
+src     = ["lore-note:places.limgrave.fort_haight"]
+lexicon = ["Fort", "Haight"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "Fort Haight stands on a cliff in the south-east of Limgrave."
+inside  = "Fort Haight, on its cliff in the south-east of Limgrave, is your house's."
+
+[[entry]]
+id      = "lore.places.limgrave.burnt_ruins"
+when    = ["true"]
+spoiler = 0
+topics  = ["burnt ruins", "dragon-burnt ruins", "houses in the lake"]
+see     = ["lore.places.limgrave.roads"]
+src     = ["lore-note:places.limgrave.burnt_ruins"]
+lexicon = ["Dragon-Burnt", "Ruins", "Agheel", "Lake"]
+content = "base"
+drafted = "assisted"
+review  = "B28-landmarks"
+text    = "The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire."
+
+[[entry]]
+id      = "lore.places.limgrave.third_church"
+when    = ["true"]
+spoiler = 0
+topics  = ["third church", "church in the woods", "church of marika"]
+see     = ["lore.places.limgrave.east_woods"]
+src     = ["lore-note:places.limgrave.third_church"]
+lexicon = ["Third", "Church", "Marika", "Mistwood"]
+content = "base"
+drafted = "assisted"
+review  = "B28-landmarks"
+text    = "The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing in it."

@@ -82,7 +82,7 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
-  REQUIRE(pack->rows.size() == 44);  // Kalé, forty-two unbound drafts (S14.1.b) and the test persona
+  REQUIRE(persona_rows(pack->rows) == 44);  // Kalé, forty-two unbound drafts (S14.1.b) and the test persona
   const PersonaRow* keeper = pack->row("lantern_keeper");
   REQUIRE(keeper != nullptr);
   CHECK(keeper->test_only);
@@ -160,7 +160,7 @@ TEST_CASE("NPC §3.1: every shipped persona holds 3 to 8 subjects and 2 to 6 sti
   for (const Persona& p : pack->personas) {
     const PersonaRow* row = pack->row(p.id);
     REQUIRE(row != nullptr);
-    if (row->test_only) continue;
+    if (row->test_only || row->character) continue;
     ++shipped;
     CAPTURE(p.id);
     const auto size = [&](const char* key) { return p.record.contains(key) ? p.record[key].size() : std::size_t{0}; };

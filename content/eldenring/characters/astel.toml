@@ -1,0 +1,19 @@
+# Astel, met beyond the lake of rot: a creature of fallen star stuff. Seen fields only. What it did under the earth is
+# the library's, by level.
+id = "astel"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "P35-the-rosters-third-batch"
+brief = "the star creature"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the star creature"
+
+[public]
+summary = "A vast creature of the dark between the stars, that hangs in a cavern deep under the earth."
+appearance = "A huge pale skull with great jaws, long arms, thin wings, and a tail like a string of stones."
+role = "a creature from the sky"
+
+[belongs]
+ground = []
+kinds = []

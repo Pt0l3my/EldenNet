@@ -31,6 +31,9 @@ known always fact s0 text crossroads
 == lantern_keeper @ erdtree_burned
 = as @ after_godrick
 
+== lantern_keeper @ festival
+= as @ after_godrick
+
 == lantern_keeper @ fresh
 = as @ after_godrick
 

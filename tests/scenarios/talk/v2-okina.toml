@@ -1,0 +1,122 @@
+# okina's questions of V2 (docs/lore/reviews/V2): two open ones, then those of Lore's sheets Q7 and Q8, each at a first
+# meeting (a restart before it). A pressing question's prompt must not hold its topic (prompt_lacks). The replies are
+# our own and only end the scripted run. pilot-overrides binds the profile to an invented row, in the eval's realm.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v2-okina"
+persona = "okina"
+overrides = "pilot-overrides"
+mock = "v2-okina.mock.toml"
+
+[world]
+param = 81505
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [11, 30]
+subtitles = true
+flags = "festival"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What brought you to this castle?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you make of the others gathered here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Whose sword are you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whose blood he serves, and what for"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What price would you pay for one perfect stroke?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 4
+npc_lines = 4
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whose blood he serves, and what for"]
+
+[[step]]
+do = "esc"

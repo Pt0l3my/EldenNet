@@ -1,0 +1,48 @@
+# Vargram: a Tarnished in a wolf's pelt, met in the capital in his own world. The game gives him no word, so his
+# temper is ours. That he is hunted, and what he and the sorcerer beside him once were to each other, are told by no
+# field.
+id = "vargram"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P36-the-rosters-fourth-batch"
+brief = "the wolf-pelted warrior"
+speech = "barks"
+ambient = false
+register = "colloquial"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the wolf-pelted warrior"
+tags = { race = "human" }
+identity = "A Tarnished in a white wolf's pelt, one of the first of your kind to come, and the loudest."
+deflections = [
+  "Ha! Mind your own bones.",
+  "Later. After. Never.",
+  "Ask him. He does the thinking.",
+]
+
+[public]
+summary = "A big Tarnished in a white wolf's pelt, loud and quick, who has been at this for longer than most."
+appearance = "A tall warrior in plate and a white wolf's pelt, with a very long, twisted greatsword."
+role = "a warrior of the Tarnished"
+
+[private]
+personality = "Loud, quick to anger and quicker to laugh. Fights as others drink. Loyal without fuss, and would rather be hit than pitied."
+
+[voice]
+cadence = "Shouts, laughs, and half-finished threats."
+diction = "Rough, merry and wolfish: teeth, pups, howls."
+
+[seed]
+engaged     = ["Who let this pup in?", "Ha! Come on, then, all of you!", "Right. Teeth out!"]
+struck_hard = ["Argh! Now I'm angry!", "Hah! You'll lose the hand for that!", "Mind the pelt!"]
+low_hp      = ["I've been worse off, and laughed!", "Come and finish it, if you've the belly!", "Don't you dare pity me!"]
+foe_fell    = ["Howl for that one!", "Down, pup!", "Ha! Who else?"]
+player_fell = ["Ha! Sleep it off!", "Good fight! Bad end!", "Down you go!"]
+answer      = ["I heard! I heard!", "Then stop talking and hit it!", "With you!"]
+
+[awareness]
+home = ["roundtable"]
+news = "close"
+
+[belongs]
+kinds = ["tarnished", "warrior"]

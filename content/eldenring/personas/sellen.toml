@@ -77,6 +77,12 @@ when   = ["since('took_academy')"]
 inside = true
 spoiler = 2
 
+[[belongs.tie]]                     # her own two masters: with her stage (B27)
+to      = "lore.powers.sorcery.first_masters"
+when    = ["since('first_master')"]
+inside  = true
+spoiler = 2
+
 [[stages]]
 id = "in_the_cellar"
 when = "true"

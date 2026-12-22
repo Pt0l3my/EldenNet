@@ -151,7 +151,7 @@ struct PersonaLayer {
   std::uint32_t rev = 0;  // +1 on every save
   std::string base_hash;  // the shipped record's hash when it was saved; empty: not known
   bool assisted = false;  // drafted = "assisted": a draft of the helper's was taken (PL12)
-  std::vector<SeenRecord> seen;  // whom the player's own character is of; empty for the others
+  std::vector<SeenRecord> seen = {};  // whom the player's own character is of; empty for the others
   // What it sets, by layer_fields' ids: "instructions" a string, "subjects" an array of strings, "register" one of
   // register_names(), "reply_words_max" or a card's "bark_words_max" a whole number. A field it does not set is absent.
   nlohmann::json fields = nlohmann::json::object();

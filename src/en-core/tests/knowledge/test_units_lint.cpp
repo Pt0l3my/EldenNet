@@ -17,9 +17,9 @@ using namespace en::core::test;
 namespace {
 
 // The fixture states in the order the tool reads them: by file name.
-constexpr std::array<const char*, 11> kByName = {"after_godrick",   "after_mohg",     "after_morgott", "after_radahn",
-                                                 "after_rykard",    "ashen",          "capital_reached", "erdtree_burned",
-                                                 "fresh",           "lake_no_rune",   "two_runes"};
+constexpr std::array<const char*, 12> kByName = {"after_godrick", "after_mohg", "after_morgott", "after_radahn",
+                                                 "after_rykard", "ashen", "capital_reached", "erdtree_burned",
+                                                 "festival", "fresh", "lake_no_rune", "two_runes"};
 
 const std::string kBridge = "knowledge/lore/things/test_bridge.toml";
 const std::string kAge = "knowledge/lore/history/test_age.toml";
