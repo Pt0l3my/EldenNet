@@ -11542,7 +11542,7 @@ JOB_CASES = {
     "p50-place": ("5", ["--talk-spans", "46,52", "--talk-lines", "--talk-who", "0", "--voice",
                         "--families", "1,52,61,4,66,76", "--menu-spans", "52,61,66,76"], 6300, job_place),
     # (A hit in the step that strikes, and what it took given back in the next: each finds a change of the player's parts.)
-    "p50-great": ("5", ["--bar-span", "31,38,0", "--wide-hud", "1100", "--hit-at-s", "10", "--heal-at-s", "17"], 3900,
+    "p50-great": ("5", ["--bar-span", "31,38,0", "--wide-hud", "1100", "--hit-at-s", "12", "--heal-at-s", "17"], 3900,
                   job_great),
     "p50-settings": ("5", ["--families", "4,10,16", "--menu-spans", "10,16", "--menu-kinds", "32784"], 5400,
                      job_settings),
