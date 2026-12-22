@@ -119,12 +119,13 @@ std::string reply_of(const std::vector<std::string>& lines) {
 }  // namespace
 
 TEST_CASE("pool persona: a persona who fights seeds all eight combat keys or none, each line held to the seed rules") {
-  // The shipped personas: the four who fight (Lore's S1), every line clean.
+  // The shipped personas: the four who fight (Lore's S1) and the sleeping
+  // knight, every line clean.
   const Identity shipped = loaded(builtin_content());
-  CHECK(shipped.persona_cards().size() == 4);
-  // All eight: one card, its seeds clean (the other three keep theirs).
+  CHECK(shipped.persona_cards().size() == 5);
+  // All eight: one card, its seeds clean (the others keep theirs).
   const Identity id = loaded(fighting());
-  REQUIRE(id.persona_cards().size() == 4);
+  REQUIRE(id.persona_cards().size() == 5);
   // Seven of eight: the content load refuses the file.
   std::string seven(kCombat);
   seven.erase(seven.find("answer"));
@@ -409,14 +410,15 @@ TEST_CASE("pool persona: the job fills its combat keys at its stage, vs:other fi
   }
 }
 
-TEST_CASE("pool persona: the four who fight (Lore's S1): a stage's own set served there, a barred stage no variant") {
+TEST_CASE("pool persona: those who fight (Lore's S1): a stage's own set served there, a barred stage no variant") {
   const std::vector<ContentFile> files = builtin_content();
   const ContentPack pack = pack_of(files);
-  const Identity id = loaded(files);  // every line of the four held to the seed rules, each stage's set too
+  const Identity id = loaded(files);  // every line of theirs held to the seed rules, each stage's set too
   std::vector<std::string> fighters;
   for (const Card& c : id.persona_cards()) fighters.push_back(c.id);
   std::sort(fighters.begin(), fighters.end());
-  CHECK(fighters == std::vector<std::string>{"persona:alexander", "persona:blaidd", "persona:patches", "persona:varre"});
+  CHECK(fighters == std::vector<std::string>{"persona:alexander", "persona:blaidd", "persona:devin", "persona:patches",
+                                             "persona:varre"});
   const auto variant_ids = [](const Card& c) {
     std::vector<std::string> out;
     for (const CardVariant& v : c.variants) out.push_back(v.id);
