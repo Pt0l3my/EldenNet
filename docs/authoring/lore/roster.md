@@ -175,7 +175,7 @@ wiki.
 
 - **Calm, so a short first meeting (about 200 words):** `tragoth`, `lionel` and `okina`, who stand in Redmane Castle
   while the festival is on (`tragoth` and `okina` have one placement each there, on the side the Hold's own folk stand
-  on: LIKELY; for `lionel` it rests on the wiki, since his row is not known yet); and `morgott`, beaten, where he
+  on: LIKELY; `lionel` has one there too, found later); and `morgott`, beaten, where he
   fell. The game gives the first three no lines at all, so their whole manner is ours.
 - **Calm, but shown as one who never speaks, so moved to the silent:** `therolina`, who answers a stranger at the
   castle with a bow and nothing else, and `tanith_knight`, who stands beside his lady through every talk with her.
@@ -223,19 +223,20 @@ Every name number of the base game in the census falls in one group, and each is
 | 1 | The Two Fingers: 110400 |
 | 2 | Two of the puppets in Seluvis's cellar: 136400, 136500 |
 | 9 | Bound to a place, a corpse or a voice, not a person met (133600, 133800 and the 16xxxx band but 160000), by where they stand |
-| 6 | Placed nowhere: 121800, 133500, 135600, 136100, 137000, 137100. Cut, or set down by script |
+| 6 | Found on no map that could be read (218 of 1,315 could not, so this is not final): 121800, 133500, 135600, 136100, 137000, 137100. Cut, or set down by script |
 | 2 | Kinds, by Quarry's answers: 134310, a kind of noble; 138300, the guardians around `arghanthy` |
 
 49 of the 85 have no number here. 45 are bosses, whose names stand in the bars' band; the other four are the
-Great-Jar, Aureliette, Greyoll and Lionel.
+Great-Jar, Aureliette, Greyoll and Lionel. Lionel's has since been found, 132900, by the talk number of the one who
+stands at the festival; no character's row carries it, so the table does not count it.
 
 **Corrected on 2026-12-22** from Quarry's checks of the names, asked word by word. The four sisters' numbers stood
 shifted by one, and `magnus` and `maleigh_marais` were swapped. 138200 was one of three numbers with nobody behind
 them: it is `arghanthy`, the head of the guardians' fort, whom our reading of the wiki's lists had missed; the third
 check found her name's words, her title's among them. 160000 is the Twin Maidens' name: 110400, given to them here
 before, is the Two Fingers'. 147000 is not `lionel`: it answers as a knight's and not as a champion's, so it is
-LIKELY the 2026 pack's knight, who helps at the festival as he does. His own row is not known yet, and Quarry looks
-for it among the rows whose name did not resolve.
+LIKELY the 2026 pack's knight, who helps at the festival as he does. Lionel's own rows are 523290040 and, in the
+fight, 533290040 ([rows.md](npcs/rows.md)).
 
 No event script holds the rows of the six placed nowhere by their number. That does not say whether they appear: a
 script can also name a placement or a group.

@@ -50,11 +50,11 @@ Three things in the numbers helped:
 Four rows have no talk id and are the person all the same, since the character never speaks (or, at the festival, is
 met there): 25009038 (the manor's knight), 31710052 (Phillia), and two at the festival, 523440040 and 523550040. The
 twin maidens are 500020079, which has a talk id though they never say a word. `arghanthy` is 523820050, the one
-placed row of her name; the other, 523820000, stands on no map.
+placed row of her name that was found; the other, 523820000, was on none of the maps that could be read.
 
 **Corrected on 2026-12-22:** this list named 20600079 as the twin maidens' and 524700000 as Lionel's. The first
 carries the Two Fingers' name, the second LIKELY that of the 2026 pack's knight; both now stand below. Lionel's own
-row is very likely 523290040 (see the end of this page).
+rows are 523290040 and, in the fight, 533290040.
 
 ## Rows to bind to no one
 
@@ -104,8 +104,10 @@ at best, and a character placed is not always a character seen: scripts can hide
 | Diallos | 21 | near each other in the village: before the raid and after it fits |
 | Jerren | 57 and 22 | the third, kept out by the map until something brings it in, stands nearer the first |
 
-- **Lionel.** One person stands at the festival whose name number no character row carries: 523290040, and 533290040 in
-  the fight, with the same talk number. Very likely his; Quarry's next small job checks the name.
+- **Lionel.** Settled the same day: the talk number of 523290040, at the festival, and of 533290040, in the fight, leads
+  to the name number 132900, and that name is his. Their own name number and team come with Quarry's next run.
+- **Not every map was read.** 218 of the 1,315 found could not be, and Quarry is looking for the cause. Whoever was
+  found stands where it says; that someone was not found proves nothing yet.
 - **The border stages.** The files give positions, not the name of the place. Blaidd's two rows asked about,
   1044350700 and 1044340710, stand 14 metres apart on either side of a tile's border, so one region must hold for both.
   The others are to be seen in play.

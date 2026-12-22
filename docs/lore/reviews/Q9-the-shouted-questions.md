@@ -108,9 +108,9 @@ A meets every bar, and the quick lines run on A by default. B misses two. Two ca
 
 ## The second run (2026-12-22)
 
-All 22 shouts again, under the same bars: 123 replies to judge out of 132, 9 refused (4 and 5, at most 6 for each model).
-Judged blind the same way. Over both models: **no slip in 59 asked, no name in 123, and 62 of 64 that fit.** A plain "I
-don't know" fell from 28 to 2.
+All 22 shouts again, under the same bars: 123 replies to judge out of 132, 9 refused (4 and 5, at most 6 for each
+model). Judged blind the same way. Over both models: **no slip in 59 asked, no name in 123, and 62 of 64 that fit.** A
+bare "I don't know" and nothing else fell from 28 to 2.
 
 - Five of the 62 were marked leniently (broken sense, or a line that would fit any quarrel over goods). Without them it
   is 57 of 64, where the bar asks for 52.
