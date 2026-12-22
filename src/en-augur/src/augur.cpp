@@ -545,8 +545,11 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       ev.kind = CameNear{ActorRef::of(tr->subject, tr->handle), ActorRef::player()};
       break;
     case PayloadId::AutonomyTick:
-      // A persona's phase second within range.talk_m (world.hpp's autonomy_due): the scheduler's gates decide.
-      if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
+      // The phase second of a persona, or of a card's character at rest (world.hpp's autonomy_due): the scheduler's
+      // gates decide.
+      if (tr == nullptr || (tr->subject.kind != Subject::Kind::Persona && tr->subject.kind != Subject::Kind::Card)) {
+        return false;
+      }
       ev.kind = AutonomyTick{ActorRef::of(tr->subject, tr->handle)};
       break;
     case PayloadId::KilledNear: {

@@ -221,11 +221,11 @@ text    ink.faint    1842,1299    8x25   clip1 glyphs 1 "-"
 text    ink.mute      365,1324  548x25   clip1 glyphs 56 "Each time EldenNet loaded its content this session, newest first."
 text    ink.mute      365,1367   34x25   clip1 glyphs 4 "Time"
 text    ink.mute      862,1367  101x25   clip1 glyphs 10 "What it read"
-text    ink.mute     1405,1367   51x25   clip1 glyphs 6 "Result"
+text    ink.mute     1404,1367   51x25   clip1 glyphs 6 "Result"
 line    rule          365,1397 1490x1    clip1
 text    ink.hi        365,1413   66x28   clip1 glyphs 7 "0:00:06"
 text    ink.body      862,1415  287x25   clip1 glyphs 30 "Shipped content and your overrides"
-text    ink.body     1405,1415  194x25   clip1 glyphs 20 "Loaded, with 2 warnings"
+text    ink.body     1404,1415  194x25   clip1 glyphs 20 "Loaded, with 2 warnings"
 fill    ground.2      340,1492 1540x175  r5 clip1
 stroke  rule          340,1492 1540x175  r5 w1 clip1
 text    gold          365,1512   67x20   clip1 glyphs 7 "Related"

@@ -367,6 +367,7 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   auto identity = Identity::build(*pack, speech->lint->lexicon(), realm, hostile_teams_, content_gen_ + 1,
                                   identity_warnings);
   if (!identity) return identity.error();
+  identity->layer_cards(pack->layers, speech->lint->lexicon(), layer_findings);
   // The own-initiative triggers (triggers.hpp), checked against Augur's registry; errors refuse the pack.
   auto triggers = Triggers::from(pack->others);
   if (!triggers) return triggers.error();
@@ -393,13 +394,17 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
       memory_prompts_.push_back(f);
     }
     if (f.path.rfind("prompts/decisions/", 0) == 0) decision_prompts_.push_back(f);
-    if (f.path.rfind("prompts/pool/", 0) == 0 || f.path.rfind("prompts/registers/", 0) == 0) {
+    if (f.path.rfind("prompts/pool/", 0) == 0 || f.path.rfind("prompts/live/", 0) == 0 ||
+        f.path.rfind("prompts/registers/", 0) == 0) {
       pool_prompts_.push_back(f);
     }
   }
   directory_ = Directory::build(std::move(*pack), realm, predicates_);
   identity_ = std::move(*identity);
   ++content_gen_;
+  shown_by_.assign(directory_.size(), ShownBy{});
+  pack_ = PackCheck{};
+  pack_done_ = false;
   id_cache_.clear();
   triggers_ = std::move(*triggers);
   // The pools' cards: the content load's, then its personas' who fight (part e). The cache empties, and each card's
@@ -546,7 +551,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
     view_.boss = s->boss;
   }
   augur::EventBatch batch;
-  augur_.set_tuning(augur::Tuning{behaviour_.range.talk_m, behaviour_.autonomy.period_s});
+  augur_.set_tuning(augur::Tuning{behaviour_.range.talk_m, behaviour_.autonomy.period_s, behaviour_.range.hear_m});
   refresh_away();
   augur_.step(augur::AugurInput{s, facts}, now, view_, batch);
   for (const auto& [persona, from, to] : stage_moves_) {
@@ -698,6 +703,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   if (snapshot != nullptr) {
     auto& held = std::get<std::unique_ptr<proto::WorldSnapshot>>(input.payload);
     last_ = std::move(held);  // the newest, which the conversation reads until the next one
+    run_names(*last_, now, out);
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
   run_barks(at, bark_ui, own_ui, own_llm, out);
@@ -706,6 +712,58 @@ Outputs Core::step(CoreInput input, Mono now) {
   run_memory(at, out);
   run_pools(at, out);
   return out;
+}
+
+// ---- The names the game shows (names.hpp; NPC §2.7) ----
+
+void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
+  if (state_.phase != Phase::InWorld || !content_loaded_) return;
+  for (const proto::Chr& c : s.chars) {
+    if (const auto b = directory_.index().resolve(c); b && b->persona < shown_by_.size()) {
+      shown_by_[b->persona].row = c.param;
+      names_.want(c.param);
+    }
+    for (const proto::BossBar& bar : s.boss.bars) {  // a great foe is named by its bar, as the game shows it
+      if (bar.handle != c.handle || bar.name_id <= 0) continue;
+      const auto b = directory_.index().resolve_bar(c, bar.name_id);
+      if (!b || b->persona >= shown_by_.size()) continue;
+      shown_by_[b->persona].bar = static_cast<std::uint32_t>(bar.name_id);
+      names_.want_id(shown_by_[b->persona].bar);
+    }
+  }
+  if (!pack_done_) {
+    for (const CheckedRow& r : directory_.index().checks()) names_.want_row(r.param);
+  }
+  names_.step(s, now, out.game);
+  if (!pack_done_) check_identity(now);
+}
+
+void Core::set_name_tables(NameTables t) {
+  names_.set_tables(std::move(t));
+  pack_done_ = false;
+}
+
+// NPC §2.6: before the step's resolutions, so that a row not answered yet never speaks through someone else.
+void Core::check_identity(Mono now) {
+  if (!names_.readable()) return;  // the layout may come later (set_name_tables)
+  PackCheck check = check_pack(directory_.index().checks(), names_);
+  pack_done_ = check.state != PackCheck::State::Checking;
+  if (check == pack_) return;
+  pack_ = std::move(check);
+  directory_.apply(pack_);
+  identity_.apply(pack_);
+  id_cache_.clear();
+  if (pack_.state == PackCheck::State::Failed) {
+    conversation_.notice(ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kPackFailed), now);
+  }
+}
+
+std::string Core::shown_name(std::size_t persona) const {
+  if (persona >= directory_.size()) return {};
+  const ShownBy by = persona < shown_by_.size() ? shown_by_[persona] : ShownBy{};
+  std::string_view name = names_.of_id(by.bar);
+  if (name.empty()) name = names_.of_row(by.row);
+  return name.empty() ? directory_.persona(persona).display_name_fallback : std::string(name);
 }
 
 // ---- Own-initiative lines (barks.hpp; v0.4 slice 2) ----
@@ -742,6 +800,9 @@ BarkWorld Core::bark_world(Mono at) const {
     a.dist_m = std::isfinite(tr.chr.dist_m) ? tr.chr.dist_m : 1e9f;
     a.dead = tr.chr.dead;
     a.asleep = tr.chr.asleep;
+    if (tr.chr.hp.max != 0) {
+      a.hp = std::min(1.0f, static_cast<float>(tr.chr.hp.cur) / static_cast<float>(tr.chr.hp.max));
+    }
     a.on_screen = tr.chr.on_screen;
     a.hostile = wm.hostile(tr.chr);
     a.side = augur::WorldModel::side_of(tr);
@@ -764,10 +825,9 @@ BarkWorld Core::bark_world(Mono at) const {
       a.scripted = types.boss_scripted(tr.chr.param);
     } else if (const auto* p = std::get_if<Target::Persona>(&r.target.v);
                p != nullptr && p->index < directory_.size()) {
-      const Persona& persona = directory_.persona(p->index);
       a.voice = r.may_speak && !tr.subject.stage_muted;
       a.persona = p->index;
-      a.name = persona.display_name_fallback;
+      a.name = shown_name(p->index);
       a.kind_key = r.slots.profile;
       a.stage_hold = stage_hold(p->index);
       a.character = p->character;
@@ -831,6 +891,17 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.heard = &heard_;  // NPC §9.8: the lines of earlier steps, each an `answer`'s moment
   in.own.safety = behaviour_.safety;
   in.own.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
+  // NPC §9.9: a common fighter's own live line, from the pools' files and held to their rules.
+  const PoolJobInput pool = pool_input(false);
+  in.live.speech = in.own.speech;
+  in.live.prompts = pool.prompts;
+  in.live.words = pool.words;
+  in.live.lexicon = pool.lexicon;
+  in.live.sanitizer = pool.sanitizer;
+  in.live.player_names = pool.player_names;
+  in.live.safety = pool.safety;
+  in.live.llm = own_llm;
+  in.live.heard = &heard_;
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
   ctx.types = identity_.loaded() ? &identity_.types() : nullptr;
@@ -859,6 +930,9 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   for (proto::LlmRequest& r : b.own.requests) out.requests.push_back(std::move(r));
   for (CallNote& n : b.own.calls) out.calls.push_back(std::move(n));
   for (const proto::RequestId id : b.own.cancels) out.cancels.push_back(id);
+  for (proto::LlmRequest& r : b.requests) out.requests.push_back(std::move(r));
+  for (CallNote& n : b.calls) out.calls.push_back(std::move(n));
+  for (const proto::RequestId id : b.cancels) out.cancels.push_back(id);
   if (b.own.page && !out.ui.page) out.ui.page = std::move(b.own.page);
   for (proto::BarkView& v : b.own.views) out.ui.barks.push_back(std::move(v));
   for (const OwnSaid& s : b.own.said) own_said(s, out);
@@ -967,6 +1041,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
       return knowledge_.turn_keys(persona, fs, view, talk, seen, recall);
     };
   }
+  w.shown_name = [this](std::size_t persona) { return shown_name(persona); };
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
   // Proposal 0012 §3.2: the chat box's names in hearing, a line's speech audience as Augur would resolve it now.
@@ -1105,7 +1180,7 @@ void Core::choice_model(Mono now, Outputs& out) {
     if (!content_loaded_) return std::nullopt;
     const std::optional<std::size_t> i = directory_.find(persona);
     if (!i) return std::nullopt;
-    return directory_.persona(*i).display_name_fallback;
+    return shown_name(*i);
   };
   out.ui.choice = choice_panel(*store_.choice(), choice_id_, name_of);
 }
@@ -1662,6 +1737,7 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   pending_.reset();
   ++state_.playthroughs;
   forget_flags();  // MEM §6.6: every alias Unknown until this playthrough's first frame
+  std::fill(shown_by_.begin(), shown_by_.end(), ShownBy{});  // another life's sightings name no one in this one (SP3)
   conversation_.start_playthrough();
   enter(Phase::Playthrough, s.mono_ms, out);
   // ARCH §9: the key, then Open; the world waits for the answer. Without a store (none attached, or memory off) there

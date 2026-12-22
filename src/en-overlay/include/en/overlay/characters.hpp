@@ -59,6 +59,10 @@ struct ProfileRow {
   int reply_words_max = 40;            // the shipped longest reply
   std::string news;                    // awareness.news: close, plain or eager; empty when unset
   bool boss = false;                   // the index row's `boss`: the list tags it "Boss" (PAGES §4.6.4; D67)
+  // An archetype card (NPC §4.5), on Characters › NPC types and in CharacterFacts::cards: its longest line stands in
+  // `reply_words_max`'s place; its live lines turn to its `subjects` (NPC §9.9).
+  bool card = false;
+  int bark_words_max = 10;
   // The player's own layer (NPC §4.7):
   bool layer = false;          // a layer file of the player's is loaded and merged
   std::uint32_t rev = 0;       // its revision; 0 with none
@@ -75,6 +79,7 @@ struct ProfileRow {
 struct CharacterFacts {
   std::uint64_t revision = 0;    // changes whenever a row does (a load, a save)
   std::vector<ProfileRow> rows;  // in the order the list shows them: by name
+  std::vector<ProfileRow> cards;  // the archetype cards, "card.<id>", in the set's order (Characters › NPC types)
   // The draft helper (NPC §4.7): the provider its requests go to, and why one cannot run now (empty: it can).
   std::string draft_provider;
   std::string draft_blocked;
@@ -113,6 +118,8 @@ class Characters {
   [[nodiscard]] static nlohmann::json list_body(const CharacterFacts* facts);
   [[nodiscard]] static nlohmann::json general_body(const CharacterFacts* facts, std::string_view key);
   [[nodiscard]] static nlohmann::json document_body(const CharacterFacts* facts, std::string_view key);
+  // The same over an archetype card (types.notes/<key>); empty for a key that is no card's.
+  [[nodiscard]] static nlohmann::json notes_body(const CharacterFacts* facts, std::string_view key);
   // Whether a topic is one of these pages' (the list, or a member of either family), and the member's key.
   [[nodiscard]] static bool owns_topic(std::string_view topic) noexcept;
   [[nodiscard]] static bool owns_command(std::string_view name) noexcept;

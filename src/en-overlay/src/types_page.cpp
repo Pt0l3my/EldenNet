@@ -203,11 +203,25 @@ json types_member_body(const TypeFacts* facts, std::string_view key, bool moment
   return body;
 }
 
+json types_no_notes_body(const TypeFacts* facts, std::string_view key) {
+  const TypeRow* r = row_of(facts, key);
+  if (r == nullptr) return json::object();
+  // Draft words, for the owner's review.
+  const std::string_view why = r->locked    ? "EldenNet cannot tell who this is, so there is nothing to write."
+                               : r->profile ? "Their notes are on Named NPCs."
+                               : r->every   ? "Notes are written for one type at a time: choose one of the types below."
+                                            : "Nothing gives them lines in this version, so notes would change nothing.";
+  return json{{"target", r->key},
+              {"rev", 1},
+              {"state", json{{"word", "No notes here"}, {"tone", "mute"}, {"line", why}}},
+              {"fields", json::array()}};
+}
+
 bool types_owns_topic(std::string_view topic) noexcept {
   const auto member = [&](std::string_view family) {
     return topic.size() > family.size() + 1 && topic.substr(0, family.size()) == family && topic[family.size()] == '/';
   };
-  return topic == kTypesList || member(kTypesFamily) || member(kMomentsFamily);
+  return topic == kTypesList || member(kTypesFamily) || member(kMomentsFamily) || member(kNotesFamily);
 }
 
 bool types_owns_command(std::string_view name) noexcept { return name == "allow.save" || name == "allow.reset"; }

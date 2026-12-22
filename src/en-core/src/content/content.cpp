@@ -26,7 +26,6 @@ namespace {
 using namespace bio;
 using namespace schema;
 
-constexpr std::array<std::string_view, 3> kHears = {"all", "sky", "none"};
 constexpr std::array<std::string_view, 3> kChat = {"allowed", "refuse", "mute"};
 constexpr std::array<std::string_view, 4> kState = {"awake", "asleep", "senseless", "unknown"};
 constexpr std::array<std::string_view, 3> kApproach = {"none", "native", "unknown"};
@@ -59,7 +58,7 @@ constexpr std::array<Field, 10> kPersonaSeed = {
     list("foe_fell", 3, 3, 10),    list("status_self", 3, 3, 10), list("status_warn", 3, 3, 10),
     list("answer", 3, 3, 10)};
 constexpr Spec kPersonaSeedSpec{kPersonaSeed};
-constexpr std::array<Field, 29> kStage = {
+constexpr std::array<Field, 30> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -98,16 +97,20 @@ constexpr std::array<Field, 29> kStage = {
     // A stage at which a persona who fights cannot fight (a cell, a wound, a beaten maze): written only as false, it
     // bars the combat keys there, and no pool line is prepared for it (K278).
     boolean("fights"),
+    // Who the persona has become, for the two decisions that say who speaks or is spoken to (NPC §9.2): it stands in
+    // for `public.summary`, the first meeting's, from this stage on (Persona::summary_at). Never in a prompt of dialogue.
+    text("summary", 40),
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kAwarenessSpec{kAwareness};
-constexpr std::array<Field, 24> kPersona = {
+constexpr std::array<Field, 25> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),  // provenance, code only (PL12; NPC §4.5): how it was drafted
     text("review", 0, 64),        // and its review record: a review's id, or "pending" until the owner's review
     required(text("display_name_fallback", 0, 32)),
     text("title", 0, 48),  // O196: a title, never part of the name; block 2 tells the model which is which
+    boolean("young"),      // a child, or one who speaks as a child: block 3 keeps courting out of its talk
     table("tags", &kTagsSpec),  // O193: race and faction, code only
     table("belongs", &kBelongsSpec),  // proposal 0009 §2.1: what the character is, for the deriver; code only
     required(choice("register", kRegisters)),
@@ -384,14 +387,15 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
     // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
     // Unknown `when`.
-    constexpr std::array<std::string_view, 13> kShows = {"identity", "beckon", "gist",  "where",   "mood",
+    constexpr std::array<std::string_view, 14> kShows = {"identity", "beckon", "gist",  "where",   "mood",
                                                          "road",     "at",     "hears", "heard",   "short",
-                                                         "journey",  "journey_fell", "seed"};
+                                                         "journey",  "journey_fell", "seed", "summary"};
     s.shows = std::any_of(kShows.begin(), kShows.end(), [&](std::string_view k) { return st.contains(k); }) ||
               (s.own_chat && s.chat == ChatMode::Allowed);
     if (i == 0) {
       if (s.when != "true") errors.add(file.path, s.line, at + ".when: the base stage's must be \"true\"");
       if (st.contains("seed")) errors.add(file.path, s.line, at + ".seed: the base stage's seed is the persona's [seed]");
+      if (st.contains("summary")) errors.add(file.path, s.line, at + ".summary: the base stage's is public.summary");
       for (const std::string_view k : {std::string_view("road"), std::string_view("at"), std::string_view("state")}) {
         if (!st.contains(k)) errors.add(file.path, s.line, at + "." + std::string(k) + ": the base stage must set it");
       }
@@ -406,8 +410,10 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     }
     if (const auto on = st["journey_on"].value<std::string>()) {
       s.journey_on = *on == "event" ? PersonaStage::JourneyOn::Event : PersonaStage::JourneyOn::Seen;
-      if (i == 0) {
-        errors.add(file.path, s.line, at + ".journey_on: never on the base stage, whose line is the first meeting's");
+      if (i == 0 && !(*on == "seen" && s.own_chat && s.chat == ChatMode::Refuse)) {
+        errors.add(file.path, s.line,
+                   at + ".journey_on: never on the base stage, whose line is the first meeting's, but for \"seen\" where "
+                        "it refuses talk");
       } else if (s.journey.empty()) {
         errors.add(file.path, s.line, at + ".journey_on: needs journey, the line it places");
       }
@@ -507,6 +513,16 @@ nlohmann::json Persona::resolved(std::size_t active, bool with_layer) const {
     if (v != nullptr) out[nlohmann::json::json_pointer(pointer)] = *v;
   }
   return out;
+}
+
+std::string Persona::summary_at(std::size_t active) const {
+  if (const auto rs = record.find("stages"); rs != record.end() && rs->is_array() && !rs->empty()) {
+    for (std::size_t i = std::min(active, rs->size() - 1); i > 0; --i) {
+      if (const auto s = (*rs)[i].find("summary"); s != (*rs)[i].end() && s->is_string()) return s->get<std::string>();
+    }
+  }
+  const auto pub = record.find("public");
+  return pub != record.end() && pub->is_object() ? pub->value("summary", std::string()) : std::string();
 }
 
 std::vector<std::string> Persona::seed_at(std::size_t active, std::string_view key) const {

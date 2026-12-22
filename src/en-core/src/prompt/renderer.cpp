@@ -64,6 +64,17 @@ class Reader {
     return v->get<std::int64_t>();
   }
 
+  // True or false: false when absent or null.
+  bool flag(std::string_view path) {
+    const json* v = at(path);
+    if (v == nullptr || v->is_null()) return false;
+    if (!v->is_boolean()) {
+      fail(path, "is not true or false");
+      return false;
+    }
+    return v->get<bool>();
+  }
+
   // voice.tics: [{text, max_per_conversation}] (or a bare text, its cap 1).
   void tics(json& texts, std::vector<std::uint8_t>& caps) {
     texts = json::array();
@@ -254,6 +265,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   p["appearance"] = r.text("public.appearance");
   p["what_they_are"] = r.text("public.what_they_are", true);  // O193: block 2, as a stranger sees it
   p["personality"] = r.text("private.personality");
+  p["young"] = r.flag("young");  // a child: block 3 says so (NPC §3.1)
   p["honesty"] = r.text("private.honesty", true);
   p["claims"] = r.text("private.claims");
   p["seeks"] = r.texts("private.seeks");

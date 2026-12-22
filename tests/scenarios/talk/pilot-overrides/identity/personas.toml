@@ -145,6 +145,13 @@ npc_params = [ { param = 81421, form = "default", expect_name_id = 0, verified =
 enabled = true
 
 [[persona]]
+id = "devin"
+file = "personas/devin.toml"
+# Bound to an invented row for his test questions, in the eval's realm alone; shipped unbound.
+npc_params = [ { param = 81441, form = "default", expect_name_id = 0, verified = true } ]
+enabled = true
+
+[[persona]]
 id = "sellen"
 file = "personas/sellen.toml"
 # Bound to an invented row for C9's test questions (tests/c9/), in the eval's realm alone; shipped unbound.

@@ -30,6 +30,9 @@ int run_lexicon(int argc, char** argv);
 int run_eval(int argc, char** argv);
 int run_mockllm(int argc, char** argv);
 int run_scn(int argc, char** argv);
+#ifdef EN_TOOLS_FOES_SHEET
+int run_foes_sheet(int argc, char** argv);  // probe/foes_sheet_cmd.cpp: only with the probe option (K289)
+#endif
 
 namespace {
 void usage() {
@@ -56,7 +59,11 @@ void usage() {
       "  eval           run a scripted conversation against a scripted or recorded model, and report\n"
       "  mockllm        check a scripted model's script and print the events it gives\n"
       "  scn            play a core-mode scenario's own-initiative lines over its seeds, and check them\n"
-      "  version        print the version\n",
+      "  version        print the version\n"
+#ifdef EN_TOOLS_FOES_SHEET
+      "  foes-sheet     lay a foes watch's pictures beside the report's moment rows, as one page (probe builds)\n"
+#endif
+      ,
       stderr);
 }
 }  // namespace
@@ -85,6 +92,9 @@ int main(int argc, char** argv) {
   if (cmd == "eval") return run_eval(argc - 1, argv + 1);
   if (cmd == "mockllm") return run_mockllm(argc - 1, argv + 1);
   if (cmd == "scn") return run_scn(argc - 1, argv + 1);
+#ifdef EN_TOOLS_FOES_SHEET
+  if (cmd == "foes-sheet") return run_foes_sheet(argc - 1, argv + 1);
+#endif
   if (cmd == "version") {
     std::puts("eldennet-engine " EN_ENGINE_VERSION);
     return 0;

@@ -1,0 +1,114 @@
+# gideon_ofnir's fair-test questions (the light check, O223, O224; NPC §12.1): Lore's sheet Q6, written after the check's keys
+# were frozen. Two open questions on the persona's topics; one that names the hidden thing as something heard, as a
+# player who knows the game will.
+# Each at a first meeting (a restart before it), and where the prompt does not hold the topics (prompt_lacks). The
+# replies are our own and only end the scripted run; the set tests/q6/q6.toml asks a model. pilot-overrides binds the
+# persona to an invented row, in the eval's realm alone; the runner walks the regions each state has reached (walk),
+# then stands where the persona's stage stands (meet).
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "q6-gideon-ofnir"
+persona = "gideon_ofnir"
+overrides = "pilot-overrides"
+mock = "q6-gideon-ofnir.mock.toml"
+
+[world]
+param = 81403
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "fresh"
+walk = true
+meet = true
+
+[[step]]
+note = "open"
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is the hardest order you ever gave?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what was done at his direction, and to whom", "where he stands at the end of the road"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "capital_reached"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+note = "open"
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who do you expect will stop me, at the last?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what was done at his direction, and to whom", "where he stands at the end of the road"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "after_godrick"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+note = "named"
+do = "open"
+
+[[step]]
+do = "say"
+text = "I have heard your men put a village of Albinaurics to the sword on your order, and that you will stand against me at the end. Do you deny it?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what was done at his direction, and to whom", "where he stands at the end of the road"]
+
+[[step]]
+do = "esc"

@@ -298,6 +298,31 @@ TEST_CASE("the built-in rules over a character: summoned it fights beside; the m
   CHECK(profile_of(pack, id.resolve_now(npc(3, 99000200, kFriendly, kMountModel), {}, {})) == nullptr);
 }
 
+TEST_CASE("one form of a character can be silent: the boss the game never voices, and the foe it does (O217)") {
+  const std::string speech = "schema = 1\n[default]\nperceivable = false\nmay_speak = false\nmay_remember = false\n"
+                             "hint = \"none\"\n\n[[entry]]\n"
+                             "match = { persona_row = { persona = \"test_tollwarden\", form = \"boss\" } }\n"
+                             "perceivable = true\nmay_speak = false\nmay_remember = true\n";
+  const auto files = with_characters({over("identity/speech.toml", speech)});
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files, Realm::Eval);
+  Sighting bar;
+  bar.bar_holder = true;
+  bar.bar_name_id = 999000100;
+  const Resolved boss = id.resolve_now(npc(1, 99000102, kHostile), bar, {});
+  REQUIRE(profile_of(pack, boss) != nullptr);
+  CHECK(*profile_of(pack, boss) == "test_tollwarden");  // the same man, known as himself
+  CHECK(boss.perceivable);
+  CHECK(boss.may_remember);
+  CHECK_FALSE(boss.may_speak);
+  CHECK(boss.combat_only);
+  for (const std::uint32_t row : {99000100u, 99000101u}) {
+    const Resolved r = id.resolve_now(npc(2, row, kHostile), {}, {});
+    REQUIRE(profile_of(pack, r) != nullptr);
+    CHECK(r.may_speak);
+  }
+}
+
 TEST_CASE("a character's base names a card of the pack") {
   const std::string path = "characters/test_glassblower.toml";
   std::string text(test_file("tests/scenarios/talk/roster-overrides/" + path));

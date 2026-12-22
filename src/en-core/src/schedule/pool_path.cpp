@@ -257,6 +257,24 @@ std::optional<PoolKey> PoolPath::next_key(Mono at, const PoolJobInput& in) const
         if (wanted(k.text())) return k;
       }
     }
+    // Then what a card says to its own at rest (NPC §9.8): a greeting, and an answer once the line it answers has
+    // lines of its own (a mutter's in any place or hour).
+    if (persona != nullptr || !card->ambient) continue;
+    const auto live = [&](Reaction r) {
+      const Trigger* t = in.triggers->find(to_string(r));
+      return t != nullptr && t->lines == LineSource::LiveThenSeed;
+    };
+    const auto calm = [&](std::string_view trigger) {
+      return PoolKey{v.card, v.hash, v.variant, std::string(trigger), std::string(kCalmCtx)};
+    };
+    const PoolKey greet = calm(to_string(Reaction::GreetNpc));
+    if (live(Reaction::GreetNpc) && wanted(greet.text())) return greet;
+    if (!live(Reaction::Answer)) continue;
+    const std::string idle = variant_prefix(v.card, v.hash, v.variant) + "idle/";
+    const PoolKey to_idle = calm(answer_key(motive_of(Reaction::Idle)));
+    if (cache_.counts(idle).first != 0 && wanted(to_idle.text())) return to_idle;
+    const PoolKey to_greet = calm(answer_key(motive_of(Reaction::GreetNpc)));
+    if (!cache_.lines(greet.text()).empty() && wanted(to_greet.text())) return to_greet;
   }
   return std::nullopt;
 }

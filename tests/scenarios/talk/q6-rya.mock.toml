@@ -1,0 +1,19 @@
+# The scripted model for q6-rya.toml (mockllm): a short reply to each question, to end the scripted run.
+# Our own words, one reply per request, in order.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "The road ahead is hard enough to think on."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I keep my own counsel on such matters."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Some things are better left where they lie."
+first_token_ms = 600
+chunk_ms = 40

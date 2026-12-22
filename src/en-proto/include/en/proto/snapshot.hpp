@@ -319,7 +319,7 @@ struct ParamField {
 struct ParamRowInfo {
   ParamKind param = ParamKind::NpcParam;
   std::uint32_t id = 0;
-  FixedVector<ParamField, 8> fields;
+  FixedVector<ParamField, 8> fields;  // empty: the game's table was read and has no such row
 
   friend constexpr bool operator==(const ParamRowInfo&, const ParamRowInfo&) = default;
 };

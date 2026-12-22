@@ -53,7 +53,9 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
 // load_speech runs them: a banned word (the hard lists) in a prompt-facing field or a stage's rendered text, a quoted
 // sample line in the voice, the claims or the instructions, and a subject or stir that is no noun phrase, each an error
 // for shipped content and a test persona and a warning for the player's own; an effect adjective (NPC §3.3) a warning.
-// Not yet: the safety list's and the lexicon's checks (PL6, `lexicon/public.toml`), the 4-word overlap and the seeds'.
+// Two subjects of one profile that share four words in a row (PL4), and, in a character's file, a capitalised word that
+// is in neither its `lexicon` nor lexicon/public.toml (PL6), are held to the same.
+// Not yet: the safety list's checks.
 void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::vector<ContentError>& errors,
                           std::vector<ContentError>& warnings);
 

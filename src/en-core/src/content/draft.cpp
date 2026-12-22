@@ -69,7 +69,7 @@ bool invents_a_name(std::string_view text, std::string_view given) {
   for (std::size_t i = 1; i < ws.size(); ++i) {
     const std::string_view w = bare(ws[i]);
     if (!capitalised(w)) continue;
-    if (w == "I" || w.rfind("I'", 0) == 0 || w.rfind("I\xE2\x80\x99", 0) == 0) continue;
+    if (wording::first_person(w)) continue;
     if (given.find(w) == std::string_view::npos) return true;
   }
   return false;
@@ -115,16 +115,16 @@ proto::Expected<std::vector<proto::Message>, std::string> draft_messages(std::sp
         std::map<std::string, std::string>{{std::string(kDraftPromptPath), file->text}});
     const prompt::Environment env(source);
     nlohmann::json current = nlohmann::json::object();
-    for (const char* k : {"instructions", "subjects"}) {
-      if (in.current.contains(k)) current[k] = in.current[k];
-    }
+    if (in.current.contains("instructions")) current["instructions"] = in.current["instructions"];
+    if (in.current.contains("subjects")) current["subjects"] = in.current["subjects"];
+    const std::string spec = "instructions: one paragraph of at most " + std::to_string(kLayerInstructionWords) +
+                             " words, how this person speaks and behaves; subjects: three to " +
+                             std::to_string(kLayerSubjectsMax) + " short phrases of at most " +
+                             std::to_string(kLayerSubjectWords) +
+                             " words each, what this person likes to talk about, never a question or an order";
     const nlohmann::json context = {
         {"kind_phrase", std::string(in.kind_phrase)},
-        {"field_spec",
-         "instructions: one paragraph of at most " + std::to_string(kLayerInstructionWords) +
-             " words, how this person speaks and behaves; subjects: three to " + std::to_string(kLayerSubjectsMax) +
-             " short phrases of at most " + std::to_string(kLayerSubjectWords) +
-             " words each, what this person likes to talk about, never a question or an order."},
+        {"field_spec", spec + "."},
         {"notes", in.notes.substr(0, kDraftNotesMax)},
         {"current_json", current.empty() ? std::string() : current.dump()},
     };
@@ -139,8 +139,7 @@ proto::Expected<std::vector<proto::Message>, std::string> draft_messages(std::sp
 nlohmann::json draft_schema() {
   return {{"type", "object"},
           {"properties",
-           {{"instructions", {{"type", "string"}}},
-            {"subjects", {{"type", "array"}, {"items", {{"type", "string"}}}}}}},
+           {{"instructions", {{"type", "string"}}}, {"subjects", {{"type", "array"}, {"items", {{"type", "string"}}}}}}},
           {"additionalProperties", false}};
 }
 

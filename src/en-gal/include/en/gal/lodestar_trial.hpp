@@ -1381,4 +1381,78 @@ class HandleSeek {
   std::unique_ptr<Impl> impl_;
 };
 
+// The watch of small numbers (lodestar.hpp's SmallFound; plan 21). Every kEveryUs one copy of each object's first
+// bytes; of each 32-bit word only what reads below kSmall or all ones is kept. Everything is allocated when it is
+// made; every read is the guarded reader's.
+class SmallWatch {
+ public:
+  static constexpr std::size_t kMaxObjects = 4, kMaxEvents = 4096;
+  static constexpr std::uint32_t kSpan = 0x1000, kSmall = 32, kSpans = 16, kWordEvents = 64;
+  static constexpr std::uint64_t kEveryUs = 100'000;
+  struct Object {
+    std::uint32_t rva = 0;       // the static
+    std::uint32_t span = kSpan;  // bytes of its object, a multiple of 8 up to kSpan
+  };
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::vector<Object> objects;  // kMaxObjects at most
+  };
+  explicit SmallWatch(Options options);
+  ~SmallWatch();
+  SmallWatch(const SmallWatch&) = delete;
+  SmallWatch& operator=(const SmallWatch&) = delete;
+
+  void mark() noexcept;  // the next span begins; any thread
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] SmallFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The survey of the game's two stores of tables (lodestar.hpp's TablesFound; plan 20, the first focused job;
+// Engine's K303). A walker of the probe's own, which shares no code with EldenNet's reader of text and params: it
+// assumes no shape and finds one by strict checks of the numbers themselves, so that what it finds is a second
+// reading of what the reader reads (WHY§614). Read-only, through the guarded reader; of a string only its length
+// is taken, and of a param row's bytes nothing.
+class TablesSeek {
+ public:
+  static constexpr std::size_t kChunk = 0x4000, kTextHead = 0x480, kTextStore = 0x400, kParamStore = 0x4000,
+                               kRegionSpan = 0x4000, kMaxLists = 16, kMaxEntries = 4096, kMaxRegions = 16,
+                               kSpread = 64, kMaxTableRows = 8192, kRowColumns = 10, kMaxSamples = 8,
+                               kMaxSampleRows = 96, kMaxTextKept = 4096, kMaxWanted = 256, kWayPointers = 16;
+  static constexpr std::uint32_t kMaxGroups = 1u << 20, kMaxRows = 0x20000, kMaxRowSize = 0x4000, kMaxUnits = 1024,
+                                 kLearned = 3, kSearches = 64, kShapeSearches = 4096, kStepCopies = 1024,
+                                 kWayBytes = 0x100, kNoPlace = 0xFFFF'FFFFu;
+  static constexpr std::uint64_t kPassCopies = 2'000'000, kMaxIdsKept = 4'000'000;
+  // A row's state; what a header stores; what a sample is.
+  static constexpr std::uint32_t kNull = 0, kTable = 1, kFailed = 2, kUnreadable = 3, kListRow = 4;
+  static constexpr std::uint32_t kStoredGroupCount = 1, kStoredStrings = 2, kStoredGroups = 3, kStoredOffsets = 4,
+                                 kStoredRows = 5, kStoredData = 6;
+  static constexpr std::uint32_t kSampleStore = 1, kSampleHeader = 2, kSampleRows = 3, kSampleWay = 4,
+                                 kSampleClasses = 6, kSampleValues = 7;
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint64_t image_base = 0, image_size = 0;
+    std::uint32_t text_rva = 0, params_rva = 0;  // the two stores' statics (0: none)
+  };
+  explicit TablesSeek(Options options);
+  ~TablesSeek();
+  TablesSeek(const TablesSeek&) = delete;
+  TablesSeek& operator=(const TablesSeek&) = delete;
+
+  void again() noexcept;              // one more pass over both stores; any thread
+  void want_text(std::uint32_t id);   // an id to look up in the tables found; the stepping thread's
+  void want_param(std::uint32_t id);  // likewise
+  [[nodiscard]] bool busy() const noexcept;  // a pass is under way or asked for; the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] TablesFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
 }  // namespace en::gal::lodestar

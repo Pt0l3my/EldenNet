@@ -20,9 +20,9 @@ inline constexpr std::array<schema::Field, 5> kTieFields = {
     schema::required(schema::text("to", 0, 96)), schema::text("as", 0, 32), schema::list("when", 1, kCriteriaMax, 0, 400),
     schema::boolean("inside"), schema::integer("spoiler", 0, 3)};
 inline constexpr schema::Spec kTieSpec{kTieFields};
-inline constexpr std::array<schema::Field, 6> kBelongsFields = {
+inline constexpr std::array<schema::Field, 7> kBelongsFields = {
     schema::list("ground", 0, 8, 0, 32), schema::list("been", 0, 8, 0, 32), schema::list("heard", 0, 8, 0, 32),
-    schema::list("kinds", 0, 12, 0, 32),
+    schema::list("kinds", 0, 12, 0, 32), schema::boolean("apart"),
     schema::tables("also", 1, kAlsoMax, &kAlsoSpec), schema::tables("tie", 1, kTieMax, &kTieSpec)};
 inline constexpr schema::Spec kBelongsSpec{kBelongsFields};
 

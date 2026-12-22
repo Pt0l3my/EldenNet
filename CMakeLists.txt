@@ -84,8 +84,8 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 3d474fb (0.2.141;
-# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is 3d474fb's (its
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at edaf53d (0.2.142;
+# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is edaf53d's (its
 # words last changed at 0.2.141, its table at 0.2.140, ABI 1.20, D375): 1.17's pictures' capture (cap "pictures",
 # D369), which EldenNet asks
 # behind has_cap, so that an older GraceUI, which has no such slot, gives it no pictures and the floor does not move;
@@ -95,10 +95,10 @@ endif()
 # its last line plain words without it. It also declares ABI 1.12's map tiles (D298), 1.13's page keys (D306), 1.14's
 # log (D323), 1.15's set_panel_bounds (D350) and 1.16's desktop of windows (G46), which EldenNet does not take; so
 # EldenNet connects at ABI 1.20, and a space with no maps registers as before.
-# graceui_sys.hpp and graceui_imgui.hpp are 3d474fb's (both last changed at 16d1084, 0.2.129,
+# graceui_sys.hpp and graceui_imgui.hpp are edaf53d's (both last changed at 16d1084, 0.2.129,
 # G46: the windows' wrappers and a window's events, unused; and the ImGui helper's pointer in the layout's units,
 # D351, which a panel at scale 1 reads as before). graceui_sys.h is unchanged since beca859. graceui_test.h is
-# 3d474fb's (last changed at 98c720c, 0.2.139, the pointer's shape and the cursor's confinement, D374), taken with each
+# edaf53d's (last changed at 98c720c, 0.2.139, the pointer's shape and the cursor's confinement, D374), taken with each
 # pin: since 0.2.91 (D315) the test build's sized exports fill
 # as far as the caller's size reaches, so an older one would read every field it knows.
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.

@@ -10,6 +10,7 @@
 #include "en/core/profile.hpp"
 #include "en/core/prompt.hpp"
 #include "en/core/speech_content.hpp"
+#include "en/core/units_lint.hpp"
 #include "../identity/who_rig.hpp"
 
 using namespace en;
@@ -152,6 +153,11 @@ TEST_CASE("a bio that never speaks holds the seen fields alone, and its stage is
   REQUIRE(g != nullptr);
   CHECK(g->character->speech == CharacterSpeech::Silent);
   CHECK(g->chat_at(0) == ChatMode::Mute);
+  // A name in what is seen of it stands in its lexicon, as in a bio that speaks (PL6).
+  for (ContentFile& f : files) {
+    if (f.path == kGlass) f.text = "lexicon = [\"Zorblax\"]\n" + with_replaced(seen, "small furnace", "furnace of Zorblax");
+  }
+  CHECK(pack_of(files).persona("test_glassblower")->character->lexicon == std::vector<std::string>{"Zorblax"});
   // One field more than what is seen of it, and it is refused.
   for (ContentFile& f : files) {
     if (f.path == kGlass) f.text = "subjects = [\"old glass\"]\n" + seen;
@@ -289,6 +295,49 @@ TEST_CASE("a character's later truth opens with its criterion, and names no stag
   CHECK(has_problem(unknown.error(), "characters/test_tollwarden.toml"));  // its own file, not the knowledge folder
 }
 
+TEST_CASE("KN8: a character's own lines may speak to it, and are held to every other rule of wording") {
+  const auto found = [&](std::string_view text) {
+    const auto k = Knowledge::build(pack_of(
+        with_characters(kWarden, "Word has come up the road that the castle on the cliffs has fallen.", text)));
+    REQUIRE_MESSAGE(k.has_value(), (k ? std::string() : describe(k.error().front())));
+    std::vector<LintState> states;
+    for (const char* name : {"fresh", "after_godrick"}) {
+      auto fs = k->fixture(test_file("tests/fixtures/flagstates/" + std::string(name) + ".toml"));
+      REQUIRE(fs.has_value());
+      states.push_back(LintState{name, std::move(*fs)});
+    }
+    std::string out;
+    for (const UnitFinding& f : lint_units(*k, states)) {
+      const std::string line = describe(f);
+      if (line.find("KN8") != std::string::npos && line.find("test_tollwarden") != std::string::npos) out += line + "\n";
+    }
+    return out;
+  };
+  CHECK(found("The castle on the cliffs has fallen, and you keep its last toll.").empty());
+  CHECK(found("Zorblax the Younger holds the castle now.").find("a capitalised word") != std::string::npos);
+  CHECK(found("The castle on the cliffs still stands.").find("has not happened") != std::string::npos);
+}
+
+TEST_CASE("a character may be cut off from the news: its [awareness] says what reaches it, as a persona's stage does") {
+  // The warden's later truth waits on the castle's news, which reaches his ground as it reaches anyone's there.
+  const auto count = [&](std::string_view hears) {
+    const ContentPack pack = pack_of(with_characters(
+        kWarden, "home = [\"limgrave\"]\n", "home = [\"limgrave\"]\n" + std::string(hears)));
+    CHECK_FALSE(pack.persona("test_tollwarden")->record.at("awareness").contains("hears"));  // on its stage alone
+    const auto k = Knowledge::build(pack);
+    REQUIRE_MESSAGE(k.has_value(), (k ? std::string() : describe(k.error().front())));
+    const auto fs = k->fixture(test_file("tests/fixtures/flagstates/after_godrick.toml"));
+    REQUIRE(fs.has_value());
+    return k->knowledge_lines(*k->subject("test_tollwarden"), *fs, k->derive(*fs), TurnTalk{}).size();
+  };
+  CHECK(count("") == 2);
+  CHECK(count("hears = \"all\"\n") == 2);
+  CHECK(count("hears = \"none\"\n") == 1);
+  CHECK(has_problem(errors_of(with_characters(kWarden, "home = [\"limgrave\"]\n",
+                                              "home = [\"limgrave\"]\nhears = \"some\"\n")),
+                    "awareness.hears"));
+}
+
 TEST_CASE("a character's prompt: who it is, whom it serves and its ground, and never how others name it") {
   const ContentPack pack = pack_of(with_characters());
   const auto speech = load_speech(pack);
@@ -326,6 +375,39 @@ TEST_CASE("PL5: a character's own fields are held to the prompts' words") {
   wrong("home = \"the bridge and its gatehouse\"", "home = \"the quest bridge\"", "private.ground: holds a banned word");
 }
 
+TEST_CASE("PL6: a name in a character's file stands in its lexicon or the public one") {
+  const auto speech_of = [](std::string_view from, std::string_view to) {
+    return load_speech(pack_of(with_characters(kWarden, from, to)));
+  };
+  const auto wrong = [&](std::string_view from, std::string_view to, std::string_view words) {
+    const auto speech = speech_of(from, to);
+    REQUIRE_MESSAGE(!speech.has_value(), words);
+    CHECK_MESSAGE(has_problem(speech.error(), words), words);
+  };
+  const std::string home = "home = \"the bridge and its gatehouse\"";
+  wrong(home, "home = \"the Quill bridge\"",
+        "private.ground: a capitalised word is in neither its lexicon nor the public one (PL6)");
+  // A public word, a persona's name, or "I" and its contractions, needs no lexicon of its own.
+  CHECK(speech_of(home, "home = \"the bridge I'm set to keep\"").has_value());
+  CHECK(speech_of(home, "home = \"the bridge the Tarnished cross\"").has_value());
+  CHECK(speech_of(home, "home = \"the bridge Roderika crossed\"").has_value());
+}
+
+TEST_CASE("PL4: no two subjects of a profile share four words in a row") {
+  const std::string file = fixture(kWarden);
+  const std::size_t at = file.find("subjects = [");
+  REQUIRE(at != std::string::npos);
+  const std::string own = file.substr(at, file.find(']', at) + 1 - at);
+  const auto speech_of = [&](std::string_view list) {
+    return load_speech(pack_of(with_characters(kWarden, own, list)));
+  };
+  const auto twice = speech_of(
+      "subjects = [\"the tolls of the old bridge\", \"who built the tolls of the old mill\", \"travellers\"]");
+  REQUIRE_FALSE(twice.has_value());
+  CHECK(has_problem(twice.error(), "subjects[1]: shares four words in a row with an earlier one (PL4)"));
+  CHECK(speech_of("subjects = [\"tolls of the bridge\", \"tolls of the mill\", \"travellers\"]").has_value());
+}
+
 TEST_CASE("the player's layer over a character: its own file, merged as a persona's, and refused under the wrong kind") {
   const auto findings_of = [](std::string path, std::string text, ContentPack* out = nullptr) {
     std::vector<ContentFile> files = with_characters();
@@ -340,8 +422,8 @@ TEST_CASE("the player's layer over a character: its own file, merged as a person
   };
   PersonaLayer layer;
   layer.persona = "test_glassblower";
-  layer.character = true;
-  layer.file = layer_path(layer.persona, true);
+  layer.of = LayerOf::Character;
+  layer.file = layer_path(layer.persona, LayerOf::Character);
   layer.rev = 1;
   layer.fields["instructions"] = "Talks with her eyes on the furnace.";
   layer.fields["reply_words_max"] = 20;
@@ -352,15 +434,15 @@ TEST_CASE("the player's layer over a character: its own file, merged as a person
   CHECK(g->reply_words_max == 20);
   CHECK(g->resolved(0).dump().find("Talks with her eyes on the furnace.") != std::string::npos);
   // One id names one profile: a persona's file over a character, and a character's over a persona, name none.
-  const auto refused = [&](std::string id, bool character) {
+  const auto refused = [&](std::string id, LayerOf of) {
     PersonaLayer wrong = layer;
     wrong.persona = std::move(id);
-    wrong.character = character;
-    const auto found = findings_of(layer_path(wrong.persona, character), layer_text(wrong));
+    wrong.of = of;
+    const auto found = findings_of(layer_path(wrong.persona, of), layer_text(wrong));
     return found.size() == 1 && found[0].problem == LayerProblem::Target && found[0].error;
   };
-  CHECK(refused("test_glassblower", false));
-  CHECK(refused("kale", true));
+  CHECK(refused("test_glassblower", LayerOf::Persona));
+  CHECK(refused("kale", LayerOf::Character));
 }
 
 TEST_CASE("the shipped cast counts the characters beside the personas, whatever the overrides hold") {

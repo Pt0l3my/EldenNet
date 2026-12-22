@@ -394,7 +394,7 @@ void OwnLines::greetings(const OwnIn& in, const BarkWorld& w, const BarkContext&
   }
 }
 
-// NPC §9.2: one option's public summary at its stage and what stirs it; no stage text, no name.
+// NPC §9.2: one option's summary at its stage and what stirs it; no other text of the stage, no name.
 NextSpeaker OwnLines::speaker_of(const BarkActor& a, std::string label, const OwnIn& in,
                                  const Directory& personas) const {
   NextSpeaker sp;
@@ -405,10 +405,7 @@ NextSpeaker OwnLines::speaker_of(const BarkActor& a, std::string label, const Ow
   }
   if (!a.is_persona() || a.persona >= personas.size()) return sp;
   const Persona& p = personas.persona(a.persona);
-  const nlohmann::json rec = p.resolved(in.host.stage ? in.host.stage(a.persona) : 0);
-  if (const auto pub = rec.find("public"); pub != rec.end() && pub->is_object()) {
-    sp.summary = pub->value("summary", std::string());
-  }
+  sp.summary = p.summary_at(in.host.stage ? in.host.stage(a.persona) : 0);
   // `stirs` is no field the dialogue prompt reads, so resolved() drops it: the record's, under the player's layer.
   const nlohmann::json* st = nullptr;
   if (p.layer) {

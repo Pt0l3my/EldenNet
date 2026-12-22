@@ -17,6 +17,8 @@ using namespace schema;
 inline constexpr std::array<std::string_view, 5> kRegisters = {"archaic-regal", "formal", "colloquial", "broken", "chant"};
 inline constexpr std::array<std::string_view, 4> kPronouns = {"he", "she", "they", "it"};
 inline constexpr std::array<std::string_view, 3> kNews = {"close", "plain", "eager"};
+// The news that reaches it (proposal 0006 §4.1): a persona's by stage, a character's in its [awareness].
+inline constexpr std::array<std::string_view, 3> kHears = {"all", "sky", "none"};
 inline constexpr std::array<std::string_view, 2> kDrafted = {"hand", "assisted"};
 
 // NPC §3.1's table, field by field.

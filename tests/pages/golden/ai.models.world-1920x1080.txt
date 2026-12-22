@@ -166,334 +166,334 @@ stroke  rule          340, 201 1540x130  r5 w1 clip1
 text    gold          365, 221   29x20   clip1 glyphs 3 "Now"
 text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
 text    ink.body      365, 271  987x25   clip1 glyphs 95 "AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again."
-fill    ground.2      340, 351 1540x180  r5 clip1
-stroke  rule          340, 351 1540x180  r5 w1 clip1
+fill    ground.2      340, 351 1540x218  r5 clip1
+stroke  rule          340, 351 1540x218  r5 w1 clip1
 text    gold          365, 371   58x20   clip1 glyphs 6 "Preset"
 text    ink.faint    1842, 371    8x25   clip1 glyphs 1 "-"
 line    rule          365, 406 1490x1    clip1
 text    ink.hi        365, 422   56x28   clip1 glyphs 6 "Preset"
 text    ink.faint     436, 425  177x25   clip1 glyphs 18 "From the next request"
-text    ink.mute      365, 456 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
-text    ink.mute      365, 481  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
-stroke  edge         1505, 417  350x38   r3 w1 clip1
-fill    ground.3     1506, 418  115x36   r3 clip1
-text    gold.hi      1510, 424  101x25   clip1 glyphs 11 "Cloud budget, on OpenRouter"
-text    ink.mute     1627, 424  101x25   clip1 glyphs 10 "Cloud, on NanoGPT"
-text    ink.mute     1771, 424   51x25   clip1 glyphs 6 "Custom"
-fill    ground.2      340, 551 1540x635  r5 clip1
-stroke  rule          340, 551 1540x635  r5 w1 clip1
-text    gold          365, 571  115x20   clip1 glyphs 12 "Conversation"
-text    ink.faint     495, 568   68x25   clip1 glyphs 8 "dialogue"
-text    ink.faint    1842, 571    8x25   clip1 glyphs 1 "-"
-text    ink.body     1719, 568  101x25   clip1 glyphs 11 "Cooling down"
-circle  ember        1699, 576   10x10   clip1
-text    ink.mute      365, 596  658x25   clip1 glyphs 64 "Replies when you talk to a character. Its limits are the same in every preset."
-line    rule          365, 631 1490x1    clip1
-text    ink.hi        365, 647  216x28   clip1 glyphs 22 "Conversation's provider"
-text    ink.faint     596, 650  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505, 644  350x35   r3 clip1
-stroke  edge         1505, 644  350x35   r3 w1 clip1
-text    ink.body     1539, 649   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518, 649    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834, 649    8x25   clip1 glyphs 1 "→"
-line    rule          365, 691 1490x1    clip1
-text    ink.hi        365, 707  188x28   clip1 glyphs 19 "Conversation's model"
-text    ink.faint     568, 710  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505, 704  350x35   r3 clip1
-stroke  edge         1505, 704  350x35   r3 w1 clip1
-text    ink.body     1539, 709   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518, 709    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834, 709    8x25   clip1 glyphs 1 "→"
-line    rule          365, 751 1490x1    clip1
-text    ink.hi        365, 767  300x28   clip1 glyphs 30 "Conversation's fallback provider"
-text    ink.faint     680, 770  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505, 764  350x35   r3 clip1
-stroke  edge         1505, 764  350x35   r3 w1 clip1
-text    ink.body     1539, 769   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518, 769    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834, 769    8x25   clip1 glyphs 1 "→"
-line    rule          365, 811 1490x1    clip1
-text    ink.hi        365, 827  216x28   clip1 glyphs 22 "Conversation's fallback"
-text    ink.faint     596, 830  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505, 824  350x35   r3 clip1
-stroke  edge         1505, 824  350x35   r3 w1 clip1
-text    ink.body     1539, 829   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518, 829    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834, 829    8x25   clip1 glyphs 1 "→"
-line    rule          365, 871 1490x1    clip1
-text    ink.hi        365, 887  131x28   clip1 glyphs 13 "Longest answer"
-text    ink.body      862, 889   84x25   clip1 glyphs 9 "140 tokens"
-line    rule          365, 931 1490x1    clip1
-text    ink.hi        365, 947  103x28   clip1 glyphs 11 "Temperature"
-text    ink.body      862, 949   25x25   clip1 glyphs 3 "0.8"
-line    rule          365, 991 1490x1    clip1
-text    ink.hi        365,1007  169x28   clip1 glyphs 16 "First token within"
-text    ink.body      862,1009  228x25   clip1 glyphs 20 "6 s, 10 s on a local server"
-line    rule          365,1051 1490x1    clip1
-text    ink.hi        365,1067  178x28   clip1 glyphs 17 "Whole answer within"
-text    ink.body      862,1069   34x25   clip1 glyphs 3 "20 s"
-line    rule          365,1111 1490x1    clip1
-text    ink.hi        365,1127   66x28   clip1 glyphs 7 "Retries"
-text    ink.body      862,1129   34x25   clip1 glyphs 4 "None"
-fill    ground.2      340,1206 1540x635  r5 clip1
-stroke  rule          340,1206 1540x635  r5 w1 clip1
-text    gold          365,1226  106x20   clip1 glyphs 10 "Quick lines"
-text    ink.faint     486,1223   76x25   clip1 glyphs 9 "bark_live"
-text    ink.faint    1842,1226    8x25   clip1 glyphs 1 "-"
-text    ink.body     1719,1223  101x25   clip1 glyphs 11 "Cooling down"
-circle  ember        1699,1231   10x10   clip1
-text    ink.mute      365,1251  869x25   clip1 glyphs 83 "Short lines said in the moment, such as a call-out in a fight. Its limits are the same in every preset."
-line    rule          365,1286 1490x1    clip1
-text    ink.hi        365,1302  197x28   clip1 glyphs 19 "Quick lines' provider"
-text    ink.faint     577,1305  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,1299  350x35   r3 clip1
-stroke  edge         1505,1299  350x35   r3 w1 clip1
-text    ink.body     1539,1304   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,1304    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,1304    8x25   clip1 glyphs 1 "→"
-line    rule          365,1346 1490x1    clip1
-text    ink.hi        365,1362  169x28   clip1 glyphs 16 "Quick lines' model"
-text    ink.faint     549,1365  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,1359  350x35   r3 clip1
-stroke  edge         1505,1359  350x35   r3 w1 clip1
-text    ink.body     1539,1364   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,1364    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,1364    8x25   clip1 glyphs 1 "→"
-line    rule          365,1406 1490x1    clip1
-text    ink.hi        365,1422  281x28   clip1 glyphs 27 "Quick lines' fallback provider"
-text    ink.faint     661,1425  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,1419  350x35   r3 clip1
-stroke  edge         1505,1419  350x35   r3 w1 clip1
-text    ink.body     1539,1424   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,1424    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,1424    8x25   clip1 glyphs 1 "→"
-line    rule          365,1466 1490x1    clip1
-text    ink.hi        365,1482  197x28   clip1 glyphs 19 "Quick lines' fallback"
-text    ink.faint     577,1485  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,1479  350x35   r3 clip1
-stroke  edge         1505,1479  350x35   r3 w1 clip1
-text    ink.body     1539,1484   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,1484    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,1484    8x25   clip1 glyphs 1 "→"
-line    rule          365,1526 1490x1    clip1
-text    ink.hi        365,1542  131x28   clip1 glyphs 13 "Longest answer"
-text    ink.body      862,1544   76x25   clip1 glyphs 8 "32 tokens"
-line    rule          365,1586 1490x1    clip1
-text    ink.hi        365,1602  103x28   clip1 glyphs 11 "Temperature"
-text    ink.body      862,1604   25x25   clip1 glyphs 3 "0.9"
-line    rule          365,1646 1490x1    clip1
-text    ink.hi        365,1662  169x28   clip1 glyphs 16 "First token within"
-text    ink.body      862,1664   42x25   clip1 glyphs 4 "1.5 s"
-line    rule          365,1706 1490x1    clip1
-text    ink.hi        365,1722  178x28   clip1 glyphs 17 "Whole answer within"
-text    ink.body      862,1724   25x25   clip1 glyphs 2 "3 s"
-line    rule          365,1766 1490x1    clip1
-text    ink.hi        365,1782   66x28   clip1 glyphs 7 "Retries"
-text    ink.body      862,1784   34x25   clip1 glyphs 4 "None"
-fill    ground.2      340,1861 1540x1016 r5 clip1
-stroke  rule          340,1861 1540x1016 r5 w1 clip1
-text    gold          365,1890  134x20   clip1 glyphs 13 "Prepared lines"
-text    ink.faint     514,1888   76x25   clip1 glyphs 9 "bark_pool"
-text    ink.faint    1842,1888    8x25   clip1 glyphs 1 "-"
-text    ink.body     1719,1888  101x25   clip1 glyphs 11 "Cooling down"
-circle  ember        1699,1895   10x10   clip1
-stroke  edge         1500,1883  173x35   r3 w1 clip1
-text    ink.hi       1515,1888  143x25   clip1 glyphs 15 "Prepare lines now"
-text    ink.mute      365,1924 1468x25   clip1 glyphs 142 "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character "
-text    ink.mute      365,1949  616x25   clip1 glyphs 59 "reacts to, such as a heavy blow. Its limits are the same in every preset."
-line    rule          365,1984 1490x1    clip1
-text    ink.hi        365,2000  225x28   clip1 glyphs 22 "Prepared lines' provider"
-text    ink.faint     605,2003  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,1997  350x35   r3 clip1
-stroke  edge         1505,1997  350x35   r3 w1 clip1
-text    ink.body     1539,2002   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,2002    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,2002    8x25   clip1 glyphs 1 "→"
-line    rule          365,2044 1490x1    clip1
-text    ink.hi        365,2060  197x28   clip1 glyphs 19 "Prepared lines' model"
-text    ink.faint     577,2063  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,2057  350x35   r3 clip1
-stroke  edge         1505,2057  350x35   r3 w1 clip1
-text    ink.body     1539,2062   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,2062    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,2062    8x25   clip1 glyphs 1 "→"
-line    rule          365,2104 1490x1    clip1
-text    ink.hi        365,2120  309x28   clip1 glyphs 30 "Prepared lines' fallback provider"
-text    ink.faint     689,2123  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,2117  350x35   r3 clip1
-stroke  edge         1505,2117  350x35   r3 w1 clip1
-text    ink.body     1539,2122   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,2122    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,2122    8x25   clip1 glyphs 1 "→"
-line    rule          365,2164 1490x1    clip1
-text    ink.hi        365,2180  225x28   clip1 glyphs 22 "Prepared lines' fallback"
-text    ink.faint     605,2183  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,2177  350x35   r3 clip1
-stroke  edge         1505,2177  350x35   r3 w1 clip1
-text    ink.body     1539,2182   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,2182    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,2182    8x25   clip1 glyphs 1 "→"
-line    rule          365,2224 1490x1    clip1
-text    ink.hi        365,2240  309x28   clip1 glyphs 30 "Prepared-line batches per session"
-text    ink.faint     689,2243  177x25   clip1 glyphs 18 "From the next request"
-text    ink.body     1822,2242   18x25   clip1 glyphs 2 "60"
-fill    ground.well  1520,2252  240x5    r2 clip1
-fill    gold         1520,2252   24x5    r2 clip1
-circle  gold.hi      1535,2245   18x18   clip1
-text    ink.body      365,2299 1063x25   clip1 glyphs 103 "Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour."
-text    ink.mute      365,2352  143x25   clip1 glyphs 15 "Kind of character"
-text    ink.mute     1296,2352  110x25   clip1 glyphs 12 "Moments ready"
-text    ink.mute     1796,2352   42x25   clip1 glyphs 5 "Lines"
-line    rule          365,2382 1490x1    clip1
-text    ink.hi        365,2398  103x28   clip1 glyphs 10 "Gate warden"
-text    ink.body     1397,2400    8x25   clip1 glyphs 1 "2"
-text    ink.body     1822,2400   17x25   clip1 glyphs 2 "18"
-line    rule          365,2442 1490x1    clip1
-text    ink.hi        365,2458  112x28   clip1 glyphs 11 "Lamp pilgrim"
-text    ink.body     1397,2460    8x25   clip1 glyphs 1 "1"
-text    ink.body     1830,2460    8x25   clip1 glyphs 1 "9"
-line    rule          365,2502 1490x1    clip1
-text    ink.hi        365,2518  131x28   clip1 glyphs 13 "Reed scavenger"
-text    ink.body     1237,2520  169x25   clip1 glyphs 17 "Not met this session"
-line    rule          365,2562 1490x1    clip1
-text    ink.hi        365,2578  131x28   clip1 glyphs 13 "Longest answer"
-text    ink.body      862,2580   84x25   clip1 glyphs 9 "600 tokens"
-line    rule          365,2622 1490x1    clip1
-text    ink.hi        365,2638  103x28   clip1 glyphs 11 "Temperature"
-text    ink.body      862,2640    8x25   clip1 glyphs 1 "1"
-line    rule          365,2682 1490x1    clip1
-text    ink.hi        365,2698  169x28   clip1 glyphs 16 "First token within"
-text    ink.body      862,2700   34x25   clip1 glyphs 3 "15 s"
-line    rule          365,2742 1490x1    clip1
-text    ink.hi        365,2758  178x28   clip1 glyphs 17 "Whole answer within"
-text    ink.body      862,2760   34x25   clip1 glyphs 3 "60 s"
-line    rule          365,2802 1490x1    clip1
-text    ink.hi        365,2818   66x28   clip1 glyphs 7 "Retries"
-text    ink.body      862,2820    8x25   clip1 glyphs 1 "1"
-fill    ground.2      340,2897 1540x635  r5 clip1
-stroke  rule          340,2897 1540x635  r5 w1 clip1
-text    gold          365,2917   58x20   clip1 glyphs 6 "Memory"
-text    ink.faint     438,2914   51x25   clip1 glyphs 6 "memory"
-text    ink.faint    1842,2917    8x25   clip1 glyphs 1 "-"
-text    ink.body     1719,2914  101x25   clip1 glyphs 11 "Cooling down"
-circle  ember        1699,2922   10x10   clip1
-text    ink.mute      365,2942  759x25   clip1 glyphs 76 "Writes what characters remember of what happened. Its limits are the same in every preset."
-line    rule          365,2977 1490x1    clip1
-text    ink.hi        365,2993  159x28   clip1 glyphs 16 "Memory's provider"
-text    ink.faint     539,2996  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,2990  350x35   r3 clip1
-stroke  edge         1505,2990  350x35   r3 w1 clip1
-text    ink.body     1539,2995   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,2995    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,2995    8x25   clip1 glyphs 1 "→"
-line    rule          365,3037 1490x1    clip1
-text    ink.hi        365,3053  131x28   clip1 glyphs 13 "Memory's model"
-text    ink.faint     511,3056  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,3050  350x35   r3 clip1
-stroke  edge         1505,3050  350x35   r3 w1 clip1
-text    ink.body     1539,3055   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,3055    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,3055    8x25   clip1 glyphs 1 "→"
-line    rule          365,3097 1490x1    clip1
-text    ink.hi        365,3113  244x28   clip1 glyphs 24 "Memory's fallback provider"
-text    ink.faint     624,3116  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,3110  350x35   r3 clip1
-stroke  edge         1505,3110  350x35   r3 w1 clip1
-text    ink.body     1539,3115   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,3115    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,3115    8x25   clip1 glyphs 1 "→"
-line    rule          365,3157 1490x1    clip1
-text    ink.hi        365,3173  159x28   clip1 glyphs 16 "Memory's fallback"
-text    ink.faint     539,3176  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,3170  350x35   r3 clip1
-stroke  edge         1505,3170  350x35   r3 w1 clip1
-text    ink.body     1539,3175   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,3175    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,3175    8x25   clip1 glyphs 1 "→"
-line    rule          365,3217 1490x1    clip1
-text    ink.hi        365,3233  131x28   clip1 glyphs 13 "Longest answer"
-text    ink.body      862,3235   84x25   clip1 glyphs 9 "500 tokens"
-line    rule          365,3277 1490x1    clip1
-text    ink.hi        365,3293  103x28   clip1 glyphs 11 "Temperature"
-text    ink.body      862,3295   25x25   clip1 glyphs 3 "0.3"
-line    rule          365,3337 1490x1    clip1
-text    ink.hi        365,3353  169x28   clip1 glyphs 16 "First token within"
-text    ink.body      862,3355   34x25   clip1 glyphs 3 "20 s"
-line    rule          365,3397 1490x1    clip1
-text    ink.hi        365,3413  178x28   clip1 glyphs 17 "Whole answer within"
-text    ink.body      862,3415   34x25   clip1 glyphs 3 "60 s"
-line    rule          365,3457 1490x1    clip1
-text    ink.hi        365,3473   66x28   clip1 glyphs 7 "Retries"
-text    ink.body      862,3475    8x25   clip1 glyphs 1 "2"
-fill    ground.2      340,3552 1540x695  r5 clip1
-stroke  rule          340,3552 1540x695  r5 w1 clip1
-text    gold          365,3572   86x20   clip1 glyphs 9 "Self-test"
-text    ink.faint     466,3569   67x25   clip1 glyphs 8 "selftest"
-text    ink.faint    1842,3572    8x25   clip1 glyphs 1 "-"
-text    ink.body     1719,3569  101x25   clip1 glyphs 11 "Cooling down"
-circle  ember        1699,3577   10x10   clip1
-text    ink.mute      365,3597  582x25   clip1 glyphs 58 "What the self-test measures. Its limits are the same in every preset."
-line    rule          365,3632 1490x1    clip1
-text    ink.hi        365,3648  188x28   clip1 glyphs 19 "Self-test's provider"
-text    ink.faint     568,3651  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,3645  350x35   r3 clip1
-stroke  edge         1505,3645  350x35   r3 w1 clip1
-text    ink.body     1539,3650   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,3650    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,3650    8x25   clip1 glyphs 1 "→"
-line    rule          365,3692 1490x1    clip1
-text    ink.hi        365,3708  159x28   clip1 glyphs 16 "Self-test's model"
-text    ink.faint     539,3711  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,3705  350x35   r3 clip1
-stroke  edge         1505,3705  350x35   r3 w1 clip1
-text    ink.body     1539,3710   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,3710    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,3710    8x25   clip1 glyphs 1 "→"
-line    rule          365,3752 1490x1    clip1
-text    ink.hi        365,3768  272x28   clip1 glyphs 27 "Self-test's fallback provider"
-text    ink.faint     652,3771  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,3765  350x35   r3 clip1
-stroke  edge         1505,3765  350x35   r3 w1 clip1
-text    ink.body     1539,3770   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,3770    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,3770    8x25   clip1 glyphs 1 "→"
-line    rule          365,3812 1490x1    clip1
-text    ink.hi        365,3828  188x28   clip1 glyphs 19 "Self-test's fallback"
-text    ink.faint     568,3831  177x25   clip1 glyphs 18 "From the next request"
-fill    ground.well  1505,3825  350x35   r3 clip1
-stroke  edge         1505,3825  350x35   r3 w1 clip1
-text    ink.body     1539,3830   59x25   clip1 glyphs 7 "Default"
-text    ink.mute     1518,3830    8x25   clip1 glyphs 1 "←"
-text    ink.mute     1834,3830    8x25   clip1 glyphs 1 "→"
-line    rule          365,3872 1490x1    clip1
-text    ink.hi        365,3888   56x28   clip1 glyphs 6 "Models"
-text    ink.body      862,3890  169x25   clip1 glyphs 18 "Same as Conversation"
-line    rule          365,3932 1490x1    clip1
-text    ink.hi        365,3948  131x28   clip1 glyphs 13 "Longest answer"
-text    ink.body      862,3950   76x25   clip1 glyphs 8 "32 tokens"
-line    rule          365,3992 1490x1    clip1
-text    ink.hi        365,4008  103x28   clip1 glyphs 11 "Temperature"
-text    ink.body      862,4010    8x25   clip1 glyphs 1 "0"
-line    rule          365,4052 1490x1    clip1
-text    ink.hi        365,4068  169x28   clip1 glyphs 16 "First token within"
-text    ink.body      862,4070   34x25   clip1 glyphs 3 "10 s"
-line    rule          365,4112 1490x1    clip1
-text    ink.hi        365,4128  178x28   clip1 glyphs 17 "Whole answer within"
-text    ink.body      862,4130   34x25   clip1 glyphs 3 "20 s"
-line    rule          365,4172 1490x1    clip1
-text    ink.hi        365,4188   66x28   clip1 glyphs 7 "Retries"
-text    ink.body      862,4190   34x25   clip1 glyphs 4 "None"
-fill    ground.2      340,4267 1540x175  r5 clip1
-stroke  rule          340,4267 1540x175  r5 w1 clip1
-text    gold          365,4287   67x20   clip1 glyphs 7 "Related"
-line    rule          365,4317 1490x1    clip1
-text    ink.hi        380,4331   84x28   clip1 glyphs 9 "Providers"
-text    ink.mute      862,4332  624x25   clip1 glyphs 63 "Where EldenNet's model calls go, with whose key, and whether each answers."
-text    gold         1820,4331    9x28   clip1 glyphs 1 "→"
-line    rule          365,4372 1490x1    clip1
-text    ink.hi        380,4386   84x28   clip1 glyphs 9 "Self-test"
-text    ink.mute      862,4387  489x25   clip1 glyphs 50 "Is the model fast and well-formed enough for conversation?"
-text    gold         1820,4386    9x28   clip1 glyphs 1 "→"
+text    ink.mute      365, 494 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
+text    ink.mute      365, 519  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
+stroke  edge         1505, 417  350x76   r3 w1 clip1
+fill    ground.3     1506, 418  348x36   r3 clip1
+text    gold.hi      1566, 424  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
+text    ink.mute     1521, 462  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
+text    ink.mute     1742, 462   51x25   clip1 glyphs 6 "Custom"
+fill    ground.2      340, 589 1540x635  r5 clip1
+stroke  rule          340, 589 1540x635  r5 w1 clip1
+text    gold          365, 609  115x20   clip1 glyphs 12 "Conversation"
+text    ink.faint     495, 606   68x25   clip1 glyphs 8 "dialogue"
+text    ink.faint    1842, 609    8x25   clip1 glyphs 1 "-"
+text    ink.body     1719, 606  101x25   clip1 glyphs 11 "Cooling down"
+circle  ember        1699, 614   10x10   clip1
+text    ink.mute      365, 634  658x25   clip1 glyphs 64 "Replies when you talk to a character. Its limits are the same in every preset."
+line    rule          365, 669 1490x1    clip1
+text    ink.hi        365, 685  216x28   clip1 glyphs 22 "Conversation's provider"
+text    ink.faint     596, 688  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505, 682  350x35   r3 clip1
+stroke  edge         1505, 682  350x35   r3 w1 clip1
+text    ink.body     1539, 687   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518, 687    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834, 687    8x25   clip1 glyphs 1 "→"
+line    rule          365, 729 1490x1    clip1
+text    ink.hi        365, 745  188x28   clip1 glyphs 19 "Conversation's model"
+text    ink.faint     568, 748  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505, 742  350x35   r3 clip1
+stroke  edge         1505, 742  350x35   r3 w1 clip1
+text    ink.body     1539, 747   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518, 747    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834, 747    8x25   clip1 glyphs 1 "→"
+line    rule          365, 789 1490x1    clip1
+text    ink.hi        365, 805  300x28   clip1 glyphs 30 "Conversation's fallback provider"
+text    ink.faint     680, 808  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505, 802  350x35   r3 clip1
+stroke  edge         1505, 802  350x35   r3 w1 clip1
+text    ink.body     1539, 807   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518, 807    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834, 807    8x25   clip1 glyphs 1 "→"
+line    rule          365, 849 1490x1    clip1
+text    ink.hi        365, 865  216x28   clip1 glyphs 22 "Conversation's fallback"
+text    ink.faint     596, 868  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505, 862  350x35   r3 clip1
+stroke  edge         1505, 862  350x35   r3 w1 clip1
+text    ink.body     1539, 867   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518, 867    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834, 867    8x25   clip1 glyphs 1 "→"
+line    rule          365, 909 1490x1    clip1
+text    ink.hi        365, 925  131x28   clip1 glyphs 13 "Longest answer"
+text    ink.body      862, 927   84x25   clip1 glyphs 9 "140 tokens"
+line    rule          365, 969 1490x1    clip1
+text    ink.hi        365, 985  103x28   clip1 glyphs 11 "Temperature"
+text    ink.body      862, 987   25x25   clip1 glyphs 3 "0.8"
+line    rule          365,1029 1490x1    clip1
+text    ink.hi        365,1045  169x28   clip1 glyphs 16 "First token within"
+text    ink.body      862,1047  228x25   clip1 glyphs 20 "6 s, 10 s on a local server"
+line    rule          365,1089 1490x1    clip1
+text    ink.hi        365,1105  178x28   clip1 glyphs 17 "Whole answer within"
+text    ink.body      862,1107   34x25   clip1 glyphs 3 "20 s"
+line    rule          365,1149 1490x1    clip1
+text    ink.hi        365,1165   66x28   clip1 glyphs 7 "Retries"
+text    ink.body      862,1167   34x25   clip1 glyphs 4 "None"
+fill    ground.2      340,1244 1540x635  r5 clip1
+stroke  rule          340,1244 1540x635  r5 w1 clip1
+text    gold          365,1264  106x20   clip1 glyphs 10 "Quick lines"
+text    ink.faint     486,1261   76x25   clip1 glyphs 9 "bark_live"
+text    ink.faint    1842,1264    8x25   clip1 glyphs 1 "-"
+text    ink.body     1719,1261  101x25   clip1 glyphs 11 "Cooling down"
+circle  ember        1699,1269   10x10   clip1
+text    ink.mute      365,1289  869x25   clip1 glyphs 83 "Short lines said in the moment, such as a call-out in a fight. Its limits are the same in every preset."
+line    rule          365,1324 1490x1    clip1
+text    ink.hi        365,1340  197x28   clip1 glyphs 19 "Quick lines' provider"
+text    ink.faint     577,1343  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,1337  350x35   r3 clip1
+stroke  edge         1505,1337  350x35   r3 w1 clip1
+text    ink.body     1539,1342   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,1342    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,1342    8x25   clip1 glyphs 1 "→"
+line    rule          365,1384 1490x1    clip1
+text    ink.hi        365,1400  169x28   clip1 glyphs 16 "Quick lines' model"
+text    ink.faint     549,1403  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,1397  350x35   r3 clip1
+stroke  edge         1505,1397  350x35   r3 w1 clip1
+text    ink.body     1539,1402   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,1402    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,1402    8x25   clip1 glyphs 1 "→"
+line    rule          365,1444 1490x1    clip1
+text    ink.hi        365,1460  281x28   clip1 glyphs 27 "Quick lines' fallback provider"
+text    ink.faint     661,1463  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,1457  350x35   r3 clip1
+stroke  edge         1505,1457  350x35   r3 w1 clip1
+text    ink.body     1539,1462   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,1462    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,1462    8x25   clip1 glyphs 1 "→"
+line    rule          365,1504 1490x1    clip1
+text    ink.hi        365,1520  197x28   clip1 glyphs 19 "Quick lines' fallback"
+text    ink.faint     577,1523  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,1517  350x35   r3 clip1
+stroke  edge         1505,1517  350x35   r3 w1 clip1
+text    ink.body     1539,1522   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,1522    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,1522    8x25   clip1 glyphs 1 "→"
+line    rule          365,1564 1490x1    clip1
+text    ink.hi        365,1580  131x28   clip1 glyphs 13 "Longest answer"
+text    ink.body      862,1582   76x25   clip1 glyphs 8 "32 tokens"
+line    rule          365,1624 1490x1    clip1
+text    ink.hi        365,1640  103x28   clip1 glyphs 11 "Temperature"
+text    ink.body      862,1642   25x25   clip1 glyphs 3 "0.9"
+line    rule          365,1684 1490x1    clip1
+text    ink.hi        365,1700  169x28   clip1 glyphs 16 "First token within"
+text    ink.body      862,1702   42x25   clip1 glyphs 4 "1.5 s"
+line    rule          365,1744 1490x1    clip1
+text    ink.hi        365,1760  178x28   clip1 glyphs 17 "Whole answer within"
+text    ink.body      862,1762   25x25   clip1 glyphs 2 "3 s"
+line    rule          365,1804 1490x1    clip1
+text    ink.hi        365,1820   66x28   clip1 glyphs 7 "Retries"
+text    ink.body      862,1822   34x25   clip1 glyphs 4 "None"
+fill    ground.2      340,1899 1540x1016 r5 clip1
+stroke  rule          340,1899 1540x1016 r5 w1 clip1
+text    gold          365,1928  134x20   clip1 glyphs 13 "Prepared lines"
+text    ink.faint     514,1926   76x25   clip1 glyphs 9 "bark_pool"
+text    ink.faint    1842,1926    8x25   clip1 glyphs 1 "-"
+text    ink.body     1719,1926  101x25   clip1 glyphs 11 "Cooling down"
+circle  ember        1699,1933   10x10   clip1
+stroke  edge         1500,1921  173x35   r3 w1 clip1
+text    ink.hi       1515,1926  143x25   clip1 glyphs 15 "Prepare lines now"
+text    ink.mute      365,1962 1468x25   clip1 glyphs 142 "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character "
+text    ink.mute      365,1987  616x25   clip1 glyphs 59 "reacts to, such as a heavy blow. Its limits are the same in every preset."
+line    rule          365,2022 1490x1    clip1
+text    ink.hi        365,2038  225x28   clip1 glyphs 22 "Prepared lines' provider"
+text    ink.faint     605,2041  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,2035  350x35   r3 clip1
+stroke  edge         1505,2035  350x35   r3 w1 clip1
+text    ink.body     1539,2040   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,2040    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,2040    8x25   clip1 glyphs 1 "→"
+line    rule          365,2082 1490x1    clip1
+text    ink.hi        365,2098  197x28   clip1 glyphs 19 "Prepared lines' model"
+text    ink.faint     577,2101  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,2095  350x35   r3 clip1
+stroke  edge         1505,2095  350x35   r3 w1 clip1
+text    ink.body     1539,2100   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,2100    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,2100    8x25   clip1 glyphs 1 "→"
+line    rule          365,2142 1490x1    clip1
+text    ink.hi        365,2158  309x28   clip1 glyphs 30 "Prepared lines' fallback provider"
+text    ink.faint     689,2161  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,2155  350x35   r3 clip1
+stroke  edge         1505,2155  350x35   r3 w1 clip1
+text    ink.body     1539,2160   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,2160    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,2160    8x25   clip1 glyphs 1 "→"
+line    rule          365,2202 1490x1    clip1
+text    ink.hi        365,2218  225x28   clip1 glyphs 22 "Prepared lines' fallback"
+text    ink.faint     605,2221  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,2215  350x35   r3 clip1
+stroke  edge         1505,2215  350x35   r3 w1 clip1
+text    ink.body     1539,2220   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,2220    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,2220    8x25   clip1 glyphs 1 "→"
+line    rule          365,2262 1490x1    clip1
+text    ink.hi        365,2278  309x28   clip1 glyphs 30 "Prepared-line batches per session"
+text    ink.faint     689,2281  177x25   clip1 glyphs 18 "From the next request"
+text    ink.body     1822,2280   18x25   clip1 glyphs 2 "60"
+fill    ground.well  1520,2290  240x5    r2 clip1
+fill    gold         1520,2290   24x5    r2 clip1
+circle  gold.hi      1535,2283   18x18   clip1
+text    ink.body      365,2337 1063x25   clip1 glyphs 103 "Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour."
+text    ink.mute      365,2390  143x25   clip1 glyphs 15 "Kind of character"
+text    ink.mute     1296,2390  110x25   clip1 glyphs 12 "Moments ready"
+text    ink.mute     1796,2390   42x25   clip1 glyphs 5 "Lines"
+line    rule          365,2420 1490x1    clip1
+text    ink.hi        365,2436  103x28   clip1 glyphs 10 "Gate warden"
+text    ink.body     1397,2438    8x25   clip1 glyphs 1 "2"
+text    ink.body     1822,2438   17x25   clip1 glyphs 2 "18"
+line    rule          365,2480 1490x1    clip1
+text    ink.hi        365,2496  112x28   clip1 glyphs 11 "Lamp pilgrim"
+text    ink.body     1397,2498    8x25   clip1 glyphs 1 "1"
+text    ink.body     1830,2498    8x25   clip1 glyphs 1 "9"
+line    rule          365,2540 1490x1    clip1
+text    ink.hi        365,2556  131x28   clip1 glyphs 13 "Reed scavenger"
+text    ink.body     1237,2558  169x25   clip1 glyphs 17 "Not met this session"
+line    rule          365,2600 1490x1    clip1
+text    ink.hi        365,2616  131x28   clip1 glyphs 13 "Longest answer"
+text    ink.body      862,2618   84x25   clip1 glyphs 9 "600 tokens"
+line    rule          365,2660 1490x1    clip1
+text    ink.hi        365,2676  103x28   clip1 glyphs 11 "Temperature"
+text    ink.body      862,2678    8x25   clip1 glyphs 1 "1"
+line    rule          365,2720 1490x1    clip1
+text    ink.hi        365,2736  169x28   clip1 glyphs 16 "First token within"
+text    ink.body      862,2738   34x25   clip1 glyphs 3 "15 s"
+line    rule          365,2780 1490x1    clip1
+text    ink.hi        365,2796  178x28   clip1 glyphs 17 "Whole answer within"
+text    ink.body      862,2798   34x25   clip1 glyphs 3 "60 s"
+line    rule          365,2840 1490x1    clip1
+text    ink.hi        365,2856   66x28   clip1 glyphs 7 "Retries"
+text    ink.body      862,2858    8x25   clip1 glyphs 1 "1"
+fill    ground.2      340,2935 1540x635  r5 clip1
+stroke  rule          340,2935 1540x635  r5 w1 clip1
+text    gold          365,2955   58x20   clip1 glyphs 6 "Memory"
+text    ink.faint     438,2952   51x25   clip1 glyphs 6 "memory"
+text    ink.faint    1842,2955    8x25   clip1 glyphs 1 "-"
+text    ink.body     1719,2952  101x25   clip1 glyphs 11 "Cooling down"
+circle  ember        1699,2960   10x10   clip1
+text    ink.mute      365,2980  759x25   clip1 glyphs 76 "Writes what characters remember of what happened. Its limits are the same in every preset."
+line    rule          365,3015 1490x1    clip1
+text    ink.hi        365,3031  159x28   clip1 glyphs 16 "Memory's provider"
+text    ink.faint     539,3034  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,3028  350x35   r3 clip1
+stroke  edge         1505,3028  350x35   r3 w1 clip1
+text    ink.body     1539,3033   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,3033    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,3033    8x25   clip1 glyphs 1 "→"
+line    rule          365,3075 1490x1    clip1
+text    ink.hi        365,3091  131x28   clip1 glyphs 13 "Memory's model"
+text    ink.faint     511,3094  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,3088  350x35   r3 clip1
+stroke  edge         1505,3088  350x35   r3 w1 clip1
+text    ink.body     1539,3093   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,3093    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,3093    8x25   clip1 glyphs 1 "→"
+line    rule          365,3135 1490x1    clip1
+text    ink.hi        365,3151  244x28   clip1 glyphs 24 "Memory's fallback provider"
+text    ink.faint     624,3154  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,3148  350x35   r3 clip1
+stroke  edge         1505,3148  350x35   r3 w1 clip1
+text    ink.body     1539,3153   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,3153    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,3153    8x25   clip1 glyphs 1 "→"
+line    rule          365,3195 1490x1    clip1
+text    ink.hi        365,3211  159x28   clip1 glyphs 16 "Memory's fallback"
+text    ink.faint     539,3214  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,3208  350x35   r3 clip1
+stroke  edge         1505,3208  350x35   r3 w1 clip1
+text    ink.body     1539,3213   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,3213    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,3213    8x25   clip1 glyphs 1 "→"
+line    rule          365,3255 1490x1    clip1
+text    ink.hi        365,3271  131x28   clip1 glyphs 13 "Longest answer"
+text    ink.body      862,3273   84x25   clip1 glyphs 9 "500 tokens"
+line    rule          365,3315 1490x1    clip1
+text    ink.hi        365,3331  103x28   clip1 glyphs 11 "Temperature"
+text    ink.body      862,3333   25x25   clip1 glyphs 3 "0.3"
+line    rule          365,3375 1490x1    clip1
+text    ink.hi        365,3391  169x28   clip1 glyphs 16 "First token within"
+text    ink.body      862,3393   34x25   clip1 glyphs 3 "20 s"
+line    rule          365,3435 1490x1    clip1
+text    ink.hi        365,3451  178x28   clip1 glyphs 17 "Whole answer within"
+text    ink.body      862,3453   34x25   clip1 glyphs 3 "60 s"
+line    rule          365,3495 1490x1    clip1
+text    ink.hi        365,3511   66x28   clip1 glyphs 7 "Retries"
+text    ink.body      862,3513    8x25   clip1 glyphs 1 "2"
+fill    ground.2      340,3590 1540x695  r5 clip1
+stroke  rule          340,3590 1540x695  r5 w1 clip1
+text    gold          365,3610   86x20   clip1 glyphs 9 "Self-test"
+text    ink.faint     466,3607   67x25   clip1 glyphs 8 "selftest"
+text    ink.faint    1842,3610    8x25   clip1 glyphs 1 "-"
+text    ink.body     1719,3607  101x25   clip1 glyphs 11 "Cooling down"
+circle  ember        1699,3615   10x10   clip1
+text    ink.mute      365,3635  582x25   clip1 glyphs 58 "What the self-test measures. Its limits are the same in every preset."
+line    rule          365,3670 1490x1    clip1
+text    ink.hi        365,3686  188x28   clip1 glyphs 19 "Self-test's provider"
+text    ink.faint     568,3689  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,3683  350x35   r3 clip1
+stroke  edge         1505,3683  350x35   r3 w1 clip1
+text    ink.body     1539,3688   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,3688    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,3688    8x25   clip1 glyphs 1 "→"
+line    rule          365,3730 1490x1    clip1
+text    ink.hi        365,3746  159x28   clip1 glyphs 16 "Self-test's model"
+text    ink.faint     539,3749  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,3743  350x35   r3 clip1
+stroke  edge         1505,3743  350x35   r3 w1 clip1
+text    ink.body     1539,3748   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,3748    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,3748    8x25   clip1 glyphs 1 "→"
+line    rule          365,3790 1490x1    clip1
+text    ink.hi        365,3806  272x28   clip1 glyphs 27 "Self-test's fallback provider"
+text    ink.faint     652,3809  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,3803  350x35   r3 clip1
+stroke  edge         1505,3803  350x35   r3 w1 clip1
+text    ink.body     1539,3808   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,3808    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,3808    8x25   clip1 glyphs 1 "→"
+line    rule          365,3850 1490x1    clip1
+text    ink.hi        365,3866  188x28   clip1 glyphs 19 "Self-test's fallback"
+text    ink.faint     568,3869  177x25   clip1 glyphs 18 "From the next request"
+fill    ground.well  1505,3863  350x35   r3 clip1
+stroke  edge         1505,3863  350x35   r3 w1 clip1
+text    ink.body     1539,3868   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,3868    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,3868    8x25   clip1 glyphs 1 "→"
+line    rule          365,3910 1490x1    clip1
+text    ink.hi        365,3926   56x28   clip1 glyphs 6 "Models"
+text    ink.body      862,3928  169x25   clip1 glyphs 18 "Same as Conversation"
+line    rule          365,3970 1490x1    clip1
+text    ink.hi        365,3986  131x28   clip1 glyphs 13 "Longest answer"
+text    ink.body      862,3988   76x25   clip1 glyphs 8 "32 tokens"
+line    rule          365,4030 1490x1    clip1
+text    ink.hi        365,4046  103x28   clip1 glyphs 11 "Temperature"
+text    ink.body      862,4048    8x25   clip1 glyphs 1 "0"
+line    rule          365,4090 1490x1    clip1
+text    ink.hi        365,4106  169x28   clip1 glyphs 16 "First token within"
+text    ink.body      862,4108   34x25   clip1 glyphs 3 "10 s"
+line    rule          365,4150 1490x1    clip1
+text    ink.hi        365,4166  178x28   clip1 glyphs 17 "Whole answer within"
+text    ink.body      862,4168   34x25   clip1 glyphs 3 "20 s"
+line    rule          365,4210 1490x1    clip1
+text    ink.hi        365,4226   66x28   clip1 glyphs 7 "Retries"
+text    ink.body      862,4228   34x25   clip1 glyphs 4 "None"
+fill    ground.2      340,4305 1540x175  r5 clip1
+stroke  rule          340,4305 1540x175  r5 w1 clip1
+text    gold          365,4325   67x20   clip1 glyphs 7 "Related"
+line    rule          365,4355 1490x1    clip1
+text    ink.hi        380,4369   84x28   clip1 glyphs 9 "Providers"
+text    ink.mute      862,4370  624x25   clip1 glyphs 63 "Where EldenNet's model calls go, with whose key, and whether each answers."
+text    gold         1820,4369    9x28   clip1 glyphs 1 "→"
+line    rule          365,4410 1490x1    clip1
+text    ink.hi        380,4424   84x28   clip1 glyphs 9 "Self-test"
+text    ink.mute      862,4425  489x25   clip1 glyphs 50 "Is the model fast and well-formed enough for conversation?"
+text    gold         1820,4424    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -510,5 +510,5 @@ fill    ground.well   576,1044   42x28   r3
 stroke  edge          576,1044   42x28   r3 w1
 text    ink.body      584,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     626,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1502, 414  356x44   r5 w3 clip1
-# 247 items, 8552 vertices, 25134 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1502, 414  356x82   r5 w3 clip1
+# 245 items, 8480 vertices, 25026 indices, 4 commands; check_draw_list: passes

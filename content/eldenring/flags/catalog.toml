@@ -968,6 +968,36 @@ verified = false
 spoiler = 3
 note = "The companion asleep by the prince."
 
+[[flag]]
+alias = "devin.armed"
+id = 0                                 # no lead (tracks.md §33)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §33"]
+verified = false
+spoiler = 2
+note = "The hunter's armour given to his twin by the falls. A block of the flag research holds three steps for the twin, matched to nothing yet."
+
+[[flag]]
+alias = "devin.avenged"
+id = 0                                 # no lead (tracks.md §33)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §33"]
+verified = false
+spoiler = 3
+note = "The twin over the companion, killed by his hand."
+
+[[flag]]
+alias = "devin.gone"
+id = 0                                 # no lead (tracks.md §33)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §33"]
+verified = false
+spoiler = 3
+note = "The twin gone from the roots, the armour left."
+
 # ---- The Hold's people (S14.1.c's third batch; docs/authoring/lore/tracks.md §11 and §20) ----
 # No research gives these steps a number, so each is at id 0 and never read in game (O209) until research or alpha
 # play gives one. The world's own stages and the Great Runes open the rest (tracks.md §11).

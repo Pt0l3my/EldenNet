@@ -5,6 +5,8 @@
 #include <limits>
 #include <utility>
 
+#include "en/core/profile.hpp"
+
 namespace en::core {
 
 namespace {
@@ -198,6 +200,11 @@ proto::Expected<Identity, std::vector<ContentError>> Identity::build(const Conte
 
 // ---- Resolving ----
 
+void Identity::layer_cards(std::span<const PersonaLayer> layers, const Lexicon& lexicon,
+                           std::vector<LayerFinding>& findings) {
+  apply_card_layers(cards_, layers, lexicon, findings);
+}
+
 const Card* Identity::persona_card(std::size_t persona) const noexcept {
   if (persona >= persona_card_of_.size() || persona_card_of_[persona] >= persona_cards_.size()) return nullptr;
   return &persona_cards_[persona_card_of_[persona]];
@@ -265,7 +272,7 @@ Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::s
     persona_id = profiles_[b->persona].id;
     form = std::get<Target::Persona>(r.target.v).form;
     if (b->character) character = &profiles_[b->persona];
-  } else {
+  } else if (!personas_.silenced(c)) {  // one the pack's check silences is no card's either (NPC §2.6)
     // 3. A card's verified match: a param, then a range, then a model.
     std::optional<std::size_t> at;
     IdPath path = IdPath::None;
@@ -322,9 +329,9 @@ Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::s
     r.hint = d.hint;
     r.brief = d.brief;
   }
-  // A character's binding ranks with a persona_row entry for the NPCs it binds, so no entry stands over it.
-  const SpeechEntry* e =
-      character == nullptr ? speech_.find(SpeechKey{persona_id, form, c.param, c.model}) : nullptr;
+  // A character's binding ranks with a persona_row entry for the NPCs it binds, so none stands over it but its form's.
+  const SpeechEntry* e = character == nullptr ? speech_.find(SpeechKey{persona_id, form, c.param, c.model})
+                                              : speech_.find_form(persona_id, form);
   if (e != nullptr) {
     r.perceivable = e->perceivable;
     r.may_speak = e->may_speak && (card == nullptr || card->may_speak());

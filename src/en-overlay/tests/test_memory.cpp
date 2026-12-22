@@ -643,6 +643,21 @@ TEST_CASE("memory pages: a quest step comes before the first meeting at a stage 
   REQUIRE(first.size() == 2);
   CHECK_FALSE(first[0].pictured);
   CHECK(first[1].pictured);
+  // A base stage that refuses talk may stand at the first sighting: still the person's card, and no picture.
+  std::vector<MomentFacts> asleep = {moment(K::Seen, 2, "sleeper", "asleep", false),
+                                     moment(K::Seen, 3, "sleeper", "asleep", false),
+                                     moment(K::Talk, 4, "sleeper", "awake", true)};
+  asleep[0].pictured = true;
+  add_quest_steps(asleep, [](std::string_view, std::string_view stage) -> std::optional<StageLine> {
+    if (stage != "asleep") return std::nullopt;
+    return StageLine{"The sleeper", "A man slept by the falls.", true, StageLine::On::Seen};
+  });
+  REQUIRE(asleep.size() == 2);
+  CHECK(asleep[0].kind == K::Stage);
+  CHECK(asleep[0].id == 2);
+  CHECK(asleep[0].base);
+  CHECK_FALSE(asleep[0].pictured);
+  CHECK(asleep[1].kind == K::Talk);
   // No lines at all: the native talks go, nothing is added.
   std::vector<MomentFacts> none = stage_moments();
   add_quest_steps(none, StageLines());
@@ -732,7 +747,7 @@ TEST_CASE("memory pages: the journey graph draws a chain for each person met and
                               {"image", "j1.s105"}, {"kind", "talk"}, {"label", "A talk with Oswin the Lamplighter"},
                               {"tip", "6 lines"}});
   // A great foe: at its first facing, with Lore's title, felled, so of the boss kind, with the picture of its fall; and
-  // another foe felled, at its fall, in plain words until the game's names are read (S14.3.a).
+  // another foe felled, at its fall, in plain words while the game's names are not read (S14.3.a).
   CHECK(g["nodes"][4] == json{{"id", "f/tower_sentinel"}, {"t", 3900}, {"chain", "c/foes"}, {"kind", "boss"},
                               {"label", "A sentinel at the old tower"}, {"tip", "Faced once before it fell"},
                               {"detail", "1.f.tower_sentinel"}, {"image", "j1.s103"}});
@@ -969,6 +984,15 @@ TEST_CASE("memory pages: a step's details: a person's card, a step's card, its t
         json{{"card", json{{"items", json::array({json{{"label", "What"}, {"value", "A foe felled"}},
                                                   json{{"label", "Felled"}, {"value", "At 2:38 of play"}},
                                                   json{{"label", "Of note"}, {"value", "Felled at the first try"}}})}}}});
+  // With the name the game's bar gave it, in both; a great foe keeps Lore's title whatever its bar says.
+  MemoryFacts named = *world();
+  for (JourneyFacts& j : named.journeys) {
+    for (FoeFacts& e : j.foes) e.name = "Gate Warden";
+  }
+  CHECK(MemoryPages::body("journey.step/1.f.b7100", &named)["card"]["items"][0]["value"] == "Gate Warden");
+  CHECK(MemoryPages::body("journey.step/1.f.tower_sentinel", &named)["card"]["items"][0]["value"] ==
+        "A sentinel at the old tower");
+  CHECK(MemoryPages::body("journey.graph/1", &named)["nodes"][5]["label"] == "Gate Warden");
   const json standing = MemoryPages::body("journey.step/2.f.tower_sentinel", world());
   REQUIRE(standing["card"]["items"].size() == 4);  // no fall: no Felled and no line at its fall
   CHECK(standing["card"]["items"][3] == json{{"label", "Of note"}, {"value", "Faced once"}});

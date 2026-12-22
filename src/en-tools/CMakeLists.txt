@@ -8,6 +8,30 @@ file(GLOB EN_TOOLS_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.c
 add_executable(eldennet-engine ${EN_TOOLS_SOURCES})
 target_link_libraries(eldennet-engine PRIVATE en_prompt en_llm en_gal en_shell en_tools_scn en_devkit_cmd)  # en_shell: the lint's recording vocabulary
 target_compile_definitions(eldennet-engine PRIVATE EN_ENGINE_VERSION="${EN_VERSION_LABEL}")
+# The foes watch's contact sheet (probe/; the owner's word of 2026-12-20, Engine's K289): the command is compiled only
+# into the tool of a tree with the probe option on, as the launcher's capture is, so that no release tool carries a
+# foes-watch command. Its page writer is pure (probe/foes_sheet.cpp) and the tests below compile it themselves; the
+# command-line test holds either tool to the rule (--foes-sheet on|off).
+set(_en_foes_sheet off)
+if(EN_PROBE)
+  set(_en_foes_sheet on)
+  target_sources(eldennet-engine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/probe/foes_sheet.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/probe/foes_sheet_cmd.cpp)
+  target_include_directories(eldennet-engine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/probe)
+  target_compile_definitions(eldennet-engine PRIVATE EN_TOOLS_FOES_SHEET=1)
+  if(WIN32)
+    target_link_libraries(eldennet-engine PRIVATE shell32 ole32)
+  endif()
+endif()
+
+if(EN_BUILD_TESTS)
+  find_package(Python3 COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME tools_foes_sheet_check
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/foes_sheet_check.py
+        --exe $<TARGET_FILE:eldennet-engine> --source ${CMAKE_CURRENT_SOURCE_DIR} --foes-sheet ${_en_foes_sheet})
+  endif()
+endif()
 
 # probe-exe and lint --report as DataPiler's job runs them (tests/cli_test.py), on the derivation tests' invented program,
 # in the Linux builds (the Windows builds run the same tool under Wine on the fake game: tests/fakegame).
@@ -28,7 +52,9 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scn_core.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_eval.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_dialogue_prompt.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tap.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_x1.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_oracle.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_probes.cpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_oracle.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_probes.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_foes_sheet.cpp ${CMAKE_CURRENT_SOURCE_DIR}/probe/foes_sheet.cpp)
+  target_include_directories(en_tools_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/probe)
   target_link_libraries(en_tools_tests PRIVATE en_tools_scn en_doctest)
   target_compile_definitions(en_tools_tests PRIVATE EN_TOOLS_SCENARIOS="${PROJECT_SOURCE_DIR}/tests/scenarios"
     EN_TOOLS_GOLDEN="${PROJECT_SOURCE_DIR}/tests/golden" EN_TOOLS_WORK="${CMAKE_CURRENT_BINARY_DIR}/scn"
@@ -88,7 +114,8 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     add_test(NAME en_tools_cli
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.py --engine $<TARGET_FILE:eldennet-engine>
         --writer $<TARGET_FILE:en_tools_write_sample> --work ${CMAKE_CURRENT_BINARY_DIR}/cli
-        --gal ${PROJECT_SOURCE_DIR}/gal --recordings $<TARGET_FILE:en_tools_write_recording>)
+        --gal ${PROJECT_SOURCE_DIR}/gal --recordings $<TARGET_FILE:en_tools_write_recording>
+        --foes-sheet ${_en_foes_sheet})
     # render-prompt --fixture, golden's prompt kind and lexicon, end to end (part A of the first conversation).
     add_test(NAME en_tools_speech_cli
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/speech_cli_test.py

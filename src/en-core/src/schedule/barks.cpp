@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <iterator>
 
 #include "en/core/pool_path.hpp"
 #include "en/augur/golden.hpp"
@@ -84,7 +85,10 @@ void Barks::set_content(const Triggers* triggers, const Directory* personas) noe
 
 void Barks::clear() {
   own_.clear(pacer_);
+  live_.clear(pacer_);
   pairs_.clear();
+  arrivals_.clear();
+  answered_.clear();
   pacer_.clear_generic();
   pacer_.clear_persona();
   pending_.clear();
@@ -97,6 +101,7 @@ void Barks::clear() {
 }
 
 void Barks::clear_generic() {
+  live_.clear(pacer_);
   pacer_.clear_generic();
   pending_.clear();
 }
@@ -153,21 +158,30 @@ std::string idle_ctx(const BarkWorld& w) {
   return region + ":" + std::string(time_word(w.clock)) + ":-";
 }
 
+std::string answer_key(augur::Motive heard) {
+  if (heard == motive_of(Reaction::Idle)) return "answer:idle";
+  if (heard == motive_of(Reaction::GreetNpc)) return "answer:greet_npc";
+  return "answer";
+}
+
 bool meets_others(const Trigger& t) noexcept {
   const std::string_view kind = augur::kind_name(t.kind);
   return kind == "Engaged" || kind == "Struck" || kind == "FoeKilled";  // against_other's three
 }
 
-Barks::Lines Barks::held_lines(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w) const {
+Barks::Lines Barks::held_lines(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w,
+                               std::string_view line) const {
   Lines out;
   const bool seeds = t.lines != LineSource::Pool;
-  const bool pool = t.lines == LineSource::Pool || t.lines == LineSource::PoolThenSeed;
+  // A card has no live line: a `live_then_seed` row is its generated lines, then its seeds.
+  const bool pool = t.lines == LineSource::Pool || t.lines == LineSource::PoolThenSeed || !line.empty();
   std::string ctx = vs_other ? "vs:other" : "vs:tarnished";
   if (t.reaction == Reaction::Idle) ctx = idle_ctx(w);
+  if (!line.empty()) ctx = kCalmCtx;
   if (sp.card != nullptr) {
     const Card& c = *sp.card;
     const std::string variant = sp.ref.variant < c.variants.size() ? c.variants[sp.ref.variant].id : std::string("-");
-    out.key = c.id + "@" + c.hash + "/" + variant + "/" + t.id + "/" + ctx;
+    out.key = c.id + "@" + c.hash + "/" + variant + "/" + (line.empty() ? t.id : std::string(line)) + "/" + ctx;
     if (pool && pools_ != nullptr) {
       // NPC §9.5: an idle key falls back over its weather and time before the seeds; any other key is exact.
       std::span<const LineRef> found;
@@ -215,8 +229,9 @@ Barks::Lines Barks::held_lines(const Trigger& t, const BarkActor& sp, bool vs_ot
   return out;
 }
 
-Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w) const {
-  Lines out = held_lines(t, sp, vs_other, w);
+Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w,
+                             std::string_view line) const {
+  Lines out = held_lines(t, sp, vs_other, w, line);
   if (refused_) {
     const auto no = [&](const LineRef& l) { return refused_(l.text); };
     std::erase_if(out.generated, no);
@@ -225,14 +240,18 @@ Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_othe
   return out;
 }
 
-void Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t order, const BarkWorld& w,
-                    const BarkContext& ctx, BarksOut& out) {
-  if (!t.reaction || t.lines == LineSource::LiveThenSeed || !matches(t, ev)) return;  // own lines: OwnLines'
+bool Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t order, const BarkWorld& w,
+                    const BarkContext& ctx, BarksOut& out, const Between* between) {
+  // A `live_then_seed` row is a persona's own line (OwnLines'), or here a line between cards.
+  if (!t.reaction || (t.lines == LineSource::LiveThenSeed) != (between != nullptr) || !matches(t, ev)) return false;
   const bool vs_other = against_other(ev);
   const LineAsk ask{&t, ev.confidence, w.epoch, false};
   const Behaviour defaults;
   const Behaviour& b = ctx.behaviour != nullptr ? *ctx.behaviour : defaults;
   const PlayMs cooldown = PlayMs{b.reactions.at(*t.reaction).cooldown_s} * 1000;
+  const auto pace_key = [&](const BarkActor& a) {
+    return between != nullptr && !between->pace_key.empty() ? between->pace_key : key_of(t, ev, a);
+  };
   // The nearest one a rule held back, told when nobody else spoke.
   struct Nearest {
     const BarkActor* actor = nullptr;
@@ -244,8 +263,16 @@ void Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t orde
     return false;
   };
   const Eligible eligible = [&](const BarkActor& a) {
+    // A line between cards: the Tarnished near enough to overhear it, and the one it is said to there to hear it.
+    if (between != nullptr) {
+      const BarkActor* to = between->to;
+      if (!a.is_card() || a.dist_m > b.range.hear_m || to == nullptr || to->handle == a.handle || !to->present ||
+          to->dead || to->side != a.side || dist3(to->pos, a.pos) > kSpeechM) {
+        return false;
+      }
+    }
     if (const Held h = gate(ask, a, w, ctx); h != Held::None) return held_back(a, h, {});
-    if (const PaceWhy k = pacer_.key_why(key_of(t, ev, a), w.now.play); k.hold != PaceHold::None) {
+    if (const PaceWhy k = pacer_.key_why(pace_key(a), w.now.play); k.hold != PaceHold::None) {
       return held_back(a, Held::None, k);
     }
     // A persona's cooldown from its record, which a reload keeps (spoke_pt).
@@ -259,20 +286,20 @@ void Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t orde
         return held_back(a, Held::None, g);
       }
     }
-    return lines_of(t, a, vs_other, w).any();
+    return lines_of(t, a, vs_other, w, between != nullptr ? std::string_view(between->line) : std::string_view()).any();
   };
   const auto speaker = pick_speaker(t, ev, w, eligible);
   if (!speaker) {
     if (nearest_held.actor != nullptr) {
-      out.refused.push_back(Refused{t.id, nearest_held.actor->handle, nearest_held.actor->ref,
-                                    nearest_held.held != Held::None ? std::string("gate:") + to_string(nearest_held.held)
-                                                                    : why_word(nearest_held.pace.hold),
+      std::string why = nearest_held.held != Held::None ? std::string("gate:") + to_string(nearest_held.held)
+                                                        : std::string(why_word(nearest_held.pace.hold));
+      out.refused.push_back(Refused{t.id, nearest_held.actor->handle, nearest_held.actor->ref, std::move(why),
                                     nearest_held.pace.until, w.now.mono, nearest_held.actor->on_screen});
     }
-    return;
+    return false;
   }
   const BarkActor* sp = w.find(*speaker);
-  if (sp == nullptr) return;
+  if (sp == nullptr) return false;
   PaceRequest r;
   r.id = next_request_++;
   r.cls = t.cls;
@@ -280,15 +307,83 @@ void Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t orde
   r.event_mono = ev.t_mono_ms;
   r.order = order;
   r.deadline = ev.t_mono_ms + static_cast<Mono>(t.expiry_s * 1000.0f + 0.5f);
-  r.key = key_of(t, ev, *sp);
+  r.key = pace_key(*sp);
   r.generic_key = !sp->is_persona();
   r.cooldown_ms = cooldown;
   r.group = group_of(*sp);
   r.speaker = sp->handle.raw;
   r.exempt = t.bypass_gap;
   r.epoch = w.epoch;
-  pending_[r.id] = Pending{&t, sp->handle, ev.id, ev.t_mono_ms, ev.confidence, vs_other};
+  Pending p{&t, sp->handle, ev.id, ev.t_mono_ms, ev.confidence, vs_other, {}, std::nullopt};
+  if (between != nullptr) {
+    p.line = between->line;
+    p.to = between->to->ref;
+  }
+  pending_[r.id] = std::move(p);
   pacer_.add(std::move(r));
+  return true;
+}
+
+// NPC §9.8's `greet_npc` between two cards of one side that have just come near each other: the one nearer the
+// Tarnished greets the other, or the other way round where it may not speak; the pair's cooldown holds either way.
+void Barks::greetings(const std::vector<augur::Event>* events, const BarkWorld& w, const BarkContext& ctx,
+                      BarksOut& out) {
+  const Trigger* t = triggers_ != nullptr ? triggers_->find(to_string(Reaction::GreetNpc)) : nullptr;
+  if (t == nullptr || t->lines != LineSource::LiveThenSeed) return;
+  const Mono life = static_cast<Mono>(t->expiry_s * 1000.0f + 0.5f);
+  if (events != nullptr) {
+    for (const augur::Event& ev : *events) {
+      const auto* c = std::get_if<augur::CameNear>(&ev.kind);
+      if (c == nullptr) continue;
+      if (c->subject.kind == augur::ActorRef::Kind::Card && c->other.kind == augur::ActorRef::Kind::Card) {
+        arrivals_.push_back(Arrival{ev, ev.t_mono_ms + life});
+      }
+    }
+  }
+  std::erase_if(arrivals_, [&](const Arrival& a) {
+    if (w.now.mono >= a.until) return true;
+    const auto pair = std::get<augur::CameNear>(a.ev.kind);
+    const auto greet = [&](const augur::ActorRef& x, const augur::ActorRef& y) {
+      augur::Event ev = a.ev;
+      ev.kind = augur::CameNear{x, y};
+      ev.subject = x;
+      ev.object = y;
+      const auto [lo, hi] = std::minmax(x.handle.raw, y.handle.raw);
+      const Between between{w.find(y.handle), t->id, t->id + "|pair:" + hex(lo) + "/" + hex(hi)};
+      return request(*t, ev, 0, w, ctx, out, &between);
+    };
+    return greet(pair.subject, pair.other) || greet(pair.other, pair.subject);
+  });
+}
+
+// NPC §9.8: a card's answer to a line it heard, from its generated lines and then its seeds. The card a line was said
+// to answers alone; a line to no one, the nearest card of the speaker's side, unless a persona of that side heard it.
+// Each line is asked of the pacer once; until then it stays a moment while it lives.
+void Barks::answers(const Heard* heard, const BarkWorld& w, const BarkContext& ctx, BarksOut& out) {
+  const Trigger* t = triggers_ != nullptr ? triggers_->find(to_string(Reaction::Answer)) : nullptr;
+  if (heard == nullptr || t == nullptr || t->lines != LineSource::LiveThenSeed) {
+    answered_.clear();
+    return;
+  }
+  std::erase_if(answered_, [&](const augur::EventId& id) {
+    return std::none_of(heard->lines().begin(), heard->lines().end(),
+                        [&](const HeardLine& l) { return l.ev.id == id; });
+  });
+  for (const HeardLine& hl : heard->lines()) {
+    if (answered_.contains(hl.ev.id) || w.now.mono >= hl.until) continue;
+    const augur::NpcSaid& s = hl.said();
+    if (s.to && s.to->kind != augur::ActorRef::Kind::Card) continue;  // the Tarnished's to answer, or a persona's
+    const BarkActor* sp = w.find(s.speaker.handle);
+    if (sp == nullptr) continue;
+    if (!s.to && std::any_of(w.actors.begin(), w.actors.end(), [&](const BarkActor& a) {
+          return a.is_persona() && a.present && !a.dead && a.handle != sp->handle && a.side == sp->side &&
+                 a.stage_hold == StageHold::None && dist3(a.pos, sp->pos) <= kSpeechM;
+        })) {
+      continue;
+    }
+    const Between between{sp, answer_key(s.motive), {}};
+    if (request(*t, hl.ev, 0, w, ctx, out, &between)) answered_.insert(hl.ev.id);
+  }
 }
 
 void Barks::admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& ctx, BarksOut& out) {
@@ -298,7 +393,7 @@ void Barks::admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& c
   pending_.erase(it);
   const BarkActor* sp = w.find(p.speaker);
   if (sp == nullptr) return;
-  const Lines lines = lines_of(*p.trigger, *sp, p.vs_other, w);
+  const Lines lines = lines_of(*p.trigger, *sp, p.vs_other, w, p.line);
   LineRng rng = line_rng(p.event, sp->handle.raw, w.journey, root_);
   const auto line =
       pick_line(lines.key, sp->handle.raw, state_.squad_last(sp->squad), state_, lines.generated, lines.seeds, rng);
@@ -327,6 +422,40 @@ void Barks::admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& c
   displays_.push_back(std::move(d));
 }
 
+// NPC §9.9: a card's own live line, after everything else of the step. Ready, it is displayed as any card's line; its
+// slot of the pacer was reserved when its call was sent.
+void Barks::remarks(const LiveIn& in, const std::vector<augur::Event>* events, const BarkWorld& w,
+                    const BarkContext& ctx, BarksOut& out) {
+  LiveOut l = live_.step(in, w, ctx, events, triggers_, pacer_, next_view_);
+  std::move(l.requests.begin(), l.requests.end(), std::back_inserter(out.requests));
+  std::move(l.calls.begin(), l.calls.end(), std::back_inserter(out.calls));
+  std::move(l.cancels.begin(), l.cancels.end(), std::back_inserter(out.cancels));
+  std::move(l.notes.begin(), l.notes.end(), std::back_inserter(out.notes));
+  std::move(l.refused.begin(), l.refused.end(), std::back_inserter(out.refused));
+  if (!l.line) return;
+  const BarkActor* sp = w.find(l.line->speaker);
+  if (sp == nullptr) return;
+  Display d;
+  d.view.id = l.line->view;
+  d.view.speaker = sp->handle;
+  d.view.name = sp->name;
+  d.view.text = std::move(l.line->text);
+  d.view.surface = ctx.behaviour == nullptr || ctx.behaviour->features.labels ? proto::BarkSurface::Label
+                                                                              : proto::BarkSurface::Feed;
+  d.view.deadline_ms = w.now.mono + kOwnDrawMs;
+  d.view.epoch = w.epoch;
+  d.view.hold_ms = label_hold_ms(d.view.text);
+  d.info.trigger = triggers_->find("autonomy");
+  d.info.speaker = sp->handle;
+  d.info.event = l.line->event;
+  d.info.event_mono = l.line->event_mono;
+  d.cls = LineClass::Autonomous;
+  d.seed = false;
+  d.live = true;
+  d.kind_key = sp->kind_key;
+  displays_.push_back(std::move(d));
+}
+
 BarkNote Barks::note_of(const Display& d, BarkNote::What what, Mono at) const {
   BarkNote n;
   n.what = what;
@@ -341,6 +470,7 @@ BarkNote Barks::note_of(const Display& d, BarkNote::What what, Mono at) const {
   n.at = at;
   n.text = d.view.text;
   n.seed = d.seed;
+  n.live = d.live;
   return n;
 }
 
@@ -369,15 +499,17 @@ void Barks::answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out) 
                                        std::nullopt, d.seed, static_cast<Mono>(s->t_ms)});
         continue;
       }
+      live_.said(d.view.speaker, d.view.text, static_cast<Mono>(s->t_ms));
       augur::Event ev;
       const augur::ActorRef who = sp != nullptr ? sp->ref : augur::ActorRef::mute(d.view.speaker);
       ev.kind = augur::NpcSaid{
-          who, std::nullopt, std::make_shared<const std::string>(d.view.text), std::nullopt, 1, motive, std::nullopt};
+          who, d.info.to, std::make_shared<const std::string>(d.view.text), std::nullopt, 1, motive, std::nullopt};
       ev.event_class = augur::Class::K;
       ev.t_mono_ms = s->t_ms;
       ev.t_play_ms = static_cast<augur::Mono>(std::max<PlayMs>(w.now.play, 0));
       ev.journey = w.journey;
       ev.subject = who;
+      ev.object = d.info.to;
       ev.source = augur::SourceId::Subscriber;
       ev.key = std::make_shared<const std::string>("said:#" + hex(d.view.speaker.raw));
       ev.ttl_ms =
@@ -467,11 +599,11 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
       }
     }
   }
-  // Two personas on the same side come near each other (pair_near.hpp; greet_npc's edge, NPC §9.8): their CameNear{X,
-  // Y} join this step's events, after Augur's, for the own lines and the triggers alike.
+  // Two personas, or two cards, on the same side come near each other (pair_near.hpp; greet_npc's edge, NPC §9.8):
+  // their CameNear{X, Y} join this step's events, after Augur's, for the own lines and the triggers alike.
   const float talk_m = ctx.behaviour != nullptr ? ctx.behaviour->range.talk_m : Ranges{}.talk_m;
   std::vector<augur::Event> arrivals = pairs_.step(w, talk_m, [](const BarkActor& x, const BarkActor& y) {
-    return x.is_persona() && y.is_persona() && x.side == y.side;
+    return x.side == y.side && ((x.is_persona() && y.is_persona()) || (x.is_card() && y.is_card()));
   });
   std::vector<augur::Event> joined;
   if (!arrivals.empty()) {
@@ -492,6 +624,8 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
       ++order;
     }
   }
+  greetings(in.events, w, ctx, out);
+  answers(in.own.heard, w, ctx, out);
   std::map<std::uint64_t, Held> closed;  // the gate that closed on a waiting request
   const Pacer::Holds holds = [&](const PaceRequest& r) {
     const auto it = pending_.find(r.id);
@@ -526,6 +660,7 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
     const auto& waiting = pacer_.waiting_requests();
     return std::none_of(waiting.begin(), waiting.end(), [&](const PaceRequest& r) { return r.id == p.first; });
   });
+  remarks(in.live, in.events, w, ctx, out);
   for (const Display& d : displays_) out.views.push_back(d.view);
   host_ = nullptr;
   return out;

@@ -221,6 +221,7 @@ DWORD WINAPI core_main(void* param) noexcept {
     std::uint64_t stall_snapshots = 0;
     std::uint64_t stall_since = 0;
     bool stalled = false;
+    en::core::PackCheck pack_told;  // the identity pack's check, as last logged
     bool crashed = false;
     std::uint64_t tripped = 0;  // the groups whose breaker tripped (GroupTripped on C2), bit per group
     // The first conversation (WHY§364, part C): the newest model for the surfaces (C6), the model client's health as
@@ -311,6 +312,10 @@ DWORD WINAPI core_main(void* param) noexcept {
       }
       const std::uint64_t now = mono_ms();
       take_pause(now);
+      // Where the game keeps its NPCs' names, once discovery knows the layout (names.hpp).
+      if (std::unique_ptr<en::core::NameTables> n{s.names.exchange(nullptr, std::memory_order_acq_rel)}) {
+        core->set_name_tables(std::move(*n));
+      }
       (void)content_tick(s, *core);  // the conversation's content, once T1 has read it
       en::core::BootBanner banner;
       while (s.banners.try_pop(banner)) {
@@ -372,6 +377,16 @@ DWORD WINAPI core_main(void* param) noexcept {
         ++marks_seen;
         log(Line("mark").num("n", marks_seen));
         if (rec.on()) rec.put(en::shell::mark_line(marks_seen, block::mark_ms(marks_seen)));
+      }
+      // The identity pack's check (NPC §2.6): its counts, never a name.
+      if (const en::core::PackCheck& p = core->pack_check(); p.state != pack_told.state) {
+        pack_told = p;
+        log(Line("identity")
+                .word("pack", en::core::to_string(p.state))
+                .num("checked", p.checked)
+                .num("missed", p.missed)
+                .num("refused", p.refused.size()),
+            p.state == en::core::PackCheck::State::Failed ? LogLevel::Warn : LogLevel::Info);
       }
       // The status block.
       const en::core::State& cs = core->state();

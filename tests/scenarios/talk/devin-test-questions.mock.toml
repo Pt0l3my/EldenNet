@@ -1,0 +1,29 @@
+# The scripted model for devin-test-questions.toml (mockllm): a short reply to each line, to end the scripted run. Our own
+# words, one reply per request, in order.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "She did. She lies here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You did, Tarnished. I have not forgotten it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I do not know. I did not ask."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Her own ends. They are over."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nothing. It is done, and I am tired."
+first_token_ms = 600
+chunk_ms = 40

@@ -21,6 +21,7 @@
 {% else if trigger == "addressed" %}The moment: someone not of the speaker's side has just called out to them, and they answer in a word or two.
 {% else if trigger == "greet_npc" %}The moment: one of the speaker's own side has just come near, and the speaker greets them.
 {% else if trigger == "answer" and detail == "idle" %}The moment: a comrade nearby has just muttered something at their post, and the speaker answers it.
+{% else if trigger == "answer" and detail == "greet_npc" %}The moment: a comrade has just come near and greeted the speaker, and the speaker answers.
 {% else if trigger == "answer" %}The moment: a comrade nearby has just shouted, as {{ answered }}, and the speaker answers it.
 {% else if trigger == "status_self" %}The moment: the speaker is suffering from {{ noun }}.
 {% else if trigger == "status_warn" %}The moment: one of the speaker's own is suffering from {{ noun }}, and the speaker warns them.

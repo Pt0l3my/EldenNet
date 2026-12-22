@@ -318,17 +318,19 @@ text    ink.body     1332,2048   28x28   clip1 glyphs 1 " · "
 text    gold.hi      1360,2048   66x28   clip1 glyphs 7 "Privacy"
 text    ink.body     1425,2048   28x28   clip1 glyphs 1 " · "
 text    gold.hi      1453,2048  141x28   clip1 glyphs 14 "Writing content"
-fill    ground.2      894,2124  986x175  r5 clip1
-stroke  rule          894,2124  986x175  r5 w1 clip1
+fill    ground.2      894,2124  986x205  r5 clip1
+stroke  rule          894,2124  986x205  r5 w1 clip1
 text    gold          919,2144   67x20   clip1 glyphs 7 "Related"
 line    rule          919,2174  936x1    clip1
-text    ink.hi        934,2188   38x28   clip1 glyphs 4 "Home"
-text    ink.mute     1231,2189  565x25   clip1 glyphs 54 "Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model."
-text    gold         1820,2188    9x28   clip1 glyphs 1 "→"
-line    rule          919,2229  936x1    clip1
-text    ink.hi        934,2243   94x28   clip1 glyphs 9 "Bug report"
-text    ink.mute     1231,2244  565x25   clip1 glyphs 56 "What a bug report would hold: your own words, EldenNet's versions and state, and its recent log."
-text    gold         1820,2243    9x28   clip1 glyphs 1 "→"
+text    ink.hi        934,2195   38x28   clip1 glyphs 4 "Home"
+text    ink.mute     1231,2184  565x25   clip1 glyphs 53 "Whether EldenNet is working on this game, what to do if it is not, "
+text    ink.mute     1231,2209  245x25   clip1 glyphs 23 "and what it asked of a model."
+text    gold         1820,2195    9x28   clip1 glyphs 1 "→"
+line    rule          919,2244  936x1    clip1
+text    ink.hi        934,2265   94x28   clip1 glyphs 9 "Bug report"
+text    ink.mute     1231,2254  557x25   clip1 glyphs 55 "What a bug report would hold: your own words, EldenNet's versions "
+text    ink.mute     1231,2279  253x25   clip1 glyphs 25 "and state, and its recent log."
+text    gold         1820,2265    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1

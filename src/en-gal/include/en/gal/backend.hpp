@@ -414,8 +414,11 @@ class ErBackend final : public proto::GameBackend {
                   std::int32_t* recv_dmg, std::uint8_t* throw_state, proto::Meter* fp, proto::Meter* stamina);
   // Text and params (readers.cpp).
   bool text_lookup(const proto::GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out);
+  // A row's fields. False on a fault of the read. `seen` says whether the game's table has the row, or that nothing
+  // could be asked of it (the layout reads no such param, or the table is not there).
+  enum class RowSeen : std::uint8_t { Unread, Missing, Found };
   bool param_lookup(const proto::GameThread& gt, proto::ParamKind kind, std::uint32_t id, proto::ParamRowInfo& out,
-                    bool* found);
+                    RowSeen& seen);
   std::optional<std::uint64_t> flag_block(const proto::GameThread& gt, const ObjView& flags, std::uint32_t group);
   PhaseA text_phase_a(const proto::GameThread& gt);
   PhaseA params_phase_a(const proto::GameThread& gt);

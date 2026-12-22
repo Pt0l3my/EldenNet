@@ -107,6 +107,7 @@ journey = "Back in his fort, he said he could knight no one until Limgrave had a
 [[stages]]
 id = "new_court"
 when = "flag('kenneth.in_court')"   # no lead yet (id 0; tracks.md §12)
+summary = "A grand-spoken nobleman who stands behind the new lord's seat in the storm castle."
 at = "stormveil"
 road = "You have found the grassland's true lord, and you stand behind her seat in the storm castle."
 where = "behind the new lord's seat in the castle's throne room"

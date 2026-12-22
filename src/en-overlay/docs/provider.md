@@ -26,7 +26,7 @@ In this version, only for these:
 - **Prepared lines**: batches of short lines for each kind of character, one request each, at a calm time in the
   world: at most Prepared-line batches per session on AI › Models (60 at first), and about 200 more, one at a time,
   when you press Prepare lines now there.
-- **Profile drafts**: each time you press Draft with AI on Characters › Named NPCs.
+- **Profile drafts**: each time you press Draft with AI on Characters › Named NPCs or Characters › NPC types.
 - **Self-test**: each time you press Run self-test. It also uses Memory's model, for one check.
 - **Model lists**: each time you press List models, and during the self-test.
 
