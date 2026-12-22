@@ -322,6 +322,9 @@ TEST_CASE("bark pool: the prompt carries the card, its variant and register, the
   CHECK(user.find("has just caught sight of the Tarnished") != std::string::npos);
   CHECK(user.find("The foe in this fight is the Tarnished. At most one line in four uses that word") !=
         std::string::npos);
+  // Run V3's sentence (Lore e296), where the line is said to the foe.
+  CHECK(user.find("the rest name no one. Said to them it is \"Tarnished\", never \"the Tarnished\".\nLines already") !=
+        std::string::npos);
   CHECK(user.find("hour or the sky") == std::string::npos);  // no time or sky given
   CHECK(sys.find("meets every foe for the first time") != std::string::npos);
   CHECK(sys.find("as they or them") != std::string::npos);
@@ -369,6 +372,12 @@ TEST_CASE("bark pool: the prompt carries the card, its variant and register, the
     REQUIRE(msgs.has_value());
     return text((*msgs)[1]);
   };
+  // What is said to a comrade speaks of the Tarnished as of someone else: V3's sentence stays out.
+  for (const char* k : {"answer:engaged", "status_warn:ScarletRot", "status_plea:ScarletRot"}) {
+    const std::string u = user_of(k, "vs:tarnished");
+    CHECK(u.find("uses that word for them; the rest name no one.\n") != std::string::npos);
+    CHECK(u.find("Said to them") == std::string::npos);
+  }
   CHECK(user_of("status_self:ScarletRot", "vs:tarnished").find("suffering from rot.") != std::string::npos);
   CHECK(user_of("status_warn:Hemorrhage", "vs:tarnished").find("suffering from a bad bleed") != std::string::npos);
   CHECK(user_of("status_plea:Frostbite", "vs:other").find("suffering from frostbite, and calls") != std::string::npos);

@@ -253,7 +253,9 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
 - **The core** (`core.hpp`). `Core()` uses the built-in speech parts (`BuiltinSpeech`: part A's, below),
   `Core(SpeechParts)` the caller's (the tests' stubs); `load_content(files, realm)` loads content (on any error the old
   stays); before any load no persona exists and no conversation opens. `directory()`, `log()` and `conversation()`
-  are for the debug view and the tests.
+  are for the debug view and the tests. A load is `make_content(files, realm)` (`content_parts.hpp`: everything read,
+  checked and compiled, from the files alone) and `take_content(parts)`, which puts them in the core; the parts are
+  values, so the eval makes a set once and gives each run's core a copy (en-tools' `lib/content_once.hpp`).
 
 ## The first conversation at run time: parts A and B together (WHY§364, WHY§388)
 

@@ -41,7 +41,8 @@ class NpcNames {
   static constexpr Mono kAgainMs = 5000;
   static constexpr int kTries = 3;
   static constexpr std::size_t kMaxChars = 48;
-  static constexpr std::size_t kMaxRows = 512;  // rows known at once; past them no new one is asked
+  static constexpr std::size_t kMaxRows = 2048;  // rows known at once; past them no new one is asked. The identity
+                                                 // check alone asks for every bound row of the roster, some hundreds
 
   void set_tables(NameTables t);
   // A row whose name is wanted: asked on the next step.

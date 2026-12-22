@@ -141,6 +141,12 @@ TEST_CASE("built-in rules (b) and (d): invaders and spirit summons by S1's signa
   CHECK_FALSE(inv.may_speak);
   CHECK(inv.rule == Rule::Invader);
   CHECK(inv.slots.live == NpcKind::Invader);
+  // One with a persona of their own keeps their voice for the fight, and nothing else of it.
+  const Resolved known = id.resolve_now(npc(5, 81100, kHostile, 0, 0, 21), {}, "ci");
+  CHECK(known.may_speak);
+  CHECK(known.combat_only);
+  CHECK(known.may_remember);
+  CHECK(known.rule == Rule::Invader);
   const Resolved spirit = id.resolve_now(npc(2, 5001, kFriendly, 3000, 0, 22), {}, "ci");
   CHECK(spirit.perceivable);
   CHECK_FALSE(spirit.may_speak);

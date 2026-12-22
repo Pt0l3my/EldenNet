@@ -8,7 +8,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(EN_BUILD_TESTS "Build the unit tests" ON)
 # The version the programs report: eldennet-launcher's log, eldennet-engine version, eldennet.dll's version resource and
-# log. A spike package is labelled 0.1.0-spikes.N, 0.1.0-lodestar.N or 0.1.0-s0.N (the plan's part 10; tools/spikepkg):
+# log. A spike package is labelled 0.1.0-spikes.N, 0.1.0-lodestar.N, 0.1.0-s0.N or 0.1.0-devkit.N (the plan's part 10;
+# tools/spikepkg):
 # the word after the dash is a letter, then letters or digits.
 set(EN_VERSION_LABEL "${PROJECT_VERSION}" CACHE STRING "The build's version label")
 if(NOT EN_VERSION_LABEL MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z][a-z0-9]*(\\.[0-9]+)?)?$")
@@ -83,8 +84,8 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at edaf53d (0.2.142;
-# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is edaf53d's (its
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 438be15 (0.2.143;
+# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is 438be15's (its
 # words last changed at 0.2.141, its table at 0.2.140, ABI 1.20, D375): 1.17's pictures' capture (cap "pictures",
 # D369), which EldenNet asks
 # behind has_cap, so that an older GraceUI, which has no such slot, gives it no pictures and the floor does not move;
@@ -94,10 +95,10 @@ endif()
 # its last line plain words without it. It also declares ABI 1.12's map tiles (D298), 1.13's page keys (D306), 1.14's
 # log (D323), 1.15's set_panel_bounds (D350) and 1.16's desktop of windows (G46), which EldenNet does not take; so
 # EldenNet connects at ABI 1.20, and a space with no maps registers as before.
-# graceui_sys.hpp and graceui_imgui.hpp are edaf53d's (both last changed at 16d1084, 0.2.129,
+# graceui_sys.hpp and graceui_imgui.hpp are 438be15's (both last changed at 16d1084, 0.2.129,
 # G46: the windows' wrappers and a window's events, unused; and the ImGui helper's pointer in the layout's units,
 # D351, which a panel at scale 1 reads as before). graceui_sys.h is unchanged since beca859. graceui_test.h is
-# edaf53d's (last changed at 98c720c, 0.2.139, the pointer's shape and the cursor's confinement, D374), taken with each
+# 438be15's (last changed at 98c720c, 0.2.139, the pointer's shape and the cursor's confinement, D374), taken with each
 # pin: since 0.2.91 (D315) the test build's sized exports fill
 # as far as the caller's size reaches, so an older one would read every field it knows.
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
@@ -171,6 +172,7 @@ add_subdirectory(src/en-gal)
 # builds.
 add_subdirectory(src/en-overlay)
 add_subdirectory(src/eldennet)  # eldennet.dll (part 6) and its portable shell, en_shell, which en-tools' lint reads
+add_subdirectory(devkit)  # the devkit's reader, its trial and its commands (proposal 0013), which en-tools dispatches to
 add_subdirectory(src/en-tools)
 add_subdirectory(src/en-launcher)  # eldennet-launcher and its crash watcher (part 7)
 # The Windows headers define `near` and `far` as nothing, and the DLL includes them before ours, so a name of ours so

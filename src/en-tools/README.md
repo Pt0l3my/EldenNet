@@ -474,6 +474,8 @@ tick every 100 ms, and a stand-in for the surfaces that acknowledges each page 1
 box the core closes with `Shut`. `--llm mock` answers the requests with the scenario's script (`lib/mockllm`), `--llm
 recorded` with its recorded events, each request's from its own start with the live id in place of the recorded one.
 `--llm live` and the judged sets wait for a key and the judge's check (DESIGN §14; WHY§364 (10)).
+The content is made once for each set of files in a process (`lib/content_once.hpp`), and each run's core takes a copy:
+reading and checking it was nearly all of a run's time, and the sets are made of hundreds of runs.
 
 A scenario (`tests/scenarios/talk/*.toml`, `lib/eval_run.hpp` has its schema) names its persona, its overrides, its
 script and recording, one invented character (its NpcParam row, distance, bearing; the clock and the subtitles), and

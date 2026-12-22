@@ -538,7 +538,7 @@ json past_body(const JourneyFacts& j) {
     if (std::string knew = knew_words(e, j); !knew.empty()) r["knew"] = std::move(knew);
     rows.push_back(std::move(r));
   }
-  return table(json::array({column("when", "Play time"), column("who", "Who"), column("what", "What"),
+  return table(json::array({column("who", "Who"), column("what", "What"), column("when", "Play time"),
                             column("sort", "Sort"), column("sure", "How sure"), column("knew", "Who else knows")}),
                std::move(rows));
 }
@@ -1022,7 +1022,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
                  loaded ? seen_rows(f->seen.now, kNowRows, *f, false) : json::array());
   }
   if (topic == kRecentTopic) {
-    return table(json::array({column("when", "Play time"), column("who", "Who"), column("what", "What")}),
+    return table(json::array({column("who", "Who"), column("what", "What"), column("when", "Play time")}),
                  loaded ? seen_rows(f->seen.recent, kRecentRows, *f, true) : json::array());
   }
   if (const auto j = member_of(topic, kPlaythroughFamily)) {

@@ -74,6 +74,10 @@ struct NpcParamRow {
   std::uint32_t expect_name_id = 0;  // 0: not filled yet
   bool verified = false;
   std::string reveal_stage;          // empty: none
+  // The stages at which this body is the persona's, in the file's order: from the first, up to the second and without
+  // it (empty: from the start, to the end). Outside them the row is no one's and silent (identity.hpp).
+  std::string from_stage;
+  std::string until_stage;
 
   friend bool operator==(const NpcParamRow&, const NpcParamRow&) = default;
 };

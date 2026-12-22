@@ -4,6 +4,7 @@
 #include "en/core/knowledge.hpp"
 
 #include <algorithm>
+#include <map>
 #include <set>
 
 #include "en/core/speech_lint.hpp"  // lint_words: accents folded, lower case, cut at anything but letters and digits
@@ -46,6 +47,36 @@ bool phrase_in(std::span<const std::string> phrase, std::span<const std::string>
   return false;
 }
 
+// Whether one of an alias's own words stands in `words`.
+bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
+  if (a.says_words.size() == a.says.size()) {  // split at load (TopicAlias)
+    return std::any_of(a.says_words.begin(), a.says_words.end(),
+                       [&](const std::vector<std::string>& says) { return phrase_in(says, words); });
+  }
+  return std::any_of(a.says.begin(), a.says.end(),  // an alias built by hand
+                     [&](const std::string& says) { return phrase_in(topic_words(says), words); });
+}
+
+// A line of the talk, ready to be asked for many terms: its words, and the topics whose aliases it holds. A turn asks
+// some hundreds of terms of up to four lines, and going through every alias for each was nearly all of its time; the
+// answer is topic_words_in's.
+struct Spoken {
+  std::vector<std::string> words;
+  std::vector<std::vector<std::string>> stands;  // each a topic's words
+
+  Spoken(std::string_view text, std::span<const TopicAlias> aliases) : words(topic_words(text)) {
+    if (words.empty()) return;
+    for (const TopicAlias& a : aliases) {
+      if (alias_in(a, words)) stands.push_back(a.topic_words.empty() ? topic_words(a.topic) : a.topic_words);
+    }
+  }
+  [[nodiscard]] bool holds(std::span<const std::string> term) const {
+    return phrase_in(term, words) || std::any_of(stands.begin(), stands.end(), [&](const std::vector<std::string>& t) {
+             return same_phrase(t, term);
+           });
+  }
+};
+
 std::size_t words_in(std::string_view text) {
   std::size_t n = 0;
   bool in = false;
@@ -83,20 +114,10 @@ bool topic_words_in(std::span<const std::string> term, std::span<const std::stri
                     std::span<const TopicAlias> aliases) {
   if (term.empty()) return false;
   if (phrase_in(term, words)) return true;
-  for (const TopicAlias& a : aliases) {
-    if (!a.topic_words.empty() && a.says_words.size() == a.says.size()) {  // split at load (TopicAlias)
-      if (!same_phrase(a.topic_words, term)) continue;
-      for (const std::vector<std::string>& says : a.says_words) {
-        if (phrase_in(says, words)) return true;
-      }
-    } else {  // an alias built by hand
-      if (!same_phrase(topic_words(a.topic), term)) continue;
-      for (const std::string& says : a.says) {
-        if (phrase_in(topic_words(says), words)) return true;
-      }
-    }
-  }
-  return false;
+  return std::any_of(aliases.begin(), aliases.end(), [&](const TopicAlias& a) {
+    const bool same = a.topic_words.empty() ? same_phrase(topic_words(a.topic), term) : same_phrase(a.topic_words, term);
+    return same && alias_in(a, words);
+  });
 }
 
 std::span<const std::string> Knowledge::topics_of(std::string_view item) const {
@@ -217,27 +238,42 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
 
   // The talk: the Tarnished's newest line, and what was said just before it.
   const std::size_t n = talk.player.size();
-  const std::vector<std::string> newest = n > 0 ? topic_words(talk.player[n - 1]) : std::vector<std::string>();
-  std::vector<std::vector<std::string>> older;
-  for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.push_back(topic_words(talk.player[i]));
-  older.push_back(topic_words(talk.npc_last));
+  const Spoken newest(n > 0 ? std::string_view(talk.player[n - 1]) : std::string_view(), aliases_);
+  std::vector<Spoken> older;
+  for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_);
+  older.emplace_back(talk.npc_last, aliases_);
+  // What the talk gives one term; a term many units share is asked once a turn.
+  struct Term {
+    std::vector<std::string> words;
+    int score = 0;
+  };
+  std::map<std::string_view, Term> terms;  // by the topic as it is written, in the units and the stages
+  const auto term_of = [&](const std::string& topic) -> const Term& {
+    const auto [it, fresh] = terms.try_emplace(topic);
+    if (fresh) {
+      Term& t = it->second;
+      t.words = topic_words(topic);
+      if (t.words.empty()) return t;
+      if (newest.holds(t.words)) {
+        t.score = kPickNewest;
+      } else if (std::any_of(older.begin(), older.end(), [&](const Spoken& o) { return o.holds(t.words); })) {
+        t.score = kPickOlder;
+      }
+    }
+    return it->second;
+  };
   // What the talk gives a set of topics: each distinct term once.
   const auto said = [&](std::span<const std::string> topics) {
     int s = 0;
-    std::vector<std::vector<std::string>> counted;  // distinct terms
+    std::vector<const Term*> counted;  // distinct terms the talk holds; the others add nothing
     for (const std::string& t : topics) {
-      const std::vector<std::string> term = topic_words(t);
-      if (term.empty()) continue;
+      const Term& term = term_of(t);
+      if (term.score == 0) continue;
       const bool again = std::any_of(counted.begin(), counted.end(),
-                                     [&](const std::vector<std::string>& c) { return same_phrase(c, term); });
+                                     [&](const Term* c) { return same_phrase(c->words, term.words); });
       if (again) continue;
-      counted.push_back(term);
-      if (topic_words_in(term, newest, aliases_)) {
-        s += kPickNewest;
-      } else if (std::any_of(older.begin(), older.end(),
-                             [&](const std::vector<std::string>& w) { return topic_words_in(term, w, aliases_); })) {
-        s += kPickOlder;
-      }
+      counted.push_back(&term);
+      s += term.score;
     }
     return s;
   };

@@ -353,8 +353,8 @@ Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::s
     live = NpcKind::Summon;
   }
   const bool is_invader = invader(c, build);
-  if (is_invader) {  // (b)
-    if (character != nullptr) {
+  if (is_invader) {  // (b): a bound one speaks combat lines alone, any other is mute
+    if (!persona_id.empty()) {
       r.combat_only = true;
     } else {
       r.may_speak = false;

@@ -46,9 +46,10 @@ const Persona* persona_for(const PoolJobInput& in, const Card& card) {
 }
 
 // Whether a persona speaks a trigger's pool lines: its combat keys (NPC §9.11), and the keys no one seeds
-// (`foe_fled`, `foe_healed`), never `player_fell` or `idle`, which are a card's.
-bool persona_trigger(const Trigger& t) {
-  if (t.lines == LineSource::Pool) return true;
+// (`foe_fled`, `foe_healed`), never `idle`, which is a card's; `player_fell` only for a character whose bio seeds it
+// (NPC §4.5), as the seed is what says that it gloats at all.
+bool persona_trigger(const Card& card, const Trigger& t) {
+  if (t.lines == LineSource::Pool || card.seed.contains(t.id)) return true;
   return std::find(kPersonaCombatKeys.begin(), kPersonaCombatKeys.end(), t.id) != kPersonaCombatKeys.end();
 }
 
@@ -236,7 +237,7 @@ std::optional<PoolKey> PoolPath::next_key(Mono at, const PoolJobInput& in) const
     std::set<std::string_view> done;  // a trigger of several rows (one per kind) counts once
     for (const Trigger& t : in.triggers->rows()) {
       if (t.lines != LineSource::Pool && t.lines != LineSource::PoolThenSeed) continue;
-      if (persona != nullptr && !persona_trigger(t)) continue;
+      if (persona != nullptr && !persona_trigger(*card, t)) continue;
       if (!done.insert(t.id).second) continue;
       std::vector<std::string> ctxs;
       if (t.reaction == Reaction::Idle) {

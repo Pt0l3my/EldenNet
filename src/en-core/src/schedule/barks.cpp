@@ -603,7 +603,7 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
   // their CameNear{X, Y} join this step's events, after Augur's, for the own lines and the triggers alike.
   const float talk_m = ctx.behaviour != nullptr ? ctx.behaviour->range.talk_m : Ranges{}.talk_m;
   std::vector<augur::Event> arrivals = pairs_.step(w, talk_m, [](const BarkActor& x, const BarkActor& y) {
-    return x.side == y.side && ((x.is_persona() && y.is_persona()) || (x.is_card() && y.is_card()));
+    return x.side == y.side && ((x.is_persona() && y.is_persona() && !same_person(x, y)) || (x.is_card() && y.is_card()));
   });
   std::vector<augur::Event> joined;
   if (!arrivals.empty()) {

@@ -1753,8 +1753,9 @@ def check_graceui_events(r):
 # Performance and Traces (PAGES §4.6.7), and once more to Logs, drawn in game since GraceUI 0.2.50 (D257: its rows, as
 # the browser's are, and its
 # filter bar), where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes
-# before its rows, and the first focus is the body's first control), and three ↓ (the bar's search, Log detail's
-# section) reach Log detail's shortcut row; Enter on it opens its home, Settings › Developer, with the row focused; →
+# before its rows, and the first focus is the body's first control). ↓ reads on through the tail, which is as long as
+# the log has lines (GraceUI 0.2.143, D383), so ↓ is pressed to the page's end, where it stays, and ↑ twice, past the
+# two Related links, to Log detail's shortcut row; Enter on it opens its home, Settings › Developer, with the row focused; →
 # there changes it (a command to EldenNet, answered); Page Up twice, past Settings › Interface (the chat box's settings,
 # proposal 0012 §3.6), to Tools › Bug report (PAGES §4.6.8), the category before Settings; then Page Down four times,
 # past Interface back to Settings › Developer and on to Docs and Content packs at the rail's foot (PAGES §4.6.9); F5
@@ -1765,8 +1766,8 @@ def check_graceui_events(r):
 # overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past the four
 # levels the DLL reads, which it leaves out.
 PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 15 * i) for i in range(19)) + ",990:next,"
-              "1050:next,1140:next,1160:down,"
-              "1180:down,1200:down,1260:return,1380:right,1500:prior,"
+              "1050:next,1140:next," + ",".join("%d:down" % (1146 + 2 * i) for i in range(30)) + ",1208:up,1212:up,"
+              "1260:return,1380:right,1500:prior,"
               "1525:prior,1600:next,1625:next,1680:next,1800:next,1920:f5")
 PAGES_REPORTS = "360,660,960,1020,1080,1230,1320,1440,1560,1650,1740,1860,1980"
 PAGES_FRAMES = 2100
@@ -2374,12 +2375,13 @@ case("launcher-eldennet-graceui-plain", LGAME + ["--dll", "{eldennetdll}", "--co
 # keys' values must then be nowhere: no topic, log line, recording, report or file.
 # On Providers, Up once from the preset's shortcut, the page's first focus since GraceUI 0.2.55 (D262: its body's first
 # control, never a header action; Add was it before), to the server of its own's Remove, the row's stop before it.
-# On Models, Down 19 times from the preset to Memory's provider: each card's head and its four rows (GraceUI D202), and
-# in Prepared lines two stops more, its header button and its number of batches.
+# On Models, Down 20 times from the preset to Memory's provider: each card's head and its four rows (GraceUI D202), in
+# Prepared lines two stops more, its header button and its number of batches, and one press that reads on through its
+# table, longer than the screen's room (D383).
 # On Self-test, Up once from its first section's label (its first focus since D262) to its header action, Run.
 AI_KEYS = ("3120:f5,3240:next,3360:up,3600:return,3660:return,"
            "3780:next,"
-           + ",".join("%d:down" % (3900 + 28 * i) for i in range(19)) + ",4500:right,4620:down,4680:left,4800:next,"
+           + ",".join("%d:down" % (3900 + 28 * i) for i in range(20)) + ",4500:right,4620:down,4680:left,4800:next,"
            "4830:up,4920:return,5400:f5")
 # The early reports name GraceUI's server to the browser (grace_port), so that its first part ends long before the menu's
 # presses need the provider it adds.
