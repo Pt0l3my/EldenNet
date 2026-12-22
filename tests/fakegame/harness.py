@@ -5030,6 +5030,10 @@ def check_second_copy(active, asks, reports):
         need(len(injected) == 2, "%d copies of graceui.dll injected, wanted 2" % len(injected), failures)
         hows = [e.get("how") for e in r.events("ELDENNET", "connect") if e.get("ok") == "1"]
         need(hows and hows[-1] in ("name", "scan"), "EldenNet found GraceUI by %s" % hows, failures)
+        # The idle copy: asked (4), by the other mod or by EldenNet's look, which passed it over for the scan; or, where
+        # Wine answered EldenNet's look by name with the active copy at once, the copy its loader was last asked about,
+        # never asked by anyone (0).
+        idle_host = 4 if any(t == 0 for t, _ in asks) or hows[-1:] != ["name"] else 0
         # The other mod: its own copy asked (null where it idles), then one connection, to the active copy.
         lines = r.events("FAKEGAME", "grace_copy")
         need(len(lines) == len(asks) and lines and lines[0].get("connect") == "0" and
@@ -5046,7 +5050,7 @@ def check_second_copy(active, asks, reports):
             failures += want_grace(r, frame, "grace_copies", copies=2, reported=active,
                                    **{a: COPY_NAMES[active - 1], a + "_test": 1, a + "_host": 2, a + "_threads": 1,
                                       a + "_installs": 1, a + "_hooks": (1, 64), a + "_consumers": 2, a + "_named": 1,
-                                      i: COPY_NAMES[idle - 1], i + "_test": 1, i + "_host": 4, i + "_threads": 0,
+                                      i: COPY_NAMES[idle - 1], i + "_test": 1, i + "_host": idle_host, i + "_threads": 0,
                                       i + "_installs": 0, i + "_hooks": 0, i + "_consumers": 0, i + "_named": 0},
                                    copy_notices=1, copy_logs=(1, 1), copy_tone=1,
                                    copy_notice=copy_notice(r, active, idle).replace(" ", "_"))

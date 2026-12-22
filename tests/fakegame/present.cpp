@@ -901,7 +901,8 @@ void grace_report(std::uint64_t frame) {
 
 // Wine's loader remembers the module it was last asked about, and answers a look by name with it before it looks in the
 // order of loading. Having asked the other mod's copy, the look of EldenNet, a moment later, would now
-// and then be given that copy by name, and GraceUI's own would never be asked. Another module asked about undoes it.
+// and then be given that copy by name, and GraceUI's own would never be asked. Another module asked about undoes it,
+// save where that copy's own thread asks about itself since: the harness's check knows both ways.
 static void forget_asked_copy() { (void)GetModuleHandleW(L"kernel32.dll"); }
 
 void grace_copy(std::uint64_t frame) {
