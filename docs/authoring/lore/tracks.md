@@ -2904,3 +2904,7 @@ segments: `gowry.needle_sought`, `rya.thief`, `rya.night_shape`, `iji.the_city`,
 
 Rya's order is now `at_home`, `true_shape`, `hidden_way`, `asks_death`. The bare segment `hidden_way` is taken out
 (the Engine session, K417): `night_shape` is the hint itself, and opens during `hidden_way`.
+
+**Later (2026-12-22, sheet B36, "What is this place?"):** every stage's `where` names its place as the map does,
+where the map has a name for it. The drafts above keep their first wording; the persona files and the sheet are the
+record now.

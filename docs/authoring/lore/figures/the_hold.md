@@ -54,18 +54,22 @@ are `lore-note:figures.the_hold.<person>`. LIKELY throughout, until seen in play
 ### rogier: the sorcerer
 - **Held to be so:** Among the hall's Tarnished, courteous and curious; went to the castle on a search [wiki/B,
   rogier].
-- **Leaves out:** what he sought and what it did to him. That he sleeps and does not wake is level 3 by its flag and
+- **Leaves out:** what he sought, and what crippled him. That he sleeps and does not wake is level 3 by its flag and
   opens only late, so it has no line.
+- *Later (2026-12-22, B34):* that he came back crippled and keeps to the balcony is told from the castle lord's fall
+  on: anyone in the hall sees it, and D speaks of it freely [wiki, Rogier's page, D's words on him].
 
 ### nepheli: the warrior
 - **Held to be so:** Two axes, few words; Gideon took her in as his daughter after she lost the guidance of grace
   [wiki/C, gideon_ofnir]. So "took in", never "brought up". He reads the same from inside. Downcast in the hall for
   a time; no place is named, since a draught can take her from it.
 - **Leaves out:** the village and what she learned of it.
+- *Later (2026-12-22, B34):* a part says that she has left, once she holds the castle's seat.
 
 ### diallos: the young knight
 - **Held to be so:** Of House Hoslow, unsure of himself (his persona).
 - **Leaves out:** his servant, and where he goes.
+- *Later (2026-12-22, B34):* a part says that he has left, once he has joined the manor.
 
 ### roderika: the noblewoman
 - **Held to be so:** Comes to the hall from the shack below the castle and sits apart; later the spirit tuner,

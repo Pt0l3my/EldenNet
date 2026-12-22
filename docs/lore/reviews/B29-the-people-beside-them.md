@@ -43,3 +43,6 @@ checked at its source.
   daughter" stay as topics, since only the Hold's own hold these lines, where there is one shop and one daughter.
 - **Could not be done as asked:** a line cannot be shut by news of the land (the library's rule W11), so what
   changes is told by a part added, and the first line holds throughout.
+
+Later (2026-12-22, B34): four of these entries have a part more, for Rogier hurt, and for Diallos, Nepheli and
+Tanith gone. The sheet is [B34](B34-who-is-gone.md).

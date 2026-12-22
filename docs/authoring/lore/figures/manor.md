@@ -10,6 +10,8 @@ Runes and the manor reached. The letters and their quarry stay with the recusant
 
 ### tanith: the lady
 - **Held to be so:** Receives the guests in the hall, a silent knight for her guard [wiki/C, tanith; her persona].
+- *Later (2026-12-22, B34):* a part says that she is gone from the hall, once she keeps to her dead lord. Where she
+  is stays out.
   No line says where she is, since she leaves the hall when the lord has fallen.
 - **Leaves out:** whom she serves and what she was before.
 
