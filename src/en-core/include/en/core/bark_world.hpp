@@ -135,6 +135,12 @@ struct BarkActor {
   [[nodiscard]] bool is_card() const noexcept { return ref.kind == augur::ActorRef::Kind::Card; }
 };
 
+// Two bodies of one persona (a profile binds many rows, and two of them may be loaded side by side): one person, who
+// neither greets, answers nor hears themselves.
+[[nodiscard]] inline bool same_person(const BarkActor& x, const BarkActor& y) noexcept {
+  return x.is_persona() && y.is_persona() && x.persona == y.persona;
+}
+
 struct BarkWorld {
   PaceClock now;
   bool active = false;  // in a world, not loading, not dormant

@@ -474,6 +474,7 @@ void OwnLines::answers(const OwnIn& in, const BarkWorld& w, const BarkContext& c
     const augur::NpcSaid& s = hl.said();
     const BarkActor* sp = w.find(s.speaker.handle);
     const auto heard_by = [&](const BarkActor& a) {
+      if (s.speaker.kind == augur::ActorRef::Kind::Persona && s.speaker.id == a.persona) return false;  // their own
       return a.is_persona() && a.present && !a.dead && a.handle != s.speaker.handle &&
              augur::visible_to(hl.ev, augur::PersonaId{static_cast<std::uint32_t>(a.persona)});
     };
@@ -508,6 +509,7 @@ void OwnLines::answers(const OwnIn& in, const BarkWorld& w, const BarkContext& c
       legal(Aim{nullptr, true, nullptr, "the Tarnished"}, 1, from);
       for (const BarkActor& o : w.actors) {
         if (o.handle == a.handle || o.handle == s.speaker.handle || (!o.is_persona() && !o.is_card())) continue;
+        if (same_person(o, a) || (sp != nullptr && same_person(o, *sp))) continue;
         if (sp != nullptr && dist3(o.pos, sp->pos) > kSpeechM) continue;
         legal(Aim{nullptr, false, &o, named(o)}, 2, dist3(o.pos, a.pos));
       }
@@ -894,6 +896,8 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
     std::vector<std::pair<const BarkActor*, OwnMotive>> picks;  // each edge's first motive that would be admitted
     for (const Edge& e : edges) {
       const BarkActor& a = *e.actor;
+      // One person, one voice: the nearest of two bodies.
+      if (std::any_of(picks.begin(), picks.end(), [&](const auto& x) { return same_person(*x.first, a); })) continue;
       const Persona& p = personas->persona(std::min(a.persona, personas->size() - 1));
       const auto blocked_for = [&](OwnMotive m) {
         if (!e.ring || e.came || e.staged || e.tick) return false;  // only ring entry is held back
