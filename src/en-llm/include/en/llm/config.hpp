@@ -172,6 +172,15 @@ struct ConfigTexts {
 
 Config parse_config(const ConfigTexts& texts, const EnvLookup& env = system_env);
 
+// The presets EldenNet ships (content/eldenring/models.toml), built in: what holds where no models.toml stands beside
+// the DLL (ARCH §11.4).
+struct ShippedFile {
+  std::string_view name;
+  std::string_view text;
+};
+[[nodiscard]] std::span<const ShippedFile> shipped_preset_files() noexcept;
+[[nodiscard]] inline std::string_view shipped_models() noexcept { return shipped_preset_files().front().text; }
+
 // Reads providers.toml, and models.toml, settings.toml and secrets.toml where present, from `dir`; `models_file`
 // replaces dir/models.toml (the shipped one lives in content/eldenring/). Files over 64 KB are refused (DESIGN §11.4).
 Config load_config_dir(const std::filesystem::path& dir, const std::optional<std::filesystem::path>& models_file = {},

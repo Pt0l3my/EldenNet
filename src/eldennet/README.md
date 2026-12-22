@@ -183,7 +183,8 @@ After each wake, once T1 has published the connection:
   every other key and table kept, comments not; a file the parse refuses is never written over) and writes it beside
   and renames it over (`settings_write ok=… keys=… why=…`). T6 does no file work for the pages.
 - **The AI pages** (`ai.cpp`; PAGES §4.6.2, ARCH §11): T1, on the main path after Safety, reads `providers.toml` and
-  `secrets.toml` from the config folder, `models.toml` from `content\eldenring\` beside the DLL, and makes en-llm's
+  `secrets.toml` from the config folder, the presets from a `models.toml` in `content\eldenring\` beside the DLL or,
+  without one, those built in (en-llm's `shipped_models()`; `models=` says which, 1 for the file), and makes en-llm's
   WinHTTP transport (the system's `winhttp.dll` by its full path); `ai_files providers=… models=… secrets=…
   transport=…`. T6 parses them with en-llm (`ai_config result=ready|missing|refused …`, a refusal by its file and line
   alone with the refusal's kind, `why=credentials|query|plain_public|plain_cloud|plain_key|scheme|other`, never its

@@ -561,8 +561,7 @@ AiState* state(Shell& s) {
   }
   log(Line("ai_config").word("result", st->refused ? "refused" : st->config ? "ready" : "missing")
           .num("providers", st->config ? st->config->providers.size() : 0)
-          .word("preset", st->config ? st->config->preset : std::string("none"))
-          .flag("models", files->models.has_value()));
+          .word("preset", st->config ? st->config->preset : std::string("none")));
   g_ai = st;
   return st;
 }
@@ -594,11 +593,14 @@ void read_ai_files(Shell& s, const std::optional<std::string>& settings_text) no
     if (std::optional<std::string> secrets = read_text(config + L"\\secrets.toml", kMax)) {
       files->secrets = llm::Secret(std::move(*secrets));
     }
+    // The presets: a models.toml beside the DLL, else those built in (ARCH §11.4).
     files->models = read_text(s.paths.dll_dir + L"\\content\\eldenring\\models.toml", kMax);
+    const bool own_models = files->models.has_value();
+    if (!own_models) files->models = std::string(llm::shipped_models());
     files->settings = settings_text;
     files->transport = llm::make_default_transport_factory();
     set_ai_folder(config);
-    log(Line("ai_files").flag("providers", files->providers.has_value()).flag("models", files->models.has_value())
+    log(Line("ai_files").flag("providers", files->providers.has_value()).flag("models", own_models)
             .flag("secrets", files->secrets.has_value()).flag("transport", files->transport != nullptr));
     s.ai_files.store(files, std::memory_order_release);
   });

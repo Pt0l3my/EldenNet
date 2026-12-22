@@ -72,7 +72,7 @@ Behaviour › Awareness, nothing more is written to the file or read from it, an
 
 EldenNet reads your character's name from the game to tell one journey from another, keeps it in memory while the game
 runs, and writes it nowhere: no log, no request to your provider, no page in this version. A recording keeps only its
-length.
+length. If you type your name to a character yourself, they may remember it, as they may anything you tell them.
 
 ## Your keys
 

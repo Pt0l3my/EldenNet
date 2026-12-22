@@ -46,6 +46,7 @@ struct SetupFacts {
   bool paused = false;      // Pause AI
   std::string stands;       // how EldenNet stands and why, in the status card's words
   std::string provider;     // conversations' provider, by its id; empty: none
+  bool unplaced = false;    // a provider is there, and Conversation has no model: a server of the player's own, just added
   Test test = Test::None;   // this session's newest self-test
   std::string verdict;      // Passed: "Quick", "Acceptable" or "Slow"
   bool lines_asked = false;  // "Prepare lines now" was pressed this session

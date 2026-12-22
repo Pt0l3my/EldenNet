@@ -2641,6 +2641,7 @@ SetupFacts Space::setup_facts(const SpaceFacts& f) const {
       s.ready = (f.ai->files == AiFiles::Ready || f.ai->kept) && (at->key == AiKey::Set || at->key == AiKey::NotNeeded);
     }
   }
+  s.unplaced = s.provider.empty() && !f.ai->providers.empty();
   const AiSelfTest& test = f.ai->selftest;
   if (test.running) {
     s.test = SetupFacts::Test::Running;

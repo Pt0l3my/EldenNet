@@ -8,7 +8,6 @@ GraceUI, the menu and on-screen layer it draws through.
 - `eldennet-launcher.exe`: the launcher, which starts the game offline and loads EldenNet into it.
 - `eldennet.dll`: EldenNet itself.
 - The `gal` folder: the game builds EldenNet knows, and how it reads each.
-- The `content` folder: EldenNet's files for its presets.
 - The `GraceUI` folder: the GraceUI release this version of EldenNet was built with.
 - The licence files: see [Licences and credits](doc:licences).
 
@@ -51,8 +50,8 @@ EldenNet needs no loader, but you may load `eldennet.dll` from one you already u
 - start the game offline without Easy Anti-Cheat yourself: with anti-cheat running, EldenNet stays inactive;
 - copy the `GraceUI` folder into `<game folder>` yourself, or start the game once with the launcher, which does it. In
   Steam, choose the game, then Manage, then Browse local files, and open its `Game` folder to find it;
-- keep the launcher, the `gal` folder and the `content` folder beside `eldennet.dll`: EldenNet starts the launcher as
-  its crash watcher, and reads the `gal` folder beside itself;
+- keep the launcher and the `gal` folder beside `eldennet.dll`: EldenNet starts the launcher as its crash watcher, and
+  reads the `gal` folder beside itself;
 - back up your saves yourself before you play, with `eldennet-launcher.exe --backup-only`.
 
 System › Status › Compatibility then reads "Started by another loader; EldenNet started its crash watch itself".

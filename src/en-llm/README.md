@@ -7,7 +7,8 @@ names.
 
 ## What it does
 
-- **Configuration** (`config.hpp`): `providers.toml`, the presets of `models.toml`, the `budget` table of
+- **Configuration** (`config.hpp`): `providers.toml`, the presets of `models.toml` (those EldenNet ships,
+  `content/eldenring/models.toml`, are built in: `shipped_models()`), the `budget` table of
   `settings.toml` and the keys of `secrets.toml`, each read strictly (an unknown key or a newer schema is an error
   naming the file and line). Keys stay in memory as `Secret`, which prints `<redacted>`; no error, log line or report
   carries one. `redact_credentials` (`secret.hpp`) replaces anything shaped like a key in a text, its spaces and line

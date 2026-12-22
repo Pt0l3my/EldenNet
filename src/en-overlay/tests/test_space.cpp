@@ -3223,6 +3223,13 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   json r = press("provider", "next");
   CHECK(r["error"] == "not_now");
   CHECK(r["detail"] == b["blocked"]);
+  // A server of the player's own, just added: Conversation has no model of its list yet.
+  AiProvider home;
+  home.id = "at-home";
+  home.key = AiKey::NotNeeded;
+  ai.providers.push_back(home);
+  CHECK(s.body("wizard", f)["blocked"].get<std::string>().find("Press List models and choose") == 0);
+  CHECK(s.body("wizard", f).dump().find("Conversation has no model yet") != std::string::npos);
   ai = ai_ready();
   ai.selftest = {};
   const std::string id = [&] {
