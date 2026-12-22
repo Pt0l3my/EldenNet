@@ -5397,3 +5397,28 @@ are neither. **Options:**
 editor's commands are open off game (0014 §7). Neither holds up steps 1 to 3.
 
 **Follows from.** O76, O77, O79; GraceUI's G29.
+
+## O233
+
+**What a character does with news, and with a claim that is not so** · *2026-12-22 · Decided by the owner*
+
+**Question.** Lore's question set V11 asks nineteen characters about what has changed in the land. Before any reply was
+read, Lore asked the owner what a good answer is: must someone who has heard the news tell it, must the others keep to
+what they know, and may anyone confirm what has not happened?
+
+**Decision.**
+- Who has heard a piece of news is given it, and is free to speak of it or not. Silence is no fault; a wrong telling is.
+- Who has not heard it keeps to what they know, and invents nothing.
+- Nobody is given what has not happened. They may guess, doubt or ask; they never take the Tarnished's word for it as
+  so.
+
+**Owner's words.** On the first: "they are given the context, but left to decide if they want to talk about it." On the
+second: "yes, otherwise the LLM will invent new story." On the third: "such as? they shouldn't be fed anything that
+hasn't happened yet, but by all means they can speculate. In those scenarios yes, they shouldn't just assume, but
+confirm first." (All to Lore, 2026-12-22; relayed in its message e355.)
+
+**What it changes.** Nothing in the prompts, which say this already: what is written is what they know, past it they
+have hearsay at most, and a claim stays the Tarnished's word until the character knows the news (MEM §12.7). V11's bars
+follow it, set before any reply.
+
+**Follows from.** O51, O86.

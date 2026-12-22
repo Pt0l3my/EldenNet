@@ -2909,4 +2909,5 @@ table.
 | [O230](../DECISIONS.md#o230) | What does "offline and alone" rest on in v1? | (a) No Easy Anti-Cheat, no co-op mod, one player in the set; the role, the own world and the lobby only where the table has them | Decided 2026-12-22 |
 | [O231](../DECISIONS.md#o231) | Is anything outside the map drawn from the game's map tiles? | No: the devkit cuts each tile to the map, and every program that draws one keeps the rest clear | Decided 2026-12-22 |
 | [O232](../DECISIONS.md#o232) | How does the dashboard open and close with the game shut, and may profiles be edited there? | Put: a program of its own that ends by itself, and the editor open (both recommended; proposal 0014) | Open |
+| [O233](../DECISIONS.md#o233) | What does a character do with news, and with a claim that is not so? | Free to tell the news or keep it; nothing invented; a guess or a doubt, but never a yes to what has not happened | Decided 2026-12-22 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

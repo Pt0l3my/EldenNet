@@ -78,12 +78,15 @@ for a new session by itself (§9).
 - **The list** is made from the store's files for the account EldenNet picks (MEM §8.2): one row for each live file,
   with its save slot, its journey, its play time and when it was last played. The character's name is not in the store,
   only its hash (MEM §8.3), so no row has one: "Save slot 3 · Journey 2 · 41 h · played on 20 December".
-- **The one played last is open** from the start; another is picked from the header of every page that shows a
-  character's data. Archived files are not listed.
+- **The one played last is open** from the start. Home lists them all, with why one does not open. Another is picked in
+  the header of every page that shows a character's data, where GraceUI's scope stands (the chooser of a journey in the
+  game): there it offers the open character's journeys first, then each other character that opens. Archived files are
+  not listed.
 - **Looking never changes a file.** A new store request, `Browse`, opens it for reading: no backup, no check for an
   older save, no new epoch, no migration. A file from an older version, which would need one, is listed as "Opens after
   you next play it". Every request that writes is refused by the store while it browses, whatever asked.
-- Each such page says once, under its title, "As of 20 December, 21:40", the last time that character was played.
+- The chooser says how old what it shows is, since each choice names the last time that character was played: "Slot 3 ·
+  Journey 2 · 20 December 2026, 21:40".
 
 ## 7. The pages
 
@@ -99,19 +102,21 @@ is live is left out, never greyed (GraceUI's invariant 2).
 | Interface, First light, Developer | As in the game; what First light says of "this game" left out |
 | AI › Providers, Models, Self-test | As in the game; "Prepare lines now" left out |
 | AI › Requests, Payloads | Shown for the self-test's own calls: the game's are kept in memory alone and are gone |
-| Characters › Journey, Playthrough | The character picked |
+| Characters › Journey, Playthrough | The character picked; "Has heard of" left out, read from the running game |
 | Characters › Named NPCs, NPC types | As in the game, the editor included (O232 part 2) |
-| History › Events, Conversations, Memories, World | The character picked; every Forget left out |
+| History › Events, Conversations, Memories | The character picked; every Forget left out |
+| History › World | Absent: what it tells is read from the running game |
 | Content packs | As in the game |
 | Behaviour, all six pages | As in the game |
 | Tools › Event monitor | Absent |
-| Tools › Report a problem | As in the game, with the last session's log |
+| Tools › Report a problem | As in the game, with the last session's log and the build it ran on |
 | Tools › Workshop | Absent at first: its record is the running game's |
 | Docs | As in the game |
 
-The mark is one list in `en-overlay`, `off_game`, by page, card and block. The page data given to GraceUI off game is
-the shipped data with what the list leaves out taken away, so the pages keep one source (GraceUI's invariant 12). A
-test holds the list to the pages that exist, and the browser check draws the off-game set as well.
+The mark is one list, `src/en-overlay/pages/off_game.toml`, by page, tab, card and block, with the sentences that read
+otherwise here. `tools/pages/build.py` makes a second set of page data from the game's own and this list, so the pages
+keep one source (GraceUI's invariant 12). A line of the list that no longer fits the pages stops the build, and the
+browser check draws the off-game set as well. Pause AI is left out too: with no game running there is nothing to pause.
 
 **The devkit's tools** (O78, O79) come to the same dashboard, under Tools, behind Developer mode, each in its own step
 with Quarry. They need the game's files and no game running, so this is their home.
