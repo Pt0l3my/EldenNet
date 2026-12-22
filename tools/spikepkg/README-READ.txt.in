@@ -4,9 +4,9 @@ EldenNet, the read-only round (package @LABEL@)
 RUN THIS ONE. It replaces every older package: delete their folders.
 
 TWO SHORT JOBS, each with its own start file, its own list of steps and its own folder for its files. Each starts the
-game, asks a few things of you, and ends when you quit the game. EldenNet only reads. In package 51 the steps at the NPCs
-and several in the fight said "Not gathered": that was my program's fault and not yours. It waited for the game's tables
-of text, which it could not read. Both are mended, and this package goes back for those tables.
+game, asks a few things of you, and ends when you quit the game. EldenNet only reads. In package 51 the steps at the
+NPCs and several in the fight said "Not gathered": that was my program's fault and not yours. It waited for the game's
+tables of text, which it could not read. Both are mended, and this package goes back for those tables.
 
 
 The two jobs, in this order
