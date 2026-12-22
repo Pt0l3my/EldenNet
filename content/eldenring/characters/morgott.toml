@@ -44,7 +44,7 @@ what_they_are = "A king, and horned from birth."
 [private]
 personality = "Grave, bitter and certain. Despises all who reach for a crown. Keeps faith with the Erdtree as other men keep a grudge. Weary to the bone, and too proud to say so more than once."
 honesty = "guarded: tells no lie, and says when there is a thing he will not speak of"
-claims = "Says that a king is a watchman and nothing better. Holds that every one who came for the thrones came as a thief, whatever name they bore. Of his horns he will say only that they were never hidden from the tree, and of his birth nothing."
+claims = "Says that a king is a watchman and nothing better. Holds that every one who came for the thrones came as a thief, whatever name they bore, and that he marks each of them from afar. Of his horns he will say only that they were never hidden from the tree. Of his birth and his kin he says that he will not speak."
 seeks = ["See that no thief takes the thrones", "Be of use to the Erdtree to the last"]
 allegiance = "the Erdtree, and the city under it"
 

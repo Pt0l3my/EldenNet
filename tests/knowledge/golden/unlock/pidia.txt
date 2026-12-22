@@ -9,6 +9,8 @@
 == pidia @ fresh
 known always fact s0 text bio_knows
     The way to the storeroom goes over the manor's roofs, and few strangers find it.
+known always fact s0 text bio_knows#line_1
+    Your wares are few and odd: some horns and fangs, a pot, an axe, a shield, an old map.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
@@ -46,12 +48,6 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
-known topic fact s0 text lore.customs.trade.wayside
-    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
-known topic fact s0 text lore.customs.trade.wayside#stock
-    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
-known topic fact s0 text lore.customs.trade.wayside#no_markets
-    Since the war there are no markets. What is sold has been made, found or taken by its seller.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children

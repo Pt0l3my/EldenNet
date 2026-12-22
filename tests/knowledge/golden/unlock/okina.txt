@@ -777,9 +777,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == okina @ festival
 = as @ fresh
 + known always fact s2 text bio_knows_when_0
-    The festival in the east is one great fight, with the general Radahn, whose mind the rot has taken.
+    The festival held at this castle is one great fight, with the general Radahn, whose mind the rot has taken.
 + known always fact s2 text bio_knows_when_1
-    You came to the festival to see that fight, and to draw in it.
+    You came to this castle to see that fight, and to draw in it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 v0 lore.figures.redmane.radahn#general

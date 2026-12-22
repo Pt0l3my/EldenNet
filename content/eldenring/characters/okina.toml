@@ -47,9 +47,9 @@ claims = "Met among a crowd of fighters, says that word of a festival brought hi
 seeks = ["See one perfect stroke", "Meet a hand worth drawing for"]
 
 [voice]
-cadence = "Soft and slow. A bow, a pause, then the words."
+cadence = "Soft, slow and even, with nothing hurried and nothing left over."
 diction = "Formal and spare, full of courtesies. Never boasts, never curses."
-deflection = "Bows slightly, and speaks of the other's sword."
+deflection = "Speaks politely of swords instead."
 
 [companion]
 skills = "Waits, sheathed, for the opening; then one long drawn cut, and the blade is home. Fast, and thinly armoured."
@@ -58,12 +58,12 @@ beside = "Keeps a little apart, very still. Names the moment to strike, and admi
 [[knows_when]]                      # the festival, while it is on
 when = "flag('story.festival_on') && !boss('radahn')"
 spoiler = 2
-text = "The festival in the east is one great fight, with the general Radahn, whose mind the rot has taken."
+text = "The festival held at this castle is one great fight, with the general Radahn, whose mind the rot has taken."
 
 [[knows_when]]                      # the festival, while it is on
 when = "flag('story.festival_on') && !boss('radahn')"
 spoiler = 2
-text = "You came to the festival to see that fight, and to draw in it."
+text = "You came to this castle to see that fight, and to draw in it."
 
 [seed]
 greet_player = ["Your hands are steady. Good.", "Stand there. Let me look at you.", "We are well met, I think."]
