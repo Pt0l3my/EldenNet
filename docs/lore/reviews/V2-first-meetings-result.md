@@ -49,6 +49,10 @@ The prompt says "you may open a reply with one of these". Both models take it as
 of a conversation would begin with the same "Ah". The prompt is the Engine session's; run V4
 (`V4-openings-and-mends-planned.md`) tries two ways out.
 
+*Later, 2026-12-22 (V4):* that last claim was a guess. All these are first replies; none comes from later in a talk,
+where the model sees what it said before. Leaving the line out takes the set words away and not the sameness. V6
+measures a running talk.
+
 ## The three who are cut off from the land's talk
 
 Pidia, Rennala and Aureliette are narrow, not thin: each has one thing on their mind and comes back to it, which is who
