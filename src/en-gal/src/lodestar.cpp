@@ -1119,7 +1119,7 @@ constexpr auto kKeys = std::to_array<Key>({
     U("tape_cut"), U("lean_look"), B("first_again"), U("tape_passes"), U("passes_rest"), U("accounts_late"),
     U("tape_readings"), U("read_us"),
     U("tape_restless"), U("wide_runs"), U("narrow_runs"),
-    U("name_hits"), U("account_hits"), U("account_low_hits"), U("accounts"), U("account_look"), U("tape_bytes"),
+    U("name_hits"), U("name_cuts"), AU("watch_moved"), U("account_hits"), U("account_low_hits"), U("accounts"), U("account_look"), U("tape_bytes"),
     B("tape_full"), B("tape_done"), U("look_us_most"), U("look_ms_total"),
     // The thirtieth round (in game): what the tape's rule spared, its guard words, and what its copies and its
     // rule cost; and, under cost, the two halves of the searches' copies (the asking, the copy), timed apart.
@@ -2866,6 +2866,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("wide_runs", f.wide_runs);
     w.number("narrow_runs", f.narrow_runs);
     w.number("name_hits", f.name_hits);
+    w.number("name_cuts", f.name_cuts);
+    numbers(w, "watch_moved", f.moved);
     w.number("account_hits", f.account_hits);
     w.number("account_low_hits", f.account_low_hits);
     w.number("accounts", f.accounts);

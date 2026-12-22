@@ -28,18 +28,48 @@ TEST_CASE("watch block: the creator constructs and initialises it, magic last; a
   CHECK_FALSE(valid(*b));  // and the one before the moments for a picture
   b->header.version = 4;
   CHECK_FALSE(valid(*b));  // and the one before the looks' bits and the pictures' cost
+  b->header.version = 5;
+  CHECK_FALSE(valid(*b));  // and the one before a job file's job
+}
+
+TEST_CASE("watch block: a job file's job is appended, and comes out as it went in") {
+  CHECK(offsetof(Block, probe_job_again) == 584);  // after the pictures' cost
+  CHECK(offsetof(Block, probe_job_id) == 600);
+  CHECK(kPlanJobFile == 24);
+  CHECK(is_job(kPlanJobFile));
+  CHECK(is_pictured(kPlanJobFile));
+  CHECK(job_folder(kPlanJobFile).empty());  // its folder is the job's, not the plan's
+  CHECK(job_marks(kPlanJobFile) == 0);
+  alignas(Block) unsigned char page[kBlockSize] = {};
+  Block* b = ::new (page) Block();
+  initialise(*b, 1);
+  CHECK(job_of(*b).id.empty());
+  Job job{"place-2", 3, true, job_sum("the file"), {}};
+  job.sha256[31] = 0xAB;
+  set_job(*b, job);
+  const Job back = job_of(*b);
+  CHECK(back.id == "place-2");
+  CHECK(back.again == 3);
+  CHECK(back.sheet);
+  CHECK(back.sum == job.sum);
+  CHECK(back.sha256 == job.sha256);
+  set_job(*b, Job{std::string_view("0123456789012345678901234567890123456789"), 0, false, 0, {}});
+  CHECK(job_of(*b).id == "0123456789012345678901234567890");  // cut to the field, its NUL kept
+  CHECK(job_sum("") == 0xCBF29CE484222325ull);  // FNV-1a's own published values
+  CHECK(job_sum("a") == 0xAF63DC4C8601EC8Cull);
+  CHECK(job_sum("foobar") == 0x85944171F73967E8ull);
 }
 
 TEST_CASE("watch block: the read round's plan is appended, zero until the launcher writes it") {
-  CHECK(kVersion == 5);
+  CHECK(kVersion == 6);
   CHECK(offsetof(Block, probe_plan) == 464);  // after the Marks: no field moved
   CHECK(offsetof(Block, marks) == 200);
-  CHECK(sizeof(Block) == 584);
+  CHECK(sizeof(Block) == 664);
   alignas(Block) unsigned char page[kBlockSize] = {};
   Block* b = ::new (page) Block();
   initialise(*b, 1);
   CHECK(b->probe_plan.load() == kPlanRounds);
-  CHECK(b->header.size == 584);
+  CHECK(b->header.size == 664);
   b->probe_plan.store(kPlanSurvey);
   CHECK(valid(*b));
   CHECK(b->probe_plan.load() == 1);
@@ -65,7 +95,7 @@ TEST_CASE("watch block: the read round's plan is appended, zero until the launch
   CHECK(kPlanPlace == 21);
   CHECK(kPlanSettings == 22);
   CHECK(kPlanGreat == 23);
-  CHECK(kPlanCount == 24);
+  CHECK(kPlanCount == 25);
 }
 
 TEST_CASE("watch block: a focused job has a folder of its own label, and the other plans have none") {
@@ -141,7 +171,7 @@ TEST_CASE("watch block: the looks' bits and the pictures' cost are appended, and
   CHECK(offsetof(Block, shots_cost_ms) == 536);
   CHECK(offsetof(Block, shots_copy_us) == 560);
   CHECK(offsetof(Block, shots_encode_most_us) == 576);
-  CHECK(sizeof(Block) == 584);
+  CHECK(sizeof(Block) == 664);
   alignas(Block) unsigned char page[kBlockSize] = {};
   Block* b = ::new (page) Block();
   initialise(*b, 1);

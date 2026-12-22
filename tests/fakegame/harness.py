@@ -13,6 +13,7 @@ Under Wine the process's exit status keeps only the low 8 bits of the Windows ex
 Every name and number the cases check is the fake game's own, invented (README.md).
 """
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -860,6 +861,9 @@ case("launcher-watch", GAL + ["--frames", "720", "--load", "ready:{galtest}", "-
 # key=value ... t=<ms>`) join the case's lines.
 EN_NEEDS = ("launcher", "engine", "leads", "gallayout", "eldennet")
 EN_PROBE_NEEDS = EN_NEEDS + ("eldennet_probe",)
+# The launcher takes pictures of the game's window only in a tree with the probe option on (K264); the tests build the
+# probe's DLL without it too. "pictures" is no path: CMake names it among what it has where the option is on.
+EN_PICTURE_NEEDS = EN_PROBE_NEEDS + ("pictures",)
 EN_ENV = {"ELDENNET_APPDATA": "{appdata}"}
 
 
@@ -7976,12 +7980,12 @@ def check_read_narrow(result, plan=12):
     # at every look, the near slots filled, values kept of fields that change at nearly every look, and a word
     # spared as a pointer by the page it points into: the fake game's --tape-page keeps a block at an address whose
     # upper half reads as text, and the desk points to it twice, once straight after two far-eastern units.
-    # (spare_waits is bound to timing: a word waits only while the tape learns its page's region, and the count is
-    # exactly 1 in a short run on a quiet machine. A machine under other load has given 0 in the speaker's case,
-    # once, 2026-12-18; the case then passes when run alone.)
+    # (spare_waits is told and not asked for: a word waits only while the tape learns its page's region, exactly
+    # once in a short run on a quiet machine and not at all on a loaded one, three times by now. The unit suite
+    # holds the rule itself: test_lodestar_tape.cpp.)
     need(found.get("guard_words", 0) >= 2 * found.get("tape_targets", 0) and found.get("guards_broken") == 0 and
          found.get("guard_tests", 0) >= 2 and found.get("kept_fields", 0) >= 5 and found.get("spared_words", 0) >= 1 and
-         found.get("spared_by_page", 0) >= 1 and found.get("spare_waits", 0) >= 1 and
+         found.get("spared_by_page", 0) >= 1 and "spare_waits" in found and
          found.get("arenas", 0) >= 2 and found.get("always_readings", 0) >= 8 * looks and
          found.get("slot_changes", 0) >= (1 if short else 4) and "tape_copy_ms" in found and "scrub_ms" in found and
          "spare_probes" in found and (short or (found.get("noise_sampled", 0) >= 1 and
@@ -8849,11 +8853,12 @@ def check_foes_pictures(result, foes, folder):
          "the moments' counts: by %s, told %s, held %s, more %s, %d rows" % (
              by, told, held, foes.get("moments_more"), len(moments)), failures)
     # Two flags' changes; six starts and six ends (two places, three episodes each; the two places' share a look,
-    # so three of each are told); the main player's health at nothing once; the menus four times or a few more
+    # so three of each are told, or a start more where a look fell between the fake game's writes of the two:
+    # Quarry's tree saw that, 2026-12-22); the main player's health at nothing once; the menus four times or a few more
     # (the title's state before the world's); and the wait of ten seconds in an episode of falling health at most
     # once (the first character dies ten seconds before its bar lets go of it: the two may fall in one look).
     need(by.get("flag") == 2 and told.get("flag") == 2 and by.get("episode_open") == 6 and
-         by.get("episode_close") == 6 and told.get("episode_open") == 3 and told.get("episode_close") >= 2 and
+         by.get("episode_close") == 6 and told.get("episode_open") in (3, 4) and told.get("episode_close") >= 2 and
          by.get("health_zero") == 1 and told.get("health_zero") == 1 and by.get("episode", 0) <= 1 and
          by.get("menu", 0) >= 5 and 5 <= by.get("menu", 0) + by.get("lead", 0) <= 8 and
          by.get("test") == 0 and by.get("moment") == 0,
@@ -9384,7 +9389,7 @@ case("launcher-eldennet-read-foes", LBASE + ["--no-steam-check", "--game", "{gam
           "--foe-flag", "9290,25,45", "--wide-hud", "1100", "--families", "4,35,45,5,62,68",
           "--menu-spans", "35,45,62,68,84,90", "--menu-kinds", "16,256,32784", "--paint-window",
           "--window-under", "0,8,61,69", "--window-width", "700", "--close-window-at", "8220", frames=8340),
-     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
+     program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
      # No marks. The fake game's world begins twelve seconds in; its first bar names the first character from the
      # world's 20th second to its 40th (it dies at the 30th), the second from the 50th to the 60th, and the third
      # from the 70th, with the main player dying at the 74th and the world loading again at the 77th. The main
@@ -10955,7 +10960,109 @@ def job_leads(paths):
 JOB_MARKS = {20: 4, 21: 11, 22: 7, 23: 5}
 
 
-def check_read_job(plan, more):
+def job_file(name):
+    """One of the repository's job files (tests/jobs), with its SHA-256 as a package gives it."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "jobs", name + ".toml")
+    with open(path, "rb") as f:
+        data = f.read()
+    return data, hashlib.sha256(data).hexdigest()
+
+
+def with_job_file(name):
+    """The leads and pictures a job's case starts with, and the job's file in the case's own folder ({jobfile})."""
+    def then(paths):
+        job_leads(paths)
+        paths["jobfile"] = os.path.join(paths["case"], "job-file.toml")
+        with open(paths["jobfile"], "wb") as f:
+            f.write(job_file(name)[0])
+    return then
+
+
+# The objects a job file may watch whose address is one of the fake game's own statics: the item's id and the static's
+# name in the fake game's account of itself.
+JOB_STATICS = {"menus": (1010, "MenuDesk"), "hud": (1009, "GaugeBoard"), "loading": (1011, "VeilKeeper"),
+               "game_state": (1003, "GameMan"), "world_clock": (1012, "SkyClock"), "talk_record": (1016, "PhraseBook"),
+               "save_data": (1002, "GameDataMan"), "sheet": (1002, "GameDataMan")}
+
+
+def watched_roots(text, truth):
+    """The tape's roots a job file asks for, worked out here from the file and the fake game's own account of where
+    its objects lie, with nothing of the program's: what the tape's head must begin with, in the file's order."""
+    at = {s["name"]: s["static_rva"] for s in truth["fd4"]["singletons"]}
+    at.update({a["role"]: a["target_rva"] for a in truth["aob"] if a["kind"] == "static"})
+    roots = []
+    for w in tomllib.loads(text).get("watch", []):
+        name, first, span = w["object"], w.get("from", 0), w["span"]
+        ident, rva = (JOB_STATICS[name][0], at[JOB_STATICS[name][1]]) if name in JOB_STATICS else (0, 0)
+        if name == "player":
+            roots.append((1, 0, 0, 0, 0, span, 0, 0xFFFF))
+        elif name == "parts":
+            roots += [(2, 0, 0, p, 0, span, 0, 0xFFFF) for p in range(32)]
+        elif name == "talk_record":
+            roots.append((4, ident, rva, 0, 0x40, span, 0, 0xFFFF))
+        elif name == "sheet":
+            roots.append((4, ident, rva, 0, truth["layout"]["SaveLedgerImp"]["hero"]["off"], span, 0, 0xFFFF))
+        elif name == "save_data":
+            roots.append((0, ident, rva, 0, 0, span, 2, 0))
+        else:
+            roots += [(3, ident, rva, 0, first + o, min(span - o, 0x4000), 0, 0xFFFF) for o in range(0, span, 0x4000)]
+    return roots
+
+
+def names_left(path):
+    """The fake game's own character name (world.cpp), or most of it, in a file of the job's: as it lies in memory and
+    as plain letters. None may be there."""
+    with open(path, "rb") as f:
+        data = f.read()
+    return [w for w in ("Test Wanderer", "Test Wand", "Wanderer") if w.encode("utf-16-le") in data or w.encode() in data]
+
+
+def tape_roots(path):
+    """What a tape's head says it reads: each root without its share of the ring, which the program gives."""
+    tool, _ = load_tape_tool()
+    with open(path, "rb") as f:
+        return [(r["kind"], r["id"], r["rva"], r["part"], r["offset"], r["span"], r["depth"], r["hot"])
+                for r in tool.Tape(f.read()).roots]
+
+
+# What the round says of each step of the four files in the fake game: 1 gathered, 2 not gathered. A 2 is right too: the
+# step asks for a change of an object that the fake game never changes (its game state, its settings), and the round
+# must say so and go on.
+JOB_GATHERED = {"p50-tables": [1, 1, 1, 1], "p50-place": [1, 2, 2, 2] + [1] * 7, "p50-great": [1] * 5,
+                "p50-settings": [1, 2, 2, 2, 2, 2, 1]}
+
+
+def check_job_run(result, folder, text, gathered):
+    """What any job file's run must leave (JOB-FILES.md, section 6): the file itself beside its data, each step's
+    answer as the fake game plays it, the tape's roots the file's own watches first, the tape's checker clean, and
+    no name of the character's in any file."""
+    failures = []
+    with open(os.path.join(folder, "job.toml"), encoding="utf-8") as f:
+        need(f.read() == text, "the job's copy is not the file", failures)
+    said = [int(e["word"]) for e in result.events("LAUNCHER", "gathered") if "word" in e]
+    got = [(said[-1] >> 2 * m) & 3 for m in range(len(gathered))] if said else None
+    need(got == gathered, "gathered: %s, wanted %s" % (got, gathered), failures)
+    want = watched_roots(text, result.paths["truth"])
+    tape = os.path.join(folder, "lodestar-tape.bin")
+    need(os.path.exists(tape) == bool(want), "a tape: %s, watches %d" % (os.path.exists(tape), len(want)), failures)
+    if want and os.path.exists(tape):
+        got = tape_roots(tape)
+        need(got[:len(want)] == want, "the tape's roots: %s, wanted %s" % (got[:len(want)], want), failures)
+        done = subprocess.run([sys.executable, "-I", load_tape_tool()[1], "check", tape], capture_output=True, text=True)
+        need(done.returncode == 0, "tape.py check: exit %d %s" % (done.returncode, done.stdout[-300:]), failures)
+        with open(os.path.join(folder, "lodestar-found.json")) as f:
+            cut = json.load(f).get("tape") or {}
+        # Where the character's sheet is read, the name's place is cut out of every copy that covers it.
+        sheet = any(w["object"] == "sheet" for w in tomllib.loads(text).get("watch", []))
+        need(not sheet or cut.get("name_cuts", 0) >= 1, "the name's cuts: %s" % cut.get("name_cuts"), failures)
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name)
+        if os.path.isfile(path):
+            need(not names_left(path), "the character's name in %s: %s" % (name, names_left(path)), failures)
+    return failures
+
+
+def check_read_job(plan, more, file=None):
     """A focused job, run with its start file's own arguments: its tasks and its marks; its report (clean by lint),
     its tape (but the tables' job, which has none), its pictures and its logs in the job's own folder and nothing of
     it in the probe's; a moment for each press, with a picture of it where the system page was not up; and the
@@ -10963,7 +11070,15 @@ def check_read_job(plan, more):
     def check(result):
         name, job, _ = READ_JOBS[plan]
         marks = JOB_MARKS[plan]
-        failures = any_line(result, "ELDENNET", "read", stage="plan", plan=plan, known=1)
+        failures = any_line(result, "ELDENNET", "read", stage="plan", plan=24 if file else plan, known=1)
+        if file:
+            # The same job from its file: read by the launcher and again by the DLL, from the copy in the run's folder.
+            job = "job-" + file
+            failures += any_line(result, "LAUNCHER", "job", ok=1, id=file, marks=marks)
+            failures += any_line(result, "LAUNCHER", "job", folder=1, id=file, again=0)
+            failures += any_line(result, "ELDENNET", "read", stage="job", read=1, why="none", again=0, marks=marks,
+                                 sha=job_file(file)[1][:8])
+            failures += any_line(result, "LAUNCHER", "read", job_summary=1)
         failures += any_line(result, "ELDENNET", "read", stage="searches", foes=1)
         failures += any_line(result, "ELDENNET", "read", stage="mark", n=marks)
         failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1, tape_waiting=0)
@@ -10987,6 +11102,8 @@ def check_read_job(plan, more):
         want_files = {"lodestar-found.json", "lodestar-table.toml", "eldennet.log", "launcher.log", "shots"}
         if plan != 20:
             want_files.add("lodestar-tape.bin")
+        if file:
+            want_files |= {"job.toml", "job-runs.json"}
         need(set(os.listdir(folder)) == want_files, "the job's folder: %s" % sorted(os.listdir(folder)), failures)
         code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
         need(code == 0, "lint --report: exit %s %s" % (code, out[-400:]), failures)
@@ -11012,10 +11129,13 @@ def check_read_job(plan, more):
             need(len(by) > marks - 1 and all(n > 0 for n in by[1:marks]) and tape.get("tape_held") == 0 and
                  tape.get("tape_full") is False and tape.get("tape_done") is True and tape.get("guards_broken") == 0,
                  "the tape: looks %s held %s done %s" % (by, tape.get("tape_held"), tape.get("tape_done")), failures)
+        if file:
+            failures += check_job_run(result, folder, job_file(file)[0].decode(), JOB_GATHERED[file])
         # The contact sheet, by the start file's second command: the job's folder by its plan. (Here the folder of
         # the probe is named: the launcher's is the case's own, not the prefix's.)
         code, out, err = run_engine(result.args, result.env,
-                                    start_file_line(plan, "eldennet-engine.exe") + ["--folder", result.as_win(probe)])
+                                    (["foes-sheet", "--job", file] if file else
+                                     start_file_line(plan, "eldennet-engine.exe")) + ["--folder", result.as_win(probe)])
         page = os.path.join(folder, "foes-sheet.html")
         html = ""
         if os.path.exists(page):
@@ -11122,11 +11242,228 @@ for number, plan, pace, happen, close_at, more in (
          LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
          start_file_line(plan, "eldennet-launcher.exe") + ["--read-pace-s", pace] + PACE_MS +
          game(*JOB_GAME, *happen, "--close-window-at", str(close_at), frames=close_at + 120),
-         program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
+         program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
          prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=job_leads),
          check=check_read_job(plan, more),
          what="the package's job %d (%s), with its start file's own arguments: %s" % (
              number, READ_JOBS[plan][1], " ".join(more.__doc__.split())))
+    # The same job from its file (tests/jobs; JOB-FILES.md, section 7): the same game, the same checks.
+    name = {20: "p50-tables", 21: "p50-place", 22: "p50-settings", 23: "p50-great"}[plan]
+    case("launcher-eldennet-read-file%d" % number,
+         LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}", "--read", "--read-job", "{jobfile}",
+                  "--read-job-sha256", job_file(name)[1]] + (["--allow-sheet"] if plan == 22 else []) +
+         ["--read-pace-s", pace] + PACE_MS +
+         game(*JOB_GAME, *happen, "--close-window-at", str(close_at), frames=close_at + 120),
+         program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
+         prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_job_file(name)),
+         check=check_read_job(plan, more, file=name),
+         what="the package's job %d from its file (tests/jobs/%s.toml): what the compiled job is held to, and the "
+              "job's own copy and the runs' list beside it" % (number, name))
+
+
+# A job of the harness's own: every kind of `expect`, answered yes and no, over an object that holds the planted name.
+OWN_JOB = """schema = 1
+id = "own-again"
+what = "the harness's own"
+
+[[watch]]
+object = "menus"
+span = 0x40
+
+[[watch]]
+object = "sheet"
+span = 0x4000
+
+[[step]]
+do = "Load the character"
+detail = "When you stand in the world, press Pause."
+button = "I am in the world"
+
+[[step]]
+do = "Open the menu"
+detail = "With the menu open, press Pause."
+button = "It is open"
+expect = ["looks", "changed:1"]
+
+[[step]]
+do = "Close it and meet a foe"
+detail = "Press Pause."
+button = "Its bar shows"
+expect = ["changed:1", "bar"]
+
+[[step]]
+do = "Talk to someone"
+detail = "Press Pause after a line."
+button = "I heard a line"
+expect = ["line"]
+
+[[step]]
+do = "Meet no one"
+detail = "Press Pause."
+button = "No one is here"
+expect = ["looks", "bar"]
+
+[[step]]
+do = "Leave the menu closed"
+detail = "Press Pause."
+button = "It is still closed"
+expect = ["changed:1"]
+
+[[step]]
+do = "Say nothing"
+detail = "Press Pause."
+button = "All is quiet"
+expect = ["line"]
+
+[end]
+title = "The harness's own end"
+detail = "Close the game."
+"""
+# The marks come five seconds apart, the first some three seconds after the world begins: so the menu opens in the second
+# span (at 5 s) and closes in the third (at 11 s), the bar names someone in the third and the fourth (10 to 17 s), and
+# the only talk is in the fourth (14 to 17 s). What the fifth to the seventh ask for never comes.
+OWN_GATHERED = [1, 1, 1, 1, 2, 2, 2]
+OWN_CHANGED = OWN_JOB.replace("Press Pause after a line.", "Press Pause after a line or two.")
+OWN_BROKEN = OWN_JOB.replace('span = 0x40\n', 'span = 0x40\naddress = 0x1000\n', 1)
+
+
+def sha_of(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def put_job(paths, text):
+    paths["jobfile"] = os.path.join(paths["case"], "job-file.toml")
+    with open(paths["jobfile"], "wb") as f:
+        f.write(text.encode())
+
+
+def own_job_args(text, word=True, frames=3300):
+    return (LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}", "--read", "--read-job", "{jobfile}",
+                     "--read-job-sha256", sha_of(text)] + (["--allow-sheet"] if word else []) +
+            ["--read-pace-s", "5"] + PACE_MS +
+            game(*JOB_GAME, "--talk-spans", "14,17", "--talk-lines", "--talk-who", "0", "--voice", "--menu-spans", "5,11",
+                 "--bar-span", "10,17,0",
+                 "--close-window-at", str(frames), frames=frames + 120))
+
+
+def job_home(paths):
+    return os.path.join(paths["appdata"], "EldenNet", "probe", "job-own-again")
+
+
+def files_under(folder):
+    """Every file below a folder, by its place there, with its SHA-256."""
+    out = {}
+    for at, _, names in os.walk(folder):
+        for name in names:
+            path = os.path.join(at, name)
+            with open(path, "rb") as f:
+                out[os.path.relpath(path, folder).replace(os.sep, "/")] = hashlib.sha256(f.read()).hexdigest()
+    return out
+
+
+def between_own_runs(paths, n):
+    paths["kept_%d" % n] = files_under(job_home(paths))
+    if n == 2:
+        put_job(paths, OWN_CHANGED)
+
+
+def check_own_again(result):
+    """One id, one file (K315, c; K326): a second run of the same file goes into again-1 and leaves the first run's
+    files as they were; the runs' list names both, with the hashes their files have; and another file under the same
+    id is refused before anything starts, with nothing of the folder changed."""
+    first, second, third = result.runs
+    failures = []
+    home, kept, after = job_home(result.paths), result.paths["kept_1"], result.paths["kept_2"]
+    for run, again, folder in ((first, 0, home), (second, 1, os.path.join(home, "again-1"))):
+        failures += any_line(run, "LAUNCHER", "job", folder=1, id="own-again", again=again)
+        failures += any_line(run, "ELDENNET", "read", stage="job", read=1, why="none", again=again, marks=7, watches=2,
+                             sheet=1, sha=sha_of(OWN_JOB)[:8])
+        failures += any_line(run, "LAUNCHER", "read", job_summary=1)
+        failures += ["run %d: %s" % (again, f) for f in check_job_run(run, folder, OWN_JOB, OWN_GATHERED)]
+    changed = {n for n in kept if n != "job-runs.json" and after.get(n) != kept[n]}
+    need(kept and not changed and all(n in kept or n.startswith("again-1/") for n in after),
+         "the first run's files after the second: changed %s, new %s" % (
+             sorted(changed), sorted(n for n in after if n not in kept and not n.startswith("again-1/"))), failures)
+    with open(os.path.join(home, "job-runs.json")) as f:
+        listed = json.load(f)
+    need(listed["job"] == "own-again" and listed["job_file_sha256"] == sha_of(OWN_JOB) and
+         [r["folder"] for r in listed["runs"]] == ["job-own-again", "job-own-again/again-1"] and
+         all(after.get(("again-1/" if r["folder"].endswith("again-1") else "") + x["name"]) == x["sha256"]
+             for r in listed["runs"] for x in r["files"]) and all(len(r["files"]) == 6 for r in listed["runs"]),
+         "the runs' list: %s" % listed, failures)
+    failures += any_line(third, "LAUNCHER", "job", folder=0)
+    need(not third.events("LAUNCHER", "job") or not any(e.get("folder") == "1" for e in third.events("LAUNCHER", "job")),
+         "the changed file was given a folder", failures)
+    need(not third.events("FAKEGAME", "init") and files_under(home) == after, "the refused file changed something",
+         failures)
+    return failures
+
+
+def refused_between(paths, n):
+    put_job(paths, (OWN_JOB, OWN_JOB, OWN_BROKEN, OWN_BROKEN)[n])
+
+
+def check_own_refused(result):
+    """A file that is not the one named, one that asks for the character's sheet without the word, and one that breaks a
+    rule: each refused with its reason before anything starts, no folder made; and --check-job says the same."""
+    failures = []
+    reasons = (r"not the one this package was made with", r"allow-sheet|owner's word", r"address", r"address")
+    for n, (run, reason) in enumerate(zip(result.runs, reasons), 1):
+        problems = [l for l in run.lines if l.startswith("LAUNCHER job ok=0")]
+        need(problems and re.search(reason, " ".join(problems)), "session %d's reason: %s" % (n, problems), failures)
+        need(not run.events("FAKEGAME", "init"), "session %d started the game" % n, failures)
+    need(not os.path.exists(job_home(result.paths)), "a refused file made a folder", failures)
+    return failures
+
+
+def spoil_the_copy(paths, during):
+    """Changes the job's copy in the run's folder as soon as the launcher has written it, before the DLL reads it."""
+    path = os.path.join(job_home(paths), "job.toml")
+    for _ in range(20000):
+        if os.path.exists(path) and os.path.getsize(path) == len(OWN_JOB):
+            with open(path, "ab") as f:
+                f.write(b"\n")
+            during["spoilt"] = True
+            return
+        time.sleep(0.002)
+
+
+def check_own_spoilt(result):
+    """The job's copy changed after the launcher checked it, by one empty line: the DLL holds it to the launcher's sum,
+    says so, and reads nothing of the game; no report, no tape, no picture of a step."""
+    failures = [] if result.during.get("spoilt") else ["the copy was not changed: the case shows nothing"]
+    failures += any_line(result, "ELDENNET", "read", stage="job", read=0, why="sum")
+    failures += any_line(result, "ELDENNET", "read", stage="stopped", why="job")
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("stage") not in ("job", "stopped", "plan", "gathered")],
+         "stages after a refused copy: %s" % [e.get("stage") for e in result.events("ELDENNET", "read")][:12], failures)
+    left = set(files_under(job_home(result.paths)))
+    need(not {"lodestar-found.json", "lodestar-tape.bin", "lodestar-table.toml"} & left, "files: %s" % sorted(left), failures)
+    return failures
+
+
+def with_own_job(text):
+    def then(paths):
+        job_leads(paths)
+        put_job(paths, text)
+    return then
+
+
+case("launcher-eldennet-read-own-again", own_job_args(OWN_JOB), exit=3, again=[own_job_args(OWN_JOB), own_job_args(OWN_CHANGED)],
+     between=between_own_runs, program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300,
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(OWN_JOB)),
+     check=check_own_again,
+     what="a job file run twice and then changed under its own id: " + " ".join(check_own_again.__doc__.split()))
+case("launcher-eldennet-read-own-refused", own_job_args(OWN_CHANGED), exit=2, first_exit=2,
+     again=[own_job_args(OWN_JOB, word=False), own_job_args(OWN_BROKEN), LBASE + ["--check-job", "{jobfile}", "--allow-sheet"]],
+     between=refused_between, program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV,
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(OWN_JOB)),
+     check=check_own_refused,
+     what="job files refused by the launcher: " + " ".join(check_own_refused.__doc__.split()))
+case("launcher-eldennet-read-own-spoilt", own_job_args(OWN_JOB, frames=1500), exit=None, during=spoil_the_copy,
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=120,
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(OWN_JOB)),
+     check=check_own_spoilt,
+     what="a job file refused by the DLL: " + " ".join(check_own_spoilt.__doc__.split()))
 
 
 def main():

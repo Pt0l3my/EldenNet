@@ -1020,7 +1020,7 @@ TEST_CASE("tasks: the foes watch (plan 19): no task but the wait at the title an
 
 TEST_CASE("tasks: a package's focused jobs (plans 20 to 23): each its own list, with the marks the round counts") {
   namespace w = en::proto::watch;
-  for (std::uint32_t plan = w::kPlanTables; plan < w::kPlanCount; ++plan) {
+  for (std::uint32_t plan = w::kPlanTables; plan <= w::kPlanGreat; ++plan) {
     CAPTURE(plan);
     REQUIRE(w::is_job(plan));
     const std::vector<Task> tasks = read_tasks(plan);

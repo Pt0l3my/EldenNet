@@ -62,6 +62,9 @@ endif()
 if(TARGET eldennet-launcher)
   list(APPEND _en_have launcher)
   list(APPEND _en_set --set launcher=$<TARGET_FILE:eldennet-launcher>)
+  if(EN_PROBE)
+    list(APPEND _en_have pictures)  # its launcher takes the read-only round's pictures (K264): no path, a word alone
+  endif()
 endif()
 
 # EldenNet's DLL (part 6): eldennet.dll, and with the probe option probe/eldennet.dll (the read-only round), each

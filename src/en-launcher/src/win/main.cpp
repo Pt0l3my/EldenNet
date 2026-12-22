@@ -13,6 +13,7 @@
 #include "en/launcher/backup.hpp"
 #include "en/launcher/exe.hpp"
 #include "en/launcher/graceui.hpp"
+#include "en/launcher/job_run.hpp"
 #include "en/launcher/spikes.hpp"
 #include "en/launcher/steam.hpp"
 #include "en/gal/lodestar.hpp"
@@ -40,6 +41,9 @@ struct Ctx {
   Paths p;
   LauncherConfig cfg;
   GameSpec game = elden_ring();
+  // --read-job: the job's file once it passed its check, and this run's folder once it was made.
+  std::optional<CheckedJob> job;
+  std::optional<JobRun> job_run;
 };
 
 // ---- Files of the launcher's own ----
@@ -216,10 +220,12 @@ Gate gate(const Ctx& c, const fs::path& exe) {
 // After a read-only round (--read): the report by the lint it must pass before it leaves the PC, and the draft table
 // by what such a table may hold, each told as a line, and the result to the owner.
 // The round's folder: the probe folder, or, of a package's focused job (Engine's K303, 7), the job's own folder in
-// it, by our own label; EldenNet's DLL writes to the same (proto::watch::job_folder).
-fs::path read_folder(const Paths& p, std::uint32_t plan) {
-  fs::path folder = p.en / L"probe";
-  if (const std::string_view job = w::job_folder(plan); !job.empty()) folder /= widen(job);
+// it, by our own label; EldenNet's DLL writes to the same (proto::watch::job_folder). A job file's run has the folder
+// job_run.hpp made for it, which the block names to EldenNet by the job's id and the run's number.
+fs::path read_folder(const Ctx& c) {
+  if (c.job_run) return c.job_run->folder;
+  fs::path folder = c.p.en / L"probe";
+  if (const std::string_view job = w::job_folder(c.o.read_plan); !job.empty()) folder /= widen(job);
   return folder;
 }
 
@@ -236,8 +242,7 @@ void keep_job_logs(const Paths& p, const fs::path& folder) {
   }
 }
 
-void check_read_reports(const Paths& p, std::uint32_t plan) {
-  const fs::path folder = read_folder(p, plan);
+void check_read_reports(const fs::path& folder) {
   const gal::report::Vocabulary* kinds[] = {&gal::lodestar::vocabulary()};
   bool missing = false;
   bool refused = false;
@@ -261,6 +266,34 @@ void check_read_reports(const Paths& p, std::uint32_t plan) {
   const ReadStep step = missing ? ReadStep::ReportsMissing : refused ? ReadStep::ReportsRefused : ReadStep::ReportsClean;
   say("read step=%s", read_word(step));
   console_line(read_text(step), "EldenNet read: ");
+}
+
+// ---- A focused job's file (--read-job, --check-job) ----
+
+// The file read, held to the hash its package gave and to the reader's rules. A refusal is told on the console, a line
+// a problem, and in the log; nothing is started.
+std::optional<CheckedJob> load_job(const std::string& file, const std::string& want, bool allow_sheet) {
+  const auto text = read_text(path_from_utf8(file), gal::job::kMaxFileBytes);
+  auto checked = text ? check_job(*text, want, allow_sheet)
+                      : proto::Expected<CheckedJob, std::string>(proto::Unexpected{
+                            std::string("the job file cannot be read, or is larger than a job file may be")});
+  if (checked) {
+    say("%s", job_line(*checked).c_str());
+    return std::move(*checked);
+  }
+  std::size_t problems = 0;
+  for (std::size_t at = 0; at <= checked.error().size();) {
+    const std::size_t end = std::min(checked.error().find('\n', at), checked.error().size());
+    const std::string line = checked.error().substr(at, end - at);
+    say("job ok=0 problem=\"%s\"", line.c_str());
+    console_line(line, "EldenNet job: ");
+    ++problems;
+    at = end + 1;
+  }
+  console_line("This job was not started: its file is refused (" + std::to_string(problems) +
+                   (problems == 1 ? " problem" : " problems") + " above). Nothing was read.",
+               "EldenNet job: ");
+  return std::nullopt;
 }
 
 // ---- One start, watched to its end ----
@@ -365,6 +398,15 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
     wb->block().control.spike.store(static_cast<std::uint32_t>(c.o.spike), std::memory_order_release);
     if (c.o.read) {
       // The round's plan first: the round reads it once, after it has seen the request.
+      if (c.job && c.job_run) {
+        w::Job job;
+        job.id = c.job->job.id;
+        job.again = c.job_run->again;
+        job.sheet = c.o.allow_sheet;
+        job.sum = w::job_sum(c.job->text);
+        job.sha256 = c.job->sha256_bytes;
+        w::set_job(wb->block(), job);
+      }
       wb->block().probe_plan.store(c.o.read_plan, std::memory_order_release);
       wb->block().control.probe.store(static_cast<std::uint32_t>(w::ProbeRequest::Read), std::memory_order_release);
     }
@@ -436,10 +478,11 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.read_pace_s = c.o.read_pace_s;
   plan.read_pace_ms = c.o.read_pace_ms;
   plan.read_plan = c.o.read_plan;
+  if (c.job) plan.job = &c.job->job;
 #if defined(EN_LAUNCHER_SHOTS)
   // The foes watch's pictures (plan 19, and a focused job, which runs that watch too; O221, K303): beside the
   // round's files.
-  if (plan.read && w::is_pictured(plan.read_plan)) plan.shots_dir = read_folder(c.p, plan.read_plan) / L"shots";
+  if (plan.read && w::is_pictured(plan.read_plan)) plan.shots_dir = read_folder(c) / L"shots";
 #endif
   plan.spike = c.o.spike;
   if (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) plan.run_timeout_s = c.o.run_timeout_s;
@@ -458,8 +501,12 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   WatchResult res = watch_game(s.pi.hProcess, pid, *wb, plan);
   if (created && remove_after != RemoveAfter::Never) save_state(c.p, std::nullopt);
   if (plan.read) {
-    check_read_reports(c.p, plan.read_plan);
-    if (w::is_job(plan.read_plan)) keep_job_logs(c.p, read_folder(c.p, plan.read_plan));
+    check_read_reports(read_folder(c));
+    if (w::is_job(plan.read_plan)) keep_job_logs(c.p, read_folder(c));
+    if (c.job) {
+      // Which run each file came from (K326): beside the runs, for the tester to send back with them.
+      say("read job_summary=%d", write_job_summary(c.p.en / L"probe", c.job->job.id) ? 1 : 0);
+    }
   }
 
   SessionRecord& rec = res.record;
@@ -502,6 +549,10 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
 // ---- The actions ----
 
 int do_start(Ctx& c) {
+  if (c.o.read_job) {
+    c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o.allow_sheet);
+    if (!c.job) return kExitUsage;
+  }
   explain_last_crash(c.p);
   const Found found = find_game(c, true);
   say("discovery how=%s found=%d libraries=%zu manifests=%zu", found.how, found.exe ? 1 : 0, found.libraries,
@@ -613,6 +664,23 @@ int do_start(Ctx& c) {
     }
   }
 
+  if (c.job) {
+    // The run's own folder, once nothing else stands in the start's way: a start refused earlier leaves none.
+    auto made = make_job_run(c.p.en / L"probe", *c.job);
+    if (!made) {
+      say("job folder=0 problem=\"%s\"", made.error().c_str());
+      console_line("This job was not started: " + made.error() + ". Nothing was read.", "EldenNet job: ");
+      return kExitCannot;
+    }
+    c.job_run = std::move(*made);
+    say("job folder=1 id=%s again=%u", c.job->job.id.c_str(), c.job_run->again);
+    if (c.job_run->again != 0) {
+      console_line("This job has run before: this run's files go into a folder of their own, again-" +
+                       std::to_string(c.job_run->again) + ", and the earlier ones stay as they are.",
+                   "EldenNet job: ");
+    }
+  }
+
   const AppidMethod method = c.o.appid_method.value_or(c.cfg.appid_method);
   const RemoveAfter remove_after = c.o.remove_after.value_or(c.cfg.remove_after);
   const std::uint32_t runs = (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) ? c.o.runs : 1;
@@ -666,6 +734,19 @@ int do_watch(const Ctx& c) {
   rec.build = "unknown";
   rec.mode = "watch";
   if (worth_keeping(rec)) keep_record(c.p, rec, c.o.watch_pid);
+  return kExitDone;
+}
+
+// --check-job: the same reading a round's start does, and nothing else. Without --allow-sheet a job that needs the
+// owner's word is refused here as it would be there.
+int do_check_job(const Ctx& c) {
+  const auto job = load_job(*c.o.check_job, "", c.o.allow_sheet);
+  if (!job) return kExitUsage;
+  console_line(job_line(*job), "EldenNet job: ");
+  std::size_t n = 0;
+  for (const Task& t : job_tasks(job->job)) {
+    console_line(std::to_string(++n) + ". " + t.title + ". " + t.detail, "EldenNet job: ");
+  }
   return kExitDone;
 }
 
@@ -772,7 +853,8 @@ int run_launcher() {
   c.p.saves = c.p.appdata / L"EldenRing";
   c.p.gal = c.o.gal ? fs::absolute(path_from_utf8(*c.o.gal)) : c.p.exe_dir / L"gal";
   open_log(c.p.logs);
-  static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help"};
+  static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help",
+                                           "check_job"};
   say("begin version=%s action=%s spike=%s runs=%u console=%d ignored_args=%zu", EN_LAUNCHER_VERSION,
       kActions[static_cast<int>(c.o.action)], w::to_string(c.o.spike), c.o.runs, c.o.console ? 1 : 0, c.o.ignored);
   c.cfg = load_config(c.p);
@@ -792,6 +874,9 @@ int run_launcher() {
       break;
     case Action::Watch:
       code = do_watch(c);
+      break;
+    case Action::CheckJob:
+      code = do_check_job(c);
       break;
     case Action::Help:
       break;

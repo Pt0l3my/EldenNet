@@ -1,0 +1,70 @@
+#pragma once
+// A job file's questions, answered while the tester still plays (JOB-FILES.md, section 3; Engine's K315): what each
+// step with a mark was to gather, and whether it did. Portable, for the round in the game (probe_read.cpp) and its
+// tests.
+//
+// The answer is for the panel alone: a "not gathered" stops nothing and takes no mark away, it tells the tester that
+// the step can be done again in the same sitting. It is made anew at each judging, so that what comes a little late
+// (a press before the thing itself) still turns a no into a yes: for as long as the waits after the step last, and
+// two seconds more, and never into the next step the tester is asked for.
+#include <array>
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "en/gal/job_file.hpp"
+#include "en/proto/watch.hpp"
+
+namespace en::shell {
+
+inline constexpr std::uint32_t kJobSpans = 16;       // spans between marks: the marks passed, 0 first
+inline constexpr std::uint32_t kJobLateMs = 2'000;   // a question stays open so long after its press, at the least
+
+// The job as the round in the game takes it: the copy the launcher put into the run's folder (nothing: it could not be
+// read), held to what the launcher told of it in the block, and read by the one reader. `why` is a word for the log:
+// "none", "id" (the block names no job, or the file another), "file", "sum" (another file than the launcher read) or
+// "refused", with the count of its problems and no word of them.
+struct JobCopy {
+  std::optional<gal::job::JobFile> job;
+  const char* why = "none";
+  std::size_t problems = 0;
+};
+[[nodiscard]] JobCopy take_job(const std::optional<std::string>& text, const proto::watch::Job& told);
+
+// By the mark that ends a span (0 for the first mark): how long after it the span's questions stay open.
+[[nodiscard]] std::array<std::uint32_t, kJobSpans> job_late_ms(const gal::job::JobFile& job);
+
+// Which spans met a talk's line and a foe's bar, as the reader's thread sees its frames. A sign that is there in a
+// span's first frame came with it from the span before: it counts for both.
+class JobSigns {
+ public:
+  void late(const std::array<std::uint32_t, kJobSpans>& ms) noexcept { late_ms_ = ms; }  // before the thread runs
+  void look(std::uint32_t marks, std::uint64_t ms, bool line, bool bar) noexcept;        // the reader's thread
+  [[nodiscard]] std::uint32_t lines() const noexcept { return lines_.load(std::memory_order_acquire); }  // any thread
+  [[nodiscard]] std::uint32_t bars() const noexcept { return bars_.load(std::memory_order_acquire); }
+
+ private:
+  std::array<std::uint32_t, kJobSpans> late_ms_{};
+  std::uint32_t span_ = 0;
+  std::uint64_t since_ms_ = 0;  // the first frame of this span
+  std::atomic<std::uint32_t> lines_{0}, bars_{0};
+};
+
+// What the round knows when it judges. Bits are by span.
+struct JobFacts {
+  std::uint32_t marks = 0;                   // seen so far
+  std::span<const std::uint32_t> looks_by;   // the tape's looks by span; empty: no tape was made
+  bool tables_found = false;                 // the survey has found tables in both stores
+  std::uint32_t lines = 0, bars = 0;
+  std::span<const std::uint32_t> moved;      // by [[watch]], in the file's order: it read differently (none: no tape)
+};
+// The block's word (watch.hpp's kGather*) for the job's marks passed. A step that asks nothing is asked `looks`.
+// `looks`: what the job reads was read in the step's span: the tape where the job has watches, and the tables where
+// it asks for them; a job with neither has the round's own watch alone, which runs or the round has stopped.
+[[nodiscard]] std::uint32_t job_verdicts(const gal::job::JobFile& job, const JobFacts& facts);
+
+}  // namespace en::shell

@@ -58,6 +58,7 @@ struct ObjectRule {
   std::uint32_t small_span;  // 0: not for `small`
   bool needs_word;
   bool holds_name;
+  bool from_start;  // a watch of it begins at its beginning: the tape reaches it by a pointer and has no way further in
 };
 [[nodiscard]] std::span<const ObjectRule> object_rules() noexcept;
 [[nodiscard]] const ObjectRule& rule_of(Object object) noexcept;
@@ -94,7 +95,7 @@ struct Step {
 struct JobFile {
   std::string id, what;
   bool tables = false;           // [seek] tables
-  std::vector<Object> small;     // [seek] small, in the file's order
+  std::vector<Object> small_numbers;  // [seek] small, in the file's order (`small` is a word of the Windows headers)
   std::vector<Watch> watches;
   std::vector<Step> steps;
   std::string end_title, end_detail;  // [end]: the closing step's words where the program's own do not fit; or empty

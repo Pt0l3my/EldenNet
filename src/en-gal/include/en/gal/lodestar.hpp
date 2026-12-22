@@ -1567,7 +1567,10 @@ struct TapeFound {
   std::uint32_t restless = 0;       // targets whose address changed more often than the restless count
   std::uint64_t wide_runs = 0;      // runs of UTF-16 text zeroed (sightings)
   std::uint64_t narrow_runs = 0;    // runs of ASCII text zeroed
-  std::uint64_t name_hits = 0;      // stretches equal to the name zeroed
+  std::uint64_t name_hits = 0;      // stretches equal to the name zeroed, and the cuts below that met one
+  std::uint64_t name_cuts = 0;      // copies in which the name's own field was cut by its place
+  std::vector<std::uint32_t> moved;  // by compared root: bit n, it read differently at the end of span n than at its
+                                     //   beginning (a job file's `changed`)
   std::uint64_t account_hits = 0;   // account ids zeroed (eight bytes by their prefix), and their lower halves
   std::uint64_t account_low_hits = 0;  //   met alone and zeroed
   std::uint32_t accounts = 0;       // different account ids met

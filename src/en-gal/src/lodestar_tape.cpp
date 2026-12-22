@@ -452,6 +452,7 @@ struct TapeSeek::Impl {
   std::array<bool, kSlots> slot_parts{};                  // a root asks for a part of this slot's character
   std::array<char16_t, kMaxName> name{};
   std::size_t name_n = 0;
+  std::uint64_t name_place = 0;  // where the name's field stands, for this look
   Accounts accounts;
   std::vector<std::uint16_t> fresh_noise, fresh_still, fresh_stirs;
   std::array<std::atomic<std::uint64_t>, kSpans> mark_us{};
@@ -464,6 +465,18 @@ struct TapeSeek::Impl {
   bool near_told = false;
   Summons summons_last;
   bool summons_told = false;
+  // A compared root: what it read at the beginning of this span, and at the beginning of the one before.
+  struct Base {
+    std::vector<std::byte> bytes;
+    std::uint64_t at = 0;
+    bool set = false;
+  };
+  struct Compared {
+    std::uint32_t root = 0;
+    std::uint32_t span = kNoPass;
+    Base now, before;
+  };
+  std::vector<Compared> compared;
   Out out;      // the stepping thread's: records since its last hand-over
   TapeFound f;  // the stepping thread's
   mutable std::mutex mutex;
@@ -503,6 +516,16 @@ struct TapeSeek::Impl {
       keeps_of[keep.root].push_back(keep);
       ++f.kept_fields;
     }
+    for (const std::uint32_t r : o.compare) {
+      Compared one;
+      one.root = std::min<std::uint32_t>(r, static_cast<std::uint32_t>(std::max<std::size_t>(o.roots.size(), 1) - 1));
+      const std::size_t room = o.roots.empty() ? 0 : o.roots[one.root].span;
+      one.now.bytes.assign(room, std::byte{0});
+      one.before.bytes.assign(room, std::byte{0});
+      compared.push_back(std::move(one));
+    }
+    if (o.roots.empty()) compared.clear();
+    f.moved.assign(compared.size(), 0);
     pages.reserve(1u << 12);
     f.looks_by.assign(kSpans, 0);
     f.roots = static_cast<std::uint32_t>(o.roots.size());
@@ -699,6 +722,7 @@ struct TapeSeek::Impl {
   // The name, read for this look: whether there is one to take out.
   bool read_name(const proto::GameThread& gt, GuardedReader& reader) {
     name_n = 0;
+    name_place = 0;
     const std::uint64_t save = slot_value(o.image, o.save_slot);
     if (save == 0 || o.name_units == 0) return false;
     std::array<std::byte, 8> raw{};
@@ -717,6 +741,7 @@ struct TapeSeek::Impl {
       const std::uint16_t u = unit16(bytes, lead + i * 2);
       if (u == 0) {
         name_n = i;
+        name_place = at;
         std::fill(bytes.begin(), bytes.end(), std::byte{0});
         return i >= 1;
       }
@@ -726,6 +751,20 @@ struct TapeSeek::Impl {
     std::fill(bytes.begin(), bytes.end(), std::byte{0});
     name.fill(0);
     return false;
+  }
+
+  // The name's field cut out of a copy by its place, whichever way led to the copy (Engine's K315, b): the whole
+  // field and not the name's length alone, so that nothing of an earlier, longer name stands behind its end. What
+  // reads after the field is left. The rule against the name by its value works on the rest, as before.
+  void cut_name(std::uint64_t address, std::span<std::byte> bytes) {
+    const std::uint64_t end = name_place + std::uint64_t{o.name_units} * 2;
+    if (name_place == 0 || end <= address || name_place >= address + bytes.size()) return;
+    const std::size_t from = name_place <= address ? 0 : static_cast<std::size_t>(name_place - address);
+    const std::size_t to = static_cast<std::size_t>(std::min<std::uint64_t>(end - address, bytes.size()));
+    const auto field = bytes.subspan(from, to - from);
+    if (std::any_of(field.begin(), field.end(), [](std::byte b) { return b != std::byte{0}; })) ++f.name_hits;
+    std::fill(field.begin(), field.end(), std::byte{0});
+    ++f.name_cuts;
   }
 
   void at_record(std::uint16_t k, std::uint64_t address, std::uint32_t got, std::uint16_t alias) {
@@ -878,6 +917,7 @@ struct TapeSeek::Impl {
       spare.self = this;
     }
     const std::uint64_t scrub_began = clock();
+    cut_name(address, bytes);
     const Scrubbed s = scrub(bytes, std::span<const char16_t>(name.data(), name_n), runs, &accounts,
                              sparing ? &spare : nullptr);
     f.scrub_us += clock() - scrub_began;
@@ -1352,6 +1392,50 @@ struct TapeSeek::Impl {
     f.lean_look = 0;
     lean = false;
     f.first_again = true;
+    for (Compared& one : compared) one.span = kNoPass;
+    f.moved.assign(compared.size(), 0);
+  }
+
+  // The compared roots after a look: each against what it read at its span's first look, and for a while against
+  // the span before's. What is compared is what the tape holds of it: the text and the names are out already, and a
+  // field that is noise by now says nothing of a step.
+  [[nodiscard]] static bool differs(const Base& base, const Target& t) {
+    if (!base.set) return false;
+    if (base.at != t.at) return true;
+    if (std::memcmp(base.bytes.data(), t.prev.data(), std::min(base.bytes.size(), t.prev.size())) == 0) return false;
+    for (std::size_t field = 0; field * 4 + 4 <= std::min(base.bytes.size(), t.prev.size()); ++field) {
+      if (t.count[field] <= kNoise && std::memcmp(base.bytes.data() + field * 4, t.prev.data() + field * 4, 4) != 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+  void compare(std::uint64_t now_us) {
+    const std::uint32_t span = span_now();
+    for (std::size_t c = 0; c < compared.size(); ++c) {
+      Compared& one = compared[c];
+      const Target& t = targets[one.root];
+      if (one.span != span) {
+        std::swap(one.now, one.before);
+        one.before.set = one.before.set && one.span != kNoPass && one.span + 1 == span;
+        std::copy_n(t.prev.begin(), std::min(one.now.bytes.size(), t.prev.size()), one.now.bytes.begin());
+        one.now.at = t.at;
+        one.now.set = true;
+        one.span = span;
+        f.moved[c] &= ~(1u << span);
+      } else if (differs(one.now, t)) {
+        f.moved[c] |= 1u << span;
+      } else {
+        f.moved[c] &= ~(1u << span);
+      }
+      if (!one.before.set || span == 0) continue;
+      const std::uint64_t mark = mark_us[span - 1].load(std::memory_order_acquire);
+      if (now_us > mark && now_us - mark > std::uint64_t{o.late_ms[span - 1]} * 1000) {
+        one.before.set = false;
+      } else if (differs(one.before, t)) {
+        f.moved[c] |= 1u << (span - 1);
+      }
+    }
   }
 
   // The roots that are followed to the tape's end: the menus' and the leads', the stretch, the main player and its
@@ -1545,6 +1629,7 @@ struct TapeSeek::Impl {
       }
       ++f.accounts_late;
     }
+    compare(now_us);
     // The targets read at this look, so that a reader of the tape knows when each was seen unchanged.
     out.u8(kRead);
     out.u16(static_cast<std::uint32_t>(read_list.size()));

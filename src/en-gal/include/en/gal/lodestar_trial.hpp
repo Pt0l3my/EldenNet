@@ -1286,6 +1286,12 @@ class TapeSeek {
     // slot kHandSlot is that character, kept while the pointer reads zero, until it leads to another or the
     // character's own memory is refused. 0: no such slot.
     std::uint32_t hand_rva = 0, hand_offset = 0;
+    // Roots to compare over each span (a job file's `changed`; TapeFound::moved, in this order): whether what the
+    // root read at the span's last look differs from what it read at its first, its noise fields apart. For
+    // `late_ms` (by the mark that ends the span) after that mark the span's question stays open: a step whose press
+    // came a little early is then still answered by what follows it.
+    std::vector<std::uint32_t> compare;
+    std::array<std::uint32_t, kSpans> late_ms{};
     // The caller's clock, for what the copies and the text rule cost (null: not measured).
     std::uint64_t (*clock)(void*) = nullptr;
     void* clock_self = nullptr;

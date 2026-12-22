@@ -20,16 +20,16 @@ namespace {
 // The extents are what the rounds have read of each object so far and no more: a file that wants more is a new kind of
 // reading, which changes this table and is verified whole (JOB-FILES.md, section 8).
 constexpr std::array<ObjectRule, kObjects> kRules{{
-    {Object::Menus, "menus", 0x4000, 1, 0x1000, false, false},
-    {Object::Hud, "hud", 0x10000, 1, 0x1000, false, false},
-    {Object::Loading, "loading", 0x200, 1, 0x200, false, false},
-    {Object::GameState, "game_state", 0x1000, 1, 0, false, false},
-    {Object::WorldClock, "world_clock", 0x1000, 1, 0, false, false},
-    {Object::TalkRecord, "talk_record", 0x800, 1, 0, false, false},
-    {Object::SaveData, "save_data", 0x4000, 1, 0, true, true},
-    {Object::Sheet, "sheet", 0x4000, 1, 0, true, true},
-    {Object::Player, "player", 0x2000, 1, 0, false, false},
-    {Object::Parts, "parts", 0x1000, 32, 0, false, false},
+    {Object::Menus, "menus", 0x4000, 1, 0x1000, false, false, false},
+    {Object::Hud, "hud", 0x10000, 1, 0x1000, false, false, false},
+    {Object::Loading, "loading", 0x200, 1, 0x200, false, false, false},
+    {Object::GameState, "game_state", 0x1000, 1, 0, false, false, false},
+    {Object::WorldClock, "world_clock", 0x1000, 1, 0, false, false, false},
+    {Object::TalkRecord, "talk_record", 0x800, 1, 0, false, false, true},
+    {Object::SaveData, "save_data", 0x4000, 1, 0, true, true, true},
+    {Object::Sheet, "sheet", 0x4000, 1, 0, true, true, true},
+    {Object::Player, "player", 0x2000, 1, 0, false, false, true},
+    {Object::Parts, "parts", 0x1000, 32, 0, false, false, true},
 }};
 
 const ObjectRule* find_rule(std::string_view label) noexcept {
@@ -80,10 +80,10 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, Jo
       if (!object) continue;
       if (rule_of(*object).small_span == 0) {
         errors.add(where, "is not an object whose small numbers are watched");
-      } else if (std::find(out.small.begin(), out.small.end(), *object) != out.small.end()) {
+      } else if (std::find(out.small_numbers.begin(), out.small_numbers.end(), *object) != out.small_numbers.end()) {
         errors.add(where, "is named twice");
       } else {
-        out.small.push_back(*object);
+        out.small_numbers.push_back(*object);
       }
     }
   }
@@ -111,6 +111,10 @@ void read_watch(const toml::table& t, const std::string& path, Errors& errors, c
   }
   if (size < kLeastSpan) {
     errors.add(w.where("span"), "must be at least " + std::to_string(kLeastSpan));
+    return;
+  }
+  if (rule.from_start && begin != 0) {
+    errors.add(w.where("from"), "must be 0: this object is read from its beginning");
     return;
   }
   if (begin + size > rule.extent) {

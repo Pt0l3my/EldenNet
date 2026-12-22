@@ -1,0 +1,85 @@
+// A job file's questions and their answers (jobcheck.hpp).
+#include "en/shell/jobcheck.hpp"
+
+#include <algorithm>
+#include <utility>
+
+namespace en::shell {
+
+namespace job = gal::job;
+namespace w = proto::watch;
+
+JobCopy take_job(const std::optional<std::string>& text, const w::Job& told) {
+  JobCopy out;
+  if (!job::is_job_id(told.id)) {
+    out.why = "id";
+  } else if (!text) {
+    out.why = "file";
+  } else if (w::job_sum(*text) != told.sum) {
+    out.why = "sum";
+  } else if (auto read = job::read_job(*text, job::ReadOptions{told.sheet}); !read) {
+    out.why = "refused";
+    out.problems = read.error().size();
+  } else if (read->id != told.id) {
+    out.why = "id";
+  } else {
+    out.job = std::move(*read);
+  }
+  return out;
+}
+
+std::array<std::uint32_t, kJobSpans> job_late_ms(const job::JobFile& file) {
+  std::array<std::uint32_t, kJobSpans> out{};
+  std::uint32_t mark = 0;
+  for (std::size_t i = 0; i < file.steps.size(); ++i) {
+    if (!file.steps[i].mark) continue;
+    if (mark >= out.size()) break;
+    std::uint32_t ms = kJobLateMs;
+    for (std::size_t j = i + 1; j < file.steps.size() && file.steps[j].wait && !file.steps[j].mark; ++j) {
+      ms += file.steps[j].seconds * 1000;
+    }
+    out[mark++] = ms;
+  }
+  return out;
+}
+
+void JobSigns::look(std::uint32_t marks, std::uint64_t ms, bool line, bool bar) noexcept {
+  const std::uint32_t span = std::min(marks, kJobSpans - 1);
+  if (span != span_) {
+    span_ = span;
+    since_ms_ = ms;
+  }
+  if (!line && !bar) return;
+  std::uint32_t bits = 1u << span;
+  if (span != 0 && ms - since_ms_ <= late_ms_[span - 1]) bits |= 1u << (span - 1);
+  if (line) lines_.fetch_or(bits, std::memory_order_release);
+  if (bar) bars_.fetch_or(bits, std::memory_order_release);
+}
+
+std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
+  std::uint32_t word = 0, mark = 0;
+  for (const job::Step& step : file.steps) {
+    if (!step.mark) continue;
+    if (++mark > facts.marks || mark > w::kGatherMarks) break;
+    const std::uint32_t span = mark - 1;
+    const auto answer = [&](const job::Ask& ask) {
+      switch (ask.what) {
+        case job::Expect::Looks:
+          return (file.watches.empty() || (span < facts.looks_by.size() && facts.looks_by[span] != 0)) &&
+                 (!file.tables || facts.tables_found);
+        case job::Expect::Changed:
+          return ask.watch < facts.moved.size() && ((facts.moved[ask.watch] >> span) & 1u) != 0;
+        case job::Expect::Line:
+          return ((facts.lines >> span) & 1u) != 0;
+        case job::Expect::Bar:
+          return ((facts.bars >> span) & 1u) != 0;
+      }
+      return false;
+    };
+    const bool yes = step.expect.empty() ? answer(job::Ask{}) : std::all_of(step.expect.begin(), step.expect.end(), answer);
+    word = w::with_gathered(word, mark, yes ? w::kGathered : w::kNotGathered);
+  }
+  return word;
+}
+
+}  // namespace en::shell

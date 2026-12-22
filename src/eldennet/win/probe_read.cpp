@@ -59,6 +59,7 @@
 #include "en/gal/derive.hpp"
 #include "en/gal/discovery.hpp"
 #include "en/gal/ids.hpp"
+#include "en/gal/job_file.hpp"
 #include "en/gal/lodestar.hpp"
 #include "en/gal/lodestar_trial.hpp"
 #include "en/gal/native_sys.hpp"
@@ -68,6 +69,7 @@
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/foes_flags.hpp"
 #include "en/shell/foeswatch.hpp"
+#include "en/shell/jobcheck.hpp"
 #include "en/shell/talkevents.hpp"
 
 namespace eldennet {
@@ -883,6 +885,21 @@ class Body final : public en::gal::TaskBody {
             for (std::uint32_t i = 0; i < alone.near_one_n; ++i) tables->want_param(alone.near_ones[i].param);
             if (alone.talk.line) tables->want_text(*alone.talk.line);
           }
+          {
+            const std::uint32_t to = job_bars_to_.load(std::memory_order_acquire);
+            const std::uint32_t from = job_bars_from_.load(std::memory_order_relaxed);
+            const auto& h = foes_watch_.happened();
+            const auto is_bar = [&](std::uint16_t row) {
+              const auto& place = foes_local_->places[row];
+              return place.behind < 0 && place.at >= from && place.at < to;
+            };
+            const bool bar = std::any_of(h.opened.begin(), h.opened.begin() + h.opened_n, is_bar) ||
+                             std::any_of(h.named.begin(), h.named.begin() + h.named_n,
+                                         [&](const auto& one) { return is_bar(one.place); });
+            // The record's line number reads nothing, or all ones, while no line is spoken.
+            const std::uint32_t line = alone.talk.line.value_or(0);
+            job_signs_.look(world_marks_.load(std::memory_order_acquire), foes_ms, line != 0 && line != 0xFFFF'FFFFu, bar);
+          }
           const std::uint32_t kind =
               foes_moments_.look(foes_watch_.happened(), foes_self_, scene, menus, foes_ms, *foes_local_);
           // What the look read goes first (K279): the launcher takes no picture while the menus' number has the
@@ -1013,6 +1030,14 @@ class Body final : public en::gal::TaskBody {
     foes_shared_ = std::make_unique<en::gal::WorldFoes>();
     foes_look_ = std::make_unique<en::gal::FoesLook>();
     foes_on_.store(true, std::memory_order_release);
+  }
+  // A job file's round: how long each step's questions stay open, before the thread runs.
+  void set_job(const std::array<std::uint32_t, en::shell::kJobSpans>& late_ms) noexcept { job_signs_.late(late_ms); }
+  [[nodiscard]] const en::shell::JobSigns& job_signs() const noexcept { return job_signs_; }
+  // Where the HUD's object holds a foe's bars, by the layout: a place that names a character there is a bar.
+  void set_job_bars(std::uint32_t from, std::uint32_t to) noexcept {
+    job_bars_from_.store(from, std::memory_order_relaxed);
+    job_bars_to_.store(to, std::memory_order_release);
   }
   // The open kinds' bit for a talk's subtitle, by the layout's own table: a change of it alone is no moment.
   void set_foes_subtitle_bit(std::uint32_t bit) noexcept { foes_subtitle_bit_.store(bit, std::memory_order_relaxed); }
@@ -1772,6 +1797,8 @@ class Body final : public en::gal::TaskBody {
     foes_shared_at_us_ = now_us;
   }
   std::atomic<bool> foes_on_{false};
+  en::shell::JobSigns job_signs_;                       // a job file's round: the spans that met a line, a foe's bar
+  std::atomic<std::uint32_t> job_bars_from_{0}, job_bars_to_{0};  // the bars' bytes in the HUD's object (0, 0: unknown)
   std::atomic<std::uint32_t> foes_subtitle_bit_{0};  // the open kinds' bit for a talk's subtitle, by the layout's table
   std::atomic<std::uint32_t> foes_system_bit_{0};    // and for the main menu's system page (K279)
   std::uint32_t foes_looks_told_ = 0;                // the looks told to the launcher (the reader thread's)
@@ -1815,6 +1842,8 @@ class Round {
     log(Line("read").word("stage", "plan").num("plan", plan_).flag("known", plan_ < w::kPlanCount),
         plan_ < w::kPlanCount ? LogLevel::Info : LogLevel::Error);
     if (plan_ >= w::kPlanCount) return stop("plan");
+    // A job file's round: the file itself, by the one reader, before anything is read of the game (JOB-FILES.md, 5).
+    if (plan_ == w::kPlanJobFile && !load_job()) return stop("job");
     // A focused job's files lie in a folder of the job's own inside the probe's (K303, 7): no job writes over
     // another's.
     if (const std::string_view job = w::job_folder(plan_); !job.empty()) {
@@ -1878,6 +1907,7 @@ class Round {
     body_->set_world_summons(voice_plan());
     if (narrow_plan() || foes_plan()) body_->set_world_walk(en::gal::kWalkMost);
     if (foes_plan()) body_->set_foes();
+    if (job_) body_->set_job(en::shell::job_late_ms(*job_));
     // The thirty-first round's trial (Engine's ruling K86, 1b): Windows' answer about a region is used for up to a
     // second, on this thread's copies alone.
     if (speaker_plan() || foes_plan()) body_->keep_across(kKeepAcrossUs);
@@ -1940,6 +1970,33 @@ class Round {
   }
 
  private:
+  // The job's file, as the launcher put it into the run's folder: held to the sum the launcher named it by, and read
+  // by the reader the launcher read it with. Refused here means that nothing is read. From here on the round's files
+  // go into that folder. The log says which file it was; of a refusal the count of problems and no word of the file.
+  bool load_job() {
+    const w::Job told = block::probe_job();
+    const std::string name = en::gal::job::folder_of(told.id);
+    std::optional<std::string> text;
+    if (!name.empty()) {
+      folder_ += L"\\" + std::wstring(name.begin(), name.end());
+      if (told.again != 0) folder_ += L"\\again-" + std::to_wstring(told.again);
+      text = read_text(folder_ + L"\\job.toml", en::gal::job::kMaxFileBytes);
+    }
+    en::shell::JobCopy copy = en::shell::take_job(text, told);
+    job_ = std::move(copy.job);
+    // The file's SHA-256 by its first eight digits: a longer run of digits is what the log's own rule takes out.
+    std::string hash;
+    for (const std::uint8_t b : std::span(told.sha256).first(4)) {
+      hash += "0123456789abcdef"[b >> 4];
+      hash += "0123456789abcdef"[b & 15];
+    }
+    log(Line("read").word("stage", "job").flag("read", job_.has_value()).word("why", copy.why).num("problems", copy.problems)
+            .num("again", told.again).num("marks", job_ ? job_->marks() : 0)
+            .num("watches", job_ ? job_->watches.size() : 0).flag("sheet", told.sheet).word("sha", hash),
+        job_ ? LogLevel::Info : LogLevel::Error);
+    return job_.has_value();
+  }
+
   void stop(const char* detail) {
     log(Line("read").word("stage", "stopped").word("why", detail), LogLevel::Error);
     push_banner(s_, BannerReason::DiscoveryFailed, detail);
@@ -2516,7 +2573,8 @@ class Round {
       if (job_plan()) job_roots(o, player, root);
       narrow_roots(o, player, root);
       o.first_span = 0;
-      o.last_span = job_plan()      ? w::job_marks(plan_)
+      o.last_span = job_            ? job_->marks()
+                    : job_plan()    ? w::job_marks(plan_)
                     : body_plan()   ? kBodyMarks
                     : reader_plan() ? reader_marks()
                     : lines_plan()  ? kLinesMarks
@@ -2624,6 +2682,9 @@ class Round {
       return true;
     };
     std::uint32_t made = 0;
+    if (job_) {
+      made = job_file_roots(o, player, root, rva_of);
+    }
     if (plan_ == w::kPlanPlace) {
       for (const roles::Item item : {roles::Item::Menus, roles::Item::Hud, roles::Item::GameState,
                                      roles::Item::WorldClock}) {
@@ -2661,6 +2722,74 @@ class Round {
     log(Line("read").word("stage", "tape_job").num("plan", plan_).num("roots", made));
   }
 
+  // A job file's watches as the tape's roots, in the file's order, each compared over every step (`changed`). A
+  // label the layout does not place has no root: a line here, and the steps that ask about it are not gathered.
+  template <class RootFn, class RvaFn>
+  std::uint32_t job_file_roots(lodestar::TapeSeek::Options& o, bool player, const RootFn& root, const RvaFn& rva_of) {
+    namespace job = en::gal::job;
+    namespace roles = en::gal::roles;
+    using Tape = lodestar::TapeSeek;
+    const std::uint32_t hot = Tape::kHotAlways;
+    const std::size_t first = o.roots.size();
+    job_watch_roots_.assign(job_->watches.size(), {});
+    for (std::size_t i = 0; i < job_->watches.size(); ++i) {
+      const job::Watch& watch = job_->watches[i];
+      const std::size_t begin = o.roots.size();
+      const auto stretches = [&](roles::Item item) {
+        const std::uint32_t rva = rva_of(item);
+        for (std::uint32_t at = 0; rva != 0 && at < watch.span && o.roots.size() < Tape::kMaxRoots; at += Tape::kMaxSpan) {
+          o.roots.push_back({Tape::kStretch, roles::info(item).id, rva, 0, watch.from + at,
+                             std::min<std::uint32_t>(watch.span - at, Tape::kMaxSpan), 0, 0, hot});
+        }
+      };
+      const auto behind = [&](roles::Item item, std::uint32_t rva, std::uint32_t word) {
+        if (rva == 0 || o.roots.size() >= Tape::kMaxRoots) return false;
+        o.roots.push_back({Tape::kBehind, roles::info(item).id, rva, 0, word, watch.span, 0, 0, hot});
+        return true;
+      };
+      switch (watch.object) {
+        case job::Object::Menus: stretches(roles::Item::Menus); break;
+        case job::Object::Hud: stretches(roles::Item::Hud); break;
+        case job::Object::Loading: stretches(roles::Item::Loading); break;
+        case job::Object::GameState: stretches(roles::Item::GameState); break;
+        case job::Object::WorldClock: stretches(roles::Item::WorldClock); break;
+        case job::Object::TalkRecord:
+          if (behind(roles::Item::TalkWorld, rva_of(roles::Item::TalkWorld), kTalkRecordVia)) {
+            const auto at = static_cast<std::uint32_t>(begin);
+            o.keep.push_back({at, kTalkSpeaker, 8});
+            o.keep.push_back({at, kTalkLast, 8});
+            o.keep.push_back({at, kTalkLine, 4});
+            o.keep.push_back({at, kTalkFade, 4});
+          }
+          break;
+        case job::Object::SaveData:
+          (void)root(roles::info(roles::Item::SaveData).id, o.save_slot, watch.span, 2, 4096);
+          break;
+        case job::Object::Sheet:
+          (void)behind(roles::Item::SaveData, o.save_slot, o.sheet_word);
+          break;
+        case job::Object::Player:
+          if (player && o.roots.size() < Tape::kMaxRoots) {
+            o.roots.push_back({Tape::kPlayer, 0, 0, 0, 0, watch.span, 0, 0, hot});
+          }
+          break;
+        case job::Object::Parts:
+          for (std::uint32_t p = 0; player && o.parts_at != 0 && p < Tape::kMaxParts; ++p) {
+            if (o.roots.size() < Tape::kMaxRoots) o.roots.push_back({Tape::kPart, 0, 0, p, 0, watch.span, 0, 0, hot});
+          }
+          break;
+      }
+      for (std::size_t r = begin; r < o.roots.size(); ++r) {
+        job_watch_roots_[i].push_back(static_cast<std::uint32_t>(o.compare.size()));
+        o.compare.push_back(static_cast<std::uint32_t>(r));
+      }
+      log(Line("read").word("stage", "job_watch").num("n", i + 1).word("object", job::rule_of(watch.object).label)
+              .num("from", watch.from).num("span", watch.span).num("roots", o.roots.size() - begin));
+    }
+    o.late_ms = en::shell::job_late_ms(*job_);
+    return static_cast<std::uint32_t>(o.roots.size() - first);
+  }
+
   // A named manager's static, by the round's own naming (its instance's class), for what looks before the layout's
   // discovery is through: at the title.
   [[nodiscard]] std::uint32_t named_static(en::gal::roles::Item item) const {
@@ -2677,7 +2806,7 @@ class Round {
     if (body_ == nullptr) return;
     using Item = en::gal::roles::Item;
     const bool late = marks_seen_ != 0;
-    if (plan_ == w::kPlanTables && tables_ == nullptr) {
+    if ((plan_ == w::kPlanTables || (job_ && job_->tables)) && tables_ == nullptr) {
       const std::uint32_t text = named_static(Item::Messages), params = named_static(Item::ParamStore);
       if (((text != 0 && params != 0) || late) && (text != 0 || params != 0)) {
         lodestar::TablesSeek::Options o;
@@ -2692,6 +2821,26 @@ class Round {
         log(Line("read").word("stage", "tables").flag("text", text != 0).flag("params", params != 0)
                 .num("marks", marks_seen_));
       }
+    }
+    if (job_ && !job_->small_numbers.empty() && small_ == nullptr) {
+      lodestar::SmallWatch::Options o;
+      o.image = &s_.sys->image();
+      bool any = false;
+      for (const en::gal::job::Object object : job_->small_numbers) {
+        const Item item = object == en::gal::job::Object::Menus ? Item::Menus
+                          : object == en::gal::job::Object::Hud ? Item::Hud
+                                                                : Item::Loading;
+        const std::uint32_t rva = named_static(item);
+        any = any || rva != 0;
+        if (rva == 0 && !late && since_ms() - trial_at_ms_ < kSmallWaitMs) return;  // it may come yet
+        o.objects.push_back({rva, en::gal::job::rule_of(object).small_span});
+      }
+      if (!any) return;
+      const std::size_t n = o.objects.size();
+      small_ = new lodestar::SmallWatch(std::move(o));  // lives for the process
+      for (std::uint32_t m = 0; m < marks_seen_; ++m) small_->mark();
+      body_->set_small(small_);
+      log(Line("read").word("stage", "small").num("objects", n).num("marks", marks_seen_));
     }
     if (plan_ == w::kPlanPlace && small_ == nullptr) {
       lodestar::SmallWatch::Options o;
@@ -3587,7 +3736,23 @@ class Round {
         say(5, by(f.player_by, 4) >= 5 && passes >= 2);
       }
     }
-    if (job_plan() && marks_seen_ != 0) {
+    if (job_ && marks_seen_ != 0) {
+      // A job file's own questions (jobcheck.hpp).
+      const lodestar::TapeFound taped = tape_ != nullptr ? tape_->found() : lodestar::TapeFound{};
+      const lodestar::TablesFound tables = tables_ != nullptr ? tables_->found() : lodestar::TablesFound{};
+      std::vector<std::uint32_t> moved(job_watch_roots_.size(), 0);
+      for (std::size_t i = 0; i < moved.size(); ++i) {
+        for (const std::uint32_t r : job_watch_roots_[i]) moved[i] |= by(taped.moved, r);
+      }
+      en::shell::JobFacts facts;
+      facts.marks = marks_seen_;
+      facts.looks_by = taped.looks_by;
+      facts.tables_found = tables.passes != 0 && tables.text.tables != 0 && tables.params.tables != 0;
+      facts.lines = body_ != nullptr ? body_->job_signs().lines() : 0;
+      facts.bars = body_ != nullptr ? body_->job_signs().bars() : 0;
+      facts.moved = moved;
+      word = en::shell::job_verdicts(*job_, facts);
+    } else if (job_plan() && marks_seen_ != 0) {
       // The focused jobs. The tables: at the first press a pass has found tables in both stores; at the third (the
       // smith has spoken) a line's number was met. The others: the span each press ends has looks of the tape in it.
       if (tables_ != nullptr) {
@@ -3809,6 +3974,11 @@ class Round {
         }
         body_->set_foes_subtitle_bit(subtitle_bit);
         body_->set_foes_system_bit(system_bit);
+        if (const en::gal::FieldLayout* bars = discovery_->bound().field(en::gal::roles::Fld::BossBars)) {
+          body_->set_job_bars(bars->off, bars->off + bars->size);
+        } else if (job_) {
+          log(Line("read").word("stage", "job_bars").flag("placed", false));
+        }
         body_->set_world_menu_leads(true);
         log(Line("read").word("stage", "foes_menus").num("leads_bound", bound)
                 .num("leads", en::gal::roles::kMenuLeadCount).flag("subtitle_bit", subtitle_bit != 0)
@@ -5114,6 +5284,8 @@ class Round {
   std::uint32_t parts_phase_said_ = 0;
   bool world_said_ = false;
   std::uint32_t plan_ = 0;                          // the round's plan (watch.hpp's kPlan*), read once at its start
+  std::optional<en::gal::job::JobFile> job_;        // plan kPlanJobFile: the job, read once at the round's start
+  std::vector<std::vector<std::uint32_t>> job_watch_roots_;  // by its watch: its places among the tape's compared roots
   bool stay_slowed_ = false;                        // the stay's plan: the survey was slowed after the death
   bool stay_ways_ = false;                          //   the watch has its ways to the clock and the save data
   bool stay_clock_ = false, stay_play_ = false;     //   the report as last written holds the watch's reading of each
@@ -5142,7 +5314,9 @@ class Round {
   [[nodiscard]] bool foes_plan() const noexcept { return plan_ == w::kPlanFoes || job_plan(); }
   [[nodiscard]] bool job_plan() const noexcept { return w::is_job(plan_); }
   // The jobs with a tape beside it: all but the tables' (no tape on the two stores: its samples are the walker's).
-  [[nodiscard]] bool taped_job() const noexcept { return job_plan() && plan_ != w::kPlanTables; }
+  [[nodiscard]] bool taped_job() const noexcept {
+    return job_ ? !job_->watches.empty() : job_plan() && plan_ != w::kPlanTables;
+  }
   [[nodiscard]] std::uint32_t reader_marks() const noexcept { return families_plan() ? kFamiliesMarks : kReaderMarks; }
   [[nodiscard]] bool events_plan() const noexcept { return plan_ == w::kPlanEvents || families_plan(); }
   [[nodiscard]] bool reader_plan() const noexcept { return plan_ == w::kPlanReader || events_plan(); }

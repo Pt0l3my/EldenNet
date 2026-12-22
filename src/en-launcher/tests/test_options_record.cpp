@@ -223,7 +223,7 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
   CHECK(parse_ok({"--read", "--read-plan", "19"}).read_plan == 19);
   CHECK(parse_ok({"--read", "--read-plan", "20"}).read_plan == 20);
   CHECK(parse_ok({"--read", "--read-plan", "23"}).read_plan == 23);
-  CHECK(parse_error({"--read", "--read-plan", "24"}) == plans);
+  CHECK(parse_error({"--read", "--read-plan", "25"}) == plans);
   CHECK(parse_error({"--read", "--read-plan", "x"}) == plans);
   CHECK(parse_error({"--read-plan", "1"}) == "--read-plan goes with --read");
   CHECK(usage_text().find("--read-plan") != std::string::npos);
@@ -232,6 +232,34 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
   CHECK(parse_error({"--probe"}) == "unknown option: --probe");
   CHECK(parse_error({"--read", "--probe"}) == "unknown option: --probe");
   CHECK(usage_text().find("--probe") == std::string::npos);
+}
+
+TEST_CASE("options: a job file goes with --read and the hash its package names it by") {
+  const std::string hash(64, 'a');
+  const Options o = parse_ok({"--read", "--read-job", "jobs/one.toml", "--read-job-sha256", hash});
+  CHECK(*o.read_job == "jobs/one.toml");
+  CHECK(o.read_job_sha256 == hash);
+  CHECK(o.read_plan == w::kPlanJobFile);
+  CHECK_FALSE(o.allow_sheet);
+  CHECK(parse_ok({"--read", "--read-job=a.toml", "--read-job-sha256=" + hash, "--allow-sheet"}).allow_sheet);
+  const std::string with = "--read-job goes with --read and --read-job-sha256, and not with --read-plan";
+  CHECK(parse_error({"--read-job", "a.toml", "--read-job-sha256", hash}) == with);
+  CHECK(parse_error({"--read", "--read-job", "a.toml"}) == with);
+  CHECK(parse_error({"--read", "--read-plan", "20", "--read-job", "a.toml", "--read-job-sha256", hash}) == with);
+  CHECK(parse_error({"--read", "--read-job-sha256", hash}) == "--read-job-sha256 goes with --read-job");
+  for (const std::string& bad : {std::string(63, 'a'), std::string(65, 'a'), std::string(64, 'A'), std::string(64, 'g')}) {
+    CHECK(parse_error({"--read", "--read-job", "a.toml", "--read-job-sha256", bad}) ==
+          "--read-job-sha256 is 64 digits, 0-9 and a-f");
+  }
+  CHECK(parse_error({"--read", "--read-plan", "24"}) ==
+        "--read-plan 24 is a job file's: give the file with --read-job");
+  CHECK(parse_error({"--read", "--allow-sheet"}) == "--allow-sheet goes with --read-job or --check-job");
+  const Options check = parse_ok({"--check-job", "a.toml", "--allow-sheet"});
+  CHECK(check.action == Action::CheckJob);
+  CHECK(*check.check_job == "a.toml");
+  CHECK(parse_error({"--check-job", "a.toml", "--cleanup"}).find("go alone") != std::string::npos);
+  CHECK(usage_text().find("--read-job FILE") != std::string::npos);
+  CHECK(usage_text().find("--check-job FILE") != std::string::npos);
 }
 
 TEST_CASE("texts: the read-only round's steps follow EldenNet's answer, T1's state and the managers named") {

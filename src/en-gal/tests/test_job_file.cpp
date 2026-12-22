@@ -66,7 +66,7 @@ void check_limits(const JobFile& job, bool word) {
     look += std::uint64_t{w.span} * rule_of(w.object).copies;
   }
   REQUIRE(look <= kMaxLookBytes);
-  for (const Object o : job.small) REQUIRE(rule_of(o).small_span != 0);
+  for (const Object o : job.small_numbers) REQUIRE(rule_of(o).small_span != 0);
   const auto plain = [](const std::string& s, std::size_t max) {
     return s.size() <= max && std::all_of(s.begin(), s.end(), [](char c) { return c >= 0x20 && c < 0x7F; });
   };
@@ -93,7 +93,7 @@ TEST_CASE("job file: package 50's four jobs, each with its marks, its watches an
   const auto place = read_job(kP50Place);
   REQUIRE_MESSAGE(place, refusal(std::string(kP50Place)));
   CHECK(place->marks() == 11);
-  CHECK(place->small == std::vector<Object>{Object::Menus, Object::Hud, Object::Loading});
+  CHECK(place->small_numbers == std::vector<Object>{Object::Menus, Object::Hud, Object::Loading});
   CHECK(place->watches.size() == 5);
   CHECK_FALSE(place->end_title.empty());
   const auto great = read_job(kP50Great);
@@ -132,7 +132,11 @@ TEST_CASE("job file: the sheet and the save data need the owner's word") {
     const std::string text = with("\"menus\"", "\"" + std::string(label) + "\"");
     CHECK(refusal(text) == "job file: line 4: watch[1].object: needs the owner's word: the start file does not carry "
                            "--allow-sheet");
-    CHECK(read_job(text, kWord));
+    // With the word, what is left to say is that an object reached by a pointer is read from its beginning.
+    CHECK(refusal(text, kWord) == "job file: line 4: watch[1].from: must be 0: this object is read from its beginning");
+    std::string whole = text;
+    whole.erase(whole.find("from = 0x40\n"), 12);
+    CHECK(read_job(whole, kWord).has_value());
   }
 }
 
@@ -231,6 +235,7 @@ TEST_CASE("job file: the table of objects: one row each, in the order of the lis
     CHECK(rules[i].extent % kSpanStep == 0);
     CHECK(rules[i].small_span <= rules[i].extent);
     CHECK((!rules[i].holds_name || rules[i].needs_word));
+    CHECK((!rules[i].from_start || rules[i].extent <= 0x4000));  // one root of the tape: no way further in
     CHECK(&rule_of(rules[i].object) == &rules[i]);
   }
 }

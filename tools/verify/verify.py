@@ -32,7 +32,7 @@ CLANG_TARGETS = ["en_gal_tests", "en_proto_tests", "en_launcher_tests", "en_tool
                  "en_tools_write_sample", "en_tools_write_recording"]
 CLANG_TESTS = "^(en_gal_tests|en_proto_tests|en_launcher_tests|en_tools_tests|en_tools_cli|tools_foes_sheet_check)$"
 NOT_ON_LINUX = "^fakegame|_tests$"  # what CTest lists in a Windows tree and Linux cannot start: run under Wine below
-HAVE = "galtest,gallayout,engine,leads,launcher,eldennet,eldennet_probe"
+HAVE = "galtest,gallayout,engine,leads,launcher,eldennet,eldennet_probe,pictures"  # the trees whose suite runs have the probe on
 
 
 class Stage:

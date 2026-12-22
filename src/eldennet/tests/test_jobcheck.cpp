@@ -1,0 +1,141 @@
+// A job file's questions and their answers (jobcheck.hpp).
+#include <doctest.h>
+
+#include <string>
+#include <vector>
+
+#include "en/shell/jobcheck.hpp"
+
+using namespace en::shell;
+namespace job = en::gal::job;
+namespace w = en::proto::watch;
+
+namespace {
+
+job::JobFile file(const std::string& steps, const std::string& seek = "") {
+  auto f = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n" + seek +
+                         "[[watch]]\nobject = \"menus\"\nspan = 0x40\n[[watch]]\nobject = \"hud\"\nspan = 0x40\n" + steps);
+  REQUIRE(f.has_value());
+  return std::move(*f);
+}
+std::string press(const std::string& expect) {
+  return "[[step]]\ndo = \"Do it\"\ndetail = \"Then press.\"\nbutton = \"Done\"\n" +
+         (expect.empty() ? "" : "expect = [" + expect + "]\n");
+}
+std::string wait(int s, bool mark = false) {
+  return "[[step]]\nwait = " + std::to_string(s) + "\ntitle = \"Stand still\"\n" + (mark ? "mark = true\n" : "");
+}
+
+}  // namespace
+
+TEST_CASE("job check: the round takes only the file the launcher named, by the same reader") {
+  const std::string good = "schema = 1\nid = \"t\"\nwhat = \"a test\"\n" + press("");
+  w::Job told;
+  told.id = "t";
+  told.sum = w::job_sum(good);
+  const JobCopy copy = take_job(good, told);
+  REQUIRE(copy.job.has_value());
+  CHECK(std::string(copy.why) == "none");
+  CHECK(copy.job->marks() == 1);
+  const auto why = [](const std::optional<std::string>& text, const w::Job& t) {
+    const JobCopy c = take_job(text, t);
+    CHECK_FALSE(c.job.has_value());
+    return std::string(c.why);
+  };
+  CHECK(why(std::nullopt, told) == "file");
+  CHECK(why(good + "\n", told) == "sum");
+  CHECK(why(good, w::Job{}) == "id");
+  w::Job other = told;
+  other.id = "u";
+  CHECK(why(good, other) == "id");
+  other.id = "../t";
+  CHECK(why(good, other) == "id");
+  // Named rightly and refused by the reader all the same: a file the launcher would have refused starts nothing here.
+  const auto refused = [&](const std::string& text) {
+    w::Job t = told;
+    t.sum = w::job_sum(text);
+    return why(text, t);
+  };
+  CHECK(refused(good + "address = 1\n") == "refused");
+  CHECK(refused(good + "[[watch]]\nobject = \"stack\"\nspan = 0x40\n") == "refused");
+  const std::string sheet = good + "[[watch]]\nobject = \"sheet\"\nspan = 0x40\n";
+  CHECK(refused(sheet) == "refused");  // without the owner's word in the block
+  w::Job word = told;
+  word.sheet = true;
+  word.sum = w::job_sum(sheet);
+  CHECK(take_job(sheet, word).job.has_value());
+}
+
+TEST_CASE("job check: a question stays open for the waits after its step, and two seconds") {
+  const auto late = job_late_ms(file(wait(20) + press("") + wait(15) + wait(5) + press("") + press("") +
+                                     wait(30, true) + wait(4)));
+  CHECK(late[0] == 22'000);  // the waits after it, up to the next step of the tester's
+  CHECK(late[1] == 2'000);
+  CHECK(late[2] == 2'000);   // a wait with a mark of its own is a step of its own
+  CHECK(late[3] == 6'000);
+  CHECK(late[4] == 0);
+}
+
+TEST_CASE("job check: a line and a bar count in their span, and in the one before while it is open") {
+  JobSigns s;
+  std::array<std::uint32_t, kJobSpans> late{};
+  late[0] = 2'000;
+  late[1] = 5'000;
+  s.late(late);
+  s.look(0, 1'000, false, false);
+  CHECK(s.lines() == 0);
+  s.look(0, 2'000, true, false);
+  CHECK(s.lines() == 0b1);
+  CHECK(s.bars() == 0);
+  s.look(1, 10'000, false, false);  // the press
+  s.look(1, 12'000, false, true);
+  CHECK(s.bars() == 0b11);
+  s.look(2, 20'000, false, false);
+  s.look(2, 25'001, true, true);    // too late for the one before
+  CHECK(s.lines() == 0b101);
+  CHECK(s.bars() == 0b111);
+  s.look(40, 30'000, true, false);  // more marks than there are spans: the last, and nothing past it
+  CHECK((s.lines() >> 15) == 1);
+}
+
+TEST_CASE("job check: each question by its own reading, and a step answered only when all are") {
+  const job::JobFile f = file(press("\"looks\"") + press("\"looks\", \"changed:2\"") + press("\"line\"") +
+                              press("\"bar\", \"changed:1\"") + press(""));
+  const std::vector<std::uint32_t> looks{4, 4, 0, 4, 4};
+  std::vector<std::uint32_t> moved{0b1000, 0b0010};
+  JobFacts x;
+  x.looks_by = looks;
+  x.moved = moved;
+  x.lines = 0b0100;
+  x.bars = 0b1000;
+  CHECK(job_verdicts(f, x) == 0);  // no mark yet
+  x.marks = 5;
+  const auto of = [&](std::uint32_t mark) { return w::gathered_of(job_verdicts(f, x), mark); };
+  for (std::uint32_t m = 1; m <= 5; ++m) CHECK(of(m) == w::kGathered);
+  CHECK(of(6) == w::kGatherUntold);
+  x.marks = 3;
+  CHECK(of(4) == w::kGatherUntold);  // not pressed yet
+  x.marks = 5;
+  moved[1] = 0b1101;
+  CHECK(of(2) == w::kNotGathered);
+  CHECK(of(3) == w::kGathered);
+  x.lines = 0b1011;
+  CHECK(of(3) == w::kNotGathered);
+  x.bars = 0b0111;
+  CHECK(of(4) == w::kNotGathered);
+  x.moved = {};
+  x.looks_by = {};  // no tape at all
+  for (std::uint32_t m = 1; m <= 5; ++m) CHECK(of(m) == w::kNotGathered);
+}
+
+TEST_CASE("job check: a tables job's look is the survey's, in both stores") {
+  auto f = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\ntables = true\n" + press("") +
+                         press("\"line\""));
+  REQUIRE(f.has_value());
+  JobFacts x;
+  x.marks = 2;
+  x.lines = 0b10;
+  CHECK(job_verdicts(*f, x) == w::with_gathered(w::with_gathered(0, 1, w::kNotGathered), 2, w::kGathered));
+  x.tables_found = true;
+  CHECK(job_verdicts(*f, x) == w::with_gathered(w::with_gathered(0, 1, w::kGathered), 2, w::kGathered));
+}
