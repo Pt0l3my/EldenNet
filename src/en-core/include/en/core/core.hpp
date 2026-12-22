@@ -473,6 +473,9 @@ class Core {
   void on_lived_input(const proto::db::LivedInputResult& r, const std::string& persona, Mono at, Outputs& out);
   void on_lived_reply(const proto::ChatResult& result, proto::RequestId request, Mono at, Outputs& out);
   [[nodiscard]] bool claim_holds(std::size_t persona, std::string_view key) const;
+  // The name a prompt gives an NPC, by its profile id: its record's, never its runtime name (NPC §2.7 item 3); empty
+  // for an id the content does not hold.
+  [[nodiscard]] std::string content_name(std::string_view persona) const;
   void init();
 
   State state_;

@@ -78,7 +78,7 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     keeper.summary = "A traveller who asks after the lamp, and listens to the answer.";
     keeper.disposition = 1;
     keeper.written_pt = 9100000;
-    keeper.keepsakes = {KeepsakeFacts{"They asked whose lamp it was.", 0.8, false, "You", true, 900000, {7}}};
+    keeper.keepsakes = {KeepsakeFacts{"They asked whose lamp it was.", 0.8, Learned::Seen, "You", true, 900000, {7}}};
     MemberFacts ferry;
     ferry.persona = "ferry_warden";
     ferry.name = "Merrit of the Ferry";

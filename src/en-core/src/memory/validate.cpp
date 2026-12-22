@@ -179,7 +179,43 @@ bool gendered(std::string_view s) {
   return false;
 }
 
+std::string first_word(const std::string& name) { return name.substr(0, name.find_first_of(" ,")); }
+
 double round05(double w) { return std::round(std::clamp(w, 0.0, 1.0) * 20.0) / 20.0; }
+
+// Of the other NPCs the cited lines involve, the one a keepsake is about (MEM §2.3): the only one, else the first its
+// text names, by the whole name or its first word, else the first of them; empty when they involve none.
+std::string other_of(const std::vector<const JobLine*>& cited, const JobInput& in, std::string_view text) {
+  std::vector<const std::pair<std::string, std::string>*> found;
+  for (const JobLine* l : cited) {
+    for (const std::string& a : l->actors) {
+      const auto it = std::find_if(in.others.begin(), in.others.end(),
+                                   [&](const auto& o) { return a == "persona:" + o.first; });
+      if (it != in.others.end() && std::find(found.begin(), found.end(), &*it) == found.end()) found.push_back(&*it);
+    }
+  }
+  if (found.empty()) return {};
+  for (const auto* o : found) {
+    if (whole(text, o->second) || whole(text, first_word(o->second))) return o->first;
+  }
+  return found.front()->first;
+}
+
+// Whether a sight's "he" or "she" is another's, whom the Tarnished met in it: every such word comes after the name of
+// an NPC its lines involve ("I saw the Tarnished strike Ada in her own shop"). A told line has no such pardon: "told
+// Ada he would come" makes a man of the Tarnished.
+bool another_is_meant(const std::vector<const JobLine*>& cited, const JobInput& in, const std::string& text) {
+  for (const JobLine* l : cited) {
+    for (const auto& [id, name] : in.others) {
+      if (std::find(l->actors.begin(), l->actors.end(), "persona:" + id) == l->actors.end()) continue;
+      for (const std::string& n : {name, first_word(name)}) {
+        const std::size_t at = n.empty() ? std::string::npos : text.find(n);
+        if (at != std::string::npos && !gendered(text.substr(0, at))) return true;
+      }
+    }
+  }
+  return false;
+}
 
 }  // namespace
 
@@ -323,12 +359,8 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
     k.text = t;
     const std::string basis = item.value("basis", std::string("said"));
     const std::string about = item.value("about", std::string("tarnished"));
-    if ((basis != "said" && basis != "seen") || (about != "tarnished" && about != "self" && about != "world")) {
-      ++v.dropped;
-      continue;
-    }
-    k.about = about;
-    if (about == "tarnished" && gendered(t)) {
+    if ((basis != "said" && basis != "seen" && basis != "heard") ||
+        (about != "tarnished" && about != "self" && about != "world" && about != "other")) {
       ++v.dropped;
       continue;
     }
@@ -356,23 +388,47 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       ++v.dropped;
       continue;
     }
+    // What another NPC said (MEM §2.5): a talk between NPCs, which the keeper heard or was in.
+    const bool cites_other = std::any_of(cited.begin(), cited.end(), [](const JobLine* l) { return l->exchange; });
     const bool cites_player =
         std::any_of(cited.begin(), cited.end(), [](const JobLine* l) { return l->player || l->overheard; });
     const bool cites_seen = std::any_of(cited.begin(), cited.end(), [&](const JobLine* l) {
-      return (l->kind == JobLine::Kind::Note && l->seen && !l->overheard) || l->just_now || (about == "self" && l->own);
+      return (l->kind == JobLine::Kind::Note && l->seen && !l->overheard) || l->just_now ||
+             (about == "self" && (l->own || l->took_part));
     });
     const bool only_own =
         !cited.empty() && std::all_of(cited.begin(), cited.end(), [](const JobLine* l) { return l->own; });
+    using Basis = Keepsake::Basis;
+    // Another's word, whatever the model wrote, when a talk between NPCs is all it cites; beside a line of the
+    // Tarnished's, only as the model has it.
+    const bool word = cites_other && (!cites_player || basis == "heard");
     if (basis == "seen") {
-      k.basis = cites_seen ? Keepsake::Basis::Seen : Keepsake::Basis::Said;
-      if (!cites_seen && !cites_player && before == nullptr) {
+      k.basis = cites_seen ? Basis::Seen : word ? Basis::Heard : Basis::Said;
+      if (!cites_seen && !cites_player && !cites_other && before == nullptr) {
         ++v.dropped;
         continue;
       }
     } else {
-      k.basis = only_own ? Keepsake::Basis::Seen : Keepsake::Basis::Said;
+      const bool saw = only_own || (basis == "heard" && cites_seen && !cites_other && !cites_player);
+      k.basis = saw ? Basis::Seen : word ? Basis::Heard : Basis::Said;
     }
-    if (before != nullptr && before->basis == Keepsake::Basis::Said) k.basis = Keepsake::Basis::Said;  // never stronger
+    // A word is never made a sight; and a rewrite that cites nothing new stays what it was.
+    if (before != nullptr && (before->basis != Basis::Seen || cited.empty())) k.basis = before->basis;
+    // Whom it is about. Another NPC is named by code, from what it cites (MEM §2.3): the one the lines involve, or of
+    // several the one its text names. Another's news of the world is about the one who told it (O34: a heard line
+    // spreads none). With no NPC to name, it is about the Tarnished, whose talk it then comes from.
+    k.about = about;
+    if (about == "other" || (about == "world" && k.basis == Basis::Heard)) {
+      const std::string who = other_of(cited, in, t);
+      k.about = !who.empty() ? "npc:" + who
+                : before != nullptr && !about_npc(*before).empty() ? before->about
+                                                                   : std::string("tarnished");
+    }
+    if (k.about == "tarnished" && gendered(t) &&
+        !(k.basis == Basis::Seen && another_is_meant(cited, in, t))) {
+      ++v.dropped;
+      continue;
+    }
     if (about == "world" && !cited.empty() &&
         std::all_of(cited.begin(), cited.end(), [](const JobLine* l) { return l->world; })) {
       ++v.kept_by_world;
@@ -432,8 +488,10 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       }
     }
     // One memory per witness and moment (MEM §2.3, §3.6 step 6): a new keepsake citing the very events another new
-    // one of this answer cites is the same memory.
+    // one of this answer cites is the same memory. A talk between NPCs is one note of several lines, so there it is one
+    // memory for each it is about.
     std::vector<std::string> mine = before == nullptr ? event_refs(k.refs) : std::vector<std::string>();
+    if (cites_other && !mine.empty()) mine.push_back(k.about);
     if (!mine.empty() && std::find(moments.begin(), moments.end(), mine) != moments.end()) {
       ++v.same_moment;
       continue;
@@ -456,7 +514,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
     k.updated_pt = j.as_of_pt;
     out.push_back(std::move(k));
   }
-  // The protected keepsake survives (MEM §2.3), then eviction to 8.
+  // The protected keepsake survives (MEM §2.3), then eviction.
   if (const auto prot = protected_keepsake(old)) {
     const Keepsake& p = old.keepsakes[*prot];
     if (std::none_of(out.begin(), out.end(), [&](const Keepsake& k) { return k.id == p.id; })) out.push_back(p);
@@ -465,18 +523,32 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   probe.keepsakes = out;
   const auto keep_id = protected_keepsake(probe);
   const std::string protected_id = keep_id ? out[*keep_id].id : std::string();
-  while (out.size() > 8) {
-    auto victim = out.end();
-    for (auto it = out.begin(); it != out.end(); ++it) {
-      if (it->id == protected_id) continue;
-      if (victim == out.end() || it->weight < victim->weight ||
-          (it->weight == victim->weight && it->updated_pt < victim->updated_pt)) {
-        victim = it;
+  // The lightest of those `of` holds for goes until `cap` of them are left, the longer unchanged first on a tie.
+  const auto evict = [&](std::size_t cap, const auto& of) {
+    for (;;) {
+      auto victim = out.end();
+      std::size_t n = 0;
+      for (auto it = out.begin(); it != out.end(); ++it) {
+        if (!of(*it)) continue;
+        ++n;
+        if (it->id == protected_id) continue;
+        if (victim == out.end() || it->weight < victim->weight ||
+            (it->weight == victim->weight && it->updated_pt < victim->updated_pt)) {
+          victim = it;
+        }
       }
+      if (n <= cap || victim == out.end()) return;
+      out.erase(victim);
     }
-    if (victim == out.end()) break;
-    out.erase(victim);
+  };
+  // Those about other NPCs have a room of their own (MEM §2.3), so neither crowds the other out.
+  std::set<std::string> people;
+  for (const Keepsake& k : out) {
+    if (!about_npc(k).empty()) people.insert(k.about);
   }
+  for (const std::string& who : people) evict(kOthersEach, [&](const Keepsake& k) { return k.about == who; });
+  evict(kOthersMax, [](const Keepsake& k) { return !about_npc(k).empty(); });
+  evict(8, [](const Keepsake& k) { return about_npc(k).empty(); });
   j.keepsakes = std::move(out);
   v.next_keepsake = next;
   // 7. Promotion: each check key as it stands now.
@@ -497,11 +569,17 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
         std::any_of(in.notes.begin(), in.notes.end(),
                     [&](const JobLine& l) { return l.overheard && l.player && whole(l.text, n); });
     if (shape && said && lower(n) != "tarnished" && !(ctx.banned && ctx.banned(n))) {
+      // Told once, it stays told: hearing it given to another later makes no hearsay of it.
+      const bool told = j.told_name && !j.told_name_heard && lower(*j.told_name) == lower(n);
       j.told_name = n;
       j.told_name_verified = !ctx.character.empty() && lower(n) == lower(ctx.character);
-      j.told_name_heard = !std::any_of(in.lines.begin(), in.lines.end(),
-                                       [&](const JobLine& l) { return l.player && whole(l.text, n); });
+      j.told_name_heard = !told;
     }
+  }
+  // A name only heard becomes told once the Tarnished gives it to the persona itself, whatever the reply says of it.
+  if (j.told_name && j.told_name_heard) {
+    j.told_name_heard = !std::any_of(in.lines.begin(), in.lines.end(),
+                                     [&](const JobLine& l) { return l.player && whole(l.text, *j.told_name); });
   }
   (void)name_claimed;
   // Without a told name, the character's name never reaches a prompt through the journal (NPC §11).

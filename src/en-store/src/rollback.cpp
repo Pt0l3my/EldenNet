@@ -203,19 +203,23 @@ Result<std::uint64_t> trim(Playthrough& pt, const CutPlan& plan) {
   // end, and, for a conversation's job, only the lines of conversations that still have 2 of the Tarnished's lines and
   // 4 committed (MEM §9.6's T1: a conversation cut below that takes its job with it, never an earlier one merged in).
   // With nothing left the job goes; else it ends at its last such event, is queued again and is timed no later than the
-  // cut, and two left over the same evidence are one, the older (the core keeps one open job per persona). A lived job
-  // whose journal version went, goes; a running job is queued again.
+  // cut, and two left over the same evidence are one, the older (the core keeps one open job per persona). A job that
+  // no conversation made (a witness's, or a talk between NPCs': MEM §3.1) was made by a moment, so one made after the
+  // cut goes with it, and the evidence it would have read waits above the watermark for the next. A lived job whose
+  // journal version went, goes; a running job is queued again.
   {
     struct Job {
       RowId id = 0;
       std::string persona;
       std::int64_t journey = 1, upto = 0;
-      bool conversation = false;
+      bool conversation = false, moment_gone = false;
     };
     std::vector<Job> jobs;
     auto s = Stmt::prepare(pt.db,
-                           "SELECT j.id, j.persona, j.journey, j.upto_event_id, coalesce(j.cause = 'conversation', 0) "
-                           "FROM memory_jobs j WHERE j.kind = 'journal' AND j.upto_event_id IS NOT NULL AND (j.state "
+                           "SELECT j.id, j.persona, j.journey, j.upto_event_id, coalesce(j.cause = 'conversation', 0), "
+                           "coalesce(j.cause IN ('witness', 'exchange'), 0) AND j.created_pt > " + cut +
+                           " AND j.upto_event_id >= " + from +
+                           " FROM memory_jobs j WHERE j.kind = 'journal' AND j.upto_event_id IS NOT NULL AND (j.state "
                            "<> 'done' OR NOT EXISTS (SELECT 1 FROM npc_journal v WHERE v.job_id = j.id)) "
                            "ORDER BY j.id");
     if (!s) return Unexpected{s.error()};
@@ -223,7 +227,7 @@ Result<std::uint64_t> trim(Playthrough& pt, const CutPlan& plan) {
       auto r = s->step();
       if (!r) return Unexpected{r.error()};
       if (!*r) break;
-      jobs.push_back(Job{s->i64(0), s->text(1), s->i64(2), s->i64(3), s->i64(4) != 0});
+      jobs.push_back(Job{s->i64(0), s->text(1), s->i64(2), s->i64(3), s->i64(4) != 0, s->i64(5) != 0});
     }
     auto watermark = Stmt::prepare(pt.db,
                                    "SELECT coalesce((SELECT upto_event_id FROM npc_journal WHERE journey = ?1 AND "
@@ -250,7 +254,7 @@ Result<std::uint64_t> trim(Playthrough& pt, const CutPlan& plan) {
       auto left = events::job_left(pt.db, static_cast<std::uint16_t>(g.journey), g.persona, *w ? watermark->i64(0) : 0,
                                    g.upto, g.conversation);
       if (!left) return Unexpected{left.error()};
-      if (!*left) {
+      if (!*left || g.moment_gone) {
         drop->reset();
         drop->bind(1, g.id);
         if (auto d = drop->run(); !d) return Unexpected{d.error()};

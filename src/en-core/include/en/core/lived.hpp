@@ -62,8 +62,20 @@ inline constexpr proto::Pt kSelfEveryMs = 10LL * 3600000;
 inline constexpr proto::Pt kMannerEveryMs = 5LL * 3600000;
 inline constexpr std::uint32_t kLivedTokens = 100;  // its share of block 8 (MEM §13.6)
 
+// One of the job's people (MEM §13.3): the letter the model knows them by, their label, and who they are, as a
+// keepsake's `about` has it ("tarnished", "npc:<id>").
+struct LivedPerson {
+  std::string letter, label;
+  std::string who = "tarnished";
+  friend bool operator==(const LivedPerson&, const LivedPerson&) = default;
+};
+// The people of a journal: P1 the Tarnished, then each other NPC its keepsakes are about, in their order, whom
+// `name_of` names (by profile id).
+[[nodiscard]] std::vector<LivedPerson> lived_people(const Journal& j,
+                                                    const std::function<std::string(std::string_view)>& name_of);
+
 // The job's input (MEM §13.3): who it is, how things have turned so far, its memories, the facts and feeling in words,
-// and the people (P1 the Tarnished; another NPC by its letter).
+// and the people.
 struct LivedJobInput {
   std::string persona, name;
   std::string self_text, road;
@@ -72,7 +84,7 @@ struct LivedJobInput {
   Journal journal;
   std::vector<std::string> facts;                           // in words
   std::string feeling_words;                                // the disposition in words
-  std::vector<std::pair<std::string, std::string>> people;  // letter, label
+  std::vector<LivedPerson> people;
   std::function<bool(std::string_view)> proved;             // a claim's check key holds now
 };
 [[nodiscard]] proto::Expected<std::vector<proto::Message>, std::string> lived_messages(
@@ -90,8 +102,12 @@ struct LivedCheck {
 [[nodiscard]] proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::string_view finish,
                                                                 const LivedJobInput& in, LivedCheck& check);
 
-// MEM §13.6: block 8's lines under "Since then, in your own words:", the Tarnished's `towards` first, then the others,
-// the aims, what it learned, the self and the manner, each as the NPC wrote it, within 100 tokens.
+// MEM §13.6: block 8's lines under "Since then, in your own words:", the Tarnished's `towards` first, then the aims,
+// what it learned, the self and the manner, each as the NPC wrote it, within 100 tokens.
 [[nodiscard]] std::vector<std::string> lived_lines(const Lived& l);
+// How it has come to see the other NPCs in `people` (profile ids), each after its name: they stand with what it
+// remembers of them (add_others), only while the moment is about them.
+[[nodiscard]] std::vector<std::string> lived_towards(const Lived& l, std::span<const std::string> people,
+                                                     const std::function<std::string(std::string_view)>& name_of);
 
 }  // namespace en::core

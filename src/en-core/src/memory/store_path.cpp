@@ -9,6 +9,7 @@
 #include "en/augur/audience.hpp"
 #include "en/augur/words.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/memory_job.hpp"
 #include "en/core/situation.hpp"  // actor_key
 #include "en/proto/blake3.hpp"
 
@@ -274,6 +275,9 @@ void StorePath::close() {
   lived_seq_ = 0;
   news_.clear();
   merge_after_.clear();
+  exchanges_.clear();
+  overheard_.clear();
+  side_job_pt_.clear();
   dropped_ += held_.size();
   held_.clear();
   open_seq_ = fold_seq_ = 0;
@@ -513,7 +517,19 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
   }
   if (const auto j = job_seqs_.find(r.seq); j != job_seqs_.end()) {
     if (const auto* saved = std::get_if<db::JobSaved>(&r.result)) {
-      if (const auto it = jobs_.find(j->second); it != jobs_.end()) it->second.id = saved->id;
+      if (const auto it = jobs_.find(j->second); it != jobs_.end()) {
+        it->second.id = saved->id;
+        // What came while the first save was on its way: the job up to it.
+        if (const auto m = merge_after_.find(j->second);
+            m != merge_after_.end() && it->second.state == proto::JobState::Queued) {
+          proto::MemoryJob more = it->second;
+          more.upto_event_id = std::max(more.upto_event_id.value_or(0), m->second);
+          merge_after_.erase(m);
+          job_seqs_.erase(j);
+          save_job(more);
+          return e;
+        }
+      }
     }
     job_seqs_.erase(j);
     return e;
@@ -716,7 +732,16 @@ void StorePath::emit(Op& op) {
       const auto row = conversation_row(op.conv);
       if (!row) return;
       op.row.id = *row;
+      const proto::Pt ended = op.row.ended_pt.value_or(op.pt);
       send(db::ConvClose{op.row}, true);
+      // Who overheard enough of it has a memory of it to write (MEM §3.1), up to its last event.
+      if (const auto it = overheard_.find(op.conv); it != overheard_.end()) {
+        const std::map<std::string, int> heard = std::move(it->second);
+        overheard_.erase(it);
+        for (const auto& [who, lines] : heard) {
+          if (lines >= kOverheardLines) side_job(who, proto::JobCause::Witness, next_event_ - 1, ended);
+        }
+      }
       return;
     }
     case Op::Kind::Page: {
@@ -729,8 +754,10 @@ void StorePath::emit(Op& op) {
       // MEM §3.1: up to this conversation's end, the last event this file has been given.
       const proto::EventId upto = next_event_ - 1;
       auto it = jobs_.find(op.persona);
-      if (it != jobs_.end() && it->second.state == proto::JobState::Running) {
-        merge_after_[op.persona] = upto;  // the run in flight takes it once it ends
+      // The run in flight takes it once it ends; so does a job whose first save is not answered yet, which has no id to
+      // be saved under again.
+      if (it != jobs_.end() && (it->second.state == proto::JobState::Running || it->second.id == 0)) {
+        merge_after_[op.persona] = upto;
         return;
       }
       proto::MemoryJob job;
@@ -768,6 +795,7 @@ void StorePath::emit(Op& op) {
     ++facts_rev_;
     bundles_.clear();
     first_frame_.reset();  // speaking up's inputs are the journey's own
+    overheard_.clear();
     forgotten_.clear();
     reached_.clear();  // and so is O207's latch
     unsent_reached_.clear();
@@ -792,8 +820,11 @@ void StorePath::emit(Op& op) {
     }
     a.facts.push_back(std::move(delta));
   };
+  std::vector<std::string> witnesses;  // who has a memory of its own to write of this sight (MEM §3.1)
   for (const auto& [persona, how] : augur::perceivers(ev, augur::VisCtx{ev.journey})) {
     if (ev.journey != journey_) continue;
+    if (starts_job(ev, how)) witnesses.push_back(persona);
+    if (op.conv != 0 && how == proto::How::Overheard && ev.kind == "PlayerSaid") ++overheard_[op.conv][persona];
     proto::PersonaFacts& f = facts_[persona];
     f.persona = persona;
     put(f, fold_fact(f, ev, how));
@@ -803,9 +834,54 @@ void StorePath::emit(Op& op) {
     f.persona = *named;
     put(f, fold_named(f, ev));
   }
+  // A line between two NPCs, no conversation of the Tarnished's: a talk they may remember.
+  const bool between = ev.kind == "NpcSaid" && op.conv == 0 && ev.journey == journey_;
+  const std::string from(between ? persona_of(ev.subject) : std::string_view());
+  const std::string to(between ? persona_of(ev.object) : std::string_view());
+  const proto::EventId id = ev.id;
+  const proto::Pt pt = ev.t_play_ms;
   a.event = std::move(ev);
   send(std::move(a), op.speech);
+  if (!from.empty() && !to.empty() && from != to) note_exchange(from, to, id, pt);
+  for (const std::string& who : witnesses) side_job(who, proto::JobCause::Witness, id, pt);
   if (next_journey) take_frame();  // the core noted the JourneyChanged's frame as it saw it
+}
+
+void StorePath::note_exchange(const std::string& from, const std::string& to, proto::EventId ev, proto::Pt pt) {
+  Exchange& x = exchanges_[std::minmax(from, to)];
+  if (x.first.empty() || pt < x.pt || pt - x.pt > kExchangeGapMs) x = Exchange{pt, from, false};
+  x.pt = pt;
+  x.answered = x.answered || from != x.first;
+  if (!x.answered) return;
+  for (const std::string& who : {from, to}) side_job(who, proto::JobCause::Exchange, ev, pt);
+}
+
+void StorePath::side_job(const std::string& who, proto::JobCause cause, proto::EventId ev, proto::Pt pt) {
+  if (const auto it = jobs_.find(who); it != jobs_.end()) {
+    // The job it has, up to this event, in the state it is in: one put off or parked is not tried again for this. One
+    // running is let end, and the event waits above its watermark.
+    if (it->second.state == proto::JobState::Running) return;
+    if (it->second.id == 0) {
+      merge_after_[who] = ev;
+      return;
+    }
+    proto::MemoryJob job = it->second;
+    job.upto_event_id = ev;
+    save_job(job);
+    return;
+  }
+  const auto last = side_job_pt_.find(who);
+  if (last != side_job_pt_.end() && pt >= last->second && pt - last->second < kSideJobEveryMs) return;
+  side_job_pt_[who] = pt;
+  proto::MemoryJob job;
+  job.journey = journey_;
+  job.persona = who;
+  job.kind = proto::JobKind::Journal;
+  job.cause = cause;
+  job.created_pt = pt;
+  job.upto_event_id = ev;
+  job.state = proto::JobState::Queued;
+  save_job(job);
 }
 
 // The stored form of one P event: actors by profile id, its payload, its frozen audience.
