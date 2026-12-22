@@ -121,7 +121,8 @@ std::optional<PoolKey> PoolKey::parse(std::string_view text) {
   if (at == std::string_view::npos) return std::nullopt;
   PoolKey k{std::string(part[0].substr(0, at)), std::string(part[0].substr(at + 1)), std::string(part[1]),
             std::string(part[2]), std::string(part[3])};
-  // A persona's key (part e) names its persona after the prefix; a character's waits for character profiles (S13.2.e).
+  // A persona's key (part e) names its persona after the prefix, and so does a character's, whose bio is the same
+  // record (NPC §4.5); the design's other form for one is no key.
   if (!clean_part(k.card) || !clean_part(k.card_hash) || !clean_part(k.variant) || !clean_part(k.trigger) ||
       !clean_part(k.ctx) || k.card == kPersonaCardPrefix || k.card.rfind("character:", 0) == 0) {
     return std::nullopt;
@@ -402,9 +403,10 @@ json card_context(const Card& c, std::uint8_t variant) {
   const CardVariant* v = variant < c.variants.size() ? &c.variants[variant] : nullptr;
   json persona = json::object();  // every key present, so the card's frame reads them as empty
   for (const char* k : {"name", "title", "role", "what_they_are", "personality", "cadence", "diction", "instructions",
-                        "road", "skills", "beside"}) {
+                        "road", "skills", "beside", "identity", "allegiance", "ground"}) {
     persona[k] = "";
   }
+  persona["knows"] = json::array();
   return {{"persona", persona},
           {"card",
            {{"what_they_are", c.what_they_are},
@@ -483,6 +485,14 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
         {"road", text(r, "stage", "road")},
         {"skills", opponent == "other" ? text(in.persona->record, "companion", "skills") : std::string()},
         {"beside", opponent == "other" ? text(in.persona->record, "companion", "beside") : std::string()}};
+    // A character's block (NPC §4.5): who it is, whom it serves, its ground and what it knows at every state. Its later
+    // truths (`knows_when`) stay out: the store serves every playthrough, and a line written after one could be said
+    // before it.
+    const std::optional<CharacterFields>& bio = in.persona->character;
+    context["persona"]["identity"] = bio ? text(r, "stage", "identity") : std::string();
+    context["persona"]["allegiance"] = bio ? text(r, "private", "allegiance") : std::string();
+    context["persona"]["ground"] = bio ? text(r, "private", "ground") : std::string();
+    context["persona"]["knows"] = bio ? strings(bio->knows) : json::array();
   }
   context["trigger"] = std::string(in.key.base());
   context["detail"] = std::string(in.key.detail());

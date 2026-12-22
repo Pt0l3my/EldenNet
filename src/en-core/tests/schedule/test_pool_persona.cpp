@@ -510,3 +510,123 @@ TEST_CASE("pool persona: a stage's combat set is all eight keys or none, only wh
   const Card& c = *id.persona_card(persona_index(pack, "blaidd"));
   CHECK(c.variant_seed.empty());  // the same lines as the persona's own
 }
+
+TEST_CASE("pool character: its prompt is its bio's block, never its later truths, and it gloats where its bio seeds it") {
+  // NPC §4.5: an invented boss, whose bio is a persona's record of one stage; here it gloats over the Tarnished's fall.
+  constexpr std::string_view kWarden = "characters/test_tollwarden.toml";
+  const auto files_with = [&](std::string_view gloat) {
+    std::vector<ContentFile> files = builtin_content();
+    for (ContentFile& f : files_under("tests/scenarios/talk/roster-overrides/", ContentOrigin::Override)) {
+      if (f.path == kWarden) f.text += gloat;  // [seed] is the file's last table
+      files.push_back(std::move(f));
+    }
+    return files;
+  };
+  const std::vector<ContentFile> files =
+      files_with("player_fell = [\"Paid, and closed.\", \"The bridge is quit of you.\", \"Your debt ends here.\"]\n");
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);
+  const std::size_t i = persona_index(pack, "test_tollwarden");
+  REQUIRE(id.persona_card(i) != nullptr);
+  const Card& c = *id.persona_card(i);
+  CHECK(c.seed.contains("player_fell"));
+  PoolPromptInput pin;
+  pin.card = &c;
+  pin.persona = &pack.personas[i];
+  pin.key = PoolKey{c.id, c.hash, c.variants[0].id, "player_fell", "vs:tarnished"};
+  const auto msgs = pool_messages(files, pin);
+  REQUIRE(msgs.has_value());
+  REQUIRE(msgs->size() == 2);
+  std::string sys, user;
+  for (const proto::Part& p : (*msgs)[0].parts) sys += p.text;
+  for (const proto::Part& p : (*msgs)[1].parts) user += p.text;
+  CHECK(sys.find("Who speaks: an armoured toll-keeper") != std::string::npos);
+  CHECK(sys.find("Who they are: The keeper of an old toll bridge") != std::string::npos);
+  CHECK(sys.find("Their ground: the bridge and its gatehouse") != std::string::npos);
+  CHECK(sys.find("What they know: Every traveller who has crossed has paid the toll.") != std::string::npos);
+  CHECK(sys.find("Whom they serve") == std::string::npos);  // its bio names no one
+  CHECK(sys.find("They use no proper names at all.") != std::string::npos);
+  CHECK(sys.find("castle on the cliffs") == std::string::npos);  // a later truth: the store serves every playthrough
+  CHECK(user.find("the Tarnished has just fallen to the speaker's side") != std::string::npos);
+
+  // The job's keys: the gloat among them only when the bio seeds one, and never a card's calm moments.
+  const std::vector<std::string> good = {"Settle what is owed.",   "The count goes on.",      "Another mark in the book.",
+                                         "No one crosses unpaid.", "I keep the tally still.", "Your credit runs out.",
+                                         "This is still due.",     "The sum is not met.",     "Add that to the rest."};
+  for (const bool gloats : {true, false}) {
+    CAPTURE(gloats);
+    const std::vector<ContentFile> mine = gloats ? files : files_with("");
+    const ContentPack p = pack_of(mine);
+    const Identity who = loaded(mine);
+    const Predicates predicates;
+    const Directory dir = Directory::build(p, Realm::Game, predicates);
+    const Lexicon lexicon = lexicon_of(p);
+    const Triggers triggers = *Triggers::from(p.others);
+    const SpeechSanitizer sanitizer;
+    std::vector<ContentFile> prompts;
+    for (const ContentFile& f : mine) {
+      if (f.path.starts_with("prompts/pool/") || f.path.starts_with("prompts/registers/")) prompts.push_back(f);
+    }
+    std::vector<Card> cards(who.persona_cards().begin(), who.persona_cards().end());
+    const Card& card = card_named(cards, "persona:test_tollwarden");
+    PoolPath path;
+    std::vector<proto::DbRequest> db;
+    std::vector<proto::LlmRequest> llm;
+    path.attach(true);
+    path.set_cards(cards);
+    path.saw(card, "base");
+    path.pump(db);
+    for (const proto::DbRequest& r : db) {
+      if (const auto* q = std::get_if<db::PoolQuery>(&r.op)) {
+        db::PoolRows rows;
+        rows.card = q->card;
+        rows.card_hash = q->card_hash;
+        rows.variant = q->variant;
+        rows.now_ms = 1764201600000;
+        REQUIRE(path.on_result(proto::DbResult{r.seq, rows}, 0));
+      } else {
+        REQUIRE(path.on_result(proto::DbResult{r.seq, db::Done{}}, 0));
+      }
+    }
+    db.clear();
+    PoolJobInput in;
+    in.cards = cards;
+    in.personas = &dir;
+    in.triggers = &triggers;
+    in.prompts = prompts;
+    in.words = &who.cards().words;
+    in.lexicon = &lexicon;
+    in.sanitizer = &sanitizer;
+    in.idle_ctx = "-:night:-";
+    in.max_jobs = 60;
+    in.calm = true;
+    std::vector<std::string> keys;
+    for (Mono at = 1000; keys.size() < 40; at += 1000) {
+      path.step(at, in, llm);
+      if (path.running().empty()) break;
+      keys.push_back(path.running());
+      proto::LlmEvent e;
+      e.kind = proto::EventKind::Ended;
+      e.id = llm.back().id;
+      proto::ChatResult res;
+      res.text = reply_of(good);
+      res.model = "invented-model";
+      e.chat = res;
+      path.on_llm(e, at + 500, in);
+      path.pump(db);
+      for (const proto::DbRequest& r : db) (void)path.on_result(proto::DbResult{r.seq, db::Done{}}, at + 600);
+      db.clear();
+    }
+    CHECK(keys.size() < 40);
+    const auto held = [&](std::string_view trigger) {
+      return std::count_if(keys.begin(), keys.end(), [&](const std::string& k) {
+        return k.starts_with("persona:test_tollwarden@" + card.hash + "/base/" + std::string(trigger) + "/");
+      });
+    };
+    CHECK(held("engaged") >= 1);
+    CHECK(held("foe_healed") >= 1);  // a key no one seeds
+    CHECK(held("player_fell") == (gloats ? 1 : 0));
+    CHECK(held("idle") == 0);
+    CHECK(held("greet_npc") == 0);
+  }
+}
