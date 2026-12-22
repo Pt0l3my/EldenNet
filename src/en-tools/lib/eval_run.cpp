@@ -16,10 +16,10 @@
 #include "en/augur/audience.hpp"
 #include "en/core/core.hpp"
 #include "en/core/facts.hpp"
-#include "en/core/speech_content.hpp"
 #include "en/store/playthrough.hpp"
 #include "en/store/store.hpp"
 #include "en/proto/toml_check.hpp"
+#include "content_once.hpp"
 #include "golden_run.hpp"
 #include "prompt_fixture.hpp"  // find_flag_state
 
@@ -282,30 +282,30 @@ class Runner {
     run_.scenario = s_.name;
     run_.persona = s_.persona;
     run_.llm = llm_ == EvalLlm::Mock ? "mock" : "recorded";
-    files_ = core::builtin_content();
+    std::vector<core::ContentFile> files = core::builtin_content();
     if (s_.overrides) {
       auto extra = read_content_folder(s_.folder / *s_.overrides, core::ContentOrigin::Override);
       if (!extra) return proto::Unexpected{"overrides: " + extra.error()};
-      for (core::ContentFile& f : *extra) files_.push_back(std::move(f));
+      for (core::ContentFile& f : *extra) files.push_back(std::move(f));
     }
     if (options_.arm) {
       auto extra = read_content_folder(*options_.arm, core::ContentOrigin::Override);
       if (!extra) return proto::Unexpected{"the arm: " + extra.error()};
-      for (core::ContentFile& f : *extra) files_.push_back(std::move(f));
+      for (core::ContentFile& f : *extra) files.push_back(std::move(f));
     }
-    // The speech the core will run, loaded from the same pack, so that the tap can wrap it (Core(SpeechParts)).
-    auto pack = core::load_content(files_);
-    if (!pack) return proto::Unexpected{"the content does not load: " + core::describe(pack.error().front())};
-    auto speech = core::load_speech(*pack);
-    if (!speech) return proto::Unexpected{"the content does not load: " + core::describe(speech.error().front())};
-    tap_ = std::make_unique<SpeechTap>(speech->lint, speech->prompt);
+    // The content, made once for these files whatever the number of runs, and its speech, so that the tap can wrap it
+    // (Core(SpeechParts)).
+    std::vector<core::ContentError> errors;
+    content_ = content_once(files, core::Realm::Eval, errors);
+    if (!content_) return proto::Unexpected{"the content does not load: " + core::describe(errors.front())};
+    tap_ = std::make_unique<SpeechTap>(content_->speech.lint, content_->speech.prompt);
     if (s_.store) {
       folder_ = std::make_unique<RunFolder>(options_.store_dir);
       new_store();
     }
     extra_dist_.clear();
     for (const EvalScenario::Extra& x : s_.extras) extra_dist_.push_back(x.distance_m);
-    if (auto loaded = fresh_core(); !loaded.empty()) return proto::Unexpected{std::move(loaded)};
+    fresh_core();
     if (s_.flags) {
       auto f = flag_state(*s_.flags);
       if (!f) return proto::Unexpected{f.error()};
@@ -351,7 +351,7 @@ class Runner {
     for (const EvalStep& st : s_.steps) {
       run_.step_pt.push_back(static_cast<std::int64_t>(play_ms()));
       if (st.kind == EvalStep::Kind::Restart) {
-        if (auto loaded = fresh_core(); !loaded.empty()) return proto::Unexpected{std::move(loaded)};
+        fresh_core();
         if (auto booted = boot(); !booted.empty()) return proto::Unexpected{std::move(booted)};
         continue;
       }
@@ -372,7 +372,7 @@ class Runner {
           }
         } else {
           new_store();
-          if (auto loaded = fresh_core(); !loaded.empty()) return proto::Unexpected{std::move(loaded)};
+          fresh_core();
           pt_base_ = static_cast<proto::Pt>(play_ms());  // the save as it was left
           t_base_ = t_;
         }
@@ -386,13 +386,11 @@ class Runner {
   }
 
  private:
-  // A core of its own over the tap's parts, the content loaded (the first, or a restart's: a first meeting again).
-  std::string fresh_core() {
+  // A core of its own over the tap's parts, with the content (the first, or a restart's: a first meeting again).
+  void fresh_core() {
     core_.reset();
     core_ = std::make_unique<core::Core>(tap_->parts());
-    if (const auto errors = core_->load_content(files_, core::Realm::Eval); !errors.empty()) {
-      return "the content does not load: " + core::describe(errors.front());
-    }
+    core_->take_content(*content_);
     watch_.reset();
     replies_.clear();
     ack_.reset();
@@ -404,7 +402,6 @@ class Runner {
       const auto persona = core_->directory().find(s_.persona);
       persona_ = persona ? &core_->directory().persona(*persona) : nullptr;
     }
-    return {};
   }
 
   // A store thread of the session's own on the run's folder (T9 is the process's: a reload or a kill starts another).
@@ -896,7 +893,7 @@ class Runner {
   const EvalScenario& s_;
   EvalLlm llm_;
   const EvalOptions& options_;
-  std::vector<core::ContentFile> files_;
+  std::shared_ptr<const core::ContentParts> content_;  // each core of the run takes a copy
   std::unique_ptr<SpeechTap> tap_;   // before the core, which holds its parts
   std::unique_ptr<core::Core> core_;
   std::size_t seen_attempts_ = 0;

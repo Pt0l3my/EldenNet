@@ -8,6 +8,7 @@
 
 #include "en/core/core.hpp"  // builtin_content
 #include "en/core/speech_content.hpp"
+#include "content_once.hpp"
 
 namespace en::tools {
 
@@ -407,12 +408,10 @@ SpeechPass run_speech(const SpeechTap& tap, const ReplyContext& context, std::st
 }
 
 proto::Expected<std::unique_ptr<SpeechTap>, std::string> builtin_speech_tap() {
-  const std::vector<core::ContentFile> files = core::builtin_content();
-  auto pack = core::load_content(files);
-  if (!pack) return proto::Unexpected{"the built-in content does not load: " + core::describe(pack.error().front())};
-  auto speech = core::load_speech(*pack);
-  if (!speech) return proto::Unexpected{"the built-in speech does not load: " + core::describe(speech.error().front())};
-  return std::make_unique<SpeechTap>(speech->lint, speech->prompt);
+  std::vector<core::ContentError> errors;
+  const auto content = content_once(core::builtin_content(), core::Realm::Eval, errors);
+  if (!content) return proto::Unexpected{"the built-in content does not load: " + core::describe(errors.front())};
+  return std::make_unique<SpeechTap>(content->speech.lint, content->speech.prompt);
 }
 
 }  // namespace en::tools

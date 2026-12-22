@@ -64,7 +64,7 @@ TEST_CASE("NPC §4.5: the characters follow the personas in the pack, each a rec
   CHECK(row->boss);
   CHECK(row->test_only);
   REQUIRE(row->npc_params.size() == 2);
-  CHECK(row->npc_params[1] == NpcParamRow{99000101, "second", 99000100, true, ""});
+  CHECK(row->npc_params[1] == NpcParamRow{99000101, "second", 99000100, true, "", "", ""});
   CHECK(row->bars == std::vector<BarRow>{BarRow{999000100, 99000102, true}});
 
   const Persona* w = pack.persona("test_tollwarden");

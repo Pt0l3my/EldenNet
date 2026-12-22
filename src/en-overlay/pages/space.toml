@@ -2424,7 +2424,7 @@ related = ["history.conversations", "tools.monitor", "behaviour.reactions"]
 help.purpose = "Look back at what happened around you on this journey: the people, the fights and the graces."
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
-  "Read the table from the top: the newest first, by play time.",
+  "Read the table from the top: the newest first, each with its play time.",
   "Narrow it to one sort of event, to one person, or to what one of them did.",
   "Who else knows names the people you have met who were there: they may speak of it.",
 ]

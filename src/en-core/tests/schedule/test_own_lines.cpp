@@ -42,6 +42,7 @@ struct Road {
   std::uint64_t epoch = 0;
   float dist = 40.0f;  // the persona from the Tarnished, along x
   bool second = false;  // the warden present too
+  bool twice = false;   // the second one is another body of the keeper's
   float dist2 = 40.0f;  // the warden from the Tarnished, along y
   bool decisions = false;  // the `decisions` slot usable
   Mono decisions_bound = 1500;
@@ -150,6 +151,13 @@ struct Road {
       b.name = "Warden";
       if (hold2) b.stage_hold = *hold2;
       b.asleep = asleep2;
+      if (twice) {
+        b.ref.id = 0;
+        b.slots = a.slots;
+        b.kind_key = a.kind_key;
+        b.persona = 0;
+        b.name = a.name;
+      }
       w.actors.push_back(b);
     }
     return w;
@@ -1069,6 +1077,31 @@ TEST_CASE("own lines: two personas come near each other: the nearer greets the o
   CHECK(r.tasks.back().motive_line == "Keeper has just said something you heard.");
   CHECK(r.tasks.back().to_whom == " to Keeper");
   CHECK(r.notes.back().speaker == proto::ChrHandle{kWarden});
+}
+
+TEST_CASE("own lines: two bodies of one person neither greet, nor hear, nor both speak") {
+  SUBCASE("they come near each other: no greeting") {
+    Road r;
+    r.live = r.second = r.twice = true;
+    r.dist = 3.0f;
+    r.dist2 = 30.0f;
+    r.spoke["greet_player"] = 0;
+    r.at(1000);
+    r.dist2 = 4.0f;
+    for (Mono t = 1100; t <= 4100; t += 100) r.at(t);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("a line of one is not the other's to answer; a line to no one neither") {
+    Road r;
+    r.live = r.second = r.twice = true;
+    r.dist = 3.0f;
+    r.dist2 = 4.0f;
+    r.spoke["greet_player"] = 0;
+    r.at(1000);
+    r.hear(kKeeper, 0, std::nullopt, "Quiet roads make me uneasy.", {0}, "Keeper", "");
+    for (Mono t = 1100; t <= 6100; t += 500) r.at(t);
+    CHECK(r.requests.empty());
+  }
 }
 
 TEST_CASE("own lines: a greeting between personas: who greets whom, the pair's cooldown either way, its gates, its 8 s") {

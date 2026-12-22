@@ -17,8 +17,8 @@ namespace {
 std::vector<PersonaRow> rows() {
   PersonaRow r;
   r.id = "wren";
-  r.npc_params.push_back(NpcParamRow{4100, "default", 0, true, ""});
-  r.npc_params.push_back(NpcParamRow{4101, "summon", 0, false, ""});
+  r.npc_params.push_back(NpcParamRow{4100, "default", 0, true, "", "", ""});
+  r.npc_params.push_back(NpcParamRow{4101, "summon", 0, false, "", "", ""});
   return {r};
 }
 
@@ -123,7 +123,7 @@ TEST_CASE("speech.toml: a character is named by its form alone, a bar's form bei
   PersonaRow c;
   c.id = "warden";
   c.character = true;
-  c.npc_params.push_back(NpcParamRow{4200, "default", 4200, true, ""});
+  c.npc_params.push_back(NpcParamRow{4200, "default", 4200, true, "", "", ""});
   const auto parse = [&](const char* form, std::vector<ContentError>& warnings) {
     const std::string text = "schema = 1\n[[entry]]\nmatch = { " + std::string(form) + " }\nperceivable = true\n"
                              "may_speak = false\nmay_remember = true\n";

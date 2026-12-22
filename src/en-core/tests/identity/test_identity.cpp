@@ -3,11 +3,18 @@
 // data is invented.
 #include <doctest.h>
 
+#include <array>
+#include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
+#include "en/core/core.hpp"
 #include "en/core/identity.hpp"
+#include "../snapshots.hpp"
+#include "en/core/stubs.hpp"
 #include "../test_files.hpp"
+#include "who_rig.hpp"
 
 using namespace en;
 using namespace en::core;
@@ -116,6 +123,112 @@ TEST_CASE("a character binds by its row, else by a non-zero entity id; nothing e
   CHECK(by_entity->path == Binding::Path::Entity);
   CHECK_FALSE(ix.resolve(chr(5555)).has_value());
   CHECK_FALSE(ix.resolve(chr(0, 0)).has_value());
+  // Called to a fight, a persona is its summon form, whatever its row says (built-in rule (c)).
+  for (proto::Chr called : {chr(4100), chr(5555, 77001)}) {
+    called.kind = kChrTypeWhiteSummonNpc;
+    REQUIRE(ix.resolve(called).has_value());
+    CHECK(ix.resolve(called)->form == "summon");
+  }
+}
+
+// A body for some of its stages alone (NPC §2.1; WHY§1193): what is no one's yet, or no more, is silent.
+TEST_CASE("a row with stages is the persona's between them, and no one's outside") {
+  const std::string index = R"toml(schema = 1
+[[persona]]
+id = "wren"
+file = "personas/wren.toml"
+npc_params = [
+  { param = 4100, form = "default", until_stage = "hidden" },
+  { param = 4101, form = "bound", from_stage = "rich", until_stage = "hidden" },
+  { param = 4102, form = "later", from_stage = "hidden" },
+  { param = 4103, form = "always" },
+]
+entity_ids = [ { id = 77001, verified = true } ]
+)toml";
+  const ContentFile wren{"personas/wren.toml", kWren, ContentOrigin::Shipped};
+  const ContentPack pack = pack_from({ContentFile{"identity/personas.toml", index, ContentOrigin::Shipped}, wren});
+  IdentityIndex ix = IdentityIndex::build(pack, Realm::Game);
+  const auto theirs = [&] {
+    std::string out;
+    for (std::uint32_t row = 4100; row <= 4103; ++row) {
+      const bool is = ix.resolve(chr(row)).has_value();
+      CHECK(ix.silenced(chr(row)) != is);
+      out += is ? 'y' : 'n';
+    }
+    return out;
+  };
+  const auto at = [](std::size_t stage) { return [stage](std::size_t) { return stage; }; };
+  CHECK(theirs() == "ynny");  // before any stage is known: the first
+  CHECK_FALSE(ix.resolve(chr(4101, 77001)).has_value());  // its entity does not make a body to come its own
+  CHECK_FALSE(ix.at_stages(at(0)));
+  CHECK(ix.at_stages(at(1)));
+  CHECK(theirs() == "yyny");
+  CHECK_FALSE(ix.at_stages(at(1)));
+  CHECK(ix.at_stages(at(2)));
+  CHECK(theirs() == "nnyy");
+  CHECK_FALSE(ix.at_stages(at(3)));  // past both
+  CHECK(ix.at_stages(at(0)));        // another playthrough
+  CHECK(theirs() == "ynny");
+
+  // A stage the persona does not have, and a row that is its own at none.
+  for (const auto& [from, to, says] : std::vector<std::array<std::string, 3>>{
+           {"from_stage = \"rich\", until", "from_stage = \"gone\", until", "row 4101 names no stage of its persona: \"gone\""},
+           {"from_stage = \"rich\", until", "from_stage = \"hidden\", until", "row 4101 is the persona's at no stage"}}) {
+    const auto bad = load_content(std::vector<ContentFile>{
+        ContentFile{"identity/personas.toml", with_replaced(index, from, to), ContentOrigin::Shipped}, wren});
+    REQUIRE_FALSE(bad.has_value());
+    REQUIRE(bad.error().size() == 1);
+    CHECK_MESSAGE(describe(bad.error()[0]).find(says) != std::string::npos, describe(bad.error()[0]));
+  }
+}
+
+TEST_CASE("the core follows a persona's stage to its next body, and back in another playthrough") {
+  stubs::StubSpeech speech;
+  Core core(speech.parts());
+  std::vector<ContentFile> files = content_with_overrides();
+  for (ContentFile& f : files) {
+    if (f.path != "identity/personas.toml" || f.origin != ContentOrigin::Override) continue;
+    f.text += R"toml(
+[[persona]]
+id = "wren"
+file = "personas/wren.toml"
+npc_params = [
+  { param = 4100, form = "default", until_stage = "again" },
+  { param = 4101, form = "later", from_stage = "again" },
+]
+)toml";
+  }
+  std::string wren = kWren;
+  wren = wren.substr(0, wren.find("[[stages]]\nid = \"rich\"")) + "[[stages]]\nid = \"again\"\nwhen = \"journey >= 2\"\n";
+  files.push_back(ContentFile{"personas/wren.toml", wren, ContentOrigin::Override});
+  const auto problems = core.load_content(files, Realm::Eval);
+  REQUIRE_MESSAGE(problems.empty(), describe(problems.front()));
+  Mono t = 0;
+  std::uint32_t watched = 0;
+  const auto feed = [&](CoreInput in) {
+    const Outputs o = core.step(std::move(in), t);
+    for (const proto::GameCommand& c : o.game) {
+      if (const auto* w = std::get_if<proto::GameCommand::SetWatchFlags>(&c.payload)) watched = w->version;
+    }
+  };
+  feed(test::in(test::data_ready()));
+  feed(test::in(test::playthrough_ready()));
+  const auto live = [&](std::uint8_t ng) {
+    for (int i = 0; i < 3; ++i) {
+      t += 100;
+      proto::WorldSnapshot s = test::world(t);
+      REQUIRE(s.player.has_value());
+      s.player->ng_lvl = ng;
+      s.flags = proto::FlagFrame{};
+      s.flags->watch_version = watched;
+      feed(test::in(s));
+    }
+    const IdentityIndex& ix = core.directory().index();
+    return std::pair{ix.resolve(chr(4100)).has_value(), ix.resolve(chr(4101)).has_value()};
+  };
+  CHECK(live(0) == std::pair{true, false});
+  CHECK(live(1) == std::pair{false, true});
+  CHECK(live(0) == std::pair{true, false});
 }
 
 TEST_CASE("the active stage: the last whose when holds; an unknown when hides, never reveals") {

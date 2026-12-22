@@ -831,16 +831,16 @@
   "events.recent": {
     "columns": [
       {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
         "id": "who",
         "label": "Who"
       },
       {
         "id": "what",
         "label": "What"
+      },
+      {
+        "id": "when",
+        "label": "Play time"
       }
     ],
     "rows": []
@@ -902,10 +902,6 @@
   "monitor.decisions": {
     "columns": [
       {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
         "id": "who",
         "label": "Who"
       },
@@ -922,6 +918,10 @@
         "label": "Why"
       },
       {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
         "id": "source",
         "label": "Source"
       }
@@ -931,16 +931,16 @@
   "monitor.events": {
     "columns": [
       {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
         "id": "who",
         "label": "Who"
       },
       {
         "id": "what",
         "label": "What"
+      },
+      {
+        "id": "when",
+        "label": "Play time"
       }
     ],
     "rows": []

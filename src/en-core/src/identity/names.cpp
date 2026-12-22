@@ -79,9 +79,12 @@ void NpcNames::step(const proto::WorldSnapshot& s, Mono now, std::vector<proto::
   // The asks that are due: one command of rows, and one of texts for each table asked.
   proto::GameCommand::ResolveParams params;
   params.param = proto::ParamKind::NpcParam;
-  for (auto& [param, row] : rows_) {
-    if (row.done || params.ids.size() == params.ids.capacity()) continue;
-    if (due(row.ask, now, row.done)) (void)params.ids.try_push_back(param);
+  // Those someone in sight goes by come first: the identity check's rows wait, and whoever waits is silent (NPC §2.6).
+  for (const bool named : {true, false}) {
+    for (auto& [param, row] : rows_) {
+      if (row.named != named || row.done || params.ids.size() == params.ids.capacity()) continue;
+      if (due(row.ask, now, row.done)) (void)params.ids.try_push_back(param);
+    }
   }
   if (params.ids.size() != 0) out.push_back(proto::GameCommand{std::move(params)});
   for (std::size_t k = 0; k < tables_.npc.size(); ++k) {

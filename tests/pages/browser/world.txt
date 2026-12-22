@@ -61,11 +61,11 @@ page home:
   You Mounted
   RECENT EVENTS
   The last ten events you saw for yourself since you loaded in.
-  PLAY TIME WHO WHAT
-  0:12 Oswin the Lamplighter Spoke with you
-  0:11 Oswin the Lamplighter Fought beside you
-  0:11 You Won a great fight
-  0:10 You Died
+  WHO WHAT PLAY TIME
+  Oswin the Lamplighter Spoke with you 0:12
+  Oswin the Lamplighter Fought beside you 0:11
+  You Won a great fight 0:11
+  You Died 0:10
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
@@ -523,11 +523,11 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  PLAY TIME WHO WHAT SORT HOW SURE WHO ELSE KNOWS
-  0:11 You Left a great fight Fights and deaths Certain Oswin the Lamplighter
-  0:11 You Began a great fight Fights and deaths Certain Oswin the Lamplighter
-  0:11 Oswin the Lamplighter Fought beside you Fights and deaths Likely
-  0:10 You Rested at a grace Journey Certain
+  WHO WHAT PLAY TIME SORT HOW SURE WHO ELSE KNOWS
+  You Left a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
+  You Began a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
+  Oswin the Lamplighter Fought beside you 0:11 Fights and deaths Likely
+  You Rested at a grace 0:10 Journey Certain
   RELATED
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
@@ -694,11 +694,11 @@ page home:
   You Mounted
   RECENT EVENTS
   The last ten events you saw for yourself since you loaded in.
-  PLAY TIME WHO WHAT
-  0:12 Oswin the Lamplighter Spoke with you
-  0:11 Oswin the Lamplighter Fought beside you
-  0:11 You Won a great fight
-  0:10 You Died
+  WHO WHAT PLAY TIME
+  Oswin the Lamplighter Spoke with you 0:12
+  Oswin the Lamplighter Fought beside you 0:11
+  You Won a great fight 0:11
+  You Died 0:10
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
@@ -1156,11 +1156,11 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  PLAY TIME WHO WHAT SORT HOW SURE WHO ELSE KNOWS
-  0:11 You Left a great fight Fights and deaths Certain Oswin the Lamplighter
-  0:11 You Began a great fight Fights and deaths Certain Oswin the Lamplighter
-  0:11 Oswin the Lamplighter Fought beside you Fights and deaths Likely
-  0:10 You Rested at a grace Journey Certain
+  WHO WHAT PLAY TIME SORT HOW SURE WHO ELSE KNOWS
+  You Left a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
+  You Began a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
+  Oswin the Lamplighter Fought beside you 0:11 Fights and deaths Likely
+  You Rested at a grace 0:10 Journey Certain
   RELATED
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
@@ -1327,11 +1327,11 @@ page home:
   You Mounted
   RECENT EVENTS
   The last ten events you saw for yourself since you loaded in.
-  PLAY TIME WHO WHAT
-  0:12 Oswin the Lamplighter Spoke with you
-  0:11 Oswin the Lamplighter Fought beside you
-  0:11 You Won a great fight
-  0:10 You Died
+  WHO WHAT PLAY TIME
+  Oswin the Lamplighter Spoke with you 0:12
+  Oswin the Lamplighter Fought beside you 0:11
+  You Won a great fight 0:11
+  You Died 0:10
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
@@ -1791,11 +1791,11 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  PLAY TIME WHO WHAT SORT HOW SURE WHO ELSE KNOWS
-  0:11 You Left a great fight Fights and deaths Certain Oswin the Lamplighter
-  0:11 You Began a great fight Fights and deaths Certain Oswin the Lamplighter
-  0:11 Oswin the Lamplighter Fought beside you Fights and deaths Likely
-  0:10 You Rested at a grace Journey Certain
+  WHO WHAT PLAY TIME SORT HOW SURE WHO ELSE KNOWS
+  You Left a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
+  You Began a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
+  Oswin the Lamplighter Fought beside you 0:11 Fights and deaths Likely
+  You Rested at a grace 0:10 Journey Certain
   RELATED
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.

@@ -150,6 +150,23 @@ TEST_CASE("names: a row wanted for its name id alone has no text asked, until it
   CHECK(r.game.asked_rows == 1);
 }
 
+TEST_CASE("names: a whole roster's rows are read in seconds, those of the people in sight first") {
+  Rig r;
+  for (std::uint32_t i = 0; i < 600; ++i) {
+    r.game.rows.emplace_back(81000 + i, static_cast<std::int64_t>(2000 + i));
+    r.names.want_row(81000 + i);
+  }
+  r.game.texts = {{7, 2599, "Brine Keeper"}};
+  r.names.want(81599);  // the last by its number, and the one who stands there
+  r.step(2);
+  CHECK(r.names.known(81599) == NpcNames::Known::Read);
+  CHECK(r.names.known(81598) == NpcNames::Known::Waiting);
+  r.step(48);  // 5 s in all, at sixteen an ask
+  for (std::uint32_t i = 0; i < 600; ++i) CHECK(r.names.known(81000 + i) == NpcNames::Known::Read);
+  CHECK(r.names.of_row(81599) == "Brine Keeper");
+  CHECK(r.game.asked_rows == 600);
+}
+
 TEST_CASE("names: with no tables nothing is asked, and new tables forget the old ones' names") {
   Rig none{NameTables{}};
   none.game.rows = {{81100, 1101}};

@@ -1508,16 +1508,16 @@
   "events.recent": {
     "columns": [
       {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
         "id": "who",
         "label": "Who"
       },
       {
         "id": "what",
         "label": "What"
+      },
+      {
+        "id": "when",
+        "label": "Play time"
       }
     ],
     "rows": [
@@ -1550,16 +1550,16 @@
   "events/1": {
     "columns": [
       {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
         "id": "who",
         "label": "Who"
       },
       {
         "id": "what",
         "label": "What"
+      },
+      {
+        "id": "when",
+        "label": "Play time"
       },
       {
         "id": "sort",
@@ -1631,16 +1631,16 @@
   "events/2": {
     "columns": [
       {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
         "id": "who",
         "label": "Who"
       },
       {
         "id": "what",
         "label": "What"
+      },
+      {
+        "id": "when",
+        "label": "Play time"
       },
       {
         "id": "sort",
@@ -2403,10 +2403,6 @@
   "monitor.decisions": {
     "columns": [
       {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
         "id": "who",
         "label": "Who"
       },
@@ -2421,6 +2417,10 @@
       {
         "id": "why",
         "label": "Why"
+      },
+      {
+        "id": "when",
+        "label": "Play time"
       },
       {
         "id": "source",
@@ -2487,16 +2487,16 @@
   "monitor.events": {
     "columns": [
       {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
         "id": "who",
         "label": "Who"
       },
       {
         "id": "what",
         "label": "What"
+      },
+      {
+        "id": "when",
+        "label": "Play time"
       }
     ],
     "rows": [

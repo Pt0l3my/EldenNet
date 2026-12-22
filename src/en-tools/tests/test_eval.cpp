@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "content_once.hpp"
+#include "en/core/core.hpp"
 #include "eval_run.hpp"
 #include "golden_run.hpp"
 #include "mockllm.hpp"
@@ -33,6 +35,46 @@ std::string all_text(const std::vector<proto::LlmEvent>& events) {
 const std::filesystem::path kTalk = std::filesystem::path(EN_TOOLS_SCENARIOS) / "talk";
 
 }  // namespace
+
+TEST_CASE("the content's parts are made once for the same files, and a core that takes them is as one that loaded them") {
+  std::vector<core::ContentFile> files = core::builtin_content();
+  std::vector<core::ContentError> errors;
+  const auto parts = content_once(files, core::Realm::Eval, errors);
+  REQUIRE_MESSAGE(parts != nullptr, (errors.empty() ? std::string() : core::describe(errors.front())));
+  CHECK(content_once(files, core::Realm::Eval, errors) == parts);
+  // Another realm, another text or another origin is another set.
+  CHECK(content_once(files, core::Realm::Game, errors) != parts);
+  auto other = files;
+  other.back().text += "\n";
+  CHECK(content_once(other, core::Realm::Eval, errors) != parts);
+  // Two cores of the one set, and one that loaded the files itself, hold the same.
+  core::Core loaded;
+  REQUIRE(loaded.load_content(files, core::Realm::Eval).empty());
+  core::Core first;
+  core::Core second;
+  first.take_content(*parts);
+  first.take_content(*parts);  // a second load, as after a change of the player's
+  second.take_content(*parts);
+  CHECK(first.identity().gen() == 2);
+  CHECK(second.identity().gen() == loaded.identity().gen());
+  for (const core::Core* c : {&first, &second}) {
+    CHECK(c->directory().size() == loaded.directory().size());
+    CHECK(c->identity().cards().cards.size() == loaded.identity().cards().cards.size());
+    CHECK(c->identity().persona_cards().size() == loaded.identity().persona_cards().size());
+    CHECK(c->content_warnings().size() == loaded.content_warnings().size());
+    CHECK(c->known_view().personas.size() == loaded.known_view().personas.size());
+  }
+  REQUIRE(loaded.directory().size() > 0);
+  CHECK(parts->pack.personas.size() == loaded.directory().size());  // the set itself is whole still
+  // Files that do not load say why, and are asked again each time.
+  auto broken = files;
+  for (core::ContentFile& f : broken) {
+    if (f.path == "identity/personas.toml") f.text = "schema = 1\nnot a table";
+  }
+  errors.clear();
+  CHECK(content_once(broken, core::Realm::Eval, errors) == nullptr);
+  CHECK(!errors.empty());
+}
 
 TEST_CASE("mockllm: a reply streams in chunks on the caller's clock, then ends") {
   MockModel m(script_of("schema = 1\n[[reply]]\ntext = \"Hm. The lamp is lit.\"\nfirst_token_ms = 400\nchunk_ms = 50\nchunk_chars = 8\n"));

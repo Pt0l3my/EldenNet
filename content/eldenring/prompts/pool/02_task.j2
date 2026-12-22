@@ -3,7 +3,8 @@
    `status` is a status key's detail in lower case without separators (scarletrot), and an answer key's detail is the
    answered trigger. The region's own phrase joins once regions.toml holds one (NPC §9.5, S2); until then an idle line
    names no place. A persona's `vs:other` key, the bucket a summoned persona meets, adds its companion layer
-   (`persona.skills`, `persona.beside`; part e, O85). #}
+   (`persona.skills`, `persona.beside`; part e, O85). "Said to them it is" is run V3's wording (Lore e296): in what is said
+   to the foe, never in what is said to a comrade. #}
 [ user ]
 {% if opponent == "tarnished" %}{% set foe = "the Tarnished" %}{% else if opponent == "other" %}{% set foe = "a foe who is not the Tarnished" %}{% else %}{% set foe = "a foe" %}{% endif %}
 {% if status == "frostbite" %}{% set noun = "frostbite" %}{% else if status == "poison" %}{% set noun = "poison" %}{% else if status == "scarletrot" or status == "rot" %}{% set noun = "rot" %}{% else if status == "hemorrhage" or status == "bleed" %}{% set noun = "a bad bleed" %}{% else if status == "madness" %}{% set noun = "madness" %}{% else if status == "sleep" %}{% set noun = "sleep" %}{% else if status == "deathblight" %}{% set noun = "a deathly blight" %}{% else %}{% set noun = "a sickness" %}{% endif %}
@@ -37,7 +38,8 @@
 {% else if weather == "snow" %}The sky: snow is falling.
 {% else if weather == "fog" %}The sky: thick fog.
 {% endif %}{% if time != "-" or weather != "-" %}About half the lines may touch on the hour or the sky; the rest speak of the moment alone.
-{% endif %}{% if opponent == "tarnished" and trigger != "greet_npc" %}The foe in this fight is the Tarnished. At most one line in four uses that word for them; the rest name no one.
+{% endif %}{% if opponent == "tarnished" and trigger != "greet_npc" %}The foe in this fight is the Tarnished. At most one line in four uses that word for them; the rest name no one.{% if trigger != "answer" and trigger != "status_warn" and trigger != "status_plea" %} Said to them it is "Tarnished", never "the Tarnished".{% endif %}
+
 {% else %}No line calls anyone "Tarnished".
 {% endif %}{% if not empty(recent) %}Lines already written for this moment, not to be repeated or echoed:
 {% for l in recent %}- {{ quote(l) }}
