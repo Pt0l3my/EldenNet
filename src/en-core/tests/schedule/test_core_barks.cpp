@@ -435,11 +435,12 @@ TEST_CASE("core barks: the pools file: older hashes retired at load, a variant r
   f.start(awake_content());
   const Card& c = *f.core.identity().cards().find("godrick_soldier");
   REQUIRE(c.hash != "00000000");
-  // The load retired every card's other hashes, once.
+  // The load retired every card's other hashes, once: the kinds', and those of the profiles who fight.
   const auto retires = std::count_if(f.db.begin(), f.db.end(), [](const proto::DbRequest& r) {
     return std::holds_alternative<proto::db::PoolRetire>(r.op);
   });
-  CHECK(retires == static_cast<std::ptrdiff_t>(f.core.identity().cards().cards.size()));
+  CHECK(retires == static_cast<std::ptrdiff_t>(f.core.identity().cards().cards.size() +
+                                                 f.core.identity().persona_cards().size()));
   CHECK(std::all_of(f.db.begin(), f.db.end(), [](const proto::DbRequest& r) { return r.seq >= proto::db::kPoolSeq; }));
   {
     const proto::DbResult q = run(proto::db::PoolQuery{c.id, "00000000", "veteran"});

@@ -10,6 +10,7 @@
 
 #include "en/core/content_view.hpp"
 #include "en/core/core.hpp"
+#include "../test_files.hpp"
 
 using namespace en::core;
 namespace pr = en::proto;
@@ -79,7 +80,7 @@ TEST_CASE("content view: the shipped content alone: the realm's cast, knowledge 
   record_load(eval, files, errors, core, Realm::Eval, 0, pr::ReloadLayer::All);
   CHECK(eval.personas == 44);
   // The shipped index is counted whatever the overrides put in its place.
-  CHECK(shipped_index(with({over("identity/personas.toml", "schema = 1\n")})).size() == 44);
+  CHECK(en::core::test::persona_rows(shipped_index(with({over("identity/personas.toml", "schema = 1\n")}))) == 44);
   CHECK(shipped_index(std::vector<ContentFile>{over("identity/personas.toml", "schema = 1\n")}).empty());
 }
 

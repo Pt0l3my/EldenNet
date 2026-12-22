@@ -245,7 +245,7 @@ TEST_CASE("O193: block 2 says what it is, in the summary's place; block 3 whom i
   CHECK(text.find("A patient fisher of the river bend.") != std::string::npos);
 }
 
-TEST_CASE("the shipped child says so in its own prompt, and no other shipped persona does") {
+TEST_CASE("the shipped child says so in its own prompt, and no other shipped profile but the young one on her ruin does") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());
   const Persona* bairn = pack->persona("jar_bairn");
@@ -253,7 +253,7 @@ TEST_CASE("the shipped child says so in its own prompt, and no other shipped per
   CHECK(bairn->resolved(0).value("young", false));
   for (const Persona& p : pack->personas) {
     CAPTURE(p.id);
-    CHECK(p.resolved(0).value("young", false) == (p.id == "jar_bairn"));
+    CHECK(p.resolved(0).value("young", false) == (p.id == "jar_bairn" || p.id == "aureliette"));
   }
 }
 

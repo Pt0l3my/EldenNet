@@ -65,7 +65,9 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
   // has no file: his persona's `[belongs]` derives it (proposal 0009), since C9's set listed him in the pilot's index,
   // which had left him out.
   std::vector<std::string> names;
-  for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
+  for (const NpcKnowledge& n : files.npcs) {
+    if (!n.belongs.file.starts_with("characters/")) names.push_back(n.npc);  // the personas' alone
+  }
   CHECK(names == std::vector<std::string>{"albus", "alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d",
                                           "devin",
                                           "diallos", "dung_eater", "edgar", "enia", "fia", "gideon_ofnir", "gostoc",
@@ -394,7 +396,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // their personas alone (Seluvis, Latenna, Albus, Jerren, Gurranq and Tanith; WHY§1253, WHY§1254); and the
   // prisoner's, from his first meeting (Lore's e167).
   std::vector<std::string> names;
-  for (const NpcKnowledge& n : k->knowledge_files().npcs) names.push_back(n.npc);
+  for (const NpcKnowledge& n : k->knowledge_files().npcs) {
+    if (!n.belongs.file.starts_with("characters/")) names.push_back(n.npc);  // the personas' alone
+  }
   CHECK(names == std::vector<std::string>{"albus", "alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d",
                                           "devin",
                                           "diallos", "dung_eater", "edgar", "enia", "fia", "gideon_ofnir", "gostoc",

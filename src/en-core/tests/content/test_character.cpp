@@ -51,10 +51,10 @@ std::string index_of(std::string_view rows) { return "schema = 1\n" + std::strin
 TEST_CASE("NPC §4.5: the characters follow the personas in the pack, each a record of one stage with its bio's fields") {
   const ContentPack shipped = pack_of(builtin_content());
   const ContentPack pack = pack_of(with_characters());
-  REQUIRE(pack.personas.size() == shipped.personas.size() + 2);
-  REQUIRE(pack.rows.size() == shipped.rows.size() + 2);
+  const std::size_t personas = persona_rows(shipped.rows);  // the fixture's index stands in place of the shipped one
+  REQUIRE(pack.personas.size() == personas + 2);
+  REQUIRE(pack.rows.size() == personas + 2);
   CHECK(pack.hash != shipped.hash);  // a character changes what a prompt holds
-  CHECK(std::none_of(shipped.rows.begin(), shipped.rows.end(), [](const PersonaRow& r) { return r.character; }));
   CHECK(std::none_of(pack.others.begin(), pack.others.end(),
                      [](const ContentFile& f) { return f.path.find("characters") != std::string::npos; }));
 
@@ -450,7 +450,11 @@ TEST_CASE("the shipped cast counts the characters beside the personas, whatever 
   const auto characters = [](const std::vector<PersonaRow>& rows) {
     return std::count_if(rows.begin(), rows.end(), [](const PersonaRow& r) { return r.character; });
   };
-  CHECK(characters(shipped_index(files)) == 0);  // the test's own index is an override
+  // The test's own index is an override: the shipped one is counted.
+  CHECK(characters(shipped_index(files)) == characters(load_content(builtin_content())->rows));
+  std::erase_if(files, [](const ContentFile& f) {
+    return f.origin == ContentOrigin::Shipped && f.path == "identity/characters.toml";
+  });
   for (ContentFile& f : files) f.origin = ContentOrigin::Shipped;
   CHECK(characters(shipped_index(files)) == 2);
 }
