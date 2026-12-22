@@ -67,13 +67,13 @@ TEST_CASE("draft: the prompt is ours, from the pack, and reads the notes, the ki
   // Over a kind's card: its instructions alone, asked for and read (no line of a kind's reads subjects).
   in = DraftInput{};
   in.notes = "wardens who mutter at the river";
-  in.kind_phrase = "a common kind of fighter, many alike";
+  in.kind_phrase = "a common fighter";
   in.subjects = false;
   in.current = {{"instructions", "Mutters."}, {"subjects", {"the river"}}};
   m = draft_messages(others(), in);
   REQUIRE(m);
   const std::string kind = joined(*m);
-  CHECK(kind.find("Kind: a common kind of fighter, many alike.") != std::string::npos);
+  CHECK(kind.find("Kind: a common fighter.") != std::string::npos);
   CHECK(kind.find("subjects") == std::string::npos);
   CHECK_FALSE(draft_schema(false)["properties"].contains("subjects"));
   const DraftResult r = read_draft("{\"instructions\": \"Mutters at the water.\", \"subjects\": [\"the river\"]}", in,

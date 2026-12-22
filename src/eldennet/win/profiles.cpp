@@ -345,9 +345,12 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
   }
   ec::DraftInput in;
   in.notes = r.notes;
+  // NPC §4.7's fixed phrases, by what the profile is.
   if (target.of == ec::LayerOf::Card) {
-    in.kind_phrase = "a common kind of fighter, many alike";
+    in.kind_phrase = "a common fighter";
     in.subjects = false;
+  } else if (const ec::PersonaRow* row = core.directory().pack().row(target.id); row != nullptr && row->boss) {
+    in.kind_phrase = "a great foe met in battle";
   }
   if (now != nullptr) {
     std::vector<ec::LayerFinding> ignored;
