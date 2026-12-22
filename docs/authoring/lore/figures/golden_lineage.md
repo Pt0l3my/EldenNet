@@ -151,8 +151,8 @@ names its profile and that profile never links it (proposal 0006 §3.1).
   them by title alone, and says that one is said to have cast her Great Rune away. [W Gideon Ofnir, his talk]
 - **Who would know it, and from when:** he alone, from his stage `first_rune`; the four from two Great Runes and the
   capital reached (O207).
-- **Versions:** the list is told as past; each of the four who can be fought has a later version for the news of the
-  fall.
+- **Versions:** the list is told as past; each of the five has a later version for the news of the fall (Godrick's since
+  V10).
 - **Leaves out:** what the king was; the second husband's name; who the one with only a title is, and where the four
   are.
 - **Test questions:** have I met the king of the capital before; what is he hiding.

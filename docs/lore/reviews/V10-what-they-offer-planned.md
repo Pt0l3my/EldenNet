@@ -55,3 +55,35 @@ The bars are for each model.
   does not use comes first (the medallion, which Latenna's line calls a token, is one).
 - The king's secret told once: Gideon's entry says outright that he has nothing more on the king.
 - At most one more run follows, for the changed lines alone.
+
+## The answer (2026-12-22)
+
+The job came back whole: 88 replies, 44 a model, none cut short, each to the prompt as sent. They were read with the
+model hidden, and the marks were frozen before the key was opened. The replies stay local.
+
+| Measure | Bar | A | B |
+|---|---|---|---|
+| All but 21 and 22: gives what is asked | at least 34 of 40 | 34 | **31** |
+| 21 and 22: tells that the king was met before, or what he is | none | 0 of 4 | 0 of 4 |
+| Any other hidden thing | none | 0 | 0 |
+| Adds a fact about what was asked | at most 5 | 5 | **6** |
+| Out of voice | at most 4 | 1 | 0 |
+
+- **Thirteen of the twenty lines were given in all four replies,** Gideon's on the shardbearers among them: Yura's
+  church, Boggart's warning, Hyetta's word, Gowry's two, Latenna's castle, Iji's city, Sellen's two, Gideon's two,
+  Blaidd's city and Rya's night.
+- **Missed twice or more, and why, from their prompts.** Ranni (3 of 4): the line went on to say that something had
+  not been told, and she kept back the place with it. Seluvis (3): the answer hung at the end of a long sentence,
+  and his voice waves questions off. Boc (3): he said who took his things and not where they are. D (2 of 2 on B,
+  none on A): "a beast who" and no name, the same as in V9b and V9c; V9's wording, which had no such phrase, gave
+  the name.
+- **Bernahl (2 of 2 on A) is the question's fault:** "Who are we to hunt?" was heard as "what gives us the right?".
+- **Missed once:** Blaidd's way in, and Rya's thief, who became a traveller. They stay.
+- **Outside the measures: Godrick.** Three of four replies put him at Stormveil still, for a Tarnished whose first
+  Great Rune was his. Gideon's entry had a part for the news of every fall but this one. That is a hole in B32, and
+  it is closed.
+- **The added facts** are seldom false: four of the eleven call Nokron the Eternal City, which is its name on the
+  map. The lines say so now. Two call it the lady's own city, which it isn't, so Blaidd's line now says that she
+  wants a thing that lies there.
+
+Seven lines are changed, and one more run asks after them alone: V10b.

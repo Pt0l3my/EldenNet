@@ -50,3 +50,7 @@ secret:
 ## The second reading
 
 Asked of the Engine session.
+
+Later (2026-12-22, V10): the entry had no part for Godrick's fall, and three of four replies put him at Stormveil
+for a Tarnished who had just killed him. The part `godrick` is added, in two versions, as the others have. The
+Engine session agreed to the batch (K412).

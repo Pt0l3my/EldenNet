@@ -64,3 +64,6 @@ No model has seen the lines. The twenty go into the next larger pack.
 ## The second reading
 
 Asked of the Engine session.
+
+Later (2026-12-22): the Engine session read the lines and accepted them (K414). Seven lines of five characters were
+changed after V10; the table on V10b's sheet has them.
