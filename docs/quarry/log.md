@@ -96,3 +96,32 @@ proposal 0013 §5 and §9.1, S7.11.c
   one thread on the owner's PC, and a path that no archive holds would open all seven. Each block opens by itself, so a
   look-up needs only the header's, the bucket's and the entry's: half a dozen blocks, about a millisecond. Each block
   still proves its key by its leading zero. The commands go on opening each index whole.
+
+### y1.8 The reader is whole on invented files, and the match is built to settle what they can't
+
+`2026-12-22` · FACT (the tests), METHOD · `#devkit` · refs: O74, O102, K348, y1.6, y1.7, proposal 0013 §3, §5 and §9.2,
+S7.11.c
+
+- **Built:** the look-up that opens only the blocks it needs, the files' decryption, the packed files through the
+  player's own Oodle library, and the inner archives. Everything is our own code, checked against the published vectors
+  of FIPS 197, SP 800-38A and FIPS 180-4, and against small archives that the tests make.
+- **What the tests can't show** is that the game's files are laid out so. The path's hash, the files' decryption, what
+  a digest covers and where an unsized file's end lies are still leads. `devkit check` settles each on the owner's PC,
+  by a copy that another program (Smithbox) unpacked there.
+- **The digest is tried in six ways at once:** over the stored or the decrypted bytes, without the index's salt, before
+  it or after it. All six run on the first 64 files that have one; after that only those that held for half.
+- **A file without a size of its own keeps its filling.** The stored length is a multiple of 16. If the packed file's
+  header doesn't give the length either, the reader says that the size is from nowhere, and the match counts how many
+  such files there are and how their copies differ.
+- **A name in Windows' list of running programs is all that is asked about the game** for the part that runs beside it.
+
+### y1.9 DataPiler can ask whether a name holds given words, and no answer can carry the name
+
+`2026-12-22` · DECIDED (DP37), FACT (the tests) · `#datapiler` · refs: DP37, S99 (DataPiler), K340
+
+- The step `check_names` answers yes, no or no text for a number and one to three words of the job's own. The table it
+  makes has four columns of whole numbers and none for a name or a word, so no later step can write one.
+- **An answer names its question by its place in the list**, so the words aren't repeated in the share file. The share
+  file's own record of the job's sha256 says which list it was.
+- A word may itself be a name of the game's, so a job that breaks a bound is refused by the place in its file, and the
+  word is never quoted, on the page or in the log.
