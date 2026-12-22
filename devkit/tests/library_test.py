@@ -17,6 +17,7 @@ import sys
 OK, NOT_FOUND, MALFORMED, UNSUPPORTED, TOO_LARGE, NO_OODLE, STOPPED, WRONG_CALL = 0, 1, 4, 7, 6, 9, 10, 100
 MASK = 2 ** 64 - 1
 MAP, BAD_MAP, LATER_MAP, OTHER_MAP, OLDER_MAP = 60433900, 11000000, 12050000, 12060000, 12070000
+ONLY_MAP, WHOLE = 0, 1                                                                  # what of a tile
 FIRST, SECOND = (0xF800, 0x07E0, 0x001F, 0xFFFF), (0x8410, 0x0000, 0x4208, 0x1234)  # the colours of two tiles
 
 
@@ -95,7 +96,7 @@ class MaskCount(ctypes.Structure):
 
 
 class Picture(ctypes.Structure):
-    _fields_ = [(n, ctypes.c_uint32) for n in ("width", "height", "bytes")]
+    _fields_ = [(n, ctypes.c_uint32) for n in ("width", "height", "bytes", "seen")]
 
 
 TAKE_MASK = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Mask))
@@ -162,7 +163,7 @@ def load(path):
     lib.en_dk_places.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, TAKE_PLACE, ctypes.c_void_p,
                                  ctypes.POINTER(PlaceCount)]
     lib.en_dk_masks.argtypes = [ctypes.c_void_p, TAKE_MASK, ctypes.c_void_p, ctypes.POINTER(MaskCount)]
-    lib.en_dk_tile.argtypes = [ctypes.c_void_p, *[ctypes.c_uint32] * 6, ctypes.c_void_p, ctypes.c_uint32,
+    lib.en_dk_tile.argtypes = [ctypes.c_void_p, *[ctypes.c_uint32] * 7, ctypes.c_void_p, ctypes.c_uint32,
                                ctypes.POINTER(Picture)]
     return lib
 
@@ -187,7 +188,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 3 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 4 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -266,13 +267,15 @@ def from_python(library, exe, wants, placed, masked, check):
     check("stops at a mask", got == STOPPED and rows == masked[:2] and count.given == 2)
     check("masks for nobody", lib.en_dk_masks(None, TAKE_MASK(lambda _c, _m: 0), None, None) == WRONG_CALL)
 
-    def picture(place, pieces, shrink, room=None):
+    def picture(place, pieces, shrink, room=None, what=WHOLE):
         p = Picture()
-        size = lib.en_dk_tile(game, *place, pieces, shrink, None, 0, ctypes.byref(p))
+        size = lib.en_dk_tile(game, *place, pieces, what, shrink, None, 0, ctypes.byref(p))
         room = p.bytes if room is None else room
         out = ctypes.create_string_buffer(b"\xAA" * (room + 4), room + 4)
-        got = lib.en_dk_tile(game, *place, pieces, shrink, out, room, ctypes.byref(p))
+        got = lib.en_dk_tile(game, *place, pieces, what, shrink, out, room, ctypes.byref(p))
         check("keeps to its room", out.raw[room:] == b"\xAA" * 4)
+        seen = sum(a != 0 for a in out.raw[3:room:4]) if got == OK else 0
+        check("counts what can be seen: %d of %d" % (p.seen, seen), p.seen == seen)
         return size, got, (p.width, p.height, p.bytes), out.raw[:room]
 
     for place, pieces, colours in (((0, 0, 3, 7), 5, FIRST), ((0, 0, 3, 7), 0, SECOND), ((10, 1, 0, 2), 0, SECOND)):
@@ -284,6 +287,12 @@ def from_python(library, exe, wants, placed, masked, check):
         size, got, shape, out = picture(place, pieces, 8)
         check("eight times smaller", (size, got, shape) == (TOO_LARGE, OK, (1, 1, 4)) and out == bytes(
             (2 * sum(four[i::4]) + 4) // 8 for i in range(4)))
+    # The map alone: the base sheet's tile lies within it, the expansion's outside, and level 9 nobody measured.
+    check("a tile of the map",
+          picture((0, 0, 3, 7), 5, 1, what=ONLY_MAP) == (TOO_LARGE, OK, (8, 8, 256), pixels_of(FIRST)))
+    check("a tile outside", picture((10, 1, 0, 2), 0, 1, what=ONLY_MAP) == (TOO_LARGE, OK, (8, 8, 256), bytes(256)))
+    size, got, shape, out = picture((0, 9, 3, 7), 0, 1, what=ONLY_MAP)
+    check("a level nobody measured", (got, shape) == (UNSUPPORTED, (8, 8, 256)) and out == b"\xAA" * 256)
     size, got, shape, out = picture((0, 0, 3, 7), 5, 1, 255)
     check("too little room", (got, shape) == (TOO_LARGE, (8, 8, 256)) and out == b"\xAA" * 255)
     for place, pieces, shrink, want in (((0, 0, 3, 7), 1, 1, NOT_FOUND), ((0, 0, 7, 3), 5, 1, NOT_FOUND),
@@ -293,7 +302,9 @@ def from_python(library, exe, wants, placed, masked, check):
                                         ((0, 0, 3, 7), 5, 3, WRONG_CALL)):
         got = picture(place, pieces, shrink)
         check("no tile: %s" % (got,), got == (want, want, (0, 0, 0), b""))
-    check("no pixels to write to", lib.en_dk_tile(game, 0, 0, 3, 7, 5, 1, None, 256, None) == WRONG_CALL)
+    check("no pixels to write to", lib.en_dk_tile(game, 0, 0, 3, 7, 5, WHOLE, 1, None, 256, None) == WRONG_CALL)
+    check("neither the map nor the whole",
+          picture((0, 0, 3, 7), 5, 1, what=2) == (WRONG_CALL, WRONG_CALL, (0, 0, 0), b""))
     lib.en_dk_close(game)
     lib.en_dk_close(None)
 
@@ -367,7 +378,8 @@ def main():
             [("x\\MENU_MapTile_M11.mtmsk", b"no list"), ("x\\Other.txt", b"none")])
         files["/menu/71_maptile.tpfbhd"], files["/menu/71_maptile.tpfbdt"] = split_binder(
             [("x\\MENU_MapTile_%s.tpf.dcx" % name, content) for name, content in (
-                ("M10_L1_00_02_00000000", tile(SECOND)), ("M00_L0_03_07_00000005", tile(FIRST)),
+                ("M10_L1_00_02_00000000", tile(SECOND)), ("M00_L9_03_07_00000000", tile(SECOND)),
+                ("M00_L0_03_07_00000005", tile(FIRST)),
                 ("M00_L0_03_07_00000000", tile(SECOND)), ("M00_L0_03_08_00000000", b"none"))])
         bhd, bdt = h.archive(rng, files, key)
         for end, data in ((".bhd", bhd), (".bdt", bdt), (".exe", h.executable(h.der(key[0])))):
@@ -393,7 +405,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 3 label 0."))
+            check("loads", lines[0].startswith("abi 4 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -412,9 +424,12 @@ def main():
              digest_bytes(data)),
             (("masks", 0, 0), "masks 0 sheets 2 refused 1 why 4 given 3 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *m) for m in masked))),
-            (("tile", 307, 5), "tile 6 then 0 size 8x8 bytes 256 sum " + digest_bytes(whole)),
-            (("tile", 307, 5, 4), "tile 6 then 0 size 2x2 bytes 16 sum " + digest_bytes(small)),
-            (("tile", 308, 5), "tile 1 then 1 size 0x0 bytes 0 sum " + digest_bytes(b""))):
+            (("tile", 307, 5), "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(whole)),
+            (("tile", 307, 5, 4), "tile 6 then 0 size 2x2 bytes 16 seen 4 sum " + digest_bytes(small)),
+            (("tile", 10010002, 0), "tile 6 then 0 size 8x8 bytes 256 seen 0 sum " + digest_bytes(bytes(256))),
+            (("tile", 10010002, 0, 1, WHOLE),
+             "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(pixels_of(SECOND))),
+            (("tile", 308, 5), "tile 1 then 1 size 0x0 bytes 0 seen 0 sum " + digest_bytes(b""))):
         args = [a.checker, os.path.abspath(a.library), exe, *map(str, what)]
         if a.wine:
             args = [a.wine, args[0], "Z:" + args[1].replace("/", "\\"), *args[2:]]

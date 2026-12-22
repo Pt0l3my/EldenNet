@@ -3,7 +3,7 @@
 //   library_check <library> <executable> <language> <binder> <layer> [stop after so many]
 //   library_check <library> <executable> places <map> <types> [stop after so many]
 //   library_check <library> <executable> masks 0 0 [stop after so many]
-//   library_check <library> <executable> tile <sheet, level, column and row, as 1 02 03 04 05> <pieces> [shrink]
+//   library_check <library> <executable> tile <sheet, level, column and row, as 1 02 03 04 05> <pieces> [shrink] [what]
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -126,17 +126,18 @@ int main(int argc, char** argv) {
       const unsigned long place = std::strtoul(argv[4], nullptr, 10), pieces = std::strtoul(argv[5], nullptr, 10);
       const auto part = [&](unsigned long by) { return static_cast<std::uint32_t>(place / by % 100); };
       const auto shrink = argc > 6 ? static_cast<std::uint32_t>(std::atoi(argv[6])) : 1u;
+      const auto what = argc > 7 ? static_cast<std::uint32_t>(std::atoi(argv[7])) : 0u;
       const auto ask = [&](std::uint8_t* pixels, std::uint32_t room, en_dk_picture& p) {
-        return tile(game, part(1'000'000), part(10'000), part(100), part(1), static_cast<std::uint32_t>(pieces), shrink,
-                    pixels, room, &p);
+        return tile(game, part(1'000'000), part(10'000), part(100), part(1), static_cast<std::uint32_t>(pieces), what,
+                    shrink, pixels, room, &p);
       };
       en_dk_picture p{};
       const std::int32_t size = ask(nullptr, 0, p);  // the size alone
       std::vector<std::uint8_t> pixels(p.bytes, 0xAA);
       const std::int32_t answer = ask(pixels.data(), p.bytes, p);
       seen.add(pixels.data(), pixels.size());
-      std::printf("tile %d then %d size %ux%u bytes %u sum %016llx\n", size, answer, p.width, p.height, p.bytes,
-                  static_cast<unsigned long long>(seen.sum));
+      std::printf("tile %d then %d size %ux%u bytes %u seen %u sum %016llx\n", size, answer, p.width, p.height,
+                  p.bytes, p.seen, static_cast<unsigned long long>(seen.sum));
       continue;
     }
     en_dk_text_count n{};

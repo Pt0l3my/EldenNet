@@ -19,7 +19,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 3u
+#define EN_DK_ABI 4u
 
 #ifdef __cplusplus
 extern "C" {
@@ -115,9 +115,15 @@ typedef struct en_dk_mask_count {
 /* `mask` is valid for this call alone. Answer 0 to go on, anything else to stop. */
 typedef int32_t (*en_dk_take_mask)(void* context, const en_dk_mask* mask);
 
+/* The map alone, for drawing it: all that lies outside the map is wholly see-through, and all that is map is opaque.
+ * The game's tiles hold more: the dark ground a sheet lies on, a strip of it in a corner of its own, and the shade
+ * round the maps underground. EN_DK_TILE_WHOLE gives the tile as the game has it, for checks. */
+enum { EN_DK_TILE_MAP = 0, EN_DK_TILE_WHOLE = 1 };
+
 typedef struct en_dk_picture {
   uint32_t width, height; /* in pixels, after it was made smaller */
   uint32_t bytes;         /* 4 for each pixel */
+  uint32_t seen;          /* pixels written that aren't wholly see-through; 0 for a tile with nothing to draw */
 } en_dk_picture;
 
 #ifndef EN_DK_API
@@ -159,9 +165,10 @@ EN_DK_API int32_t en_dk_masks(en_dk_game* game, en_dk_take_mask take, void* cont
  * bytes, as red, green, blue and alpha, a byte each, row by row from the top. `picture` is filled in as soon as the
  * size is known. With too little room nothing is written, and the answer is EN_DK_TOO_LARGE; `pixels` may be NULL when
  * `room` is 0. A tile there is none of answers EN_DK_NOT_FOUND. The game reads the list of its tiles at the first call,
- * and keeps it. */
+ * and keeps it. `what` is one of EN_DK_TILE_; where the map ends is known for the sheets and levels the game draws, and
+ * EN_DK_TILE_MAP answers EN_DK_UNSUPPORTED for any other. */
 EN_DK_API int32_t en_dk_tile(en_dk_game* game, uint32_t sheet, uint32_t level, uint32_t column, uint32_t row,
-                             uint32_t pieces, uint32_t shrink, uint8_t* pixels, uint32_t room,
+                             uint32_t pieces, uint32_t what, uint32_t shrink, uint8_t* pixels, uint32_t room,
                              en_dk_picture* picture);
 
 #ifdef __cplusplus

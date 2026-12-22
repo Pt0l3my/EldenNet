@@ -21,6 +21,7 @@
 #include "en/dk/game_files.hpp"
 #include "en/dk/install.hpp"
 #include "en/dk/limits.hpp"
+#include "en/dk/map_area.hpp"
 #include "en/dk/map_tiles.hpp"
 #include "en/dk/oodle.hpp"
 #include "en/dk/paths.hpp"
@@ -207,7 +208,7 @@ std::int32_t masks(const en_dk_game& game, en_dk_take_mask take, void* context, 
   return EN_DK_OK;
 }
 
-std::int32_t tile(en_dk_game& game, const TileName& name, std::uint32_t shrink, std::uint8_t* pixels,
+std::int32_t tile(en_dk_game& game, const TileName& name, bool whole, std::uint32_t shrink, std::uint8_t* pixels,
                   std::uint32_t room, en_dk_picture& picture) {
   const GameFiles files(game.install, game.oodle.get());
   if (!game.tiles) {
@@ -221,13 +222,19 @@ std::int32_t tile(en_dk_game& game, const TileName& name, std::uint32_t shrink, 
   if (image.width % shrink != 0 || image.height % shrink != 0) return EN_DK_UNSUPPORTED;
   const std::uint64_t width = image.width / shrink, height = image.height / shrink, bytes = width * height * 4;
   if (bytes > 0xffff'ffff) return EN_DK_TOO_LARGE;
-  picture = {static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(height), static_cast<std::uint32_t>(bytes)};
+  picture = {static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(height), static_cast<std::uint32_t>(bytes),
+             0};
   if (bytes > room) return EN_DK_TOO_LARGE;
   auto plain = to_rgba(image);
   if (!plain) return number_of(plain.error().kind);
+  if (!whole) {
+    const auto map = keep_map(name, image.width, image.height, *plain);
+    if (!map) return number_of(map.error().kind);
+  }
   plain = shrink_rgba(*plain, image.width, image.height, shrink);
   if (!plain) return number_of(plain.error().kind);
   std::copy(plain->begin(), plain->end(), pixels);
+  for (std::size_t i = 3; i < plain->size(); i += 4) picture.seen += (*plain)[i] != 0 ? 1 : 0;
   return EN_DK_OK;
 }
 
@@ -287,15 +294,16 @@ std::int32_t en_dk_masks(en_dk_game* game, en_dk_take_mask take, void* context, 
 }
 
 std::int32_t en_dk_tile(en_dk_game* game, std::uint32_t sheet, std::uint32_t level, std::uint32_t column,
-                        std::uint32_t row, std::uint32_t pieces, std::uint32_t shrink, std::uint8_t* pixels,
-                        std::uint32_t room, en_dk_picture* picture) {
+                        std::uint32_t row, std::uint32_t pieces, std::uint32_t what, std::uint32_t shrink,
+                        std::uint8_t* pixels, std::uint32_t room, en_dk_picture* picture) {
   en_dk_picture seen{};
   const bool right = game != nullptr && sheet <= 99 && level <= 9 && column <= 99 && row <= 99 &&
-                     (shrink == 1 || shrink == 2 || shrink == 4 || shrink == 8) && (pixels != nullptr || room == 0);
+                     what <= EN_DK_TILE_WHOLE && (shrink == 1 || shrink == 2 || shrink == 4 || shrink == 8) &&
+                     (pixels != nullptr || room == 0);
   const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
     const TileName name{static_cast<std::uint8_t>(sheet), static_cast<std::uint8_t>(level),
                         static_cast<std::uint8_t>(column), static_cast<std::uint8_t>(row), pieces};
-    return tile(*game, name, shrink, pixels, room, seen);
+    return tile(*game, name, what == EN_DK_TILE_WHOLE, shrink, pixels, room, seen);
   });
   if (picture != nullptr) *picture = seen;
   return answer;
