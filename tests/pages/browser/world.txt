@@ -497,7 +497,7 @@ page characters.playthrough:
   1
   RELATED
   Named NPCs
-  Every named character EldenNet voices: who they appear to be, and your own notes on them.
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
   Memories
   What each NPC with a profile remembers of this journey, and the means to make them forget.
   Conversations
@@ -549,7 +549,7 @@ page history.conversations:
   Memories
   What each NPC with a profile remembers of this journey, and the means to make them forget.
   Named NPCs
-  Every named character EldenNet voices: who they appear to be, and your own notes on them.
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
 page history.memories:
   Memories
   Forget this journey
@@ -593,7 +593,7 @@ page history.memories:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
   Named NPCs
-  Every named character EldenNet voices: who they appear to be, and your own notes on them.
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
 page behaviour.conversation: present
@@ -1130,7 +1130,7 @@ page characters.playthrough:
   1
   RELATED
   Named NPCs
-  Every named character EldenNet voices: who they appear to be, and your own notes on them.
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
   Memories
   What each NPC with a profile remembers of this journey, and the means to make them forget.
   Conversations
@@ -1182,7 +1182,7 @@ page history.conversations:
   Memories
   What each NPC with a profile remembers of this journey, and the means to make them forget.
   Named NPCs
-  Every named character EldenNet voices: who they appear to be, and your own notes on them.
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
 page history.memories:
   Memories
   Forget this journey
@@ -1226,7 +1226,7 @@ page history.memories:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
   Named NPCs
-  Every named character EldenNet voices: who they appear to be, and your own notes on them.
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
 page behaviour.conversation: present
@@ -1765,7 +1765,7 @@ page characters.playthrough:
   1
   RELATED
   Named NPCs
-  Every named character EldenNet voices: who they appear to be, and your own notes on them.
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
   Memories
   What each NPC with a profile remembers of this journey, and the means to make them forget.
   Conversations
@@ -1817,7 +1817,7 @@ page history.conversations:
   Memories
   What each NPC with a profile remembers of this journey, and the means to make them forget.
   Named NPCs
-  Every named character EldenNet voices: who they appear to be, and your own notes on them.
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
 page history.memories:
   Memories
   Forget this journey
@@ -1861,7 +1861,7 @@ page history.memories:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
   Named NPCs
-  Every named character EldenNet voices: who they appear to be, and your own notes on them.
+  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
 page behaviour.conversation: present

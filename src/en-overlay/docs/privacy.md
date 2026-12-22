@@ -10,7 +10,7 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | Folder | What it holds |
 |---|---|
 | config | Your settings, your providers and your keys, and the launcher's own two files |
-| overrides | Your own content and your notes on characters, if you write any |
+| overrides | Your own content, and your notes on characters and on yourself, if you write any |
 | logs | EldenNet's and the launcher's logs: the newest of each, and one older |
 | crashes | A record of each time the game ended badly: the newest 20 |
 | save-backups | Copies of your saves: the newest 10 |

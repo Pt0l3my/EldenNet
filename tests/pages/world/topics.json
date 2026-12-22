@@ -1003,7 +1003,7 @@
         "title": "Troubleshooting"
       },
       {
-        "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · A character of your own · By hand · Turning content off · What characters know · Writing well · Not in this version · See also",
+        "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · A character of your own · Yourself, as others see you · By hand · Turning content off · What characters know · Writing well · Not in this version · See also",
         "id": "writing-content",
         "title": "Writing content"
       },
@@ -2545,6 +2545,11 @@
     ],
     "rows": [
       {
+        "id": "tarnished",
+        "name": "You, the Tarnished",
+        "role": "What any stranger sees of you"
+      },
+      {
         "id": "persona.ferryman",
         "name": "Old Bram",
         "role": "a ferryman on the grey river"
@@ -2633,6 +2638,18 @@
       {
         "label": "How they speak",
         "value": "Formal and measured"
+      }
+    ]
+  },
+  "named/tarnished": {
+    "items": [
+      {
+        "label": "Profile",
+        "value": "Yourself, as anyone sees you"
+      },
+      {
+        "label": "Who you appear to be",
+        "value": "A wanderer who talks little and pays in full."
       }
     ]
   },
@@ -3545,6 +3562,38 @@
     },
     "target": "persona.weaver"
   },
+  "profiles/tarnished": {
+    "draft_blocked": "Drafts wait while AI is paused for this session.",
+    "fields": [
+      {
+        "help": "As a stranger would tell it: \"A wanderer who talks little and pays in full.\" Everyone you talk with reads it.",
+        "id": "summary",
+        "kind": "prose",
+        "label": "Who you appear to be",
+        "max_chars": 420,
+        "max_words": 60,
+        "nullable": true,
+        "value": "A wanderer who talks little and pays in full."
+      },
+      {
+        "help": "Your build, your face and what you wear, in the same manner: \"Tall, in a patched grey cloak.\"",
+        "id": "appearance",
+        "kind": "prose",
+        "label": "How you look",
+        "max_chars": 280,
+        "max_words": 40,
+        "nullable": true,
+        "value": null
+      }
+    ],
+    "rev": 1,
+    "state": {
+      "line": "Everyone you talk with sees you so from their next line.",
+      "tone": "moss",
+      "word": "Saved"
+    },
+    "target": "tarnished"
+  },
   "providers": {
     "checks": [
       {
@@ -3766,6 +3815,10 @@
           {
             "label": "Your notes on types of fighter",
             "value": "1 type"
+          },
+          {
+            "label": "Your words on yourself",
+            "value": "written"
           }
         ],
         "id": "content",

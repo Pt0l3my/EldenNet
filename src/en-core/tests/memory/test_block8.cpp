@@ -154,6 +154,38 @@ TEST_CASE("block 8: MEM §4.3's example, word for word on the shipped templates"
                   "- They mean to take the castle on the cliffs, or so they say.") != std::string::npos);
 }
 
+TEST_CASE("block 8: how anyone sees the Tarnished stands first, never trimmed, and alone without a store") {
+  Shipped s;
+  const Journal j = example();
+  BlockNow now;
+  now.pt = 205 * kMin;
+  now.looks = "A wanderer who pays in full. Tall, in a patched grey cloak.";
+  const TarnishedBlock b = tarnished_block(nullptr, nullptr, now);
+  CHECK(all_text(s.render(&b)).find("[The Tarnished, as you know them]\n"
+                                    "As anyone sees them: A wanderer who pays in full. Tall, in a patched grey cloak.\n"
+                                    "You have never spoken with this Tarnished.") != std::string::npos);
+  TarnishedBlock alone;
+  alone.looks = now.looks;
+  const std::string text = all_text(s.render(&alone));
+  CHECK(text.find("As anyone sees them: A wanderer who pays in full.") != std::string::npos);
+  CHECK(text.find("grey cloak.\n\n\n") == std::string::npos);
+  // The player's words count towards the cap, and the lightest keepsakes give way to them.
+  BlockNow plain = now;
+  plain.looks.clear();
+  CHECK(block_tokens(b) > block_tokens(tarnished_block(nullptr, nullptr, plain)));
+  Journal full = j;
+  for (int i = 0; i < 4; ++i) {
+    full.keepsakes.push_back(keep(("x" + std::to_string(i)).c_str(), std::string(180, 'a').c_str(),
+                                  Keepsake::Basis::Seen, 0.3 + 0.05 * i, 100 * kMin));
+  }
+  now.looks = std::string(560, 'b');
+  const auto kept = [](const TarnishedBlock& t) { return t.seen.size() + t.proved.size() + t.said.size(); };
+  const TarnishedBlock tight = tarnished_block(nullptr, &full, now);
+  CHECK(tight.looks == now.looks);
+  CHECK(block_tokens(tight) <= kBlock8Cap);
+  CHECK(kept(tight) < kept(tarnished_block(nullptr, &full, plain)));
+}
+
 TEST_CASE("block 8: the facts' words, the first meeting's line and the sightings") {
   BlockNow now;
   now.pt = 10 * 3600000;

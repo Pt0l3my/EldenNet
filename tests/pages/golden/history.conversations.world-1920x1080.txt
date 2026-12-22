@@ -195,8 +195,8 @@ text    ink.mute     1231, 534  219x25   clip1 glyphs 22 "means to make them for
 text    gold         1820, 520    9x28   clip1 glyphs 1 "→"
 line    rule          919, 569  936x1    clip1
 text    ink.hi        934, 590   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1231, 579  572x25   clip1 glyphs 57 "Every named character EldenNet voices, and the people you have met: "
-text    ink.mute     1231, 604  422x25   clip1 glyphs 40 "who they appear to be, and what you write of them."
+text    ink.mute     1231, 579  572x25   clip1 glyphs 58 "Yourself, every named character EldenNet voices, and the people you "
+text    ink.mute     1231, 604  515x25   clip1 glyphs 49 "have met: who each appears to be, and what you write of them."
 text    gold         1820, 590    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
@@ -216,4 +216,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 217 items, 6782 vertices, 21507 indices, 4 commands; check_draw_list: passes
+# 217 items, 6822 vertices, 21567 indices, 4 commands; check_draw_list: passes

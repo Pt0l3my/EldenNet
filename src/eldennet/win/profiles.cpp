@@ -90,12 +90,13 @@ struct ProfilesState {
 constinit ProfilesState* g_profiles = nullptr;
 constexpr std::uint64_t kMetEveryMs = 1000;
 
-// The profile a row's key names, a persona's, a character's or a card's; an empty id: none of them.
+// The profile a row's key names: a persona's, a character's, a card's or the Tarnished's; an empty id: none of them.
 ec::LayerTarget profile_of(std::string_view key) {
   if (key.rfind(kPersonaKey, 0) == 0) return {std::string(key.substr(kPersonaKey.size())), ec::LayerOf::Persona};
   if (key.rfind(kCharacterKey, 0) == 0) return {std::string(key.substr(kCharacterKey.size())), ec::LayerOf::Character};
   if (key.rfind(kOwnKey, 0) == 0) return {std::string(key.substr(kOwnKey.size())), ec::LayerOf::Own};
   if (key.rfind(kCardKey, 0) == 0) return {std::string(key.substr(kCardKey.size())), ec::LayerOf::Card};
+  if (key == ec::kTarnishedId) return {std::string(key), ec::LayerOf::Tarnished};
   return {};
 }
 
@@ -107,8 +108,9 @@ const ec::OwnListed* listed(const ProfilesState& st, std::string_view id) {
 }
 
 // The loaded profile a layer stands over: its shipped record's hash, or nothing while it is not loaded. A character of
-// the player's own stands over none: an empty one, while the page lists it.
+// the player's own stands over none: an empty one, while the page lists it. So does the Tarnished's bio, always.
 std::optional<std::string> shipped_hash(const ProfilesState& st, const ec::Core& core, const ec::LayerTarget& t) {
+  if (t.of == ec::LayerOf::Tarnished) return std::string();
   if (t.of == ec::LayerOf::Own) return listed(st, t.id) != nullptr ? std::optional<std::string>("") : std::nullopt;
   if (t.of == ec::LayerOf::Card) {
     const ec::CardSet& set = core.identity().cards();
@@ -247,8 +249,9 @@ void own_rows(ProfilesState& st, const ec::Core& core, std::vector<ov::ProfileRo
   }
 }
 
-// The rows of Named NPCs: every persona and character of the loaded content that the realm voices (a test one only in the
-// tests' realm), by its first-meeting name, with its first-meeting fields and the player's own layer file as it stands.
+// The rows of Named NPCs: the Tarnished's own bio, then every persona and character of the loaded content that the realm
+// voices (a test one only in the tests' realm), by its first-meeting name, with its first-meeting fields and the
+// player's own layer file as it stands.
 void work_out_rows(ProfilesState& st, const ec::Core& core) {
   std::vector<ov::ProfileRow> rows;
   const ec::ContentPack& pack = core.directory().pack();
@@ -273,6 +276,14 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
   }
   own_rows(st, core, rows);
   std::stable_sort(rows.begin(), rows.end(), [](const ov::ProfileRow& a, const ov::ProfileRow& b) { return a.name < b.name; });
+  {  // the player's own bio of the Tarnished, the first row
+    ov::ProfileRow r;
+    r.tarnished = true;
+    r.key = std::string(ec::kTarnishedId);
+    r.name = "You, the Tarnished";
+    own_layer(r, st, {r.key, ec::LayerOf::Tarnished}, {});
+    rows.insert(rows.begin(), std::move(r));
+  }
   std::vector<ov::ProfileRow> cards = card_rows(st, core);
   if (rows != st.facts.rows || cards != st.facts.cards) {
     st.facts.rows = std::move(rows);
@@ -302,6 +313,7 @@ ov::ProfileAnswer refusal(std::string code, std::string words = {}) {
 ec::PersonaLayer layer_of(const ov::ProfileRequest& r, const ec::LayerTarget& t, const std::string& hash,
                           std::vector<ec::SeenRecord> seen, std::uint32_t rev, bool assisted,
                           std::vector<ov::ProfileMessage>& bad) {
+  const bool whole = t.of == ec::LayerOf::Own || t.of == ec::LayerOf::Tarnished;  // over no profile: a field or nothing
   ec::PersonaLayer l;
   l.persona = t.id;
   l.of = t.of;
@@ -312,8 +324,8 @@ ec::PersonaLayer layer_of(const ov::ProfileRequest& r, const ec::LayerTarget& t,
   l.seen = std::move(seen);
   for (const auto& [k, v] : r.doc.items()) {
     if (v.is_null()) continue;
-    if (t.of == ec::LayerOf::Own && v.is_array() && v.empty()) continue;
-    if ((k == "instructions" || t.of == ec::LayerOf::Own) && v.is_string()) {
+    if (whole && v.is_array() && v.empty()) continue;
+    if ((k == "instructions" || whole) && v.is_string()) {
       const std::string text = v.get<std::string>();
       if (text.find_first_not_of(" \t\r\n") != std::string::npos) l.fields[k] = text;
     } else if ((k == "reply_words_max" || k == "bark_words_max") && v.is_number()) {
@@ -423,17 +435,19 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
   }
   ec::DraftInput in;
   in.notes = r.notes;
-  in.own = target.of == ec::LayerOf::Own;
+  in.of = target.of;
   // NPC §4.7's fixed phrases, by what the profile is.
   if (target.of == ec::LayerOf::Card) {
     in.kind_phrase = "a common fighter";
+  } else if (target.of == ec::LayerOf::Tarnished) {
+    in.kind_phrase = "the writer's own character, as a stranger sees them";
   } else if (const ec::PersonaRow* row = core.directory().pack().row(target.id); row != nullptr && row->boss) {
     in.kind_phrase = "a great foe met in battle";
   }
   if (now != nullptr) {
     std::vector<ec::LayerFinding> ignored;
     if (const auto old = ec::read_layer(*now, ignored)) {
-      for (const std::string_view f : ec::draft_fields(in.own)) {
+      for (const std::string_view f : ec::draft_fields(in.of)) {
         if (const auto it = old->fields.find(std::string(f)); it != old->fields.end()) in.current[std::string(f)] = *it;
       }
     }
@@ -448,8 +462,8 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
   chat.slot = std::string(en::proto::kDraft);
   chat.purpose = en::proto::Purpose::Reply;  // the player asked: not own-initiative (NPC §4.7)
   chat.messages = std::move(*messages);
-  chat.max_tokens = in.own ? ec::kDraftOwnMaxTokens : ec::kDraftMaxTokens;
-  chat.json_schema = ec::draft_schema(in.own);
+  chat.max_tokens = in.of == ec::LayerOf::Own ? ec::kDraftOwnMaxTokens : ec::kDraftMaxTokens;
+  chat.json_schema = ec::draft_schema(in.of);
   const en::proto::RequestId rid = st.next_draft++;
   if (!ai_submit(s, en::proto::LlmRequest::chat(rid, std::move(chat)))) {
     answer(space, r, refusal("not_now", "No draft: no model is ready for it."), what);
@@ -574,7 +588,7 @@ const ov::TypeFacts* types_facts(const ec::Core& core) noexcept {
     if (st->types_revision != st->facts.revision || st->types_allow != allow) {
       std::vector<en::shell::NamedSlot> named;
       for (const ov::ProfileRow& r : st->facts.rows) {
-        if (r.own && !r.layer) continue;  // nobody speaks for them yet, so there is nothing to allow
+        if (r.tarnished || (r.own && !r.layer)) continue;  // EldenNet speaks for neither: there is nothing to allow
         if (ec::LayerTarget t = profile_of(r.key); !t.id.empty()) named.push_back({std::move(t.id), r.name, t.of});
       }
       st->types = en::shell::type_facts(*table, allow, named);

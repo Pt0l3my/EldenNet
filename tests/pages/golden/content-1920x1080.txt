@@ -231,8 +231,8 @@ stroke  rule          340,1492 1540x190  r5 w1 clip1
 text    gold          365,1512   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1542 1490x1    clip1
 text    ink.hi        380,1563   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862,1552  928x25   clip1 glyphs 90 "Every named character EldenNet voices, and the people you have met: who they appear to be, and what you write "
-text    ink.mute      862,1577   68x25   clip1 glyphs 7 "of them."
+text    ink.mute      862,1552  937x25   clip1 glyphs 92 "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what "
+text    ink.mute      862,1577  152x25   clip1 glyphs 15 "you write of them."
 text    gold         1820,1563    9x28   clip1 glyphs 1 "→"
 line    rule          365,1612 1490x1    clip1
 text    ink.hi        380,1626   38x28   clip1 glyphs 4 "Logs"

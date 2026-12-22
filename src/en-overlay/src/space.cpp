@@ -1599,8 +1599,9 @@ json report_content(const SpaceFacts& f) {
     const auto count = [&](std::string_view label, const std::vector<ProfileRow>& rows, std::string_view one,
                            std::string_view many) {
       const auto n = static_cast<std::size_t>(
-          std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.layer; }));
-      const auto refused = std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.refused; });
+          std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.layer && !r.tarnished; }));
+      const auto refused =
+          std::count_if(rows.begin(), rows.end(), [](const auto& r) { return r.refused && !r.tarnished; });
       if (n == 0 && refused == 0) return;
       std::string words = counted(n, one, many);
       if (refused != 0) words += ", and " + std::to_string(refused) + " refused";
@@ -1608,6 +1609,11 @@ json report_content(const SpaceFacts& f) {
     };
     count("Your notes on characters", f.characters->rows, "character", "characters");
     count("Your notes on types of fighter", f.characters->cards, "type", "types");
+    for (const ProfileRow& r : f.characters->rows) {
+      if (r.tarnished && (r.layer || r.refused)) {
+        fields.push_back(report_field("Your words on yourself", r.layer ? "written" : "refused"));
+      }
+    }
   }
   return fields;
 }

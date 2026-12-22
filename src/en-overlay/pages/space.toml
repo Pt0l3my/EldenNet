@@ -2364,11 +2364,11 @@ topic = "met"
 id = "characters.named"
 category = "characters"
 name = "Named NPCs"
-description = "Every named character EldenNet voices, and the people you have met: who they appear to be, and what you write of them."
+description = "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them."
 increment = "0.2"
 related = ["ai.models", "home"]
 help.purpose = "See who each character appears to be at a first meeting, and add notes of your own on how they speak."
-help.steps = ["Choose a character in the list.", "Read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.", "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them."]
+help.steps = ["Choose a character in the list, and read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.", "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them.", "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."]
 master = { topic = "named.list", key = "id", detail = "named", label = "Named NPCs", empty = "No character EldenNet voices is loaded yet.", none = "Choose a character to see their profile." }
 
 [[page.tabs]]
