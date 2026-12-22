@@ -1480,6 +1480,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1455 | 2026-12-22 | The base game's roster is 126, not 140, and few of those left can converse | FACT | `#identity` `#lore` `#roster` |
 | 1456 | 2026-12-22 | A check of a whole prompt first asserts that the question's own line was in what it read | METHOD | `#eval` `#lightcheck` |
 | 1457 | 2026-12-22 | A list sorted by what a being could say must be checked against what the owner has ruled may be said | METHOD | `#lore` `#roster` `#o217` |
+| 1458 | 2026-12-22 | A character's bio is served as a persona's record with one stage | DECIDED | `#identity` `#profiles` |
+| 1459 | 2026-12-22 | History › Events shows what was perceived, and names who else knows only among the people met | DECIDED | `#ui` `#spoilers` `#store` `#augur` |
+| 1460 | 2026-12-22 | A character with no talk at his first stage still has first-meeting fields: read each at the opening state | METHOD | `#lore` `#roster` `#pl11` |
 
 ## Entries
 
@@ -20943,3 +20946,51 @@ Lore's e278.1
 - One man has two forms, an invader the game voices and a boss it does not. The form that never speaks is a matter for
   the index, not for his file: a line in `identity/speech.toml` is to keep that one form silent. The table reads
   persona forms today and skips characters; it opens to them with the engine's next batch (Engine's K322).
+
+### 1458. A character's bio is served as a persona's record with one stage
+
+`2026-12-22` · DECIDED · `#identity` `#profiles` · refs: O43, O45, O46; NPC§4.5, §4.7, §4.8; DESIGN§7.8; S13.2.e
+
+- `characters/<id>.toml` is read under its own schema and then lowered into the record a persona has: one stage,
+  "base", open at every state, awake, wherever the Tarnished is, hearing all; `identity` on that stage, `home` as
+  `private.ground` and `allegiance` as `private.allegiance`; what a persona lacks (`brief`, `base`, `speech`,
+  `words_max`, `knows`, `knows_when`) beside it. The conversation, the memories, the lived layer, the knowledge and
+  the pages take it by its id with no path of their own, as O45 asks.
+- Its stored key and its lines' key stay "persona:<id>", one id space across both kinds (the index refuses an id twice);
+  its allowance slot, its record of S3 and the player's layer over it read "character:<id>". §4.5's
+  "character:{id}@{profile_hash}/{gates}" is not needed: a character has one stage, and its later truths change what it
+  knows, not its combat lines.
+- `knows` and `knows_when` are segments of its knowledge file, always shown and never counted against the four
+  `always` units (KN7): all of `knows`, then the last four later truths that hold. A `knows_when` asks `knows(...)`,
+  never `world(...)`: it is the character's own file, and MEM §6.2 keeps the world's true state out of one.
+- A `base` card gives the fields the bio leaves out, line sets key by key, and its text is part of the profile's hash.
+  Its lines keep the place words its own card may use, and the bio's lines may name the words of its own `home`.
+- A bar binds its holder only while the bar shows. An unverified binding binds no one, a summoned NPC keeps its bio and
+  speaks in fights alone, and no binding reaches the mount.
+- Rejected: a second record type beside the persona's. Every consumer would have needed both, and a place that handles
+  one alone fails without a word.
+
+### 1459. History › Events shows what was perceived, and names who else knows only among the people met
+
+`2026-12-22` · DECIDED · `#ui` `#spoilers` `#store` `#augur` · refs: PAGES§4.6.5, SP5, SP7; WHY§1442, WHY§1444; S13.3.a
+
+- The page reads the store's rows that Augur marked as perceived by the Tarnished, of the kinds Home tells of, and words
+  them with Home's own function, so one event never reads in two ways. Stage and flag changes and the places entered
+  stay out: a stage is never told, and a place has no name until the game's own is read (S14.3.a). Talk is on
+  Conversations.
+- "Who else knows" is the event's audience, frozen when it happened, kept to the people met on that journey. Someone not
+  met is neither named nor counted: "and 1 more" would tell of a person nobody has seen (SP5).
+- The event monitor shows the same events of this session alone, with the short-lived ones, and never who else noticed:
+  there the question is why a line did or did not play. Here it is what somebody may bring up later.
+- The newest 500 are read, only while a view has watched the page since the file opened, as the journey graph is.
+
+### 1460. A character with no talk at his first stage still has first-meeting fields: read each at the opening state
+
+`2026-12-22` · METHOD · `#lore` `#roster` `#pl11` · refs: O226, NPC§3.1, NPC§4.8; `docs/authoring/lore/tracks.md` §33;
+Lore's e280.1
+
+- (Lore, e280.1) A character with no talk at his first stage still has first-meeting fields, and they are easy to write
+  for the stage where he talks. Read each against the opening state, not against the talk.
+- Found on the hunter's twin: his claims, his seeking, his ties and what stirs him all named what only a later stage
+  opens. Two readings missed it, since each read the fields beside the talk they serve. PL11 holds them to the opening
+  state, and `subjects` stand on Named NPCs from the start.

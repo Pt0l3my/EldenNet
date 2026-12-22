@@ -1254,7 +1254,7 @@ The owner asked for a way to instruct each NPC, bosses included (O43). One profi
 schema = 1
 [[character]]
 id = "test_tollwarden"                         # slug ≤ 32, unique across personas, cards and characters
-file = "characters/test_tollwarden.toml"       # under tests/fixtures/ in CI
+file = "characters/test_tollwarden.toml"       # under tests/scenarios/talk/roster-overrides/ in CI
 bindings = [
   { param = 99000100, form = "default", expect_name_id = 99000100, verified = true },   # fixture rows
   { param = 99000101, form = "second",  expect_name_id = 99000100, verified = true },
@@ -1288,6 +1288,24 @@ boss = false                                   # true: a named boss never shown 
 | `instructions` | prose | ≤ 35 words, ≤ 210 chars | character block, last | Free-text notes |
 | `[seed]` | key = [lines] | shipped: exactly 3 per seeded key; player: 0–3 | shown directly | Card keys (§9.5), and `greet_player` (characters only, §9.5); written by seed rules 2–9 (rule 1 binds the Tarnished and comrades only, not the character itself; rule 8's no-greeting clause binds cards only, so a non-hostile character's `greet_player` seeds may greet the Tarnished, §9.8) |
 | `drafted`, `review` | `hand \| assisted`; a review record | — | code only | Provenance (PL12) |
+
+**As built** (2026-12-22, S13.2.e; WHY§1458). A bio is read under this table and then held as a persona's record with one
+stage, open at every state, so whatever serves a persona by its id serves a character: the conversation, the memories,
+the lived layer, the knowledge and the pages. What differs from the text below and above:
+
+- Its lines and its memories are keyed "persona:<id>", one id space across both kinds, with its one stage where a
+  persona's key has the active one, so no `gates` are needed (§9.5). Its allowance slot, its record of S3 and the
+  player's layer over it read "character:<id>".
+- `home` is block 3's "Your ground: …", after "Whom you serve". Pools take the persona's block in place of
+  `prompts/callout/02_character.j2`, which is not written: since O45 every line of a character's comes from its bio.
+- `knows` and the later truths that hold are shown with what it knows of the land, always, and never count against the
+  four segments KN7 allows; of the later truths the last four in the file that hold.
+- `knows_when.when` reads `knows(...)`, never `world(...)`: the file is the character's own, and an own file never reads
+  the world's true state (MEM §6.2).
+- A layer over a character sets the four fields a persona's does, `reply_words_max` among them, since it converses
+  (O45); the length of its combat lines stays the bio's `words_max`.
+- A `base` card's lines keep the place words that card may use, and the bio's own lines may name the words of its `home`
+  (§4.4 rule 7).
 
 A character has no stages, `awareness.*` beyond `home` and `news`, or `match`: its later truths are
 `knows_when` entries, and it is bound only through the index (or, for the player's own, its `[[seen]]` records, §4.7).
@@ -1376,7 +1394,8 @@ The call or trigger part adds "The Tarnished is your foe now." while the live te
 **Example** (the CI fixture; an invented boss, never resolved in game; its bindings are the index example above):
 
 ```toml
-# tests/fixtures/characters/test_tollwarden.toml: invented for CI; bindings in identity/characters.toml (§4.5)
+# tests/scenarios/talk/roster-overrides/characters/test_tollwarden.toml: invented for CI; bindings in
+# identity/characters.toml (§4.5)
 id = "test_tollwarden"
 schema = 1
 brief = "an armoured toll-keeper"
@@ -1408,7 +1427,7 @@ honesty = "truthful: names the fee and never changes it"
 cadence = "Short sentences built round a figure: a fee, a count, a balance."
 
 [[knows_when]]
-when = "world('castle_fallen')"
+when = "knows('castle_fallen')"
 spoiler = 1
 lexicon = []
 text = "Word has come up the road that the castle on the cliffs has fallen."
@@ -1553,7 +1572,7 @@ and shipped text is reviewed when written (PL11 and the spoiler review below).
 |---|---|---|---|
 | PL1 Schema and caps | Types and caps of §3.1, §4.1, §4.5 and §4.6, the layer fields of §4.5 and the Tarnished's own bio (§4.7); no unknown keys; file caps | Error | Error |
 | PL2 Bindings | §4.5's binding lint; `bar` in the 9xxxxxxxx band; release: every binding verified, `expect_name_id ≠ 0` | Error | Error (a `[[seen]]` never matched is inert: warning) |
-| PL3 Predicates | `knows_when.when` in the persona grammar, catalogue aliases only, no `knows()`; `spoiler` ≥ its highest flag spoiler (as W2) | Error | Error (syntax, aliases); the spoiler level is not reported, and the engine uses the higher of the entry's `spoiler` and its flags' highest |
+| PL3 Predicates | `knows_when.when` in the persona grammar, catalogue aliases only, no `world()` (`knows()` in its place, MEM §6.2; WHY§1458); `spoiler` ≥ its highest flag spoiler (as W2) | Error | Error (syntax, aliases); the spoiler level is not reported, and the engine uses the higher of the entry's `spoiler` and its flags' highest |
 | PL4 Subjects | Count (§4.6); ≤ 10 words, ≤ 50 chars; a noun phrase: no sentence-final punctuation, no "?", no quotation marks, no imperative (W7's list: tell, mention, say, ask, remind, must, should); no two of one profile share 4 consecutive words; for cards and characters seed rules 1, 2, 5, 7. `stirs` take the same noun-phrase form (§3.1) | Error | Warning (noun-phrase form, the 4-word overlap and the seed rules); the count and the ≤ 10-word, ≤ 50-char caps are PL1's (Error) |
 | PL5 Wording | In every prompt-facing field (`brief`, `identity`, `public.*`, `private.*`, `voice.*`, `knows`, `knows_when.text`, `subjects`, `stirs`, `companion.*`, `instructions`): banned words incl. "quest" (§3.3); effect adjectives (warn); quoted sample lines; W15 negation tokens (warn); template syntax; the safety lexicon | Error (effect adjectives, W15: warn) | Template syntax and safety: error; the rest: warning |
 | PL6 Lexicon | Every capitalised non-initial word of a prompt-facing field or seed is in the profile's `lexicon`, an active entry's `lexicon` or `lexicon/public.toml` (W6's rule) | Error | Warning |
@@ -3393,7 +3412,7 @@ that fails the zero-tolerance part is handled as a leak on the test questions is
 | `prompts/callout/02_character.j2`, `prompts/draft/10_profile.j2` (new); `prompts/dialogue/11_unasked.j2` and the generic autonomy call (changed: the subject line) | §4.5, §4.7, §7.8 |
 | `subjects` and `instructions` in `personas/*.toml` and `archetypes/*.toml` (new fields) | §3.1, §4.1, §4.6 |
 | `%APPDATA%\EldenNet\profiles\` (the player's; never shipped) | §4.7 |
-| `tests/fixtures/characters/test_tollwarden.toml`, `tests/fixtures/profiles/`; `tests/scenarios/barks/`: `autonomy_subjects.scn`, `character_profile.scn`, `player_profiles.scn` (new) | §4.5–§4.8, §9.6 |
+| `tests/scenarios/talk/roster-overrides/` (the CI characters `test_tollwarden` and `test_glassblower`), `tests/fixtures/profiles/`; `tests/scenarios/barks/`: `autonomy_subjects.scn`, `character_profile.scn`, `player_profiles.scn` (new) | §4.5–§4.8, §9.6 |
 | `personas/*.toml` and `characters/*.toml` (changed: the bio's layers, O46: `public.role`, `private.claims`, `private.seeks`, `private.ties`, `stirs`, `companion.*`; `private.background`, `private.goals` and `private.relationships` retired; a character's `who`, `manner` and `cadence` become `identity`, `private.personality` and `voice.cadence`) | §3.1, §3.4, §3.5, §4.5 |
 | `%APPDATA%\EldenNet\profiles\tarnished.toml` (new; the player's, never shipped) | §4.7, §7.3 |
 | `prompts/decisions/10_next_speaker.j2`, `tests/scenarios/barks/next_speaker.scn` (new) | §9.2, §9.6 |

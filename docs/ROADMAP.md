@@ -3545,8 +3545,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     lines as memory and story alone (its journey step, its profile, what others remember).
 - d Status awareness and reactions as S8 passes; generic calm lines once it verifies sleep; sparse idle remarks
   - refs: O40, O44, O14
-- e Character profiles: bindings, resolution, card layers and the player's own; profiles converse and remember on the test fixtures
-  - refs: O43, O45, DESIGN§7.7
+- e Character profiles: bindings, resolution, card layers and the player's own; profiles converse and remember on the test fixtures [active]
+  - refs: O43, O45, DESIGN§7.7, NPC§4.5, WHY§1458
+  - gives: Built on 2026-12-22 (engine 7479bf4c; WHY§1458): the index and the bios, their bindings (a row, an entity, a
+    boss's bar while it shows), a bio's own facts and later truths, the card under it, its fight lines, its row on
+    Named NPCs with the player's layer, and its allowances. Two invented characters prove it, one in a boss fight and
+    one in a conversation (scenarios `character_profile`, `roster_talk`). No shipped bio yet: they are S14.2's, and
+    the format is ready for them. Left: card layers, and the player's own characters made in the editor (NPC §4.7).
 - f The roster index, once the census has run [done]
   - needs: S9.2.a, e
   - refs: DESIGN§7.8
@@ -3669,7 +3674,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 ### S13.3 GraceUI 0.4
 
 - S13.3.a NPC types; Pacing, Reactions, Speaking up, Combat and Awareness; Events; the event monitor [active]
-  - refs: G5, PAGES§4.6, WHY§1444, WHY§1445, WHY§1446, WHY§1447, WHY§1448, WHY§1449, WHY§1450
+  - refs: G5, PAGES§4.6, WHY§1444, WHY§1445, WHY§1446, WHY§1447, WHY§1448, WHY§1449, WHY§1450, WHY§1459
   - gives: Behaviour's pages, History › Events and Tools › Event monitor.
     The event monitor built on 2026-12-21 (its first part; WHY§1444): Decisions, what became of each line somebody
     had a mind to say and the rule that held it back, and Events, what the Tarnished perceived. Left there: Pause view
@@ -3677,7 +3682,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Behaviour's pages built on 2026-12-21, all but Acts (WHY§1445): 59 settings that had no page, with O167's three
     presets. `safety.level` is read, and has no effect until its list has entries (WHY§1447; O107). NPC types built on
     2026-12-22 (WHY§1449): every allowance by kind, type and named character. The news switch and three allowances
-    that were read and never used take effect (WHY§1446). Left: History › Events.
+    that were read and never used take effect (WHY§1446). History › Events built on 2026-12-22 (WHY§1459): the newest
+    500 events of the journey that the Tarnished perceived, with who else knows among the people met. Left: the event
+    monitor's Pause view, Clear view and family filter, and the tiles of both pages.
 - b Home's Happening now and Recent events [done]
   - refs: PAGES§4.6.1, WHY§1442
   - gives: title narrowed (audit of 2026-12-05) from "Home's Happening now and Recent events; settings writable in the

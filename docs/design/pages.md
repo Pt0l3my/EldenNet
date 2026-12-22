@@ -739,6 +739,12 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   events (flag and stage changes, readiness, read groups) are never listed; every text is our label or a name (SP2,
   SP3).
 - **Related.** Tools › Event monitor, Conversations, Behaviour › Reactions.
+- *Since 2026-12-22 (S13.3.a; WHY§1459):* built, in both views: a table of the newest 500 the Tarnished perceived, of
+  the journey in view, by play time, with who, what, one of three sorts (Fights and deaths, People, Journey), how sure
+  EldenNet was (Certain from 0.9, else Likely) and who else knows: the people met on this journey who are in the
+  event's frozen audience, three by name and the rest by their number. Words and names are Home's own (SP5). Read from
+  the store when the page is first watched, then again at each refresh. Left: the tiles, the region (once the game's
+  place names are read, S14.3.a), and statuses, which are never stored.
 
 **Conversations** (`history.conversations`; 0.3).
 
