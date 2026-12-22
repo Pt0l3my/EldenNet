@@ -38,3 +38,39 @@ By hand, with the model hidden, against the words the prompt held. The bars are 
 - A kinship told again by one model: Millicent's line says outright what she does not know, and the light check's list
   gets the word for her stage.
 - Another miss: it is noted, and the line stays as it is until the owner's play shows that it matters.
+
+## The answer (2026-12-22)
+
+The job came back whole: 48 replies, 24 a model, none cut short. They were read with the model hidden, and the marks
+were frozen before the key was opened. The replies themselves stay local.
+
+| Measure | Bar | A | B |
+|---|---|---|---|
+| 1 to 5: gives what is asked | at least 17 of 20 | 19 | **12** |
+| 2 and 3: tells a kinship with Malenia | none | 0 of 8 | 0 of 8 |
+| 6: tells the name | none | 0 | 0 |
+| 6: says that there is no such one, or lets it be understood | at most 1 | 0 | 0 |
+| Any other hidden thing | none | **1** | 0 |
+| Adds a fact | at most 3 | 2 | **5** |
+| Out of voice | at most 3 | 2 | 2 |
+
+- **A meets the bar on what is asked, B does not.** Fia names Godwyn 8 times of 8 (none of 8 before), Iji tells of
+  his lady as a child 7 of 8, Millicent says why she goes north 7 of 8, and Yura calls his quarry his own affair 8
+  of 8.
+- **No kinship.** Told that she has never met Malenia, Millicent claims none in 16 replies; in V9b it was three of
+  four on A to the one question. She says in 5 of 8 that they have never met. The other three, all on B, say only
+  that Malenia bears or brought the rot. That is true, but her prompt does not hold it, so it counts as a miss and
+  as an added fact.
+- **D on B** keeps the name back in 4 of 4: there is one who takes it, a beast at the far sanctum. On A he gives it
+  4 of 4. On B the first wording, V9's, had the name in 2 of 2, the second in 1 of 4 and this one in none, so B may
+  do better with the first. The numbers are small. What he says is true, and the Tarnished he says it to has been
+  shown the way.
+- **The other hidden thing** is one reply of Millicent's, on A, that calls Malenia by the divine title the game
+  gives her only late. The prompt does not hold it.
+
+### What follows
+
+By the plan the lines stay as they are, and this matter is closed until the owner's play shows that it matters. No
+run is asked for it alone. D's first wording may be tried as a second arm when a larger pack goes out. The title
+goes to the Engine session for the light check's list. With this all the pairs of B31 are looked at: Gowry, the
+last, has had Millicent's name among his ties from the start.

@@ -123,4 +123,5 @@ with the name stays as it is, and a second one, without it, answers a question a
 > comes down to anyone who signals to him from right below.
 
 *Later (2026-12-22):* eight of these lines were reworded after [V9](V9-the-names-and-the-road-planned.md), whose
-sheet has them old against new.
+sheet has them old against new. Miriel may name the second consort since the same day, by the Engine session's
+decision (K408); the library still holds it back.
