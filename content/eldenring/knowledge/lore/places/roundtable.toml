@@ -45,5 +45,5 @@ text    = "The Roundtable Hold is where Tarnished on the road have long gathered
   audience = ["home:roundtable", "kind:guided~rumour"]
   when    = ["flag('story.erdtree_burned')"]
   spoiler = 2
-  topics  = ["hold burning", "fire in the hold", "hold on fire"]
+  topics  = ["hold burning", "fire in the hold", "hold on fire", "erdtree", "great tree"]
   text    = "The Roundtable Hold has burned from within since the Erdtree began to burn."

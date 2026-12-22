@@ -1,0 +1,20 @@
+# A flag state of V11's questions alone (tests/v11/v11.toml; docs/lore/reviews/V11 on
+# docs/lore). Invented test data, our own: catalogue aliases and their values; an alias not listed reads false. No flag
+# id and no text of the game.
+schema = 1
+state = "v11_gowry_tree"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "caelid",
+           "altus", "gelmir", "volcano_manor", "leyndell", "mountaintops", "roundtable"]
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"runes.ge1" = true
+"boss.radahn" = true
+"runes.ge2" = true
+"story.festival_on" = true
+"story.star_fell" = true
+"boss.morgott" = true
+"story.erdtree_burned" = true
