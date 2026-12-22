@@ -47,6 +47,10 @@ Three things in the numbers helped:
 | 523040050 | Vyke | boss | | | in the gaol on the mountaintops |
 | 543390079 | Ensha | invader | | | the attack in the Hold; 523390079 stands there and never speaks |
 
+Six rows have no talk id and are the person all the same, since the character never speaks (or, at the festival, is
+met there): 20600079 (the twin maidens), 25009038 (the manor's knight), 31710052 (Phillia), and the festival's three,
+523440040, 523550040 and 524700000.
+
 ## Rows to bind to no one
 
 | Row | Why |
@@ -57,6 +61,10 @@ Three things in the numbers helped:
 | 523240000 (Gideon) | in the boss's place, without a talk id, beside 523240070 |
 | 523440026 (Tragoth) | a foe's row beside the helper's in the precipice, no talk id: a stand-in |
 | 32000032, 32000134 (Kalé) | no talk id, in places he never goes |
+| 523630020 (Therolina) | in the tile of Seluvis's cellar, like the two puppets above |
+| 523250214 (Rogier), 523110000 (Edgar) | placed without a talk id beside the row that speaks; nothing says what they are |
+| 523090410 (Patches), 523490240, 523490340 (Gowry), 20100000 (Blaidd) | no talk id and no entity: stand-ins |
+| 20500000, 20501100 (Ranni) | foes' rows without a talk id below the three towers, beside 20500122, who speaks |
 | 121610 (whole number) | the shadow by the Ainsel: not Blaidd |
 
 ## Rows to leave unbound until someone looks
