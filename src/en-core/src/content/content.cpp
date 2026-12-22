@@ -26,7 +26,6 @@ namespace {
 using namespace bio;
 using namespace schema;
 
-constexpr std::array<std::string_view, 3> kHears = {"all", "sky", "none"};
 constexpr std::array<std::string_view, 3> kChat = {"allowed", "refuse", "mute"};
 constexpr std::array<std::string_view, 4> kState = {"awake", "asleep", "senseless", "unknown"};
 constexpr std::array<std::string_view, 3> kApproach = {"none", "native", "unknown"};

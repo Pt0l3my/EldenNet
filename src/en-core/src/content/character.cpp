@@ -25,9 +25,10 @@ constexpr std::string_view kStages =
     "is no key of a character: a later truth is a knows_when entry, or a segment of its knowledge file "
     "(knowledge/npcs/<id>.toml); a persona has stages";
 
-constexpr std::array<Field, 5> kAwareness = {
+constexpr std::array<Field, 6> kAwareness = {
     regions("home", 3),
     choice("news", kNews),
+    choice("hears", kHears),
     moved("tie", kStages),
     moved("skip", kStages),
     moved("sleep_leads", kStages),
@@ -293,6 +294,10 @@ std::optional<Persona> read_character(const ContentFile& file, const PersonaRow&
     seed->erase("greet_player");
   }
   nlohmann::json stage = {{"id", kCharacterStage}, {"when", "true"}, {"at", "here"}, {"hears", "all"}, {"state", "awake"}};
+  if (const auto aw = rec.find("awareness"); aw != rec.end() && aw->contains("hears")) {
+    stage["hears"] = (*aw)["hears"];
+    aw->erase("hears");
+  }
   if (!speaks) stage["chat"] = "mute";
   if (const auto it = rec.find("identity"); it != rec.end()) {
     stage["identity"] = *it;

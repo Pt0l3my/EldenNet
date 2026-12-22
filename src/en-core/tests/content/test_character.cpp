@@ -289,6 +289,26 @@ TEST_CASE("a character's later truth opens with its criterion, and names no stag
   CHECK(has_problem(unknown.error(), "characters/test_tollwarden.toml"));  // its own file, not the knowledge folder
 }
 
+TEST_CASE("a character may be cut off from the news: its [awareness] says what reaches it, as a persona's stage does") {
+  // The warden's later truth waits on the castle's news, which reaches his ground as it reaches anyone's there.
+  const auto count = [&](std::string_view hears) {
+    const ContentPack pack = pack_of(with_characters(
+        kWarden, "home = [\"limgrave\"]\n", "home = [\"limgrave\"]\n" + std::string(hears)));
+    CHECK_FALSE(pack.persona("test_tollwarden")->record.at("awareness").contains("hears"));  // on its stage alone
+    const auto k = Knowledge::build(pack);
+    REQUIRE_MESSAGE(k.has_value(), (k ? std::string() : describe(k.error().front())));
+    const auto fs = k->fixture(test_file("tests/fixtures/flagstates/after_godrick.toml"));
+    REQUIRE(fs.has_value());
+    return k->knowledge_lines(*k->subject("test_tollwarden"), *fs, k->derive(*fs), TurnTalk{}).size();
+  };
+  CHECK(count("") == 2);
+  CHECK(count("hears = \"all\"\n") == 2);
+  CHECK(count("hears = \"none\"\n") == 1);
+  CHECK(has_problem(errors_of(with_characters(kWarden, "home = [\"limgrave\"]\n",
+                                              "home = [\"limgrave\"]\nhears = \"some\"\n")),
+                    "awareness.hears"));
+}
+
 TEST_CASE("a character's prompt: who it is, whom it serves and its ground, and never how others name it") {
   const ContentPack pack = pack_of(with_characters());
   const auto speech = load_speech(pack);
